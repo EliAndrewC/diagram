@@ -24,6 +24,22 @@ pub const MEASUREMENT_TAG: &str = "[measurement]";
 // The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17), promoted to `develop` by the correctness tier.
 pub const STAGING: &str = "refs/heads/staging";
 
+// GUARD_EDIT_OK: feature 501 T45 - fixing guards that miss a live process: an area program is the gate too
+// Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `l7r-gate`, or an area's own
+// `l7r-gate-<area>` (499 T38), which a tree whose tools differ from the kept build runs for the area's verbs. Every reader of a
+// process table asks it here (501 T45): each compared the name with `l7r-gate` alone, so a runner started by an area program was read
+// as no runner. The launcher (`l7r-gate.sh`) is none.
+#[must_use]
+pub fn is_gate(exe: &str) -> bool {
+    let name = exe.rsplit('/').next().unwrap_or_default();
+    name.strip_prefix("l7r-gate").is_some_and(|rest| {
+        rest.is_empty()
+            || rest.strip_prefix('-').is_some_and(|area| {
+                !area.is_empty() && area.bytes().all(|b| b.is_ascii_lowercase())
+            })
+    })
+}
+
 // The lane's directory under the git common directory `common`.
 #[must_use]
 pub fn lane_dir(common: &Path) -> PathBuf {

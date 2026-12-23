@@ -1,5 +1,5 @@
-// The one route (461 T29) on the landing's scratch clone: refused outside the lane's tree naming the route, the lane's own tree let
-// through unrecorded, the escape recorded with its reason and refused without one; and `main` refusing before the landing.
+// The one route on the landing's scratch clone: refused outside the lane's tree naming the route, the lane's own tree let through
+// unrecorded, the escape recorded with its reason and refused without one; and `main` refusing before the landing.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use super::super::tests::{fx, has, NOTE};
 use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
 
 // The registry of `root`'s repository holding `tree` as the lane's, its other entries kept - the coordinator's tree the fixture
-// registers (476 T33), so the world stays in the develop branch layout's shape.
+// registers, so the world keeps the shape of the develop branch layout.
 pub(in super::super) fn adopt(root: &Path, tree: &Path) {
     let lane = Tree {
         tree: tree.to_path_buf(),
@@ -207,7 +207,7 @@ impl super::HandHold for Asked {
     }
 }
 
-// A hold that does not answer a moot refuses it with the clone's command (468 T143's default, each hold its own copy).
+// A hold that does not answer a moot refuses it with the clone's command: the trait's default, which each hold has its own copy of.
 #[test]
 fn a_hold_with_no_moot_of_its_own_refuses_it_naming_the_command() {
     let said = super::HandHold::moot(&Asked::default(), "r9", "already built - x");
@@ -268,8 +268,8 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     assert!(none.0.borrow().is_empty());
 }
 
-// 463 T048: the lane's tree is found from the common directory the layout resolver reads from the files - in the develop branch
-// layout a linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a FILE, beside the coordinator's registry entry.
+// The lane's tree is found from the common directory the layout resolver reads from the files: in the develop branch layout a
+// linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a file, beside the coordinator's registry entry.
 // Asserts LANDING_ONLY_IN_LANE.tree_from_registry.
 // Asserts LANDING_ONLY_IN_LANE.lane_tree_only.
 #[test]

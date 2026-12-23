@@ -1,11 +1,10 @@
-// A long report through a pager when it goes to a terminal, as git does (`scripts/record/pager.py`, ported by feature 449 T82; the GM
-// 2026-10-27): `make claims-report` wrote about 128 KB at once and the laptop's `podman exec -it` dropped the tab. A pipe or a file still
-// gets the whole text, and `NO_PAGER=1` turns it off.
+// Shows a long report through a pager when it goes to a terminal, as git does, because a very large text written at once can drop the
+// terminal's connection to the container. A pipe or a file still gets the whole text, and `NO_PAGER=1` turns the pager off.
 
 use std::io::{IsTerminal, Write};
 use std::process::{Command, Stdio};
 
-// Where the text goes: whether stdout is a terminal, its height, the pager's command and `NO_PAGER`.
+// Where the text goes: whether stdout is a terminal, its height, the pager's command, and whether the pager is turned off.
 pub struct Screen {
     pub tty: bool,
     pub rows: usize,
@@ -13,7 +12,7 @@ pub struct Screen {
     pub off: bool,
 }
 
-// `shutil.get_terminal_size().lines`: `LINES`, else the terminal's, else 24.
+// The terminal's height: `LINES`, else what `probe` prints first, else 24.
 pub fn rows(lines: Option<String>, probe: &str) -> usize {
     if let Some(n) = lines
         .and_then(|l| l.parse::<usize>().ok())
@@ -38,7 +37,7 @@ pub fn rows(lines: Option<String>, probe: &str) -> usize {
 }
 
 impl Screen {
-    // The process's own stdout and environment.
+    // Read from this process's own stdout and environment.
     pub fn here() -> Self {
         let var = |k: &str| std::env::var(k).ok();
         Self::of(
@@ -49,7 +48,7 @@ impl Screen {
         )
     }
 
-    // From whether stdout is a terminal and the values of `LINES`, `PAGER` and `NO_PAGER`.
+    // Built from whether stdout is a terminal and the values of `LINES`, `PAGER` and `NO_PAGER`.
     pub fn of(
         tty: bool,
         lines: Option<String>,
@@ -79,7 +78,8 @@ fn on_path(word: &str) -> bool {
         .is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(word).is_file()))
 }
 
-// `text` through the pager when the screen is a terminal and the text is longer than it; what is left to print (all of it, or nothing).
+// Sends `text` through the pager when the screen is a terminal and the text is longer than it. Returns what is left to print: all of it,
+// or nothing.
 pub fn page(text: &str, screen: &Screen) -> String {
     let first = screen.pager.split_whitespace().next().unwrap_or_default();
     if screen.off || !screen.tty || text.matches('\n').count() + 1 < screen.rows || !on_path(first)

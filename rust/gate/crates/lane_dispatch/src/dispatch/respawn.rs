@@ -1,18 +1,21 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
-// THE COORDINATING SESSION RESTARTED ONTO A CLAUDE CODE UPDATE (494 T91; the GM 2026-12-19: "tell when a respawn would apply an
-// update and when it is safe to do without disrupting anything"), by the lane's runner, a process outside the session: run from
-// inside, `claude respawn <id>` would end its own caller. Off by the tiers' knob `session-restart` until the GM has seen one go
-// right. [`sweep`] runs beside the runner's step (`super::run::with_beside`), so while no runner lives no restart is made.
+// The coordinating session restarted onto a Claude Code update at a moment when it disrupts nothing. The lane's runner does it, a
+// process outside the session: run from inside, `claude respawn <id>` would end its own caller. The tiers' knob `session-restart`
+// turns it on; its default is off. [`sweep`] runs beside the runner's step (`super::run::with_beside`), so while no runner lives
+// no restart is made.
 //
-// DUE: `cliVersion` of the session's `~/.claude/jobs/<id>/state.json` differs from `claude --version`. The session is the one whose
-// last Stop the handover note names (`l7r_lane::handover::seen`), so no other is ever restarted.
-// SAFE ([`unsafe_now`], [`attached`], [`making`], [`gm_lately`]): its turn over, nothing in flight but background shells, no
-// terminal attached (a restart closes it, 499 T25), no make run of its own, nothing the GM wrote in [`QUIET_S`]. A state file, transcript or kind of task that does not read is not safe.
-// ONE TRY AN UPDATE, recorded before it is made (`l7r_lane::respawn`); a failed one says so in an `owed` line that wakes no one.
+// - Due: `cliVersion` of the session's `~/.claude/jobs/<id>/state.json` differs from `claude --version`. The session is the one
+//   whose last Stop the handover note names (`l7r_lane::handover::seen`), so no other is ever restarted.
+// - Safe ([`unsafe_now`], [`attached`], [`making`], [`gm_lately`]): its turn is over, nothing is in flight but background shells,
+//   no terminal is attached (a restart closes it), no make run of its own is going and the GM wrote nothing in [`QUIET_S`]. A
+//   state file, transcript or kind of task that does not read is not safe.
+// - One try an update, recorded before it is made (`l7r_lane::respawn`). A failed one says so in an `owed` line that wakes no
+//   one.
 //
-// WHAT `claude respawn` KEEPS, seen on a throwaway session of 2.1.353 (2026-12-19, `docs/process/COORDINATOR_KEPT_AWAKE/history.md`):
-// the conversation, the flags, a scheduled job and a background shell, whose end is still reported. It ends an attached terminal's `claude attach`
-// and the session's running hooks, the watchdog with them, and starts no turn; the start hook does (`pool_idle_hooks/autostart.rs`).
+// What `claude respawn` keeps, as seen on a throwaway session (`docs/process/COORDINATOR_KEPT_AWAKE/history.md`): the
+// conversation, the flags, a scheduled job and a background shell, whose end is still reported. It ends an attached terminal's
+// `claude attach` and the session's running hooks, the watchdog with them. It starts no turn; the start hook does
+// (`pool_idle_hooks/autostart.rs`).
 
 use std::path::Path;
 use std::time::Duration;
@@ -24,13 +27,13 @@ use serde_json::{json, Value};
 
 use crate::log;
 
-// GUESS knob (494 T91): the seconds between two looks. An update comes days apart, and a look starts `claude --version`.
+// GUESS knob: the seconds between two looks. An update comes days apart, and a look starts `claude --version`.
 // PROCESS: GUESS
 pub const CHECK_S: f64 = 60.0;
-// GUESS knob (494 T91's task line): how long the GM must have written nothing.
+// GUESS knob: how long the GM must have written nothing.
 // PROCESS: GUESS
 pub const QUIET_S: f64 = 600.0;
-// GUESS (494 T91): the longest a `claude` command is waited on; the throwaway's respawns took 1.2 s.
+// GUESS: the longest a `claude` command is waited on; a throwaway session's respawns took 1.2 s.
 // PROCESS: GUESS
 const LIMIT: Duration = Duration::from_secs(60);
 // The kind of in-flight task a restart does not end: a background shell.
@@ -73,7 +76,7 @@ pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Valu
     })
 }
 
-// One look (the module's doc): the [`respawn::TRY`] line written, where a restart was made or tried.
+// One look (see the module's comment): the [`respawn::TRY`] line written, where a restart was made or tried.
 #[must_use]
 pub fn look(ask: &Ask) -> Option<Value> {
     let seen = handover::seen(ask.common)?;
@@ -195,7 +198,8 @@ fn making(proc: &Path, session: &str) -> bool {
         })
 }
 
-// The NUL-separated words of the process `pid`'s `file` under `proc` (its `cmdline` or `environ`), none where it cannot be read.
+// The NUL-separated words of the process `pid`'s `file` under `proc` (its `cmdline` or `environ`); one empty word where it cannot
+// be read, so there is always a first.
 fn words(proc: &Path, pid: &str, file: &str) -> Vec<String> {
     let raw = std::fs::read(proc.join(pid).join(file)).unwrap_or_default();
     raw.split(|b| *b == 0)
@@ -203,11 +207,10 @@ fn words(proc: &Path, pid: &str, file: &str) -> Vec<String> {
         .collect()
 }
 
-// Whether a terminal is attached to the job `job` under `proc` (499 T25; the GM 2026-12-20 of a tab a restart closed: "I don't
-// want that to happen in the future"): a live `claude attach <id|name>` client, the form a throwaway session's client showed in
-// /proc on 2026-12-21 (its state file says nothing of it). A client naming another job of `home` by its id is that job's; any
-// other name is counted as this one's, since `claude attach` takes part of a name too and a closed terminal is the loss, a
-// restart put off a look none.
+// Whether a terminal is attached to the job `job` under `proc`: a live `claude attach <id|name>` client, since the job's state
+// file says nothing of one. A client naming another job of `home` by its id is that job's. Any other name is counted as this
+// one's, because `claude attach` takes part of a name too, and a terminal closed by mistake is a loss where a restart put off to
+// the next look is none.
 fn attached(proc: &Path, home: &Path, job: &str) -> bool {
     let jobs = home.join(".claude/jobs");
     let mut pids = std::fs::read_dir(proc).into_iter().flatten().flatten();

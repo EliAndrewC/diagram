@@ -1,6 +1,6 @@
-// 497 T04: a run-list task the brief refuses as built already - its line naming a guard message key recorded PASS - is passed over
-// by the runner's walk; it is said once a run list, waking, with its two ways on (on 2026-12-19 495 T29 was passed over in
-// silence). A ticked task, a lane repair's id and a task naming no evidence are never said.
+// A run-list task whose brief is refused because it is built already (its line names a guard message key recorded PASS) is passed
+// over by the runner's walk. It is said once a run list, waking the session, with its two ways on, or it would be passed over in
+// silence. A ticked task, a lane repair's id and a task naming no evidence are never said.
 
 use std::path::PathBuf;
 

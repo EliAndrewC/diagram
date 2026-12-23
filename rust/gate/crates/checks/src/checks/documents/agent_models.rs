@@ -1,21 +1,19 @@
-// Every subagent check runs on the tier recorded for it: a model AND an effort, pinned in its file (the port of
-// `tests/test_agent_models.py`, feature 449 T133, `ask:449-phase3-remainder` Q3).
+// Every subagent check runs on the tier recorded for it: a model and an effort, both pinned in its file.
 //
-// THE RULING (GM 2026-09-19, feature 251). Judgment stays on Opus; what is purely mechanical is a script and runs on no model; and a
-// DOWNGRADE stands only after it is run on artifacts with known findings (`specs/251-tiered-subagent-checks/research.md` R5). `sonnet`
-// stays a legal value for the day a seeded run supports it.
+// Judgment runs on Opus. What is purely mechanical is a script and runs on no model. A downgrade stands only after the cheaper model is run
+// on artifacts with known findings and finds them. `sonnet` is for a check where it did, and for an agent that only reads, counts or runs
+// the commands it is given, or holds a short text against a fixed rubric.
 //
-// WHAT NEVER CHANGES. Nothing is inherited. An agent file with no `model:` runs on the SESSION's model, which is how nineteen settlement
-// reviews ran on Fable while that file said `inherit` (research R1), and a file with no `effort:` runs at the session's effort (R6). So
-// both keys are owed by every file, and the roster is derived from the directory: a new agent owes its tier here the day it lands.
+// Nothing is inherited. An agent file with no `model:` runs on the session's model and one with no `effort:` at the session's effort, so a
+// check's quality and cost would change with whatever the session happens to run on. Both keys are owed by every file but those of
+// `SESSION_TIER`, and the roster is derived from the directory: a new agent owes its tier here the day it lands.
 //
-// WHAT A DEFINED AGENT IS NOT HANDED (GM 2026-09-19, feature 256). *"If there's something that a subagent should know, it should be in
-// the subagent specification."* Every file carries `omitClaudeMd: true` except the ones `KEEPS_CLAUDE_MD` names (measured: a first turn
-// of 55-63 k tokens fell to 8-12 k and nothing recorded was missed - `specs/256-defined-subagents-without-claude-md/research.md`). The
-// GM asked for this to be enforced by a test (2026-09-20). An exception is a measured case the GM approved, never a session's own call.
+// A defined agent is not handed the CLAUDE.md files: what a subagent should know belongs in its own specification, and the files cost tens
+// of thousands of tokens at every launch. Every file carries `omitClaudeMd: true` but the ones `KEEPS_CLAUDE_MD` names.
 //
-// TO CHANGE A TIER: change the row here and the frontmatter together, and record why - for a downgrade, the seeded-fault runs that
-// justify it, THREE A LEG (GM 2026-09-21; the doctrine is in `docs/process/feature-work.md`).
+// To change a tier, change the row here and the frontmatter together, and record why. For a downgrade that is the runs on known faults that
+// justify it, three with each model, since one run of a check says little (the method, and every model tried so far:
+// `docs/process/feature-work/part-2.md`, "Models tried").
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -28,59 +26,56 @@ pub(super) type Pinned = BTreeMap<String, BTreeMap<String, String>>;
 const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
-// agent, model, effort.
+// agent, model, effort. A tier marked GUESS has not been measured; where it was taken from another check, the row names it.
 const TIERS: [(&str, &str, &str); 43] = [
-    ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
-    ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
+    ("record-format", "opus", "medium"), // Sonnet missed known findings at medium and at high
+    ("source-reader", "opus", "high"),   // Sonnet missed known findings
     ("quote-check", "opus", "medium"),
     ("entry-drift", "opus", "medium"),
     ("record-style", "opus", "high"),
-    ("translation-check", "opus", "medium"), // feature 292: judgment of meaning; no seeded downgrade run yet
-    ("intro-check", "opus", "medium"), // feature 311: judgment about a reader; seeded runs on Opus only (plan D4)
-    ("impl-drift", "opus", "medium"), // feature 316; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
-    ("modal-form", "opus", "medium"), // feature 319; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
-    ("modal-research", "opus", "medium"), // feature 319; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
-    ("modal-depiction", "opus", "medium"), // feature 319 D13; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
+    ("translation-check", "opus", "medium"), // a judgment of meaning; no lower tier tried
+    ("intro-check", "opus", "medium"),       // a judgment about a reader; no lower tier tried
+    ("impl-drift", "opus", "medium"),        // Sonnet missed known findings
+    ("modal-form", "opus", "medium"),        // Sonnet missed known findings
+    ("modal-research", "opus", "medium"),    // Sonnet missed known findings
+    ("modal-depiction", "opus", "medium"),   // Sonnet missed known findings
     ("escalation-check", "opus", "medium"),
-    ("round-arbiter", "opus", "high"), // feature 375 FR-011: judges a process in the GM's place at a round cap; binding
-    ("restart-review", "opus", "high"), // 489 T98: judges whether a stopped task's builders make progress, in the session's place; round-arbiter's tier (a GUESS)
-    ("spec-fidelity-verify", "opus", "high"), // medium tried and missed: research R5
-    ("spec-fidelity", "opus", "high"),  // Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
+    ("round-arbiter", "opus", "high"), // judges a process in the GM's place at a round cap, and its ruling binds
+    ("restart-review", "opus", "high"), // judges in the session's place whether a stopped task's builders make progress; round-arbiter's tier (a GUESS)
+    ("spec-fidelity-verify", "opus", "high"), // medium effort missed known findings
+    ("spec-fidelity", "opus", "high"),  // Sonnet missed known findings
     ("source-applicability", "opus", "high"),
     ("size-audit", "opus", "high"),
-    ("building-review", "opus", "high"), // Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
-    ("settlement-review", "sonnet", "high"), // feature 294 T34: Opus + 3/3 Sonnet found the seeded re-skin
-    ("glyph-check", "opus", "high"), // feature 294; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
-    ("fix-check", "sonnet", "high"), // feature 294: the GM-complaint fix check; T34: Opus + 3/3 Sonnet found the unfired fix
+    ("building-review", "opus", "high"), // Sonnet missed known findings
+    ("settlement-review", "sonnet", "high"), // Sonnet found the seeded fault in every run, as Opus did
+    ("glyph-check", "opus", "high"),         // Sonnet missed known findings
+    ("fix-check", "sonnet", "high"), // Sonnet found the seeded fault in every run, as Opus did
     ("perf-audit", "opus", "high"),
-    ("claims-triage", "opus", "medium"), // 383 amendment 6: impl-drift's question pre-sorted, a judgment; was ad hoc on opus
-    ("modal-triage", "opus", "medium"), // 383 amendment 6: the pop-up checks' question pre-sorted, a judgment; was ad hoc on opus
-    ("research-pass", "opus", "medium"), // 383 amendment 6: a search pass judges what a source attests; was ad hoc
-    ("source-filter", "opus", "medium"), // feature 312: judges a source with no question in hand; calibrated three runs a leg (R2)
-    ("work-budget", "opus", "high"), // feature 443 T05 (FR-008): judges a budget's arithmetic and the landed code against it
-    ("message-check", "sonnet", "medium"), // 451 T170: one short guard message against a fixed rubric (the brief: "pin it to the sonnet tier")
-    ("size-exception", "opus", "high"), // 451 T184: adversarial judgment that no split keeps a page's content (the GM 2026-11-23)
-    ("spec-amend", "opus", "high"), // 461 T129: drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
-    ("spec-cycle", "opus", "medium"), // 464 T84: runs the amend-judge loop, judging nothing itself; no tier measured (a GUESS)
-    ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
-    ("close-out-runner", "sonnet", "medium"), // 485 T133: one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)
-    ("verdict-apply", "opus", "medium"), // 485 T132: applies a process-format verdict's quoted fixes to one ident's text, the fix round's builder replaced; process-format's tier (a GUESS)
-    ("fix-reader", "opus", "medium"), // 490 T68: completes a set-aside finding's FIX from the code; verdict-apply's tier (a GUESS)
-    ("measure-reader", "sonnet", "medium"), // 470 T103: a read-only measurement - reads and counts (CLAUDE.md: sonnet to read or extract)
-    ("coverage-check", "opus", "high"), // 479 T04 (plan D7): judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
-    ("process-drift", "opus", "medium"), // 479 T15 (plan D14): impl-drift's shape and tier, a process claim against its decision
-    ("process-measurer", "sonnet", "medium"), // 479 T10 (plan D18): runs a run's recorded commands and reports each figure, judging nothing; no tier measured (a GUESS)
-    ("process-format", "opus", "medium"), // 483 T14 (plan D13): an ident's format against the GM's standards, record-format's shape and tier (a GUESS)
-    ("process-assessor", "opus", "high"), // 479 T10 (plan D18): rules a self-assessment checklist on the figures alone; no lower tier tried (a GUESS)
-    ("decision-quiz-reader", "sonnet", "medium"), // 483 T18: answers a quiz from its bundle alone, reading; the pilot's readers ran sonnet (a GUESS tier)
+    ("claims-triage", "opus", "medium"), // impl-drift's question pre-sorted, a judgment
+    ("modal-triage", "opus", "medium"),  // the pop-up checks' question pre-sorted, a judgment
+    ("research-pass", "opus", "medium"), // judges what a source attests
+    ("source-filter", "opus", "medium"), // judges a source with no question in hand
+    ("work-budget", "opus", "high"), // judges a budget's arithmetic, and the landed code against it
+    ("message-check", "sonnet", "medium"), // one short guard message against a fixed rubric
+    ("size-exception", "opus", "high"), // an adversarial judgment that no split keeps a page's content
+    ("spec-amend", "opus", "high"), // drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
+    ("spec-cycle", "opus", "medium"), // runs the amend-and-judge loop, judging nothing itself (a GUESS)
+    ("tier-cycle", "opus", "medium"), // runs one tier review to its recorded reply, judging nothing itself (a GUESS)
+    ("close-out-runner", "sonnet", "medium"), // one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)
+    ("verdict-apply", "opus", "medium"), // applies a process-format verdict's quoted fixes to one ident's text; process-format's tier (a GUESS)
+    ("fix-reader", "opus", "medium"), // completes a set-aside finding's FIX from the code; verdict-apply's tier (a GUESS)
+    ("measure-reader", "sonnet", "medium"), // a read-only measurement: it reads and counts
+    ("coverage-check", "opus", "high"), // judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
+    ("process-drift", "opus", "medium"), // impl-drift's shape and tier, a process claim against its decision
+    ("process-measurer", "sonnet", "medium"), // runs a run's recorded commands and reports each figure, judging nothing (a GUESS)
+    ("process-format", "opus", "medium"), // an ident's format against the format's rules; record-format's shape and tier (a GUESS)
+    ("process-assessor", "opus", "high"), // rules a self-assessment checklist on the figures alone; no lower tier tried (a GUESS)
+    ("decision-quiz-reader", "sonnet", "medium"), // answers a quiz from its bundle alone, reading; the tier of the trial's readers (a GUESS)
 ];
 
-// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
-// that BUILDS, or that JUDGES where the GM's 2026-11-24 ruling (451 T216: "inheriting the parent session model for anything that
-// judges") holds it, not a check of this table: the decision quiz's writer and grader (483 T18), whose pilot runs ran on the
-// session's. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root CLAUDE.md; a builder
-// ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the session's model,
-// following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
+// The agents that run on the session's model and effort, pinning neither: the exception to "nothing is inherited". They are agents that
+// build (`builder`), or whose judging was tried on the session's model (the decision quiz's writer and grader), and so they follow the
+// model the GM sets for the session. A row here owes no `TIERS` row, and its file is held to carry neither key.
 const SESSION_TIER: [&str; 3] = ["builder", "decision-quiz-writer", "decision-quiz-grader"];
 
 // `pinned` without the [`SESSION_TIER`] agents, which the tier rules do not hold.
@@ -98,11 +93,9 @@ fn session_pinned(pinned: &Pinned) -> Vec<String> {
         .collect()
 }
 
-// agent -> why it KEEPS the CLAUDE.md files. An entry here is a MEASURED case the GM approved, never a session's convenience: the
-// session shows what the field cost that check on recorded findings and recommends, the GM answers, and the row quotes both.
-// EMPTY since feature 383 amendment 6 (the GM 2026-10-17: what subagents share belongs in their system prompt): `spec-fidelity` kept the
-// files from 2026-09-20 until three runs a leg with and without, scored blind, found every recorded item without them (specs/383
-// research R14); the files cost it ~22k tokens written fresh at every dispatch (research R13).
+// agent -> why it keeps the CLAUDE.md files. An entry here is a measured case that the GM approved, never a session's convenience: the
+// session shows what leaving the files out cost that check on recorded findings, and the row says so. It is empty: no check has been found
+// to miss anything without them.
 const KEEPS_CLAUDE_MD: [(&str, &str); 0] = [];
 
 // Each `*.md` of the agents directory by its stem, and a problem for each that has no frontmatter.
@@ -224,8 +217,8 @@ fn malformed(tiers: &[(&str, &str, &str)]) -> Vec<String> {
         .collect()
 }
 
-// The settings that would put subagents on the 1-hour prompt cache (feature 383 amendment 6, FR-038): it doubles the price of every
-// write a subagent makes in its whole run to keep a few-thousand-token prefix warm; the default 5 minutes covers a fan-out.
+// The settings that would put subagents on the 1-hour prompt cache. It doubles the price of every write a subagent makes in its whole run,
+// only to keep a prefix of a few thousand tokens warm; the default 5 minutes covers a fan-out.
 fn hour_ttl(paths: &[std::path::PathBuf], root: &Path) -> Vec<String> {
     let hour = re(
         r#"(?i)(?:cacheTtl|CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL)["']?\s*[:=]\s*["']?(?:1h|60m|3600)"#,
@@ -279,7 +272,7 @@ fn every_agent_file_agrees_with_the_tier_table() {
     assert_eq!(disagreeing(&real(), &TIERS), Vec::<String>::new());
 }
 
-// 470 T103: the builder's agent runs on the session's model and effort - its file pins neither, and the tier rules pass it alone.
+// The builder's agent runs on the session's model and effort: its file pins neither, and the tier rules pass over it.
 #[test]
 fn a_session_tier_agent_pins_neither_key() {
     assert_eq!(session_pinned(&real()), Vec::<String>::new());

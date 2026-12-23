@@ -183,7 +183,6 @@
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",

@@ -1,6 +1,6 @@
-// RED FIRST (461 T133, plan D17): the hand-in onto `staging` - two hand-ins racing one tip (the loser carried and landed on the new
-// tip), a conflict with another builder's hand-in (left in the tree, its line written, `staging` unmoved), a build half kept off
-// `staging`, and the bound on lost swaps - on scratch clones whose `staging` stands at the clone's HEAD.
+// The hand-in onto `staging`: two hand-ins racing for one tip (the loser carried and landed on the new tip), a conflict with another
+// builder's hand-in (left in the tree, its line written, `staging` unmoved), a build half kept off `staging`, and the bound on lost
+// swaps, on scratch clones whose `staging` stands at the clone's HEAD.
 
 use std::cell::Cell;
 use std::io::Write as _;
@@ -97,7 +97,7 @@ fn a_hand_in_lands_on_staging_s_tip_and_moves_staging_to_it() {
         (&line["handed_in"], &line["base"]),
         (&Value::Bool(true), &Value::from("staged"))
     );
-    // 462 T610: `staging`'s tip read is its own line, `base`
+    // the reading of `staging`'s tip has its own line, `base`
     assert_eq!(
         steps_of(&root, Some("T01")),
         named(&[
@@ -142,7 +142,7 @@ fn two_hand_ins_racing_one_tip_the_loser_is_carried_and_landed_on_the_new_tip() 
     assert_eq!(done(&root), (b, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
     assert!(!holds(&root, SCRATCH));
-    // 462 T610: the lost swap's carry onto the new tip is its own line, its first pass not asked again
+    // the lost swap's carry onto the new tip has its own line, and its first pass is not asked again
     assert_eq!(
         steps_of(&root, Some("T01")),
         named(&[
@@ -247,8 +247,8 @@ fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
     assert_eq!(line["base"], Value::from("start"));
 }
 
-// 465 T12: a build half that says it built its whole task (461 T236 and T248: "no closing half needed") hands in as a fix does -
-// onto `staging`, its base word `staged` - never kept off it waiting on a closing half nobody briefs.
+// A build half whose message says that it built its whole task hands in as a fix does, onto `staging` with the base word `staged`. Kept
+// off `staging`, it would wait for a closing half that nobody briefs.
 #[test]
 fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
     let (_dir, root, t01, _t02) = two("staged-build-half-whole");
@@ -286,8 +286,9 @@ fn moved(root: &Path, path: &str) {
     );
 }
 
-// 501 T91: a filing for another feature that takes the swap sends the hand-in back to its swap alone - no settle, tick or commit made
-// again - and its commit stands on the filing with its own change and message. Two of them, the second meeting the commit made again.
+// A filing for another feature that takes the swap sends the hand-in back to its swap alone: no settle, tick or commit step runs again,
+// and its commit is laid onto the filing with its own change and message. There are two such filings, the second meeting the commit as
+// laid onto the first.
 #[test]
 fn a_filing_that_takes_the_swap_costs_the_swap_alone() {
     let (_dir, root, t01, _t02) = two("staged-filing");
@@ -359,9 +360,8 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
 
-// 462 T592 (the GM's ruling of 2026-11-29: "the claims gate should most certainly not be run at this builder stage"): at `staged`
-// the hand-in asks NO first pass - a plan gate that refuses, and the push table, are not asked; the work lands on `staging` - while at
-// `clone` (as at `origin`, the same arm) the same refusal still stops it, nothing committed.
+// At `staged` the hand-in asks no first pass: neither a plan gate that refuses nor the push table is asked, and the work lands on
+// `staging`. At `clone` (as at `origin`, the same arm) the same refusal stops it, nothing committed.
 #[test]
 fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     let refusing = |tag: &str| {
@@ -407,10 +407,9 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     );
 }
 
-// RED FIRST (462 T629): at `staged` the lint of the spec files the work touches is asked - `l7r-gate check spec-lint --touched <tree>`
-// told the base the work was applied onto - and a finding (358 T05's and T01's unlabeled figures in `research.md`, 2026-12-01)
-// refuses the hand-in, nothing committed, the finding and its fix said; a clean lint lands it. Before T629 the hand-in landed it and
-// only the lane's push-checks found it.
+// At `staged` the lint of the spec files the work touches is asked: `l7r-gate check spec-lint --touched <tree>`, told the base the work
+// was applied onto. A finding refuses the hand-in, nothing committed, the finding and its fix said; a clean lint lands it. Unasked
+// here, the finding would come up only in the lane's push checks.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
 #[test]
 fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() {
@@ -478,10 +477,9 @@ fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() 
     has(&said.stderr, "run make builder-checks in");
 }
 
-// RED FIRST (474 T40): at `staged` the audit register's delta check is asked - `l7r-gate check audit-register --delta <tree>` told the
-// base the work was applied onto - and a mechanism the work adds with no entry refuses the hand-in, nothing committed, the check's
-// own lines said; a clean check lands it. Before T40 nine such mechanisms (470 T06's guard, 474 T01's `RANGE_MAX`, ...) reached
-// `develop`, and main by the direct route, with no entry (make audits' BACKFILL, 2026-12-02).
+// At `staged` the audit register's delta check is asked: `l7r-gate check audit-register --delta <tree>`, told the base the work was
+// applied onto. A mechanism the work adds with no entry refuses the hand-in, nothing committed, the check's own lines said; a clean
+// check lands it. Unasked here, such a mechanism would reach `develop` with no entry.
 #[test]
 fn at_staged_a_mechanism_with_no_audit_entry_refuses_the_hand_in_with_its_fix() {
     let at = |fx: &super::Fx, tree: &Path| {
@@ -577,8 +575,8 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
     );
 }
 
-// 461 plan D18, D24's way-back row (464's tier review f5): a tree the registry records started at `develop` hands in onto
-// `staging`'s tip at the knob `origin` - no fetch asked - while the knob's own base stands for a tree started at `origin`.
+// A tree the registry records as started at `develop` hands in onto `staging`'s tip although the knob says `origin`, and no fetch is
+// asked; a tree started at `origin` keeps the knob's own base.
 #[test]
 fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
     let (_dir, root, t01, t02) = two("staged-start-develop");
@@ -613,9 +611,9 @@ fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
 
-// 464 T40: the binary's runner start reads the base the hand-in GOES to, not the knob alone - a tree started at `develop` hands
-// in onto `staging` at the knob `origin`, so its start owes the correctness tier's runner as the knob `staged` would; a tree
-// started at `origin`, tasks that hold no tree and a landing's arguments read the knob, and a refused knob is the same refusal.
+// The runner that the binary starts after a hand-in is chosen by the base the hand-in goes to, not by the knob alone. A tree started at
+// `develop` hands in onto `staging` at the knob `origin`, so its start owes the correctness tier's runner as the knob `staged` would. A
+// tree started at `origin`, tasks that hold no tree and a landing's arguments read the knob, and a refused knob is the same refusal.
 #[test]
 fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     use super::super::{base_of, followed_base, followed_base_of};
@@ -631,7 +629,7 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     at(&t01, "develop");
     at(&t02, "origin");
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    // the old reading, the knob alone, says origin for the tree started at develop
+    // the knob alone says origin
     assert_eq!(base_of(&root, None), Ok(Base::Origin));
     // from the clone or from the tree, the feature by key or by its directory's name
     for (cwd, feature) in [(&root, "9001"), (&t01, "specs/9001-a-feature")] {
@@ -640,7 +638,7 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     }
     let args = words(&["--hand-in", "T01", "9001"]);
     assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
-    // a tree started at staging's tip (468 T49) rests on staging itself: onto it too
+    // a tree started at staging's tip hands in onto staging too
     at(&t01, "staging");
     assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
     at(&t01, "develop");
@@ -662,9 +660,8 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     assert!(err.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
 }
 
-// 494 T53 (496 T06, 2026-12-18): `staging`'s lock held past the wait by another git process leaves the work as a stop the next run
-// resumes - HEAD on its base, the scratch ref standing. Red before: HEAD stood on the new commit, and the rerun was refused as no
-// longer on its base.
+// `staging`'s lock held past the wait by another git process leaves the work as a stop that the next run resumes: HEAD on its base, the
+// scratch ref standing. Were HEAD left on the new commit, the rerun would be refused as no longer on its base.
 #[test]
 fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() {
     let (_dir, root, t01, _t02) = two("staged-lock");

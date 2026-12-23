@@ -1,6 +1,5 @@
-// 451 T183: STOP HOOKS THAT KEEP THE SESSION BUSY (the GM 2026-11-23). A ruling that holds new work silences the idle check; the idle
-// check is silent for a sub-agent, for anything the harness tracks running, and for a session that turned since its Stop; it waits
-// its seconds. Shapes from the coordinator's 2026-11-23 transcript.
+// The idle check and the rulings that silence it. A ruling that holds new work does; and the check is silent for a sub-agent, for
+// anything the harness tracks as running, and for a session that turned since its Stop. It waits its seconds.
 
 use std::path::Path;
 
@@ -24,8 +23,8 @@ fn rule(c: &Path, feature: &str, trigger: &str, ruling: &str, what: &str, utc: &
     );
 }
 
-// Today's two holds read as holds; the go-on rulings of the record do not; the newest set-down ruling decides; another feature's
-// trigger and an unreadable log hold nothing.
+// The rulings that hold a feature read as holds, and those that send its work on do not. The newest set-down ruling decides.
+// Another feature's trigger and an unreadable log hold nothing.
 #[test]
 fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
     let (_dir, c, _tr) = world("holds", "no");
@@ -36,7 +35,7 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
         "Set 385 down now, as the question proposes.",
         "Set feature 385 down now and do not start T83.",
         "Stop 385 and start no further 385 task.",
-        // ask:set-down-449-pilot (2026-11-17): its item 4 sets the feature down (T183's MODE 4 round 2, D11)
+        // its item 4 sets the feature down
         "1. Do not start T150-T158. 2. Leave T171 open as filed, with both routes and their costs written in the task. 3. Make sure the pilot's report is complete for both pieces. 4. Then set down. The work resumes from the GM's reply to the pilot report.",
     ];
     let goes_on = [
@@ -120,7 +119,8 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
     assert_eq!(held(&c, "385-x"), None, "an unreadable log holds nothing");
 }
 
-// A held feature: the idle check says nothing (said before the ruling), and nothing while a builder runs either way.
+// The idle check names an open task until a ruling holds the feature, and then says nothing. While a builder runs it says
+// nothing.
 #[test]
 fn a_held_feature_is_never_named_by_the_idle_check() {
     let (_dir, c, tr) = world("held", "no");
@@ -150,10 +150,9 @@ fn a_held_feature_is_never_named_by_the_idle_check() {
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
 
-// 451 T183's MODE 4, D6: A TASK A RULING HOLDS BY NAME IS NEVER NAMED. The newest set-down ruling's do-not-start clause holds the tasks
-// it names (the form of ask:set-down-449-pilot's "1. Do not start T150-T158", 2026-11-17, a ruling that also set 449 down, D11, so
-// here one that sends other work on): T150-T158 are never the idle check's next, T171 the clause does not name is; with only held
-// tasks open the check is silent; a later set-down ruling ends the hold, as it ends a feature's.
+// A task that a ruling holds by name is never named. The do-not-start clause of the newest set-down ruling holds the tasks it
+// names: here T150 to T158 are never the idle check's next, and T171, which the clause does not name, is. With only held tasks
+// open the check is silent. A later set-down ruling ends the hold, as it ends a feature's.
 #[test]
 fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     let (_dir, c, tr) = world("named-hold", "no");
@@ -197,9 +196,9 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
 
-// The idle check (`l7r-guard --idle-check`): silent at once for a sub-agent's stop or a Stop whose `background_tasks` names a run;
-// the harness's empty list taken at its word over the transcript's reading; silent where the transcript gained a turn while it
-// waited; else the set-down block.
+// The idle check (`l7r-guard --idle-check`) is silent for a sub-agent's stop and for a Stop whose `background_tasks` names a run.
+// The harness's empty list is taken at its word over the transcript's reading. It is silent where the transcript gained a turn
+// while it waited, and else says the set-down block.
 #[test]
 fn the_idle_check_speaks_only_when_idle_with_work() {
     let (_dir, c, tr) = world("idle", "no");
@@ -250,8 +249,7 @@ fn a_turn_while_the_idle_check_waits_silences_it() {
     );
 }
 
-// A reply written while the idle check waits: silent (`idle_check` itself, not only its reader); a held turn's agent stop or a
-// silent verdict says nothing either.
+// A reply written while the idle check waits silences `idle_check` itself, not only its reader.
 #[test]
 fn a_reply_during_the_idle_check_s_wait_silences_it() {
     let (_dir, c, tr) = world("turned-live", "no");
@@ -259,7 +257,7 @@ fn a_reply_during_the_idle_check_s_wait_silences_it() {
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "1");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     let at = tr.clone();
-    // the reply is written as the wait passes, on the table's stand-in clock (451 T339)
+    // the reply is written as the wait passes, on the table's stand-in clock
     let replied = table(&[&[]], &[]).meanwhile(move |_| {
         append(&at, r#"{"type": "assistant", "message": {"content": []}}"#);
     });
@@ -281,8 +279,8 @@ fn only_the_session_s_own_dispatch_is_session_dispatched() {
     assert!(!l7r_event_log::agents::session_dispatched(&dir, "none"));
 }
 
-// The wait is the knob's: seven seconds asked of the clock, once, before the block is said - and the clock, unless a test's table
-// stands in for it, is the machine's own, its wait a real one (451 T339).
+// The wait is the knob's: seven seconds asked of the clock, once, before the block is said. The clock is the machine's own, with
+// a real wait, unless a test's table stands in for it.
 #[test]
 fn the_idle_check_waits_its_seconds() {
     use super::super::Procs as _;
@@ -305,8 +303,8 @@ fn the_idle_check_waits_its_seconds() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator,
-// as a subagent is not: the idle check that would wake the coordinator says nothing to it.
+// A session the lane's runner started, known by its environment marker (`l7r_lane::lane_wake::agent`), is no coordinator, as a
+// subagent is not: the idle check that would wake the coordinator says nothing to it.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     let (_dir, c, tr) = world("runner-agent", "no");
@@ -318,17 +316,16 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     let said = idle_check_with(&input, &table(&[&[]], &[]));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert_eq!(said, None);
-    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
+    // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
     l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
     let child = idle_check_with(&input, &table(&[&[]], &[]));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
     assert_eq!(child, None);
 }
 
-// RED FIRST (470 T110): a headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`, probed 2026-12-04 on Claude Code 2.1.332:
-// an interactive session's is `cli`, and `-p` sets `sdk-cli` over an inherited `cli`) ends when its turn does, so nothing is left to
-// wake - yet the process waited the check's 300 s for it (470 T105: 14 launches from a pool tree root ran 301-362 s for about 1 s of
-// API time). The check returns at once, its wait never asked of the clock; an interactive session's still waits and speaks.
+// A headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`) ends when its turn does, so nothing is left to wake and its
+// process would only stay up for the wait. The check returns at once and never asks the clock for its wait. An interactive
+// session's still waits and speaks.
 #[test]
 fn a_headless_session_is_neither_waited_for_nor_woken_idle() {
     let (_dir, c, tr) = world("headless", "no");

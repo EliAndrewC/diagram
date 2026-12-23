@@ -1,23 +1,20 @@
-// A STOP ON A STALE SNAPSHOT (477 T511, the round arbiter's ruling `ask:lane-465-stale`): a snapshot batch's first pass refused on
-// rows naming no change of the batch - the stop `unowned.rs` keeps as the session's (a row beside naming a change of it, so 477
-// T151's wait on `develop` does not take it), or since 497 T62 that wait's own rows, the first time - where `develop`'s tip has moved past the batch's snapshot (the snapshot an ancestor
-// of it, never it), ENDS THE BATCH as `make lane-end` would: nothing landed or ejected, its `landed` line and ONE `owed` line naming
-// the rows and `develop`'s newer commit, and one [`super::develop::REFORMED`] line - so the next step forms its changes on
-// `develop`'s tip by itself, and a row beside is routed to its change there. WHY: lane-444 (11.5 minutes in the lane's log, formed
-// 11:18:04Z, ended 11:29:35Z) and lane-465 (2026-12-13/14, 3 attempts, 43 changes held) each stopped every attempt on such a row,
-// their snapshot older than the fix on `develop`, and each waited on an arbiter ask and a hand lane-end.
+// Ends a snapshot batch stopped on rows that name no change of it, once `develop`'s tip has moved past its snapshot. A resume would run
+// the same frozen snapshot into the same rows while the cure stands on `develop`, so the batch ends as `make lane-end` would end it:
+// nothing ejected, its `landed` line, one `owed` line naming the rows and `develop`'s newer commit, and one
+// [`super::develop::REFORMED`] line. The next step then forms its changes on `develop`'s tip, where a row beside the stop is routed to
+// its change. The stops taken here are the ones `unowned.rs` would leave to the session, and those its wait on `develop` would hold
+// where the tip is past the snapshot already.
 //
-// AGAIN AND AT A RESTART (477 T579, the round arbiter's ruling `ask:lane-511-stale`, process-fault): a batch so re-formed, stopped
-// the same way, is ended again once `develop` moves past ITS snapshot - T511's once had left it the session's stop, and lane-511
-// (lane-510 re-formed, 2026-12-15) was refused at attempts 1-5 on rows `develop` 1c9dca47d6 answered, the runner dead 3 times in
-// an hour, nothing landed. The bound is `develop`'s own moves: each end wants a tip past the snapshot the batch froze, so no
-// snapshot is run twice for nothing. The first end's line is info (`landed.rs`'s `ended_batch`, [`PAST`]); a later one's
-// ([`AGAIN`]) wakes the session, its rows refusing tip after tip. And a stop so made writes a [`STALE`] line, read by a resume
-// ([`at_resume`]): a restart whose `develop` has moved past the snapshot since ends the batch there, its frozen snapshot never run
-// again.
+// A batch formed again so and stopped in the same way ends again once `develop` moves past its new snapshot; only one whose rows have
+// none beside them that names a change waits on `develop` instead ([`super::develop`]). The moves of `develop` are the bound: each end
+// wants a tip past the snapshot the batch froze, so no snapshot runs twice for nothing. The first end's line is information
+// (`ended_batch` in `landed.rs`, [`PAST`]); a later one's ([`AGAIN`]) wakes the session, since its rows refuse tip after tip.
 //
-// A WHOLE SET'S RED SO ENDED (497 T84, [`super::foreign`]): its [`Stop`] is a red's, its [`STALE`] line carries `red`, and the batch's
-// end names what its green parts landed.
+// Where `develop` has not moved yet, the stop writes a [`STALE`] line. A resume reads it ([`at_resume`]) and ends the batch if
+// `develop` has moved past the snapshot since, so that a restart does not run it again.
+//
+// A whole set's red on content no change wrote ([`super::foreign`]) ends in the same way: its [`Stop`] and its [`STALE`] line are
+// marked `red`, and the batch's end says how many changes its green parts landed.
 
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use serde_json::{json, Value};
@@ -29,10 +26,10 @@ use crate::log::Batch;
 // The words of the end line that mark it as owing the session nothing (`landed.rs`'s `ended_batch`).
 pub const PAST: &str = "its changes re-form on develop's tip by itself, once (477 T511, as the round arbiter ruled ask:lane-465-stale)";
 
-// The words of a re-formed batch's end line (the module's doc): its changes re-form again, the session told.
+// The words of the end line of a batch that was formed again already: it is formed again once more, and the session is told.
 pub const AGAIN: &str = "it was re-formed on develop's tip already, so it re-forms there again by itself, the session told: rows that refuse tip after tip are the session's to answer (477 T579, as the round arbiter ruled ask:lane-511-stale)";
 
-// The lane log's event of a stop on a stale snapshot whose `develop` was not yet past it (the module's doc): a resume reads it.
+// The lane log's event of a stop that `develop`'s tip was not yet past; a resume reads it.
 pub const STALE: &str = "stale-stop";
 
 // What stopped a batch at an attempt: the `rows` naming no change that refused its first pass, or the `red` on content no change of
@@ -57,7 +54,7 @@ impl<'a> Stop<'a> {
     }
 }
 
-// The changes of batch `id` its green parts landed, as its `push` lines name them (497 T84); none of a batch run whole.
+// The changes of batch `id` that its green parts landed, as its `push` lines name them; none for a batch run whole.
 fn landed(lines: &[Value], id: &str) -> Vec<String> {
     let pushed = |x: &&Value| x["event"] == "push" && x["batch"] == id && x["failed"] != true;
     let sets: Vec<&str> = lines
@@ -72,10 +69,9 @@ fn landed(lines: &[Value], id: &str) -> Vec<String> {
     changes
 }
 
-// THE END (the module's doc) of snapshot batch `id`, frozen at `d`, stopped at attempt `n` by `stop` (the lane's
-// `lines`): its end line where `develop`'s tip is past `d`; none otherwise, the [`STALE`] line written for a resume to read.
-//
-// `tip` is `develop`'s where it is past `d`, as [`past`] read it (491 T05).
+// Ends snapshot batch `id`, frozen at `d` and stopped at attempt `n` by `stop`, where `develop` is past `d`, and gives its end line.
+// Otherwise it gives none and writes the [`STALE`] line for a resume to read. `tip` is `develop`'s tip where it is past `d`, as
+// [`past`] reads it, and `lines` the lane's log.
 //
 // # Errors
 //
@@ -97,8 +93,7 @@ pub fn ended(
     end(l, (id, d, n), stop, lines, &tip).map(Some)
 }
 
-// The end itself of batch `id` (the module's doc), `develop`'s tip `tip` past its snapshot `d`: its [`REFORMED`] line written and
-// its end line said.
+// Writes batch `id`'s [`REFORMED`] line and gives its end line, `develop`'s tip `tip` being past its snapshot `d`.
 fn end(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
@@ -145,13 +140,13 @@ pub fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
     Ok(moved(tip, d, &holds))
 }
 
-// [`past`] over the `tip` read, `holds` whether a tip holds `d` (491 T05).
+// [`past`] over a `tip` already read; `holds` says whether a tip holds `d`.
 fn moved(tip: Option<String>, d: &str, holds: &dyn Fn(&str) -> bool) -> Option<String> {
     tip.filter(|t| !t.is_empty() && t != d && holds(t))
 }
 
-// THE RESUME (the module's doc; the lane's tree's lock the caller's): open batch `b` whose last attempt ended in a [`STALE`] stop,
-// ended where `develop` has since moved past its snapshot - true where it was, and no attempt of it runs.
+// Ends open batch `b` in a resume where its last attempt ended in a [`STALE`] stop and `develop` has since moved past its snapshot;
+// true where it did, and then no attempt of it runs. The caller holds the lock of the lane's tree.
 //
 // # Errors
 //
@@ -160,20 +155,20 @@ pub fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(stop) = stop_of(b) else {
         return Ok(false);
     };
-    // develop unmoved since the stop: the resume runs as before, and no second STALE line is written
+    // `develop` has not moved since the stop: the resume runs, and no second STALE line is written
     let tip = past(l, stop["frozen"].as_str().unwrap_or_default())?;
     tip.map_or(Ok(false), |tip| resumed(l, b, stop, &tip))
 }
 
-// The [`STALE`] stop open batch `b`'s last attempt ended in, read by its `run` line or the stop after it: one a later attempt
-// followed is spent.
+// The [`STALE`] stop that open batch `b`'s last attempt ended in. A `run` line after it means that a later attempt followed, so the
+// stop is spent.
 fn stop_of(b: &Batch) -> Option<&Value> {
     let of = |x: &&Value| x["event"] == "run" || x["event"] == STALE;
     let last = b.lines.iter().rfind(of);
     last.filter(|x| x["event"] == STALE)
 }
 
-// Open batch `b`, stopped by `stop`, ended on `develop`'s tip `tip` past its snapshot (491 T05: read before).
+// Ends open batch `b`, stopped by `stop`, on `develop`'s tip `tip`, which is past its snapshot.
 fn resumed(l: &Lane, b: &Batch, stop: &Value, tip: &str) -> Result<bool, String> {
     let d = stop["frozen"].as_str().unwrap_or_default();
     let rows: Vec<String> = stop["rows"]

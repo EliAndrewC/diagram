@@ -27,4 +27,4 @@
 - `plan/32-t96-to-t95.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T91 to T91 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
+<!-- plan-archive: T91 to T45 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->

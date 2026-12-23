@@ -1,5 +1,5 @@
-// A change laid onto another writer's text (468 T139): the three-way merge where it is clean, the inserted lines beside their line
-// where it is not, and nothing where the change does more than insert or its place cannot be told.
+// A change laid onto another writer's text: the three-way merge where it is clean, the inserted lines beside their line where it is not,
+// and nothing where the change does more than insert or its place cannot be told.
 
 use l7r_gate_core::ci::fixtures::scratch;
 
@@ -11,7 +11,7 @@ fn a_clean_merge_is_the_merge_and_an_insertion_beside_the_other_writer_s_is_put_
     // apart: git merge-file's own answer
     let laid = lay(&dir, "a\nb\nc\nd\n", "a\nc\nd\n", "a\nc\nd\ne\n").unwrap();
     assert_eq!(laid.as_deref(), Some("a\nb\nc\nd\ne\n"));
-    // the session's box and the carry's, each before the GM's line: merge-file's conflict, laid by the insertion
+    // the session's box and the carry's, each before the last line: merge-file's conflict, laid by the insertion
     let base = "- [ ] T1\n- [ ] T8 session\n- [ ] GM review\n";
     let changed = "- [ ] T1\n- [ ] T8 session\n- [ ] T9 carry\n- [ ] GM review\n";
     let laid = lay(&dir, "- [ ] T1\n- [ ] GM review\n", base, changed).unwrap();
@@ -52,26 +52,25 @@ fn an_insertion_lays_only_beside_a_line_found_once_after_a_final_newline() {
 
 #[test]
 fn lines_the_other_text_already_inserted_at_the_place_are_not_inserted_twice() {
-    // lane-225 (470 T168) and lane-217 (470 T138): the session committed the carry's first box, then the carry laid both of its
-    // boxes onto that HEAD - merge-file's conflict, and the first box stood twice
+    // the session committed the carry's first box, then the carry laid both of its boxes onto that HEAD: merge-file conflicts, and the
+    // first box must not stand twice
     let base = "- [ ] T166\n      research: rendering\n- [ ] GM review\n";
     let head = "- [ ] T166\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] GM review\n";
     let changed = "- [ ] T166\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] GM review\n";
     let laid = lay(&scratch("lay-twice"), head, base, changed).unwrap();
     assert_eq!(laid.as_deref(), Some(changed));
-    // 468 T271 (lane-226's f295): the session committed the carry's SECOND box first; T166's `research` line before T169 in head is
-    // not T168's, so the lookback over a non-blank line kept T168 without its own `research` line; T168 is put whole before the
-    // GM's line, after the session's T169, as the other writer's box between is above
+    // the session committed the carry's second box first. The `research` line above T169 in head is T166's, not T168's, so it is not taken
+    // as laid: T168 is put whole, its own `research` line with it, before the last line and after the session's T169
     let head = "- [ ] T166\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] GM review\n";
     let laid = lay(&scratch("lay-twice"), head, base, changed).unwrap();
     let want = "- [ ] T166\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] GM review\n";
     assert_eq!(laid.as_deref(), Some(want));
-    // the plan's stubs at its end, each its blank line, heading, body and two blank lines, as plan.md held them
+    // the plan's stubs at its end, each its blank line, heading, body and two blank lines
     let head = "# P\n\n\n\n### T168 (why)\n- a\n\n\n";
     let changed = format!("{head}\n### T169 (why)\n- a\n\n\n");
     let laid = lay(&scratch("lay-twice"), head, "# P\n\n\n", &changed).unwrap();
     assert_eq!(laid, Some(changed));
-    // the other writer's own box between: only what is new is put, before the GM's line
+    // the other writer's own box between: only what is new is put, before the last line
     let laid = inserted(
         "- [ ] T1\n- [ ] T8 f1\n  r\n- [ ] S9\n  r\n- [ ] GM\n",
         "- [ ] T1\n- [ ] GM\n",

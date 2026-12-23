@@ -1,7 +1,6 @@
-// RED FIRST (461 T146): a hand-in resumed after its conflict was resolved committed on the base it had stopped on, though other work
-// had landed there meanwhile - 461 T101 (2026-11-28) was resolved on 3a02076f82 and handed in with `origin/main` three landings on,
-// and the lane's carry met its files again. A resume that ends verified reads the hand-in base again and, where it moved, applies
-// the work as resolved onto the base as it is now.
+// A hand-in resumed once its conflict is resolved, where other work has landed on its base meanwhile. Committed on the base it had
+// stopped on, it would leave the lane's carry to meet its files again. So a resume that ends verified reads the hand-in base again and,
+// where that moved, applies the work as resolved onto the base as it is now.
 
 use std::path::PathBuf;
 
@@ -15,8 +14,8 @@ use super::{
     SCRATCH,
 };
 
-// A hand-in on `origin/main` stopped on a conflict in rust/lib.rs, `main` then moved by a landing of `later`, and the conflict
-// resolved by hand (461 T146: T101 was resolved on 3a02076f82 and handed in there with origin/main three landings further on).
+// A hand-in on `origin/main` stopped on a conflict in rust/lib.rs, `main` then moved by a landing of `later`, and the conflict resolved
+// by hand.
 fn resolved_on_a_main_that_moved(tag: &str, later: &[(&str, &str)]) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     with_origin(&dir, &root);
@@ -104,7 +103,7 @@ fn a_resume_whose_fetch_fails_is_refused_and_still_resumes() {
 
 #[test]
 fn a_resume_under_the_clone_knob_follows_the_clone_s_head() {
-    // phase 1's base moves too: the rule is the hand-in base as it is now, whichever the knob names
+    // the clone's HEAD moves too: the base is the hand-in base as it is now, whichever the knob names
     let (_dir, root, tree) = pool("hand-in-moved-clone");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
@@ -135,7 +134,7 @@ fn a_resume_holding_nothing_the_base_lacks_is_not_re_applied() {
 
 #[test]
 fn a_tree_moved_off_its_recorded_base_is_still_refused_never_resumed() {
-    // the refusal's own case (step 5), a base file present: the tree's HEAD is not the base the stop left it on
+    // a base file is there, but the tree's HEAD is not the base the stop left it on
     let (_dir, root, tree) = pool("hand-in-off-base");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");

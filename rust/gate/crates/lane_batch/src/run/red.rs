@@ -1,9 +1,11 @@
-// THE CARRIED BATCH'S RED BEHIND THE SEAM (feature 491 T06; plan D1, D6): what a batch's run does with a red attempt, as [`super::seam`]'s
-// loop, in the order `flaky::red` and `run_batch` had inline, unchanged: the hooks-only red's re-run (461 T125), the fix-up's own red
-// (461 T156), the fix-up asked (461 T120); then, what is still red: told to a halving under way (461 T24), the changes it is placed
-// on ejected (461 T15), or a halving begun over its candidates (461 T78) or over every change that ran - but a red that names NO UNIT
-// (cargo's workspace load, a preflight) is never halved, nor halved further inside a halving (499 T48, as 499 T34 for the snapshot batch): a halving cannot find a fault no
-// change holds alone, and lane-628 ran 15 attempts over two hours halving one; the set is ONE repair, `sets.rs` filing it.
+// What a carried batch's run does with a red attempt, as a loop of [`super::seam`]. In order: a red in hook suites alone has them
+// run again, since they may pass by themselves; a red of the fix-up's own drops the fix-up; and what one pass can fix is asked of
+// the batch's fix-up. What is still red then is told to the halving under way, or the changes it is placed on are ejected, or a
+// halving begins over its candidates or over every change that ran.
+//
+// A red that names no unit, such as cargo failing to load the workspace, is never halved, nor halved further inside a halving. A
+// halving cannot find a fault that no change holds alone, and would spend a gate on every half. The set is filed as one repair for
+// each of its features instead (`sets.rs`).
 
 use std::path::Path;
 
@@ -11,8 +13,8 @@ use super::seam::{drive, Action};
 use super::{fixup, flaky, HandIn, Lane, Redden};
 use crate::attribute::Verdict;
 
-// THE DESCRIPTION the reader reads before the step: a halving under way, the batch's one fix-up spent, how many changes ran, and
-// whether the red names no unit (499 T48).
+// What is read before the step: whether a halving is under way, whether the batch's one fix-up is spent, how many changes ran, and
+// whether the red names no unit.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Desc {
     pub halving: bool,
@@ -32,11 +34,12 @@ pub enum Do {
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-    // the re-run green
+    // whether the suites passed when run again
     Flaky(bool),
-    // the fix-up's commit dropped for its own red
+    // whether the fix-up's commit was dropped for its own red
     Own(bool),
-    // the fix-up asked; the verdict as it then stands, and whether the red is one a halving reads green ([`fixup::held`])
+    // whether the fix-up was asked for, the verdict as it then stands, and whether a halving reads the red as green
+    // ([`fixup::held`])
     Fixup {
         owed: bool,
         verdict: Verdict,
@@ -47,23 +50,23 @@ pub enum Outcome {
 // How the step ends.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Fin {
-    // nothing more: the set runs again, or the run ends for its fix-up
+    // nothing more to do: the set runs again, or the run ends to wait for its fix-up
     Done,
-    // the halving under way told its set was green or red
+    // the halving under way is told that its set was green or red
     Record(bool),
-    // the changes, each with its units, ejected
+    // these changes are ejected, each with its units
     Eject(Vec<(usize, Vec<String>)>),
-    // a halving begun over `named`, `riders` riding; `how` the `attribute` line's word
+    // a halving begins over `named`, with `riders` riding; `how` is the `attribute` line's word
     Halve {
         named: Vec<usize>,
         riders: Vec<usize>,
         how: &'static str,
     },
-    // a red that names no unit: every change that ran filed as ONE repair, the batch ended (499 T48)
+    // a red that names no unit: every change that ran is filed, as one repair for each feature, and the batch ends
     Whole,
 }
 
-// THE DECIDER: the next call after `outs`, or the step's end.
+// The next call after `outs`, or the step's end.
 #[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
@@ -75,8 +78,8 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Flaky(true) | Outcome::Own(true) | Outcome::Fixup { owed: true, .. } => {
             Action::End(Fin::Done)
         }
-        // red only in one-pass reds placed on its changes, before the batch's fix-up: read green, its changes kept (461 T165 (d)) - but
-        // a red in no unit is one repair inside a halving too (499 T48): its halves would be red in no unit again, down to one change
+        // a set red only in one-pass reds placed on its changes reads green before the batch's fix-up, its changes kept. A red in
+        // no unit is filed whole inside a halving too: its halves would be red in no unit again, down to one change
         Outcome::Fixup { held, .. } if d.halving && !d.unnamed => {
             Action::End(Fin::Record(!d.spent && *held))
         }
@@ -84,8 +87,8 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     }
 }
 
-// What the record's verdict on the set `d` describes asks: the placed ones ejected, the candidates a red unit names halved with the
-// others riding (461 T78), a red in no unit one repair (499 T48), else every change that ran halved.
+// What the record's verdict asks of the set that `d` describes. Changes the red is placed on are ejected; candidates that a red
+// unit names are halved with the others riding; a red in no unit is filed whole; otherwise every change that ran is halved.
 fn placed(verdict: &Verdict, d: &Desc) -> Fin {
     let all = 0..d.changes;
     let (named, how) = match verdict {
@@ -98,12 +101,13 @@ fn placed(verdict: &Verdict, d: &Desc) -> Fin {
     Fin::Halve { named, riders, how }
 }
 
-// THE STEP: the red attempt `out` of batch `id` over `todo` in `tree`, a `halving` under way or not and `fix` the batch's fix-up: its
-// end, which the batch's run carries out (`sets.rs`), `out` narrowed where a re-run passed some of its suites.
+// Runs the step for the red attempt `out` of batch `id` over `todo` in `tree`, and gives its end, which the batch's run carries
+// out (`sets.rs`). `halving` says whether one is under way and `fix` is the batch's fix-up. `out` is narrowed where some of its
+// suites passed when run again.
 //
 // # Errors
 //
-// A call's own.
+// The error of the call that failed.
 pub fn red(
     l: &Lane,
     id: &str,

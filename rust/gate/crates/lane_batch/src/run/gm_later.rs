@@ -1,19 +1,19 @@
-// A BISECTION'S PREFIX REFUSED ON A GM QUESTION A LATER CHANGE OF THE BATCH SETTLED (feature 468 T118): the first pass's
-// gm-questions row (`cohort`'s `push.rs`, `gm-review owed-check`) refuses a push holding a question still owed escalation-check. A
-// prefix of a snapshot batch can hold the commit that filed a question without the later commit of the same chain that recorded its
-// KEEP or CUT - and the prefix's first pass runs the prefix's OWN build of the gate (`runner.rs`'s `TOOLS`: the batch's `make`s judge
-// it by its tree's build), so 468 T105's look at `develop` and `staging` (`gm_review.rs`'s `SETTLED_ON`) is not there whenever the
-// prefix predates T105 itself. WHY: lane-125's attempts 4 and 6 (2026-12-03 07:39Z, 07:45Z) ran the prefix ending 95fc7de4c1, whose
-// `specs/449-*/gm-review.jsonl` held the homestead question 449#8 owed (filed by e75d13f5f5); its KEEP (da69bb117f) lay later in the
-// snapshot and on the batch's candidate, T105 (93795bc5fc) in no change of the batch at all, the row named no change and the runner
-// stopped with main unmoved for 5 hours. Read here, by the runner's own build, against the candidate at the batch's ref: where every
-// question the prefix holds owed is settled there, the row is no red of the prefix, which is gated alone and never pushed, as a spec
-// row a later change fixed is (465 T16, [`super::spec_taken::fixed_later`]).
+// A bisection's prefix refused on a question for the GM that a later change of the batch settled. The first pass's `gm-questions`
+// row (`rust/gate/crates/cohort/src/push.rs`, which runs `gm-review owed-check`) refuses a push that holds a question still owed
+// its escalation-check. A prefix of a snapshot batch can hold the commit that filed a question without the later commit that
+// recorded its KEEP or CUT. The refusal is then no red of the prefix, which is gated alone and never pushed, just as with a spec
+// row that a later change fixed ([`super::spec_taken::fixed_later`]).
 //
-// A QUESTION IS MATCHED BY ITS KIND AND TEXT, NOT ITS ROW NUMBER (T118's task line): rows are appended, and two refs need not number a
-// question alike. Settled means what `gm_review.rs`'s `settled` means: its status no longer `owed`, or `reviewed` set. The features
-// read are those whose rows the prefix changed against `origin/main`, as the check reads its delta. A prefix holding no owed question
-// (the row is another cause), or one the candidate still holds owed, stops the runner as before.
+// The check itself looks for a settled row on `develop` and `staging` too (`SETTLED_ON` in
+// `rust/gate/crates/reviews/src/reviews/gm_review.rs`), but a prefix is judged by its own tree's build of the gate, which can be
+// older than that look. So the runner's own build reads it here, against the candidate at the batch's ref. Unread, the refusal
+// names no change, and the batch would stop on a question already settled.
+//
+// A question is matched by its kind and text, not its row number: rows are appended, and two refs need not number a question
+// alike. It is settled where its status is no longer `owed` or `reviewed` is set, as `settled` in `gm_review.rs` has it. The
+// features read are those whose rows the prefix changed against `origin/main`, as the check reads its delta. A prefix that holds
+// no owed question was refused for another cause; that one, and one whose question the candidate still owes, are left to the
+// caller as refusals.
 
 use std::path::Path;
 
@@ -21,10 +21,10 @@ use serde_json::Value;
 
 use super::git;
 
-// The gm-questions row's refusal text (`cohort`'s `push.rs`), as the unit's cut keeps it.
+// The gm-questions row's refusal text (`rust/gate/crates/cohort/src/push.rs`), as the red unit's shortened text keeps it.
 const ROW: &str = "a question for the GM in this push is still owed escalation-check";
 
-// The rows' file in a feature's spec directory (`gm_review.rs`'s `ROWS`).
+// The rows' file in a feature's spec directory, `ROWS` in `gm_review.rs`.
 const ROWS: &str = "gm-review.jsonl";
 
 // Whether `row` is the gm-questions row.
@@ -47,8 +47,8 @@ fn owed(r: &Value) -> bool {
     r["kind"] == "question" && r["status"] == "owed" && r.get("reviewed").is_none()
 }
 
-// THE READING (the module's doc): true where the prefix at `tree`'s HEAD holds a question owed in a feature whose rows it changed
-// against `origin/main`, and every such question is held settled by the candidate at `at`.
+// True where the prefix at `tree`'s HEAD holds an owed question in a feature whose rows it changed against `origin/main`, and the
+// candidate at `at` holds every such question settled.
 #[must_use]
 pub fn settled_later(tree: &Path, at: &str) -> bool {
     let base = git(tree, &["merge-base", "HEAD", "origin/main"]).1;
@@ -61,7 +61,7 @@ pub fn settled_later(tree: &Path, at: &str) -> bool {
     every(&read)
 }
 
-// Whether `later`'s rows hold settled every question `here`'s rows hold owed, matched by kind and text; none where `here` owes none.
+// Whether `later`'s rows settle every question that `here`'s rows owe, matched by kind and text; none where `here` owes none.
 fn settles(here: &[Value], later: &[Value]) -> Option<bool> {
     let settled = |q: &&Value| {
         let same = |l: &&Value| l["kind"] == q["kind"] && l["question"] == q["question"];
@@ -71,7 +71,7 @@ fn settles(here: &[Value], later: &[Value]) -> Option<bool> {
     (!owing.is_empty()).then(|| owing.iter().all(settled))
 }
 
-// Whether some feature's rows owed a question (`read`, each feature's [`settles`]) and every one that did is settled.
+// Whether some feature's rows owed a question (`read` holds each feature's [`settles`]) and every one that did is settled.
 fn every(read: &[Option<bool>]) -> bool {
     let owing: Vec<bool> = read.iter().flatten().copied().collect();
     !owing.is_empty() && owing.iter().all(|s| *s)

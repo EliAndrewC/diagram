@@ -1,7 +1,6 @@
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY
 //
-// The claims round the landing waits for after its gate (405 T50, D23), what waiting cannot cure (feature 426 D1, feature 440 T01), and
-// the gate's own lint, committed while it waited (the GM 2026-10-24), left with ruff (feature 449 T158; its step deleted by T247).
+// The claims round the landing waits for after its gate, and what waiting cannot cure.
 
 use std::path::Path;
 
@@ -18,8 +17,8 @@ const CURE_OPENINGS: [&str; 3] = [
     "claims-gate.sh refuses on a claim whose unit was deleted unported",
 ];
 
-// Where a claims refusal met in the preflight goes: `(false, its cure)` - a stop - when no wait can cure it ([`claims_cure`]), else
-// `(true, what it said)`, deferred: the round beside the gate may still answer it (feature 440 T01).
+// Where a claims refusal met in the first pass goes: `(false, its cure)`, a stop, when no wait can cure it ([`claims_cure`]),
+// else `(true, what it said)`, deferred, since the round beside the gate may still answer it.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
 pub(super) fn claims_route(out: &str, said: &str, in_flight: &[String]) -> (bool, String) {
@@ -31,10 +30,10 @@ pub(super) fn claims_route(out: &str, said: &str, in_flight: &[String]) -> (bool
     }
 }
 
-// Why a claims refusal cannot end by waiting, with the cure - or "" when a check in flight may still answer it (feature 426 D1). An
-// INTRODUCED finding is never cured by waiting: it needs an edit, or a round arbiter's accept, which the next `make land` reads. An OWED
-// claim waits only while a claims check is in flight (`claims_flight.live`): with none, nothing is coming. Inferring "in flight" from
-// "owed" waited the whole claims wait twice on feature 417 T50's landing.
+// Why a claims refusal cannot end by waiting, with the cure - or "" when a check in flight may still answer it. An introduced
+// finding is never cured by waiting: it needs an edit, or a round arbiter's accept, which the next `make land` reads. An owed
+// claim waits only while a claims check is in flight: with none, nothing is coming, and the landing would wait out its whole
+// bound for it.
 pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
     let lines: Vec<&str> = splitlines(out)
         .into_iter()
@@ -51,7 +50,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
         .copied()
         .filter(|l| l.contains("owed ("))
         .collect();
-    // a claim on a deleted `.py` unit no port carried (feature 449 T166, Q10): only the port map and a rekey cure it, never a check
+    // a claim on a deleted `.py` unit no port carried: only the port map and a rekey cure it, never a check
     let unported: Vec<&str> = lines
         .iter()
         .copied()
@@ -87,8 +86,8 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
     String::new()
 }
 
-// The landing's stop on the claims round: "refused at once" for a refusal no wait can end ([`claims_cure`]), "did not finish" only for
-// the wait run out - feature 427 T12's landing printed the second for the first, and read as a 20-minute wait.
+// The landing's stop on the claims round: that waiting cannot cure it for a refusal no wait can end ([`claims_cure`]), "did not
+// finish" only for the wait run out, so an immediate stop does not read as a wait of 20 minutes.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure
 pub(super) fn claims_stop_line(why: &str) -> String {
     if CURE_OPENINGS.iter().any(|o| why.starts_with(o)) {
@@ -105,13 +104,13 @@ pub(super) fn claims_stop_line(why: &str) -> String {
 }
 
 impl Land {
-    // The claims checks in flight (`claims_flight.live`), in process (`ask:449-T83-scope`).
+    // The claims checks in flight, in process.
     pub fn in_flight(&self) -> Result<Vec<String>, String> {
         self.inproc.in_flight(&self.root)
     }
 
-    // The claims gate passing and the tree clean - the claims round recorded and committed beside the gate - or the refusal that still
-    // stands: at once when nothing waiting could cure it ([`claims_cure`], feature 426 D1), else past the wait's bound (405 T50, D23).
+    // '' once the claims gate passes and the tree is clean - the claims round recorded and committed beside the gate - else the
+    // refusal that still stands: at once when no wait could cure it ([`claims_cure`]), otherwise past the wait's bound.
     // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
     // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once
     pub(super) fn wait_for_claims(
@@ -131,15 +130,15 @@ impl Land {
                 && (out.contains("carry:") || out.contains("known:"))
                 && !["owed (", "introduced:"].iter().any(|w| out.contains(w))
             {
-                // a carry is filed, not waited on (405 T77: batch 5's wait needed `make claims-carry` by hand), in each feature landed
+                // a carry is filed, not waited on, in each feature landed
                 for d in dirs {
                     self.file_carries(d)?;
                 }
-                self.file_known()?; // ...and a known drift recorded, not ruled on (feature 430 T06)
+                self.file_known()?; // ...and a known drift recorded, not ruled on
                 (rc, out) = self.run(&[&gate], &env)?;
             }
-            // an escape's record is written to the run records' store, outside the tree, so nothing of the landing's own is
-            // committed here (462 T595; feature 408 committed them)
+            // an escape's record is written to the run records' store, outside the tree, so nothing of the landing's own makes it
+            // dirty
             let dirty = self.dirty()?;
             if rc == 0 && dirty.is_empty() {
                 return Ok(String::new());

@@ -1,6 +1,5 @@
 // `make claims-checked`: an impl-drift reply recorded into the claims index at the fingerprints its bundle read, its listed notes
-// kept in the feature whose claims the round checks - F=, else the one the bundle's MANIFEST names (477 T36, T43). Split out of
-// `commands.rs` at the 1,000-line bar (477 T43).
+// kept in the feature whose claims the round checks - F=, else the one the bundle's MANIFEST names.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -14,7 +13,7 @@ use super::{load_units, save_recorded, Out};
 use crate::record::args::Parsed;
 use crate::record::repo::Fail;
 
-// The MANIFEST's line naming the feature its round is for (477 T43), after the line naming the check it owes.
+// The MANIFEST's line naming the feature its round is for, after the line naming the check it owes.
 pub(super) const FEATURE_TAG: &str = "feature: ";
 pub(super) const OWED_LINE: &str = "owed-checks: impl-drift\n";
 
@@ -26,7 +25,7 @@ pub(super) fn dir_name(d: &Path) -> String {
         .into_owned()
 }
 
-// The feature the bundle's MANIFEST names (477 T43), where it names one a directory still holds.
+// The feature the bundle's MANIFEST names, where it names one a directory still holds.
 fn manifest_feature(bundle_dir: &Path, root: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(bundle_dir.join("MANIFEST.md")).unwrap_or_default();
     let line = text.lines().find_map(|l| l.strip_prefix(FEATURE_TAG))?;
@@ -41,8 +40,8 @@ pub(super) fn record_cmd(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
-    // the feature whose claims the round checks (477 T36): its notes kept there, never in whatever feature the tree points at - F=,
-    // else the one the bundle's MANIFEST names (477 T43); a reply with a note to keep refused where neither names one
+    // the feature whose claims the round checks: its notes are kept there, never in whatever feature the tree points at - F=,
+    // else the one the bundle's MANIFEST names; a reply with a note to keep is refused where neither names one
     let named = p.text("--feature", "");
     let bundle_dir = PathBuf::from(p.text("--bundle", ""));
     let home = if named.is_empty() {
@@ -85,7 +84,7 @@ pub(super) fn record_cmd(
         o.warn(&format!("claims-checked: refused - no feature named for the reply's listed notes: F= is empty and {} names none (a bundle made with no F= - `make claims-bundle F=` names it - or before 477 T43); run it again with F=<the feature whose claims the round checks>; nothing recorded", bundle_dir.join("MANIFEST.md").display()));
         return Ok(2);
     }
-    // a finding that says the pages are silent waits for the record's nearest pages (feature 451 T218)
+    // a finding that says the pages are silent waits for the record's nearest pages
     let (reply, held) = super::super::silent::hold(
         &super::super::reply::unelide(&reply, &stems),
         &units,

@@ -1,7 +1,7 @@
-// A SCRATCH TREE GOES WITH ITS BUILD DIRECTORY (494 T70): a filing, a regeneration or a landing's filing works in a tree it makes
-// under a git directory (`l7r-file-staged-<pid>`, `l7r-rows-filed`) and removes at its end. The launcher compiles no `l7r-gate` or
-// `l7r-rust` there (`scripts/gates/l7r-gate.sh`), but what else a command builds in it - an engine, a check - goes to the machine's
-// build cache under the tree's name, where no later command reads it. WHY: on 2026-12-19 a filing's merge driver left 2 GB there.
+// A scratch tree goes with its build directory. A filing, a regeneration or a landing's filing works in a tree it makes under a git
+// directory (`l7r-file-staged-<pid>`, `l7r-rows-filed`) and removes at its end. The launcher compiles no `l7r-gate` or `l7r-rust` there
+// (`scripts/gates/l7r-gate.sh`), but anything else a command builds in it goes to the machine's build cache under the tree's name,
+// where no later command reads it and it can hold gigabytes.
 
 use std::path::Path;
 

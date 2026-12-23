@@ -1,15 +1,13 @@
-// A FIX-UP WHOSE BATCH THE LANE ENDED, CLOSED (feature 468 T62; lane-78's r124, 2026-12-02). The lane ended lane-78 as superseded
-// at 04:17:07Z while its fix-up r124 was still being built; the builder handed it in at 04:27:08Z (02c17b77dc, kept under the done
-// refs `refs/l7r/done/463-T115` and `468-T55` for a carry, `hand_in/fixup/ended.rs`), and 463 T125's builder carried it onto
-// `staging` from its pool tree as d843609b5f, which landed and was ticked (18013cc957). The done refs stayed: a carry run outside
-// the clone keeps a done ref for the clone's own carry (`carry.rs`'s `spent`, 451 T404), which never comes for a fix-up whose batch
-// is gone - so the tasks read as waiting on a carry for good, and `make repair-moot` refused the entry as "a batch's fix-up" though
-// its batch had ended.
+// A fix-up whose batch the lane ended, closed. The lane can end a batch while its fix-up is still being built, and the fix-up is then
+// handed in for a batch that is gone. A carry run outside the clone keeps a done ref for the clone's own carry (`spent` in
+// `rust/gate/crates/land_carry/src/carry.rs`), which never comes for such a fix-up: its tasks would read as waiting on a carry for
+// good, and `make repair-moot` would refuse the entry as a batch's fix-up.
 //
-// So a fix-up's commit is CLOSED where its batch has ended - a `landed` or `stop` line for it in the lane's log
-// (`lane_log::state_of`, the one mapping): its done refs PARKED by T58's [`super::folded::park`] at `refs/l7r/fixup-ended/<batch>` - off
-// the refs a carry spends, the commit still kept. Two callers: the carry of such a commit from any tree (`carry.rs`), and
-// `make repair-moot` of such an entry (the lane's `moot.rs`, which cannot be read from here: the lane builds on this crate).
+// So a fix-up's commit is closed where its batch has ended, by a `landed` or `stop` line for it in the lane's log
+// (`lane_log::state_of`, the one mapping): its done refs are parked at `refs/l7r/fixup-ended/<batch>` (`park` in
+// `rust/gate/crates/land_carry/src/folded.rs`), off the refs a carry spends, the commit still kept. Two callers ask it: the carry of
+// such a commit, from any tree, and `make repair-moot` of such an entry (`rust/gate/crates/lane_dispatch/src/moot.rs`, a crate that
+// builds on this one).
 
 use std::path::Path;
 

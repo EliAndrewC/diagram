@@ -1,9 +1,12 @@
-// THE CHANGE THAT LAST WROTE A FAILING LINE'S FILE IS THE ONE BLAMED (494 T74): a first-pass row naming a failing line in a file
-// several changes of a set hold is read against the one whose commit wrote the file last, the file taken out of the others' - and
-// out of every change's where a commit of `develop` that is none of the set's wrote it last, the session's filing over a change's
-// own file, so the row names no change and the batch ends on it (`unowned`). Each was ejected before, the writer and the rest
-// alike. A last writer that is neither - a change picked anew on a candidate formed again, the batch's fix-up - is not known for
-// one of the set, so the last of the changes holding the file stands for it, their order the chain's.
+// Which change is blamed for a failing line. Where a first-pass row names a failing line in a file that several changes of a set
+// hold, the one whose commit wrote the file last is blamed, and the file is taken out of the others'; otherwise the writer and the
+// rest would all be ejected alike.
+//
+// Where a commit of `develop` that is none of the set's wrote the file last, such as a filing of the session over a change's own
+// file, the file is taken out of every change's. The row then names no change, and is answered as such a row is (`unowned.rs`).
+//
+// A last writer that is neither - a change picked anew on a candidate formed again, or the batch's fix-up - cannot be matched to a
+// change of the set. The last change in the chain's order that holds the file then stands for it.
 
 use std::path::Path;
 
@@ -15,7 +18,7 @@ use crate::attribute::{Change, Red};
 // The commit that last wrote a file, and whether `develop` holds it.
 type Writer = (String, bool);
 
-// `changes`, of the commits `shas` in the chain's order, as the rows of `reds` are read against them in `tree` (the module's doc).
+// `changes`, whose commits are `shas` in the chain's order, as the rows of `reds` are to be read against them in `tree`.
 #[must_use]
 pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) -> Vec<Change> {
     by_writer(reds, changes, shas, &|file| {
@@ -32,7 +35,7 @@ pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) ->
     })
 }
 
-// [`narrowed`], each file's last writer read by `writer`.
+// [`narrowed`], with each file's last writer read by `writer`.
 fn by_writer(
     reds: &[Red],
     changes: &[Change],

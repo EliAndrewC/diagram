@@ -1,5 +1,5 @@
-// An attempt its runner left, adopted from the log and the attempt's file alone (491 T07, plan D4): no `git` and no gate. The tree
-// found and its lock read are the kept end-to-end test's (`run::tests::stream::e2e`).
+// An attempt its runner left, adopted from the log and the attempt's file alone: no repository and no gate. How the tree is found
+// and its lock read is tested end to end in `rust/gate/crates/lane_snapshot/src/run/tests/stream/e2e.rs`.
 
 use l7r_base::tempdir::TempDir;
 
@@ -23,7 +23,7 @@ fn an_attempt_s_code_is_its_own_end_s_and_none_while_a_gate_still_holds_the_tree
     assert_eq!(code(running, false), Some(-1));
 }
 
-// Batch lane-9's attempt left by a dead runner, its file at `name` holding `text`: the batch and its early line.
+// Batch `lane-9`'s attempt, left by a dead runner, its file at `name` holding `text`: the batch and its early line.
 fn left(l: &Lane, name: &str, text: &str) -> (Batch, Value) {
     let at = l.common.join(name);
     std::fs::write(&at, text).unwrap();

@@ -1,7 +1,7 @@
-// RED FIRST (464 T03): a staged setting's integrate repair handed in - a taking's conflict as a MERGE commit onto `staging` (parents
-// its tip and the entry's tip of main), a red merge's and a revert's repair as one plain commit there, a lost swap carried onto the
-// tip that stands (cleanly, or stopped for the builder and resumed), no done ref and no `handed_in` kept, a revert's hand-in not
-// refused for the failing change's uncarried done ref - and each way it refuses with nothing done.
+// An integrate repair handed in at `staged`. A taking's conflict becomes a merge commit onto `staging` (its parents `staging`'s tip and
+// the entry's tip of main); a red merge's and a revert's repair become one plain commit there. A lost swap is carried onto the tip that
+// stands, cleanly, or stopped for the builder and resumed. No done ref and no `handed_in` are kept, and a revert's hand-in is not
+// refused for the failing change's uncarried done ref. Each way it refuses leaves nothing done.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -222,8 +222,8 @@ fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
-// 465 T03 (lane-48's f83): a red alone batch's repair - develop's own commits gated red, no hand-in among them - is held under
-// `main` and handed in as a red merge's is: one plain commit on `staging`'s tip, the entry answered.
+// The repair of a batch that was red alone, `develop`'s own commits with no hand-in among them, is held under `main` and handed in as a
+// red merge's is: one plain commit on `staging`'s tip, the entry answered.
 #[test]
 fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-alone", false);
@@ -248,9 +248,8 @@ fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
-// 468 T54 (r121, 2026-12-02): a taskless fix repair - its ejected change a session's hand carry, no task named - is held under
-// `main` as a red merge's is (the queue's reader) and handed in the same way: the change and its fix one plain commit on `staging`'s
-// tip, the entry answered.
+// A fix repair with no task, its ejected change a session's hand carry, is held under `main` as a red merge's is (by the queue's
+// reader) and handed in the same way: the change and its fix one plain commit on `staging`'s tip, the entry answered.
 #[test]
 fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-taskless", false);
@@ -369,7 +368,7 @@ fn a_lost_swap_carries_the_merge_onto_the_tip_that_stands() {
         "fn s() {}\nfn m() {}"
     );
     answered(&root, "r1");
-    // 462 T610: an integrate repair's steps are lined, the lost swap's carry its own line
+    // an integrate repair's steps each write a line, the lost swap's carry its own
     assert_eq!(
         steps(&root),
         named(&[
@@ -449,8 +448,8 @@ fn past_the_bound_on_lost_swaps_the_work_is_left_uncommitted_on_its_head() {
     has(&git(&tree, &["status", "--porcelain"]), "rust/fix.rs");
 }
 
-// 490 T69: an integrate repair whose one task is another feature's (`T=9002:T02 F=9001`) keeps its lost swap's commit under that
-// task's own feature. Red before: `git update-ref refs/l7r/hand-in/9001-9002:T02` failed, a name git refuses.
+// An integrate repair whose one task is another feature's (`T=9002:T02 F=9001`) keeps its lost swap's commit under that task's own
+// feature: under the repair's feature the ref would hold a `:`, a name git refuses.
 #[test]
 fn a_lost_swap_of_another_feature_s_task_is_kept_under_its_own_feature() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-spanning", false);
@@ -513,9 +512,9 @@ fn an_integrate_hand_in_refuses_with_nothing_done() {
     assert!(held(&root));
 }
 
-// A lost swap whose carry cannot be made (464 T15): `staging` moved meanwhile in the seam, and `broken` - run there too, on the tree
-// and the root - makes the carry onto the tip that stands refuse after its clean checkout. The reply names the carry's why, and the
-// work is back uncommitted on the HEAD it stood on, the commit kept at the scratch ref, the tree held.
+// A lost swap whose carry cannot be made: `staging` is moved in the seam, and `broken`, run there too on the tree and the root, makes
+// the carry onto the tip that stands refuse after its clean checkout. The reply names the carry's reason, and the work is back
+// uncommitted on the HEAD it stood on, the commit kept at the scratch ref, the tree held.
 fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (Reply, String) {
     let staging = tip(root);
     let once = Rc::new(Cell::new(false));
@@ -622,9 +621,9 @@ fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
     assert_eq!(of(not), Carry::Back("a; b".to_owned()));
 }
 
-// 468 T249 (r266, 2026-12-05): a tree handed out before 468 T247 stood on its lane-made base - develop's tip with main merged in,
-// kept at `refs/l7r/base/<feature>-<tasks>` or recorded as the registry's `base` - which `staging`'s chain never held. Its HEAD is
-// the handout's, not a commit made by hand: a world whose tree stands on such a base, `staging` holding a line the base lacks.
+// A tree handed out on a base the lane made: `develop`'s tip with main merged in, kept at `refs/l7r/base/<feature>-<tasks>` or recorded
+// as the registry's `base`, which `staging`'s chain never held. Its HEAD is the handout's, not a commit made by hand. `staging` here
+// holds a line that the base lacks.
 fn based_world(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
     let (dir, root, tree, staging, _main) = main_world(tag, false);
     let first = git(&root, &["rev-parse", &format!("{staging}^")]);
@@ -700,9 +699,9 @@ fn a_tree_on_its_recorded_base_whose_carry_stops_is_left_for_the_builder() {
     answered(&root, "r1");
 }
 
-// 468 T259 (tier finding f290): a taking's conflict's tree on its lane-made base - develop's tip with main merged in - whose entry
-// names that tip of main. The work is carried onto `staging`'s tip by MERGING, so the commit that names main its second parent holds
-// main's changes; a plain carry brought the builder's diff alone and recorded main merged with none of it.
+// A taking's conflict whose tree stands on a base the lane made, `develop`'s tip with main merged in, and whose entry names that tip of
+// main. The work is carried onto `staging`'s tip by a merge, so that the commit naming main its second parent holds main's changes. A
+// plain carry would bring the builder's diff alone and record main as merged with none of it.
 #[test]
 fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
     let (_dir, root, tree, staging, main) = main_world("integrate-based-main", true);
@@ -758,8 +757,8 @@ fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
     answered(&root, "r1");
 }
 
-// 477 T587: an eject whose stacked revert reached past its change's files files a fix on top - nothing reverted, its handout at
-// staging's tip keeping nothing - handed in as ONE plain commit there, as a red merge's repair is.
+// An eject whose stacked revert would reach past its change's files files a fix on top instead: nothing is reverted, and its handout at
+// `staging`'s tip keeps nothing. It is handed in as one plain commit there, as a red merge's repair is.
 #[test]
 fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree) = pool("integrate-on-top");
@@ -792,8 +791,8 @@ fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
     assert!(repairs::open(&root.join(".git")).is_empty());
 }
 
-// 494 T53: `staging`'s lock held past the wait puts the repair's work back uncommitted on the HEAD it stood on, so the next run
-// commits it. Red before: HEAD stood on the new commit, refused as one made by hand.
+// `staging`'s lock held past the wait puts the repair's work back uncommitted on the HEAD it stood on, so that the next run commits it.
+// Left on the new commit, HEAD would be refused as a commit made by hand.
 #[test]
 fn a_swap_git_refuses_on_a_held_lock_leaves_the_repair_for_the_next_run() {
     let (_dir, root, tree, staging, main) = main_world("integrate-lock", true);
@@ -815,8 +814,8 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_repair_for_the_next_run() {
     answered(&root, "r1");
 }
 
-// 501 T42: a repair carried off its base onto a tip that altered what its code names is compiled there - refused while it does not
-// build, asked again on the next run, which stands on that tip already, and committed once it does.
+// A repair carried off its base onto a tip that altered what its code names is compiled there: refused while it does not build, asked
+// again on the next run, which stands on that tip already, and committed once it does.
 #[test]
 fn a_carried_repair_that_would_not_compile_on_the_tip_is_refused_until_it_does() {
     let (_dir, root, tree, _staging, _main) = main_world("integrate-crossed", false);
@@ -858,7 +857,7 @@ fn a_carried_repair_that_would_not_compile_on_the_tip_is_refused_until_it_does()
     answered(&root, "r1");
 }
 
-// 483 T19: would catch a repair that changes a refusal handed in with its decision's files untouched and nothing said.
+// Would catch a repair that changes a refusal handed in with its decision's files untouched and nothing said.
 #[test]
 fn a_repair_that_changes_a_refusal_answers_for_its_decision() {
     let code = format!(

@@ -1,4 +1,4 @@
-// A fix-up whose batch the lane ended (468 T62): read from the repairs, the lane's log and the pool's log.
+// A fix-up whose batch the lane ended: read from the repairs, the lane's log and the pool's log.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
 use serde_json::{json, Value};

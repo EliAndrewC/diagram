@@ -1,5 +1,5 @@
-// The reply after the fix-up's commit on a bare directory (491 T07, plan D4): what is owed again, what is refused, and the batch
-// read again after. The two commits made one are the kept end-to-end test's (`run::tests::stream::e2e`).
+// The reply after the fix-up's commit on a bare directory: what is owed again, what is refused, and the batch read again after. The
+// two commits made one are tested end to end (`lane_snapshot/src/run/tests/stream/e2e.rs`).
 
 use l7r_base::tempdir::TempDir;
 
@@ -8,7 +8,8 @@ use super::*;
 
 const REF: &str = "refs/l7r/batch/lane-9";
 
-// Batch lane-9 awaiting its fix-up, the review its own line's, which is recorded red in f1 where `red`.
+// Batch lane-9 awaiting its fix-up. Its one `owed` line asks for the tier review, whose reply is recorded red with finding f1 where
+// `red`.
 fn batch(l: &Lane, red: bool) -> Batch {
     if red {
         let finding = json!({"event": "finding", "batch": "lane-9", "id": "f1", "class": "scope", "commit": "1111111111", "text": "t"});
@@ -98,7 +99,7 @@ fn a_second_commit_that_cannot_be_made_one_with_the_first_is_refused_and_the_bat
     assert!(done.get(AGAIN).is_none());
 }
 
-// lane-77's tier review finding f125: a log that reads as nothing (a byte no UTF-8 holds) gives no batch, so the caller stops.
+// A log that reads as nothing (a byte no UTF-8 holds) gives no batch, so the caller stops.
 #[test]
 fn a_batch_settle_wrote_of_is_read_again_and_is_none_where_the_log_reads_as_nothing() {
     let t = TempDir::new("lane-late-after");

@@ -195,6 +195,15 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
     );
     proc(&env.proc, (141, "rustc", 140), &["rustc"], 1, false);
     assert_eq!(origin(&env, 141), "guard-rebuild");
+    // an area's own program, its `comm` cut at 15 characters (501 T45)
+    for (pid, comm, verb, want) in [
+        (150, "l7r-gate-lane", "lane", "lane:land"),
+        (152, "l7r-gate-measur", "measure", "gate:measure"),
+    ] {
+        proc(&env.proc, (pid, comm, 1), &[comm, verb], 1, false);
+        proc(&env.proc, (pid + 1, "rustc", pid), &["rustc"], 1, false);
+        assert_eq!(origin(&env, pid + 1), want);
+    }
     let words = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     assert_eq!(
         tree_profile(&words(&["--out-dir", OUT])),

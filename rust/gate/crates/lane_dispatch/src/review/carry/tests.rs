@@ -1,7 +1,7 @@
-// The carry's own pieces, tested beside it (477 T343: `review/tests.rs` at the 1,000-line bar).
+// The carry's own pieces, tested beside it.
 
-// 477 T343 (its plan review): a carried finding is filed with a kind tag - a local fix in the domain of the change it names, else
-// the tooling's - so it counts under a kind once it lands; a title already tagged is kept as it is.
+// A carried finding is filed with a kind tag, a local fix in the domain of the change it names, else the tooling's, so it counts under
+// a kind once it lands; a title already tagged is kept as it is.
 #[test]
 fn a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change() {
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-kinded");

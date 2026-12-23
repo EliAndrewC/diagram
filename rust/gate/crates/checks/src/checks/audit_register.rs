@@ -1,24 +1,22 @@
 // PROCESS: `MECHANISM_ARRIVES_WITH_AUDIT`
 //
-// The audit register (feature 451 T259; `specs/449-rust-codebase/port-talk-agenda.md` item 13, the GM 2026-11-25: "when we make this
-// kind of optimization, then we should be documenting the logic behind it, the measurements that we took, and then also crucially
-// what we would look at that would falsify the notion that this is a good idea"). One Markdown file per entry under `docs/process/audits/`,
-// its fields a front matter of `key: value` lines between `---` lines, its reasoning the prose below - Markdown because an entry is
-// mostly prose the GM reads, and a `key: value` front matter needs no parser the crate does not already have (JSON would hold the
-// reasoning as escaped strings). An entry is of one of two kinds (`kind:`): `adopted`, a mechanism in force, or `declined`, an option weighed
-// and not built - its `measurement` what declined it and its `falsifier` what would reopen it (the GM 2026-11-25: "We should also make
-// sure our processes record decisions about what NOT to implement for future reference in the same way we record decisions about the
-// processes and tooling we DO implement."). `l7r-gate check audit-register`:
+// The audit register: a mechanism that costs a session time or tokens is recorded with the reason for it, the measurement behind it and
+// what would show that it is a bad idea, so that it can be judged again later. There is one Markdown file per entry under
+// `docs/process/audits/`, its fields a front matter of `key: value` lines between `---` lines and its reasoning the prose below. It is
+// Markdown because an entry is mostly prose, which JSON would hold as escaped strings. An entry is of one of two kinds (`kind:`):
+// `adopted`, a mechanism in force, or `declined`, an option weighed and not built, so that the reasons against it can be looked up; a
+// declined entry's `measurement` is what spoke against it and its `falsifier` what would reopen it.
 //
-// - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
-//   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
-//   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
-//   and each measurement it saves under `docs/records/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
-//   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
-// - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
-//   that measures whether it fires on correct work;
-// - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier
-//   and last audit;
+// `l7r-gate check audit-register`:
+//
+// - `--delta ROOT` (`make static` and the push): every entry is well formed, each mechanism the delta adds (`detect.rs` says what counts as
+//   one) is named by an entry's `covers:` line, and each measurement it saves under `docs/records/measurements/` is named by a process
+//   decision or an audit entry (`measured.rs`). Otherwise the delta is refused, with the entry to write. `AUDIT_ENTRY_OK="<reason>"` passes
+//   it, recorded in the guard log;
+// - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or taken as empty): a
+//   replay that measures whether the check fires on correct work;
+// - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier and
+//   last audit, then the mechanisms in force that no entry names;
 // - `--selftest`.
 
 use std::fmt::Write as _;
@@ -36,7 +34,7 @@ use detect::{Head, Item};
 pub(super) const USAGE_LOG_TOOL: &str = "check-audit-register";
 // The register's directory.
 const DIR: &str = "docs/process/audits";
-// git's empty tree: the base `make audits` reads the whole tree's mechanisms against, for the backfill.
+// git's empty tree: `make audits` compares the whole tree with it, to list every mechanism that no entry names yet.
 const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 // The escape, whose value is its reason.
 const ESCAPE: &str = "AUDIT_ENTRY_OK";
@@ -112,7 +110,7 @@ fn days(date: &str) -> Option<i64> {
     if date.len() != 10 || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
         return None;
     }
-    // Howard Hinnant's days_from_civil
+    // Howard Hinnant's `days_from_civil`
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
     let year_of_era = y - era * 400;
@@ -217,9 +215,9 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
         .collect()
 }
 
-// The refusal: each malformed entry, the entry to write (for a measurement too, whose line names the skeleton: 494 T50), and each item with no entry LAST, with the file adding it (464 T146: the
-// landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
-// path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
+// The refusal: each malformed entry, then the entry to write (for a measurement too, whose lines point at this skeleton), then each item
+// with no entry, with the file adding it, and each measurement. The items come after the skeleton because the landing's first pass shows
+// only a long refusal's first three lines and its last, and the lane finds the change to blame by a path named there.
 fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     let mut err = String::new();
     for line in bad {
@@ -341,8 +339,7 @@ fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usiz
     }
 }
 
-// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`,
-// 461 T37).
+// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`).
 fn base(root: &Path) -> String {
     let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim();

@@ -1,4 +1,4 @@
-// The hooks-only red's re-run over a lane with no repository (491 T08, plan D4; 461 T125): `make hooks-test` is a `sh` that says what the
+// The second run of a red in the hook suites alone, over a lane with no repository: `make hooks-test` is a `sh` that says what the
 // suites would, the tree's content a word. No git, no `make`.
 
 use super::super::bare::{bare, hand_in, hand_ins, Bare, ID};
@@ -6,8 +6,7 @@ use super::super::fixup::tests::{changes as files, redden, reds, strings};
 use super::*;
 use crate::attribute::Verdict;
 
-// Batch 461-10 attempt 2's red (`l7r-lane/attempts/461-10-2.log`, 2026-11-28), cut, its colors kept: one suite, its whole log kept,
-// and the gate's line naming `hooks-test` alone.
+// A real red attempt's output, cut, its colors kept: one suite, its whole log kept, and the gate's line naming `hooks-test` alone.
 const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
 
 // A shard of another suite red beside it.
@@ -73,7 +72,7 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_set_runs_again()
     );
     let kept = std::fs::read_to_string(rerun).unwrap();
     assert_eq!(kept, "hooks-test: 1 guard suites green\n");
-    // the batch's owed line counts the suites filed flaky (461 T127)
+    // the batch's owed line counts the suites filed flaky
     let said = log::flaky_said(&b.lines());
     let flaky = "1 suite(s) flaky, green alone: l7r-guard.sh";
     assert!(said.contains(flaky), "{said}");
@@ -105,8 +104,8 @@ fn a_rerun_red_in_every_suite_again_or_naming_none_leaves_the_red_as_it_was() {
     assert!(b.lines().is_empty());
 }
 
-// The shard that passed alone is filed, the red narrowed to the other suite's change; of a set of two features the first's spec is
-// the re-run's (461 T101).
+// The shard that passed alone is filed, the red narrowed to the other suite's change; of a set of two features the second run is
+// given the first's spec.
 #[test]
 fn a_shard_green_alone_beside_a_suite_red_again_is_filed_and_the_red_narrowed_to_the_other_s_change(
 ) {
@@ -176,8 +175,8 @@ fn a_red_outside_the_suites_is_left_as_it_is() {
     );
 }
 
-// The wrapper's own call (491 T19): the re-run is `make hooks-test` in the lane's tree under the set's environment, the command
-// asked of [`rerun`] and none run; what it prints is read by [`alone_on`]'s tests above.
+// The wrapper's own call: the second run is `make hooks-test` in the lane's tree under the set's environment. The command is asked
+// of [`rerun`] and none run; what it prints is read by [`alone_on`]'s tests above.
 #[test]
 fn the_tree_s_own_make_is_run_again_under_the_set_s_environment() {
     let tree = Path::new("/lane/tree");

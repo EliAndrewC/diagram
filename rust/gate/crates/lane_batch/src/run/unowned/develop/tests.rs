@@ -1,4 +1,4 @@
-// The wait on `develop` on a bare directory's log, the re-check's answer given (491 T05, plan D1, D4; 477 T151).
+// The wait on `develop` on a bare directory's log, the answer of the re-check given.
 
 use std::path::PathBuf;
 
@@ -44,7 +44,7 @@ fn owed(l: &Lane) -> Vec<String> {
     of(l.common, "owed").iter().map(line).collect()
 }
 
-// Lane-375's case (2026-12-10): the batch waits while `develop` stands, then ends to re-form on the tip that answers its row.
+// The batch waits while `develop` stands, then ends to form again on the tip that answers its row.
 #[test]
 fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_batch() {
     let dir = TempDir::new("lane-develop-answers");
@@ -67,7 +67,7 @@ fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_bat
     assert!(of(dir.path(), "eject").is_empty());
 }
 
-// Lane-369 (2026-12-09): `develop`'s tip refuses the rows too - the session woken once, each later tip asked quietly.
+// `develop`'s tip refuses the rows too: the session is woken once, and each later tip is asked quietly.
 #[test]
 fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
     let dir = TempDir::new("lane-develop-refuses");

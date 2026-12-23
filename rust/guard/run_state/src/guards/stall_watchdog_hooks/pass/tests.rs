@@ -278,8 +278,11 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
         "/home/u/.cache/l7r-cargo-target/x/tool/l7r-gate\0page-session\0--work\0/r\0n\0[]\0[]\0{}\0",
         log.display()
     );
-    std::fs::write(at.join("cmdline"), argv).unwrap();
-    assert!(in_retry_wait(&w.p, &c, "s", t));
+    // the runner started by the area's own program too, as a tree with edited tools runs it (501 T45)
+    for argv in [argv.replace("tool/l7r-gate", "tool/l7r-gate-rest"), argv] {
+        std::fs::write(at.join("cmdline"), argv).unwrap();
+        assert!(in_retry_wait(&w.p, &c, "s", t));
+    }
     assert!(!in_retry_wait(&w.p, &c, "other", t));
     assert!(!in_retry_wait(&w.p, &c, "s", t + 3600.0));
     std::fs::write(&log, "started s x\nsome other line\n").unwrap();
@@ -588,6 +591,12 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
         "/home/u/.cache/l7r-cargo-target/x/tool/l7r-gate\0lane\0--work\0{}\0",
         common.display()
     );
+    // the runner and the wait by the lane's own program too (501 T45)
+    let area = argv.replace("tool/l7r-gate", "tool/l7r-gate-lane");
+    std::fs::write(at.join("cmdline"), area).unwrap();
+    std::fs::write(waits.join("cmdline"), "/x/l7r-gate-lane\0lane\0wait\0").unwrap();
+    assert!(lane_works(&w.p, &c, Some(me)));
+    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
     std::fs::write(at.join("cmdline"), argv).unwrap();
     assert!(lane_works(&w.p, &c, Some(me)));
     assert!(judge(&w.p, &e, t).is_none());

@@ -1,25 +1,27 @@
-// NO REFUSED ATTEMPT RUN AGAIN, AND A BAR ON A BATCH'S RUNS (feature 499 T36; the GM's words of 499's lane-628 tasks): before each
-// attempt's `make land` ([`guard`], called by `attempt::land`), the lane's lines are read ([`before`]) for two stops.
+// Two stops that keep a batch from running the same red gate over and over, read from the lane's lines ([`before`]) ahead of each
+// attempt's `make land` ([`guard`], called by `attempt::land`). Without them each restart of a stopped runner runs the full set
+// red and its refused half once more, for as long as the runner is restarted, with nothing changed between.
 //
-// - THE SAME SET ON THE SAME CONTENT: a red attempt's `run` line names its candidate's content ([`CONTENT`], HEAD's tree in the
-//   lane's tree when the gate started, [`content`]), and each refusal that stops the runner with its batch open names its attempt on
-//   its stop's `owed` line ([`REFUSED`], [`refused`]): the first pass's rows naming no change (`unowned::refused`, lane-628's) and the
-//   stops after green gates (`again.rs`: the ledger row's second refusal, the claims round's, the green-gate stamp's). An attempt
-//   whose set and content are those of a red run at or before such a refusal is not run - nothing it runs on has moved: its changes,
-//   `origin/main` (the tools are built from the tree), a fix-up's commit, a hold-out - so it would end as it did. The runner stops
-//   with the batch open and nothing ejected, its line said once. A stop after green gates asks the session to answer it in the clone
-//   and start the lane, which the content cannot see, so its refusal stands until a runner started by hand ([`ANSWER`], [`answered`]:
-//   a `start` line no supervisor's `restart` line led to) - a restart by the supervisor runs it no more than lane-628's did.
-// - THE BAR: a batch that has run [`RUNS`] red attempts, or whose first began [`MINUTES`] ago, runs no more - a red attempt one
-//   whose `run` line names its content, so a gate the lock or the disk floor refused, a killed make and a prefix gated alone
-//   (`lane_tier`'s) are not counted: `make arbiter-ask` asked once with those attempts' files, the runner stopped with the batch
-//   open, its stop's `owed` line holding the ask ([`BAR`]). Counted from the batch's `batch` line, and again from the first `eject`
-//   after a bar's stop (`make lane-eject`, the round arbiter's ruling acted on, so the ruling runs afresh); `make lane-end` ends the
-//   batch. Its supervisor restarts no runner so stopped: the batch's last line the guard's stop, its repeat's marked
-//   [`REPEAT`], [`stopped_before`] reads it as no work (`lane_runner/src/runner/supervise.rs`'s `lane_work`, T47).
+// - The same set on the same content. A red attempt's `run` line names its candidate's content ([`CONTENT`]: HEAD's tree when the
+//   gate started), and each refusal that stops the runner with its batch open names its attempt on the stop's `owed` line
+//   ([`REFUSED`]). Those are the first pass's rows that name no change (`unowned.rs`) and the stops after green gates
+//   (`again.rs`). An attempt whose set and content are those of a red run at or before such a refusal is not run: its changes,
+//   `origin/main`, the tools (built from the tree) and any fix-up's commit are all in that content, so it would end the same.
+// - The bar. A batch that has run [`RUNS`] red attempts, or whose first began [`MINUTES`] ago, runs no more. `make arbiter-ask` is
+//   asked once with those attempts' files, and the stop's `owed` line holds the ask ([`BAR`]).
 //
-// WHY: lane-628 (2026-12-20) ran 15 attempts over two hours: each restart of its runner ran the full set red (attempts 3, 5, 7, 9,
-// 10, 12, 14) and its same first half refused (attempts 4, 6, 8, 11, 13, 15), the candidate unchanged between them.
+// At both stops the batch stays open, nothing is ejected and the line is said once.
+//
+// A stop after green gates asks the session for an answer outside the tree, which the content cannot show. So its refusal stands
+// until a runner is started by hand ([`ANSWER`], [`answered`]: a `start` line that no supervisor's `restart` line led to).
+//
+// Only a `run` line that names its content counts toward the bar, so a gate that the lock or the disk floor refused, a killed make
+// and a prefix gated alone do not. The count starts at the batch's `batch` line, and again at the first `eject` after a bar's
+// stop: that is the round arbiter's ruling acted on with `make lane-eject`, and what it leaves deserves runs of its own. `make
+// lane-end` ends the batch.
+//
+// The supervisor restarts no runner that either stop ended: it reads a batch whose last line is such a stop as no work
+// ([`stopped_before`], called by `lane_work` in `rust/gate/crates/lane_runner/src/runner/supervise.rs`).
 
 use std::path::Path;
 
@@ -28,34 +30,34 @@ use serde_json::{json, Value};
 use super::{git, short, Lane};
 use crate::left::same;
 
-// The red attempts a batch runs before the round arbiter is asked: a GUESS knob, the task line's start (lane-628's halving refused
-// from attempt 4).
+// The red attempts a batch runs before the round arbiter is asked. A guess: in the batch that showed the need the first refusal
+// came at the fourth attempt, and every later attempt repeated an earlier one.
 // PROCESS: GUESS
 pub const RUNS: usize = 6;
-// The minutes from a batch's first red attempt before the round arbiter is asked: a GUESS knob, the task line's start.
+// The minutes from a batch's first red attempt until the round arbiter is asked, a guess.
 // PROCESS: GUESS
 pub const MINUTES: f64 = 90.0;
-// A stop's `owed` line's field: the attempt a refusal stopped the runner at (no new event: the lane log's are the guard's
-// `lane_log/write.rs`).
+// The field of a stop's `owed` line that names the attempt a refusal stopped the runner at. It is a field and not an event of its
+// own, because the events the lane's log takes are listed in `rust/guard/shared/lane/src/lane_log/write.rs`.
 pub const REFUSED: &str = "refused";
-// A refusal's field beside it where a runner started by hand answers it: the start it waits for.
+// The field beside it where a runner started by hand answers the refusal: the start it waits for.
 pub const ANSWER: &str = "answer";
-// A stop's `owed` line's field: the bar it stopped at - runs, minutes, attempts and the arbiter's ask.
+// The field of a stop's `owed` line for the bar it stopped at: runs, minutes, attempts and the arbiter's ask.
 pub const BAR: &str = "bar";
-// A repeat's stop's `owed` line's field: the red attempt it would repeat, which the supervisor reads (T47, [`stopped_before`]).
+// The field of a repeat's `owed` line: the red attempt it would repeat, which the supervisor reads ([`stopped_before`]).
 pub const REPEAT: &str = "repeat";
-// A red `run` line's field: its candidate's content.
+// The field of a red `run` line that names its candidate's content.
 pub const CONTENT: &str = "content";
 
-// The candidate's content in the lane's `tree`: HEAD's tree, none where it cannot be read ([`content_of`] on git's reading).
+// The candidate's content in the lane's `tree`: the name of HEAD's tree, empty where it cannot be read.
 #[must_use]
 pub fn content(tree: &Path) -> String {
     let (code, out, _) = git(tree, &["rev-parse", "HEAD^{tree}"]);
     content_of(code, &out)
 }
 
-// The content `git rev-parse HEAD^{tree}` read, exiting `code` with `out` (491 T20: the decision on values, no git): its tree
-// trimmed, none where it failed or could not start.
+// The content, from the exit `code` and the output `out` of `git rev-parse HEAD^{tree}`: empty where git failed or could not
+// start. It takes values so that a test needs no repository.
 fn content_of(code: Option<i32>, out: &str) -> String {
     if code == Some(0) {
         out.trim().to_owned()
@@ -68,14 +70,14 @@ fn content_of(code: Option<i32>, out: &str) -> String {
 #[derive(Debug, PartialEq)]
 pub enum Before {
     Run,
-    // its set on its content red at attempt `red`, then a refusal stopped the runner at attempt `refused`, one a hand start answers
-    // where `by_hand`
+    // its set was red on its content at attempt `red`, and then a refusal stopped the runner at attempt `refused`, one that a
+    // start by hand answers where `by_hand`
     Repeat {
         red: u64,
         refused: u64,
         by_hand: bool,
     },
-    // past the bar: the runs and minutes counted, their attempts' files, and the ask a stop's `owed` line already holds
+    // past the bar: the runs and minutes counted, their attempts' files, and the ask that a stop's `owed` line already holds
     Bar {
         runs: usize,
         minutes: f64,
@@ -84,12 +86,13 @@ pub enum Before {
     },
 }
 
-// A stop's `owed` line past its bar.
+// Whether `x` is the `owed` line of a stop at the bar.
 fn barred(x: &Value) -> bool {
     x["event"] == "owed" && x[BAR].is_object()
 }
 
-// Batch `id`'s lines with their places in `lines`: from its last `batch` line on, and past the first `eject` after its last bar stop.
+// Batch `id`'s lines that count, with their places in `lines`: from its last `batch` line on, and past the first `eject` after its
+// last stop at the bar.
 fn window<'a>(lines: &'a [Value], id: &str) -> Vec<(usize, &'a Value)> {
     let mut own: Vec<(usize, &Value)> = lines
         .iter()
@@ -108,12 +111,13 @@ fn window<'a>(lines: &'a [Value], id: &str) -> Vec<(usize, &'a Value)> {
     own
 }
 
-// A line of the lane's runner itself (not the correctness tier's, not a batch's): its `start` or `stop`.
+// Whether `x` is the lane's runner's own `start` or `stop` line, neither the correctness tier's nor a batch's.
 fn runner_line(x: &Value) -> bool {
     (x["event"] == "start" || x["event"] == "stop") && x["batch"].is_null() && x["tier"].is_null()
 }
 
-// Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner no supervisor's `restart` led to.
+// Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner that no supervisor's `restart` led
+// to.
 #[must_use]
 pub fn answered(lines: &[Value], at: usize) -> bool {
     let mut restarted = false;
@@ -138,8 +142,8 @@ fn same_set(a: &[Value], b: &[String]) -> bool {
             .all(|(x, y)| same(x.as_str().unwrap_or_default(), y))
 }
 
-// The refusal standing in `own` (batch lines with their places in `lines`): its attempt and whether a hand start answers it - none
-// where one has.
+// The refusal that stands in `own` (batch lines with their places in `lines`): its attempt and whether a start by hand answers it.
+// None where one has.
 fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
     let (at, x) = own
         .iter()
@@ -151,7 +155,7 @@ fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
     Some((x[REFUSED].as_u64()?, by_hand))
 }
 
-// The decision before batch `id`'s attempt over `set` on `content`, at `now` (seconds since the epoch), from the lane's `lines`.
+// What batch `id`'s attempt over `set` on `content` meets, at `now` (seconds since the epoch), from the lane's `lines`.
 #[must_use]
 pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
     let own = window(lines, id);
@@ -201,9 +205,9 @@ pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64
     }
 }
 
-// Why batch `id` stands stopped (T47): its last line in the lane's `lines` is [`guard`]'s stop - a bar's, or a repeat's whose
-// refusal no hand start has answered since - so a runner its supervisor restarts would stop again at once, no gate run; none where
-// anything of the batch came after (an `eject`, a run) or a hand start answers its refusal.
+// Why batch `id` stands stopped: its last line in the lane's `lines` is [`guard`]'s stop, at the bar or at a repeat whose refusal
+// no start by hand has answered, so a restarted runner would stop again at once with no gate run. None where a line of the batch
+// came after it, or a start by hand answers the refusal.
 #[must_use]
 pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
     let own = window(lines, id);
@@ -215,11 +219,12 @@ pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
     (repeat && standing(lines, &own).is_some()).then_some("a repeat of a refused set")
 }
 
-// The round arbiter's ask of a batch past its bar: its subject, why and files, to what its `make` answered.
+// The round arbiter's ask of a batch past its bar: it takes the subject, the why and the files, and gives what its `make`
+// answered.
 pub type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
 
-// Before batch `id`'s attempt `n` over `shas` on `content`: run it, or stop the runner ([`before`]) - its `owed` line written unless
-// the batch's last one says it already - the arbiter asked by `asker` at the bar's first stop.
+// Runs before batch `id`'s attempt `n` over `shas` on `content`: Ok lets it run, and an error stops the runner ([`before`]). The
+// stop's `owed` line is written unless the batch's last one says it already, and `asker` asks the arbiter at the bar's first stop.
 //
 // # Errors
 //
@@ -289,7 +294,7 @@ pub fn guard(
     Err(line)
 }
 
-// A first pass's refusal at batch `id`'s attempt `n` that stops the runner on `line`: its `owed` line, naming the attempt
+// A first pass's refusal at batch `id`'s attempt `n` that stops the runner on `line`: its `owed` line names the attempt
 // ([`REFUSED`]).
 //
 // # Errors
@@ -299,8 +304,8 @@ pub fn refused<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, Strin
     refusal(l, (id, n), line, json!({}))
 }
 
-// A stop after green gates at batch `id`'s attempt `n`, on `line`, that the session answers in the clone: its `owed` line, naming the
-// attempt and the hand start that answers it ([`ANSWER`]).
+// A stop after green gates at batch `id`'s attempt `n`, on `line`, that the session answers outside the tree: its `owed` line
+// names the attempt and the start by hand that answers it ([`ANSWER`]).
 //
 // # Errors
 //
@@ -309,7 +314,7 @@ pub fn answer_by_hand<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T
     refusal(l, (id, n), line, json!({ANSWER: "make lane-start"}))
 }
 
-// The refusal's `owed` line, with `more`'s fields.
+// Writes the refusal's `owed` line, with `more`'s fields.
 fn refusal<T>(
     l: &Lane,
     (id, n): (&str, usize),

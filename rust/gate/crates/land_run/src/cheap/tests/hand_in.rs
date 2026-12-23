@@ -1,7 +1,7 @@
-// 461 T06: the first pass in its hand-in mode (D4). Each fixture stands as a builder's tree does after the hand-in's apply: the work
-// staged on top of the base, nothing committed. The left column of D4's table is asked there, with its fixing command; the right
-// column (another writer's changes, the mark's hold, the red-gate tripwire) is quiet; the records the pass writes stay in the tree
-// uncommitted, HEAD the base.
+// The first pass in its hand-in mode. Each fixture stands as a builder's tree does after the hand-in's apply: the work staged on
+// top of the base, nothing committed. What the builder can answer is asked there, each refusal with its fixing command; what is
+// the lane's (another writer's changes, the active task's hold, the red-gate tripwire) is quiet; the records the pass writes stay
+// in the tree uncommitted, HEAD the base.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -42,7 +42,7 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     git(&fx.root, &["commit", "-qam", "T3 ticked"]);
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     staged(&fx, "scripts/work.sh", "true\n");
-    // the gates that take a range are given the hand-in base: the working tree against it (D4)
+    // the gates that take a range are given the hand-in base: the working tree against it
     for gate in ["review-gate.sh", "plan-gate.sh"] {
         let line = format!("{} {base}", tool(&format!("gates/{gate}")));
         fx.answer(&line, "rc", "1");
@@ -122,7 +122,7 @@ fn an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in() {
 #[test]
 fn the_lane_s_checks_are_quiet_at_hand_in() {
     let fx = fx("hand-in-right");
-    // an engine change committed past origin/main, the hand-in onto origin/main (phase 2's base), and the work staged
+    // an engine change committed past origin/main, the hand-in onto origin/main, and the work staged
     fx.in_delta("rust/gate/src/a.rs", "fn a() {}\n");
     staged(&fx, "rust/gate/src/b.rs", "fn b() {}\n");
     let held = format!("{} arbiter gate-held", tool("gates/l7r-gate.sh"));
@@ -152,10 +152,10 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
 #[test]
 fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");
-    // the ledger's rows are no first-pass record since 486 T09: the hand-in writes them before its first pass (`hand_in/rows.rs`)
+    // the ledger's rows are no first-pass record: the hand-in writes them before its first pass (`hand_in/rows.rs`)
     *fx.answers.ledger_writes.borrow_mut() =
         Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
-    // nor are the make-targets page, `refs.json` and the claims' moved rows since 486 T10: the hand-in writes them before it too
+    // nor are the make-targets page, `refs.json` and the claims' moved rows, which the hand-in writes before it too
     // (`hand_in/page.rs`, `hand_in/generated.rs`)
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
@@ -175,7 +175,7 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     for path in ["specs/449-x/claims-carried.jsonl", "scripts/work.sh"] {
         has(&status, path);
     }
-    // the landing's own pass files them onto staging and puts its tree back (486 T25): here no staging, so put back and said
+    // the landing's own pass files them onto staging and puts its tree back: here no staging, so put back and said
     let d = fx.root.join("specs/449-x");
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
     std::fs::remove_file(fx.root.join("scripts/work.sh")).unwrap();
@@ -250,9 +250,9 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     );
 }
 
-// 461 T34: the checks that read their own delta - the push's table, `record-owed` behind `entry-gate.sh`, the claims gate - are
-// handed the hand-in base, and the landing's pass hands them none, so an exported base never narrows a landing; and so are the first
-// pass's in-process claims calls (461 T38).
+// The checks that read their own delta - the push's table, `record-owed` behind `entry-gate.sh`, the claims gate - are handed the
+// hand-in base, and so are the first pass's in-process claims calls. The landing's pass hands them an empty one, so an exported
+// base never narrows a landing.
 #[test]
 fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     let fx = fx("hand-in-base");
@@ -269,8 +269,7 @@ fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     assert!(pass(&fx, &["T1"]).is_empty());
     let handed = format!("base={base}\n");
     assert_eq!(fx.log().matches(&handed).count(), 3, "{}", fx.log());
-    // ...and its in-process claims calls are given it too: the carry and the known drifts (461 T38; the rekey the hand-in's own step
-    // since 486 T10, `hand_in/generated.rs`)
+    // its in-process claims calls are given it too: the carry and the known drifts
     let given = fx.answers.bases.take();
     assert_eq!(given, vec![base.clone(); 2]);
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);

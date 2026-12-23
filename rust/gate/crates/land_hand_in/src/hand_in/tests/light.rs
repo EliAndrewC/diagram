@@ -1,4 +1,4 @@
-// 497 T09: a light tree's hand-in takes documents and comments; code is turned back with the work kept, a conversion's only refused.
+// A light tree's hand-in takes documents and comments. Code is turned back with the work kept; a conversion's code is only refused.
 
 use std::path::{Path, PathBuf};
 
@@ -57,14 +57,14 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-hand-in", "[kind: docs/tooling] a guide");
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn a() {}\n");
-    // 495 T71: a conversion's recorded measurement
+    // a conversion's recorded measurement
     let row = "{\"date\": \"2026-11-28\", \"command\": \"x\"}\n";
     put(&tree, "docs/process/X/measurements.jsonl", row);
     landed(&handed(&tree, "clone", &clear));
     assert!(holds(&root, DONE));
 }
 
-// 497 T73: the records `make claims-triage` and the plan review write, the four 495 T55's hand-in was turned back on.
+// The records that `make claims-triage` and the plan review write are no code, and do not turn a hand-in back.
 #[test]
 fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-records", "[kind: docs/tooling] a guide");

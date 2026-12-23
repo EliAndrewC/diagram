@@ -1,11 +1,13 @@
-// A STOPPED BUILDER'S TASK BRIEFED AGAIN FIRST (501 T68): a hand, stand-in, repair or fix-up builder that stopped in the tree its task
-// still holds (`l7r_queue::handout::idle::stopped`; a run-list builder's is [`super::resume`]'s) goes to a fresh one there before
-// [`super::dispatch_all`] takes any new pick. The runner's brief of it is a run-list dispatch like any other, whose block names the
-// handoff (`make builder-brief`'s GO ON FROM IT line), so its next stop is `resume`'s to read, the hold's briefs so far counted there
-// ([`BEFORE`]). WHY: on 2026-12-22 four trees stood empty until 03:58Z and lane-648's fix-up r692 held main 17 minutes.
+// A STOPPED BUILDER'S TASK BRIEFED AGAIN FIRST: where a hand, stand-in, repair or fix-up builder stopped in the tree its task
+// still holds (`l7r_queue::handout::idle::stopped`), a fresh builder takes the task on there before [`super::dispatch_all`] takes
+// any new pick, since the held tree stands empty meanwhile. A run-list builder's stop is [`super::resume`]'s instead.
 //
-// NOT HERE: one past the restart limit (`make builder-next` says it as the session's), one held back after a refused brief
-// ([`super::held_back`]), one whose dispatch is not read yet, and any while the pool is paused for the runner.
+// The runner's brief of it is a run-list dispatch like any other, whose block names the handoff (`make builder-brief`'s GO ON
+// FROM IT line). So its next stop is `resume`'s to read, which counts the hold's earlier briefs too ([`BEFORE`]).
+//
+// Passed over here: a task past the restart limit (`make builder-next` tells the session of it), one held back after a refused
+// brief ([`super::held_back`]), one whose dispatch's end is not read yet, and every task while no run list stands or the pool is
+// paused for the runner.
 
 use std::path::Path;
 
@@ -17,7 +19,7 @@ use crate::log;
 // The field of a dispatch's move: how many builders its hold had before it.
 pub const BEFORE: &str = "before";
 
-// Each stopped task under `common` briefed again at `now`, those refused under `retry_s` ago passed over; the lines written.
+// Briefs each stopped task under `common` again at `now`, passing over those refused under `retry_s` ago; the lines written.
 pub(super) fn again(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,

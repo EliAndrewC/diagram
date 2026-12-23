@@ -1,10 +1,10 @@
-// THE SEAM (feature 491 T03; plan D1, D6, `specs/491-fast-tests/plan/m1-runner-run.md`'s "The seam"): a step of the lane's run as a
-// loop - the READER reads the repository once into the step's description, a plain struct; the DECIDER, `next(&Desc, &[Outcome])
-// -> Action`, says what to do; the ACTOR does it - one call of the git, `make` or log work the step already had - and pushes its
-// outcome onto the list, so what each call returned is the list. The loop ends at an [`Action::End`]. The actor holds no `if` over
-// the repository's state but whether its own call failed, an `Err` that ends the loop at once. WHY: a step's decisions are tested
-// on descriptions held in memory, no git and no `make` (the GM's 491 request: the slowest modules first), and its real-git tests
-// shrink to the few kept end to end (D4).
+// The seam that lets a step of the lane's run be tested with no git and no `make`. A step is a loop of three parts. The reader
+// reads the repository once into the step's description, a plain struct. The decider, `next(&Desc, &[Outcome]) -> Action`, says
+// what to do. The actor does it, one call of git, `make` or the log, and its outcome is pushed onto the list that the decider
+// reads next. The loop ends at an [`Action::End`], or at once where a call of the actor failed.
+//
+// The actor takes no decision on the repository's state, so every decision is in the decider, which a test drives on descriptions
+// held in memory. Only a few tests of a step then need a real repository.
 
 // What the decider says: do `A` and come back with its outcome, or end the step with `F`.
 #[derive(Debug, PartialEq, Eq)]
@@ -13,11 +13,12 @@ pub enum Action<A, F> {
     End(F),
 }
 
-// The actor loop: `next` asked over `desc` and the outcomes so far, each `Do` done by `act` and its outcome pushed, until an `End`.
+// The loop: `next` is asked over `desc` and the outcomes so far, and `act` does each `Do` and has its outcome pushed, until an
+// `End`.
 //
 // # Errors
 //
-// The first call of `act` that failed, as it said.
+// The error of the first call of `act` that failed.
 pub fn drive<D, A, O, F>(
     desc: &D,
     next: impl Fn(&D, &[O]) -> Action<A, F>,

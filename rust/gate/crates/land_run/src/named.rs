@@ -1,26 +1,21 @@
-// A TASK LANDS WITH THE FILES IT NAMES (feature 451 T294). WHY: on 2026-11-26 451 T270 landed WITHOUT ITS CODE (0526d8b7df,
-// repaired by 83f65718d7): the cherry-pick that would have carried it stood unfinished, and the landing pushed a HEAD that lacked
-// `rust/gate/crates/measure/src/measure/audit/held.rs`, the new module its plan section named. 451 T292 refuses an unfinished carry
-// ([`super::unfinished`]); this is the cheap true check under it - a carry never begun, or begun and backed out, lands nothing.
+// A task lands with the files it names. A landing whose cherry-pick was never begun, or was begun and backed out, would push a
+// HEAD that lacks the task's code ([`super::unfinished`] refuses only a pick that still stands). So the first pass refuses a task
+// whose own words name a file the landing tree's HEAD does not hold, naming each file and the carry to look for, at the cost of
+// one `git ls-tree` a landing.
 //
-// So the first pass refuses a landing task whose own words name a file the landing tree's HEAD does not hold (one `git ls-tree` a
-// landing), naming each file and the carry to look for. The words read, and why only these:
-// - its OWN line of the `## Occasions` section (`- none: T<n> - ...`, a bundle's `- none: T<a>, T<b> - ...`, a declaration's tag
+// The words read, and why only these:
+// - its own line of the `## Occasions` section (`- none: T<n> - ...`, a bundle's `- none: T<a>, T<b> - ...`, a declaration's tag
 //   after its subject, `- <kind>: <subject> - T<n>: ...`; a wrapped continuation joined on): every backquoted path under `rust/`,
-//   `scripts/` or `tests/`, and every backquoted `.rs`, `.sh`, `.py` or `.toml` name. A line lists the files a task touched, never
-//   one it read; a short name (`audit/held.rs`, `tests/idle.rs`) is held where any file under those three ends with it by whole
-//   components, so a line's relative names never refuse falsely.
-// - its plan sections (`### T<n> ...`, a bundle's `### T<a>, T<b> ...`) only where they name a path AS NEW: "`<path>`, new" or
-//   "(`<path>` (new", or "a new module|file|test|suite|crate|script|guard|binary `<path>`" (`::item` dropped). A section also names the
-//   files it read, deleted or moved and other tasks' files, so a path it names otherwise is not read: measured 2026-11-27 (a replay of
-//   every `make land` tick commit since 2026-11-20, each task's line and sections from the commit's parent, against the parent's
-//   tree - `docs/records/measurements/2026-11-27/landing-named-files/replay.py`): 486 task landings, 115 with a line naming 224 paths, 9 with
-//   a section naming 9 paths as new, and ONE refusal - T270's, its section's `audit/held.rs`; its Occasions line was in the unfinished
-//   pick, not in HEAD, so the line alone would not have refused it. Today's 451 plan-done.md, by the same reading over every path:
-//   53 of 862 paths no section marks new are absent from HEAD (deleted or moved since), which a whole-section rule would refuse.
+//   `scripts/` or `tests/`, and every backquoted `.rs`, `.sh`, `.py` or `.toml` name. Such a line lists the files a task touched,
+//   never one it only read. A short name (`audit/held.rs`, `tests/idle.rs`) is held where any file under those three ends with it
+//   by whole components, so a line's relative names are not refused falsely.
+// - its plan sections (`### T<n> ...`, a bundle's `### T<a>, T<b> ...`) only where they name a path as new: "`<path>`, new" or
+//   "(`<path>` (new", or "a new module|file|test|suite|crate|script|guard|binary `<path>`" (`::item` dropped). A section also
+//   names files the task read, deleted or moved and other tasks' files, so any other path in it proves nothing: some 6% of the
+//   paths one feature's done sections name are rightly absent from HEAD.
 //
-// A false refusal - a line that misnames a file - is answered by restating the line; there is no escape, the check being true where
-// the line is (`docs/process/feature-work/part-2.md`: a claim the code does not match is restated, not the code).
+// There is no escape. A false refusal comes from a line that misnames a file, and restating the line answers it: where a claim
+// and the code differ, the claim is what is mended (`docs/process/feature-work/part-2.md`).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -198,8 +193,8 @@ pub fn refusal(files: &[String]) -> String {
 }
 
 impl Land {
-    // The landing tree's HEAD, read once a landing - at hand-in the tree as applied, its files staged or not (461 T06: HEAD is the
-    // base there, which lacks every file the work adds).
+    // The files of the landing tree's HEAD, read once a landing. At hand-in they are the files of the tree as applied, staged or
+    // not, since HEAD is then the base, which lacks every file the work adds.
     pub fn held(&self) -> Result<Held, String> {
         let args: &[&str] = if self.hand_in.borrow().is_some() {
             &["ls-files", "-z", "-co", "--exclude-standard"]
@@ -216,7 +211,7 @@ impl Land {
 
 // Why `task` of the feature `d` may not land for a file it names that HEAD lacks; '' where it may.
 pub fn refused(d: &Path, tasks_md: &str, task: &str, held: &Held) -> String {
-    // the whole plan, its rolled-over parts too (477 T329)
+    // the whole plan, its rolled-over parts too
     let plan = l7r_records::features::archive::plan_parts::full(d);
     refusal(&missing(tasks_md, &plan, task, held))
 }

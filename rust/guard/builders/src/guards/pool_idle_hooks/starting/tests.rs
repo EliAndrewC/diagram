@@ -38,6 +38,8 @@ fn each_start_of_the_watchdog_is_read_and_nothing_else() {
             "lane",
             "watchdog",
         ],
+        // the lane's own program (501 T45)
+        &["/x/tool/l7r-gate-lane", "lane", "watchdog"],
         &[
             "bash",
             "/diagram/scripts/gates/l7r-gate.sh",

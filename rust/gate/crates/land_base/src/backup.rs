@@ -1,27 +1,25 @@
-// THE BACKUP PUSH OF THE TWO BRANCHES (feature 461 T145, plan D16's "The backup push"; the GM 2026-11-28 evening: the staged
-// branches pushed as backups only when work is stuck, "once every hour" or so). `staging` and `develop` stand only in the clone's
-// repository; while work flows to main nothing is pushed. After each swap of either ref ([`super::branches::advance`], the one
-// function that moves them) [`after_swap`] asks [`due`] whether the branch has STOOD AHEAD of `origin/main` (as last fetched -
-// nothing here fetches) past a bound: the oldest commit of `origin/main..<branch>` older than [`STAGE_BACKUP_S`], or more than
-// [`STAGE_BACKUP_COMMITS`] commits in that range, whichever first. Past it, `l7r-gate backup-push <branch>` is started as a DETACHED
-// child (`setsid`, its streams null, in the clone's main tree, [`lasting`]) and the swap returns at once, so no hand-in and no tier waits on the network.
+// The backup push of `staging` and `develop`. The two branches stand only in the clone's repository, so work stuck on them would be
+// lost with the disk; while work flows to main nothing is pushed. After each swap of either ref ([`super::branches::advance`], the
+// one function that moves them) [`after_swap`] asks [`due`] whether the branch has stood ahead of `origin/main` (as last fetched:
+// nothing here fetches) past a bound: the oldest commit of `origin/main..<branch>` is [`STAGE_BACKUP_S`] old, or the range holds more
+// than [`STAGE_BACKUP_COMMITS`] commits. Past it, `l7r-gate backup-push <branch>` is started as a detached child (`setsid`, its
+// streams null, in the clone's main tree, [`lasting`]) and the swap returns at once, so no hand-in and no tier waits on the network.
 //
-// The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory WITHOUT WAITING past [`LOCK_WAIT_S`] (a second
-// child that finds it held exits: the holder pushes a tip at least as new) and never `.worktrees/.sync.lock`, main's push lock; asks
-// [`due`] again under it; pushes `git push origin <sha>:refs/heads/<branch>` - never forced, so origin refuses anything but a
-// fast-forward; keeps the push's time and commit in `l7r-lane/backup-push.json`; and writes one `backup-push` line on the lane's log
-// (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the push's line that names its cause, [`cause_line`]). A failed
-// push is that bound's push like any other: the next comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more
-// than [`STAGE_BACKUP_COMMITS`] commits added since its commit. It holds no hand-in and no tier and wakes nobody. The entry is
-// cleared once `origin/main` holds the branch; origin's copy is left standing, an ancestor of main.
+// The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory, never main's push lock
+// (`.worktrees/.sync.lock`). A child that finds it held past [`LOCK_WAIT_S`] exits, and a later swap asks again. Under the lock it
+// asks [`due`] again and runs `git push origin <sha>:refs/heads/<branch>`, never forced, so origin refuses anything but a
+// fast-forward. It keeps the push's time and commit in `l7r-lane/backup-push.json` and writes one `backup-push` line on the lane's
+// log (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the line of the push's output that names its cause,
+// [`cause_line`]). The next push of that branch, after a failed one too, comes only after another bound's worth: [`STAGE_BACKUP_S`]
+// since this one, or more than [`STAGE_BACKUP_COMMITS`] commits added since its commit. The entry is cleared once `origin/main` holds
+// the branch; origin's copy is left standing, an ancestor of main.
 //
-// THE PUSH'S CREDENTIAL (464 T136): an https `origin` is pushed with the project's token (`l7r-gate github-token`, the secrets
-// file's `[github] codebuild_pat`) handed to git through `scripts/git-askpass-token.sh` and the environment, as `sync-with-main.sh`
-// and `state-sync.sh` hand it - never on a command line - and with the `github-credentials` file of the tree's git directory, or else
-// of the clone's, as a credential store; never a terminal prompt. A bare push leaned on the container's helper, which reads only the
-// tree's own git directory, and every backup push of 2026-11-29 from 08:36Z failed `could not read Username` until a file was put
-// there by hand. Where neither is found nothing is pushed, and the log line's `last` says so and how to give one; a local `origin`
-// (a fixture's) needs none.
+// The push's credential: an https `origin` is pushed with the project's token (`l7r-gate github-token`, the secrets file's
+// `[github] codebuild_pat`), handed to git through `scripts/git-askpass-token.sh` and the environment, never on a command line, and
+// with the `github-credentials` file of the tree's git directory, or else of the clone's, as a credential store. The container's own
+// credential helper is not enough: it reads only the tree's own git directory, so a push from a tree without the file there fails.
+// Where neither credential is found nothing is pushed, and the log line's `last` says so and how to give one. A local `origin` (a
+// fixture's) needs none.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -36,22 +34,20 @@ use serde_json::{json, Map, Value};
 use super::branches::{tip, MAIN};
 use super::unfinished::git;
 
-// A branch that has stood ahead of main this long is pushed (a GUESS knob, `docs/process/audits/backup-push.md`: seeded from the GM's
-// "once every hour or something", 2026-11-28).
+// A branch that has stood ahead of main this long is pushed (a GUESS knob, `docs/process/audits/backup-push.md`).
 pub const STAGE_BACKUP_S: u64 = 3600;
-// ... or one that holds more than this many commits main lacks, whichever first (a GUESS knob, `docs/process/audits/backup-push.md`:
-// about three hours of hand-ins at the 126 in 21.5 hours the pool's log showed, 2026-11-28, so the time fires as a rule and the
-// count only in a burst).
+// ... or one that holds more than this many commits main lacks, whichever comes first (a GUESS knob,
+// `docs/process/audits/backup-push.md`). It is about three hours of hand-ins at the rate measured, so the time fires as a rule and
+// the count only in a burst.
 pub const STAGE_BACKUP_COMMITS: usize = 20;
 // The pushes kept, one entry a branch: `{"<branch>": {"at": <unix s>, "commit": "<sha>"}}`.
 pub const STATE: &str = "backup-push.json";
 // The child's lock, taken without waiting past [`LOCK_WAIT_S`].
 pub const LOCK: &str = "backup-push.lock";
-// The child waits this long for the lock before it reads it as another child's (a GUESS knob, 464 T22): a lock's open file is held
-// a moment past its holder's drop by any process another thread forked before its exec, and a `flock` child that could not be
-// started reads as held, so a single try read `Busy` on a lock no one held (check-40, 2026-11-29, load average 50 on 22 cores). A
-// real holder pushes for longer, and [`due`] is asked again under the lock, so a child that waits and then takes it pushes nothing
-// twice.
+// The child waits this long for the lock before it reads it as another child's (a GUESS knob). A lock can read as held a moment after
+// its holder let it go, since any process another thread forked keeps its open file until its exec; a single try would then read
+// `Busy` on a lock no one holds. A real holder pushes for longer, and [`due`] is asked again under the lock, so a child that waits
+// and then takes it pushes nothing twice.
 pub const LOCK_WAIT_S: f64 = 1.0;
 
 // The two branches by their short names, as `l7r-gate backup-push` takes them.
@@ -121,8 +117,8 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
-// The lock held within `wait` seconds: none where another holds it that long; a lock that could not be taken (its file
-// unopenable, its `flock` child never started) is the error, never read as another child's (464 T30).
+// The lock held within `wait` seconds; none where another holds it that long. A lock that could not be taken (its file unopenable, its
+// `flock` child never started) is an error, never read as another child's.
 fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
     let file = common.join(LANE_DIR).join(LOCK);
     l7r_base::tool::flock_within(&file, wait)
@@ -140,11 +136,8 @@ pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> 
     due_as(root, name, now, false)
 }
 
-// [`due`], `held` where the caller holds the lock already (the child, [`push_with`]), its cleanup then taking none.
-//
-// 477 T403: the cleanup took the lock with no wait, so a lock a moment past its holder's drop (a fork from another thread holding
-// its open file until its exec, as [`LOCK_WAIT_S`] says) left the entry (1 of 703 under load, 2026-12-12); and the child, asking
-// under its own lock, read its own hold as another's and never cleared one.
+// [`due`], with `held` true where the caller holds the lock already (the child, [`push_with`]). The cleanup then takes none: it would
+// read the child's own hold as another's and never clear the entry.
 fn due_as(root: &Path, name: &str, now: u64, held: bool) -> Result<Option<String>, String> {
     let branch = short_name(name);
     let full = format!("refs/heads/{branch}");
@@ -196,8 +189,8 @@ fn due_as(root: &Path, name: &str, now: u64, held: bool) -> Result<Option<String
     Ok(fire.then_some(at))
 }
 
-// After a swap of `name`: the detached child started where [`due`] says the branch is past its bound. Never fails the swap - a
-// check that could not be made, or a child that could not start, is no push, and the next swap asks again.
+// After a swap of `name`: the detached child started where [`due`] says the branch is past its bound. It never fails the swap: a check
+// that could not be made, or a child that could not start, pushes nothing, and the next swap asks again.
 pub fn after_swap(root: &Path, name: &str) {
     after_swap_with(root, name, unix_now(), &start_child);
 }
@@ -220,9 +213,9 @@ fn start_child(root: &Path, branch: &str) {
     start_from(&exe, &answering(&exe, LAND), root, branch);
 }
 
-// [`start_child`] for a process running as `exe` - started only where that is the gate or an area's program of it, so a test binary
-// that swaps a ref starts nothing, and as `gate`, the program that has `backup-push` (502 T64: only `l7r-gate` started one, so a
-// swap the land, task or lane program made pushed nothing) - in [`lasting`]'s tree.
+// [`start_child`] for a process running as `exe`, in [`lasting`]'s tree. It starts only where `exe` is the gate or an area's program of
+// it, so a test binary that swaps a ref starts nothing; and it starts `gate`, the program that has `backup-push`, since the swap may
+// have been made by one that does not.
 fn start_from(exe: &Path, gate: &Path, root: &Path, branch: &str) -> bool {
     if !is_gate(exe) {
         return false;
@@ -238,9 +231,8 @@ fn start_from(exe: &Path, gate: &Path, root: &Path, branch: &str) -> bool {
         .is_ok()
 }
 
-// The tree the child runs in: the clone's main working tree (`git worktree list`'s first), else `root`. 499 T60: a filing swaps
-// the ref from a scratch tree it removes at its end, and the child started there lost its directory mid-run - both failed pushes
-// of 2026-12-21 (04:23Z staging, 05:39Z develop) said `fatal: Unable to read current working directory`.
+// The tree the child runs in: the clone's main working tree (`git worktree list`'s first), else `root`. A filing swaps the ref from a
+// scratch tree it removes at its end, and a child started there would lose its working directory mid-push and fail.
 fn lasting(root: &Path) -> PathBuf {
     git(root, &["worktree", "list", "--porcelain"])
         .ok()
@@ -255,7 +247,7 @@ fn lasting(root: &Path) -> PathBuf {
         .unwrap_or_else(|| root.to_path_buf())
 }
 
-// The child's run for `branch` at `now` (unix seconds; `utc` the log line's stamp): the module's doc.
+// The child's run for `branch` at `now` (unix seconds; `utc` the log line's stamp), as the file's opening comment tells it.
 //
 // # Errors
 //
@@ -282,8 +274,8 @@ fn credentials_file(root: &Path, common: &Path) -> Option<PathBuf> {
         .find(|f| std::fs::metadata(f).is_ok_and(|m| m.is_file() && m.len() > 0))
 }
 
-// The push's environment: never a terminal prompt (a missing credential fails at once, said, rather than hanging on a tty), and
-// with a `token`, git's askpass answering from it as `sync-with-main.sh` does.
+// The push's environment. Never a terminal prompt, so a missing credential fails at once with its words rather than hanging on a tty;
+// with a `token`, git's askpass answers from it, as in `scripts/sync-with-main.sh`.
 #[must_use]
 pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
     let mut env = vec![("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned())];
@@ -381,10 +373,10 @@ pub fn push_with(
     })
 }
 
-// The line of a failed push's output `out` that names its cause, for the log line's `last` (497 T27): git's last line is "error:
-// failed to push some refs to ..." whatever the cause, and five failures of 2026-12-19 could not be told apart by it. The first
-// `! [rejected]` or `! [remote rejected]` line, else the first `fatal:` line, else the first `remote:` line with words after it,
-// else the last non-empty line; with no credential - a URL's `user:secret@` and the push's `token` masked.
+// The line of a failed push's output `out` that names its cause, for the log line's `last`. Git's last line is "error: failed to push
+// some refs to ..." whatever the cause, so it cannot tell one failure from another. The first `! [rejected]` or `! [remote rejected]`
+// line, else the first `fatal:` line, else the first `remote:` line with words after it, else the last non-empty line; a URL's
+// `user:secret@` and the push's `token` are masked in it.
 #[must_use]
 pub fn cause_line(out: &str, token: &str) -> String {
     let lines: Vec<&str> = out

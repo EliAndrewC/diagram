@@ -1,6 +1,6 @@
-// `make repair-moot R= REASON= RULING=ask:<id>` (477 T532) on r521's shape: an integrate repair whose change (a fix-up's commit)
-// staging carries in other code, no patch-id matching it, and the round arbiter's ruling `ask:r521-moot` closing it by hand,
-// recorded in the coordinator's tree. Every refusal writes nothing.
+// `make repair-moot R= REASON= RULING=ask:<id>` on an integrate repair whose change (a fix-up's commit) staging carries in other code,
+// no patch-id matching it, and the round arbiter's ruling, recorded in the coordinator's tree, closing it. Every refusal writes
+// nothing.
 
 use std::path::PathBuf;
 
@@ -27,7 +27,7 @@ fn line(l: &Value) -> String {
     l.to_string() + "\n"
 }
 
-// r521's shape: the fix-up's commit on no base, ejected as integrate repair r521 of ended lane-472; `rows` the arbiter's record.
+// The fix-up's commit on no base, ejected as an integrate repair of an ended batch; `rows` the arbiter's record.
 fn world(tag: &str, rows: &[Value]) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -60,7 +60,7 @@ fn world(tag: &str, rows: &[Value]) -> World {
     }
 }
 
-// An arbiter's row on r521 as recorded 2026-12-14, `ruling` its verdict and `what` its words.
+// An arbiter's row on that repair, `ruling` its verdict and `what` its words.
 fn row(trigger: &str, ruling: &str, what: &str) -> Value {
     json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": "Repair r521 cannot be closed: make repair-moot refuses it with no patch-id match.", "ruling": ruling, "why": "Only the code layout differs.", "what": what})
 }
@@ -76,8 +76,7 @@ impl World {
     }
 }
 
-// r521: refused by `R=` alone (no patch-id on any base), closed by `RULING=` - one moot line naming the ruling, the repair no
-// longer open.
+// Refused by `R=` alone (no patch-id on any base), closed by `RULING=`: one moot line naming the ruling, the repair no longer open.
 #[test]
 fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     let w = world("moot-ruled-r521", &[row(TRIGGER, "continue", WHAT)]);
@@ -96,7 +95,7 @@ fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     assert_eq!(last["ruling"], TRIGGER);
     assert_eq!(last["changes"], json!([w.change]));
     assert_eq!(mooted(&w.pool(), "r521"), Some(REASON));
-    // r521 the world's one entry: nothing is left open
+    // The repair was the world's one entry: nothing is left open.
     assert!(open(&w.common).is_empty());
 }
 
@@ -220,7 +219,7 @@ fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
 fn the_word_moot_is_read_whole_and_any_case() {
     assert!(super::says_moot("Close it as Moot."));
     assert!(!super::says_moot("it was mooted"));
-    // the command's name is no ruling: "make repair-moot refuses r521" rules nothing moot (the plan review's aside, 2026-12-14)
+    // The command's name is no ruling: "make repair-moot refuses r521" rules nothing moot.
     assert!(!super::says_moot(
         "make repair-moot refuses r521; brief it again"
     ));

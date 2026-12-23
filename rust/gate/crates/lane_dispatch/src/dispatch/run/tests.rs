@@ -1,7 +1,7 @@
-// The run list taken by the lane's runner (477 T416): the run list's pick taken by name, its brief run as an ordinary one (no
-// runner's marker) and its builder started in the block's tree; a refusal waking once under that list (retried since 477 T453); a
-// builder's end read from its report, waking only where it owes the session; the run list's landing said once a branch; and
-// nothing at the knob's default. No real `claude` is ever started: the program is a stand-in that exits by itself.
+// The run list taken by the lane's runner. Its pick is taken by name, its brief run as an ordinary one (without the runner's
+// marker) and its builder started in the block's tree. A builder's end is read from its report and wakes the session only where
+// it owes something, the run list's landing is said once a branch, and nothing happens at the knob's default. No real `claude` is
+// ever started: the program is a stand-in that exits by itself.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -54,8 +54,8 @@ pub(super) fn run_list(common: &Path, names: &[&str], utc: &str) {
     l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
-// Whether `done` holds within 15 s, asked every 20 ms: the stub builder lives 5 s, since under the lane's coverage run at load 20 its
-// 1 s ended before it was seen alive (lane-570, r607).
+// Whether `done` holds within 15 s, asked every 20 ms. The stand-in builder lives 5 s, because on a loaded machine one that lived
+// 1 s ended before it was seen alive.
 fn within(done: impl Fn() -> bool) -> bool {
     (0..750).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -113,7 +113,7 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
         Some(("485 T01".to_owned(), entry.to_owned()))
     );
     assert_eq!(listed(&idle("483 T53", entry, &[]), &run), None);
-    // 477 T482: a lane repair the walk names is the runner's, by its own name (the ranking keeps only the run's repairs)
+    // a lane repair the walk names is the runner's, by its own name
     let repair = "477 T416 (repair r3), a FRESH builder";
     let fix = "make builder-brief T=T416 F=477 KIND=fix REPAIR=r3";
     let mut r = idle(repair, fix, &[]);
@@ -136,8 +136,8 @@ fn the_marker_prompt_and_report_are_read_from_the_task_and_its_block() {
     assert_eq!(marker("477 T416"), "run-477-T416");
     assert_eq!(marker("477  T401,T410"), "run-477-T401,T410");
     assert_eq!(marker("477 T455 (repair r492)"), "run-477-r492");
-    // 477 T513: a fix-up's 43 tasks named its marker, and so its output file's name past 255 bytes, so its builder never started
-    // (r512, 2026-12-14T02:02:58Z); a repair is named by its repair alone
+    // a repair is named by its repair alone: named by all its tasks, a fix-up of many would give its output file a name past 255
+    // bytes, and its builder would not start
     let many: Vec<String> = (400..443).map(|n| format!("477:T{n}")).collect();
     let name = format!("477 {} (repair r512)", many.join(","));
     assert_eq!(marker(&name), "run-477-r512");
@@ -248,9 +248,8 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     assert!(within(|| !in_flight(&common, proc)));
 }
 
-// 477 T611 (485 T126, 2026-12-16): the runner's brief of a task runs under its briefing lock, held to its dispatch line - a hand
-// brief between the two is refused on it (`run_held::enter`) - and let go once the dispatch is written
-// (`POOL_TREES_KEPT_BUSY.runner_dispatches`).
+// The runner's brief of a task runs under the task's briefing lock, held until its dispatch line is written and then let go: a
+// hand brief made in between is refused on it (`run_held::enter`).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dispatch() {
@@ -285,7 +284,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
     assert!(l7r_base::tool::flock(&f, "-n"));
 }
 
-// 497 T72: a brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
+// A brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_pick_whose_briefing_lock_a_hand_brief_holds_is_not_briefed() {
@@ -314,7 +313,7 @@ fn a_refused_brief_writes_its_move_alone_and_a_failed_start_is_said() {
     let refusing = "echo 'builder-brief: refused - the memory line'; echo 'make it so'; exit 2";
     let pick = Some(("477 T416".to_owned(), refusing.to_owned()));
     let made = next(&common, &env, now, pick.clone());
-    // 497 T16: one refusal asks nothing of the session, the runner trying it again
+    // one refusal asks nothing of the session, since the runner tries it again
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["move"], REFUSED);
     assert_eq!(
@@ -461,7 +460,7 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     ));
     let made = landed(&common, now);
     assert_eq!(made.len(), 2);
-    // 477 T546: the standing list ticked whole on develop asks the session for its next list, a wake
+    // the standing list ticked whole on develop asks the session for its next list, so it wakes
     assert!(wakes(&common));
     let woke = take_unread(&common);
     assert_eq!(woke, ["lane: the run list set u1 is ticked whole on develop (3 tasks) - make pool-run lists it; a new list, CLEAR=1 or make pool-resume ends it"]);
@@ -471,7 +470,7 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
         &["update-ref", "refs/remotes/origin/main", "develop"],
     );
     assert_eq!(landed(&common, now).len(), 2);
-    // 477 T546: the same list landing on origin/main asks nothing more - information
+    // the same list landing on origin/main asks nothing more, so it is information
     assert!(!wakes(&common));
     assert!(take_unread(&common)[0].contains("ticked whole on origin/main"));
     assert!(landed(&common, now).is_empty());
@@ -492,7 +491,7 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tasks"]);
     git(t.path(), &["branch", "develop"]);
-    // the list of 04:52:52Z, its T450 open, seen by a sweep and then set again with T451 alone
+    // a list whose T450 is open, seen by a sweep and then set again with T451 alone
     run_list(&common, &["477 T450", "477 T451"], "u1");
     assert!(landed(&common, now).is_empty());
     assert!(landed(&common, now).is_empty());
@@ -506,7 +505,7 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let made = landed(&common, now);
     assert_eq!(made.len(), 2);
     assert_eq!(made[1]["run"], "u1");
-    // 477 T546: a list set again since asks nothing of the session - information
+    // a list set again since asks nothing of the session, so it is information
     assert!(!wakes(&common));
     assert_eq!(
         take_unread(&common),
@@ -539,7 +538,7 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
         json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
     std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
-    // 477 T751: a wind-down briefs no listed task - the sweep reads ends alone and stops before the pick
+    // a wind-down briefs no listed task: the sweep reads the ends and stops before the pick
     let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
         reason: "the GM's cutover".to_owned(),
@@ -585,11 +584,12 @@ mod retry;
 mod sized;
 mod twice;
 mod withdrawn;
-// 499 T26: the account refused before the brief
+// an account refused before the brief
 mod account;
 
-// A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
-// marker `mark` on it - a `claude -p` held open after its report by a Stop hook's waiter; its group killed when dropped.
+// A stand-in run-list builder the test started itself, so that every signal goes to its own child: `sleep 300 & wait` under `sh`
+// in a group of its own, with marker `mark` on it, as a `claude -p` that a Stop hook's waiter holds open after its report. Its
+// group is killed when dropped.
 struct Lingering(u32, Option<std::thread::JoinHandle<()>>);
 
 impl Lingering {
@@ -632,8 +632,8 @@ impl Drop for Lingering {
     }
 }
 
-// 477 T509's other door: a run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its
-// stderr file beside it) is ended past the grace too, its move saying its run ended.
+// A run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its stderr file beside
+// it) is ended past the grace too, its move saying that its run ended.
 #[test]
 fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     let (t, common) = repo("t509-ran-out");
@@ -653,10 +653,9 @@ fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     drop(c);
 }
 
-// RED FIRST (477 T509): session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and lived
-// on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter, its tree held and its end never read. A run-list builder whose
-// report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its output), and
-// its end's line says so; one whose report is unwritten, or written within the grace, is left.
+// Would catch a builder that a Stop hook's waiter keeps alive after its report holding its tree, its end never read. A run-list
+// builder whose report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its
+// output), and its end's line says so; one whose report is unwritten, or written within the grace, is left.
 #[test]
 fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let (t, common) = repo("t509-outlived");
@@ -685,7 +684,7 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
         "STATE: 477 T1; handed in: x\nFOR THE SESSION: nothing owed\n",
     )
     .unwrap();
-    // its task handed in from its tree (497 T22: a report alone may be a draft)
+    // its task handed in from its tree, since a report alone may be a draft
     let done = json!({"utc": "2026-12-13T12:30:00Z", "event": "done", "tree": "/pool/b1", "detail": "477 T1"});
     std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
     // its report just written: within the grace, left

@@ -1,5 +1,5 @@
-// 494 T90: what reads as a builder's final message ([`super::last_word`]), and the tier's repair builder ended on it; the run
-// list's and the fix-up's own cases, red first, are `dispatch/run/tests/finished.rs`.
+// What reads as a builder's final message ([`super::last_word`]), and the tier's repair builder ended on it. The cases of the run
+// list's builders and the fix-up's are in `dispatch/run/tests/finished.rs`.
 
 use std::path::Path;
 use std::process::Command;

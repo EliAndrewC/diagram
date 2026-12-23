@@ -1,5 +1,5 @@
-// 490 T28 (485 plan D5): the tier review's bundle leaves out a change whose every task runs a procedure replacing the plan review,
-// naming it at the end; a change with a default task beside such a one, and a procedure that replaces nothing, are reviewed whole.
+// The tier review's bundle leaves out a change whose every task runs a procedure replacing the plan review, naming it at the end; a
+// change with an ordinary task beside such a one, and a procedure that replaces nothing, are reviewed whole.
 
 use std::fmt::Write as _;
 use std::path::Path;

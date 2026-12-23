@@ -1,6 +1,6 @@
-// 499 T73: a run-list builder that stopped before building, too early, leaves its task held off - one `run-early` move at its end
-// beside the end's own, so the ranking passes the task over till its time (`l7r_queue`'s `policy::early`). WHY: on 2026-12-21
-// the runner briefed 499 T63 three times in 7 minutes, each builder finding it too early.
+// A run-list builder that stopped before building, too early, leaves its task held off, or the runner would brief it again at
+// once for the next builder to find too early. One `run-early` move is written at its end beside the end's own, and the ranking
+// passes the task over until its time (`l7r_queue`'s `policy::early`).
 
 use serde_json::json;
 

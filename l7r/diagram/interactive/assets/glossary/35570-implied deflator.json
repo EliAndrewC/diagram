@@ -1,0 +1,8 @@
+{
+ "term": "implied deflator",
+ "def": "A price index worked out backward: what households spent in a year at that year's prices, divided by what the same goods would have cost at the prices of one fixed year.",
+ "variants": [
+  "implied deflator",
+  "implied deflators"
+ ]
+}

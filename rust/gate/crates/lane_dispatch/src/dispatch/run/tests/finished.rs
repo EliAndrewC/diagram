@@ -1,7 +1,6 @@
-// RED FIRST (494 T90): a builder whose final message stands but whose process lives on, held by the host's `memwatch` Stop hook's
-// waiter, is ended by the runner's sweep within the minute, not 900 s on: 494 T83's (2026-12-19, its final message 14:11:29Z, its
-// end read 14:26:53Z) and lane-611's fix-up r644's (14:50:55Z, its process gone 15:06:48Z). One a Stop hook sent back to work, one
-// within its grace, one handing in, and one whose words are no final message are left.
+// A builder whose final message stands but whose process lives on, held by a Stop hook's waiter, is ended by the runner's sweep
+// within the minute and not after the 900 s its report's grace allows. One that a Stop hook sent back to work, one within its
+// grace, one handing in, and one whose words are no final message are left.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -41,7 +40,7 @@ impl Clone {
         }
     }
 
-    // The builder `pid` of 494 T83 dispatched into the tree at [`SENT`].
+    // The builder `pid` of the task dispatched into the tree at [`SENT`].
     fn dispatched(&self, pid: u32) {
         let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": pid, "agent_log": "/a/83.log", FIELD: TREE, "marker": "run-494-T83", "report": self.common.join("l7r-reports/494-T83.md").to_string_lossy()});
         log::append(&self.common, SENT, moves::MOVE, &mv).unwrap();
@@ -109,7 +108,8 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     assert!(line.as_str().unwrap().contains(said), "{line}");
 }
 
-// 4b878e80 (2026-12): its last words named no STATE, its handoff on file: ended as well; with no handoff its closed turn is no end.
+// A builder whose last words name no STATE but whose handoff is on file is ended as well; with no handoff its closed turn is no
+// end.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
@@ -132,8 +132,8 @@ fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
     drop(b);
 }
 
-// What is no end: a Stop hook's words after the final message (15 of 555 sessions, the last 10.1 s on), a turn not closed, a line
-// half written, a message older than the dispatch (the builder before it in the tree), no transcript, a hand-in under it.
+// What is no end: a Stop hook's words after the final message (the latest seen came 10.1 s after it), a turn not closed, a line
+// half written, a message older than the dispatch (from the builder before it in the tree), no transcript, a hand-in under it.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_still_at_work_is_left() {
@@ -160,8 +160,8 @@ fn a_builder_still_at_work_is_left() {
     drop(b);
 }
 
-// A builder's launch is its prompt file's write, not its dispatch line's earlier time: the final message the builder ahead of it in the
-// tree said between the two is no end of its own; one said after its launch is.
+// A builder's launch is timed by its prompt file's write, not by its dispatch line's earlier time: a final message that the
+// builder ahead of it in the tree said between the two is no end of its own, and one said after its launch is.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
@@ -207,7 +207,7 @@ fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
     c.dispatched(pid);
     c.transcript(&[closing(SAID, FINAL)], "");
     let made = c.swept(LATER);
-    // the test's own child's group (fix.md, 468 T190), whatever the asserts say
+    // the test's own child's group, ended whatever the asserts say
     l7r_base::signal::send(
         l7r_base::signal::Target::Group(pid),
         l7r_base::signal::SIGKILL,
@@ -217,7 +217,7 @@ fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
     assert!(made.is_empty(), "{made:?}");
 }
 
-// Lane-611's r644: a batch's fix-up builder is ended the same way, its moves keyed by its batch.
+// A batch's fix-up builder is ended the same way, its moves keyed by its batch.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_fix_up_builder_whose_final_message_stands_is_ended_keyed_by_its_batch() {

@@ -1,4 +1,4 @@
-// What every crate of the landing reads (497 T92): see `Cargo.toml`.
+// What every crate of the landing reads: git in a tree, the two branches, and what stands unfinished.
 
 pub mod backup;
 pub mod branches;
@@ -20,19 +20,18 @@ use unfinished::git;
 // The name a landing's lines carry where no `make` is above it.
 pub const LAND: &str = "land";
 
-// The hand-in's mark in its commit's message (486 T09): the plan crate's words.
+// The hand-in's mark in its commit's message, from the plan crate.
 pub const MARK: &str = l7r_gate_plan::plan::HAND_IN_MARK;
 
-// Where a hand-in's scratch commit is kept while it stands (data-model.md, "Refs").
+// Where a hand-in's scratch commit is kept while it stands.
 pub use l7r_gate_core::comment_form::only::HAND_IN_REFS as REFS;
 
-// An I/O failure's text: what a raise said (the landing's own file and process errors, none of which a caller reads but as its
-// failure).
+// An I/O failure's text, for the landing's own file and process errors, which a caller reads only as its failure.
 pub fn io<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
 }
 
-// A directory's last component, as `Path.name`.
+// A directory's last component, "" where it has none.
 #[must_use]
 pub fn name_of(d: &Path) -> String {
     d.file_name()
@@ -40,8 +39,8 @@ pub fn name_of(d: &Path) -> String {
         .unwrap_or_default()
 }
 
-// The landing's make target (plan D4's `make`, as T05's checks name theirs): `l7r_base::make::outermost_goal` (moved there by 451 T153,
-// every Phase writer's one reading); `land` where no `make` is above it or its command line names no goal.
+// The landing's make target, by the reading every writer of phase lines shares (`l7r_base::make::outermost_goal`); `land` where no
+// `make` is above it or its command line names no goal.
 #[must_use]
 pub fn run_target(proc_root: &Path, pid: u32) -> String {
     l7r_base::make::outermost_goal(proc_root, pid).unwrap_or_else(|| LAND.to_owned())
