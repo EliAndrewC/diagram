@@ -488,3 +488,93 @@ Every SILENT is PROVISIONAL (KEY=507c-1 for 0495, 507c-2 for 0496 and 0521, 507c
 ### IMPLEMENTATION-CHECK LINES:
 
 - 0521: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool
+
+## Session S3f
+
+2026-12-23, write session 6 of queue C, the last: 0511, 0497 and 0516, their last sources and their empty cells. No continuation is written. The archive searches KEY=507c-1 to 507c-4 are still owed (the hold was ON at the start and at the end), so every SILENT is PROVISIONAL and the four "not found" sections of S3e and the three of this session are to be read again when they run.
+
+- SECTION=0511/borrowing-china-law
+- SECTION=0511/borrowing-china-pawnshop
+- SECTION=0511/borrowing-china-daily
+- SECTION=0511/borrowing-china-officials
+- SECTION=0511/borrowing-china-clubs
+- SECTION=0511/borrowing-china-not-found (new)
+- SECTION=0497/letter-price
+- SECTION=0497/letter-writer-china (new)
+- SECTION=0497/services-not-found (new)
+- SECTION=0516/doctor-china
+- SECTION=0516/medicine-china (new)
+- SECTION=0516/midwife-china
+- SECTION=0516/doctor-china-not-found (new)
+
+### Verdicts, by part and figure
+
+- 0511, a pawnshop under the Ming: ATTESTED ONLY FOR Nanjing, late Ming (Huizhou merchants' shops 1, 2 or 3 percent a month, Fujian merchants' 3 or 4), a Ming writer's word through a historian. A Huizhou merchant's ticket of 1893: 2.
+- 0511, villagers inland: ATTESTED ONLY FOR Shanxi, a small sample of notes up to 1845 (12 to 36 percent a year, average 21). Pawnshops there on land or a note: 1.5 a month in 1832, 0.8 in 1838.
+- 0511, a mutual-loan club's cost: ATTESTED ONLY FOR two Shanxi clubs, a historian's reckoning (1768, about 1.8 percent a year; 1787, about 0.5 a month).
+- 0511, before 1700: ATTESTED ONLY FOR Huizhou funds (15 and 16 percent around 1600, 17 in 1653), which are what a fund earned, and one loan of 1662-1722 at 3 a month.
+- 0511, seal money and a loan with a tenth held back, in stories (S83, S84). A village as a borrower: SILENT.
+- 0497, a letter: ATTESTED ONLY FOR the Chinese of Singapore, 1847 (3 to 6 cents). In Japan, and in a town of China: SILENT. An umbrella mended: ATTESTED ONLY FOR one Huizhou household, 1802 (30 cash).
+- 0516, a midwife outside stories: ATTESTED ONLY FOR one well-off Huizhou household, 1803 (100 cash). Medicine: the same household's year, 47 purchases for 4,372 cash. The cheap end of a visit: ATTESTED ONLY FOR a charity clinic near Shanghai, 1884 (5 fen). A whole course of medicine: SILENT. A doctor's fee before 1880 outside stories: SILENT.
+
+### Grids: what the questions now call empty
+
+- 0511: a village as a body; a pawnshop's own rate between the late Ming and 1810; a club's cost outside Shanxi.
+- 0497: Japan, a private letter, and any price before 1800 but the older massage and the story of 1699. China, an ordinary massage, and a letter in its own towns. A pot and a plain umbrella are NOT called empty: see FOR THE MERGE.
+- 0516: a doctor's fee before 1880 and a midwife's but the one of 1803, outside stories; a course of medicine; what a poor family gave a midwife.
+
+### Canon beside the history
+
+- Q3's day scribe, 20-40 sen (estimated), now has a neighbor, a letter at three-tenths to three-fifths of a plantation laborer's day. It is a price by the letter, not a day's pay. The "GM 2013" rates stand near Shanxi's village average of 21 percent. Nothing to settle.
+
+### New registry keys (seven)
+
+`lowenstein-2021-financial-markets`, `liu-daosheng-2013-huizhou-funds`, `jigong-quanzhuan-147`, `honglou-meng-bu-34`, `shenbao-1884-08-21`, `indian-archipelago-1847-remittances`, `siah-1848-chinese-in-singapore`. No standing entry was edited.
+
+### What differs from the brief and the passes
+
+- Lowenstein's thesis, "nothing served" in the passes, is served whole at its new address. Its yearly notes (每年加贰行利) are read there as 1 to 3 percent; a reader showed from one note's own repayments that 10 is meant, so they are not used. His Hoover chapter is marked not to be circulated and is not cited.
+- The clinic's days, 逢在八日 in the machine text, are probably 逢三八日; the page says "set days".
+
+### Searches (2026-12-23)
+
+- The web in Japanese, Chinese and English, for a letter written for one, a midwife's fee, pawn rates of the 1600s and 1700s, a village's loans and what clubs cost. The archive's own hits come from no semantic search.
+
+### Checks run, and owed (S3f)
+
+- source-reader on all seven new keys, recorded; what it found is mended. The largest: the 40 taels of 1653 were a widow's fund, not a loan to one Ye.
+- OWED, source-reader: the four `xiong-2015-qimen-household` notes (0497, 0516). The bundle carries a unit of 0409 past its round cap, so the guard refused the dispatch; S3f read each passage on the page images. Also the notes whose words the mending changed, and the arithmetic notes `letter-china-arithmetic`, `doctor-china-arithmetic`, `china-interest-arithmetic`.
+- NOT run, all owed: quote-check, record-format, intro-check (0497, 0511, 0516), source-applicability (seven new write-ups), translation-check, `make page-check`.
+- `docs/records/review-ledger/2026-12-77.md` is still modified and uncommitted, and `2026-12-78.md` untracked, as at the start.
+
+### Page images
+
+- Liu's article: its table is scrambled in the text layer, so read PDF pages 5, 6 and 9 (printed 72, 73, 76); archive `081b21056a88`. Xiong: PDF pages 17, 19, 20 and 21 (printed 209 to 205), archive `bb920550231c`. Lowenstein: archive `ae9f5c76b8a9`, printed page = PDF page less 10. The Singapore articles have one image a page: leaves n61, n62, n63 (pp. 35-37) of in.ernet.dli.2015.107692, and n319 (p. 288) of in.ernet.dli.2015.283375.
+
+### Leads
+
+- Bing Changchu 2011 and Wang Yukun and Liu Daosheng 2017, on what Huizhou's clubs cost (89 papers), are cited by Lowenstein and were not looked for. Zhou Hui's *Jinling suoshi shenglu*, chapter 3, for the passage on Nanjing in his own book.
+
+### FOR T07:
+
+- none
+
+### FOR T08:
+
+- none
+
+### FOR A CORRECTION TASK:
+
+- none new
+
+### FOR THE MERGE:
+
+- `research/sources/010-works-cited/39680-xiong-2015-qimen-household.html` (tree `pages7` holds other words): add to its READ comment "2026-12-23 (feature 507 S3f): tables 2, 5 and 6 on the page images", and to its use "what the same household paid for medicine, a midwife and an umbrella mended".
+- 0515 (a tinker, tree `pages2`): 0497's `washing-mending-price` should point to it: "What a tinker took to mend a pot is in <a href="0515-what-did-a-tinker-charge-to-mend-a-pot.html">What did a tinker charge to mend a pot?</a>"
+- 0522 (chests and umbrellas, tree `pages6`): it has re-papered "Daikoku" umbrellas at 1,150 mon for ten, so 0497's "Prices were found only for grand ones" is to become "Prices for re-papering one umbrella were found only for grand ones", with a link to 0522. It also cites the same 30 cash.
+- 0503 (tree `pages4`) has historians' averages for pawnshops under the Ming and Qing: 0511's `borrowing-china-not-found` should then say "no pawnshop's own rate ... ; historians' averages are in" 0503. S3c's lines on the two intros stand.
+- `specs/413-money-tooltip-on-the-record/backfill.md`: five more lines at the end, for 0516; keep both sides.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- The lines of 0497, 0511 and 0516 stand: the three greps were run again and find only glossary entries.
