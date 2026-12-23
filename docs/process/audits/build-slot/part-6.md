@@ -157,3 +157,22 @@ that an unmarked tree still waits for keeps its place, or that tree would build 
 Price: a marked run beside an older tip's compile adds one compile to the machine, and a tip left in line is never kept where staging moved on.
 Falsifier: `build.log` over two days after this lands, still showing a staging build in line past 60 s while a check's attempt log says it
 waits for the shared build of staging's tools.
+
+## The critical path's two places are not lent (511 T14)
+
+Adopted 2026-12-23, on `docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`. It answers part 5's "What it does not do: take
+a token back". At 03:54Z that day promotion's check-3636 compiled on one place for 20 minutes, asking for more, beside a build that had
+borrowed three. Cargo gives a borrowed place back only when it has no crate ready, so the pool cannot take one back. Now `token-0` and
+`token-1` are no ordinary build's to borrow, at any time (`KEPT` in `rustc/slot/policy.rs`, `_build_slot_grown` in `build-slot.sh`), the
+remedy part 5 names for the case. The lane's two are lent as before.
+
+Weighed in a replay of two days:
+
+- At most two borrowed a build does nothing steady, since two builds then borrow all four.
+- `token-0` alone kept back costs ordinary builds less and brings the first waits as low, but a critical build can still stand on it
+  alone while ordinary builds hold every other. The plan review refused it for that.
+
+Price: two compilers fewer for ordinary builds, idle while no critical build runs. The replay has those builds 23 to 55% longer from asked to
+done on a busy day, 5 to 22% on another. Back-outs, for every build started after: `echo one > ~/.cache/l7r-build-slots/policy`, or `all`.
+Falsifier: over a day with this in the trees' tools, promotion's waits by `waits.py` (502 T51's record) not under 4,143 s, against 10,284
+in the day before; or builders' waits for a place, minutes an hour, more than a quarter up on that day's: then the word `one`.

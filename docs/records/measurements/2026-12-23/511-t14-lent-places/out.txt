@@ -1,0 +1,54 @@
+## 2026-12-22T11:00Z to 12-23T11:00Z
+2213 calls, 22.9 h, 5553 samples
+critical waits tied to a build: 10452 s
+  beside 0 critical, 1 ordinary of more than one crate: 199 s
+  beside 0 critical, 2+ ordinary of more than one crate: 10253 s
+minutes waiting for a first place, then minutes from asked to done
+a build uses at most 2 compilers
+  all lent (today)                       crit   113    693 | lane   101    354 | wide  1996   5529 | last ended after 22.1 h
+  at most two a build                    crit   113    693 | lane   101    354 | wide  1996   5529 | last ended after 22.1 h
+  the critical path's first never lent   crit     0    595 | lane   157    412 | wide  2168   5894 | last ended after 22.3 h
+  the critical two never lent            crit     0    563 | lane   176    433 | wide  2800   6822 | last ended after 23.1 h
+  none lent                              crit     0    563 | lane     3    275 | wide  8112  14329 | last ended after 30.3 h
+a build uses at most 4 compilers
+  all lent (today)                       crit   304    791 | lane   117    361 | wide  2046   4847 | last ended after 22.7 h
+  at most two a build                    crit   305    794 | lane   101    346 | wide  1987   4878 | last ended after 22.7 h
+  the critical path's first never lent   crit     0    580 | lane   166    412 | wide  2716   6084 | last ended after 22.2 h
+  the critical two never lent            crit     0    520 | lane   181    447 | wide  3289   7385 | last ended after 23.3 h
+  none lent                              crit     0    450 | lane    15    287 | wide  9415  16019 | last ended after 32.5 h
+a build uses at most 6 compilers
+  all lent (today)                       crit   328    799 | lane   122    365 | wide  1949   4638 | last ended after 22.8 h
+  at most two a build                    crit   272    744 | lane   150    392 | wide  1996   4806 | last ended after 21.9 h
+  the critical path's first never lent   crit     0    576 | lane   182    424 | wide  2489   5716 | last ended after 22.0 h
+  the critical two never lent            crit     0    517 | lane   271    525 | wide  3163   7204 | last ended after 23.4 h
+  none lent                              crit     0    449 | lane    16    289 | wide  9485  16199 | last ended after 32.2 h
+## 2026-12-21T11:00Z to 12-22T11:00Z
+3778 calls, 22.0 h, 2563 samples
+critical waits tied to a build: 17289 s
+  beside 0 critical, 0 ordinary of more than one crate: 494 s
+  beside 0 critical, 1 ordinary of more than one crate: 1967 s
+  beside 0 critical, 2+ ordinary of more than one crate: 9928 s
+  beside 1 critical, 0 ordinary of more than one crate: 63 s
+  beside 1 critical, 1 ordinary of more than one crate: 761 s
+  beside 1 critical, 2+ ordinary of more than one crate: 3455 s
+  beside 2+ critical, 1 ordinary of more than one crate: 429 s
+  beside 2+ critical, 2+ ordinary of more than one crate: 192 s
+minutes waiting for a first place, then minutes from asked to done
+a build uses at most 2 compilers
+  all lent (today)                       crit    16    648 | lane    44    305 | wide   524   3134 | last ended after 25.0 h
+  at most two a build                    crit    16    648 | lane    44    305 | wide   524   3134 | last ended after 25.0 h
+  the critical path's first never lent   crit     2    633 | lane    39    300 | wide   577   3197 | last ended after 25.0 h
+  the critical two never lent            crit     3    635 | lane    49    311 | wide   632   3302 | last ended after 25.2 h
+  none lent                              crit     0    629 | lane     1    265 | wide  1532   4747 | last ended after 28.4 h
+a build uses at most 4 compilers
+  all lent (today)                       crit    78    623 | lane    54    312 | wide  1643   3426 | last ended after 24.8 h
+  at most two a build                    crit   113    667 | lane    79    338 | wide   710   2525 | last ended after 23.3 h
+  the critical path's first never lent   crit     1    565 | lane    94    352 | wide   735   2646 | last ended after 23.6 h
+  the critical two never lent            crit     3    563 | lane    78    338 | wide  1518   3581 | last ended after 25.4 h
+  none lent                              crit     5    543 | lane     6    270 | wide  2337   5550 | last ended after 28.5 h
+a build uses at most 6 compilers
+  all lent (today)                       crit    88    634 | lane   194    452 | wide   953   2500 | last ended after 23.3 h
+  at most two a build                    crit    77    623 | lane   162    422 | wide  1209   2700 | last ended after 23.9 h
+  the critical path's first never lent   crit    17    572 | lane   155    415 | wide  1159   2715 | last ended after 23.9 h
+  the critical two never lent            crit     7    543 | lane   182    441 | wide  1266   3050 | last ended after 24.5 h
+  none lent                              crit     4    528 | lane    16    279 | wide  2992   6144 | last ended after 29.0 h
