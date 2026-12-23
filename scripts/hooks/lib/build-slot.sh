@@ -24,7 +24,7 @@
 # (`docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`).
 
 # THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
-# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (2; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
+# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (14, or 2 at the policy `places`; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
@@ -327,13 +327,11 @@ build_slot_ahead_of() {
 
 # _build_slot_gate <dir> <tree> <name> <step>: true where this build is a builder's gate build that goes first (499 T57) - an
 # `l7r-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), unless the word `off` stands in `L7R_BUILD_GATE_FIRST`
-# or, without it, in `gate-first` beside the slots. A HAND-IN'S BUILDS GO WITH IT (502 T86): in such a tree, any build marked
-# `L7R_BUILD_HAND_IN` (`rust/gate/crates/land_hand_in/src/hand_in/own_check.rs`), whatever program it makes; it frees a tree, and one
-# at the head of the hand-ins' line holds the others up. It takes no token or slot kept for promotion
+# or, without it, in `gate-first` beside the slots. It takes no token or slot kept for promotion
 _build_slot_gate() {
   local word=${L7R_BUILD_GATE_FIRST:-}
   [ -n "${word//[[:space:]]/}" ] || { read -r word < "$1/gate-first"; } 2>/dev/null
-  [ "${word//[[:space:]]/}" != off ] && { [ -n "${L7R_BUILD_HAND_IN:-}" ] || { [ "$3" = l7r-gate ] && [ "$4" = tool-build ]; }; } || return 1
+  [ "${word//[[:space:]]/}" != off ] && [ "$3" = l7r-gate ] && [ "$4" = tool-build ] || return 1
   case ${2%/} in */.worktrees/b[0-9]|*/.worktrees/b[0-9][0-9]) return 0 ;; esac
   return 1
 }

@@ -268,6 +268,7 @@ if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH
         if tools_same "$TREE" "$SHARED" "$TARGET/tool/.tools-closure.home.$SHARED.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then :
         elif [ -z "$HOOK" ] && tools_older "$TREE" "$SHARED" "$@"; then
           [ -z "$TOOLS_MAKING" ] || own_detached
+          [ -z "${L7R_SUITE_OTHER:-}" ] || : > "$L7R_SUITE_OTHER"  # hookrun.sh stamps no suite run on it (516)
           sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
           [ -n "${L7R_GATE_KEPT_SAID:-}" ] || echo "l7r-gate: this command runs the kept build ${sha:0:10}, older than this tree's tools, while theirs is built; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)" >&2
         fi
@@ -382,7 +383,8 @@ esac
 # build its HEAD holds, else develop's good build, else the tree's own, stale. Only a tree with none of them builds, as any call does.
 # It is `make builder-checks`' ask for the checks that compile nothing. They stood minutes behind a shared build of the tools, or made
 # the tree's own, to answer in seconds; a rule of theirs the tree itself edits is judged at promotion.
-if [ -n "${L7R_GATE_AS_BUILT:-}" ] && [ "$RUN" = "$BIN" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+# So does L7R_GATE_STALE_OK in a tree with no binary: every make's first line in a new tree compiled one to log its goals (516).
+if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ ! -x "$BIN" ]; }; } && [ "$RUN" = "$BIN" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && stale; then
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
@@ -406,6 +408,12 @@ elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
 elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ] && [ -z "$HOOK" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
 elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
+  # A SHELL SUITE'S CALL RUNS A KEPT BUILD (516, `../hooks/lib/suite-build.sh`), before any wait for a shared one below
+  if [ -z "$PREWARM${L7R_GATE_OWN_BUILD:-}" ] && [ -r "$HERE/../hooks/lib/suite-build.sh" ]; then
+    . "$HERE/../hooks/lib/suite-build.sh"
+    suite_kept "$TREE" "$SHARED" "$TARGET/tool/.suite.$SHARED$TAG" "${L7R_TOOLS_DIR:-}${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" \
+      "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" && { RUN=$SUITE_BIN; run_it "$@"; }
+  fi
   # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
   # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
   # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
@@ -448,6 +456,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
         own+=("${TOOLS_OWN[@]/#/$TREE/}" "$TREE/rust/gate/src" "$TREE/rust/gate/Cargo.toml")
         kept=("this command runs" "the crates it builds on" T65)
       fi
+      [ -z "${SUITE_RUN:-}" ] || stamp=  # a suite is to test those edits (516)
       mine() { tools_command_same "$TREE" "$SHARED" "$cmd" "$TARGET/tool" "$@"; }
       # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names it as `kept_why` - the tools off for this clone, the tree's own
       # build asked, a command with no kept-build rule, or `tools_beside`'s own TOOLS_BESIDE_WHY - so `make tool-builds` classes it

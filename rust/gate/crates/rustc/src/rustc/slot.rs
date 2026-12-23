@@ -61,6 +61,7 @@
 // - `slot/critical.rs`: a slot kept for builds on the critical path. Such a build takes it or a free wide one, whichever comes
 //   first, and never the small lane.
 // - `slot/pool.rs`: the token pool; a lane build's first token may be one that no long build may start on.
+// - `slot/ticket.rs`: the line for a first token, the longest waiter first.
 //
 // A LOWERED MEMORY LIMIT (`l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
 // is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
@@ -85,6 +86,7 @@ pub(super) mod orphan;
 pub(super) mod policy;
 pub(super) mod pool;
 pub(super) mod room;
+pub(super) mod ticket;
 
 // How many compiling cargo calls run at once on the machine; `0` is no slot.
 pub(super) const COUNT: &str = "L7R_BUILD_SLOTS";

@@ -116,6 +116,7 @@ fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<Strin
     }
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
 // One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text against which an assert's message on
 // a line of its own is judged new. With none it is the text before the format pass, so what the pass made is named; the builder's
 // format gives the file at the tree's HEAD, so what the tree made is named, by the pass or by hand.

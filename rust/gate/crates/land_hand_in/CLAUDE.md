@@ -10,8 +10,7 @@ In `src/hand_in/`:
 - `based.rs`, `staged.rs`: which base, and the hand-in onto `staging`.
 - `since_base.rs`: commits already in the tree. `scratch.rs`: scratch files set aside. `late.rs`: a note filed on the task while its
   builder worked.
-- `kept_work.rs`: the work kept as a commit before anything else. `turn.rs`: one hand-in at a time from the tip to the move,
-  or, where the work builds its own tools, at the move alone.
+- `kept_work.rs`: the work kept as a commit before anything else.
 - `committed.rs`: the first pass, the tick, the commit and the move of the branch.
 - `past_filing.rs`: the move lost to a filing, made again without the rest.
 - `onto_staging.rs`: `ONTO_STAGING=1`, the work brought onto the tip and no further.
@@ -23,10 +22,8 @@ In `src/hand_in/`:
 
 **What it refuses**
 
+- `confirmed.rs`: work with no green `make builder-checks` over it. The hand-in tests, builds and checks nothing itself.
 - `light.rs`: code from a documentation tree.
-- `crossed.rs` and `crossed/`: code that no longer compiles beside what `staging` gained.
-- `spec_lint.rs`, `md_size.rs`, `comment_form.rs`, `audit_register.rs`, `process_idents.rs`: one check each; `own_check.rs` picks the build
-  that runs them.
 - `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
 - `decisions.rs`, `completes.rs`, `record.rs`: what a commit message or a measurement lacks.
 - `procedure.rs`, `review_again.rs`, `wording.rs`: what a procedure's task, a repair or a wording-only section owes.
@@ -35,8 +32,8 @@ In `src/hand_in/`:
 
 - `own_tick.rs`: the task's tick. `section_built.rs`: the tasks built inside it.
 - `plan.rs`, `plan/stubs.rs`: long files cut into parts, and empty plan stubs dropped.
-- `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `kept_times.rs`: file times kept, so nothing is
-  built twice. `rows.rs`: the review ledger's rows.
+- `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `own_check.rs`: whose
+  program writes them. `kept_times.rs`: file times kept, so nothing is built twice. `rows.rs`: the review ledger's rows.
 
 **What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`. `used.rs` logs the task's usage.
 

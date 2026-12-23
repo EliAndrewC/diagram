@@ -40,6 +40,7 @@ use crate::locks;
 pub mod find;
 pub mod heal;
 pub mod judge;
+pub mod line;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
@@ -315,6 +316,23 @@ fn lane_stalls(
     found
 }
 
+// The faults of the status line `shown` under `common` at `at` ([`line`]), the session's agents' `briefs` read beside the
+// processes; the record of how long each has stood carried on.
+fn line_faults(
+    common: &Path,
+    shown: &line::Shown,
+    briefs: &[String],
+    at: f64,
+    bounds: &line::Bounds,
+) -> Vec<Finding> {
+    let log = lines(common);
+    let asked = line::live::asked(common, Path::new("/proc"), shown, briefs, &log);
+    let mut record = line::Record::read(common);
+    let found = line::found((shown, &asked), &mut record, &log, at, bounds);
+    record.write(common);
+    found
+}
+
 // Takes the watchdog's lock under `common`, for a session's own watchdog or for the stand-in (`unattended`), and gives the
 // refusal where another watch holds it. A session's own that finds the stand-in holding it asks for it and waits up to `wait`
 // seconds.
@@ -343,8 +361,13 @@ fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Rep
 
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
+// `shown` reads the status line's fields, from the `lane` crate, which is built on this one.
 #[must_use]
-pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+pub fn cli(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    shown: &dyn Fn(&Path) -> line::Shown,
+) -> Reply {
     let (every_s, idle_s, orphan_s, still_s, free_s, bounds) =
         match knobs(env).and_then(|(e, i, _)| {
             Ok((
@@ -360,6 +383,10 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             Err(e) => return reply(String::new(), e, 2),
         };
     let progressed = match progress::Bounds::of(env, bounds.again_s) {
+        Ok(b) => b,
+        Err(e) => return reply(String::new(), e, 2),
+    };
+    let compared = match line::Bounds::of(env) {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
@@ -396,6 +423,10 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
                 &lines(common),
                 &|sid| find::transcript(home.as_deref(), Some(sid)),
             )
+        },
+        line: &|| {
+            let briefs = find::briefs(transcript.as_deref());
+            line_faults(common, &shown(common), &briefs, now(), &compared)
         },
         // a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),

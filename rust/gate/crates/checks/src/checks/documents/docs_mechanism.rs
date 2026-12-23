@@ -1,5 +1,5 @@
 // The operative documents must describe the coverage mechanism the tree actually has.
-// PROCESS: COVERAGE_FLOOR_FULL
+// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor
 // A document that a session reads before acting must not name the wrong place for the floor. One that says the floor is `fail_under = 100`
 // in `[tool.coverage.report]` invites a session to put it there, where `pytest-cov` reads it: the floor would then fire on every partial
 // run, and before a run's own failures are reported, when it is meant to run last. Reading the prose for such a sentence was tried round
@@ -161,11 +161,13 @@ fn deferred(root: &Path) -> Vec<String> {
     bad
 }
 
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn every_operative_document_exists() {
     assert_eq!(missing(&root()), Vec::<String>::new());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn no_operative_document_names_a_coverage_key_the_config_does_not_set() {
     assert_eq!(prescribed(&root()), Vec::<String>::new());
@@ -177,11 +179,13 @@ fn no_engine_module_claims_exemption_from_the_coverage_rule() {
     assert_eq!(exempt_claims(&root()), Vec::<String>::new());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn no_operative_document_says_the_coverage_floors_are_deferred() {
     assert_eq!(deferred(&root()), Vec::<String>::new());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn the_config_scan_reads_each_form_of_the_key() {
     assert!(sets_fail_under(
@@ -200,6 +204,7 @@ fn the_config_scan_reads_each_form_of_the_key() {
     ));
 }
 
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_not() {
     let dir = crate::checks::scratch("docs-mechanism-parts");
@@ -224,6 +229,7 @@ fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_n
 }
 
 // Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
+// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
 #[test]
 fn a_seeded_document_and_module_are_caught() {
     let dir = crate::checks::scratch("docs-mechanism");

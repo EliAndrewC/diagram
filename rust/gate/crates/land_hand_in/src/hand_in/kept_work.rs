@@ -37,14 +37,7 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     {
         return Ok(None);
     }
-    let dir = git_dir(tree)?;
-    let index = dir.join(INDEX);
-    // the tree's own index as the start, so only what changed is read
-    std::fs::copy(dir.join("index"), &index).map_err(|e| format!("{}: {e}", index.display()))?;
-    let written = by_index(tree, &index, &["add", "-A"])
-        .and_then(|_| by_index(tree, &index, &["write-tree"]));
-    let _ = std::fs::remove_file(&index);
-    let files = written?;
+    let files = snapshot(tree)?;
     let sha = must(
         tree,
         &["commit-tree", &files, "-p", "HEAD", "-m", &f.message()],
@@ -53,6 +46,18 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
         must(tree, &["update-ref", &name, &sha])?;
     }
     Ok(Some(sha))
+}
+
+// The git tree of all `tree` holds now, new files too, its own index untouched.
+pub(super) fn snapshot(tree: &Path) -> Result<String, String> {
+    let dir = git_dir(tree)?;
+    let index = dir.join(INDEX);
+    // the tree's own index as the start, so only what changed is read
+    std::fs::copy(dir.join("index"), &index).map_err(|e| format!("{}: {e}", index.display()))?;
+    let written = by_index(tree, &index, &["add", "-A"])
+        .and_then(|_| by_index(tree, &index, &["write-tree"]));
+    let _ = std::fs::remove_file(&index);
+    written
 }
 
 // `git args` in `tree` on the index at `index`, its output.

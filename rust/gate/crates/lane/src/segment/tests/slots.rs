@@ -163,4 +163,27 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     };
     let named = "3 / 8 builders (empty: b1, b2), 2 queued";
     assert_eq!(slots(&stopped, 8, 2), named);
+    // and by the hand-in or filing that still runs in them
+    let own = |handing_in: &[&str], filing: &[&str], empty: &[&str]| {
+        let names = |v: &[&str]| v.iter().map(|n| (*n).to_owned()).collect();
+        let a = Active {
+            handing_in: names(handing_in),
+            filing: names(filing),
+            empty: names(empty),
+            ..Active::default()
+        };
+        slots(&a, 8, 0)
+    };
+    assert_eq!(
+        [
+            own(&["light6"], &[], &[]),
+            own(&[], &["light4"], &["b1"]),
+            own(&["light6", "b2"], &["light4"], &["b1"]),
+        ],
+        [
+            "0 / 8 builders (handing in: light6)",
+            "0 / 8 builders (filing: light4; empty: b1)",
+            "0 / 8 builders (handing in: light6, b2; filing: light4; empty: b1)",
+        ]
+    );
 }

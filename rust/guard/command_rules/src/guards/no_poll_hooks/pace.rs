@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{re, Ctx};
+use super::{leak, re, Ctx};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log::fire;
 use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
@@ -126,7 +126,7 @@ fn numbers_set(text: &str) -> Set {
 pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
     let body = strip_heredocs(&cx.cmd);
     let set = numbers_set(&body);
-    let body = QUOTED_VAR.replace_all(&body, "$1");
+    let body = leak::as_sleeps(&QUOTED_VAR.replace_all(&body, "$1"));
     let inner: Vec<f64> = shell_strings(&body)
         .into_iter()
         .filter_map(|(at, end)| longest_loop_sleep(&strip_quotes(&body[at + 1..end]), &set))
@@ -199,6 +199,7 @@ fn loop_end(text: &str, at: usize) -> usize {
 // `cmd` with every `sleep` that is over `POLL_CHECK_S`, or whose length cannot be read, set to it: the form the slow-poll refusal names.
 pub(super) fn at_the_check(cmd: &str) -> String {
     let set = numbers_set(&strip_heredocs(cmd));
+    let cmd = &leak::as_sleeps(cmd);
     let found: Vec<(std::ops::Range<usize>, Option<f64>)> = SLEEP_ARGS
         .captures_iter(cmd)
         .map_while(Result::ok)

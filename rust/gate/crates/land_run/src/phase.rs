@@ -117,9 +117,7 @@ impl Land {
 // - `settle`: the apply's outcome settled - the re-run's form, the rules' list, everything staged and the markers scanned; for an
 //   integrate repair its Decisions list, its code the refusal's;
 // - `first-pass`: the hand-in's checks before its commit, its code 1 where they refused - at `staged` a few of its own, for a
-//   fix-up what reads the whole delta ([`Land::fixup_refusals`]), at another base the landing's first pass whole;
-// - `compile`: the crates that both the work and `staging`'s change reach, checked on `staging`'s tip, its code the check's; none
-//   where they share none;
+//   fix-up which rule of a process decision it changes, at another base the landing's first pass whole;
 // - `tick`: the hand-in's own tick, its code 1 where it refused;
 // - `commit`: the work staged and committed on the base;
 // - `swap`: at `staged`, `staging` moved to the commit, its code 1 where another hand-in moved it first; for a fix-up its batch
@@ -142,8 +140,7 @@ impl Land {
 //   the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and `keep:next` (the next dispatch,
 //   the scheduling policy's pick). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;
 // - `tick:stage` (everything staged and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root
-//   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked;
-// - `turn`, the wait for the hand-in's turn to move `staging`, written under the step it was part of: `base:turn` or `swap:turn`.
+//   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked.
 //
 // A step that did not run writes none, and a landing's own first pass writes none of these. Read them with `jq
 // 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
