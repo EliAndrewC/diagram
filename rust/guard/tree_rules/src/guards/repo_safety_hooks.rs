@@ -1,9 +1,9 @@
 // PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
-// `repo-safety-hooks` (ported from the shell of the same name, feature 449 T034): THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force
-// push, which loses somebody else's work; a history rewrite (the GM 2026-08-25), which throws a paid verification away; a git write
-// against `/host-l7r-repo`, the GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops
-// meaning never the moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write
-// should not strand a session. Heredoc bodies and quoted strings are payload, never commands.
+// `repo-safety-hooks`: THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force push, which loses somebody else's work; a history
+// rewrite, which throws a paid verification away, its record being keyed by the commit tested; a git write against `/host-l7r-repo`, the
+// GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops meaning never the
+// moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write should not
+// strand a session. Heredoc bodies and quoted strings are payload, never commands.
 
 use std::sync::LazyLock;
 
@@ -25,8 +25,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// Feature 178: the prefix group consumes the quoted placeholder, the only place it can legitimately stand before a command - `FOO="bar" git push
-// --force` otherwise walked past the anchor.
+// Where a command starts, and what may stand before its word. The prefix takes in the quoted placeholder too, or `FOO="bar" git push
+// --force`, whose quoted value is blanked, would stand at no command position and pass.
 const POS: &str = r"(?:^|[\n;|]|&&|\|\|)\s*";
 const PREFIX: &str = r"QUOTED\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+";
 const HOST: &str = "/host-l7r-repo";
@@ -37,8 +37,8 @@ fn re(pattern: &str) -> Regex {
 }
 
 fn at_pos(tail: &str) -> Regex {
-    // git by its name however spelled, behind any wrapper (451 T295: `/usr/bin/git rebase`, `\git push -f` and `command git commit
-    // --amend` stood at no command position this pattern knew, and passed)
+    // git by its name however spelled, behind any wrapper: `/usr/bin/git rebase`, `\git push -f` and `command git commit --amend`
+    // are git commands too
     re(&format!(
         "{POS}(?:{WRAPPER_WORDS}|{PREFIX})*{}{tail}",
         before("git")
@@ -54,8 +54,8 @@ static FORCE: LazyLock<[Regex; 2]> = LazyLock::new(|| {
 });
 static REWRITE: LazyLock<[Regex; 4]> = LazyLock::new(|| {
     [
-        // ...but its `--abort`, which rewrites nothing: the one way out of a rebase started outside this guard, and the command the
-        // landing's refusal of one prints (451 T292: the refusal's command was refused here, "No escape hatch")
+        // a rebase is refused, but not its `--abort`, which rewrites nothing: it is the one way out of a rebase started outside this
+        // guard, and the command the landing's refusal of an unfinished rebase prints
         at_pos(r"git\b(?:\s+-C\s+\S+|\s+-\S+)*\s+rebase\b(?!\s+--abort\s*(?:$|[;&|\n]))"),
         at_pos(r"git\b[^\n;|&]*\bpull\b[^\n;|&]*(?<![\w-])--rebase\b"),
         at_pos(r"git\b[^\n;|&]*\bmerge\b[^\n;|&]*--squash"),
@@ -69,8 +69,8 @@ static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     ]
 });
 
-// The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git, which is the command word wherever
-// the bare one would be (451 T453: `"git" push -f` was blanked and passed).
+// The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git (`"git" push -f`), which is the command
+// word wherever the bare one would be.
 fn sanitized(cmd: &str) -> String {
     let body = strip_heredocs(cmd);
     let (mut out, mut from) = (String::new(), 0);
@@ -93,7 +93,8 @@ fn any(patterns: &[Regex], text: &str) -> bool {
 
 // The rule the command breaks, or None; the mount rule only where the escape has not spoken.
 pub(crate) fn verdict(cmd: &str, escaped: bool) -> Option<&'static str> {
-    // each rule names a word the command must hold; without one its patterns need no compiling (T054: 8.9 ms of any Bash call)
+    // each rule names a word the command must hold; without one its patterns are not compiled, since compiling
+    // them costs milliseconds on every Bash call
     let force = cmd.contains("push") && (cmd.contains("force") || cmd.contains("-f"));
     let rewrite = ["rebase", "--squash", "--amend"]
         .iter()

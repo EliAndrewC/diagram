@@ -1,9 +1,9 @@
 // PROCESS: `LARGE_FILE_EDITED_BY_TOOL`
 //
-// `claims-file-hooks` (feature 376 FR-002; ported from the shell of the same name, feature 449 T031): THE RESEARCH CLAIMS SHEET IS CLAIMED AND
-// ASKED THROUGH `make research-claim` AND `make research-claims`, NEVER OPENED BY HAND (the GM, 2026-10-10: any time a process requires editing a
-// potentially large file, it uses tooling to edit it). A read, an edit, or a Bash command that really touches the file is refused; a `git` command
-// and a search that merely names it in its pattern are not. There is no escape: the tool reads every old line and releases any claim.
+// `claims-file-hooks`: THE RESEARCH CLAIMS SHEET IS CLAIMED AND ASKED THROUGH `make research-claim` AND `make research-claims`, NEVER OPENED
+// BY HAND, since a file that can grow large is edited by a tool wherever a process asks for the edit. A read, an edit, or a Bash command
+// that really touches the file is refused; a `git` command and a search that merely names it in its pattern are not. There is no
+// escape, and none is needed: the tool reads every old line and releases any claim.
 
 use std::sync::LazyLock;
 
@@ -36,8 +36,8 @@ static VERB: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-// Whether the piece runs `make lines` or `make append` (`l7r_base::make::invoked`, 467 T03): the words alone read a script quoting
-// the Makefile's old example (`old='e.g. make lines FILE=.../RESEARCH-CLAIMS.md ...'`) as a touch.
+// Whether the piece runs `make lines` or `make append`, read by the one make detector (`l7r_base::make::invoked`): the words alone would
+// take a script quoting such a command (`old='e.g. make lines FILE=.../RESEARCH-CLAIMS.md ...'`) for a touch.
 fn makes_a_touch(piece: &str) -> bool {
     l7r_base::make::invoked(piece)
         .iter()
@@ -45,7 +45,7 @@ fn makes_a_touch(piece: &str) -> bool {
 }
 
 // Whether this one piece of a command really touches the sheet: a search's pattern is not the file it searches, and a git command
-// is git's however git is spelled (451 T453: `\git mv` and `command git rm` were read as a touch the bare `git` is not).
+// is git's however git is spelled (`\git mv`, `command git rm`).
 fn piece_touches(piece: &str) -> bool {
     let words: Vec<&str> = piece.split_whitespace().collect();
     let mut text = unquoted(piece);
@@ -63,10 +63,9 @@ fn piece_touches(piece: &str) -> bool {
         && (VERB.is_match(&rest).unwrap_or(false) || makes_a_touch(piece))
 }
 
-// `piece` with each quoted argument of words blanked (475 T05): a `make task-add` TITLE naming the sheet's file and the word cp is a
-// mention, as the root CLAUDE.md's match invocations, not mentions asks (463 T102's builder was refused one, 2026-12-01). A quoted
-// lone word (`cat "<the sheet>"`) is still an argument, a quoted script is read ([`a_script`]), and so is a double quote holding `$(`
-// or a backtick, which runs a command (`echo "$(cat <the sheet>)"`): all three are kept.
+// `piece` with each quoted argument of several words blanked: a `make task-add` TITLE naming the sheet's file and the word cp is a
+// mention, not a touch. Three quotes are kept: a quoted lone word (`cat "<the sheet>"`) is still an argument, a quoted script is read
+// ([`a_script`]), and a double quote holding `$(` or a backtick runs a command (`echo "$(cat <the sheet>)"`).
 fn unquoted(piece: &str) -> String {
     let spans = l7r_base::shape::quoted_spans(piece);
     let mut masked = piece.as_bytes().to_vec();
@@ -84,15 +83,15 @@ fn unquoted(piece: &str) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-// The programs whose quoted argument is a program of its own, and `eval`, which runs its quote (lane-124's finding f174).
+// The programs whose quoted argument is a program of its own, and `eval`, which runs its quote.
 const SCRIPTED: &[&str] = &[
     "awk", "gawk", "mawk", "sed", "perl", "python", "python3", "ruby", "node", "eval",
 ];
 
 // Whether a quote after `before` (the piece up to it, every quote's inside blanked) is a script: a word of the pipeline segment it
-// stands in - after the last `|`, `(` or backtick, so `echo x | awk '...'`, `find -exec awk '...'` and `xargs sed '...'` are read,
-// never the piece's first word alone (lane-124's finding f174) - names a [`SCRIPTED`] program, or the quote follows a flag that takes
-// a script: `-e`, `-c` or a combined short flag ending in `c` (`python3 -c "..."`, `bash -lc "..."`).
+// stands in names a [`SCRIPTED`] program, or the quote follows a flag that takes a script: `-e`, `-c` or a combined short flag ending in
+// `c` (`python3 -c "..."`, `bash -lc "..."`). The segment starts after the last `|`, `(` or backtick, and any of its words may be the
+// program, so `echo x | awk '...'`, `find -exec awk '...'` and `xargs sed '...'` are read too.
 fn a_script(before: &[u8]) -> bool {
     let from = before
         .iter()

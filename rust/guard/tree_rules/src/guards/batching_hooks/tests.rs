@@ -1,4 +1,4 @@
-// The guard on a clock of its own (`tests/hooks/test-batching-hooks.sh`, replayed through the shim, is the verdict).
+// The guard on a clock of its own; `tests/hooks/test-batching-hooks.sh` drives the hook itself.
 
 use std::path::Path;
 
@@ -142,7 +142,7 @@ fn the_state_directory_has_a_default() {
     );
 }
 
-// The suite's clock (T98): a file of milliseconds, read only beside a fixture's state directory; anything else is the wall clock.
+// The suite's clock: a file of milliseconds, read only beside a fixture's state directory; anything else is the wall clock.
 #[test]
 fn a_fixture_s_clock_file_is_its_time_and_nothing_else_s() {
     let d = dir("clock");
@@ -188,7 +188,7 @@ fn each_session_keeps_its_own_window() {
     assert!(
         matches!(&got[..], [Answer::Print(t)] if t.contains("tool=unknown") && t.contains("a_b.state3"))
     );
-    // the test thread's own environment (feature 451 T32): the process's, set here, stayed set for every later batching test
+    // the test thread's own environment: the process's, set here, would stay set for every later batching test
     l7r_base::env::set("BATCH_THRESHOLD", "3");
     l7r_base::env::set("BATCH_STATE_DIR", d.join("real"));
     let real = Event {

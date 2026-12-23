@@ -47,3 +47,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
       research: rendering
+- [ ] T49 [bugfix] [kind: local/tooling] the discard guard misreads two forms: `git checkout Makefile` (one name with no slash or dot, no `--`) passes as a branch switch though git restores the file, its uncommitted changes lost; and `git restore -S <file>`, the short form of --staged, is judged a discard (rust/guard/tree_rules/src/guards/discard_hooks.rs, targets; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T50 [bugfix] [kind: local/tooling] an unreadable review ledger is refused with 'has a row short of a cell' and an empty list, never saying the file could not be read (rust/guard/tree_rules/src/guards/ledger_hooks.rs, judge; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T51 [bugfix] [kind: local/tooling] possible: a record check refused as not owed or as pointing into the repository has already been counted as a dispatch, since judge calls handle('dispatch') before bundle_verdict; settle whether the row expires (rust/guard/tree_rules/src/guards/check_bundle_hooks.rs; read from the code by 505 T69's reader, not run)
+      research: rendering
