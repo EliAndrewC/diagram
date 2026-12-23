@@ -1,27 +1,25 @@
-// WAITING ON THE SOFT CAP (471 T15, from 462 T642): from the weekly soft cap's stop of a main session to the cap's raise, the session's
-// time that is not its own work - its waits on work in flight, its stops between turns, the GM's turn and idle hours - is booked
-// [`SOFT_CAP`], one row, apart like waiting on the GM (`task_time::is_gm`): out of every working percentage, never a task's
-// blocking. WHY: on 2026-12-01 the cap stopped every dispatch from about 12:22Z to 13:12Z (the GM raised it to 80%), and the
-// hand-ins and the owed lane-66 fix-up check waiting across it were booked as ordinary blocking.
+// WAITING ON THE SOFT CAP. When the weekly soft cap is reached, a main session is told to finish the step in hand and stop, and no new
+// work is dispatched until the cap is raised. From that stop to the raise, all the session's time that is not its own work is booked to
+// one row, [`SOFT_CAP`]: its waits, its stops between turns, and the GM's turn and idle hours. Booked as usual, these would read as tasks
+// blocked by whatever happened to be in flight. Like waiting on the GM, the row is out of every working percentage, and what the work in
+// flight blocked meanwhile is not booked beside it.
 //
-// THE WINDOW, from the event log's `Phase` lines of `src` `soft-cap` (`l7r_event_log::guards::event_log_hooks`' `soft_cap.rs` writes
-// them): a session's `stop` (the wind-down note's time) to the first `cap` line after it whose cap is past the stop's, of the same
-// account where both name one; else the week's end the stop names (`resets`, when the cap lifts by itself); else the session's last
-// line. The session's own turns and runs inside it stay its own: it is told to finish the step in hand. The time is booked once, the
-// session's clock: what its work in flight blocked meanwhile is not booked beside it (the window is the cap's).
+// The window is read from the event log's `soft-cap` phases. It runs from the session's `stop` to the first later `cap` line that raises
+// the cap. Lines of another account do not count where both name one. Without a raise the window ends when the week does (`resets`), as
+// the cap then lifts by itself; and if the stop names no such time, it stays open.
 
 use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
 use super::super::{is_gm, SOFT_CAP};
 use super::{is_tier, Seg, What};
 
-// One session's window: `(sid, from, to)`.
+// A session's window: (session id, start, end).
 pub(in super::super) type Window = (String, f64, f64);
 
-// Each stop's window, from the stream's soft-cap lines (the module's doc).
+// The window of each stop in the stream.
 //
 // # Errors
 //
-// A line's time the reader cannot read.
+// A line has no time that can be read.
 pub(in super::super) fn windows(stream: &[Event]) -> Result<Vec<Window>, Raised> {
     let lines: Vec<&Event> = stream
         .iter()
@@ -45,7 +43,7 @@ pub(in super::super) fn windows(stream: &[Event]) -> Result<Vec<Window>, Raised>
     Ok(out)
 }
 
-// Whether a segment is the session's own work (a turn or a run), kept inside a window.
+// Whether a segment is the session's own work, a turn or a run, which stays as it is inside a window.
 fn own_work(what: &What) -> bool {
     match what {
         What::Run(_) => true,
@@ -54,9 +52,9 @@ fn own_work(what: &What) -> bool {
     }
 }
 
-// A main session `who`'s segments with each piece inside one of its windows that is not its own work booked [`SOFT_CAP`]: a wait on
-// nothing, so it books the session's clock to the row alone, under no batch (a segment inside a batch's span the session's own, as
-// the GM's is, 451 T403).
+// Cuts the segments of the main session `who` at its windows and books what lies inside one and is not its own work to [`SOFT_CAP`]. Such
+// a piece is a wait on nothing, so nothing in flight is booked for it. Inside a batch's span it goes under no task, since the session
+// does not wait on the batch.
 pub(super) fn split(segs: Vec<Seg>, who: &str, windows: &[Window]) -> Vec<Seg> {
     let Some(sid) = who.strip_prefix("s:") else {
         return segs;

@@ -69,3 +69,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: local/tooling] measure push-check-times' total counts the push's checks about twice: rust/gate/crates/measure/src/measure/push_check_times.rs (report) adds the one-process run of all the checks to each check's own run, the rows push::timing_rows gives (rust/gate/crates/cohort/src/push.rs) (found by reading, 505 T21)
       research: rendering
+- [ ] T53 [bugfix] [kind: local/tooling] `make figures` ignores a failed write when it puts a feature's measurements.json back (`let _ = std::fs::write` in `rerun` and `one`, rust/gate/crates/measure_time/src/measure/figures.rs), so the re-run's values can stay in the file with nothing said, though the command promises to record nothing; found by reading at 505 T25, not seen happen
+      research: rendering

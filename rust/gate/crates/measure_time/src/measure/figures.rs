@@ -1,9 +1,10 @@
-// `make figures`: re-run every recorded measurement and report what moved (feature 239 FR-011; feature 449 T75, from `figures.py`).
+// `make figures`: runs every recorded measurement again and reports what moved. It never records.
 //
-// For each distinct `command` in a feature's `measurements.json` the command is re-run once, the values it writes are compared with the
-// recorded ones, and the ORIGINAL file is restored: this reports, it never records. A moved COUNT fails; a TIMING outside its band is
-// reported and never fails, a timing being a property of the machine as well as the code. A command with a `<placeholder>`, one reaching
-// the deleted Python hamlet engine, one running the retired `make spec-harness` and one written as prose are listed as not re-measured and never run.
+// Each distinct `command` in a feature's `measurements.json` is run once, the values it writes to that file are compared with the
+// recorded ones, and the ORIGINAL file is put back. A moved COUNT fails, since the thing counted has changed. A TIMING outside its band
+// is only reported, since it depends on the machine as well as on the code. A command that can no longer give its figure is listed and
+// never run: one with a `<placeholder>`, and one that needs the deleted Python hamlet engine or the retired `make spec-harness`. One that
+// is prose is listed too, once it fails to start.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -28,7 +29,7 @@ static DELETED_ENGINE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A value as Python's `str()` prints it.
+// A value as Python's `str()` prints it, which is how the report shows values.
 fn py_str(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
@@ -54,7 +55,7 @@ fn py_repr(v: &Value) -> String {
     }
 }
 
-// `float(v)`, as far as JSON's values reach it.
+// A value as a number, a text that reads as one included.
 fn float(v: &Value) -> Option<f64> {
     match v {
         Value::Number(n) => n.as_f64(),
@@ -64,7 +65,7 @@ fn float(v: &Value) -> Option<f64> {
     }
 }
 
-// Python's `==` over JSON: `1 == 1.0`.
+// Whether two values are equal, `1` and `1.0` being the same number.
 fn equal(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
@@ -91,7 +92,7 @@ fn moved_by(old: &Value, new: &Value) -> f64 {
     }
 }
 
-// (failures, reports) for the keys a re-run produced.
+// The failures and the reports for the keys that the run wrote again.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figures_rerun
 fn compare(recorded: &Value, fresh: &Value) -> (Vec<String>, Vec<String>) {
     let (mut failures, mut reports) = (Vec::new(), Vec::new());
@@ -128,7 +129,7 @@ fn compare(recorded: &Value, fresh: &Value) -> (Vec<String>, Vec<String>) {
     (failures, reports)
 }
 
-// POSIX word splitting, as `shlex.split` does it; `None` for a quote left open.
+// Splits a command into its words as a POSIX shell quotes them, without running a shell; `None` where a quote is left open.
 fn shlex(text: &str) -> Option<Vec<String>> {
     let (mut words, mut word, mut began, mut quote, mut escape) =
         (Vec::new(), String::new(), false, None, false);
@@ -174,7 +175,7 @@ fn not_measured(command: &str, why: &str) -> String {
     format!("  NOT RE-MEASURED: {}\n      {why}", cut(command, 120))
 }
 
-// Why a command will not be run, if it will not.
+// Why a command will not be run, or `None` where it will be.
 fn refused(command: &str) -> Option<String> {
     if PLACEHOLDER.is_match(command).unwrap_or(false) {
         return Some(not_measured(
@@ -204,7 +205,8 @@ fn error_name(e: &std::io::Error) -> &'static str {
     }
 }
 
-// (failures, reports, not re-measured) for one command, its feature's file written fresh before and read after.
+// Runs one command and returns its failures, its reports and, where it gave no figure, why. The feature's file is put back to `original`
+// first, so that no command sees what the one before it wrote.
 fn one(
     command: &str,
     root: &Path,
@@ -259,7 +261,7 @@ fn one(
     (f, r, Vec::new())
 }
 
-// One feature's commands, with its measurements file restored.
+// Runs one feature's commands and puts its measurements file back.
 fn rerun(dir: &Path, root: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
     let path = dir.join("measurements.json");
     let original = std::fs::read_to_string(&path).unwrap_or_default();
@@ -278,12 +280,11 @@ fn rerun(dir: &Path, root: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
         reports.extend(r);
         skipped.extend(s);
     }
-    let _ = std::fs::write(&path, original); // reports, never records
+    let _ = std::fs::write(&path, original);
     (failures, reports, skipped)
 }
 
 fn every_feature(root: &Path) -> Vec<PathBuf> {
-    // in either layout (498 T04)
     let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|p| p.join("measurements.json").is_file())
@@ -292,7 +293,6 @@ fn every_feature(root: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-// `l7r-gate measure figures [specs/NNN-slug ...]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let named: Vec<PathBuf> = args
