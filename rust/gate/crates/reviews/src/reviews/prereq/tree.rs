@@ -1,15 +1,12 @@
-// A REVIEW'S GATE IS ITS SNAPSHOT'S (feature 451 T164). With three builders in one clone on 2026-11-22, the 449 T312 bundle's paired
-// gate (`make verify`, then `make done`) went red or "tree moved" four times on other builders' half-done edits, and seven of its ten
-// finished verdicts were rewritten NOT-REVIEWABLE because a page session and a test-file edit wrote into the clone while the reviews
-// ran: the gate's state was the clone's one green stamp, keyed on the clone's working tree, which every builder's edit moves.
+// A review's gate is its snapshot's. The clone's one green stamp is keyed on the clone's working tree, which every builder's edit there
+// moves: judged by that stamp, a finished review could be recorded NOT-REVIEWABLE for another builder's half-done edit.
 //
-// So `make verify T=<tasks>` builds the review tree (`scripts/gates/review-tree.sh`): a worktree at a commit of the bundle's own files
-// on HEAD, the landing worktree's way, where the gate runs and the snapshot is taken. Each unit's snapshot carries `tree.json` - the
-// commit, the review tree's engine key and the tree - and the gate's run its record, `.git/review-trees/<commit>.json`, which the
-// review tree's runner writes `running`, then `green` or `red` with the key it judged. A unit with a snapshot is judged by that record
-// alone: another builder's edit to the clone neither voids nor colors it, and its verdict is keyed to the snapshot's engine key and
-// content key, which a landing of the same files carries. A unit with none (`make verify` in the clone before T164, a fixture) is
-// judged by the clone's stamp, as before.
+// So `make verify T=<tasks>` builds the review tree (`scripts/gates/review-tree.sh`), a worktree at a commit of the bundle's own files on
+// HEAD, where the gate runs and the snapshot is taken. Each unit's snapshot carries `tree.json` - the commit, the review tree's engine
+// key and the tree - and the gate's run keeps its record, `.git/review-trees/<commit>.json`, which the review tree's runner writes
+// `running`, then `green` or `red` with the key it judged. A unit with such a snapshot is judged by that record alone: another builder's
+// edit to the clone neither voids nor colors it, and its verdict is keyed to the snapshot's engine key and content key, which a landing
+// of the same files carries. A unit with none (snapshotted in the clone itself, or a fixture's) is judged by the clone's stamp.
 //
 // Research: plumbing - NONE: reads the review tree's records, deciding nothing about a map
 

@@ -1,57 +1,47 @@
-// THE TIER REVIEW'S FINDINGS LOG (feature 464 T06; FR-012 as amended 2026-11-28, late evening): at the tier `review-tier` names
-// (`l7r_lane::tiers::ReviewTier`, develop-to-main to start) ONE plan-review dispatch reads the `Decisions:` lists and the code of
-// every change the tier lands (the lane crate's `review` writes its bundle), and its reply is recorded here, in
-// `l7r-lane/findings.jsonl` of the git common directory, one JSON line a transition:
+// THE TIER REVIEW'S FINDINGS LOG. At the tier `review-tier` names (`l7r_lane::tiers::ReviewTier`) ONE plan-review dispatch reads the
+// `Decisions:` lists and the code of every change the tier lands (the lane's `review` writes its bundle), and its reply is recorded here,
+// in `l7r-lane/findings.jsonl` of the git common directory, one JSON line a transition:
 //
 // - `reviewed` - `batch`, `changes` (the done commits read), `findings` (the ids it filed), `verdict` (`CLEAR` or `FINDINGS`);
-// - `finding` - `id` (`f<n>`, one past the file's highest), `batch`, `commit`, `feature`, `tasks`, `class` ([`Class`]), `dependent`
-//   (a change built on it had to change), `occurred` (the wrong case had happened before the fix), `text`;
-// - `fixed` - `batch`, `ids` (the findings the fix-up answered), `open` (those it left open), `findings` (the ids filed on the
-//   fix-up's own commit), `commit` (the fix-up's commit), `checked` true;
-// - `voided` - `batch`, `commit`: the fix-up's commit dropped from the batch (a cut's candidate could not take it again), so its
-//   `fixed` line answers nothing, and the findings filed on that commit are moot (464 T72: its code is out of the batch);
-// - `deferred` - `batch`, `id`, `task` (`<feature> T<n>`): a finding a fix-up check carried (`stops: no`) filed as that follow-up
-//   task, which is its answer whatever becomes of the fix-up ([`defer`], 468 T106).
+// - `finding` - `id` (`f<n>`, one past the file's highest), `batch`, `commit`, `feature`, `tasks`, `class` ([`Class`]), `dependent` (a
+//   change built on it had to change), `occurred` (the wrong case had happened before the fix), `text`; on a fix-up's own commit, `stops`
+//   too;
+// - `fixed` - `batch`, `ids` (the findings the fix-up answered), `open` (those it left open), `carried` (the findings that stop nothing:
+//   those left open, and the check's own on the fix-up's commit), `findings` (the ids filed on the fix-up's own commit), `commit` (the
+//   fix-up's commit), `checked` true;
+// - `voided` - `batch`, `commit`: the fix-up's commit dropped from the batch (a cut's candidate could not take it again), so its `fixed`
+//   line answers nothing, and the findings filed on that commit are moot, its code being out of the batch;
+// - `deferred` - `batch`, `id`, `task` (`<feature> T<n>`): a carried finding filed as that follow-up task, which is its answer whatever
+//   becomes of the fix-up ([`defer`]);
+// - `folded`, `folded-to` ([`fold`]) and `uncarried` ([`carrying`]).
 //
-// A FINDING IS A RED of the tier (FR-012: "`main` moves only on a green batch, the review included"), fixed by FR-004's one fix-up
-// builder on top of the batch as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a
-// finding no `fixed` line answers) or `Green`.
-// A finding of a class [`CARRIED`] names (`edge`; 468 T165, a trial, `prose` held back by its guard) is no red once carried: the
-// lane's record files it as a task and writes its `deferred` (or `folded`) line at once, which answers it, so its batch draws no fix-up for it.
-// Its `finding` line is written marked `carrying`, which answers it from that line on, so no poll reads it red while it is filed;
-// a carry that fails writes `uncarried` and it is red again (468 T180, [`carrying`]); so is one whose record ended before its
-// carry did, killed between the finding and its filing (468 T182: the mark holds only while its record holds the batch's lock).
+// A FINDING IS A RED of the tier, since `main` moves only on a green batch, its review included. It is fixed by the batch's one fix-up
+// builder, as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a finding nothing answers) or
+// `Green`. A finding of a class [`CARRIED`] names is no red once carried: the lane's record files it as a task and writes its `deferred`
+// (or `folded`) line at once, which answers it, so its batch draws no fix-up for it. Its `finding` line is written marked `carrying`,
+// which answers it from that line on, so no poll reads it red while it is being filed. It is red again where the carry fails, which
+// writes `uncarried`, or where the record was killed between the finding and its filing: the mark holds only while its record holds the
+// batch's lock ([`carrying`]).
 //
-// THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING (464 T28, the tier review's 5bd10f8d1c): a `fixed` line is written only from a
-// reply to the fix-up check ([`check_text`], one smaller read than the batch's review: the open findings, then the fix-up's own
-// `Decisions:` list and diff) that names each open finding `ANSWERED` or `OPEN` and may file `FINDING` lines on the fix-up's own
-// commit ([`check`]). A finding left `OPEN` stays red: the fix-up being spent, it is the red the fix-up's gate repeats, which ejects
-// its change (FR-004). WHY a reply and not the fix-up's arrival: an arrival says nothing of whether the finding was answered, and
-// the fix-up's own code and Decisions list are a change the tier lands. A `fixed` line written before 464 T28 (no `checked`) still
-// answers its ids. A `voided` commit's `fixed` line answers nothing (464 T28, the review's 8fce3dbb2f): the findings it answered
-// are red again, the ones filed on it moot (464 T72).
+// THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING, since its arrival alone says nothing of whether a finding was answered, and its own
+// code and `Decisions:` list are a change the tier lands. A `fixed` line is written only from a reply to the fix-up check
+// ([`check_text`], a smaller read than the batch's review: the open findings, then the fix-up's own list and diff) that names each open
+// finding `ANSWERED` or `OPEN` and may file `FINDING` lines on the fix-up's own commit ([`check`]). A finding left open that stops the
+// batch stays red: the batch's one fix-up being spent, it is the red the fix-up's gate repeats, which ejects its change. A `fixed` line
+// with no `checked`, which an old log can hold, still answers its ids. A `voided` commit's `fixed` line answers nothing: the findings it
+// answered are red again.
 //
-// A FINDING ON THE FIX-UP'S OWN COMMIT SAYS WHETHER IT STOPS THE BATCH (464 T64, the round arbiter's ruling `ask:lane-24-fixup`,
-// 2026-11-29): its line carries `stops: yes|no`, yes only for a wrong outcome on main - a guard letting through what it should
-// hold, a crash or hang, a wrong answer, a red test. A `stops: no` one (an over-refusal with its named escape, a stale box or record
-// nit, a scope point, prose) is CARRIED: the `fixed` line names it under `carried`, which answers it as `ids` does, so a batch whose
-// own findings are all `stops: no` is green and lands, each carried finding filed as a task (the lane's `review fixed`). WHY: lane-22,
-// lane-23 and lane-24 each ended, or were held for a hand-written `fixed` line, over a fix-up's own findings that were no wrong
-// outcome on main - about an hour each, and each batch after them grew.
+// THE CHECK ALWAYS SAYS WHETHER IT STOPS THE BATCH. Each `OPEN` line and each finding on the fix-up's own commit says `stops: yes|no`
+// before its text, yes only for a wrong outcome on main: a guard letting through what it should hold, a crash or hang, a wrong answer, a
+// red test. The rest (an over-refusal with its named escape, a stale box or record nit, a scope point, prose) is CARRIED: the `fixed`
+// line names it under `carried`, which answers it as `ids` does, and the lane's `review fixed` files it as a task, or folds a trivial one
+// ([`fold`]). Without that, a batch would end over a finding that is no wrong outcome on main, and every batch behind it would grow. The
+// reply also carries ONE `STOPS: yes|no` line, yes exactly where some line above says `stops: yes`; a field or line missing, or a
+// `STOPS:` its lines do not bear out, is a form error [`check`] names, so that no reply leaves the lane to guess.
 //
-// THE CHECK ALWAYS SAYS WHETHER IT STOPS (464 T124): each `OPEN` line says `stops: yes|no` before its text, as a finding line
-// does, and the reply carries ONE `STOPS: yes|no` line, yes exactly where some `OPEN` or `FINDING` line says `stops: yes`; either
-// missing, or a `STOPS:` line its lines do not bear out, is a form error [`check`] names. An open finding marked `stops: no` (a
-// stale task line, a scope point) is CARRIED as a fix-up's own `stops: no` finding is - under the `fixed` line's `carried` - so
-// the batch is green and the finding is filed as a task. WHY: lane-34's f56, a scope finding a stale task line alone answered,
-// was left `OPEN` with no `stops:` field anywhere in the reply, so the batch could only end, and the session restated the box and
-// landed it by the direct route (2026-11-30 ~07:30Z).
-//
-// NEVER A BARE COUNT (the GM, 2026-11-28: "number of code changes is the wrong metric unless we are classifying those code
-// changes"): a finding is refused unless its reply line names its class and both yes/no answers, and [`counts`] gives the process
-// reviewer's figures a class at a time, each with its dependent and occurred counts. The classes are the session's rubric of
-// 2026-11-28 (`docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results.md`: edge, interface, internal
-// redo, scope only, prose only).
+// NEVER A BARE COUNT: how many findings there were says nothing until they are told apart, so a finding is refused unless its reply line
+// names its class and answers both yes/no questions, and [`counts`] gives the process reviewer's figures a class at a time, each with its
+// dependent and occurred counts.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -62,19 +52,19 @@ use serde_json::{json, Value};
 
 // The log's file, in the lane's directory of the git common directory.
 pub const FILE: &str = "findings.jsonl";
-// A reply's finding line opens so: `FINDING <commit> | <class> | dependent: yes|no | occurred: yes|no | <text>`; on a fix-up
-// check's reply, `stops: yes|no` before the text (464 T64).
+// A reply's finding line opens so: `FINDING <commit> | <class> | dependent: yes|no | occurred: yes|no | <text>`; on a fix-up check's
+// reply, `stops: yes|no` before the text.
 pub const FINDING: &str = "FINDING ";
 // A reply's verdict line opens so: `VERDICT: CLEAR` or `VERDICT: FINDINGS`.
 pub const VERDICT: &str = "VERDICT:";
 // A fix-up check's line for an open finding it answered: `ANSWERED <id> | <how>`.
 pub const ANSWERED: &str = "ANSWERED ";
-// A fix-up check's line for an open finding it left open: `OPEN <id> | stops: yes|no | <what is still wrong>` (464 T124).
+// A fix-up check's line for an open finding it left open: `OPEN <id> | stops: yes|no | <what is still wrong>`.
 pub const OPEN: &str = "OPEN ";
-// A fix-up check's line saying whether the batch stops: `STOPS: yes` or `STOPS: no` (464 T124).
+// A fix-up check's line saying whether the batch stops: `STOPS: yes` or `STOPS: no`.
 pub const STOPS: &str = "STOPS:";
 
-// A finding's class (FR-012's five, in its order).
+// A finding's class: what kind of change its fix is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Class {
     // An edge case inside the task: nothing built on it changes.
@@ -90,7 +80,7 @@ pub enum Class {
 }
 
 impl Class {
-    // Every class, in FR-012's order.
+    // Every class, in the order the rubric and the figures list them.
     pub const ALL: [Self; 5] = [
         Self::Edge,
         Self::Redo,
@@ -129,13 +119,10 @@ impl Class {
     }
 }
 
-// The classes a batch's OWN review carries as tasks rather than fixing in place (468 T165; the GM, 2026-12-05, his fifty-fourth
-// message: fix-in-place applied past its use, and his follow-up: "Your other ideas are all good"): the lane's record files each
-// as a task tied to its commit (a trivial one folded, 468 T152) and defers the finding to it, so it holds nothing and draws no
-// fix-up; `redo`, `interface` and `scope` stay the batch's red. A TRIAL (`docs/process/process-decisions.md`): its deciding metric is
-// landing throughput, its guard the tooling filed-to-closed ratio against the forty-ninth message's 0.7 bar - read at 0.92 before
-// the trial, already past it, so `prose` stays fix-in-place (the task line's bar applied as written; review f239) and `edge` alone
-// is carried.
+// The classes a batch's OWN review carries as tasks rather than fixing in place: the lane's record files each as a task tied to its
+// commit (a trivial one is folded, [`fold`]) and defers the finding to it, so it holds nothing and draws no fix-up; `redo`, `interface`
+// and `scope` stay the batch's red. This is a trial, and `prose` is left out of it: each carried finding is one more open task, and
+// tooling tasks were already being filed too fast for the number closed when the trial began.
 // PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried
 // PROCESS: EDGE_FINDING_CARRIED_AS_TASK.others_in_place
 // PROCESS: EDGE_FINDING_CARRIED_AS_TASK.prose_held_back
@@ -156,8 +143,8 @@ pub struct Finding {
     pub class: Class,
     pub dependent: bool,
     pub occurred: bool,
-    // A fix-up check's finding on the fix-up's own commit: whether it stops the batch (a wrong outcome on main, 464 T64); `None`
-    // on the batch's own review, whose line has no such field.
+    // A fix-up check's finding on the fix-up's own commit: whether it stops the batch (a wrong outcome on main); `None` on the batch's
+    // own review, whose line has no such field.
     pub stops: Option<bool>,
     pub text: String,
 }
@@ -167,7 +154,7 @@ pub struct Finding {
 pub enum State {
     // No `reviewed` line: the dispatch is owed.
     Owed,
-    // Findings no `fixed` line answers, by id: a red of the tier, each a unit `review <id> <class>`.
+    // Findings nothing answers, by id: a red of the tier, each a unit `review <id> <class>`.
     Red(Vec<(String, Class)>),
     Green,
 }
@@ -192,14 +179,14 @@ pub fn path(common: &Path) -> PathBuf {
     common.join(l7r_base::names::LANE_DIR).join(FILE)
 }
 
-// Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is
-// left off, its finding red (468 T182, [`carrying`]).
+// Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is left off,
+// so its finding is red ([`carrying`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Value> {
     read_by(common, &|batch| carrying::live(common, batch))
 }
 
-// [`read`] with which batches' carrying records are `live` handed in (491 T44).
+// [`read`] with which batches' carrying records are `live` handed in.
 fn read_by(common: &Path, live: carrying::Live) -> Vec<Value> {
     let mut log = raw(common);
     carrying::settle(live, &mut log);
@@ -244,9 +231,9 @@ fn yes_no(field: &str, name: &str) -> Result<bool, String> {
     }
 }
 
-// A reply's lines, each trimmed, a `FINDING` or `OPEN` line with the lines below it to the next blank line or line of the reply's
-// form (`FINDING`, `OPEN`, `ANSWERED`, `VERDICT:`, `STOPS:`) as its own, joined by line breaks. WHY (477 T140): lane-286's f363
-// ended `did not cite in:` with its four rows on the lines below, and the finding was stored and carried cut at the colon.
+// A reply's lines, each trimmed, a `FINDING` or `OPEN` line with the lines below it to the next blank line or line of the reply's form
+// (`FINDING`, `OPEN`, `ANSWERED`, `VERDICT:`, `STOPS:`) as its own, joined by line breaks. A reviewer may end the line with a colon and
+// list the places below it, and a finding cut at that colon would say nothing of where.
 fn entries(reply: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut open = false;
@@ -318,7 +305,8 @@ pub fn parse(reply: &str, changes: &[Change]) -> Result<Vec<Finding>, String> {
     ))
 }
 
-// One finding line's fields after `FINDING `; `stops` where the line is a fix-up check's, whose sixth field is `stops: yes|no`.
+// One finding line's fields after `FINDING `; `stops` where the line is a fix-up check's, whose fifth field of six is `stops: yes|no`,
+// before the text.
 fn finding(rest: &str, changes: &[Change], stops: bool) -> Result<Finding, String> {
     let n = if stops { 6 } else { 5 };
     let fields: Vec<&str> = rest.splitn(n, '|').map(str::trim).collect();
@@ -371,9 +359,9 @@ pub fn record(
     Ok(ids)
 }
 
-// [`record`] by a caller that carries each finding of a [`CARRIED`] class (the lane's record): those findings written marked
-// carrying, answered from that line on (468 T180, [`carrying`]) while the [`carrying::Hold`] it returns lives - the caller keeps
-// it to the end of its carry (468 T182). Each earlier carry its record left stranded is written `uncarried` first.
+// [`record`] by a caller that carries each finding of a [`CARRIED`] class (the lane's record): those findings are written marked
+// carrying, answered from that line on ([`carrying`]) while the [`carrying::Hold`] it returns lives, so the caller keeps it to the end of
+// its carry. Each earlier carry its record left stranded is written `uncarried` first.
 //
 // # Errors
 //
@@ -392,8 +380,8 @@ pub fn record_carrying(
     Ok((ids, hold))
 }
 
-// [`record_carrying`]'s lines written once its batch's lock is held: the earlier carries stranded by a record no longer `live`
-// uncarried, then `found`, the [`CARRIED`] classes marked; the ids filed (491 T44).
+// [`record_carrying`]'s lines, written once its batch's lock is held: the earlier carries stranded by a record no longer `live`
+// uncarried, then `found`, the [`CARRIED`] classes marked; the ids filed.
 fn carried(
     common: &Path,
     (now, batch): (&str, &str),
@@ -460,8 +448,8 @@ pub struct Checked {
     pub answered: Vec<String>,
     // The open findings left open that stop the batch (`stops: yes`).
     pub open: Vec<String>,
-    // The open findings left open that stop nothing (`stops: no`, 464 T124), each with what the check says is still wrong:
-    // carried, as a `stops: no` finding is.
+    // The open findings left open that stop nothing (`stops: no`), each with what the check says is still wrong: carried, as a `stops:
+    // no` finding is.
     pub carried: Vec<(String, String)>,
     pub found: Vec<Finding>,
 }
@@ -568,9 +556,9 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
     ))
 }
 
-// The fix-up check of batch `batch` (the module's doc) for its open findings `open`, the folds of earlier batches handed to its
-// fix-up `folds` ([`fold::handed`], 468 T152) and the fix-up's commit, `commit`, `shown` its subject, Decisions list and diff as
-// the batch's bundle shows a change: the text its one dispatch reads.
+// The text the fix-up check's one dispatch reads, for batch `batch` (the module's doc): its open findings `open`, the folds of earlier
+// batches handed to its fix-up ([`fold::handed`]), and the fix-up's `commit` with `shown`, its subject, Decisions list and diff as the
+// batch's bundle shows a change.
 #[must_use]
 pub fn check_text(
     batch: &str,
@@ -587,14 +575,14 @@ pub fn check_text(
         "    {ANSWERED}<id> | <how the fix-up answers it>\n    {OPEN}<id> | stops: yes|no | <what is still wrong>\n"
     );
     out.push_str("A finding a restated task line answers (a box claiming what the code does not do, the behavior fine: docs/process/feature-work/part-2.md) is ANSWERED by the fix-up's restated task line; one left open says `stops:` as a finding line does below - `stops: no` carries it as a task while the batch lands.\n\n");
-    // 468 T91 (the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these kinds of things to me")
+    // a small behavior fix is the fix-up's to make, so the check judges it as a change, not as work beyond the finding
     out.push_str("The fix-up may make a small behavior fix a finding names (an error path's give-back, a regex edge case, a missed read), with its test, in the batch's own files: judge it as the batch's review judges a change. A finding its `Decisions:` list says one pass cannot fix is `OPEN`, the reason it gives in your text - the task filed for it carries that text.\n\n");
     let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong and the fix>` (the class one of {}). `stops: yes` ONLY for a wrong outcome on main - a guard letting through what it should hold, a crash or hang, a wrong answer, a red test - which ends the batch; `stops: no` for the rest (an over-refusal with a named escape, a stale box or record nit, a scope point, prose), filed as a task while the batch lands (the round arbiter's ask:lane-24-fixup). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`, then ONE line `{STOPS} yes` or `{STOPS} no` - yes exactly where some line above says `stops: yes` - which every reply carries.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
     out.push_str("## The open findings\n\n");
     for (id, on, text) in open {
         let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
     }
-    // review f221 of lane-164: a fold mended outside the batch's files is the fix-up's ask, never a scope finding
+    // a fold mended outside the batch's files is what the fix-up was asked to do, never a scope finding
     if !folds.is_empty() {
         out.push_str("\n## The folds handed to this fix-up
 \nTrivial findings of earlier batches (468 T152), folded here in place of a task: the fix-up was asked to mend each where it still stands, OUTSIDE the batch's own files too - an edit mending one is in scope, no `scope` finding. One left unmended needs a line in its `Decisions:` list saying why; one left with no such line is a `prose` finding, `stops: no`. They are no open finding: give them no ANSWERED or OPEN line.\n\n");
@@ -610,14 +598,14 @@ pub fn check_text(
     out
 }
 
-// The fix-up check's `reply` recorded for `batch` (the module's doc): its findings on the fix-up's `commit`, then ONE `fixed` line
-// naming the open findings it answered, those it left open and the `stops: no` findings it carries (464 T64), its own and the open ones (464 T124); the check as parsed,
-// and the ids its findings were filed under, in its findings' order.
+// The fix-up check's `reply` recorded for `batch` (the module's doc): its findings on the fix-up's `commit`, then ONE `fixed` line naming
+// the open findings it answered, those it left open and the `stops: no` findings it carries, its own and the open ones; the check as
+// parsed, and the ids its findings were filed under, in its findings' order.
 //
 // # Errors
 //
-// A fix-up `commit` a cut voided (468 T85: its `fixed` line would answer nothing), a batch with no finding open, a reply [`check`]
-// refuses, or the log that cannot be written.
+// A fix-up `commit` a cut voided (its `fixed` line would answer nothing), a batch with no finding open, a reply [`check`] refuses, or the
+// log that cannot be written.
 pub fn fixed(
     common: &Path,
     now: &str,
@@ -685,11 +673,10 @@ pub fn void(common: &Path, now: &str, batch: &str, commit: &str) -> Result<(), S
     )
 }
 
-// Batch `batch`'s finding `id` DEFERRED to the follow-up `task` filed for it (`<feature> T<n>`; the module's doc): one line, where
-// none defers it yet. WHY its own line and not the `fixed` line's `carried` alone (468 T106; lane-125, 2026-12-03 07:32Z): a cut
-// voided the fix-up whose check carried f180 - a before/after figure measurable only once 468 T106 ran on main, already filed as
-// a task - so the void undid the carry, f180 read red again and ejected T106. The filed task answers a deferred finding, not the
-// fix-up's code, so a void leaves it standing; the findings the fix-up's code answered are red again as before.
+// Batch `batch`'s finding `id` DEFERRED to the follow-up `task` filed for it (`<feature> T<n>`; the module's doc): one line, where none
+// defers it yet. It has a line of its own, beside the `fixed` line's `carried`, because a void undoes the `fixed` line: a finding already
+// filed as a task would read red again and eject its change. The filed task answers a deferred finding, not the fix-up's code, so a void
+// leaves it standing; the findings the fix-up's code answered are red again.
 //
 // # Errors
 //
@@ -732,15 +719,14 @@ pub fn state(log: &[Value], batch: &str) -> State {
     state_less(log, batch, &[])
 }
 
-// THE BATCH'S REVIEW AS IT STANDS (464 T138): [`state`] over the findings log of the git common directory `common`, each finding
-// on a change the batch has EJECTED (an `eject` line of the lane's log naming `batch` and that change, [`ejected_from`]) answered
-// by the ejection - so a review whose every finding is so answered is `Green`. WHY: the lane ejects the change a finding faults
-// and runs the rest again, but the push's plan gate (`tier_review_owed_for` in the plan crate) read the findings log alone, still
-// red, and refused `lane batch lane-41 (tier-review-red)` - a row naming no change, so the runner stopped (2026-11-30, attempt
-// log `lane-41-2.log`). WHY this batch's ejections only: another batch's ejection of a commit says nothing of whether this batch
-// still holds it. A change the batch's latest snapshot line HOLDS out of its candidate ([`held_from`]) is answered alike (468 T85):
-// the runner's `spent()` reads its finding holding nothing and goes to land, while this read it red and the plan gate refused
-// `lane batch lane-110 (tier-review-red)`, a row naming no change - the lane-41 stop again, for a held change (2026-12-02).
+// THE BATCH'S REVIEW AS IT STANDS: [`state`] over the findings log of the git common directory `common`, each finding on a change the
+// batch has EJECTED (an `eject` line of the lane's log naming `batch` and that change, [`ejected_from`]) answered by the ejection, so a
+// review whose every finding is so answered is `Green`. The lane ejects the change a finding faults and runs the rest again, and the
+// push's plan gate (`tier_review_owed_for` in the plan crate) must then let the rest through: read from the findings log alone, the batch
+// would still be red, and the gate would refuse it with a row that names no change, on which the lane's runner stops. Only this batch's
+// ejections count: another batch's ejection of a commit says nothing of whether this batch still holds it. A change the batch's latest
+// snapshot line HOLDS out of its candidate ([`held_from`]) is answered alike, since the lane's runner reads its finding as holding
+// nothing and goes on to land.
 #[must_use]
 pub fn standing(common: &Path, batch: &str) -> State {
     let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(common));
@@ -758,8 +744,8 @@ pub fn ejected_from(lane: &[Value], batch: &str) -> Vec<String> {
         .collect()
 }
 
-// The changes batch `batch`'s LATEST `snapshot` line of the lane's log `lane` holds out of its candidate (its `held` list; 468 T85):
-// none where that line has no list. WHY the latest only: a later snapshot formed again takes back what an earlier one held.
+// The changes batch `batch`'s LATEST `snapshot` line of the lane's log `lane` holds out of its candidate (its `held` list): none where
+// that line has no list. Only the latest counts, since a snapshot formed again takes back what an earlier one held.
 #[must_use]
 pub fn held_from(lane: &[Value], batch: &str) -> Vec<String> {
     lane.iter()
@@ -804,11 +790,11 @@ pub fn state_less(log: &[Value], batch: &str, ejected: &[String]) -> State {
     }
 }
 
-// The ids one batch's lines `own` settle: those its `fixed` lines answer - their `ids` and the `stops: no` findings they `carried`
-// (464 T64), a voided fix-up's none - every finding deferred to a filed task ([`defer`]) or folded into a later fix-up ([`fold::fold`], 468 T152), voided or not (468 T106) - and every finding
-// filed ON a voided fix-up's commit, MOOT (464 T72). WHY moot and not red: a
-// cut dropped that commit from the batch, so the code a finding on it names is no longer the batch's; read red, the next fix-up was
-// briefed to fix code the candidate does not hold. The findings the voided fix-up answered stay red: their changes are still there.
+// The ids one batch's lines `own` settle: those its `fixed` lines answer - their `ids` and the `stops: no` findings they `carried`, a
+// voided fix-up's none - every finding deferred to a filed task ([`defer`]) or folded into a later fix-up ([`fold::fold`]), voided or
+// not, every finding marked carrying ([`carrying`]), and every finding filed ON a voided fix-up's commit, which is MOOT: a cut dropped
+// that commit, so the code the finding names is no longer the batch's, and read red it would have the next fix-up fix code the candidate
+// does not hold. The findings the voided fix-up answered stay red: their changes are still there.
 fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
     let voided: Vec<&Value> = own
         .iter()
@@ -837,10 +823,10 @@ fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
         .collect()
 }
 
-// Whether two commit names of the log name one commit: equal, or one the other's prefix of at least seven characters. WHY (464
-// T72): a fix-up check may be recorded under the commit's short name (464 T57, `make tier-review DO=fixed COMMIT=5efd9245cc`), and
-// its findings with it, while the cut's `voided` line names the forty - matched exactly, the voided fix-up's `fixed` line still
-// answered its ids and its own findings stayed red.
+// Whether two commit names of the log name one commit: equal, or one the other's prefix of at least seven characters. A fix-up check may
+// be recorded under the commit's short name (`make tier-review DO=fixed COMMIT=<its first ten characters>`), and its findings with it,
+// while the cut's `voided` line gives the full name: matched exactly, the voided fix-up's `fixed` line would still answer its ids and its
+// own findings would stay red.
 fn same_commit(a: &Value, b: &Value) -> bool {
     match (a.as_str(), b.as_str()) {
         (Some(a), Some(b)) => {
@@ -851,9 +837,9 @@ fn same_commit(a: &Value, b: &Value) -> bool {
     }
 }
 
-// A change's EARLIER REVIEW (464 T50): the latest `reviewed` line of another batch naming it, and that batch's findings on it
-// still open (id and text). None open: the change is carried into a later batch's bundle as one line naming that review; some
-// open: it is bundled whole with them listed, for the reviewer to carry.
+// A change's EARLIER REVIEW: the latest `reviewed` line of another batch naming it, or the check of the fix-up it is, and that batch's
+// findings on it still open (id and text). None open: the change is carried into a later batch's bundle as one line naming that review;
+// some open: it is bundled whole with them listed, for the reviewer to carry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Earlier {
     pub batch: String,
@@ -867,12 +853,12 @@ pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
     earlier_by(log, batch, &|c| c == commit)
 }
 
-// The [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled), of the change whose names in the log
-// `same` says are its own; none where no other batch's `reviewed` line names it and no checked `fixed` line of a fix-up is its
-// commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed
-// on a change an earlier one passed is still owed, and carrying from the earlier would drop it. WHY a predicate (464 T73): a
-// re-formed batch carries a change onto a new base as a new commit, and a fix-up check is recorded under a short name, so the
-// lane matches a name by its git patch-id, which this crate cannot ask; the findings on the change are matched the same way.
+// The [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled), of the change whose names in the log `same` says
+// are its own; none where no other batch's `reviewed` line names it and no checked `fixed` line of a fix-up is its commit (the fix-up
+// check is its review). It is the latest review, not any clear one: a finding a later review filed on a change an earlier one passed is
+// still owed, and carrying from the earlier would drop it. The names are matched by a predicate because a re-formed batch carries a
+// change onto a new base as a new commit, and a fix-up check may be recorded under a short name, so the lane matches a name by its git
+// patch-id, which this crate cannot ask; the findings on the change are matched the same way.
 #[must_use]
 pub fn earlier_by(log: &[Value], batch: &str, same: &dyn Fn(&str) -> bool) -> Option<Earlier> {
     let named = |v: &Value| v.as_str().is_some_and(same);
@@ -904,10 +890,10 @@ pub fn earlier_by(log: &[Value], batch: &str, same: &dyn Fn(&str) -> bool) -> Op
     })
 }
 
-// Whether `l` is a CHECKED `fixed` line of a fix-up whose commit `same` names (464 T53): the fix-up check read that commit's
-// Decisions list and diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read
-// as a review's are. WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a
-// voided fix-up was dropped from its batch, its check answering nothing.
+// Whether `l` is a CHECKED `fixed` line of a fix-up whose commit `same` names: the fix-up check read that commit's Decisions list and
+// diff as a batch's review reads a change, so it is that commit's review, and its findings on the commit are read as a review's are. An
+// unchecked line is none, since nobody read the fix-up's code for it; nor is a voided one, whose fix-up was dropped from its batch, its
+// check answering nothing.
 fn fix_up_checked(log: &[Value], l: &Value, same: &dyn Fn(&str) -> bool) -> bool {
     l["event"] == "fixed"
         && l["checked"] == true
