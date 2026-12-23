@@ -1,6 +1,6 @@
-// THE ONE FIX-UP TEST KEPT END TO END (491 T06, plan D4). No description stands in for what it shows: the batch as carried kept at its
-// ref by git, the builder's one commit on that ref read back as its next attempt, the commit carried by `make carry` on top of the
-// set and landed whole, and what the real landing is told to keep across it.
+// The one fix-up test on real git. No description stands in for what it shows: the batch as carried kept at its ref by git, the
+// builder's one commit on that ref read back as its next attempt, the commit carried by `make carry` on top of the set and landed
+// whole, and what the real landing is told to keep across it.
 
 use super::*;
 
@@ -18,7 +18,7 @@ fn asked_once(w: &World, set: [&str; 2], base: &str) {
         json!({"utc": lines[3]["utc"], "event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "base": base, "ref": NAME,
             "units": units, "carried": set})
     );
-    // no CRATE= offered: `a.txt` and `b.txt` are files at the root, no crate's (477 T206's `crate_of`; 477 T243)
+    // no CRATE= offered: `a.txt` and `b.txt` are files at the root, no crate's (`crate_of`)
     assert_eq!(
         lines[4]["line"],
         format!("lane: batch lane-1 red at attempt 1 only in what one pass fixes (a.txt cover-run, b.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at {NAME}: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: {attempt} - brief it: make builder-brief T=T01,T02 F=461 KIND=fixup REPAIR=r1")
@@ -32,8 +32,8 @@ fn asked_once(w: &World, set: [&str; 2], base: &str) {
     );
 }
 
-// THE FREEZE: a hand-in that arrives while the batch waits forms no batch, neither a step nor a resume runs it, and a ref moved to
-// what is not one commit on the base is no fix-up's commit. The late hand-in.
+// The freeze: a hand-in that arrives while the batch waits forms no batch, neither a step nor a resume runs it, and a ref moved to
+// what is not one commit on the base is no fix-up's commit. Returns the late hand-in's commit.
 fn waits_frozen(w: &World, l: &Lane, base: &str, main: &str) -> String {
     let b = open(w);
     assert_eq!(b.state.to_string(), "awaiting its fix-up");
@@ -47,7 +47,7 @@ fn waits_frozen(w: &World, l: &Lane, base: &str, main: &str) -> String {
     late
 }
 
-// The fix-up's carry refused on the lane's own tree (461 T156): the runner stops, the batch open and the commit `fixed` kept.
+// The fix-up's carry refused on the lane's own tree: the runner stops, the batch open and the commit `fixed` kept.
 fn refused_keeps_it(w: &World, l: &Lane, fixed: &str) {
     let refused = w.common.join(format!("carry-refused-{fixed}"));
     std::fs::write(&refused, "").unwrap();
@@ -62,10 +62,10 @@ fn refused_keeps_it(w: &World, l: &Lane, fixed: &str) {
     std::fs::remove_file(&refused).unwrap();
 }
 
-// The batch after it, for what git alone shows of one (491 T08): `late`, kept on its handout's task branch with no done ref (463 T155),
-// carried and landed and the branch deleted; a change in conflict with it ejected as an `integrate` repair, the lane's tree put back
-// (461 T25); a hand-in `main` already holds by a hand push read landed with no batch, its done ref deleted (486 T06); no box ticked;
-// and the tree's lock held under the batch's name while it lands (461 T113).
+// The batch after it, for what git alone shows of one: `late`, kept on its handout's task branch with no done ref, carried and
+// landed and the branch deleted; a change in conflict with it ejected as an `integrate` repair, the lane's tree put back; a hand-in
+// `main` already holds by a hand push read landed with no batch, its done ref deleted; no box ticked; and the tree's lock held
+// under the batch's name while it lands.
 fn the_next_batch(w: &World, l: &Lane, late: &str) {
     git(&w.clone, &["update-ref", "-d", "refs/l7r/done/462-T01"]);
     git(&w.clone, &["update-ref", "refs/heads/task/462-T01", late]);
@@ -127,7 +127,8 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     assert_eq!(git(&w.clone, &["rev-parse", &format!("{NAME}~2")]), main);
     let late = waits_frozen(&w, &l, &base, &main);
-    // THE FIX-UP'S COMMIT IS THE BATCH'S NEXT ATTEMPT: taken by the live runner's step, then, its carry refused, by a start's resume
+    // the fix-up's commit is the batch's next attempt: taken by the live runner's step, then, its carry refused, by a start's
+    // resume
     let fixed = fix(&w, "lane-1", "fixed.txt");
     refused_keeps_it(&w, &l, &fixed);
     let b = open(&w);
@@ -154,7 +155,7 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     );
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert_eq!(w.origin_holds("a.txt"), "a");
-    // what each landing was told: a coverage gap's fix-up keeps the crates its commit does not touch (468 T19, T23)
+    // what each landing was told: a coverage gap's fix-up keeps the crates its commit does not touch
     let kept = format!(
         "lane-1-2|{} lane-1-1 test,test-counters,cover untouched",
         &fixed[..10]

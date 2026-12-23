@@ -1,19 +1,22 @@
-// THE RED STEP'S SEAM (feature 491 T03; plan D1, D6, `plan/m1-runner-run.md`'s "The seam"): what the snapshot batch's run
-// ([`super::super::run`]) does with a red attempt, as [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider
-// [`next`], the actor [`act`] - in place of the run's inline chain. The order is the run's own, unchanged:
+// What the snapshot batch's run ([`super::super::run`]) does with a red attempt, as [`crate::run::seam`]'s loop of the reader's
+// [`Desc`], the decider [`next`] and the actor [`act`]. In order:
 //
-// 1. the hooks-only red's re-run (`flaky::alone`, 468 T14): green, the candidate runs again;
-// 2. a red the fix-up's own delta holds (`Fix::own_red`, 461 T156): the fix-up dropped, the candidate formed again without it
-//    (`candidate::reform`), its review voided, and run again;
-// 3. a red staging's tip no longer has (`recheck::dropped`, 465 T20) - but not where the fix-up was owed while the gate ran (468
-//    T18): its line ends the batch;
-// 4. the fix-up asked (`fixup::owed`, 461 T120): the run ends, the batch open;
-// 5. a red the fix-up fixed (`fixup::fixed::unblamed`, 468 T119): its line ends the batch, no change blamed;
-// 6. a red staging's tip no longer has, asked again (489 T77: a run only where `staging` moved since step 3's, `recheck`'s own rule);
-//    else the red placed on changes ejected (`red::placed`); else a red review's changes first (464 T32, `review::first_out`); else
-//    a red on content no change of the batch wrote ends it where `develop` is past its snapshot (497 T84, `unowned::foreign`); else
-//    the bisection ([`super::bisect`]), which asks `staging`'s tip once more at its end - but a red that names NO UNIT (cargo's
-//    workspace load, a preflight's refusal) is never split: ONE repair on the whole candidate ([`super::whole`], 499 T34) ends it.
+// 1. The suites of a red in hooks alone are run again (`flaky::alone`): green, the candidate runs again.
+// 2. A red that the fix-up's own change holds (`Fix::own_red`): the fix-up is dropped, the candidate formed again without it
+//    (`candidate::reform`), its review voided, and the candidate run again.
+// 3. A red that `staging`'s tip no longer has (`recheck::dropped`): its line ends the batch. This is not asked where the fix-up was
+//    owed while the gate ran.
+// 4. The fix-up is asked for (`fixup::owed`): the run ends, the batch open.
+// 5. A red that the fix-up fixed (`fixup::fixed::unblamed`): its line ends the batch, no change blamed.
+// 6. Else the first of these that applies:
+//    - a red that `staging`'s tip no longer has by now, asked only where the batch has made no re-check at the tip `staging` has
+//      now (`recheck`'s own rule);
+//    - a red placed on changes: they are ejected (`red::placed`);
+//    - a red review's changes: they are ejected first (`review::first_out`);
+//    - a red on content that no change of the batch wrote ends it, where `develop` is past its snapshot (`unowned::foreign`);
+//    - a red that names no unit (cargo could not load the workspace, a preflight refused) is never split: one repair on the whole
+//      candidate ends the batch ([`super::whole`]);
+//    - the bisection ([`super::bisect`]), which asks `staging`'s tip once more at its end.
 //
 // The bisection's own readings are decided here too: what a prefix's landing says of it ([`prefix`]) and what the first red prefix
 // comes to ([`found`]).
@@ -29,17 +32,16 @@ use crate::run::seam::{drive, Action};
 // The changes a red is placed on, each by its index among the set with its units.
 pub(in crate::run) type On = Vec<(usize, Vec<String>)>;
 
-// THE DESCRIPTION the reader reads before the step: whether the fix-up was owed while the gate ran (468 T18, `fixup::early_at`), and
-// whether the red names no unit (499 T34). What the red is placed on is read after the calls that narrow it (the re-run, the
-// fix-up's), as their outcomes.
+// What the reader reads before the step: whether the fix-up was owed while the gate ran (`fixup::early_at`), and whether the red
+// names no unit. What the red is placed on is read after the calls that narrow it (the re-run, the fix-up's), as their outcomes.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     pub early: bool,
     pub unnamed: bool,
 }
 
-// Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several, and
-// a red review's changes (464 T32, `review::first_out`).
+// Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several, and a
+// red review's changes (`review::first_out`).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Placement {
     pub placed: Option<On>,
@@ -57,9 +59,9 @@ pub(in crate::run) enum Do {
     Fixup,
     Unblamed,
     Eject(On),
-    // a red on content no change of the batch wrote, `develop` past its snapshot (497 T84)
+    // a red on content no change of the batch wrote, `develop` past its snapshot
     Foreign,
-    // ONE repair on the whole candidate: a red that names no unit (499 T34)
+    // one repair on the whole candidate: a red that names no unit
     Whole,
     Bisect,
 }
@@ -113,7 +115,7 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         | Outcome::Unblamed(Some(line))
         | Outcome::Foreign(Some(line))
         | Outcome::Whole(line) => Action::End(Fin::Said(line.clone())),
-        // 499 T34: a halving cannot find a fault no change holds alone, and a red that names no unit names no change
+        // a search by halves cannot find a fault that no change holds alone, and a red that names no unit points at no change
         Outcome::Foreign(None) if desc.unnamed => Action::Do(Do::Whole),
         Outcome::Foreign(None) => Action::Do(Do::Bisect),
         // step 6's re-check, asked after the fix-up's reading
@@ -219,7 +221,7 @@ pub(super) fn act(
     })
 }
 
-// WHAT A PREFIX'S LANDING SAYS OF IT (the bisection's reading, 464 T12, T88, 461 T117, 468 T119).
+// What a prefix's landing says of it, as the bisection reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) enum Prefix {
     // pushed: its changes landed, a green prefix
@@ -232,8 +234,8 @@ pub(in crate::run) enum Prefix {
     Gate,
     // a first-pass hold or refusal, which says nothing of the red sought: the prefix brought again and gated alone, never pushed
     Alone,
-    // refused on rows naming no change, the whole set's red on content none wrote and `develop` past the snapshot (497 T84): the
-    // batch's end line
+    // refused on rows naming no change, the whole set's red on content none wrote and `develop` past the snapshot: the batch's end
+    // line
     Over(String),
 }
 
@@ -255,7 +257,7 @@ pub(in crate::run) fn lands(inside_span: bool, set_empty: bool) -> bool {
     !inside_span && !set_empty
 }
 
-// WHAT THE FIRST RED PREFIX COMES TO (the bisection's end, 477 T30).
+// What the first red prefix comes to, at the bisection's end.
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::run) enum Found {
     // a merge that took main: one `integrate` entry `why` `main`

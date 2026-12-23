@@ -44,3 +44,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T56 [kind: docs/tooling] measure make record-owed and make apply-edits over a working day after 502 T88 and T83 land: a record-owed median past 10 s with the notes parse and the git log the larger part of a run reopens the store declined in docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md
       research: rendering
+- [ ] T61 [kind: local/tooling] possible fault, found by a comment reader and not run: a stalled taking of main writes two owed lines for one stall, one by stalled::step (rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs) and one by declines::after (rust/gate/crates/lane_batch/src/run/declines.rs), both due at the same declines::OWED_S, so the session can be woken twice; decide which line stands
+      research: rendering

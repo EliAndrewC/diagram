@@ -1,10 +1,10 @@
-// EVERY CHANGE A REFUSAL NAMES, EJECTED IN ONE ATTEMPT (501 T15; `run/snapshot/rows_again.rs`'s doc), over the stand-in landing and a
+// Every change a refusal names, ejected in one attempt (`run/snapshot/rows_again.rs`'s doc), over the stand-in landing and a
 // stand-in launcher: a refusal two ejections deep costs one attempt, and rows naming no change leave the next attempt to read them.
 
 use super::*;
 
-// The candidate's launcher: `f/t2.md` stands wrong once `f/t3.md`, which hid it, is gone (lane-634's archived plan line); a note named
-// `loose` is refused on a row naming no file.
+// The candidate's launcher: `f/t2.md` stands wrong once `f/t3.md`, which hid it, is gone; a note named `loose` is refused on a row
+// naming no file.
 const LAUNCHER: &str = "#!/bin/sh
 echo \"$*\" >> \"$(git rev-parse --git-common-dir)/rows-asked\"
 if [ -f f/t2.md ] && [ ! -f f/t3.md ]; then

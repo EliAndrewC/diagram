@@ -1,31 +1,28 @@
-// A TAKING OF MAIN STALLED (477 T476): the step declines while a taking of `origin/main` is in flight (`super::main_in_flight`, 468
-// T136, T150) - `develop`'s tip D does not hold main and does not merge clean with it - and waits for the correctness tier to move
-// `develop` past it. Once that decline has stood [`declines::OWED_S`], the step reads the open repairs NAMING THE TAKING - those whose
-// `main` is that tip, and any taking of any tip (`main` set, no `snapshot`: 477 T136's rule):
+// A taking of main that has stalled. While a taking of `origin/main` is in flight (`super::main_in_flight`), `develop`'s tip does
+// not hold main and does not merge clean with it, so the step declines and waits for the correctness tier to move `develop` past
+// it. Once that decline has stood [`declines::OWED_S`], the step reads the open repairs that name the taking: those whose `main` is
+// that tip, and any taking's of any tip (`main` set, no `snapshot`).
 //
-// - ONE OF THEM BUILDER-HELD (the task line's word): a pool tree holds it, or the lane's runner owns it with its builder started
-//   (`RUNNER_OWNS`) - the queue's own `offer` read. The step stays silent, its holder at work. A repair merely due to the runner
+// - One of them is held by a builder: a pool tree holds it, or the lane's runner owns it with its builder started (`RUNNER_OWNS`),
+//   as the queue's own `offer` reads it. The step stays silent, its holder at work. A repair merely due to the runner
 //   (`RUNNER_DUE`) has no builder yet and is not held.
-// - OPEN, NONE HELD (r489's state while it was open: filed 11:33Z, no builder dispatched since 11:22Z): nothing is filed beside
-//   them - the queue already offers them - but ONE `owed` line [`OWED`] names them, said ONCE AN UNHELD SPELL: a repair found held
-//   after it was said is marked by one [`HELD`] line, and found unheld again it is said again (its builder released the tree with
-//   the repair still open: the handout at `staging` may hold nothing to merge, and only `develop`'s move closes it).
-// - NONE OPEN, THE TAKING'S OWN CONFLICT REPAIR ANSWERED (477 T652; a `take-main` line with a `conflict` names it): nothing is
-//   filed - `develop` takes that main when the correctness tier promotes `staging`, which holds it - but ONE `owed` line [`OWED`]
-//   names that repair, said once. WHY: on 2026-12-16 r577's hand-in reached `staging` at 17:28Z, at 17:29Z this rule filed r578
-//   for the same taking, and its builders found nothing to hand in or close, four times.
-// - NONE OPEN, NO SUCH REPAIR: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
-//   conflict, as the lane's own `red::unmerged` files one, but `closes` `develop`
-//   (`l7r_queue::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
-//   `staging` holds both ends, which is how r489 closed with `develop` unmoved. ONE `owed` line [`OWED`] names it. Filed once a
-//   (D, main) by its batch [`key`]: an entry of that key answered while the decline still stands is never filed again (the round
-//   arbiter's ruling on `ask:take-main-stall-1a64a0691d`: no third re-file - the session asks the arbiter why it closed).
+// - Some are open and none is held: nothing is filed beside them, since the queue already offers them, but one `owed` line [`OWED`]
+//   names them, said once for each spell without a holder. A repair found held after it was said is marked by one [`HELD`] line,
+//   and found unheld again it is said again. That happens because a builder may release its tree with the repair still open: a tree
+//   at `staging` may hold nothing to merge, and only `develop`'s move closes the repair.
+// - None is open, and the taking's own conflict repair was answered (a `take-main` line with a `conflict` names it): nothing is
+//   filed, because `develop` takes that main when the correctness tier promotes `staging`, which holds it, and the builder of a
+//   second repair would find nothing to hand in. One `owed` line [`OWED`] names the answered repair, said once.
+// - None is open and there is no such repair: one `integrate` entry with `why` `main` is filed, its ends the two tips and its units
+//   the files `git merge-tree` finds in conflict, as the lane's own `red::unmerged` files one. But its `closes` is `develop`
+//   (`l7r_queue::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main. Closed
+//   once `staging` holds both ends, it would close with `develop` unmoved. One `owed` line [`OWED`] names it. It is filed once for
+//   each pair of tips, by its batch [`key`]: an entry of that key that was answered while the decline still stands is not filed
+//   again, since the first did not end the stall and the session has to ask why.
 //
-// Every `owed` line past the read mark wakes the session: the lane-wake path.
-//
-// WHY: on 2026-12-13 the lane formed no batch from 11:59Z, main unmoved 75+ minutes by the ask at 12:51Z, with 15 hand-ins waiting:
-// staging had taken main 1a64a0691d, develop f835d0d3cb had not, r489 (lane-445's unmerged entry) had closed with staging holding
-// both ends, and no make target files an integrate repair by hand.
+// Every new `owed` line wakes the session. The step's end says its own decline too (`declines::after`), but that line names no
+// repair and files none; this one says which repair to act on. The step files the entry itself because no make target files an
+// integrate repair by hand.
 
 use std::path::Path;
 
@@ -65,8 +62,9 @@ fn said(lane: &[Value], id: &str) -> bool {
     })
 }
 
-// The open repairs `naming` the taking of main `main` over `develop`'s tip `d`, stood `stood` seconds (the module's doc): one held,
-// each said one marked [`HELD`] and nothing said; none held, ONE `owed` line [`OWED`] naming those not said in this spell.
+// The open repairs `naming` the taking of main `main` over `develop`'s tip `d`, stood `stood` seconds (the module's doc). One held:
+// each said one that is held is marked [`HELD`] and nothing is said. None held: one `owed` line [`OWED`] names those not said in
+// this spell.
 fn spell(
     l: &Lane,
     lane: &[Value],
@@ -122,8 +120,8 @@ fn conflict_of(lane: &[Value], main: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The taking's own conflict repair `r`, answered (no open repair names the taking): nothing filed, ONE [`OWED`] line naming `r`,
-// said once - `develop` takes that main when the correctness tier promotes `staging`, which no builder's hand-in moves (477 T652).
+// The taking's own conflict repair `r`, answered, where no open repair names the taking: nothing filed, one [`OWED`] line naming
+// `r`, said once. `develop` takes that main when the correctness tier promotes `staging`, which no builder's hand-in moves.
 fn answered(
     l: &Lane,
     lane: &[Value],
@@ -176,8 +174,8 @@ fn stood(lane: &[Value], why: &str, now: f64) -> Option<f64> {
     (stood >= declines::OWED_S).then_some(stood)
 }
 
-// The taking of main `main` over `develop`'s tip `d` stood `stood` seconds, past the bound (491 T05: the two tips read before), the
-// conflicting paths `files` (`git merge-tree`'s lines) asked only where an entry is filed.
+// The taking of main `main` over `develop`'s tip `d`, which has stood `stood` seconds, past the bound. `files` gives the
+// conflicting paths (`git merge-tree`'s lines) and is asked only where an entry is filed.
 fn stalled(
     l: &Lane,
     lane: &[Value],
