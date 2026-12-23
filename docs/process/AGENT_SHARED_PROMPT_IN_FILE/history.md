@@ -50,11 +50,8 @@
 
 ## Where the code and the text disagreed at the close-out (502 T58, drift run 1)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `verdict` in
-  `agent_prefix_hooks.rs`: it returns the wave before any block is compared, and `judge` passes that wave in a headless session,
-  unjudged and not kept. `ESCAPE` in `agent_prefix_hooks.rs`: its pattern crosses line ends, so a bare token takes its reason
-  from the prompt's next lines. `finding` in `agent_prefix_hooks.rs`: two prompts alike in their first `CAP` characters pass as
-  identical, and an identical one is refused where another kept prompt shares its block.
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. What the code
+  does is in `why.md`, at `repeated_block_refused`, `prompts_compared`, `identical_prompt_passes` and `escape_with_reason`.
 - **Taken**: the text stands, decided before the conversion ("a run of 2,000+ characters is refused wherever it sits"; "the last
   30 that passed"; "a prompt identical as a whole passes"; "`AGENT_PREFIX_OK: <reason>` in the prompt, recorded"), and the code
   is to follow, filed as 502 T60.
