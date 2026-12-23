@@ -1,6 +1,6 @@
-// The stale-figure check on Rust (feature 449 T165): the figures of a value as Python writes them, a changed constant's pages named,
-// and the check end to end on a scratch repository - a `.rs` constant changed names its page, a `.py` change asks nothing (feature 449 T158).
-// The question paths are built from their parts, so no fixture holds a research pointer of its own.
+// The stale-figure check on Rust: the figures of a value as a page writes them, a changed constant's pages named, and the check end to
+// end on a scratch repository - a `.rs` constant changed names its page, a `.py` change asks nothing. The question paths are built from
+// their parts, so no fixture holds a research pointer of its own.
 
 use super::{figures, rust_stale, Page};
 use crate::claims::tests::{claims, fixture};
@@ -100,7 +100,7 @@ fn the_check_runs_on_a_rust_change_and_reads_no_python() {
     commit(&root, "the inset");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     // a crate new under `rust/` is walked; the gate's own crate is not; a file new since the base has no old figure; a page that is
-    // not UTF-8 is read as the Python reads it, `errors="replace"`; a `.py` change is read no more
+    // not UTF-8 is read all the same, its bad bytes replaced; a `.py` change is not read
     put(&root, "rust/engine/src/lib.rs", &source("24.0", &ptr));
     put(&root, "rust/gate/src/inset.rs", &source("24.0", &ptr));
     put(&root, "rust/engine/src/new.rs", &source("25.0", &ptr));
@@ -133,8 +133,8 @@ fn a_page_that_cannot_be_read_fails_the_check_saying_which() {
     assert!(got.starts_with("0009-dir.drawing.html: "), "{got}");
 }
 
-// Feature 451 T187: a doc edit that only relabels a claim on a tagged item, or anchors it, changes no constant; a class flip on an
-// unanchored claim still does.
+// A doc edit that only relabels a claim on a tagged item, or anchors it, changes no constant; a class flip on an unanchored claim still
+// does.
 #[test]
 fn a_relabel_of_a_claim_on_an_item_is_no_change() {
     let ptr = format!("{Q}0022-inset.drawing.html");
@@ -150,8 +150,8 @@ fn a_relabel_of_a_claim_on_an_item_is_no_change() {
     assert_eq!(rust_stale("x.rs", &old, &flipped, &pages), want);
 }
 
-// Feature 451 T204: naming the item of a claim that already carries its class (`GUESS <page>` to `GUESS <page>#id`) changes no
-// constant, as T192's sample of 12 named claims would have flagged its figures; the class changed with the naming still does.
+// Naming the item of a claim that already carries its class (`GUESS <page>` to `GUESS <page>#id`) changes no constant, so its figures
+// are not flagged; the class changed with the naming still changes it.
 #[test]
 fn naming_the_item_of_a_classed_claim_is_no_change() {
     let ptr = format!("{Q}0022-inset.drawing.html");
@@ -173,8 +173,8 @@ fn naming_the_item_of_a_classed_claim_is_no_change() {
     assert_eq!(rust_stale("x.rs", &old, &plain, &pages), want);
 }
 
-// 461 T41: at a hand-in the old figure is the base's - another task's staged batch below it changed the constant first - so the page
-// stating the merge base's figure is that batch's, and the page stating the base's figure is the work's own.
+// At a hand-in the old figure is the base's: another task's staged batch below it changed the constant first, so the page stating the
+// merge base's figure is that batch's, and the page stating the base's figure is the work's own.
 #[test]
 fn at_a_hand_in_the_old_figure_is_the_base_s() {
     let root = fixture("claims-stale-hand-in");

@@ -1,5 +1,4 @@
-// The parser held to `CPython`'s `ast` on the shapes the audit reads (feature 449 T134's differential: 1,038 files, the standard
-// library, this repository and 197 snippets, 0 differing): each snippet here parses, or fails, as `ast.parse` does.
+// The parser held to `CPython`'s `ast` on the shapes the audit reads: each snippet here parses, or fails, as `ast.parse` does.
 
 use super::{is_number, parse, scope_names, walk, Callee, Module, What};
 

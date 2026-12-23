@@ -1,11 +1,11 @@
-// The sed-address rule's readings: the two commands that appended a sentence to every line of a tasks.md, and what it must pass.
+// The sed-address rule's readings: the commands it refuses, and what it must pass.
 
 use super::{empty_address, short_flags, Next};
 
 #[test]
 fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
     for cmd in [
-        // 2bac65082b's command (2026-12-21), cut to its rule: `n` empty for a T09 already ticked
+        // `n` is empty where the grep finds no open task, as for one already ticked
         "f=specs/500-x/tasks.md; n=$(grep -nE \"^- \\[ \\] T09 \" $f | cut -d: -f1); sed -i \"${n}s/\\$/ - the fix/\" $f; git add $f",
         "sed -i \"$n s/a/b/\" f",
         "sed -i $n'd' f",

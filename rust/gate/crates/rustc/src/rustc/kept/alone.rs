@@ -1,62 +1,57 @@
-// IS THIS TEST BUILD ONE CRATE ALONE (feature 451 T347)? Told before the build starts, so that it takes the small lane and never
-// one of the wide build slots (`slot.rs`). Measured 2026-11-26 (`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a
-// test build whose dependencies are all fresh compiles the crate's library and its tests and nothing else - two rustc at once,
-// 0.19-0.64 GiB anonymous after a body edit, 1.42 GiB at the most - where the builds the slot is for run a dozen.
+// IS THIS TEST BUILD ONE CRATE ALONE? Told before the build starts, so that it takes the small lane and never waits in the queue for a
+// wide build slot (`slot.rs`; it takes a wide one only where the lane is held and one is free, or on the critical path). A test build
+// whose dependencies are all fresh compiles the crate's library and its tests and nothing else - two rustc at once, 1.42 GiB at the
+// most (`docs/records/measurements/2026-11-26/small-build-memory/results.md`) - where the builds the slot is for run a dozen.
 //
 // THE TELLING, two tests of each key, both needed:
 //
-// 1. THE KEY: the content id of every file a build compiles of the crates this one builds from by path (`compiled`, 499 T45: their
-//    manifests and Rust files, not their tests or notes; and the files those compile in), the
-//    workspace's manifests, lockfile and `.cargo/config.toml`, the compiler, the build's words (its features) and the
-//    `RUSTFLAGS` it inherits - NOT what its tests read at run time. It is kept in the target directory the build
-//    writes (`<target>/l7r-alone/`), so a new or wiped one holds none and a cold build is never told small.
+// 1. THE KEY: the content id of every file a build compiles of the crates this one builds from by path (`compiled`: their manifests and
+//    Rust files, not their tests or notes; and the files those compile in), the workspace's manifests, lockfile and
+//    `.cargo/config.toml`, the compiler, the build's words (its features) and the `RUSTFLAGS` it inherits - NOT what its tests read at
+//    run time. It is kept in the target directory the build writes (`<target>/l7r-alone/`), so a new or wiped one holds none and a
+//    cold build is never told small.
 // 2. THE TIMES: every one of those files is older than the key's file, whose time is the START of the build that kept it (it is
 //    written beside itself before the build and moved into place when the build passes; a rename keeps the time). Content alone
-//    is not enough: cargo judges a path crate by its files' times, and a dependency's file put back by `git checkout` at its
-//    committed content made `land` recompile `reviews` (4 rustc) at an unchanged content key (the record's run `w`). A file at
-//    the key's own instant counts as newer.
+//    is not enough: cargo judges a path crate by its files' times, so a dependency's file put back by `git checkout` at its
+//    committed content is compiled again though no content id moved. A file at the key's own instant counts as newer.
 //
 // Where both hold, cargo finds every dependency's unit fresh. Anything else - a dependency edited or rewritten, a manifest, the
-// first build in a target directory, a fresh run or one outside a repository, which ask no binary key - is a wide slot, as before.
+// first build in a target directory, a fresh run or one outside a repository, which ask no binary key - is a wide slot.
 //
-// A DEPENDENCY ANOTHER CRATE'S BUILD COMPILED (489 T47). The crate's own key says what ITS last build found, so after an edit of one
-// crate every crate built on it was told wide though the first of their builds had compiled the edited one for them all: 708 of the
-// 1,090 pool-tree test builds told not alone from 2026-12-19 01:35Z to 13:35Z compiled one crate, 704 of them after a build of the
-// same tree whose dependencies covered theirs, and they waited 332 min (`docs/records/measurements/2026-12-19/489-t47-express-lane/`).
-// So a passing build also keeps a key for each crate it builds from (`l7r-alone/units/`: that crate's files and its
-// own dependencies', by the same two tests), and a crate is told alone where each dependency's key stands, whichever build kept it.
-// Its own library's key is kept too: a test build compiles it for the doctests, a check as one of its targets (497 T46).
+// A DEPENDENCY ANOTHER CRATE'S BUILD COMPILED. The crate's own key says only what ITS last build found, so by it alone every crate built
+// on an edited one would wait for a wide slot, though the first of their builds compiled the edited one for them all. So a passing
+// build also keeps a key for each crate it builds from (`l7r-alone/units/`: that crate's files and its own dependencies', by the same
+// two tests), and a crate is told alone where each dependency's key stands, whichever build kept it. Its own library's key is kept too:
+// a test build compiles it for the doctests, a check as one of its targets.
 //
-// AND AN OUTSIDE CRATE IT COMPILED (497 T46). What said a crate's outside crates are built was the first line of its own key, which
-// only its own build renews: 880 of the 939 one-crate builds and checks told wide from 2026-12-19 18:21Z to 12-20 03:00Z had every
-// dependency's key standing and no key of their own (374), one a workspace file had moved past (281) or was newer than (225), and
-// waited 501 min (`docs/records/measurements/2026-12-20/497-t46-wide-telling/`). So each line of a manifest's dependency sections,
-// its path left out, has a key as a dependency does, kept by any build of the family: the same words at the same workspace files
-// are the same build.
+// AND AN OUTSIDE CRATE IT COMPILED. Were a crate's outside crates known built only by its own key, a crate whose own key is missing or
+// old would wait for a wide slot with every dependency built. So each line of a manifest's dependency sections, its path left out, has a
+// key as a dependency does, kept by any build of the family: the same words at the same workspace files are the same build.
 //
 // A KEY SERVES ONE FAMILY, the crates under one directory of `rust/` (`units/<family>+<crate>-<check>`): a library is one unit for every
-// dependent only where its features are one set, which holds within a family (451 T325, `checks`' `guard_deps/feature_sets.rs`) and not
-// across them - the guard's crates build the shared ones with `test-env`, `embed` and `mode_a` pull other features of outside crates
-// (read from cargo's unit graph, 489 T47's record). An outside crate's features T325 cannot see: `aho-corasick`'s differed between the
-// gate's roots until `rust/Cargo.toml` named them, and 8 crates compiled under a telling of one. Such a build takes a lane place and the
-// pool's tokens, so a wrong telling costs a place, never a compile past the count; its sign is a `slot-tell` 0 before `compiled` over 1.
+// dependent only where its features are one set, which holds within a family (checked by `checks`' `guard_deps/feature_sets.rs`) and not
+// across them - the guard's crates build the shared ones with `test-env`, and `embed` and `mode_a` pull other features of outside
+// crates. That check does not see an outside crate's features, so `rust/Cargo.toml` names those that would differ between the gate's
+// roots. A telling wrong for this cause costs a place in the lane, never a compile past the count, since the build still takes the
+// pool's tokens; its sign is a `slot-tell` 0 before `compiled` over 1.
 //
-// NOTHING TO COMPILE (489 T47). The crate's own key holds its own sources and its dependencies': where it stands too, cargo compiles
-// nothing and the call takes no slot and no token, at -j 1 (`run.rs`'s `cargo_current`) - 115 such builds waited 18 min in the same window.
+// NOTHING TO COMPILE. The crate's own key holds its own sources and its dependencies': where it stands too, cargo compiles nothing and
+// the call takes no slot and no token, at -j 1 (`run.rs`'s `cargo_current`), so it waits for nobody.
 //
 // ONE TELLING A CRATE A RUN, asked beside the binary key's build (`Verdict::ask`) and kept on the verdict, so the second asking
 // of a red build (`stepped`) runs in the same lane by construction. A build that passes keeps its keys; one that fails keeps none of
-// its own and leaves those there as they are, so a red build told alone is told alone again: no dependency moved. The pre-warm's passing test build keeps the same key (`keeping`, feature 451 T367), so
-// a builder's first test build after a handout is told alone.
+// its own and leaves those there as they are, so a red build told alone is told alone again: no dependency moved. The pre-warm's
+// passing test build keeps the same key (`keeping`), so a builder's first test build after a handout is told alone.
 //
-// A LINT PASS IS TOLD THE SAME WAY, BY A KEY OF ITS OWN (feature 451 T355, `lint.rs`): clippy's check units have their own
-// fingerprints, which a test build does not freshen, and one pass's are not another's, so each pass keeps a key named by its words
-// (`<crate>-lint--all-targets`) and is told alone only by what that pass last built - a checks' lint or the pre-warm's (451 T411).
+// A LINT PASS IS TOLD THE SAME WAY, BY A KEY OF ITS OWN (`lint.rs`): clippy's check units have their own fingerprints, which a test
+// build does not freshen, and one pass's are not another's, so each pass keeps a key named by its words
+// (`<crate>-lint--all-targets`) and is told alone only by what the same pass last built, for this crate or another of its family - a
+// checks' lint or the pre-warm's.
 //
 // Each telling writes a `Phase` line, `slot-tell`: its span is the telling's cost (some milliseconds: one `stat` a dependency's
 // file), its code 0 where the build was told alone, 1 where not and 2 where it has nothing to compile. A line of code 1 says why in
-// `wide` (497 T46): each key that did not stand, a crate or a manifest's line, and how ([`Record::fault`]), three and a count. With no lane (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots)
-// nothing is told and no key is kept.
+// `wide`: each key that did not stand, a crate or a manifest's line, and how ([`Record::fault`]), three and a count. With no lane
+// (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots) nothing is told and no key is kept.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -247,7 +242,8 @@ impl<'a> Tree<'a> {
 }
 
 // The lines of `manifest`'s dependency sections, the paths in them left out (they differ by the crate's own depth): what it asks of
-// each, its features with it; its line naming itself asks nothing of another. The dev-dependencies' where `dev`. A table of its own (`[dependencies.x]`) is its header and its lines.
+// each, its features with it; its line naming itself asks nothing of another. The dev-dependencies' where `dev`. A table of its own
+// (`[dependencies.x]`) is its header and its lines.
 fn entries(manifest: &Path, dev: bool) -> BTreeSet<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let (mut on, mut table) = (false, String::new());
@@ -269,14 +265,11 @@ fn entries(manifest: &Path, dev: bool) -> BTreeSet<String> {
     found
 }
 
-// WHAT A BUILD COMPILES OF A CRATE (499 T45): of `files`, the crate's under `dir`, its manifest and its Rust files - the files those
-// compile in are added by `Tree::part` - less those only its own tests compile (`kept.tests`, 464 T65's `test_only`, and its `tests/`,
-// `benches/` and `examples/`) but where `tests`. Its notes, guides and data files no rustc reads, and cargo judges a path crate by
-// the files rustc read (its dep-info), so their move left it fresh; a crate with a build script (`build.rs`, or a `build =` the
-// manifest names) keeps every file, which that script may read. WHY: 38 one-crate builds and checks waited 37 min in 15.92 h, told
-// wide because a path dependency's sources moved and compiling their own crate alone (2026-12-20,
-// `docs/records/measurements/2026-12-20/497-t51-wide-after/`): b2's build of `lane` at 09:10:54Z, after `lane_dispatch`'s test file
-// was mended past a red test at 09:08:55Z, named `lane_batch`, `lane_runner` and `lane_tier`, each built on `lane_dispatch`.
+// WHAT A BUILD COMPILES OF A CRATE: of `files`, the crate's under `dir`, its manifest and its Rust files - the files those compile in
+// are added by `Tree::part` - less those only its own tests compile (`kept.tests`, and its `tests/`, `benches/` and `examples/`) but
+// where `tests`. Its notes, guides and data files no rustc reads, and cargo judges a path crate by the files rustc read (its dep-info),
+// so an edit of one leaves it fresh, and a key that held them would send the crates built on it to a wide slot for nothing. A crate
+// with a build script (`build.rs`, or a `build =` the manifest names) keeps every file, which that script may read.
 fn compiled<'a>(
     root: &Path,
     dir: &str,
@@ -461,10 +454,9 @@ impl Told {
         })
     }
 
-    // `cargo` for a lint pass (461 T258), with the words `after` handed on to clippy: no slot where it was told nothing is left to compile (497 T98: each crate's
-    // own pass after a joined one), else the small lane. A lint pass is serial whatever it compiles - 1.2 threads mean, 3 at most, 0.30 GiB anonymous for a pass told wide
-    // after a `core` edit (461 T249, `docs/records/measurements/2026-11-30/build-slots/runs.txt`) - so a wide slot held for it idled 21 of
-    // its 22 cores: 125.7 of 789.0 wide-held minutes in 7 h (461 T259, 979c462f30).
+    // `cargo` for a lint pass, with the words `after` handed on to clippy: no slot where it was told nothing is left to compile (each
+    // crate's own pass after a joined one), else the small lane, even for a pass told wide. A lint pass is all but serial in a
+    // directory that holds check units, so a wide slot held for it would leave nearly all its cores idle.
     pub(in crate::rustc) fn lane_with(
         &self,
         world: &World,
@@ -486,9 +478,8 @@ impl Told {
     // The build `go` runs, which says whether it passed, its keys kept where it did: the crate's own written beside itself
     // (`<key>.<beside>`) before `go` starts and moved into place after, so the key's time is the build's start, and the same time
     // given to each dependency's key. Told nothing, or told nothing is left to compile, it keeps nothing. The checks' own builds
-    // and the pre-warm's (`prewarm.rs`, feature 451 T367, T411: so a builder's first test build and lint after a handout are told
-    // alone) - each beside the key by its own name, since the pre-warm joins no run lock and a run's build of the same crate can
-    // start while its own is in flight.
+    // and the pre-warm's (`prewarm.rs`) both run through it, each beside the key by its own name, since the pre-warm joins no run
+    // lock and a run's build of the same crate can start while its own is in flight.
     pub(in crate::rustc) fn keeping<T>(&self, beside: &str, go: impl FnOnce() -> (T, bool)) -> T {
         let Some(at) = self.at.as_ref().filter(|_| self.work != Work::Nothing) else {
             return go().0;

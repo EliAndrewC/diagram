@@ -1,9 +1,10 @@
-// One `make done` at a time in a clone (feature 375 follow-up, the GM 2026-10-10; feature 449 T067, from `gate_lock.py`), and whether a
-// make runs in this tree (`own_make`). Two gates on one tree write the same pool maps, coverage data and failure markers and
-// fail together. `<git dir>/gate.lock` names the `make` process that owns the gate; an owner that died is no owner, so there is never a
-// stale lock to clear by hand. `own-make` is what a waiter means by `pgrep -f "make done"`, scoped to the tree that asks: on 2026-09-28 a
-// waiter looped six hours after its own gate had failed, held by another clone's. Only a make process counts: the waiting shell that
-// launched the run carries the words too, and once waited four hours past a roll that had finished (2026-09-30).
+// One `make done` at a time in a tree, and whether a make runs in this tree (`own-make`). Two gates on one tree write the same pool
+// maps, coverage data and failure markers and fail together. `<git dir>/gate.lock` names the `make` process that owns the gate; an
+// owner that died is no owner, so there is never a stale lock to clear by hand.
+//
+// `own-make` is what a waiter means by `pgrep -f "make done"`, limited to the tree that asks: a waiter that matches another tree's gate
+// goes on waiting after its own has ended. Only a make process counts, because the shell that launched the run and waits for it has
+// the same words on its command line, and a waiter that counted it would wait for itself.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -44,7 +45,7 @@ fn read_lock(git_dir: &Path) -> Value {
         .unwrap_or(Value::Null)
 }
 
-// Own the clone's gate for `pid`, or say who already does.
+// Own the tree's gate for `pid`, or say who already does.
 fn acquire(git_dir: &Path, pid: u64, proc_root: &Path, now: f64) -> String {
     let held = read_lock(git_dir);
     let other = held["pid"].as_u64().unwrap_or(0);
@@ -64,12 +65,12 @@ fn acquire(git_dir: &Path, pid: u64, proc_root: &Path, now: f64) -> String {
     String::new()
 }
 
-// Whether a live gate owns the clone (feature 385 T30: nothing may merge into a tree while its gate runs).
+// Whether a live gate owns the tree: nothing may merge into a tree while its gate runs.
 fn held(git_dir: &Path, proc_root: &Path) -> bool {
     holder(git_dir, proc_root).is_some()
 }
 
-// The pid of the live gate that owns the tree of `git_dir`, where one does (the lane's runner waits it out, feature 464 T82).
+// The pid of the live gate that owns the tree of `git_dir`, where one does. The lane's runner waits for it to end.
 #[must_use]
 pub fn holder(git_dir: &Path, proc_root: &Path) -> Option<u64> {
     let pid = read_lock(git_dir)["pid"].as_u64().unwrap_or(0);

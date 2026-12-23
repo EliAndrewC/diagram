@@ -80,7 +80,6 @@
     "rust/gate/crates/measure_session/CLAUDE.md",
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
-    "rust/gate/crates/reviews/src/reviews/tier_review.rs",
     "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/tiers.rs",

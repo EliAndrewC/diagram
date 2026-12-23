@@ -1,9 +1,9 @@
-// The process claims' two bundles (feature 479 T15; plan D14), written out of the repository as the research bundles are: the
-// TRIAGE bundle, for the `claims-triage` agent as it stands - a section per cited decision whose files (`decision.md`, or `CLAUDE.md` and `why.md`, 483 plan D3) changed, its removed blocks as
-// the store kept them and its new ones as they stand, then the claims citing it with their last verdicts - and the JUDGING bundle,
-// for `process-drift` - each owed unit's source and its claims, and a copy of each cited ident's decision files and `ident.json` under
-// `idents/`, in place of the research bundle's question files. Each beside a JSON file of the fingerprints it was read at
-// (`triage.json`, `units.json`), which the recording reads, so a verdict is kept at what its bundle showed.
+// The process claims' two bundles, written out of the repository as the research bundles are. The TRIAGE bundle is for the
+// `claims-triage` agent: a section for each cited decision whose files (`decision.md`, or `CLAUDE.md` and `why.md`) changed, with its
+// removed blocks as the store kept them, its new ones as they stand, and the claims citing it with their last verdicts. The JUDGING
+// bundle is for `process-drift`: each unit's source and its claims, and under `idents/` a copy of each cited ident's decision files
+// and `ident.json`. Beside each stands a JSON file of the fingerprints it was read at (`triage.json`, `units.json`), which the recording
+// reads, so that a verdict is kept at what its bundle showed.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -38,17 +38,17 @@ fn write(path: &Path, text: &str) -> Result<(), Fail> {
     std::fs::write(path, text).map_err(fail)
 }
 
-// `data` (a `triage.json`) with `checked` and `cited` written beside its units: the claims owed nothing, and every claim the
-// triage read (485 T21: its never-judged ones too, owed process-drift and no triage, so `make procedure-close` finds an ident's
-// citations there).
+// `data` (a `triage.json`) with `checked` and `cited` written beside its units: the claims owed nothing, and every claim the triage
+// read. `cited` holds the never-judged ones too, which owe process-drift and no triage, so that `make procedure-close` finds an ident's
+// citations there.
 fn checked_in(mut data: Value, checked: &[&str], cited: &[&str]) -> Value {
     data["checked"] = json!(checked);
     data["cited"] = json!(cited);
     data
 }
 
-// A triage owing nothing written into `out` (485 T20): its `triage.json` with no unit, the claims `checked` and `cited`, and beside
-// it the reply `NONE`, so `make procedure-close`'s TRIAGE= has a recorded reply to give. The reply's path.
+// A triage owing nothing written into `out`: its `triage.json` with no unit and the claims `checked` and `cited`, and beside it the
+// reply `NONE`, so that `make procedure-close`'s TRIAGE= has a recorded reply to give. Returns the reply's path.
 pub fn none(out: &Path, checked: &[&str], cited: &[&str]) -> Result<std::path::PathBuf, Fail> {
     write(
         &out.join("triage.json"),
@@ -67,9 +67,9 @@ fn last(index: &Index, key: &str) -> String {
     )
 }
 
-// The triage bundle of `claims` (each owed a triage) into `out`: its MANIFEST's path. Its `triage.json` names beside the claims shown
-// those `checked`, owed nothing when it was written (485 T20), and every claim it read `cited` (485 T21): `make procedure-close`
-// reads an ident's claims there as triaged.
+// The triage bundle of `claims` (each owed a triage) into `out`; returns its MANIFEST's path. Its `triage.json` names, beside the claims
+// shown, those `checked`, owed nothing when it was written, and every claim it read, `cited`: `make procedure-close` reads an ident's
+// claims there as triaged.
 pub fn triage(
     root: &Path,
     claims: &[&Claim],
@@ -150,10 +150,10 @@ pub fn triage(
     Ok(manifest)
 }
 
-// THE DECISION AS IT STOOD BEFORE ITS CONVERSION (500 T98): the new layout's text is the conversion's own writing, so where code and
-// text differ the text alone cannot say which was decided - 500 T60's judge filed as faults three behaviors `tmp.rs`'s header
-// states as chosen. The commit whose tree still holds `ident`'s `decision.md` - `HEAD` while the conversion is uncommitted, else
-// the parent of the last commit that took the file out - and that file and `history.md` there; None where no commit held one.
+// The decision as it stood before its conversion. The new layout's text is the conversion's own writing, so where code and text differ
+// the text alone cannot say which of the two was decided, and a judge without the old one files chosen behavior as a fault. Returns the
+// commit whose tree still holds `ident`'s `decision.md` - `HEAD` while the conversion is uncommitted, else the parent of the last commit
+// that took the file out - with that file and `history.md` as they stood there; None where no commit held one.
 pub fn before_conversion(
     root: &Path,
     ident: &str,
@@ -196,8 +196,8 @@ fn write_old(
     Ok(format!("\n{ident} WAS CONVERTED: its text under `idents/{ident}/` is the conversion's writing. {} as they stood before it (commit {base}) are under `idents/{ident}/old/`: read them first, and rule each difference by your contract's \"A conversion's bundle\".\n", names.join(" and ")))
 }
 
-// The comment block `path` opens with, "" where it opens with none: where a file states why its units do as they do (500 T60's
-// `tmp.rs`), which no unit's own text shows. A Markdown file's opening is a section, a unit as any other.
+// The comment block `path` opens with, "" where it opens with none. A file may state there why its units do as they do, which no unit's
+// own text shows. A Markdown file gives none: its opening is a section, a unit as any other.
 fn header(root: &Path, path: &str) -> String {
     let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
     let lines = text
@@ -209,8 +209,8 @@ fn header(root: &Path, path: &str) -> String {
     }
 }
 
-// The judging bundle of `claims` (each owed with its why) into `out`: its MANIFEST's path. `old` is a converted ident with its
-// files of before the conversion.
+// The judging bundle of `claims`, each with why it is owed (`not owed` for one that `UNITS=` named all the same), into `out`; returns
+// its MANIFEST's path. `old` is a converted ident with its files as they stood before the conversion.
 pub fn judging(
     root: &Path,
     claims: &[(&Claim, String)],

@@ -1,8 +1,8 @@
-// The ways laid in the gaps (feature 444 T30): once the last house stands, lane ground as one raster over the cluster, one flood
-// from the way out, and each household - nearest the way out first - searched out of its own homestead from its dooryard's
-// doors, traced back along the flood to the way out or to a way already laid, its foot gathered onto a junction, pulled taut and
-// admitted; a household none of whose exits is admitted is reached across its nearest reached neighbor's yard
-// (`rolling/gap_ways.py`).
+// The ways laid in the gaps, once the last house stands. Lane ground is one raster over the cluster, and one flood runs over it from
+// the way out. Then each household, nearest the way out first, is searched out of its own homestead from its dooryard's doors. Its
+// path is traced back along the flood to the way out or to a way already laid, its foot is gathered onto a junction, and it is
+// pulled taut and asked of the lane law. A household none of whose exits is admitted is reached across the yard of its nearest
+// neighbor that has a way.
 //
 // Research:
 //     the ways laid in the gaps - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the lanes as the gaps left between the house plots, the record's own reading, no page stating it
@@ -45,20 +45,24 @@ use crate::field::geom::dist;
 //     lane raster cell - NONE: a raster's resolution, measured (specs/318-grow-outward-no-restart/research.md R4)
 pub const GAP_CELL: f64 = 5.0;
 
-// How far past the homesteads the raster runs, and the flood past the last household's ring (ft).
+// How far past the homesteads the raster runs (ft), and how much farther the flood runs, in its own cost, once it has reached every
+// household's ring.
 //
 // Research:
 //     lane raster margin - NONE: the raster's extent - 160
 //     flood extent - NONE: a search breadth - 400
 pub const REACH: (f64, f64) = (160.0, 400.0);
 
-// How much dearer a step beside blocked ground is, over how many cells.
+// How much dearer a step is where all the ground round it is blocked, less in proportion where only part of it is, and how many cells
+// either way are looked at.
 //
 // Research:
 //     how hard it keeps the middle - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `CENTER_WEIGHT` (3) over `CENTER_CELLS` (3) (405 T127)
 pub const CENTER: (f64, usize) = (3.0, 3);
 
-// A homestead's ring, the exits tried, the breadth before a knotted foot is kept, and the taut pull's legs.
+// Four bounds of the search: the ring about a homestead it runs in, which is also how far apart two tried exits are at least (cells);
+// the exits tried; how many times as many are tried once a knotted foot is in hand, one that lands close beside a junction and not on
+// it; and the most legs the taut pull may give.
 //
 // Research:
 //     a homestead's ring - NONE: the search's extent about the homestead, in cells - 4
@@ -67,7 +71,8 @@ pub const CENTER: (f64, usize) = (3.0, 3);
 //     at most twelve legs - NONE: a search breadth, the taut pull's cap - 12
 pub const SEARCH: (usize, usize, usize, usize) = (4, 6, 3, 12);
 
-// The join reaches: near, then far, and the reach a foot is gathered onto a junction (ft).
+// The join reaches (ft): how near a way already laid the near join and then the far join are tried, and how near a junction a foot is
+// gathered onto it.
 //
 // Research:
 //     ways join at a T - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); a 25 ft join radius, under the 30 ft shadow; the T itself is the drawing page's
@@ -86,7 +91,8 @@ const STEPS: [(i64, i64, f64); 8] = [
     (1, -1, std::f64::consts::SQRT_2),
 ];
 
-// Lane ground over the cluster: how many homesteads hold each cell off, and the site's ground and the wood seats.
+// Lane ground over the cluster: how many homesteads and other placed boxes hold each cell off, and whether the site's ground or a wood
+// seat does.
 pub struct Layers {
     x0: f64,
     y0: f64,
@@ -135,8 +141,7 @@ impl Layers {
     }
 }
 
-// What the gaps' ways read beside the households: the site's ground, the wood seats, the canvas, the corridor's half-width and the
-// lane's gap off a seat.
+// What the gaps' ways read besides the households.
 pub struct GapSite<'a> {
     // The free ground's raster.
     pub ground: &'a Ground,
@@ -152,9 +157,7 @@ pub struct GapSite<'a> {
     pub extra: &'a [Rect],
 }
 
-// A household as its way reads it: its parts, its homestead's box, and its house's center.
 pub struct Household {
-    // Its homestead's parts.
     pub parts: Parts,
     // The box round its homestead.
     pub bbox: Rect,
@@ -162,8 +165,7 @@ pub struct Household {
     pub at: Pt,
 }
 
-// The lane law's verdicts a household's way is asked: each leg on lawful ground, and the whole tree lawful with the way drawn;
-// and the drawn way reserved.
+// The lane law, as a household's way is asked of it, and the reserving of the ways it admits.
 pub trait Judge {
     // Would the web's way along the leg stand on lawful ground?
     fn lawful_leg(&mut self, a: Pt, b: Pt, tests: &mut Counts) -> bool;
@@ -173,7 +175,7 @@ pub trait Judge {
     fn reserve(&mut self, drawn: &[Pt], k: usize);
 }
 
-// Lane ground over the homesteads' boxes and the way out, the raster's margin round them, clipped to the canvas.
+// Lane ground over the homesteads' boxes and the way out, with the raster's margin round them, clipped to the canvas.
 #[must_use]
 pub fn lane_layers(
     site: &GapSite,
@@ -270,16 +272,16 @@ impl Ord for Q {
     }
 }
 
-// The flood: the cheapest walk from the way out to every cell of lane ground and each cell's step back, 8-way with no diagonal
-// cutting a blocked corner, each step dearer beside blocked ground; stopped past the first time every ring is reached.
+// The flood: the cheapest walk from the way out to each cell of lane ground. It runs in eight directions, no diagonal cutting a
+// blocked corner, and a step is dearer near blocked ground. It stops a set cost after every ring has been reached.
 pub struct Flood {
     // Each cell's cost from the way out (infinite where it never reached).
     pub dist: Vec<f64>,
-    // Each cell's step back toward the way out.
+    // Each cell's step back toward the way out; None for a cell of the way out itself and one never reached.
     pub pred: Vec<Option<(usize, usize)>>,
 }
 
-// The flood from `segs` over the layers, `rings` each homestead's cell span.
+// The flood from `segs` over the layers. `rings` holds each homestead's span of cells.
 #[must_use]
 pub fn flood(
     l: &Layers,
@@ -289,7 +291,7 @@ pub fn flood(
 ) -> Flood {
     let (nx, ny) = (l.nx, l.ny);
     let (weight, r) = CENTER;
-    // the share of blocked cells in each cell's square of side 2r + 1, by a summed-area table
+    // The share of blocked cells in each cell's square of side 2r + 1, by a summed-area table, so that no square is counted cell by cell.
     let mut sat = vec![0i64; (nx + 1) * (ny + 1)];
     for i in 0..nx {
         for j in 0..ny {
@@ -405,8 +407,7 @@ pub fn nearest_foot(p: Pt, segs: &[(Pt, Pt)]) -> Option<Pt> {
         })
 }
 
-// The tree's junctions and free ends: every segment end but a bend, where one way's leg runs on into its next and nothing else
-// stands.
+// The tree's junctions and free ends: every segment end but a bend, where one way's leg runs on into its next and no other leg ends.
 #[must_use]
 pub fn junction_points(segs: &[(Pt, Pt)]) -> Vec<Pt> {
     let key = |q: Pt| ((q.0 * 10.0).round() as i64, (q.1 * 10.0).round() as i64);
@@ -469,16 +470,15 @@ fn mark_laid(l: &Layers, laid: &mut [bool], run: &[Pt], r: usize) {
     }
 }
 
-// Where each household's way lands: drawn, or reached across its nearest reached neighbor's yard, or neither.
+// Where each household's way lands: drawn, reached across the yard of its nearest neighbor that has a way, or neither.
 #[derive(Debug, Default, PartialEq)]
 pub struct Ways {
     // Each household's drawn way, where admitted.
     pub drawn: Vec<Option<Vec<Pt>>>,
-    // Each household pinched across a neighbor's yard: the neighbor.
+    // For each household pinched across a neighbor's yard, that neighbor.
     pub pinched: Vec<Option<usize>>,
 }
 
-// What one household's search reads.
 struct Search<'s, 'a> {
     l: &'s Layers,
     fl: &'s Flood,
@@ -487,7 +487,7 @@ struct Search<'s, 'a> {
     lays: &'s [Vec<bool>; 3],
 }
 
-// Lay every household's way in the gaps, nearest the way out first; the tree's segments are the way out to begin with, and each
+// Lay every household's way in the gaps, nearest the way out first. The tree's segments are the way out to begin with, and each
 // admitted way is reserved in it.
 pub fn lay_the_ways(
     site: &GapSite,
@@ -503,7 +503,7 @@ pub fn lay_the_ways(
     if households.is_empty() || tree.segs.is_empty() {
         return out;
     }
-    // the households' own boxes first, so a household's index is its box's; what else was placed after them
+    // The households' own boxes come first, so that a household's index is its box's too.
     let boxes: Vec<Rect> = households
         .iter()
         .map(|h| h.bbox)
@@ -568,7 +568,7 @@ pub fn lay_the_ways(
         }
         out.drawn[k] = Some(got);
     }
-    // the lane law's predicates counted in the thread's tally, drained into the stage's
+    // The lane law's predicates count their work in a tally of the thread's, which is added to the stage's here.
     crate::counts::drain_into(tests);
     for k in 0..households.len() {
         if out.drawn[k].is_none() {
@@ -581,8 +581,9 @@ pub fn lay_the_ways(
     out
 }
 
-// A household's search out of its homestead: from its doors over the cells of its ring its own test admits to the flood's
-// cells; its exits (walk and flood, cell), cheapest first, and each cell's step back (a door's cell to the door itself).
+// Each cell's step back in a household's search out of its homestead: the cell before it, or for a door's cell the door itself. The
+// search gives these with the exits it found onto the flood's cells, cheapest first, each with its cost by the walk and the flood
+// together.
 type Back = HashMap<(usize, usize), Result<(usize, usize), Pt>>;
 
 fn way_out(
@@ -651,8 +652,8 @@ fn way_out(
     (exits, back)
 }
 
-// The way on from the exit cell: back along the flood to the way out, or to where it first comes within the join's mark of a
-// way already laid and the leg onto it is clear; the cells' points after the exit and the point on the tree it joins.
+// The way on from the exit cell `start`: back along the flood to the way out, or to where it first comes within the join's mark
+// (`laid`) of a way already laid and the leg onto that way is clear. Gives the cells' points after the exit, and the point it joins.
 fn trace(
     s: &mut Search,
     laid: &[bool],
@@ -665,7 +666,7 @@ fn trace(
     loop {
         let here = s.l.at(c);
         let k = s.l.idx(c);
-        // a cell with a finite cost steps back toward the way out, so the walk ends at the way out at the latest
+        // A cell with a finite cost steps back toward the way out, so the walk ends there at the latest.
         let met = (laid[k] || s.fl.dist[k] == 0.0).then(|| {
             tests.add("candidate@trace", 1);
             nearest_foot(here, &s.tree.segs).unwrap_or(here)
@@ -679,8 +680,9 @@ fn trace(
     }
 }
 
-// The household's admitted way: up to the tries' distinct exits from its homestead, each traced joined near, joined far and run
-// on to the way out, pulled taut and admitted; its foot as traced only where no gathered join is admitted.
+// The household's admitted way. Up to the set number of exits from its homestead are tried, none close to another. Each is traced
+// joined near, joined far, and run on to the way out, then pulled taut and asked of the lane law. A foot left beside a junction is
+// tried only where no way gathered onto one is admitted.
 fn way_for(
     s: &mut Search,
     households: &[Household],
@@ -756,8 +758,8 @@ fn way_for(
     first_admitted(s, &knotted, k, h, judge, tests)
 }
 
-// The first of the runs, pulled taut, every leg of which clears the household's own parts and lawful ground, drawn from past its
-// yard and admitted by the tree; or None.
+// The first of the runs that is admitted, or None. A run is pulled taut, each of its legs must clear the household's own parts and
+// everything else that stands or is reserved and be on lawful ground, and the tree must admit it as drawn from past its yard.
 fn first_admitted(
     s: &mut Search,
     runs: &[Vec<Pt>],

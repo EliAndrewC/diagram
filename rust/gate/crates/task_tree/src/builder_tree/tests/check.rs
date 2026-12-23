@@ -1,6 +1,6 @@
-// THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, made once by `builder-tree check` under the reserved
-// holder `check` - no handout takes it, the cap does not count it, no task names the word - brought to the commit asked (default
-// `staging`, else HEAD) over whatever it held, made again where gone from disk, and dropped only while its runner does not live.
+// The correctness tier's tree, made once by `builder-tree check` under the reserved holder `check`: no handout takes it, the cap
+// does not count it, and no task names the word. It is brought to the commit asked (by default `staging`, else HEAD) over whatever
+// it held, made again where it is gone from disk, and dropped only while its runner does not live.
 
 use std::path::Path;
 
@@ -148,7 +148,7 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
     assert_eq!(while_held.code, 2);
     assert!(while_held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop TIER=check first"), "{}", while_held.stderr);
     let _ = l7r_base::tool::flock(&lock, "-u");
-    // 486 T23: its supervisor's lock held with the runner's free - a restart within its grace, refused as a runner living
+    // its supervisor's lock held with the runner's free: a restart within its grace, refused as a living runner is
     let sup = std::fs::File::create(lock_dir.join("supervise-check.lock")).unwrap();
     assert!(l7r_base::tool::flock(&sup, "-n"));
     let restarting = run(&words(&["drop", &tree_text]), &root, &e);
@@ -186,8 +186,8 @@ fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_nami
     );
 }
 
-// 463 T40: the coordinator's holder (463 T002) is reserved as `lane` and `check` are - no take, release, landing or adoption
-// names it, and the registry is left as it was.
+// The coordinator's holder is reserved as `lane` and `check` are: no take, release, landing or adoption names it, and the registry
+// is left as it was.
 #[test]
 fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
     let (dir, root) = layout_world("pool-coordinator");

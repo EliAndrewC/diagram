@@ -51,26 +51,40 @@ pub fn started() -> bool {
     started_by(l7r_base::env::opt(ENV).as_deref())
 }
 
-// The variable Claude Code sets on a session another session started: the `claude -p --agent builder` a builder dispatch now
-// starts in its tree, with no `agent_id` in its hooks' payloads and no [`ENV`] (500 T25).
+// The variable Claude Code sets in the environment a session's hooks and shells run in, and so in the process of a session one of
+// those shells starts: the `claude -p --agent builder` a builder dispatch starts in its tree, with no `agent_id` in its hooks'
+// payloads and no [`ENV`] (500 T25). In a hook's own environment it says nothing: every session's hooks carry it (502 T36).
 pub const CHILD_ENV: &str = "CLAUDE_CODE_CHILD_SESSION";
 
-// Whether a hook's session, its environment read through `env`, may be a HEADLESS BUILDER (`crate::context::headless`): one the
-// lane's runner started, or a child session. The `BUILDER-BRIEF` marker in its first prompt says whether it is one; the main session
-// carries neither variable, so its transcript is never read. WHY (500 T25, observed 2026-12-21, method: each `claude` process's
-// environment read from /proc): the six builders running then were child sessions without [`ENV`], so `last-run-hooks` never put its
-// stand-in `make` on their PATH - 500 T20's `timeout 170 make builder-checks` asks were cut whole, the check started over each time -
-// and the confinement, the context cap and the claims split did not hold them either.
+// The `/proc` the session's process is read from; a test's own where set.
+pub const PROC_ENV: &str = "L7R_SESSION_PROC";
+
+// Whether a hook's session, the hook's environment read through `env`, may be a HEADLESS BUILDER (`crate::context::headless`): one
+// the lane's runner started, or a child session, its own `claude` process carrying [`CHILD_ENV`] ([`super::session_proc::child`]).
+// The `BUILDER-BRIEF` marker in its first prompt says whether it is one; the main session is neither, so its transcript is never
+// read. WHY (500 T25, observed 2026-12-21, method: each `claude` process's environment read from /proc): the six builders running
+// then were child sessions without [`ENV`], so `last-run-hooks` never put its stand-in `make` on their PATH - 500 T20's `timeout 170
+// make builder-checks` asks were cut whole, the check started over each time - and the confinement, the context cap and the claims
+// split did not hold them either. WHY THE PROCESS (502 T36): 500 T25 and T29 read the variable from the hook's environment, which
+// Claude Code sets for the coordinator's hooks too, so from 2026-12-21T13:35Z to 12-22T18:25Z the coordinator read as a builder: no
+// watchdog started, no owed line, wake notice, thin-coordinator rule or escalation rule held it.
+// GUARD_EDIT_OK: 502 T36 - fixing guards that read the coordinator as a builder: the variable asked of the session's own process
 #[must_use]
 pub fn headless_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    started_by(env(ENV).as_deref()) || started_by(env(CHILD_ENV).as_deref())
+    started_by(env(ENV).as_deref()) || (started_by(env(CHILD_ENV).as_deref()) && child(env))
+}
+
+// Whether the session above this process was started by another, read from [`PROC_ENV`]'s `/proc`.
+fn child(env: &dyn Fn(&str) -> Option<String>) -> bool {
+    let proc = env(PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
+    super::session_proc::child(Path::new(&proc), std::process::id(), CHILD_ENV)
 }
 
 // The same, of this process's (a hook's) own environment - and so the test every guard that tells the coordinating session by a
-// payload with no `agent_id` reads (500 T29): neither variable set, it is the main session; either set, it is no coordinator.
+// payload with no `agent_id` reads (500 T29): neither a runner's nor a child session, it is the main session.
 // WHY (500 T29, observed 2026-12-21 in 500 T25's and T29's own transcripts): those guards read only [`started`], so a child-session
 // builder was given the coordinator's WAKE NOTICE and owed line at its prompts. The runner's restart of the coordinator takes
-// [`CHILD_ENV`] off its command (`lane_dispatch/src/dispatch/respawn.rs`'s `OWN`), so the coordinator never carries it.
+// [`CHILD_ENV`] off its command (`lane_dispatch/src/dispatch/respawn.rs`'s `OWN`), so the coordinator's process never carries it.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn headless_here() -> bool {
@@ -114,6 +128,10 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
         })
         .collect()
 }
+
+// A session over the test process, for every guard's test that tells the coordinator from a builder (502 T36).
+#[cfg(any(test, feature = "test-env"))]
+pub mod testkit;
 
 #[cfg(test)]
 mod tests;

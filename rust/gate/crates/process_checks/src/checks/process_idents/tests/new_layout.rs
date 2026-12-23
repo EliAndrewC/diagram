@@ -1,7 +1,6 @@
-// The new layout held to the GM's review of 2026-12-09 (feature 483 T06; spec US5 scenarios 3, 7, 10 and 11, FR-016, FR-018,
-// SC-011; plan D2 and D5 as amended): a new-layout ident is refused where `measurements/results/` holds no run, where its
-// `self_assessment` is `{"none": ...}`, or where CLAUDE.md's first line is not its summary alone; an old-layout ident's none and
-// its `measurements/<date>/<unit>/` pass as before (FR-001).
+// What a new-layout ident must hold: it is refused where `measurements/results/` holds no run, where its `self_assessment` is
+// `{"none": ...}`, or where CLAUDE.md's first line is not its summary alone; an old-layout ident's none and its
+// `measurements/<date>/<unit>/` pass.
 
 use super::super::DIR;
 use super::layouts::{new_ident, new_json, NEW_SUMMARY};
@@ -15,7 +14,7 @@ const NO_RUN: &str = "NEW_RULE/measurements/results/ holds no run - a new-layout
 fn a_new_layout_ident_with_a_run_a_measure_and_its_summary_first_passes() {
     let root = repo("pi-new-pass");
     new_ident(&root, "NEW_RULE");
-    // an old-layout ident's none and its dated measurement units pass as before (FR-001)
+    // an old-layout ident's none and its dated measurement units pass
     ident(&root, "OLD_RULE", GOOD);
     put(
         &root,

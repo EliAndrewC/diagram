@@ -1,5 +1,5 @@
 // The stand-in readings the reviews' tests hand in, read from the world's own files under `.git/` with no process started, and the one
-// test of the commands [`Readings::of`] runs (491 T44).
+// test of the commands [`Readings::of`] runs.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -69,11 +69,11 @@ pub(in crate::reviews) fn stub(root: &Path) -> Readings<'_> {
 // Hamlet `m`'s two units, as `all_owed` names them for a new map holding a well.
 pub(in crate::reviews) const HAMLET: &str = "settlement-review m m\nglyph-check well m\n";
 
-// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+// The tests kept on the real program, each saying why no value stands in for it.
 mod e2e {
     use super::*;
 
-    // KEPT ON REAL COMMANDS (`kept-slow/T44.tsv`): the one test that every reading asks what its decisions' tests stand in for.
+    // Kept on real commands: the one test that every reading asks what its decisions' tests stand in for.
     #[test]
     fn each_reading_asks_the_tree_by_command() {
         let r = repo("readings");

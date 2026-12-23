@@ -1,16 +1,17 @@
-// The modal checks' M14 counts a split's pointer as a listing (451 T184, the round arbiter's `ask:t184-split-entry-references`): a
-// page reached through a listed page's `<a class="moved">` pointer counts as listed, so an `Entry:` naming a split's source page is
-// clean (the GM 2026-11-23: "nothing needs to cascade simply because a split occurs"). Before it, modal-research found 24 M14
-// findings on 19 pop-ups after the split of 0009 and 0059, every one an Entry line naming the page the text left. An agent file is
-// prose, so what this proves is that the rule is WRITTEN where each agent reads it: modal-research's own REFERENCES contract and the
-// M14 guideline (`docs/guidance/maps/modals/references.md`), in its source and in modal-research's generated copy (`make agent-sync`); D5
-// (`docs/guidance/maps/modals/depiction.md`) in its source and in modal-depiction's. Each check carries only the rules it judges by since
-// 500 T66, so modal-form, which judges neither, has neither.
+// The map pop-ups' (modals') checks count the pointer a split leaves as a listing. When a research page is split, the text that moves
+// leaves an `<a class="moved">` pointer on the page it left, and a page reached through a listed page's pointer counts as listed (guideline
+// M14, on a pop-up's references). So an `Entry:` line that names the page the text left is clean, and a split makes no work on the pop-ups.
+// Without the rule, `modal-research` reports every such pop-up as a fault.
 //
-// D5 carries the split's rule for the `Drawing:` line (451 T234): a split ADDS its target page to each pop-up whose `Drawing:` names
-// the source and whose Depiction states a moved block, mechanically and owing nothing (`make modal-triage`,
-// `record::modals::split_links`). Before it, P3b's move of 0005's rice-shoots section to 0346 left `hamlet/paddy`'s line naming
-// only 0005, and D5 and modal-depiction's LINKS contract, saying nothing of a split, would have read 0346 as a missing link.
+// An agent file is prose, so what this proves is that the rule is written where each agent reads it. M14 stands in its source
+// (`docs/guidance/maps/modals/references.md`), in `modal-research`'s generated copy (`make agent-sync`) and in that agent's own REFERENCES
+// contract. Guideline D5, on the drawing pages a pop-up links, stands in its source (`docs/guidance/maps/modals/depiction.md`), in
+// `modal-depiction`'s copy and in that agent's LINKS contract. Each check carries only the rules it judges by, so `modal-form`, which
+// judges neither, has neither.
+//
+// D5 carries the split's rule for the `Drawing:` line. A split adds its target page to each pop-up whose `Drawing:` names the source and
+// whose Depiction states a moved block, mechanically and owing nothing (`make modal-triage`, `record::modals::split_links`). Without the
+// rule, `modal-depiction` would read the target as a link that is missing.
 
 use super::{read, root};
 

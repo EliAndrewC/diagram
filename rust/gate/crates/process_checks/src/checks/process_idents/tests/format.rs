@@ -1,6 +1,6 @@
-// The GM's format standards, the checked ones (feature 483 T14; spec US7 scenarios 4 and 5, FR-026, FR-027, SC-015, SC-016;
-// plan D13): each checked rule of `docs/process/process-format.md` held by a module, and each this module holds refused on a test
-// ident breaking it, the refusal naming the rule; an old-layout ident not read but for `no_ok_ident`.
+// The GM's format standards, the checked ones: each checked rule of `docs/process/process-format.md` held by a module, and each
+// this module holds refused on a test ident breaking it, the refusal naming the rule; an old-layout ident not read but for
+// `no_ok_ident`.
 
 use std::path::Path;
 
@@ -212,7 +212,7 @@ fn clone_words_are_refused_but_in_weighed_bullets_and_run_lines() {
         &format!("{DIR}/NEW_RULE/history.md"),
         "## One\n\n- **Weighed**: the clone of its day.\n- **Taken**: the coordinator's tree,\n  not the clones.\n- **Reopens**: a clone again.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - the clone's reflog.\n",
     );
-    // the tools' card describes the system as it stands (FR-023)
+    // the tools' card describes the system as it stands, so the word "clone", of a system no longer used, is refused there too
     put(
         &root,
         &format!("{DIR}/NEW_RULE/measurements/CLAUDE.md"),

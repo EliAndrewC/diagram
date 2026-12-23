@@ -1,13 +1,12 @@
-// THE INDEX AS A LANDING READS IT (feature 451 T223, the round arbiter's `ask:mixed-build-241-claims`). WHY: a triage clear recorded
-// by an l7r-gate holding another builder's uncommitted code (its row's `build`, T197) was owed a full impl-drift at the landing,
-// because the clear had already overwritten the row's fingerprints with the tree it judged - the landing had no "before" left to
-// triage again. Measured 2026-11-24: 241 doc claims whose text, pages and code never changed were offered a full check as the only
-// route, after a 920 s green landing was refused. The before is still in the repository: the index's own history holds the row as
-// the last clean build left it, and the store's history its page and section snapshots. So a landing alone reads each mixed row at
-// its fingerprints of that earlier answer - the mixed answer withdrawn, nothing else of the row touched - and the claim is owed
-// whatever the landing's own build finds between that answer and the tree: nothing, a triage (the mechanical clears first, then the
-// claims-triage agent), or impl-drift where the change is one a triage never judges. A row with no clean answer in the walk stays
-// mixed and owes impl-drift ([`super::index::owed`]). Outside a landing the index is read as it stands.
+// The claims index as a landing reads it.
+//
+// A builder's l7r-gate can hold other builders' uncommitted code, and the answer of a triage run by such a build is no answer for a
+// landing whose code differs. That triage has already overwritten the row's fingerprints with those of the tree it judged, so the row
+// alone no longer shows what the claim was compared with, and every such claim would owe a full impl-drift. The earlier state is still
+// in git: the index's history holds the row as the last clean build left it, and the store's history holds its pages' snapshots. So a
+// landing, and nothing else, reads each such row at the fingerprints of its last clean answer, and the claim is owed whatever the
+// landing's own build finds between that answer and the tree: nothing, a triage, or impl-drift. A row with no clean answer within the
+// history read stays as it is and owes impl-drift ([`super::index::owed`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,24 +16,25 @@ use serde_json::{Map, Value};
 use super::index::{load_map, Index, Landing, Store, INDEX, STORE};
 use crate::record::repo::{git, Fail};
 
-// How far back the index's history is read for a row's last clean answer, as [`super::triage::checked_at`] reads it.
+// How many commits of the index's history are searched for a row's last clean answer, as many as [`super::triage::checked_at`] reads.
 const WALK: &str = "-n60";
-// What a triage clear writes of a row ([`super::triage::record_triage`], `record_cleared`, `clear_page_moves`): the fields a mixed
-// answer is withdrawn by. The verdict, its note and date, the claim as said and its rests are no triage's and stay.
+// The fields that a triage's clear writes of a row ([`super::triage::record_triage`], `record_cleared`, `clear_page_moves`), so the ones
+// to put back when its answer is withdrawn. A triage does not write the others (the verdict, its note and date, the claim as said, the
+// blocks it rests on), and they stay.
 const ANSWER: [&str; 10] = [
     "research", "pages", "section", "code", "core", "reads", "triaged", "cleared", "triage",
     "build",
 ];
 
-// The index and the page snapshots as this run reads them, and each claim whose mixed answer was withdrawn with the uncommitted
-// files its build held.
+// The index and the page snapshots as this run reads them, and each claim whose answer was withdrawn, with the uncommitted files that
+// the build which gave it held.
 pub struct Read {
     pub index: Index,
     pub store: Store,
     pub mixed: BTreeMap<String, Vec<String>>,
 }
 
-// `row` with its triage answer put back to `base`'s.
+// Puts the triage answer of `row` back to that of `base`.
 fn withdraw(row: &mut Map<String, Value>, base: &Value) {
     for f in ANSWER {
         match base.get(f) {
@@ -44,13 +44,13 @@ fn withdraw(row: &mut Map<String, Value>, base: &Value) {
     }
 }
 
-// The tracked file `path` as the commit `sha` holds it; empty where it holds none or it does not parse.
+// The tracked file `path` as the commit `sha` holds it; empty where the commit has none or it does not parse.
 fn at(root: &Path, sha: &str, path: &str) -> Index {
     serde_json::from_str(&git(root, &["show", &format!("{sha}:{path}")])).unwrap_or_default()
 }
 
-// The index and store of `root`; in a landing alone, each row a mixed build answered read at its last clean answer in the index's
-// history, and that commit's snapshots beside today's.
+// The index and store of `root`. In a landing, each row answered by a build with others' uncommitted code is read at its last clean
+// answer in the index's history, and that commit's snapshots are added to today's.
 pub fn read(root: &Path) -> Result<Read, Fail> {
     let mut read = Read {
         index: load_map(&root.join(INDEX))?,
@@ -73,7 +73,7 @@ pub fn read(root: &Path) -> Result<Read, Fail> {
         let then = at(root, sha, INDEX);
         let before = read.mixed.len();
         left.retain(|key, paths| {
-            // a commit with no row of the claim ends its walk: no answer before the mixed one
+            // this commit has no row of the claim, so the claim has no earlier answer, and its row stays as it is
             let Some(base) = then.get(key) else {
                 return false;
             };
@@ -98,7 +98,7 @@ pub fn read(root: &Path) -> Result<Read, Fail> {
     Ok(read)
 }
 
-// The page snapshots alone, for a reader handed its index: today's, and in a landing alone [`read`]'s.
+// The page snapshots alone, for a caller that already has its index: today's, or in a landing those of [`read`].
 pub fn store(root: &Path) -> Result<Store, Fail> {
     if l7r_gate_core::build::landing() {
         return Ok(read(root)?.store);

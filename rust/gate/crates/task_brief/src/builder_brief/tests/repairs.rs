@@ -1,5 +1,5 @@
-// A REPAIR'S BRIEF (461 T155, 468 T60, 464 T03): a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged
-// integrate repairs lined and taken as filed. Split out of `tests.rs` at the 1,000-line bar (474 T31).
+// A REPAIR'S BRIEF: a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged integrate repairs lined and
+// taken as filed.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -10,10 +10,10 @@ use l7r_queue::builder_queue::repairs::Repair;
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_tree::Env;
 
-// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
-// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
-// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with
-// the entry it answers and no done ref: the tasks' refs are the batch's own changes.
+// A red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every task of the
+// batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block naming where it
+// stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with the entry it
+// answers and no done ref: the tasks' refs are the batch's own changes.
 #[test]
 fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     let (dir, root) = world("brief-fixup");
@@ -39,7 +39,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
     );
     let tasks = "9001:T01,9002:T07";
-    // 462 T588: a fix-up's builder is fresh whatever builder-reuse says (461 T16)
+    // a fix-up's builder is fresh whatever builder-reuse says
     put(
         &root,
         l7r_lane::switches::FILE,
@@ -80,7 +80,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(!r.stdout.contains("as if coverage ran"));
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
-    // 468 T60: no fold, no head start
+    // no fold, no head start
     assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
@@ -120,8 +120,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
 
-// 461 T155, 468 T60: a fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names
-// its pick on a line of its own.
+// A fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names its pick on a line of its
+// own.
 #[test]
 fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     // few reds: every one named, none counted
@@ -134,7 +134,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
         super::super::repair_line(&few, std::path::Path::new("/nowhere"))
             .contains("RED: rust/x lint. Read first: ")
     );
-    // 468 T60: a superseded fix-up folded in names its pick, each on a line of its own
+    // a superseded fix-up folded in names its pick, each on a line of its own
     let folded = |repair: &str, batch: &str, commit: &str| {
         l7r_queue::builder_queue::repairs::folded::Folded {
             repair: repair.to_owned(),
@@ -152,7 +152,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     let said = super::super::repair_line(&head, std::path::Path::new("/nowhere"));
     let picks = "\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds";
     assert!(said.ends_with(picks), "{said}");
-    // 468 T73: the lane's lint head start is named first, before any folded pick
+    // the lane's lint head start is named first, before any folded pick
     let linted = Repair {
         linted: Some(l7r_queue::builder_queue::repairs::linted::Linted {
             commit: "ccc".to_owned(),
@@ -165,10 +165,10 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     assert!(said.ends_with(&format!("{lint}{picks}")), "{said}");
 }
 
-// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
-// its task, no feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's
-// `--keep merge <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made
-// and a red merge each say where the tree stands; a `with` entry's line names its carry back.
+// A `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id its task, no
+// feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's `--keep merge
+// <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made and a red merge
+// each say where the tree stands; a `with` entry's line names its carry back.
 #[test]
 fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     let (dir, root) = world("brief-main");
@@ -282,8 +282,7 @@ fn revert_repair() -> Repair {
     }
 }
 
-// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
-// carry back.
+// The other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's carry back.
 #[test]
 fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     let revert = revert_repair();
@@ -309,7 +308,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("r3"), "main", Some(&red), true),
         words(&["take", "r3", "main", "at=refs/heads/staging"])
     );
-    // 477 T29: an ended batch's stopped carry stands at staging with the kept fix-up picked onto it, its conflict kept
+    // an ended batch's stopped carry stands at staging with the kept fix-up picked onto it, its conflict kept
     let ended = Repair {
         why: "ended".to_owned(),
         batch: "ended-lane-9".to_owned(),
@@ -337,7 +336,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("T01"), "9001", Some(&with), true),
         words(&["take", "T01", "9001", "conflict-kept"])
     );
-    // 464 T139: a red repair's ejected changes are picked onto staging at `staged`, and built on at the start elsewhere
+    // a red repair's ejected changes are picked onto staging at `staged`, and built on at the start elsewhere
     let fix = Repair {
         kind: "fix".to_owned(),
         why: "red".to_owned(),
@@ -358,8 +357,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("T01"), "9001", Some(&fix), false),
         words(&["take", "T01", "9001"])
     );
-    // 470 T85: a brief that is no repair keeps its task's own done commit's conflict for its builder, a measurement's too (its share
-    // word gone with the memory line, 477 T631)
+    // a brief that is no repair keeps its task's own done commit's conflict for its builder, a measurement's too
     assert_eq!(
         super::super::take(&ask_of("T01"), "9001", None, true),
         words(&["take", "T01", "9001", "conflict-kept"])
@@ -374,9 +372,9 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     );
 }
 
-// 468 T226: a fix-up whose every red is a crate's lint or format runs `make lint-fix` (clippy's fixes, the format, the strict lint),
-// not `make crate-checks` - the lane keeps its tests and coverage across such a fix-up (468 T19) - while any other red among them, a
-// coverage gap, a review finding or a first-pass refusal, keeps the crate checks.
+// A fix-up whose every red is a crate's lint or format runs `make lint-fix` (clippy's fixes, the format, the strict lint), not
+// `make crate-checks` - the lane keeps its tests and coverage across such a fix-up - while any other red among them, a coverage
+// gap, a review finding or a first-pass refusal, keeps the crate checks.
 #[test]
 fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     let (dir, root) = world("brief-fixup-lint");
@@ -420,8 +418,8 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     }
 }
 
-// 477 T599 (a): a fix-up's head start names each fix-up the lane's end carried onto staging that its batch lacks - none of its own
-// batch's, none whose copy the batch already holds - taken first, then the red run again before anything is fixed.
+// A fix-up's head start names each fix-up the lane's end carried onto staging that its batch lacks - none of its own batch's, none
+// whose copy the batch already holds - taken first, then the red run again before anything is fixed.
 #[test]
 fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() {
     let (_dir, root) = world("brief-fixup-carried");
@@ -454,7 +452,7 @@ fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() 
     );
 }
 
-// 477 T587: an eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top.
+// An eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top.
 #[test]
 fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {
     let on_top = Repair {
@@ -471,7 +469,7 @@ fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {
     );
 }
 
-// 501 T77: lane-648's five red suites would have stood past the four reds the line names, after its 212 lint and cover ones.
+// Catches a batch's red suites left past the four reds the line names, behind its many lint and cover ones.
 #[test]
 fn a_fix_up_s_line_names_its_red_suites_and_unread_phases_first() {
     let units = [

@@ -1,4 +1,4 @@
-// The claims a change's files still owe, as the gate reads them, and the claims a check in flight judges (497 T59).
+// The claims that a change's files still owe, as the gate reads them, and the claims that a check in flight is judging.
 
 use std::path::Path;
 
@@ -23,14 +23,14 @@ fn keys(root: &Path, of: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// A key's unit is what stands before its `::`, the key whole where it has none.
+// A key's unit is what stands before its `::`, or the whole key where it has none.
 #[test]
 fn a_key_s_unit_is_its_file() {
     assert_eq!(unit_of(REACH), LIB);
     assert_eq!(unit_of("no-unit"), "no-unit");
 }
 
-// A claim whose code moved since its row is owed to the change holding its unit's file, and to no other change; recorded, none is.
+// A claim whose code moved since its row is owed to the change that holds its unit's file and to no other; once recorded, it is not owed.
 #[test]
 fn a_claim_whose_code_moved_is_owed_to_the_change_holding_its_file() {
     let root = fixture("claims-owed-in");
@@ -64,19 +64,19 @@ fn a_claim_whose_page_moved_is_owed_to_the_change_that_edited_the_page() {
     assert!(keys(&root, &["research/questions/0002-other.drawing.html"]).is_empty());
 }
 
-// Nothing is read where no file lies under a path the claims read, nor in a tree with no engine (claims-gate.sh's own silence).
+// Nothing is owed where no file lies under a path the claims read, nor in a tree with no engine, where `claims-gate.sh` asks nothing.
 #[test]
 fn specs_alone_and_a_tree_with_no_engine_owe_nothing() {
     let root = fixture("claims-owed-in-none");
-    // unrecorded, every claim is owed: still none is said for these files
+    // no claim is recorded, so every one is owed, and still none is named for these files
     assert!(keys(&root, &["specs/497-x/tasks.md", "rusty/x.rs"]).is_empty());
     assert!(!keys(&root, &[LIB]).is_empty());
     std::fs::remove_dir_all(root.join("rust/phases")).unwrap();
     assert!(keys(&root, &[LIB]).is_empty());
 }
 
-// The checks in flight judge the keys their bundles name - an impl-drift bundle's `units.json`, a triage's `triage.json` - and a live
-// bundle naming none that reads covers none.
+// The checks in flight judge the keys that their bundles name, an impl-drift bundle in `units.json` and a triage in `triage.json`; a live
+// bundle that names none in a form that reads covers none.
 #[test]
 fn a_check_in_flight_covers_the_claims_its_bundle_names_and_an_unreadable_one_none() {
     let root = fixture("claims-in-flight");

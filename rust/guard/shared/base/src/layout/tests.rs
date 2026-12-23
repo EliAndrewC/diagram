@@ -1,4 +1,3 @@
-// GUARD_EDIT_OK: feature 463 T002 - adding an operation, the layout resolver's tests in both shapes
 use super::*;
 use crate::builder_pool::{Tree, COORDINATOR};
 use crate::tempdir::TempDir;
@@ -13,7 +12,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-// The coordinator's entry written to the registry of `common`, the switch to the new layout (D3, step 8).
+// The coordinator's entry written to the registry of `common`, which switches it to the worktree layout.
 fn name_coordinator(common: &Path, tree: &Path) {
     let entry = Tree {
         tree: tree.to_path_buf(),
@@ -62,7 +61,7 @@ fn today_s_clone_answers_as_the_derivations_do_today() {
             mirror.join(".clones/diagram-backlog-check")
         );
     }
-    // a registry of builders and the lane's tree, but no coordinator: still today's shape
+    // a registry of builders and the lane's tree, but no coordinator: still the clone's shape
     let lane = Tree {
         tree: mirror.join(".clones/diagram-backlog-land"),
         feature: String::new(),
@@ -72,7 +71,7 @@ fn today_s_clone_answers_as_the_derivations_do_today() {
     crate::builder_pool::write(&common, &[lane]).unwrap();
     assert_eq!(Layout::from_common(&common).shape(), Shape::Clone);
 
-    // the mirror itself, today: its own `.git`, no `.clones/` above it, so the main checkout is its parent's answer
+    // the mirror itself: its own `.git`, no `.clones/` above it, so the main checkout is the parent of that `.git`, the mirror
     let m = Layout::of(&mirror).unwrap();
     assert_eq!(
         (m.shape(), m.main_checkout(), m.coordinator()),
@@ -91,7 +90,8 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
     worktree(&common, &coord, "coordinator");
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
-    // before step 8 writes the entry, the checkout reads as today's shape: the coordinator is the common directory's parent
+    // before the registry names the coordinator, the checkout reads as the clone's shape: the coordinator is the common
+    // directory's parent
     let before = Layout::of(&b1).unwrap();
     assert_eq!(
         (before.shape(), before.coordinator()),
@@ -114,9 +114,9 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
     }
 }
 
-// Feature 463 T122: step 7's `make layout-move STEP=trees` (T116) writes the new trees into the main checkout's registry FREE, the
-// coordinator's among them, and the cutover (T118) writes the reserved holders; the resolver must stay on today's shape until then,
-// so `render-sync` and the mirror's sync in `/diagram` resolve today's clone. Only the [`COORDINATOR`] holder switches it.
+// The move registers the new trees free, the coordinator's among them, before the cutover reserves them. Until then the resolver
+// must stay on the clone's shape, or every reader would look for state that has not moved yet: only the [`COORDINATOR`] holder
+// switches it.
 #[test]
 fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_coordinator_s() {
     let dir = TempDir::new("layout-free");
@@ -198,14 +198,14 @@ fn the_common_directory_is_read_from_the_files_alone() {
     std::fs::create_dir_all(&gone).unwrap();
     std::fs::write(gone.join(".git"), "gitdir: /no/such/gitdir\n").unwrap();
     assert_eq!(common_dir(&gone), Some(PathBuf::from("/no/such/gitdir")));
-    // a `commondir` naming nothing: joined onto the gitdir's real form, so `<tree>/../g/nowhere` reads `<root>/g/nowhere` (475 T01)
+    // a `commondir` naming nothing: joined onto the gitdir's real form, so `<tree>/../g/nowhere` reads `<root>/g/nowhere`
     let wt = root.join("wt");
     std::fs::create_dir_all(root.join("g")).unwrap();
     std::fs::create_dir_all(&wt).unwrap();
     std::fs::write(root.join("g/commondir"), "nowhere\n").unwrap();
     std::fs::write(wt.join(".git"), "gitdir: ../g\n").unwrap();
     assert_eq!(common_dir(&wt), Some(root.join("g/nowhere")));
-    // a common directory with no parent: its own path is its owner (the root, as `tiers::clone_of` answers)
+    // a common directory with no parent, the root, is its own owner
     let top = Layout::from_common(Path::new("/"));
     assert_eq!(
         (top.coordinator(), top.main_checkout()),
@@ -214,8 +214,8 @@ fn the_common_directory_is_read_from_the_files_alone() {
     assert_eq!(top.role_tree("land"), PathBuf::from("/-land"));
 }
 
-// Feature 463 T82: a tree's OWN git directory - `.git` itself where it is a directory or stands nowhere (never an ancestor's), the
-// directory a `.git` file names, absolute or relative to the tree; for the new layout's coordinator, its `worktrees/coordinator`.
+// A tree's own git directory: `.git` itself where it is a directory or stands nowhere (never an ancestor's), else the directory a
+// `.git` file names, absolute or relative to the tree; for the worktree layout's coordinator, its `worktrees/coordinator`.
 #[test]
 fn a_tree_s_own_git_directory_is_never_the_common_one() {
     let dir = TempDir::new("layout-own");
@@ -252,13 +252,13 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     assert_eq!(own_git_dir(&bare), bare.join(".git"));
 }
 
-// Feature 463 T91: step 9's move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree - its OWN git
-// directory - and every other entry into the common one; today both are the clone's `.git`.
+// The move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree, that tree's own git directory,
+// and every other entry into the common one; in the clone's shape both are the clone's `.git`.
 #[test]
 fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     let dir = TempDir::new("layout-records");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    // today: the clone's `.git` is both its own git directory and the common one
+    // the clone's shape: the clone's `.git` is both its own git directory and the common one
     let clone = root.join("mirror/.clones/diagram-backlog");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let today = Layout::of(&clone).unwrap();
@@ -267,7 +267,8 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     }
     assert_eq!(today.home_of("l7r-lane"), clone.join(".git"));
 
-    // the new layout: the coordinator's records go to ITS git directory, where its readers look; the rest to the common one
+    // the worktree layout: the coordinator's records go to its own git directory, where its readers look; the rest to the common
+    // one
     let checkout = root.join("diagram");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -287,7 +288,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     for shared in ["l7r-lane", "builder-pool.json", "task-starts.jsonl"] {
         assert_eq!(l.home_of(shared), common, "{shared}");
     }
-    // 463 T97: the move-in asks before the registry names the coordinator, and gets the same answers as once it does
+    // the move-in asks before the registry names the coordinator, and gets the same answers as once it does
     let moving = Layout::moving_in(&common, &coord);
     assert_eq!(moving, Layout::from_common(&common));
     assert_eq!(moving.shape(), Shape::Layout);
@@ -299,13 +300,13 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     }
 }
 
-// THE RESEARCH CLAIMS SHEET'S HOME (463 T92, D1): the main checkout's, shared by every session and tree - `<mirror>/.clones/` today,
-// `<checkout>/.worktrees/` once the registry names the coordinator; outside any repository, today's fixed sheet.
+// The research claims sheet is the main checkout's, shared by every session and tree: `<mirror>/.clones/` in the clone's shape,
+// `<checkout>/.worktrees/` once the registry names the coordinator, and outside any repository the fixed sheet.
 #[test]
 fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
     let dir = TempDir::new("layout-sheet");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    // today's: a clone and a tree beside it both read the mirror's `.clones/` sheet
+    // the clone's shape: a clone and a tree beside it both read the mirror's `.clones/` sheet
     let mirror = root.join("diagram");
     let clone = mirror.join(".clones/diagram-backlog");
     let common = clone.join(".git");
@@ -317,7 +318,7 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
         let (got, want) = (claims_sheet(at), mirror.join(".clones").join(CLAIMS_SHEET));
         assert_eq!(got, want, "{at:?}");
     }
-    // the new layout: every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
+    // the worktree layout: every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
     let checkout = root.join("new");
     let shared = checkout.join(".git");
     std::fs::create_dir_all(&shared).unwrap();
@@ -333,15 +334,15 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
         );
         assert_eq!(got, want, "{at:?}");
     }
-    // no repository above: today's fixed sheet
+    // no repository above: the fixed sheet
     assert_eq!(
         claims_sheet(Path::new("/no/such/tree")),
         PathBuf::from("/diagram/.clones/RESEARCH-CLAIMS.md")
     );
 }
 
-// 494 T39: the common directory moved here from the event log with its answers kept - a `.git` file naming no directory, by whatever
-// text, keeps `<root>/.git`, and one naming a directory reads its `commondir`.
+// A `.git` file that names no directory, whatever its text, keeps `<root>/.git`; one that names a directory reads its
+// `commondir`.
 #[test]
 fn a_git_file_that_names_no_directory_keeps_the_root_s_own() {
     let t = TempDir::new("layout-common-git-dir");

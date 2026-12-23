@@ -1,4 +1,4 @@
-// A self-assessment run from start to close on a scratch repository (479 T09's fixtures: SC-016, SC-017, SC-019).
+// A self-assessment run from start to close on a scratch repository.
 
 use std::path::Path;
 
@@ -132,7 +132,7 @@ fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_o
     has(&text, "No builder waited on a tree past ten minutes.");
     has(&text, &format!("{RUN}/figures.md"));
     has(&text, "docs/process/measurement.md");
-    // 484 T33: the document is a head and its parts, both named.
+    // the document is a head and its parts, both named
     has(&text, "docs/process/measurement/part-N.md");
     for never in [
         "4242",
@@ -673,9 +673,9 @@ fn the_assessor_s_bundle_commits_its_record_alone_so_a_record_rewritten_before_a
         git_out(&root, &["show", "--format=", "--name-only", "HEAD"]),
         record
     );
-    // figures.md and the bundle stay the author's to commit
+    // figures.md stays the author's to commit
     has(&git_out(&root, &["status", "--porcelain"]), "figures.md");
-    // the window 479 T27 left: author.md amended and committed, then the record rewritten to it
+    // author.md amended and committed, then the record rewritten to match it: the history still shows both
     assessor_copy(&root);
     amend_author(&root);
     commit(&root);
@@ -729,7 +729,7 @@ fn a_record_the_bundle_cannot_commit_is_taken_back_and_refused() {
     );
 }
 
-// 479 T10: once an answer to a finding is recorded, a second close would write the rounds away - it is refused.
+// Once an answer to a finding is recorded, a second close would write the rounds away - it is refused.
 #[test]
 fn close_is_refused_once_a_dispute_has_begun() {
     let root = assessed("psa-disputed");

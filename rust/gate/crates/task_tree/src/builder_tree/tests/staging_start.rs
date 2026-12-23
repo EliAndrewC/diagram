@@ -1,6 +1,7 @@
-// A HANDOUT AT `staging`'S TIP (468 T49): at start-base `develop`, a `[blocking]` task - one that repairs what `staging` holds - and
-// any task whose line names a commit `staging` holds and `develop` lacks are handed a tree at `staging`'s tip, not at `develop`'s, which lacks the commits they repair (467 T52, T34, T35, T37 detached their trees there by hand); any other
-// task still starts at `develop`.
+// A handout at `staging`'s tip. At start-base `develop`, a `[blocking]` task, which repairs what `staging` holds, and any task
+// whose line names a commit that `staging` holds and `develop` lacks are handed a tree at `staging`'s tip, since `develop`'s lacks
+// the commits they repair. A close-out's fix round starts there too, on what its close-out filed. Any other task still starts at
+// `develop`.
 
 use std::path::{Path, PathBuf};
 
@@ -115,7 +116,7 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
     );
     assert_eq!(git(&root, &["rev-parse", BASE]), develop);
     release();
-    // 500 T19: the same line's close-out fix round, at staging's tip, on what its close-out filed there
+    // the same line's close-out fix round, at staging's tip, on what its close-out filed there
     let round = crate::builder_tree::Env {
         close_out: true,
         ..at_develop(&dir)
@@ -128,5 +129,5 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
     assert!(closing.stderr.contains(why), "{}", closing.stderr);
 }
 
-// The start reason's own cases (none, digits, a task named, a task branch) moved with the rule to the shared crate's
-// `builder_queue/staging_start/tests.rs` (468 T186).
+// The start reason's own cases (none, digits, a task named, a task branch) are the shared crate's
+// `builder_queue/staging_start/tests.rs`.

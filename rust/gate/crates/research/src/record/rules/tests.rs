@@ -1,5 +1,5 @@
-// Each rule the build refuses, one case a branch: what a note, an entry or a fragment that breaks it is told, and that the record's own
-// forms pass (496 T26).
+// Each rule the build enforces, one case a branch: what a note, an entry or a fragment that breaks it is told, and that the record's own
+// forms pass.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -155,7 +155,8 @@ fn an_entry_with_no_url_or_read_date_is_refused() {
     assert_eq!(neither.len(), 2, "{neither:?}");
     assert!(neither[0].contains("the registry entry `k`: its citation line holds no URL"));
     assert!(neither[1].contains("holds no READ date - add `<!-- READ <YYYY-MM-DD> -->`"));
-    // No key is let off (the list of 98 went with 496 T42); a day known only by its commit and a page never opened both say so.
+    // An entry with no READ date is refused whatever its key. A read dated only by a commit and a page never opened both pass, since the
+    // line says so.
     assert_eq!(
         entry_refusals("aric-land-history", &entry("A (https://a.org)"), &canon).len(),
         1

@@ -113,10 +113,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
-    out.extend((r.still)());
-    if !(r.held)() {
-        out.extend((r.stalls)());
-    }
+    out.extend(standing(r));
     let open = (r.open)();
     if !open.is_empty() && !(r.busy)() {
         let ids: Vec<String> = open.iter().map(|i| format!("#{i}")).collect();
@@ -128,6 +125,18 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             ),
             evidence: json!({"owed": open}),
         });
+    }
+    out
+}
+
+// What stands past its bound, each said once and then hourly: a command that stands still, and the lane's stalls and progress where
+// no lane hold stands. All that the stand-in of a watchdog that is down asks (502 T36): the rest repeats at each check until the
+// session acts, and the session's own prompts and Stops say it.
+#[must_use]
+pub fn standing(r: &Readers) -> Vec<Finding> {
+    let mut out = (r.still)();
+    if !(r.held)() {
+        out.extend((r.stalls)());
     }
     out
 }

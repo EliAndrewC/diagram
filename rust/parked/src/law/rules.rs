@@ -1,7 +1,5 @@
-// The rules the track out asks (feature 444 T30): it bends like a path, no long leg runs through a building, it lies on nothing
-// the overlap matrix forbids a way on, and it crosses each brook at most once (`ways/track.py` `connector_keeps_the_law`;
-// `law/shape.py` `bends_badly`, `law/ends.py` `breaks_through`, `law_water.py` `crossing_points`, `overlap/registry.py`
-// `forbidden_segment`).
+// The rules the track out asks: it bends like a path, no long leg runs through a building, it lies on nothing the overlap matrix
+// forbids a way on, and it crosses each brook at most once.
 //
 // Research:
 //     the track's law - NONE: each rule's claim is at its function or constant
@@ -87,8 +85,8 @@ pub fn crossing_points(p: &[Pt], course: &[Pt], tests: &mut Counts) -> Vec<(usiz
 }
 
 // `crossing_points` with the course's box known (`Waters`, `Tree`: read once where the courses are held): none where the run's box
-// misses it, the course filed only where it meets (a household's way, short and far from the brook, filed the whole course afresh on
-// every ask - 9 million cells at 40, the work-budget run of 2026-11-05).
+// misses it, and the course filed only where it meets, since most households' ways are short and far from the brook and filing the
+// whole course for each of them is wasted.
 #[must_use]
 pub fn crossing_points_in(
     p: &[Pt],
@@ -136,7 +134,7 @@ pub fn crossing_points_in(
     out
 }
 
-// Do two convex polygons overlap (the separating axes; touching edges do not count)?
+// Do two convex polygons overlap (the separating axes; touching edges count)?
 #[must_use]
 pub fn sat_overlap(p: &[Pt], q: &[Pt]) -> bool {
     [p, q].iter().all(|poly| {
@@ -213,7 +211,7 @@ pub fn forbidden_segment_among(
     })
 }
 
-// May the run be drawn as the connector: it bends like a path, no leg runs through a building, it lies on nothing the matrix
+// May the run be drawn as the connector: it bends like a path, no long leg runs through a building, it lies on nothing the matrix
 // forbids a way on, and it crosses each brook at most once?
 //
 // Research:

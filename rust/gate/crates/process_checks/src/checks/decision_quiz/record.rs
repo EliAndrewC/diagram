@@ -1,4 +1,4 @@
-// A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
+// A quiz run recorded: each agent's token counts, read off its transcript as `make review-cost` reads one
 // (`l7r_records::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
 
 use std::fmt::Write as _;
@@ -80,8 +80,8 @@ pub(super) fn tokens(
     Ok(out)
 }
 
-// The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (spec US8 scenario 4: PASS at no answer of
-// the reader confidently wrong, else the questions that are), then each agent's tokens.
+// The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (PASS where no answer of the blind reader is
+// confidently wrong, else the questions that are), then each agent's tokens.
 pub(super) fn summary(
     ident: &str,
     at: &str,

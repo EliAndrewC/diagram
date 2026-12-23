@@ -20,8 +20,8 @@ fn a_target_is_invoked_at_a_command_position_never_mentioned() {
     assert_eq!(targets("grep make done"), set(&[]));
 }
 
-// Feature 451 T15 (T30 folded in): `setsid` is a word that runs the command after it, a `bash -lc` string is run, a goal-less make
-// runs the default goal - and a `grep -c` pattern or a heredoc with words after its delimiter is a mention.
+// `setsid` is a word that runs the command after it, a `bash -lc` string is run, and a goal-less make runs the default goal; a
+// `grep -c` pattern or a heredoc with words after its delimiter is a mention.
 #[test]
 fn setsid_bash_lc_and_a_goal_less_make_are_invocations() {
     assert_eq!(invoked("setsid make static"), ["static"]);
@@ -65,7 +65,7 @@ fn quick_and_done_together_become_done_alone() {
     assert_eq!(combine("(make quick && make done"), None);
     assert_eq!(combine("make quick-run quick done"), None);
     assert_eq!(combine("timeout 5 make quick && make done"), None);
-    // feature 451 T02: a backgrounded quick is left alone, a redirect's `&` is not a background
+    // a backgrounded quick is left alone; a redirect's `&` is not a background
     assert_eq!(combine("make quick & make done"), None);
     assert_eq!(
         combine("make quick 2>&1 && make done").as_deref(),
@@ -73,8 +73,8 @@ fn quick_and_done_together_become_done_alone() {
     );
 }
 
-// Each case through the one detector (`invoked`) and its set (`targets`); the event log's first (`make_target`) is held to the same
-// cases by its own crate (`l7r_queue`, 494 T40).
+// Each case through the one detector ([`invoked`]) and its set ([`targets`]); the event log's `make_target` is held to the same
+// cases by its own crate (`l7r_event_log`).
 #[test]
 fn t02_every_form_yields_its_targets_through_every_reader() {
     for (cmd, want) in crate::testkit::T02_CASES {
@@ -93,7 +93,7 @@ fn proc(dir: &std::path::Path, pid: u32, parent: u32, comm: &str, cmdline: &[&st
     std::fs::write(at.join("cmdline"), cmdline.join("\0") + "\0").unwrap();
 }
 
-// Feature 451 T153: the run a Phase line names is the outermost make's first goal, read here for every writer.
+// The run a Phase line names is the outermost make's first goal.
 #[test]
 fn the_run_is_the_outermost_make_s_first_goal() {
     let d = crate::tempdir::TempDir::new("make-proc");
@@ -113,7 +113,7 @@ fn the_run_is_the_outermost_make_s_first_goal() {
     assert_eq!(none, [None, None, None]);
 }
 
-// 451 T295: make spelled by its path, behind a `\` or a wrapper is make; a program whose name only ends in make is not.
+// make spelled by its path, behind a `\` or after a wrapper is make; a program whose name only ends in make is not.
 #[test]
 fn make_is_read_however_it_is_spelled() {
     for cmd in [
@@ -151,8 +151,7 @@ fn make_is_read_however_it_is_spelled() {
     }
 }
 
-// 467 T03: GNU time's own options are read past as `timeout`'s are - `/usr/bin/time -f "WALL %e s" make done`, 12 commands of the
-// sessions' transcripts to 2026-12-01, ran a gate no reader of `invoked` saw (the measure guard's old substring read it).
+// GNU time's own options are read past as `timeout`'s are: `/usr/bin/time -f "WALL %e s" make done` runs the gate.
 #[test]
 fn time_with_its_options_runs_the_make_after_it() {
     for (cmd, want) in [

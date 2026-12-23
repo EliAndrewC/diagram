@@ -1,4 +1,4 @@
-// The homesteads' unit tests (feature 444 T30).
+// The homesteads' unit tests.
 //
 // Research:
 //     the homesteads' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -110,7 +110,7 @@ fn the_reach_over_a_window_runs_on_past_its_open_sides() {
 
 #[test]
 fn the_rolls_are_the_python_seatings_and_the_yard_is_log_normal_about_its_median() {
-    // the hash as the Python seating computes it (`Settlement._hjit`): sin(12.9898 x + 4.1414 y + 7.373 salt) x 43758.5453, fractional
+    // the hash: the fractional part of sin(12.9898 x + 4.1414 y + 7.373 salt) x 43758.5453
     let v = (100.0f64 * 12.9898 + 200.0 * 4.1414 + 3.0 * 7.373).sin() * 43_758.545_3;
     assert!((hjit(100.0, 200.0, 3.0) - (v - v.floor())).abs() < 1e-12);
     assert!((0.0..1.0).contains(&hjit(-5.0, 7.0, 9.0)));
@@ -368,7 +368,7 @@ fn a_bundle_turns_as_one_piece_and_its_envelope_holds_every_side() {
 
 #[test]
 fn the_lots_are_dealt_as_the_python_seating_deals_them() {
-    // seed 4, 20 households, read off the Python seating's deal (`settlement/rolling/lot.py`)
+    // seed 4, 20 households: the deal is keyed on the seed, so these are the sizes and the carriers it always gives
     let sizes = size_ladder(4, 20);
     let lengths: Vec<f64> = sizes
         .iter()

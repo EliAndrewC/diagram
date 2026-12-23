@@ -93,6 +93,35 @@ fn an_empty_clone_reads_both_queues_empty() {
     );
 }
 
+// 502 T36: the coordinator's watchdog down while the lane runs ends the line, and leaves it once one runs.
+#[test]
+fn a_watchdog_down_while_the_lane_runs_is_shown() {
+    use l7r_lane::lane_wake::{watchdog, CHECK_LOCK, WATCHDOG_LOCK};
+    let dir = repo("lane-segment-watchdog");
+    let common = dir.path().join(".git");
+    put(dir.path(), ".git/l7r-lane/lane.jsonl", "");
+    let wake = json!({"t": 1_797_963_900.0, "event": "wake"});
+    watchdog::record(&common, &wake).unwrap();
+    let hold = |name: &str| {
+        let lock = l7r_base::names::lane_dir(&common).join(name);
+        l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap()
+    };
+    let _runner = hold(CHECK_LOCK);
+    let since = local("2026-12-22T18:25:00Z");
+    let said = segment(dir.path());
+    let want = format!(" · watchdog down since {since}\n");
+    assert!(said.ends_with(&want), "{said}");
+    // a stop that stands is said too, as a stop
+    let stop = json!({"t": 1_797_964_200.0, "event": "stop", "reason": "the GM's stop"});
+    watchdog::record(&common, &stop).unwrap();
+    let said = segment(dir.path());
+    let at = local("2026-12-22T18:30:00Z");
+    let want = format!(" · watchdog stopped on purpose since {at}\n");
+    assert!(said.ends_with(&want), "{said}");
+    let _watch = hold(WATCHDOG_LOCK);
+    assert!(!segment(dir.path()).contains("watchdog"));
+}
+
 #[test]
 fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_builder_count() {
     let dir = repo("lane-segment-full");

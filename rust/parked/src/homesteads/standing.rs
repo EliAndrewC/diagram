@@ -1,8 +1,6 @@
-// The standing ground a household's way is asked of (feature 444 T30): its line on ground the site admits, sampled every 8 ft
-// (the free ground's raster, a sample past its window asked of the site beyond), no reserved wood seat within the lane's gap,
-// and no other homestead within the corridor's half-width - remembered per line while nothing standing changes
-// (`rolling/access.py` `standing_ground`, `_standing_clear`, `site_edge_samples`, `site_samples_clear`; `wood_share.py`
-// `corridor_bars`).
+// The standing ground a household's way is asked of: its line on ground the site admits, sampled every 8 ft (the free ground's
+// raster, a sample past its window asked of the site beyond), no reserved wood seat within the lane's gap, and no other homestead
+// within the corridor's half-width. What stands is fixed when a `Standing` is made, so each line's answer is remembered.
 //
 // Research:
 //     no path corridor within its half-width of any placed footprint - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing is built on a path, so the corridor clears every placed footprint by its half-width

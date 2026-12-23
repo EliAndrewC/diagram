@@ -36,6 +36,7 @@ mod held_out;
 mod landing;
 mod last_check;
 mod light;
+mod lock_wait;
 mod merge_back;
 mod moved;
 mod onto_staging;

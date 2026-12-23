@@ -2,7 +2,7 @@
 // built tool (the Makefile's `L7R_GATE_STALE_OK`, 462 T592), so the checks it asks there - in process, or through the launcher its
 // pins send to that build - judged the work by the reader the work replaces: 490 T96's hand-in (2026-12-19), whose reader finds more
 // test cases, had its 10 corrected baseline rows (515 cases) refused as `admits n, 0 are`, where its tree's own build passed them.
-// So where the work's delta holds a source of the `checks` crate, or of a crate it links by path, every delta check is asked of the
+// So where the work's delta holds a source of a crate that holds the checks ([`HOLD`]), every delta check is asked of the
 // tree's own tools ([`Land::own_tools`], 477 T85), built first where stale. They are five: spec-lint, audit-register, md-size,
 // comment-form and process-idents (`hand_in.rs`'s first pass at `staged`). Elsewhere nothing is built, as before: a tool build's
 // median is 71 s and its ninetieth percentile 359 s (530 builds), and 71 of 1,428 commits since 2026-12-16 held such a source
@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::build::{closure, runs_in};
+use l7r_gate_core::build::runs_in;
 use l7r_gate_core::comment_form::strip;
 use l7r_gate_core::delta_base::{with, VAR as DELTA_BASE};
 
@@ -20,8 +20,10 @@ use super::super::unfinished::git;
 use super::super::Land;
 use super::{wording, Asked};
 
-// The crate that answers `l7r-gate check <name>`.
-const CHECKS: &str = "rust/gate/crates/checks";
+// The crates that hold the five checks and the lists' writer. A CRATE THEY ONLY LINK ASKS NO BUILD (516 T01; the GM, 2026-12-23: "we
+// *never* recompile or retest our tooling unless there's a strong reason. And certainly not at builder hand-in"): asked for any crate
+// they link, some 23, six hand-ins of 2026-12-23 from 11:07Z to 14:13Z built for 58 min. The work is still tested whole at promotion.
+const HOLD: [&str; 2] = ["rust/gate/crates/checks", "rust/gate/crates/process_checks"];
 
 // What marks a hand-in's builds, so each goes ahead of the builders' other builds for a common compiler token (502 T86;
 // `scripts/hooks/lib/build-slot.sh`'s `_build_slot_gate`): it frees a tree, and one at the head of the line holds the others up. Never
@@ -93,15 +95,12 @@ pub fn writer_moved(tree: &Path, moved: Vec<String>, from: &str, to: &str) -> bo
     source(tree, moved, from, Some(to)).is_some()
 }
 
-// The first source of the checks' closure among `paths` changed but for its comments from the commit `old` to `new`, or to the working
+// The first source of [`HOLD`] among `paths` changed but for its comments from the commit `old` to `new`, or to the working
 // tree where none; none where there is none.
 fn source(tree: &Path, paths: Vec<String>, old: &str, new: Option<&str>) -> Option<String> {
-    let linked = closure::reached(tree, &[CHECKS]);
-    let dirs: Vec<String> = linked.iter().map(|d| format!("{d}/")).collect();
-    let table: Vec<&str> = linked.iter().map(String::as_str).collect();
     paths.into_iter().find(|p| {
-        dirs.iter().any(|d| p.starts_with(d))
-            && runs_in(p, &table)
+        HOLD.iter().any(|d| p.starts_with(&format!("{d}/")))
+            && runs_in(p, &HOLD)
             && !comments_alone(tree, p, old, new)
     })
 }
@@ -146,10 +145,10 @@ mod tests {
     use super::super::tests::pool;
     use super::{ask, tools, Asked};
 
-    // The tree's own build is asked for a source of the checks crate or of one it links, through any number of others, and for
-    // nothing else: not a directory's CLAUDE.md, a crate it does not link, nor one whose name only begins with its own.
+    // The tree's own build is asked for a source of a crate that holds the checks, and for nothing else: not a directory's CLAUDE.md,
+    // a crate they link (516 T01), nor one whose name only begins with theirs.
     #[test]
-    fn the_own_build_is_asked_where_the_work_changes_a_source_the_checks_link() {
+    fn the_own_build_is_asked_where_the_work_changes_a_crate_that_holds_the_checks() {
         let (_dir, _root, tree) = pool("hand-in-own-check");
         let dep = |name: &str| format!("[dependencies]\na = {{ path = \"../{name}\" }}\n");
         put(&tree, "rust/gate/crates/checks/Cargo.toml", &dep("claims"));
@@ -170,12 +169,13 @@ mod tests {
             "rust/gate/crates/checks/CLAUDE.md",
             "rust/gate/crates/checks_more/src/a.rs",
             "rust/gate/crates/land/src/a.rs",
+            "rust/gate/crates/core/src/a.rs",
         ] {
             put(&tree, other, "a\n");
             assert!(tools(&asked).is_none(), "{other}");
         }
-        let linked = "rust/gate/crates/core/src/a.rs";
-        put(&tree, linked, "fn a() {}\n");
+        let held = "rust/gate/crates/process_checks/src/a.rs";
+        put(&tree, held, "fn a() {}\n");
         let own = tools(&asked);
         assert!(own.is_some());
         // a tree whose tool cannot be run is refused, never cleared
@@ -183,7 +183,7 @@ mod tests {
         assert_eq!(code, 2);
         let why = "the tree's own build could not be run: ";
         assert!(said.starts_with(why), "{said}");
-        std::fs::remove_file(tree.join(linked)).unwrap();
+        std::fs::remove_file(tree.join(held)).unwrap();
         put(&tree, "rust/gate/crates/checks/src/a.rs", "fn a() {}\n");
         assert!(tools(&asked).is_some());
     }

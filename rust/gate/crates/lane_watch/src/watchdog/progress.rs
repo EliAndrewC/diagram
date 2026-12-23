@@ -77,6 +77,8 @@ pub struct Tier {
     pub end: &'static str,
     pub id: &'static str,
     pub check: bool,
+    // The tree its checks run in, by its role (`l7r_base::layout`), as the build slots' log names it.
+    pub tree: &'static str,
 }
 
 // Promotion: the correctness tier's snapshots.
@@ -86,6 +88,7 @@ pub const CHECK: Tier = Tier {
     end: "run",
     id: "id",
     check: true,
+    tree: "check",
 };
 // Validation: the lane's batches.
 pub const LAND: Tier = Tier {
@@ -94,6 +97,7 @@ pub const LAND: Tier = Tier {
     end: "landed",
     id: "batch",
     check: false,
+    tree: "land",
 };
 
 impl Tier {
@@ -178,6 +182,8 @@ pub struct Spent {
     pub waited_s: u64,
     // The test runs it finished (`test result:` lines).
     pub tests: usize,
+    // The crates its checks picked and of how many (`rustc`'s `changed.rs`, the line of its last such pick); none where no line says.
+    pub picked: Option<(usize, usize)>,
     // Its first red line (a `FAILED`, a panic, an `error`), if any.
     pub red: Option<String>,
     // Its last line, cut to 160 characters.
@@ -186,6 +192,16 @@ pub struct Spent {
 
 // The marker of a token wait's line (`rustc`'s `slot/pool.rs`, 477 T700).
 const WAITING: &str = "waiting on a compiler token, ";
+
+// The words after a pick's figures in its line (`rustc`'s `changed.rs`).
+const PICKED: &str = " crate(s) whose own files changed";
+
+// The crates picked and of how many, where the log's line `l` says a pick: `rust-checks: test RUST_OWN=develop: 76 of 76 crate(s)
+// whose own files changed since its merge base - ...`.
+fn pick(l: &str) -> Option<(usize, usize)> {
+    let (n, of) = l.split_once(PICKED)?.0.rsplit_once(" of ")?;
+    Some((n.rsplit(' ').next()?.parse().ok()?, of.parse().ok()?))
+}
 
 // What the attempt log `text` spent its time on: a wait's seconds fall back to a new wait.
 #[must_use]
@@ -208,6 +224,8 @@ pub fn spent(text: &str) -> Spent {
             this = secs;
         } else if l.starts_with("test result:") {
             s.tests += 1;
+        } else if let Some(p) = pick(l) {
+            s.picked = Some(p);
         }
         let red =
             l.contains("FAILED") || l.contains("panicked") || l.trim_start().starts_with("error");
@@ -244,15 +262,35 @@ fn clears(s: &Spent, elapsed_s: f64, log: &str) -> String {
     }
 }
 
-// The slow run of `tier` in `lines` at `now`, past `b.slow_x` times its median and not said this period by `log`; `attempt` the
-// run's log (its path and text) by its id.
+// How wide the run was, for its line: the crates its checks picked and of how many, and how many the build slots' log shows built for
+// it so far (`built`). WHY (502 T36): check-3583 ran past 100 minutes having picked 76 of 76, which its line did not say.
+fn width(picked: Option<(usize, usize)>, built: Option<usize>) -> String {
+    let built = built.map(|b| format!("{b} built so far by the build slots' log"));
+    let picked = picked.map(|(n, of)| format!("its check picked {n} of {of} crate(s)"));
+    let said: Vec<String> = [picked, built].into_iter().flatten().collect();
+    if said.is_empty() {
+        return "no crate picked or built yet".to_owned();
+    }
+    said.join(", ")
+}
+
+// What a slow run's line reads of it, each a seam a test drives.
+pub struct Reads<'a> {
+    // The run's attempt log (its path and text) by its id.
+    pub attempt: &'a dyn Fn(&str) -> Option<(String, String)>,
+    // The crates the build slots' log shows built in the tier's tree since a time; none where it has no such log.
+    pub built: &'a dyn Fn(&Tier, f64) -> Option<usize>,
+}
+
+// The slow run of `tier` in `lines` at `now`, past `b.slow_x` times its median and not said this period by `log`, read through
+// `reads`.
 #[must_use]
 pub fn slow(
     (lines, log): (&[Value], &[Value]),
     tier: &Tier,
     now: f64,
     b: &Bounds,
-    attempt: &dyn Fn(&str) -> Option<(String, String)>,
+    reads: &Reads,
 ) -> Option<Finding> {
     let (id, since) = running(lines, tier)?;
     let (med, n) = median(lines, tier)?;
@@ -264,14 +302,15 @@ pub fn slow(
         return None;
     }
     let (path, text) =
-        attempt(&id).unwrap_or_else(|| ("(no attempt log)".to_owned(), String::new()));
+        (reads.attempt)(&id).unwrap_or_else(|| ("(no attempt log)".to_owned(), String::new()));
     let s = spent(&text);
     let line = format!(
-        "watchdog: {} {id} has run {:.0} minutes, past {}x the median {med:.1} minutes of its last {n} runs - its log {path}: {} \
+        "watchdog: {} {id} has run {:.0} minutes, past {}x the median {med:.1} minutes of its last {n} runs - {} - its log {path}: {} \
          compiler-token wait(s), {} s at least; {} test run(s) finished; {}; its last line: {} - {}",
         tier.name,
         ((now - since) / 60.0).floor(),
         b.slow_x,
+        width(s.picked, (reads.built)(tier, since)),
         s.waits,
         s.waited_s,
         s.tests,
@@ -283,7 +322,7 @@ pub fn slow(
         kind: SLOW,
         line,
         evidence: json!({"key": k, "since": super::stamp(since), "run": id, "median": med, "waited_s": s.waited_s,
-            "tests": s.tests}),
+            "tests": s.tests, "picked": s.picked}),
     })
 }
 
@@ -408,19 +447,13 @@ pub struct Seen {
     pub takers: Vec<Taker>,
 }
 
-// Every progress finding of `seen` at `now`, not said this period by `log`, in the module doc's order; `attempt` a run's log by id.
+// Every progress finding of `seen` at `now`, not said this period by `log`, in the module doc's order; `reads` a run's.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn found(
-    seen: &Seen,
-    log: &[Value],
-    now: f64,
-    b: &Bounds,
-    attempt: &dyn Fn(&str) -> Option<(String, String)>,
-) -> Vec<Finding> {
+pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) -> Vec<Finding> {
     let mut out: Vec<Finding> = [CHECK, LAND]
         .iter()
-        .filter_map(|t| slow((&seen.lines, log), t, now, b, attempt))
+        .filter_map(|t| slow((&seen.lines, log), t, now, b, reads))
         .collect();
     for br in [&seen.develop, &seen.main].into_iter().flatten() {
         out.extend(unmoved(br, log, now, b));

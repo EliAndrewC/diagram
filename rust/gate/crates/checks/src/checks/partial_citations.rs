@@ -1,9 +1,9 @@
-// A footnote citing a source no one can wholly read stands only on a confirmed passage (feature 312, FR-019, FR-020; feature 449 T80, from `check-partial-citations.py`).
+// A footnote citing a source no one can wholly read stands only on a confirmed passage.
 //
-// WHY (the GM, 2026-10-02): *"if we cannot find these sources because we cited something that is paywalled, then we must, as part of this feature, update our research
-// findings to remove those as sources"* - and the record's rule, "a source that cannot be read is not cited". A footnote may still quote a passage from the part that IS
-// readable (an open abstract, the GM's partial copy): it stands when `quote-check` confirmed that passage there, a confirmation recorded per footnote in
-// `research/partial-confirmations.jsonl` (`{"key", "note": "<notes file>#<note id>", "where", "date"}`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// WHY: a source that cannot be read is not cited, since no one can check what the note says of it. A footnote may still quote a passage
+// from the part that IS readable (an open abstract, a partial copy the GM holds): it stands when `quote-check` confirmed that passage
+// there, a confirmation recorded per footnote in `research/partial-confirmations.jsonl` (`{"key", "note": "<notes file>#<note id>",
+// "where", "date"}`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};

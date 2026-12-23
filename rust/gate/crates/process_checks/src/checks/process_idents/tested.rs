@@ -1,23 +1,25 @@
-// The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check; made a checked rule by 485 T131, the GM
-// 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
-// for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
-// on a comment line opening `Asserts` (`// Asserts <IDENT>.<rule>.`) - a Rust `#[test]` in its doc comment or a body comment, a guard
-// suite's case (`tested/suite.rs`) in a `#` comment of its section or, under none, directly above it - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
-// "why": ...}`, covering every test under it: `untested.rs`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
+// The checked rule `tested_behaviors_stated`: each test of the code citing a new-layout ident says which rule of the ident's card it
+// tests. It does so on a comment line opening `Asserts` (`// Asserts <IDENT>.<rule>.`): a Rust `#[test]` in its doc comment or a body
+// comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its section or, under no heading, directly above it. Else the
+// test must be listed in the ident's `untested_by_design` in `ident.json` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
+// "why": ...}`, which covers every test under it: `untested.rs`), or be counted by the baseline. The check refuses a file with any
+// other test, naming each. A program checks this, and not the `process-format` agent, because the tests' text would be most of the
+// bundle the agent reads, for this one rule.
 //
-// THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
-// tests standing unstated when the rule was made checked, or when its reading first reached them (490 T98); it only shrinks - a file past its row is refused, and a row above what
-// is found is refused until lowered or taken out.
+// The baseline (`docs/settings/tested-behaviors-baseline.jsonl`) has a row `{"ident", "file", "unstated": <n>}` for each file whose
+// tests stood unstated when the rule first reached them. It only shrinks: a file past its row is refused, and a row above what is
+// found is refused until it is lowered or taken out.
 //
-// THE BARE NAME IS REFUSED (495 T80), whatever entry or row covers its test: a test naming a card rule on no `Asserts` line passed here,
-// and the hand-in refused its file as out of the conversion's scope, which holds a test's file by that form where nothing cites the decision (`l7r_gate_core::ident_scope`'s
-// `asserted`, read here too); 495 T77's conversion met it there. A test that only mentions a rule, as a
-// quotation does, names the decision without it.
+// A test that names a card's rule on no `Asserts` line is refused, whatever entry or row covers it. A builder who converts a decision
+// may change a test file only where the file cites the decision, tests code that cites it or states a rule of it on an `Asserts` line
+// (`l7r_gate_core::ident_scope`, whose `asserted` is read here too). If a bare name passed here, the hand-in could refuse the file as
+// out of scope. A comment that only mentions a rule and does not test it must name the decision alone, without `.<rule>`.
 //
-// The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its
-// rules' files under `rust/` or `scripts/`), never from the stored `refs.json`, which a builder's tree holds as its base had it
-// until the hand-in writes it again (489 T85: 489 T60's 13 unstated tests passed `make builder-checks` on it), by `l7r_gate_core::test_files` (485 T169, shared with a conversion's queue entry): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
-// and for a guard's file (the guard crate's or a shared crate's `src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
+// The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its rules'
+// files), never from the stored `refs.json`. In a builder's tree that file stays as the base had it until the hand-in writes it again,
+// so a test the work had just brought in would pass unread. `l7r_gate_core::test_files` finds them, as it does for a conversion's
+// scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
+// guard's file, one under the `src/guards/` of a crate of `rust/guard/`, its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -31,13 +33,14 @@ use super::place;
 
 mod suite;
 
-// The baseline of the tests standing unstated when the rule was made checked (485 T131).
+// The baseline: the tests that stood unstated when the rule first reached them.
 pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
 pub(super) const DESIGN: &str = "untested_by_design";
 
-// One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
-// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments, or under none the comment directly above it, a line each.
+// One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read from, a
+// line each: a Rust test's doc and body comments; a suite case's section heading and that section's comments, or under no heading the
+// comment directly above it.
 pub(super) struct Listed {
     pub file: String,
     pub name: String,
@@ -51,7 +54,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
         if line.trim() != "#[test]" {
             continue;
         }
-        // its doc: the comment run above it in any form (477 T576)
+        // its doc: the comment run above it, in any comment form
         let mut said: Vec<&str> = comment_form::item_doc(&lines, at)
             .into_iter()
             .map(str::trim)
@@ -71,7 +74,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
             .trim();
         let indent = &sig[..sig.len() - sig.trim_start().len()];
         // its body to its closing brace at its own indent, none where it closes on its signature's line, and never past the
-        // next test (a body read on past a one-line test took the next test's doc as its own)
+        // next test: read on past a one-line test, the body would take the next test's doc as its own
         let end = if sig.trim_end().ends_with('}') {
             head + 1
         } else {

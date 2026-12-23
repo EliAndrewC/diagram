@@ -1,16 +1,16 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
-// `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` THE HAND MERGE OF AN ARCHIVE (477 T451): while a merge is in progress in the
-// coordinator's tree (`MERGE_HEAD` in its own git directory), a write under `specs/<feature>/archive/` is refused, the escape
-// and its permit passing none, and the refusal names the route: `git merge --abort`, then `make archive-split F=<feature>`.
-// WHY: the session's hand merges of 477's archive on 2026-12-12 renumbered parts and left an `index.json` that was not JSON in a
-// merge base, and with a fast-forward filing stopped the correctness runner twice; the split writes the parts and the index whole.
+// `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`, the hand merge of an archive: while a merge is in progress in the coordinator's
+// tree (`MERGE_HEAD` in its own git directory), a write under a feature's `archive/` is refused, no escape or permit passing it,
+// and the refusal names the route: `git merge --abort`, then `make archive-split F=<feature>`. An archive merged by hand can end
+// with its parts renumbered and an `index.json` that is not JSON, which stops the correctness runner; the split writes the parts
+// and the index whole.
 
 use std::path::Path;
 
 use l7r_base::layout::own_git_dir;
 
 // The feature directory a clone path `rel` (as `held_edit` names it) is the archive of or lies in: `specs/<feature>/archive`
-// itself (477 T562: a git write naming the directory writes every part under it) or `specs/<feature>/archive/<...>`.
+// itself, since a git write naming the directory writes every part under it, or `specs/<feature>/archive/<...>`.
 fn feature_of(rel: &str) -> Option<&str> {
     let (dir, file) = l7r_records::features::spec_dir::feature_of(rel)?;
     (file.split('/').next() == Some("archive")).then_some(dir)

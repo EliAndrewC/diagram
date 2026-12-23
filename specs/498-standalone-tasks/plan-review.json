@@ -72,6 +72,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T07 (a feature's task file read as the line and section it stands for)": {
+   "sha256": "a46da3d1ad221ab69ec77b59d12173ebe0567bc54f8d1b898689b5ce80b7d10d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "ae6d49fcdf806c4ad8db8c66240d614280c6288b4942bad63221ddb2a9d2abf4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -931,6 +943,58 @@
      "summary": "test-makefile-layout.sh's stub is fixed here",
      "class": "within",
      "why": "Repairs a suite this task relies on; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T07 (a feature's task file read as the line and section it stands for)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-a",
+     "summary": "A task file is read through one shared reading as the box line and plan section the tools already work",
+     "class": "within",
+     "why": "FR-005: the same tools work both forms. How they read the file is the plan's to choose; the file stays the task's one source."
+    },
+    {
+     "id": "T07-b",
+     "summary": "A tick or withdrawal moves the file to tasks/closed/ with verify, built-inside or withdrawn in its header; an eject puts it back; lists untouched",
+     "class": "within",
+     "why": "FR-012 and D1: closing moves the file in the change that records it, reopening moves it back; FR-005: no other tracked file changes."
+    },
+    {
+     "id": "T07-c",
+     "summary": "The overlap rule reads a file's touches alone; a list's line is read as before",
+     "class": "within",
+     "why": "FR-002 gives touches to the file's header. A line has no such field, and neither the request nor the spec asks for a change to how lines are read; the move turns open lines into files (D1)."
+    },
+    {
+     "id": "T07-d",
+     "summary": "A wait on S118, F123.T118 or F123 holds the task until that is closed; one found nowhere holds it too",
+     "class": "within",
+     "why": "FR-002's three forms, each honored. The spec is silent on an id found nowhere; holding drops nothing and starts nothing early."
+    },
+    {
+     "id": "T07-e",
+     "summary": "A malformed file is shown as a [malformed] line with its fault",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T07-f",
+     "summary": "The writers and history readers that know a line alone, and task-add's default form, go to T23, before T12",
+     "class": "within",
+     "why": "Order inside the feature, not a carve-out: FR-005 makes files the form of a feature's new tasks as soon as the tools work them, and until T23 the tools cannot fold a note into a file or tag it. T07's own line says 'from here', but that line is the session's build, not the GM's words or the spec."
+    },
+    {
+     "id": "T07-g",
+     "summary": "Standalone tasks, the other half of T07's line, go to T24, before T10",
+     "class": "within",
+     "why": "FR-005 and SC-001 still owe standalone tasks worked by the same tools, and T24 carries that whole within this feature. A split of landings; its size would not justify dropping it, and it is not dropped."
     }
    ]
   }

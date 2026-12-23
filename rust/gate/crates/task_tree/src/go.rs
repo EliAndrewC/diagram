@@ -1,4 +1,4 @@
-// The hold a handout lifts (497 T92: out of `pool_hold.rs`, so a handout does not build on the run list).
+// The hold that a handout lifts. Apart from the hold's own module, so that a handout does not build on the run list.
 
 use std::path::Path;
 
@@ -6,8 +6,8 @@ use l7r_lane::pool_hold;
 
 use crate::builder_tree::feature_key;
 
-// THE GM'S GO ACTED ON: `tasks` of `feature` taken into a builder's tree are lifted from the hold under `common`; the line saying
-// so, empty where none was held.
+// Acts on the go given to `tasks` of `feature`: once they are taken into a builder's tree, they are lifted from the hold under
+// `common`. Returns the line saying so, empty where none was held.
 #[must_use]
 pub fn go(common: &Path, tasks: &[String], feature: &str) -> String {
     let key = feature_key(feature);

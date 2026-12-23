@@ -1,8 +1,6 @@
-// The web as walked (feature 444 T30): lanes met end to end read as one way; a way may not run beside another past a pitch; a
-// free end that stops short of a way it is making for is carried onto it, as the settle carries it; and a farmhouse discharges at
-// most two free ends (`joints.py` `as_walked`; `serve.py` `sampled`, `shadow_measure`, `runs_beside`, `shadowed_by`; `tree.py`
-// `tree_shadows`, `walked_shadows`, `as_joined`; `law/meet.py` `near_misses`, `free_end`, `box_gap`, `span_walkable`,
-// `meets_clean`; `law/shape.py` `reach_to_steading`; `law/ends.py` `fronting_ends`).
+// The web as walked: lanes met end to end read as one way; a way may not run beside another past a pitch; a free end that stops
+// short of a way it is making for is carried onto it, as the finished web will carry it; and a farmhouse discharges at most two
+// free ends.
 //
 // Research:
 //     lanes met end to end are one - research/questions/0081-village-lanes.drawing.html: read as one way
@@ -221,7 +219,7 @@ impl WayIndex {
         out
     }
 
-    // Does the end `q` of way `i` touch no other way (`free_end`, asked of the segments within the touch of it)?
+    // Does the end `q` of way `i` touch no other way? The answer of the function `free_end`, asked only of the segments near it.
     #[must_use]
     pub fn free_end(&self, i: usize, q: Pt) -> bool {
         let t = TOUCH.1;
@@ -281,7 +279,7 @@ pub fn meets_clean(run: &[Pt], tread: &[Pt], connector: bool) -> bool {
 }
 
 // May a short span of tread be laid from `p` to `q`: across no water, no field, dry plot or marsh, no farmhouse, no yard or
-// garden, and not along a way other than the lanes `skip`?
+// garden, and, past 8 ft long, not along a way other than the lanes `skip`?
 #[must_use]
 pub fn span_walkable(
     g: &LawGround,

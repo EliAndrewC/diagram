@@ -413,3 +413,32 @@ fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
     assert!(part.contains("- [x] T03 three Withdrawn "), "{part}");
     assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
 }
+
+// A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and tasks.md as it was
+// (498 T07).
+#[test]
+fn a_task_s_own_file_is_withdrawn_to_closed() {
+    let dir = repo("withdraw-file");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    put(
+        &root,
+        "specs/9001-x/tasks/F9001.T10.md",
+        "---\nid: F9001.T10\ntitle: a duplicate\n---\n",
+    );
+    let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("9001-x/tasks/F9001.T10.md"),
+        "{}",
+        said.stdout
+    );
+    let d = root.join("specs/9001-x");
+    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), tasks);
+    assert!(!d.join("tasks/F9001.T10.md").exists());
+    let done = l7r_records::features::tasks::done_text(&d).unwrap();
+    let line = done.lines().find(|l| l.contains("T10")).unwrap();
+    assert!(l7r_records::features::withdrawn_box(line), "{line}");
+}

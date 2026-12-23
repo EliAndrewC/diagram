@@ -39,7 +39,7 @@ fn the_wait_is_the_named_reset_else_the_backoff() {
     assert_eq!(wait_for("limit|1763100600 reached", 0, now), 720);
     assert_eq!(wait_for("|1763000000", 0, now), 60);
     assert_eq!(wait_for("|1863000000", 0, now), 21_600);
-    // 7am UTC that day is ahead; 5am has passed, so tomorrow's, capped at six hours (each figure Python 3.14's for the same text)
+    // 7am UTC that day is ahead; 5am has passed, so tomorrow's, capped at six hours
     assert_eq!(wait_for("Your limit resets 7am (UTC)", 0, now), 3720);
     assert_eq!(wait_for("resets at 7:30 AM", 0, now), 5520);
     assert_eq!(wait_for("resets 5am", 0, now), 21_600);
@@ -54,7 +54,7 @@ fn the_wait_is_the_named_reset_else_the_backoff() {
         ),
         (BACKOFF[0], BACKOFF[1], BACKOFF[2], BACKOFF[2])
     );
-    // 474 T03: a reset named with its date (the weekly limit's words, observed 2026-11-24) is waited for, never read as the backoff
+    // a reset named with its date, in the weekly limit's own words, is waited for, never read as the backoff
     let weekly = "You've hit your weekly limit \u{b7} resets Nov 25, 10pm (America/New_York)";
     assert_eq!(wait_for(weekly, 0, now), 21_600);
     assert_eq!(wait_for("resets Nov 14, 7am", 0, now), 3720);
@@ -63,8 +63,8 @@ fn the_wait_is_the_named_reset_else_the_backoff() {
     assert_eq!((clamp(1.0), clamp(100.9), clamp(1e9)), (60, 100, 21_600));
 }
 
-// 474 T03: a reset named with its date or epoch more than six hours off is far, named in the message's words; one inside the bound, and
-// an hour-only one (within a day, its zone not applied), is waited for instead.
+// A reset named with its date or epoch more than six hours off is far, named in the message's words; one inside the bound, and an
+// hour-only one (within a day, its zone not applied), is waited for instead.
 #[test]
 fn a_reset_past_the_bound_is_far_and_named() {
     let now = 1_763_100_000.0; // 2025-11-14T06:00:00Z
@@ -110,7 +110,7 @@ fn a_resume_names_the_session_and_its_returned_reports() {
     );
     let back = resume_command(&out, "s1", Some("/log/returned.md"));
     assert!(back[2].ends_with("Every report is in /log/returned.md: read it, record each check from it, and do not dispatch them again."));
-    // a command with no prompt after `-p` (the Python's IndexError; no queue the launch writes holds one) is left as it was
+    // a command with no prompt after `-p`, which no queue the launch writes holds, is left as it was
     let short: Vec<String> = ["claude", "-p"].map(str::to_owned).to_vec();
     assert_eq!(resume_command(&short, "s", None), short);
     assert_eq!(first_line("\n  \n  first one  \nsecond"), "first one");

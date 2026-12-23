@@ -1,12 +1,13 @@
-// `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round by
-// 485 T54, the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
-// every citation of one ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]` (`summary.rs`).
+// `check process-idents --cite <IDENT>` and `--cite-all` (`make process-cite [IDENT=]`): every citation of one ident, or of every
+// ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`. A summary copied into a citation goes out of step with the
+// ident's own, so `summary.rs` refuses it and this takes it out.
 //
-// The citations are the check's own: `cite.rs`'s reader and the checklists' outside `CITED` (`checklist.rs`), so it reaches every
-// line the check refuses. A citation whose words after its names are its ident's summary word for word has them cut at its names'
-// end, the list kept as written (backticks, a rule's `<IDENT>.<rule>`, several idents), in HTML ` -->` and what followed the
-// comment kept. Other words (a reason, not the summary) are left, and so is a bare line, so a second run changes nothing. Each line
-// keeps its ending. An ident with no summary, a malformed one or no readable `ident.json` exits 2 and writes nothing.
+// The citations are those the check reads, `cite.rs`'s and the checklists' outside `CITED` (`checklist.rs`), so it reaches every line
+// the check refuses. Where the words after a citation's names are its ident's summary word for word, they are cut at the names' end.
+// The list of names is kept as written (backticks, a rule's `<IDENT>.<rule>`, several idents), and so is, in HTML, what follows the
+// comment. Other words, a reason and not the summary, are left, and so is a bare line, so a second run changes nothing. Each line
+// keeps its ending. An `ident.json` that cannot be read, or a malformed summary, exits 2 and writes nothing. So does `--cite` on an
+// ident with no summary, which `--cite-all` passes over.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -78,8 +79,8 @@ fn file(root: &Path, path: &str, cited: &[(&Citation, &str)], count: &mut Count)
     }
 }
 
-// `name`'s summary from its `ident.json`, or why none can be read: no file (`Err(None)`, the ident skipped by a sweep) or the
-// refusal to print.
+// `name`'s summary from its `ident.json`, or why there is none: `Err(None)` where the file has no summary, which a sweep skips, else
+// the refusal to print.
 fn said(root: &Path, name: &str) -> Result<String, Option<String>> {
     let at = format!("{DIR}/{name}/ident.json");
     let parsed = std::fs::read_to_string(root.join(&at))
@@ -147,8 +148,8 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     )
 }
 
-// `--cite-all` over the tree at `root` (485 T54's one sweep): every ident with a summary, each directory under `DIR` holding an
-// `ident.json`; a malformed summary exits 2 and writes nothing.
+// `--cite-all` over the tree at `root`: every ident with a summary, each directory under `DIR` holding an `ident.json`; an unreadable
+// file or a malformed summary exits 2 and writes nothing.
 pub(super) fn run_all(root: &Path) -> Outcome {
     let head = "check-process-idents: --cite-all:";
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))

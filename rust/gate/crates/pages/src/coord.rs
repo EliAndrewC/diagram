@@ -1,24 +1,19 @@
-// A coordination file read and written by line - `make lines` and `make append` (feature 274 D5, FR-002). Ported whole from
-// `scripts/pages/coord.py` by feature 449 T137 (`ask:449-phase3-remainder`):
+// A coordination file read and written by line - `make lines` and `make append`:
 //
 // ```text
 // l7r-gate coord lines <file> <regex>   the matching lines, numbered, at most MAX, then how many were shown of how many
 // l7r-gate coord append <file>          appends $LINE as one line (the file made if needed); prints only where
 // ```
 //
-// WHY (feature 274, research R1). The research sessions re-read their coordination files whole: 619 reads of the cross-session claims
-// file across 172 sessions (about 30 M tokens carried), 418 of a group's handoff across 254 sessions (about 20 M, though the briefs said
-// "read only your own lines") and 388 of a checks report across 183 sessions (about 12 M), mostly to append one line - about 60 M in
-// all, 5%. Every read stays in the session's context and is paid for again on every later turn. So a session reads only its own lines
-// and appends without reading.
+// WHY. A group's handoff or a checks report grows long, and every read of one stays in the session's context and is paid
+// for again on every later turn, mostly to add one line. So a session reads only its own lines and appends without reading.
 //
 // The line to append comes from the ENVIRONMENT (`make` exports its command-line variables to the recipe), not from an argument pasted
-// into the recipe, so quotes and `$` in it survive. A relative FILE is taken from the directory `make` ran in, else from the
-// repository root, so the same command works from the clone root or a subdirectory.
+// into the recipe, so quotes and `$` in it survive. A relative FILE is taken from the directory `make` ran in, else from the repository
+// root, so the same command works from the root or a subdirectory.
 //
-// The ledger row's lint and its cost cells are the `reviews` crate's, asked in process where the Python ran `l7r-gate reviews
-// ledger-lint` and `review-cost` (FR-003). KEY is read as Python's `re` reads it, as far as `fancy_regex` does: a pattern one accepts
-// and the other refuses (`\Z`, possessive quantifiers) is refused by its own words.
+// A ledger row's lint (`l7r_records::ledger`) and its cost cells (the `reviews` crate) are asked in process. KEY is read by
+// `fancy_regex`, and a pattern it refuses is refused in its own words; [`py_pattern`] mends one spelling, `\Z`.
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
@@ -65,8 +60,8 @@ pub fn resolve(name: &str, cwd: &Path) -> PathBuf {
     }
 }
 
-// KEY in the regex crate's spelling where Python's differs: `\Z`, Python's end of the text, is `\z` (an escaped backslash is kept as it
-// is; found by the differential, feature 449 T137, where `KEY='\Z'` matched every line in Python and was refused here).
+// KEY in the regex crate's spelling where Python's differs: `\Z`, Python's end of the text, is `\z`, and the crate refuses `\Z`. An
+// escaped backslash is kept as it is.
 fn py_pattern(key: &str) -> String {
     let mut out = String::new();
     let mut chars = key.chars();
@@ -87,7 +82,7 @@ fn py_pattern(key: &str) -> String {
 //
 // # Errors
 //
-// The file cannot be read (`Err(Ok(why))`, the Python's raise), or KEY is no regular expression (`Err(Err(why))`).
+// The file cannot be read (`Err(Ok(why))`), or KEY is no regular expression (`Err(Err(why))`).
 pub fn lines(path: &Path, key: &str) -> Result<Vec<String>, Result<String, String>> {
     let text = l7r_records::features::read_text(path).map_err(Ok)?;
     let all = splitlines(&text);
@@ -136,8 +131,8 @@ pub fn append(path: &Path, line: &str) -> Result<(), String> {
         .map_err(fail)
 }
 
-// Whether `path` names the review ledger: its folder `docs/records/review-ledger` (484 T04), or the one file's old name, which an
-// append routes into the folder.
+// Whether `path` names the review ledger: its folder `docs/records/review-ledger`, or `review-ledger.md` beside it, a name an append
+// routes into the folder.
 #[must_use]
 pub fn is_ledger(path: &Path) -> bool {
     let records = py_parent(path);
@@ -146,10 +141,9 @@ pub fn is_ledger(path: &Path) -> bool {
         && py_name(&py_parent(&records)) == "docs"
 }
 
-// A review-ledger row judged by the ledger's own lint BEFORE it is appended (feature 383 amendment 2, a defect found on the way: `make
-// append ... && git commit` in one command had the commit's ledger hook judge the ledger before the row existed, so a row with a wrong
-// class word was committed and only a tooling test caught it). Any other file: nothing to judge. The row is judged under the measured
-// table's heading, as `ledger_lint.problems` judged it in memory and the Python's scratch file did since feature 449 T83.
+// A review-ledger row judged by the ledger's own lint BEFORE it is appended: in `make append ... && git commit` the commit's ledger hook
+// judges the ledger before the row exists, so a wrong row would be committed unseen. Any other file: nothing to judge. The row is judged
+// under the measured table's heading, since the lint reads the rows under it alone.
 #[must_use]
 pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
     if !is_ledger(path) {
@@ -169,12 +163,11 @@ pub fn with_cost(line: &str, cells: &str) -> String {
     format!("{head}{bar} {cells} |")
 }
 
-// The latest return's cost cells of review agent `agent` (`l7r-gate reviews review-cost --last`, in process) - the one place they are
-// read.
+// The cost cells of the latest return of review agent `agent`, as `l7r-gate reviews review-cost --last` gives them, asked in process.
 //
-// WHY (the round arbiter on hour:374-match-the-research-continued@1): a session composing the cells through a shell variable
-// (`C=$(make review-cost ...)`, then `LINE="... $C |"`) had its row judged by the ledger hook before the shell expanded it - about
-// fourteen refusals in a window, one taking the reply file written before it down too.
+// WHY: a session that composed the cells through a shell variable (`C=$(make review-cost ...)`, then `LINE="... $C |"`) would have its
+// row judged by the ledger hook before the shell expands it. The hook would refuse the whole command, and everything else in it would go
+// undone.
 //
 // # Errors
 //
@@ -186,7 +179,7 @@ pub fn agent_cells(agent: &str, home: &str) -> Result<String, String> {
         .last()
         .map_or_else(String::new, |l| (*l).to_owned());
     if out.code != 0 || last.is_empty() {
-        // `stderr.strip() or f"no cost for agent {agent}"`
+        // the cost's own words, else that there is none
         let (why, fallback) = (strip(&out.stderr), format!("no cost for agent {agent}"));
         return Err(Some(why)
             .filter(|w| !w.is_empty())
@@ -199,7 +192,8 @@ const USAGE: &str =
     "usage: l7r-gate coord lines <file> <regex> | l7r-gate coord append <file>  (the line in $LINE)\n";
 
 // `l7r-gate coord lines <file> <regex>` and `coord append <file>`: exit 2 on a refusal (no file, a KEY that is no pattern, no LINE or
-// more than one, no cost for AGENT, a ledger row the lint refuses), with the Python's `make lines:` and `make append:` words.
+// more than one, no cost for AGENT, a ledger row the lint refuses), its words opening `make lines:` or `make append:`, the commands a
+// session types.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     match (args.first().map(String::as_str), args.len()) {
@@ -263,14 +257,14 @@ fn append_cli(file: &str, env: &Env) -> Reply {
             2,
         );
     }
-    // the review ledger's row goes to the last file of its month (484 T04, `l7r_records::ledger::folder`)
+    // the review ledger's row goes to the last file of its month (`l7r_records::ledger::folder`)
     let written = if is_ledger(&path) {
         let dir = py_parent(&path).join("review-ledger");
         l7r_records::ledger::folder::append(&dir, &line, &l7r_records::attempts::today())
             .map_err(|e| format!("{}: {e}", dir.display()))
             .map(|to| (to, String::new()))
     } else {
-        // a feature's handoff rolls its earlier sessions into a part first, where the line would take it past the bar (477 T527)
+        // a feature's handoff rolls its earlier sessions into a part first, where the line would take it to the bar
         handoff::roll(&path, &line)
             .and_then(|part| {
                 append(&path, &line)?;

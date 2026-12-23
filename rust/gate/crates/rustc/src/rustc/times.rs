@@ -1,11 +1,10 @@
-// `make test-times CRATE=<dir>` (feature 449 T169): every test of a crate timed alone by T99's method, and those over FR-008's tenth
-// of a second listed - the crate's declared end-to-end tests marked as such.
+// `make test-times CRATE=<dir>`: times every test of a crate by itself and lists those that take a tenth of a second or longer, with the
+// crate's declared end-to-end tests marked as such.
 //
-// WHY: FR-008 holds each test under a tenth of a second, its one end-to-end test against the real command aside, and the method that
-// measures it is T99's - each test alone (`--exact`), best of three, a fresh `TMPDIR` each run, timed around the process. T160, T164,
-// T167 and T168 each timed their tests by hand to that method (T168's frictions, `specs/449-rust-codebase/plan-done.md`); this is the
-// one tool. It REPORTS and never refuses on a time (the GM's performance rule: time is never a gate): it exits 0 whatever it measured,
-// 1 only where it could time nothing (a build that failed), 2 on a malformed command line.
+// Every test is meant to run under that bar, except a crate's one end-to-end test against the real command. Each is measured the same
+// way: alone (`--exact`), best of three, with a fresh `TMPDIR` for each run, timed around the process. This reports and never refuses on
+// a time, because time is never a gate here. It exits 0 whatever it measured, 1 where a crate's tests did not build, and 2 on a
+// malformed command line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -21,12 +20,11 @@ use super::tmpfs::Tmpfs;
 use super::{cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
 use crate::Reply;
 
-// FR-008's bar, in seconds.
+// The bar, in seconds: a test that takes this long or longer is listed as over it.
 pub(super) const BAR: f64 = 0.1;
-// T99's method: best of three.
+// How many times each test is run, the best time kept.
 pub(super) const RUNS: usize = 3;
-// The words of the comment that declares a test FR-008's one end-to-end test (the round arbiter's `ask:449-T167-realtree`), in any
-// comment form (477 T576).
+// The words that open the comment declaring a test to be its crate's one end-to-end test, in any comment form.
 pub(super) const END_TO_END: &str = "FR-008's one end-to-end test (ask:449-T167-realtree):";
 
 // One test's time: its name, the best of its runs, whether its last run passed.
@@ -57,8 +55,8 @@ fn end_to_end(dir: &Path) -> BTreeSet<String> {
     out
 }
 
-// What a test binary runs with: cargo's variables, as `cargo test` and `run_built` (T160) give them, and `PATH` with cargo's own bin
-// directory first; the run's `TMPDIR` is added per run.
+// What a test binary runs with: cargo's variables, as `cargo test` and `side.rs`'s `run_built` give them, and `PATH` with cargo's own
+// bin directory first. Each run adds its own `TMPDIR`.
 fn test_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let target = world
@@ -84,8 +82,8 @@ fn test_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     ])
 }
 
-// One timed run of `exe` with `args`: a fresh TMPDIR (T99's method), on a tmpfs where the runs wrap as every test runner's (`tmpfs.rs`,
-// 462 T565), removed after it however the run ended; its seconds and whether it passed.
+// One timed run of `exe` with `args`: its seconds and whether it passed. It gets a fresh `TMPDIR`, on a tmpfs where the runs wrap, as
+// every test runner here gives (`tmpfs.rs`), and that directory is removed however the run ended.
 fn timed_run(
     tmpfs: &Tmpfs,
     dir: Option<&Path>,
@@ -104,16 +102,16 @@ fn timed_run(
     (took, ran.code == 0)
 }
 
-// How many wrapped `true`s time the wrap's cost, the best kept: a GUESS knob, more than `RUNS` because under load a best of three sits
-// high and taking that off would hide a test over the bar, and a `true` costs a run about 16 ms.
+// How many wrapped `true`s time the wrap's cost, the best kept. A GUESS knob. It is more than `RUNS` because a best of three reads high
+// under load, and taking too much off would hide a test over the bar; each `true` takes only about 16 ms.
 pub(super) const CALIBRATE: usize = 15;
 
-// What the tmpfs wrap alone costs a run, best of `CALIBRATE` (a wrapped `true`), 0 where the runs do not wrap: taken off each test's
-// best.
-// WHY (462 T565): a test timed alone starts its own namespaces, where a crate's run starts them once a binary for all its tests; at
-// about 16 ms a run (20 wrapped `true`s, load 19-35, 2026-11-28) against FR-008's 0.1 s bar, left in it would flag tests the checks
-// run well under the bar. Subtracted rather than timed on the disk, so the time is still the one the checks' runs see (fsync on a
-// tmpfs, not the journal).
+// What the tmpfs wrap alone costs a run: the best of `CALIBRATE` wrapped `true`s, or 0 where the runs do not wrap. It is taken off each
+// test's best time.
+//
+// A test timed alone starts its own namespaces, where a crate's run starts them once a binary for all its tests. At about 16 ms against
+// a bar of 0.1 s, a cost left in would flag tests that the checks run well under the bar. It is subtracted, rather than avoided by
+// timing on the disk, so that the time is still the one the checks' runs see: an fsync on a tmpfs does not wait for the disk's journal.
 fn wrap_cost(tmpfs: &Tmpfs, env: &BTreeMap<String, String>) -> f64 {
     if !tmpfs.on() {
         return 0.0;

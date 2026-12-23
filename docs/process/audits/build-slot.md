@@ -29,6 +29,9 @@ covers: RESERVED_DEFAULT
 covers: KEPT
 covers: rust/gate/crates/rustc/src/rustc/slot/policy.rs
 covers: OPEN_DEFAULT
+covers: SAID_S
+covers: LOOK_S
+covers: UNSEEN_S
 ---
 
 451 T284 (`rust/gate/crates/rustc/src/rustc/slot.rs`; the readers' category in

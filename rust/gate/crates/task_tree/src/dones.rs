@@ -1,5 +1,5 @@
-// The done commits the clone keeps and which of them wait on their carry, read by a handout (`build_on`), the trees' listing and
-// the hand-in above it (497 T92: out of `builder_done.rs`, so the trees do not build on the hand-in).
+// The done commits the clone keeps, and which of them still wait to be carried. A handout (`build_on`), the trees' listing and the
+// hand-in read it; it is apart from the hand-in so that the trees do not build on that.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -8,11 +8,11 @@ use l7r_gate_task_base::held::{git, held_by, keys_since, REFS};
 
 use crate::builder_tree::Pool;
 
-// The pool log's event for a done commit a handout applied onto its tree uncommitted (461 T09).
+// The pool log's event for a done commit that a handout applied onto its tree uncommitted.
 const BUILDS_ON: &str = "builds-on";
 
-// A done commit kept under a ref: the done-ref name `<feature>-<task>` it stands for, the ref's full name (a done ref, or a task
-// branch kept for each of its tasks, 463 T151), the commit, and what a carry keeps of it - its author's time and its subject.
+// A done commit kept under a ref: the name `<feature>-<task>` it stands for, the ref's full name (a done ref, or a task branch,
+// which is kept for each of its tasks), the commit, and what a carry keeps of it, its author's time and its subject.
 pub struct Done {
     pub name: String,
     pub refname: String,
@@ -27,11 +27,11 @@ impl Done {
     }
 }
 
-// Every done commit the clone keeps a hand-in ref for - a done ref, or a task branch (463 T151) - one [`Done`] a name it stands
-// for, or why they could not be read ([`dones_of`]). One `for-each-ref` over T148's two prefixes, each ref read back by its
-// reader's [`task_refs::names`]: a carry's key (time and subject) is asked in the same read, which `task_refs::read` does not give.
+// Every done commit the clone keeps a done ref or a task branch for, one [`Done`] for each name the ref stands for, or why they
+// could not be read ([`dones_of`]). It asks git itself rather than through `task_refs::read`, which does not give the author's time
+// and subject, so that one `for-each-ref` answers all of it.
 pub fn dones(clone: &Path) -> Result<Vec<Done>, String> {
-    // 463 T161: the worktree a task branch is checked out in, passed over (`task_refs::checked_out`)
+    // the worktree a task branch is checked out in, for `task_refs::checked_out`: such a branch is passed over
     let format =
         "--format=%(refname)%09%(objectname)%09%(worktreepath)%09%(authordate:unix)%09%(subject)";
     dones_of(
@@ -48,8 +48,8 @@ pub fn dones(clone: &Path) -> Result<Vec<Done>, String> {
     )
 }
 
-// [`dones`]' answer from its `git for-each-ref` run in `clone`: a git that did not start (its tries spent, `l7r_base::spawn`) is
-// said, never read as no done commit - 462 T650: it read as none, so a handout went ahead without a waiting commit's work.
+// [`dones`]' answer from its `git for-each-ref` run in `clone`. A git that did not start is an error and never an empty list: read
+// as no done commit, it would let a handout go ahead without the work of a commit that waits.
 pub fn dones_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,
@@ -81,8 +81,8 @@ pub fn dones_of(
         .collect())
 }
 
-// Those of `dones` the clone's HEAD does not hold (the module's doc: by the author's time and the subject, which a cherry-pick
-// keeps): one read of the clone's history since the oldest of them.
+// Those of `dones` the clone's HEAD does not hold, compared by the author's time and the subject, which a cherry-pick keeps: one
+// read of the clone's history since the oldest of them.
 #[must_use]
 pub fn uncarried<'a>(clone: &Path, dones: &'a [Done]) -> Vec<&'a Done> {
     uncarried_by(clone, "HEAD", dones)
@@ -96,16 +96,17 @@ pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a D
         return Vec::new();
     };
     let held = keys_since(clone, rev, oldest);
-    // EJECTED BEFORE LANDED (461 T136, plan D21's table): a done commit reverted on a shared branch is held by its history and
-    // still waits - `lane_log::held_and_not_ejected` over the lane's log of the clone's git common directory, the layout
-    // resolver's (463 T064: from the files, in either shape; no repository above is no lane log, never a path relative to the cwd)
+    // a done commit that was reverted on a shared branch is still in its history and yet waits, so the lane's log is asked which
+    // were ejected. The log is found from the clone's git common directory; where there is none, it is read as empty and never
+    // looked for relative to the working directory
     let lane = l7r_base::layout::common_dir(clone)
         .map(|c| l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&c)))
         .unwrap_or_default();
     not_held(dones, &held, &lane)
 }
 
-// [`uncarried_by`]'s rule: those of `dones` whose key is not among a history's (`held`), or that the lane's log (`lane`) ejected.
+// [`uncarried_by`]'s rule: those of `dones` whose key is not in a history (`held`), or that the lane's log (`lane`) says were
+// ejected.
 fn not_held<'a>(
     dones: &'a [Done],
     held: &BTreeSet<String>,

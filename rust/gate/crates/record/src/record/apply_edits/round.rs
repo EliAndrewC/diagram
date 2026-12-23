@@ -102,7 +102,7 @@ fn quote_notes(
     root: &Path,
     questions: &HashSet<String>,
 ) -> Result<BTreeMap<String, (String, String)>, String> {
-    let rec = owed::read_at(root, None, Some(&HashSet::new()))?;
+    let rec = owed::read_questions(root, None, questions)?;
     let mut out = BTreeMap::new();
     for (stem, notes) in rec.notes.iter() {
         if !questions.contains(&units::question(stem)) {

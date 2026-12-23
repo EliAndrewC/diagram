@@ -1,4 +1,4 @@
-// The report printed whole to a pipe, paged on a terminal it overflows.
+// The report is printed whole to a pipe, and paged on a terminal it is too long for.
 
 use super::{page, rows, Screen};
 

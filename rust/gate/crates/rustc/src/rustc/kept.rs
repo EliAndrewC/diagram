@@ -1,6 +1,6 @@
-// A crate's kept result (feature 449 T060, T93): what a check of a crate depends on, as one key - its sources, the crates it builds
-// from, the workspace's manifests and what its tests declare they read - and, for the tests, a second key over the compiled test
-// binaries, asked only when the first moved. A check whose key stands is not run again.
+// A crate's kept result: what a check of a crate depends on, as one key - its sources, the crates it builds from, the workspace's
+// manifests and what its tests declare they read - and, for the tests, a second key over the compiled test binaries, asked only when
+// the first moved. A check whose key stands is not run again.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -41,8 +41,8 @@ use run_key::{keyed, run_key};
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
 
-// What every crate's build reads beside its own sources: `.cargo/config.toml` its flags (rust-lld, feature 449 T96), so a change to it
-// runs every check again.
+// What every crate's build reads beside its own sources: `.cargo/config.toml` holds its flags (the linker's among them), so a change to
+// it runs every check again.
 pub(super) const WORKSPACE: [&str; 7] = [
     "rust/Cargo.toml",
     "rust/Cargo.lock",
@@ -53,7 +53,7 @@ pub(super) const WORKSPACE: [&str; 7] = [
     "rust-toolchain.toml",
 ];
 
-// What rustfmt reads beside a crate's own files: its configuration, wherever rustfmt finds it (none is tracked today, 2026-11-11).
+// What rustfmt reads beside a crate's own files: its configuration, wherever rustfmt finds it, though none need be there.
 const RUSTFMT: [&str; 4] = [
     "rustfmt.toml",
     ".rustfmt.toml",
@@ -61,14 +61,14 @@ const RUSTFMT: [&str; 4] = [
     "rust/.rustfmt.toml",
 ];
 
-// A name of the tree: `CARGO_MANIFEST_DIR`, or a call of the free `top()` or `toplevel()` - never a method of that name, `self.top()`
-// (477 T246: `rust/guard/shared`'s case parser's stack).
+// A name of the tree: `CARGO_MANIFEST_DIR`, or a call of the free `top()` or `toplevel()` - never a method of that name, `self.top()`,
+// as a parser's stack has.
 static TREE_READER: LazyLock<Regex> =
     LazyLock::new(|| re(r"CARGO_MANIFEST_DIR|(?<!\.)\btop(?:level)?\(\)"));
 
 // What a check depends on: `Source` the crate, the crates it builds from and the workspace's manifests; `Tests` that and what its tests
-// read of the tree at run time, as its manifest declares (`[package.metadata.l7r] reads`, feature 449 T93); `Own` the crate's own files,
-// the workspace's manifests and rustfmt's configuration alone (T110).
+// read of the tree at run time, as its manifest declares (`[package.metadata.l7r] reads`); `Own` the crate's own files, the workspace's
+// manifests and rustfmt's configuration alone.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Reads {
     Source,
@@ -76,14 +76,13 @@ pub(super) enum Reads {
     Own,
 }
 
-// The checks a crate's own unchanged inputs answer (feature 449 T060, T93): `make done` on a one-line edit of one crate spent 40 s on
-// the other, and a port agent ran `make rust-test` fourteen times while iterating, every crate's tests each time.
+// What each check that can be kept reads, none for a check that always runs. Without it an edit of one crate would run every other
+// crate's checks again.
 pub(super) fn kept_reads(cmd: &str) -> Option<Reads> {
     match cmd {
         "lint" | "dead" | "check" => Some(Reads::Source),
         "test" | "test-counters" | "cover" => Some(Reads::Tests),
-        // RUSTFMT KEPT PER CRATE (feature 449 T110; the GM 2026-11-11): a crate's formatting is its own files' alone, yet every
-        // `make static` re-checked all 19 crates, 2.1 s of a core edit's 29 s and of an idle run's 4.6 s (2026-11-11)
+        // a crate's formatting is its own files' alone, so an edit of a crate it builds from leaves it standing
         "format" => Some(Reads::Own),
         _ => None,
     }
@@ -120,9 +119,8 @@ pub(super) fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
 }
 
 // `{path: content id}`: each file's git blob id - the index's for a tracked file, `git hash-object`'s where the work tree differs or
-// git does not track it, empty for a file deleted from the work tree. One id for one content whether it is edited, staged or committed
-// (feature 449 T93): a hash of the bytes for the edited file and the index's blob id once committed had run every crate a commit
-// touched once more after it.
+// git does not track it, empty for a file deleted from the work tree. The blob id gives one content one id whether it is edited, staged
+// or committed; a plain hash of an edited file's bytes would differ from its id once committed and run its crate again.
 pub(super) fn content_ids(root: &Path) -> BTreeMap<String, String> {
     let mut ids: BTreeMap<String, String> = BTreeMap::new();
     for record in git_z(root, &["ls-files", "-s", "-z"]) {
@@ -133,8 +131,8 @@ pub(super) fn content_ids(root: &Path) -> BTreeMap<String, String> {
             );
         }
     }
-    // the files git does not track, and those the work tree changed or deleted: the first asked first, since its `git status` looks at
-    // the tracked files many at once and leaves the second's look at them little to read (502 T21)
+    // the untracked files are asked for first: that `git status` looks at the tracked files many at once, so the
+    // `git ls-files --modified` after it has little left to read
     let mut moved = l7r_base::untracked::under(root, &[]);
     moved.extend(git_z(root, &["ls-files", "-z", "--modified"]));
     let (here, gone): (Vec<String>, Vec<String>) =
@@ -162,8 +160,8 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
         .stdout(Stdio::piped())
         .spawn()
         .and_then(|mut child| {
-            // Fed from its own thread while the output is read: written whole first, ~1,600 paths fill git's output pipe and
-            // both sides wait forever (core's checks/moves.rs, 2026-12-21).
+            // Fed from its own thread while the output is read: written whole first, a long list of paths fills git's output pipe
+            // and both sides wait forever.
             let feeder = child
                 .stdin
                 .take()
@@ -208,7 +206,7 @@ pub(super) fn relative(to: &Path, base: &Path) -> String {
 }
 
 // The crates of `all` that `manifest` builds from by path, and those they build from: a dependency's dependency's edit changes this
-// crate's build too (the gate's crates are four deep, feature 449 T92).
+// crate's build too.
 pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> Vec<&'a PathBuf> {
     let mut found: Vec<&PathBuf> = Vec::new();
     let mut todo = vec![manifest.to_path_buf()];
@@ -231,7 +229,7 @@ pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> 
     found
 }
 
-// The crates of `all` that `manifest` itself names by path, its dev-dependencies' with them where `dev` (489 T47, `alone.rs`).
+// The crates of `all` that `manifest` itself names by path, its dev-dependencies' with them where `dev`.
 fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> Vec<PathBuf> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let mut on = true;
@@ -273,8 +271,8 @@ pub(super) fn verdict_key(
     verdict_key_with(root, manifest, cmd, reads, all, ids, compiler, None)
 }
 
-// A run's two views of each Rust file (T112, T113): its code id, and its interface id; the files each compiles in, and the files only
-// their own crate's tests compile (feature 464 T65, [`test_only`]).
+// A run's views of the Rust files: each one's code id and its interface id, the files each compiles in, and the files only their own
+// crate's tests compile ([`test_only`]).
 pub(super) type Views<'a> = (
     &'a BTreeMap<String, String>,
     &'a BTreeMap<String, String>,
@@ -294,8 +292,8 @@ pub(super) type AllViews = (
     BTreeSet<String>,
 );
 
-// The checks a comment cannot change (T112): clippy, the tests, coverage and a dependent's compile (477 T281). rustfmt formats
-// comments, and the dead check counts a word in one as a use, so they read the whole text.
+// The checks a comment cannot change: clippy, the tests, coverage and a dependent's compile. rustfmt formats comments, and the dead
+// check counts a word in one as a use, so they read the whole text.
 const BY_CODE: [&str; 5] = ["lint", "test", "test-counters", "cover", "check"];
 
 // `verdict_key`, each Rust file of a check in `BY_CODE` keyed by its code (`code`, its text without its plain comments) where it is
@@ -334,13 +332,13 @@ pub(super) fn verdict_key_with(
             .cloned()
     };
     let mut hash: Vec<u8> = format!("{cmd}\n{compiler}\n").into_bytes();
-    // WHAT THE LINT RUNS (feature 470 T11): its passes, so a pass changed in `lint.rs` moves the key; no other check's key moves
+    // WHAT THE LINT RUNS: its passes, so a pass changed in `lint.rs` moves the key; no other check's key moves
     if cmd == "lint" {
         hash.extend(super::lint::words(manifest).into_bytes());
     }
     for (path, id) in key_inputs(root, manifest, cmd, reads, all, ids, views) {
         let read = declared.iter().any(|d| under(path, d));
-        // THE DEPENDENCIES' INTERFACE (T113): a lint key reads a file of a crate this one builds from by its interface
+        // THE DEPENDENCIES' INTERFACE: a lint key reads a file of a crate this one builds from by its interface
         let theirs = cmd == "lint" && owner(path).is_some_and(|o| o != own);
         let view = views.map(|(code, interface, _, _)| if theirs { interface } else { code });
         let id = view
@@ -353,7 +351,7 @@ pub(super) fn verdict_key_with(
 }
 
 // The files a check's key of a crate reads (the paths [`verdict_key_with`] hashes): the crate's inputs, the files its Rust files compile
-// in for a test or coverage key, and for the dead check its whole family. [`Kept::reads_any`] asks it of the caller's files (451 T86).
+// in for a test or coverage key, and for the dead check its whole family. [`Kept::reads_any`] asks it of the caller's files.
 fn key_inputs<'a>(
     root: &Path,
     manifest: &Path,
@@ -364,13 +362,13 @@ fn key_inputs<'a>(
     views: Option<Views<'a>>,
 ) -> Vec<(&'a str, &'a str)> {
     let mut keyed: Vec<(&str, &str)> = inputs(root, manifest, reads, all, ids);
-    // A DEPENDENCY'S TEST FILES (feature 464 T65): never compiled into this crate, so out of its key
+    // A DEPENDENCY'S TEST FILES: never compiled into this crate, so out of its key
     if let Some((_, _, _, tests)) = views.filter(|v| reads != Reads::Own && !v.3.is_empty()) {
         test_files::drop_theirs(&mut keyed, (root, manifest, reads), all, tests);
     }
-    // WHAT THE TESTS COMPILE IN (found under T113): a file a crate's sources include sits outside them where it is another crate's
-    // (`guard` compiles in the record crate's HTML entity table), and no key of the crate read it, so a kept test result stood over a
-    // changed table. A test or coverage key reads every file its Rust files include.
+    // WHAT THE TESTS COMPILE IN: a file a crate's sources include may be another crate's (`guard` compiles in the record crate's HTML
+    // entity table), outside every input above, and a kept test result would stand over a change of it. So a test or coverage key reads
+    // every file its Rust files include.
     if let Some((_, _, includes, _)) = views.filter(|_| reads == Reads::Tests) {
         let extra: Vec<(&str, &str)> = keyed
             .iter()
@@ -382,9 +380,9 @@ fn key_inputs<'a>(
         keyed.sort_unstable();
         keyed.dedup();
     }
-    // THE DEAD CHECK READS ITS WHOLE FAMILY (feature 449 T100): it counts a `pub fn`'s callers across every crate of the family (all of
-    // `rust/gate/`), so a dependent crate dropping the last call made a function dead with this crate's own inputs unmoved, and its kept
-    // green result stood. Its key is every file of the family, and of each family built on the crate (494 T55, `dead.rs`).
+    // THE DEAD CHECK READS ITS WHOLE FAMILY: it counts a `pub fn`'s callers across every crate of the family (all of `rust/gate/`), so a
+    // dependent crate that drops the last call makes a function dead with this crate's own inputs unmoved. Its key is every file of the
+    // family, and of each family built on the crate (`dead.rs`).
     if cmd == "dead" {
         let fams: Vec<String> = super::dead::counted_dirs(root, manifest, all)
             .iter()
@@ -401,8 +399,8 @@ fn key_inputs<'a>(
     keyed
 }
 
-// A lint that reads plain comments, configured: clippy's `SAFETY:` comment lints (the restriction group, not enabled 2026-11-11, the plan
-// review of T112) named in a manifest or a `clippy.toml`, or in a lint attribute of a Rust file.
+// A lint that reads plain comments, configured: clippy's `SAFETY:` comment lints (of its restriction group, so off unless asked for)
+// named in a manifest or a `clippy.toml`, or in a lint attribute of a Rust file.
 static COMMENT_LINT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?m)^\s*(?:undocumented_unsafe_blocks|unnecessary_safety_comment)\s*=|(?:warn|deny|forbid|expect)\s*\([^)]*clippy::(?:undocumented_unsafe_blocks|unnecessary_safety_comment)",
@@ -424,22 +422,20 @@ pub(super) fn comment_lints(root: &Path, ids: &BTreeMap<String, String>) -> bool
         })
 }
 
-// COMMENT-INSENSITIVE KEYS (feature 449 T112; the GM 2026-11-11): each Rust file's code id, its text without its plain comments
-// (`code::code_text`), so a comment-only edit moves no lint, test or coverage key - a one-line comment in core had re-run all 17 gate
-// crates' checks, 29 s of `make static` no verdict depended on (2026-11-11). Read from the work tree once a run; a run keeps them by
-// content (`code_ids_kept`), this the tests' form with nothing kept.
+// COMMENT-INSENSITIVE KEYS: each Rust file's code id, its text without its plain comments (`code::code_text`), so a comment-only edit
+// moves no lint, test or coverage key and runs none of the checks whose verdict it cannot change. A run keeps the ids by content
+// ([`code_ids_kept`]); this is the tests' form, with nothing kept.
 #[cfg(test)]
 pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews {
     code_ids_kept(root, ids, None)
 }
 
-// THE VIEWS KEPT BY CONTENT (feature 449 T160): `code_ids` read and hashed all 1,000 tracked Rust files, 10 MB, on every `l7r-rust`
-// call - 0.63-0.69 s of the 0.72-0.78 s each check spent before it ran anything, six calls a `make done` (observed 2026-11-17, a timer
-// around each step, reverted). A file's views are a function of its path and its content, which its blob id names, so they are kept in
-// `cache` under `<path> <blob id>` and a run reads only the files whose content moved. The cache's first line is the hash of the code
-// that computes a view (`code::stamp`, feature 451 T434), so a change to how a view is read starts it again and no other rebuild of
-// the checks does; it holds only the tree's current files, and is replaced whole by a rename, so two checks running at once each leave
-// a whole one.
+// THE VIEWS KEPT BY CONTENT: reading and hashing every tracked Rust file took most of a second of each `l7r-gate rust` call, more than
+// all else it did before its check ran. A file's views are a function of its path and its content, which its blob id names, so they are
+// kept in `cache` under `<path> <blob id>` and a run reads only the files whose content moved. The cache's first line is the hash of
+// the code that computes a view (`code::stamp`), so a change to how a view is read starts it again and no other rebuild of the checks
+// does; it holds only the tree's current files, and is replaced whole by a rename, so two checks running at once each leave a whole
+// one.
 pub(super) fn code_ids_kept(
     root: &Path,
     ids: &BTreeMap<String, String>,
@@ -503,11 +499,11 @@ pub(super) fn code_ids_kept_by(
     (code, interface, includes, tests)
 }
 
-// The second key, asked only when the first moved (feature 449 T93): the crate's compiled test binaries and what its tests read at run
-// time - every input but its Rust sources, which the binaries are, and all of what it declares. An edit that leaves the binaries as they
-// were (a dependency's code the tests never reach) runs nothing, and the counting build shares the plain one's result where the
-// binaries are the same, as for every crate with no feature of its own. The binaries come back too, in the order `cargo test` runs
-// them, so a run that is owed runs them without asking cargo again (feature 449 T160, `side.rs`).
+// The second key, asked only when the first moved: the crate's compiled test binaries and what its tests read at run time - every input
+// but its Rust sources, which the binaries are, and all of what it declares. An edit that leaves the binaries as they were (a
+// dependency's code the tests never reach) runs nothing, and the counting build shares the plain one's result where the binaries are
+// the same, as for every crate with no feature of its own. The binaries come back too, in the order `cargo test` runs them, so a run
+// that is owed runs them without asking cargo again (`side.rs`).
 fn binary_key(
     world: &World,
     cmd: &str,
@@ -518,9 +514,9 @@ fn binary_key(
 ) -> Option<(String, Option<String>, Vec<String>)> {
     let args = binary_args(cmd);
     let began = std::time::SystemTime::now();
-    // in the lane it was told: a build of this crate alone takes the small lane, never a wide slot (feature 451 T347)
+    // in the lane it was told: a build of this crate alone takes the small lane, never a place in the wide queue
     let built = told.cargo(world, &args, manifest);
-    // its JSON says whether cargo compiled anything (feature 451 T528, `phase::compiled`)
+    // its JSON says whether cargo compiled anything (`phase::compiled`)
     let count = super::phase::compiled(&built.stdout).filter(|_| built.code == 0);
     super::phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
     *passed = built.code == 0;
@@ -530,7 +526,7 @@ fn binary_key(
         return None;
     }
     let exes: Vec<&Path> = exes.iter().map(Path::new).collect();
-    // the key it passed WHOLE under, but for its declared reads: asked only of a crate naming its readers (477 T122)
+    // the key it passed WHOLE under, but for its declared reads: asked only of a crate naming its readers
     let own = (!declared_readers(manifest).is_empty())
         .then(|| readers::own_key(&world.root, manifest, kept, &exes));
     Some((
@@ -541,7 +537,7 @@ fn binary_key(
 }
 
 // The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature. The pre-warm
-// tells its test build by these words (`prewarm.rs`, feature 451 T367), so its key is the one this build is told by.
+// tells its test build by these words (`prewarm.rs`), so its key is the one this build is told by.
 pub(super) fn binary_args(cmd: &str) -> Vec<&'static str> {
     let mut args = vec!["test", "--no-run", "--message-format=json", "--quiet"];
     if cmd == "test-counters" {
@@ -551,7 +547,7 @@ pub(super) fn binary_args(cmd: &str) -> Vec<&'static str> {
 }
 
 // The test binaries a `--message-format=json` build names, in the order `cargo test` runs them: the library's unit tests, then each
-// binary's, then each integration test's, each kind by its target's name (feature 449 T160).
+// binary's, then each integration test's, each kind by its target's name.
 pub(super) fn test_targets(stdout: &str) -> Vec<String> {
     let mut found: Vec<(usize, String, String)> = stdout
         .lines()
@@ -614,7 +610,7 @@ fn inputs<'a>(
         .map(|m| rel_dir(m, root))
         .chain(std::iter::once(rel_dir(manifest, root)))
         .collect();
-    // a path belongs to the crate whose directory holds it most nearly: the gate's `crates/*` sit inside the binary's (feature 449 T92)
+    // a path belongs to the crate whose directory holds it most nearly: the gate's `crates/*` sit inside the binary's
     let owner = |p: &str| {
         dirs.iter()
             .filter(|d| p.starts_with(d.as_str()))
@@ -631,9 +627,9 @@ fn inputs<'a>(
         .collect()
 }
 
-// Where a crate's kept result for `cmd` lives: under the clone's git directory `dir`, none outside a repository (`dir` empty). The
-// directory is the one [`Kept::read`] asked git for, once a run: asked again for each crate and check it was a `git` started two or
-// three times a crate, a run of the runner's tests about 20 ms (feature 449 T167, FR-008's tenth of a second).
+// Where a crate's kept result for `cmd` lives: under the tree's own git directory `dir` (a worktree's, not the shared one), none outside
+// a repository (`dir` empty). The directory is the one [`Kept::read`] asked git for, once a run: asked here, it would start a `git` for
+// each crate and check.
 pub(super) fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf> {
     (!dir.is_empty()).then(|| {
         Path::new(&dir).join("rust-checks").join(format!(
@@ -651,16 +647,16 @@ pub(super) fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf
 // crates it builds from, which a named run does not list).
 pub(super) struct Kept {
     pub(super) reads: Reads,
-    // The clone's git directory, empty outside a repository: where every crate's kept results live.
+    // The tree's own git directory (a worktree's, not the shared one), empty outside a repository: where its crates' kept results live.
     pub(super) git_dir: String,
     pub(super) ids: BTreeMap<String, String>,
-    // Each Rust file's code id, for the checks a comment cannot change (T112).
+    // Each Rust file's code id, for the checks a comment cannot change.
     pub(super) code: BTreeMap<String, String>,
-    // Each Rust file's interface id, what a dependent's lint reads of it (T113).
+    // Each Rust file's interface id, what a dependent's lint reads of it.
     pub(super) interface: BTreeMap<String, String>,
     // The files each Rust file compiles in.
     pub(super) includes: Includes,
-    // The files only their own crate's tests compile (feature 464 T65, [`test_only`]).
+    // The files only their own crate's tests compile ([`test_only`]).
     pub(super) tests: BTreeSet<String>,
     // Is a lint that reads plain comments (the `SAFETY:` comment lints) configured anywhere? Then lint keys keep the whole text.
     pub(super) comment_lints: bool,
@@ -680,7 +676,7 @@ impl Kept {
         );
         let ids = content_ids(&world.root);
         let git_dir = crate::plan::git_line(&world.root, &["rev-parse", "--absolute-git-dir"]);
-        // only the checks a comment cannot change read the views (`BY_CODE`): a format or dead key reads the whole text (T160)
+        // only the checks a comment cannot change read the views (`BY_CODE`): a format or dead key reads the whole text
         let (code, interface, includes, tests) = if BY_CODE.contains(&cmd) {
             let cache =
                 (!git_dir.is_empty()).then(|| Path::new(&git_dir).join("rust-checks/code-views"));
@@ -711,7 +707,7 @@ impl Kept {
     }
 
     // Does `cmd`'s key of `manifest` read any of `files`? The kept key's own inputs ([`key_inputs`]), so a crate that builds on a
-    // caller's crate, or whose tests read a caller's file, is the caller's too (451 T86).
+    // caller's crate, or whose tests read a caller's file, is the caller's too.
     pub(super) fn reads_any(
         &self,
         root: &Path,
@@ -727,7 +723,7 @@ impl Kept {
     }
 
     // How many of the workspace's crates `manifest` builds from, its dependencies' own counted: the pre-warm builds the crate with
-    // the fewest first (feature 451 T316), so a crate is built before the crates that build on it.
+    // the fewest first, so a crate is built before the crates that build on it.
     pub(super) fn builds_from(&self, root: &Path, manifest: &Path) -> usize {
         depended(root, manifest, &self.all).len()
     }
@@ -743,20 +739,20 @@ pub(super) struct Verdict {
     binary: Option<String>,
     passed_at: Option<PathBuf>,
     passed: Vec<String>,
-    // The test binaries the binary key's build named, in `cargo test`'s order: none unless that build ran and named some (T160).
+    // The test binaries the binary key's build named, in `cargo test`'s order: none unless that build ran and named some.
     pub(super) exes: Vec<String>,
-    // The binary key's build ran and passed (feature 451 T05): its `build` phase line is written and the test binaries are built, so a
-    // `cargo test` after it - a build that named no binary - compiles nothing and is booked `test` alone.
+    // The binary key's build ran and passed: its `build` phase line is written and the test binaries are built, so a `cargo test`
+    // after it - a build that named no binary - compiles nothing and is booked `test` alone.
     pub(super) built: bool,
-    // What the binary key's build was told before it started (feature 451 T347, `kept/alone.rs`): the small lane where it compiles
-    // this crate alone. `stepped`'s second asking of a red build runs in the same lane. A build nothing told is a wide one.
+    // What the binary key's build was told before it started (`kept/alone.rs`): the small lane where it compiles this crate alone.
+    // `stepped`'s second asking of a red build runs in the same lane. A build nothing told is a wide one.
     pub(super) told: Told,
-    // Where the key stands, when the green it stands on was kept (477 T91, `kept/stood.rs`): none where its line names no time.
+    // Where the key stands, when the green it stands on was kept (`kept/stood.rs`): none where its line names no time.
     pub(super) stood: Option<u64>,
-    // Whether it stands on a filtered run's own green, or leaves its whole run to the coverage after it (489 T61, `kept/part.rs`).
+    // Whether it stands on a filtered run's own green, or leaves its whole run to the coverage after it (`kept/part.rs`).
     part: bool,
     pub(super) left: bool,
-    // Its binaries' key without the declared reads, for a crate naming its readers (477 T122, `kept/readers.rs`).
+    // Its binaries' key without the declared reads, for a crate naming its readers (`kept/readers.rs`).
     whole: readers::Whole,
     // The readers to run alone: the binaries passed whole and only the declared reads moved since. None runs the whole crate.
     pub(super) readers: Vec<String>,
@@ -790,7 +786,7 @@ impl Verdict {
             .as_deref()
             .and_then(|b| line_of(&verdict.passed, b));
         if let Some(line) = passed {
-            // the key kept at the binary's own green, so a later stand on it names that run (477 T91)
+            // the key kept at the binary's own green, so a later stand on it names that run
             verdict.stood = time_of(line);
             let (at, kept) = (verdict.at.as_deref(), verdict.kept.clone());
             keep_line(at, kept, verdict.key.clone(), verdict.stood);
@@ -799,10 +795,10 @@ impl Verdict {
         (verdict, false)
     }
 
-    // A coverage pass's word for the crate's tests (feature 449 T111; the GM 2026-11-11): the coverage run ran every test `cargo test`
-    // runs, instrumented, where the crate has no other test target (`unit_tests_only`), and no code depends on the coverage build
-    // (`cfg(coverage)`), so its tests' green result is kept too - `make rust-test` then `make static` ran each owed crate's tests twice.
-    // Only the key: asking the binary key would build the plain test binary, the cost this saves.
+    // A coverage pass's word for the crate's tests: the coverage run ran every test `cargo test` runs, instrumented, where the crate
+    // has no other test target (`unit_tests_only`), and no code depends on the coverage build (`cfg(coverage)`), so its tests' green
+    // result is kept too and they are not run a second time. Only the key is kept: asking the binary key would build the plain test
+    // binary, the cost this saves.
     pub(super) fn keep_tests(world: &World, manifest: &Path, inputs: &Kept) {
         let at = kept_path(&inputs.git_dir, "test", manifest);
         let key = verdict_key_with(

@@ -20,7 +20,7 @@ const RUNGS: &[(f64, usize)] = &[
     (520.0, 2),
 ];
 
-// A street of houses 100 ft apart, two rows 120 ft apart, each house 46 by 28 ft.
+// Two rows of houses 120 ft apart, the houses 100 ft apart along each row and 46 by 28 ft.
 fn rows(n: usize) -> Vec<House> {
     (0..n)
         .map(|i| {
@@ -78,7 +78,7 @@ fn a_cluster_seat_stands_between_houses_within_the_gap_of_a_wall_and_off_every_h
             assert!(walls > 0.0 && walls <= 80.0 + 1e-9);
         }
     }
-    // ...the first seat of each group nearest its own houses' middle, so the two wells stand apart
+    // The first seat of each group is, of those on its best rung, the nearest its own houses' middle, so the two wells stand apart.
     assert!(dist(got[0][0], got[1][0]) > 150.0);
     assert!(t.0.contains_key("candidate@cluster_pairs"));
 }
@@ -117,7 +117,7 @@ fn a_seat_on_no_rung_is_not_offered() {
         gap: 80.0,
     };
     let mut t = Counts::default();
-    // two houses a mile apart share no seat
+    // Two houses 5,000 ft apart share no seat.
     assert!(cluster_seats(&c, &mut t)[0].is_empty());
 }
 
@@ -156,7 +156,7 @@ fn a_row_shares_a_well_at_each_stretch_off_its_bends() {
     };
     let mut t = Counts::default();
     let marks = row_well_seats(&r, &mut t);
-    // 1,900 ft of row at 1.6 reaches a stretch: two
+    // 1,900 ft of row, cut into stretches of at most 1.6 reaches (1,216 ft), makes two.
     assert_eq!(marks.len(), 2);
     assert_eq!(marks[0].len(), 10, "five marks, either side");
     assert!((marks[0][0].1 - 20.0).abs() < 1e-9 && (marks[0][1].1 + 20.0).abs() < 1e-9);
@@ -274,7 +274,7 @@ fn a_column_of_houses_is_halved_across_its_height() {
     let pts: Vec<_> = (0..6).map(|i| (0.0, f64::from(i) * 100.0)).collect();
     let g = groups(&pts, 2, &mut Counts::default());
     assert_eq!(g, vec![vec![0, 1, 2], vec![3, 4, 5]]);
-    // ...and a third: the larger half halved again, the earlier of two the same size
+    // A third group comes from halving one of the two again, the earlier where they are the same size.
     assert_eq!(groups(&pts, 3, &mut Counts::default()).len(), 3);
 }
 
@@ -318,7 +318,7 @@ fn a_street_no_farm_stands_beside_shares_no_well() {
 
 #[test]
 fn a_farm_too_far_to_route_takes_the_straight_chord() {
-    // ...a dooryard about 2,000 ft off its course: past the router's lattice, so only the wider search's chord reaches it
+    // The yard is about 2,000 ft from its course, past the router's lattice, so only the wider search's straight chord reaches it.
     let farms = [Farm {
         at: (1000.0, 1000.0),
         yard: vec![
@@ -330,7 +330,7 @@ fn a_farm_too_far_to_route_takes_the_straight_chord() {
         own: vec![],
     }];
     let courses = [vec![(0.0, 3000.0), (2000.0, 3000.0)]];
-    // (a far ditch the chord does not cross, and a crop away from the course the wider search keeps its sources off)
+    // The far ditch is one the chord does not cross. The crop, inside which the wider search adds no source, stands away from the course.
     let water = [
         ((0.0, 3000.0), (2000.0, 3000.0)),
         ((5000.0, 0.0), (5100.0, 0.0)),
@@ -349,7 +349,7 @@ fn a_farm_too_far_to_route_takes_the_straight_chord() {
     };
     let got = farm_channels(&farms, &g, &mut Counts::default());
     assert!(got[0].len() == 2 && (got[0][0].1 - 3000.0).abs() < 1.0);
-    // ...and a wall right across that chord, too far to route round: no channel
+    // With a wall across that chord there is no channel, since the yard is too far off for the router to look for a way round.
     let walls = [vec![
         (-1000.0, 2000.0),
         (3000.0, 2000.0),

@@ -24,12 +24,16 @@
 // A DECISION: the lane's lines wake at once, as the wait woke on them, not after [`IDLE_S`] as 477 T494's finding did - a wake the
 // wait gave and the watch held could be lost to a busy session's next prompt, which takes the same lines. WHY (the watch): on 2026-12-11 the coordinator sat idle about 16 hours with
 // work owed and nothing to wake it, and on 2026-12-12 it owed an act whose condition already held (477 request.md).
+//
+// THE STAND-IN (502 T36, `l7r_lane::lane_wake::watchdog`): one the stall watchdog starts while no session's own runs
+// ([`Watch::unattended`]) has no session to wake, so it takes no lane line, asks what stands past its bound ([`find::standing`]),
+// writes each finding as an `owed` line of the lane's log and watches on, until a session's own asks for its lock ([`take`]).
 
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
+use l7r_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use crate::dispatch::run::refused;
@@ -45,6 +49,8 @@ pub mod stall;
 pub mod still;
 
 pub use find::Finding;
+// The log and its lines, which the guards read too (502 T36).
+pub use state::{lines, record};
 
 // GUESS knob (`LANE_WATCHDOG_S`, 477 T398): the seconds between two checks. About a minute, as the GM asked on 2026-12-12
 // (477's request); each check reads the owed list, the pool, the lane's log and a walk of the ranking - well under a second, a
@@ -66,8 +72,10 @@ pub const IDLE_KNOB: &str = "LANE_WATCHDOG_IDLE_S";
 pub const ACT_S: f64 = 600.0;
 // The knob's variable.
 pub const ACT_KNOB: &str = "LANE_WATCHDOG_ACT_S";
-// The watchdog's log, in the lane's directory.
-pub const LOG: &str = "watchdog.jsonl";
+// GUESS: how long a session's own watchdog waits for the stall watchdog's stand-in to give its lock over (502 T36): several of the
+// stand-in's polls ([`crate::wake::WAIT_POLL_S`], 5 s) and one of its checks.
+// PROCESS: GUESS
+const HANDOVER_S: f64 = 30.0;
 
 // One watch, its seams handed in so a test drives it.
 pub struct Watch<'a> {
@@ -86,37 +94,14 @@ pub struct Watch<'a> {
     pub lane: &'a dyn Fn() -> Result<Option<Vec<String>>, String>,
     // The trees freed this check, one line each ([`heal`], 477 T547): each check's, whether the session is idle or not.
     pub heal: &'a dyn Fn() -> Vec<Value>,
+    // Whether this is the stall watchdog's stand-in, which wakes no session (502 T36).
+    pub unattended: bool,
 }
 
 // The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
     let log = l7r_base::layout::log_path(&crate::git::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
-}
-
-// The log's path under `common`.
-fn log_path(common: &Path) -> std::path::PathBuf {
-    l7r_base::names::lane_dir(common).join(LOG)
-}
-
-// One line appended to the log.
-fn record(common: &Path, line: &Value) -> Result<(), String> {
-    let path = log_path(common);
-    let mut f = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-        .map_err(|e| format!("watchdog: {}: {e}", path.display()))?;
-    writeln!(f, "{line}").map_err(|e| format!("watchdog: {}: {e}", path.display()))
-}
-
-// The log's lines, a torn one skipped.
-#[must_use]
-pub fn lines(common: &Path) -> Vec<Value> {
-    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
-    text.lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect()
 }
 
 // `t`'s stamp, `YYYY-MM-DDTHH:MM:SSZ`.
@@ -138,6 +123,35 @@ fn stopped_since(common: &Path, since: f64) -> Option<String> {
         .find_map(|l| l["reason"].as_str().map(str::to_owned))
 }
 
+// Whether the stand-in started at `since` was asked for its lock since ([`state::ATTEND`]).
+fn asked_since(common: &Path, since: f64) -> bool {
+    lines(common)
+        .iter()
+        .any(|l| l["event"] == state::ATTEND && l["t"].as_f64().is_some_and(|t| t >= since))
+}
+
+// What the stand-in found at `now`: a wake's line of the log, marked the stand-in's, so the hour's repeat is counted from it; and an
+// `owed` line of the lane's log each, which the coordinator's next prompt or its own watchdog says.
+fn hand_on(common: &Path, now: f64, found: &[Finding]) -> Result<(), String> {
+    record(
+        common,
+        &json!({"utc": stamp(now), "t": now, "event": "wake", (state::UNATTENDED): true, "found": said(found)}),
+    )?;
+    for f in found {
+        let line = format!("lane: {}", f.line);
+        l7r_lane::lane_log::write::append(common, &stamp(now), "owed", &json!({"line": line}))?;
+    }
+    Ok(())
+}
+
+// Findings as the log's line holds them.
+fn said(found: &[Finding]) -> Vec<Value> {
+    found
+        .iter()
+        .map(|f| json!({"kind": f.kind, "line": f.line, "evidence": f.evidence}))
+        .collect()
+}
+
 // The watch: a start line, then a step of the wait every `poll_s` and a check every `every_s` until a stop recorded since the start
 // ends it (its line), the wait's step wakes - its lines said at once ([`find::LANE`], 477 T548) - or a finding holds with the
 // session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first frees the trees
@@ -147,10 +161,11 @@ fn stopped_since(common: &Path, since: f64) -> Option<String> {
 // A line of the log, or of the lane's log by the wait's step, cannot be written.
 pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
     let started = (w.now)();
-    record(
-        w.common,
-        &json!({"utc": stamp(started), "t": started, "event": "start"}),
-    )?;
+    let mut start = json!({"utc": stamp(started), "t": started, "event": "start"});
+    if w.unattended {
+        start[state::UNATTENDED] = json!(true);
+    }
+    record(w.common, &start)?;
     let mut checked = started;
     // 485 T163: the step's lines that owe nothing, held while no line beside them owes
     let mut held: Vec<String> = Vec::new();
@@ -159,6 +174,11 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let now = (w.now)();
         if let Some(why) = stopped_since(w.common, started) {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
+        }
+        if w.unattended && asked_since(w.common, started) {
+            return Ok(vec![
+                "watchdog: stopped (a session's own watchdog takes over)".to_owned(),
+            ]);
         }
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // 477 T570: a runner's stop restating a line a wake already said wakes no one, the watch going on
@@ -208,13 +228,13 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
             continue;
         }
-        let said: Vec<Value> = found
-            .iter()
-            .map(|f| json!({"kind": f.kind, "line": f.line, "evidence": f.evidence}))
-            .collect();
+        if w.unattended {
+            hand_on(w.common, now, &found)?;
+            continue;
+        }
         record(
             w.common,
-            &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said}),
+            &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said(&found)}),
         )?;
         let mut out: Vec<String> = found.into_iter().map(|f| f.line).collect();
         // 485 T163: the held lines owing nothing said with it, never dropped
@@ -275,6 +295,7 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
 // not said this period by the watchdog's log.
 fn lane_stalls(
     common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
     at: f64,
     bounds: &stall::Bounds,
     progressed: &progress::Bounds,
@@ -287,9 +308,37 @@ fn lane_stalls(
         &log,
         at,
         progressed,
-        &|id| progress::live::attempt(&attempts, id),
+        &progress::Reads {
+            attempt: &|id| progress::live::attempt(&attempts, id),
+            built: &|tier, since| progress::live::built(common, env, tier, since),
+        },
     ));
     found
+}
+
+// The watchdog's lock under `common`, taken for a session's own or the stall watchdog's stand-in (`unattended`); the refusal where
+// another watch holds it. A session's own that finds the stand-in holding it asks for it and waits up to `wait` seconds (502 T36).
+fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Reply> {
+    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let failed = |e: String| reply(String::new(), format!("{e}\n"), 1);
+    let mut got = l7r_base::tool::flock_within(&lock, 0.0);
+    if matches!(got, Ok(None)) && !unattended && state::unattended(common) {
+        let now = crate::hold::now();
+        let ask = json!({"utc": stamp(now), "t": now, "event": state::ATTEND});
+        record(common, &ask).map_err(failed)?;
+        got = l7r_base::tool::flock_within(&lock, wait);
+    }
+    match got {
+        Ok(Some(f)) => Ok(f),
+        Ok(None) => {
+            let why = format!(
+                "watchdog: one already runs for this clone (its lock {} is held) - it wakes the session; start no second\n",
+                lock.display()
+            );
+            Err(reply(String::new(), why, 2))
+        }
+        Err(e) => Err(failed(format!("watchdog: {}: {e}", lock.display()))),
+    }
 }
 
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
@@ -314,23 +363,10 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let _held = match l7r_base::tool::flock_within(&lock, 0.0) {
-        Ok(Some(f)) => f,
-        Ok(None) => {
-            let why = format!(
-                "watchdog: one already runs for this clone (its lock {} is held) - it wakes the session; start no second\n",
-                lock.display()
-            );
-            return reply(String::new(), why, 2);
-        }
-        Err(e) => {
-            return reply(
-                String::new(),
-                format!("watchdog: {}: {e}\n", lock.display()),
-                1,
-            )
-        }
+    let unattended = env(state::UNATTENDED_VAR).is_some_and(|v| !v.trim().is_empty());
+    let _held = match take(common, unattended, HANDOVER_S) {
+        Ok(f) => f,
+        Err(r) => return r,
     };
     let transcript = find::transcript(
         env("HOME").as_deref(),
@@ -366,7 +402,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         // 477 T750: a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
         // 477 T617: the stalls the lane's records show; 501 T34: and its progress - once and then hourly
-        stalls: &|| lane_stalls(common, now(), &bounds, &progressed),
+        stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
     };
     // 477 T548: the wait `make lane-wait` waits by, stepped by the watch
     let got = crate::wake::live(common, env, &mut |wait| {
@@ -378,13 +414,26 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             idle_s,
             now: &now,
             sleep: &|s| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0))),
-            find: &|| find::find(&readers),
+            find: &|| {
+                if unattended {
+                    find::standing(&readers)
+                } else {
+                    find::find(&readers)
+                }
+            },
             active: &|| find::last_write(transcript.as_deref()),
-            lane: &|| waiter.borrow_mut().step(wait),
+            // the stand-in takes none of the lane's lines: they stay the session's to read
+            lane: &|| {
+                if unattended {
+                    return Ok(None);
+                }
+                waiter.borrow_mut().step(wait)
+            },
             heal: &|| {
                 let at = (now(), orphan_s, Path::new("/proc"));
                 live.heal(at, &heal::clean, &release)
             },
+            unattended,
         };
         watch(&w)
     });

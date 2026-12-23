@@ -1,5 +1,5 @@
-// The ledger's rows judged alone and against the notes (479 plan D4, D5): one row an id, each a valid status with its fields, a row
-// kept outside the notes naming a file that exists, a `COVERED BY` ident of D8's form, and a split's rows (D3): `split_into` and
+// The ledger's rows judged alone and against the notes: one row an id, each a valid status with its fields, a row kept outside the
+// notes naming a file that exists, each ident in a `COVERED` row's `by` of an ident's form, and a split's rows: `split_into` and
 // `split_from` naming each other, a child's anchor standing in its passage's words, and a `split_ruling` that holds.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -87,7 +87,7 @@ pub(super) fn by_id(rows: &[Row]) -> BTreeMap<&str, &Row> {
     out
 }
 
-// The rulings file's lines by their `id` (an absent file is none, D5).
+// The rulings file's lines by their `id`; an absent file has none.
 pub(super) fn rulings(text: Option<&str>) -> BTreeMap<String, Value> {
     text.unwrap_or_default()
         .lines()
@@ -139,7 +139,7 @@ pub(super) fn ruling_fault(
     })
 }
 
-// Whether `ident` is of D8's form: upper snake case, two words or more, at most 40 characters, no word all digits.
+// Whether `ident` is of an ident's form: upper snake case, two words or more, at most 40 characters, no word all digits.
 pub(in crate::checks) fn ident_form(ident: &str) -> bool {
     let words: Vec<&str> = ident.split('_').collect();
     ident.len() <= 40

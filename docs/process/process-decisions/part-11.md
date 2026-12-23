@@ -82,3 +82,16 @@ then the change as an unreferenced commit object db1ef7eb18, back to back, JOBS=
 docs/records/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
 `progress.rs`), each a scan per landed task, not per run. Reopens if a later profile shows `retask` (now mostly its per-line
 `clone` and `t0` reads) above a tenth of the run.
+
+### A builder's plan is reviewed while it builds, not after (decided by the GM, 2026-12-23, RN-243)
+
+**Question.** The review of a builder's plan section came after the work and its checks: of 67 dispatched in the 24 h to 2026-12-23
+16:00Z, 61 came after a `make builder-checks` of the tree and 6 had one beside them, and in the 29 followed whole the builder sat in
+the wait for 75% of the span, a median of 1.0 min each (from the transcripts and the Phase lines; a session's scripts, not kept).
+**Decided** - the GM (`specs/516-lane-builder-followups-11/request.md`, "2026-12-23: the plan review beside the work"): the section
+is written and sent first and the work goes on beside its review (`scripts/container/builder/fix.md`, THE PLAN IS REVIEWED WHILE YOU
+BUILD; the closing half's file likewise). Nothing stood against it: the reviewer reads the section and never the code, so code
+written meanwhile reopens nothing; only a decision changed in the section owes that block another review. The review stays in the
+builder when validation is on again: 13% of 631 passes were BLOCKED, three quarters of those followed changing source or filing a
+task (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+**Reopens** if second reviews of a changed section cost more than the early verdicts save: 516 T28 compares both.

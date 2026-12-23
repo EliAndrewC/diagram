@@ -33,7 +33,7 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
 // GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
-pub const EVENTS: [&str; 58] = [
+pub const EVENTS: [&str; 60] = [
     "start",
     "stop",
     "batch",
@@ -126,6 +126,12 @@ pub const EVENTS: [&str; 58] = [
     "rebuild",
     // that build ended (470 T134): `pid`, `tier` as above, `seconds`, `moved` (the runner goes on as the new build), `ok`
     "rebuilt",
+    // GUARD_EDIT_OK: feature 502 T38 - two new operations, a lane step's wait on a lock said with its holder, and that wait's end
+    // a process under a runner waiting on a lock file past two minutes (502 T38, the lane's `lane_batch/src/lock_wait.rs`): `pid` (the
+    // runner's), `tier` as above, `lock`, `holder` (its pid; null where none was found), `who` (its command line), `seconds`
+    "lock-wait",
+    // that wait over (502 T38): `pid`, `tier`, `lock`, `seconds` in all
+    "lock-waited",
     // GUARD_EDIT_OK: feature 477 T146 - a new operation, one change of an open batch asked ejected by hand on the arbiter's ruling
     // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `lane_batch/src/eject_ask.rs`, `make
     // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run

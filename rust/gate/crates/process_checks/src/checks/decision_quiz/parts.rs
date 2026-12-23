@@ -1,10 +1,9 @@
-// A quiz file stored in parts within the md-size bar (483 T25): `questions.md`, a reader's `answers-<reader>.md` and `grades.md`
-// past the bar are written as `<name>.md`, `<name>-2.md` and on, each within it, and read back joined, byte for byte, so a run's
-// `run.json`, which records the questions by the blob of their whole text, reads the same whichever way they are stored.
+// A quiz file stored in parts within the md-size bar: `questions.md`, a reader's `answers-<reader>.md` and `grades.md` past the bar
+// are written as `<name>.md`, `<name>-2.md` and on, each within it, and read back joined, byte for byte. So `run.json`, which
+// records the questions by the blob of their whole text, reads the same whichever way they are stored.
 //
-// WHY: the pilot's first run (159503c5b7) stored a 22,678-byte questions.md and a 20,629-byte answers file, and `make quick`'s
-// md-size check went red on every lane batch; the quiz writes and rereads these files itself, so the tool splits them, by the bar
-// md-size holds them to, rather than a hand split the next run would not read.
+// A long set of questions or answers passes the bar, and `check md-size` would then refuse it. The tool splits these files itself,
+// since it also reads them again: a split made by hand under other names would not be read back.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};

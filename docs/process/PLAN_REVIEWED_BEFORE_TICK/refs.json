@@ -384,7 +384,6 @@
     "rust/gate/crates/plan/src/plan/tests/stub.rs",
     "rust/gate/crates/plan/src/plan/tests/tier.rs",
     "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
     "rust/gate/crates/task_tick/src/tick/briefed.rs",

@@ -18,6 +18,7 @@ GATE="$HERE/../../scripts/gates/entry-gate.sh"
 # dealt beside the rest by tests/hooks/parts.sh (`run_parts`, PARTS_MAX-capped like every split suite), each clone the case's own:
 # its page, its bypass log, its guard log and its answers' store, all removed with it.
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+export L7R_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 # the clone's sparse set (fixture): what the gate reads of a tree - the record's pages and the pop-ups' files (feature 451 T40)
 SPARSE="research/questions research/sources l7r/diagram/interactive"
 PASS=0; FAIL=0
@@ -134,8 +135,18 @@ edit "a short distance apart." "a short walk apart."
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 1 "a stale answer refuses"
 }
 
-CASES=(case_answers case_main)
-declare -A WEIGHT=([case_answers]=9 [case_main]=8)  # seconds, each alone, measured 2026-11-20 (PARTS_MAX=1, the T40 plan section)
+case_places() {  # the wait for one of the record's places (511 T04): the gate beside a stand-in tool that says what it was handed
+local d; d="$(mktemp -d "$T/places-XXXX")"
+mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$HERE/../../scripts/hooks/lib" "$d/hooks/"
+printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$L7R_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/l7r-gate.sh"
+chmod +x "$d/gates/l7r-gate.sh"
+git init -q "$d/tree"
+ok "$(cd "$d/tree" && L7R_DELTA_BASE='' "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=900" "a landing's wait ends, and is said alone"
+ok "$(cd "$d/tree" && L7R_DELTA_BASE=abc "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=" "a hand-in's wait has no end"
+}
+
+CASES=(case_answers case_main case_places)
+declare -A WEIGHT=([case_answers]=9 [case_main]=8 [case_places]=1)  # seconds, each alone, measured 2026-11-20 (PARTS_MAX=1, the T40 plan section)
 # shellcheck source=/dev/null
 source "$HERE/parts.sh"
 run_parts 2

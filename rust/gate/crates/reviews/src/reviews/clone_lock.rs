@@ -1,12 +1,10 @@
-// THE CLONE'S COMMIT LOCK (477 T211): `make file-staged` holds it for its whole run (`land`'s `file_staged`), and the tier-cycle's
-// own commits in the same tree - ledger-owed's rows (467 T42, [`super::ledger_passes`]) and the tier review's carried filings (468
-// T117, `lane`'s `review/own.rs`) - wait on it before they read HEAD and swap it. WHY: on 2026-12-08 (the coordinator's reflog,
-// 13:18:36-13:19:41) the session's filing merged in the clone itself while ledger-owed committed 27c441fab1 on that merge, and the
-// tier-cycle's filing that followed stopped at `staging`'s tip and could not go back: 033bea7298 and 27c441fab1 were left on no ref.
-// The lock is the tree's own (its git directory, so one worktree's filing never waits on another's commit), an `flock` that ends
-// with the process holding it; the holder's line is written into it, so a writer that waits past [`WAIT`] names who holds it. It is
-// let go by `flock -u` when its [`Held`] is dropped, not by the close alone (477 T228): a child another thread forked before its exec
-// holds a copy of the descriptor a moment, and the lock stayed held through it (f79d35b7cd's "held past 0 s", passing on rerun).
+// The lock on commits made in one tree. `make file-staged` holds it for its whole run, and the other commits made in the same tree -
+// `make tick`'s filing, the ledger's owed rows ([`super::ledger_passes`]) and the tier review's carried filings - wait on it before
+// they read HEAD and swap it. Without it two writers interleave, one commits on a merge the other then abandons, and their commits end
+// on no ref.
+//
+// The lock is in the tree's own git directory, so one worktree's filing never waits on another's commit. It is an `flock`, which ends
+// with the process that holds it, and the holder writes its line into the file, so that a writer that waits past [`WAIT`] can name it.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -15,7 +13,8 @@ use std::path::{Path, PathBuf};
 // The lock file's name in the tree's own git directory.
 pub const NAME: &str = "l7r-clone-commit.lock";
 
-// How long a writer waits on the lock, in seconds: a filing that merges and checks its closing runs for tens of seconds.
+// How long a writer waits on the lock, in seconds: a filing that merges, and that checks what a feature it closes still owes, runs for
+// tens of seconds.
 // PROCESS: GUESS (no ident stands yet; a knob, never a target).
 pub const WAIT: f64 = 300.0;
 
@@ -30,15 +29,15 @@ pub fn path(tree: &Path) -> Result<PathBuf, String> {
     Ok(l7r_base::layout::own_git_dir(&top).join(NAME))
 }
 
-// The tree's commit lock, held until dropped: the open lock file, let go by `flock -u` (477 T228), as the registry's turn is (`task`'s
-// `builder_tree/turn.rs`, 477 T199).
+// The tree's commit lock, held until dropped.
 #[must_use = "the lock is let go when this is dropped"]
 #[derive(Debug)]
 pub struct Held(File);
 
 impl Drop for Held {
     fn drop(&mut self) {
-        // let go by `flock -u`, not by the close alone: a child another thread forked before its exec holds a copy a moment
+        // let go by `flock -u` and not by the close alone: a child that another thread forked before its exec holds a copy of the
+        // descriptor for a moment, and the lock would stay held through it
         let _ = l7r_base::tool::flock(&self.0, "-u");
     }
 }

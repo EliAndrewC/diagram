@@ -329,3 +329,39 @@ fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
     assert!(!held(&[row("continue", 20), row("restart", 23)]));
     assert!(held(&[row("continue", 23), row("restart", 20)]));
 }
+
+// 498 T07: a task's file may wait on another feature's task, on a feature or on a standalone task; one found nowhere still holds it.
+#[test]
+fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
+    let (_dir, c) = world("outside-waits");
+    let put = |rel: &str, text: &str| {
+        let p = c.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    };
+    put("specs/900-other/spec.md", "# X\n\n**Status**: Open\n");
+    put(
+        "specs/900-other/tasks.md",
+        "- [ ] T01 open\n- [x] T02 done\n",
+    );
+    put("specs/901-shut/spec.md", "# X\n\n**Status**: Done\n");
+    let on = |word: &str| {
+        let title = format!("[touches: none] [waits-on: {word}] a task");
+        let boxes = [("T07".to_owned(), title.clone())];
+        super::waits_on(
+            &c,
+            "385-x",
+            &boxes,
+            ("T07", &title),
+            &mut super::Lands::default(),
+        )
+        .unwrap()
+    };
+    for open in ["F900.T01", "F900", "S118", "F902"] {
+        assert_eq!(on(open).as_deref(), Some(open));
+    }
+    assert_eq!(on("F900.T02, S118").as_deref(), Some("S118"));
+    for met in ["F900.T02", "F901"] {
+        assert_eq!(on(met), None, "{met}");
+    }
+}

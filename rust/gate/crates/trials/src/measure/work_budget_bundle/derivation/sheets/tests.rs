@@ -1,10 +1,10 @@
-// A building-map derivation's form (feature 449 T201): sized by the pool sheets, its px at a stated scale, its scopes per query - and a
-// hamlet derivation held to exactly its own form.
+// A building-map derivation's form - sized by the pool sheets, its px at a stated scale, its scopes for each query - and a hamlet
+// derivation held to exactly its own form.
 
 use super::super::form_problems;
 use super::{pool_sheets, reference_problems, sheet_budget, sizing, SheetBudget};
 
-// T198's caption-placer derivation, judged SOUND by the work-budget agent, with its form lines (`Sizes:`, `Scale:`, `Keeps:`).
+// A real derivation, the caption placer's, which the work-budget agent judged SOUND, with its form lines (`Sizes:`, `Scale:`, `Keeps:`).
 const T198: &str = include_str!("T198-placer.md");
 
 // A pool-sheet derivation every check passes.
@@ -54,7 +54,7 @@ fn with(from: &str, to: &str) -> Vec<String> {
 
 #[test]
 fn the_t198_placer_derivation_owes_nothing_of_its_form() {
-    // red on the hamlet-only form: its `Keeps:` line, its per-query scopes, its Indexes read as grids in ft, its px, its Totals
+    // the hamlet's form would refuse the caption placer's derivation for its scopes, its indexes, its px and its totals
     assert_eq!(problems(T198), Vec::<String>::new());
     assert_eq!(problems(POOL), Vec::<String>::new());
 }
@@ -101,7 +101,8 @@ fn the_sizes_line_switches_the_form() {
 
 #[test]
 fn a_hamlet_derivation_keeps_its_own_form() {
-    // T198's figures under households - no `Sizes:` line, or `Sizes: households` - are refused for every gap the hamlet form owes
+    // the caption placer's figures under households - no `Sizes:` line, or `Sizes: households` - are refused for every gap the hamlet
+    // form owes
     for sizes in ["", "- Sizes: households\n"] {
         let hamlet = T198.replace(
             "- Sizes: pool sheets: county-magistracy-example, hayakawa-magistracy, ochiba-magistracy, ochiba-roundtrip-test, ubame-magistracy, hoshigaoka-shrine\n",
@@ -134,11 +135,12 @@ fn a_scope_per_step_names_a_step_counted_per_item() {
         with("| per query |", "| per run |"),
         [
             "`cells per query`: its scope is one of per item, over the run, once, or per <a step another row's factor names and counts per item> - not `per run`",
-            // counted per cell, and its cells now per nothing
+            // the entries are counted per cell, and the row naming cells no longer resolves
             "`entries per cell`: its scope is one of per item, over the run, once, or per <a step another row's factor names and counts per item> - not `per cell`",
         ]
     );
-    // a step no other row counts, or a scope with no step (and the row counted per its cells after it)
+    // a step no other row counts, or a scope that names no step, is refused; so is the row of entries, which is counted per cell and so
+    // rests on it
     assert_eq!(with("| per query |", "| per strip |").len(), 2);
     assert_eq!(with("| per query |", "| per 12 |").len(), 2);
     assert_eq!(with("| per query |", "| each |").len(), 2);
@@ -257,16 +259,16 @@ fn the_totals_are_one_line_a_sheet_and_their_sum() {
         with("N = 10, 20 (30)", "N = 10"),
         ["`items`: its value gives each sheet's count, in the `Sizes:` line's order (`N = <n>, <n>, ...`, 2 of them)"]
     );
-    // what Python's arithmetic raised, raised
+    // a division by zero, and a value that is no figure, are errors and not problems of the form
     for bad in ["1 / 0 = 240", "10 x 2 x 3 x 4 = ,"] {
         assert!(form_problems(&POOL.replace("10 x 2 x 3 x 4 = 240", bad)).is_err());
     }
-    // a value that is no figure is float()'s ValueError
+    // a value of commas alone is an error: with the commas taken out, nothing is left to parse
     assert_eq!(
         super::line("at x", "1", ",", &mut Vec::new()),
         Err("ValueError: cannot parse float from empty string".to_owned())
     );
-    // a value past a float is round()'s OverflowError
+    // a value past a float's range
     assert!(super::line("at x", "1", &"9".repeat(400), &mut Vec::new()).is_err());
 }
 

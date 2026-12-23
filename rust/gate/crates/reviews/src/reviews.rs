@@ -1,19 +1,17 @@
-// The review checks' tooling (feature 449 T89, `ask:449-T89-reviews`), ported from `scripts/reviews/`: what a delta owes (`owed`,
-// `review_owed.py`), the glyph clock (`glyph`, its hour half), a dispatch's prerequisites and a review's verdict record (`prereq`,
-// `review_prereq.py`), and the feature's hourly checkpoint (`checkpoint`, `checkpoint.py`), which the step-back bundle (`l7r-gate measure
-// step-back`) reads in process since feature 449 T120 removed its door (`reviews-door`). `hm_approval._state_at` is the guard's `feature_approval_hooks::at_rev`, reused.
-// The review ledger (feature 449 T83, `ask:449-T83-scope`): `ledger`, the command lines of `ledger_lint.py` and `review_cost.py` over the
-// guard's `l7r_records::ledger`, and `ledger_passes`, `ledger_owed.py`'s port.
-// The GM-review queue (feature 449 T91, `ask:449-T82-claims`): `gm_review`, `scripts/gm_review.py`'s port behind `l7r-gate gm-review`, the one
-// writer of `gm-review.jsonl` and the GM's box, which the round arbiter and the claims tools call in process.
-// The reviewer's snapshot (feature 449 T132): `snapshot`, `scripts/reviews/review_snapshot.py`'s port behind `l7r-gate reviews snapshot`.
-// The review census and the agent sync (feature 449 T136, `ask:449-phase3-remainder`): `census`, `review_census.py`'s port behind
-// `l7r-gate reviews census`, and `agent_sync`, `agent_sync.py`'s port behind `l7r-gate reviews agent-sync`, the one writer of the modal
-// checks' agent files' generated guidelines.
-// The closing check (feature 449 T127): `closing`, the reasons of `scripts/gates/close_check.py`'s port, which `gm_review` asks in process and
-// `cohort`'s `l7r-gate close-check` serves to the push and `make tick`.
-// The command line `l7r-gate reviews <verb>` is the program's (`rust/gate/programs/reviews/src/reviews.rs`), and the wait for an agent's
-// reply the `wait_reply` crate's, both out of this one since 501 T93.
+// The review checks' tooling, a module for each part:
+//
+// - what a delta owes (`owed`), what a review's dispatch asks first and a review's verdict record (`prereq`), and the files a reviewer
+//   is given (`snapshot`);
+// - the glyph clock (`glyph`) and the feature's hourly checkpoint (`checkpoint`), whose decisions take what they read by command from
+//   `readings`, so that a test hands the answers in and starts no process;
+// - the review ledger: its command lines (`ledger`), the row every check's pass owes in it (`ledger_passes`), and what it says of each
+//   check (`census`) and of each reviewer (`calibration`);
+// - the queue of what waits for the GM's review (`gm_review`), which adds the rows of `gm-review.jsonl` and the GM's box, and why a
+//   feature may not close (`closing`);
+// - the coverage check's bundles and verdicts (`coverage`), the tier review's findings (`tier_review`), the generated part of the
+//   modal checks' agent files (`agent_sync`), and the lock on commits made in one tree (`clone_lock`).
+//
+// The command line `l7r-gate reviews <verb>` is in `rust/gate/programs/reviews/src/reviews.rs`.
 
 pub mod agent_sync;
 pub mod calibration;
@@ -49,7 +47,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// `_git`: `git -C root args...`'s stdout, stripped, or None when git refused.
+// What `git -C root args...` prints, trimmed, or None where git cannot start or refuses.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> Option<String> {
     let done = Command::new("git")
@@ -65,16 +63,15 @@ pub fn git(root: &Path, args: &[&str]) -> Option<String> {
     })
 }
 
-// `_gitdir`: the repository's absolute COMMON git directory - in a linked worktree of the clone (a builder's pool tree, the landing
-// worktree) the clone's own, since every state read through here is the clone's: the review verdicts and discharges, the pairing
-// state, the glyph clock and landing marker, the checkpoint's mark and the feature's event log, each written there by the review, the
-// hooks or the clone's session (451 T442; T275 moved the prerequisite's own readers). None outside a repository. Read from the files
-// by the layout resolver, no `git` started (491 T44): each reader asked it at every call, a fifth of the crate's tests' `git` starts.
+// The repository's absolute common git directory, or None outside a repository. In a linked worktree (a builder's pool tree, the
+// landing worktree) it is the main checkout's, on purpose: the state read through here - the review verdicts and discharges, the
+// pairing state, the glyph clock and landing marker, the checkpoint's mark, the feature's event log - is written there and nowhere
+// else. The layout resolver reads it from the files and starts no `git`, since every reader asks for it at every call.
 pub fn gitdir(root: &Path) -> Option<PathBuf> {
     l7r_base::layout::common_dir(root)
 }
 
-// The top of the work tree `path` stands in, the answer `git rev-parse --show-toplevel` gives, with no process started: the nearest
+// The top of the work tree `path` stands in, as `git rev-parse --show-toplevel` answers but with no process started: the nearest
 // directory of its real path holding a `.git`. None outside a repository, or where `path` is no directory.
 #[must_use]
 pub fn top_of(path: &Path) -> Option<PathBuf> {
@@ -84,7 +81,7 @@ pub fn top_of(path: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// `Path(text)` as pathlib reads it: `.` components and a trailing slash dropped, `.` for nothing.
+// `text` as a path with its `.` components and trailing slash dropped; `.` for an empty one.
 #[must_use]
 pub fn py_path(text: &str) -> PathBuf {
     let kept: PathBuf = Path::new(text)
@@ -98,7 +95,7 @@ pub fn py_path(text: &str) -> PathBuf {
     }
 }
 
-// `_read_json`: the file's JSON object, or an empty one where it is unreadable, not JSON or not an object.
+// The file's JSON object, or an empty one where it is unreadable, not JSON or not an object.
 #[must_use]
 pub fn read_object(path: Option<&Path>) -> Map<String, Value> {
     path.and_then(|p| std::fs::read_to_string(p).ok())
@@ -110,7 +107,7 @@ pub fn read_object(path: Option<&Path>) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// `float(value)` of a JSON value already known truthy-or-zero (`float(x or 0)`).
+// The number a JSON value holds, a number written as a string read too; `true` is 1, and anything else is 0.
 #[must_use]
 pub fn as_float(value: Option<&Value>) -> f64 {
     match value {
@@ -121,7 +118,7 @@ pub fn as_float(value: Option<&Value>) -> f64 {
     }
 }
 
-// `int(float)`: toward zero.
+// The whole seconds of an epoch time, cut toward zero.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "an epoch time fits an i64, as Python's int() of one does"
@@ -131,7 +128,7 @@ pub fn int_of(at: f64) -> i64 {
     at.trunc() as i64
 }
 
-// `time.strftime(fmt, time.localtime(at))`: the standard library reads no time zone, so `date` answers, as `passes.rs` asks it.
+// The epoch time `at` in the local time zone, as `date` prints it with `fmt`: the standard library reads no time zone.
 #[must_use]
 pub fn local_time(at: f64, fmt: &str) -> String {
     let secs = int_of(at.floor());
@@ -142,22 +139,22 @@ pub fn local_time(at: f64, fmt: &str) -> String {
         .unwrap_or_default()
 }
 
-// The epoch seconds now, as `time.time()`.
+// The epoch time now, in seconds with their fraction.
 #[must_use]
 pub fn now() -> f64 {
     l7r_base::iso::now()
 }
 
-// `json.dumps(value, indent=1) + "\n"` written to `path`, as `Path.write_text` writes it.
+// Writes `value` to `path` as JSON indented by one space, with a newline at the end.
 //
 // # Errors
 //
-// Where what it reads, writes or runs fails: the error says which and why.
+// The file cannot be written.
 pub fn write_json(path: &Path, value: &Value) -> std::io::Result<()> {
     std::fs::write(path, l7r_base::pyjson::dumps(value, Some(1), true) + "\n")
 }
 
-// An ISO time's epoch seconds as `datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp()` reads one, or None.
+// An ISO time's epoch seconds, a trailing `Z` read as UTC; None where the value is no such time.
 #[must_use]
 pub fn iso_seconds(t: Option<&Value>) -> Option<f64> {
     let text = t?.as_str()?.replace('Z', "+00:00");

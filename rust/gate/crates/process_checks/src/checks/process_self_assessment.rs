@@ -1,11 +1,11 @@
-// `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=` (feature 479 T08; spec FR-021, FR-022,
-// FR-024, FR-025, SC-014, SC-015, SC-017, SC-018; plan D19): a self-assessment checklist's form, and a filled copy's completeness.
+// `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=`: a self-assessment checklist's form, and a
+// filled copy's completeness.
 //
-// WHY: the GM wanted a self-assessment's reviewer "actually considering each of the things and then checking them off", not told to
-// consider them; a checklist is the reviewer's answer form, each item answered with one verdict and what backs it. This tool reads
-// a reply's completeness, never its judgment (FR-022): an item with no verdict, a word outside the four ("considered" among them), a
-// MET with no evidence, a NOT MET with no short, an N/A with no why fail it; a complete reply passes whatever its verdicts, a
-// NEEDS-MEASUREMENT included. An item naming no origin is listed as a pruning candidate, never failed (FR-025).
+// WHY: a self-assessment's reviewer must rule on each item, not be told to consider them; a checklist is the reviewer's answer
+// form, each item answered with one verdict and what backs it. This tool reads a reply's completeness, never its judgment: an item
+// with no verdict or two, a word outside the four ("considered" among them), a MET with no evidence, a NOT MET with no short, an N/A
+// with no why fail it; a complete reply passes whatever its verdicts, a NEEDS-MEASUREMENT included. An item naming no origin is
+// listed as a pruning candidate, never failed.
 //
 // The form (`docs/process/process-idents.md`, "The self-assessment checklist"): items `- [ ] <the item>`, each with indented `evidence:`
 // (what its MET needs) and `origin:` lines, then the open question as the last heading, `## What is wrong that no item covers?`.
@@ -18,9 +18,9 @@ use super::Outcome;
 pub mod run;
 
 pub const USAGE_LOG_TOOL: &str = "check-process-self-assessment";
-// The open question every checklist ends in (FR-024): a heading of its own, after every item.
+// The open question every checklist ends in: a heading of its own, after every item.
 pub const QUESTION: &str = "What is wrong that no item covers?";
-// The four verdicts (FR-021).
+// The four verdicts.
 const VERDICTS: [&str; 4] = ["MET", "NOT MET", "N/A", "NEEDS-MEASUREMENT"];
 // An item's field names.
 const KEYS: [&str; 5] = ["evidence", "origin", "verdict", "short", "why"];
@@ -115,8 +115,8 @@ fn read(text: &str) -> Read {
     r
 }
 
-// A blank checklist's form problems (SC-014, SC-017), each with its line (0 the file whole): an item stating no evidence, no
-// item, and the open question missing or not last.
+// A blank checklist's form problems, each with its line (0 the file whole): an item stating no evidence, no item, and the open
+// question missing or not last.
 #[must_use]
 pub fn form(text: &str) -> Vec<(usize, String)> {
     let r = read(text);
@@ -142,14 +142,14 @@ pub fn form(text: &str) -> Vec<(usize, String)> {
 }
 
 // One item's answer as read: its line, its words, and its verdict - `None` where it has none, two, or a word outside the four.
-// T09 diffs the author's and the assessor's copies by these.
+// A run's close compares the author's and the assessor's copies by these.
 pub struct Answer {
     pub line: usize,
     pub title: String,
     pub verdict: Option<&'static str>,
 }
 
-// A filled checklist's completeness (SC-015): each problem and each pruning candidate, with its line, and each item's answer.
+// A filled checklist's completeness: each problem and each pruning candidate, with its line, and each item's answer.
 pub struct Reply {
     pub problems: Vec<String>,
     pub pruning: Vec<String>,

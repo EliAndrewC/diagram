@@ -1,6 +1,6 @@
-// The judged standards' review bundles (feature 483 T14; spec US7 scenario 5, FR-027; plan D13): `--format-owed` lists each
-// new-layout ident the delta touches, `--format-bundle` writes one bundle an ident holding the standards and its files but its
-// runs, one dispatch line each, a check-wave at four or more; an old-layout ident is refused a bundle.
+// The judged standards' review bundles: `--format-owed` lists each new-layout ident the delta touches, `--format-bundle` writes one
+// bundle an ident holding the standards and its files but its runs, one dispatch line each, a check-wave at four or more; an
+// old-layout ident is refused a bundle.
 
 use std::path::Path;
 
@@ -162,8 +162,7 @@ fn a_bundle_outside_a_repository_is_refused() {
     );
 }
 
-// `--idents` with no list and no root after it, and a bundle directory or a bundle that cannot be written (lane-411's r458: the
-// three were reached by no test).
+// `--idents` with no list and no root after it, and a bundle directory or a bundle that cannot be written.
 #[test]
 fn a_bare_idents_flag_and_an_unwritable_bundle_are_refused() {
     let bare = super::super::cli(&["--format-bundle".to_owned(), "--idents".to_owned()]);
@@ -193,8 +192,8 @@ fn a_bare_idents_flag_and_an_unwritable_bundle_are_refused() {
     );
 }
 
-// RED FIRST (495 T21): the real Makefile's `process-format-bundle` given a parameter it does not take (`IDENT=` for `IDENTS=`) bundled
-// every owed ident, 30 of them; it is refused by name, the gate never run, and the two it takes pass as they did.
+// Catches the real Makefile's `process-format-bundle` given a parameter it does not take (`IDENT=` for `IDENTS=`) and bundling every
+// owed ident: it is refused by name, the gate never run, and the parameters it takes pass.
 #[test]
 fn the_make_target_refuses_a_parameter_it_does_not_take() {
     let root = repo("pf-recipe");
@@ -232,7 +231,7 @@ fn the_make_target_refuses_a_parameter_it_does_not_take() {
         out.contains("[--format-bundle][--idents][A_RULE B_RULE][--previous][v.md]"),
         "{out}"
     );
-    // 495 T22: the closing run's flag is one it takes
+    // the closing run's flag is one it takes
     let (code, out, err) = make(&["IDENTS=A_RULE", "PREVIOUS=v.md", "CHANGED=1"]);
     assert_eq!(code, Some(0), "{err}");
     assert!(out.contains("[--previous][v.md][--changed]"), "{out}");

@@ -359,7 +359,11 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let done =
         l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
     // a tasks.md too long for one file is read with its parts
+    // and its tasks that are files of their own, open and finished (498 T07)
     let open = l7r_records::features::archive::tasks_parts::full_with(&at);
+    let files = l7r_records::features::task_view::of_named(Path::new(top), rev, dir);
+    let own = [true, false].map(|o| l7r_records::features::task_view::lines(&files, o));
+    let open = l7r_records::features::tasks::joined(&open, &own.concat());
     let tasks = l7r_records::features::tasks::joined(&open, &done);
     let (spec, rows) = (show("spec.md"), show("gm-review.jsonl"));
     let status = STATUS

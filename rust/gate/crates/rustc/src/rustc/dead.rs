@@ -1,4 +1,4 @@
-// THE DEAD CHECK'S READING (moved out of `rustc.rs` at the 1,000-line bar, 497 T67): the `pub fn`s of a crate no Rust of its family calls.
+// The dead check: the `pub fn`s of a crate that nothing in Rust calls.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -11,9 +11,9 @@ use super::{crates, family, kept, re, rust_text};
 static PUB_FN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*pub(?:\([^)]*\))?\s+(?:const\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"));
 
-// Each `pub fn` of the crate nothing calls: rustc's `dead_code` sees only private items. A gate crate's function is called from the
-// other gate crates too, so the calls are counted over its family's sources (`family`) and the families built on it
-// ([`counted_dirs`]), the names read from its own.
+// Each `pub fn` of the crate that nothing calls, which rustc's `dead_code` does not report, since it sees only private items. The
+// names are read from the crate's own sources, and their uses counted over its family's and those of the families built on it
+// ([`counted_dirs`]), since another crate may be the only caller. A name found once is its definition alone.
 pub(super) fn dead_public(root: &Path, manifest: &Path) -> Vec<String> {
     let own = rust_text(&manifest.parent().unwrap_or(Path::new(".")).join("src"));
     let counts: Vec<_> = counted_dirs(root, manifest, &crates(root, &[]))
@@ -37,13 +37,13 @@ pub(super) fn dead_public(root: &Path, manifest: &Path) -> Vec<String> {
         .collect()
 }
 
-// The directories a crate's `pub fn` uses are counted over: its own family and the family of every crate of `all` built on it, directly
-// or through another (494 T55). Before it, the family alone: `rust/guard/shared`'s `lane_log::ref_name`, called at 6 places in the gate's
-// `land` and `task` crates and nowhere in the guard's, was read as dead, batch lane-603's gate red until a test of its own named it.
+// The directories a crate's `pub fn` uses are counted over: its own family, and the family of every crate of `all` built on it,
+// directly or through another. With the family alone, a function of `rust/guard/shared` that only the gate's crates call would be
+// read as dead.
 //
-// Each manifest is read once a call and the crates built on it found by walking the path dependencies backward; `kept::depended` asked
-// of every crate read each manifest again for each: a whole-tree fresh dead run took 80.3 s (69.0 s user) over 59 crates that way, 50.7 s
-// (20.1 s user) over 68 this way, on a loaded machine (`time l7r-gate.sh rust dead`, 2026-12-21).
+// Each manifest is read once a call, and the crates built on it are found by walking the path dependencies backward. Asking
+// `kept::depended` of every crate reads each manifest again for each, which costs a run over the whole tree more than twice the
+// processor time.
 pub(super) fn counted_dirs(root: &Path, manifest: &Path, all: &[PathBuf]) -> Vec<PathBuf> {
     let texts: Vec<String> = all
         .iter()
@@ -75,14 +75,12 @@ pub(super) fn counted_dirs(root: &Path, manifest: &Path, all: &[PathBuf]) -> Vec
     dirs
 }
 
-// Each word of a family's sources and how often it appears. One pass over the text's words, counted once: a Unicode `\b` search per
-// name took hours on the guard crate's thousands of names, where the Python's took seconds. A word is a maximal run of `\w`, as
-// Python's `\b` bounds one.
+// Each word of a family's sources and how often it appears, a word being a run of letters, digits and `_`. The text is read through
+// once for all its words: a search for each name took hours on a crate of thousands of names.
 //
-// COUNTED ONCE A RUN (feature 449 T160): the dead check's key is its whole family (T100), so any gate edit re-ran it on all 27 of the
-// gate's crates, and each counted the family's 6.5 MB again - 5.1-5.8 s of `make static` after a one-crate edit (observed 2026-11-17).
-// The counts are kept for the process by the family and a hash of its text, so the 26 crates after the first read the text and find
-// them, and a text that moved (a test's fixture between its steps) is counted afresh.
+// The counts are kept for the process, by the family and a hash of its text. Any edit in a family makes the check run on all its
+// crates, and counting its several megabytes again for each took seconds. A text that moved, as a test's fixture does between
+// its steps, is counted afresh.
 pub(super) fn family_words(dir: &Path) -> std::sync::Arc<BTreeMap<String, usize>> {
     use std::hash::{Hash as _, Hasher as _};
     type Counted = BTreeMap<(PathBuf, u64), std::sync::Arc<BTreeMap<String, usize>>>;

@@ -1,6 +1,6 @@
-// The farmhouse's turn (feature 444 T30): the village's common bearing near south, the turn of the lane the house stands on - read
-// from the field margin the lanes are laid along, since no lane stands while the houses are seated - and its own by-eye spread, the
-// two held inside the spread's limit by a soft curve; and the box a part turned by it clears.
+// The farmhouse's turn: the village's common bearing near south, the turn of the lane the house stands on, and the house's own
+// by-eye spread. The lane's turn and the spread are together held inside a limit by a soft curve. The lane's turn is read from the
+// field margin the lanes are laid along, since no lane stands while the houses are seated. Here too is the box round a turned part.
 //
 // Research:
 //     farmhouse bearing - research/questions/0029-farmhouses-minka.drawing.html: common bearing plus the lane's turn plus a by-eye spread, held under 30 degrees by a soft limit; no quarter-turned house
@@ -22,8 +22,8 @@ pub const SPREAD_DEG: f64 = 30.0;
 //     by-eye turn off the lane - research/questions/0029-farmhouses-minka.drawing.html: triangular, +-12 degrees
 pub const JITTER_DEG: f64 = 12.0;
 
-// The margin a house reads as its lane (feet either side of its nearest margin point), the full turn's reach and the reach the
-// pull fades out at, and the margin's sample step.
+// How a house reads the field margin as its lane (feet): the length read either side of its nearest margin point, the distance within
+// which it takes the margin's full turn, the distance at which that pull has faded to none, and the margin's sample step.
 //
 // Research:
 //     lane bend a house reads - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); 48 px of the margin either side, read as the lane's bend
@@ -32,7 +32,7 @@ pub const JITTER_DEG: f64 = 12.0;
 //     its search steps and tolerances - NONE: a sampling of the margin, deciding nothing about the place - 8 ft
 pub const FOLLOW: (f64, f64, f64, f64) = (48.0, 96.0, 240.0, 8.0);
 
-// The cell a house's draws are keyed on (feet): a seat moved a foot or two keeps the turn it was moved for.
+// The cell a house's draws are keyed on (feet), so that a seat moved a foot or two mostly keeps the turn it was moved for.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: a map drawing convention - 4 ft
@@ -54,8 +54,8 @@ pub fn soft_limit(d: f64, limit: f64) -> f64 {
     limit * (d / limit).tanh()
 }
 
-// The field margin's bend, read where a house stands: the margin sampled every few feet once, filed in a grid of cells, and a
-// query the chord across the span either side of its nearest sample, its pull full near the margin and fading past it.
+// The field margin's bend, read where a house stands. The margin is sampled every few feet once and the samples filed in a grid. A
+// query takes the chord across the span either side of the nearest sample; its pull is full near the margin and fades farther off.
 pub struct Margin {
     samples: Vec<Pt>,
     cells: std::collections::HashMap<(i64, i64), Vec<usize>>,
@@ -109,7 +109,7 @@ impl Margin {
         }
     }
 
-    // The nearest sample within the pull's reach: the cells round the point, the search widened while it finds none.
+    // The nearest sample within the pull's reach. The search starts with the cells round the point and widens while it finds none.
     #[expect(
         clippy::cast_possible_truncation,
         reason = "cell indices of a few hundred"
@@ -146,8 +146,8 @@ impl Margin {
         None
     }
 
-    // The turn the margin gives a house at `p` (degrees): its chord's bend against the axis, folded square, full within the full
-    // reach and fading to none at the pull's reach.
+    // The turn the margin gives a house at `p` (degrees): its chord's bend against the axis, folded square, full within the full-turn
+    // distance and fading to none at the pull's reach.
     #[must_use]
     #[expect(
         clippy::many_single_char_names,
@@ -175,7 +175,8 @@ impl Margin {
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 11 (jitter salts (triangular spread)); 14 (jitter salts (triangular spread))
 #[must_use]
 pub fn house_rot(p: Pt, common: f64, lane: f64) -> f64 {
-    // keyed as Python's `round` keys it, a half to the even cell: a seat on the grid's own points lands on halves
+    // A half rounds to the even cell, as in Python's `round`, by which these draws were first keyed. A seat on the seating grid's own
+    // points lands on halves, and rounded otherwise it would draw another turn.
     let (kx, ky) = (
         (p.0 / KEY_CELL).round_ties_even() * KEY_CELL,
         (p.1 / KEY_CELL).round_ties_even() * KEY_CELL,
@@ -184,7 +185,7 @@ pub fn house_rot(p: Pt, common: f64, lane: f64) -> f64 {
     common + soft_limit(lane + spread, SPREAD_DEG)
 }
 
-// The axis-aligned box of `r` as drawn, turned by `rot` degrees about its own center.
+// The axis-aligned box round `r` turned by `rot` degrees about its own center.
 #[must_use]
 pub fn turned_box(r: Rect, rot: f64) -> Rect {
     let th = rot.to_radians();

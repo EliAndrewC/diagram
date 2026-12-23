@@ -24,6 +24,8 @@ covers: SLOW_X
 covers: UNMOVED_S
 covers: MEDIAN_N
 covers: MEDIAN_MIN
+covers: DOWN_S
+covers: HANDOVER_S
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -71,3 +73,11 @@ bounds, said once and then again each `AGAIN_S` the stall stands - the `orphan` 
 line's own (the 2026-12-16 red tier stood about two hours, 11:00Z to 13:00Z, unsaid); `MEMORY_S` = 600 s (a GUESS) is how recent a
 handout's memory refusal must be to be named beside `queued-unmoved`. Their wakes are judged by condition with the rest: a low
 share for one says its bound is too short, or it fires on a stall the session cannot act on.
+
+`DOWN_S` = 600 s (CONVENTION, 502 T36's task line: "down over 10 min") and `HANDOVER_S` = 30 s (a GUESS): the watchdog itself was down
+from 2026-12-21T13:35Z to 12-22T18:25Z with the lane running, and nothing said so. Past `DOWN_S` with a runner of the lane alive the
+stall watchdog says it is down, then hourly, and starts a stand-in, whose findings are owed lines. It is down by design in the turn after
+a wake: 16 of 725 such gaps ran past ten minutes (2026-12-13 to 12-22, method: `l7r-lane/watchdog.jsonl`, each `wake` to the next
+`start`), so a long turn is said about twice a day at most; many more than that says the bound is too short. `HANDOVER_S` is how long
+a session's own watchdog waits for the stand-in's lock: several of the stand-in's 5 s polls and one of its checks. Starts refused
+over a stand-in still holding it say it is too short.

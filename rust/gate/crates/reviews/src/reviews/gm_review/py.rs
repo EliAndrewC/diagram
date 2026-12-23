@@ -1,7 +1,7 @@
-// What `scripts/gm_review.py` took from Python itself, read as Python reads it (feature 449 T91, `ask:449-T82-claims`): a row's
-// `in` and `.get`, a value's truth and `str()`, `int()` on a row number, a slice by code points, `textwrap.wrap` with its hyphen
-// rule, `shutil.get_terminal_size`'s columns, and the message a broken file's bytes raise. Each answers as the Python did, so the
-// port's output and its refusals are the same bytes (FR-002).
+// Python's rules for reading a row and laying out text, which the review queue keeps: a row's `in` and `.get`, a value's truth and
+// `str()`, `int()` on a row number, a slice by code points, `textwrap.wrap` with its hyphen rule, the terminal's columns, and the
+// messages a broken row or file raises. The listing's tests and the refusals' wording rest on these rules, so each function answers
+// as its Python counterpart does.
 
 use std::fmt;
 use std::io::IsTerminal;
@@ -13,7 +13,8 @@ use fancy_regex::Regex;
 use l7r_base::py_text::{is_space, repr, strip};
 use serde_json::Value;
 
-// How the Python left `main`: a `ValueError` it caught (`gm-review: refused - ...`), a `SystemExit` with its text, or an uncaught raise.
+// How a command that fails ends, always with exit 1: a refusal (`gm-review: refused - ...`), a bare message, or a fault in the data
+// or the disk, shown after a `Traceback` line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Raised {
     Refused(String),
@@ -31,7 +32,7 @@ impl fmt::Display for Raised {
 
 pub type R<T> = Result<T, Raised>;
 
-// `key in r`: a dict's key, a list's element, a string's substring; any other value raised `TypeError`.
+// Whether `key` is in `r`: an object's key, a list's element, a string's substring. Any other value is a fault.
 pub(super) fn has(r: &Value, key: &str) -> R<bool> {
     match r {
         Value::Object(m) => Ok(m.contains_key(key)),
@@ -44,7 +45,7 @@ pub(super) fn has(r: &Value, key: &str) -> R<bool> {
     }
 }
 
-// `r.get(key)`: only a dict has one; any other row raised `AttributeError`.
+// A row's `key`. Only an object has one; any other row is a fault.
 pub(super) fn get<'a>(r: &'a Value, key: &str) -> R<Option<&'a Value>> {
     match r {
         Value::Object(m) => Ok(m.get(key)),
@@ -55,18 +56,18 @@ pub(super) fn get<'a>(r: &'a Value, key: &str) -> R<Option<&'a Value>> {
     }
 }
 
-// `str(r.get(key, ""))`.
+// A row's `key` as text, empty where it is missing.
 pub(super) fn text(r: &Value, key: &str) -> R<String> {
     Ok(get(r, key)?.map_or_else(String::new, py_str))
 }
 
-// `str(value)`.
+// A value as Python's `str()` writes it.
 #[must_use]
 pub(super) fn py_str(v: &Value) -> String {
     l7r_base::pyjson::py_str(v)
 }
 
-// The type name Python's message gives.
+// The type name a Python message gives.
 pub(super) fn type_name(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",
@@ -79,7 +80,7 @@ pub(super) fn type_name(v: &Value) -> &'static str {
     }
 }
 
-// A value's truth: `None`, `False`, zero and an empty string, list or dict are false; a missing key reads as false.
+// A value's truth: null, `false`, zero and an empty string, list or object are false, and so is a missing key.
 #[must_use]
 pub(super) fn truthy(v: Option<&Value>) -> bool {
     match v {
@@ -92,7 +93,8 @@ pub(super) fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-// `int(s)` in base 10: Python's whitespace around it, a sign, single underscores between digits; its `ValueError` otherwise.
+// A row number in base 10 as `int()` reads it: whitespace around it, a sign and single underscores between digits are allowed.
+// Anything else is refused.
 pub(super) fn py_int(s: &str) -> R<i128> {
     let bad = || {
         Raised::Refused(format!(
@@ -118,7 +120,7 @@ pub(super) fn py_int(s: &str) -> R<i128> {
     Ok(if neg { -n } else { n })
 }
 
-// `s[:n]` by code points, a negative `n` counting from the end.
+// The first `n` code points of `s`, a negative `n` counting from the end.
 #[must_use]
 pub(super) fn head(s: &str, n: i128) -> String {
     let len = i128::try_from(s.chars().count()).unwrap_or(i128::MAX);
@@ -126,20 +128,19 @@ pub(super) fn head(s: &str, n: i128) -> String {
     s.chars().take(usize::try_from(take).unwrap_or(0)).collect()
 }
 
-// `s.rstrip()`.
+// `s` without the whitespace at its end, whitespace being what Python calls so.
 #[must_use]
 pub(super) fn rstrip(s: &str) -> &str {
     s.trim_end_matches(is_space)
 }
 
-// The length Python's `len` gives a string: code points.
+// A string's length in code points.
 #[must_use]
 pub(super) fn len(s: &str) -> usize {
     s.chars().count()
 }
 
-// A file read as `Path.read_text(encoding="utf-8")` reads it: its bytes decoded (bad bytes raise `UnicodeDecodeError`, a
-// `ValueError` the command caught), `\r\n` and `\r` read as `\n`.
+// A file as text: bytes that are not UTF-8 are refused, and `\r\n` and `\r` are read as `\n`.
 pub(super) fn read_text(path: &Path) -> R<String> {
     let bytes = std::fs::read(path)
         .map_err(|e| Raised::Trace(format!("OSError: {e}: {}", path.display())))?;
@@ -148,7 +149,7 @@ pub(super) fn read_text(path: &Path) -> R<String> {
     Ok(crate::record::repo::universal(&t))
 }
 
-// `UnicodeDecodeError`'s text for the first bad bytes of `bytes`.
+// The message for the first bad bytes of `bytes`, in the words of Python's `UnicodeDecodeError`.
 #[must_use]
 pub(super) fn decode_error(bytes: &[u8], e: &std::str::Utf8Error) -> String {
     let at = e.valid_up_to();
@@ -168,13 +169,13 @@ pub(super) fn decode_error(bytes: &[u8], e: &std::str::Utf8Error) -> String {
     }
 }
 
-// A write that raised: the command's uncaught `OSError`.
+// A write's outcome, a failed one shown as a fault with its path.
 pub(super) fn wrote(path: &Path, done: std::io::Result<()>) -> R<()> {
     done.map_err(|e| Raised::Trace(format!("OSError: {e}: {}", path.display())))
 }
 
-// `shutil.get_terminal_size((fallback, 24)).columns`: `COLUMNS` when it is a positive number, else the width of the terminal stdout
-// is, else `fallback`. `probe` is asked only when stdout is a terminal.
+// The width to lay text out in: `COLUMNS` when it is a positive number, else the width of the terminal stdout is, else `fallback`.
+// `probe` is asked only when stdout is a terminal.
 pub(super) fn columns_of(
     env: Option<&str>,
     tty: bool,
@@ -191,7 +192,7 @@ pub(super) fn columns_of(
         .unwrap_or(fallback)
 }
 
-// The columns of this process's stdout: `stty size` asked of the terminal stdout is (`os.get_terminal_size(stdout)`).
+// The columns of this process's stdout, asked of the terminal it is.
 #[must_use]
 pub(super) fn stdout_columns() -> Option<usize> {
     stty_columns(std::fs::File::open("/proc/self/fd/1").ok()?)
@@ -225,8 +226,8 @@ pub(super) fn columns(fallback: usize) -> usize {
     )
 }
 
-// `textwrap.TextWrapper.wordsep_re` (Python 3.14), `break_on_hyphens`: whitespace, an em-dash between words, or a word whose
-// hyphen between letters ends a chunk. The text it splits holds no whitespace but spaces (`_munge_whitespace`).
+// Where `textwrap` may break a line (its `wordsep_re`, with `break_on_hyphens`): whitespace, an em-dash between words, or a word
+// whose hyphen between letters ends a chunk. [`munge`] has left the text no whitespace but spaces.
 static WORDSEP: LazyLock<Regex> = LazyLock::new(|| {
     let (ws, nws, wp, lt) = (
         r"[\t\n\x0b\x0c\r ]",
@@ -240,7 +241,7 @@ static WORDSEP: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|_| unreachable!("a fixed pattern"))
 });
 
-// `text.expandtabs(8)`, then every one of `textwrap`'s six whitespace characters a space.
+// Tabs expanded to every eighth column, then each of `textwrap`'s other whitespace characters made a space.
 fn munge(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut col = 0usize;
@@ -268,8 +269,8 @@ fn munge(text: &str) -> String {
     out
 }
 
-// `textwrap.wrap(text, width, initial_indent=, subsequent_indent=)` with every other option at its default. Its `ValueError` on a width
-// under one is not kept: every width here is one or more (`columns_of` answers a positive number, the listing at least 80).
+// `textwrap.wrap(text, width, initial_indent=, subsequent_indent=)` with every other option at its default. It has no error for a
+// width under one, since no caller gives such a width: `columns_of` answers a positive number and the listing takes at least 80.
 pub(super) fn wrap(text: &str, width: i128, initial: &str, subsequent: &str) -> Vec<String> {
     let text = munge(text);
     let mut chunks: Vec<String> = Vec::new();
@@ -289,7 +290,7 @@ fn wide(n: usize) -> i128 {
     i128::try_from(n).unwrap_or(i128::MAX)
 }
 
-// `_wrap_chunks`, with `max_lines` unset.
+// `textwrap`'s filling of lines, with no limit on their number.
 fn wrap_chunks(
     mut chunks: Vec<String>,
     width: i128,
@@ -330,8 +331,9 @@ fn wrap_chunks(
     lines
 }
 
-// `_handle_long_word`: a chunk longer than a line broken where it fits, after a hyphen where one falls inside. Its last branch (an
-// empty line taking the whole chunk) needs no space left with nothing on the line, which `room < 1` turning into one space rules out.
+// A chunk longer than a line, broken where it fits, after a hyphen where one falls inside. `textwrap` has one more branch, an empty
+// line that takes the whole chunk. It is left out because it cannot be reached: a room under one counts as one space, so an empty
+// line always has room.
 fn long_word(chunks: &mut Vec<String>, cur: &mut Vec<String>, cur_len: i128, room: i128) {
     let space_left = if room < 1 { 1 } else { room - cur_len };
     if space_left > 0 {

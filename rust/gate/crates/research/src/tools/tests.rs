@@ -1,4 +1,4 @@
-// The commands' shared shape (feature 449 T148).
+// The commands' shared shape.
 
 use super::{program_id, py_str, reply, said, tree_of, usage};
 use crate::Error;

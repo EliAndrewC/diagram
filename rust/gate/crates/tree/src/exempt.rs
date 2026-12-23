@@ -1,6 +1,7 @@
-// The engine code the Rust port replaces, exempt from the coverage floor (feature 449 T72, from `l7r/diagram/ci/coverage_exempt.py`; feature 448, the GM 2026-11-02). The record is `docs/settings/coverage-exempt.json`; a file not
-// in it owes 100%. An entry names the stages whose old code it is, and is stale once its file is gone or every one of those stages is accepted in Rust. An entry naming no stages is refused: the round arbiter's
-// `ask:449-T72-coverage-exempt` dropped the import-graph check that alone gave one a meaning, the engine it served being deleted.
+// The engine code that the Rust port replaces, exempt from the coverage floor. The record is `docs/settings/coverage-exempt.json`; a
+// file not in it owes 100%. An entry names the stages whose old code it is, and is stale once its file is gone or every one of those
+// stages is accepted in Rust. An entry naming no stages is refused, since it would otherwise read as one whose every stage is
+// accepted.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -142,8 +143,7 @@ pub fn paths(root: &Path) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-// `l7r-gate coverage-exempt omit | exempt | stale | list [--prune]` (`report [DATA]`, each entry's unrun lines from coverage.py, left
-// with `codeid.py`, its one reader of them, feature 449 T247: no target or script asked it, and the record holds no entry).
+// `l7r-gate coverage-exempt omit | exempt | stale | list [--prune]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let plain = |text: String| (text, 0);

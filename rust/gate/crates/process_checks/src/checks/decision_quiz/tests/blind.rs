@@ -1,5 +1,5 @@
-// The writer's blindness held at intake (483 T58, found by 483 T57): a set is refused whose writer's transcript shows a tool input
-// naming the decision's directory or a `nested_memory` attachment of a file under it, the harness having put its card in view.
+// The writer's blindness held at intake: a set is refused whose writer's transcript shows a tool input naming the decision's
+// directory or a `nested_memory` attachment of a file under it, the harness having put its CLAUDE.md in view.
 
 use std::path::Path;
 
@@ -104,7 +104,7 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
         );
         assert!(!taken(&root) && out.join("writer/questions.md").exists());
     }
-    // another ident's directory, a longer name, and the docs index attached are no sight of this one's card
+    // another ident's directory, a longer name, and the docs index attached are no sight of this one's directory
     writer_transcript(
         &out,
         "dirty",
@@ -139,7 +139,8 @@ fn the_writer_is_the_agent_named_else_the_newest_of_its_type_naming_the_bundle_a
     };
     step(&bare(&none, None)).unwrap();
     put(&out, "writer/questions.md", QUESTIONS);
-    // none of its type names this bundle: a general-purpose writer, or a writer of another bundle, is no writer of this one
+    // no transcript of the writer's type names this bundle: a general-purpose agent, or a writer of another bundle, is no writer of
+    // this one
     writer_transcript(&none, "other", "general-purpose", &[]);
     let refused = step(&bare(&none, None)).unwrap_err();
     assert!(

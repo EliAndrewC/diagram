@@ -24,7 +24,7 @@ mod plan;
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{archive, tasks};
+use l7r_records::features::{archive, lookup, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};
@@ -169,6 +169,9 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
         p == format!("{dir}tasks-done.md") || p.starts_with(&format!("{dir}archive/tasks-done/"))
     };
     let read = |p: &str| std::fs::read_to_string(tree.join(p)).ok();
+    if let Some(file) = own_file(paths, &dir, id) {
+        return file_reopened(tree, k, &dir, file);
+    }
     let opened = paths.iter().filter(|p| open_file(p)).find_map(|p| {
         let text = show(tree, &format!("{k}^1"), p)?;
         let (s, end) = block(&text, id, true)?;
@@ -200,6 +203,33 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
     text.insert_str(place(&text, id), &open);
     write(&to, &text)?;
     Ok(true)
+}
+
+// The name of `id`'s own file among `paths`, those a tick changed in the feature directory `dir`: one it moved to `tasks/closed/`
+// (498 T07).
+fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
+    let closed = format!("{dir}tasks/closed/");
+    paths.iter().find_map(|p| {
+        let name = p.strip_prefix(&closed)?;
+        let (_, own) = lookup::task_file(name)?;
+        (tasks::id_key(own) == tasks::id_key(id)).then_some(name)
+    })
+}
+
+// The task file `name` of `dir` put back among the open ones as the tick `k`'s parent held it: false, nothing written, where that
+// commit or the tree lacks it.
+fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, String> {
+    let (open, closed) = (
+        format!("{dir}tasks/{name}"),
+        format!("{dir}tasks/closed/{name}"),
+    );
+    let Some(text) = show(tree, &format!("{k}^1"), &open).filter(|_| tree.join(&closed).is_file())
+    else {
+        return Ok(false);
+    };
+    put(tree, &open, &text)?;
+    std::fs::remove_file(tree.join(&closed)).map_err(|e| format!("{closed}: {e}"))?;
+    must(tree, &["add", "-A", "--", &open, &closed]).map(|_| true)
 }
 
 // Whether `row` is a fix's row the tick wrote for one of `mine` (spec directory, id), so a tick of several tasks reopens only the
