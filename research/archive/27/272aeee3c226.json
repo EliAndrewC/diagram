@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-22T20:56:50+00:00",
+ "captured": "2026-12-23T14:19:15+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2592411/1/13",
  "first": "27/272aeee3c226/20261222T205646Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-25-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html",
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "27/272aeee3c226/20261222T205646Z",
+ "path": "27/272aeee3c226/20261223T141908Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
