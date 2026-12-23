@@ -38,3 +38,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T18 [kind: local/tooling] a builder the lane starts headless inherits L7R_GATE_STALE_OK=1 (seen in 502 T86's own process environment, 2026-12-23), so its checks go red on code it never touched: flow::tests::last_check's two cases in rust/gate/crates/lane failed in 9 of the 12 newest kept lane reds of l7r-events/rust-failed, each run holding that variable, and tests/hooks/test-l7r-gate.5.sh gave 26 FAIL with it and 0 without; a tree's own l7r-gate also runs stale in that builder's makes. Take it out of the environment a builder is started with (lane_runner's UNBUILT, or the make that starts it), and have last_check and the suite clear it
       research: rendering
+- [ ] T39 [bugfix] [kind: local/tooling] a check bundle's text of an archive.org book drops passages of it, so a true quotation reads NOT-ON-PAGE (found at the landing of 506's queue B, 2026-12-23): find what the extraction leaves out, and test it on one such book
+      research: rendering
