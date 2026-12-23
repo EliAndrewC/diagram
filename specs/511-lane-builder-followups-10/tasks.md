@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T71 [bugfix] [kind: local/tooling] a kill that reaches the container's keep-alive by name or pid is refused too: process 1 is tini running sleep infinity (its child, pid 2 on 2026-12-23), so pkill sleep, killall sleep, pkill -f infinity or a kill of that pid stops the container as 511 T37's pkill -P 1 did; read the child of process 1 from /proc as rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs reads the lane's runner, under CONTAINER_KILL_REFUSED
       research: rendering
+- [ ] T94 [kind: local/tooling] The loose files at the build cache's root go at 12 h by make cache-clean but at 3 days in the day's sweep, though DISK_SWEPT_BY_AGE.scratch_by_age (CLAUDE.md, why.md) says 12 h: sweep.rs's plan passes its 3-day cutoff (c.age) through beside to cargo::loose (rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs); make the code or the decision right
+      research: rendering
