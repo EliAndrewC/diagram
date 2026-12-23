@@ -112,11 +112,11 @@ N/A: no generator change.
 2. **The constraints.** D5, D7; FR-006, FR-009.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** Once this feature's three queues and feature 507's queue C have landed; skipped, and ticked with that said, where the queues' handoffs leave nothing under `WAITS ON:`.
+5. **The order.** Once queues A and B have landed, whatever queue C does, and once each file that a `WAITS ON:` line of their handoffs names has landed; a file that will not land holds nothing: its part is searched and answered here (FR-009). Nothing waiting is said and ticked.
 6. **The exits.** Green: the waiting parts landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** Every `WAITS ON:` line of the three handoffs is written in by file, or searched and answered here because the other question is silent on it; `make record-owed` names no unit of the changed questions.
+9. **Done, measured.** Every `WAITS ON:` line that bears on #50 is written in by file, or searched and answered here because the other question is silent on it or will not land; `make record-owed` names no unit of the changed questions.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** n/a: not a fix; the task joins the answers of two features.
@@ -137,7 +137,7 @@ N/A: no generator change.
 6. **The exits.** Green: the reply posted on #50. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #50: every part and figure with a fragment file, a verdict and what is still open; the periods, lenders and borrowers found and empty; Goldsmith's four figures.
+9. **Done, measured.** SC-001 for #50: every part and figure with a fragment file, a verdict and what is still open; the periods, lenders and borrowers found and empty; Goldsmith's four figures, and which of his own sources were identified, read or not found.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** n/a: not a fix; the task answers the issue.
@@ -151,17 +151,17 @@ N/A: no generator change.
 ### T06 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
-2. **The constraints.** D4, D5, D7; FR-001, FR-002, FR-006 to FR-011.
+2. **The constraints.** D5, D7; FR-006, FR-009.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** After queue C and T04, whatever the others do.
-6. **The exits.** Green: the reply posted on #51. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+5. **The order.** Once queue C has landed, whatever queues A and B do, and once each file that a `WAITS ON:` line of its handoff names has landed; a file that will not land holds nothing: its part is searched and answered here (FR-009). Nothing waiting is said and ticked.
+6. **The exits.** Green: the waiting parts landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #51: every part and figure with a fragment file, a verdict and what is still open; a verdict for each garment and each job named; the periods and conditions found and empty.
+9. **Done, measured.** Every `WAITS ON:` line that bears on #51 is written in by file, or searched and answered here because the other question is silent on it or will not land; `make record-owed` names no unit of the changed questions.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task answers the issue.
+12. **Before any fix.** n/a: not a fix; the task joins the answers of two features.
 
 **Found and left?** none
 
@@ -172,10 +172,31 @@ N/A: no generator change.
 ### T07 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
+2. **The constraints.** D4, D5, D7; FR-001, FR-002, FR-006 to FR-011.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue C and T06, whatever the others do.
+6. **The exits.** Green: the reply posted on #51. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #51: every part and figure with a fragment file, a verdict and what is still open; a verdict for each garment and each job named; the periods, conditions and grades found and empty.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
 2. **The constraints.** D1, D7; FR-005.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** After all three queues and T04 have landed, with the correction tasks their handoffs asked for filed.
+5. **The order.** After all three queues, T04 and T06 have landed, with the correction tasks their handoffs asked for filed.
 6. **The exits.** Green: `implementation-check.md` landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.

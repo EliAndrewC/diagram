@@ -68,8 +68,9 @@ its own list, with the questions written since, as held (it gives a figure the i
 named by file in the question it bears on.
 
 Feature 507's queue C writes what a loan cost (diagram#38 Q4) and what small trades charged (#38 Q3). Where it has landed when a queue here
-writes, the question is named by file; where it has not, the part goes under `WAITS ON:`, and T04 writes it in, or searches and answers here
-what 507's question is silent on. T04 also takes what queue A left for queue B's keys, if A ran before B landed.
+writes, the question is named by file; where it has not, the part goes under `WAITS ON:`. T04 (#50, after queues A and B) and T06 (#51, after queue C) each write in
+their own issue's parts, waiting only for the files those lines name; what such a file is silent on, or one that will not land, is searched
+and answered here (FR-009). T04 also takes what queue A left for queue B's keys, if A ran before B landed. Neither waits on the other's.
 
 ## D6 - The queues
 
@@ -85,11 +86,11 @@ what 507's question is silent on. T04 also takes what queue A left for queue B's
 
 ## D7 - The implementation check, the replies and the canon
 
-- Each write session puts its lines for `implementation-check.md` in its handoff; T07 joins them into the one file, since three trees
+- Each write session puts its lines for `implementation-check.md` in its handoff; T08 joins them into the one file, since three trees
   would each create it, and runs `make impl-check F=514` (FR-005).
-- One reply an issue (FR-002): #50 after A, B and T04, #51 after C and T04, from the handoffs and the landed questions: each part and
+- One reply an issue (FR-002): #50 after A, B and T04, #51 after C and T06, from the handoffs and the landed questions: each part and
   figure with its fragment file, verdict and what is still open, a search still owed among it, and what was found empty.
-- The reply on #50 says which rates are #38 Q4's, by file, what became of each of Goldsmith's four figures, and that the book itself was
-  not read (FR-012). The reply on #51 says that its charges are the history's own money beside the laborer's day, for gm-assistant to convert.
+- The reply on #50 says which rates are #38 Q4's, by file, what became of each of Goldsmith's four figures, which of his own
+  sources were identified, read or not found, and that the book itself was not read (FR-012). The reply on #51 says that its charges are the history's own money beside the laborer's day, for gm-assistant to convert.
 - The canon is quoted in the replies alone. A contradiction of it goes in the reply and to the GM through `escalation-check`; nothing edits
   the canon.

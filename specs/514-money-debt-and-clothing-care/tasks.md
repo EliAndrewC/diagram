@@ -22,17 +22,21 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T04 [kind: docs/map] What waited on feature 507's questions on borrowing and on small trades (diagram#38 Q4, Q3), or on a key queue B or another tree was defining: each `WAITS ON:` line of the three handoffs written in by file, or searched and answered here where that question is silent; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+- [ ] T04 [kind: docs/map] What of diagram#50 waited, after T01 and T02: each `WAITS ON:` line of queue A's and B's handoffs (feature 507's question on borrowing, diagram#38 Q4; a key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoffs is left open; `make record-owed` names no unit of the changed questions
-- [ ] T05 [kind: docs/map] The reply on diagram#50, after T01, T02 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, lenders and borrowers found and empty, and what is still open, Goldsmith's four figures, the canon beside (D2, D3, D5, D7; FR-001, FR-002, FR-006 to FR-012)
+      verify: no `WAITS ON:` line of the two handoffs is left open; `make record-owed` names no unit of the changed questions
+- [ ] T05 [kind: docs/map] The reply on diagram#50, after T01, T02 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, lenders and borrowers found and empty, and what is still open, Goldsmith's four figures and which of his own sources were identified, read or not found, the canon beside (D2, D3, D5, D7; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: the reply is on diagram#50
-- [ ] T06 [kind: docs/map] The reply on diagram#51, after T03 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, garments, jobs and conditions found and empty, and what is still open, the canon beside (D4, D5, D7; FR-001, FR-002, FR-006 to FR-011)
+- [ ] T06 [kind: docs/map] What of diagram#51 waited, after T03: each `WAITS ON:` line of queue C's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
+      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
+- [ ] T07 [kind: docs/map] The reply on diagram#51, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, garments, jobs, conditions and grades found and empty, and what is still open, the canon beside (D4, D5, D7; FR-001, FR-002, FR-006 to FR-011)
       research: rendering
       verify: the reply is on diagram#51
-- [ ] T07 [kind: docs/map] The close, once all three queues and T04 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=514 reports nothing missing (D1, D7; FR-005)
+- [ ] T08 [kind: docs/map] The close, once all three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=514 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=514` reports nothing missing
 - [ ] GM review (make gm-reviewed F=514) [lands-open]
