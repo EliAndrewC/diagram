@@ -21,6 +21,7 @@ use std::path::Path;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
+use l7r_base::names::is_gate;
 use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled;
@@ -51,7 +52,7 @@ type Live = (String, String, String);
 
 // Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
 pub(crate) fn is_runner(argv: &[&str]) -> bool {
-    matches!(argv, [exe, "lane", "--work", ..] if exe.rsplit('/').next() == Some("l7r-gate"))
+    matches!(argv, [exe, "lane", "--work", ..] if is_gate(exe))
 }
 
 // The live lane runners under `proc`, and the processes of their gates: every one under a runner, but a headless agent and what

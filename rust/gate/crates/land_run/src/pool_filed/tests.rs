@@ -1,5 +1,5 @@
-// 486 T10: what the landing's gate regenerated under `pool/` filed onto `staging`, never committed onto main, and the landing's tree
-// put back.
+// What the landing's gate regenerated under `pool/` filed onto `staging`, never committed onto main, and the landing's tree put
+// back.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -11,7 +11,6 @@ fn tip(fx: &super::super::tests::Fx, r: &str) -> String {
 
 #[test]
 fn the_regenerated_pool_goes_onto_staging_and_the_landing_s_tree_is_put_back() {
-    // RED FIRST (486 T10, plan D7): the gate's regenerated pool/ was committed on the landing's HEAD and pushed to main
     let fx = fx("pool-filed");
     put(&fx.root, "pool/kept.json", "old\n");
     put(&fx.root, "pool/gone.json", "gone\n");
@@ -79,7 +78,7 @@ fn a_tip_already_holding_the_files_files_nothing() {
 
 #[test]
 fn a_scratch_tree_not_made_or_a_path_neither_side_holds_files_nothing() {
-    // fix-up r527: a tip git cannot check out is the filing's stop, and a path gone from both trees lays nothing
+    // a tip git cannot check out is the filing's stop, and a path gone from both trees lays nothing
     let fx = fx("pool-filed-stops");
     let scratch = fx.root.join(".git/l7r-pool-filed");
     let none = ["pool/none.json".to_owned()];
@@ -91,7 +90,7 @@ fn a_scratch_tree_not_made_or_a_path_neither_side_holds_files_nothing() {
 
 #[test]
 fn a_file_that_cannot_be_laid_or_a_commit_refused_is_the_filing_s_stop() {
-    // fix-up r527: the tip holds a file where the landing's tree holds a directory, so the copy cannot be laid
+    // the tip holds a file where the landing's tree holds a directory, so the copy cannot be laid
     let fx = fx("pool-filed-unlaid");
     put(&fx.root, "pool/d", "a file\n");
     git(&fx.root, &["add", "-A"]);

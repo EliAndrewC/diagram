@@ -20,6 +20,10 @@ export GUARD_LOG_DIR="$T/guard-log" STALL_SESSIONS_DIR="$T/sessions" STALL_PROJE
 # the stand-in sessions are real processes, so the pass reads the host's /proc; no process of the host is named as left behind
 # (477 T753's leak scan), or the log's line count below counts it (501 T33)
 export STALL_LEAK_AGE=1000000000000000
+# the runner's program built before anything here has an age (501 T45): `page-session` runs by the area's program in a tree that edits
+# the tools, and its build, queued 10 min for a compiler token on 2026-12-23, outlasted the wait in part 3 and the stand-ins'
+# `sleep 600`, so two checks read dead sessions. `coord` is the same program's verb and only prints its usage here
+"$HERE/../../scripts/gates/l7r-gate.sh" coord </dev/null >/dev/null 2>&1
 mkdir -p "$T/sessions" "$T/projects/p" "$T/map" "$T/state"
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));
           else printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"; FAIL=$((FAIL+1)); fi; }
@@ -112,8 +116,8 @@ check "...nor does a process in the Python runner's old form (feature 449 T137)"
 # that sleeps, so its argv is the queue's own
 printf '#!/bin/sh\nexec sleep 600\n' > "$T/hold.sh"; chmod +x "$T/hold.sh"
 "$HERE/../../scripts/gates/l7r-gate.sh" page-session --work "$T/lone" n '[]' "[{\"then\": \"$T/hold.sh\"}]" "$RL" </dev/null >/dev/null 2>&1 & RUNNER=$!; PIDS+=("$RUNNER")
-# the wrapper execs the binary (after a build, where its sources moved): wait for the runner's own argv, then for its step
-for _ in $(seq 3000); do grep -q '/l7r-gate page-session --work' <<< "$(tr '\0' ' ' < "/proc/$RUNNER/cmdline" 2>/dev/null)" && pgrep -P "$RUNNER" >/dev/null && break; sleep 0.1; done
+# the wrapper execs the binary (l7r-gate, or the area's own l7r-gate-rest where this tree edits the tools: 501 T45; after a build, where its sources moved): wait for the runner's own argv, then for its step
+for _ in $(seq 3000); do grep -qE '/l7r-gate(-[a-z]+)? page-session --work' <<< "$(tr '\0' ' ' < "/proc/$RUNNER/cmdline" 2>/dev/null)" && pgrep -P "$RUNNER" >/dev/null && break; sleep 0.1; done
 check "a live runner and a current retry line: the queue's session is not a stall" no "$(has "$("$HOOK" once)" 'stalled name-orphan')"
 touch -d "30 minutes ago" "$RL"
 check "...a retry line older than its wait plus five minutes exempts nothing" yes "$(has "$("$HOOK" once)" 'stalled name-orphan')"

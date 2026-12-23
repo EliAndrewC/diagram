@@ -1,25 +1,17 @@
-// A LANDING OF SEVERAL FEATURES (feature 461 T101). WHY: the lane's batch is everything waiting, whatever its feature (the GM
-// 2026-11-28: "I would expect the second tier of the landing process to literally just run on everything that has been completed
-// since the last time we landed things"), and `make land` took one `F=`, so an interleaved queue landed in batches of one
-// (2026-11-28T06:17Z: 462, 461, 462 x7, 461 formed five batches). A landing is now a list of GROUPS, a feature's spec directory and
-// the tasks of it that land: `make land F="461 462" T="461:T01 462:T01 461:T02"`, each task named `<feature>:<task>` as `F=` names
-// the feature. One feature is one group, called and answered exactly as before (`F=461 T="T01 T02"`).
+// A landing of several features. The lane's batch is everything waiting, whatever its feature, so a landing is a list of groups:
+// a feature's spec directory and the tasks of it that land. `make land F="461 462" T="461:T01 462:T01 461:T02"` names each task
+// `<feature>:<task>` as `F=` names the feature; one feature is one group, its tasks plain (`F=461 T="T01 T02"`).
 //
-// WHAT IS ONE AND WHAT IS A GROUP'S (`land.rs`): the gate, the claims wait and the push run ONCE, over the whole delta, which is
-// feature-blind. A group's own are its tasks' tick checks and their rows, its ledger rows, its carried claims findings, its hold,
-// its arbiter fixes, its ticks and its tick commit - one commit a feature, in the subject every reader of a landing's commit parses
-// the feature from (`task`'s `closing_split.rs`, `measure`'s `task_time/sized.rs`). Inside, a group's tasks
-// are plain ids; a task is qualified only where a line names it to a reader that must tell two features' `T01` apart - the first
-// pass's rows and the hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
+// The gate, the claims wait and the push run once, over the whole delta, which does not know features. A group has its own tick
+// checks and their rows, its ledger rows, its carried claims findings and its hold. Inside, a group's tasks are plain ids. A task
+// is qualified only where a line names it to a reader that must tell two features' `T01` apart: the first pass's rows and the
+// hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
 //
-// THE PUSH NAMES ONE FEATURE in `SPECIFY_FEATURE` and `L7R_LAND_TICKS` (one feature's by design: 451 T479, T432,
-// `l7r_records::features::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task
-// ([`super::ready`]), else the first. By the push every landed task is ticked, and a ticked box holds nothing, so the ticks matter
-// there only to the ready ruling - and THE READY RULING IS TOLD FOR EVERY GROUP: `L7R_LAND_READY` names the primary group's tasks
-// by their plain ids and each other group's as `<its spec directory's name>:<task>`, which the push's hold reads for that
-// feature, so every group ruled ready lands in the one push. WHY (T101's plan review, round 1): a second ready group was first
-// held for the next landing because the variables held one feature's ruling, which left a completed change out of a landing of
-// "everything that has been completed" for the variables' sake alone.
+// The push names one feature in `SPECIFY_FEATURE` and `L7R_LAND_TICKS`, which can hold no more: the primary group's, the first
+// the first pass ruled ready beside another started task ([`super::ready`]), else the first. The other groups' tasks need no
+// naming there, since a box ticked by its hand-in holds nothing. The ready ruling is told for every group, or a second ready
+// group would be held out of the push: `L7R_LAND_READY` names the primary group's tasks by their plain ids and each other group's
+// as `<its spec directory's name>:<task>`, which the push's hold reads for that feature.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 
 use std::path::{Path, PathBuf};
@@ -70,8 +62,8 @@ pub fn asked(groups: &[Group]) -> Vec<String> {
         .collect()
 }
 
-// Every task of the landing qualified by its feature's directory name (468 T167): what each group's tick and fix hold are told, so a
-// round-arbiter tooling fix pending on one group's task for another group's ruling is carried for that other group too.
+// Every task of the landing with its feature's directory name: what each group's tick checks are told, so that a round arbiter's
+// fix pending on one group's task for another group's ruling is known to be carried for that other group too.
 pub fn ticked(groups: &[Group]) -> Vec<l7r_gate_reviews::reviews::closing::landing::Ticked> {
     groups
         .iter()
@@ -125,10 +117,9 @@ pub fn parse(features: &str, tasks: &[String]) -> Result<Vec<(String, Vec<String
     Ok(out)
 }
 
-// One feature's landing: every task as written, but a `<feature>:<task>` as ITS OWN feature's (464 T129;
-// `l7r_base::names::own`) - `F=`'s own qualified read as its plain id, another feature's (a repair spanning features, briefed
-// `T=T621,464:T82 F=462` by 464 T111) its own group after `F=`'s, so its tick looks in its own tasks.md. WHY: this took every task as
-// written, so `make land F=462 T="T621 464:T82"` looked for `464:T82` in 462's tasks.md.
+// One feature's landing: every task as written, but a `<feature>:<task>` is that feature's own (`l7r_base::names::own`): `F=`'s
+// own is read as its plain id, and another feature's - a repair spanning features, `T="T621 464:T82" F=462` - makes a group of
+// its own after `F=`'s, so it is looked for in its own tasks.md.
 fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = vec![(feature.to_owned(), Vec::new())];
     for token in tasks {
@@ -139,7 +130,7 @@ fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
         });
         out[i].1.push(t.to_owned());
     }
-    // `F=`'s group with no task of its own is dropped where another feature's holds one: the landing is that feature's
+    // `F=`'s group with no task of its own is dropped where another feature's holds one: the landing is then that feature's
     if out.len() > 1 && out[0].1.is_empty() {
         out.remove(0);
     }

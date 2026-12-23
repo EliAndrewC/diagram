@@ -438,6 +438,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T45 (the stall watchdog's shell suite red twice in 501 T20's tree, 2026-12-21)": {
+   "sha256": "cef66750bfb6f0dad0022bb4ff2de3b11539602d70cfa725e7e7121745bb7660",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "b7136a1aa74b26266613391db46bb1f668ffbb911b37a49e8e54a784e12633c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3377,6 +3389,110 @@
      "why": "The line's own order and its one hand-in."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T45 (the stall watchdog's shell suite red twice in 501 T20's tree, 2026-12-21)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The log-line red (5 vs 14) is live machine state, already bounded by 501 T33's STALL_LEAK_AGE; no further change for it",
+     "class": "within",
+     "why": "The task line asks to find whether the reds read live state or time out; this answers it for the first red, names the landed fix and shows the suite green on a tree that holds it."
+    },
+    {
+     "id": "D2",
+     "summary": "The live-runner red is a guard fault (name compared with l7r-gate only), fixed in the guard rather than only in the suite",
+     "class": "within",
+     "why": "Reports a cause outside the line's two guesses, shown by a red on the old code, and mends it at its source."
+    },
+    {
+     "id": "D3",
+     "summary": "One shared function, l7r_base::names::is_gate, takes l7r-gate or l7r-gate-<area>; the suite's wait takes either name",
+     "class": "within",
+     "why": "The means of the fix; nothing asked for is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The same fault fixed and tested at its sibling sites (runs_lane, waits_on_lane, is_runner, the starting watchdog, the census with its 15-character comm)",
+     "class": "within",
+     "why": "Fixes the whole class of the found defect; wider than the red case, not narrower."
+    },
+    {
+     "id": "D5",
+     "summary": "Other sites naming l7r-gate left as they stand, each with its reason",
+     "class": "within",
+     "why": "Each is stated to take an area's program already, to name the lane's program on purpose, or to read no name; no wrong outcome is left by the section's account."
+    },
+    {
+     "id": "D6",
+     "summary": "477 T753's leak scan, 449 T137's exact command line and the guard messages stay unchanged",
+     "class": "within",
+     "why": "Keeps standing behavior the task does not ask to change; nothing requested is withheld."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T45 (the stall watchdog's shell suite red twice in 501 T20's tree, 2026-12-21)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The log-line red (expected 5, got 14) is put down to the machine's live state and left to 501 T33's STALL_LEAK_AGE bound, with no further change",
+     "class": "within",
+     "why": "The task line asks whether the reds read live state; this answers it for the first red and names the landed mend."
+    },
+    {
+     "id": "D2",
+     "summary": "The live-runner red is a guard fault: runs_queue knew only the name l7r-gate; mended by one shared function, l7r_base::names::is_gate, which takes l7r-gate and l7r-gate-<area>",
+     "class": "within",
+     "why": "The task asks for the cause of the red; the cause found is mended in the guard rather than hidden in the suite."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other reader of a process table that compared with l7r-gate alone is fixed and tested too (runs_lane, waits_on_lane, is_runner, the starting watchdog, the census)",
+     "class": "within",
+     "why": "The same defect at its other sites; it widens the mend and leaves out nothing asked."
+    },
+    {
+     "id": "D4",
+     "summary": "Listed sites are left as they stand because they already take an area's program, read no name, or name the lane's program on purpose",
+     "class": "within",
+     "why": "Each is given a reason why it has no wrong outcome, so no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The suite's wait for its runner takes either name",
+     "class": "within",
+     "why": "The wait looked for the same single name and ran to its bound; the case it serves is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "The suite builds the runner's program (l7r-gate.sh coord) before it starts anything with an age, so that a slow build no longer outlasts the stand-in sessions; no case is dropped or loosened",
+     "class": "within",
+     "why": "The task line names a time-out on the page-session runner's build as a suspect; this mends it, and the stand-ins are alive when the cases read them."
+    },
+    {
+     "id": "D7",
+     "summary": "The build's bound becomes the suite's own knob HOOKS_SUITE_TIMEOUT_S, whose passing is told by name, in place of the 300 s wait",
+     "class": "within",
+     "why": "The build stays bounded and a time-out is reported as one, which answers the task's live-state-or-time-out question for a later red."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the suite green in a tree that edits the tools; the leak scan, the exact command line rule and the guard messages stand",
+     "class": "within",
+     "why": "The measure is the condition the red was seen in, and nothing asked is set aside."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4129,6 +4245,62 @@
      "summary": "Built after T90 and after the sweep that knows a build whose crate gained a dependency, both stated landed; one landing",
      "class": "within",
      "why": "The line's own order and its one hand-in."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "52944653ed324255c3afad0014b7835327761f69eb044e958fc6a99bdabd8d86",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The log-line red (expected 5, got 14) is put down to the machine's live state and left to 501 T33's STALL_LEAK_AGE bound, with no further change",
+     "class": "within",
+     "why": "The task line asks whether the reds read live state; this answers it for the first red and names the landed mend."
+    },
+    {
+     "id": "D2",
+     "summary": "The live-runner red is a guard fault: runs_queue knew only the name l7r-gate; mended by one shared function, l7r_base::names::is_gate, which takes l7r-gate and l7r-gate-<area>",
+     "class": "within",
+     "why": "The task asks for the cause of the red; the cause found is mended in the guard rather than hidden in the suite."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other reader of a process table that compared with l7r-gate alone is fixed and tested too (runs_lane, waits_on_lane, is_runner, the starting watchdog, the census)",
+     "class": "within",
+     "why": "The same defect at its other sites; it widens the mend and leaves out nothing asked."
+    },
+    {
+     "id": "D4",
+     "summary": "Listed sites are left as they stand because they already take an area's program, read no name, or name the lane's program on purpose",
+     "class": "within",
+     "why": "Each is given a reason why it has no wrong outcome, so no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The suite's wait for its runner takes either name",
+     "class": "within",
+     "why": "The wait looked for the same single name and ran to its bound; the case it serves is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "The suite builds the runner's program (l7r-gate.sh coord) before it starts anything with an age, so that a slow build no longer outlasts the stand-in sessions; no case is dropped or loosened",
+     "class": "within",
+     "why": "The task line names a time-out on the page-session runner's build as a suspect; this mends it, and the stand-ins are alive when the cases read them."
+    },
+    {
+     "id": "D7",
+     "summary": "The build's bound becomes the suite's own knob HOOKS_SUITE_TIMEOUT_S, whose passing is told by name, in place of the 300 s wait",
+     "class": "within",
+     "why": "The build stays bounded and a time-out is reported as one, which answers the task's live-state-or-time-out question for a later red."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the suite green in a tree that edits the tools; the leak scan, the exact command line rule and the guard messages stand",
+     "class": "within",
+     "why": "The measure is the condition the red was seen in, and nothing asked is set aside."
     }
    ],
    "verdict": "CLEAR"

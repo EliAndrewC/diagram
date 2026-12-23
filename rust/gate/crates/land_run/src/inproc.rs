@@ -1,7 +1,7 @@
-// What the landing asks in process, by the ruling (`ask:449-T83-scope`: "calling the ledger, `open-features` and the claims
-// in-process"): the review ledger's owed rows (T117), the holding box (T118), and the claims' commands, scope split and checks in flight
-// (T82). Behind one seam so the landing's tests hand in the answers a scratch tree cannot give (a claims round, a ledger pass); the
-// real answers are each the function the command runs, so the reply and the usage line are the command's.
+// What the landing asks of other crates in its own process: the review ledger's owed rows, the active task's hold, and the
+// claims' commands, scope split and checks in flight. They stand behind one trait so that the landing's tests can hand in answers
+// a scratch tree cannot give, such as a claims round or a ledger pass. Each real answer is the function the command runs, so the
+// reply and the usage line are the command's.
 
 use std::path::Path;
 
@@ -16,9 +16,9 @@ pub(super) trait Inproc {
     // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
     // `l7r-gate open-features --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
-    // The claims bundles in flight (`claims_flight.live`).
+    // The claims bundles in flight.
     fn in_flight(&self, root: &Path) -> Result<Vec<String>, String>;
-    // The open findings a Rust stage's landing answers for, and the rest (`claims_scope.split`).
+    // The open findings a Rust stage's landing answers for, and the rest.
     fn scope_split(
         &self,
         root: &Path,
@@ -28,7 +28,7 @@ pub(super) trait Inproc {
     ) -> Result<(Vec<String>, Vec<String>), String>;
 }
 
-// The ports themselves.
+// The functions the commands themselves run.
 pub(super) struct Real;
 
 impl Inproc for Real {
@@ -39,7 +39,7 @@ impl Inproc for Real {
     fn ledger(&self, args: &[String], root: &Path) -> Reply {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
         let mut env = Env::of_process();
-        // the command's tree is the wrapper's `L7R_GATE_TREE`, else its working directory: the root, where `land.py` ran it
+        // the command's tree is the wrapper's `L7R_GATE_TREE`, else its working directory, which is the root here
         if std::env::var_os("L7R_GATE_TREE").is_none() {
             env.tree = root.to_path_buf();
         }
@@ -71,11 +71,11 @@ pub mod tests {
     use super::{Inproc, Real};
     use l7r_gate_core::ci::fixtures::{put, repo};
 
-    // Each real answer is its port's: on a scratch tree with no claims, no ledger and no active task, each answers as its command does.
+    // Each real answer is its command's, on a scratch tree with no claims, no ledger row owed and no active task.
     #[test]
     fn each_real_answer_is_its_port_s() {
         let dir = repo("inproc-real");
-        // the develop branch layout (476 T82): the scratch tree is the coordinator's tree the registry names
+        // the scratch tree is the coordinator's tree the pool's registry names
         crate::testkit::coordinator(&dir);
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         assert_eq!(
@@ -96,12 +96,10 @@ pub mod tests {
         let _ = Real.scope_split(&dir, "", &[], &[]);
     }
 
-    // 461 T05 (plan D4): a claims round dispatched from a BUILDER's pool tree is seen in flight by the landing asked from another
-    // tree of the same clone - the lane's tree, the clone itself - because `make claims-bundle` marks it under `--root` its own
-    // toplevel and the mark lives in that tree's `git rev-parse --git-common-dir` (`claims/flight.rs`'s `dir`), which every linked
-    // worktree of a clone shares; a separate clone does not see it. The pool trees and the `-land` worktree are linked worktrees of the
-    // session clone (observed 2026-11-27, method: `git worktree list` in /diagram/.clones/diagram-backlog). RED FIRST: with the mark
-    // written in the builder tree's own `--git-dir` (a worktree's private directory) the lane's ask sees nothing, 2026-11-27.
+    // A claims round dispatched from a builder's pool tree is seen in flight by a landing asked from another tree of the same
+    // clone: `make claims-bundle` marks it under its own tree's `git rev-parse --git-common-dir` (`claims/flight.rs`'s `dir`),
+    // which every linked worktree shares. Catches a mark kept in a worktree's private `--git-dir`, which the lane's tree would
+    // not see. A separate clone sees none.
     #[test]
     fn a_claims_round_marked_in_a_builder_s_tree_is_in_flight_from_the_lane_s_tree() {
         use l7r_gate_core::ci::fixtures::git;
@@ -136,8 +134,8 @@ pub mod tests {
         assert_eq!(Real.in_flight(&other), Ok(Vec::new()));
     }
 
-    // 451 T157: the first pass's own ask (`cheap.rs`'s `--refuse --landing --tasks`), through the real ledger, lands past a record
-    // pass of another started task (449-x T2, named by its bundle) and still refuses one naming the landing's own T1.
+    // The first pass's own ask (`cheap.rs`'s `--refuse --landing --tasks`), through the real ledger, lands past a record pass of
+    // another started task (449-x T2, named by its bundle) and still refuses one naming the landing's own T1.
     #[test]
     fn the_first_pass_leaves_another_started_task_s_record_pass_and_refuses_its_own() {
         let dir = repo("inproc-t157");
