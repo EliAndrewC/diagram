@@ -100,3 +100,81 @@ suo-fudoki-ndl-2560847, suo-fudoki-ndl-2560844, nagato-fudoki-ndl-2577664, nagat
 
 ### Leads not followed (all to the continuation)
 - Smith 1969 and 1988 (walled), the Ningbo collection catalog (Berlin 1880), Muscolino chapters 1 and 2.
+
+## Session S1b
+
+Additions to 0437, 0438, 0439 and 0440; no new question. Every SILENT and NOT ATTESTED below is still PROVISIONAL: searches 510a-1 to 510a-4 are owed, and staging's HOLD line read ON at S1b's last look.
+
+- SECTION=0437/fishing-income-man-and-boat
+- SECTION=0437/fishing-against-farming
+- SECTION=0438/fishing-seasons
+- SECTION=0438/fishermens-other-work
+- SECTION=0438/fishers-who-farmed
+- SECTION=0439/fishing-bad-years
+- SECTION=0439/fishing-losses
+- SECTION=0440/fishing-women-weaving
+- SECTION=0440/diving-women
+- SECTION=0440/fishing-women-other-work
+
+### Verdicts S1b changed (the rest stand as S1 left them)
+- Q1, a man's year (0437): now three villages of one district about 1841, 200, 250 and 350 monme (Shidai is the third; its return charges nothing for boats, so its 350 may be net, and the page says so); a boat's yearly costs at Murotsu, 550 monme, the village's own figure.
+- Q1, against farming (0437): Shidai is a fourth fishing village beside Oguni, 0.78 by silver in plus own grain and 0.87 by silver left (perhaps too high, for the same reason). Still one farming village. Misumi, north coast: about 470 a fishing house gross.
+- Q2, seasons (0438): Izu's islands 1753, Hegura 1788 and Shiraida about 1841 added. Days at sea a year: still SILENT.
+- Q2, the share that also farmed (0438): five north-coast shores, 108 of 599, 18 percent, still said to be no share of the coast. Farming houses that fished: ATTESTED at Shidai (28 fishermen, no house entered as a fisher's; the villages' own words why, koma 35-36).
+- Q3, help in a bad run (0439): ATTESTED ONLY FOR Hachijo, 1747-48, farmers who also fished. Losses: one storm (15 drowned), read as 1784; no rate. A drowned man's widow, China: two cases of Fujian, from a collection of virtuous deaths, silent on aid by its choice.
+- Q4, weaving (0440): that women wove is now ATTESTED for Sagojima and four villages of Nagashima; Shidai's cloth is counted. China: women's shore work ATTESTED for Guangdong and Penghu, pay SILENT.
+- Grid. Japan: 1750s and 1780s now found for Izu, Hegura and Tango; before 1681 still EMPTY. China: Guangdong about 1680 (one district of Panyu by its author's own limit) and Penghu found; a household's year still EMPTY.
+
+### Sums checked
+- Shidai's fourteen income lines add to 63,313.546 exactly; less 25,747.019 spent leaves 37,566.527. Its whalers' line says 150 in eighty-coin money but adds to 97.8 each, as at Ushima (110): probably a copyist's slip, not used.
+
+### Where the pass read wrong
+- Kiki's torch taking runs from the 10th to the THIRD month (koma 378), of abalone, by fishermen where nobody dives.
+- Shiraida's and Shidai's nets are gray mullet nets (鯔網); Shidai's women gather seaweed and oysters.
+- Shidai's fish are 35 percent of its silver, not 15: mullet and dried sardines are entered apart from the boats' catch.
+- "Iwaishima laver" is funori (布苔), 6 monme a kan; Shidai's is 8.
+- The last figures of 2560846 koma 143 are 五分二厘七毛.
+- The miscellany dates the Tango storm Tenmei 3, but the attack on Tanuma it is set beside was Tenmei 4 (1784): the page says "read as".
+
+### Canon beside the history
+- Nothing new found; no contradiction.
+
+### New keys (ten, the cap)
+suo-fudoki-ndl-2560846, suo-fudoki-ndl-2560845, suo-fudoki-ndl-2560843, nagato-fudoki-ndl-2577662, izumi-2022-hegura, izu-shichito-shirabe-ndl-897582, koroho-zakki-ndl-1224605, guangdong-xinyu-23, penghu-jilue-07, guiyuandian-064. Two older entries edited: 42020 (one more page address) and 10840 guangdong-xinyu-22 (one clause in "Used for").
+
+### Scans, for a check: archive hash by koma
+- 2560846: 21=555a239f8272 22=deebc1005d9f 35=e66a5f6368a9 36=b7f4ed53cac4 137=5543c1ef83da 139=81517f0ea5d6 140=4bfe3356fc59 142=32ca60d01f30 143=cde0f9a3e881
+- 2560845: 114=944e18096dc5
+- 2560843: 3=d2fea52dea54 127=c8bcdfd59601
+- 2560847: 133=1fe52f332ea5
+- 2577662: 68=baf41bd6f1c2 69=ae67c598495d 103=87321f400c20
+- 897582: 25=723ffaa55df7 26=6bdf77f4ce57 27=c60ce7f56b34 28=c7d1b9fe7d77 29=bb86082d8689
+- 1224605: 114=786e381cce6e
+- Izumi 2022 is archived whole from the web archive's copy (7f4920f61936), printed pp. 103 and 104; its landing page answers HTTP 406. Chinese texts: 閨媛典 64 at 77370b4b1cb5, 廣東新語 22 at f11c59d2494f.
+- Page images already cut: /tmp/claude-s510a/s1b/<pid>-<koma>.jpg and noto-14.jpg; 2560847-133 is in /tmp/claude-s510a/img/.
+
+### Passages quote-verbatim leaves unread
+- Every scan above (NOT-ON-PAGE: the page is a picture); S1b read each on its image. The wikisource pages answered 429 to the tool; each passage was found word for word in its archived copy instead.
+
+### IMPLEMENTATION-CHECK LINES
+- S1's four lines stand; the same greps were run again and found no code that sets such a price.
+
+### Checks
+- Run: source-reader on all ten new sources and on S1b's new notes from guangdong-xinyu-22 and 2560847 koma 133, 22 claims in all: 1 contradicted outright (hooks for wire), 2 in part or in scope, 1 not found (Fujian's silence); all applied, 08e801d8a3. The passages added after it (koma 35-36, Izumi p. 103, 廣東新語's own limit, Hachijo's second loan, the Putian girl's mourning) are the readers' own readings. `make record`, glossary, question-sizes (none over the cap) and money-candidates (0 owed) pass.
+- Owed to the check session: quote-check, translation-check, record-format and intro-check on 0437-0440; source-applicability on S1b's ten write-ups and on the two edited entries. The four archive searches, once HOLD reads OFF.
+- Beside the cap: Ihonosho's line says only silver, taken for paper silver; its frame 127 also has 55 lighters and fishing boats at 300 monme a boat, not used because the two kinds are mixed.
+
+### Leads, one try each
+- Smith 1969 and 1988 (walled; only a note of 562 monme seen); the Ningbo collection's catalog, Berlin 1880 (not found); Muscolino (walled; reviews mention loans, no terms).
+
+### FOR THE MERGE:
+- 0438, torch taking of abalone at Kiki, Awa domain in Shikoku, 1849, https://dl.ndl.go.jp/pid/949473/1/378 (阿波藩民政資料, p. 659): 10th month to 3rd. No key: S1b's ten were used. It adds a season and no price.
+- 0440, a blind fishmonger of Meinohama and the daughter who led them from 12 to 15, rewarded with rice in 1732, https://dl.ndl.go.jp/pid/1212945/1/76 (pp. 108-109). No key, for the same reason. It adds a case and no earnings.
+- 0438, Xiamen's gazetteer, chapter 5, key `xiamen-zhi`, registered in pages4: spring and winter runs north to Zhejiang; small boats out at dawn and home at dusk.
+- S1's own lines still apply: none of their four keys stands in this tree yet.
+
+### WAITS ON:
+- As S1 left it.
+
+### FOR A CORRECTION TASK:
+- none
