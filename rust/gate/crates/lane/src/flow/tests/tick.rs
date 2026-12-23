@@ -1,8 +1,6 @@
-// CASE 3, THE COORDINATOR'S TICK (486 T03, plan D1 and D5; spec US1 scenario 5, FR-005, SC-010): `make tick` in the coordinator's
-// tree commits its tick and archive move and files that commit onto `staging` by the filing's own by-ref door, `main` and `develop`
-// unmoved; in a pool tree it is refused, naming the hand-in. Red on a8aef3fa78's code: the tick wrote tasks.md and its archive and
-// committed nothing, `staging` waiting on a `make file-staged` the session had to remember, and ticked in a pool tree too
-// (both cases failed there, `make rust-test CRATE=rust/gate/crates/lane ONLY=flow::tests::tick`, 2026-12-13: staging unmoved; exit 0 for 2).
+// THE COORDINATOR'S TICK: `make tick` in the coordinator's tree commits its tick and files it onto `staging` by the filing's own by-ref
+// door, which then moves the ticked box to the archive, `main` and `develop` unmoved. Nothing is left for the session to remember to file.
+// In a pool tree the tick is refused, naming the hand-in, which ticks there.
 
 use std::path::Path;
 
@@ -27,8 +25,8 @@ fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box_a
     let said = tick(&w.coordinator, "T02");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
-    // 477 T588: two commits on `staging` - the tick's, the box alone, its parent the tip the tick found; then the filing's own
-    // archive move on the commit `staging` took, its one writer
+    // two commits on `staging`: the tick's, the box alone, its parent the tip the tick found; then the filing's own archive move on the
+    // commit `staging` took, its one writer
     assert_ne!(tip, was, "staging unmoved: {}", said.stdout);
     let ticked = w.tip(&format!("{tip}^"));
     assert_eq!(w.tip(&format!("{ticked}^")), was);

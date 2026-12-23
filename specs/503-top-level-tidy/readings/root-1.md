@@ -17,6 +17,8 @@ told (1, 4, 5). Read: `CLAUDE.md` at staging's `fb20ab2ac6`, 136 lines, every st
    - Put right by: one line under "Development workflow": the coordinating session talks to the GM and hands work out; a code change, a
      spec or a plan goes to a builder or a spec agent, a small wording edit of a document is its own
      (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`). "A tweak is done directly" then says whose hand does it.
+   - **T13**, applied: a line under "Development workflow"; "a tweak is done directly" is now "a tweak needs no feature", which says nothing
+     of whose hand.
 
 2. **"Every guard has a message naming the compliant command, and an escape stating a reason of two words or more": not every guard has
    an escape.** (Untrue.)
@@ -26,6 +28,7 @@ told (1, 4, 5). Read: `CLAUDE.md` at staging's `fb20ab2ac6`, 136 lines, every st
      `rust/guard/run_state/src/guards/blocked_fetch_hooks.rs` and `engine_freeze_hooks.rs`.
    - What it costs: a refused session looks for an escape that is not there.
    - Put right by: "and, where it allows one, an escape stating a reason ...; some have none by design".
+   - **T13**, applied, in the words given.
 
 3. **"Every worktree hangs off it at `/diagram/.worktrees/<role>`": a scratch worktree for a measurement does not.** (Untrue.)
    - Opened: `rust/guard/run_state/src/guards/builder_pool_hooks.rs`, whose refusal says "A scratch worktree for a measurement goes
@@ -33,6 +36,7 @@ told (1, 4, 5). Read: `CLAUDE.md` at staging's `fb20ab2ac6`, 136 lines, every st
    - What it costs: a session that follows the sentence makes its baseline tree under `.worktrees/` and is refused.
    - Put right by: "Every working tree hangs off it ...; a scratch one, for a baseline or a measurement, goes under `/tmp`." This answers
      part of finding 4 too.
+   - **T13**, applied: a scratch tree goes under `/tmp`.
 
 4. **Four documents send their reader to this file for a rule it does not hold.** (Missing here, or stale there.) The sweep is not shown
    to have broken any: the phrases quoted below were searched for in the file before it (`6f96a39153^`), and that lacks them too.
@@ -44,6 +48,9 @@ told (1, 4, 5). Read: `CLAUDE.md` at staging's `fb20ab2ac6`, 136 lines, every st
    - `docs/guidance/engine/gate.md`, line 206, quotes "record a decision to ACCEPT a limitation": 0 hits.
    - Put right by: the baseline said here in a clause (finding 3's); the other three aimed at the document that holds the rule, for
      research `docs/guidance/research/research-doctrine.md`.
+   - **T13**, applied, all four. The baseline is said in the root file with its command, so `l7r/diagram/CLAUDE.md` and `pool.md` now point
+     at a rule that is there. `approach-checklist.md` names `research-doctrine/part-4.md`, and `gate.md` names `research-doctrine.md`.
+     `research/CLAUDE.md` no longer had the sentence when this task began: a search for "archive first, bundles" finds nothing.
 
 5. **The switch that leaves the map code out of the checks is not named.** (Missing.)
    - The sentence: "The research and claims switches (`make switches`, `docs/process/switches.md`) change what binds." No other switch is
@@ -55,6 +62,7 @@ told (1, 4, 5). Read: `CLAUDE.md` at staging's `fb20ab2ac6`, 136 lines, every st
      each skip names `map-work`, so a careful reader of the output would see it.
    - Put right by: a clause in "Verification and iteration": a green check covers the map code only where `make switches` shows `map-work`
      at `on`.
+   - **T13**, applied: a line under "Verification and iteration".
 
 ## Three likely changes, tried
 

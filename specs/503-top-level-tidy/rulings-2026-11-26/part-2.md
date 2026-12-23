@@ -1,6 +1,6 @@
 # The GM's rulings of 2026-11-26, part 2 of 2
 
-His words of that day that no `request.md` holds, each entry copied whole from the part of `docs/gm-rulings/` it names (503 T42). Part 1
+His words of that day that no `request.md` holds, each entry copied whole from the part of `docs/gm-rulings/` it names (503 T42, T43). Part 1
 is `rulings-2026-11-26.md` beside this folder.
 
 ## Ryusei's provincial lineages are recent (2026-11-26)
@@ -78,3 +78,15 @@ The longer passage those words were cut from stands in `rulings-2026-11-26.md`, 
 Copied from `docs/gm-rulings/part-2.md`.
 
 The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/process-decisions/part-2.md`, "Clones for sessions, pooled worktrees for builders", which applies it): *"For the work trees versus clones, then I agree with your findings and conclusions about keeping clones for sessions and worktrees for builders"*
+
+## A decision is recorded where it is made (2026-11-26)
+
+Copied from `docs/gm-rulings/part-3.md`.
+
+The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, now `part-4.md` (500 T10), "A decision is recorded where it is made", which applies it): *"the stuff that we have decided not to do ... is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"*
+
+## The builders' report has a fixed format (2026-11-26)
+
+Copied from `docs/gm-rulings/part-3.md`.
+
+The GM, 2026-11-26, recorded until 484 T06 only in `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format": *"The first two already have my pre-approval if the metrics we gather demonstrate their effectiveness"* Applied: `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format".

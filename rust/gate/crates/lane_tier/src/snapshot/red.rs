@@ -727,6 +727,8 @@ pub(super) fn one(
 // None where no such entry is open: a repair whose builder handed in every task is closed, and the ejection files a new one. An
 // open entry is joined whether or not its builder runs, since one not yet briefed, or one whose builder ended, is briefed on the
 // entry as it then stands.
+// PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins
+// PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running
 fn joinable(common: &Path) -> Option<String> {
     l7r_queue::builder_queue::repairs::open(common)
         .into_iter()

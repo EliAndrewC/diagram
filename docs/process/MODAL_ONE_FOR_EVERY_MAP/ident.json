@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map pop-up is one text, true on every map that shows it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a pop-up found to say what is false on the map it was opened from"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A pop-up is true on every map that shows it",
+      "agent": "modal-depiction"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/registry/src/conditions.rs refuses an item's condition it cannot read"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pop-ups that carry a condition, counted by the search in a run's commands.txt"
+    }
+  ]
+}

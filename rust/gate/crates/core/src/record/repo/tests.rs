@@ -1,4 +1,4 @@
-// The repository reads and the Python seam.
+// Tests of the repository reads.
 
 use std::path::Path;
 
@@ -45,7 +45,7 @@ fn files_and_the_seam() {
 #[test]
 fn the_mirror_and_the_polled_lock() {
     use super::{flock_within, mirror_of};
-    // no `.git` above it: the root itself, the old layout's `.clones/` rule gone (476 T73)
+    // no `.git` above it: the root itself
     assert_eq!(
         mirror_of(Path::new("/m/.clones/c")),
         Path::new("/m/.clones/c")
@@ -108,7 +108,7 @@ fn the_mirror_is_the_resolver_s_main_checkout() {
         ],
     );
     let checkout = std::fs::canonicalize(&checkout).unwrap();
-    // the develop branch layout: a tree under `.worktrees`, its `.git` a file - the mirror is the checkout, not the tree
+    // a worktree, its `.git` a file: the mirror is the checkout, not the tree
     run_in(
         &checkout,
         &["git", "worktree", "add", "-q", "--detach", ".worktrees/b1"],

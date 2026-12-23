@@ -351,7 +351,7 @@ is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$
 release
 
 # 18. THE ROOM SLOTS TAKE A TOOL BUILD (489 T74): a tool build took the counted wide slots alone, so it waited with the room slot free.
-#     The room slots past the count (`slot-2`, `slot-3`; `L7R_BUILD_SLOTS_ROOM`, 2) are its own too, after the counted ones, its
+#     The room slots past the count (`slot-2` on; `L7R_BUILD_SLOTS_ROOM`, 14, or 2 at `places`) are its own too, after the counted ones, its
 #     start mark naming the place (`room`, `room-2`) as slot.rs's does; none at `0`; and a build behind one waiting ahead takes one
 marked() { lasthold "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
 roomy() { L7R_BUILD_SLOTS_ROOM=${1-} L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; }

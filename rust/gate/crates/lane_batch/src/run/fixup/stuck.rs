@@ -136,7 +136,7 @@ fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(),
         format!(", its gate beside the review stopped at {m} minutes")
     });
     let words = format!(
-        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes){stopped}{tree}; the next step ticks any task they leave open",
+        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes beside the builders){stopped}{tree}; the next step ticks any task they leave open",
         b.id,
         changes.len()
     );

@@ -1,9 +1,7 @@
-// A HAND-IN ACROSS AN ARCHIVE ROLLOVER (477 T717): the base moved under a hand-in, `staging` rolling feature 900's archive over
-// into a new part while the builder's work carried a copy at that part's name from an earlier base (2026-12-17, 477 T706's
-// hand-in after its base moved four times: its scratch commit carried an earlier base's `plan-done/482-T651-T684.md`). The archive's
-// merge rule renumbered `staging`'s part by `git mv` on a path still conflicted (`fatal: conflicted`) and the hand-in stuck, its
-// tree left with the archive's conflicts. Now `staging`'s copy is taken before the move: the hand-in commits, `staging`'s part
-// renumbered after the work's, the stray copy gone.
+// A HAND-IN ACROSS AN ARCHIVE ROLLOVER: the base moves under a hand-in, `staging` rolling feature 900's archive over into a new part, while
+// the builder's work carries a stray copy at that part's name from an earlier base. The archive's merge rule renumbers `staging`'s part by
+// `git mv`, which git refuses on a path still in conflict, so `staging`'s copy is taken before the move; otherwise the hand-in would stick
+// with the archive's conflicts left in its tree. The hand-in commits, `staging`'s part renumbered after the work's, the stray copy gone.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

@@ -1,0 +1,13 @@
+# at 7b4152980e
+# the lane's log is in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir) python3 - <<'PY'
+import collections, json, os
+n = collections.Counter()
+for line in open(os.environ["G"] + "/l7r-lane/lane.jsonl"):
+    if not line.startswith("{"):
+        continue
+    d = json.loads(line)
+    if d.get("event") == "eject" and str(d.get("batch", "")).startswith("check-") and d.get("why") == "red" and d.get("repair") and d["utc"] > "2026-12-05T18:10":
+        n[d["repair"]] += 1
+print(len(n), sum(v > 1 for v in n.values()), max(n.values()))    # 72 5 5
+PY

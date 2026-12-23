@@ -1,9 +1,7 @@
-// Feature 451 T161: an edit is booked to the task the editing agent's own brief names, the clone's mark only for the main session's own
-// lines. WHY: the 449 sheet bundle's builder, described `449 sheet bundle (fresh 3): verify, the nine map reviews, closing` and briefed
-// `449 bundle T312, T313, ...` on its prompt's first line, had its edits of `reviews/owed.rs`, `reviews/prereq.rs`, their tests and
-// `gen_tests_seat.rs` booked to T317, the record bundle's task the mark named, and that bundle's landing was refused at land-alone's
-// own-edits step (observed 2026-11-22, method: the 449 log's edit lines `by` a6ed2241ba6a59166, read against its meta file and
-// transcript).
+// An edit is booked to the task that the editing agent's own brief names, and only the main session's own lines to the clone's last
+// started task (the mark, below). An agent described by its bundle alone, with its tasks on its prompt's first line, would
+// otherwise have its edits booked to whatever task was started last, and its own landing would be refused for carrying another
+// task's edits.
 
 use std::path::Path;
 
@@ -13,8 +11,8 @@ use super::super::append;
 use super::{clone, last_line, none, session_files};
 use crate::agents::{agent_builder, page_session_brief};
 
-// A clone working 451-a, its mark naming T09; a bundle builder `abun` whose description names no task and whose prompt's first line
-// names T05 and T06; a review `arev` that builder launched; an agent `aloose` nothing names a task for.
+// A clone at work on 451-a, its last started task T09; a bundle builder `abun`, whose description names no task and whose prompt's
+// first line names T05 and T06; a review `arev` that this builder launched; and an agent `aloose` for which nothing names a task.
 struct World {
     d: l7r_base::tempdir::TempDir,
     transcript: String,
@@ -93,8 +91,9 @@ fn at(task: Option<&str>) -> (String, Option<String>) {
     ("451-a".to_owned(), task.map(str::to_owned))
 }
 
-// An edit by an agent whose brief names T05, made while the mark names T09, is T05's: a bundle builder's by its prompt's first line, a
-// review it launched by its builder's; one nothing names carries no task, never the mark's; the main session's own edit is the mark's.
+// A bundle builder's edit, made while the mark names T09, is booked by its prompt's first line, and an edit of a review that it
+// launched by its builder's. An agent for which nothing names a task carries none, never the mark's; the main session's own edit is
+// the mark's.
 #[test]
 fn an_edit_is_booked_to_its_editors_brief_not_the_mark() {
     let w = World::new("booked");
@@ -116,8 +115,8 @@ fn an_edit_is_booked_to_its_editors_brief_not_the_mark() {
     assert_eq!(w.booked(&w.edit(Some("abun")), &none), at(Some("T05")));
 }
 
-// A page session's lines are booked to its brief's task, the mark never: its first line's, else its file name's; a session the index
-// does not hold carries none.
+// A page session's lines are booked to its brief's task, never to the mark's: the one its first line names, else its file name's. A
+// session that the index does not hold carries none.
 #[test]
 fn a_page_sessions_edit_is_booked_to_its_brief() {
     let w = World::new("booked-page");
@@ -148,17 +147,16 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
     assert_eq!(w.booked(&w.edit(None), &page("ps1")), at(Some("T05")));
     assert_eq!(w.booked(&w.edit(None), &page("ps2")), at(Some("T07")));
     assert_eq!(w.booked(&w.edit(None), &page("ps3")), at(None));
-    // a page session's own agent naming none: its page session's
+    // an agent of a page session, with no task of its own: its session's
     assert_eq!(
         w.booked(&w.edit(Some("aloose")), &page("ps1")),
         at(Some("T05"))
     );
 }
 
-// 451 T167: a page session's line is booked by its SESSION ID in the index, its environment naming no `L7R_PAGE_SESSION`, while the
-// mark names T09 - T330's page sessions' lines went to the mark's T328 (observed 2026-11-23). Its brief's first line names its task
-// (`t05a-checks.md`, "feature 451 T05 and T07"); a listed session whose brief names none carries none, never the mark; a session the
-// index does not list is the main session, the mark's.
+// A page session's line is booked by its session id in the index where its environment has no `L7R_PAGE_SESSION`. A listed session
+// whose brief names no task carries none, never the mark's; a session that the index does not list is the main session and takes
+// the mark's.
 #[test]
 fn a_page_sessions_line_is_booked_by_its_session_id() {
     let w = World::new("booked-sid");
@@ -181,7 +179,7 @@ fn a_page_sessions_line_is_booked_by_its_session_id() {
     let env = |k: &str| (k == "SPECIFY_FEATURE").then(|| "451-a".to_owned());
     index("t05a-checks.md");
     assert_eq!(w.booked(&w.edit(None), &env), at(Some("T05")));
-    // its own agent naming none: its session's
+    // an agent of its own, with no task: its session's
     assert_eq!(w.booked(&w.edit(Some("aloose")), &env), at(Some("T05")));
     index("notes.md");
     assert_eq!(w.booked(&w.edit(None), &env), at(None));
@@ -189,7 +187,8 @@ fn a_page_sessions_line_is_booked_by_its_session_id() {
     assert_eq!(w.booked(&w.edit(None), &env), at(Some("T09")));
 }
 
-// The page-session reader's every refusal: no index, no `specs/` in the path, nothing after it, no task in the line or the name.
+// Everything that a page session's brief can lack: a place in the index, `specs/` in its path, a feature after that, a task in its
+// first line or its name.
 #[test]
 fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     let w = World::new("booked-reader");
@@ -207,7 +206,7 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     assert_eq!(page_session_brief(root, "ps1"), None);
     assert_eq!(page_session_brief(root, "ps2"), None);
     assert_eq!(page_session_brief(root, "ps3"), None);
-    // a brief in the new layout (498 T05)
+    // a brief under `specs/open/features/`
     assert_eq!(
         page_session_brief(root, "ps5"),
         Some(("451-a".to_owned(), "T09".to_owned()))
@@ -218,7 +217,7 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     );
 }
 
-// The builder reading's refusals: a meta missing, one naming no builder.
+// What gives no builder: a missing meta file, and one that names none.
 #[test]
 fn an_agents_builder_is_its_own_or_its_dispatchers() {
     let w = World::new("booked-builder");
@@ -234,8 +233,8 @@ fn an_agents_builder_is_its_own_or_its_dispatchers() {
     assert_eq!(w.booked(&p, &none), at(None));
 }
 
-// A correction to a bundle builder whose description names no task is read against its builder reading's task: "T07, not T05"
-// re-numbers it, and its later lines are T07's.
+// A correction to a bundle builder whose description names no task is read against the task that its prompt gives it: "T07, not
+// T05" moves it, and its later lines are T07's.
 #[test]
 fn a_bundle_builder_is_corrected_from_its_builder_readings_task() {
     let w = World::new("booked-corrected");
@@ -259,12 +258,9 @@ fn agent(w: &World, aid: &str, meta: &str, prompt: &str) {
     .unwrap();
 }
 
-// 451 T310: a POOL builder is read by its brief's marker line (`BUILDER-BRIEF 451 T340 KIND=... TREE=...`, 451 T334), so a check it
-// launches whose own description names no task is booked to the builder's task. WHY: tonight's builders are described `Fix: 451
-// T340 orphaned sleeps`, which the builder reading's leading-number test refused, and 140 of the 1,408 lines of their 133 checks
-// (15 checks, each described as `Plan review of 451 changed blocks` or `message-check two guard messages`) carried no task,
-// observed 2026-11-27 (method: the 451 log's lines of the last 24 h whose agent's meta names a builder as its parent, counted by
-// their task field).
+// A pool builder is read by the marker line of its brief (`BUILDER-BRIEF 451 T340 KIND=... TREE=...`), so that a check it launches
+// whose own description names no task is booked to the builder's. The description alone would not do: it may open with a word
+// (`Fix: 451 T340 orphaned sleeps`), and a description must open with its feature number to be read.
 #[test]
 fn a_pool_builders_check_is_booked_by_its_brief_marker() {
     let w = World::new("booked-marker");
@@ -294,7 +290,8 @@ fn a_pool_builders_check_is_booked_by_its_brief_marker() {
     let pair = vec!["T370".to_owned(), "T372".to_owned()];
     assert_eq!(agent_builder(&dir, "apair"), Some(("451".to_owned(), pair)));
     assert_eq!(w.booked(&w.edit(Some("aplan")), &none), at(Some("T340")));
-    // a marker only mentioned, or naming no task, is no marker: the description's reading, which refuses `Fix: ...`
+    // a marker that is only mentioned, or that names no task, is no marker: the description is read, and `Fix: ...` names no
+    // builder
     agent(
         &w,
         "asaid",

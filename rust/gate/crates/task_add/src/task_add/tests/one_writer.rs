@@ -1,6 +1,6 @@
-// 477 T588: a filing writes into plan.md and tasks.md alone - no archive move, no roll-over into numbered parts. Only the writer onto
-// `staging` (`make file-staged`, the hand-in's commit) rolls over and archives, after its merge, so a part is never made on two sides
-// (477 T577: 12 of the 27 merge episodes of 2026-12-15).
+// A filing writes into plan.md and tasks.md alone: no archive move, no roll-over into numbered parts. Only the writer onto
+// `staging` (`make file-staged`, the hand-in's commit) rolls over and archives, after its merge, so that a part is never made on
+// two sides.
 
 use std::fmt::Write as _;
 
@@ -9,9 +9,8 @@ use l7r_gate_core::ci::fixtures::put;
 use super::{landed, quick_repo, words};
 use crate::tests::{at_tier, env_of};
 
-// RED FIRST (477 T588): a filing at review-tier `builder` archived the ticked boxes and the finished plan sections first (484 T59),
-// writing tasks-done.md and plan-done.md in a clone or a builder's tree, which the other side's archive met as a conflict (B2, B8 of
-// 2026-12-15). Now the ticked box and the finished section stay where they stand, for the writer's archive. Old code: both moved.
+// At review-tier `builder` the ticked box and the finished section stay where they stand, for the writer's archive. Archived by the
+// filing, in a clone or a builder's tree, they would meet the other side's archive as a conflict.
 #[test]
 fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archive() {
     let (_dir, root) = quick_repo("task-add-one-writer-archive");
@@ -42,10 +41,9 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     assert!(wrote.moved.is_empty(), "{wrote:?}");
 }
 
-// RED FIRST (477 T588): a filing whose section or box carried plan.md or tasks.md past the md-size bar rolled it over first into a
-// new `plan/<n>-` or `tasks/<n>-` part (477 T328, T330) - the part each side named for itself, an add/add at the next merge (C1, C6,
-// C7, B3, B4 of 2026-12-15). Now the section and the box go into plan.md and tasks.md past the bar, no part made; the writer onto
-// `staging` rolls them over after its merge. Old code: both rolled over into parts.
+// A section and a box that carry plan.md or tasks.md past the md-size bar go into them all the same, and the writer onto `staging`
+// rolls them over after its merge. Rolled over by the filing, each side would name the new part for itself, and the next merge
+// would add two.
 #[test]
 fn a_filing_past_the_bar_writes_into_plan_md_and_tasks_md_and_makes_no_part() {
     let (_dir, root) = quick_repo("task-add-one-writer-roll");

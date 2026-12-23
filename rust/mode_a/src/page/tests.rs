@@ -1,5 +1,5 @@
-// The page writer's own edges (feature 449 T150); the page writer's cases are held to the Python's answers by
-// `page/held.rs` (part B: the pinned answers, and the live-tree outcomes in the end-to-end test).
+// The page writer's own edges; its cases are held by `page/held.rs`, the pinned ones to their recorded answers and the rest to their
+// outcomes in the crate's end-to-end test.
 //
 // Research: the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -37,7 +37,7 @@ fn a_page_is_written_beside_its_map_with_its_notes() {
         "## Map notes\n### Features\n- **well**: the map's own.\n",
     )
     .unwrap();
-    // one kind of the sheet's vocabulary, built here: the whole registry's modal files took the test near FR-008's bar
+    // one kind of the sheet's vocabulary, built here: reading the whole registry's modal files takes nearly the tenth of a second a test has
     let registry = [l7r_gate_registry::about::FeatureClass {
         key: "well".into(),
         name: "Well".into(),
@@ -59,7 +59,7 @@ fn a_page_is_written_beside_its_map_with_its_notes() {
     super::write_html(&real(), &host, &at, page("M")).unwrap();
     let html = std::fs::read_to_string(&at).unwrap();
     assert!(html.contains("<title>M - interactive map</title>") && html.contains("the map's own."));
-    // a path that is no `.html` reads no notes, and one that cannot be written is the Python's error
+    // a path that is no `.html` reads no notes, and one that cannot be written is refused as Python's `open` would refuse it
     super::write_html(&real(), &host, &dir.path().join("m.txt"), page("T")).unwrap();
     assert!(!std::fs::read_to_string(dir.path().join("m.txt"))
         .unwrap()
@@ -69,9 +69,7 @@ fn a_page_is_written_beside_its_map_with_its_notes() {
     assert_eq!(e.kind, "FileNotFoundError");
 }
 
-// FIXED (feature 449 T183, T150's finding): the page's file was opened, and so emptied, before its render, so a render that refused
-// left an empty page where the last good one had been. A refused render now leaves the path as it found it - the last page, or none -
-// and a path that cannot be written is still refused before any render.
+// A refused render must not cost the page that was there: a file emptied when it is opened would be left empty by a render that refuses.
 #[test]
 fn a_refused_render_leaves_the_page_as_it_was() {
     let dir = l7r_base::tempdir::TempDir::new("page-refused");

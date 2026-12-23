@@ -1,10 +1,9 @@
-// A BUILDER'S SCRATCH FILES (497 T81): the one form of their place, for the brief that prints it and the guard that opens it.
+// Where a builder's scratch files go, in the one form that the brief prints and the guard opens.
 
-// The place of a builder's scratch files for its task `task` of `feature`, the opening of their path (`/tmp/497-t81-`): the brief
-// prints it, builder-confine opens it and the landing's sweep takes what it names (497 T81). It names the feature too, so builders of
-// two features' T01 never share a file (473 T05); a repair's task names its feature already (`464:T169`: `/tmp/464-t169-`).
+// How the path of a builder's scratch files opens for its task `task` of `feature` (`/tmp/497-t81-`): the brief prints it, the builder
+// confinement opens it and the landing's sweep removes what it names. It names the feature too, so that builders of two features' T01 never
+// share a file; a repair's task names its feature already (`464:T169`: `/tmp/464-t169-`).
 // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
-// GUARD_EDIT_OK: 497 T81 - one form of a builder's scratch prefix, the brief's and the guard's
 #[must_use]
 pub fn scratch(feature: &str, task: &str) -> String {
     let named = if task.contains(':') {
@@ -19,7 +18,7 @@ pub fn scratch(feature: &str, task: &str) -> String {
 mod tests {
     use super::scratch;
 
-    // 497 T81: catches a prefix two features' tasks share, and a repair's task read as its feature's.
+    // Catches a prefix that two features' tasks share, and a repair's task read as its feature's.
     // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
     #[test]
     fn a_task_s_scratch_names_its_feature_and_a_repair_s_the_feature_it_repairs() {

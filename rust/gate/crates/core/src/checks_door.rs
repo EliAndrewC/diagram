@@ -1,5 +1,5 @@
-// The modal batches `report` names, kept for the dispatch guard (feature 449 T86, from `checks_door.rs`, split out by T92). The doors' loop
-// that lived here left with its last door, `owed-door`, when feature 449 T149 ported `entry_owed.py`, the door's last Python caller.
+// The map pop-ups `make record-owed` names together for one check agent, kept so that the dispatch guard can refuse an agent
+// sent on one of them alone.
 
 use std::path::Path;
 
@@ -9,7 +9,8 @@ use serde_json::{json, Value};
 
 const BATCHES: &str = "modal-batches.json";
 
-// `record_owed.keep_batches`: the batches `report` names, kept for the dispatch guard, by atomic rename.
+// `batches`, each check agent's pop-ups, kept in the common git directory by atomic rename, so a reader never meets half a
+// file.
 //
 // # Errors
 //

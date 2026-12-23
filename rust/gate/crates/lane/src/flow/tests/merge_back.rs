@@ -1,7 +1,6 @@
-// CASE 4, MAIN MERGED BACK (486 T02; spec US3 scenario 4, SC-003): after the landing, main taken into `staging` and `develop` (the
-// correctness tier's next step takes main into `staging` and promotes it) leaves one line for each task id in feature 900's tasks,
-// open or archived, and the correctness tier's taken-ids check (`taken_ids::introduced`, check-2565's) passes on the result. The
-// T472 shape of 2026-12-13 (8d1f7e9c28): T01 archived on main, and a filing onto `staging` meanwhile amending T02's line, the next
+// MAIN MERGED BACK: after the landing, main taken into `staging` and `develop` (the correctness tier's next step takes main into `staging`
+// and promotes it) leaves one line for each task id in feature 900's tasks, open or archived, which is what the tier's taken-ids check
+// (`taken_ids::introduced`) asks of the result. T01 is archived on main, and a filing onto `staging` meanwhile amends T02's line, the next
 // one, so the merge of main back meets the tick's removal of T01's open line beside the filing's change.
 
 use std::fmt::Write as _;
@@ -43,8 +42,8 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
-// The filing onto `staging` meanwhile adds tasks enough to roll tasks.md over (`make task-add`'s boxes filed by `make
-// file-staged`), moving T01's still open block into a part - the T472 shape, whose open line stood in `tasks/05` beside its archive.
+// The filing onto `staging` meanwhile adds tasks enough to roll tasks.md over (`make task-add`'s boxes filed by `make file-staged`), which
+// moves T01's still open block into a part, where the merge could leave it standing beside its archived line.
 #[test]
 fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
     let w = World::new("flow-merge-back-rolled");
@@ -92,9 +91,9 @@ fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
-// CASE 4b (489 T84): T01 LANDED AS A COPY, as a batch that ejected another change lands the rest (lane-587, 2026-12-18): main holds
-// T01's work under a second commit while `staging` has edited the same line again. The tier's next step takes main in with no repair
-// filed, the later edit standing and T01's line there once.
+// T01 LANDED AS A COPY, as a batch that ejected another change lands the rest: main holds T01's work under a second commit while `staging`
+// has edited the same line again. The tier's next step takes main in with no repair filed, the later edit standing and T01's line there
+// once.
 #[test]
 fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
     let w = World::new("flow-merge-back-copy");
@@ -135,9 +134,8 @@ fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
     }
 }
 
-// CASE 4c (495 T29): an ident's `untested_by_design` list changed on both sides, the lane-610 shape of 2026-12-19: a fix-up landed on
-// main with one entry for a new test file while `staging` took its neighbors out. The tier's next step takes main in, the entry kept
-// and the neighbors gone, and files no repair.
+// An ident's `untested_by_design` list changed on both sides: a fix-up landed on main with one entry for a new test file while `staging`
+// took its neighbors out. The tier's next step takes main in, the entry kept and the neighbors gone, and files no repair.
 #[test]
 fn main_merged_back_over_an_ident_s_untested_list_both_sides_changed_files_no_repair() {
     let w = World::new("flow-merge-back-untested");

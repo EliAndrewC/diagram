@@ -21,9 +21,8 @@ const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
 static MODEL_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^model:.*$"));
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
-// A tree a recorded run names, in either layout (463 T067): a session clone `/diagram/.clones/<name>` (a run recorded before 463 step 13, a tree beside it
-// `<clone>-<role>` among them) or a tree of the develop branch layout, `/diagram/.worktrees/<role>`. The recorded text names the real
-// machine's paths, so `/diagram` stays literal; the directory names are the resolver's.
+// A tree a recorded run names: a session clone, `/diagram/.clones/<name>`, or a worktree, `/diagram/.worktrees/<role>`. The recorded text
+// names the real machine's paths, so `/diagram` stays literal.
 static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
         r"/diagram/({}|{})/([\w-]+)",
@@ -31,8 +30,7 @@ static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
         fancy_regex::escape(WORKTREES)
     ))
 });
-// A review snapshot a recorded run read: in a session clone's git directory before 463 step 13, in the main checkout's common one in the develop branch
-// layout (`reviews snapshot` writes it under the common directory, `common_git_dir`).
+// A review snapshot a recorded run read, in the git directory of a session clone or of the main checkout.
 static SNAPSHOT_UNIT: LazyLock<Regex> = LazyLock::new(|| compiled(&snapshot_of(r"([\w.-]+)")));
 static CHECKOUT: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
@@ -41,11 +39,12 @@ static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
         r"(?<![\w.-])/diagram(?=/(?:\.claude|specs|scripts|docs|research|l7r|pool|tests|dev)\b)",
     )
 });
-// Every root a dispatch names the case's own clone for: a tree of either layout, and the main checkout where its common directory follows.
+// Every root in a dispatch that the case's own clone stands in for: a session clone, a worktree, and the main checkout where its git
+// directory follows.
 static ANY_CLONE: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}|/diagram(?=/\.git/)", any_tree())));
 
-// A tree of either layout: `/diagram/.clones/<name>` or `/diagram/.worktrees/<role>`.
+// The pattern of a session clone, `/diagram/.clones/<name>`, or a worktree, `/diagram/.worktrees/<role>`.
 fn any_tree() -> String {
     format!(
         r"/diagram/(?:{}|{})/[\w-]+",
@@ -54,7 +53,7 @@ fn any_tree() -> String {
     )
 }
 
-// The pattern of `unit`'s review snapshot (a regex), in a clone's git directory or the main checkout's common one.
+// The pattern of `unit`'s review snapshot (`unit` a regex), in a session clone's git directory or the main checkout's.
 fn snapshot_of(unit: &str) -> String {
     format!(
         r"/diagram/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
@@ -110,7 +109,7 @@ pub fn set_model(agent_file: &Path, model: &str) -> Result<(), String> {
     std::fs::write(agent_file, head + rest).map_err(text_err)
 }
 
-// `omitClaudeMd: true` in the agent file's frontmatter, or none (the case's copy) - feature 383 amendment 6, plan D34.
+// `omitClaudeMd: true` written into the agent file's frontmatter, or taken out of it (the case's copy).
 pub fn set_field(agent_file: &Path, omit: bool) -> Result<(), String> {
     let text = std::fs::read_to_string(agent_file)
         .map_err(|e| format!("{}: {e}", agent_file.display()))?;
@@ -155,13 +154,15 @@ fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
     }
 }
 
-// A case's own checkout (`<out>/<out's name>-<8 hex of its path>`) and the one of main at the time (`...-main`), never `tree` (451 T523):
-// the launcher names a tree's build target by its basename (`scripts/gates/l7r-gate.sh`, `HAMLET_RUN`, `l7r-guard.sh`), so m14's eight
-// arms (2026-11-26), every checkout `tree`, shared one cargo lock and one tool binary, skewing the arms' timings; two arms of one name
-// under two trials (`A/d1-opus`, `B/d1-opus`) differ by the path's digest. The folder is read canonical, so `prepare`, `snapshot` and
-// `run` name the same checkout from a relative or an absolute path. Once the case's folder is deleted, the target its dep-info names is
-// proven dead and the sweep takes it (`sweep/cargo.rs`). Each arm's first gate call builds its own tool cold, the price of timings
-// of its own. A case prepared before T523 (its checkout `tree`) is prepared again.
+// A case's own checkout, `<out>/<out's name>-<8 hex of its path>`, and with `side` `-main` the one of main at the time.
+//
+// The name has to be the case's own, since `scripts/gates/l7r-gate.sh` names a tree's build target by the tree's basename: checkouts of
+// one name share a cargo lock and a tool binary, which skews the timings of a trial's arms. The path's digest tells apart two arms of one
+// name under two trials (`A/d1-opus`, `B/d1-opus`). The price is that each arm's first gate call builds its own tool cold.
+//
+// The folder is read canonical, so `prepare`, `snapshot` and `run` name the same checkout from a relative or an absolute path. Once the
+// case's folder is deleted, its build target is proven dead and the scratch sweep takes it
+// (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs`).
 pub fn arm_checkout(out: &Path, side: &str) -> PathBuf {
     let full = std::fs::canonicalize(out).unwrap_or_default();
     let name = full.file_name().unwrap_or_default().to_string_lossy();
@@ -169,8 +170,8 @@ pub fn arm_checkout(out: &Path, side: &str) -> PathBuf {
     out.join(format!("{name}-{id}{side}"))
 }
 
-// A clone of its own, not a worktree: a check's last act writes review state into its git directory, and a worktree's is this clone's - a trial
-// would overwrite a real verdict.
+// A clone of its own, not a worktree: a check's last act writes review state into its git directory, which a worktree shares with this
+// tree, so a trial would overwrite a real verdict.
 fn own_clone(source: &Path, tree: &Path, commit: &str) -> Result<(), String> {
     if !tree.is_dir() {
         let (from, to) = (source.display().to_string(), tree.display().to_string());
@@ -202,7 +203,8 @@ fn text_path(p: &Path) -> String {
     p.display().to_string()
 }
 
-// What a prompt became: its text, and the outside paths gone or changed since the run.
+// What a prompt became: its text, the outside paths gone (`missing`) or changed (`stale`) since the run, and the review snapshots to
+// rebuild.
 struct Frozen {
     prompt: String,
     missing: Vec<String>,
@@ -211,7 +213,7 @@ struct Frozen {
 }
 
 impl Trial {
-    // The clone a case's commit is held by, at the run's start, fetched here so this history has it.
+    // The commit `home` stood at when the run started, fetched so that this clone has it; none where its reflog does not reach back.
     fn fetched_from(&self, home: &Path, started: f64) -> Option<String> {
         let at = clone_head_at(home, started);
         if at.is_empty() {
@@ -222,16 +224,16 @@ impl Trial {
         Some(at)
     }
 
-    // The tree a recorded path names, where it stands: a tree of the develop branch layout (`kind` `.worktrees`) where the resolver
-    // makes the tree of that role - in that layout alone. A session clone (`.clones`) names none (476 T52): none stands since 463 step
-    // 13, and what is left under `.clones/` is not a tree the run read. A tree stands where its `.git` does, a worktree's file.
+    // The worktree a recorded path names, where it still stands: one under `.worktrees`, whose `.git` exists (a worktree's is a file). A
+    // session clone (`.clones`) names none, since what is left under that directory is no tree the run read.
     fn sibling(&self, kind: &str, name: &str) -> Option<PathBuf> {
         let layout = Layout::of(&self.clone).filter(|_| kind == WORKTREES)?;
         let there = (layout.shape() == Shape::Layout).then(|| layout.role_tree(name))?;
         there.join(".git").exists().then_some(there)
     }
 
-    // The commit a case reads: the recording clone's HEAD at the time, the HEAD of a clone the run judged, or a commit named by hand.
+    // The commit a case reads: the HEAD, when the run started, of the worktree its prompt names, else of the one it ran in, else of this
+    // clone; today's HEAD where `--head` asks for it or no reflog reaches back; and a commit named by hand over all of them.
     fn commit_for(&self, run: &Run, asked: &Asked) -> Result<String, String> {
         let mut commit = must_git(&self.clone, &["rev-parse", "HEAD"])?;
         if !asked.at_head {
@@ -247,7 +249,7 @@ impl Trial {
             };
             let home = tree_of(cwd).unwrap_or_else(|| self.clone.clone());
             commit = self.fetched_from(&home, started).unwrap_or(commit);
-            // A RUN THAT JUDGED ANOTHER CLONE judged that clone's HEAD at the time, unlanded then
+            // a run that judged another worktree read that one's HEAD, which had not landed then
             let other = tree_of(&run.prompt);
             commit = other
                 .and_then(|o| self.fetched_from(&o, started))
@@ -372,8 +374,8 @@ impl Trial {
     }
 }
 
-// Draw map or sheet `name` in a checkout (renders are not tracked); its folder, or none. The map is asked of the checkout's one pool walk
-// (feature 449 T220): the first live-pool map of that name, drawn by `make map MAP=<its folder>` (T221, where its `.gen.py` was run).
+// Draws map or sheet `name` in a checkout, since renders are not tracked: its folder, or none. The map is the first of that name in the
+// checkout's live pool.
 fn render(tree: &Path, name: &str) -> Option<PathBuf> {
     let pool = l7r_gate_pool::walk(tree);
     let map = pool
@@ -483,7 +485,7 @@ impl Trial {
             .ok_or("meta.json does not read")?;
         let (tree, main_tree) = (arm_checkout(out, ""), arm_checkout(out, "-main"));
         let commit = meta["commit"].as_str().unwrap_or("");
-        // the main checkout, the resolver's (463 T067): the clone's grandparent named it only for a clone under `.clones/`
+        // the main checkout, or this clone itself where it stands in no git tree
         let mirror =
             Layout::of(&self.clone).map_or_else(|| self.clone.clone(), |l| l.main_checkout());
         // main's tip AT THE TIME, from the mirror's reflog: a commit's own date says when it was made, not when it landed
@@ -527,8 +529,8 @@ impl Trial {
                 }
             );
         }
-        // THE GATE WAS GREEN on this content when the recorded run was dispatched; a case's own clone has no gate record, and the reviewer's contract
-        // stops on a red `make review-paired-gate`. The stamp is written in the case's clone alone.
+        // The recorded run was dispatched on a green gate. A case's own clone has no gate record, and the reviewer's contract stops on a
+        // red `make review-paired-gate`, so the stamp is written, in the case's clone alone.
         let _ = Command::new("scripts/gates/l7r-gate.sh")
             .args(["stamp", "--write", "diagram"])
             .current_dir(&tree)

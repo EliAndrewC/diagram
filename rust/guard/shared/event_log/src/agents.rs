@@ -1,6 +1,6 @@
-// AN AGENT'S BUILDER, READ FROM ITS META AND ITS PROMPT (449 T268, 451 T161; moved out of `set_down_hooks/builders.rs` by 497 T93, so
-// the event log's booking of a line builds on no crate of the builders' queue): which running agents are builders and of which tasks,
-// a page session's brief, an agent's dispatcher. The set-down guard, the Stop hook's and the check bundles' guards read them too.
+// Reads which running agents are builders and of which tasks, what a page session's brief names, and which agent dispatched
+// another. The event log and the guards on builders, set-downs and checks all need this. It lives in this crate because those
+// guards' crates build on it and it builds on none of them.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -13,24 +13,22 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A builder's brief: the description of an agent the session dispatched (its meta's `spawnDepth` 1) opening with its feature number
-// ([`builder_brief`]; 449 T268 dropped the `T<n>` it had to follow, so a bundle's brief is one).
+// A builder's brief opens with its feature number. Only the description of an agent that the session dispatched is asked
+// ([`builder_brief`]).
 static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(\d{3})\b"));
-// A task id in a brief, or a range of them (`T289-T300`, 451 T156): the first id's number and letter, the last's.
+// A task id in a brief, or a range of them (`T289-T300`): the first id's number and letter, then the last's.
 static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d+)([a-z]?))?\b"));
 
-// The (feature number, tasks) a builder builds, read from agent `id`'s meta file in the session's `subagents` directory `dir`; None
-// for any agent but a builder - one the session dispatched (`spawnDepth` 1) whose description opens with a feature number. Its tasks
-// are the ids its description names before its first colon (`449 T271: ...`, `449 bundle T258, T268, T269: ...`); a bundle brief
-// naming none (`449 record bundle: nine ...`) is read for the ids of its prompt's first line, the first record of the agent's own
-// transcript (`Feature 449, a bundle of nine ...: T254, T255, ...`). WHY (449 T268, the session's note 2026-11-22: "A builder started
-// under a bundle mark ... must count as running for its bundle's tasks"): the old `<feature> T<n>` brief matched neither live bundle
-// description, so the Stop hook counted 1 of 3 builders running while three ran. `builder_stop_hooks` (451 T84) reads it too.
-// A POOL builder's prompt holds the marker `make builder-brief` prints (`BUILDER-BRIEF 451 T340 KIND=fix ... TREE=...`, 451 T334),
-// read first by its one reader (`l7r_lane::builder_brief::parse`): its feature and its task word's ids (`T370,T372`); a marker naming
-// no id falls to the description. WHY (451 T310): the pool's builders are described `Fix: 451 T340 orphaned sleeps`, which the
-// leading-number test refuses, so every one read as no builder and 140 of the 1,408 lines of the checks they launched carried no
-// task, observed 2026-11-27 (method: the 451 log's last 24 h of lines whose agent's parent is a builder, counted by task).
+// The feature number and the tasks that agent `id` builds, read from its meta file in the session's `subagents` directory `dir`;
+// None for any agent but a builder, which is one that the session itself dispatched.
+//
+// A pool builder's prompt holds the marker that `make builder-brief` prints (`BUILDER-BRIEF 451 T340 KIND=fix ... TREE=...`), and
+// that is asked first, because such a builder's description need not open with its feature number (`Fix: 451 T340 orphaned
+// sleeps`). A marker that names no task id falls to the description.
+//
+// A description must open with the feature number. Its tasks are the ids before its first colon (`449 T271: ...`, `449 bundle T258,
+// T268, T269: ...`). The brief of a bundle may name none there (`449 record bundle: nine ...`); its ids are then taken from the
+// first line of the prompt, which is the first record of the agent's own transcript.
 #[must_use]
 pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     let description = dispatched(dir, id)?;
@@ -50,14 +48,14 @@ pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     (!tasks.is_empty()).then_some((number, tasks))
 }
 
-// A task id, and the feature number before it where one stands there (`check_bundle_hooks/own.rs`'s and `left/whose.rs`'s reading).
+// A task id, and the feature number before it where one stands there.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b"));
 // A page-session brief's file name: `t197-g2-checks.md`.
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 
-// The brief the clone at `root`'s `page-sessions/index.txt` lists for session `sid` (its last line for `sid`), None where it lists
-// none: whether a line's session is a page session at all (451 T167, `event_log_hooks/filed.rs`), apart from whether its brief names a
-// task.
+// The brief that `page-sessions/index.txt`, in the common git directory of the clone at `root`, lists for session `sid` (its last
+// line for `sid`); None where it lists none. It says whether a session is a page session at all, which holds even where the brief
+// names no task.
 #[must_use]
 pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     let index = std::fs::read_to_string(
@@ -71,11 +69,10 @@ pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     })
 }
 
-// The (feature directory, task) page session `sid`'s brief names, the clone at `root` holding its `page-sessions/index.txt` (`<sid>
-// <brief path>`, the runner's `L7R_PAGE_SESSION` its first column, its last line for `sid` read): the feature its `specs/<feature>/`
-// path names, the task its first line names (`# Brief - feature 449 task T197, ...`), else its file name's (`t197-g2-checks.md`). None
-// where any of those is missing. The one reader, which a check's own task (449 T258, `check_bundle_hooks/own.rs`) and the event log's
-// booking of a page session's lines (451 T161, `event_log_hooks/filed.rs`) share.
+// The feature directory and the task that page session `sid`'s brief names. The brief is found through the index
+// ([`page_session_listed`]), whose lines are `<sid> <brief path>`. The feature is the one that the brief's `specs/<feature>/` path
+// names; the task is the one its first line names (`# Brief - feature 449 task T197, ...`), else its file name's
+// (`t197-g2-checks.md`). None where the brief, the feature or the task is missing.
 #[must_use]
 pub fn page_session_brief(root: &Path, sid: &str) -> Option<(String, String)> {
     let brief = page_session_listed(root, sid)?;
@@ -100,15 +97,14 @@ pub fn page_session_brief(root: &Path, sid: &str) -> Option<(String, String)> {
     Some((feature, task))
 }
 
-// The tasks agent `id` builds by its builder's reading ([`builder_brief`]), else by the builder that dispatched it (its meta's
-// `parentAgentId`, a review a builder launched), in the session's `subagents` directory `dir`: the feature number and tasks (451 T161,
-// the event log's booking of a line whose agent's own description names no task).
+// The feature number and tasks of agent `id` as a builder ([`builder_brief`]), else those of the agent that dispatched it, so that
+// a review which a builder launched counts as that builder's.
 #[must_use]
 pub fn agent_builder(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     builder_brief(dir, id).or_else(|| builder_brief(dir, &parent_of(dir, id)?))
 }
 
-// Agent `id`'s meta file in the session's `subagents` directory `dir`, read.
+// Agent `id`'s meta file, read from the session's `subagents` directory `dir`.
 #[must_use]
 pub fn meta(dir: &Path, id: &str) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(dir.join(format!("agent-{id}.meta.json"))).ok()?)
@@ -121,14 +117,13 @@ pub fn parent_of(dir: &Path, id: &str) -> Option<String> {
     Some(meta(dir, id)?.get("parentAgentId")?.as_str()?.to_owned())
 }
 
-// Whether agent `id` is one the session itself dispatched (its meta's `spawnDepth` 1), never a sub-agent's own (451 T183: the
-// findings guard waits on the session's reviews alone).
+// Whether the session itself dispatched agent `id` (its meta's `spawnDepth` is 1), and not another agent.
 #[must_use]
 pub fn session_dispatched(dir: &Path, id: &str) -> bool {
     meta(dir, id).is_some_and(|m| m.get("spawnDepth").and_then(Value::as_u64) == Some(1))
 }
 
-// The description of agent `id`, one the session dispatched (its meta's `spawnDepth` 1); None for any other.
+// The description of agent `id` where the session itself dispatched it; None for any other.
 fn dispatched(dir: &Path, id: &str) -> Option<String> {
     let meta = meta(dir, id)?;
     if meta.get("spawnDepth").and_then(Value::as_u64) != Some(1) {
@@ -137,13 +132,12 @@ fn dispatched(dir: &Path, id: &str) -> Option<String> {
     Some(meta.get("description")?.as_str()?.to_owned())
 }
 
-// A range's widest span read member by member (451 T156): a CONVENTION past every bundle seen (T289-T300, twelve); a longer one, or
-// one written backwards or with a letter, is read as its two ends, as before.
+// CONVENTION: the widest range read member by member, set well past any bundle of tasks. A longer range, or one written backwards
+// or with a letter, is read as its two ends.
 const SPAN: u64 = 200;
 
-// Every task id in `text`, in order, each once; a range (`T278-T281`) is each of its members, its first id's width kept (`T02-T04`).
-// WHY (451 T156, 2026-11-22): `449 T289-T300 bundle (fresh): ...` read as T289 and T300 alone, so the ten between were named free to
-// start while their builder ran.
+// Every task id in `text`, in order, each once. A range (`T278-T281`) gives each of its members, at the width of its first id
+// (`T02-T04`): read as its two ends alone, the tasks between would look free to start while their builder runs.
 #[must_use]
 pub fn task_ids(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -170,8 +164,7 @@ pub fn task_ids(text: &str) -> Vec<String> {
     out
 }
 
-// An agent's prompt: its own transcript's first record's text, "" where it has none (477 T489: the one reader,
-// `builder_brief::live::prompt`, which the status probe's live builders read too).
+// An agent's prompt, the text of the first record of its own transcript; "" where it has none.
 #[must_use]
 pub fn prompt_text(transcript: &Path) -> String {
     l7r_lane::builder_brief::live::prompt(transcript)

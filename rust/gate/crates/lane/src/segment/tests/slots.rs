@@ -1,9 +1,7 @@
-// 470 T150 (the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
-// builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
-// the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
-// "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders` since 499 T44 - the
-// builders' trees the pool's registry holds that a live builder works in, the rest named (`active.rs` holds the liveness cases); one
-// the lane's runner briefed stands apart (489 T72, `outside.rs`).
+// The line opens with the builders active over the builders the system allows: the recorded count (`make builders-set`) lowered
+// to the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. Active are the builders'
+// trees that the pool's registry holds and a live builder works in, and the rest are named (`active.rs` holds the liveness
+// cases); one that the lane's runner briefed stands apart (`outside.rs`).
 
 use std::path::Path;
 
@@ -59,7 +57,7 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
-    // two trees held, no builder in either: none active, both named (501 T68)
+    // two trees held, no builder in either: none active, both named
     super::pool(root, "HEAD");
     let none = head(0, 3).replacen(" builders", " builders (empty: b1, b2)", 1);
     assert_eq!(whole(root), format!("{none}{rest}"));
@@ -87,7 +85,7 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
         &json!({"count": 5}).to_string(),
     );
     assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
-    // the builders active may stand past a count lowered under them (a step down stops no builder, 470 T66)
+    // the builders active may stand past a count lowered under them, since a step down stops no builder
     record("1");
     assert!(whole(root).starts_with(&head(2, 1)));
 }
@@ -116,7 +114,7 @@ pub(super) fn stamp_now() -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-// The head alone as the built-in format says it (499 T44): `slots`' fields rendered, the line cut at its first part.
+// The head alone as the built-in format says it: `slots`' fields rendered, the line cut at its first part.
 fn slots(active: &super::super::active::Active, n: usize, queued: usize) -> String {
     use super::super::format::{fill, Fields, BUILT_IN};
     let mut f = Fields::default();
@@ -144,13 +142,12 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
         [
             "0 / 0 builders",
             "1 / 1 builders",
-            // the GM's forms (489 T72), no word `active` (499 T44)
             "6 / 6 builders, 17 queued",
             "6 + 1fix / 6 builders",
             "4 + 6fix / 6 builders, 1 queued",
         ]
     );
-    // the light builders, the GM's form (497 T07)
+    // the light builders
     let light = Active {
         counted: 6,
         light: 2,
@@ -158,7 +155,7 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
         ..Active::default()
     };
     assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1fix / 6 builders");
-    // the held trees with no builder in them, by name (501 T68)
+    // the held trees with no builder in them, by name
     let stopped = Active {
         counted: 3,
         empty: vec!["b1".to_owned(), "b2".to_owned()],

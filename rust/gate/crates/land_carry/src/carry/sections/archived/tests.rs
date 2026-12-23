@@ -1,4 +1,4 @@
-// The archived section's rule on texts (477 T501): which side's words go where, and the part's copy taken over.
+// The archived section's rule on texts: which side's words go where, and the part's copy taken over.
 
 use super::super::{merged, merged_with, Carried, Whose};
 use super::into_part;
@@ -116,7 +116,7 @@ fn a_section_one_side_archived_leaves_the_plan_the_open_words_handed_back() {
     assert_eq!((text.as_str(), owed.len()), (base, 1));
     let (text, owed) = merged_with(base, base, &added, &mut |w, _| Ok(w == Whose::Clone)).unwrap();
     assert_eq!((text.as_str(), owed.len()), (base, 1));
-    // no side archived it: the old stops, and a failing ask is said
+    // no side archived it: the merge stops, and a failing ask is said
     assert_eq!(
         merged(base, gone, &edited),
         Err("the builder changed the section `### T2 (b)`, which the clone removed".to_owned())
@@ -163,8 +163,8 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
     );
 }
 
-// The commits' route (`of_commits`, the promotion's merge-tree): the side whose commit archived the section is asked of the two
-// commits, the plan handed back with the section carried for the caller to write, nothing written here.
+// The commits' route: the side whose commit archived the section is asked of the two commits, and the plan is handed back with the section
+// for the caller to carry, nothing written here.
 #[test]
 fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -197,8 +197,8 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
-// The tree route's own walk (477 T501): two sections carried into one part, the second read from the first's change; one the part
-// already says left; and an archive file holding the heading only as a longer heading's start passed over for the part that holds it.
+// The tree route: two sections carried into one part, the second read from the first's change; one the part already says left; and an
+// archive file holding the heading only as a longer heading's start passed over for the part that holds it.
 #[test]
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
     use l7r_gate_core::ci::fixtures::{git, put};

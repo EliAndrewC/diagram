@@ -1,13 +1,14 @@
-// A file a hold-out's pick adds follows its directory (499 T27, lane-628's 6fe654eb50 picked without 497 T92's split).
+// A file that a pick adds follows its directory where a held-out change moved that directory.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
 use super::super::pick_copy;
 use super::{follow, went};
 
-// The lane-628 shape: a change moves `old/src` to `new/src` (a crate split); a merge on top of it edits `new/src/a.rs` and adds
-// `new/src/a/t/tests.rs`, in a directory the base never held. Picked onto the chain without the move, the edit and the new file both
-// land under `old/src`, the moved file said - no `new/` left, which cargo read as a crate with no `Cargo.toml`.
+// A change moves `old/src` to `new/src`, as a crate split does, and a merge on top of it edits `new/src/a.rs` and adds
+// `new/src/a/t/tests.rs`, in a directory the base never held. Picked onto the chain without the move, the edit and the new file must
+// both land under `old/src`, with the moved file said. Were anything left under `new/`, cargo would read it as a crate with no
+// `Cargo.toml`.
 #[test]
 fn a_file_the_pick_adds_where_a_held_out_move_took_its_directory_follows_its_siblings() {
     let dir = repo("land-follow");
@@ -34,8 +35,8 @@ fn a_file_the_pick_adds_where_a_held_out_move_took_its_directory_follows_its_sib
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
 }
 
-// What stays as git laid it: a file at the top, a file in a directory new to both sides, a file whose new path already stands, and a
-// root commit (no first parent to read a move from).
+// What stays where git laid it: a file at the top, a file in a directory new to both sides, a file whose new path is taken, and the
+// files of a root commit, which has no first parent to read a move from.
 #[test]
 fn a_file_with_no_moved_directory_or_a_taken_place_stays_where_git_laid_it() {
     let dir = repo("land-follow-stays");
@@ -72,13 +73,13 @@ fn a_directory_s_files_moved_to_one_place_name_it_and_to_none_or_several_name_no
     assert_eq!(went("n/s", &one).as_deref(), Some("o/s"));
     let two = [r("n/s/a.rs", "o/s/a.rs"), r("n/s/b.rs", "p/b.rs")];
     assert_eq!(went("n/s", &two), None);
-    // renamed in place, or its file renamed under another name: no place
+    // renamed within its directory, or under another file name: the directory went nowhere
     assert_eq!(went("n/s", &[r("n/s/a.rs", "n/s/b.rs")]), None);
     assert_eq!(went("n/s", &[r("n/s/a.rs", "o/s/b.rs")]), None);
     assert_eq!(went("n/s", &[]), None);
 }
 
-// A directory the held-out change removed, its files renamed nowhere, names no place: the pick's new file there stays as git laid it.
+// A directory that the held-out change removed, its files renamed nowhere, names no place to go: the pick's new file stays.
 #[test]
 fn a_file_whose_directory_was_removed_stays_where_git_laid_it() {
     let dir = repo("land-follow-removed");
@@ -95,7 +96,7 @@ fn a_file_whose_directory_was_removed_stays_where_git_laid_it() {
     assert!(files.lines().any(|x| x == "n/c.rs"), "{files}");
 }
 
-// The move refused: a file standing where the new directory goes, or a picked file gone from the tree before its `git mv`.
+// A move that cannot be made: a file stands where the new directory goes, or the picked file left the tree before its `git mv`.
 #[test]
 fn a_move_that_cannot_be_made_is_an_error_naming_it() {
     let dir = repo("land-follow-refused");

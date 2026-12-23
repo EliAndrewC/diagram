@@ -1,14 +1,14 @@
-// A LIGHT BUILDER'S HAND-IN TAKES DOCUMENTS AND COMMENTS ALONE (497 T09; the GM 2026-12-19, "builders set aside that cannot
-// compile"): its tree compiled nothing, so a change of code there was checked by nobody. Asked of every hand-in from a tree named
-// `light<N>`, a repair's and a close-out's too, by the rule `make builder-checks` has for a comment-only delta
-// (`l7r_gate_core::comment_form::only`). Anything else is refused and TURNED BACK: the work kept at a ref, the tree freed, the task
-// a Rust builder's from then on, whose tree starts with that work (the task crate's `builder_tree/back.rs`).
+// A light builder's hand-in takes documents and comments alone: its tree compiled nothing, so a change of code there was checked by
+// nobody. This is asked of every hand-in from a tree named `light<N>`, a repair's and a close-out's too, by the rule `make
+// builder-checks` has for a comment-only delta (`l7r_gate_core::comment_form::only`). Anything else is refused and turned back: the
+// work is kept at a ref, the tree freed, and the task is a Rust builder's from then on, whose tree starts with that work (the task
+// crate's `builder_tree/back.rs`).
 //
-// A PROCESS-DECISION CONVERSION IS NEVER TURNED BACK: a fault in code it exposes is a task of its own (its procedure's opening check
-// splits such work), so its refusal says to take the code out, file it and hand in the conversion, the tree still held.
+// A process-decision conversion is never turned back, since a fault in code that it exposes is a task of its own. Its refusal says
+// to take the code out, file it and hand in the conversion, the tree still held.
 //
-// While a path stands unmerged - a hand-in stopped on a conflict - nothing is judged: the resume answers that first, and its next run
-// is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too, 497 T85).
+// While a path stands unmerged, as after a hand-in that stopped on a conflict, nothing is judged: the resume answers that first,
+// and its next run is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too).
 
 use l7r_base::builder_pool;
 use l7r_gate_core::comment_form::only::{more_than, work_base};

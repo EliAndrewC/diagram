@@ -1,18 +1,13 @@
-// THE BASE A PLAN'S SECTIONS ARE READ AGAINST, WHERE GIT'S OWN CANNOT SAY (499 T06): a merge of two commits with two merge bases (a
-// criss-cross) hands the section rule git's VIRTUAL base, the bases' own merge, which holds their conflict as lines - a
-// `<<<<<<<`, `=======` or `>>>>>>>` line on the tail of a section - so a section neither side touched reads as changed by both.
-// And a side that ROLLED a section over into a part (`plan/<nn>-...md`) or archived it holds it in another plan file, so where
-// the other side has the section, the merge reads it as removed by one side and changed or added by the other.
+// The base a plan's sections are read against, where git's own cannot say. A merge of two commits with two merge bases (a criss-cross)
+// hands the section rule git's virtual base, the bases' own merge, which can hold their conflict as lines: with a `<<<<<<<`, `=======` or
+// `>>>>>>>` line on its tail, a section neither side touched reads as changed by both. And a side that rolled a section over into a part
+// (`plan/<nn>-...md`) or archived it holds it in another plan file, so where the other side has the section, the merge reads it as removed
+// by one side and changed or added by the other.
 //
-// THE RULE: each section's base text is the side's own where that side's words equal any KNOWN copy of it - a real merge base's,
-// or a copy in another plan file of either side (a roll-over part, an archive part) - so that side did not change it; where both
-// sides' words are known and differ, or neither's is, git's base stands as it was. The opening is judged the same way against the
-// real bases' openings alone. Where no section moves, git's base is handed back untouched.
-//
-// WHY: on 2026-12-20 check-3379 (49fee2e962, green, 42 min) was kept off develop e0f94303e9 with "the builder changed the section
-// `### T89 Approach ...`, which the clone removed": the section's words were the same bytes at both real merge bases (eb7eda6d3b,
-// 807f5fd48f) and in develop's roll-over part `plan/28-t87-to-t88.md`, but the virtual base's copy ended in a `<<<<<<<<<` line,
-// and the part is no archive, so neither `same_words` nor `archived` held.
+// The rule: a section's base text is a side's own where that side's words equal any known copy of it - a real merge base's, or a copy in
+// another plan file of either side (a roll-over part, an archive part) - so that this side did not change it. Where both sides' words are
+// known and differ, or neither's is, git's base stands. The opening is judged the same way, against the real bases' openings alone. Where
+// no section moves, git's base is handed back untouched.
 
 use super::{same_words, section_id, Section};
 
@@ -49,8 +44,8 @@ fn pick<'a>(
     }
 }
 
-// The base `base` (git's) with each section's text taken from `ours` or `theirs` where that side's words equal a copy `bases`
-// (the real merge bases' texts of the file) or `copies` (other plan files of either side) hold (the module's doc).
+// The base `base` (git's) with each section's text taken from `ours` or `theirs` where that side's words equal a copy that `bases` (the
+// real merge bases' texts of the file) or `copies` (other plan files of either side) hold.
 pub fn based(base: &str, bases: &[String], copies: &[String], ours: &str, theirs: &str) -> String {
     let (base_opening, base_sections) = loose(base);
     let (our_opening, our_sections) = loose(ours);

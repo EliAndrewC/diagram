@@ -6,9 +6,9 @@ The result, the decisions with their three answers, and the passages marked A1 t
 
 | lines | what it says | kind | new place, or why dead | mark |
 |---|---|---|---|---|
-| 1-2 | the folder's title | dead | goes with the folder |  |
-| 3-4 | the rules are in `research/CLAUDE.md`, the why here; a folder named as an `.md` holds its parts | dead | the arrangement ends with the folder |  |
-| 5-11 | the index of the three documents | dead | replaced by lines in `research/CLAUDE.md`'s table for the three files that move there |  |
+| 1-2 | the folder's title | dead | none; deleted by T46 |  |
+| 3-4 | the rules are in `research/CLAUDE.md`, the why here; a folder named as an `.md` holds its parts | dead | none; deleted by T46. The pointer to the why is line 4 of `research/CLAUDE.md` |  |
+| 5-11 | the index of the three documents | dead | deleted by T46. The first table of `research/CLAUDE.md` has a line for `research-doctrine.md` and one for `source-tags.md`, and its line 4 names `research-record-rules.md`; T66 changes each path as it moves the file |  |
 
 ## `docs/guidance/research/research-doctrine.md`, lines 1 to 179
 

@@ -1,0 +1,32 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A new kind of thing on a map comes with the list of what it must never stand on",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM finding a new thing drawn over something it should have missed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A new element stands on nothing it should miss",
+      "agent": "glyph-check"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 1 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the generator's table of pairs, looked for by the search in a run's commands.txt"
+    },
+    {
+      "kind": "tool",
+      "what": "the overlap checks of the finished hamlet, counted by the search in a run's commands.txt"
+    }
+  ]
+}

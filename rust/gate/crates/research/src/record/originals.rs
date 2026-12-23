@@ -1,8 +1,8 @@
-// A quotation's ORIGINAL-language text, stored apart from its translation (`record/originals.py`, feature 292; ported by feature 449
-// T144). The notes a session edits keep a placeholder `<span class="orig" data-orig="<key>#<n>"></span>` where an original stood; the
-// original lives in the question's `.originals.html`, and the assembly puts it back, wrapped, so every reader meets the note's text as
-// before. A UNIT is `original: 「...」` with any originals joined to it in one run; brackets nest, so a unit closes at depth zero. The
-// placeholder pattern and the stored table are `core::record::units`' (FR-003).
+// A quotation's ORIGINAL-language text, stored apart from its translation. The notes a session edits keep a placeholder `<span class="orig"
+// data-orig="<key>#<n>"></span>` where an original stood; the original lives in the question's `.originals.html`, and the assembly puts it
+// back, wrapped, so that a page's reader meets the whole note. A UNIT is `original: 「...」` with any originals joined to it in one run;
+// brackets nest, so a unit closes at depth zero. The placeholder's pattern and the reader of the stored originals are
+// `core::record::units`'.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -100,7 +100,7 @@ fn halves(reference: &str) -> Result<(&str, &str)> {
 // `make record` moves it.
 //
 // # Errors
-// A stored reference or placeholder whose number is not a number, as Python's `int()` refused it.
+// A stored reference or placeholder with no `#`, or whose number is not a number.
 pub fn split(notes_html: &str, originals_html: &str) -> Result<(String, String)> {
     let mut stored: Vec<(String, i64)> = Vec::new();
     for c in caps(&ORIG_STORED, originals_html) {
@@ -156,7 +156,7 @@ pub fn has_placeholder(notes_html: &str) -> bool {
 // reproduce the text as it was before the split.
 //
 // # Errors
-// A placeholder with no stored original (Python's `KeyError`): the original would silently vanish from the page.
+// A placeholder with no stored original, which would otherwise silently vanish from the page.
 pub fn restore(notes_html: &str, originals_html: &str, wrapped: bool) -> Result<String> {
     let table = stored_table(originals_html);
     let mut missing = None;

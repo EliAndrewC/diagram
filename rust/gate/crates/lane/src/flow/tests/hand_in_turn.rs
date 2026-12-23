@@ -1,6 +1,6 @@
-// HAND-INS TAKE TURNS AT THE LAST STEP, THEIR WORK A COMMIT MEANWHILE (501 T91): while another hand-in is at its apply, its checks
-// and its swap, one asked after it waits - its work kept as a commit, `staging` where it stood - and lands once that one ends. On
-// 2026-12-22 hand-ins sent each other back to the start, 47 swaps lost for 9 won between 08:00Z and 14:10Z.
+// HAND-INS TAKE TURNS AT THE LAST STEP, THEIR WORK A COMMIT MEANWHILE: while another hand-in is at its apply, its checks and its swap, one
+// asked after it waits - its work kept as a commit, `staging` where it stood - and lands once that one ends. Without turns, hand-ins that
+// run at once take the swap from each other and send each other back to the start.
 
 use std::fs::File;
 use std::time::Duration;
@@ -9,10 +9,10 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{World, STAGING};
 
-// 502 T86: a hand-in whose work changes what its checks are built from builds and commits before it takes a place in the line, and is
-// carried in its turn onto the tip that stands, building again only for a move of the program's own code. Catches one that builds at
-// the head: 501 T15's held it for 22 minutes on 2026-12-23, ten behind it. The other hand-in's ticket goes only once the program is
-// built and a move of `staging` is made, so a hand-in that waited first would never end within the test.
+// A hand-in whose work changes what its checks are built from builds and commits before it takes a place in the line, and is carried in its
+// turn onto the tip that stands, building again only for a move of the program's own code. One that built at the head of the line would
+// hold up every hand-in behind it for the length of the build. The other hand-in reads the build log as soon as this one takes its place in
+// the line, then moves `staging` and gives up its own place, so a hand-in that took its place before building is caught by an empty log.
 #[test]
 fn a_hand_in_that_builds_its_own_tools_builds_before_its_turn() {
     for (moved, builds) in [("// two\nfn a() {}\n", 1), ("fn a() { b() }\n", 2)] {

@@ -1,4 +1,4 @@
-// What the core holds for the other gate crates, tested here (feature 449 T92: 100% of a crate's lines by its own tests): the readers
+// What the core holds for the other gate crates, tested here so that this crate's own tests reach all its lines: the readers
 // and the kit other crates' tests call, which this crate's own modules never do.
 
 use std::path::Path;
@@ -105,7 +105,7 @@ fn a_wait_through_the_shared_spawn_is_seen_to_give_freed_memory_back() {
     }));
 }
 
-// 502 T28: a memory test is measured in a run of its own, so one that keeps its freed memory, or a name with no test, is never green;
+// A memory test is measured in a run of its own, so one that keeps its freed memory, or a name with no test, is never green;
 // and that run starts none, or each would start the next until no process is left.
 #[test]
 fn a_wait_that_gives_nothing_back_is_red_from_its_run_alone() {

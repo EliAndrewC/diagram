@@ -1,7 +1,7 @@
 # `rust/gate/crates/owed/` - which record and pop-up checks a change owes
 
 The one answer to what is owed and what answered it.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

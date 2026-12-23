@@ -13,7 +13,7 @@ use super::Config;
 mod cargo;
 mod dead;
 mod evict;
-pub(crate) use dead::{due as dead_due, sweep as dead_builds};
+pub(crate) use dead::{due as dead_due, moved as dead_moved, sweep as dead_builds};
 pub(crate) mod leftovers;
 mod prune;
 #[cfg(test)]

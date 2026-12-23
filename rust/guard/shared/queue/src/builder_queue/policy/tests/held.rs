@@ -1,7 +1,6 @@
-// 470 T27: a task no queue line names is checked against EVERY held tree by the paths its box line names, and a READY entry
-// against a held tree whose task no queue line names. On 2026-12-01/02 features 467 to 474 had no queues, so the overlap rule
-// (T297) held nothing back: six 467 shell-walk tasks and T37/T38 edited `rust/guard/shared/records/src/tree*` in parallel, and 5 of the
-// night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53).
+// A task no queue line names is checked against EVERY held tree by the paths its box line names, and a READY entry against a held
+// tree whose task no queue line names. Features without a builders' queue would otherwise have their tasks edit one crate in
+// parallel, unseen by the overlap rule.
 
 use super::*;
 use crate::builder_queue::policy::held::{named, named_in, Crates};
@@ -44,7 +43,8 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     .unwrap();
     let r = ranked(&clone, "");
     let all = names(&r.work);
-    // T13 shares the crate rust/guard/shared/records with T12's tree, T16 the crate rust/gate/crates/task with T533's entry in flight
+    // T13 shares the crate rust/guard/shared/records with T12's tree, T16 the crate rust/gate/crates/task with T533's entry in
+    // flight
     for gone in ["9101 T13", "9101 T16", "9101 T12"] {
         assert!(!all.contains(&gone.to_owned()), "{gone}: {all:?}");
     }
@@ -54,11 +54,12 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     }
     // the READY entry T301 (crates=rust/guard/shared) is held back by 9101 T12's tree, which no queue line names
     assert!(!all.contains(&"462 T301".to_owned()), "{all:?}");
-    // 470 T68: each held back is said, with the tree it overlaps
+    // each held back is said, with the tree it overlaps
     let why = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
     assert_eq!(
         why("9101 T13").as_deref(),
-        // 494 T67: its line's own path, so how a path named as evidence is freed is said; a queue entry's is its crates=
+        // the path comes from the task's own line, so the reason says how to free a path named only as evidence; a queue entry's
+        // path comes from its `crates=`, so its reason does not
         Some("overlaps 9101 T12's held tree at rust/guard/shared/records, a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)")
     );
     assert_eq!(
@@ -102,7 +103,7 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
         named("- [ ] T3 docs/records/measurements/*/x.md"),
         ["docs/records/measurements"]
     );
-    // f138: a possessive and a line number are no part of a path
+    // a possessive and a line number are no part of a path
     assert_eq!(
         named("- [ ] T4 docs/process/container.md's rule, `docs/guidance/engine/performance.md`'s table, tests/gate/test_map_vocabulary.py:44 and scripts/gates/codeid.py\u{2019}s"),
         [
@@ -121,7 +122,7 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     assert!(named("- [ ] T5 shared::tree's walk, tree/quoted.rs").is_empty());
 }
 
-// 497 T41: on 2026-12-20 the run list's first task, 497 T34, was passed over for 496 T12's tree "at docs/tooling", each line's kind.
+// A line's bracketed labels name no path: two lines of the kind `docs/tooling` would otherwise overlap at `docs/tooling`.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_line_s_bracketed_labels_name_no_path() {
@@ -207,7 +208,7 @@ fn a_line_s_rust_names_are_the_crates_they_name() {
     let crates = Crates::read(&clone);
     let shared = ["rust/guard/shared"];
     let both = ["rust/gate/crates/task", "rust/guard/shared"];
-    // 467 T14's, T37's and T19's own shapes (f137): a module path, a relative file, a bare file
+    // a module path, a relative file, a bare file
     let t14 =
         "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a `[[ ... ]]` test";
     assert_eq!(named_in(t14, &crates), shared);
@@ -240,7 +241,8 @@ fn a_line_s_rust_names_are_the_crates_they_name() {
     assert!(named_in(t14, &Crates::read(&clone.join("none"))).is_empty());
 }
 
-// 494 T40: the shared crate split into pieces, `lane` a directory of a gate crate's too.
+// An old line's `shared::<module>` names the piece of the split shared crate that holds the module. `lane` is the directory name of
+// both a shared piece and a gate crate.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
@@ -324,13 +326,13 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
         .unwrap();
     let all = names(&ranked(&clone, "").work);
-    // red on 0f4218b702's rule: neither line names a repository path, so T37 was offered beside T14's tree on the same crate
+    // neither line names a repository path: only the crate behind their Rust names shows that T37 clashes with T14's tree
     assert!(!all.contains(&"9101 T37".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T15".to_owned()), "{all:?}");
 }
 
-// 470 T35 (tier review f137 on 470 T27): a held tree whose task lines name no path and no Rust name the crates resolve is read by
-// the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
+// A held tree whose task lines name no path and no Rust name the crates resolve is read by the crates its brief named (`make
+// builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
@@ -348,20 +350,20 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     let b1 = clone.join(".worktrees/b1");
     l7r_base::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
         .unwrap();
-    // red on 0f4218b702's rule: T15's line names nothing, so T12 was offered beside its tree
+    // T15's line names nothing: only its brief's crates show that T12 clashes with its tree
     let crates = ["rust/guard/shared".to_owned()];
     l7r_base::builder_pool::set_crates(&common, &b1, &crates).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(!all.contains(&"9101 T12".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T14".to_owned()), "{all:?}");
-    // with no crates kept, the line is all there is again
+    // with no crates kept, the line is all there is
     l7r_base::builder_pool::set_crates(&common, &b1, &[]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T12".to_owned()), "{all:?}");
 }
 
-// 501 T62: on 2026-12-21 `[blocking]` 501 T49 was left out of every offer while 491 T24 held its tree, both lines citing a test of
-// the checks crate neither edits. Each line here is that line's own words, over a `rust/` holding those crates.
+// A `[blocking]` or `[detection]` task must not be left out of every offer because its line and a held tree's each cite a file of
+// the same crate, which neither edits. Here both cite the checks crate.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_cites() {
@@ -395,7 +397,7 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
     for kept in ["9101 T49", "9101 T50"] {
         assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
     }
-    // a task of no such class, and a queue entry whose author named the crate, are held back as before
+    // a task of no such class, and a queue entry whose author named the crate, are held back
     let why = |n: &str| {
         r.passed
             .iter()
@@ -411,7 +413,7 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
     }
 }
 
-// 498 T07: a task that is a file of its own is held to what it says it touches, never to a path its prose gives as an example.
+// A task that is a file of its own is held to what it says it touches, never to a path its prose gives as an example.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_task_file_s_touches_are_its_paths_and_its_prose_names_none() {

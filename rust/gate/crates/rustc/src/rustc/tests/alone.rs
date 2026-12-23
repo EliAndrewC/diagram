@@ -1,5 +1,5 @@
-// The small lane (feature 451 T347): a test build told to compile its crate alone - its key standing in the target directory and
-// no input newer than it - takes the lane and never waits for a wide build slot, at both of a test run's builds; anything else a
+// The small lane: a test build told to compile its crate alone - its key standing in the target directory and no input newer than
+// it - takes the lane and never waits in the queue for a wide build slot, at both of a test run's builds; anything else takes a
 // wide slot.
 
 use std::path::{Path, PathBuf};
@@ -114,7 +114,7 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     assert!(key.is_file() && !key.with_extension("new").exists());
     assert_eq!(since(&root, 0), [format!("{STEP} 1")]);
     assert!(alone(&world, &a));
-    // nothing moved since: nothing to compile (489 T47, `alone_units.rs`)
+    // nothing moved since: nothing to compile (`alone_units.rs`)
     assert_eq!(since(&root, 1), [format!("{STEP} 2")]);
     // the crate's own sources and a file no crate owns are not in it
     std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved\n").unwrap();
@@ -144,7 +144,7 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     put(&root, "rust/Cargo.lock", "x\n");
     assert!(!alone(&world, &a));
     std::fs::remove_file(root.join("rust/Cargo.lock")).unwrap();
-    // the crate's own manifest: a comment compiles nothing but the crate, an outside crate named anew does (497 T46)
+    // the crate's own manifest: a comment compiles nothing but the crate, an outside crate named anew does
     put(
         &root,
         "rust/a/Cargo.toml",
@@ -469,6 +469,6 @@ fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_
         since(&root, before),
         [format!("{USE} 0"), "slot-wait 1".to_owned()]
     );
-    // the keys that called the dropped units fresh are gone with them (489 T47)
+    // the keys that called the dropped units fresh are gone with them
     assert!(!world.target.join(DIR).exists());
 }

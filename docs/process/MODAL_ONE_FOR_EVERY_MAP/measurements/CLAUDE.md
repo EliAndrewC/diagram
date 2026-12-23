@@ -1,0 +1,2 @@
+- The pop-ups that carry a condition, counted by the search in a run's commands.txt.
+- The bound: it says how often a condition is used, not whether one is missing: that is the reviewer's.

@@ -1,34 +1,32 @@
-// A conflict in PROSE merged by words (451 T300, part 2): the registry rows, help lines and module paragraphs that two tasks
-// each add words to are one very long line each (`rust/gate/CLAUDE.md` averages 885 characters a line), so a line merge calls two
-// separate additions one conflict. Here a hunk's three sides are cut into WORDS - a word is a maximal run of non-whitespace
-// characters, and each run of whitespace between two words, its line ends included, is a token of its own, so the merged text
-// holds every space and line break a side wrote - and each side's changes against the base (`difflib`'s opcodes, the session's
-// hand scripts' own measure, `resolve334.py` and `resolve336.py` of 2026-11-26) are applied together.
+// A conflict in prose, merged by words. The registry rows, help lines and comment paragraphs that two tasks each add words to are
+// often one very long line, and a merge by lines calls two separate additions to such a line one conflict. Here each side of a hunk
+// is cut into words and the whitespace between them. A word is a run of characters that are not whitespace, and each run of
+// whitespace, line ends included, is a token of its own, so the merged text keeps every space and line break a side wrote. Each
+// side's changes against the base are then applied together.
 //
-// It never chooses: a change of one side that reaches into the other's (the same base words changed by both, or one's insertion
-// inside what the other replaced) stops; the same change made by both is made once; two insertions at one point are both kept,
-// the clone's first. And it never touches code - the hunk's every line, on all three sides and in the result, is a prose line of
-// its file's kind ([`Prose`]), and a Makefile help line's target and prerequisites (what stands before its `##`) are the same
-// on every side.
+// It never chooses between the sides. It stops where a change of one side reaches into the other's: both changed the same words, or
+// one inserted inside what the other replaced. A change that both made is made once. Of two insertions at one point both are kept,
+// ours first.
 //
-// One side adding WHOLE LINES beside a line the other reworded is the same merge (the added lines are an insertion of words):
-// tried on the two real cases, `scripts/container/builder-brief.md` in T334's carry and a reflowed `//!` paragraph of
-// `rust/gate/crates/task_tree/src/builder_tree.rs` in T336's, the result was the session's commit byte for byte.
+// It never touches code. Every line of the hunk, on all three sides and in the result, must be a prose line of its file's kind
+// ([`Prose`]), and a Makefile help line must have the same target and prerequisites (what stands before its `##`) on every side.
+//
+// Whole lines that one side adds beside a line the other reworded need no rule of their own, being an insertion of words too.
 
 use l7r_gate_core::difflib::{opcodes, Tag};
 
-// The file kinds whose prose is merged by words, by path.
+// The kinds of file whose prose is merged by words.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Prose {
-    // A Markdown file: every line.
+    // A Markdown file, where every line is prose.
     Markdown,
-    // A Makefile: a comment line, and a target's line holding its ` ## ` help.
+    // A Makefile, where a comment line is prose, and so is the ` ## ` help on a target's line.
     Makefile,
-    // A Rust source: a line that is wholly a comment (`//`, `///`, `//!`).
+    // A Rust source, where a line that is wholly a comment is prose.
     Rust,
 }
 
-// The kind of `path`, where it has one.
+// The kind of the file at `path`, or None where its prose is not merged by words.
 pub fn kind(path: &str) -> Option<Prose> {
     let name = path.rsplit('/').next().unwrap_or(path);
     if name == "Makefile" {
@@ -41,8 +39,8 @@ pub fn kind(path: &str) -> Option<Prose> {
     }
 }
 
-// The part of a prose line that is not prose - a help line's target and prerequisites, empty elsewhere - or `None` where the
-// line is no prose line of `kind`.
+// The part of a prose line that is not prose: a help line's target and prerequisites, and "" for every other prose line. None where
+// `line` is no prose line of `kind`.
 fn fixed(line: &str, kind: Prose) -> Option<&str> {
     match kind {
         Prose::Markdown => Some(""),
@@ -53,7 +51,7 @@ fn fixed(line: &str, kind: Prose) -> Option<&str> {
     }
 }
 
-// The fixed parts of a side's lines, the empty ones left out - or the first line that is no prose.
+// The fixed parts of a side's lines without the empty ones, or an error naming the first line that is no prose.
 fn fixed_parts(text: &str, kind: Prose) -> Result<Vec<&str>, String> {
     let mut parts = Vec::new();
     for line in text.lines() {
@@ -66,13 +64,13 @@ fn fixed_parts(text: &str, kind: Prose) -> Result<Vec<&str>, String> {
     Ok(parts)
 }
 
-// A line's opening, short enough for a message.
+// The opening of a text, short enough for a message.
 fn brief(text: &str) -> String {
     let short: String = text.trim().chars().take(60).collect();
     format!("`{short}`")
 }
 
-// `text` as its words and the whitespace runs between them, in order: joined, they are `text`.
+// `text` as its words and the runs of whitespace between them, in order. Joined, they are `text` again.
 pub fn tokens(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
@@ -92,7 +90,7 @@ pub fn tokens(text: &str) -> Vec<&str> {
 
 const STRAYED: &str = "the merged words are no longer prose lines of the file";
 
-// One side's change: the base tokens `from..to` replaced by `with`.
+// One change of a side: the base tokens `from..to` replaced by `with`.
 #[derive(PartialEq, Eq)]
 struct Edit<'t> {
     from: usize,
@@ -112,7 +110,11 @@ fn edits<'t>(base: &[&str], side: &'t [&'t str]) -> Vec<Edit<'t>> {
         .collect()
 }
 
-// The three sides of one hunk merged by words - or why it is left to a hand.
+// Merges the three sides of one hunk by words.
+//
+// # Errors
+//
+// Why the hunk is left to a hand.
 pub fn merged(base: &str, ours: &str, theirs: &str, kind: Prose) -> Result<String, String> {
     let held = fixed_parts(base, kind)?;
     if fixed_parts(ours, kind)? != held || fixed_parts(theirs, kind)? != held {
@@ -120,7 +122,7 @@ pub fn merged(base: &str, ours: &str, theirs: &str, kind: Prose) -> Result<Strin
     }
     let (b, o, t) = (tokens(base), tokens(ours), tokens(theirs));
     let mut all = edits(&b, &o);
-    // the clone's first where both insert at one point: the sort is stable
+    // the sort is stable, so where both sides insert at one point our insertion stays first
     all.extend(edits(&b, &t));
     all.sort_by_key(|e| (e.from, e.to));
     all.dedup();
@@ -138,8 +140,8 @@ pub fn merged(base: &str, ours: &str, theirs: &str, kind: Prose) -> Result<Strin
         at = edit.to;
     }
     out += &b[at..].concat();
-    // a guard no fixture reaches: every side held the same fixed parts and only words moved, so the result is prose too
+    // A safeguard no test reaches: every side held the same fixed parts and only words moved, so the result is prose too.
     let kept = fixed_parts(&out, kind).is_ok_and(|parts| parts == held);
-    // (said eagerly: a closure here would be a line no test can reach)
+    // The message is built eagerly, since a closure here would be a line that no test can cover.
     kept.then_some(out).ok_or(STRAYED.to_owned())
 }

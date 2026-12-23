@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "A defined agent starts without the CLAUDE.md files, and its own file says what it needs to know",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "an agent found working without a rule it needed, or a new kind of launch that loads the files again"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the Rust tests of rust/gate/crates/checks/src/checks/documents/agent_models.rs, at the gate"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the agent files that carry the setting, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "why": "the model and effort tiers, the prompt cache setting and the reading of the files, which share a file with the claude_md_omitted check; a test that asserts it names it"
+    }
+  ]
+}

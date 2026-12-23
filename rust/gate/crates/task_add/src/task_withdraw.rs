@@ -1,25 +1,26 @@
-// `l7r-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=` (feature 451 T359): the way out for a filed task that
-// turned out a duplicate or no defect. Before it the only way to close a box was a landing, which asks a plan section and its review
-// of nothing: on 2026-11-26 `make land` refused T322, T323, T356 and T358 for their unfilled plan stubs.
+// `l7r-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=`: the way out for a filed task that turned out a
+// duplicate or no defect. A landing or a tick closes a box as work done, and such a task has at most an unfilled plan stub.
 //
 // WHAT IT WRITES, and commits none of it:
-// - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is the form every
-//   reader of a closed task already takes - the state rule and `make open-features` count it ticked, the feature report counts it of
-//   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
-//   closing status (`features::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
-// - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
-//   for the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
-//   was worked, and it closes by a landing.
+// - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is what every reader
+//   of a closed task already takes, so no reader has a new mark to learn, and the word is a spec's own closing status
+//   (`features::CLOSING`). It gets no `verify: DONE.` line, since nothing was verified.
+// - ITS UNFILLED PLAN STUB REMOVED from plan.md, or from the rolled-over part holding it: the template `make task-add` wrote for
+//   the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json`
+//   holds a verdict for, is refused: that task was worked, and it closes by a landing.
 // - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
 //
-// REFUSED, every task's reasons together and nothing written while one stands: a task started in any tree (a mark, `make
-// task-unstart` named), held by a builder's pool tree with no start made (the pool's registry, `make builder-tree-release` named:
-// 451 T366 - on 2026-11-26 `make task-withdraw F=451 T="T322 T359"` named no refusal for T359 while its builder held a tree), already ticked, not filed, with code carried in the clone (a commit since `origin/main` whose subject's head
-// names the feature's number and the task: `451 T359: ...`, and that changes a file outside `specs/`, `docs/process/audits/` and
-// `docs/records/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
-// ticked task holding one is never archived), or the feature's last open boxes (the last tick runs the closing check; this does not).
-// The reserved id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the
-// read to the write, so a `make task-add` beside it loses nothing.
+// REFUSED, with one reason for each task refused, all said together, and nothing written while one stands:
+// - a task started in any tree (`make task-unstart` named), or held by a builder's pool tree with no start made (`make
+//   builder-tree-release` named), since its builder may be at work on it;
+// - one already ticked, or not filed;
+// - one whose code the clone carries: a commit since `origin/main` whose subject opens with the feature's number and the task (`451
+//   T359: ...`) and that changes more than records ([`code_subjects`]), so that a filing or a move leaves the task withdrawable;
+// - one with an open box under its line (a `research: physical` task's), since a ticked task holding one is never archived;
+// - the feature's last open boxes, since the last tick runs the closing check and this does not.
+//
+// The id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the read to
+// the write, so that a `make task-add` beside it loses nothing.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -50,7 +51,7 @@ struct Read {
     marks: Vec<Value>,
     pool: Vec<builder_pool::Tree>,
     subjects: String,
-    // The builder's own pool tree, whose hold and start are the withdrawer's own (468 T104: `make builder-done ALREADY_BUILT=`).
+    // The builder's own pool tree, whose hold and start are the withdrawer's own (`make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
 }
 
@@ -61,17 +62,17 @@ fn is_own(own: Option<&Path>, tree: &Path) -> bool {
     own.is_some_and(|o| o == tree || real(o).is_some_and(|r| real(tree) == Some(r)))
 }
 
-// Does a commit subject name the task as its own: its head, before the first colon, opening with the feature's number and holding
-// the task as a word (`451 T359: ...`, `451 T299 T282: ...`)? A subject that only mentions the id further on does not.
+// Whether a commit subject names the task as its own: its head, before the first colon, opens with the feature's number and holds
+// the task as a word (`451 T359: ...`, `451 T299 T282: ...`). A subject that only mentions the id further on does not.
 fn names(subject: &str, number: &str, task: &str) -> bool {
     let head = subject.split(':').next().unwrap_or_default();
     let mut words = head.split(|c: char| !c.is_ascii_alphanumeric());
     words.next() == Some(number) && words.any(|w| w == task)
 }
 
-// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
-// `specs/` or `docs/process/audits/`, or is a review ledger month file (`docs/records/review-ledger/`, 484 T04), is a filing, a move or a record, never a task's code (464 T156: on
-// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
+// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`. A commit that changes only paths under
+// `specs/` or `docs/process/audits/` and the review ledger's files is a filing, a move or a record, whatever task its subject
+// names; one that lists no path, as a merge, carries none either.
 fn code_subjects(log: &str) -> String {
     let record = |p: &str| {
         p.starts_with("specs/")
@@ -119,8 +120,8 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
         let lead = mark["task"].as_str().unwrap_or(task);
         return Some(format!("{task} is started in {tree} (make task-start): unstart it there first - make -C {tree} task-unstart F={number} T={lead}"));
     }
-    // a builder's pool tree held for it, whatever start was or was not made there (451 T366): the registry keys a feature by its
-    // number, and a hold naming no feature is any feature's, as the pool itself reads one
+    // a builder's pool tree held for it, whatever start was made there or not: the registry keys a feature by its number, and a
+    // hold naming no feature is any feature's, as the pool itself reads one
     let pooled = read.pool.iter().find(|t| {
         t.tasks.iter().any(|held| held == task)
             && (t.feature.is_empty() || t.feature == *number)
@@ -157,9 +158,9 @@ fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
         .collect()
 }
 
-// Who and why, a line a task in the feature's event log (the hooks' writer gives it its time and the session's id): where it was
-// written, as the last line says it, "" where no log could be made; where git could not name the tree, nothing is written and that
-// is said (463 T96).
+// Writes who and why, a line a task, in the feature's event log (the hooks' writer gives each its time and the session's id). It
+// gives the words the last line of the output ends with: where they were written, "" where no log could be made, or, where git
+// could not name the tree, that nothing was written.
 fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> String {
     let top = match crate::toplevel_or_dot(root) {
         Ok(top) => top,
@@ -174,8 +175,8 @@ fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> Str
     log.map_or_else(String::new, |p| format!("; recorded in {}", p.display()))
 }
 
-// Every start mark under `common` but a gone tree's: a mark of a tree that no longer exists is no start (451 T437), its
-// `make -C` one that could not run.
+// Every start mark under `common` but those of trees that no longer exist: such a mark is no start, and the `make -C` a refusal
+// names for it could not run.
 fn started(common: &Path) -> Vec<Value> {
     let all = marks::all(common);
     all.into_iter()
@@ -183,8 +184,8 @@ fn started(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-// What a withdrawal in feature directory `d` of the repository at `root` reads: its open tasks and finished ones, the whole plan,
-// its plan review, the start marks, the pool, the code subjects since `origin/main`, and the tree whose own start is `own`.
+// What a withdrawal in feature directory `d` of the repository at `root` reads. `own` is the tree whose own hold and start are
+// passed over.
 fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     let name = d
         .file_name()
@@ -194,7 +195,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     let number = name.split('-').next().unwrap_or_default().to_owned();
     let plan_path = d.join("plan.md");
     let common = PathBuf::from(common_text(root)?);
-    // the whole plan, its rolled-over parts too (477 T329): a filled section in a part refuses as one in plan.md does
+    // the whole plan, its rolled-over parts too, so that a filled section in a part refuses as one in plan.md does
     let plan = if plan_path.is_file() {
         read_strict(&plan_path)?;
         plan_parts::full(d)
@@ -202,7 +203,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
         String::new()
     };
     Ok(Read {
-        // the whole open tasks, a rolled-over part's too (477 T330): a box in a part is withdrawn there
+        // the whole open tasks, those in a rolled-over part too, where such a box is ticked
         tasks: crate::open_tasks::whole(d)?,
         done: archive::done_text(d)?,
         review: std::fs::read_to_string(d.join("plan-review.json"))
@@ -225,7 +226,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     })
 }
 
-// The tasks withdrawn: what was printed, or the refusal.
+// Withdraws the tasks: what was printed, or the refusal.
 fn withdraw(
     cwd: &Path,
     feature: &str,
@@ -267,7 +268,7 @@ fn withdraw(
     }
     let date = &utc_text(now_secs())[..10];
     let mut text = read.tasks.clone();
-    // each file a stub may stand in, plan.md and its rolled-over parts (477 T329), the stub taken from the one holding it
+    // each file a stub may stand in, plan.md and its rolled-over parts, with its text and whether a stub was taken from it
     let mut plans: Vec<(PathBuf, String, bool)> = plan_parts::files(&d)
         .into_iter()
         .filter(|p| p.is_file())
@@ -328,9 +329,9 @@ fn open_boxes(text: &str) -> usize {
     text.lines().filter(|l| l.starts_with("- [ ] ")).count()
 }
 
-// WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository (468 T143): what a withdrawal refuses, since
-// the feature's last tick runs the closing check and a withdrawal does not - so `make builder-done ALREADY_BUILT=` ticks them in its
-// place. False where no single spec directory holds a tasks.md (the withdrawal's own refusal says so).
+// WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository. A withdrawal refuses these, since the
+// feature's last tick runs the closing check and a withdrawal does not, and `make builder-done ALREADY_BUILT=` ticks them in its
+// place. False where no single spec directory holds a tasks.md: the withdrawal's own refusal says so.
 #[must_use]
 pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
     spec_dir(&repo_root(cwd), feature)
@@ -338,8 +339,8 @@ pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
         .is_some_and(|text| every_open_named(&text, tasks))
 }
 
-// Whether every open box of `text` is one of `tasks` (477 T187): a count compared with `tasks.len()` read a landing of T1 and a task with
-// no box here (its box in a lane batch's snapshot alone) as closing a feature that still held T2 open.
+// Whether every open box of `text` is one of `tasks`. The ids are compared, not the counts: one of `tasks` may have no box here,
+// its box standing only in a lane batch's snapshot, and a count would then pass over a box still open.
 fn every_open_named(text: &str, tasks: &[String]) -> bool {
     let named: Vec<String> = tasks.iter().map(|t| archive::id_key(t)).collect();
     text.lines()
@@ -373,12 +374,12 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, why: &str, env: Env) -> Repl
     }
 }
 
-// THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (468 T104, `make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree
-// `own`, as `make task-withdraw` withdraws them, but for the hold and the start that are `own`'s - the builder's own, which the
-// hand-in releases and ends after; every other refusal stands. What was printed, or the refusal's text.
+// THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (`make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree `own` as
+// `make task-withdraw` withdraws them, except that a hold and a start of that same tree refuse nothing, since the hand-in releases
+// and ends them after. Every other refusal stands. It gives what was printed.
 //
 // # Errors
-// The refusal, nothing written, or a step that failed.
+// The refusal's text, nothing written, or a step that failed.
 pub fn in_own_tree(
     own: &Path,
     feature: &str,

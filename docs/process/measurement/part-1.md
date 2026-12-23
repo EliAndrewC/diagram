@@ -68,6 +68,12 @@ time breakdown (451 T243)".
 
 So blocking is a **dependency**: work blocks a task when that task's next step waits on its result.
 
+**Every report, checklist and audit entry that states time says which of its minutes block** (the GM, 2026-12-23, RN-243: "if it's not
+obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem"). Each figure is one of
+three - the work waits on it, it runs beside the work, or that was not measured - the rows go by the blocking minutes, and the kinds are
+never added. The list of the reports, each figure with its kind, is `rust/gate/crates/core/src/measure/time_kind.rs`; each prints
+its own row above its figures, and a new subcommand of `l7r-gate measure` that is in neither of its two lists fails that crate's test.
+
 **The two definitions rejected** (the same section): a session's own idle waits summed (it booked a headless page session's turns as
 blocking, 949 minutes, half the working time, and could exceed the clock); and the project's wall clock with nothing working anywhere
 (it hides research a decision truly waits on whenever unrelated work runs elsewhere).

@@ -1,6 +1,6 @@
-// RED FIRST (468 T46): a [blocking] hand-in of tooling only, `staging` moved to it, is landed on main at once by land-tooling's
-// route in the coordinator's tree - its commit and files named - and a route that refuses leaves it in the queue, said; a hand-in
-// not tagged, or not tooling only, never runs the route. The production route over a stand-in script.
+// A [blocking] hand-in of tooling only, `staging` moved to it, is landed on main at once by land-tooling's route in the
+// coordinator's tree, its commit and files named, and a route that refuses leaves it in the queue, said. A hand-in not tagged, or
+// not tooling only, never runs the route. The production route is run over a stand-in script.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};

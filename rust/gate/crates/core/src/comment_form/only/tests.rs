@@ -1,5 +1,4 @@
-// What changes comments and documents alone (485 T58; moved here with the rule by 497 T09): each file's change by its kind, and the
-// paths of a tree's delta that are more.
+// What changes comments and documents alone: each file's change by its kind, and the paths of a tree's delta that are more.
 
 use super::{comments_only, more_than};
 use crate::ci::fixtures::{commit, git, put, repo};
@@ -59,8 +58,7 @@ fn each_file_s_change_is_read_by_its_kind() {
 
 #[test]
 fn a_process_decision_s_own_files_are_read_as_its_md_is() {
-    // 490 T67: 490 T02's builder (e9890fab70) changed comment lines, .md and these two, and ran every test of two crates
-    // 495 T71: 495 T68's light tree could not hand in its measurements.jsonl
+    // a process decision's own records, which a conversion writes beside its comment lines and documents
     for name in ["ident.json", "refs.json", "measurements.jsonl"] {
         let path = format!("docs/process/BUILDER_SCHEDULING_POLICY/{name}");
         assert!(comments_only(&path, "{}", "{\"a\": 1}"), "{path}");
@@ -87,7 +85,7 @@ fn a_process_decision_s_own_files_are_read_as_its_md_is() {
 
 #[test]
 fn the_stop_point_s_own_records_are_read_as_its_md_is() {
-    // 497 T73: 495 T55's light tree was turned back on the first three and its feature's plan-review.json
+    // the records a builder's checks write before its hand-in, its feature's plan-review.json among them
     for path in [
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
@@ -121,7 +119,7 @@ fn the_stop_point_s_own_records_are_read_as_its_md_is() {
 
 #[test]
 fn a_saved_measurement_is_read_as_its_md_is() {
-    // 490 T90: 490 T81's conversion (90f2e86c04) saved these two beside comments, .md and its json files, and compiled and tested
+    // a measurement's saved data
     let run = "docs/process/BUILDER_TREES_FROM_POOL/measurements/results/2026-12-19T01-00-39Z";
     for path in [
         format!("{run}/commands.txt"),
@@ -130,7 +128,7 @@ fn a_saved_measurement_is_read_as_its_md_is() {
         "docs/process/NO_POLLING/measurements/a.log".to_owned(),
         "docs/records/measurements/2026-12-01/levers/rows.csv".to_owned(),
         "docs/records/measurements/2026-12-01/loose.txt".to_owned(),
-        // the scripts it ran (490 T95: 490 T92's conversion saved these two, and 5 crates' checks ran past 10 minutes)
+        // the scripts it ran
         format!("{run}/class.py"),
         format!("{run}/probe.sh"),
         "docs/records/measurements/2026-12-01/levers/run.py".to_owned(),
@@ -162,7 +160,7 @@ fn a_saved_measurement_is_read_as_its_md_is() {
 
 #[test]
 fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
-    // 490 T95: 490 T92's conversion cited a setting, and `check process-idents --prune` took its one row out
+    // a conversion that cites a setting: `check process-idents --prune` takes its one row out
     let path = "docs/settings/process-citation-baseline.jsonl";
     assert!(comments_only(path, "a\nb\nc\n", "a\nc\n"));
     assert!(comments_only(path, "a\nb\nb\n", "b\n"));

@@ -353,7 +353,8 @@ Answer four questions:
 2. Is it packing features against a number nobody researched - an UNRESEARCHED, GUESS, CONVENTION or convenience size, spacing,
    reach or band - where more room would settle it while the map stays within the research ("Room before packing")? Name the
    number.
-3. Is a step slow, or a guard misfiring, enough to be worth a tooling fix? Name the tool and the change. And in `fix-yield.md`,
+3. Is a step slow, or a guard misfiring, enough to be worth a tooling fix? Name the tool and the change. Only the minutes the
+   session waited on count as slow; what runs beside it saves no time. And in `fix-yield.md`,
    does a made fix read "doing nothing"? Then retire it (remove or simplify) as this hour's `tooling_fix`, or keep it with the
    reason in `what`.
 4. Is anything too big for the session, which the GM should see?
@@ -377,22 +378,29 @@ fn time_md(records: &[Row], read: usize, since: f64, until: f64) -> Result<Strin
     let model = model_time(records, since, until)?;
     let wall = until - since;
     let mut rows = Vec::new();
-    for (k, spent) in tools.spent.most_common().into_iter().take(15) {
+    let spent = |k: &String| tools.spent.get(k);
+    let mut by_wait = tools.waited.most_common();
+    by_wait.sort_by(|a, b| {
+        b.1.total_cmp(&a.1)
+            .then(spent(&b.0).total_cmp(&spent(&a.0)))
+    });
+    for (k, waited) in by_wait.into_iter().take(15) {
         let (long, cmd) = tools
             .longest
             .get(&k)
             .ok_or_else(|| format!("KeyError: {}", l7r_base::py_text::repr(&k)))?;
         let count = tools.count.get(&k).copied().unwrap_or(0);
         rows.push(format!(
-            "- {:5.1} min x{count:<3} {k} (longest {} s: `{cmd}`)",
-            spent / 60.0,
+            "- {:5.1} min waited, {:.1} summed, x{count:<3} {k} (longest {} s: `{cmd}`)",
+            waited / 60.0,
+            spent(&k) / 60.0,
             fixed(*long, 0)
         ));
     }
     let rest = wall - model - tools.total;
     let rest = if 0.0 > rest { 0.0 } else { rest };
     Ok(format!(
-        "# Where the hour went ({} to {})\n\n{}wall {} min; the model {} min; tools {} min; the rest (waiting on background work, subagents or the GM) {} min\n\n## Tools by command\n\n{}\n",
+        "# Where the hour went ({} to {})\n\n{}wall {} min; the model {} min; tools {} min; the rest (waiting on background work, subagents or the GM) {} min\n\n## Tools by command\n\nWaited is what the session stood still for; summed counts calls sent at once each in full, and is no saving.\n\n{}\n",
         iso(since),
         iso(until),
         if read > 1 {

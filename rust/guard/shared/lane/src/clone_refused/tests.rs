@@ -1,5 +1,5 @@
-// 477 T133: the take's refusal for the clone's own commits stands while `staging` and `origin/main` are the tips it was recorded
-// against; a moved tip, a cleared record, no record or a damaged one holds nothing.
+// The take's refusal for the clone's own commits stands while `staging` and `origin/main` are at the tips it was recorded against. A moved
+// tip, a cleared record, no record or a damaged one holds nothing.
 
 use super::{clear, path, record, standing, tip, tips, Refused, MAIN, STAGING};
 use l7r_base::tempdir::TempDir;

@@ -1,8 +1,7 @@
-// 461 T200: THE PICK IS NEVER A COMMAND THE BRIEF'S SIZING REFUSES. On 2026-11-29 461 T162 stood first 14:16Z-16:23Z while its
-// brief was refused by the sizing rule, and 22 briefs passed it over on `SCHED_OK`. A READY entry whose own command the brief's
-// sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past three - is set aside with the refusal's reason,
-// never ranked; an entry the brief takes ranks as before, and a `fix` whose line names a new mechanism stays READY, flagged by
-// 451 T412 (its test misreads lines, so it has an escape).
+// THE PICK IS NEVER A COMMAND THE BRIEF'S SIZING REFUSES: such a pick would stand first with every other brief a departure from it.
+// A READY entry whose own command the brief's sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past
+// three - is set aside with the refusal's reason, never ranked. A `fix` whose line names a new mechanism stays READY and is only
+// flagged, since that test misreads some lines.
 
 use super::*;
 
@@ -23,7 +22,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
     let named = names(&r.work);
     assert!(!named.contains(&"462 T533".to_owned()), "{named:?}");
     assert!(named.contains(&"462 T301".to_owned()), "{named:?}");
-    // 477 T649: the measurement the brief takes ranks first, the default ranking class measurement ahead of class perf
+    // the measurement the brief takes ranks first, the default ranking class measurement ahead of class perf
     assert_eq!(named.first().map(String::as_str), Some("462 T534"));
     let set: Vec<(String, String)> = r
         .oversized
@@ -41,7 +40,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
         r.oversized[0].command,
         "make builder-brief T=T533 F=462 KIND=measurement MEASURES=8 ENTRY=1"
     );
-    // so no brief departs from it: T534, ranked after T301 by the queue's own order, is no departure
+    // so no brief departs from it: T534, the pick now, is no departure
     assert_eq!(departs(&r, &clone, "462", &["T534".to_owned()]), None);
 }
 
@@ -56,7 +55,7 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
     assert_eq!(oversize("measurement", 1, ""), Some(Oversize::Unmeasured));
     assert_eq!(oversize("measurement", 1, "x"), Some(Oversize::Unmeasured));
     assert_eq!(oversize("measurement", 1, "6"), None);
-    // a bundle of measurements is no build: never refused for its jobs (470 T10)
+    // a bundle of measurements is no build: never refused for its jobs
     assert_eq!(oversize("measurement", 2, "2"), None);
     assert_eq!(oversize("measurement", 3, "3"), None);
     assert_eq!(oversize("measurement", 1, "7"), Some(Oversize::Measures(7)));
@@ -73,8 +72,7 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
     );
 }
 
-// 499 T17: an unlisted task's own brief is sized as an entry's is. On 2026-12-20 from 15:36Z the run list's 494 T98, its line read as
-// seven things measured, was refused about once a minute and each task below it as a departure from that pick.
+// An unlisted task's own brief is sized as an entry's is: here a line read as seven things measured.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_the_pick() {

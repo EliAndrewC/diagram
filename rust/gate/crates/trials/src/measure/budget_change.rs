@@ -1,24 +1,25 @@
-// `make budget-set`, `budget-change`, `budget-accept`, `budget-program` - the one writer of `docs/settings/work-budget.json`, the hamlet
-// roll's work budgets (feature 443 T03, plan D6), and of its log `docs/records/work-budget-changes.jsonl`; ported whole from
-// `scripts/budget_change.py` by feature 449 T134 (the round arbiter's `ask:449-phase3-remainder`), its refusals, its words and its
-// files unchanged. `measure work-budget --write` writes `docs/generated/work-budget.md` and the run files, none of these.
+// `make budget-set`, `budget-change`, `budget-accept` and `budget-program`: the one writer of `docs/settings/work-budget.json`, the
+// work budgets of the hamlet roll and of the building maps, and of its log `docs/records/work-budget-changes.jsonl`. `make
+// budget-sheets` compares counts against the table and writes nothing. (`measure work-budget --write` writes
+// `docs/generated/work-budget.md` and the run files, none of these.)
 //
-// THE TABLE: `{"program": {"ops_at_40": <ops>|null, "exponent": <e>|null}, "stages": {"<stage>": {...}}}`, one stage per stage of the
-// roll (named as `make work-budget` names them). A stage is `unbudgeted`; `budgeted`, with `per_thing` (basic operations per thing
-// placed), `exponent` (its growth with households), `derivation` (the path of its first-principles derivation) and `verdict` (the
-// path of its `work-budget` MODE BUDGET verdict, whose first line is the verdict word); or `accepted`, which adds `accepted` (its
-// counted operations at its sizes: 40 and 80 households, a form's own `sizes` - T04).
+// THE TABLE: `{"program": {"ops_at_40": <ops>|null, "exponent": <e>|null}, "stages": {"<stage>": {...}}, "sheet_stages": {...}}`, the
+// `stages` named as `make work-budget` names them and `sheet_stages` described in `sheets.rs`. A stage is `unbudgeted`; `budgeted`,
+// with `per_thing` (basic operations per thing placed), `exponent` (its growth with households), `derivation` (the path of its
+// first-principles derivation), `verdict` (the path of its `work-budget` MODE BUDGET verdict, whose first line opens with the verdict
+// word, or the round arbiter's trigger) and its item counts; or `accepted`, which adds `accepted` (its counted operations at its sizes:
+// 40 and 80 households, or a form's own `sizes`).
 //
-// THE RULES (443 FR-005; the GM's approval of the design, 2026-10-28): a FIRST budget is set only from a SOUND verdict (`set`; LOOSE or
-// UNDERIVED refuses); every later change, and the program's whole-roll budget, needs the GM's words (`change`, `program`, WORDS
-// checked against the session's transcript by `rust/guard/tree_rules/src/guards/budget_change_hooks.rs`, which a make target cannot do), and is
-// logged with them. The table is a guard file: an edit other than through these targets needs `GUARD_EDIT_OK`.
+// THE RULES: a FIRST budget is set only from a SOUND verdict, or from the round arbiter's accept of the derivation (`set`; LOOSE or
+// UNDERIVED refuses). A later change, and the program's whole-roll budget, needs the GM's words and is logged with them (`change`,
+// `program`); `rust/guard/tree_rules/src/guards/budget_change_hooks.rs` checks WORDS against the session's transcript, which a make
+// target cannot do. The table is a guard file: an edit other than through these targets has to state its reason.
 //
-// THE LEEWAY AND THE RAISE (feature 444 amendment 7, the GM 2026-11-03: "I would frankly be okay with things that are 50% higher or
-// even twice as high in terms of the number of operations than what we have budgeted ... if we end up with some kind of n squared
-// algorithm, then even in Rust that will become a problem"): a budget is an estimate, so a stage is accepted at up to `LEEWAY` times
-// it on the work-budget agent's LEEWAY, and a budget is raised without his words on a SOUND re-derivation that names the work the
-// first one missed, to at most `RAISE_CAP` times its first figure at 40; neither touches the growth caps.
+// Two changes need no words of the GM's: a lowering, and a raise on a SOUND re-derivation that names the work the first one missed.
+//
+// THE LEEWAY AND THE RAISE: a budget is an estimate, so a stage up to `LEEWAY` times over it is still accepted where the work-budget
+// agent judges the excess (its LEEWAY verdict), and a raise reaches at most `RAISE_CAP` times the first figure. Neither loosens the
+// caps on growth: a constant factor is affordable, while a stage that grows faster than its map becomes a problem in any language.
 
 use std::path::{Path, PathBuf};
 
@@ -38,22 +39,23 @@ mod sheets;
 const TABLE: &str = "docs/settings/work-budget.json";
 const LOG: &str = "docs/records/work-budget-changes.jsonl";
 const SOUND: &str = "SOUND";
-// Feature 444 D2: a budget is per thing x the derivation's own items at each size.
+// The households a hamlet stage's items are counted at: its budget at a size is per thing times the derivation's own items there.
 const ITEM_SIZES: [i64; 3] = [20, 40, 80];
-// FR-022 rule 1: a stage accepted at up to twice its budget, on the MODE AUDIT's LEEWAY (the GM 2026-11-03: "even twice as high").
+// How far over its budget a stage may be and still be accepted, on the MODE AUDIT's LEEWAY; also how far over its first budget a raise
+// may go on one SOUND verdict.
 const LEEWAY: f64 = 2.0;
-// FR-022 rule 2: a raise without the GM's words reaches at most ten times the first budget at 40 ("an order of magnitude").
+// How far over its first budget a stage may be raised without the GM's words: an order of magnitude.
 const RAISE_CAP: f64 = 10.0;
-// FR-022 rule 2: the section a raising re-derivation counts its missed items under.
+// The section in which a raising re-derivation lists the work its first one missed.
 const MISSED: &str = "## Work the first derivation missed";
-// Rubric S6: a stage's exponent from 20 to 80 households, which allows n log n and no n squared.
+// The growth from 20 to 80 households that a budget may have with no reason given (the work-budget agent's rubric, S6): barely above
+// linear, since n log n itself reads 1.27 over that range.
 const GROWTH_CAP: f64 = 1.15;
 // An accepted stage's measured exponent may sit this far above its budget's: seed noise between two sizes.
 const GROWTH_SLACK: f64 = 0.05;
-// The sizes an accepted stage is held to (feature 443 T04; the push's ratchet).
+// The households a hamlet stage is accepted at, and held at by `make work-budget-review`; a form has its own sizes.
 const HELD: [i64; 2] = [40, 80];
-// The item counts `set` and `change` take (10: a form at a bounded n, ask:444-polder-sizes; `change` 10 since 449 T253), each held
-// to its stage's own sizes.
+// The item counts `set` and `change` take, each stage only those of its own sizes; 10 is for a form whose n is bounded.
 const ITEM_FLAGS: [&str; 4] = [
     "--items-at-10",
     "--items-at-20",
@@ -99,8 +101,8 @@ fn log(root: &Path, row: Value) -> R<()> {
     super::work_budget_bundle::io(&path, appended)
 }
 
-// The verdict word a verdict file opens with ("" when it is unreadable or empty; a file that is no UTF-8 is the failure Python
-// raised).
+// The verdict word a verdict file opens with, "" where the file is empty or cannot be read, so that it passes for no verdict. A file
+// that is no UTF-8 is an error.
 fn verdict_of(path: &Path) -> R<String> {
     let text = match std::fs::read_to_string(path) {
         Ok(t) => t,
@@ -120,10 +122,9 @@ fn verdict_of(path: &Path) -> R<String> {
     }))
 }
 
-// `float(text)`: the guard's `py_text` since feature 449 T136 (one implementation, FR-003).
 use l7r_base::py_text::py_float_text;
 
-// `int(text)`: Python's whitespace around it, a sign, `_` between digits.
+// An integer as Python's `int()` reads it: whitespace around it, a sign, `_` between digits.
 fn py_int_text(text: &str) -> Option<i64> {
     let t = underscored(strip(text))?;
     let digits = t.strip_prefix(['+', '-']).unwrap_or(&t);
@@ -152,12 +153,12 @@ fn underscored(t: &str) -> Option<String> {
     Some(out)
 }
 
-// `float(value)` of a stored figure: a number, a numeric string, a bool; the failure Python raised for anything else.
+// A stored figure as a float: a number, a numeric string or a bool; anything else is an error.
 fn as_float(v: Option<&Value>) -> R<f64> {
     match v {
         Some(Value::Number(n)) => Ok(n.as_f64().unwrap_or_default()),
         Some(Value::Bool(b)) => Ok(f64::from(u8::from(*b))),
-        // a non-finite figure the table holds as Python's json wrote it (`Infinity`, `NaN`)
+        // a non-finite figure, which JSON has no number for, stands in the table as `Infinity` or `NaN`
         Some(Value::String(s)) => nonfinite(s)
             .or_else(|| py_float_text(s))
             .ok_or_else(|| format!("ValueError: could not convert string to float: {s:?}")),
@@ -168,7 +169,7 @@ fn as_float(v: Option<&Value>) -> R<f64> {
     }
 }
 
-// `repr(x)` of a float: Python's shortest digits, and `inf`, `-inf`, `nan`.
+// A float as Python's `repr()` writes it: the shortest digits that read back the same, and `inf`, `-inf`, `nan`.
 fn py_repr(x: f64) -> String {
     if x.is_nan() {
         "nan".to_owned()
@@ -179,7 +180,7 @@ fn py_repr(x: f64) -> String {
     }
 }
 
-// `int(value)` of a stored size: a number (a float truncated), a numeric string, a bool.
+// A stored size as an integer: a number (a float truncated), a numeric string or a bool.
 fn py_int_of(v: &Value) -> R<i64> {
     match v {
         #[expect(
@@ -199,7 +200,7 @@ fn py_int_of(v: &Value) -> R<i64> {
     }
 }
 
-// `f"{x:.<prec>f}"`, with thousands commas when `commas`.
+// `x` to `prec` decimal places, with thousands commas when `commas`.
 fn fixed(x: f64, prec: usize, commas: bool) -> String {
     if x.is_nan() {
         return "nan".to_owned();
@@ -225,7 +226,7 @@ fn fixed(x: f64, prec: usize, commas: bool) -> String {
     )
 }
 
-// What a command line read: the verb's own words, and where it fails, argparse's exit 2.
+// A command line as read: the root, the verb, its positional words and its flags.
 struct Args {
     root: PathBuf,
     cmd: String,
@@ -306,8 +307,8 @@ fn read_args(args: &[String], root: &Path) -> Result<Args, crate::Reply> {
     })
 }
 
-// A `type=float` argument: argparse's exit 2 where it does not read. A non-finite one (`inf`, `nan`, `1e999`) is taken, as
-// Python's `float()` takes it, and written as its `json` wrote it (feature 449 T134, the coordinator's ruling).
+// A float argument, a usage error (exit 2) where it does not read. A non-finite one (`inf`, `nan`, `1e999`) is taken, and is written to
+// the table as `Infinity` or `NaN`.
 fn float_arg(text: &str) -> Result<f64, crate::Reply> {
     py_float_text(text).ok_or_else(|| usage(&format!("invalid float value: '{text}'")))
 }
@@ -328,7 +329,7 @@ fn items_of(a: &Args, sizes: &[i64]) -> Result<Vec<(i64, i64)>, crate::Reply> {
     Ok(out)
 }
 
-// Whether the derivation at `derivation` sizes the pool sheets (feature 449 T201): a building-map stage, budgeted per sheet.
+// Whether the derivation at `derivation` sizes the pool sheets: it is then of a building-map stage, budgeted per sheet.
 fn is_pool(root: &Path, derivation: &str) -> bool {
     std::fs::read_to_string(root.join(derivation)).is_ok_and(|t| pool_sheets(&t).is_some())
 }
@@ -431,7 +432,7 @@ fn run(a: &Args) -> Result<R<(String, String)>, crate::Reply> {
     })
 }
 
-// `l7r-gate budget-change [--root R] set|change|program|accept ...`.
+// `l7r-gate budget-change [--root R] set|change|program|accept|sheets ...`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let a = match read_args(args, root) {

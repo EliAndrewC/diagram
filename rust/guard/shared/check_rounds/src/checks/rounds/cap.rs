@@ -1,5 +1,4 @@
-// A repeat round's cap (feature 375 FR-010): where a unit's rounds are ruled, what a later batch restarts (451 T248), and the
-// refusal; split from `rounds.rs` for file-scale (451 T248).
+// A repeat round's cap: where a unit's rounds are ruled, what restarts the count in a later batch, and the refusal.
 
 use std::path::Path;
 
@@ -9,9 +8,9 @@ use super::super::{arbiter, git_stdout, map_mut, text};
 use super::{open_round, subject_of_path, subject_of_unit, Dispatch, ROUND_CAP, UNIT_FP};
 use l7r_base::pyjson::falsy;
 
-// The feature directory a unit's rounds are filed and ruled in: the feature its count began in (`round_home`, else the state's), so
-// a ruling is read there whatever feature is active (451 T227); this tree's, else the home tree's (`arbiter::home_root`, where every
-// ruling is recorded, 468 T50); None where neither has such a directory.
+// The feature directory a unit's rounds are filed and ruled in: that of the feature its count began in (`round_home`, else the state's),
+// so a ruling is read there whatever feature is active. It is looked for in this tree, then in the home tree, where every ruling is
+// recorded (`arbiter::home_root`); None where neither has it.
 fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<std::path::PathBuf> {
     let home = state
         .get("round_home")
@@ -31,11 +30,9 @@ pub fn batch_of(root: Option<&Path>) -> String {
     })
 }
 
-// Whether a dispatch in `batch` owes `unit` a fresh count: its last round counted under another `origin/main`, AND its subject
-// itself moved upstream since (`moved_upstream`). The batch rule (c5db336fd3, the round arbiter on
-// round:modal-depiction|modal:hamlet/woodland-commons@3) restarted on any move of `origin/main`; with several sessions landing a
-// third round in one batch was rare and the cap seldom fired (451 T248: record-format on 0097, 2026-11-24, two batches ten moves
-// apart, the page moved between only by the round's own edits landing).
+// Whether a dispatch in `batch` owes `unit` a fresh count: its last round was counted under another `origin/main`, and its subject itself
+// has moved upstream since (`moved_upstream`). A move of `origin/main` alone is not enough: several sessions land between two rounds, so
+// the cap would seldom fire.
 fn new_cause(state: &Value, root: &Path, unit: &str, batch: &str) -> bool {
     let seen = state
         .get("round_batch")
@@ -49,12 +46,12 @@ fn new_cause(state: &Value, root: &Path, unit: &str, batch: &str) -> bool {
         && moved_upstream(root, subject, seen, batch)
 }
 
-// Whether `subject` itself moved upstream between batches `from` and `to`, not by this clone's own landing: a move of
-// `origin/main` that is not this clone's push (`update by push` in the ref's reflog, shared by every worktree of the clone; a
-// fetch, a pull or any other entry is another session's work) changed a file of the subject. Measured 2026-11-25 on the
-// coordinating clone's last 150 entries: 147 pushes and 3 fetches, no push carrying a commit made elsewhere. Where the reflog
-// does not reach `from` (expired, or no remote tracking log), any change of the subject between the two counts, whoever made it;
-// a `from` git cannot read moves nothing, so the cap holds and the round arbiter rules.
+// Whether `subject` itself moved upstream between batches `from` and `to`, other than by this clone's own landing. The ref's reflog,
+// which every worktree of the clone shares, marks this clone's pushes `update by push`. A push is taken to carry this clone's work alone:
+// of about 150 looked at, none carried a commit made elsewhere. Any other entry, such as a fetch or a pull, is another session's work,
+// and counts where it changed a file of the subject. Where the reflog does not reach back to `from` (expired, or no remote tracking log),
+// any change of the subject between the two batches counts, whoever made it. A `from` git cannot read moves nothing, so the cap holds and
+// the round arbiter rules.
 fn moved_upstream(root: &Path, subject: &str, from: &str, to: &str) -> bool {
     let common = git_stdout(root, &["rev-parse", "--git-common-dir"]);
     let log = root
@@ -91,9 +88,10 @@ fn moved_upstream(root: &Path, subject: &str, from: &str, to: &str) -> bool {
         )
 }
 
-// Whether the record store says every unit the bundle carries on `subject` is answered at its fingerprint; else the fingerprint of the first that is not.
+// The fingerprint of the first unit the bundle carries on `subject` that the record store does not hold as answered; "" where every one
+// is.
 fn moved_since_answer(root: &Path, text_of: &str, subject: &str) -> String {
-    // `l7r_base::env`: a test reads its own environment, never a session's export (feature 451 T32)
+    // Read through `l7r_base::env`, so that a test sees its own environment and never a session's export.
     let store = record_store(root, l7r_base::env::opt("RECORD_CHECKS_DIR").as_deref());
     UNIT_FP
         .captures_iter(text_of)
@@ -116,7 +114,7 @@ pub(super) fn record_store(root: &Path, given: Option<&str>) -> std::path::PathB
     root.join(path).join("record-checks")
 }
 
-// `urllib.parse.quote(slug, safe="")`.
+// `slug` percent-encoded, as the answer records' files are named: every byte but an ASCII letter or digit, `_`, `.`, `-` and `~`.
 fn quoted(slug: &str) -> String {
     slug.bytes()
         .map(|b| {
@@ -141,9 +139,9 @@ fn answered(store: &Path, slug: &str, fp: &str) -> bool {
             .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(fp)))
 }
 
-// The last round a `continue` past round `after` lets run: its trigger's own round, so a ruling on `@6` lets round 6 run however
-// many rounds ran past the cap unheld before it (477 T520: 487's page session, five source-reader rounds on q:0360 counted, was
-// refused round 6 against a cap of 3 after the round arbiter ruled `continue` on `round:source-reader|q:0360@6`); 0 where none.
+// The last round a `continue` past round `after` lets run, 0 where none. It is the round the ruling's trigger names, so a ruling on `@6`
+// lets round 6 run. Raising the cap by one for each ruling is not enough: where rounds ran past the cap unheld, the raised cap could
+// still stand below the round just ruled on.
 fn continued_to(rulings: &serde_json::Map<String, Value>, prefix: &str, after: u64) -> u64 {
     rulings
         .iter()

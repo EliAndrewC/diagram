@@ -1,4 +1,4 @@
-// The decision over plain text: what changed, what it owes, each unit's fingerprint.
+// Tests of the decision over plain text: what changed, what it owes, and each unit's fingerprint.
 
 use super::{
     claims_of, digest, fingerprint, notes_in, originals_in, owed, pairs_of, question,
@@ -204,8 +204,8 @@ fn many_notes_files_are_kept_and_the_table_starts_again() {
     );
 }
 
-// The plain search finds what the two patterns match (502 T88), on the forms they refuse too: an empty key, an attribute after the key,
-// an item never closed, one opening inside another's body.
+// The plain search finds what the two patterns match, on the forms they refuse too: an empty key, an attribute after the key, an
+// item never closed, one opening inside another's body.
 #[test]
 fn a_file_s_notes_and_originals_are_found_as_their_patterns_match_them() {
     for text in [

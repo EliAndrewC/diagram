@@ -1,6 +1,6 @@
-// THE MAP CRATES LEFT OUT WHILE THE MAP WORK IS OFF (477 T697, `l7r_lane::map_work`): a run's crates, builder-checks' built-on
-// compile and a tree's pre-warm take `rust/mode_a` and `rust/phases` out where the clone's record reads `map-work` `off`, so a
-// process change builds, tests, lints and covers no map code; a run that left one out says so, naming the switch.
+// THE MAP CRATES LEFT OUT WHILE THE MAP WORK IS OFF (`l7r_lane::map_work`): where the clone's record reads `map-work` `off`, a run's
+// crates, the compile of the crates built on a change and a tree's pre-warm leave `rust/mode_a` and `rust/phases` out, so that a
+// process change builds, tests, lints and covers no map code. A run that left one out says so, naming the switch.
 
 use std::path::{Path, PathBuf};
 
@@ -31,7 +31,7 @@ pub(super) fn kept(root: &Path, found: Vec<PathBuf>) -> (Vec<PathBuf>, String) {
     (kept, format!("rust-checks: {line}\n"))
 }
 
-// A run left no crate to `cmd`: `said`, the line of those left out, then that line (477 T718: out of `rustc.rs`, at 1,002 lines).
+// The reply of a run left with no crate to `cmd`: `said`, the line of those left out, then that there is nothing to do.
 pub(super) fn nothing(said: &str, cmd: &str) -> crate::Reply {
     crate::Reply {
         stdout: format!(

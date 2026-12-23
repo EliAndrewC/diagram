@@ -1,6 +1,6 @@
-// Footnotes that carry a name instead of a number (`record/notes.py`, feature 258 stage 3; ported by feature 449 T144): a reference and its
-// note both name a KEY, and every number on both pages is allocated at assembly, in the order the references appear - 16 of 19 pages once
-// carried their references out of order, and 1,860 references are too many to renumber by hand (research R4, R5).
+// Footnotes that carry a name instead of a number: a reference and its note both name a KEY, and every number on both pages is given at
+// assembly, in the order the references appear. Numbers written by hand fall out of order as a page is edited, and the record has too many
+// references to renumber by hand.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -18,7 +18,7 @@ pub static NOTE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)<li data-note="([^"]*)">(.*?)</li>"#));
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
 
-// A dict's order and values: (key, body) in insertion order.
+// A page's notes, (key, body), in the order they are defined.
 pub type Notes = Vec<(String, String)>;
 
 // One note after allocation: its key, its number, its body, and how many references name it.

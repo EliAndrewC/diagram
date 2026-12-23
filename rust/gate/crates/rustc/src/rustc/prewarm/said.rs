@@ -1,5 +1,4 @@
-// The pre-warm's own words: the lines it opens with, the line each build ends with, and what is left of its queue - moved
-// out of `prewarm.rs` by 499 T56 to keep that file under the 1,000-line bar.
+// The pre-warm's own words: the lines it opens with, the line each build ends with, and what is left of its queue.
 
 use std::collections::VecDeque;
 use std::fmt::Write as _;
@@ -9,8 +8,8 @@ use std::time::Duration;
 use super::{shown, End, Job, World, HUNG};
 use crate::Reply;
 
-// What is left of the queue, as a line's end says it: the crates whose test build is left, and the coverage builds, the `l7r-gate`
-// build (499 T56) and the lint passes after them.
+// What is left of the queue, as a line's end says it: the crates whose test build is left, then the coverage builds, the `l7r-gate`
+// build and the lint passes.
 pub(super) fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) -> String {
     let count = |job: Job| todo.iter().filter(|(_, j)| *j == job).count();
     let (tests, covers, tools) = (count(Job::Test), count(Job::Cover), count(Job::Tool));
@@ -34,8 +33,8 @@ pub(super) fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) ->
     said
 }
 
-// What goes on once a test or lint run took the test builds and lint passes (468 T254): the coverage builds until a coverage run
-// starts, and the `l7r-gate` build, which no run of the checks compiles (499 T56).
+// What goes on once a test or lint run took the test builds and lint passes: the coverage builds until a coverage run starts, and the
+// `l7r-gate` build, which no run of the checks compiles.
 pub(super) fn going(todo: &VecDeque<(PathBuf, Job)>) -> String {
     let covers = todo.iter().filter(|(_, j)| *j == Job::Cover).count();
     let tool = todo.iter().any(|(_, j)| *j == Job::Tool);
@@ -78,7 +77,8 @@ pub(in crate::rustc) fn said_of(
             hung.as_secs()
         );
     }
-    // what the loop's head then does - ends the pre-warm, or waits for a spare slot - it does after this crate, never during it
+    // a run that starts, a slot that is no longer spare or the ceiling is acted on after this crate, never during it, so the line says
+    // how long the build went on past it
     let past = end.past.map_or_else(String::new, |p| {
         format!(
             ", {:.1} s of it finishing after a run started, no slot was spare or the ceiling passed",
@@ -120,9 +120,8 @@ pub(super) fn said_fresh(out: &mut String, fresh: usize) {
     }
 }
 
-// `run`'s arguments: the commit, whether `--cover` was asked, the fix-up's repair entry and the red crate dirs; none on a usage error.
-// The pre-warm's opening lines: how many crates' builds moved since `since`, and with `--cover` how many coverage builds moved
-// since their base and why that base.
+// The pre-warm's opening lines: how many crates' builds moved since `since`, and with `--cover` how many coverage builds moved since
+// their base and why that base.
 pub(super) fn said_moved(
     out: &mut String,
     (crates, since): (&[PathBuf], &str),

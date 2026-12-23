@@ -1,11 +1,11 @@
-// A HAND-IN'S WORK IS A COMMIT BEFORE ANYTHING ELSE IS DONE WITH IT (501 T91; the GM 2026-12-22: "Surely there's a better way to protect
-// unsaved work, right?"). As the hand-in starts, the whole tree as its builder left it - new files too, a resume's hand resolutions
-// too - is committed on the tree's HEAD without touching the tree, its index or its HEAD, and kept at `refs/l7r/hand-in-work/
-// <feature>-<task>`, one a task. It stands whatever stops the hand-in, killed or refused, and is deleted once the work is handed in. WHY:
-// 491 T58's scratch commit lacked the last edits its builder made after an earlier stop, so its 41 files stood in the tree alone.
+// A hand-in's work is a commit before anything else is done with it. As the hand-in starts, the whole tree as its builder left it,
+// with new files and a resume's hand resolutions, is committed on the tree's HEAD without touching the tree, its index or its HEAD,
+// and kept at `refs/l7r/hand-in-work/<feature>-<task>`, one a task. It stands whatever stops the hand-in, killed or refused, and is
+// deleted once the work is handed in. The scratch commit is not enough: it lacks what the builder edits after a stop, and those
+// edits would stand in the tree alone.
 //
-// NOT ON THE TASK BRANCH: every reader of the hand-in refs (`task_refs::read`) takes a task branch's commit as a hand-in made, to be
-// queued, landed and swept (463 T158, `tests/branch.rs`), so work not handed in is kept beside them.
+// It is not on the task branch, since every reader of the hand-in refs (`task_refs::read`) takes a task branch's commit as a
+// hand-in made, to be queued, landed and swept.
 //
 // Nothing is kept where the tree has no change, nor over paths still unmerged: those hold a conflict's markers, and the commit kept
 // before them, the work whole, stands.
@@ -29,7 +29,7 @@ fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
     f.tasks().iter().map(name)
 }
 
-// The tree's work committed and kept: its commit, none where there is nothing to keep (the module's doc).
+// The tree's work committed and kept: its commit, none where there is nothing to keep.
 pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     let tree = f.tree();
     if !must(tree, &["ls-files", "-u"])?.is_empty()

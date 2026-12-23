@@ -1,4 +1,4 @@
-// The tick's rule over a tasks.md hunk both sides changed (464 T118), through the carry's own `keep_both`.
+// The tick's rule over a tasks.md hunk both sides changed, through the carry's own `keep_both`.
 
 use super::super::{keep_both, Kind};
 
@@ -17,7 +17,7 @@ const TICKED: &str = "- [x] T113 the fix\n      research: rendering\n";
 
 #[test]
 fn a_removed_or_ticked_task_wins_over_an_edit_of_its_open_box_on_either_side() {
-    // RED FIRST (2026-11-30 ~06:45Z): the tick of T113 removed its line; staging tagged it [blocking]
+    // one side's tick removed T113's line while the other tagged it [blocking]
     assert_eq!(tasks(TAGGED, OPEN, ""), Ok("top\nend\n".to_owned()));
     assert_eq!(tasks("", OPEN, TAGGED), Ok("top\nend\n".to_owned()));
     assert_eq!(
@@ -133,8 +133,8 @@ fn anything_the_tick_s_rule_does_not_decide_still_stops() {
     assert_eq!(tasks("- [ ]\n", "- [ ] \n", ""), changed);
 }
 
-// 477 T26, RED FIRST: a finding `make task-add FOLD_INTO=` wrote under an open box is never dropped with that box: where the other
-// side removed or ticked the box, the hunk stops naming the note, either side.
+// A finding `make task-add FOLD_INTO=` wrote under an open box is never dropped with that box: where the other side removed or ticked the
+// box, the hunk stops naming the note, on either side.
 #[test]
 fn a_note_folded_under_a_box_the_other_side_removed_or_ticked_stops() {
     let folded = format!("{OPEN}      folded in: a quote drops its mark\n");

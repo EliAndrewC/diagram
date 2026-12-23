@@ -1,13 +1,18 @@
-// A CARRY'S CONFLICTS RESOLVED, ITS DECISIONS APART FROM GIT (491 T17, plan D1): [`resolve`] runs the decider [`next`] - what to do
-// with each conflicted path on the outcomes so far - and the actor [`act`] - one edit of a scratch index, or the tasks.md union or
-// hunk take another module computes - until an [`Step::End`].
+// A carry's conflicts resolved. The decisions stand apart from git, so that they can be tested on outcomes given as values:
+// [`resolve`] runs the decider [`next`], which says what to do with each conflicted path on the outcomes so far, and the actor
+// [`act`], which makes one edit of a scratch index or calls another module's tasks.md union or hunk take, until an [`Step::End`].
 //
-// Merge-tree's `tree` (its conflicted paths written with markers) with each of its stops (mode, blob, stage, path) resolved: a feature's
-// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land_carry::tasks_union`, 468 T174), whatever `hunks`
-// says; with `hunks`, any other path - and a tasks.md the union cannot settle or with a side missing (468 T177) - taken hunk by
-// hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree
-// and whether a path was taken hunk by hunk (owing [`super::scratch::builds`]), or the paths left to a hand: without `hunks`, each
-// tasks.md the union cannot settle with its why and each other path; every path where one cannot be taken hunk by hunk or git fails.
+// What is resolved is merge-tree's `tree`, its conflicted paths written with markers, path by path from its stops (mode, blob,
+// stage, path):
+//
+// - A feature's tasks.md is taken as the union of its sides by the carry's own rules (`l7r_gate_land_carry::tasks_union`), whatever
+//   `hunks` says.
+// - With `hunks`, any other path, and a tasks.md that the union cannot settle or that lacks a side, is taken hunk by hunk:
+//   `staging`'s side where the two conflict, the fix-up's where only it changed, and a path that `staging` lacks left absent.
+// - Without `hunks`, each of those paths is left to a hand, a tasks.md with the union's why.
+//
+// The end is the tree and whether a path was taken hunk by hunk, which owes the compile check [`super::scratch::builds`], or else
+// the paths left to a hand. Where one cannot be taken hunk by hunk, or git fails, every conflicted path is left.
 
 use std::path::Path;
 use std::slice::Iter;
@@ -95,8 +100,8 @@ impl<'a> Conflicts<'a> {
         self.side(p, n).map(|s| s.1.clone())
     }
 
-    // Path `p`'s step where its outcomes `o` end before it is settled, else None, its why pushed on `left` where a hand is owed and
-    // `took` set where it is taken hunk by hunk.
+    // Path `p`'s next step where its outcomes `o` end before it is settled, else None. Where a hand is owed its why is pushed on
+    // `left`, and `took` is set where it is taken hunk by hunk.
     fn path(
         &self,
         p: &str,
@@ -131,8 +136,8 @@ impl<'a> Conflicts<'a> {
                     let (path, mode, text) = (p.to_owned(), mine.0.clone(), text.into_bytes());
                     return self.staged(o, Edit::Stage { path, mode, text });
                 }
-                // 468 T177: with `hunks`, a tasks.md the union cannot settle (or a side missing) is taken hunk by hunk below, as
-                // before 468 T174, never a stop
+                // with `hunks`, a tasks.md that the union cannot settle, or that lacks a side, does not stop the carry: it is taken
+                // hunk by hunk below, as any other path is
                 Err(why) if !self.hunks => {
                     left.push(why);
                     return None;
@@ -170,7 +175,7 @@ impl<'a> Conflicts<'a> {
     }
 }
 
-// THE DECIDER: the step after the outcomes `done`, each its edit's in order.
+// The decider: the step after the outcomes `done`, one for each edit asked, in order.
 pub(super) fn next(c: &Conflicts, done: &[Outcome]) -> Step {
     let mut o = done.iter();
     match o.next() {
@@ -196,7 +201,7 @@ pub(super) fn next(c: &Conflicts, done: &[Outcome]) -> Step {
 }
 
 // Merge-tree's `tree` with its `stops` resolved, `hunks` taken or not: the tree and whether a path was taken hunk by hunk, or the
-// paths left (the module's doc).
+// paths left (the opening comment).
 pub(super) fn resolve(
     clone: &Path,
     tree: &str,
@@ -214,7 +219,7 @@ pub(super) fn resolve(
     }
 }
 
-// THE ACTOR: `edit` made in `clone` against the scratch index in `dir`, its outcome; no decision but its own call's.
+// The actor: makes `edit` in `clone` against the scratch index in `dir` and returns its outcome. It decides nothing.
 fn act(clone: &Path, dir: &Path, tree: &str, edit: Edit) -> Outcome {
     let index = dir.join("index");
     match edit {

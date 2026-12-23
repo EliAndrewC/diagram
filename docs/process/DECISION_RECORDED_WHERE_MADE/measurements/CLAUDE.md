@@ -1,0 +1,2 @@
+- The audit entries that say `adopted` and those that say `declined`: a run's `commands.txt`.
+- The bound: a decision recorded in `docs/process/process-decisions.md` or in a decision's own `history.md` is not counted.

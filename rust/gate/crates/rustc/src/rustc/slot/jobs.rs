@@ -1,12 +1,10 @@
-// THE CARGO'S -j (477 T628, retired by 477 T700): T628 put each slot's cargo at a fixed -j (a counted wide slot 3, the room slot 1,
-// the lane 2, the critical slot 8 by 477 T689) so the slots bounded the rustc at once machine-wide, not only the cargo calls (on
-// 2026-12-16T14:22:52Z two wide slots, the room slot, the lane and an overflow ran 19 rustc at once and the shared slice reached
-// 9.05 GiB, `docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). But the rustc at once were then slots x jobs:
-// a lone build took 3 while 19 cores idled, and raising a -j raised the worst case. Since 477 T700 a slot's cargo joins the
-// machine's token pool instead (`pool.rs`): `L7R_BUILD_JOBS`, `L7R_BUILD_JOBS_ROOM`, `L7R_BUILD_JOBS_SMALL` and
-// `L7R_BUILD_JOBS_CRITICAL` are read no more. What is left here is the joining and the one fixed -j that stands: 1, a call holding its
-// token whose fifo could not be made - still one rustc a token, so no path compiles past the pool's count. A call waits for its
-// first token past the slots' ceiling, said each minute (its plan review: never a compile outside the count).
+// THE CARGO'S -j. A slot's cargo has no -j of its own: a fixed one makes the rustc at once slots x jobs, so a lone build leaves
+// most cores idle and a higher -j raises the worst case for memory. It joins the machine's token pool instead (`pool.rs`). What is
+// here is the joining and the one fixed -j there is, 1, for two calls: one holding its token whose fifo could not be made, still
+// one rustc a token; and one told it has nothing to compile (`run.rs`'s `cargo_current`), which takes no token, so that a wrong
+// telling starts one rustc past the pool's count and no more. A call waits for its first token past the slots' ceiling, said each
+// minute, so that it never compiles outside that count.
+//
 // With no slots at all (`L7R_BUILD_SLOTS=0`, a run under a holder) nothing is set and the holder's jobserver, already in the
 // environment, is inherited. A -j on the command line is ignored by a cargo with a jobserver (cargo says so).
 
@@ -19,7 +17,7 @@ use super::Slots;
 
 // The variable cargo reads its -j from: a `-j` on the command line wins over it, and it reaches every cargo the call starts.
 pub(in crate::rustc) const CARGO: &str = "CARGO_BUILD_JOBS";
-// The -j of a call whose token's fifo could not be made.
+// The -j of a call whose token's fifo could not be made, and of one told it has nothing to compile.
 // PROCESS: NONE
 pub(in crate::rustc) const ALONE: usize = 1;
 

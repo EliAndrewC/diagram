@@ -1,24 +1,21 @@
-// The carry's NO-COMMIT form (feature 461 T05, plan D3): a commit applied onto the tree's HEAD with the carry's rules and left
-// uncommitted - `git cherry-pick -n`, never `git rebase` - so `make builder-done`'s hand-in (461 T07) can apply a builder's scratch
-// commit onto the base, run the landing's first pass over the tree as it then stands, and commit it there itself.
+// The carry's no-commit form: a commit applied onto the tree's HEAD with the carry's rules and left uncommitted (`git cherry-pick -n`,
+// never `git rebase`), so that `make builder-done`'s hand-in can lay a builder's scratch commit onto the base, run the landing's first
+// pass over the tree as it then stands, and commit it there itself.
 //
-// WHY ITS OWN END (D3, "the no-commit form's own verified end"): the carry's end ([`super::end`]) asks "nothing staged", which a
-// no-commit apply contradicts by design - every path it applied stands staged. Probed 2026-11-27 (method: `git cherry-pick -n` in
-// scratch repositories, git 2.x of the container): a `-n` pick writes no `CHERRY_PICK_HEAD` and no `sequencer/`, on a conflict as on a
-// clean apply, so nothing stands to `--continue` or `--skip`, and an empty pick (every change already in HEAD) exits 0 with nothing
-// staged. So this form ends verified on: nothing in progress (no pick, merge, revert, sequence or rebase standing), nothing unmerged,
-// and each non-spec file of the applied commit present in the WORKING TREE - changed there against HEAD, or already holding the
-// commit's content (a file the commit deletes is present as absent; a file a rule resolved is held whatever its text, as in the
-// carry; an ident's generated `refs.json` the pick did not lose too, 497 T24). HEAD never moves here, so the base the check compares against is HEAD.
+// It has an end of its own because the carry's ([`super::end`]) asks that nothing is staged, and here every path applied stands staged.
+// A `-n` pick writes no `CHERRY_PICK_HEAD` and no `sequencer/`, on a conflict as on a clean apply, so nothing stands to `--continue` or
+// `--skip`, and an empty pick (every change already in HEAD) exits 0 with nothing staged. This form's end is verified on three things:
+// nothing in progress, nothing unmerged, and each non-spec file of the applied commit held by the working tree ([`super::missing`]).
+// HEAD never moves here, so it is the base that check compares against.
 //
-// What it shares with the carry: the refusal of unfinished work first ([`refusals`]), and the conflict rules whole
-// ([`super::resolve_all`]), the cleanly merged tasks.md's boxes restored from the applied commit (the carry reads it as
-// `CHERRY_PICK_HEAD`, which a `-n` pick never writes - so both forms now name the sha). What it does not: `--continue`, the empty
-// pick's `--skip`, the done ref's deletion ([`super::spent`]: nothing is carried into a commit here, and a hand-in's scratch commit is
-// under `refs/l7r/hand-in/`, a successor's earlier half under a done ref its own hand-in supersedes, D14).
+// It shares with the carry the refusal of unfinished work first ([`refusals`]) and all the conflict rules ([`super::resolve_all`]). It
+// has no `--continue` and no `--skip`, and deletes no done ref ([`super::spent`]): nothing is carried into a commit here, a
+// hand-in's scratch commit is under `refs/l7r/hand-in/`, and a done ref over an earlier half of the work is superseded by the hand-in
+// that builds on it.
 //
-// A conflict no rule resolves is LEFT IN THE TREE, its paths unmerged (nothing of it resolved), and named: the builder resolves them,
-// `git add`s them, and the hand-in resumes at its first pass, asking [`verified`] again (D3 step 3).
+// A conflict no rule resolves is left in the tree and named, with every other path unmerged too but for a feature's archive, whose own
+// rule runs first and stages what it resolves. The builder resolves the paths and `git add`s them, and the hand-in goes on from its
+// first pass, asking [`verified`] again.
 
 use std::path::Path;
 
@@ -38,25 +35,24 @@ pub enum Applied {
     Conflict(Vec<String>),
     // Refused before anything was applied: why (unfinished work in the tree, no such commit, a pick that did not start).
     Refused(String),
-    // Applied, but its end did not verify: what failed, and each file a rule resolved with the rule's name - kept, since a resume
-    // asks the end again and only this list tells a file a rule resolved back to the base's own text from one missing (461 T39).
+    // Applied, but its end did not verify: what failed, and each file a rule resolved with the rule's name. The list is kept because a
+    // resume asks the end again, and only this list tells a file a rule resolved back to the base's own text from one missing.
     NotVerified {
         fails: Vec<String>,
         resolved: Vec<String>,
     },
 }
 
-// The no-commit form's verified end, asked on its own too (a hand-in resumed after a hand resolution): the commit's non-spec file
-// count, or what fails - something in progress, a path unmerged, a non-spec file of `sha` the working tree does not hold.
+// The no-commit form's verified end, asked on its own too when a hand-in goes on after a hand resolution: the count of the commit's
+// non-spec files, or what fails - something in progress, a path unmerged, a non-spec file of `sha` the working tree does not hold.
 pub fn verified(
     root: &Path,
     sha: &str,
     kept: &[String],
 ) -> Result<Result<usize, Vec<String>>, String> {
-    // the staged paths are the apply's own: only what stands in progress, and what is unmerged, fails it - the unmerged in this
-    // form's words, since the carry's say "and commit", which would move HEAD off the base the caller commits onto (the refusals'
-    // words are `unfinished::refusals`' own, asserted by this form's tests); ONE question of the index for both (462 T594), the
-    // refusals' read of the unmerged paths this end's own
+    // the staged paths are the apply's own, so they fail nothing. The unmerged paths are said in this form's words, since the carry's
+    // tell their reader to commit too, which would move HEAD off the base the caller commits onto. One question of the index answers
+    // both, so it is not read twice
     let (stops, unmerged) = asked_of(root)?;
     let mut every: Vec<String> = stops
         .into_iter()
@@ -84,13 +80,14 @@ pub fn verified(
     })
 }
 
-// The refusal's words for staged paths (`unfinished::refusals`' own), which a stacked apply passes over.
+// The words of `unfinished::refusals` for staged paths, by which [`verified`] and a stacked [`apply`] know that refusal and pass it over.
+// This form's tests hold the two equal.
 const STAGED: &str = " staged path(s) stand uncommitted in ";
 
-// `sha` applied onto `root`'s HEAD without committing, with the carry's rules, and its end verified. `stacked` (461 T96): laid over
-// the staged paths earlier no-commit applies left - `git cherry-pick -n` picks against the index, so a repair's several changes, or
-// a bundle's several done commits, stand one over the other uncommitted on the HEAD they were handed out at; only the staged paths
-// are passed over, a pick in progress or a path unmerged refused as unstacked. The hand-in asks it unstacked: its base is clean.
+// `sha` applied onto `root`'s HEAD without committing, by the carry's rules, and its end verified. `stacked`: laid over the paths
+// earlier no-commit applies left staged. `git cherry-pick -n` picks against the index, so a repair's several changes, or a bundle's
+// several done commits, can stand one over the other uncommitted. Only the staged paths are passed over; a pick in progress or an
+// unmerged path is still refused. The hand-in asks it unstacked, since its base is clean.
 pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
     let stops: Vec<String> = refusals(root)?
         .into_iter()
@@ -119,8 +116,8 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
         std::time::SystemTime::now(),
     );
     let owner = super::overlap::owner(root, &sha)?;
-    // the carry-over's line, its conflicted files by class (468 T42)
-    // `code` its exit as `told` gives it: 0 verified, 1 not verified, 2 stopped on a conflict
+    // the carry-over's line on the event log, its conflicted files by class; `code` is its exit as `told` gives it: 0 verified, 1 not
+    // verified, 2 stopped on a conflict
     let logged = |applied: Applied, unmerged: &[String], code: i32| -> Result<Applied, String> {
         super::overlap::carried(
             root,
@@ -150,20 +147,20 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
             Ok(paths) => paths,
         }
     } else {
-        // a clean apply's bare open boxes given their lines back, as `resolve_all` gives them beside a conflict (468 T05)
+        // after a clean apply, bare open boxes are given their lines back, as `resolve_all` does beside a conflict
         super::clean_boxes(root, &sha, &[])?
     };
-    // a task line the base already holds is not filed again (464 T134: a repair's re-apply of an ejected change)
+    // a task line the base already holds is not filed again, as when a repair re-applies an ejected change
     kept.extend(super::taken::again(root, &sha)?);
     let end = ended(verified(root, &sha, &kept)?, kept);
     let code = i32::from(matches!(end, Applied::NotVerified { .. }));
     logged(end, &unmerged, code)
 }
 
-// Every path a stopped apply leaves unmerged, each with why: the rules resolve all of a pick's conflicts or none, so a path its rule
-// would resolve is left with the rest, and said so. A stop that names no unmerged path (a rule's own error, the archive rule's
-// failed git call) is said after them whole - WHY (477 T717): it was dropped, so a hand-in stuck on the archive rule's `git mv ...
-// failed: fatal: conflicted` printed every path "its rule would resolve it" and never the error.
+// Every path a stopped apply leaves unmerged, each with why. The rules resolve all of a pick's conflicts or none, so a path its rule
+// would resolve is left with the rest, and that is said. A stop that names no unmerged path (a rule's own error, such as the archive
+// rule's failed git call) is said whole after them: without it every path would read as one its rule would resolve, and the cause of
+// the stop would not be told.
 #[must_use]
 pub fn left(unmerged: &[String], stops: &[String]) -> Vec<String> {
     let opens = |s: &String, path: &String| s.starts_with(&format!("{path} ("));
@@ -203,8 +200,8 @@ pub fn cli(
     Ok(told(root, &sha, &applied, said))
 }
 
-// The words for what [`apply`] came to, and its exit: 0 applied and verified, 2 refused or stopped (a stop leaves the conflict in
-// the tree), 1 the end's verification failed - the carry's exits.
+// Says what [`apply`] came to and returns its exit, the same as the carry's: 0 applied and verified, 2 refused or stopped (a stop leaves
+// the conflict in the tree), 1 the end's verification failed.
 pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i32 {
     let tree = root.display();
     let short: String = commit.chars().take(10).collect();
@@ -236,25 +233,26 @@ pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i3
     }
 }
 
-// A stopped no-commit apply of `sha` in `root` RESOLVED AS FAR AS ITS RULES GO (468 T51, the keep's `resolve` form): where
-// [`super::resolve_all`] stops, all or none, the paths no rule resolves are set aside and the rest asked again - a review record beside
-// a plan.md set aside, and the generated page beside a Makefile set aside, set aside with it (each rule reads the other) - until a
-// pass resolves what is asked or nothing more can be told apart. What was resolved, each with its rule; the paths still unmerged.
+// A stopped no-commit apply of `sha` in `root` resolved as far as its rules go. [`super::resolve_all`] resolves all or none, so here the
+// paths no rule resolves are set aside and the rest asked again, until a pass resolves what is asked or nothing more can be told apart.
+// A file whose rule reads one set aside is set aside with it: a review record beside its plan.md, the generated page beside the
+// Makefile, an ident's `refs.json` beside a file of its directory. Returns what was resolved, each with its rule, and the paths still
+// unmerged.
 pub(in super::super) fn resolve_kept(
     root: &Path,
     sha: &str,
 ) -> Result<(Vec<String>, Vec<String>), String> {
-    // the pick's own unmerged paths, for its cleanly merged tasks.md alone; each pass asks what is STILL unmerged (lane-85's tier
-    // review, f134: a pass that stopped had already written and staged the archive's index, which asked again read as an empty one)
+    // the pick's own unmerged paths, by which a cleanly merged tasks.md is told. Each pass asks only what is still unmerged: a pass that
+    // stopped may already have written and staged the archive's index, which would then read as an empty one
     let every = index_paths(root)?.0;
     let mut aside: Vec<String> = Vec::new();
     let mut done = Vec::new();
-    // a pass whose stops name none of what it asked (the archive's merge) ends it: nothing more can be told apart
+    // a pass whose stops name nothing it asked, as when the archive's rule itself fails, ends it: nothing more can be told apart
     let mut more = true;
     while more {
         let reads_aside = |p: &String| {
             (p == super::PAGE && aside.iter().any(|a| a == "Makefile"))
-                // an ident's refs.json reads its own directory (483 T32)
+                // an ident's refs.json reads its own directory
                 || super::refs_ident(p).is_some_and(|name| {
                     let own = format!("{}/{name}/", l7r_gate_process_checks::checks::process_idents::DIR);
                     aside.iter().any(|a| a.starts_with(&own))

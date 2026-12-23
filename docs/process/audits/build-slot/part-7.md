@@ -46,5 +46,11 @@ builds it at once, waiting for no shared build. That is a builder's rule already
 90 minutes, had changed neither crate. Filed as 516 T54, with a staging build nobody waits for giving its tokens up. The larger part, the
 test programs, is 516 T55: tests start once the first group of programs is built.
 
+Adopted 2026-12-23 (T54, by hand on the GM's word), the first two parts: `tools_beside` serves the check tree for `l7r-rust` alone, and its own
+build there waits for no shared one. Its own crates are read as a builder's are, `core` and `tree` among them, so a snapshot of those builds
+too: fewer than the 23 runs may be served. `rustc_base` joined that list only now; since 501 T98 (2026-12-22) a tree that edited it alone could
+run a kept build without the edit. The third part, a staging build giving its tokens up, is left out: no gain was measured, and those builds
+serve builders' trees.
+
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.

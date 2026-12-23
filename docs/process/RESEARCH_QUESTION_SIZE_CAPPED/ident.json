@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "summary": "A question of the research record holds at most 20,000 bytes of prose, and one that outgrows that is split by topic",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 1 question in 20 standing over nine tenths of the cap"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check question-size (rust/gate/crates/checks/src/checks/question_size.rs), in make quick and make static"
+    },
+    {
+      "kind": "reviewer",
+      "what": "A page's own limit is for one indivisible topic",
+      "agent": "size-exception"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pages over the cap and near it, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "why": "the report's order and how --base is read; a test that asserts a rule of this card names it"
+    }
+  ]
+}

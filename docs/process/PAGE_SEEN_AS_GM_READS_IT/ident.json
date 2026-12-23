@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A changed page is looked at in the window the GM reads it in before it is done",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "text the GM found cut short or clipped on a page that had been changed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 11 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the page's style rules that can cut text short, listed by the search in a run's commands.txt"
+    }
+  ]
+}

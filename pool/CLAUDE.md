@@ -4,8 +4,12 @@
   that. The other sheets of `magistracies/` and `country-shrines/` are drawn by hand: the `.svg` is the source.
 - `<map>.notes.md` says why the map is as it is. Every render but a hand-drawn `.svg` is untracked; `make map MAP=pool/<tier>/<map>`
   draws it.
+- A hamlet's tracked `<map>.json` is an old record, of the drawing as it last stood in early November 2026; `make map` does not write it. What the
+  map holds now is in `<map>.driver.json`, untracked, which `make map` writes. `rust/gate/crates/reviews/src/reviews/owed.rs`
+  reads the old one as what the base drew, where `main`'s copy of the new one is missing or counts nothing.
 - No session adds or removes a map unasked: which maps the pool holds is the GM's decision.
-- More, the frozen maps among it: [`docs/guidance/engine/pool.md`](../docs/guidance/engine/pool.md).
+- The frozen maps: `docs/process/LEGACY_MAPS_FROZEN/`. Adding or removing a map: `docs/process/POOL_MAPS_CHOSEN_BY_GM/`. How maps are
+  drawn and cached: `rust/gate/crates/pool/cache.md`.
 
 <!-- the engine's dev loop applies to a map's spec too -->
 @../l7r/diagram/CLAUDE.md

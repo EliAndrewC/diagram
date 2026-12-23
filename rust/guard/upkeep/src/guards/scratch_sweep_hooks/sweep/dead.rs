@@ -23,10 +23,10 @@
 // is one a suite or the head start builds into (`BUILT_INTO`); and a Cargo.lock with a conflict's marks, or no workspace crate, proves
 // nothing.
 //
-// When: a prompt that finds a tree's Cargo.lock or a crate's Cargo.toml written since the tree was last swept whole (`due`) starts
-// `--scratch-sweep dead`, detached at idle priority. It asks the file and not a git hook, since a tree takes a commit by checkout,
-// reset, merge, apply and cherry-pick, and `reset` runs no hook. The cache's other sweeps and the disk floor take the dead builds
-// first too.
+// When: a prompt starts `--scratch-sweep dead` where none was started within ten minutes (`due`), detached at idle priority, and that
+// sweeps where a tree's Cargo.lock or a crate's Cargo.toml was written since the tree was last swept whole (`moved`). It asks the
+// file and not a git hook, since a tree takes a commit by checkout, reset, merge, apply and cherry-pick, and `reset` runs no hook.
+// The cache's other sweeps and the disk floor take the dead builds first too.
 //
 // Beside builds: each unit goes under the profile's own cargo lock (`.cargo-lock`), taken only where it is free within a second, so no
 // build in that profile runs meanwhile and one that starts waits for a unit's removal at most; a build elsewhere holds nothing. The
@@ -491,7 +491,7 @@ fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>) -> (u64, bool) 
 }
 
 // The dead builds of every build directory one tree answers for, removed, or listed where `dry`: an item a profile. A tree swept whole
-// is marked so, for `due`. `moved` passes over a tree so marked whose files stand as they did, since what was built there since was
+// is marked so, for [`moved`]. The flag passes over a tree so marked whose files stand as they did, since what was built there since was
 // built from them: a prompt's sweep, started by one tree's change, then reads no other tree's cache.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn sweep(c: &Config, dry: bool, moved: bool) -> Vec<Item> {
@@ -547,28 +547,30 @@ fn unswept(c: &Config, name: &str, written: &str) -> bool {
     !written.is_empty() && written != swept
 }
 
-// A tree with a build directory has a Cargo.lock or a manifest written since it was last swept whole, and no sweep was started within
-// `RETRY`; the start is marked. A prompt asks this: the times of each tree's Cargo.lock and manifests, and its workspace's members.
+// No sweep was started within `RETRY`; the start is marked. A prompt asks this alone, one file's time: whether any tree moved takes the
+// times of some thousands of files, seconds where they are not in memory, so the sweep it starts asks that ([`moved`]).
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn due(c: &Config, now: SystemTime) -> bool {
     let stamp = c.state.join("dead-stamp");
     let recent = std::fs::metadata(&stamp)
         .and_then(|m| m.modified())
         .is_ok_and(|t| now.duration_since(t).is_ok_and(|d| d < RETRY));
-    if recent {
-        return false;
-    }
-    let moved = children(&c.cargo)
-        .into_iter()
-        .filter(|(_, _, m)| m.is_dir())
-        .any(|(_, name, _)| {
-            lock_path(c, &name).is_some_and(|path| unswept(c, &name, &manifest::written(&path)))
-        });
-    moved
+    !recent
         && std::fs::create_dir_all(&c.state).is_ok()
         && std::fs::File::create(&stamp)
             .and_then(|f| f.set_modified(now))
             .is_ok()
+}
+
+// A tree with a build directory has a Cargo.lock or a manifest written since it was last swept whole.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
+pub(crate) fn moved(c: &Config) -> bool {
+    children(&c.cargo)
+        .into_iter()
+        .filter(|(_, _, m)| m.is_dir())
+        .any(|(_, name, _)| {
+            lock_path(c, &name).is_some_and(|path| unswept(c, &name, &manifest::written(&path)))
+        })
 }
 
 #[cfg(test)]

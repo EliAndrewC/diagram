@@ -1,6 +1,5 @@
-// 470 T130: a stuck promotion names each cause and where its repair stands, from its `owed` lines, the repair entries, the pool's
-// log and the registry; and 494 T60: a taking of main in conflict reads as main's change waiting, never as promotion stuck. Split
-// out of `tests.rs` at the 1,000-line bar (497 T89).
+// A stuck promotion names each cause and where its repair stands, from its `owed` lines, the repair entries, the pool's log and
+// the registry; and a conflict of main's merge reads as main's change waiting, never as promotion stuck.
 
 use std::path::Path;
 
@@ -9,7 +8,7 @@ use serde_json::json;
 
 use super::{lines, local, pool, pool_log, segment, AT};
 
-// 470 T130: the repair entries, one a line, `repair` and `why` each.
+// The repair entries, one a line, `repair` and `why` each.
 pub(super) fn repairs(dir: &Path, entries: &[(&str, &str)]) {
     let text: String = entries
         .iter()
@@ -65,7 +64,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         ]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - main merge red: r1 queued")));
-    // the hand-ins' red a red merge of main left behind (477 T79): its integrate entry's `why` hand-ins
+    // the hand-ins' red that a red merge of main left behind: its integrate entry's `why` hand-ins
     lines(
         root,
         &red5(&[
@@ -110,10 +109,10 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         "filings promoting since {} (checking) · ",
         local(AT)
     )));
-    // a task id taken twice (464 T131): the coordinator's to fix
+    // a task id taken twice: the coordinator's to fix
     lines(root, &red5(&[owed(json!({"why": "taken-ids"}))]));
     assert!(segment(root).starts_with(&reads5("stuck - task ID clash: coordinator alerted")));
-    // a bisection ending on a change it cannot eject (468 T76): `stuck`, or a later snapshot's `sources`
+    // a bisection ending on a change it cannot eject: `stuck`, or a later snapshot's `sources`
     lines(
         root,
         &red5(&[owed(
@@ -230,7 +229,7 @@ fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_m
     lines(root, &[unnamed]);
     assert!(segment(root)
         .starts_with("promotion queue empty · main change waiting on its conflict's repair · "));
-    // beside a snapshot under way: promotion goes on, its own state said (494 T60)
+    // beside a snapshot under way: promotion goes on, its own state said
     lines(
         root,
         &[

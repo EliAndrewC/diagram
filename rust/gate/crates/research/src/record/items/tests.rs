@@ -1,5 +1,3 @@
-// The item tags (feature 451 T187).
-
 use super::{blocks, faults, items, strip, Item};
 
 fn tag(id: &str, label: &str, guess: &str) -> String {
@@ -71,8 +69,7 @@ fn a_tag_whose_block_says_another_label_is_refused() {
         tag("c", "CONVENTION", "")
     );
     assert!(faults("p.html", &conv_ok).is_empty());
-    // a block holding a guess and a deviation tags each (451 T192: 27 such blocks on 22 drawing pages, measured 2026-11-23 by
-    // `.git/t192/tag.py`'s label words); the deviation's own word is what its tag needs
+    // a block holding a guess and a deviation has a tag for each; the deviation's own word is what its tag needs
     let dev = format!(
         "<li>Ours, a GUESS and a deviation.{}{}</li>",
         tag("d", "DEVIATION", ""),
@@ -99,8 +96,8 @@ fn a_bad_id_a_twice_tagged_id_and_an_unknown_label_are_refused() {
     assert!(f[2].contains("`MAYBE` is not one of"));
 }
 
-// A GUESS tag's bullet is owed only where a pop-up references the item (451 T192, the GM's cheap route 2026-11-24): an unreferenced
-// tag names its item and label alone, and the registry refuses a reference to a tag with no `data-guess`.
+// A GUESS tag's bullet is owed only where a pop-up refers to the item: an unreferenced tag names its item and label alone, and the registry
+// refuses a reference to one with no `data-guess`.
 #[test]
 fn a_guess_tag_with_no_bullet_is_no_fault_on_its_page() {
     let html = format!(
@@ -111,8 +108,8 @@ fn a_guess_tag_with_no_bullet_is_no_fault_on_its_page() {
     assert_eq!(faults("p.html", &html), Vec::<String>::new());
 }
 
-// Tagging moves nothing a pop-up's fingerprint reads (feature 451 T192): `strip` takes every well-formed tag out and leaves a malformed
-// one, which then stays visible.
+// Tagging moves nothing a pop-up's fingerprint reads: `strip` takes every well-formed tag out and leaves a malformed one, which then stays
+// visible.
 #[test]
 fn strip_takes_out_each_well_formed_tag_and_leaves_a_malformed_one() {
     let bare = "<li><strong>A gate.</strong> Guarded, a GUESS.</li>";
@@ -131,7 +128,7 @@ fn strip_takes_out_each_well_formed_tag_and_leaves_a_malformed_one() {
 
 #[test]
 fn an_unresearched_tag_is_a_fifth_label_its_block_saying_so() {
-    // feature 451 T236 (the GM 2026-11-25): UNRESEARCHED, not yet searched, beside a GUESS, searched and silent
+    // UNRESEARCHED, not yet searched, beside a GUESS, searched and silent
     let html = format!(
         "<li>The fence's height is UNRESEARCHED: no search has run.{}</li>",
         tag("fence", "UNRESEARCHED", "")
@@ -148,7 +145,7 @@ fn an_unresearched_tag_is_a_fifth_label_its_block_saying_so() {
     assert_eq!(faults("p.html", &attested).len(), 1);
 }
 
-// A page's blocks read as an item's own block is read (451 T226): the tagged block's words are among the untagged page's.
+// A page's blocks are read as an item's own block is: the tagged block's words are among the untagged page's.
 #[test]
 fn every_block_is_read_as_an_item_s_block() {
     let bare =
@@ -159,7 +156,7 @@ fn every_block_is_read_as_an_item_s_block() {
     assert!(items(&tagged).iter().all(|i| standing.contains(&i.block)));
 }
 
-// A comment inside a tag is read as part of the token; a tag the reader still cannot read is a fault naming the form (451 T226).
+// A comment inside a tag is read as part of the token; a tag the reader still cannot read is a fault naming the form.
 #[test]
 fn a_comment_inside_a_tag_is_read_and_an_unreadable_tag_is_a_fault() {
     let page = "<p>Past the corner, UNRESEARCHED.<span class=\"item\" data-item=\"corner\" data-label=\"UNRESEARCHED\" data-guess=\"g\"><!-- 449 T432 --></span></p>\n";
@@ -173,8 +170,8 @@ fn a_comment_inside_a_tag_is_read_and_an_unreadable_tag_is_a_fault() {
     assert!(found[0].starts_with("p.html: 1 item tag(s) the tag reader cannot read"));
 }
 
-// A tag's block opens at the last `<li>` or `<p>` closed before it, as a search back from the tag found it: an opening the tag itself
-// stands in is none, and a tag before every block reads from the page's top (502 T88: the page's openings are read once).
+// A tag's block opens at the last `<li>` or `<p>` closed before it: an opening the tag itself stands in is none, and a tag before every
+// block reads from the page's top.
 #[test]
 fn a_tag_s_block_opens_at_the_last_opening_closed_before_it() {
     let t = |id: &str| tag(id, "ATTESTED", "");

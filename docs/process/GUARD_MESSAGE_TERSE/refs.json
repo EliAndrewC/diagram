@@ -151,7 +151,6 @@
     "docs/records/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
     "docs/records/review-ledger/2026-12-31.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
-    "rust/gate/crates/land_carry/src/carry/generated.rs",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",

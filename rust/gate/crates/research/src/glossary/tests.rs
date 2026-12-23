@@ -1,5 +1,5 @@
-// The glossary as the record reads it (feature 449 T148): its script's bytes are HEAD's `record_glossary_js` on the same terms
-// (`source/expected.json`, checked in `source/tests.rs`); here, what `glossary.py`'s import refused.
+// The script's own bytes are checked in `source/tests.rs`, against `source/expected.json`; here, what [`load`] refuses and which terms are
+// unused.
 
 use super::{load, unused, Term};
 use crate::fixture::put;
@@ -40,7 +40,7 @@ fn a_glossary_the_import_could_not_build_is_refused() {
     assert!(!load(&d).unwrap()[0].cased);
 }
 
-// A term is used where a variant stands as a whole word: a cased one as written, any other in any case (496 T26).
+// A term is used where a variant stands as a whole word: a cased one as written, any other in any case.
 #[test]
 fn a_term_nothing_uses_is_named() {
     let term = |name: &str, variants: &[&str], cased: bool| Term {

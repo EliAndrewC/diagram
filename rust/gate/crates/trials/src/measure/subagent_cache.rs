@@ -1,6 +1,6 @@
-// What subagents write to the prompt cache fresh, and what they could have read from it (feature 383 amendment 6, FR-036; feature 449 T76, from
-// `subagent_cache.py`). A prompt is cached as a prefix, so what every dispatch of a check shares is read from the cache only while nothing
-// that differs comes before it: this asks of the transcripts where each type's tokens are written against read.
+// What subagents write to the prompt cache fresh, and what they could have read from it. A prompt is cached as a prefix, so what every
+// dispatch of a check shares is read from the cache only while nothing that differs comes before it: this asks of the transcripts where
+// each type's tokens are written against read.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -16,7 +16,7 @@ const RATE_WRITE: f64 = 1.25;
 const RATE_READ: f64 = 0.1;
 const RATE_INPUT: f64 = 1.0;
 const RATE_OUTPUT: f64 = 5.0;
-// A dispatch this soon after one of its type in the same session finds that one's prefix cached.
+// A dispatch this soon after one of its type in the same session finds that one's prefix still cached: the cache keeps it 5 minutes.
 const WINDOW_S: f64 = 300.0;
 // A manifest line counts toward repeated text from this length: shorter ones are headings and separators.
 const LINE_MIN: usize = 40;
@@ -176,7 +176,7 @@ fn runs(root: &Path, since: &str) -> Vec<Run> {
     out
 }
 
-// Seconds since the epoch of an ISO time with its zone.
+// Seconds since the epoch of an ISO time, read as UTC whatever zone it names, as the transcripts write it; 0 where it does not read.
 #[must_use]
 pub fn at(stamp: &str) -> f64 {
     let digits: Vec<f64> = stamp

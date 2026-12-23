@@ -104,7 +104,7 @@ the ledger twice (451 T105).
 
 Launch an owed check the moment its gate is green - BEFORE your own visual pass, the docs and the commit: everything you do
 while it runs is free (measured 2026-08-08: one `settlement-review` was 22% of a task's wall clock, with the session idle for
-almost all of it). The GM (2026-08-26), `docs/gm-rulings.md`, "Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26)". So:
+almost all of it). The GM (2026-08-26), `specs/503-top-level-tidy/rulings-2026-08-26.md`, "Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26)". So:
 
 - **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done FULL=1`, a
   CodeBuild run), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A

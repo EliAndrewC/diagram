@@ -86,6 +86,14 @@
       "citation": "// PROCESS: `NO_POLLING`"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
+      "citation": "// PROCESS: `NO_POLLING.disguised_sleeps`"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
+      "citation": "// PROCESS: `NO_POLLING.leaking_waits`"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs",
       "citation": "// PROCESS: `NO_POLLING.slow_waits`"
     },
@@ -182,7 +190,6 @@
     "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
@@ -191,6 +198,8 @@
     "rust/gate/crates/tree/src/lock/tests.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
+    "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
+    "rust/guard/command_rules/src/guards/no_poll_hooks/leak/tests.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs",
@@ -501,6 +510,26 @@
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
       "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
+      "rule": "NO_POLLING.disguised_sleeps"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak.rs",
+      "rule": "NO_POLLING.leaking_waits"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak/tests.rs",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak/tests.rs",
+      "rule": "NO_POLLING.disguised_sleeps"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks/leak/tests.rs",
+      "rule": "NO_POLLING.leaking_waits"
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs",

@@ -1,6 +1,6 @@
 {
  "term": "fen",
- "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%); in a length, a tenth of a cun (a few millimeters).",
+ "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth when the rate is by the year (1 fen, 10%) and a hundredth when it is by the month (1 fen, 1%); in a length, a tenth of a cun (a few millimeters).",
  "variants": [
   "fen"
  ],

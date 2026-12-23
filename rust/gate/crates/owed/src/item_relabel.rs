@@ -1,8 +1,8 @@
-// A relabel cascades by regeneration and owes no check (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
-// *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A pop-up whose
-// Guesses bullet is a reference to the item (`{NNNN#<id>}`, `l7r_gate_registry::items`) does not repeat the page's words, so the
-// triage's first filter (`record::triage::change::fires`) clears the relabel with no agent, and the registry fills its Guesses tab from
-// the tag; the same pop-up with the guess written out in its own words is sent on, as every label change was before.
+// A relabel of an item reaches the pop-ups by regeneration and owes no check: whether a statement is attested or a guess is read from
+// the item's tag, so nobody has to judge the pop-up again. A pop-up whose Guesses bullet is a reference to the item (`{NNNN#<id>}`,
+// `l7r_gate_registry::items`) does not repeat the page's words, so the triage's first filter (`record::triage::change::fires`) clears
+// the relabel with no agent, and the registry fills the Guesses tab from the tag. The same pop-up with the guess written out in its own
+// words is sent on to a check, since those words may now be wrong.
 
 use std::collections::HashSet;
 
@@ -48,7 +48,7 @@ fn a_relabel_regenerates_the_bullet_and_owes_no_check() {
         .map(|b| b.words)
         .collect();
     let found = new_findings(&old, &fresh);
-    // a pop-up reading the item by reference owes nothing; the guess in the pop-up's own words is sent on
+    // A pop-up that reads the item by reference owes nothing; the guess in the pop-up's own words is sent on.
     let (by_reference, in_its_words) = (popup(BY_REFERENCE), popup(IN_ITS_WORDS));
     assert_eq!(fires(&c, &blocks, &none, &by_reference, &found), None);
     assert!(fires(&c, &blocks, &none, &in_its_words, &found).is_some());
@@ -66,14 +66,14 @@ fn a_relabel_regenerates_the_bullet_and_owes_no_check() {
         "research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html",
         &old,
     );
-    // attested: no bullet
+    // ATTESTED: the reference fills no bullet.
     assert!(resolve(&root, fc()).unwrap().guesses.is_empty());
     put(
         &root,
         "research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html",
         &fresh,
     );
-    // a GUESS: the bullet is the tag's
+    // GUESS: the bullet is the tag's own guess.
     let tree = "The tree beside the shrine: no account gives a household's shrine a tree beside it as the custom";
     assert_eq!(resolve(&root, fc()).unwrap().guesses, [tree]);
 }

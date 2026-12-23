@@ -1,25 +1,22 @@
-// A HELD TREE WITH NO LIVE BUILDER (477 T487): a pool tree a task or repair holds past [`ORPHAN_S`] whose builder is gone - no
-// process but its pre-warm (494 T76) stands in it ([`builders`]: a headless builder the runner starts runs IN its tree, and every
-// command a builder runs `cd`s there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
-// carries `TREE=<its tree>`) - is a finding of the watchdog's, said once for that hold and then hourly (477 T617; its tree and
-// `since` read back from the watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4)
-// ended by about 14:15Z with nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold
-// as work under way, and the
-// correctness tier's snapshot, cut short behind that repair, froze promotion with 19 commits queued for 45 minutes and more, nothing
-// working it. The re-dispatch of the runner's own repairs is 477 T482's; this wakes the session, naming the tree.
+// A held tree with no live builder: a pool tree that a task or repair has held past [`ORPHAN_S`] while its builder is gone. No
+// process but the tree's own pre-warm stands in it ([`builders`]: a headless builder runs in its tree, and every command a
+// builder runs changes directory there), and no running agent of the session names it in its brief ([`named`]: a builder the
+// session briefs carries `TREE=<its tree>`).
+//
+// It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
+// task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
+// tree and `since` in the watchdog's own wake lines ([`said`]).
 
 use std::path::Path;
 
 use l7r_base::builder_pool::Tree;
 
-// GUESS knob (`LANE_WATCHDOG_ORPHAN_S`, 477 T487): how long a tree must have been held before a hold with no live builder is
-// said. Ten minutes: past the seconds between `make builder-brief` taking a tree and its builder's launch, short against r497's
-// 45 minutes and more of frozen promotion. A GUESS, unmeasured.
+// GUESS knob (`LANE_WATCHDOG_ORPHAN_S`): how long a tree must have been held before a hold with no live builder is said. Ten
+// minutes is well past the seconds between `make builder-brief` taking a tree and its builder's launch, and is unmeasured.
 // PROCESS: GUESS
 pub const ORPHAN_S: f64 = 600.0;
-// The knob's variable.
 pub const ORPHAN_KNOB: &str = "LANE_WATCHDOG_ORPHAN_S";
-// The finding's kind, in the watchdog's log.
+// The finding's kind in the watchdog's log.
 pub const KIND: &str = "orphan";
 
 // The held builder trees of `trees` held `ceiling` seconds or more at `now` whose builder `lives` says is gone and whose hold
@@ -45,12 +42,13 @@ pub fn orphaned(
         .collect()
 }
 
-// The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
-// the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
+// The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release
+// by hand (`make builder-tree-release`) reads the same test.
 pub use l7r_gate_task_tree::builder_tree::occupied::{builders, named};
 
-// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
-// later (477 T617: once, then hourly - `after` an hour back, [`super::stall::AGAIN_S`]); a wake line with no time is read as said.
+// The holds already said: each (tree, since) of a [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
+// later. The caller gives an hour back ([`super::stall::AGAIN_S`]), which makes the finding hourly. A wake line with no time
+// counts as said.
 #[must_use]
 pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
     lines
@@ -73,9 +71,9 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
         .collect()
 }
 
-// The STATE line of the report the hold `t` under `common` left (501 T34; `<common>/l7r-reports/<feature>-<task>.md`, its tasks
-// in order, the feature's number), written at or after the hold's `since` - an older report is an earlier run's, not read. WHY: on
-// 2026-12-21 b1 and b4 stood held 20 minutes to 3 hours with a hand-in report and no builder; the report says what is left.
+// The STATE line of the report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its
+// tasks tried in order), which tells the session what is left to do. A report older than the hold's `since` is an earlier run's
+// and is not read.
 #[must_use]
 pub fn state(common: &Path, t: &Tree) -> Option<String> {
     let since = l7r_base::iso::parse(&t.since)?;

@@ -117,3 +117,9 @@
   changed nothing, and one held by another tree's green gate could take ungated work as gated.
 - **Reopens**: a ruling that an edit of the Rust engine leaves the streak standing, or that another tree's green gate counts for
   this one; a gate stopped by the bypass audit or the run-plausible check given again with nothing mended (500 T81).
+
+## Held at the moment, or also counted afterwards (2026-08-24, 503 T43)
+
+- **Weighed**: the refusal alone, against a record of each run that can be read later.
+- **Taken**: `every_run_recorded`. The GM asked for it: `specs/503-top-level-tidy/rulings-2026-08-24.md`.
+- **Reopens**: a full run found that left no record.

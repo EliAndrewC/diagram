@@ -1,7 +1,8 @@
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
 //
-// A check's pass logged, read off its transcript (features 371, 294; from `hm_checks.log_pass`): one line per return in `<git common dir>/check-passes.jsonl`, the ledger's
-// cost cells computed over the transcript by `l7r_records::ledger::cost` (the one review cost, feature 449 T83); its wall cells are timings gathered in support of the task time breakdown (`make task-time`, 451 T243). Never raises (the tool-usage line an automatic step leaves is `l7r_base::usage`'s, feature 449 T129): a hook that fails here must not take the session's tool call with it.
+// A check's pass logged, read off its transcript: one line per return in `check-passes.jsonl` in the git common directory, the ledger's
+// cost cells computed over the transcript by `l7r_records::ledger::cost`. Never raises: a hook that fails here must not take the session's
+// tool call with it.
 
 use std::path::Path;
 
@@ -18,7 +19,7 @@ use l7r_records::ledger::CHECKS;
 const PASS_LOG: &str = "check-passes.jsonl";
 
 // The dispatch's prompt - the transcript's first user message - whole; a workflow agent's its task, the harness's frame taken off and a
-// relay of the user's request passed over (`l7r_base::harness`, 495 T51).
+// relay of the user's request passed over (`l7r_base::harness`).
 fn first_prompt(lines: &[&str]) -> String {
     l7r_base::harness::first_task(lines.iter().filter_map(|line| {
         let rec = serde_json::from_str::<Value>(line).ok()?;
@@ -70,16 +71,16 @@ pub fn subject(line: &str) -> String {
         .to_owned()
 }
 
-// A STAND-IN (485 T147): a close-out stage of a type the session lacks runs as general-purpose under 485 T145's fallback
-// (.claude/workflows/close-out.js, `standIn`), its prompt opening with this line and the close-out's own `CLOSE-OUT ...` line
-// after it. It judges as the agent it reads, so where that type is a check its pass owes the row the typed pass would
-// (CHECK_PASS_OWES_LEDGER_ROW): logged under that type and the next line as its subject, which `make ledger-owed SUBJECT=` takes
-// (ledger_passes/pick.rs). Read only off a general-purpose agent's prompt, so a typed check is never logged as another.
+// A stand-in: a close-out stage of an agent type the session lacks runs as general-purpose (`standIn` in `.claude/workflows/close-out.js`),
+// its prompt opening with this line and the close-out's own `CLOSE-OUT ...` line after it. It judges as the agent it reads, so where that
+// type is a check its pass owes the row the typed pass would (CHECK_PASS_OWES_LEDGER_ROW): logged under that type, with the next line as
+// its subject, which `make ledger-owed SUBJECT=` takes. Read only off a general-purpose agent's prompt, so a typed check is never logged as
+// another.
 const STAND_IN: (&str, &str) = ("Read .claude/agents/", ".md and act as that agent.");
 
-// The check a pass is logged under and its subject: the dispatched type and the prompt's first non-empty line, or a stand-in's
-// type and the line after its opening; a framed prompt read past the harness's frame (495 T51), so `make ledger-owed` reads a pass
-// logged under the frame line by this same function.
+// The check a pass is logged under and its subject: the dispatched type and the prompt's first non-empty line, or a stand-in's type and the
+// line after its opening. A framed prompt is read past the harness's frame, so that `make ledger-owed`, which reads by this same function,
+// finds the task's own line even in a pass logged under the frame's.
 #[must_use]
 pub fn logged_as(check: &str, prompt: &str) -> (String, String) {
     let prompt = l7r_base::harness::task_text(prompt);
@@ -102,7 +103,7 @@ fn transcript_of(agent: &str) -> Option<std::path::PathBuf> {
     )
 }
 
-// The local date of an epoch time, as `time.strftime("%Y-%m-%d", time.localtime(at))` (this crate reads no time zone itself, so `date` answers).
+// The local date of an epoch time. `date` answers it, because this crate reads no time zone itself.
 fn local_date(at: f64) -> String {
     #[expect(clippy::cast_possible_truncation, reason = "an epoch time fits an i64")]
     let secs = at as i64;
@@ -187,7 +188,7 @@ fn log_pass_found(
     let (wall, tokens) = both.split_once(" | ").unwrap_or((&both, ""));
     let segment = parts.len() - 1;
     let log = git_dir.join(PASS_LOG);
-    // read, then appended to: one call at a time, under the log's own lock (502 T44)
+    // read, then appended to: one call at a time, under the log's own lock
     let _held = super::locked(&log);
     let mut prior = Vec::new();
     for raw in std::fs::read_to_string(&log)
@@ -210,7 +211,7 @@ fn log_pass_found(
     append_line(&log, &format!("{}\n", pyjson::dumps(&rec, None, true))).is_ok()
 }
 
-// `log_pass`, the outcome dropped (`hm_checks._handle` ignores it).
+// [`log_pass_at`], its outcome dropped: a pass that was not logged changes nothing of the call it is read off.
 pub fn log_pass(git_dir: &Path, mode: &str, payload: &Value, at: f64) {
     let _ = log_pass_at(git_dir, mode, payload, at);
 }

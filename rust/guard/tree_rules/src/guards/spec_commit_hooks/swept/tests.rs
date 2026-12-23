@@ -1,4 +1,4 @@
-// The sweep over a real repository: a spec agent's recorded edit, the main session's broad add and commit (477 T33).
+// The sweep over a repository: a spec agent's recorded edit, the main session's broad add and commit.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
+// The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
     assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
@@ -68,7 +68,7 @@ fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitt
     let at = r.as_str();
     agent_edits("spec-amend", "Edit", at, "specs/479-b/spec.md");
     std::fs::write(Path::new(at).join("specs/477-a/tasks.md"), "filed\n").unwrap();
-    // the incident of 2026-12-07: `git add specs/` from the coordinator's tree
+    // `git add specs/` from the coordinator's tree would take the agent's spec beside the session's own file
     let got = main_runs(&format!("cd {at} && git add specs/"), at);
     let ok = refused(&got, "  specs/479-b/spec.md  (spec-amend, 0 min ago)");
     assert!(ok, "{got:?}");
@@ -205,7 +205,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
 
 #[test]
 fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call() {
-    // 477 T38: a spec-cycle's tasks.md edit discarded by `git checkout`, then the session's own filing changes the same file
+    // a spec-cycle's tasks.md edit discarded by `git checkout`, then the session's own filing changes the same file
     let r = repo("discard");
     let at = r.as_str();
     agent_edits("spec-cycle", "Edit", at, "specs/477-a/tasks.md");
@@ -253,7 +253,7 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
 
 #[test]
 fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_grace_ends() {
-    // 477 T48: a spec agent's Bash command recorded before it runs; the main session's calls while it runs spend nothing
+    // a spec agent's Bash command is recorded before it runs; the main session's calls while it runs spend nothing
     let r = repo("pending");
     let at = r.as_str();
     let file = format!("{at}/specs/479-b/spec.md");
@@ -267,7 +267,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
     assert!(ok, "{got:?}");
-    // 477 T54: another call's end and one naming no call settle nothing; its own end lands it, and a second end finds it landed
+    // another call's end and one naming no call settle nothing; its own end lands it, and a second end finds it landed
     let store = Path::new(at).join(".git/l7r-agent-edits.json");
     for id in ["other", "", "tu1", "tu1"] {
         let mut end = pre.clone();
@@ -280,7 +280,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
         let text = std::fs::read_to_string(&store).unwrap();
         assert_eq!(text.contains("\"landed\":true"), id == "tu1", "{text}");
     }
-    // once landed, a discard spends it at the next call as before (477 T38)
+    // once landed, a discard spends it at the next call
     git(at, &["checkout", "--", "specs/479-b/spec.md"]);
     assert!(main_runs("ls", at).is_empty());
     std::fs::write(&file, "the session's\n").unwrap();
@@ -289,7 +289,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
 
 #[test]
 fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
-    // 477 T48: a path the command was read to write but did not, its file matching HEAD all along
+    // a path the command was read to write but did not, its file matching HEAD all along
     let r = repo("grace");
     let at = r.as_str();
     let file = format!("{at}/specs/477-a/tasks.md");
@@ -313,7 +313,7 @@ fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
 
 #[test]
 fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_differs() {
-    // 477 T54: a waiting record past GRACE whose file now differs from HEAD is marked landed, kept (lane-258's cover run)
+    // a waiting record past GRACE whose file now differs from HEAD is marked landed, kept
     let r = repo("unseen");
     let at = r.as_str();
     let file = format!("{at}/specs/477-a/tasks.md");
@@ -336,7 +336,7 @@ fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_dif
 
 #[test]
 fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
-    // outside any repository nothing is read (lane-256's cover run: no test reached `located`'s none here)
+    // outside any repository nothing is read
     super::spend_at("/proc");
     let r = repo("spend-at");
     let at = r.as_str();
@@ -346,7 +346,7 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     let rec = json!({"agent": "spec-cycle", "blob": "not-head"});
     let mut all = serde_json::Map::new();
     all.insert(format!("{at}/specs/477-a/tasks.md"), rec.clone());
-    // another tree's record in the same store: passed over, kept (lane-257's cover run: no test reached that `continue`)
+    // another tree's record in the same store: passed over, kept
     all.insert("/elsewhere/specs/477-a/tasks.md".to_owned(), rec);
     std::fs::write(&store, Value::Object(all).to_string()).unwrap();
     super::spend_at(&format!("{at}/specs"));
@@ -376,7 +376,7 @@ fn agent_bash(at: &str, rel: &str, id: &str, writes: bool, ev: &str, response: V
 
 #[test]
 fn a_bash_record_is_settled_when_its_own_call_ends() {
-    // 477 T54: the command names a path it never writes; it ends, and the session's own edit of the file is then its own
+    // the command names a path it never writes; it ends, and the session's own edit of the file is then its own
     let r = repo("settle");
     let at = r.as_str();
     agent_bash(
@@ -392,7 +392,7 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     let got = main_runs(&format!("git -C {at} add -A"), at);
     assert!(got.is_empty(), "{got:?}");
     git(at, &["checkout", "--", "specs/479-b/spec.md"]);
-    // a command that writes, failing or not, lands as it ends: held, and a discard spends it at the next call (477 T38)
+    // a command that writes, failing or not, lands as it ends: held, and a discard spends it at the next call
     agent_bash(
         at,
         "specs/479-b/spec.md",
@@ -449,8 +449,8 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     assert_eq!(std::fs::read_to_string(&store).unwrap(), before);
 }
 
-// 485 T56, T133: the close-out workflow's runner edits in the coordinator's tree as the spec agents do (a procedure's
-// records, `plan-review.json` by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
+// The close-out workflow's runner edits in the coordinator's tree as the spec agents do (a procedure's records,
+// `plan-review.json` by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
 #[test]
 fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("close-out");
@@ -464,8 +464,8 @@ fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() 
     assert!(ok, "{got:?}");
 }
 
-// RED FIRST, 485 T132: the verdict-apply step edits an ident's directory in the coordinator's tree before its own commit, so the
-// main session's broad add takes none of its uncommitted edits either.
+// The verdict-apply step edits an ident's directory in the coordinator's tree before its own commit, so the main session's broad
+// add takes none of its uncommitted edits either.
 #[test]
 fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("verdict-apply");

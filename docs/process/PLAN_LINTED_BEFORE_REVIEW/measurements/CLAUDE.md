@@ -4,3 +4,4 @@
 - The escapes' reasons, in each entry's `detail` after the feature and task, sorted by what they say.
 - `git log main`'s landed-task subjects - the window of the last 50 landed tasks.
 - A refusal by the lint is logged nowhere, so none is counted.
+- `2026-11-26/plan-review-rounds/` - what each later plan review round of feature 451 was owed for.

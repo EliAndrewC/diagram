@@ -1,32 +1,19 @@
-// The reversal tripwire's read of a feature's log (feature 451 T383, T392): whether an Edit puts back text an earlier Edit of the
-// same file replaced (A -> B -> A), asked on every Edit's `PreToolUse`.
+// The reversal tripwire's read of a feature's log: whether an Edit puts back text that an earlier Edit of the same file replaced (A
+// -> B -> A). It is asked before every Edit, and the log runs to tens of megabytes, so the ways it is read are about time; none of
+// them may miss a reversal.
 //
-// WHY A SCREEN BEFORE THE PARSE: the read parsed every line of the log as JSON to keep the few that are earlier Edits of this path -
-// 333 ms of every Edit's hook on 2026-11-26, the log 41.0 MB and 156,753 lines, growing 8.1 ms for each MB
-// (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`). Each line is now tested as text first ([`candidate`]) and only a
-// line that could be such an Edit is parsed; what a parsed line must say is unchanged, so the screen can only cost a line by
-// dropping it, never add one.
+// A line is searched as text before it is parsed, since parsing every line took a third of a second of each Edit's hook. The search
+// must pass every line that the parse would keep. JSON can spell one string in several ways (a quote as `\"` or as an escape by
+// number), which the parse reads as equal and a search does not. So the tripwire searches only for words that every writer spells
+// in one way, the Edit tool's name and then the event's ([`index`]). The full read, which is built for the tests, searches for the
+// path too, but only for one with a single spelling: printable ASCII with no quote and no backslash ([`needle`]).
 //
-// THE TRIPWIRE MUST NOT MISS A REVERSAL, so the screen is a SUPERSET of the parse's lines by construction, not by trusting one
-// writer's spelling: JSON spells one string several ways (a quote as `\"` or `"`, `é` raw or as `é`), the parse reads them
-// all as equal, and a search for text does not. So the path's own text is searched for only where it has ONE spelling in every
-// writer that escapes no more than JSON asks or a non-ASCII character - a path of printable ASCII with no quote and no backslash
-// ([`needle`]). Any other path (a quote, a backslash, a control character, non-ASCII, or a path that is no string) is screened by
-// the Edit tool's name alone and its lines parsed as before.
+// The log is read as bytes, [`CHUNK`] at a time, and only its whole lines are searched: one large buffer for the whole file is what
+// costs, several times the same bytes read in chunks. A line that is not UTF-8 is passed over alone.
 //
-// WHY THE LOG IS STREAMED AS BYTES (451 T392): after the screen, the read of the whole log into one string was most of what was
-// left - 78 to 81 ms of an Edit's hook, growing with the log. Priced 2026-11-27 on a copy of the 44.4 MB 451 log
-// (`docs/records/measurements/2026-11-27/edit-hook/t392-results.md`): the whole-file read alone took about 33 ms and its UTF-8 check only
-// a few more, while the same bytes read [`CHUNK`] at a time took about 12 ms - the cost is the one large buffer, not the decode. So
-// the log is read a chunk at a time, only its whole lines searched (a line is never cut by a chunk's edge), the rarer of the two
-// texts found by `memchr`'s `memmem` over the bytes, and only a line holding it decoded, screened and parsed as before. T392 declined
-// a second file kept by the log's WRITERS (a side file or kept offset each writer must keep in step), because a line missing from it is
-// a missed reversal. A line that is not UTF-8 is passed over alone, where the whole-string read lost the log's every line.
-//
-// WHY A DERIVED INDEX NOW (451 T443): the chunked read still read every byte - 28 to 29 ms of an Edit's hook on the 42 MB log,
-// growing about 0.5 ms a MB. [`index`] keeps the log's Edit lines beside it, the READER's and never a writer's, so no writer, refile or
-// backfill keeps it in step; a log that is not the one it was built from is rebuilt by the same scan, so a stale index costs time,
-// never a line.
+// Even so the read grows with the log, so [`index`] keeps the log's Edit lines beside it. The reader makes that index and no writer
+// does, because a line that a writer failed to add would be a missed reversal. An index that is not true of its log is built again
+// by the same scan, so a stale one costs time and never a line.
 
 use std::io::{ErrorKind, Read};
 use std::path::Path;
@@ -39,14 +26,13 @@ use super::truthy;
 // The Edit tool's name as a line's JSON holds it, whatever the writer puts around the colon.
 pub(super) const EDIT: &str = "\"Edit\"";
 
-// The bytes read from the log at a time (a GUESS knob, 451 T392): 64, 256 and 1,024 KiB read the 44.4 MB log in 10.7 to 17.2 ms
-// alone, within the noise of one another, against 33 to 59 ms for the whole file at once, measured 2026-11-27
-// (`t392-pricing.tsv`); any size reads the same lines.
+// GUESS knob: the bytes read from the log at a time. Sizes from 64 KiB to 1 MiB read a 44 MB log in the same time, 10.7 to 17.2 ms,
+// against 33 to 59 ms for the whole file at once; any size reads the same lines.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const CHUNK: usize = 256 * 1024;
 
-// THE FULL READ (T383's screen and T392's chunked read) is the index's ORACLE since 451 T443: the tests and the differential hold the
-// index's answer to it, so it is built for them alone.
+// The full read, which screens each line of the whole log and parses what is left, is what the tests hold the index's answer to. It
+// is built for them alone.
 
 // The text every log line naming `path` holds, where the path has one JSON spelling; None where it may have several.
 #[cfg(test)]
@@ -74,7 +60,7 @@ struct Kept<'a> {
 
 #[cfg(test)]
 impl Kept<'_> {
-    // One line of the log: decoded, screened and, if it passes, parsed as the read before the screen parsed every line.
+    // One line of the log: decoded, screened and, if it passes, parsed.
     fn line(&mut self, bytes: &[u8]) {
         let Ok(l) = std::str::from_utf8(bytes) else {
             return;
@@ -95,11 +81,12 @@ impl Kept<'_> {
     }
 }
 
-// Whole lines of the log (no line cut at either end): each line holding `key` handed to `on` once.
-// Its callback is `dyn`, so the scan is one function, not one per caller's closure type (each of which coverage judges apart).
+// Each line of `text` that holds `key` handed to `on` once, with `whole` passed on; `text` begins at a line's start. The callback
+// is a `dyn`, so that this is one function and not one for each caller's closure, each of which coverage would judge apart.
 fn lines(key: &Finder, text: &[u8], whole: bool, on: &mut dyn FnMut(&[u8], bool)) {
     let mut done = 0;
-    // a memchr search, not a regex - it cannot err - through memmem's free function, which the regex-scan check does not read as a scan
+    // memmem's free function, because the check for regex scans that can fail takes a method's `find_iter` for one, and this search
+    // cannot fail
     for at in memchr::memmem::find_iter(text, key.needle()) {
         if at >= done {
             let start = memchr::memrchr(b'\n', &text[..at]).map_or(0, |i| i + 1);
@@ -115,8 +102,9 @@ pub(super) struct Scanned {
     pub(super) to_end: bool,
 }
 
-// The log read `chunk` bytes at a time (451 T392): each line holding `key` handed to `on` once, with whether a newline ends it (a
-// last line with none, which a writer may be appending to, is handed over `false`). A read that fails ends it with its whole lines.
+// The log read `chunk` bytes at a time: each line that holds `key` handed to `on` once, with whether a newline ends it. A last line
+// with none, to which a writer may still be adding, is handed over with `false`. A read that fails ends the scan with the whole
+// lines read so far.
 pub(super) fn scan(
     mut log: impl Read,
     key: &Finder,
@@ -157,8 +145,8 @@ pub(super) fn scan(
     }
 }
 
-// The text each earlier Edit of `path` replaced (its `old` digest), from a log read `chunk` bytes at a time, and how many lines were
-// parsed to find them: the full read, which the index's answer must equal. A read that fails ends it with what its whole lines held.
+// The `old` digest of each earlier Edit of `path`, from a log read `chunk` bytes at a time, and how many lines were parsed to find
+// them: the full read. A read that fails ends it with what its whole lines held.
 #[cfg(test)]
 fn replaced(log: impl Read, path: &Value, chunk: usize) -> (Vec<Value>, usize) {
     let mut kept = Kept {
@@ -173,8 +161,7 @@ fn replaced(log: impl Read, path: &Value, chunk: usize) -> (Vec<Value>, usize) {
     (kept.olds, kept.parsed)
 }
 
-// Whether an Edit of `path` puts back text an earlier Edit of that file replaced (`hm_arbiter.reversal`): read through the log's
-// derived index (451 T443, [`index`]), whose answer is the full read's.
+// Whether an Edit of `path` puts back text that an earlier Edit of that file replaced, by the log's index ([`index`]).
 pub(super) fn reversal(log: &Path, path: &Value, old: &Value, new: &Value) -> bool {
     truthy(new)
         && new != old
@@ -182,10 +169,9 @@ pub(super) fn reversal(log: &Path, path: &Value, old: &Value, new: &Value) -> bo
 }
 
 // Whether some check has dispatched rounds on `path`'s subject (a page's `q:NNNN`, a pop-up's `modal:<kind>/<name>`) in the clone's
-// check state - the rounds `make arbiter-bundle` puts to a reversal's ruling (477 T726, ask:b4-facts-reversal). A file with none,
-// a builder's own code or a page no check has read, owes the arbiter nothing: its bundle is refused as empty ("a reversal with no
-// check rounds on ..."), and on 2026-12-17 such a row on a builder's `facts.rs` held the coordinator at least 17 minutes. That
-// iteration is the builder's own brief tripwire's.
+// check state. Those rounds are what `make arbiter-bundle` puts before the arbiter who rules on a reversal. A file with none, such
+// as a builder's own code, owes the arbiter nothing: its bundle would be refused as empty, and the reversal would hold its author's
+// dispatches with nothing that could rule on it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 pub(super) fn has_rounds(root: &Path, path: &str) -> bool {
     let subject = l7r_check_rounds::checks::rounds::subject_of_path(path);

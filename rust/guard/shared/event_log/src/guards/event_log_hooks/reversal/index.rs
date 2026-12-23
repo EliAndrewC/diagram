@@ -1,30 +1,27 @@
-// The reversal tripwire's DERIVED INDEX of a feature's log (feature 451 T443): every `PreToolUse` Edit line's path and `old`, kept
-// beside the log by the READER alone, so the tripwire reads the index and the log's tail since it instead of the whole log.
+// The reversal tripwire's index of a feature's log: the path and `old` of every `PreToolUse` Edit line, kept beside the log, so
+// that the tripwire reads the index and the log's end since it and not the whole log.
 //
-// THE INVARIANT: the answer is the index's rows for the bytes it covers plus the full read's scan ([`super::scan`]) of the rest, on
-// ONE open file, so an index that is stale, lost, torn or another log's costs a rebuild - time - and never a line. No writer keeps it in
-// step (`write_line`, the gate's `append_row*`, `make events-refile`, its retask and `state-sync.sh`'s merge write the log as before),
-// which is why T392 declined a side file kept by the writers: a line missing there is a missed reversal.
+// The answer is the index's rows for the bytes it covers and the full read's scan ([`super::scan`]) of the rest, on one open file.
+// The reader alone writes the index and no writer of the log keeps it in step, so an index that is stale, lost, torn or another
+// log's costs a rebuild and never a line.
 //
-// WHAT TIES AN INDEX TO ITS LOG: the log's device and inode (refile's temporary file and rename, a rotation, `sed -i`, a new file of
-// the same name - each a new inode), the length it covers (a truncation is shorter), and the first and last [`WINDOW`] bytes of what
-// it covers, read back from the log at those offsets (a rewrite in place, same inode, changes them). Any disagreement, a header that
-// does not parse, a body of the wrong length or row count, is a rebuild by a full scan. WHAT IT CANNOT SEE (a deliberate limit): a
-// file with the same device and inode NUMBER (in place, or a new file given a freed inode's number), at least `covered` long, whose
-// first and last [`WINDOW`] bytes of the covered prefix are the index's, and whose bytes between them differ - seeing it would mean
-// reading the whole covered prefix, the cost this removes. No writer makes one: `write_line` and state-sync's merge append, and refile
-// replaces by rename a file whose dropped or moved lines shift the last window, and its retask changes a line's task, never its `path`
-// or `old`, so an index kept over it still answers as the full read (observed 2026-11-27, method: each writer's
-// code read, `event_log_hooks.rs` `write_line`, `refile.rs` `write_back`, `scripts/state-sync.sh` `merge_in`).
+// What ties an index to its log: the log's device and inode, which a new file under the same name changes; the length it covers,
+// which a log cut short falls below; and the first and last [`WINDOW`] bytes of what it covers, which a rewrite in place changes.
+// Where any of these disagrees, or the header does not parse, or the body has the wrong length or number of rows, the index is
+// rebuilt by a full scan.
 //
-// WHERE IT LIVES: `<events dir>/reversal/<feature>.idx`, a DIRECTORY inside the log's own, under the common git dir, so never a file
-// a commit carries. Not a file beside the logs: `state-sync.sh`'s `commit` pushes every regular file of the events directory as a log
-// and its `merge_in` line-merges them back, which would append another clone's rows to an index; and `events.rs`' `lines_of` reads
-// every name there as a log. Both pass a directory over, as they pass `samples/` (451 T274).
+// It cannot see a file with the same device and inode, at least as long, that differs only between those two windows; to see that
+// it would have to read all that the index saves. No writer of the log makes such a file with other Edits in it: `write_line` and
+// the merge in `scripts/state-sync.sh` append, and `make events-refile` replaces the file by a rename, where it either moves lines,
+// which shifts the last window, or changes a line's task and never its `path` or `old`.
 //
-// WHEN IT IS WRITTEN: on a rebuild, and when the log has grown more than [`STALE`] past what the index covers; otherwise the hook only
-// reads. Through a temporary file of the process's own and a rename, so a reader never meets half an index and two hooks racing to
-// write lose at most one's work: either index is whole and true of the log.
+// It lives at `<events dir>/reversal/<feature>.idx`, in a directory of its own because some readers take every file beside the logs
+// for a log: `scripts/state-sync.sh` would push an index and merge another clone's rows into it, and `measure::events::lines_of`
+// would read it. Both pass over a directory.
+//
+// It is written on a rebuild, and when the log has grown more than [`STALE`] past what it covers. The write goes through a
+// temporary file and a rename, so that a reader never meets half an index, and of two hooks that write at once either's index is
+// whole and true of the log.
 
 use std::fs::File;
 use std::io::Read;
@@ -37,32 +34,27 @@ use serde_json::Value;
 
 use super::{scan, EDIT};
 
-// The event a kept line names, as its JSON holds it (451 T458): the build's second screen, after [`EDIT`]. A SUPERSET of the parse's
-// lines on the argument [`EDIT`] rests on: `PreToolUse` is printable ASCII with no quote and no backslash, so a writer that escapes no
-// more than JSON asks spells it one way, whatever it puts round the colon. Every writer of a log does: `write_line` and refile's moved
-// lines serialize through serde's compact `to_string`, which escapes only a quote, a backslash and a control character, and refile's
-// kept lines and `state-sync.sh`'s merge copy lines byte for byte (observed 2026-11-27, method: `write_line`, `refile.rs` and
-// `merge_in` read; all 9,176 `PreToolUse` Edit lines of the 34 real logs spell it `"ev":"PreToolUse"`). WHAT IT CANNOT SEE (a
-// deliberate limit, as [`EDIT`]'s): a line whose `ev` a writer spelled with a `\u` escape, kept by the parse, dropped here.
+// The event that a kept line names, as its JSON holds it: the build's second screen, after [`EDIT`]. Both pass every line that the
+// parse would keep, because each word is printable ASCII with no quote and no backslash, which a writer that escapes no more than
+// JSON asks spells in one way, and every writer of a log does so. A line whose `ev` was spelled with a `\u` escape would be missed.
 const PRE: &str = "\"PreToolUse\"";
 
 // The index's first word and version: a file without them is no index of this form, and is rebuilt.
 const MAGIC: &str = "l7r-reversal-index 1";
 
-// The bytes at each end of the covered prefix the index keeps and checks against the log (a GUESS knob, 451 T443): 4 KiB holds the
-// last 10 to 15 lines of a log whose lines run 250 to 400 bytes (observed 2026-11-27, the 451 log's 169,220 lines over 44.4 MB).
+// GUESS knob: the bytes at each end of what the index covers that it keeps and checks against the log. 4 KiB holds the log's last
+// 10 to 15 lines.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const WINDOW: u64 = 4096;
 
-// How far the log may grow past the index before a hook rewrites it (a GUESS knob, 451 T443): the tail is scanned on every call
-// either way, about 0.5 ms a MB (`t392-results.md`), so this trades that scan against a write of the index.
+// GUESS knob: how far the log may grow past the index before a hook rewrites it. Until then every call scans the growth, about 0.5
+// ms a MB, so this sets that scan against a write of the index.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const STALE: u64 = 1024 * 1024;
 
-// How old a temporary index file must be before a write sweeps it (a GUESS knob, 451 T459): a hook killed between [`store`]'s write
-// and its rename leaves one that nothing else removes; a running writer's is milliseconds to seconds old (a rebuild scans the whole
-// log between them: about 12 ms for the 451 log's 44.4 MB read a chunk at a time, measured 2026-11-27, `t392-results.md`), so an
-// hour is far past any writer still alive.
+// GUESS knob: how old a temporary index file must be before a write removes it. A hook killed between [`store`]'s write and its
+// rename leaves one that nothing else removes. A running writer's is seconds old at most, so an hour is far past any writer still
+// alive.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const SWEEP_AGE: std::time::Duration = std::time::Duration::from_secs(3600);
 
@@ -110,10 +102,9 @@ fn row(rows: &mut Vec<u8>, path: &Value, old: &Value) {
     rows.push(b'\n');
 }
 
-// A log line's row where the full read would keep it for its path: valid UTF-8, a `PreToolUse` Edit with a `path` key (a line with
-// none matches no path, a null one included), its `old` Null where it has none - [`super::Kept::line`]'s test, for every path at once.
-// Whether the line was parsed, for the tests that count the build's parses. The scan hands over only lines holding [`EDIT`]; a line
-// is parsed only if it also holds [`PRE`] (451 T458), so a `PostToolUse` Edit line is dropped as text, not parsed.
+// Adds a log line's row where the full read would keep it for its path: valid UTF-8, a `PreToolUse` Edit with a `path` key, its
+// `old` Null where it has none. This is [`super::Kept::line`]'s test, for every path at once. Answers whether the line was parsed,
+// by which the tests count the build's parses. A `PostToolUse` Edit line lacks [`PRE`] and is dropped as text.
 fn indexed(line: &[u8], rows: &mut Vec<u8>) -> bool {
     if memchr::memmem::find(line, PRE.as_bytes()).is_none() {
         return false;
@@ -237,10 +228,9 @@ impl Read for From<'_> {
     }
 }
 
-// Every index's temporary file in `dir`, `.<name>.idx.<pid>.<n>.tmp`, older than [`SWEEP_AGE`], removed (451 T459): the one a hook
-// killed between [`store`]'s write and its rename leaves, which nothing else removes. Every feature's, not only the one being written:
-// the directory holds the indexes alone, and a feature whose index is never written again would keep its own for good. A file of
-// any other name, or one whose age cannot be read, is left.
+// Removes every index's temporary file in `dir`, `.<name>.idx.<pid>.<n>.tmp`, older than [`SWEEP_AGE`]. Every feature's are removed
+// and not only those of the one being written, because a feature whose index is never written again would keep its own for good. A
+// file of any other name, or one whose age cannot be read, is left.
 fn sweep(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -292,8 +282,8 @@ fn store(idx: &Path, tie: &Tie, rows: &[u8]) {
     }
 }
 
-// The `old` digest of each earlier Edit of `path` in the open log at `log`, in the log's order: [`super::replaced`]'s answer, read
-// from the index for the bytes it covers and by the full read's scan, `chunk` bytes at a time, for the rest. The index is rebuilt
+// The `old` digest of each earlier Edit of `path` in the open log at `log`, in the log's order, the same as [`super::replaced`]
+// gives. The bytes that the index covers are answered from it, and the rest scanned `chunk` bytes at a time. The index is rebuilt
 // where it is not true of the log, and rewritten where the log has grown past it by more than [`STALE`].
 pub(super) fn olds(log: &File, at: &Path, path: &Value, chunk: usize) -> Vec<Value> {
     let idx = index_path(at);

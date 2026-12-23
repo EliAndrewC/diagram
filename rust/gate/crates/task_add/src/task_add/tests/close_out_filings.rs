@@ -1,6 +1,6 @@
-// 500 T42: every `make task-add` command the saved close-out workflow's prompts hold, taken through this crate's own checks. 501 T23
-// made a fix's rank a required answer and the workflow gave none, so conversion trial 15 (500 T33, 2026-12-21) stopped at `drift1 code
-// 1 file`; the workflow's dry run (`wait_reply`'s `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
+// Every `make task-add` command in the prompts of the saved close-out workflow, taken through this crate's own checks. The
+// workflow's dry run (`wait_reply`'s `close_out_dry.rs`) gives its filings canned replies, so it stays green when `make task-add`
+// begins to ask for an answer the workflow does not give, and a close-out would then stop at its first filing.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use super::{landed, quick_repo};
 use crate::tests::env_of;
 
-// The dry run's stub of `agent()`, the one `reviews` runs: a line of JSON in, a line out.
+// The dry run's stub of `agent()`, the one `wait_reply` runs: a line of JSON in, a line out.
 const HARNESS: &str =
     include_str!("../../../../wait_reply/src/wait_reply/close_out_dry/harness.js");
 
@@ -127,7 +127,7 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         let r = filed(command, &root);
         assert_eq!(r.code, 0, "{command}: {}", r.stderr);
     }
-    // the check bites: the filing trial 15 stopped at, its rank left out
+    // the check bites: a code fault's filing with its rank left out is refused
     let ranked = commands.iter().find(|c| c.contains(" BLOCKING=0 "));
     let r = filed(&ranked.unwrap().replace(" BLOCKING=0", ""), &root);
     assert_eq!(r.code, 2, "{}", r.stdout);

@@ -3,13 +3,13 @@
 Load this file when: you judge this sorting (T33, T36), correct it (T35), or move `docs/guidance/research/` by it (T46, T66, T74).
 
 **Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 286 passages - 217 decisions, 33 reference, 36 dead.** The
-decision passages say the same rules up to four times over; they come to 34 decisions, below. Nothing has moved. Corrected by
+decision passages say the same rules up to four times over; they come to 34 decisions, below. Gone so far: the index, `CLAUDE.md`, by T46. Corrected by
 T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md).
 
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
 - **Twelve passages are at odds with a later ruling, or stale**: A1 to A12, below.
 - **Five passages of the GM's words stand in no request, rulings file or `docs/gm-rulings`**: "His words", below.
-- **Nine of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, four are converted.
+- **Eight of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, five are converted.
 
 **How to read a line.** `lines` are the source file's, first to last with no gap; a line two passages share is in both. A decision's line names
 the decision and, after the dot, a proposed name for the rule. `why.md`, `history.md` or `enforcement` after a name: that part of the decision
@@ -75,6 +75,7 @@ stand with the five labels because the choice is one: what is written down when 
 | `ARCHIVE_READ_BEFORE_WEB` | search the web each time | a page is paid for twice, or read through a summary | `archive_first_hooks.rs`; `make source-pages` refuses a second read with no reason |
 | `MAPS_FOLLOW_RESEARCH_UNASKED` | ask the GM before a map is moved, or where the record is silent | the map stays wrong until he answers | `escalation-check`, tests 4 and 5 |
 | `DEFECT_IS_WRONG_OUTCOME` | mend the code for each mismatch | work that is right is sent back | item 12 of `docs/process/approach-checklist.md`; `impl-drift`, which names a fix and its effect |
+| `AGENT_MODEL_BY_WORK_KIND` | a default model | reading paid at the dearest rate, or judging done by the cheapest | `agent_model_hooks.rs`; it has the rule, so nothing joins |
 
 ### Standing, still to be converted: what joins one waits
 
@@ -87,7 +88,6 @@ stand with the five labels because the choice is one: what is written down when 
 | `RESEARCH_POINTER_NAMES_FRAGMENT` | point at the built page | the pointer names nothing in the repository | `l7r-gate check research-pointers` and `entry-headings` |
 | `RESEARCH_WAITS_ON_SWITCH` | always search | searches run while the GM has put them off | `research_switch_hooks.rs` |
 | `MODAL_ENTRY_DRIFT_CHECKED` | trust sessions to remember | a pop-up says what its page no longer does | `l7r-gate record entry-owed`; `scripts/gates/entry-gate.sh`; `entry-drift` |
-| `AGENT_MODEL_BY_WORK_KIND` | a default model | reading paid at the dearest rate, or judging done by the cheapest | `agent_model_hooks.rs`; it has the rule, so nothing joins |
 | `HOST_REPO_NO_GIT_WRITES` | allow a commit there | the GM's repository changed under him | `repo_safety_hooks.rs`; it has the rule, so nothing joins |
 
 ## What names each file
@@ -99,7 +99,7 @@ By `git grep` for the path over the tree without `specs/`, on 2026-12-22. A comm
 | `research-doctrine.md` and its four parts | `citation_inventory.rs` (`DOC`, and `PARTS`, whose `part-<n>.md` it walks in order to the first absent); `scripts/land-tooling.sh` line 43 (the folder by a pattern) and its refusal; `tests/hooks/test-land-tooling.sh`; `tests/hooks/test-blocked-fetch-hooks.sh`. `rules.rs` prints "doctrine row 17" and "row 57" with no path | T66's |
 | `research-record-rules.md`, with the parts that a reader sent there needs | `rust/gate/crates/checks/src/checks/question_size.rs` line 133: the refusal sends its reader to "A question has a size" | T66's |
 | `source-tags.md` | `rust/gate/crates/research/src/tools/contract.rs` (`CONTRACT`), which `bundle/keys.rs` copies as `tags.md`; three test fixtures; the Makefile's help | T66's |
-| `CLAUDE.md` | nothing | T46's |
+| `CLAUDE.md` | nothing | T46's, which deleted it |
 
 T66's plan names the doctrine and `source-tags.md`; the record rules are the third. The walk stops at the first part absent, so the doctrine's
 parts leave together or the inventory is read short. The check asks for 60 rows or more, and its file list must follow the table.
