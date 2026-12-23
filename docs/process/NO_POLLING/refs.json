@@ -499,6 +499,10 @@
       "rule": "NO_POLLING.untracked_runs"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs",
       "rule": "NO_POLLING.slow_waits"
     },

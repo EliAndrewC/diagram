@@ -1,7 +1,7 @@
-// The pace of a main-session wait (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and the
-// file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, or whose length cannot be read, from a payload with no
-// `agent_id`, is refused naming the same loop at the knob; `SLOW_POLL_OK` escapes. Split from `no_poll_hooks.rs` at the 1,000-line
-// bar (`docs/process/FILE_LINE_CAP/`).
+// The pace of a main-session wait. An agent that has gone idle sits unnoticed until the session's next check, so on the two permitted
+// paths - a wait escaped by `POLL_OK` and the file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, or cannot be
+// read, is refused, and the refusal names the same loop at that pace. Only the main session is held to it: a payload with an
+// `agent_id` is a subagent's. `SLOW_POLL_OK` escapes.
 
 use std::sync::LazyLock;
 
@@ -15,38 +15,34 @@ use l7r_base::state::field;
 use l7r_base::wait::LOOP_KW;
 use l7r_hooks::protocol::Answer;
 
-// A `sleep` at a command position and its words, redirections left out: numbers (`8m`, `60.5`, `1m 30s`) or a variable (`$N`,
+// A `sleep` after a separator or any blank, and its words, redirections left out: numbers (`8m`, `60.5`, `1m 30s`) or a variable (`$N`,
 // `${N}`, `"$N"`) worked out where the command sets it; any other word - a variable set nowhere in the command, an arithmetic, a
-// substitution, `infinity` - is a length that cannot be read, judged as endless (the plan-blocks review, as D12 refuses `wait $P`).
+// substitution, `infinity` - is a length that cannot be read, judged as endless.
 static SLEEP_ARGS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"(?:^|[;&|(\s])\\?(?:(?:command|env|busybox)\s+)?(?:/(?:usr/)?bin/)?sleep((?:[ \t]+(?![0-9]*[<>])(?:"[^"]*"|'[^']*'|[^\s;&|)<>"'])+(?=[\s;&|)]|$))+)"#,
     )
 });
-// A variable set to a sleep's number at a command position (`N=480`, `export N=8m`, `N="480"`, `N=480 cmd`).
+// A variable set to a sleep's number, after a separator or any blank (`N=480`, `export N=8m`, `N="480"`, `N=480 cmd`).
 static NUMBER_SET: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"(?:^|[;&|(\s])([A-Za-z_][A-Za-z0-9_]*)=(["']?)([0-9.]+[smhd]?)\2(?=[\s;&|)]|$)"#)
 });
 // `"$N"` unquoted, so the sanitized form keeps the variable a sleep is given.
 static QUOTED_VAR: LazyLock<Regex> = LazyLock::new(|| re(r#""(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)""#));
-// The `do` and `done` words that close a loop (`l7r_base::wait`'s `DO_DONE`); a loop's keyword is `l7r_base::wait`'s `LOOP_KW`, at a
-// command position (470 T165: this file's own copy read one after any blank, prose included).
-// A shell and its flags before the string it runs from its `-c` (`SHELL_C`'s shell and flags), through the string's opening quote;
-// the string is read by `shell_strings`.
+// A shell and its flags before the string it runs from its `-c`, through the string's opening quote; `shell_strings` reads the string.
 static SHELL_AT: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+["']"#)
 });
 static DO_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;\n&])\s*(do|done)(?=[\s;&|)]|$)"));
 
-// How slowly the main session's wait may check, at most (s): GUESS (feature 451 D13, FR-008) - research R5's waits slept 300 to
-// 1,500 s between checks of an agent's output, so an agent gone idle sat unnoticed for minutes; a minute is the spec's knob, retuned
-// from the waits FR-004's data records.
+// How slowly the main session's wait may check, at most (s): a guess. Waits that slept 300 to 1,500 s between checks of an agent's
+// output left an idle agent unnoticed for minutes.
 // PROCESS: `NO_POLLING`
 // PROCESS: `NO_POLLING.slow_waits`
 pub(super) const POLL_CHECK_S: u64 = 60;
 
-// A main-session wait loop slower than its check refused, or stood aside by `SLOW_POLL_OK` and its reason (D13); None where the
-// wait may go on - a subagent's, one at the knob or quicker, or one whose loop has no sleep a number gives.
+// A main-session wait loop slower than its check refused, or let through by `SLOW_POLL_OK` and its reason; None where the wait may
+// go on: a subagent's, one at `POLL_CHECK_S` or quicker, or one with no `sleep` in its loop.
 // PROCESS: `NO_POLLING.slow_waits`
 pub(super) fn slow_poll(cx: &Ctx) -> Option<Vec<Answer>> {
     if !field(&cx.event.input, "agent_id").is_empty() {
@@ -79,7 +75,7 @@ pub(super) fn slow_poll(cx: &Ctx) -> Option<Vec<Answer>> {
     }
 }
 
-// The knob in the seconds a sleep is read in.
+// `POLL_CHECK_S` as the float a sleep's length is read in.
 fn knob() -> f64 {
     f64::from(u32::try_from(POLL_CHECK_S).unwrap_or(u32::MAX))
 }
@@ -125,8 +121,8 @@ fn numbers_set(text: &str) -> Set {
     set
 }
 
-// The longest `sleep` inside a loop of the command, or of a string a shell runs from its `-c` - which the sanitized form blanks, and
-// the ceiling still reaches - a variable worked out where the command sets it, or None.
+// The longest `sleep` inside a loop of the command, or of a string a shell runs from its `-c`, which the ceiling reaches too; a variable
+// is worked out where the command sets it. None where no loop sleeps.
 pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
     let body = strip_heredocs(&cx.cmd);
     let set = numbers_set(&body);
@@ -141,13 +137,12 @@ pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
         .reduce(f64::max)
 }
 
-// Each string a shell runs from its `-c` in `body`, its opening and its closing quote's byte, in order - as the pattern it replaced,
-// `SHELL_STRING` (`SHELL_AT` then `((?:\\.|(?!\1).)*)\1`, the quote's own kind), found them: the string is shape's `quoted_spans`
-// first span of the line from its opening quote, where that span opens there (the pattern's `.` never crossed a newline), and where
-// none does the search goes on from the character after the match's start. Read by the scan (451 T113): the pattern took a
-// backslash with the character after it or alone, so its backtracking search tried 2^n readings of the n backslashes after a quote
-// nothing on its line closes, and the guard gave no answer in 10 s on forty (measured 2026-11-21, the T113 plan section). A test
-// holds the two equal on every text of up to 5 pieces (`tests.rs`).
+// Each string a shell runs from its `-c` in `body`, as the bytes of its opening and its closing quote, in order. The string is the first
+// span shape's `quoted_spans` finds on the line from its opening quote, where that span opens there; where none does, the search goes on
+// from the character after the match's start. This is a scan rather than the pattern it equals, `SHELL_AT` then
+// `((?:\\.|(?!\1).)*)\1`: the pattern can take a backslash alone or with the character after it, so a quote that nothing on its line
+// closes, with n backslashes after it, costs 2^n readings, and forty of them held the guard past 10 s. A test in `tests.rs` holds the
+// two equal on every text of up to 5 pieces.
 pub(super) fn shell_strings(body: &str) -> Vec<(usize, usize)> {
     let (mut found, mut from) = (Vec::new(), 0);
     while let Ok(Some(m)) = SHELL_AT.find_from_pos(body, from) {
@@ -201,7 +196,7 @@ fn loop_end(text: &str, at: usize) -> usize {
     text.len()
 }
 
-// `cmd` with every `sleep` over the knob at the knob: the form the slow-poll refusal names.
+// `cmd` with every `sleep` that is over `POLL_CHECK_S`, or whose length cannot be read, set to it: the form the slow-poll refusal names.
 pub(super) fn at_the_check(cmd: &str) -> String {
     let set = numbers_set(&strip_heredocs(cmd));
     let found: Vec<(std::ops::Range<usize>, Option<f64>)> = SLEEP_ARGS

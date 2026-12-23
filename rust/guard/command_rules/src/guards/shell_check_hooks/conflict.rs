@@ -1,18 +1,12 @@
-// A MERGE'S CONFLICT IS NEVER CUT FROM ITS OUTPUT (477 T549): a `git merge`, `git cherry-pick` or `git revert` piped into `head`,
-// `tail` or `grep` (`egrep`, `fgrep`), straight or past other stages of its pipe, is refused, naming `git diff --name-only
-// --diff-filter=U` as the check to run after it.
+// A merge's conflict is never cut from its output: a `git merge`, `git cherry-pick` or `git revert` piped into `head`, `tail` or `grep`
+// (`egrep`, `fgrep`), straight or past other stages of its pipe, is refused, and the refusal names
+// `git diff --name-only --diff-filter=U` as the check to run after it. The cut can drop the `CONFLICT` lines, and a pipe's exit status
+// is its last command's, so the merge's failure is lost too and the work goes on over a conflict nobody saw.
 //
-// WHY: the cut can drop the `CONFLICT` lines, and a pipe's exit status is its last command's, so the merge's failure is lost too.
-// On 2026-12-14 the coordinator's carry of 477 T515 failed silently that way and was filed as a records commit alone. The
-// transcripts from 2026-12-01 to 12-15 hold the shape in the coordinator's tree (`git -C . cherry-pick a b 2>&1 | tail -2`,
-// `git -C . merge --no-edit refs/heads/staging 2>&1 | tail -3`).
-//
-// What passes, each a choice of this task: a command that runs `git diff ... --diff-filter=U` (a filter holding `U`) after the
-// merge, whose conflicts that check lists whatever the cut hid; `--abort` and `--quit`, which merge nothing; `--ff-only`, which
-// fast-forwards or fails and never leaves a conflict; a merge whose standard output goes to a file (`> log`), which sends the pipe
-// nothing. A group's output is followed too (`(git merge x) | tail`, `{ git merge x; } | head`; its plan review, 2026-12-18):
-// `tree::fed_by` gives each command every command whose output its pipe carries.
-// GUARD_EDIT_OK: 477 T549 - adding a rule, a merge, cherry-pick or revert piped into head, tail or grep
+// What passes: a command that runs `git diff ... --diff-filter=U` (a filter holding `U`) after the merge, since that check lists the
+// conflicts whatever the cut hid; `--abort` and `--quit`, which merge nothing; `--ff-only`, which fast-forwards or fails and never
+// leaves a conflict; a merge whose standard output goes to a file (`> log`), which sends the pipe nothing. A group's output is followed
+// too (`(git merge x) | tail`, `{ git merge x; } | head`): `tree::fed_by` gives each command every command whose output its pipe carries.
 
 use l7r_base::spelled::{command_at, name_of, names};
 use l7r_tree_walk::tree::fed_by;
@@ -86,7 +80,7 @@ pub(super) fn cut_conflict(cmd: &str) -> Option<String> {
     if !cmd.contains("git") {
         return None;
     }
-    // bash's `|&` is `2>&1 |`, which the walk reads as a pipe; read as written, its `&` ends the command (GUARD_EDIT_OK: 477 T549)
+    // bash's `|&` is `2>&1 |`, which the walk reads as a pipe; read as written, its `&` would end the command
     let segs: Vec<(Vec<String>, Vec<usize>)> = fed_by(&cmd.replace("|&", " 2>&1 |"))
         .into_iter()
         .map(|(seg, from)| (words(&seg), from))
