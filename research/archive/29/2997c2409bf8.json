@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T04:05:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588319/R0000045/full/2400,/0/default.jpg",
+ "first": "29/2997c2409bf8/20261223T040523Z",
+ "gm_copies": [],
+ "keys": [
+  "nenban-toriatsukai-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "29/2997c2409bf8/20261223T040523Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "d4dae04f43c522ed4eb6094d67e6b0e5e6d550e95d8d9e3a683d5d20ccbf6112",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588319/R0000045/full/2400,/0/default.jpg"
+}

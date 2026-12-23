@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T04:00:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547688/R0000046/full/2400,/0/default.jpg",
+ "first": "9f/9f89b949c880/20261223T040033Z",
+ "gm_copies": [],
+ "keys": [
+  "goniyo-basho-tomecho-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "9f/9f89b949c880/20261223T040033Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "7c1f694a8479b61fd45611beca980e7a3803ea3940a693385b8db99219f746ce",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547688/R0000046/full/2400,/0/default.jpg"
+}

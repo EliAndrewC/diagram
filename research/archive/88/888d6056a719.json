@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:48:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1918650/R0000302/full/2400,/0/default.jpg",
+ "first": "88/888d6056a719/20261223T064800Z",
+ "gm_copies": [],
+ "keys": [
+  "sanetaka-ko-ki-5-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "88/888d6056a719/20261223T064800Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "cf39d15b558c9b63e956458d60f6a95c6b4e963a72412ae73bf6ef883bcc872e",
+ "url": "https://dl.ndl.go.jp/api/iiif/1918650/R0000302/full/2400,/0/default.jpg"
+}
