@@ -35,7 +35,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      blades for the woodsmen and fittings for the carpenters";
    - #53 Q1 and Q2, `setting/l7r.md` (l. 7335, with 7374): "Candles, wax and lamp oil: the Temples of Benten and Hotei", and (l. 7358, 7359)
      candles among the trades of each; (l. 272) "Oil pressers" among the crafts; `setting/budgets.md` (l. 991) lamp oil and firewood among a
-     castle's "Daily consumables", and (l. 1169) firewood among a camp's supplies;
+     staffed post's "Daily consumables", and (l. 1169) firewood among a camp's supplies;
    - #53 Q2, `setting/l7r.md` (l. 4359, 4364): a temple's officers who "couldn't afford the cost of the candles and lanterns necessary to do
      this work" before dawn or after dark, and one who works "by candlelight now that the Temple of Bishamon can once again afford candles";
    - #53 Q3, `setting/l7r.md` (l. 5675, 5677, 5679, 5693): a garden's stone lanterns by kind; (l. 7349) stone lanterns among the masons' work
@@ -53,7 +53,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      the handoff's `WAITS ON:`. So for a day's or a year's hire of lanterns those passes hold.
    - The rest of #52: 0205 (smiths, and the tinkers who cut into their trade), 0276 (a kitchen knife, and what a shop's price list by the
      ten prices beside it), 0270 (a shrine's metal fittings), 0256 and 0400 to 0402 (nails in a roof's and a boat's bill), 0399 and 0401 (nails
-     by weight in the Ming yards), 0306 (what a smith earned), 0339 and 0198 (iron), 0367 and 0368 where a craftsman's pay is the figure.
+     by weight in the Ming yards), 0306 (what a smith earned), 0339 and 0198 (iron).
    - #53: 0249, 0286, 0290, 0292 to 0294 and 0301 (lamp oil in the Kyoto, Osaka and Edo account books, its swings, and candles from one city
      to the next), 0288 and 0302 (sesame oil in the Ming and Qing handbooks; lamp oil only rebuilt), 0304 (what the opened ports did to
      oil), 0200 (oil pressers), 0413 (fish oil by the cask), 0269 with 0268 (a pair of stone lanterns), 0391 (lanterns bought for a
