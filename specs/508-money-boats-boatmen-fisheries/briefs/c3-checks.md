@@ -33,4 +33,10 @@ FOR THE MERGE: (the handoff's, `qc-handoff.md` lines 87-89, 162-167 and 242-245,
 - The glossary terms `fathom` (31200) and `scull` (31120) are in pages8; 0411 says "ken" and "long oars" and needs neither.
 - The generated `glossary.json` and `glossary-variants.txt` will conflict: take either side, then `make glossary` and `make record`.
 
+At the landing, 2026-12-23:
+- Three day counts that divided a price in one silver by a wage in another (the fault of T10) are reckoned by the pure silver in the coin: 0412, Tosa's whale of 1693-1712, some 5,400 days and not 3,400, its two sums unmarked because their years cross the recoinages; 0413, Uwajima's bale of 1732, about 20 and not 12; 0414, Aburakawa's salmon of 1726, over four fifths of a day and not under half. The day counts of 0411 and 0420 were looked through and hold none.
+- quote-check on the three arithmetic notes: 3 SUPPORTS, one comment corrected. record-format on the three pages' changed passages and prepass words: no finding.
+- A fault of the landing's own: those three quote-check readings were first entered for all 81 notes of the three pages. The other 78 were not read. 58 have their earlier result back; for 20 the earlier result was not kept, and their record says that they were not read again.
+- None of the additions under FOR THE MERGE is written in yet.
+
 STILL OWED: the provisional archive searches 508c-1, 508c-2, 508c-3 and 508c-4 (the HOLD in `launch.md` was still on, so none ran and every SILENT that rests on them stays PROVISIONAL); `make page-check` for the new glossary terms (31720 to 31950, 33200 to 33220, and Taiji's second sense in 13020); the review-ledger rows for these passes, written at the merge (`make ledger-owed`); the twenty units left to the arbiter's accept, named above, if a reading is wanted. No ruled round is still refused in this tree.
