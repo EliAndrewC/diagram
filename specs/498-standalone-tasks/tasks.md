@@ -3,8 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T07 [kind: mechanism/tooling] (waits: T06 lands) the tools work a task from its one file, a standalone one and a feature's alike (FR-005): brief, tree, plan section, plan review, decide, hand-in, tick, prioritize, hold, the run list and the overlap rule, which reads touches and not the prose (495 T29 was passed over on 2026-12-19 for two file names given as examples); a feature's line tasks go on being worked beside its file tasks, each reader passing the other form over by its name (plan D1). From here a feature's new task is filed as a file, and its filing changes no other tracked file; after T04
-      research: rendering
 - [ ] T08 [kind: mechanism/tooling] (waits: T01, T04, T05 land) fast-changing status stays out of git (the GM, 2026-12-19, request.md, tasks stay in git, fast-changing status does not): who works a task, what is held and the order of the queue are written outside it, by what T01 found still in it; a claim, a hold, a release and a change of order write no commit. A task's waits on another task are part of what it is and stay in its file The session's answer to T01's question (2026-12-20): the lines of builder-policy.txt that rank one feature leave git, the class lines stay; the GM's words on a ranking line are kept, in the request.md of the feature it ranks, before the line goes.
       research: rendering
 - [ ] T09 [kind: mechanism/tooling] (waits: T05 lands) a check refuses a new reference to a feature or a task by its path (FR-007), its message giving the number form; after T03 and after T04. Exceptions only as FR-007 and FR-009 name them

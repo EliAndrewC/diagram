@@ -552,7 +552,12 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
             Some(String::from_utf8_lossy(&shown.stdout).into_owned())
         };
-        let staged = l7r_records::features::archive::tasks_parts::full_with(&show);
+        let staged = l7r_records::features::task_view::open_tasks_at(
+            &show,
+            &p.clone,
+            crate::builder_brief::STAGING,
+            &spec,
+        );
         open = l7r_records::features::tasks::joined(&open, &staged);
         done = l7r_records::features::tasks::joined(
             &done,

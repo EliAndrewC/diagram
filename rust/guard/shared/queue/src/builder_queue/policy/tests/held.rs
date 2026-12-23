@@ -410,3 +410,15 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         );
     }
 }
+
+// 498 T07: a task that is a file of its own is held to what it says it touches, never to a path its prose gives as an example.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+#[test]
+fn a_task_file_s_touches_are_its_paths_and_its_prose_names_none() {
+    let line = |touches: &str| {
+        format!("- [ ] T12 [bugfix] [touches: {touches}] as in rust/gate/crates/plan/src/x.rs")
+    };
+    let paths = named(&line("rust/guard/shared/records/src/a.rs, docs/guards.md"));
+    assert_eq!(paths, ["rust/guard/shared/records", "docs/guards.md"]);
+    assert!(named(&line("none")).is_empty());
+}

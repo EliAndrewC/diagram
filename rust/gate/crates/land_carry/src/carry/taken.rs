@@ -28,8 +28,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_plan::plan::template::without_stub;
-use l7r_records::features::archive;
 use l7r_records::features::tasks::{done_text, joined, DONE};
+use l7r_records::features::{archive, task_view};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::ledger::NO_UNION;
@@ -270,10 +270,16 @@ pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
             .map(|(_, out)| out)
     };
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    joined(
+    // and its tasks that are files of their own, open and finished (498 T07)
+    let home = dir.trim_end_matches('/');
+    let home = home.strip_prefix("specs/").unwrap_or(home);
+    let files = task_view::of_revision(root, rev, &[home]).concat();
+    let lists = joined(
         &archive::tasks_parts::full_with(&read),
         &archive::text(&read, DONE),
-    )
+    );
+    let own = task_view::lines(&files, true) + &task_view::lines(&files, false);
+    joined(&lists, &own)
 }
 
 // Does `boxes` hold `id`'s box ticked - done, or withdrawn?

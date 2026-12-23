@@ -43,7 +43,11 @@ pub fn lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
                     .map(|e| e.path()),
             );
         }
-        for text in files.iter().filter_map(|f| std::fs::read_to_string(f).ok()) {
+        // and its tasks that are files of their own (498 T07)
+        let own = l7r_records::features::task_view::of_dir(&d);
+        let own = [true, false].map(|open| l7r_records::features::task_view::lines(&own, open));
+        let lists = files.iter().filter_map(|f| std::fs::read_to_string(f).ok());
+        for text in lists.chain(own) {
             for line in text.lines() {
                 let Some(rest) = line.strip_prefix("- [").and_then(|r| r.get(3..)) else {
                     continue;

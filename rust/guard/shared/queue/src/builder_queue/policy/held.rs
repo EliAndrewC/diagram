@@ -38,6 +38,7 @@ use std::path::{Path, PathBuf};
 use super::super::{overlap, Entry, State};
 use super::{boxes, dir_of, Board, Source, Tree, Work};
 use l7r_base::builder_pool::crates_of;
+use l7r_records::features::task_view;
 
 // The repository's top directories a path in a line starts with.
 const TOPS: [&str; 11] = [
@@ -274,7 +275,13 @@ pub fn named(line: &str) -> Vec<String> {
 #[must_use]
 pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for word in unlabeled(line).split_whitespace() {
+    // a task that is a file of its own says what it touches, so its prose names nothing (498 T07): 495 T29 was passed over on
+    // 2026-12-19 for two file names its line gave as examples
+    let touches = task_view::touches_of(line).map(|said| said.replace(',', " "));
+    let said = touches
+        .as_deref()
+        .map_or_else(|| unlabeled(line), Into::into);
+    for word in said.split_whitespace() {
         let word = bare(word);
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
