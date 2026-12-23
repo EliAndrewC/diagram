@@ -1,5 +1,5 @@
-// What a moved file's copy may differ by (494 T54): its paths, and nothing else. The kept deletions end to end are
-// `carry/tests/held.rs`'s.
+// What a moved file's copy may differ by: its paths, and nothing else. The kept deletions end to end are in
+// `rust/gate/crates/land_carry/src/carry/tests/held.rs`.
 
 use super::{kept, moved_from, repathed};
 use l7r_gate_core::ci::fixtures::git;
@@ -10,7 +10,7 @@ fn a_text_whose_paths_alone_changed_is_repathed() {
     for (old, new) in [
         ("", ""),
         ("fn a() {}\n", "fn a() {}\n"),
-        // 494 T40's own two files' changes
+        // what splitting a crate does to a file: a crate's own path becomes the new crate's
         (
             "    if crate::builder_brief::mechanism(line, known).is_some() {\n",
             "    if l7r_lane::builder_brief::mechanism(line, known).is_some() {\n",

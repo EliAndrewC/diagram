@@ -1,5 +1,5 @@
-// 499 T06: the base a plan's sections are read against - each section a side's where its words alone are known, git's base where
-// both sides' are and differ or neither's is, and git's base handed back untouched where nothing moves.
+// The base a plan's sections are read against: each section is a side's where its words alone are known, git's where both sides' are and
+// differ or neither's is, and git's base is handed back untouched where nothing moves.
 
 use super::based;
 
@@ -13,7 +13,7 @@ fn a_section_a_side_holds_as_a_real_base_did_is_that_side_s_in_the_base() {
     let ours = "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo";
     let theirs = "# Plan\n\n### T1 (a)\n\none, rewritten\n";
     let got = based(VIRTUAL, &real, &[], ours, theirs);
-    // T1 and T2 ours (known), T3 git's first copy (neither side holds it)
+    // T1 and T2 from ours (known), T3 git's first copy (neither side holds it)
     assert_eq!(
         got,
         "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo\n### T3 (c)\n\nthree\n=======\n"

@@ -46,3 +46,11 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [kind: local/tooling] a repair entry why on-top carries its red's units (rust/gate/crates/land_carry/src/eject_revert.rs, on_top) but Repair::crates() in rust/guard/shared/lane/src/repair_type.rs leaves WHY_ON_TOP out of red_main, so its make builder-brief names no CRATE= while the develop and hand-ins repairs name theirs: name them, or say why not (found by 505 T73's reader)
       research: rendering
+- [ ] T71 [bugfix] [kind: local/tooling] land --pull-stubs reads a feature's directory as its path's first two segments (rust/gate/crates/land_carry/src/carry/pull_stubs.rs, run): specs/open/features/<n>-x/plan.md gives specs/open/, so taken::held_at reads no tasks and no stale stub is dropped in the new layout; carry::feature_dir reads both. Found by reading (505 T76), not seen happen
+      research: rendering
+- [ ] T73 [bugfix] [kind: local/tooling] sync-in drops no stale stub where it merges twice: scripts/sync-with-main.sh takes pre before the pull, take_develop can add a second merge commit before the pull-stubs step, and pull_stubs.rs run returns unless HEAD^1 is pre. Found by reading (505 T76), not seen happen
+      research: rendering
+- [ ] T75 [bugfix] [kind: local/tooling] three stop messages of the carry say what is not so (rust/gate/crates/land_carry/src/carry.rs, carry/apply.rs): ONE_SIDE says 'added or deleted by one side' of a file both sides added; 'nothing was resolved' is printed where the archive's rule had already staged its files; and apply::left lists such a path as left with the rest. Found by reading (505 T76), not seen happen
+      research: rendering
+- [ ] T77 [kind: local/tooling] a carry's own tasks.md merge (ruled in rust/gate/crates/land_carry/src/carry.rs) does not lay a doubled block once as tasks_union does (once::laid), so a block git's merge-file lays twice in a make carry or a hand-in waits for spec-lint: settle whether that is meant, and call it there if not. Found by reading (505 T76), not seen happen
+      research: rendering

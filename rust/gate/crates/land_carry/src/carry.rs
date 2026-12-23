@@ -1,74 +1,68 @@
-// `l7r-gate land --carry <tree> [<commit>]` (`make carry FROM=<tree> [COMMIT=<sha>]`, feature 451 T292): a builder worktree's commit
-// reaches the current tree by ONE command that carries it and verifies it, in place of a hand `git cherry-pick`. WHY: three landings
-// ran over a hand cherry-pick left unfinished on a conflict (451 T235, T262, T270 - [`super::unfinished`] has T270's), and every
-// carry-over of the parallel trials conflicted in the same two files, each time resolved by hand the same way.
+// `l7r-gate land --carry <tree> [<commit>]` (`make carry FROM=<tree> [COMMIT=<sha>]`): a builder worktree's commit reaches the current
+// tree by one command that carries it and verifies it. A `git cherry-pick` run by hand can be left unfinished on a conflict and landed
+// over ([`super::unfinished`]), and side-by-side tasks conflict in the same few files, each time settled the same way.
 //
-// The commit carried is the tree's HEAD, or the one named; it is cherry-picked, never merged (the worktree's branch is not the
-// clone's) - picked uncommitted first and committed with its own message and authorship, so a task line the base already holds is
-// dropped before the commit ([`taken`], 464 T137). With no tree and a commit named (`make carry COMMIT=<sha>`, 451 T397) the commit is looked for where the carry runs:
-// a linked worktree's commit is in the clone's own objects, and one `make builder-done` kept under `refs/l7r/done/` stays there
-// after its tree's next handout, so no tree need be named for it. A conflict is resolved here only where keeping both sides is provably what a hand would do:
+// The commit carried is the tree's HEAD, or the one named. It is cherry-picked, never merged, since the worktree's branch is not the
+// clone's; and it is picked uncommitted first, then committed with its own message and authorship, so that a task line the base already
+// holds is dropped before the commit ([`taken`]). With no tree and a commit named (`make carry COMMIT=<sha>`) the commit is looked for
+// where the carry runs: a linked worktree's commit is among the clone's own objects, and one `make builder-done` kept under
+// `refs/l7r/done/` stays there after its tree is handed out again.
 //
-// - `specs/*/tasks.md`, where every conflicting hunk is one both sides only ADDED to (nothing of the base between them) and every
-//   added line is a list line, its continuation or blank - an Occasions line, a task's line appended: ours, then theirs' lines ours
-//   lacks. Two tasks' Occasions lines added after the same line is the conflict of every parallel carry-over (2026-11-26: 20347702fc
-//   against be3f3a248b's parent).
-//   A task `make task-add` filed in each tree is the same conflict, each box with its research line: theirs is kept by BLOCK - a
-//   list line with its continuation lines - never line by line (451 T289: the second box's research line, the same words as the
-//   first's, was dropped), and a bare open box is given back the lines a side holds under it ([`boxes`], 451 T300).
-//   A hunk BOTH SIDES CHANGED is settled by the tick's rule ([`settled`], 464 T118): a task's block one side removed or ticked
-//   wins over the other's edit of its open box; two different edits of one task, or a change to anything but a task's block, stop.
-// - `specs/*/plan.md`, by SECTION from its three whole sides ([`sections`], 451 T300), each keyed by its whole heading line (451
-//   T419): the builder's filled stub taken, the stub it removed dropped, the clone's sections kept, the builder's new ones placed
-//   after its task's last, then each task's sections put together in their order; one section both sides changed stops; a
-//   landing's `<!-- plan-archive: ... -->` markers are the clone's, set aside when the words are judged (461 T74).
+// A conflict is resolved here only where the result is the one a person would write. In a feature's spec files:
+//
+// - `specs/*/tasks.md`, where every conflicting hunk is one both sides only added to (nothing of the base between them) and every
+//   added line is a list line, its continuation or blank: ours, then what of theirs ours lacks. Two tasks' lines added after the same
+//   line are the conflict side-by-side carries meet most. Theirs is kept by block, a list line with its continuation lines, and never
+//   line by line: two filed boxes each have the same research line under them, and the second one's would be dropped. An open box left
+//   bare is given back the lines a side holds under it ([`boxes`]). A hunk both sides changed is settled by the tick's rule
+//   ([`settled`]): a task's block that one side removed or ticked wins over the other's edit of its open box; two different edits of
+//   one task, or a change to anything but a task's block, stop.
+// - `specs/*/plan.md`, by section from its three whole sides ([`sections`]), each section keyed by its whole heading line.
 // - `specs/*/request.md`, where every conflicting hunk is one both sides only added to and each side's addition opens with a
-//   `## ` heading - a dated section of the GM's words, one written in each tree: ours, a blank line, then theirs' sections ours
-//   lacks; one heading over different words on the two sides stops (451 T300).
-// - `specs/*/plan-review.json`, merged three-way by the record's own merge (`plan merge-record`, 451 T256), always in process: the
-//   pick runs with the record's git driver failing, so the merge is given the merged plan.md and keeps the verdict on the text
-//   there (451 T495); and the plan.md of the carried commit and of its parent with the tasks the commit is kept for ([`reviewed`]),
-//   so an entry that is not the commit's own - its tree's review of another task's stub - takes the clone's side whole (461 T147);
-//   and a verdict recorded in the tree while the file stood unmerged stands over both sides' (499 T07).
+//   `## ` heading, a dated section of the GM's words: ours, a blank line, then the sections of theirs that ours lacks. One heading over
+//   different words on the two sides stops.
+// - `specs/*/plan-review.json`, three-way by the record's own merge, always in process: the pick runs with the record's git driver
+//   failing, so that the merge can be given the merged plan.md and keep the verdict on the text there. It is also told which entries
+//   are the carried commit's own, and a verdict recorded in the tree while the file stood unmerged wins over both sides'
+//   ([`reviewed`]).
+// - a page session's `specs/*/briefs/*-checks.md` that both sides added, one side's text opening with the other's whole: the longer
+//   ([`crossed`]).
 //
-// And outside a feature's spec files (451 T300, part 2 - the four carries of 2026-11-26 that still stopped after the rules above):
+// And in other files:
 //
-// - `docs/generated/make-targets.html`, GENERATED from the Makefile: never merged - once every other conflict is resolved it is
-//   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails the carry stops with
-//   the other files resolved and staged and says what to run.
-// - a hunk of PROSE with base lines - a `.md` line, a Makefile comment or ` ## ` help line, a `.rs` comment line - merged by
-//   words against the merge base ([`words`]): both sides' changes made where they do not overlap, stopped where they do.
+// - `docs/generated/make-targets.html`, generated from the Makefile, is never merged: once every other conflict is resolved it is
+//   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails, the carry stops with the
+//   other files resolved and staged and says what to run.
+// - a hunk of prose with base lines - a `.md` line, a Makefile comment or ` ## ` help line, a `.rs` comment line - by words against
+//   the merge base ([`words`]): both sides' changes made where they do not overlap, stopped where they do.
 // - a hunk with no base lines, both sides having added whole lines at one place ([`added`]): two Makefile target blocks or two
-//   Markdown bullets, kept both, the clone's first.
-// - a `.jsonl`, by record ([`records`], 451 T399): each side's appended records kept, what either pruned dropped.
+//   Markdown bullets, both kept, the clone's first. Where one side's added lines hold the other's whole, the fuller side is taken,
+//   also in a file no other rule names.
+// - a `.jsonl`, by record ([`records`]): each side's appended records kept, what either pruned dropped.
+// - a file `.gitattributes` gives git's `union` merge ([`ledger`]): the pick runs with that driver failing too, so the file stops where
+//   both sides changed it. A month file of the review ledger (`docs/records/review-ledger/`) is merged by its rows, a row the clone
+//   gained since the base never added again; any other, and the ledger where that rule does not apply, by git's own union.
+// - a part of the process reviewer's notes, by item ([`notes`]).
+// - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The
+//   ident's `refs.json` is regenerated after it, conflicted or not.
 //
-// - a file `.gitattributes` gives git's `union` merge ([`ledger`], 461 T149): the pick runs with that driver failing too, so the
-//   file stops where both sides changed it - a review ledger month file (`docs/records/review-ledger/`) merged by its rows, a row the clone gained since the base
-//   never added again; any other, and the ledger where that rule does not apply, git's own union of its three stages.
-// - a page session's `specs/*/briefs/*-checks.md` both sides added, one side's text opening with the other's whole: the longer, the
-//   stub its session appended to; and a merge of two merge bases, its file asked of each real base, not git's virtual one
-//   ([`crossed`], 477 T147).
+// During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree
+// and it holds no conflict of its own ([`crossed`]).
 //
-// - `docs/process/<IDENT>/ident.json` ([`ident_json`], 495 T29): its `untested_by_design` list by whole entry, as a set, the rest as
-//   text; the ident's `refs.json` regenerated after it, conflicted or not.
+// Any other conflict stops: nothing is resolved (but a feature's archive, whose own rule runs first), the files and the next command are
+// printed, the pick is left standing, and `make land` refuses until it is finished. The carry ends by verifying: nothing in progress,
+// nothing unmerged, nothing staged, and each non-spec file of the carried commit in HEAD ([`missing`]). Its last line says so, and names
+// each file it resolved with the rule that did.
 //
-// Any other conflict - another file, code, or words both sides changed - stops: nothing is resolved, the files and the next command are
-// printed, the pick is left standing, and `make land` refuses until it is finished. The carry ENDS by verifying: nothing in
-// progress, nothing unmerged, nothing staged, and each non-spec file of the carried commit in HEAD - changed by the carry (HEAD
-// against the commit before it names the path), already holding the carried commit's content, or holding its change among others
-// (its lines counted, 461 T73). Its last line says so, and names
-// each file it resolved with the rule that resolved it.
-//
-// A commit whose changes HEAD already holds - carried before under another sha, or its lines kept from both sides equal to ours -
-// makes an EMPTY pick: it is skipped, verified the same way, and said to change nothing (exit 0, nothing left in progress; T304).
-// At that verified end, empty or not, the ref `make builder-done` kept the commit under is deleted ([`spent`], 451 T397) - where
-// the carry ran in the clone's main worktree; a carry in a linked worktree keeps it, said, the clone still waiting (451 T404).
+// A commit whose changes HEAD already holds - carried before under another sha, or its lines equal to ours once both sides are kept -
+// makes an empty pick: it is skipped, verified the same way, and said to change nothing. At that verified end, empty or not, the ref
+// `make builder-done` kept the commit under is deleted, where the carry ran in the coordinator's tree ([`spent`]).
 //
 // Exit: 0 carried and verified (or already in HEAD's history), 2 refused or stopped (the stop leaves the pick in progress), 1 the
 // end's verification failed.
 //
-// `--no-commit` (461 T05) is the NO-COMMIT form, [`apply`]: the same rules, the commit applied onto HEAD and left uncommitted, with
-// its own verified end - the hand-in's apply (461 D3).
+// `--no-commit` is the form a hand-in applies a commit by, [`apply`]: the same rules, the commit laid onto HEAD and left uncommitted,
+// with its own verified end.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -112,20 +106,21 @@ pub use resolve::{clean_boxes, resolve_all};
 
 const USAGE: &str =
     "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";
-// The pick's own continue, its editor answered.
+// The arguments that continue a stopped pick with no editor opened.
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
-// The two stops no rule of the carry can flip whatever the sides hold (470 T121, the tier review's f228 of lane-169): the file's
-// path has no rule, or one side added or deleted it. Every other stop is a rule's, and may pass on another pair of sides.
+// The two stops no rule of the carry can lift. This one: a file no rule names that is no text, or that one of the three stages lacks.
+// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base. Every other stop is a
+// rule's, and may pass on another pair of sides.
 pub const NO_RULE: &str = "a file the carry has no rule for";
 // See [`NO_RULE`].
 pub const ONE_SIDE: &str = "added or deleted by one side";
-// A file of no other rule whose conflict is not one side's added lines holding the other's ([`added::held`], 477 T599): a rule's
-// stop, which another pair of sides may pass.
+// The stop of a file that no other rule takes, where its conflict is not one side's added lines holding the other's
+// ([`added::held_only`]). It is a rule's stop, which another pair of sides may pass.
 pub const NOT_HELD: &str =
     "a file whose one rule - one side's added lines holding the other's - does not hold";
 
-// The carry's two forms: the pick committed (`make carry`), or applied and left uncommitted ([`apply`], 461 T05).
+// The carry's two forms: the pick committed (`make carry`), or applied and left uncommitted ([`apply`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Form {
     Commit,
@@ -177,12 +172,12 @@ fn listed(line: &str) -> bool {
     line.starts_with("- ") || line.starts_with([' ', '\t']) || line.trim().is_empty()
 }
 
-// The file whose conflict is kept both: what each side may add at one place, and what of theirs ours already holds.
+// The kind of file whose added lines are kept from both sides, which decides what each side may add at one place.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
     // `specs/*/tasks.md`: list lines, each with its continuation lines - an Occasions line, a task's box with its research line.
     Tasks,
-    // `specs/*/request.md`: whole `## ` sections - a dated section of the GM's words (451 T300).
+    // `specs/*/request.md`: whole `## ` sections, each a dated section of the GM's words.
     Request,
 }
 
@@ -208,14 +203,14 @@ fn head(block: &str) -> &str {
     block.split_inclusive('\n').next().unwrap_or("")
 }
 
-// One conflicting hunk both sides only added to, kept both: ours, then the blocks of theirs ours lacks - or why it is left to a hand.
+// One conflicting hunk both sides only added to, with both kept: ours, then the blocks of theirs that ours lacks - or why it is left
+// to a hand.
 //
-// BY BLOCK, NEVER BY LINE (451 T289, measured 2026-11-26 on two worktrees' `make task-add`): theirs' lines were dropped one by one
-// where ours held the same line, so the second of two filed boxes lost its `      research: rendering` line - the first box has the
-// same one. A block of theirs is dropped where ours has it whole - in a tasks.md also where theirs is the bare list
-// line of a block ours has (ours' continuation kept) - and one list line with different lines under it on each side stops, as one
-// heading of a request over different words does: either is a choice between the sides, not an addition. A request's sections
-// stand a blank line apart.
+// It works by block and never by line: two filed boxes have the same `      research: rendering` line under them, and dropping theirs'
+// lines that ours holds too would leave the second box without it. A block of theirs is dropped where ours has it whole, and in a
+// tasks.md also where theirs is the bare list line of a block ours has. One list line with different lines under it on each side
+// stops, as one heading of a request over different words does: that is a choice between the sides, not an addition. A request's
+// sections stand a blank line apart.
 fn both(ours: &[&str], theirs: &[&str], kind: Kind) -> Result<String, String> {
     for side in [ours, theirs] {
         let odd = match kind {
@@ -269,9 +264,9 @@ fn both(ours: &[&str], theirs: &[&str], kind: Kind) -> Result<String, String> {
 // Why a hunk both sides changed is left to a hand.
 const CHANGED: &str = "a hunk both sides changed, not only added to";
 
-// A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by keeping both sides ([`both`]) - or why not: a hunk
-// with base lines between its sides (both changed something) the tick's rule does not settle ([`settled`], a tasks.md's only), or
-// a side that added what `kind` does not keep.
+// A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by keeping both sides ([`both`]), or why not: a hunk with
+// base lines between its sides, which both changed, that the tick's rule ([`settled`], for a tasks.md alone) does not settle, or a side
+// that added what `kind` does not keep.
 fn keep_both(merged: &str, kind: Kind) -> Result<String, String> {
     let mut out = String::new();
     // 0 outside a conflict, 1 in ours, 2 in the base, 3 in theirs
@@ -285,7 +280,7 @@ fn keep_both(merged: &str, kind: Kind) -> Result<String, String> {
             (2, Some("=======")) => part = 3,
             (3, Some(">>>>>>>")) => {
                 part = 0;
-                // a hunk with base lines is a tasks.md's only where the tick's rule settles it (464 T118)
+                // a hunk with base lines reaches here in a tasks.md alone, and only the tick's rule may settle it
                 out += &if base.is_empty() {
                     both(&ours, &theirs, kind)?
                 } else {
@@ -321,8 +316,8 @@ fn merge_file(root: &Path, files: &[String]) -> Result<String, String> {
 // The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
 const PAGE: &str = "docs/generated/make-targets.html";
 
-// The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one: regenerated after a conflict from the merged
-// tree, never merged (483 T32 - the landing commits one on main and `make file-staged` on `staging`, so a take of main meets both).
+// The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one. After a conflict it is regenerated from the
+// merged tree and never merged: `main` and `staging` each commit their own, so taking main conflicts in it.
 fn refs_ident(path: &str) -> Option<&str> {
     use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
@@ -331,7 +326,7 @@ fn refs_ident(path: &str) -> Option<&str> {
         .filter(|name| !name.contains('/'))
 }
 // The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its list of untested tests is merged by whole entry,
-// the rest as text (495 T29), and its `refs.json`, which lists the paths it names, regenerated after.
+// the rest as text, and its `refs.json`, which lists the paths it names, regenerated after.
 fn ident_json(path: &str) -> Option<&str> {
     use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
@@ -339,14 +334,14 @@ fn ident_json(path: &str) -> Option<&str> {
         .strip_suffix("/ident.json")
         .filter(|name| !name.contains('/'))
 }
-// A feature's plan review record, merged beside its plan (451 T495).
+// A feature's plan review record, merged beside its plan.
 pub(super) const RECORD: &str = "plan-review.json";
-// The pick's record driver, failing: a record both sides changed stops unmerged and is merged in process, beside the merged plan.md
-// git's driver is never given (451 T495; mid-merge the work tree holds ours' plan, probed 2026-11-27).
+// The setting that makes git's driver for the record fail in a pick: a record both sides changed then stops unmerged and is merged in
+// process, beside the merged plan.md. Git's driver cannot be given that text, since mid-merge the work tree holds ours' plan.
 const NO_DRIVER: &str = "merge.plan-review.driver=false";
 
-// The merged plan beside the record at `path`, whole - plan.md and each rolled-over part it lists (477 T329) - each file the one
-// this pass resolved where it was unmerged, else the one the pick wrote; none where plan.md is not to be had.
+// The merged plan beside the record at `path`, whole: plan.md and each rolled-over part it lists, each file as this pass resolved it
+// where it was unmerged, else as the pick wrote it. None where there is no plan.md to read, or this pass could not resolve it.
 fn merged_plan(
     root: &Path,
     path: &str,
@@ -365,8 +360,8 @@ fn merged_plan(
     Some(plan_parts::full_with(&read))
 }
 
-// The hand-in refs at the full sha `sha` in `root` - done refs and task branches, each name a ref stands for
-// ([`task_refs::read`], 463 T153): the carry's, its owner's ([`overlap::owner`]) and a parked fix-up's ([`super::folded::park`]).
+// The refs a hand-in keeps the full sha `sha` under in `root`, done refs and task branches, one entry for each name a ref stands for
+// ([`l7r_lane::task_refs::read`]).
 pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs::TaskRef>, String> {
     Ok(l7r_lane::task_refs::read(root)?
         .into_iter()
@@ -374,8 +369,8 @@ pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs:
         .collect())
 }
 
-// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. Its three
-// stages are written under `scratch` and merged there.
+// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. `plan` is the merged
+// plan where `path` is its review record, and `sha` the commit picked.
 fn resolved(
     root: &Path,
     scratch: &Path,
@@ -394,12 +389,12 @@ fn resolved(
     let records = Path::new(path)
         .extension()
         .is_some_and(|ext| ext == "jsonl");
-    // a file of git's union merge stopped by the pick's failing driver (461 T149): never left to a hand, whatever its kind
+    // a file of git's union merge, which the pick's failing driver stopped: never left to a hand where all three stages stand
     let union = ledger::is_union(root, path)?;
-    // a file no rule names is still taken where one side's added lines hold the other's (477 T599, [`added::held_only`]); one side
-    // alone, or a side that is no text, stays the stop no content can flip
+    // a file no rule names is still taken where one side's added lines hold the other's ([`added::held_only`]); one that a side lacks, or
+    // that is no text, stops for good
     let none = !named && !records && prose.is_none() && !union;
-    // a page session's checks brief both sides added, the session appending to the stub (477 T147)
+    // a page session's checks brief both sides added, the session having appended to the stub
     if let Some(done) = crossed::checks_brief(root, path)? {
         return Ok(done);
     }
@@ -411,14 +406,14 @@ fn resolved(
         }
         sides.push(text);
     }
-    // 486 T05: two hand-ins' first ticks each lay tasks.md's pointer - laid on all three, the sides differ in their boxes alone
+    // two hand-ins' first ticks each add the pointer line to tasks.md: laid on all three sides, they differ in their boxes alone
     let sides = if tasks_md(path) {
         union::pointed_sides(sides)
     } else {
         sides
     };
     let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, &sides);
-    // a merge of two merge bases, whose stage 1 is git's virtual base, asked of each real base (477 T147)
+    // in a merge of two merge bases stage 1 is git's virtual base, so the rule is asked of each real base
     match crossed::by_real_bases(root, path, &sides, &rule)? {
         crossed::Bases::Agreed(text, name) => Ok((text, name)),
         crossed::Bases::Differ if crossed::conflicted(&sides[0]) => {
@@ -515,17 +510,17 @@ fn ruled(
     Ok((text, "the record's merge"))
 }
 
-// The carried commit's files outside `specs/` that HEAD does not hold: neither changed since `before`, nor at the commit's content,
-// nor holding the commit's change among others ([`holds_change`], 461 T73: a ledger whose rows the base already held).
+// The carried commit's files outside `specs/`: how many there are, and those the tree does not hold. A file is held where it has changed
+// since `before`, stands at the commit's content, or holds the commit's change among others ([`change_held`]); and also where:
 //
-// A file a RULE resolved is held whatever its text: the rule's result can be the clone's own (a page regenerated to what the clone
-// had, records the clone already held), which the pick's commit then does not touch.
+// - a rule resolved it, whatever its text: the rule's result can be the clone's own (a page regenerated to what the clone had, records
+//   the clone already held), which the pick's commit then does not touch;
+// - the base deleted it where the commit changed it, or moved it and changed its paths alone, and the resolution kept it deleted
+//   ([`deleted::kept`]);
+// - it is an ident's generated `refs.json` that the pick did not lose ([`generated::kept`]).
 //
-// A file the base deleted where the commit changed it, or moved it and changed its paths alone, and the resolution kept deleted, is
-// held ([`deleted::kept`], 477 T65, 494 T54). An ident's generated `refs.json` the pick did not lose is held ([`generated::kept`]).
-//
-// In the no-commit form (461 T05) HEAD never moves: the file is held where the WORKING TREE holds it - changed there against `before`
-// (HEAD), or at the commit's content (a file the commit deletes held where the working tree lacks it too).
+// The tree asked is HEAD, or in the no-commit form, where HEAD never moves, the working tree: there `before` is HEAD, and a file the
+// commit deletes is held where the working tree lacks it too.
 pub fn missing(
     root: &Path,
     sha: &str,
@@ -548,8 +543,8 @@ pub fn missing(
         .into_iter()
         .filter(|n| !n.starts_with("specs/"))
         .collect();
-    // asked of the commit's own files alone, literally (462 T594): the no-commit form's `diff HEAD` stats only what the pathspec
-    // names, where the whole tree's was 58 to 187 ms
+    // asked of the commit's own files alone, by their literal paths: the no-commit form's `diff` stats only the files it is given, where
+    // a `diff` of the whole tree takes a tenth of a second or more
     let moved = if own.is_empty() {
         Vec::new()
     } else {
@@ -613,8 +608,8 @@ fn standing(root: &Path, path: &str, form: Form) -> Result<String, String> {
     }
 }
 
-// Whether HEAD (the working tree in the no-commit form) already holds the commit's change to `path` among other changes (461 T73):
-// [`holds_change`] over the commit's parent, the commit and HEAD's text.
+// Whether HEAD (the working tree in the no-commit form) already holds the commit's change to `path` among other changes:
+// [`holds_change`] over the commit's parent, the commit and the text that stands.
 fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, String> {
     let held = standing(root, path, form)?;
     let parent = text_at(root, &format!("{sha}^"), path)?;
@@ -622,10 +617,10 @@ fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, S
     if holds_change(&parent, &text, &held) {
         return Ok(true);
     }
-    // A CARRIED PREDECESSOR (467 T47): a state of `path` HEAD's own history passed through and the commit's parent lacks - a
-    // done commit a builder at `develop` carried by hand that `staging` holds and has since rewritten (467 T35 on T10's
-    // bca9d10f30, T11 rewriting it, 2026-12-01) - is the base's, not the commit's: held where the commit leaves the file as that
-    // state left it, or where HEAD holds the change past it. Asked only of a file otherwise lacking; `sha^` unknown asks nothing.
+    // A state of `path` that HEAD's own history passed through and the commit's parent lacks is the base's, not the commit's: a builder
+    // may have picked another task's commit by hand, which the base holds too and has since rewritten. So the change is also held where
+    // the commit leaves the file as such a state left it, or where HEAD holds the change past that state. Asked only of a file otherwise
+    // lacking; where the commit has no parent, nothing is asked.
     let (rc, states) = git(root, &["rev-list", &format!("{sha}^..HEAD"), "--", path])?;
     if rc != 0 {
         return Ok(false);
@@ -639,13 +634,13 @@ fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, S
     Ok(false)
 }
 
-// THE CHANGE ALREADY HELD (461 T73), by its lines counted: every line the commit made more frequent than its parent had it is in
-// `held` at least as often as in the commit, every line it made less frequent at most as often, and at least one line's count
-// changed (a commit that only reorders lines is held by no count). WHY COUNTS, NOT THE PATCH REVERSED: a review ledger whose added
-// rows the base holds with another row after them (`merge=union`, the pick merging to HEAD's own text) is held, though the
-// patch's context no longer matches - measured 2026-11-28, `git apply -R --check` of 1136054db4's `docs/records/review-ledger.md` hunk
-// failed against af774303de and origin/main both, the stop of the lane's batch 462-1. WHY COUNTS, NOT MEMBERSHIP: a commit adding a
-// common line (`}`, a blank) is held only where HEAD has as many of it as the commit's file. Label: the easier route.
+// Whether `held` holds the commit's change already, by counting lines: every line the commit made more frequent than its parent had it
+// is in `held` at least as often as in the commit, every line it made less frequent at most as often, and at least one line's count
+// changed (so a commit that only reorders lines is never held).
+//
+// Counts, and not the patch applied in reverse: a ledger whose added rows the base holds with another row after them no longer matches
+// the patch's context. Counts, and not mere presence: a commit that adds a common line (`}`, a blank) is held only where HEAD has as
+// many of it as the commit's file.
 fn holds_change(parent: &str, commit: &str, held: &str) -> bool {
     fn counts(text: &str) -> HashMap<&str, usize> {
         let mut m = HashMap::new();
@@ -667,31 +662,28 @@ fn holds_change(parent: &str, commit: &str, held: &str) -> bool {
     changed
 }
 
-// A pick that came out EMPTY - `CHERRY_PICK_HEAD` standing, nothing unmerged, nothing staged: every change of the commit is already
-// in HEAD - is skipped (`git cherry-pick --skip`), so nothing is left in progress; whether it was one. WHY (451 T304): a commit
-// carried a second time is in HEAD's history only where its first pick reproduced its sha - the same parent, author, message AND
-// committer second - so a second `make carry` of a carried commit, in a real clone always under another sha, stopped at exit 2
-// with a pick standing that `make land` then refused; the test of it passed only while the builder's commit and its pick fell in one
-// wall second (3 red of 100 loops alone, 2026-11-26). A pick that refused to start leaves no marker and is no empty pick.
+// Whether the pick standing came out empty, and is now skipped (`git cherry-pick --skip`) so that nothing is left in progress. An empty
+// pick is `CHERRY_PICK_HEAD` standing with nothing unmerged and nothing staged: HEAD already holds every change of the commit. Carrying
+// a commit a second time comes here, since its first copy has another sha and so the commit is not in HEAD's history. A pick that
+// refused to start leaves no marker and is no empty pick.
 fn skipped_empty(root: &Path) -> Result<bool, String> {
     let empty = git_dir(root)?.join("CHERRY_PICK_HEAD").exists()
         && git(root, &["diff", "--cached", "--quiet"])?.0 == 0;
     Ok(empty && git(root, &["cherry-pick", "--skip"])?.0 == 0)
 }
 
-// The refs `make builder-done` kept `sha` under (`refs/l7r/done/<feature>-<task>`, or its handout's task branch, 463 T153), deleted, and the words that say so; nothing
-// where it is under none. A done ref says "this commit waits on its carry", and this is the carry's verified end - carried, in
-// HEAD's history already, or an EMPTY pick skipped because HEAD holds its changes by another route. WHY HERE (451 T397, the plan
-// review of T394, 2026-11-27): `make builder-trees` and `make builder-tree` tell a carried commit by its author's time and
-// subject in HEAD, which an empty pick never leaves there, so its ref stayed and the task was refused its next tree though
-// its work was in HEAD.
+// Deletes the refs `make builder-done` kept `sha` under (`refs/l7r/done/<feature>-<task>`, or its handout's task branch), and returns
+// the words that say so; empty where it is under none. Such a ref says that the commit waits on its carry, and this is the carry's
+// verified end. `make builder-trees` and `make builder-tree` otherwise know a carried commit by its author's time and subject in HEAD,
+// which an empty pick never leaves there: the task would be refused its next tree though its work is in HEAD.
 //
-// ONLY IN THE CARRY'S TREE (451 T404; the layout resolver's `carry_tree`, the coordinator's, 463 T047): refs are shared by every
-// worktree of the repository, so a carry run in another tree - a pool tree, a builder's scratch, the main checkout - would delete
-// the ref of a done commit the coordinator's HEAD still lacks, and `make builder-trees` would list it no more. A carry that ran
-// anywhere else keeps the ref and says so. That tree, not "the coordinator's HEAD holds a commit of its author's time and subject"
-// (`builder_done`'s test): an empty pick leaves no such commit, and its ref is spent there all the same (451 T397). But a FIX-UP
-// WHOSE BATCH THE LANE ENDED (468 T62, `ended_fixup`) waits on no carry into the coordinator's tree: from any tree its refs are parked at `refs/l7r/fixup-ended/<batch>` (T58's `folded::park`).
+// Only a carry in the coordinator's tree (the layout's `carry_tree`) deletes them. Every worktree of the repository shares the refs, so a
+// carry run in another tree would delete the ref of a commit the coordinator's HEAD still lacks, and `make builder-trees` would list it
+// no more; such a carry keeps the ref and says so. The tree is asked, and not whether the coordinator's HEAD holds such a commit,
+// because after an empty pick it does not.
+//
+// A fix-up whose batch the lane has ended waits on no carry into the coordinator's tree: a carry of it from any tree parks its refs at
+// `refs/l7r/fixup-ended/<batch>` ([`super::folded::park`]).
 fn spent(root: &Path, sha: &str) -> Result<String, String> {
     let mut refs: Vec<String> = kept_at(root, sha)?.into_iter().map(|r| r.refname).collect();
     refs.dedup();
@@ -699,8 +691,7 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
         return Ok(String::new());
     }
     let clone = l7r_base::layout::Layout::of(root).map(|l| l.carry_tree());
-    // 468 T62 (lane-78's r124): a fix-up whose batch the lane ended waits on no carry into the clone - none will come - so its carry
-    // from any tree closes it, the commit parked off the done refs
+    // no carry into the coordinator's tree will come for a fix-up whose batch has ended, so this one closes it
     let common = git(
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
@@ -724,8 +715,7 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
         ));
     }
     for name in &refs {
-        // only where it still stands at this commit (494 T81), and never under a tree that stands on it, or holds its tasks, at the
-        // delete (497 T25)
+        // deleted only where it still stands at this commit, and never while a tree stands on it or holds its tasks
         l7r_lane::task_refs::delete(root, name, sha)?;
     }
     Ok(format!(
@@ -795,7 +785,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
     }
     let before = git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned();
     let (began, owner) = (std::time::SystemTime::now(), overlap::owner(root, &sha)?);
-    // each carry-over's line, its conflicted files by class (468 T42, [`overlap`])
+    // each carry-over's line on the event log, its conflicted files by class ([`overlap`])
     let logged = |code: i32, conflicted: &[String]| -> Result<i32, String> {
         overlap::carried(
             root,
@@ -807,7 +797,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
         )?;
         Ok(code)
     };
-    // the one pick ([`pick::pick`], 477 T591): a clean one dropped of the task lines the base holds (464 T137), a conflict by the rules
+    // a pick that stopped, said with what stopped it and what the tree still holds unfinished
     let stopped = |said: &mut Said, what: &str| -> Result<i32, String> {
         said.warn(&format!(
             "carry: STOPPED - {short} is NOT carried into {tree}: {what}\n  {}\n",
@@ -819,7 +809,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
         pick::Picked::Done { kept, conflicted } => {
             logged(end(root, &sha, &before, &kept, said)?, &conflicted)
         }
-        // a pick that refused to start (a local edit in its way) is no carry-over: never logged
+        // a pick that refused to start (a local edit in its way) is no carry-over, and is never logged
         pick::Picked::Stopped {
             why: pick::Stop::Refused(why),
             ..
@@ -847,7 +837,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
     }
 }
 
-// THE END, verified, never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.
+// The carry's end, verified and never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.
 fn end(
     root: &Path,
     sha: &str,
@@ -900,13 +890,13 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
         out: String::new(),
         err: String::new(),
     };
-    // the no-commit form (461 T05): applied onto HEAD and left uncommitted, its own verified end
+    // the no-commit form: applied onto HEAD and left uncommitted, with its own verified end
     let no_commit = args.first().is_some_and(|a| a == "--no-commit");
     let args = &args[usize::from(no_commit)..];
-    // a repair of several changes stacked onto one tree (461 T96): the earlier applies' staged paths are the stack, never unfinished work
+    // several changes stacked onto one tree: the paths the earlier applies staged are the stack, not unfinished work
     let stacked = no_commit && args.first().is_some_and(|a| a == "--stacked");
     let args = &args[usize::from(stacked)..];
-    // no tree named and a commit given: a commit the clone's own objects hold, as `make builder-done` keeps one (451 T397)
+    // with no tree named, the commit is one that this clone's own objects hold, as `make builder-done` keeps one
     let first = args.first().map_or("", String::as_str);
     let named = args.get(1).filter(|c| !c.is_empty());
     if args.len() > 2 || (first.is_empty() && named.is_none()) {

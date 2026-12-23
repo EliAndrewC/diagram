@@ -1,17 +1,15 @@
-// A PULL OF MAIN KEEPS NO CLOSED TASK'S STALE STUB (468 T74): `l7r-gate land --pull-stubs <before>`, run by
-// `scripts/sync-with-main.sh` after each pull of main (sync-in's, take-tip's and the push's locked pull), `<before>` the clone's HEAD
-// before it. Where that pull made a merge commit - HEAD's first parent `<before>`, a second beside it - each `specs/*/plan.md` either
-// parent changed loses the unfilled stub of each task a parent holds closed in its tasks.md (and archive) and holds no section of
-// ([`super::taken::stale_stubs`]), the file committed on its own; a plan.md with uncommitted edits is left. Nothing merged, a
-// fast-forward, or nothing stale: nothing done, nothing said.
+// A pull of main keeps no closed task's stale stub: `l7r-gate land --pull-stubs <before>`, run by `scripts/sync-with-main.sh` after each
+// pull of main, `<before>` the clone's HEAD before it. Where that pull made a merge commit (HEAD's first parent is `<before>`, a second
+// beside it), each `specs/*/plan.md` either parent changed loses the unfilled stub of each task that a parent holds closed in its tasks.md
+// (and archive) and holds no section of ([`super::taken::stale_stubs`]), and the files are committed together in a commit of their
+// own. A plan.md with uncommitted edits is left. Where nothing merged, the pull fast-forwarded or nothing is stale, nothing is done and
+// nothing said.
 //
-// WHY: 468 T72 kept a withdrawn box withdrawn in the pulls' tasks driver, but a side that filed the task open still brought its
-// stub, which plan.md's text merge kept - T70's 470 T35 case, whose 29-line stub of 468 T67 was put back by hand on a hand-in, where
-// `unstubbed` now drops it. A merge DRIVER cannot do it: git runs one only where both sides changed the file, and measured on
-// 2026-12-02 (a real `git merge` with a `plan` driver defined, the clone's side filing T67's stub, main's withdrawing T67 and leaving
-// plan.md alone) git took the clone's plan.md whole, stub and all, and never ran it. So the rule reads the merge as made, from its
-// commit's parents. Label: the algorithmically easier route (the record is silent); a commit of its own, never an amended merge (no
-// history is rewritten). A pull that stops in conflict makes no merge commit and is left to its resolver, as before.
+// The pulls' tasks driver keeps a withdrawn box withdrawn, but a side that filed the task open still brings its stub, which the merge of
+// plan.md keeps. A merge driver cannot drop it: git runs one only where both sides changed the file, and where main withdrew the task and
+// left plan.md alone, git takes the clone's plan.md whole, stub and all. So this reads the merge as made, from its commit's parents. The
+// result is a commit of its own and never an amended merge, since no history is rewritten. A pull that stops in conflict makes no merge
+// commit and is left to whoever resolves it.
 
 use std::path::Path;
 
@@ -20,8 +18,8 @@ use l7r_gate_core::Reply;
 use super::super::unfinished::lines;
 use super::{git, plan_file, taken};
 
-// `land --pull-stubs <before>` in `root` (the module's doc): exit 0 whatever it found - a step after a pull never fails it - with
-// one line naming what it committed, or a reason on stderr where git failed.
+// `land --pull-stubs <before>` in `root`: exit 0 whatever it found, since a step after a pull never fails it, with one line naming what
+// it committed, or a reason on stderr where git failed.
 pub fn cli(root: &Path, before: &str) -> Reply {
     match run(root, before) {
         Ok(said) => Reply {
@@ -58,7 +56,7 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
     };
     let mut paths: Vec<String> = changed(&ours)?;
     paths.extend(changed(&theirs)?);
-    // plan.md, or a rolled-over part of it (477 T329), each read by itself on each side
+    // plan.md, or a rolled-over part of it, each read by itself on each side
     paths.retain(|p| plan_file(p));
     paths.sort();
     paths.dedup();

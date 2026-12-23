@@ -1,19 +1,17 @@
-// THE COST OF AN OVERLAP, LOGGED (feature 468 T42, T03's last part): each carry-over - `make carry`'s pick, and the no-commit
-// apply a hand-in, an integrate repair and an ejection's carry-back make ([`super::apply`]) - writes one `Phase` line, `src`
-// [`SRC`], `step` [`CARRY`], naming the commit carried (`commit`), its parent (`parent`, where the builder's tree started), the HEAD
-// it was carried onto (`base`), how it went (`outcome`: `clean`, `resolved` - every conflict settled by a rule - or `stopped`) and
-// its conflicted files by class ([`class`]: `spec`, `generated`, `registry`, `record-log`, `code`, `other`), with the form
-// (`commit` or `no-commit`) and the task a done or hand-in ref at the commit names. A landing held by another open task's edit
-// writes one line, `step` [`HELD`], its `held` files each with the task and the time of the edit that holds it
-// ([`super::super::Land::not_ready`]).
+// What overlapping work costs, logged. Each carry-over - `make carry`'s pick, and the no-commit apply that a hand-in, an integrate repair
+// and an ejection's carry-back make ([`super::apply`]) - writes one `Phase` line with `src` [`SRC`] and `step` [`CARRY`]. It names the
+// commit carried (`commit`), its parent (`parent`, where the builder's tree started), the HEAD it was carried onto (`base`), how it went
+// (`outcome`: `clean`, `resolved` where rules settled every conflict and the end verified, else `stopped`), its conflicted files by class
+// ([`class`]), the form (`commit` or `no-commit`) and the task that a done or hand-in ref at the commit names. A landing held by another
+// open task's edit writes one line with `step` [`HELD`], its `held` files each with the task and the time of the edit that holds it
+// (`not_ready` in `rust/gate/crates/land_run/src/ready.rs`).
 //
-// WHY: 451 T300's measurement (`docs/records/measurements/2026-11-26/file-overlap/m15-results.md`) read the overlap of side-by-side tasks
-// by hand from git history - which carry-overs conflicted, in what files, was never written down, so nothing said whether the one
-// entry a line of the registries (T03) cut it. A clean carry-over writes its line too: the share that conflicted needs them all.
+// Git's history does not say which carry-overs conflicted or in what files, so without these lines nothing tells whether a change made
+// to cut the overlap did so. A clean carry-over writes its line too: the share that conflicted needs them all.
 //
-// WHY A `Phase` LINE OF ITS OWN `src`: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE` sets
-// only `BgEnd` and `Phase` aside), and no category of `where_time` takes `src` [`SRC`], so the line books no seconds anywhere.
-// The classes are m15's own (its `BOOK`, `REG` and `GEN` sets, the task line's five names), [`class`] the one reading of them.
+// The lines are `Phase` lines with a `src` of their own because a new `ev` would join the stream of events whose gaps every time table
+// books (`measure::events::ASIDE` sets only `BgEnd` and `Phase` aside), and no category of `where_time` takes `src` [`SRC`], so they
+// add no seconds anywhere.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -36,15 +34,14 @@ const CARRY: &str = "carry";
 // A landing's held files' `step`.
 const HELD: &str = "held";
 
-// The files generated from others, never merged by hand: m15's `GEN`.
+// The files generated from others, never merged by hand.
 const GENERATED: [&str; 3] = [
     "docs/generated/make-targets.html",
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
 ];
 
-// The registries every task adds an entry to, outside `CLAUDE.md` files and `docs/process/audits/`: m15's `REG`, its generated files apart.
-// The ident directories under `docs/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
+// The registries every task adds an entry to that are named by their whole path; [`class`] reads the others by name or by folder.
 const REGISTRY: [&str; 15] = [
     "Makefile",
     "docs/records/guard-messages.tsv",
@@ -52,7 +49,7 @@ const REGISTRY: [&str; 15] = [
     "rust/gate/src/main.rs",
     "rust/guard/src/lib.rs",
     "rust/guard/src/guards.rs",
-    // each family's module list (494 T41): a new guard is a line of its family's
+    // each family's module list: a new guard is a line of its family's
     "rust/guard/run_state/src/guards.rs",
     "rust/guard/command_rules/src/guards.rs",
     "rust/guard/upkeep/src/guards.rs",
@@ -83,7 +80,7 @@ pub fn class(path: &str) -> &'static str {
         || path.starts_with("rust/guard/guide/")
         || name == "CLAUDE.md"
         || path == "docs/process/process-decisions.md"
-        // its parts (484 T32), named apart from the ident folders above so they stay a registry should that arm narrow
+        // its parts, named apart from the ident folders above so that they stay a registry if that arm is ever narrowed
         || path.starts_with("docs/process/process-decisions/")
         || path.starts_with("docs/process/audits/")
         || (path.starts_with("rust/") && matches!(name, "Cargo.toml" | "Cargo.lock"))
@@ -112,8 +109,8 @@ pub(in super::super) fn by_class(paths: &[String]) -> Map<String, Value> {
         .collect()
 }
 
-// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`; a task branch's first), where one does - read before the pick, since
-// a carry's verified end deletes the done ref ([`super::spent`]).
+// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`, or a task branch's first task), where one does.
+// Read before the pick, since a carry's verified end deletes the done ref ([`super::spent`]).
 pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, String> {
     let refs = git(
         root,
@@ -125,7 +122,7 @@ pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, 
             "refs/l7r/hand-in/",
         ],
     )?;
-    // a done ref's or a task branch's name first (463 T153: a branch's first task), then a hand-in's
+    // a done ref's or a task branch's name first, then a hand-in's
     let kept = super::kept_at(root, sha)?.into_iter().map(|r| r.name);
     Ok(kept.chain(lines(&refs.1)).find_map(|name| {
         let (n, task) = name.split_once('-')?;
@@ -141,7 +138,7 @@ fn sha_of(root: &Path, rev: &str) -> Result<String, String> {
 }
 
 // One carry-over's line: `sha` carried onto `base` in `root` from `began` to now, `conflicted` its conflicted paths, `code` its exit,
-// `owner` its [`owner`].
+// `owner` the task it is of, as [`owner`] reads it.
 pub fn carried(
     root: &Path,
     (form, owner): (Form, Option<&(String, String)>),
@@ -182,8 +179,9 @@ pub fn carried(
     Ok(())
 }
 
-// A landing of `tasks` of `feature` held by other open tasks' edits: its line, `held` each file with the task and the time of the edit
-// that holds it (`ready.rs`'s `others_in_delta`), code 2 as the hold refuses. Nothing where nothing holds.
+// The line of a landing of `tasks` of `feature` held by other open tasks' edits: `held` is each file with the task and the time of the
+// edit that holds it (`others_in_delta` in `rust/gate/crates/land_run/src/ready.rs`), and its code is 2, as the hold refuses. Nothing is
+// written where nothing holds.
 pub fn held(
     root: &Rooted,
     (feature, tasks): (&str, &[String]),
