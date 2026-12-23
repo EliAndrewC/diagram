@@ -13,3 +13,11 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `stall_watchdog_hooks.rs` | one loop outside every session: a session silent an hour with unfinished work, not waiting on the GM, gets its tab marked and the bell, and a nudge typed when its own input line is empty (once per stall); a paneless one is marked on its host's tab, never nudged; a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make (the GM 2026-11-09; `STALL_LONG_RUN`) | - |
+
+## 2026-12-22: the lane's watchdog watched too (502 T36)
+
+- **Weighed**: the loop marking sessions alone, against it also asking at each pass whether the lane's watchdog runs.
+- **Rejected**: sessions alone: the lane's watchdog was down from 2026-12-21T13:35Z to 2026-12-22T18:25Z and nothing said so.
+- **Taken**: the pass's `lane_watch.rs`: down over 10 minutes while a runner of the lane lives, the lane's log is told, once and
+  then hourly, and a stand-in started, none over a stop that stands, which the line names. The rule is `COORDINATOR_KEPT_AWAKE`'s; this loop is where it runs,
+  since it outlives every session.

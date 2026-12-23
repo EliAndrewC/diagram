@@ -337,6 +337,10 @@ pub mod launched;
 // GUARD_EDIT_OK: feature 497 T08 - the repairs the runner is briefing, read by every reader of the builder count
 pub mod briefing;
 
+// GUARD_EDIT_OK: 502 T36 - the session a process runs under, read from its own process, and the watchdog's state in one place
+pub mod session_proc;
+pub mod watchdog;
+
 #[cfg(test)]
 mod tests;
 

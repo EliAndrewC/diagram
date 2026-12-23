@@ -99,7 +99,11 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
         .count();
     let (mut judged, mut correct, mut pending) = (0_usize, 0_usize, 0_usize);
     let mut kinds: Vec<(String, usize, usize)> = Vec::new();
-    let wakes: Vec<&Value> = all.iter().filter(|l| l["event"] == "wake").collect();
+    // 502 T36: the stand-in's findings woke no session, so none is judged
+    let wakes: Vec<&Value> = all
+        .iter()
+        .filter(|l| l["event"] == "wake" && l[l7r_lane::lane_wake::watchdog::UNATTENDED] != true)
+        .collect();
     let first = wakes
         .iter()
         .map(|w| w["t"].as_f64().unwrap_or_default())

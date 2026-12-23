@@ -643,13 +643,18 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
     let out = stop(stop_in("Waiting.", &transcript));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = stop(stop_in("Waiting.", &transcript));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
+    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let own = stop(stop_in("Waiting.", &transcript));
+    drop(main);
     l7r_base::env::unset("POOL_IDLE_PROC");
     l7r_base::env::unset("POOL_IDLE_ROOT");
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
     assert!(!child.contains("\"decision\":\"block\""), "{child}");
+    assert!(own.contains("\"decision\":\"block\""), "{own}");
 }
 
 // 477 T269: the handover rule's restart half is retired (the GM chose autocompact, so the session never `/clear`s) - a coordinator's

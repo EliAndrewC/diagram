@@ -330,14 +330,21 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let stopped = ask(&clone, "Stop", &stop);
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert!(said.is_empty(), "{said:?}");
     assert!(stopped.is_empty(), "{stopped:?}");
     assert!(child.is_empty(), "{child:?}");
     assert!(child_stop.is_empty(), "{child_stop:?}");
     assert!(lines(&clone).is_empty());
+    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever (in a clone where its wake is not yet told)
+    let (_other, clone) = world("main-session");
+    let path = transcript(&clone, "<task-notification>", 6);
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let own = pre(&clone, &path, "u6");
+    drop(main);
+    assert!(!own.is_empty());
 }
 
 // A message the GM typed while a turn ran, as the harness writes it: an `attachment` record of type `queued_command`, its origin

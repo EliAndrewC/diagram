@@ -1,0 +1,162 @@
+// THE COORDINATOR'S WATCHDOG AS ITS LOG AND LOCK SHOW IT (502 T36): whether it runs, whether the one that runs is a session's own or
+// the stand-in the stall watchdog started, whether a recorded stop stands, and since when it has been DOWN while the lane runs. Read
+// by its start at a session's Stop (`pool_idle_hooks::autostart`), the stall watchdog's pass, the status line and the watch itself.
+//
+// WHY (502 T36; the GM, 2026-12-22: "surely that should be something that, like, fires an alarm"): `watchdog.jsonl` holds no line
+// from 2026-12-21T13:35Z to 2026-12-22T18:25Z, 28.8 hours in which promotion's check ran past 100 minutes, and nothing said that
+// the one process that watches for it was itself down.
+//
+// THE STAND-IN ([`UNATTENDED_VAR`]): a watchdog wakes its session by ending, its hook's exit read by the harness
+// (`asyncRewake`). One the stall watchdog starts has no session to wake, so it watches on instead: it takes none of the lane's
+// `owed` lines, writes what it finds as such a line, which the coordinator's next prompt shows, and gives its lock over to a
+// session's own watchdog that asks ([`ATTEND`]). It is no wake source: [`attended`] is what the Stop rules read.
+// GUARD_EDIT_OK: 502 T36 - adding an operation: the watchdog's being down read in one place
+
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{lock_held, runner_lives, CHECK_LOCK, WATCHDOG_LOCK};
+use l7r_base::names::lane_dir;
+
+// The watchdog's log, in the lane's directory.
+pub const LOG: &str = "watchdog.jsonl";
+// What the stall watchdog's passes saw of it, beside the log: when it last ran (`up`) and when its being down was last said (`said`).
+pub const SEEN: &str = "watchdog-seen.json";
+// Set, and not blank, on a watchdog the stall watchdog started.
+pub const UNATTENDED_VAR: &str = "L7R_WATCHDOG_UNATTENDED";
+// The field, `true`, of such a one's lines in the log.
+pub const UNATTENDED: &str = "unattended";
+// The event a session's own watchdog writes for the stand-in to end.
+pub const ATTEND: &str = "attend";
+// CONVENTION (502 T36's task line: "down over 10 min"): how long it may be down before that is said, in seconds. A session's turn
+// after a wake runs with it down by design; 16 of 725 such gaps ran past ten minutes from 2026-12-13 to 12-22 (`watchdog.jsonl`,
+// each `wake` to the next `start`), so a long turn is said about twice a day at most.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+pub const DOWN_S: f64 = 600.0;
+// CONVENTION (the task line: "once and then hourly").
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+pub const AGAIN_S: f64 = 3600.0;
+
+// The log's path under the git common directory `common`.
+#[must_use]
+pub fn log_path(common: &Path) -> PathBuf {
+    lane_dir(common).join(LOG)
+}
+
+// The log's lines, a torn one skipped.
+#[must_use]
+pub fn lines(common: &Path) -> Vec<Value> {
+    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
+    text.lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect()
+}
+
+// One line appended to the log.
+//
+// # Errors
+// The log that cannot be written, as a line naming it.
+pub fn record(common: &Path, line: &Value) -> Result<(), String> {
+    let path = log_path(common);
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .and_then(|mut f| f.write_all(format!("{line}\n").as_bytes()))
+        .map_err(|e| format!("watchdog: {}: {e}", path.display()))
+}
+
+// Whether the log's last start is a stand-in's.
+#[must_use]
+pub fn unattended(common: &Path) -> bool {
+    lines(common)
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start")
+        .is_some_and(|l| l[UNATTENDED] == true)
+}
+
+// Whether a watchdog that wakes its session runs: the lock held, and by no stand-in.
+#[must_use]
+pub fn attended(common: &Path) -> bool {
+    lock_held(common, WATCHDOG_LOCK) && !unattended(common)
+}
+
+// A STOP STANDS (477 T597): the reason and the time of the stop `make watchdog-stop` recorded under `common`, where the log's last start or stop
+// is that stop and no soft cap was set in `caps.json` under `caps` (its accounts' `set_at`) after it; none otherwise. A start
+// (`make watchdog`, by hand) or a cap change lifts it. WHY: after `make watchdog-stop REASON='the weekly soft cap is reached'`
+// (2026-12-16 ~02:5xZ and again ~03:5xZ) the Stop's entry started the watchdog again at the next turn end, and it woke the session
+// on free trees each turn (T586, T587, r560) while no new work could start.
+#[must_use]
+pub fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<(String, f64)> {
+    let log = lines(common);
+    let last = log
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start" || l["event"] == "stop")?;
+    let at = last["t"].as_f64().unwrap_or_default();
+    let caps = caps.and_then(|d| std::fs::read_to_string(d.join("caps.json")).ok());
+    let caps: serde_json::Map<String, Value> = caps
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let cap_set_after = caps.values().any(|c| {
+        c.get("set_at")
+            .and_then(Value::as_f64)
+            .is_some_and(|s| s > at)
+    });
+    (last["event"] == "stop" && !cap_set_after)
+        .then(|| (last["reason"].as_str().unwrap_or_default().to_owned(), at))
+}
+
+// What the passes saw ([`SEEN`]): when it last ran, when its being down was last said.
+#[must_use]
+pub fn seen(common: &Path) -> (Option<f64>, Option<f64>) {
+    let text = std::fs::read_to_string(lane_dir(common).join(SEEN)).unwrap_or_default();
+    let v: Value = serde_json::from_str(&text).unwrap_or_default();
+    (v["up"].as_f64(), v["said"].as_f64())
+}
+
+// [`SEEN`] written; one that cannot be is written at the next pass.
+pub fn see(common: &Path, up: Option<f64>, said: Option<f64>) {
+    let line = json!({"up": up, "said": said});
+    let _ = std::fs::write(lane_dir(common).join(SEEN), line.to_string());
+}
+
+// Whether a runner of the lane lives: validation's or promotion's.
+#[must_use]
+pub fn lane_runs(common: &Path) -> bool {
+    runner_lives(common) || lock_held(common, CHECK_LOCK)
+}
+
+// A watchdog that is down while the lane runs.
+#[derive(Debug, PartialEq)]
+pub struct Down {
+    // Since when, as far as is known: the later of its log's last line and a pass's last sight of it.
+    pub since: f64,
+    // The stop that stands, its reason and time ([`stop_standing`]): it is said, as every absence is, and nothing is started over it. WHY
+    // (502 T36's plan review): a stop forgotten while the lane runs is as silent as the 28.8 hours were.
+    pub stop: Option<(String, f64)>,
+}
+
+// The watchdog down at `now` (epoch seconds) for over [`DOWN_S`] while the lane runs, `caps` the soft cap's directory. None where it
+// runs, or where nothing says it ever did.
+#[must_use]
+pub fn down(common: &Path, now: f64, caps: Option<&Path>) -> Option<Down> {
+    if lock_held(common, WATCHDOG_LOCK) || !lane_runs(common) {
+        return None;
+    }
+    let last = lines(common).iter().rev().find_map(|l| l["t"].as_f64());
+    let since = [last, seen(common).0]
+        .into_iter()
+        .flatten()
+        .reduce(f64::max)?;
+    (now - since > DOWN_S).then(|| Down {
+        since,
+        stop: stop_standing(common, caps),
+    })
+}
+
+#[cfg(test)]
+mod tests;

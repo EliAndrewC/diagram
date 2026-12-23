@@ -278,7 +278,6 @@ mod again;
 
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
-mod solo;
 // GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
 mod twice;
 // GUARD_EDIT_OK: feature 477 T295 - adding an operation, a second spec-cycle on a feature refused

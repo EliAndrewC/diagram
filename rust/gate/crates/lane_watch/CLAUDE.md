@@ -12,6 +12,7 @@ line, and its account goes there.
 |  | `wake/quiet.rs`: the lines held back while the runner gives out the work |  |
 |  | `wake/promotion.rs`: promotion frozen, or a repair nobody holds; `drained.rs` the lane empty; `owed_now.rs` a runner given up, a fix-up overdue |  |
 |  | `watchdog.rs`: the watch, its log `l7r-lane/watchdog.jsonl`; `watchdog/find.rs` every finding it asks for |  |
+|  | `watchdog.rs`'s stand-in: the watch the stall watchdog starts while no session's own runs; its log's reading and `down` are `l7r_lane::lane_wake::watchdog` |  |
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
