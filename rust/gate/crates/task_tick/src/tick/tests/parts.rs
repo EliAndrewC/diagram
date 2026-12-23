@@ -116,3 +116,57 @@ fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
     let open = &text.split("- [ ] T30").next().unwrap()["# Tasks\n\n".len()..];
     assert!(whole.ends_with(open) && !whole.contains("T30"));
 }
+
+// A task that is a file of its own is ticked by its move to `tasks/closed/`, the lists as they stood, and a line of the same feature is
+// ticked with the file left alone.
+#[test]
+fn a_task_s_own_file_is_ticked_by_its_move() {
+    let dir = repo("tasks-file");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    std::fs::remove_file(d.join("plan.md")).unwrap();
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T01 one\n- [ ] T02 two\n",
+    );
+    let text = "---\nid: F9001.T07\ntitle: seven\n---\n\nWhy.\n";
+    put(&root, "specs/9001-x/tasks/F9001.T07.md", text);
+    let said = tick(&ask(&root, &d, "T07", "seen  to\nwork"), false, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("2 task(s) still open"),
+        "{}",
+        said.stdout
+    );
+    let lists = || std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    assert_eq!(lists(), "- [ ] T01 one\n- [ ] T02 two\n");
+    assert!(!d.join("tasks/F9001.T07.md").exists());
+    let closed = std::fs::read_to_string(d.join("tasks/closed/F9001.T07.md")).unwrap();
+    assert_eq!(
+        closed,
+        "---\nid: F9001.T07\ntitle: seven\nverify: DONE. seen to work\n---\n\nWhy.\n"
+    );
+    let again = tick(&ask(&root, &d, "T07", "n"), false, false);
+    assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
+
+    put(
+        &root,
+        "specs/9001-x/tasks/F9001.T08.md",
+        &text.replace("T07", "T08"),
+    );
+    let said = tick(&ask(&root, &d, "T01", "n"), false, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("2 task(s) still open"),
+        "{}",
+        said.stdout
+    );
+    assert!(
+        !lists().contains("T08") && !lists().contains("never written"),
+        "{}",
+        lists()
+    );
+    assert!(d.join("tasks/F9001.T08.md").is_file());
+}
