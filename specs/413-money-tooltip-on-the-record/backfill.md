@@ -95,3 +95,8 @@ money-candidates` reads every part.
 - 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1.2 taels | feature 507: a sum in a novel dated only to the Qing dynasty
 - 0521-what-did-a-haircut-and-a-public-bath-cost-in-china | * | feature 507: sums restated from a marked figure, wages restated from 0288 and this project's arithmetic; the headline prices are marked
 - 0521-what-did-a-haircut-and-a-public-bath-cost-in-china.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 93 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 22.76 taels | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 4,616 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 723 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 0.05 dollar | feature 507: the marked 5 fen restated in dollars
