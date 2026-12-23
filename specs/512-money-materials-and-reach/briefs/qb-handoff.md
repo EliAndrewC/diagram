@@ -31,16 +31,16 @@ Every SILENT and NOT ATTESTED below is PROVISIONAL: the three archive searches a
 - Q2 (0470) how far carried: ATTESTED: Jiangsu 36 to 200 li by boat; Hagi, Osaka, Mikawa and Owari to Edo by sea. Overland: SILENT.
 - Q2 (0470) where brick was used, China: ATTESTED (1637). Japan: NOT SETTLED: one search made, no page read; the continuation has it. Its price: SILENT.
 - Q2 (0470) sun-dried brick: ATTESTED as allowed rates, 0.38 to 1 tael a thousand (the pass's 0.12 was wrong); 1 against 3.5 fired at Liangxiang, same size. Rammed earth: ATTESTED ONLY FOR the earth.
-- Q3 (0471) lime at the kiln: ATTESTED ONLY FOR Hachioji at an official price, 1.28 monme for 3.5 to, 1694 and 1707; its horse to Edo 1.745.
-- Q3 (0471) lime in Edo: ATTESTED: 1.4 to 2 monme a bale wholesale, 1842. A bale's WEIGHT: SILENT.
+- Q3 (0471) lime at the kiln: ATTESTED ONLY FOR Hachioji at an official price, 1.28 monme for 3.5 to, 1694 and 1707; its packhorse fare 1.745, no destination given.
+- Q3 (0471) lime in Edo: ATTESTED: 1.4 to 2 monme a bale to the dealers, 1.6 to 2.25 from them, 1842. A bale's WEIGHT: SILENT.
 - Q3 (0471) plaster: ATTESTED ONLY FOR Edo, the 4-to cask, 10 to 16 monme, 1804-1842, with its makeup.
 - Q3 (0471) wall clay, Japan: see FOR THE MERGE. China: earth ATTESTED as an allowed rate, 0.004 tael a load of 100 jin; "wall clay" by name SILENT.
 - Q3 (0471) amount to a ken: see FOR THE MERGE (ATTESTED ONLY FOR one whole building, an upper bound). To a zhang: SILENT.
 - Q3 (0471) lime, China: ATTESTED as allowed rates, 0.7 to 4 taels for 1,000 jin.
-- Q4 (0472) Edo by species and size: ATTESTED, 1846 (cypress, chestnut, boards) and 1864 (cedar, cypress, pine, chestnut). Zelkova by the piece: left to the continuation. Osaka: SILENT.
-- Q4 (0472) near the forest: ATTESTED ONLY FOR Hitoyoshi 1807 (cedar, set prices) and Shinjo 1847 (four species, one contract).
+- Q4 (0472) Edo by species and size: ATTESTED, 1845-46 (cypress, chestnut, boards) and 1864 (cedar, cypress, pine, chestnut). Zelkova by the piece: left to the continuation. Osaka: SILENT.
+- Q4 (0472) near the forest: ATTESTED ONLY FOR Hitoyoshi 1807 (cedar, set prices) and Shinjo, a record of 1847 (four species, one bargain).
 - Q4 (0472) forest against city, Japan: SILENT. China: ATTESTED ONLY FOR fir, Changsha against Suzhou 1.3 to 4.9 and Nanjing 1.2 to 4.8, allowed rates, Jiangsu's undated.
-- Q4 (0472) what floating and carriage added: ATTESTED ONLY FOR an estimate, Hida to Edo 1823: river and sea 60 percent of the whole, 1.56 times the felling. China: a twentieth for a last leg of 36 to 90 li.
+- Q4 (0472) what floating and carriage added: ATTESTED ONLY FOR an estimate, Hida 1823, no port of arrival named: river and sea 60 percent of the whole, 1.56 times the felling. China: a twentieth for a last leg of 36 to 90 li.
 
 ### The grid
 
@@ -80,10 +80,13 @@ IMPLEMENTATION-CHECK LINES:
 
 ### Checks and scans
 
-- Every page image cited was read by this session, its own author, on the image. No independent source-reader, source-applicability, quote-check, record-format, intro-check or translation-check has run: ALL are owed to the check session.
+- Every page image cited was read by this session, its own author, on the image. Four source-readers then read, each on the images, 43 notes: every note resting on a page image (0470: 9, 0471: 18, 0472: 3 and 13, the last counting Changsha). Their findings are applied: a missed Mikawa price (image 420), the Shinjo date, "to Edo" dropped from the Hachioji fare and the Hida estimate, 1845 for the price before the fire. The notes from databases and text pages (Bochum, Gao, the handbook, Miyazaki) had their quotations matched by script to the source text, and no source-reader. Source-applicability on the ten entries, quote-check, record-format, intro-check and translation-check are ALL owed to the check session.
 - A passage quoted from a handwritten or printed scan joins the columns of one entry, so `make quote-verbatim` cannot check it: read it on the image its note names (NDL images are at `https://dl.ndl.go.jp/pid/<id>/1/<image>`, the archive copy by `make archive-find URL=`).
 - Changsha: PDF pages 27-29 (fir) and 31-32 (brick, tile). Iwahashi: PDF pages 3, 5, 9-10, 13, 14.
 - Database cells: the rows were dumped with xlrd; each note names its sheet rows.
+- The archive holds only a 406 error page for the Iwahashi paper: the museum's server refuses the archive's fetch, twice tried, though a plain download works. A check downloads it and renders PDF pages 3, 5, 9, 10, 13 and 14 for `IMAGES=`.
+- Archive copies: `make archive-find URL=https://dl.ndl.go.jp/pid/<id>/1/<image>` gives each scan's local path, whose folder is its hash; the image number is the last part of the address.
+- Two passages rest on the readers' own reading alone: NDL 1365480 image 420 and 2587584 image 42.
 - Archive searches OWED, not run (the hold was ON): 512b-1, 512b-2, 512b-3.
 
 ### Leads not followed
