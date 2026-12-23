@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T09:11:34+00:00",
+ "final_url": "https://api.parliament.uk/historic-hansard/commons/1851/apr/08/lodging-houses",
+ "first": "8d/8dd418b29bab/20261223T091131Z",
+ "gm_copies": [],
+ "keys": [
+  "hansard-1851-lodging-houses"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "8d/8dd418b29bab/20261223T091131Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "ba3b8e1d4fe69ed0b0f0e8cfc20911d8cfe1cc51836165d843a47c07ba642ff6",
+ "url": "https://api.parliament.uk/historic-hansard/commons/1851/apr/08/lodging-houses"
+}

@@ -1,7 +1,7 @@
-// 477 T328, RED FIRST: a builder's plan section carries its feature's plan.md past the md-size bar on the base - its own
-// section, or the sections landed there since its tree was handed out - and the hand-in rolls the plan over into its `plan/`
-// parts (477 T238's `plan_parts`) before the first pass, so the commit holds plan.md within the bar and every section read back
-// whole. Old code: committed past the bar, for the next lane gate's md-size red (477's plan.md at 48,580 bytes, 2026-12-09).
+// A builder's plan section may carry its feature's plan.md past the md-size bar on the base, by itself or with the sections that landed
+// there since its tree was handed out. The hand-in then rolls the plan over into its `plan/` parts (`plan_parts`) before the first
+// pass, so that the commit holds plan.md within the bar and every section is read back whole. Committed past the bar, it would turn the
+// next lane gate red.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
@@ -51,7 +51,7 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
         Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
     });
     assert!(whole.contains("### T07 (an open section)"), "{whole}");
-    // 486 T05: T01 ticked by its hand-in, its filled section archived with it in the same commit
+    // T01 is ticked by its hand-in, its filled section archived with it in the same commit
     let done = git(
         &root,
         &["show", &format!("{DONE}:specs/9001-x/plan-done.md")],
@@ -68,9 +68,8 @@ fn task(n: usize) -> String {
     )
 }
 
-// 477 T330, RED FIRST: a builder's tree adds boxes that carry its feature's tasks.md past the md-size bar, and the hand-in rolls it
-// over into its `tasks/` parts (`tasks_parts`) as it rolls the plan, so the commit holds tasks.md within the bar and every box read
-// back whole. Old code: committed past the bar.
+// A builder's tree adds boxes that carry its feature's tasks.md past the md-size bar. The hand-in rolls it over into its `tasks/` parts
+// (`tasks_parts`) as it rolls the plan, so that the commit holds tasks.md within the bar and every box is read back whole.
 #[test]
 fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     use l7r_records::features::archive::tasks_parts;
@@ -98,12 +97,12 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     let whole = tasks_parts::full_with(&|rel: &str| {
         Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
     });
-    // 486 T05: every box read back whole but T01's, which its hand-in ticked and archived in the same commit
+    // every box read back whole but T01's, which its hand-in ticked and archived in the same commit
     assert_eq!(whole, grown.replacen(&task(1), "", 1));
 }
 
-// 477 T411 (RN-190), RED FIRST: the hand-in's feature's request.md past the md-size bar is split into its `request/` parts as its plan
-// and tasks roll over, so the commit holds it within the bar and the GM's words read back whole. Old code: committed past the bar.
+// The request.md of the hand-in's feature, past the md-size bar, is split into its `request/` parts as the plan and the tasks roll
+// over, so that the commit holds it within the bar and the GM's words are read back whole.
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     const REQUEST: &str = "specs/9001-x/request.md";
@@ -147,7 +146,7 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     .contains("request/01-"));
 }
 
-// 477 T411: a hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
+// A hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
 #[test]
 fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     const REQUEST: &str = "specs/9001-x/request.md";
@@ -183,14 +182,14 @@ fn row(path: &str, n: usize) -> String {
     )
 }
 
-// A crate index of `rows` with a parts table naming its carry part, as 468 T281 split land's.
+// A crate index of `rows`, with a parts table that names its carry part.
 fn index(rows: &str) -> String {
     format!("# `rust/gate/crates/demo/` - the `demo` crate\n\nOne entry a line.\n\n| part | its rows |\n|---|---|\n| this file | every other row |\n| [`guide/01-carry-rows.md`](guide/01-carry-rows.md) | the carry (`carry.rs`, `carry/`) |\n\n| crate | look here when | builds on |\n|---|---|---|\n| `demo` | the crate | core |\n{rows}")
 }
 
-// 477 T423 (RN-190), RED FIRST: a builder's rows carry a crate's row-index CLAUDE.md past the md-size bar, and the hand-in moves
-// them by topic where they were written - a row of a topic a guide/ part lists into that part, the largest other topic into a new
-// part the index lists - so the commit holds the index within the bar and every row once. Old code: refused by md-size.
+// A builder's rows carry a crate's row-index CLAUDE.md past the md-size bar. The hand-in moves them by topic from where they were
+// written: a row of a topic that a guide/ part lists into that part, the largest other topic into a new part that the index lists. So
+// the commit holds the index within the bar and every row once.
 #[test]
 fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     let (_dir, root, tree) = pool("hand-in-guide-roll");
@@ -237,7 +236,7 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     assert!(widget.contains("`widget/part_24.rs`"), "{widget}");
 }
 
-// 477 T423: a hand-in changing a crate's row index within the bar rolls nothing over and says nothing of it.
+// A hand-in that changes a crate's row index within the bar rolls nothing over and says nothing of it.
 #[test]
 fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     let (_dir, root, tree) = pool("hand-in-guide-within");
@@ -266,10 +265,9 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     );
 }
 
-// 477 T542, RED FIRST: the coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own
-// section in a tree that never held the stub; the hand-in lays the work onto a base holding the stub, and the filled section takes
-// the stub's place - the stub dropped, never kept beside it. Old code: the stub stood beside the filled section (4 hand merges on
-// 2026-12-14: T511, T61, T527 and an archive stub). A stub with no other section of its task (a build half's) is kept.
+// The coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own section in a tree that
+// never held the stub. The hand-in lays the work onto a base that holds the stub, and the filled section takes the stub's place, so
+// that nobody has to merge the two by hand. A stub with no other section of its task (a build half's) is kept.
 #[test]
 fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile() {
     let (_dir, root, tree) = pool("hand-in-stub-place");
@@ -290,7 +288,7 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    // the tick archived T01's sections with its box (486 T05): the whole plan is plan.md and plan-done.md
+    // the tick archived T01's sections with its box, so the whole plan is plan.md and plan-done.md
     let whole = ["plan.md", "plan-done.md"]
         .map(|f| git(&root, &["show", &format!("{DONE}:specs/9001-x/{f}")]))
         .concat();
@@ -304,10 +302,9 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     assert!(said.stdout.contains(told), "{}", said.stdout);
 }
 
-// 494 T68, RED FIRST: the builder's tree rolled a plan over while the base ticked T02 (a filing's room made, 496 T11's T33), so T02's
-// unfilled stub came in a part file the base never held, past the section merge that drops it from plan.md (496 T31's stub,
-// 7dad9b153a). The hand-in drops it, in its own feature's plan and in another's it changed, with the part it empties; the stub of a
-// task still open stands, and the archived section is untouched.
+// The builder's tree rolled a plan over while the base ticked T02, so T02's unfilled stub comes in a part file the base never held, out
+// of reach of the section merge that drops it from plan.md. The hand-in drops it, in its own feature's plan and in another's that it
+// changed, with the part this empties. The stub of a task still open stands, and the archived section is untouched.
 #[test]
 fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhile() {
     use l7r_records::features::archive::plan_parts::{END, MARK};

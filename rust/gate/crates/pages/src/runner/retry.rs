@@ -1,25 +1,18 @@
-// A session that failed, and how long to wait before resuming it (`page_session_runner.py`'s `failed`, `wait_for`, `resume_command`
-// and `first_line`, ported by feature 449 T137).
+// A session that failed, and how long to wait before resuming it.
 //
-// THE USAGE LIMIT (2026-09-27, the GM: "if that happens, then we automatically resume once the window refreshes ... it's really
-// important to me that we try to get this done without just kind of stopping for hours and hours"). A session that fails - the plan's
-// five-hour window spent, an overloaded API, a crash - used to be logged and the NEXT brief started, which fails the same way at once,
-// so one spent window burned the whole rest of the queue. Now a failed session is RESUMED (`--resume <id>`, so it carries on with its
-// own context) after a wait: until the reset time the message names when it names one, else a backoff of 15, 30, then 60 minutes, for
-// up to [`RETRIES`] attempts (~11 hours).
+// A FAILED SESSION IS RESUMED, not passed over: a spent usage limit or an overloaded API would fail the next brief at once too, so one
+// spent window would burn the whole rest of the queue. It is resumed with its own context (`--resume <id>`) after a wait: until the reset
+// time the message names when it names one, else a backoff of 15, 30, then 60 minutes, up to [`RETRIES`] times.
 //
-// RETRY EVERY 15 MINUTES AT MOST (feature 280, 2026-09-28): the loop used to sleep the whole wait [`wait_for`] computed, up to six
-// hours, after a usage-limit failure. When the GM resets the limit early, every queue then sat idle for the rest of that wait - 88
-// minutes on two queues on 2026-09-28. So one sleep is capped at [`RETRY_EVERY`]: a resume before the real reset fails at once and
-// waits again, which costs one short failed call a quarter hour. RETRIES rose from 14 to 44 so the reach stays about 11 hours (44 x
-// 15 min) - the cap shortens each wait, not how long a queue holds on.
+// ONE SLEEP IS AT MOST [`RETRY_EVERY`], however long a wait [`wait_for`] computes: a limit can be reset early, and a queue asleep until
+// the named hour would sit idle for the rest of that wait. A resume before the real reset fails at once and waits again, which costs one
+// short failed call a quarter hour. `RETRIES` is 44 so that the queue still holds on for about 11 hours at that pace (44 x 15 min).
 //
-// A RESET PAST [`RESET_BOUND`] STOPS THE QUEUE (474 T03, observed 2026-11-24 00:12): the weekly limit names its reset with a date
-// ("You've hit your weekly limit · resets Nov 25, 10pm (`America/New_York`)"), which the hour-only reading missed, so the runner logged
-// "waiting 15 min (reset in 15)" and would have resumed a session that could not run for about 46 hours, 44 times, while its waiting
-// builder and the stall check read it as live work. A reset named with its date or epoch is now read, and one more than the bound away
-// is reported ([`far_reset`]) and resumed never. An hour-only reset is within a day and read in UTC without its zone, so it is waited
-// for as before: judging it against the bound would stop a queue on a five-hour window read hours wrong.
+// A RESET PAST [`RESET_BOUND`] STOPS THE QUEUE: the weekly limit names its reset with a date ("You've hit your weekly limit · resets Nov
+// 25, 10pm (`America/New_York`)"), days away, and a queue that went on resuming would run out its retries on a session that cannot run
+// while its caller and the stall check read it as live work. So a reset named with its date or epoch and further off than the bound is
+// reported ([`far_reset`]) and never resumed. An hour-only reset is within a day and read in UTC without its zone, so it is waited for:
+// judging it against the bound would stop a queue on a five-hour window read hours wrong.
 
 use std::sync::LazyLock;
 
@@ -31,14 +24,14 @@ use serde_json::Value;
 pub const RETRIES: u32 = 44;
 pub const RETRY_EVERY: f64 = 15.0 * 60.0;
 const BACKOFF: [i64; 3] = [15 * 60, 30 * 60, 60 * 60];
-// CONVENTION, a knob: six hours, the longest wait [`wait_for`] takes. The five-hour window resets inside it; a reset further off is a
-// weekly or plan limit, which no resume can outwait inside a queue's reach, so the queue stops and its caller is told.
+// CONVENTION, a knob: six hours, the longest wait [`wait_for`] gives. The five-hour window resets inside it; a reset further off is taken
+// for a weekly or plan limit, usually days away, so the queue stops and its caller is told.
 pub const RESET_BOUND: f64 = 6.0 * 3600.0;
 const RESUME: &str = "Continue the work of the brief you were given, from where you stopped - an error or the usage limit ended your last turn.";
 // The resume's words when its agents' reports were written to a file (`{path}`, `returned_file`); why in `watch.rs`.
 const RETURNED: &str = " Your background agents returned while you waited - a headless session is not woken by them, and the notice that they did not finish is wrong. Every report is in {path}: read it, record each check from it, and do not dispatch them again.";
 
-// `\d` read as ASCII digits, and Python's whitespace for `\s`: a reset time in other digits is a message no service writes
+// the digits are ASCII alone: a reset time in other digits is a message no service writes
 static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"\|([0-9]{10})\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
@@ -58,7 +51,7 @@ static RESETS: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A JSON value as Python's `bool()` reads what `json.loads` made of it.
+// Whether a JSON value says something: null, false, zero and an empty string, list or object do not.
 pub(crate) fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => false,
@@ -87,7 +80,7 @@ pub fn failed(rc: i32, text: &str) -> bool {
             && subtype.and_then(Value::as_str) != Some("success"))
 }
 
-// `calendar.timegm` of a UTC date at `hour:minute:00`.
+// The epoch seconds of a UTC date at `hour:minute:00`.
 fn timegm(y: i64, m: u32, d: u32, hour: i64, minute: i64) -> i64 {
     let (m, d) = (i64::from(m), i64::from(d));
     let y = if m <= 2 { y - 1 } else { y };
@@ -98,7 +91,7 @@ fn timegm(y: i64, m: u32, d: u32, hour: i64, minute: i64) -> i64 {
     days * 86_400 + hour * 3600 + minute * 60
 }
 
-// `int(min(max(x, 60), 6 * 3600))`.
+// Whole seconds, held between a minute and six hours.
 #[allow(
     clippy::cast_possible_truncation,
     reason = "clamped to a minute and six hours first, as the Python's int() of it"

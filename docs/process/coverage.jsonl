@@ -239,3 +239,4 @@
 {"id": "RN-239", "source": "docs/process/reviewer-notes.md", "anchor": "Work the GM names as critical is worked first and lands first, held by a tool and not by a session's word", "status": "UNCOVERED", "returns": []}
 {"id": "RN-240", "source": "docs/process/reviewer-notes.md", "anchor": "The measure of brittleness is how many new faults a given number of changes introduces, and whether that ratio is getting worse", "status": "UNCOVERED", "returns": []}
 {"id": "RN-241", "source": "docs/process/reviewer-notes.md", "anchor": "Slots, launch bars and limits are judged by throughput, the work finished in an hour before and after, never by stalls, waits or memory alone.", "status": "UNCOVERED", "returns": []}
+{"id": "RN-242", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a step added to every builder was weighed, by whom and on what figures", "status": "UNCOVERED", "returns": []}

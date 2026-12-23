@@ -17,7 +17,6 @@ use l7r_gate_process_checks::checks::process_idents::{
     refresh_refs, refresh_since, regenerate_refs, Refreshed,
 };
 
-use super::common_dir;
 use super::must;
 use super::unfinished::lines;
 
@@ -52,8 +51,8 @@ pub fn refreshed(tree: &Path, base: &str, why: &str) -> Result<Option<String>, S
     Ok(Some(subject))
 }
 
-// `held` regenerated in a scratch tree of `tree`'s common git directory, a clean detached checkout of its HEAD, each `refs.json` that
-// differs copied into `tree` and returned for [`refreshed`]'s commit; the scratch tree removed. No checkout where none is held.
+// `held` regenerated in a standing scratch tree, a clean detached checkout of `tree`'s HEAD ([`super::scratch_tree::standing`]), each
+// `refs.json` that differs copied into `tree` and returned for [`refreshed`]'s commit. No checkout where none is held.
 //
 // Written from the working tree, another agent's draft there - in an ident's directory, or a path its files name - would enter the
 // committed `names`, and `staging`'s check would refuse the ident as stale once filed; skipping the ident would file it stale where the
@@ -62,18 +61,13 @@ fn from_head(tree: &Path, held: &[String]) -> Result<Vec<String>, String> {
     if held.is_empty() {
         return Ok(Vec::new());
     }
-    let aside = common_dir(tree)?.join(format!("l7r-refs-{}", std::process::id()));
-    let place = aside.to_string_lossy().into_owned();
-    must(tree, &["worktree", "add", "-q", "--detach", &place, "HEAD"])?;
+    let aside = super::scratch_tree::standing(tree, "HEAD")?;
     let names: Vec<&str> = held.iter().map(String::as_str).collect();
-    let done = regenerate_refs(&aside, &names).and_then(|written| {
-        for rel in &written {
-            copy_in(&aside, tree, rel)?;
-        }
-        Ok(written)
-    });
-    super::scratch_tree::gone(tree, &aside);
-    done
+    let written = regenerate_refs(aside.at(), &names)?;
+    for rel in &written {
+        copy_in(aside.at(), tree, rel)?;
+    }
+    Ok(written)
 }
 
 // `rel` copied from the scratch tree `aside` into `tree`; the error names `rel`.

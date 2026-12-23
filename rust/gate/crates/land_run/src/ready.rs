@@ -1,18 +1,14 @@
-// A READY TASK LANDS BESIDE THE MARK'S (feature 451 T101). WHY: with builders rolling (T88) the clone's one active-task mark names
-// whichever task started last, and the hold (`l7r_records::features::holding`, 405 D4) refused any landing that did not tick it - T81, T88
-// and T93, each CLEAR and closing-checked, were refused "held by T97" at 18:32:27Z on 2026-11-21 (the 451 event log's `end` line, code
-// 2), T97 started 61 s before; the session moved the mark to T88 by hand (a task-start at 18:32:49Z), landed them at 18:40:27Z and
-// started T97 again at 18:41:08Z (the clone's `task-starts.jsonl`).
+// A ready task lands beside another started one. The hold (`l7r_records::features::holding`) refuses a landing while another task
+// of the feature is started and open - this tree's own, or another tree's whose edits the delta carries - so that no half-done
+// commits of that task are pushed. With several tasks of a feature under way, the hold alone would refuse finished work.
 //
-// WHAT THE MARK STILL HOLDS: the hold stopped a landing from pushing the worked task's half-done commits. So a landing is held by the
-// mark's task unless EACH task it lands is ready beside it: started in this clone (`task-starts.jsonl`, the record the event log files
-// by, never the mark), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature> <task>`, the
-// builder-stop guard's question), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's
-// line names, made after the file last landed and before the delta's last commit of it. The feature's plan.md, tasks.md and
-// plan-review.json are judged by section instead (`scoped.rs` commits only the landing's own), and the review ledger by nobody: every
-// task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the push, where `sync-with-main.sh` and the CI merge
-// ask the same hold again; the ruling reads the delta and the tasks, never which task the mark names, so a task started while the gate
-// runs moves nothing.
+// So a landing the hold refuses goes through where each task it lands is ready: started in this clone (`task-starts.jsonl`, the
+// record the event log files by), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature>
+// <task>`), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's line names, made
+// after the file last landed and before the delta's last commit of it. The feature's plan.md, tasks.md and plan-review.json and the
+// review ledger are not asked about, since every task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the
+// push, where `scripts/sync-with-main.sh` and the CI merge ask the same hold again. The ruling reads the delta and the tasks, never
+// which other task holds, so a task started while the gate runs changes nothing.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,9 +22,9 @@ use super::{head, name_of, rel_of, Group, Land};
 use l7r_records::features::touch::{self, last_changes, LANDED_SINCE};
 
 impl Land {
-    // What holds the landing of `tasks`: the mark's open task (`holding`), unless each of them is ready beside it.
-    // In a landing of several features (461 T101) each group is asked and ruled by itself, and every group ruled ready lands in
-    // the one push ([`Land::export_ready`]).
+    // What holds the landing of `tasks`: another started task (`holding`), unless each of them is ready beside it. In a landing of
+    // several features each group is asked and ruled by itself, and every group ruled ready lands in the one push
+    // ([`Land::export_ready`]).
     pub fn hold(&self, g: &Group) -> Result<String, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
         let held = self
@@ -54,11 +50,10 @@ impl Land {
         ))
     }
 
-    // The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where the mark holds them now (a task started while the
-    // gate ran) and they are ready beside it - asked again here only where the first pass did not rule. EVERY GROUP'S RULING IS
-    // TOLD (461 T101): the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, as a landing of one
-    // feature always was, and each other group by `<its spec directory's name>:<task>`, which `l7r_records::features::holding_for`
-    // reads for that feature - so every group ruled ready lands in the one push, none left for a later landing.
+    // The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where a started task holds them now and they are ready
+    // beside it. It is asked again here only where the first pass did not rule, for a task started while the gate ran. Every
+    // group's ruling is told: the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, and each other
+    // group by `<its spec directory's name>:<task>`, which `l7r_records::features::holding_for` reads for that feature.
     pub(super) fn export_ready(&self, groups: &[Group], primary: usize) -> Result<(), String> {
         let mut named: Vec<String> = Vec::new();
         for (i, g) in groups.iter().enumerate() {
@@ -111,7 +106,7 @@ impl Land {
             }
         }
         let others = self.others_in_delta(d, tasks, &common)?;
-        // the landing's held files on the event log (468 T42)
+        // the landing's held files on the event log
         super::carry::overlap::held(&self.root, (&name, tasks), &others);
         for (file, (task, at)) in others {
             why.push(format!(
@@ -184,7 +179,7 @@ impl Land {
                 )?
                 .1,
         );
-        // the edit lines name each tree's own paths - the clone's, a worktree builder's (451 T254) - so each tree is read
+        // the edit lines name each tree's own paths - the clone's, a builder's worktree's - so each tree is read
         let starts: Vec<Value> = l7r_records::features::marks::starts_text(common)
             .lines()
             .filter_map(|l| serde_json::from_str(l).ok())
@@ -196,7 +191,7 @@ impl Land {
             .opt("L7R_EVENTS_DIR")
             .map_or_else(|| common.join("l7r-events"), PathBuf::from);
         // each judged file's diff on the delta by its full lines: an edit naming its own lines holds a file only where these carry
-        // one of them (468 T02)
+        // one of them
         let mut diff = vec!["git"];
         diff.extend(touch::diff_args(&base, &judged));
         let lines = touch::diff_lines(&self.run(&diff, &[])?.1);
@@ -209,8 +204,8 @@ impl Land {
         let wanted = |t: &str| !tasks.iter().any(|x| x == t) && open.contains(t);
         let name = name_of(d);
         let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
-        // A TASK IN FLIGHT ACROSS A MOVE KEEPS ITS CLAIMS (489 T27, plan D10): its edits logged under its old feature's slug and id
-        // read as the moved task's - each closed feature the map moved a task of this one's from, by its old ids
+        // a task moved here from another feature keeps its claims: its edits logged under its old feature's slug and id read as the
+        // moved task's, for each feature the map moved a task of this one's from, by its old ids
         let number: String = name.chars().take_while(char::is_ascii_digit).collect();
         let moves = l7r_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
@@ -230,7 +225,7 @@ impl Land {
 }
 
 // Each feature the map `moves` moved a task of feature `number` from, with the slug its event log under `events` is kept by
-// (`<from>-<slug>.jsonl`, its directory perhaps removed once closed): the old logs a moved task's edits stand in (489 T27).
+// (`<from>-<slug>.jsonl`, though its spec directory may be gone): the old logs a moved task's edits stand in.
 fn old_logs(
     events: &Path,
     moves: &[l7r_records::features::moved::Move],
@@ -261,7 +256,7 @@ fn old_logs(
 
 // The tasks `task-starts.jsonl` records started for `feature`.
 fn started_tasks(path: &Path, feature: &str) -> BTreeSet<String> {
-    // a start and its `make task-unstart` read as no start (451 T359)
+    // a start and its `make task-unstart` read as no start
     l7r_records::features::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

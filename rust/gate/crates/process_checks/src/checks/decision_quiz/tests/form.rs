@@ -1,4 +1,4 @@
-// The quiz's three forms (483 T16): the writer's questions, a reader's answers, the grader's grades.
+// The quiz's three forms: the writer's questions, a reader's answers, the grader's grades.
 
 use super::super::form::{answers, grades, questions, read};
 use super::super::Reader;

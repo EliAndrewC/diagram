@@ -1,5 +1,5 @@
-// The audit register's check (451 T259): red first on a delta that adds a guard without an entry, then each kind, the entry's form,
-// the list and the replay.
+// The audit register's check: a delta that adds a mechanism without an entry, for each kind, then the entry's form, the list and the
+// replay.
 
 use std::path::Path;
 use std::process::Command;
@@ -276,7 +276,7 @@ fn the_command_line_and_the_replay() {
     // the delta's form through the command line: committed, nothing past the base (no origin/main: the base is HEAD)
     let _ = l7r_base::untracked::scans();
     assert_eq!(cli(&owned(&["--delta", &root]), &dir).code, 0);
-    // its asks for the untracked files answered from one scan (502 T21)
+    // the delta asks for the untracked files several times, and one scan answers them all
     assert_eq!(l7r_base::untracked::scans(), 1);
 }
 
@@ -338,8 +338,8 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     assert!(said.stderr.contains("new_hooks.rs"));
 }
 
-// 461 T37: at a hand-in the delta is read from the base it names - a staged batch's guard below that base is not the work's, and
-// the work's own, uncommitted on the base, is.
+// At a hand-in the delta is read from the base it names: a staged batch's guard below that base is not the work's, and the work's own,
+// uncommitted on the base, is.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let dir = base("hand-in");
@@ -417,8 +417,8 @@ fn a_landing_refusal_added_is_refused_by_its_number() {
     assert!(super::detect::refusal_items("land/cheap.rs", "stops.push(a);", "").is_empty());
 }
 
-// 497 T92 moved the landing's files out of the one `land` crate: a base from before the move is read at the old paths, so the
-// steps and refusals it already held are not new, and one added after the move still is.
+// A base from before the landing's files moved out of the one `land` crate is read at the old paths, so the steps and refusals it already
+// held are not new, and one added after the move still is.
 #[test]
 fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the_base() {
     let dir = base("refusals-moved");
@@ -456,8 +456,7 @@ fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the
 
 #[test]
 fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
-    // RED FIRST (2026-11-26, 451 T292): the landing's refusal of an unfinished carry-over stands in `land/unfinished.rs`, before the
-    // first pass, and the check read `land/cheap.rs` alone - this delta answered 0 mechanisms, exit 0
+    // the refusal of an unfinished carry-over stands in a file of its own, before the first pass, so reading `cheap.rs` alone misses it
     let dir = base("refusals-unfinished");
     let unfinished = "rust/gate/crates/land_base/src/unfinished.rs";
     put(
@@ -480,7 +479,7 @@ fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
     assert!(!said.stderr.contains("land/cheap.rs"), "{}", said.stderr);
 }
 
-// T258's case (451 T269): `make land`'s rule as it stood, to which T258 added one recipe line calling a script no entry names.
+// A landing's rule in the Makefile, and one recipe line, `T258`, that newly calls a script no entry names.
 const LAND: &str = "LAND_RUN = \"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" land\nland: export LAND_NOTE = $(NOTE)\nland:           ## [project] land one task\n\t@$(LAND_RUN) \"$(F)\" \"$(T)\"; rc=$$?; \\\n";
 const LAND_END: &str = "\t  $(SCRATCH_TREES); exit $$rc\n";
 const T258: &str = "\t  if [ $$rc = 0 ] || [ $$rc = 3 ]; then \"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh\" push --detach || :; fi; \\\n";
@@ -608,9 +607,8 @@ fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     assert!(odd[0].contains("`kind:` is `adopted`"));
 }
 
-// A CONSTANT'S REFUSAL NAMES ITS FILE, LAST (464 T146): batch lane-42's first pass showed this refusal's last 600 characters - the
-// entry's skeleton, `covers: TRIES` and no path - so the lane placed it on no change and stopped its runner (attempts 1 and 2,
-// 2026-11-30). Its tail now says what is refused and where: the constant's line, with the file adding it.
+// The landing's first pass shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a path
+// there. So the refusal ends with the constant and the file adding it, not with the skeleton of the entry to write.
 #[test]
 fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     let dir = base("tries");
@@ -621,7 +619,7 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     );
     let said = judged(&dir);
     assert_eq!(said.code, 1);
-    // as `land/cheap.rs`'s `every_row_said` shows it: the lines joined by " | ", their last 600 characters
+    // the end of the refusal, its lines joined by " | "
     let joined = said
         .stderr
         .lines()
@@ -639,7 +637,7 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
 }
 
-// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree (464 T146).
+// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree.
 #[test]
 fn a_constants_file_is_read_from_git_greps_lines() {
     let at = super::detect::const_files(
@@ -666,7 +664,7 @@ const GATES: &str = "  local gates=(entry-gate claims-gate) gdir g failed=()\n  
 
 #[test]
 fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
-    // 451 T290: `scripts/gates/$g.sh` named no one script, so a gate added to `gates=(...)` or `gates+=(...)` landed unseen
+    // `scripts/gates/$g.sh` names no one script: the gates are the words of `gates=(...)` and `gates+=(...)`
     let dir = base("gates-array");
     put(&dir, "scripts/sync-with-main.sh", GATES);
     commit(&dir);
@@ -697,7 +695,7 @@ fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
 
 #[test]
 fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
-    // 451 T290: `"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"` is no path written `scripts/...`
+    // `"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"` is no path written `scripts/...`
     let dir = base("own-dir");
     put(&dir, "scripts/sync-with-main.sh", "true\n");
     commit(&dir);
@@ -727,7 +725,7 @@ fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
 
 #[test]
 fn a_script_a_called_script_calls_is_a_landing_script() {
-    // 451 T290: what a landing script calls in its turn, to any depth, a cycle read once
+    // what a landing script calls in its turn, to any depth, a cycle read once
     let dir = base("transitive");
     put(
         &dir,
@@ -762,8 +760,8 @@ fn a_script_a_called_script_calls_is_a_landing_script() {
     assert!(read, "{out:?}");
 }
 
-// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `docs/records/measurements/`
-// is refused until an entry of `docs/process/process-decisions.md` or `docs/process/audits/` names it - its directory, a file in it, or a loose file.
+// A measurement this delta saves under `docs/records/measurements/` is refused until an entry of `docs/process/process-decisions.md` or
+// `docs/process/audits/` names it - its directory, a file in it, or a loose file.
 #[test]
 fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it() {
     let dir = base("measured");
@@ -825,8 +823,8 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     assert!(said.stdout.contains("2 measurement(s)"), "{}", said.stdout);
 }
 
-// 474 T15's tier review (f128): a results file saved into a measurement directory the base already holds is judged too - refused
-// while no entry names that directory (as 451 T435 did to `2026-11-27/test-selection/`), passed once one does.
+// A results file saved into a measurement directory the base already holds is judged too: refused while no entry names that directory,
+// passed once one does.
 #[test]
 fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     let dir = base("measured-later");
@@ -857,8 +855,8 @@ fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     assert_eq!(judged(&dir).code, 0);
 }
 
-// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every
-// measurement it saves (451 T320).
+// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every measurement it
+// saves.
 #[test]
 fn the_replay_reads_a_measurements_entry_at_its_head() {
     let dir = base("measured-replay");
@@ -913,8 +911,8 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     );
 }
 
-// 484 T32: the decisions record is split into a head and its parts (`docs/process/process-decisions/part-N.md`), so an entry
-// written in a part names its measurement - in the tree and in the replay at a rev - as one in the head does.
+// The decisions record is a head and its parts (`docs/process/process-decisions/part-N.md`): an entry written in a part names its
+// measurement - in the tree and in the replay at a commit - as one in the head does.
 #[test]
 fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
     let dir = base("measured-part");
@@ -944,8 +942,8 @@ fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
     assert_eq!(replay.code, 0, "{replay:?}");
 }
 
-// 484 T45 (lane-331's tier review f401): a register entry split into parts (`docs/process/audits/<stem>/part-N.md`, 484 T05)
-// names its measurement in the tree as it does at a rev - the tree read the register's directory flat and missed the parts.
+// A register entry split into parts (`docs/process/audits/<stem>/part-N.md`) names its measurement in the tree as it does at a commit: a
+// flat reading of the register's directory would miss the parts.
 #[test]
 fn an_entry_in_a_part_of_a_register_entry_names_its_measurement() {
     let dir = base("measured-audit-part");

@@ -1,4 +1,4 @@
-// The research backlog (feature 451 T236): every UNRESEARCHED claim and page item, by the code file it belongs to.
+// The research backlog: every UNRESEARCHED claim and page item, by the code file it belongs to.
 
 use std::path::Path;
 

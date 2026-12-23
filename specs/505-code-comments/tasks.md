@@ -59,43 +59,15 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [kind: docs/tooling] the comments of part of rust/gate/crates/land_hand_in to the comment standard of spec 505, comments alone: row T79 of batch-files.tsv
       research: rendering
-- [ ] T80 [kind: docs/tooling] the comments of part of rust/gate/crates/land_run to the comment standard of spec 505, comments alone: row T80 of batch-files.tsv
-      research: rendering
 - [ ] T81 [kind: docs/tooling] the comments of part of rust/gate/crates/lane to the comment standard of spec 505, comments alone: row T81 of batch-files.tsv
       research: rendering
 - [ ] T82 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_batch to the comment standard of spec 505, comments alone: row T82 of batch-files.tsv
-      research: rendering
-- [ ] T83 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_batch to the comment standard of spec 505, comments alone: row T83 of batch-files.tsv
-      research: rendering
-- [ ] T84 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_batch to the comment standard of spec 505, comments alone: row T84 of batch-files.tsv
-      research: rendering
-- [ ] T85 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_dispatch to the comment standard of spec 505, comments alone: row T85 of batch-files.tsv
-      research: rendering
-- [ ] T86 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_dispatch to the comment standard of spec 505, comments alone: row T86 of batch-files.tsv
-      research: rendering
-- [ ] T87 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_dispatch to the comment standard of spec 505, comments alone: row T87 of batch-files.tsv
-      research: rendering
-- [ ] T88 [kind: docs/tooling] the comments of rust/gate/crates/lane_runner to the comment standard of spec 505, comments alone: row T88 of batch-files.tsv
       research: rendering
 - [ ] T89 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_watch to the comment standard of spec 505, comments alone: row T89 of batch-files.tsv
       research: rendering
 - [ ] T90 [kind: docs/tooling] the comments of part of rust/gate/crates/lane, part of rust/gate/crates/lane_dispatch, part of rust/gate/crates/lane_watch to the comment standard of spec 505, comments alone: row T90 of batch-files.tsv
       research: rendering
-- [ ] T91 [kind: docs/tooling] the comments of part of rust/gate/crates/land_run, rust/gate/crates/land_base to the comment standard of spec 505, comments alone: row T91 of batch-files.tsv
-      research: rendering
-- [ ] T92 [kind: docs/tooling] the comments of part of rust/gate/crates/land_hand_in, part of rust/gate/crates/lane_batch, part of rust/gate/crates/land_carry to the comment standard of spec 505, comments alone: row T92 of batch-files.tsv
-      research: rendering
-- [ ] T93 [kind: docs/tooling] the comments of part of rust/gate/crates/bundle to the comment standard of spec 505, comments alone: row T93 of batch-files.tsv
-      research: rendering
-- [ ] T94 [kind: docs/tooling] the comments of part of rust/gate/crates/checks to the comment standard of spec 505, comments alone: row T94 of batch-files.tsv
-      research: rendering
 - [ ] T95 [kind: docs/tooling] the comments of part of rust/gate/crates/checks to the comment standard of spec 505, comments alone: row T95 of batch-files.tsv
-      research: rendering
-- [ ] T96 [kind: docs/tooling] the comments of part of rust/gate/crates/claims to the comment standard of spec 505, comments alone: row T96 of batch-files.tsv
-      research: rendering
-- [ ] T97 [kind: docs/tooling] the comments of part of rust/gate/crates/claims to the comment standard of spec 505, comments alone: row T97 of batch-files.tsv
-      research: rendering
-- [ ] T98 [kind: docs/tooling] the comments of part of rust/gate/crates/claims to the comment standard of spec 505, comments alone: row T98 of batch-files.tsv
       research: rendering
 - [ ] T99 [kind: docs/tooling] the comments of part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T99 of batch-files.tsv
       research: rendering

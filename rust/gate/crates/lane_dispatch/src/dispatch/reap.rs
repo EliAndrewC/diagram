@@ -1,28 +1,28 @@
-// THE REAP OF A HEADLESS AGENT THAT OUTLIVES ITS WORK (feature 477 T05). Lane-224's tier review (`claude -p --agent tier-cycle`,
-// pid 949677) was alive at 2026-12-06 14:55Z, 10 h 46 min after it started and long after lane-224 landed: a Stop hook of the
-// user's own (`memwatch-hook.sh wait`, an `asyncRewake` waiter armed whenever a turn ends with background work in flight) holds a
-// `claude -p` open after its last turn, and the coordinator killed it by hand. The hook is the host's and is not edited here; the
-// runner that started the agent ends it.
+// The reap of a headless agent that outlives its work. A Stop hook on the host can hold a `claude -p` open for hours after its
+// last turn, waiting on background work; the hook is not this repository's to change, so the runner that started the agent ends
+// it.
 //
-// WHAT IS REAPED, in the runner's sweep after every step (`crate::moves`): each agent the runner started (a moved `owed` line of a
-// batch naming its pid: the tier review, the fix-up check, the fix-up builder) that still lives with its batch's marker
-// (`agent::lives`) and whose work is DONE ([`done`]) - its batch ended (landed or stopped: nothing it does is read any more, but a
-// fix-up builder's hand-in, taken after the end and parked, 468 T62, so a builder's ends once a `done` or `moot` line of the pool's
-// log answers its repair, [`answered`], 477 T11), its reply recorded (the review's `reviewed`, the check's `fixed` or `voided` of
-// its fix-up commit, `lane_wake::owed::replied`), a builder's fix-up commit arrived at the batch's ref, or, whatever its record
-// says, its run ended ([`ran_out`], 477 T12) - and quiet since for [`REAP_S`]: the later of the moment the work was done and its
-// output file's last write. Its process group, its process and every process under it are sent TERM, one `reap` move logged;
-// still alive [`KILL_S`] after, KILL, a second `reap` move; then nothing more. The task line's "its process tree is the only thing
-// left" (477 T12, f308) is read without a census of what runs under the agent - a hook's waiter cannot be told from a builder's
-// own `make` by its command line - but by its output file, which `claude -p` writes only at its run's end, its stderr (a startup
-// line within seconds of every start) kept in a file beside it (`super::stderr_of`, f310).
+// What is reaped, in the runner's sweep after every step (`crate::moves`): each agent the runner started (a moved `owed` line of
+// a batch names its pid: the tier review, the fix-up check, the fix-up builder) that still lives with its batch's marker
+// (`agent::lives`), once its work is done and it has been quiet for [`REAP_S`]. The quiet counts from the later of the moment the
+// work was done and its output file's last write. Its work is done ([`done`]) where one of these holds:
 //
-// WHY A GRACE: a builder writes its report file after its hand-in, and any agent its final message after its reply - so its work is
-// done before its process is. The task line asks for the grace; its length is [`REAP_S`]. A builder whose final message stands in
-// its transcript is ended sooner, by `super::finished` (494 T90).
+// - Its batch ended, landed or stopped, and nothing it does is read any more. A fix-up builder's hand-in is still taken after
+//   that, so a builder's work is done only once a `done` or `moot` line of the pool's log answers its repair ([`answered`]).
+// - Its reply is recorded: the review's `reviewed`, or the check's `fixed` or `voided` of its fix-up commit.
+// - It is a builder and its fix-up commit has arrived at the batch's ref.
+// - Its run ended, whatever its record says ([`ran_out`]). This is read from its output file and not from the processes under it,
+//   because a hook's waiter cannot be told from a builder's own `make` by its command line.
 //
-// A RED MERGE'S REPAIR BUILDER the tier's owe starts (`builder/tier.rs`, 477 T09) names no batch of the lane and its end is read
-// by its repair entry, not by a ref of the lane's: it is reaped by that module's own `reap`, through the same [`Sweep::end`].
+// Its process group, its process and every process under it are sent TERM, and one `reap` move is logged. Still alive [`KILL_S`]
+// after that, they are sent KILL, with a second `reap` move; then nothing more.
+//
+// There is a grace because a builder writes its report file after its hand-in, and any agent its final message after its reply,
+// so its work is done before its process is. A builder whose final message stands in its transcript is ended sooner, by
+// `super::finished`.
+//
+// The builder of a red merge's repair, which the correctness tier starts (`builder/tier.rs`), names no batch of the lane, and its
+// end is read by its repair entry. That module's own `reap` ends it, through the same [`Sweep::end`].
 
 use std::path::Path;
 
@@ -35,10 +35,10 @@ use crate::{log, moves};
 
 // The move a reap logs.
 pub const REAP: &str = "reap";
-// GUESS knob (`LANE_AGENT_REAP_S`; unresearched): the seconds an agent's work stands done, its output unwritten, before its process
-// is ended. WHY 15 minutes: long enough for a builder's report and final message after its hand-in (the hand-in is its last
-// command, the report a file write), short against lane-224's 10 h 46 min and inside the runner's hour of idling
-// (`runner::LANE_IDLE_S`), so the runner that saw the work end is still there to end the agent.
+// GUESS knob (`LANE_AGENT_REAP_S`; unresearched): the seconds an agent's work stands done, its output unwritten, before its
+// process is ended. 15 minutes is long enough for a builder's report and final message after its hand-in, which is its last
+// command, and inside the runner's hour of idling (`runner::LANE_IDLE_S`), so the runner that saw the work end is still there to
+// end the agent.
 pub const REAP_S: f64 = 15.0 * 60.0;
 // GUESS knob (unresearched): the seconds from the TERM to the KILL of an agent that ignores it - `claude -p` ends at once on TERM.
 pub const KILL_S: f64 = 60.0;
@@ -53,13 +53,13 @@ pub fn grace(env: &dyn Fn(&str) -> Option<String>) -> f64 {
         .unwrap_or(REAP_S)
 }
 
-// The moment (epoch seconds) agent line `line` of batch `b` had its work done, and why; none where it is not done. Its run ended
-// ([`ran_out`], 477 T12) counts whatever its record says.
+// The moment (epoch seconds) agent line `line` of batch `b` had its work done, and why; none where it is not done. A run that
+// ended ([`ran_out`]) counts whatever its record says.
 fn done(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
     recorded(common, b, line).or_else(|| ran_out(line).map(|t| (t, RAN_OUT)))
 }
 
-// Why an agent whose run ended with its work unrecorded is reaped (477 T12), its `reap` move's `why`.
+// Why an agent whose run ended with its work unrecorded is reaped, its `reap` move's `why`.
 pub const RAN_OUT: &str = "its run ended";
 
 // The moment the work of agent line `line` of batch `b` stands done by its record, and why: its batch ended (a fix-up builder's
@@ -73,7 +73,7 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
             .rev()
             .find(|l| l["event"] == "landed" || l["event"] == "stop");
         let end = end.and_then(at).unwrap_or(0.0);
-        // 477 T11: a fix-up builder's hand-in is still taken after its batch ends (468 T62, `crate::moot`'s `fixup_ended` parks it)
+        // a fix-up builder's hand-in is still taken after its batch ends (`crate::moot`'s `fixup_ended` parks it)
         let end = if line[FIELD].is_string() {
             end.max(answered(common, line["repair"].as_str()?)?)
         } else {
@@ -98,10 +98,10 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
     Some((at(reply).unwrap_or(0.0), "its reply is recorded"))
 }
 
-// The moment a `done` or `moot` line of the pool's log under `common` answers repair `repair` (its `repair_of`), the last one's (0
-// where it carries none); none where none does. Read for a fix-up builder of an ended batch (477 T11) and the tier's `handed_in`.
-// WHY: a builder still at work after its batch ended hands in a commit the lane parks for a carry by hand (468 T62), and its output
-// file is written only at its end, so ending it at the batch's end alone would lose that work.
+// The moment a `done` or `moot` line of the pool's log under `common` answers repair `repair` (its `repair_of`), the last one's
+// (0 where it carries none); none where none does. A builder still at work after its batch ended hands in a commit that the lane
+// parks for a carry by hand, and its output file is written only at its end, so to end it at the batch's end alone would lose
+// that work.
 pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
     let pool = crate::log::pool(common);
     let answer = pool.iter().rev().find(|d| {
@@ -115,12 +115,10 @@ pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
     )
 }
 
-// The last write of agent line `line`'s output file where it holds anything (477 T12): `claude -p` writes its stdout only at its
-// end (the file is created empty at its start, `super::start_in`), so a written output while the process lives means only its
-// process tree is left - a Stop hook's waiter holding it open. None where the file is empty or unreadable, and none where its
-// stderr was not kept apart (no `<out>.err` beside it, [`super::stderr_of`]): an agent started before 477 T12's fix-up (f310)
-// wrote its startup stderr line into that file within seconds, so its size says nothing of its end - such an agent is left to
-// its record's arms, as before T12.
+// The last write of agent line `line`'s output file where it holds anything. `claude -p` writes its stdout only at its end (the
+// file is created empty at its start, `super::start_in`), so a written output while the process lives means that only what holds
+// it open is left, such as a Stop hook's waiter. None where the file is empty or unreadable, and none where no stderr file stands
+// beside it ([`super::stderr_of`]): the output may then hold the startup lines of stderr, so its size says nothing of the end.
 pub(crate) fn ran_out(line: &Value) -> Option<f64> {
     let out = line[LOG].as_str()?;
     std::fs::metadata(super::stderr_of(Path::new(out))).ok()?;
@@ -154,8 +152,8 @@ pub fn written(path: &str) -> Option<f64> {
     Some(m.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64())
 }
 
-// THE REAP (the module's doc) of the lane under `common` at `now`, `proc` the `/proc` read and `grace` the seconds of quiet: each
-// agent due ended, a `reap` move logged for each signal sent; the move lines written.
+// The reap (see the module's comment) of the lane under `common` at `now`; `proc` is the `/proc` read and `grace` the seconds of
+// quiet. Each agent due is ended and a `reap` move logged for each signal sent. Returns the move lines written.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {
@@ -168,7 +166,7 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
         .collect();
     let mut made = Vec::new();
     for b in batches(&lane) {
-        // the newest moved line naming each pid: a later line riding the builder's (its reds) carries the same fields
+        // the newest moved line naming each pid: a later line for reds added to the builder's repair carries the same fields
         let mut seen = Vec::new();
         for line in b
             .lines
@@ -204,9 +202,9 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     made
 }
 
-// One reap sweep's reading, shared by the lane's agents ([`reap`]) and the correctness tier's repair builders (477 T09,
-// `builder/tier.rs`'s `reap`): the lane under `common`, the sweep's moment `now` (`clock` in epoch seconds), the `/proc` read,
-// the seconds of quiet and the `reap` moves already logged.
+// One reap sweep's reading, shared by the lane's agents ([`reap`]) and the correctness tier's repair builders (`reap` in
+// `builder/tier.rs`): the lane under `common`, the sweep's moment `now` (`clock` in epoch seconds), the `/proc` read, the seconds
+// of quiet and the `reap` moves already logged.
 pub(crate) struct Sweep<'a> {
     pub common: &'a Path,
     pub now: &'a str,

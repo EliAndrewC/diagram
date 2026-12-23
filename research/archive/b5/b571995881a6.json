@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T10:52:00+00:00",
+ "final_url": "https://www.thegazette.co.uk/London/issue/17218/data.pdf",
+ "first": "b5/b571995881a6/20261223T105157Z",
+ "gm_copies": [],
+ "keys": [
+  "london-gazette-1817-silver-february"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "b5/b571995881a6/20261223T105157Z",
+ "reason": "HTTP 403",
+ "revision": "",
+ "sha256": "d9924c12b6176a0d5f38388b630a01125ee32abb5372c9af65ca5cf40fa6ac55",
+ "url": "https://www.thegazette.co.uk/London/issue/17218/data.pdf"
+}

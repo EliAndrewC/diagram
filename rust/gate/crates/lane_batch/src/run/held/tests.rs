@@ -1,4 +1,4 @@
-// A held change put off, on lines held in memory (491 T08, plan D4; 461 T123): no git, no `make`. The end's lines are `sets/tests.rs`'s.
+// A held change put off, on lines held in memory: no repository, no `make`. The batch's end is tested in `sets/tests.rs`.
 
 use super::super::bare::{bare, hand_ins, ID};
 use super::super::fixup::tests::strings;
@@ -18,7 +18,7 @@ fn a_held_change_is_put_off_until_main_moves_or_its_recheck_is_due() {
     assert!(at("m2", 1000.0).is_empty());
 }
 
-// The last hold of a change alone counts; a landed line with no hold, or one with no main, none.
+// Only the last hold of a change counts. A landed line with no hold counts for nothing, nor does a hold that names no main.
 #[test]
 fn a_change_held_again_is_put_off_by_its_last_hold_alone() {
     let lane = [
@@ -33,7 +33,7 @@ fn a_change_held_again_is_put_off_by_its_last_hold_alone() {
     assert!(put_off(&b.lane(), &lane).is_empty());
 }
 
-// 462 T636: a hold a filing ends names the filing, not a task's landing; one whose rows name no command says none.
+// A hold that a filing ends names the filing, not a task's landing, and one whose rows name no command says none.
 #[test]
 fn a_hold_a_filing_ends_is_said_as_such_and_one_naming_no_command_names_none() {
     let b = bare("lane-held-say");

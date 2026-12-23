@@ -1,10 +1,7 @@
-// The record on disk, read for a reader (`record/store.py`, features 258, 303; ported by feature 449 T144). The QUESTIONS are one stem each
-// in `questions/`, a question page shown with its cross-link and its *Not to be confused with:* list written in (`page_html`) and with its
-// own notes (`page_notes`); the REGISTRY is a page of fragments - `sources/`, its front matter, its groups and their entries - assembled
-// as feature 258 assembled every page. Nothing here guesses: a file it does not recognize is a refusal, never skipped.
-//
-// The Python's `MEMO` (feature 383: a per-file memo the push's record check handed in) is not ported: its one caller, `memo_check.py`,
-// went with S5 (feature 449 T148), whose record check keeps its whole pass instead (`tools::site::kept`, `ask:449-T81-slices`).
+// The record on disk, read as its reader sees it. The QUESTIONS are one stem each in `questions/`, a question page shown with its
+// cross-link and its *Not to be confused with:* list written in (`page_html`) and with its own notes (`page_notes`); the REGISTRY is one
+// page assembled from the fragments in `sources/`: its front matter, its groups and their entries, and its closing. Nothing here guesses:
+// a file it does not recognize is a refusal, never skipped.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -50,7 +47,7 @@ fn read(path: &Path) -> String {
     crate::read(path).unwrap_or_default()
 }
 
-// The names of a directory, in the order the file system lists them, as `os.listdir`.
+// The names in a directory, in the order the file system lists them; none for a directory that cannot be read.
 fn listdir(dir: &Path) -> Vec<String> {
     std::fs::read_dir(dir)
         .map(|d| {
@@ -168,14 +165,14 @@ fn id_of(name: &str) -> String {
     rest.strip_suffix(".html").unwrap_or(rest).to_owned()
 }
 
-// A page file's name less its `.html`, as `file[: -len(".html")]`.
+// A page file's name less its last five characters, the `.html`.
 fn base(file: &str) -> String {
     let n = file.chars().count().saturating_sub(5);
     file.chars().take(n).collect()
 }
 
-// key to body of one page's notes, as its reader sees them: originals put back, a note of several passages as a list, an absence note's
-// words (feature 292). A page with no notes file has none.
+// One page's notes, each key with its body, as their reader sees them: the originals put back, a note of several passages shown as a list,
+// and an absence note opened with the words that say what it is. A page with no notes file has none.
 //
 // # Errors
 // A placeholder with no original, or no originals file for one; a malformed or repeated note key.
@@ -205,7 +202,6 @@ pub fn page_notes(file: &str, record_dir: &Path) -> Result<Notes> {
             format!("{}{}{}", &m[1], absence::render(&m[2]), &m[3])
         })
         .into_owned();
-    // `merge` of one file is that file's notes: `notes_of` has already refused a key defined twice in it
     notes_of(&text, &place).map_err(|e| refused(e.message))
 }
 

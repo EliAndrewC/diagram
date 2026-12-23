@@ -1,6 +1,6 @@
-// A finished task's line of the usage log (494 T86, `measure_time`'s `usage_log.rs`): the weekly percentage, its account and the task's
-// own turns and tokens, written once its hand-in ended 0 - a commit handed in, a fix-up, a repair, a task found already built. Work
-// only brought onto `staging` (`ONTO_STAGING=1`) finishes nothing. It is written past the reply, so it can refuse no hand-in.
+// Writes a finished task's line of the usage log (`measure_time`'s `usage_log.rs`): the weekly percentage, its account and the task's
+// own turns and tokens, once its hand-in ended 0 - a commit handed in, a fix-up, a repair, a task found already built. Work only
+// brought onto `staging` (`ONTO_STAGING=1`) finishes nothing. The line is written after the reply is made, so it can refuse no hand-in.
 
 use std::path::Path;
 

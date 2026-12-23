@@ -1,4 +1,4 @@
-// The hand-in (497 T92): see `Cargo.toml`.
+// The hand-in, `make builder-done`'s, which stands on the landing: it asks the landing's first pass.
 
 pub mod closing_report;
 pub mod hand_in;

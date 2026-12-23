@@ -1,6 +1,5 @@
-// Footnotes in the record's site (`record/site_notes.py`, feature 301; ported by feature 449 T144). A small page counts its notes from one
-// and lists only those it cites (the GM, 2026-10-01); the single page keeps one count for everything, a note's key qualified by its page.
-// A note cited by a later question of the same page is looked up in its page's merged notes, never its own notes file alone (R4).
+// Footnotes in the record's site. A small page counts its notes from one and lists only those it cites. The single page keeps one count
+// for everything, and there a note is known by its page as well as its key, since two pages may use the same key.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -100,7 +99,7 @@ impl Numbering {
         let mut fault = None;
         let out = REFERENCE
             .replace_all(question, |m: &Captures| {
-                // the Python raised at the first such reference, so nothing after it is placed
+                // the first reference no note defines fails the page, so nothing after it is placed
                 if fault.is_some() {
                     return String::new();
                 }

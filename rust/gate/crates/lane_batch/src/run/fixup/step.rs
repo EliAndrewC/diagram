@@ -1,13 +1,14 @@
-// THE FIX-UP'S ASK BEHIND THE SEAM (feature 491 T06; plan D1, D6, `plan/m1-runner-run.md`'s "The order inside it"): what a red
-// attempt owes the batch's ONE fix-up ([`super`]'s doc), as [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider [`next`],
-// the actor [`Owing::act`]. The order is the one [`super::owed`] had inline, unchanged:
+// What a red attempt owes the batch's one fix-up ([`super`]'s doc), as [`crate::run::seam`]'s loop: the reader's [`Desc`], the
+// decider [`next`] and the actor [`Owing::act`]. The order:
 //
-// 1. a fix-up owed while the gate ran (468 T18) answers the attempt whatever else it shows: its line written again, its head start
-//    made and its builder briefed, or neither where the runner's builder started at the early red (468 T227);
-// 2. an owed guard message no ejection answers, the one fix-up spent, stops the runner (464 T142);
-// 3. a halving, a spent fix-up, a red with nothing one pass fixes or placed on no change goes on by the rules before it;
-// 4. a red of another kind beside it goes on with the verdict narrowed to what no fix-up answers (461 T165);
-// 5. else the fix-up is asked, its lint head start made, and its builder owed unless that head start was taken whole (468 T93).
+// 1. A fix-up owed while the gate ran answers the attempt whatever else it shows. Its line is written again. Its head start is then
+// made, and its builder briefed where the runner still held the brief, or told of the head start where the session was woken for it
+// before. Neither is done where the runner's builder started at the early red.
+// 2. An owed guard message that no ejection answers, with the one fix-up spent, stops the runner outside a halving.
+// 3. A halving, a spent fix-up, or a red with nothing one pass fixes goes on as if there were no fix-up. So does one placed on no
+// change, unless a red review, an owed guard message or a first-pass row that a fix-up fixes is part of it.
+// 4. A red of another kind beside it goes on with the verdict narrowed to what no fix-up answers.
+// 5. Else the fix-up is asked, its lint head start made, and its builder owed unless that head start was taken whole.
 
 use std::path::Path;
 
@@ -21,8 +22,8 @@ use crate::log;
 use crate::run::seam::{drive, Action};
 use crate::run::{stopped, HandIn, Lane, Redden};
 
-// THE DESCRIPTION the reader reads before the step: whether the fix-up was owed while the gate ran, the halving under way, the one
-// fix-up spent, and the red as the attempt left it (`review`: a red tier review rides it).
+// What the reader reads before the step: whether the fix-up was owed while the gate ran, whether a halving is under way, whether
+// the one fix-up is spent, and the red as the attempt left it (`review`: a red tier review rides it).
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -40,8 +41,7 @@ pub struct Desc {
 }
 
 impl Desc {
-    // THE READER: the red attempt `out` as it stands, `early` whether a fix-up was owed while its gate ran, a halving under way and
-    // the one fix-up spent.
+    // Reads the red attempt `out` as it stands; `early` is whether a fix-up was owed while its gate ran.
     fn read(out: &Redden, early: bool, (halving, spent): (bool, bool)) -> Self {
         Self {
             early,
@@ -56,8 +56,8 @@ impl Desc {
     }
 }
 
-// A fix-up owed while the gate ran: its repair, whether the runner holds its builder's brief (468 T93), and whether the runner's
-// builder started at the early red (468 T227).
+// A fix-up owed while the gate ran: its repair, whether the runner still holds its builder's brief, and whether the runner's
+// builder started at the early red.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Early {
     pub repair: String,
@@ -88,7 +88,7 @@ impl For {
         }
     }
 
-    // Whether a head start may be taken whole: no builder can be at work yet (468 T93).
+    // Whether a head start may be taken whole: no builder can be at work yet.
     fn free(&self) -> bool {
         match self {
             Self::Early(e) => e.free,
@@ -135,7 +135,7 @@ pub enum Fin {
     Stop(Vec<String>),
 }
 
-// THE DECIDER: the next call after `outs`, or the step's end (the module's doc, 1 to 5).
+// The next call after `outs`, or the step's end (the module's doc, 1 to 5).
 #[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
@@ -147,7 +147,7 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Asked(None) => Action::End(Fin::On(d.verdict.clone())),
         Outcome::Asked(Some(a)) => Action::Do(Do::Head(For::Asked(a.clone()))),
         Outcome::Head(of, Head::Words(words)) => said(of, words),
-        // taken whole as the fix-up's commit, no builder owed (468 T93)
+        // taken whole as the fix-up's commit, or held to be taken so, no builder owed; or all is said
         Outcome::Head(..) | Outcome::Said => Action::End(Fin::Wait),
     }
 }
@@ -174,10 +174,9 @@ fn first(d: &Desc) -> Action<Do, Fin> {
     if d.spent && !d.halving && !messages.is_empty() {
         return Action::End(Fin::Stop(messages));
     }
-    // a red review's units ride the red (464 T20): the fix-up answers them and every one-pass red, placed or not, since a
-    // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29);
-    // and so does an owed guard message (464 T142): one the base holds is red in every prefix, so a bisection ejects a change of
-    // the set for it - lane-42's nine no-branch-hooks wordings, none of its seven changes' (2026-11-30)
+    // A red review's units ride the red: the fix-up answers them and every one-pass red, placed or not. An unplaced red would
+    // otherwise go to a bisection, which pushes its green prefixes with the review's findings still open. An owed guard message
+    // rides too: one that the base holds is red in every prefix, so a bisection would eject a change of the set for it.
     let unplaced = d.verdict == Verdict::Unplaced && !d.review && riding(&d.one_pass).is_empty();
     if d.halving || d.spent || d.one_pass.is_empty() || unplaced {
         return Action::End(Fin::On(d.verdict.clone()));
@@ -191,14 +190,14 @@ fn first(d: &Desc) -> Action<Do, Fin> {
             let holds = |(_, units): &&(usize, Vec<String>)| units.iter().any(other);
             Verdict::Placed(placed.iter().filter(holds).cloned().collect())
         }
-        // on several changes or none: the reds no fix-up answers read alone (461 T165 (a), (c)) - placed on one change each,
-        // ejected directly; else their candidates or every change halved, a change red only in its one-pass reds held
+        // on several changes or none: the reds that no fix-up answers are read alone. Placed on one change each, those are ejected
+        // directly; else their candidates or every change are halved, and a run red only in one-pass reds is held
         _ => d.stray.clone(),
     }))
 }
 
-// The units of `one_pass` the fix-up answers wherever the record places them, read by their unit's form: the owed guard messages
-// (464 T142, `Red::rides`) and the first-pass rows a fix-up fixes (462 T627, only those of the rows are one-pass).
+// The units of `one_pass` that the fix-up answers wherever the record places them, read by their unit's form: the owed guard
+// messages (`Red::rides`) and the first-pass rows a fix-up fixes, which are the only rows that are one-pass.
 #[must_use]
 pub fn riding(one_pass: &[String]) -> Vec<&String> {
     let rides =
@@ -206,7 +205,7 @@ pub fn riding(one_pass: &[String]) -> Vec<&String> {
     one_pass.iter().filter(rides).collect()
 }
 
-// The owed guard messages of `one_pass` that `verdict` places on no one change: none the run's ejection answers.
+// The owed guard messages of `one_pass` that `verdict` places on no single change, so that no ejection of this run answers them.
 fn unplaced_messages(one_pass: &[String], verdict: &Verdict) -> Vec<String> {
     let on_one = |u: &String| match verdict {
         Verdict::Placed(placed) => placed.iter().any(|(_, units)| units.contains(u)),
@@ -253,9 +252,9 @@ fn asked_words(id: &str, out: &Redden, changes: usize, a: &Asked, head: &str) ->
     )
 }
 
-// The `owed` line of an early fix-up (its `fixup` line `line`, repair `r`, brief `brief`) the runner briefs at its gate's end: the
-// one line a session may read where the runner's brief or start fails (f168), the early line's brief and fold words, deferred and so
-// never read, said again with the head start's `words`.
+// The `owed` line of an early fix-up (its `fixup` line `line`, repair `r`, brief `brief`) that the runner briefs at its gate's end.
+// It is the one line a session may read where the runner's brief or start fails: the early line was deferred and so never read, so
+// its brief and fold words are said again here, with the head start's `words`.
 fn early_words(
     id: &str,
     out: &Redden,
@@ -271,10 +270,10 @@ fn early_words(
     )
 }
 
-// The runner's line where batch `id`'s red `out` holds owed guard `messages` no ejection answers and its one fix-up is spent (464
-// T142): nothing ejected - a bisection would eject a change for the base's wording - and the review named whole, run where its
-// renderings are: the lane's `tree`. Its verdicts reach the candidate only through `origin/main` (the lane's tree is brought there
-// at every attempt), so the line says so.
+// The runner's line where batch `id`'s red `out` holds owed guard `messages` that no ejection answers and its one fix-up is spent.
+// Nothing is ejected, since a bisection would eject a change for the base's wording. The review is named whole, to be run where its
+// renderings are: the lane's `tree`. Its verdicts reach the candidate only through `origin/main`, to which the lane's tree is
+// brought at every attempt, so the line says that too.
 fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -> String {
     format!(
         "lane: batch {id} red at attempt {} in guard message(s) owed a review that no change of the set carries ({}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} run make guard-messages BUNDLE=1, dispatch ONE message-check on its bundle, record each verdict (make guard-messages KEY=<key> VERDICT=PASS|FAIL BY=\"<the agent's id>\"), land that record on main, then make lane-start: {}",
@@ -285,10 +284,10 @@ fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -
     )
 }
 
-// THE FIX-UP ASKED ([`super`]'s doc): true where the red attempt `out` of `todo` in `tree` is red only in what one pass fixes, each
-// red naming a change - the batch as carried kept at its ref, the one entry filed, the `fixup` line and the one `owed` line written,
-// the fix told to end the run with the batch open (`halving`: a halving under way; 464 T02 asks it of a snapshot batch too) - or
-// where the fix-up owed while its gate ran answers it. False where the red goes on by today's rules, `out`'s verdict the decider's.
+// Asks for the fix-up where the red attempt `out` of `todo` in `tree` calls for one ([`super`]'s doc). True where it was asked, the
+// run then ending with the batch open for it (`fix` spent and waiting), or where the fix-up owed while the attempt's gate ran
+// answers it. False where the red goes on as if there were no fix-up, `out`'s verdict then the decider's. `halving` is whether a
+// halving is under way.
 //
 // # Errors
 //
@@ -338,7 +337,7 @@ struct Owing<'a> {
 }
 
 impl Owing<'_> {
-    // THE ACTOR: one call, its outcome; no `if` over the repository's state.
+    // Makes one call and returns its outcome. The choices are the decider's, so that the order can be tested without git or `make`.
     fn act(&self, a: Do) -> Result<Outcome, String> {
         let (l, id, out) = (self.l, self.id, self.out);
         match a {
@@ -346,10 +345,10 @@ impl Owing<'_> {
                 l.append(KIND, &again(&self.line, &out.units))?;
                 // an early line names its repair (`early_at` takes no other)
                 let r = self.line["repair"].as_str().unwrap_or_default().to_owned();
-                // no builder can be at work only where the runner holds its brief: the early `owed` line woke no session (468 T93)
+                // no builder can be at work only where the runner holds its brief, since the early `owed` line then woke no session
                 let free = builder::deferred(l.common, (id, &r));
-                // 468 T227: the runner's builder started at the early red, its head start made then in a tree of its own - none
-                // again here, where its cherry-pick would meet the builder's own fixes
+                // where the runner's builder started at the early red, its head start was made then in a tree of its own; a second
+                // one's cherry-pick would meet the builder's own fixes
                 let started = !free && builder::started(&log::read(l.common), id, &r).is_some();
                 return Ok(Outcome::Again(Early {
                     repair: r,
@@ -377,7 +376,7 @@ impl Owing<'_> {
                 )?;
                 return Ok(Outcome::Head(of, made));
             }
-            // 468 T87: the runner's builder, its brief held to the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), started now
+            // the runner's builder, its brief held to the gate's end (`dispatch::builder`), starts now
             Do::Brief(e, words) => {
                 let brief = brief_of(l, &e.repair);
                 let said = early_words(id, out, (&self.line, &e.repair, &brief), &words);
@@ -390,7 +389,7 @@ impl Owing<'_> {
                 );
                 l.append("owed", &json!({"batch": id, "line": said}))?;
             }
-            // 468 T87: started by the runner where the knob says so, its lint head start made above
+            // started by the runner where the setting says so, its lint head start made above
             Do::Owe(a, words) => {
                 let said = asked_words(id, out, self.todo.len(), &a, &words);
                 let brief = brief_of(l, &a.repair);

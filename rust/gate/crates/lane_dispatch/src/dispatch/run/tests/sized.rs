@@ -1,4 +1,4 @@
-// 499 T17: a listed task the ranking sets aside for its size is said once a list, waking no one, and the next task is the runner's pick.
+// A listed task the ranking sets aside for its size is said once a list, waking no one, and the next task is the runner's pick.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;

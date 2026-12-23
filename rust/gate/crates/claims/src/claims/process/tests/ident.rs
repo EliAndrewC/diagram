@@ -1,6 +1,6 @@
-// An ident's owed citations bundled by the ident (485 T28): `claims bundle --kind process --ident <IDENT>` takes every claim citing
-// it that owes process-drift, a triage-only one left to the triage; and a Makefile citation's unit named by its rule's target
-// alone, so no key carries a recipe's help text (its commas broke `UNITS=`).
+// An ident's owed citations bundled by the ident: `claims bundle --kind process --ident <IDENT>` takes every claim citing it that owes
+// process-drift, a triage-only one left to the triage. And a Makefile citation's unit is named by its rule's target alone, so that no
+// key carries a recipe's help text, whose commas would break `UNITS=`.
 
 use std::path::Path;
 
@@ -111,7 +111,7 @@ fn a_makefile_citation_is_keyed_by_its_target_alone() {
         &format!("# {P} SLOW_RULE\nlint:: ## twice, once\n\t@true\n"),
     );
     assert_eq!(inc[0].key, "scripts/rules.mk::lint#SLOW_RULE");
-    // a script's run is named by its first line as before
+    // a script's run is named by its first line that is no comment, a colon in it or not
     let sh =
         super::super::found::of_file(&root, "scripts/a.sh", &format!("# {P} SLOW_RULE\nx: y\n"));
     assert_eq!(sh[0].key, "scripts/a.sh::x: y#SLOW_RULE");

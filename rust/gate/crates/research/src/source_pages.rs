@@ -1,9 +1,10 @@
-// Save the full visible text of named pages, for `source-reader` to grep (`scripts/record/source_pages.py`, feature 255 FR-006; ported
-// by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`). Each URL is fetched through the host's page cache
+// Save the full visible text of named pages, for the `source-reader` agent to grep. Each URL is fetched through the host's page cache
 // ([`crate::pages::CachedPages`]) and its visible text written to `<out>/<nn>-<host>.txt`, wrapped at sentence ends, a long page in
-// parts; `MANIFEST.txt` lists every pointer as `pointer | file | state`. With the ledger, each URL's earlier reads and attempts are
-// printed before it is fetched, a `pending` ledger line appended for each page saved, and an attempt for each pointer asked for.
-// `l7r-gate record source-pages` is the command (the `bundle` crate), and the check bundle's residue save calls [`save`] in process.
+// parts; `MANIFEST.txt` lists every pointer as `pointer | file | state`, and a URL an earlier save into `<out>` holds is passed over.
+// With a ledger, what is printed tells each other URL's earlier reads, and a `pending` ledger line is appended for each page saved. Where
+// the ledger also says what is sought, the earlier attempts are told too, and an attempt is logged for each of those URLs, but for one of
+// a blocked domain, which is never fetched. `l7r-gate record source-pages` is the command, in the `bundle` crate; that crate also calls
+// [`save`] for a check bundle, from the page cache alone.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -18,15 +19,15 @@ use crate::pages::{parts, wrapped, CachedPages, PART};
 use crate::verbatim::fetch::urlsplit;
 use crate::{re, Error, Result};
 
-// A page longer than this, saved for a check that names its quotes, is saved as an EXCERPT (D19).
+// A page longer than this, saved for a check that names its quotes, is saved as an EXCERPT.
 pub const LIMIT: usize = 30_000;
 // An excerpt keeps the page's front.
 pub const HEAD: usize = 6_000;
 // And this much either side of each passage the record quotes from it.
 pub const WINDOW: usize = 1_500;
-// The outcomes that close a question for a page (feature 312 FR-005).
+// The outcomes that close a question for a page.
 pub const CLOSED: [&str; 2] = ["not-found", "not-applicable"];
-// The refusal's compliant command (feature 312 FR-017).
+// What a read that does not say what it is for is told, with the command that says it.
 pub const NEEDS_SOUGHT: &str = "source-pages: say what this read is for - every consult is recorded on the attempts log (feature 312 FR-017):\n    make source-pages OUT=<dir> URL=<u> QUESTION=<NNNN, or none> SOUGHT=\"<what you are looking for on the page>\"";
 
 static BLOB: LazyLock<Regex> =
@@ -38,7 +39,7 @@ fn fault(f: l7r_base::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
-// A number as Python's `f"{n:,}"` writes it.
+// A number with a comma between its thousands.
 #[must_use]
 pub fn thousands(n: usize) -> String {
     let digits = n.to_string();
@@ -53,10 +54,10 @@ pub fn thousands(n: usize) -> String {
 }
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.judged_page_needs_reason
-// `judged_before`: the attempts that already closed `question` for `url`.
+// The attempts that already closed `question` for `url`.
 //
 // # Errors
-// A log Python could not read.
+// A log that cannot be read.
 pub fn judged_before(root: &Path, url: &str, question: &str) -> Result<Vec<Value>> {
     let n = Value::String(consulted::norm(url));
     let mut out = Vec::new();
@@ -74,14 +75,14 @@ pub fn judged_before(root: &Path, url: &str, question: &str) -> Result<Vec<Value
     Ok(out)
 }
 
-// `reason_ok`: two words and eight characters, the project's bar for an escape's reason.
+// Has the reason two words and eight characters, the project's bar for an escape's reason?
 #[must_use]
 pub fn reason_ok(reason: &str) -> bool {
     use l7r_base::py_text::{split, strip};
     strip(reason).chars().count() >= 8 && split(reason).len() >= 2
 }
 
-// `file_for`: `<nn>-<host>.txt`.
+// The name of a page's file, `<nn>-<host>.txt`, the host read as `page` where the URL has none.
 #[must_use]
 pub fn file_for(index: usize, url: &str) -> String {
     let host = urlsplit(url)
@@ -97,7 +98,7 @@ pub fn file_for(index: usize, url: &str) -> String {
     )
 }
 
-// `excerpt`: a long page cut to its front and a window around each quoted passage found in it; a short page whole.
+// A long page cut to its front and a window around each quoted passage found in it; a short page whole.
 #[must_use]
 pub fn excerpt(text: &str, quotes: &[String]) -> String {
     let words = |t: &str| l7r_base::py_text::collapse(t);
@@ -112,7 +113,8 @@ pub fn excerpt(text: &str, quotes: &[String]) -> String {
     for q in quotes {
         let w: Vec<char> = words(q).chars().collect();
         let mid = w.len() / 2;
-        // `words[mid - 15 : mid + 15]`, a negative start counted from the end as Python's slice counts it
+        // the 30 characters about the quote's middle; a quote too short to have them gives a run under the 12 a probe needs, which is
+        // passed over
         let low = if mid >= 15 {
             mid - 15
         } else {
@@ -173,7 +175,7 @@ pub fn excerpt(text: &str, quotes: &[String]) -> String {
     )
 }
 
-// `fetch_url`: a github.com blob page fetched as its raw file.
+// The address a URL is fetched at: for a github.com blob page, that of its raw file.
 #[must_use]
 pub fn fetch_url(url: &str) -> String {
     BLOB.captures(url).ok().flatten().map_or_else(
@@ -196,7 +198,7 @@ pub struct Row {
     pub why: String,
 }
 
-// `saved_rows`: the rows an earlier save into `out` listed.
+// The rows an earlier save into `out` listed.
 //
 // # Errors
 // A manifest that is not UTF-8.
@@ -230,7 +232,7 @@ pub fn saved_rows(out: &Path) -> Result<Vec<Row>> {
         .collect())
 }
 
-// `next_number`: one past the highest number a page file in `out` already carries.
+// One past the highest number a page file in `out` already carries.
 //
 // # Errors
 // A directory that cannot be listed.
@@ -253,7 +255,8 @@ pub fn next_number(out: &Path) -> Result<usize> {
     Ok(top + 1)
 }
 
-// The ledger of a save (feature 288 FR-003, feature 312 FR-017).
+// Where a save records what it read: the ledger's home and what its lines say of the reader and the questions, then the tree whose
+// attempts log it writes and what was sought, "" for a save that logs no attempt.
 pub struct Ledger {
     pub home: PathBuf,
     pub ctx: Map<String, Value>,
@@ -267,7 +270,7 @@ fn write(path: &Path, text: &str) -> Result<()> {
 }
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
-// What the ledger and the attempts log already hold of `url`, printed before it is read.
+// What the ledger and the attempts log already hold of `url`, added to what is to be printed.
 fn earlier_reads(l: &Ledger, url: &str, said: &mut String) -> Result<()> {
     let seen = consulted::earlier(&l.home, url).map_err(fault)?;
     let _ = writeln!(
@@ -293,7 +296,7 @@ fn earlier_reads(l: &Ledger, url: &str, said: &mut String) -> Result<()> {
     Ok(())
 }
 
-// `save`: each pointer's page saved into `out`; what it printed, and the manifest's rows.
+// Each pointer's page saved into `out`. Returns the manifest's rows, and adds to `said` what is to be printed.
 //
 // # Errors
 // What a write, the ledger, the attempts log or the cache refused.
@@ -375,7 +378,7 @@ pub fn save(
                 );
             }
             if let Some(day) = got.archived.as_ref().filter(|d| !d.is_empty()) {
-                // the link answered with no page (a bot check, 449 T345): what is saved is the archive's capture, said so
+                // the link gave no page (a bot check, say): what is saved is the archive's capture, and the row says so
                 let _ = write!(row.why, ", from the archive's capture of {day}");
             }
             if let Some(l) = ledger {

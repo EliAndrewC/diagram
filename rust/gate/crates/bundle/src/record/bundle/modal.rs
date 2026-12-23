@@ -1,4 +1,6 @@
-// A modal check's BUNDLE and its PREPASS (from `modal_bundle.py`, feature 319, plan D5): what `modal-form`, `modal-research` or `modal-depiction` reads, copied OUT of the repository; refused while a check before it in the order (form, research, depiction) is owed (feature 375 amendment 3) or a unit owed only a triage is untriaged (feature 375 FR-001).
+// A modal check's BUNDLE and its PREPASS: what `modal-form`, `modal-research` or `modal-depiction` reads, copied OUT of the repository.
+// It is refused while a check before it in the order (form, research, depiction) is owed, because each one's edits would owe the others
+// again, and while a unit owed only a triage is untriaged.
 //
 // `l7r-gate record modal-bundle KIND [--for modal-form|modal-research|modal-depiction] [--out DIR] [--root DIR] [--prepass] [--reason WHY]`.
 
@@ -35,7 +37,7 @@ const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const STANDARD: &str = "docs/guidance/maps/modals.md";
 const PARTICULAR: &str = "docs/guidance/maps/modals-particular.md";
-// Record talk and the old feature-level label, barred from the About tab (`docs/guidance/maps/modals.md` M11, M16).
+// Record talk and labels of certainty, barred from the About tab (`docs/guidance/maps/modals.md` M11, M13, M16).
 const BARRED: [&str; 10] = [
     r"\bthis project\b",
     r"\bthe record\b",
@@ -66,7 +68,7 @@ static SENTENCE: LazyLock<Regex> = LazyLock::new(|| pyre(r"[.!?](\s|$)"));
 static BARRED_RE: LazyLock<Vec<Regex>> =
     LazyLock::new(|| BARRED.iter().map(|p| pyre(&format!("(?i){p}"))).collect());
 
-// The About tab's word band, per form (`docs/guidance/maps/modals.md` M3, `docs/guidance/maps/modals-particular.md` P3; raised by the GM, 2026-10-09).
+// The About tab's word band, per form (`docs/guidance/maps/modals.md` M3, `docs/guidance/maps/modals-particular.md` P3).
 fn band(form: &str) -> (usize, usize) {
     if form == "particular" {
         (80, 400)
@@ -83,7 +85,6 @@ fn guide(form: &str) -> &'static str {
     }
 }
 
-// `m.tags.get(name, default)`.
 fn tag_or<'a>(m: &'a Modal, name: &str, default: &'a str) -> &'a str {
     m.tags
         .iter()
@@ -176,7 +177,7 @@ fn terms_of(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
 // One candidate: (score, file, heading, tags, term hits, first words).
 pub type Candidate = (usize, String, String, Vec<String>, usize, String);
 
-// Every candidate, best first - the UNION rule, never cut (plan D5).
+// Every candidate, best first: each page that shares a subject tag with an Entry page OR names the kind, none cut from the list.
 fn candidates(root: &Path, m: &Modal) -> Result<Vec<Candidate>, Fail> {
     let entry: Vec<String> = m.entry_files();
     let mut tags: HashSet<String> = HashSet::new();
@@ -227,7 +228,7 @@ fn candidates(root: &Path, m: &Modal) -> Result<Vec<Candidate>, Fail> {
     Ok(out)
 }
 
-// A knob condition opening a modal item shown as "(only where <knob> is <value>)" (FR-015, plan D14).
+// A knob condition opening a modal item shown as "(only where <knob> is <value>)".
 fn conditions_shown(text: &str) -> String {
     COND.replace_all(text, |c: &Captures<'_>| {
         let parts: Vec<String> = ONE
@@ -261,7 +262,7 @@ fn paragraphs(text: &str) -> Vec<&str> {
         .collect()
 }
 
-// The Guesses tab as the reader meets it: a reference to a tagged item filled from its tag (feature 451 T187), as the page writes it.
+// The Guesses tab as the reader meets it: a reference to a tagged item filled from its tag, as the page writes it.
 fn guesses(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     let raw: Vec<String> = py_lines(m.tag("Guesses"))
         .into_iter()
@@ -378,13 +379,14 @@ pub fn prepass(root: &Path, m: &Modal) -> String {
     out.join("\n") + "\n"
 }
 
-// The wording `modal-research` rounds fixed on the pop-up `uid` that still stands in `text` (343's border-court ruling): `record apply-edits` (`apply_edits.rs`) refuses a modal-form EDIT that drops one.
+// The wording `modal-research` rounds fixed on the pop-up `uid` that still stands in `text`: `record apply-edits`
+// (`rust/gate/crates/record/src/record/apply_edits.rs`) refuses a modal-form EDIT that drops one.
 #[must_use]
 pub fn research_held(root: &Path, uid: &str, text: &str) -> Vec<String> {
     research_held_in(root, uid, text, &MACHINE)
 }
 
-// [`research_held`], the transcripts `at`.
+// [`research_held`], its transcripts looked up in `at`.
 fn research_held_in(root: &Path, uid: &str, text: &str, at: &Transcripts) -> Vec<String> {
     let state = load_all(
         &state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")),
@@ -421,8 +423,7 @@ fn research_held_in(root: &Path, uid: &str, text: &str, at: &Transcripts) -> Vec
     out
 }
 
-// Why `for_` must wait on `m`: a check BEFORE it in the order has a unit owed and unanswered in the answer records `s` (feature
-// 375 amendment 3, FR-019a).
+// Why `for_` must wait on `m`: a check BEFORE it in the order has a unit owed and unanswered in the answer records `s`.
 fn order_hold(s: &Path, m: &Modal, for_: &str, rows: &[Unit]) -> String {
     let at = ORDER.iter().position(|a| *a == for_).unwrap_or(0);
     for agent in &ORDER[..at] {
@@ -442,12 +443,12 @@ fn order_hold(s: &Path, m: &Modal, for_: &str, rows: &[Unit]) -> String {
     String::new()
 }
 
-// The MANIFEST's owed section: `owed-checks:`, a `unit:` line each, the pages kept as blobs (feature 375 plan D1), what owed each.
+// The MANIFEST's owed section: `owed-checks:`, a `unit:` line each, the pages kept as blobs, what owed each.
 fn owed_lines(root: &Path, m: &Modal, for_: &str, owed: &[Unit]) -> Result<String, Fail> {
     let (fp_form, fp_research) = modals::fingerprints(root, m)?;
     let units: Vec<(String, String)> = if for_ == FORM_CHECK {
-        // a form unit owed by a labeled item its drawing pages gained carries those items in its fingerprint (451 T226): the answer
-        // is recorded at the fingerprint that owed it
+        // a form unit owed by a labeled item its drawing pages gained carries those items in its fingerprint: the answer is recorded at
+        // the fingerprint that owed it
         let slug = format!("{FORM_CHECK}:{}", m.uid());
         let fp = owed
             .iter()
@@ -605,7 +606,7 @@ fn held_back(
         })
         .map(|u| (u.slug.clone(), u.occasion.clone(), u.fingerprint.clone()))
         .collect();
-    // the store its root's environment names (feature 451 T38): a test's own, never a session's exported one
+    // the store named by the environment the root carries, so that a test gives its own and never reads a session's exported one
     let store = store_in(root);
     let refused = triage::refusal_in(root, &store, m, for_, Some(&modal_rows))?;
     if !refused.is_empty() && split(reason).len() < 2 {
@@ -672,8 +673,8 @@ fn manifest_lines(m: &Modal, for_: &str, put: &Put, beside: bool) -> Result<Vec<
     Ok(manifest)
 }
 
-// The labeled items new on the pop-up's drawing pages since the merge base that its Guesses tab does not reference (451 T226), for the
-// form check's Guesses look: none, no part.
+// The labeled items new on the pop-up's drawing pages since the merge base that its Guesses tab does not reference, for the form check's
+// look at the Guesses; where there are none, no part.
 fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     let items = modals::labeled::of_modal(root, &merge_base(root), m)?;
     if items.is_empty() {
@@ -704,7 +705,7 @@ fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     )
 }
 
-// `out` made and empty for a bundle; false, with its refusal said, where it holds something that is no bundle.
+// `out` made and empty for a bundle; false, with its refusal said, where it exists and holds no MANIFEST, an empty directory included.
 fn emptied(run: &mut Run, out: &Path) -> Result<bool, Fail> {
     if out.exists() {
         if !out.join("MANIFEST.md").is_file() {
@@ -729,7 +730,7 @@ fn guidelines(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
         "standard"
     };
     let mut rules = format!("This modal is of the {kind} form: rule on it by the guidelines at the end of your agent file (`make agent-sync` writes them from `{STANDARD}` and its parts)");
-    // the particular form's rules go with the modals that need them, not in every dispatch's agent file (500 T66)
+    // the particular form's rules go with the modals that need them, not in every dispatch's agent file
     if g == PARTICULAR {
         let _ = write!(
             rules,
@@ -772,7 +773,7 @@ fn check_parts(
     Ok(())
 }
 
-// One pop-up's bundle (`bundle`).
+// One pop-up's bundle.
 //
 // # Errors
 //
@@ -823,8 +824,7 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
     let mut grep_targets: Vec<String> = Vec::new();
     check_parts(root, (&m, &now), for_, &mut put, &mut grep_targets)?;
     let manifest = manifest_lines(&m, for_, &put, !grep_targets.is_empty())?;
-    // the escape line records the reason CHECK_ORDER_OK gave, only where the order held the bundle: the Python rebound both names
-    // (`held` to the research-held wording, `first` to the last candidate's first words), a defect fixed here (449 T88)
+    // the escape line records the reason CHECK_ORDER_OK gave, only where the order held the bundle
     let escape = if held {
         format!("check-order-escape: {first}\n")
     } else {
@@ -842,7 +842,7 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
     Ok(0)
 }
 
-// ONE AGENT FOR SEVERAL POP-UPS OF ONE CHECK (feature 385 T02, plan D12): each its own bundle, one top MANIFEST.
+// One agent for several pop-ups of one check: each its own bundle, and one top MANIFEST.
 fn bundles(run: &mut Run, root: &Rooted, kinds: &[&str], ask: &Ask<'_>) -> Result<i32, Fail> {
     let (for_, out_arg) = (ask.for_, ask.out);
     let out = if out_arg.is_empty() {
@@ -933,7 +933,7 @@ pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with taken from `base`, so that a test gives its own and never reads a session's exports.
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let p = match parse_with(args, &specs(), 1) {

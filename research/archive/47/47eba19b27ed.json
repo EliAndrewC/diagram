@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T09:12:36+00:00",
+ "final_url": "https://www.thegazette.co.uk/London/issue/17232/page/689/data.pdf",
+ "first": "47/47eba19b27ed/20261223T091234Z",
+ "gm_copies": [],
+ "keys": [
+  "london-gazette-1817-silver"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "47/47eba19b27ed/20261223T091234Z",
+ "reason": "HTTP 403",
+ "revision": "",
+ "sha256": "069ce203367b475996fc58389a03e3cb50fb63425c44156944eac1f233811105",
+ "url": "https://www.thegazette.co.uk/London/issue/17232/page/689/data.pdf"
+}

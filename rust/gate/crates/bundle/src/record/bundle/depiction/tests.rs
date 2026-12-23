@@ -16,7 +16,7 @@ fn depiction(root: &Path, out: &str) -> (i32, Run) {
     let mut run = Run::new(root);
     let code = bundle(
         &mut run,
-        // the test's own environment (feature 451 T38), never a session's exported answer store
+        // the test's own environment, never a session's exported answer store
         &l7r_base::env::Rooted::with(root, &[]),
         "hamlet/well",
         &Ask {
@@ -129,8 +129,7 @@ fn a_stale_pool_page_is_refused() {
     assert!(run.err.contains("nocrop.html is older than nocrop.svg - its crop would show the drawing before the edit; regenerate it first: make map MAP=pool/hamlets/nocrop"));
 }
 
-// A crop that outlasts its timeout. What was one test of the bundle with no crop and of every failure is three - the stale page here
-// and the failures below each on a scratch record of its own, eight bundles together past FR-008's tenth of a second (feature 449 T167).
+// A crop that outlasts its timeout fails the bundle.
 #[test]
 fn a_crop_that_outlasts_its_timeout_fails_the_bundle() {
     let root = scratch("modal-depiction-slow");
@@ -141,7 +140,7 @@ fn a_crop_that_outlasts_its_timeout_fails_the_bundle() {
     assert!(run.err.contains("TimeoutExpired"));
 }
 
-// A claims index, a source, the knob registry or a drawing page that will not read fails the bundle.
+// A claims index that will not read fails the bundle.
 #[test]
 fn a_file_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails");
@@ -150,7 +149,7 @@ fn a_file_the_bundle_cannot_read_fails_it() {
     assert_eq!(depiction(&root, &format!("{o}2")).0, -1);
 }
 
-// A source that will not read fails the bundle, and so do the knob registry and a drawing page.
+// A source that will not read fails the bundle.
 #[test]
 fn a_source_or_registry_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails-more");
@@ -161,14 +160,12 @@ fn a_source_or_registry_the_bundle_cannot_read_fails_it() {
     assert_eq!(depiction(&root, &format!("{o}3")).0, -1);
 }
 
-// The knob registry read in process (feature 449 T149): unreadable, the bundle fails as the door's traceback failed it; and so does a
-// drawing page that will not read.
+// A knob registry that will not read fails the bundle, and so does a drawing page.
 #[test]
 fn a_registry_or_drawing_page_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails-knobs");
     let o = root.join("out").to_string_lossy().into_owned();
     put(&root, WELL, "Name: Well\nAbout: [winter_crop=wheat] A well.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    // the knob registry read in process (feature 449 T149): unreadable, the bundle fails as the door's traceback failed it
     let knobs = std::fs::read_to_string(root.join("l7r/diagram/knobs.json")).unwrap();
     put(&root, "l7r/diagram/knobs.json", "not json");
     assert_eq!(depiction(&root, &format!("{o}5")).0, -1);
@@ -224,8 +221,8 @@ fn the_candidates_at_the_merge_base_and_the_geometry() {
     assert_eq!(html_escape("a&<>\"'"), "a&amp;&lt;&gt;&quot;&#x27;");
     assert_eq!(stale_page(&root.join("g.html"), &root), "");
     put(&root, "g.svg", "<svg/>");
-    // the drawing a second after its page, its time set, not left to the clock: written a statement later it was over a second
-    // later at a load of 340, and read stale (462 T107)
+    // the drawing's time is set, not left to the clock: written a statement later, under heavy load, it can be over a second later and
+    // read as stale
     let page_time = std::fs::metadata(root.join("g.html"))
         .unwrap()
         .modified()

@@ -1,6 +1,6 @@
-// The sheet's one safe move over a scratch sheet (463 T104): copied under its lock, renamed into place, compared, the switch run inside
-// the hold, the old sealed; and every refusal - a lock held, a line half-written, no sheet, a copy there that differs, a switch that
-// failed - leaving every live claim where a reader finds it.
+// The sheet's one safe move over a scratch sheet: copied under its lock, renamed into place, compared, the switch run inside the hold,
+// the old sealed; and every refusal - a lock held, a line half-written, no sheet, a copy there that differs, a switch that failed -
+// leaving every live claim where a reader finds it.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -199,9 +199,8 @@ fn a_copy_read_back_unequal_or_unreadable_is_an_error() {
     assert!(super::verify(b"short\n", &copy).is_ok());
 }
 
-// 463 T105: the clone's live claims change owner at the move - one release line and one reclaim line each (feature, status) of
-// FROM's live claims, written under the hold before the copy - so the coordinator claims what the clone held and another owner's
-// claim still refuses it.
+// One tree's live claims change owner at the move - one release line and one reclaim line for each (feature, status) of FROM's live
+// claims, written under the hold before the copy - so the tree named TO claims what FROM held and another owner's claim still refuses it.
 const OWNED: &str = "# owner | feature | item\n\
 diagram-backlog | 463 | Q=0070,0071 | in progress | 2026-12-01\n\
 diagram-backlog | 378 | Q=0072 | checking | 2026-12-01\n\
@@ -369,7 +368,7 @@ fn a_switch_failed_after_a_reown_gives_the_claims_back_and_the_live_tree_still_c
     .collect();
     let added: Vec<&str> = sheet[OWNED.len()..].lines().skip(4).collect();
     assert_eq!(added, back);
-    // the clone, still the live tree, claims its own questions on the old sheet
+    // the tree named FROM, whose sheet is still the live one, claims its own questions on it
     let top = d.join("diagram-backlog");
     std::fs::create_dir_all(&top).unwrap();
     let mine = ["0070".to_owned()];
@@ -403,8 +402,8 @@ fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_co
     assert!(!writable(&env.sheet));
 }
 
-// f157 (lane-108's tier review): an I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back
-// on the still-live sheet, as a failed switch does, so the clone still claims its own questions there.
+// An I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back on the still-live sheet, as a
+// failed switch does, so the tree named FROM still claims its own questions there.
 #[test]
 fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
     for blocked in ["s.md.moving", "s.md.lock"] {

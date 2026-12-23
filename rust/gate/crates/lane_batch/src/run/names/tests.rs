@@ -1,4 +1,4 @@
-// The set's names on hand-ins held in memory (491 T08, plan D4): no git, no `make`.
+// The set's names, on hand-ins held in memory: no git, no `make`.
 
 use super::super::bare::hand_in;
 use super::*;
@@ -24,8 +24,8 @@ fn is(f: &str, mixed: bool, t: &str) -> (String, bool, String) {
     (f.to_owned(), mixed, t.to_owned())
 }
 
-// 461 T101, T250, T262: what a batch lands is what its hand-ins' messages complete, each task under its own feature in a set of
-// several; a hand-in completing nothing leaves its feature off, and a batch completing nothing names its filing feature alone.
+// A batch's landing names what its hand-ins' messages complete, each task under its own feature in a set of several. A hand-in
+// that completes nothing leaves its feature off, and a batch that completes nothing names its filing feature alone.
 #[test]
 fn a_landing_names_what_each_hand_in_completes_under_its_own_feature() {
     let one = hand_in("461", &["T01", "T02", "T03"], "a");
@@ -45,7 +45,7 @@ fn a_landing_names_what_each_hand_in_completes_under_its_own_feature() {
     assert_eq!(got, is("461", false, ""));
 }
 
-// 464 T129: a hand-in's task of another feature is named as that feature's, on the landing and on the status line.
+// A hand-in's task of another feature is named as that feature's, on the landing and on the status line.
 #[test]
 fn a_hand_in_s_task_of_another_feature_is_named_as_that_feature_s() {
     let one = hand_in("461", &["T01", "462:T02"], "a");

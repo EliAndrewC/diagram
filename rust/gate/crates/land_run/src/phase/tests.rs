@@ -1,6 +1,6 @@
-// The landing's phase lines (feature 451 T06, plan D5, FR-003): each step of a landing - its first pass, its gate, the cohort, the
-// claims wait, its push - writes one `Phase` line to the event log with its wall-clock span, and the landing a last `end` line with its
-// exit code and the tasks it was asked to land, refused or raised as much as landed.
+// The landing's phase lines: each step of a landing - its first pass, its gate, the cohort, the claims wait, its push - writes
+// one `Phase` line to the event log with its wall-clock span, and the landing a last `end` line with its exit code and the tasks
+// it was asked to land, refused or failed as much as landed.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -10,8 +10,8 @@ use serde_json::Value;
 
 use super::super::tests::{fx, tool, Fx, NOTE};
 
-// Every landing line in the tree's event logs, in the order written (the log a line is filed in is its task's feature's, else the
-// process's, so every log is read).
+// Every landing line in the tree's event logs, in the order written. Every log is read, since a line is filed in its task's
+// feature's log or else in the process's.
 fn lines(root: &Path) -> Vec<Value> {
     let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/l7r-events"))
         .into_iter()
@@ -129,8 +129,7 @@ fn a_refused_first_pass_writes_its_line_and_the_end_with_its_code() {
     assert_eq!(end_of(&fx.root)["landed"], false);
 }
 
-// The lines are filed in the landed feature's log, whatever feature.json names - a task never started in the clone too, which T26's
-// chain alone filed by feature.json's feature, marked `fallback`.
+// The lines are filed in the landed feature's log, whatever feature.json names, also for a task never started in the clone.
 #[test]
 fn the_lines_are_filed_in_the_landed_feature_even_unstarted() {
     let fx = fx("phase-filed");
@@ -236,9 +235,9 @@ fn a_failed_push_writes_its_code_and_lands_nothing() {
     assert_eq!(end_of(&fx.root)["landed"], false);
 }
 
-// THE PUSH IS THE LANDING (T06's plan review, T06-stop-after-push): the `end` is written the moment the push goes out, so a landing
-// stopped in the push's tail (the fresh block's start, the work-budget view) still reads landed; the tail is its own step, and its
-// raise its own line's code, the `end` standing at the push's.
+// The `end` is written the moment the push goes out, so a landing stopped in the push's tail (the fresh block's start, the
+// work-budget view) still reads landed. The tail is its own step, an error in it that step's code, and the `end` stands at the
+// push's.
 #[test]
 fn the_end_is_written_at_the_push_and_the_tail_is_its_own_step() {
     let fx = super::super::tests::fx_engine_with_budget("phase-tail", "{");
@@ -251,7 +250,7 @@ fn the_end_is_written_at_the_push_and_the_tail_is_its_own_step() {
     assert_eq!(end_of(&fx.root)["landed"], true);
 }
 
-// A push whose pull merged other sessions' edits exits 3 with its ticks standing: a landing, which `landed` says, its code apart.
+// A push whose pull merged other sessions' edits exits 3: a landing, which `landed` says, its code apart.
 #[test]
 fn a_push_that_merged_is_a_landing_whatever_its_code() {
     let fx = fx("phase-merged");
@@ -264,9 +263,8 @@ fn a_push_that_merged_is_a_landing_whatever_its_code() {
     );
 }
 
-// Two tasks landed at once: the `end` names both (T13 and T14 read a landing of a task from it); here the push fails (a refused
-// tick until 486 T07: a landing ticks nothing). The feature report its closing check asks stands committed (a
-// landing writes none since 486 T15).
+// Two tasks landed at once: the `end` names both, since the readers count a landing of a task from it; here the push fails. The
+// feature report their closing check asks for stands committed, because a landing writes none.
 #[test]
 fn a_landing_of_two_tasks_names_both_in_its_end() {
     let fx = fx("phase-two");
@@ -420,8 +418,8 @@ fn the_make_target_is_the_outermost_make_s_first_goal() {
     assert_eq!(super::run_target(&p, 99), "land");
 }
 
-// `T="T1,T2"` and `T="T1, T2"` name two tasks, not one task `T1,T2` (feature 451 T18, D16): `main`'s reading is the list every use
-// takes, its refused landing's `end` naming both.
+// `T="T1,T2"` and `T="T1, T2"` name two tasks, not one task `T1,T2`: `main`'s reading is the list every use takes, its refused
+// landing's `end` naming both.
 #[test]
 fn a_comma_list_names_every_task_it_lists() {
     let fx = fx("phase-commas");
@@ -461,13 +459,13 @@ fn a_comma_list_names_every_task_it_lists() {
     );
 }
 
-// A landing of `T="T1,T2"` lands both, hands both to the push's `L7R_LAND_TICKS` (which `sync-with-main.sh` reads) and names both in
-// its `end` (feature 451 T18).
+// A landing of `T="T1,T2"` lands both, hands both to the push's `L7R_LAND_TICKS` (which `sync-with-main.sh` reads) and names both
+// in its `end`.
 #[test]
 fn a_comma_list_lands_every_task_it_lists() {
     let fx = fx("phase-comma-land");
     let d = fx.root.join("specs/449-x");
-    // a third task open, so ticking two does not close the feature
+    // a third task open, so that landing two does not close the feature
     put(
         &d,
         "tasks.md",
@@ -488,7 +486,7 @@ fn a_comma_list_lands_every_task_it_lists() {
         std::fs::read_to_string(fx.stub.join("ticks")).unwrap(),
         "T1 T2"
     );
-    // ...neither ticked (486 T07: a landing ticks nothing)
+    // neither is ticked: a landing ticks nothing
     assert!(!d.join("tasks-done.md").exists());
     assert_eq!(end_of(&fx.root)["tasks"], serde_json::json!(["T1", "T2"]));
 }

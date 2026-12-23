@@ -1,5 +1,5 @@
-// THE RUNNERS' PROCESSES (494 T35, split from `l7r_gate_lane`): the lane's runner ([`runner`]), the correctness tier's
-// (`runner::check`) and their supervisor (`runner::supervise`).
+// The runners' processes: the lane's runner ([`runner`]), the correctness tier's (`runner::check`) and the supervisor each runs
+// under (`runner::supervise`).
 
 pub mod runner;
 

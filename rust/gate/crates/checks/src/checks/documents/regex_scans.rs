@@ -1,10 +1,9 @@
-// Every `fancy_regex` pattern of the Rust tools is built with no step limit, and every scan ends on its first error (feature 449 T185).
+// Every `fancy_regex` pattern of the Rust tools is built with no step limit, and every scan ends on its first error.
 //
-// WHY: `fancy_regex` 0.14 gives up a backtracking search past its step limit - a million by default - with an `Err` its iterators
-// repeat without advancing, so a `.flatten()` over a `find_iter` retried forever at 100% CPU (`make quick` on a 157 KB one-line file,
-// T151; `make decide` and `make task-add` on 449's 1 MB of plan, T194), and a single search past the limit quietly read as no match.
-// T185 built every pattern through `l7r_base::regex` (the limit lifted, its comment has the measurements) and ended every
-// scan with `.map_while(Result::ok)`; this check refuses a new site of either kind, its message the compliant call.
+// `fancy_regex` gives up a backtracking search past its step limit, a million by default. Its iterators then return an `Err` and repeat it
+// without advancing, so a `.flatten()` over a `find_iter` retries forever at 100% CPU, and a single search past the limit quietly reads as
+// no match. An ordinary long file is enough to reach the limit. So every pattern is built through `l7r_base::regex`, which lifts it, and
+// every scan ends with `.map_while(Result::ok)`; this check refuses a new site of either kind, its message the compliant call.
 
 use std::path::Path;
 

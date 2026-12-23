@@ -1,6 +1,5 @@
-// The running gate's reading on numbers (491 T07, plan D1, D4): a gate that ends at a second, its reds written at theirs and main
-// taking its changes at its own, read by the clock the outcomes are stamped with - no gate, no `git`, no time waited. The real-git
-// tests these stand in for are the rows of `specs/491-fast-tests/plan/map-runner-run.tsv`.
+// The running gate's reading, on numbers: a gate that ends at a second, its reds written at theirs and main taking its changes at
+// its own, all read by the clock that stamps the outcomes. No gate, no `git`, no time waited.
 
 use super::super::super::fixup::tests::{changes, gap, phase, reds, row, strings};
 use super::*;
@@ -179,7 +178,8 @@ fn a_hold_the_gate_does_not_outlast_is_said_at_its_end() {
     assert_eq!(p.did[2..], ["20 its gate still running a lint"]);
 }
 
-// 468 T166: main read at its own pace beside the attempt; the gate stopped once it holds every change, what is held said, no more read.
+// Main is read at its own pace beside the attempt. The gate is stopped once main holds every change, what is held is said, and
+// nothing more is read.
 #[test]
 fn a_gate_main_overtakes_is_stopped_and_one_it_does_not_runs_to_its_end() {
     let d = Desc {
@@ -268,7 +268,7 @@ fn a_later_reading_adds_every_red_one_pass_fixes_wherever_it_is_placed_but_a_fir
     assert!(joining(&reds(&[], &row(claim)), "").is_empty());
 }
 
-// 501 T77: lane-648's attempt 1, its hooks-test ended with no summary: each red suite by its log, and the phase left unnamed.
+// A hooks-test that ended with no summary: each red suite is added by its log, and the phase that named no red is added too.
 #[test]
 fn a_later_reading_adds_each_red_suite_by_its_log_and_a_failed_phase_that_named_no_red() {
     let lint = [phase("lint", "lib")];

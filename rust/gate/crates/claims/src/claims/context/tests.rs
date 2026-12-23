@@ -1,5 +1,5 @@
-// A Rust unit's bundle context (feature 449 T165): the first bundle's callees and constants, a distance claim's two calls down, a
-// CANNOT-TELL's chase, and how a name resolves - its own file, its crate, a path's module or type - on a scratch crate.
+// A Rust unit's bundle context: the first bundle's callees and constants, a distance claim's two calls down, a CANNOT-TELL's
+// chase, and how a name resolves - its own file, its crate, a path's module or type - on a scratch crate.
 
 use std::path::Path;
 
@@ -135,8 +135,8 @@ fn a_distance_claim_carries_what_it_turns_on_two_calls_down() {
 
 #[test]
 fn a_cannot_tell_s_chase_follows_what_its_note_names_within_its_budget() {
-    // `drawn` and `dup` are each defined twice in the crate, so every definition is carried, as `defined_in` does; `huge` passes the
-    // budget, so the chase stops there, before `drawn`'s own `deeper`
+    // `lib.rs` neither defines nor imports `drawn` and `dup`, so every definition of each is carried; `huge` passes the budget,
+    // so the chase stops there, before `drawn`'s own `deeper`
     let root = tree("claims-context-chase");
     let (u, src) = unit(&root, "reach");
     let asked: Vec<String> = ["drawn", "dup", "far_away", "TWO", "TWO", "nothing", "huge"]
@@ -160,7 +160,7 @@ fn a_cannot_tell_s_chase_follows_what_its_note_names_within_its_budget() {
 #[test]
 fn names_are_read_from_the_tokens() {
     // `0..BINS` reads `BINS` (a range is no field access), and `..T::d()` (a struct's rest) calls `T.d`; a one-letter type (`S`,
-    // `T`) reads as a constant, as Python's `isupper` reads it, and no constant of the crate is named so
+    // `T`) is all capitals, so it reads as a constant, and no constant of the crate is named so
     let got =
         named("fn f() { x.lay(); a::B::c(); GAP; vec![X]; M!(Y); crate::g(); f(); 'a: loop {} for _ in 0..BINS {} S { ..T::d() }; }");
     let names: Vec<(&str, bool, Option<&str>)> = got
@@ -206,8 +206,8 @@ fn a_bare_name_resolves_only_where_the_file_defines_or_imports_it() {
 
 #[test]
 fn a_method_is_read_where_the_tokens_tell_its_receiver_s_type() {
-    // feature 449 T184: `self.m(` is its own type's, `T::f(..).m(` is `T`'s; a value's method, a call by a function's path, an
-    // unbalanced or bare parenthesis and a lower-case path tell no type
+    // `self.m(` is its own type's, `T::f(..).m(` is `T`'s; a value's method, a call by a function's path, an unbalanced or bare
+    // parenthesis and a lower-case path tell no type
     let got = named("fn f(&self) { self.lay(); T::new(1, (2)).cost(); T::new(1, (2)).cost(); g(x).m(); a::b(x).n(); (a).z(); v.w(); }");
     let names: Vec<(&str, bool, Option<&str>)> = got
         .iter()
@@ -251,7 +251,7 @@ fn a_method_is_read_where_the_tokens_tell_its_receiver_s_type() {
     );
 }
 
-// A `use` names a word as `\b{name}\b` matches it (462 T560): scanned in ASCII, by the pattern otherwise.
+// A `use` names a word as `\b{name}\b` matches it: scanned in ASCII, by the pattern otherwise.
 #[test]
 fn a_use_names_a_whole_word_scanned_as_the_pattern_matched() {
     use super::names_word;
@@ -263,7 +263,7 @@ fn a_use_names_a_whole_word_scanned_as_the_pattern_matched() {
     assert!(names_word("a::b.c", "b.c") && names_word("a::bxc", "b.c"));
 }
 
-// A crate holding a file whose newlines the walk made universal builds its table from the file as it stands (462 T560).
+// A crate holding a file whose newlines the walk normalized builds its table from the file as it stands.
 #[test]
 fn a_crate_with_a_carriage_return_is_read_by_its_own_table() {
     let root = crate::checks::scratch("claims-context-cr");

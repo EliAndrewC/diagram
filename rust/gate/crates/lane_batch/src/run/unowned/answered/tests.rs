@@ -1,4 +1,4 @@
-// What the wait on a check reads, on given lines (494 T74); the tip asked for real is `run/tests/snapshot/seams.rs`'s.
+// What the wait on a check reads, on given lines. The tip asked for real is in `run/tests/snapshot/seams.rs`.
 
 use super::*;
 use crate::lines::MODE;
@@ -49,7 +49,7 @@ fn only_the_last_snapshot_batch_s_own_end_is_waited_on_and_each_tip_once() {
     assert_eq!(ended(&[]), None);
 }
 
-// An end written before its checks were kept holds nothing, and no tree is brought.
+// An end that names no check holds nothing back, and no tree is brought.
 #[test]
 fn an_end_naming_no_check_holds_nothing() {
     let dir = TempDir::new("lane-answered-old");

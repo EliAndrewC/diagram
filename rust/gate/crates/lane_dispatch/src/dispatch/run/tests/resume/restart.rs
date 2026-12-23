@@ -1,8 +1,6 @@
-// RED FIRST (489 T98, the GM 2026-12-18: "could it have some kind of, like, sub-agent check, like an adversarial sub-agent review
-// kind of thing that checks and sees whether or not it should continue or not?"): a run-list builder stopping past the runner's
-// own [`RESUMES`] restarts is reviewed by a fresh agent on a bundle of every attempt, not ended at the count - 494 T35 stopped so
-// on 2026-12-18 with its work built and a short list left. CONTINUE restarts it with the notes; SPLIT, STOP, or no verdict wakes
-// the session, whose override is one command with its reason.
+// A run-list builder stopping past the runner's own [`RESUMES`] restarts is reviewed by a fresh agent on a bundle of every
+// attempt, not ended at the count, where its work may be built with a short list left. CONTINUE restarts it with the notes;
+// SPLIT, STOP or no verdict wakes the session, whose override is one command with its reason.
 
 use super::super::super::restart::over;
 use super::*;
@@ -468,7 +466,7 @@ fn an_override_under_a_live_runner_asks_no_start() {
     drop(lock);
 }
 
-// 494 T49: a task held is not reviewed at its stop, and one held while its restart was reviewed is not briefed on the CONTINUE.
+// A held task is not reviewed at its stop, and one held while its restart was reviewed is not briefed on the CONTINUE.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {

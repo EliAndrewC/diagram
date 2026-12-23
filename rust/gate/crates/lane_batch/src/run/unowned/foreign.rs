@@ -1,20 +1,20 @@
-// A WHOLE SET'S RED ON CONTENT NO CHANGE OF THE BATCH WROTE (497 T84, the round arbiter's ruling `ask:dead-size-rows-batch`): a
-// snapshot batch's `make done` stopped at its preflight, no unit read, on refusals each of whose content the snapshot itself holds and
-// no change wrote - so no part of the batch can pass and a bisection of it finds nothing. Where `develop` is past the snapshot the batch
-// ends before any bisection, to re-form on its tip ([`super::past`]); where it is not, the bisection runs as before, its [`STALE`] line
-// marked `red`, and a part of it refused on a row naming no change asks `develop` again ([`halved`], read by `unowned.rs`), as does a
-// restart. WHY: lane-625 (2026-12-20) was red at md-size on two rows of `docs/settings/md-size-baseline.jsonl` naming files a filing had
-// removed; its part was then refused on a row of another check, each stop restarted the whole set, and 6 runs took 61.3 minutes and
-// landed nothing, the cure on `develop`.
+// Ends a snapshot batch whose whole set is red on content no change of it wrote. `make done` stopped at its preflight, before any unit
+// was read, on refusals whose content the snapshot itself holds, so no part of the batch can pass and a bisection would run part after
+// part and find nothing. Where `develop` is past the snapshot, the batch ends before any bisection, to form again on the tip
+// ([`super::past`]). Where it is not, the bisection runs, its [`STALE`] line marked `red`, and `develop` is asked again when a part is
+// refused on a row that names no change ([`halved`], read by `unowned.rs`) and at a restart.
 //
-// WHAT A REFUSAL IS RED ON, line by line of the failing check ([`preflight::refusals`]), the batch's fix-up and review-only commits
-// counted with its changes:
-// - `<holder> names <file>, no file`: that one row. A change wrote it where its delta holds `<file>` (removed or moved) or adds a line
-//   naming it to `<holder>` - a change to another row of a file every task writes is none ([`Wrote::Row`]);
-// - any other line naming a file: that file, written by a change whose delta holds any path the line names ([`Wrote::File`]). A change may
-//   turn a file it never wrote red (a generated page its source outran), so a batch re-formed already is bisected on such a red as
-//   before, and that change found: the algorithmically easier route, against running the check on `develop`'s tip;
-// - a line naming no file is not read, and the red is bisected. Nor is a red with a unit: a crate's red may be a change's to another crate.
+// What a refusal is red on is read line by line from the failing check ([`preflight::refusals`]); the batch's fix-up and review-only
+// commits count with its changes:
+//
+// - `<holder> names <file>, no file` is red on that one row. A change wrote it where it removed or moved `<file>`, or added a line
+//   naming it to `<holder>`; a change to another row of a file that every task writes did not ([`Wrote::Row`]).
+// - Any other line that names a file is red on that file, and a change wrote it where it holds any path the line names
+//   ([`Wrote::File`]). This is less sure, since a change may turn a file red that it never wrote (a generated page its source has
+//   outrun). So a batch that was formed again already is bisected on such a red, which finds that change. Bisecting is an easier route
+//   than running the check on `develop`'s tip.
+// - A line that names no file cannot be read so, and the red is bisected. So is a red with a unit, since a change may turn another
+//   crate red.
 
 use std::path::Path;
 
@@ -31,7 +31,7 @@ use crate::log;
 const NAMES: &str = " names ";
 const NO_FILE: &str = ", no file";
 
-// How surely no change wrote what a red is on (the module's doc): every refusal one row's, or a whole file's among them.
+// How surely no change wrote what a red is on: `Row` where every refusal is of one row, `File` where any is of a whole file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Wrote {
     Row,
@@ -79,8 +79,8 @@ fn added(tree: &Path, sha: &str, file: &str) -> String {
     lines.join("\n")
 }
 
-// THE RED READ before its bisection (the module's doc): the end line of batch `id`, frozen at `d`, its candidate in `tree`, where its
-// whole set's red `r` is on content no change wrote and `develop` is past `d`; none where it is bisected.
+// Reads batch `id`'s red `r` before its bisection. It gives the batch's end line where its whole set is red on content no change wrote
+// and `develop` is past its snapshot `d`; none where the batch is to be bisected.
 //
 // # Errors
 //
@@ -109,7 +109,8 @@ pub fn ended(
     past::ended(l, (id, d, r.n), &Stop::red(&rows, &r.attempt), &lines, tip)
 }
 
-// Whether the bisection batch `id` is in is of such a red: its `red` [`STALE`] line, no change held out of its candidate since.
+// Whether batch `id` is being bisected on such a red: it has a [`STALE`] line marked `red`, and no change was held out of its candidate
+// since.
 #[must_use]
 pub fn halved(lines: &[Value], id: &str) -> bool {
     let marked = |x: &Value| x["event"] == STALE && x["red"] == true;

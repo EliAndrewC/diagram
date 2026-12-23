@@ -1,5 +1,5 @@
-// THE HOLD IN THE RUNNER (461 T152): under one no start, hand-in or spawned runner serves the lane, one placed while the start builds
-// is asked again after the build, and the loop ends on one placed between its polls, or on a resume parked for a wind-down.
+// The hold in the runner: under one, no start, hand-in or spawned runner serves the lane. One placed while the start builds is seen
+// after the build, and the loop ends on one placed between its polls or on a resume parked for a wind-down.
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
@@ -49,7 +49,7 @@ fn under_a_hold_a_start_is_refused_a_hand_in_queued_and_a_spawned_runner_leaves(
     assert!(log::read(&common).is_empty());
 }
 
-// The launcher's build places the hold, as a hand landing begun during a build of minutes would.
+// The launcher's build places the hold here, as a landing by hand that begins during a long build would.
 #[test]
 fn a_hold_placed_during_the_build_gets_no_runner() {
     let dir = repo("lane-held-built");
@@ -65,7 +65,7 @@ fn a_hold_placed_during_the_build_gets_no_runner() {
     assert!(refused.stderr.contains("meanwhile"), "{}", refused.stderr);
 }
 
-// The loop over the lane `lane-5` open, its resume `resumed`: the why it stopped, and the steps it ran before that.
+// The loop over the open batch `lane-5` whose resume answers `resumed`: why it stopped, and how many steps it ran before that.
 fn stopped(common: &Path, resumed: &Result<(), String>) -> (String, u32) {
     let batch = json!({"batch": "lane-5", "changes": ["aaaaaaa1"]});
     log::append(common, "t", "batch", &batch).unwrap();
@@ -118,12 +118,13 @@ fn the_logs_are_kept_parsed_in_the_gate_s_own_process_alone() {
     assert_eq!(kept.get(), 1);
 }
 
-// 477 T751: a step parked for the wind-down, and a parked batch's resume parked for it once the switch `validation` is on again, each
-// end the loop as the hold does.
+// A step parked for the wind-down ends the loop as the hold does, and so does the resume of a batch taken up when the `validation`
+// switch comes on again.
 #[test]
 fn a_step_parked_for_the_wind_down_and_a_batch_taken_up_again_end_the_loop_as_the_hold_does() {
     let parked = || format!("{}: lane-5", crate::run::park::PARKED);
-    // `validation` off at the start: the batch is parked, not resumed; the first step switches it on (or is parked itself)
+    // With `validation` off at the start the batch is parked, not resumed. The first step turns the switch on, and in one case is
+    // then parked itself.
     let ended = |tag: &str, step_parks: bool| {
         let dir = repo(tag);
         let common = dir.path().join(".git");

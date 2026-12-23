@@ -14,6 +14,7 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::names::is_gate;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use serde_json::{json, Value};
 
@@ -150,7 +151,7 @@ pub fn origin(env: &Env, pid: u32) -> String {
                 });
                 return wrapper.unwrap_or("tool-rebuild:unknown-wrapper").to_owned();
             }
-            ("l7r-gate", Some("lane")) => {
+            (gate, Some("lane")) if is_gate(gate) => {
                 let which = if args.iter().any(|a| a == "--tier") {
                     "tier"
                 } else {
@@ -158,7 +159,7 @@ pub fn origin(env: &Env, pid: u32) -> String {
                 };
                 return format!("lane:{which}");
             }
-            ("l7r-gate", Some(v)) => return format!("gate:{v}"),
+            (gate, Some(v)) if is_gate(gate) => return format!("gate:{v}"),
             ("rust-analyzer", _) => return "rust-analyzer".to_owned(),
             _ => {}
         }
@@ -219,7 +220,7 @@ pub fn look(env: &Env, t: f64, every: f64) -> Value {
                 .into_iter()
                 .skip(1)
                 .map(|(_, c, a)| match a.get(1) {
-                    Some(v) if c == "l7r-rust" || c == "l7r-gate" => format!("{c}:{v}"),
+                    Some(v) if c == "l7r-rust" || is_gate(&c) => format!("{c}:{v}"),
                     _ => c,
                 })
                 .collect();

@@ -1,6 +1,5 @@
-// The bundle `impl-drift` reads (`scripts/record/claims.py`'s `bundle`, ported by feature 449 T82): each unit's source with the lines the
-// delta changed marked, its claims, what it calls or reads as context, the cited questions as files beside the MANIFEST, and units.json
-// with the fingerprints `claims-checked` records.
+// The bundle `impl-drift` reads: each unit's source with the lines the delta changed marked, its claims, what it calls or reads
+// as context, the cited questions as files beside the MANIFEST, and units.json with the fingerprints `claims-checked` records.
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -32,11 +31,11 @@ type Cited = (Map<String, Value>, Map<String, Value>, PageMemo);
 static HUNK_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\A@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@"));
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| re(r"`([A-Za-z_]\w*)"));
-// A claim whose label names a distance, gap or standoff (`claims_context.DISTANCE`).
+// A claim whose label names a distance, gap or standoff.
 static DISTANCE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:distance|gaps?|standoff|apart|reach|clear of|off the|ft|feet)\b")
 });
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 3] = [&HUNK_LINE, &BACKTICKED, &DISTANCE];
 
 const HEAD: [&str; 5] = [
@@ -47,7 +46,7 @@ const HEAD: [&str; 5] = [
     "LINES MARKED `+` ARE THE CHANGE being landed (against main). A DRIFTED, NEEDS-RESEARCH, MISLABELED or CANNOT-TELL verdict, or an UNCLAIMED decision, that rests on NO marked line - code the change did not touch, under a claim it did not add or reword - begins its note `[outside the change]`: it is listed by `make claims-report`, not held against the change (features 405 T36, 445). Anything the change made or could have made untrue carries no tag. A unit with no marked line has no tag to give.\n",
 ];
 
-// path -> the lines the delta added or changed, against the merge base with `base`, the working tree included (405 T36).
+// path -> the lines the delta added or changed, against the merge base with `base`, the working tree included.
 pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>> {
     let mb = git(root, &["merge-base", "HEAD", base]);
     let mb = l7r_base::py_text::strip(&mb);
@@ -76,9 +75,9 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
     out
 }
 
-// `out`'s lines of a split procedure document's head and parts as the whole document's, the one file its units show (484 T44): a
-// part's line moved past the head's opening and the parts before it, a line the whole leaves out (the head's parts list, a part's
-// header) dropped. An unsplit document's lines stand.
+// A split procedure document's units show one file, the whole document, so the lines `out` holds for its head and parts are made
+// the whole document's: a part's line moved past the head's opening and the parts before it, and a line the whole leaves out (the
+// head's parts list, a part's header) dropped. An unsplit document's lines stand.
 fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
     use l7r_gate_core::split_doc::{line_spans, part_path};
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
@@ -120,8 +119,7 @@ pub fn mark_changed(src: &str, first: usize, changed: Option<&HashSet<usize>>) -
         .join("\n")
 }
 
-// The source of `path::qualname`, a Rust item by the item scan; any other reference is refused (a `.py` unit's source, read by
-// Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
+// The source of `path::qualname`, a Rust item by the item scan; any other reference is refused.
 pub fn context_source(root: &Path, reference: &str) -> Result<String, Fail> {
     let (path, qual) = reference.split_once("::").unwrap_or((reference, ""));
     if !path.ends_with(".rs") {
@@ -208,7 +206,6 @@ fn unit_part(
         mark_changed(&src, first, marked.get(&unit.path))
     ));
     if unit.kind != "section" {
-        // the Python's rules on a Rust item (feature 449 T165), where it carried its own file's constants alone (feature 444 T16)
         let mut more = std::mem::take(&mut gather.refs);
         more.extend(super::context::rust_context(
             &mut gather.tables,
@@ -316,9 +313,9 @@ fn questions_part(
     Ok((numbered, snapshots, memo))
 }
 
-// Every question page a claim cites: its backing's pointers, then each page its line names besides (an account's `; research/...`, a
-// `GUESS: research/...`), in order, once - feature 449 T241: `off_the_dike`'s claims cited 0027 in their accounts, and its bundle held
-// only the backings' 0019 and 0081, so its dike figures were judged without the page they cite.
+// Every question page a claim cites: its backing's pointers, then each page its line names besides (an account's `;
+// research/...`, a `GUESS: research/...`), in order, once. An account's page counts too, or a figure would be judged without the
+// page it cites.
 pub(crate) fn cited_pages(c: &Claim) -> Vec<String> {
     let named = POINTER.find_iter(&c.line).map_while(Result::ok);
     let all = c.pointers.iter().map(|p| page_name(p).to_owned());
@@ -328,14 +325,14 @@ pub(crate) fn cited_pages(c: &Claim) -> Vec<String> {
     )
 }
 
-// Every page a claim's check reads: its cited pages, then the pages their split pointers reach (feature 451 T196, T185's pointers: a
-// block moved to another page is read there, so an edit of it re-owes the claim and impl-drift reads where its support now stands).
-// A page with no pointer reads as [`cited_pages`] alone, so no unsplit claim's fingerprint moves.
+// Every page a claim's check reads: its cited pages, then the pages their split pointers reach - a block moved to another page is
+// read there, so an edit of it re-owes the claim, and impl-drift reads where the claim's support now stands. Cited pages with no
+// pointer read as [`cited_pages`] alone.
 pub(crate) fn read_pages(c: &Claim, qdir: &Path) -> Vec<String> {
     follow_names(&cited_pages(c), qdir)
 }
 
-// `names` (pages under `qdir`) and the pages their pointers reach, by name ([`change::follow`], the pop-ups' own).
+// `names` (pages under `qdir`) and the pages their pointers reach, by name: the walk the pop-ups' checks use too.
 pub(crate) fn follow_names(names: &[String], qdir: &Path) -> Vec<String> {
     crate::record::triage::change::follow(
         names,
@@ -390,7 +387,7 @@ pub fn bundle(
                     cited.push(name);
                 }
             }
-            // a pointer's target read too (451 T196); a dangling one is the record's to refuse, not this claim's
+            // a pointer's target read too; a dangling one is the record's to refuse, not this claim's
             for name in read_pages(c, &qdir) {
                 if !cited.contains(&name) && qdir.join(&name).is_file() {
                     cited.push(name);
@@ -418,7 +415,7 @@ pub fn bundle(
     for k in keys {
         let row = cur.get(k).unwrap_or_else(|| unreachable!());
         let mut pages = Map::new();
-        // every page the claim cites, not its backing's alone: `claims-checked` drops a reply's rests on a page not here (449 T241)
+        // every page the claim cites, not its backing's alone: `claims-checked` drops a reply's rests on a page not here
         for name in read_pages(&row.claim, &qdir) {
             let fp = json!(page_blocks(&name, &qdir, &mut memo)?.0);
             pages.insert(name, fp);
@@ -427,15 +424,15 @@ pub fn bundle(
             "code": row.code, "core": row.unit.core, "body": body_of(root, &row.unit)?, "claim": row.claim.normalized(),
             "research": row.research, "uid": row.uid(), "pages": pages,
         });
-        // the claim as said and the unit's claim labels, which a finding's row keeps (feature 451 T221)
+        // the claim as said and the unit's claim labels, which a finding's row keeps
         u["said"] = json!(row.claim.unanchored());
         u["siblings"] = json!(super::index::siblings_of(&row.unit));
         if row.unit.line_keyed() {
             u["section"] = json!(row.unit.core);
-            // the engine a section's `fix: code` drift is judged against (feature 451 T220)
+            // the engine a section's `fix: code` drift is judged against
             u["drawn"] = json!(super::drawn::drawn_by(root));
         }
-        // the constants a Rust unit read at its check, recorded on its row (feature 449 T166)
+        // the fingerprint of the constants a Rust unit reads, which its row records
         if !row.unit.reads.is_empty() {
             u["reads"] = json!(row.unit.reads);
         }

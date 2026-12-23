@@ -1,5 +1,5 @@
-// An unfinished carry-over lands nothing (451 T292): T270's state, built by a real `git cherry-pick`, is refused before the landing's
-// first pass; each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
+// An unfinished carry-over lands nothing: the state a real, stopped `git cherry-pick` leaves is refused before the landing's first pass;
+// each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
 
 use std::path::Path;
 
@@ -40,7 +40,7 @@ fn the_printed_commands_finish_a_stopped_cherry_pick() {
 
 #[test]
 fn a_linked_worktrees_own_git_directory_is_read() {
-    // its `.git` is a file (451 T267): the pick's marker stands in <common>/worktrees/<name>, never in <tree>/.git/
+    // its `.git` is a file: the pick's marker stands in <common>/worktrees/<name>, never in <tree>/.git/
     let (dir, root) = repo("unfinished-worktree");
     let tree = dir.join("linked");
     git(
@@ -138,8 +138,8 @@ fn a_merge_a_revert_and_a_rebase_are_each_named_with_their_command() {
 
 #[test]
 fn a_pick_of_several_commits_paused_between_two_is_refused() {
-    // RED FIRST (2026-11-26, the plan review's state): the first commit's conflict resolved and committed by a plain `git commit` -
-    // no CHERRY_PICK_HEAD, a clean status, the second commit's file not in the tree - read as nothing unfinished before `sequencer/todo`
+    // the first commit's conflict resolved and committed by a plain `git commit`: no CHERRY_PICK_HEAD, a clean status, the second commit's
+    // file not in the tree; only `sequencer/todo` tells that something is unfinished
     let (_dir, root) = repo("unfinished-sequencer");
     git(&root, &["checkout", "-q", "-b", "builder"]);
     put(&root, "rust/lib.rs", "fn builder() {}\n");

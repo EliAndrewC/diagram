@@ -1,6 +1,5 @@
-// The correctness tier's runner (feature 461 T135, plan D20): its own lock and stop request, a start with no tiers' branches that
-// starts nothing, the start and both stops of a real detached process, its loop's ends, `make lane`'s lines, and the lane's wake
-// blind to its `start` and `stop` lines.
+// The correctness tier's runner: its own lock and stop request, a start with no tiers' branches, the start and both stops of a real
+// detached process, the ends of its loop, `make lane`'s lines, and the lane's wake blind to its `start` and `stop` lines.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -15,7 +14,7 @@ use crate::tier::{lines, TIER};
 
 const WAIT_S: f64 = 3.0;
 
-// `make lane`'s lines of the tier, each branch's tip read as `make lane`'s one `for-each-ref` reads it: its commit, or none.
+// `make lane`'s lines of the tier, each branch's tip read from the test's own clone.
 fn status(common: &Path) -> String {
     super::status(common, &|r| {
         crate::git::git(common, &["rev-parse", "-q", "--verify", &snapshot_ref(r)])
@@ -29,8 +28,8 @@ struct World {
     common: PathBuf,
 }
 
-// 477 T753: a runner still holding the tier's lock when its test ends - an assertion failed before its stop - is ended with the
-// world, never left to outlive it (pid 2578358 ran 3 d 18 h).
+// Ends a runner that still holds the tier's lock when its test ends, because an assertion failed before the test's own stop. Left
+// alone, a stand-in could run on for days.
 impl Drop for World {
     fn drop(&mut self) {
         if holder(&self.common).is_some() {
@@ -39,7 +38,7 @@ impl Drop for World {
     }
 }
 
-// A clone one directory down; with `branches`, `staging`, `develop` and `origin/main` at its one commit.
+// A clone one directory down. With `branches` it has `staging`, `develop` and `origin/main` at its one commit.
 fn world(tag: &str, branches: bool) -> World {
     let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
@@ -65,8 +64,8 @@ fn world(tag: &str, branches: bool) -> World {
     }
 }
 
-// A stand-in for the launcher run as the tier's runner: `$5` is the common directory ([`argv`]); it takes the tier's lock and
-// holds it, reading no stop request.
+// A stand-in for the launcher run as the tier's runner, whose fifth argument is the common directory ([`argv`]). It takes the
+// tier's lock and holds it, reading no stop request.
 fn fake_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-fake.sh");
     l7r_gate_core::write_executable(
@@ -123,7 +122,7 @@ fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
     assert!(status(&w.common).starts_with(&format!(
         "lane: the correctness tier: its runner pid {pid}; develop at "
     )));
-    // asked: the stand-in reads no request, so it is left asked
+    // The stand-in reads no request, so the stop says that it is asked and leaves it.
     let asked = stop(&w.common, false, 0.2);
     assert!(
         asked.stdout.contains("is asked to stop"),
@@ -149,7 +148,7 @@ fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
         ),
         (Some("stop"), Some("make lane-stop NOW=1"), Some(TIER))
     );
-    // a launcher that cannot run
+    // A launcher that cannot run.
     let gone = start(&w.common, &w.root.join("nowhere.sh"), "setsid", 0.3);
     assert_eq!(gone.code, 1);
     assert!(
@@ -174,8 +173,8 @@ fn a_stop_that_cannot_leave_its_request_says_why() {
     assert!(said.stderr.contains("check-stop-request"));
 }
 
-// 464 T108: a stop in the runner's first instant - its lock taken, its pid not yet written there (or its image mid-exec) - read
-// `holder` as None and said "no runner" with exit 0 (the test above, flaked once under load); the window is held open here
+// A stop in the runner's first instant, with its lock taken and its pid not yet in the file, must wait for the pid and not say "no
+// runner". The window is held open here.
 #[test]
 fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     let w = world("check-runner-stop-window", true);
@@ -203,7 +202,7 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     assert!(said.stderr.contains("check-stop-request"));
 }
 
-// The loop driven on a clock of its own: `steps` answered in turn, then false.
+// The loop driven on a clock of its own, its steps answered from `steps` in turn and then with false.
 fn drive(
     w: &World,
     steps: Vec<Result<bool, String>>,
@@ -235,10 +234,10 @@ fn drive(
 #[test]
 fn the_loop_ends_idle_on_a_stop_request_or_on_an_error_each_with_its_line() {
     let w = world("check-runner-loop", true);
-    // a stale request naming another runner is dropped at the start
+    // A stale request that names another runner is dropped at the start.
     std::fs::create_dir_all(stop_path(&w.common).parent().unwrap()).unwrap();
     std::fs::write(stop_path(&w.common), "1").unwrap();
-    // idle: 30 s with no snapshot run; a run moves the clock
+    // It idles out after 30 s with no snapshot run, and a run restarts the clock.
     let (done, steps) = drive(&w, vec![Ok(false), Ok(true)], 30.0);
     assert_eq!(done, Ok("idle".to_owned()));
     assert_eq!(steps, 8);
@@ -247,12 +246,12 @@ fn the_loop_ends_idle_on_a_stop_request_or_on_an_error_each_with_its_line() {
     assert_eq!(own[0]["event"], "start");
     assert_eq!(own[0]["pid"], 4242);
     assert_eq!(own[1]["why"], "idle");
-    // a request naming it
+    // A request that names it.
     std::fs::write(stop_path(&w.common), "4242").unwrap();
     let (done, steps) = drive(&w, Vec::new(), 30.0);
     assert_eq!((done, steps), (Ok("make lane-stop".to_owned()), 0));
     assert!(!stop_path(&w.common).exists());
-    // an error
+    // A step's error.
     let (done, _) = drive(&w, vec![Err("broke".to_owned())], 30.0);
     assert_eq!(done, Err("broke".to_owned()));
     let last = lines(&w.common).pop().unwrap();
@@ -269,16 +268,16 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
         said.stdout,
         "lane: the correctness tier's runner stopped (idle)\n"
     );
-    // its tree was made by the pool under the reserved holder
+    // The pool made the tier's tree under the tier's reserved name.
     assert!(w.root.with_file_name("clone-check").is_dir());
     let pool = l7r_base::builder_pool::read_all(&w.common);
     assert!(pool.iter().any(l7r_base::builder_pool::Tree::check));
     assert!(!super::super::held_at(&lock_path(&w.common)));
-    // a knob that is no number, a directory that is none
+    // A knob that is no number, and a directory that does not exist.
     let bad = |k: &str| (k == "LANE_POLL_S").then(|| "soon".to_owned());
     assert_eq!(work_cli(&w.common, &bad).code, 2);
     assert_eq!(work_cli(&w.root.join("nowhere"), &|_| None).code, 1);
-    // a step that fails: develop gone
+    // A step that fails, with `develop` gone.
     git(&w.root, &["update-ref", "-d", "refs/heads/develop"]);
     let failed = work_cli(&w.common, &env);
     assert_eq!(failed.code, 1);
@@ -291,7 +290,7 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
 }
 
-// The lock handed down by the image this one replaced (461 T184) is adopted: the runner works under it and lets it go at its end.
+// A lock handed down by the image this one replaced is adopted: the runner works under it and lets it go at its end.
 #[test]
 fn the_detached_runner_adopts_the_lock_handed_down() {
     use std::os::fd::IntoRawFd as _;
@@ -323,7 +322,7 @@ fn a_lock_another_runner_holds_is_left_to_it() {
     let said = work_cli(&w.common, &|_| None);
     let _ = stop(&w.common, true, 5.0);
     assert_eq!((said.code, said.stdout.as_str()), (0, ""));
-    // a lock path that cannot be opened
+    // A lock path that cannot be opened.
     let other = world("check-runner-lock-dir", true);
     std::fs::create_dir_all(lock_path(&other.common)).unwrap();
     let said = work_cli(&other.common, &|_| None);
@@ -370,7 +369,7 @@ fn the_lane_s_wake_reads_none_of_the_tier_s_lines() {
     assert_eq!(crate::tier::lane_only(&all), all[..1]);
 }
 
-// A stand-in runner that ignores TERM (`trap '' TERM`, kept across its `exec`) and holds the tier's lock.
+// A stand-in runner that ignores TERM (`trap '' TERM`, which its `exec` keeps) and holds the tier's lock.
 fn deaf_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-deaf.sh");
     l7r_gate_core::write_executable(
@@ -380,8 +379,8 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
-// A stand-in runner that holds the tier's lock until its stop request is left, then ends - or its directory is gone with its test
-// (477 T753: a heeding one outlived its test 3 d 18 h, polling a request that could no longer be left).
+// A stand-in runner that holds the tier's lock until a stop request is left, and then ends. It also ends where its directory is
+// gone, or one that outlived its test would poll for ever for a request that nobody can leave any more.
 fn heeding_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-heeds.sh");
     l7r_gate_core::write_executable(
@@ -397,7 +396,7 @@ fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_sai
     let exe = deaf_launcher(&w.root);
     assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
     let pid = holder(&w.common).unwrap();
-    // the lane's log a directory: the stop line cannot be written
+    // The lane's log is a directory, so the `stop` line cannot be written.
     let log = w.common.join("l7r-lane/lane.jsonl");
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();
@@ -435,8 +434,8 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
     );
 }
 
-// 468 T99: a repair builder the runner started (its tier `owed` line moved, its tree named) that still runs counts as work, so the
-// runner does not idle out under it - it is there to wake the coordinator if the builder ends with nothing handed in.
+// A repair builder that the runner started and that still runs counts as work, so the runner does not idle out under it: it has to
+// be there to wake the session if the builder ends with nothing handed in.
 #[test]
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     use l7r_lane::lane_wake::agent::{ENV, LOG, MOVED, PID};
@@ -454,11 +453,11 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     let took = began.elapsed().as_secs_f64();
     let _ = builder.wait();
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // it stayed until its builder ended (2.5 s), never idling out at 0.5 s
+    // It stayed until its builder ended (2.5 s) and did not idle out at 0.5 s.
     assert!(took >= 2.4, "{took}");
 }
 
-// Whether `pid` still runs: its `/proc` entry there and no zombie.
+// Whether `pid` still runs: it has an entry in `/proc` and is no zombie.
 fn runs(pid: u32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|s| {
         s.rsplit(')')
@@ -468,8 +467,7 @@ fn runs(pid: u32) -> bool {
     })
 }
 
-// 477 T753: a test that ends before its stop (an assertion failed first) left its stand-in runner behind - a heeding one, its
-// stop request's directory gone with the test's, polled 3 d 18 h (pid 2578358, 2026-12-17). The world's drop ends it.
+// A test that ends before its own stop leaves no stand-in runner behind, since the world's drop ends it.
 #[test]
 fn a_world_dropped_with_its_runner_alive_leaves_none_behind() {
     let w = world("check-runner-left", true);

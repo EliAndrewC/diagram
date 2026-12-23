@@ -150,7 +150,6 @@
     "rust/gate/crates/land_carry/src/carry/union.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
-    "rust/gate/crates/land_carry/src/take_main/tests/untested.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",

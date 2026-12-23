@@ -1,10 +1,10 @@
-// A FIX-UP OWED UNDER A WIND-DOWN, BRIEFED AFTER THE RELEASE (feature 477 T751, its plan review): under a wind-down
-// (`l7r_lane::lane_hold::winding`) `super::owe_with` starts no fix-up builder - its `owed` line written unmoved, marked [`WOUND`]
-// with the brief that would have started it and [`LINE`] the line as it stood. Once no wind-down stands, the runner's sweep after
-// every step (`crate::moves::sweep`, the release's runner) briefs each such fix-up whose batch is still open and whose repair no
-// later `owed` line answers, through `super::owe_with` on its line as it stood - so a batch parked owing its fix-up reaches its
-// builder with no hand brief (the GM 2026-12-16: "why are you having to resume things by hand"). Briefed again once: the new line
-// carries no mark. At the knob's default (`lane-dispatch` `session`) that line is the session's, as any fix-up's is.
+// A fix-up owed under a wind-down, briefed after the release. Under a wind-down (`l7r_lane::lane_hold::winding`)
+// `super::owe_with` starts no fix-up builder: it writes the `owed` line unmoved, with the brief that would have started one
+// ([`WOUND`]) and the line as it stood ([`LINE`]). Once no wind-down stands, the runner's sweep after every step
+// (`crate::moves::sweep`) briefs each such fix-up whose batch is still open and whose repair no later `owed` line answers,
+// through `super::owe_with` on its line as it stood, so nobody has to resume the batch by hand. It is briefed again only once,
+// since the new line answers the marked one and carries no mark itself. Where the knob `lane-dispatch` is `session`, that new
+// line is the session's to act on, as any fix-up's is.
 
 use std::path::Path;
 
@@ -17,8 +17,8 @@ pub const WOUND: &str = "wound_brief";
 // The field holding that line's words as they stood before the wind-down's note.
 pub const LINE: &str = "wound_line";
 
-// THE BRIEF AFTER THE RELEASE (the module's doc): each wound fix-up of `common`'s open batches briefed through `super::owe_with`
-// where no wind-down stands; the `owed` lines written.
+// The brief after the release (see the module's comment): each fix-up of `common`'s open batches held by a wind-down is briefed
+// through `super::owe_with`, once no wind-down stands. Returns the `owed` lines written.
 #[must_use]
 pub fn rewind(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value> {
     if l7r_lane::lane_hold::winding(common).is_some() {

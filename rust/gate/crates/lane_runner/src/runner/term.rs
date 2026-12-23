@@ -1,22 +1,17 @@
-// A TERM ENDS THE RUNNER WHOLE (464 T89): a plain `kill <pid>` of the lane's runner (the session at 01:27Z on 2026-11-30, `kill
-// 1387051`) ended the runner alone and left its `make land` gate running in the lane's tree, which the next runner reset under.
-// `make lane-stop NOW=1` signals the runner's whole process group; a TERM to the runner's pid alone now does the same: the runner,
-// which `setsid` made its group's leader, ignores TERM from there and sends it to its own group - its `make land` (whose landing
-// stops its own gates and cohort on TERM, `l7r_gate_land`'s `stop.rs`) and every other child - then exits as the TERM would (143).
-// A runner that leads no group (one run by hand from a shell) signals nothing more: its group is the shell's.
+// A TERM to the runner's pid alone ends the runner whole. A plain `kill <pid>` would otherwise end the runner and leave its `make
+// land` running in the lane's tree, which the next runner resets under it. So the runner, which `setsid` made the leader of its
+// process group, passes a TERM on to that group, ignoring its own copy, and then exits as the TERM would have ended it (143). `make
+// land` stops its own gates on TERM in turn. A runner that leads no group, such as one run by hand from a shell, passes nothing on,
+// because its group is the shell's.
 //
-// The catch is the guard's one INT and TERM handler (`l7r_base::tempdir::before_exit`), as the landing's is, so a `TempDir` the
-// runner makes later does not replace it. A KILL is caught by nothing: a `kill -9` of the runner still leaves its gate, which is
-// why `kill` of a runner is refused by the Bash guard naming `make lane-stop NOW=1`.
+// The TERM is caught through the one handler there is for INT and TERM (`l7r_base::tempdir::before_exit`): a handler of its own
+// would be replaced as soon as the runner made a `TempDir`. Nothing catches a KILL, so `kill -9` of the runner still leaves its
+// gate running; `make lane-stop NOW=1` ends both.
 //
-// The group is sent TERM by its id through `l7r_base::signal` (468 T190), never kill(0): a runner that is pid 1 or leads group 1
-// sends nothing.
-//
-// The module's one use of `unsafe`: `signal(2)` and `getpgrp(2)` from the C library std already links, there being no
-// safe form of them in std.
+// `unsafe` is used here for `signal(2)` and `getpgrp(2)`, from the C library std already links, since std has no safe form of them.
 
 const SIGTERM: i32 = 15;
-// `SIG_IGN`.
+// The value of `SIG_IGN`.
 const IGNORE: usize = 1;
 
 extern "C" {
@@ -24,19 +19,18 @@ extern "C" {
     fn getpgrp() -> i32;
 }
 
-// TERM caught for the rest of the runner's process: on it, the runner's whole group ended ([`stopped`]).
+// From here on a TERM ends the runner's whole group ([`stopped`]).
 pub(super) fn catch() {
     l7r_base::tempdir::before_exit(stopped);
 }
 
-// Is a `signum` to the process `pid` of the group `pgrp` passed on to the whole group? Only a TERM, and only where the process
-// leads its group (the runner `setsid` started): another's group - a shell's, a test harness's - is never signalled.
+// Whether a `signum` to the process `pid` of the group `pgrp` is passed on to the group: only a TERM, and only where the process
+// leads the group. Another's group, a shell's or a test harness's, is never signaled.
 fn whole(signum: i32, pgrp: i32, pid: u32) -> bool {
     signum == SIGTERM && i32::try_from(pid).is_ok_and(|p| p == pgrp)
 }
 
-// On TERM, where the runner leads its group: TERM ignored from here, then sent to the group (by its id, the caller's own); the
-// guard's handler then exits 143.
+// Passes a TERM on to the group this process leads, ignored here from then on. The handler that calls this then exits 143.
 fn stopped(signum: i32) {
     // SAFETY: getpgrp(2) only reads the caller's process group id
     let pgrp = unsafe { getpgrp() };

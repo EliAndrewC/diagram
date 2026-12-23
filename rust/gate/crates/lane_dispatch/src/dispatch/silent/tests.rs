@@ -1,6 +1,6 @@
-// 477 T515: a runner's builder whose transcript stands silent past its bound is ended (a `reap` move, `why` [`SILENT`]), its end
-// line saying so; a fix-up builder so ended is started again on its repair, at most [`super::RESTARTS`] times (a run-list task is
-// briefed again by 477 T522's resume, as any owing end is).
+// A runner's builder whose transcript stands silent past its bound is ended (a `reap` move, `why` [`SILENT`]), and its end line
+// says so. A fix-up builder ended so is started again on its repair, at most [`super::RESTARTS`] times; a run-list task is
+// briefed again by the resume, as after any end that owes something.
 
 use std::path::Path;
 use std::process::Command;
@@ -14,8 +14,8 @@ use crate::dispatch::reap::REAP;
 use crate::dispatch::run::{ended, DISPATCHED};
 use crate::{log, moves};
 
-// A stand-in builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own, marker
-// `mark` on it - a `claude -p` retrying an API it cannot reach; its group killed when dropped.
+// A stand-in builder the test started itself, so that every signal goes to its own child: `sleep 300 & wait` under `sh` in a
+// group of its own, with marker `mark` on it, as a `claude -p` retrying an API it cannot reach. Its group is killed when dropped.
 struct Hung(u32, Option<std::thread::JoinHandle<()>>);
 
 impl Hung {
@@ -55,7 +55,8 @@ fn alive(pid: u32, mark: &str) -> bool {
 }
 
 fn within(done: impl Fn() -> bool) -> bool {
-    // up to 10 s, a look every 10 ms: no branch of its own, so every line runs whether it holds at once or later
+    // up to 10 s, a look every 10 ms, with no branch of its own, so that every line runs (for the coverage) whether it holds at
+    // once or later
     (0..1_000).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(10));
         done()
@@ -69,9 +70,9 @@ fn dispatch(common: &Path, task: &str, pid: u32, out: &str) {
     log::append(common, "2026-12-14T04:00:00Z", moves::MOVE, &mv).unwrap();
 }
 
-// RED FIRST (477 T515): on 2026-12-14 three runner builders lived 5+ hours past a DNS outage with no transcript write and the
-// runner, which read only their ends, never ended them. A live run-list builder silent past the bound is ended, its move `why`
-// [`SILENT`] keyed by its output; within the bound, or with its transcript written since, it is left.
+// Would catch the runner reading only a builder's end, which a builder cut off from its API never reaches. A live run-list
+// builder silent past the bound is ended, its move's `why` [`SILENT`] and keyed by its output; within the bound, or with its
+// transcript written since, it is left.
 #[test]
 fn a_run_list_builder_silent_past_its_bound_is_ended() {
     let t = TempDir::new("t515-reap");
@@ -131,8 +132,8 @@ fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
     drop(b);
 }
 
-// The end of a run-list builder the runner ended for its silence says so, never the 477 T509 words; it owes the session (no
-// report), so 477 T522's resume is what briefs it again.
+// The end of a run-list builder the runner ended for its silence says so, and not that it outlived its report. With no report it
+// owes the session, so the resume briefs it again.
 #[test]
 fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
     let t = TempDir::new("t515-ended");
@@ -199,8 +200,8 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
     assert!(made[0]["pid"].is_null(), "{}", made[0]);
 }
 
-// The bound's growth (477 T515's plan review): a hand-in under the builder adds [`super::HANDING_IN_S`] - bounded, never "never
-// ended" - another `make` [`l7r_lane::lane_wake::silent::MAKING_S`], nothing none; read from stand-ins the test started.
+// A hand-in under the builder adds [`super::HANDING_IN_S`] to the bound, never an exemption from it, another `make` adds
+// [`l7r_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from stand-ins the test started.
 #[test]
 fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob() {
     let proc = Path::new("/proc");
