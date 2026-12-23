@@ -759,6 +759,7 @@ chinquapin	chinquapin
 chinquapins	chinquapin
 cho	cho
 cho-bu	cho
+cho-han	cho-han
 cho-hanare	machi-hanare
 chobu	cho
 chodaigamae	nando-gamae
@@ -6050,6 +6051,7 @@ tensuioke	tensuioke
 tera-machi	teramachi
 terakoya	terakoya
 teramachi	teramachi
+terasen	terasen
 terauke	terauke
 terauke seido	terauke
 terihaboku	Alexandrian laurel

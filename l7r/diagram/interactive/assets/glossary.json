@@ -25413,5 +25413,17 @@
   "variants": [
    "beyond the passes"
   ]
+ },
+ "cho-han": {
+  "def": "A Japanese dice game: two dice are shaken in a cup, and the players bet on whether their total is even (cho) or odd (han).",
+  "variants": [
+   "cho-han"
+  ]
+ },
+ "terasen": {
+  "def": "\"Temple money\": the coins the keeper of a gambling place in Edo-period Japan took from the players as the house's share.",
+  "variants": [
+   "terasen"
+  ]
  }
 }
