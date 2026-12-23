@@ -1,8 +1,7 @@
-// A port's cut end to end (feature 449 T166, Q10) on a scratch repository through the commands: the map declared, `claims rekey` carries
-// each row onto its port, owed a full check; the claims round checks it and the push passes. Since feature 449 T158 no `.py` unit is
-// read at the merge base (the Python that read one is deleted), so the push's refusal of a claim on a deleted `.py` unit no port, no
-// retirement and no rebuild carried no longer fires: the rows are carried or dropped by `claims rekey` alone. Each test makes one or two command calls on an index written as a check would have recorded it, so
-// each runs in about a tenth of a second (feature 449 T99's bound).
+// A port of claims end to end, through the commands on a scratch repository: the map is declared, `claims rekey` carries each row onto its
+// port, owed a full check, the claims round checks it and the push passes. The gate reads no `.py` unit at the merge base, so the push
+// does not refuse a claim on a deleted `.py` unit that nothing accounts for: `claims rekey` alone carries or drops the rows. Each test
+// writes its index as a check would have recorded it and makes one or two command calls, which keeps it quick.
 
 use serde_json::{json, Map, Value};
 
@@ -12,7 +11,7 @@ use crate::claims::tests::{claims, fixture_with};
 use crate::claims::units::{all_rust_units, doc_units, from_json, Pair, PROCEDURES};
 use crate::record::testkit::put;
 
-// The page a research claim points to, built from parts so the test holds no pointer of its own.
+// The page a research claim points to, built from parts so that this file holds no pointer of its own.
 fn span_line() -> String {
     let page = ["research", "questions", "0001-gap.html"].join("/");
     format!("span - {page}: 12 ft")
@@ -30,8 +29,8 @@ fn index(root: &std::path::Path) -> Value {
     .unwrap()
 }
 
-// Every claim of the tree recorded IN-STEP as a check records it, written in process (no command): the Rust and the procedures read
-// here, and while `python` holds the deleted Python's `SPAN` and `helper` as their rows stood (`core-<qualname>`).
+// Every claim of the tree recorded IN-STEP, written here without a command: those of the Rust and the procedures and, where `python` is
+// set, the rows of the deleted Python's `SPAN` and `helper` as they stood (`core-<qualname>`).
 fn recorded(root: &std::path::Path, python: bool) -> Map<String, Value> {
     let mut pairs: Vec<Pair> = all_rust_units(root, "", true).unwrap();
     for (doc, tops) in PROCEDURES {
@@ -61,7 +60,7 @@ fn recorded(root: &std::path::Path, python: bool) -> Map<String, Value> {
         .collect()
 }
 
-// A tree whose Python units `SPAN` and `helper`, checked at its merge base (the base's rows as `at_base` leaves them), are ported to
+// A tree whose Python units `SPAN` and `helper` were checked at its merge base (`at_base` alters the base's rows) and are now ported to
 // `rust/mode_a` and deleted.
 fn cut(
     tag: &str,
@@ -98,7 +97,7 @@ fn map(root: &std::path::Path) {
     );
 }
 
-// The index as `rekey` leaves it: each Python row re-keyed onto its port, its code the Python's, its old key recorded.
+// The index as `rekey` leaves it: each Python row under its port's key, its code still the Python's, its old key recorded.
 fn carried(root: &std::path::Path) {
     let mut rows = index(root).as_object().unwrap().clone();
     for (old, new) in [
@@ -116,7 +115,7 @@ fn carried(root: &std::path::Path) {
     );
 }
 
-// What the push's claims gate reads of the tree, in process: (its refusals, the introduced, the pre-existing).
+// What the push's claims gate says of the tree: (its refusals, the introduced findings, the pre-existing ones).
 fn push(root: &std::path::Path) -> (Vec<String>, Vec<String>, Vec<String>) {
     let pairs = crate::claims::scope::all_units(root, true).unwrap();
     let at = crate::claims::carry::Reading {
@@ -129,7 +128,7 @@ fn push(root: &std::path::Path) -> (Vec<String>, Vec<String>, Vec<String>) {
 
 #[test]
 fn an_unmapped_deletion_is_no_longer_refused_at_the_push() {
-    // the merge base's `.py` units are read no more (feature 449 T158): nothing tells the push the unit stood there
+    // the merge base's `.py` units are not read, so nothing tells the push that the unit stood there
     let root = cut("claims-ports-unmapped", &|_, _| {});
     assert!(!push(&root).0.iter().any(|l| l.starts_with("unported")));
 }
@@ -176,7 +175,7 @@ fn a_carried_row_owes_no_triage_a_triage_could_clear() {
 
 #[test]
 fn a_row_without_its_text_is_left_with_its_fix() {
-    // its row recorded without the text, which the merge base's `.py` units no longer give (feature 449 T158)
+    // its row holds no text, and the merge base's `.py` units, which are not read, cannot give it
     let root = cut("claims-ports-nobase", &|_, rows| {
         rows[SPAN].as_object_mut().unwrap().remove("claim");
     });
@@ -236,8 +235,7 @@ fn a_second_rekey_finds_nothing_left_to_carry() {
     );
 }
 
-// The map retiring both deleted units (feature 449 T184, `ask:449-T184-elongated-retired`, `ask:449-T184-elongated-retired-2`), with
-// no port, each naming its own claim's row as the finding against it.
+// The map with both deleted units retired and no port, each naming its own claim's row as the finding against it.
 fn retire(root: &std::path::Path) {
     let page = ["research", "questions", "0001-gap.html"].join("/");
     let entry = |finding: &str| json!({"by": "449 T999", "page": page, "why": "the page overrules its rule", "finding": finding});
@@ -271,15 +269,15 @@ fn a_retired_claim_found_drifted_is_dropped_by_rekey_and_lands() {
 
 #[test]
 fn a_retired_claim_found_in_step_is_no_longer_refused_at_the_push() {
-    // the refusal read the merge base's `.py` unit, read no more (feature 449 T158); `unported`'s own tests hold its rule
+    // the refusal needs the merge base's `.py` unit, which is not read; `unported`'s own tests hold its rule
     let root = cut("claims-ports-retired-instep", &|_, _| {});
     retire(&root);
     assert_eq!(claims(&root, &["rekey"]).code, 0);
     assert!(!push(&root).0.iter().any(|l| l.starts_with("unported")));
 }
 
-// The map naming the deleted `m.py` rebuilt (feature 449 T152, `ask:449-T152-rebuilt-claims`) by the phase task `449 T999`, whose
-// block names it on its `old-code:` line, as the module `rust/mode_a/src/lib.rs`, from its derivation.
+// The map with the deleted `m.py` named as rebuilt by the task `449 T999`, whose block names it on its `old-code:` line, as the module
+// `rust/mode_a/src/lib.rs`, from its derivation.
 fn rebuild(root: &std::path::Path) {
     let derivation = "specs/449-x/derivations/T999-m.md";
     put(root, derivation, "# the derivation\n");
@@ -296,7 +294,7 @@ fn rebuild(root: &std::path::Path) {
 fn a_rebuilt_files_claims_go_once_its_module_is_checked_and_rekey_drops_them() {
     let root = cut("claims-ports-rebuilt", &|_, _| {});
     rebuild(&root);
-    // the round checks the rebuilt module; the old rows still stand
+    // the round has checked the rebuilt module, and the old rows still stand
     let mut rows = index(&root).as_object().unwrap().clone();
     rows.extend(recorded(&root, false));
     put(
@@ -304,7 +302,7 @@ fn a_rebuilt_files_claims_go_once_its_module_is_checked_and_rekey_drops_them() {
         "docs/generated/claims-index.json",
         &Value::Object(rows).to_string(),
     );
-    // its refusal of the rows not yet dropped read the merge base's `.py` units, read no more (feature 449 T158)
+    // a refusal of the rows not yet dropped would need the merge base's `.py` units, which are not read
     assert!(push(&root).0.is_empty());
     let got = claims(&root, &["rekey"]);
     assert_eq!(got.code, 0, "{}", got.stdout);

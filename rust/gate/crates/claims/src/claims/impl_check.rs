@@ -1,23 +1,20 @@
-// A research feature ends with its findings checked against the code (feature 378) - `make impl-check F=NNN`, and the closing check's
-// question of every feature it is asked to close. Ported from `scripts/record/impl_check.py` by feature 449 T132
-// (`ask:449-phase3-remainder` Q2 task B): whole, no door, `scripts/claims_door.py` deleted with it, its last caller.
+// Checks that a research feature has connected its findings to the code: `make impl-check F=NNN`, and a question that the closing check
+// asks of every feature it is asked to close.
 //
-// WHY (the GM, 2026-10-10, specs/378-research-findings-checked-against-code/request.md): every `research record` feature has *"a task
-// in which we look up whether or not our implementation conforms"* - the link added where the code should cite the new page, a
-// mismatch *"properly annotated so that a `make claims-report` will show this item"* - without fixing the code unless the feature
-// asked; and the task is *"a tracked must be there"*. The claims machinery already holds the answer (feature 316): a `Research:` claim
-// cites a question, `impl-drift` checks it, the index keeps the verdict, and `make claims-report` lists every finding. This asks the
-// one question that was never asked: did the feature connect its findings to it?
+// Findings nobody checks against the code change nothing. The claims machinery holds most of the answer: a `Research:` claim
+// cites a question, `impl-drift` judges it, the index keeps the verdict, and `make claims-report` lists every finding. What it cannot
+// see is a question that no claim cites, so this asks for one. A mismatch need only be recorded: a DRIFTED claim answers this check,
+// and the code is mended only where the feature asks for it.
 //
-// WHAT IS OWED by a feature tagged `research record`, for each question whose FINDINGS page (`research/questions/NNNN-<id>.html`, not
-// its `.notes`, `.drawing` or `.originals`) the feature's commits changed or created - its commits being those whose subject opens
-// with its number (`Feature NNN` or `NNN:`): (a) at least one `Research:` claim citing the question's findings page, none of them
-// owed; or (b), only for a question NO code decides, a line in the feature's `implementation-check.md`:
-// `- NNNN: no code implements it - <why>; searched: <the units and the grep that found none>`. A DRIFTED claim satisfies (a).
+// A feature tagged `research record` owes an answer for each question whose findings page (`research/questions/NNNN-<id>.html`, not its
+// `.notes`, `.drawing` or `.originals`) its commits changed or created. Its commits are those whose subject opens with its number
+// (`Feature NNN`, `NNN:` or `NNN `). The answer is one of:
+// - at least one `Research:` claim that cites the question's findings page, and none of those claims owed a check; or
+// - only for a question that no code decides, a line in the feature's `implementation-check.md`:
+//   `- NNNN: no code implements it - <why>; searched: <the units and the grep that found none>`.
 //
-// WHERE (feature 449 T132): here in `claims`, which it reads in process (`current`, the index, the page store, what is owed) where the
-// Python asked them through `claims-door`. The closing check (`reviews::closing`, below `claims` in the crates) asks [`missing_each`]
-// in process through the function its callers hand it, where it ran `impl_check.py --missing-json` by path (T127's seam).
+// It stands in this crate because it reads the claims, the index and what is owed. The closing check (`reviews::closing`) is in a crate
+// below this one and cannot call it, so its callers hand it [`missing_each`] as a function.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -36,35 +33,34 @@ use crate::Reply;
 
 const TAG: &str = "research record";
 const RECORD: &str = "implementation-check.md";
-// The usage line the Python printed with no argument (its docstring's, byte for byte, `ask:449-usage-text`).
+// What is printed when no argument is given.
 const USAGE: &str = "impl_check.py <feature dir>           what is owed and what is missing; exit 1 if anything is missing";
 
 fn re(p: &str) -> Regex {
     l7r_base::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
-// A findings page, under the project's old place too (before feature 329 moved it to the root a commit named its pages under it; the
-// prefix split so the old-layout check, retired by feature 383, did not read it as a stale pointer).
+// A findings page, also under the directory where older commits have the research pages.
 static FINDINGS_PAGE: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"^(?:{})?research/questions/(\d{{4}})-[a-z0-9-]+\.html$",
         fancy_regex::escape(&[".claude/skills/", "diagram/"].concat())
     ))
 });
-// A claim cites a question by its FINDINGS page only: a claim on the drawing page alone is fingerprinted on that page, so a rewritten
-// finding never re-owes it and it would pass on a verdict reached before the change (plan review of 378).
+// A claim cites a question by its findings page alone. A claim on the drawing page only is fingerprinted on that page, so a rewritten
+// finding would never owe it a check, and it would pass on a verdict reached before the change.
 static CITED: LazyLock<Regex> =
     LazyLock::new(|| re(r"research/questions/(\d{4})-[a-z0-9-]+\.html$"));
 static NONE_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^-\s*(\d{4}):\s*no code implements it\s*-\s*(\S.*)$"));
-// Case (b) says what was searched, or it is a reason without a search (spec FR-001, review round 1).
+// A line that says no code implements a question must say what was searched, or it is a reason with no search behind it.
 static SEARCHED: LazyLock<Regex> = LazyLock::new(|| re(r";\s*searched:\s*\S"));
 static AFFECTS: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Affects\*\*:?\s*(.+)$"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, listed so that the command's start can compile them side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 5] =
     [&FINDINGS_PAGE, &CITED, &NONE_LINE, &SEARCHED, &AFFECTS];
 
-// Python's name of a JSON value's type, as an error names it.
+// A JSON value's type, as an error names it.
 fn py_type(v: &Value) -> &'static str {
     match v {
         Value::Null => "'NoneType'",
@@ -81,14 +77,14 @@ fn matched(rx: &Regex, text: &str) -> bool {
     rx.is_match(text).unwrap_or(false)
 }
 
-// A file as `read_text(errors="replace")` reads it: undecodable bytes replaced, newlines universal; `None` where it cannot be read.
+// A file's text, undecodable bytes replaced and line ends made `\n`; `None` where it cannot be read.
 fn read_replace(path: &Path) -> Option<String> {
     std::fs::read(path)
         .ok()
         .map(|b| universal(&String::from_utf8_lossy(&b)))
 }
 
-// `git -C root args...`'s stdout, whatever its exit, as the Python's `check=False` run read it.
+// The stdout of `git -C root args...`, whatever its exit code.
 fn git(root: &Path, args: &[&str]) -> String {
     std::process::Command::new("git")
         .arg("-C")
@@ -109,7 +105,7 @@ fn is_research_feature(d: &Path) -> bool {
     c[1].split(',').any(|t| strip(t).to_lowercase() == TAG)
 }
 
-// `int(s)` as Python reads a feature's number: whitespace stripped, a sign, ASCII digits with single underscores between them.
+// A feature's number: surrounding whitespace is ignored, a sign is taken, and single underscores may stand between the ASCII digits.
 fn py_int(s: &str) -> Result<i128, String> {
     let body = strip(s);
     let digits = body.strip_prefix(['-', '+']).unwrap_or(body);
@@ -130,8 +126,8 @@ fn py_int(s: &str) -> Result<i128, String> {
     body.replace('_', "").parse().map_err(|_| bad())
 }
 
-// Every question whose findings page a commit of feature `number` changed or created: the commits whose SUBJECT opens with the number
-// (git's `--grep` would also match a later line); a merge is no feature's.
+// Every question whose findings page a commit of feature `number` changed or created. A commit is the feature's where its subject opens
+// with the number; git's own `--grep` would also match a later line of the message. A merge belongs to no feature.
 fn changed_questions(root: &Path, number: i128) -> Vec<String> {
     let rx = re(&format!(r"^(Feature )?0*{number}([: ]|$)"));
     let log = git(root, &["log", "--no-merges", "--format=%H %s"]);
@@ -173,16 +169,16 @@ fn recorded_none(d: &Path) -> BTreeMap<String, String> {
         .collect()
 }
 
-// What a feature's report reads of the claims: (question -> the claim keys citing it, the keys owed their check, key -> its index
-// verdict as Python's `verdict.get(k) or '-'` printed it).
+// What a feature's report reads of the claims: each question with the keys of the claims citing it, the keys owed their check, and each
+// key's verdict in the index.
 pub struct Cites {
     by_q: BTreeMap<String, Vec<String>>,
     due: Vec<String>,
     verdict: BTreeMap<String, Value>,
 }
 
-// A verdict as `f"{v or '-':<14}"` prints it: a falsy value is `-`, `True` formats as the number 1; a list or an object cannot take
-// the width and raises, as `format()` raised.
+// A verdict as the report prints it: an empty, false or zero value is `-` and `true` is `1`. A list or an object that is not empty is an
+// error.
 fn shown(v: &Value) -> Result<String, String> {
     Ok(match v {
         Value::String(s) if !s.is_empty() => s.clone(),
@@ -201,11 +197,11 @@ fn shown(v: &Value) -> Result<String, String> {
     })
 }
 
-// The claims at `root`, read in process where the Python asked the door: `current`, then the index, the page store, what is owed.
+// Reads the claims at `root`, the index, and what is owed.
 //
 // # Errors
 //
-// What the claims reading raised: an unreadable or broken index or store, a unit that cannot be read.
+// Where the index or the store cannot be read or does not parse, or a unit cannot be read.
 pub fn citing(root: &Path) -> Result<Cites, String> {
     let cur = current(root, &root.join(QUESTIONS))?;
     let super::landing::Read { index, store, .. } = super::landing::read(root)?;
@@ -215,7 +211,7 @@ pub fn citing(root: &Path) -> Result<Cites, String> {
         .collect();
     let mut by_q: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for row in cur.iter() {
-        // every page the claim cites, its account's too (449 T249), and the pages their pointers reach (451 T196)
+        // every page the claim cites, those its account names included, and the pages their pointers reach
         for name in super::bundle::read_pages(&row.claim, &root.join(QUESTIONS)) {
             if let Ok(Some(c)) = CITED.captures(&format!("{QUESTIONS}/{name}")) {
                 by_q.entry(c[1].to_owned())
@@ -224,7 +220,7 @@ pub fn citing(root: &Path) -> Result<Cites, String> {
             }
         }
     }
-    // `{k: v.get("verdict", "")}`: a row that is no object has no `get`, and the Python raised
+    // a row that is no object is a broken index, and an error
     let mut verdict = BTreeMap::new();
     for (k, v) in &index {
         let row = v.as_object().ok_or_else(|| {
@@ -239,11 +235,12 @@ pub fn citing(root: &Path) -> Result<Cites, String> {
     Ok(Cites { by_q, due, verdict })
 }
 
-// (lines to print, what is missing) for feature directory `d` of `root`, the claims read by `cites` only when a question is owed.
+// (the lines to print, what is missing) for feature directory `d` of `root`. `cites` reads the claims, which is slow, so it is called only
+// where the feature changed a question.
 //
 // # Errors
 //
-// What the Python raised: a research feature's number that is no number, the claims reading failing.
+// Where a research feature's number is no number, or the claims cannot be read.
 pub fn report(
     root: &Path,
     d: &Path,
@@ -320,7 +317,7 @@ pub fn report(
     Ok((lines, missing))
 }
 
-// The claims of each root read once a run: the reading is the expensive part, and nothing a report does writes what it reads.
+// The claims of each root, read once a run: the reading is the expensive part, and nothing a report does changes what it reads.
 #[derive(Default)]
 struct Memo(BTreeMap<PathBuf, std::rc::Rc<Cites>>);
 
@@ -335,13 +332,13 @@ impl Memo {
     }
 }
 
-// `missing(d, d.resolve().parents[1])` for each of `dirs`, in order: what the closing check refuses on, each item prefixed with its
-// feature. The closing check's question (`reviews::closing::ImplCheck`), asked in process since feature 449 T132.
+// What is missing for each feature directory of `dirs`, in order, each item opening with its feature. The repository is taken to be
+// two directories above each, as it is for `specs/NNN-<name>`. This is what the closing check refuses on (`reviews::closing::ImplCheck`).
 //
 // # Errors
 //
-// What the Python raised, at the first directory that raised: a resolved path with no grandparent, a research feature's number that
-// is no number, the claims reading failing.
+// Stops at the first directory that fails: its resolved path has no grandparent, a research feature's number is no number, or the claims
+// cannot be read.
 pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     let mut memo = Memo::default();
     let mut out = Vec::with_capacity(dirs.len());
@@ -370,10 +367,10 @@ fn raised(why: &str) -> Reply {
     }
 }
 
-// The feature directory a word names: itself when it is a directory, else the first `specs/NNN-*` under `root` in the directory's own
-// order (`next(glob)`, unsorted), else the word as a path.
+// The feature directory that a word names: the word itself where it is a directory, else the feature of that number under `root`'s
+// `specs/`, else, for a number that no feature has, the word as a path. Any other word is an error.
 fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
-    // `Path("")` is `.`
+    // an empty word means the current directory
     let d = PathBuf::from(if word.is_empty() { "." } else { word });
     if d.is_dir() {
         return Ok(d);
@@ -384,16 +381,15 @@ fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
     } else {
         format!("{n:03}-")
     };
-    // in either layout (498 T04)
+    // a feature's directory may stand in either layout of `specs/`, and `feature_dirs` reads both
     let found = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|d| l7r_records::features::py_name(d).starts_with(&prefix));
     Ok(found.unwrap_or(d))
 }
 
-// `l7r-gate impl-check <F | feature dir>` (`make impl-check F=`), `root` the repository whose features and claims it reads, as the
-// Python read its own (`ROOT`); `--missing-json DIR...` is the closing check's question in command form, kept so no form vanishes
-// (feature 449 T119's rule), one JSON list a directory.
+// `l7r-gate impl-check <F | feature dir>` (`make impl-check F=`), `root` the repository whose features and claims it reads.
+// `--missing-json DIR...` asks [`missing_each`] from a command line and prints one JSON list a directory.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> Reply {
     if args.first().map(String::as_str) == Some("--missing-json") {

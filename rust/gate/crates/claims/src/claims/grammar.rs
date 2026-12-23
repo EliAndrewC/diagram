@@ -1,5 +1,5 @@
-// A claim and its grammar, read from a docstring's or a doc comment's `Research:` section (feature 316; `l7r/diagram/tools/claims.py`'s
-// `parse_claim`, `section_lines` and `claims_of`, ported by feature 449 T82): a claim is one line, `<label> - <backing>[: <account>]`.
+// The grammar of a claim, read from the `Research:` section of a docstring or a doc comment: a claim is one line,
+// `<label> - <backing>[: <account>]`.
 
 use std::sync::LazyLock;
 
@@ -8,7 +8,7 @@ use l7r_base::py_text::{collapse, is_space, strip};
 
 use crate::record::units::re;
 
-// The classes a backing may name besides question files (spec FR-001).
+// The classes that a backing may open with; some also take question files.
 pub const CLASSES: [&str; 6] = [
     "GUESS",
     "UNRESEARCHED",
@@ -18,10 +18,10 @@ pub const CLASSES: [&str; 6] = [
     "NONE",
 ];
 
-// What every refusal prints, so the fix is in the message (the project's guard doctrine).
+// Printed with a refusal, so that the reader can mend the line from the message alone.
 pub const GRAMMAR: &str = "a claim is one line of a `Research:` docstring section: `<label> - <backing>[: <what the code does>]`, the backing being question files (`research/questions/NNNN-<id>.html` or `.drawing.html`, comma-separated), `GUESS [<drawing page>]` (searched, silent; the `.drawing.html` that records the guess), `UNRESEARCHED` (not yet searched: no search and no absence note owed, a backlog item `make research-backlog` lists), `CONVENTION`, `DEVIATION <question file>`, `CANON` (the GM's setting canon or ruling), or `NONE` (no physical decision); a question file may name the item it rests on, `...html#<item id>`, whose tag on the page then holds the claim's class (`GUESS`, `UNRESEARCHED <file>#<id>`, `CONVENTION <file>#<id>`, `DEVIATION`, or a plain pointer for ATTESTED - feature 451 T187); one claim may sit on the header line (`Research: <label> - <backing>`); a constant's claim is a string literal directly after its assignment; a module's claims are inherited by its units that carry none";
 
-// A question file, as a claim names it (feature 303's flat directory).
+// A question file, as a claim names it.
 pub static POINTER: LazyLock<Regex> =
     LazyLock::new(|| re(r"research/questions/(\d{4})-([a-z0-9-]+?)(\.drawing)?\.html"));
 static POINTER_WHOLE: LazyLock<Regex> = LazyLock::new(|| {
@@ -29,9 +29,9 @@ static POINTER_WHOLE: LazyLock<Regex> = LazyLock::new(|| {
         r"\A(?:research/questions/(\d{4})-([a-z0-9-]+?)(\.drawing)?\.html)(?:#[a-z0-9][a-z0-9-]*)?\z",
     )
 });
-// An item anchor after a question file (feature 451 T187).
+// An item anchor after a question file.
 static ANCHOR: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=\.html)#[a-z0-9][a-z0-9-]*"));
-// The class word a claim on tagged items carries, which its tags hold, not its fingerprint.
+// The class word of a claim on tagged items. The items' tags hold that class, so it is left out of the claim's fingerprint.
 static ITEM_CLASS: LazyLock<Regex> =
     LazyLock::new(|| re(r" - (?:GUESS|UNRESEARCHED|CONVENTION|DEVIATION) "));
 // A class word before an anchored question file, in any text (a doc comment's claim lines).
@@ -39,9 +39,8 @@ static ITEM_BACKING: LazyLock<Regex> = LazyLock::new(|| {
     re(r" - (?:GUESS|UNRESEARCHED|CONVENTION|DEVIATION) (research/questions/[a-z0-9.-]+\.html#)")
 });
 
-// `text` with the label of every claim on a tagged item left out - each class word before an anchored question file and each
-// anchor - so an edit that only flips such a label, or names the item, reads as no edit (feature 451 T187: the stale-figure check
-// read `TREE_ROOM`'s relabel as a changed constant). A claim on no item keeps its class.
+// `text` with the class of every claim on a tagged item left out: each class word before an anchored question file, and each anchor. An
+// edit that only flips such a class, or names another item, then reads as no edit. A claim on no item keeps its class.
 #[must_use]
 pub fn label_free(text: &str) -> String {
     let bare = ITEM_BACKING.replace_all(text, " - $1");
@@ -54,15 +53,15 @@ pub fn anchors_free(text: &str) -> String {
     anchors_dropped(text)
 }
 
-// Does `now` differ from `was` only in the labels of claims on tagged items ([`label_free`]) or in naming the items of claims
-// that keep their class word (feature 451 T204: `GUESS <page>` to `GUESS <page>#id`, which T187's [`label_free`] read as an edit,
-// since it drops the class only before an anchor)? A class changed with the naming is an edit.
+// Does `now` differ from `was` only in the classes of claims on tagged items ([`label_free`]), or only in naming the items of claims that
+// keep their class word? The second is asked on its own because [`label_free`] drops a class word only before an anchor, and so reads
+// `GUESS <page>` becoming `GUESS <page>#id` as an edit. A class changed along with the naming is an edit.
 #[must_use]
 pub fn same_but_items(was: &str, now: &str) -> bool {
     label_free(was) == label_free(now) || anchors_free(now) == was
 }
 static SECTION_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\AResearch:(.*)\z"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, listed so that the command's start can compile them side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 6] = [
     &POINTER,
     &POINTER_WHOLE,
@@ -79,7 +78,7 @@ pub struct Claim {
     // One of [`CLASSES`], or `POINTER`.
     pub backing: String,
     pub pointers: Vec<String>,
-    // (question file, item id) of each pointer naming an item (feature 451 T187); its pointer above is the file alone.
+    // (question file, item id) of each pointer that names an item; `pointers` holds the file alone.
     pub items: Vec<(String, String)>,
     pub account: String,
     pub line: String,
@@ -88,8 +87,8 @@ pub struct Claim {
 impl Claim {
     // The claim line as it enters a fingerprint: whitespace collapsed, each pointer reduced to its heading id.
     //
-    // A claim on tagged items (feature 451 T187) leaves its anchors and its class word out: the tag holds its label, so a relabel's
-    // class flip, which the label check asks for, moves no fingerprint and owes no impl-drift.
+    // A claim on tagged items leaves out its anchors and its class word. The tag holds its class, so when a page's item is relabeled and
+    // the claim's class is changed to match, no fingerprint moves and no impl-drift is owed.
     pub fn normalized(&self) -> String {
         let line = collapse(&self.line);
         let line = if self.items.is_empty() {
@@ -100,21 +99,20 @@ impl Claim {
         short_pointers(&line)
     }
 
-    // [`Self::normalized`] with the anchors left out but the class word kept: the claim as it was stored before it named its items, so
-    // naming them, the class kept, reads as no edit (feature 451 T204).
+    // [`Self::normalized`] with the anchors left out but the class word kept. A claim was stored in this form before it named its
+    // items, so one that names them and keeps its class reads as unedited.
     pub fn unanchored(&self) -> String {
         short_pointers(&anchors_free(&collapse(&self.line)))
     }
 }
 
-// THE CLAIM LINE IS NORMALIZED BY HAND (462 T620): `short_pointers`, `anchors_dropped` and `item_class_dropped` each scan for what
-// `POINTER`, `ANCHOR` and `ITEM_CLASS` match and replace it as `replace_all` and `replace` did; the patterns stay, as the oracle of the
-// tests and for every other reader. The three were 48M of `Claim::normalized`'s 74M, 3,699 claims, in `claims triage-owed`'s 1,690M
-// (callgrind 2026-11-29).
+// `short_pointers`, `anchors_dropped` and `item_class_dropped` scan the line by hand for what `POINTER`, `ANCHOR` and `ITEM_CLASS` match,
+// because replacing with the patterns took most of the time of [`Claim::normalized`], which runs over thousands of claims. The tests hold
+// the scans to the patterns.
 const QUESTIONS_AT: &str = "research/questions/";
 
-// Each question file of `line` reduced to its heading id: `POINTER`'s `research/questions/NNNN-<id>[.drawing].html` to
-// `<id>[.drawing]`. A digit past ASCII, which `\d` takes, sends the line to the pattern itself.
+// Each question file of `line` reduced to its heading id: `POINTER`'s `research/questions/NNNN-<id>[.drawing].html` becomes
+// `<id>[.drawing]`. The pattern's `\d` also takes digits outside ASCII, so a line with one is given to the pattern itself.
 fn short_pointers(line: &str) -> String {
     let (mut out, mut done, mut from) = (String::with_capacity(line.len()), 0, 0);
     while let Some(k) = line[from..].find(QUESTIONS_AT) {
@@ -154,7 +152,7 @@ fn short_pointers(line: &str) -> String {
     out
 }
 
-// [`short_pointers`] by `POINTER` itself.
+// [`short_pointers`] done with `POINTER` itself.
 fn short_pointers_by_pattern(line: &str) -> String {
     POINTER
         .replace_all(line, |c: &Captures| {
@@ -188,7 +186,7 @@ fn anchors_dropped(line: &str) -> String {
     out
 }
 
-// `line` with its first class word between ` - ` and a space (`ITEM_CLASS`) left out, the ` - ` kept.
+// `line` with its first class word (`ITEM_CLASS`) left out, the ` - ` before it kept.
 fn item_class_dropped(line: &str) -> String {
     let mut from = 0;
     while let Some(k) = line[from..].find(" - ") {
@@ -205,7 +203,7 @@ fn item_class_dropped(line: &str) -> String {
     line.to_owned()
 }
 
-// `str.partition(sep)`: (before, whether found, after).
+// `text` split at the first `sep`: (before, whether it was found, after).
 pub fn partition<'a>(text: &'a str, sep: &str) -> (&'a str, bool, &'a str) {
     text.split_once(sep)
         .map_or((text, false, ""), |(a, b)| (a, true, b))
@@ -219,7 +217,7 @@ fn whole(p: &str) -> Option<bool> {
         .map(|c| c.get(3).is_some())
 }
 
-// One claim line, or the error naming what is wrong.
+// The claim of one line, or an error that says what is wrong with it.
 pub fn parse_claim(line: &str) -> Result<Claim, String> {
     let text = collapse(line);
     let (label, sep, rest) = partition(&text, " - ");
@@ -254,7 +252,7 @@ pub fn parse_claim(line: &str) -> Result<Claim, String> {
         }
         return Ok(claim("GUESS", parts));
     }
-    // a CONVENTION or an UNRESEARCHED decision may name the items whose tags say so (feature 451 T236: an UNRESEARCHED tag's claim)
+    // a CONVENTION or UNRESEARCHED claim may name items, whose tags then hold the class
     if (head == "CONVENTION" || head == "UNRESEARCHED") && backing != head {
         let parts: Vec<String> = backing[head.len()..]
             .split(',')
@@ -285,7 +283,7 @@ pub fn parse_claim(line: &str) -> Result<Claim, String> {
     Ok(claim(kind, parts))
 }
 
-// `str.expandtabs()`: each tab to the next multiple of eight columns, a line break restarting the count.
+// Each tab widened to the next multiple of eight columns, a line break restarting the count.
 pub fn expandtabs(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut col = 0usize;
@@ -309,7 +307,7 @@ pub fn expandtabs(text: &str) -> String {
     out
 }
 
-// `str.lstrip()`.
+// `text` without its leading whitespace.
 pub fn lstrip(text: &str) -> &str {
     text.trim_start_matches(is_space)
 }

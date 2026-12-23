@@ -1,6 +1,6 @@
-// A claims check IN FLIGHT, seen rather than inferred (`scripts/record/claims_flight.py`, ported by feature 449 T82; feature 426 D1):
-// `make claims-bundle` and `make claims-triage` mark their bundle, `make claims-checked` and `make claims-triaged` clear it, and
-// `make land` waits for a claims round only while a live mark stands.
+// Marks a claims check as in flight, so that others can see it rather than guess: `make claims-bundle` and `make claims-triage` mark
+// their bundle, `make claims-checked` and `make claims-triaged` clear it, and `make land` waits for a claims round only while a live
+// mark stands.
 
 use std::path::{Component, Path, PathBuf};
 
@@ -10,11 +10,11 @@ use serde_json::Value;
 
 use crate::record::repo::{fail, Fail};
 
-// A mark older than this is stale: the landing's own claims wait, past which it would have stopped waiting anyway.
+// A mark older than this is stale. It is as long as a landing waits for the claims, so no landing would still be waiting on it.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
 pub const MAX_AGE_S: f64 = 1200.0;
 
-// `Path(p).resolve()`: absolute, every symlink of the part that exists resolved, the rest appended.
+// `p` made absolute, with every symlink resolved in the part of it that exists and the rest appended.
 pub fn resolved(p: &Path) -> PathBuf {
     let mut clean = PathBuf::new();
     for c in std::path::absolute(p).unwrap_or_default().components() {
@@ -36,10 +36,8 @@ pub fn resolved(p: &Path) -> PathBuf {
     found.unwrap_or(clean)
 }
 
-// Where the marks are kept: `claims-in-flight/` in the git COMMON directory of `root`'s tree, from the layout resolver (feature 463
-// T045) - read from files alone, so a coordinator's worktree, whose `.git` is a file, and the landing's tree beside it meet in one
-// place (the git this spawned before answered the same for a whole repository, and fell back to joining onto the `.git` FILE where it
-// could not run). Outside any repository, `root/.git`, as before.
+// Where the marks are kept: `claims-in-flight/` in the git common directory of `root`'s tree, so that a worktree, whose `.git` is a
+// file, and the landing's tree beside it meet in one place. Outside any repository, `root/.git`.
 fn dir(root: &Path) -> PathBuf {
     l7r_base::layout::common_dir(root)
         .unwrap_or_else(|| root.join(".git"))
@@ -53,14 +51,14 @@ fn name(bundle: &Path) -> String {
     )
 }
 
-// The time now, as `time.time()`.
+// The time now, in seconds since the Unix epoch.
 pub fn now() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-// `bundle` is in flight: built, its check about to be dispatched.
+// Marks `bundle` as in flight: built, its check about to be dispatched.
 pub fn mark(root: &Path, bundle: &Path) -> Result<(), Fail> {
     let d = dir(root);
     std::fs::create_dir_all(&d).map_err(fail)?;
@@ -72,12 +70,12 @@ pub fn mark(root: &Path, bundle: &Path) -> Result<(), Fail> {
     std::fs::write(d.join(name(bundle)), text).map_err(fail)
 }
 
-// `bundle`'s reply is recorded: no longer in flight.
+// Clears the mark of `bundle`, whose reply is recorded.
 pub fn clear(root: &Path, bundle: &Path) {
     let _ = std::fs::remove_file(dir(root).join(name(bundle)));
 }
 
-// `float(v)` of a JSON value, 0 where it is absent: the failure Python's `float` raises on what it cannot read.
+// A JSON value as a number, 0 where it is absent; an error where it does not read as one.
 fn float(v: Option<&Value>) -> Result<f64, Fail> {
     match v {
         None => Ok(0.0),

@@ -1,5 +1,5 @@
-// The counter-only clear on Rust (feature 449 T165): a unit that only gained counter statements is the base's version, anything else is
-// code; and the clear end to end on a scratch repository - a Rust claim cleared.
+// The clear of a unit that only gained counters: such a unit is the base's version, and anything else is changed code. Then the clear end
+// to end on a scratch repository.
 
 use serde_json::{json, Value};
 
@@ -126,7 +126,7 @@ fn index(root: &std::path::Path) -> Value {
     .unwrap()
 }
 
-// A Rust claim cleared (the `.py` unit's arm left with the engine's Python, feature 449 T158). The rows are written as a check records them (their code the base's), so no bundle round is run.
+// The rows are written as a check records them, their code the base's, so that no round of checks need be run.
 #[test]
 fn the_clear_records_a_rust_claim() {
     let root = fixture("claims-counters-rs");
@@ -140,7 +140,7 @@ fn the_clear_records_a_rust_claim() {
     commit(&root, "a counter");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let mut idx = serde_json::Map::new();
-    // recorded as a check records them: each core holding the constants it reads (feature 449 T166)
+    // recorded as a check records them: each core holds the constants it reads
     for (u, _) in all_rust_units(&root, "", true).unwrap() {
         for c in &u.claims {
             idx.insert(u.key(c), json!({"code": u.code(c), "verdict": "IN-STEP"}));
@@ -175,8 +175,8 @@ fn the_clear_records_a_rust_claim() {
     );
 }
 
-// A counter added beside a changed constant the unit reads is code (feature 449 T166): the base version's core is rebuilt with the
-// constants' values now, which the recorded code, taken at the old value, no longer matches - so the claim is owed, not cleared.
+// A counter added beside a changed constant that the unit reads is changed code. The base version's core is rebuilt with the constants'
+// values now, so it does not match the recorded code, taken at the old value, and the claim is owed.
 #[test]
 fn a_counter_beside_a_changed_constant_is_not_cleared() {
     let root = fixture("claims-counters-const");
@@ -208,8 +208,8 @@ fn a_counter_beside_a_changed_constant_is_not_cleared() {
     assert!(got.contains("code triage      rust/phases/src/lib.rs::reach#reach"));
 }
 
-// 461 T41: at a hand-in the clear reads the base's version - another task's staged batch below it changed the unit's code, and its
-// recorded row is that batch's - so the work's added counter alone is cleared, where the merge base's version is not the recorded one.
+// At a hand-in the clear reads the base's version. There the unit's code was changed by another task's staged work, and its row was
+// recorded at that code, so the version at the merge base is not the recorded one, and the work's added counter clears only from the base.
 #[test]
 fn at_a_hand_in_the_clear_reads_the_base_s_version() {
     let root = fixture("claims-counters-hand-in");
