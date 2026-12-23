@@ -1,11 +1,9 @@
-// A TASK WHOSE LINE ITS TREE'S START LACKS (468 T186): at `start-base` `develop` a handout's tree starts at `develop`'s tip, but the
-// ranking reads a task's line where it is filed (`staging` at `hand-in-base` `staged`, 464 T154) - so on 2026-12-05 12:40Z `make
-// builder-next` offered 468 T184 and 463 T163, filed onto `staging` by `make file-staged`, and 13:2xZ 463 T164, written by 463
-// T033's hand-in 0adcdaa3ff, and the first two were briefed into trees at `develop` 830279cbed lacking their lines, then released
-// and briefed again by hand. Such work is passed over ([`held_back`]) with its wait named ([`wait`]) until the correctness tier
-// promotes `staging` onto `develop`, unless its tree starts at `staging`'s tip (468 T49, [`super::super::staging_start`]), which
-// holds its line. A lane repair is never held: its entry is the lane's own, briefed with where to read its line.
-// GUARD_EDIT_OK: feature 468 T186 - a new operation: work whose line develop lacks, at start-base develop, passed over with its wait
+// WORK WHOSE LINE `develop` LACKS IS PASSED OVER. At `start-base` `develop` a handout's tree starts at `develop`'s tip, but the
+// ranking reads a task's line where it is filed (`staging`, at `hand-in-base` `staged`). A task filed or written onto `staging`
+// alone would be briefed into a tree that does not hold its line, so it is passed over ([`held_back`]) with its wait named
+// ([`wait`]) until the correctness tier promotes `staging` onto `develop` - unless its tree starts at `staging`'s tip
+// ([`super::super::staging_start`]), which holds its line. A lane repair is never held: its entry is the lane's own, and its brief
+// says where to read its line.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -15,8 +13,9 @@ use super::super::staging_start::{staging_start, subject_tasks, task_line, DEVEL
 use super::passed::Passed;
 use super::{Ground, Source, Work};
 
-// Each piece of `out` (not a lane repair) one of whose tasks' lines `develop` lacks, at `start-base` `develop` with `develop`
-// standing, dropped and said in `passed` with its wait - unless its tree starts at `staging`'s tip ([`staging_start`]).
+// Drops from `out` each piece of work (not a lane repair) one of whose tasks' lines `develop` lacks, or names a target only
+// `staging` has, and says it in `passed` with its wait - unless its tree starts at `staging`'s tip ([`staging_start`]). It does
+// nothing where `start-base` is not `develop` or there is no `develop`.
 pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
     let common = super::super::common_of(g.clone);
     if !super::super::memo::shared_knob_is(&common, l7r_lane::tiers::START_BASE, "develop") {
@@ -54,7 +53,8 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         }
         let on = develop.get(&w.key);
         let lacking = w.tasks.iter().find(|t| task_line(on, t).is_none()).cloned();
-        // 477 T155: a line develop holds that names a target only staging holds waits for that hand-in's promotion
+        // a line `develop` holds that names a make target only `staging` holds waits for the promotion of the hand-in that put it
+        // there
         let why = match lacking {
             Some(t) => (staging_start(g.clone, &w.key, &w.tasks).is_none())
                 .then(|| wait(g.clone, &w.key, &t)),
@@ -74,10 +74,8 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     *out = kept;
 }
 
-// The Makefile's targets at `rev` in `clone`, none where it cannot be read.
-// Read once while a ranking's memo stands ([`super::super::memo`], 477 T257): a pool-idle Stop showed each rev's Makefile four
-// times (`known` twice, [`Staged::read`] twice; a git shim on PATH, 2026-12-09).
-// GUARD_EDIT_OK: feature 477 T257 - the Makefile's targets at a rev read once a ranking's memo
+// The Makefile's targets at `rev` in `clone`, none where it cannot be read. Kept while a ranking's memo stands
+// ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times.
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     super::super::memo::kept("makefile-targets", &clone.join(rev), || {
         l7r_lane::builder_brief::targets(
@@ -86,10 +84,9 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     })
 }
 
-// THE TARGETS A TASK'S LINE MAY NAME AS BUILT (477 T155), by which its kind is sized ([`l7r_lane::builder_brief::mechanism`]): the
-// clone's Makefile's and, where a tree starts at `develop` (`develop`, the knob `start-base`'s), `develop`'s and `staging`'s too.
-// WHY: on 2026-12-07 477 T154 (`make file-pages`, on `develop`) and T152 (`make lane-eject`, on `staging`) were sized a new
-// mechanism, two builders, for the clone's Makefile lacking targets already handed in.
+// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`l7r_lane::builder_brief::mechanism`]): the clone's
+// Makefile's and, where a tree starts at `develop` (`develop`, the knob `start-base`'s), `develop`'s and `staging`'s too. Read from
+// the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
 pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
     let mut known = l7r_lane::builder_brief::targets(
@@ -111,8 +108,8 @@ pub fn known_here(clone: &Path) -> BTreeSet<String> {
     known(clone, develop)
 }
 
-// THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS (477 T155): `staging`'s Makefile's targets that neither `develop`'s
-// nor the clone's holds - read once, mostly none.
+// THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS: those of `staging`'s Makefile that neither `develop`'s nor the
+// clone's holds. Mostly there are none.
 #[derive(Debug, Default)]
 pub struct Staged {
     only: BTreeSet<String>,
@@ -132,7 +129,7 @@ impl Staged {
         Self { only }
     }
 
-    // The first of `lines` (each a task id and its line) with a [`Staged::wait`], its id and wait: the brief's refusal.
+    // The first of `lines` (each a task id and its line) that has a [`Staged::wait`], as its id and that wait: the brief's refusal.
     #[must_use]
     pub fn first(
         &self,
@@ -147,8 +144,8 @@ impl Staged {
     }
 
     // The wait of `line` (a task of `tasks`, feature `key`), whose tree would start at `develop`, where it names a target only
-    // `staging` holds: the hand-in that put it there (the oldest commit of `develop..staging` adding its rule), and the
-    // promotion it waits for; none where it names none, or its tree starts at `staging`'s tip ([`staging_start`]).
+    // `staging` holds: the hand-in that put it there (the oldest commit of `develop..staging` adding its rule), and the promotion
+    // it waits for. None where it names no such target, or its tree starts at `staging`'s tip ([`staging_start`]).
     #[must_use]
     pub fn wait(&self, clone: &Path, key: &str, tasks: &[String], line: &str) -> Option<String> {
         let t = l7r_lane::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
@@ -188,8 +185,8 @@ impl Staged {
     }
 }
 
-// The wait of task `task` of feature `key`, whose line `develop` lacks: on `staging`, filed or written by a hand-in (the commit of
-// `develop..staging` that added the line, by its subject's form), else not yet on `staging` either.
+// The wait of task `task` of feature `key`, whose line `develop` lacks: the line is on `staging`, filed or written by a hand-in
+// (the commit of `develop..staging` that added the line, told apart by its subject's form), or not yet on `staging` either.
 #[must_use]
 pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     const TAIL: &str = "it waits for the correctness tier to promote staging (468 T186)";
@@ -202,7 +199,7 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
         .unwrap_or_default();
     let range = format!("{DEVELOP}..{STAGING}");
     let added = format!("^- \\[.\\] {task} ");
-    // GUARD_EDIT_OK: 477 T330 a line a roll-over moved into a part is followed there too
+    // a line may stand in one of the parts a long tasks file is split into, so the parts are searched too
     let files = [
         l7r_records::features::tasks::OPEN,
         l7r_records::features::archive::tasks_parts::DIR,

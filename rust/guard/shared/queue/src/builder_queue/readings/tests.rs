@@ -1,6 +1,6 @@
-// The set-down's readings over a fixture clone in the develop branch layout (499 T90: moved with them out of the set-down guard's
-// tests, which keep the Stop's own): the performance tag, the class walk of every active feature, the waits a pick skips and the one pick
-// the Stop names and `make task-start` asks.
+// The set-down's readings over a fixture clone in the develop branch layout: the performance tag, the class walk of every active
+// feature, the waits a pick skips and the one pick the Stop names and `make task-start` asks. The Stop's own tests are the set-down
+// guard's.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use super::{performance, policy_pick, OpenTask};
 use l7r_base::tool::ask;
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
-// T03 started too (451 T88): with no task left never started, work running lets the turn end whatever the builder count
+// T03's start stands before T02's, so 385-x's last start, which orders it among the started features, is the one at 23:00
 const START: &str = "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-18T23:00:00Z\"}\n";
 
 // The git common directory of the coordinator's tree `c` that [`world`] builds: its checkout's `.git`.
@@ -16,10 +16,9 @@ fn common(c: &Path) -> PathBuf {
     c.parent().unwrap().parent().unwrap().join(".git")
 }
 
-// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the fixture built in the develop branch layout
-// The develop branch layout with a started feature (476 T07): the checkout `m` (a real repository, one
-// empty commit), the coordinator's tree `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its
-// feature's specs there and its task starts in the checkout's `.git` ([`common`]).
+// The develop branch layout with a started feature: the checkout `m` (a real repository, one empty commit), the coordinator's tree
+// `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its feature's specs there and its task starts
+// in the checkout's `.git` ([`common`]).
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     l7r_base::log::quiet();
     let d = l7r_base::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
@@ -86,8 +85,7 @@ fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     std::fs::write(common(c).join("task-starts.jsonl"), starts).unwrap();
 }
 
-// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
-// GUARD_EDIT_OK: 499 T90 - the readings' tests moved with them
+// The scheduling policy's class pick ([`policy_pick`]) for the clone `c`, `prefer` the feature the turn worked, as an open task.
 fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
     policy_pick(&common(c), prefer).unwrap().map(|p| OpenTask {
         feature: p.feature,
@@ -102,7 +100,7 @@ fn landed(tasks: &str, t1: &str, ok: bool) -> String {
     )
 }
 
-// T28's own line, which quotes `[perf]` in its prose: a performance task by its tag alone (feature 451 FR-013).
+// A line that quotes `[perf]` in its prose too: a performance task by its tag alone.
 const T28: &str = "[perf] Performance work goes first (FR-013, the GM 2026-11-20): a [perf] tag or PERF=1 marks a task";
 
 #[test]
@@ -114,7 +112,7 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
     assert!(!performance("T05", "a [perf] tag quoted in the title", ""));
     assert!(!performance("T05", "[perf-ish] x", ""));
     assert!(!performance("T05", "[P] x [perf]", ""));
-    // 461 T222: a moved task's leading `(<feature> T<n>)` stands before its tags (462's `- [ ] T509 (451 T509) [perf] ...`, T22)
+    // a moved task's leading `(<feature> T<n>)` stands before its tags
     assert!(performance(
         "T509",
         "(451 T509) [perf] [benefit: 0.1 min/day, GUESS] x",
@@ -137,8 +135,8 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
     assert!(!performance("T0", "the title", plan));
 }
 
-// 451 T313's round-3 ruling (T421): every open performance task of every active feature, the waiting ones too, a held feature and
-// a parked stage's task left out, the preferred feature first; PERF=1's heading read from the plan's headings alone.
+// Every open performance task of every active feature is listed, the waiting ones too, a held feature and a parked stage's task
+// left out, the preferred feature first; PERF=1's heading read from the plan's headings alone.
 #[test]
 fn every_open_performance_task_of_every_active_feature_is_listed() {
     let (_dir, c) = world("perf-all");
@@ -185,10 +183,10 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     assert!(super::open_performance(&c, &git, "").is_err());
 }
 
-// 451 T102: ONE RULE, task-start's too. `make task-start`'s performance-first picker ([`policy_pick`], 461 T104) skips a performance task
-// that waits - on a landing (one task, or a range with one open) or on an open task (`after T<n>`) - so the start of other work needs
-// no `PERF_LATER_OK` for it. A bare date is no wait (T102's plan review, D7e: the clock against a typed date would be an escape with
-// no reason recorded), and nor is a clause that does not parse, failing toward a start the session sees named.
+// ONE RULE, task-start's too: `make task-start`'s performance-first pick ([`policy_pick`]) skips a performance task that waits - on
+// a landing (one task, or a range with one open) or on an open task (`after T<n>`) - so the start of other work needs no
+// `PERF_LATER_OK` for it. A bare date is no wait, since a typed date would be an escape with no reason recorded; nor is a clause
+// that does not parse, so that it fails toward a start the session sees named.
 #[test]
 fn task_start_s_performance_picker_skips_a_waiting_task() {
     let (_dir, c) = world("perf-waits");
@@ -208,21 +206,21 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
     assert_eq!(picked().as_deref(), Some("T05"));
     write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: when the GM says) an unread wait\n");
     assert_eq!(picked().as_deref(), Some("T05"));
-    // a task ticked with no land line (before the log carried them, 451 T02-T05) landed long ago; no log at all reads as none
+    // a task ticked with no land line landed long ago; no log at all reads as none
     write(
         "- [x] T01 done\n- [ ] T04 [perf] (waits: a full day after T01 lands) the measured day\n",
     );
     assert_eq!(picked().as_deref(), Some("T04"));
-    // a full-day wait reads the log, and a log that is not text counts as no wait, the task named (the policy's reading, 461 T104)
+    // a full-day wait reads the log, and a log that is not text counts as no wait, the task named
     std::fs::create_dir_all(c.join("events")).unwrap();
     std::fs::write(c.join("events/385-x.jsonl"), b"\xff\xfe\n").unwrap();
     assert_eq!(picked().as_deref(), Some("T04"));
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
 
-// 461 T104: ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure
-// for the pick itself, nor for work of its class and form); a start of no class is a departure naming that pick; and with no class
-// work that can start there is none to depart from.
+// ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure for the
+// pick itself, nor for work of its class and form); a start of no class is a departure naming that pick; and with no class work
+// that can start there is none to depart from.
 #[test]
 fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_from_it() {
     let (_dir, c) = world("sched-one");
@@ -235,18 +233,17 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
         (p.key.as_str(), p.tasks.join(",")),
         ("385", "T03".to_owned())
     );
-    // GUARD_EDIT_OK: feature 461 T111 - the start asks task ids, each member's class read from its box by the policy
     let departs = |a: &[String]| super::policy_departure(&git, "385-x", a).unwrap();
     assert_eq!(departs(&ask(&["T03"])), None);
     assert_eq!(departs(&ask(&["T04"])), None);
-    // a bundle is asked by each member: one of no class beside a class task departs (the plan review, round 1)
+    // a bundle is asked by each member: one of no class beside a class task departs
     assert_eq!(departs(&ask(&["T02", "T04"])), Some(p.clone()));
     assert_eq!(departs(&ask(&["T02"])), Some(p));
     std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
     assert_eq!(departs(&ask(&["T02"])), None);
 }
 
-// 461 T104: the landings are read once a ranking - two class tasks waiting a day on one landing are both skipped by one read.
+// The landings are read once a ranking - two class tasks waiting a day on one landing are both skipped by one read.
 #[test]
 fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     let (_dir, c) = world("sched-lands");
@@ -266,9 +263,8 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
 
-// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case in the develop branch layout alone
-// 463 T007 (unit G5, FR-008), 476 T07: the policy's pick reads the coordinator's tree, never the common directory's parent: the
-// checkout's `.git` registry names the coordinator's tree under its `.worktrees/`, and the tasks there are ranked, not the checkout's.
+// The policy's pick reads the coordinator's tree, never the common directory's parent: the checkout's `.git` registry names the
+// coordinator's tree under its `.worktrees/`, and the tasks there are ranked, not the checkout's.
 #[test]
 fn the_policy_pick_reads_the_coordinator_s_tree() {
     let (_dir, c) = world("layout");
@@ -288,8 +284,8 @@ fn the_policy_pick_reads_the_coordinator_s_tree() {
     assert_eq!(departs.map(|p| p.tasks.join(",")).as_deref(), Some("T03"));
 }
 
-// 451 T102: a landing is read by its time - a batch's for each of its tasks, a lone task's by its `task` - and a line with no time a
-// reader can place, or one that did not land, is none.
+// A landing is read by its time - a batch's for each of its tasks, a lone task's by its `task` - and a line with no time a reader
+// can place, or one that did not land, is none.
 #[test]
 fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
     let dir = l7r_base::tempdir::TempDir::new("landings");
@@ -330,7 +326,7 @@ fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
     assert!(held(&[row("continue", 23), row("restart", 20)]));
 }
 
-// 498 T07: a task's file may wait on another feature's task, on a feature or on a standalone task; one found nowhere still holds it.
+// A task's file may wait on another feature's task, on a feature or on a standalone task; one found nowhere still holds it.
 #[test]
 fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
     let (_dir, c) = world("outside-waits");

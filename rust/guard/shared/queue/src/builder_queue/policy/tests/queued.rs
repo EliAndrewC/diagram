@@ -1,6 +1,5 @@
-// 489 T72 (the GM 2026-12-18: "tasks which are not currently held ... that will get a builder when one becomes available", and "if
-// something is waiting on another task and that task is held, then I don't want the task to count because that task is itself
-// effectively held"): which of the run list's tasks the status line counts as queued.
+// Which of the run list's tasks the status line counts as queued: those that will get a builder when one comes free. A task held is
+// not one, nor is a task waiting on a held one, which is effectively held itself.
 
 use super::left_rest::handed_in;
 use super::on_main::{commit, done, git};
@@ -167,8 +166,8 @@ fn a_feature_staging_alone_holds_is_read_there() {
     assert_eq!(now(&clone), ["9002 T02", "9002 T01"]);
 }
 
-// The hand-ins of a feature with no listed task are read too (T72's plan review, round 1): a rest off the list holds what waits on
-// the task left open to it, and work handed in there clears a wait on it.
+// The hand-ins of a feature with no listed task are read too: a rest off the list holds what waits on the task left open to it, and
+// work handed in there clears a wait on it.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_wait_reads_the_hand_ins_of_a_feature_with_no_listed_task() {
@@ -196,8 +195,8 @@ fn a_wait_reads_the_hand_ins_of_a_feature_with_no_listed_task() {
     assert_eq!(now(&clone), ["462 T62"]);
 }
 
-// A feature's open tooling fix gates its every hand-in (477 T643), so each of its tasks waits on the task that builds the fix: held,
-// it holds them all (T72's plan review, round 1).
+// A feature's open tooling fix gates its other hand-ins, so each of its tasks waits on the task that builds the fix: held, it holds
+// them all.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() {
@@ -230,10 +229,8 @@ fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() 
     assert_eq!(now(&clone), ["462 T02"]);
 }
 
-// 494 T48 (the GM 2026-12-19: "I thought a task held on an unheld task not yet completed didn't cause a task to itself be excluded
-// from our count"): the session's own step needs no builder, so it is not counted, and it holds nothing behind it - a task
-// behind it counts where its other waits clear. The step off the list, held or waiting on a held task holds them still, as any task
-// waited on does (the GM 2026-12-18: "itself on the run list and open and not held").
+// The session's own step needs no builder, so it is not counted, and it holds nothing behind it - a task behind it counts where its
+// other waits clear. The step off the list, held or waiting on a held task holds them still, as any task waited on does.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
@@ -258,9 +255,8 @@ fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
     assert_eq!(now(&clone), ["462 T07", "462 T11"]);
 }
 
-// 499 T85 (the GM 2026-12-21: "I've stopped seeing the number of queued tasks"): with no run list standing, the tasks the ranking
-// offers a free builder are queued, each task of an entry - a task waiting on an open one, one held off as too early and a lane
-// repair left out, as `make builder-next` hands none of them to a task's builder. Before it, the count was none.
+// With no run list standing, the tasks the ranking offers a free builder are queued, each task of an entry - a task waiting on an
+// open one, one held off as too early and a lane repair left out, as `make builder-next` hands none of them to a task's builder.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
