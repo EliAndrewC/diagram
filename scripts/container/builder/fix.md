@@ -3,11 +3,20 @@
 Load this file when: your brief's marker says `KIND=fix` (a batch gate's repair is briefed as a fix too); read `common.md` beside
 it.
 
-`fix` - the work with its tests, then its own plan section and review (at review-tier `builder`; past it, the `Decisions:` list of
-`common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
+`fix` - its own plan section and review first, the work with its tests beside them (at review-tier `builder`; past it, the
+`Decisions:` list of `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
 A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have not seen the fault happen, in a log, a
 transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
+
+THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243; PROCESS: GUESS): as soon as you know the approach - for a bug, its
+cause - write the plan section, run `make decide`, dispatch the review and START THE WORK AT ONCE; do not wait for the reply. Read it
+at your next pause (`make wait-reply FORM=plan-review`, which answers at once where the verdict is in). BLOCKED: put right what it
+names before building further on it. The review judges the section alone, never your code: put in it what you decide and why, and what
+you leave; a figure measured later goes in the report, since a decision changed in the section owes its block another review. Where
+the work does change a decision, change the section and have that block reviewed. The hand-in still asks for a CLEAR. Where your
+brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
+checks had run, so a wrong plan was found once it was built, and the builder then sat waiting for the verdict.
 
 FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229; PROCESS: GUESS): before the fix, name in your plan section (a) the
 cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling

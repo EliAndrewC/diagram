@@ -52,3 +52,9 @@ I think, based on my observations, is that you will see a problem that is, in fa
 > a report, if it's not obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem
 > because it means that we will naturally tend to believe that certain courses of action would be helpful when, in fact, they will be
 > irrelevant. I hope that makes sense.
+
+## 2026-12-23: the plan review beside the work
+
+> Okay. I mean, I actually don't see any reason why we wouldn't run that in parallel, do you? Like, can we just make that change now?
+> I mean, the process reviewer can examine it later, but I can't think of any reason why we wouldn't be doing the review while we're
+> doing the work, you know?
