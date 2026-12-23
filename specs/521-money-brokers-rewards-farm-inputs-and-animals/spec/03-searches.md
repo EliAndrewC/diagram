@@ -11,7 +11,7 @@ false, in its handoff.
 - diagram#62 Q1, terms `fortune[- ]?tell\w*|divin(er|ers|ation)|onmyoji|陰陽師|占い|易者|算命|auspicious day|lucky day`, returns 7: 0233 0307 0390 0393 0394 0417 0428.
 - diagram#62 Q2, terms `geoman\w*|feng ?shui|風水|家相|地師|堪輿`, returns 15: 0008 0035 0041 0048 0050 0071 0072 0078 0215 0224 0227 0235 0236 0245 0388.
 - diagram#62 Q3, terms `go-betweens?|matchmak\w*|nakodo|仲人|媒人|媒酌|媒婆`, returns 8: 0352 0391 0392 0404 0407 0415 0417 0479.
-- diagram#62 Q4, terms `kuchiire|口入|hitoyado|人宿|慶庵|employment (agen\w*|broker\w*)|placement broker\w*|servant.{0,3} brokers?|牙婆|薦頭|labor agenc\w*`, returns 6: 0115 0126 0380 0382 0383 0384.
+- diagram#62 Q4, terms `kuchiire|口入|hitoyado|人宿|慶庵|employment (agen\w*|broker\w*)|placement broker\w*|placement (house|agen\w*)|seal fee|servant.{0,3} brokers?|牙婆|薦頭|labor agenc\w*`, returns 7: 0115 0126 0364 0380 0382 0383 0384.
 - diagram#63 Q1, terms `rewards?\b|bount(y|ies)|informers?|褒美|訴人|懸賞|賞格|賞銀|wanted (man|men|criminal)`, returns 12: 0305 0307 0316 0380 0388 0434 0436 0449 0454 0455 0460 0498.
 - diagram#63 Q2, terms `\bransom\w*|kidnap\w*|abduct\w*|勒贖|擄人|綁票`, returns 0: none.
 - diagram#63 Q3, terms `watchm[ae]n|night watch|watch[- ]?box|watch ?houses?|clapper|jishinban|自身番|木戸番|番人|更夫|打更|fire watch`, returns 21: 0023 0096 0133 0138 0156 0157 0160 0193 0194 0203 0204 0307 0308 0317 0377 0399 0401 0423 0431 0435 0515.

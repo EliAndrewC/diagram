@@ -12,7 +12,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 
 **Canon beside the history** (for the HANDOFF ONLY; no fragment quotes it). In `/host-l7r-repo/gm-assistant/webapp/l7r/money/data/ledger.jsonl` and `estimates.jsonl` beside it, and in `/host-l7r-repo/setting/`, read only; ledger figures are in sen:
 
-- diagram#63 Q1: the issue's, "the laborer's year"; the ledger's `wage-unskilled-year` (3,120); estimates E0447, information on a thief, 100-1,000, and E0448, a wanted murderer taken, 1,000-10,000. The setting: `l7r.md` l. 6876-6912, how a bounty is registered, paid and divided (l. 6896, a tithe down; l. 6900, half to the one who collects it, a tithe to the superior; l. 6908, a bounty of 100 koku; l. 6910, a tithe as an informant's finder's fee); l. 5621, 1 koku for each crate of tea saved.
+- diagram#63 Q1: the issue's, "the laborer's year"; the ledger's `wage-unskilled-year` (3,120); estimates E0447, information on a thief, 100-1,000, and E0448, a wanted murderer taken, 1,000-10,000. The setting: `l7r.md` l. 6876-6912, how a bounty is registered, paid and divided (l. 6896, a tithe down; l. 6900, half to the one who collects it, a tithe to the superior; l. 6908, a bounty of 100 koku; l. 6910, a tithe as an informant's finder's fee); l. 6954-6964, the common bounties and their rates (a peasant criminal who has fled, usually 5-10 koku; a samurai who flees justice, usually 10 koku per rank; one who fled a duel, the yearly stipend of the higher-ranking of the two); l. 6979 and after, the bulletin's list, 5 to 250 koku by offense; l. 5621, 1 koku for each crate of tea saved.
 - diagram#63 Q4: the issue's, "the unskilled day"; the ledger's `wage-unskilled-day` (12-13). No estimate was logged for it. The setting: `l7r.md` l. 6910, an informant's tithe; l. 7621, a peasant informant in a samurai's service.
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
@@ -21,7 +21,7 @@ Say how the history stands to each. Read each line before quoting it, and search
 
 **What other questions hold**, by file, never repeated:
 
-- diagram#63 Q1: 0406 (fines, and what gamblers paid), 0436 (a third of a fine to whoever informed of a hidden net), 0455 (England's informers, comparative); 0529 (`pages11`, not landed: gambling, with its informers). No question holds a reward for an arrest.
+- diagram#63 Q1: 0406 (fines, and what gamblers paid), 0436 (a third of a fine to whoever informed of a hidden net), 0455 (England's informers, comparative). No question holds a reward for an arrest.
 - diagram#63 Q4: 0169, 0114 and 0331 (the Edo magistracy's officers and constables, where they lived, no helper's pay), 0361 (a constable of 30 bales and 2 man rations kept two menservants), 0193 (outcastes who served as constables).
 - Wages 0250, 0275, 0288; coin 0287, 0277.
 

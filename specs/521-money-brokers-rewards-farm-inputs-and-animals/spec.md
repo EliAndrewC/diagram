@@ -123,6 +123,10 @@ In its own parts, under the 20,000-byte md-size bar:
 
 ## Review history
 
+- 2026-12-23, round 1: CHANGES REQUIRED, 7 items, all in the lists of what the record and the canon hold (0048's hire of cattle; 0382's
+  brokers outside Edo; 0391's gifts; 0364 and its search terms; 0174 and 0101 on night soil; 0529 struck and 0394 put right; the setting's
+  rates of bounty), applied there and in the briefs that copy them.
+
 ## Assumptions
 
 - Which sources the passes try is the plan's choice; a lead still unreadable after one try is named as open.

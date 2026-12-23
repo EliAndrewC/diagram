@@ -34,7 +34,7 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-br
 
 ## State to fill in
 
-- **What waits on another feature** (2026-12-23): questions written in the page trees and not landed that a brief here names: 0498 (`pages10`, feature 507), 0506 (`pages7`, 515), 0515 (`pages2`, 515), 0529 (`pages11`, 518), 0535 (`pages9`, 517). No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T05 (#62), T07 (#63), T09 (#64) or T11 (#65) names it once it has landed.
+- **What waits on another feature** (2026-12-23): questions written in the page trees and not landed that a brief here names: 0498 (`pages10`, feature 507), 0506 (`pages7`, 515), 0515 (`pages2`, 515), 0535 (`pages9`, 517). No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T05 (#62), T07 (#63), T09 (#64) or T11 (#65) names it once it has landed.
 - **Keys other page trees were defining** (2026-12-23) stand in each write brief, "Keys other trees held". No queue waits for them.
 - **Feature 520** (diagram#59 to #61) was prepared beside this one and shares no issue with it.
 - **The archive searches owed: all sixteen.**

@@ -21,8 +21,9 @@ Three new questions in one write session, S1: the diviner with the geomancer (Q1
 because the record holds more of this issue than of the others.
 
 - **Held already, by file**: 0394 (readings in Edo and Fuzhou), 0388 (a grave's geomancer at Fuzhou), 0391, 0392 and 0417 (go-betweens and
-  dowries), 0382, 0383 and 0407 (brokers). This feature writes the day chosen, the house's reader, the share by class, and the broker's fee as
-  a share of the wage, and names those for the rest.
+  dowries), 0382, 0383 and 0407 (brokers). This feature writes the day chosen, the house's reader, the share by class, the broker's fee as a
+  share of the wage, and whatever of a reading, a grave's siting, a go-between's gift or a broker's take (and which side paid it) those files
+  do not hold by place, period or grade (FR-009, FR-010). It names those files for what they do hold.
 - **Tested first**: a story's tenth against a sum paid; an eighth taken as a seal fee against the whole of a broker's take.
 
 ## D3 - #63, rewards, ransoms, the watch and informal helpers (US2; FR-001 to FR-003, FR-006 to FR-011, FR-013)
@@ -41,7 +42,8 @@ with #64 Q4).
 
 - **Held already, by file**: 0413 (dried sardines and lees by measure), 0101, 0131 and 0127 (the night-soil trade), 0369 and 0372 (an ox around
   Osaka, sound and infirm, and rented by the season), 0260 (road hire). This feature writes the outlay on a tan, oil cake and bean cake, night
-  soil's price by city, the seed, and the ox's keep and day.
+  soil's price by city, the seed, the ox's keep and day, the price of an ox or water buffalo wherever those files hold none, China's among
+  them, and whatever else FR-014 and FR-015 ask that those files do not hold by place, period or grade (FR-009, FR-010).
 - **The ox is written once** for both issues: each reply names the one file.
 - **Tested first**: a bale's measure; whether an outlay counts the farm's own manure; a price in memory against a sale.
 
@@ -59,7 +61,7 @@ The searches of acceptance scenario 7 list the questions to sort (observed 2026-
 Each write session sorts its own list, with the questions written since, as held (it gives a figure the issue asks) or a false hit, in its
 handoff. A held one is named by file in the question it bears on.
 
-Questions other features had written and not landed (0498, 0506, 0515, 0529, 0535) are named by file where the base holds them when a queue
+Questions other features had written and not landed (0498, 0506, 0515, 0535) are named by file where the base holds them when a queue
 here writes; where it does not, that goes under `WAITS ON:`. So does a source whose key another tree is defining. T05 (#62), T07 (#63), T09
 (#64) and T11 (#65) each write in their own issue's parts, waiting only for the files and keys those lines name; what such a file is silent
 on, or one that will not land, is searched and answered here (FR-009). None waits on another's.
