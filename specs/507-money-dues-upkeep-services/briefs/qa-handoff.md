@@ -497,3 +497,4 @@ FOR THE MERGE: (S6) Hyogo's dues by trade, for 0405 (Q3), left out because their
 FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
+S6, AFTER THE READERS WERE RECORDED: owed now, quote-check 28 each on 0406 and 0431; translation-check 26 each; record-format and intro-check one each on both; source-applicability on the seven new entries. source-reader owes 9 notes: `0406#nenban-toriatsukai-1843-ndl-5`, and eight of 0431 that only moved from 0406 with their words unchanged, `kaei-senyo-ruishu-56-ndl` to `-6` and `sakai-shishi-1929-6-ndl` with `-2`. The tool counts the passages S6 added to notes already read as read, but no reader saw them: they are listed under "S6: checks" above.
