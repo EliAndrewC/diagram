@@ -59,3 +59,18 @@ He had said it before (RN-240), and the session still reported the plain count o
 **Where it must stand, by his word**: in the checklists, in the tooling, and in the way tasks opened and closed are tracked. No report gives filed per closed as a verdict; one that gives the count gives the kinds beside it.
 **It corrects RN-068's reading** (part 11: 0.7 filed per closed "the extremely bad sign"), which counts every kind alike. His words there, "nearly as many tasks as we're closing", are to be read by this note.
 **To start from**: `make task-add` takes a task's kind, `REGRESSES=` and `FOLD_INTO=`; `make pre-review-figures` counts a landed change's follow-ups by kind. Tasks before today carry no origin, so git gives it afterwards, as RN-240 says.
+
+<!-- item: RN-247 -->
+The GM's words: `specs/511-lane-builder-followups-10/request.md`, "2026-12-23: the scheduler starts builders as part of promotion, not validation (RN-247)".
+
+The scheduler that starts the next builder belongs to the runner that always runs. It had been written into validation's runner, so with validation held off for a day it started nobody, and a session's private script did its work unseen.
+**The reviewer's look**: every standing duty that lives inside a part which can be switched off (restarts, watches, starts, cleanups) - what does it when that part is off, and does anything say so.
+
+<!-- item: RN-248 -->
+The GM's words: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: small, easy fixes are expedited, by size and never by what they affect; whether that becomes a documented procedure (RN-248)", from "But if you're just saying".
+
+**What decides whether a fix is expedited is its size**: the lines of code and the testing it needs. What it affects decides only how closely the next promotion is watched. "A small tweak with a big impact" is a reason to expedite; dozens of tests to rewrite is a builder's work.
+**The aim comes first**: builders so efficient that expediting has no use. Every expedited fix is therefore also evidence: what in the builder's route would have made it slow, set beside RN-245's question whether a small fix is quick enough to make.
+**To be weighed**: whether an expedited route should still stand as a documented procedure, for the day the ordinary route itself is what is broken. If it should: who may call it, the size bar, what may be left out, and how a mended fault is recorded.
+**What it was on 2026-12-23**, to weigh it by: no plan review and no hand-in line; the change written by the coordinating session or a fresh agent; only the tests that cover it; filed on staging, promoted like any other. Its own costs: tests of three changes shared one tree and one compile directory and waited on each other; one agent stopped at its context cap; the coordinating session ran suites one after another, one of which left two builds running that held half the ordinary compile places for twenty minutes.
+**The figures it needs**: for each fix expedited that day, the minutes from the decision to staging and to develop, and the faults found in it afterwards, beside builders' tasks of like size.
