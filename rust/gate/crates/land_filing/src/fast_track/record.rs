@@ -1,13 +1,13 @@
-// A TICK WAITS FOR ITS TASK'S RECORD (490 T68's repair r631): the plan gate judges a ticked task at HEAD by its row of the feature's
-// `plan-review.json`, so a tick laid onto `develop` while the row stands on `staging` alone makes the next snapshot red. WHY: 490 T03's
-// close-out record was filed beside `docs/process/claims-index.json` and waited; its tick, filed alone 20 s later, did not, and
-// lane-598 was refused (2026-12-18). A DECISION: the tick waits for the promotion that brings the record, rather than the row laid
-// alone - the filing the row came in was held off `develop` for what it carries beside it.
+// A tick waits until `develop` would hold its task's record row and open plan section as `staging` has them. The plan gate judges a
+// ticked task by its row of the feature's `plan-review.json` and by that section, so a tick laid beside a missing row or an outdated
+// section makes the next snapshot red.
 //
-// AND FOR ITS PLAN SECTION (489 T95), the other thing that gate reads: a hand-in's tick stands on `staging` alone, but the next
-// filing's rollover archives its box (477 T588), so that filing's lay carries the tick, and not what the hand-in did to the section,
-// which the filing's base holds already. WHY: 490 T59, withdrawn as already built, came onto `develop` ticked beside the unfilled
-// stub its withdrawal took out (01641c0f9d, 2026-12-18), and lane-593 was refused. The same decision: the filing waits.
+// The row can be missing because the filing it came in was held off `develop` for what it carries beside it, while the tick was filed
+// alone. The section can be outdated because a hand-in ticks on `staging` alone: the next filing's rollover archives the ticked box, so
+// that filing's change carries the tick, but not what the hand-in did to the section, which the filing's base holds already.
+//
+// The filing then waits for the promotion that brings both. The row is not laid alone, since the filing it came in was held off
+// `develop` for a reason.
 
 use std::path::Path;
 
@@ -21,7 +21,7 @@ use super::super::unfinished::git;
 
 // The feature `dir`'s record as `at` holds it, Null where it holds none.
 fn record(tree: &Path, at: &str, dir: &str) -> Result<Value, String> {
-    // where `at` holds the feature, either layout (498 T03)
+    // where `at` holds the feature, in either layout of `specs/`
     let home = l7r_gate_core::spec_dir::rel_at(tree, at, dir);
     let (rc, text) = git(tree, &["show", &format!("{at}:{home}/plan-review.json")])?;
     Ok(if rc == 0 {
@@ -43,9 +43,9 @@ fn section(plan: &str, task: &str) -> String {
     lines.collect::<Vec<_>>().join("\n")
 }
 
-// Each task `to`, a commit laid on `from`, ticks where `from` did not, and what of it waits on `held` (`staging`): its row in the
-// record, where `held` has one and `to` has not as it stands there, or its open plan section, where the two hold it otherwise (one
-// of them not at all). A task with no row on `staging` and no section apart waits for nothing.
+// Each task that `to`, a commit laid on `from`, ticks where `from` did not, with what of it waits on `held` (`staging`). That is its
+// row in the record, where `held` has one and `to` does not hold the same, or its open plan section, where the two hold it differently
+// or only one holds it. A task with no row on `staging` and no difference in its section waits for nothing.
 //
 // # Errors
 // A git call that fails.

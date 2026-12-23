@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T39 [bugfix] [kind: local/tooling] a check bundle's text of an archive.org book drops passages of it, so a true quotation reads NOT-ON-PAGE (found at the landing of 506's queue B, 2026-12-23): find what the extraction leaves out, and test it on one such book
       research: rendering
+- [ ] T40 [bugfix] [kind: local/tooling] A filing from a held tree whose every change is held back drops the clone's kept ref: kept_ref::beside (rust/gate/crates/land_filing/src/file_staged/kept_ref.rs) reads clone_at None, which filed gives there too, as nothing held and runs set(clone, None), where clone_moved (file_staged.rs) leaves the ref alone; the clone's next change of a file filed beside the held directory can then stop on a conflict. Found reading by 505 T14, not seen happen: a test shows it on the old code first
+      research: rendering
