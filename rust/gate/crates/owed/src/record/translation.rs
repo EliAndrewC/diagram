@@ -12,7 +12,7 @@ use super::args::{parse, Spec};
 use super::delta::Delta;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
-use super::units::{digest, pairs_of, restored, stem_of, Record, NOTE, ORIG_STORED};
+use super::units::{digest, notes_in, restored, stem_of, stored_table, Record};
 use crate::Reply;
 
 mod answered;
@@ -204,9 +204,7 @@ fn pairs_in(files: &[File], parser: &str, cache: &mut Map<String, Value>) -> Vec
     for (_, notes, originals, page) in files {
         let key = parse_key(parser, notes, originals, page);
         if !cache.contains_key(&key) && missing.insert(key.clone()) {
-            let table: HashMap<String, String> =
-                pairs_of(&ORIG_STORED, originals).into_iter().collect();
-            let bodies: Vec<(String, String)> = pairs_of(&NOTE, &restored(notes, &table));
+            let bodies = notes_in(&restored(notes, &stored_table(originals)));
             items.push((
                 key.clone(),
                 json!({"notes": bodies, "page": page, "text": notes}),

@@ -42,3 +42,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T63 [bugfix] [kind: local/tooling] a filing onto staging is refused where it adds a link to a research question that staging does not hold (check research-pointers over the filing's own files, a second or two), and an arbiter ruling or a page session's handoff names such a page by its number: on 2026-12-23 at 6:48 AM ET one line of 513's handoff naming 0456, a page still in its checks, turned check-3671 red after 26 minutes with 502 T26 in it, and two more stood in 510's arbiter.jsonl
       research: rendering
+- [ ] T56 [kind: docs/tooling] measure make record-owed and make apply-edits over a working day after 502 T88 and T83 land: a record-owed median past 10 s with the notes parse and the git log the larger part of a run reopens the store declined in docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md
+      research: rendering

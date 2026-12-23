@@ -245,3 +245,23 @@ fn an_unresearched_item_shows_on_guesses_and_is_never_stated_as_a_fact() {
         e.message
     );
 }
+
+// One `Pages` lists the record and reads each question's pages once, however many kinds ask (502 T88): what it read first it still
+// says after the page changed, and the pages tagging an id are named in order.
+#[test]
+fn one_caller_s_pages_are_listed_and_read_once() {
+    let root = scratch("registry-items-once");
+    put(&root, PAGE, &page("GUESS", "a GUESS"));
+    let later = format!("{}/0300-later.html", super::QUESTIONS);
+    let mut pages = Pages::default();
+    let first = pages.of(&root, "0218").to_vec();
+    assert!(!first.is_empty());
+    put(&root, PAGE, "<p>Nothing tagged.</p>");
+    put(&root, &later, &page("GUESS", "a GUESS"));
+    assert_eq!(pages.of(&root, "0218"), first);
+    assert!(pages.files(&root, "0300").is_empty());
+    let mut fresh = Pages::default();
+    assert!(fresh.of(&root, "0218").is_empty());
+    assert_eq!(fresh.tagging(&root, "tree"), [root.join(&later)]);
+    assert!(fresh.tagging(&root, "nowhere").is_empty());
+}
