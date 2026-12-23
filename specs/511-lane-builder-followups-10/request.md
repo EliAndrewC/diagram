@@ -26,3 +26,19 @@ So we filed FORTY EIGHT bugs overnight?!  Yikes.  Is our tooling becoming more a
 Okay, so it sounds like many of them are from our comment cleanup where we happen to be noticing bugs which have been around for some time? That's a much better sign than if it was just that many new bugs coming up because we tripped over them.
 
 It's not inherently a problem that we're filing more tasks than we're closing, but it would be a problem if the ratio "every X changes we make produces Y new bugs by introducing additional breakage" is getting worse over time.  That's not something your audit will show, but it is something the process reviewer will eventually need to be able to analyze in a systemic way.
+
+## The GM's words the plan of T22 and T23 quotes, carried from where they stand (2026-12-18 to 2026-12-22)
+
+From `specs/489-lane-builder-followups-2/request/04-2026-12-18-the-status-line-s-builders.md` (the GM, 2026-12-18; 489 T72):
+
+> As for the thing about lane repair builders not counting against the active builder limit, I am glad that that is a thing, but I think we probably want to reflect it differently in the status line. So for instance, instead of saying e.g. `7 / 6 builders active` then when there is a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active` or `4 + 1LR builders active`, etc.
+>
+> Are there other types of builders that count against the numerator but not the denominator?
+
+From the coordinating session's transcript, 2026-12-21T05:44Z (the GM; `specs/499-lane-builder-followups-7/request.md`, 499 T81, holds the form alone):
+
+> Can we combine all 3 of those (CR LR and FU) into `fix`, e.g. this would say `5 + 3doc + 1fix / 6 builders`?  They are all types of fixes, after all. Also, why are only 5 regular builders running?
+
+From the same transcript, 2026-12-22, sent at 17:14Z and again, with its last two sentences, at 17:18Z (the GM, of the waiting tools' memory, 502 T26):
+
+> Yikes. 200 megabytes of RAM, uh, in the tooling, which I'm assuming is like per tool or whatever, does sound like kind of a big deal. So yeah, hopefully that one can be like a high priority to fix. Thank you.  I've had the host session pass along some of its findings, which hopefully will be helpful to you in diagnosing and fixing this. Thank you.

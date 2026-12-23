@@ -1,36 +1,37 @@
-// THE DEAD BUILDS (494 T97; the GM 2026-12-19: "when we do something like split up a crate, then that is leaving behind a bunch of old
-// files in our builder trees"): what its own tree's code can no longer use goes from a build directory, proven by that tree's
-// Cargo.lock. Measured 2026-12-19 16:13Z: 105.8 GB of it, 2,845 of 10,800 units
-// (`docs/records/measurements/2026-12-19/dead-builds/results.md`, whose `map.py` this ports).
+// The dead builds: what its own tree's code can no longer use goes from a build directory, proven by that tree's Cargo.lock and
+// manifests. Splitting a crate leaves its old builds behind in every tree that built it, where they come to a large part of the cache.
 //
-// THE RULE, per profile. A unit (`.fingerprint/<package>-<hash>/`, with its `deps/` files and `build/` directory of that hash) is dead
-// where (a) it is a workspace crate's and its package is not in the tree's Cargo.lock, (b) it is a workspace crate's and its
-// fingerprint's deps name a workspace crate the package no longer depends on there, (c) a unit it was built on (the dep's
-// fingerprint hash, which is what that unit's own hash file holds, little-endian) is dead, or (d) it is a workspace crate's, not its
-// build script's, and its fingerprint's deps lack a crate its Cargo.toml's `[dependencies]` name as they stand (501 T89,
-// `dead/manifest.rs`): cargo gives every build of a crate all of them, so one built without it is never used again. Measured
-// 2026-12-22 by the host session: 95.7 GB, 3,935 of 14,475 units, most left by crate splits, where (a) to (c) found 0.5 GB.
+// The rule, for each profile. A unit (`.fingerprint/<package>-<hash>/`, with its `deps/` files and `build/` directory of that hash) is
+// dead in any of four cases:
+// - (a) it is a workspace crate's and its package is not in the tree's Cargo.lock;
+// - (b) it is a workspace crate's and its fingerprint's deps name a workspace crate the package no longer depends on there;
+// - (c) a unit it was built on is dead: the dep's fingerprint hash is what that unit's own hash file holds, little-endian;
+// - (d) it is a workspace crate's, not its build script's, and its fingerprint's deps lack a crate its Cargo.toml's `[dependencies]`
+//   now name (`dead/manifest.rs`): cargo gives every build of a crate all of them, so one built without it is never used again. Most
+//   of what crate splits leave is found by this case alone.
 //
-// A NAME (d) CANNOT VOUCH FOR IS NOT ASKED: an outside crate's library may be named otherwise than its package, which no manifest here
-// says, so its name counts only where some build of the profile was given it.
+// A name that (d) cannot vouch for is not asked: an outside crate's library may be named otherwise than its package, which no manifest
+// here says, so its name counts only where some build of the profile was given it.
 //
-// AN INCREMENTAL DIRECTORY IS TIED TO ITS UNIT EXACTLY: the 13 base-36 digits of `incremental/<crate>-<id>` are the crate's stable id,
+// An incremental directory is tied to its unit exactly: the 13 base-36 digits of `incremental/<crate>-<id>` are the crate's stable id,
 // whose 8 bytes stand little-endian in that unit's `.rmeta`; a test or a binary has none, and its linked file holds the directory's
-// codegen unit names (its `.o` files' stems). It goes where a dead unit owns it and no live one does; one tied to no unit is left to
-// the age rule (`prune.rs`). Only the crates of dead units are read, so a profile with none costs its fingerprints' reading.
+// codegen unit names (its `.o` files' stems). The directory goes where a dead unit owns it and no live one does; one tied to no unit
+// is left to the age rule (`prune.rs`). Only the crates of dead units are read, so a profile with none costs only the reading of its
+// fingerprints.
 //
-// WHICH TREE: a build directory is named for its tree's basename, so one whose name two trees share, or none has, is not judged, nor
+// Which tree: a build directory is named for its tree's basename, so one whose name two trees share, or none has, is not judged, nor
 // is one a suite or the head start builds into (`BUILT_INTO`); and a Cargo.lock with a conflict's marks, or no workspace crate, proves
 // nothing.
 //
-// WHEN: a prompt that finds a tree's Cargo.lock or a crate's Cargo.toml written since the tree was last swept whole (`due`) starts `--scratch-sweep dead`,
-// detached at idle priority - asked of the file and not of a git hook, since a tree takes a commit by checkout, reset, merge, apply
-// and cherry-pick, and `reset` runs no hook; and the cache's other sweeps and the disk floor take it first.
+// When: a prompt that finds a tree's Cargo.lock or a crate's Cargo.toml written since the tree was last swept whole (`due`) starts
+// `--scratch-sweep dead`, detached at idle priority. It asks the file and not a git hook, since a tree takes a commit by checkout,
+// reset, merge, apply and cherry-pick, and `reset` runs no hook. The cache's other sweeps and the disk floor take the dead builds
+// first too.
 //
-// BESIDE BUILDS: each unit goes under the profile's own cargo lock (`.cargo-lock`), taken only where it is free within a second, so no build in that
-// profile runs meanwhile and one that starts waits for a unit's removal at most; a build elsewhere holds nothing. The fingerprint goes
-// first, so a removal cut short leaves a unit cargo builds again, never one it trusts. The tree's Cargo.lock is read again, and
-// its manifests' times, before each unit, and the sweep stops where one moved.
+// Beside builds: each unit goes under the profile's own cargo lock (`.cargo-lock`), taken only where it is free within a second, so no
+// build in that profile runs meanwhile and one that starts waits for a unit's removal at most; a build elsewhere holds nothing. The
+// fingerprint goes first, so a removal cut short leaves a unit cargo builds again, never one it trusts. The tree's Cargo.lock is read
+// again, and its manifests' times, before each unit, and the sweep stops where one moved.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -50,13 +51,13 @@ pub(crate) const WHY: &str =
 const OURS: &str = "l7r";
 // The crate names cargo gives a package's own build script, as a dep of its other units.
 const SCRIPTS: [&str; 2] = ["build_script_build", "build_script_main"];
-// A prompt starts the sweep at most this often (GUESS): a profile in use is left for the next start, and a crate split's landing
+// A prompt starts the sweep at most this often, a guess: a profile in use is left for the next start, and a crate split's landing
 // moves every tree's Cargo.lock within minutes.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 const RETRY: Duration = Duration::from_secs(600);
 
-// How long a unit waits for the profile's cargo lock, in seconds, as `locked_by` waits for the sweep's: a process forked meanwhile holds
-// the lock just let go until its exec, and with no wait the third of three units was refused (2026-12-20, one test run in two).
+// How long a unit waits for the profile's cargo lock, in seconds, as `locked_by` waits for the sweep's. With no wait a unit would now
+// and then be refused: a process forked meanwhile holds the lock just let go until its exec.
 // PROCESS: NONE
 const WAIT: f64 = 1.0;
 
@@ -489,9 +490,9 @@ fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>) -> (u64, bool) 
     (freed, true)
 }
 
-// The dead builds of every build directory one tree answers for, removed, or listed where `dry`: an item a profile. A tree swept
-// whole is marked so, for `due`; `moved` passes over a tree so marked whose files stand as they did, since what was built there since was
-// built from them (501 T89: a manifest moves oftener than a Cargo.lock, and a prompt's sweep reads no tree for another's).
+// The dead builds of every build directory one tree answers for, removed, or listed where `dry`: an item a profile. A tree swept whole
+// is marked so, for `due`. `moved` passes over a tree so marked whose files stand as they did, since what was built there since was
+// built from them: a prompt's sweep, started by one tree's change, then reads no other tree's cache.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn sweep(c: &Config, dry: bool, moved: bool) -> Vec<Item> {
     let mut out = Vec::new();

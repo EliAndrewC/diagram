@@ -1,18 +1,17 @@
-// THE FIX-UP MERGED INTO `staging` BY THE BUILDER WHO WROTE IT (497 T48; the GM 2026-12-19, 497#1): the batch as carried with its
-// fix-up, merged into `staging` by the fix-up's own hand-in, while the batch is checked again. WHY: of 429 takings of main 60
-// stopped in conflict, 48 of them on a batch that held a fix-up, and `staging` lacked main for 1,021 minutes over them
-// (`docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md`); the one who can resolve such a conflict
-// soonest is the builder who wrote the fix.
+// The fix-up merged into `staging` by the builder who wrote it: the batch as carried with its fix-up, merged by the fix-up's own
+// hand-in while the batch is checked again. Left to the taking of main after the landing, a fix-up is what most often stops that
+// taking in conflict, and `staging` lacks main until someone resolves it; the one who can do so soonest is the builder who wrote
+// the fix.
 //
-// THE BATCH NEVER WAITS ON IT: the batch's ref is moved and the fix-up's `done` line written first, whatever the merge comes to, and
-// the taking of main after the landing stays as it was. Asked only where the hand-in's base is `staging`.
+// The batch never waits on it: the batch's ref is moved and the fix-up's `done` line written first, whatever the merge comes to,
+// and main is still taken after the landing. It is asked only where the hand-in's base is `staging`.
 //
-// 1. MERGED ([`first`]) by the taking's own rules (`take_main::merge_as`), a lost swap merged again, [`TAKE_TRIES`] merges at most:
-//    exit 0, the tree freed;
-// 2. NOT MERGED for any reason but a conflict: said, exit 0, the tree freed - the taking of main's to make;
-// 3. A CONFLICT: left in the tree, held, exit [`OWED`], the files and the command named. The builder resolves it and runs the same
-//    command ([`again`]), which the mark in the tree (`stopped_merge.rs`) sends here: the resolution committed as the merge and
-//    `staging` moved by the integrate repair's own steps (`integrate::swapped`), its `done` line `staged`, so that the next
+// 1. Merged ([`first`]) by the taking's own rules (`take_main::merge_as`), a lost swap merged again, [`TAKE_TRIES`] merges at most:
+//    exit 0, the tree freed.
+// 2. Not merged for any reason but a conflict: said, exit 0, the tree freed, the merge left to the taking of main.
+// 3. A conflict: left in the tree, held, exit [`OWED`], the files and the command named. The builder resolves it and runs the same
+//    command ([`again`]), which the mark in the tree (`stopped_merge.rs`) sends here. The resolution is committed as the merge and
+//    `staging` moved by the integrate repair's own steps (`integrate::swapped`), its `done` line marked `staged`, so that the next
 //    snapshot's tier review reads a merge resolved by hand.
 //
 // A builder that ends with the merge stopped leaves it to the taking of main: its tree's release puts it back.
@@ -40,7 +39,7 @@ enum End {
     Merged(String),
     // `staging` held the fix-up already.
     Held,
-    // Not made, and why: the taking of main's.
+    // Not made, and why: left to the taking of main.
     Not(String),
     // Left in the tree, these files in conflict.
     Stopped(Vec<String>),

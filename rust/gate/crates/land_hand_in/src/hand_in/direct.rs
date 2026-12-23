@@ -1,19 +1,17 @@
-// A [blocking] TOOLING HAND-IN LANDS ON MAIN AT ONCE (feature 468 T46; the GM 2026-12-02, port-talk's forty-seventh entry: "Why did
-// you not fix it directly through the bypass overide the frist time you realized what was happening?"): a hand-in that moved
-// `staging` ([`super::staged::onto`]), one of whose tasks is tagged `[blocking]` (`l7r_queue::builder_queue::policy::blocking`, as
-// the tasks stand in its commit) and whose files are ALL under `tests/` or `scripts/`, is landed on main by land-tooling's route at
-// its hand-in - `scripts/land-tooling.sh <files>` run in the coordinator's tree with `LAND_TOOLING_COMMIT=<the commit>`, so the
-// commit's own change lands on the latest main, every check that route runs (the guard suites in its worktree, the owed ledger rows,
-// the push's own) asked as for any tooling landing - not through the correctness tier.
+// A [blocking] tooling hand-in lands on main at once: a fix whose only way to land runs through the gate it repairs would never
+// land. A hand-in that moved `staging` ([`super::staged::onto`]), one of whose tasks is tagged `[blocking]`
+// (`l7r_queue::builder_queue::policy::blocking`, as the tasks stand in its commit) and whose files are all under `tests/` or
+// `scripts/`, is landed by land-tooling's route and not through the correctness tier: `scripts/land-tooling.sh <files>` run in the
+// coordinator's tree with `LAND_TOOLING_COMMIT=<the commit>`, so that the commit's own change lands on the latest main and every
+// check of that route is asked as for any tooling landing. The tier's own blocking-first order
+// (`rust/gate/crates/lane_tier/src/snapshot/first.rs`) is not enough, since it still runs the tier first.
 //
-// WHY: 469 T11's one test file (2026-12-01) fixed the hang that held the tier, and waited 2.5 h in the queue behind that same
-// tier; 468 T44's blocking-first order (`lane_tier/src/snapshot/first.rs`) still runs the tier first. A BOOTSTRAP DEADLOCK - a fix whose
-// only way to land runs through the gate it repairs - closed by tooling, not by the session remembering the bypass.
+// The commit stays on `staging` either way. Landed, the tier meets main's copy of the same change when it takes main. Refused (a
+// check red, a patch main cannot take, the push refused), the hand-in still ends handed in, the reply saying why it stays in the
+// queue.
 //
-// The commit STAYS on `staging` either way: landed, the tier meets main's copy of the same change when it takes main; refused (a
-// check red, a patch main cannot take, the push refused), the hand-in still ends handed in, the reply naming why it stays in the
-// queue. A decision, the narrow reading of the task line: only `tests/` and `scripts/` (not land-tooling's wider list - the Makefile
-// asks its page of the clone, the ledger and agent files describe work), so a hand-in that also filed a task (`specs/`) goes
+// A decision: only `tests/` and `scripts/`, narrower than land-tooling's own list, whose other files - the Makefile, the ledger,
+// the agent files - ask more of the coordinator's tree or describe work. So a hand-in that also filed a task (`specs/`) goes
 // through the tier.
 
 use std::path::{Path, PathBuf};
@@ -86,10 +84,10 @@ pub(super) fn route(coordinator: &Path, files: &[String], sha: &str) -> Said {
 }
 
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
-// The hand-in's commit `sha`, `staging` moved to it, landed on main by the route where it is [blocking] tooling: the line the
-// reply adds, `None` where the route is not asked. The paths its own tick alone wrote (`tick_only`: the box, its note and archive
-// move, 486 T05) are not the work's: left out of what is judged tooling and of what the route lands, the tick reaching main with
-// the commit itself.
+// The hand-in's commit `sha`, `staging` moved to it, landed on main by the route where it is [blocking] tooling: the line the reply
+// adds, `None` where the route is not asked. The paths its own tick alone wrote (`tick_only`: the box, its note and archive move)
+// are not the work's, so they are left out of what is judged tooling and of what the route lands; the tick reaches main with the
+// commit itself.
 pub fn landed(
     f: &Found,
     tree: &Path,

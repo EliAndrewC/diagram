@@ -1,5 +1,5 @@
-// The prune inside a live build directory on a fixture (451 T515): a cargo root whose build directories hold profiles at one and
-// three levels down, every file's mtime and atime set by hand, and a stand-in `/proc`.
+// The prune inside a live build directory on a fixture: a cargo root whose build directories hold profiles at one and three levels
+// down, every file's mtime and atime set by hand, and a stand-in `/proc`.
 
 use std::fs::{File, FileTimes};
 use std::os::unix::fs::PermissionsExt;

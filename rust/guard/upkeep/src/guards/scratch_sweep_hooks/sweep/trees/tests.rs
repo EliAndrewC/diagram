@@ -45,9 +45,8 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     }
 }
 
-// 463 T023 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree, the layout resolver's switch
-// - the mirror's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's, never scratch, however clean and
-//   idle; a worktree of the mirror elsewhere still goes.
+// In the develop branch layout (the mirror's registry naming the coordinator's tree) the mirror's own trees under `.worktrees/` (the
+// coordinator's, a builder's) are the pool's, never scratch, however clean and idle; a worktree of the mirror elsewhere still goes.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch() {
@@ -82,7 +81,7 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
     for kept in [&coordinator, &b1] {
         assert!(kept.join("f").exists(), "{}", kept.display());
     }
-    // the same trees in today's shape (no coordinator's entry): `.worktrees/` is no clones directory, its idle tree scratch as before
+    // the same trees with no coordinator's entry: `.worktrees/` is no clones directory, so its idle tree is scratch
     std::fs::remove_file(c.mirror.join(".git/builder-pool.json")).unwrap();
     age(&c.mirror.join(".git/worktrees"), 9);
     let mut gone = remove_clean(&c, cutoff, &[]);
@@ -90,8 +89,8 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
     assert_eq!(gone, [b1, coordinator]);
 }
 
-// 463 T143: step 7's trees, registered in the mirror's registry FREE (no coordinator's hold, today's shape), clean and idle, are the
-// pool's: the sweep keeps them; an unregistered worktree of the mirror beside them still goes.
+// Trees the mirror's registry names free, clean and idle, are the pool's even where no coordinator's hold marks the layout: the sweep
+// keeps them, and an unregistered worktree of the mirror beside them still goes.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_tree_the_registry_names_free_is_never_swept() {

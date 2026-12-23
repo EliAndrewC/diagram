@@ -1,5 +1,5 @@
-// 471 T15: the soft cap's stop and its raise written as `Phase` lines of `src` `soft-cap` beside a main session's `Stop` or
-// `UserPromptSubmit` line, each once, from the cap's own state (`soft_cap.rs`).
+// The soft cap's stop and its raise written as `Phase` lines of `src` `soft-cap` beside a main session's `Stop` or `UserPromptSubmit`
+// line, each once, from the cap's own state (`soft_cap.rs`).
 
 use serde_json::{json, Value};
 
@@ -94,7 +94,7 @@ fn the_soft_caps_stop_and_raise_are_lines_of_the_log_each_once() {
         (&set["t"], &set["account"]),
         (&json!("2025-12-01T11:53:20.000Z"), &json!("u1"))
     );
-    // the GM raises it; an account's cap with no time it was set is no line
+    // the cap raised; an account's cap with no time it was set is no line
     std::fs::write(
         caps.join("caps.json"),
         r#"{"u1": {"cap": 80, "set_at": 1764594720.0}, "u2": {"cap": 90}}"#,

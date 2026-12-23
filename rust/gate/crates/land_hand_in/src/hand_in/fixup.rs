@@ -1,40 +1,38 @@
-// A BATCH'S FIX-UP HANDED IN (feature 461 T155; US4, FR-004 as amended 2026-11-28, the GM: "6 tasks landed, so let's fix all the
-// coverage issues all at once"): the end of the ONE builder a red batch is owed (the lane's `lane_batch/src/run/fixup.rs`), briefed as
-// `fixup` for the lane's entry (`make builder-brief KIND=fixup REPAIR=r<n>`; the kind and the entry read from its brief's line of
-// the pool's log, never named by the builder) in a tree handed out AT `refs/l7r/batch/<id>`, the batch as carried.
+// A batch's fix-up handed in: the end of the one builder a red batch is owed (`rust/gate/crates/lane_batch/src/run/fixup.rs`),
+// briefed as `fixup` for the lane's entry (`make builder-brief KIND=fixup REPAIR=r<n>`; the kind and the entry are read from its
+// brief's line of the pool's log, never named by the builder) in a tree handed out at `refs/l7r/batch/<id>`, the batch as carried.
 //
-// It is NOT a hand-in of the queue: its work is never applied onto `origin/main` (it is made on the batch as carried, and the
-// lane's next attempt carries the batch again and this commit on top), no done ref is written (the tasks' done refs are the
-// batch's own changes), and no `handed_in` line (the lane would batch it). What it does:
+// It is not a hand-in of the queue. Its work is never applied onto `origin/main`, since it is made on the batch as carried and the
+// lane's next attempt carries the batch again with this commit on top. No done ref is written, since the tasks' done refs are the
+// batch's own changes, and no `handed_in` line, since the lane would batch it. What it does:
 //
-// 1. the entry must still be OPEN as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, its batch
-//    `awaiting its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base - else refused, nothing done;
-// 2. the tree's own refusals (`Found::unfit`: an unfinished operation, an unmerged path, a conflict's markers, nothing to commit,
-//    a guard file with no `GUARD=`) - not the tasks' done commits not yet carried, which are the batch's and wait on the lane;
-// 3. AN ENGINE EDIT IS RULED ON BY THE FIRST PASS, never refused by its path (461 T168): a coverage gap in an engine crate is
-//    closed by a test there, a lint by an edit of its code, and what such an edit owes - a claim (`claims-gate.sh`: a new unit, a
-//    claimed item's code changed), a review-gate declaration (drawing or placement code moved; answered by an `Occasion:` line
-//    in `MSG`, which the gates are told as the commit's pending message, 461 T194) - is what the first pass's gates already ask
-//    over the fix-up's own delta (step 4). A refusal there is the builder's to report verbatim (an owed claim's round is
-//    the session's); a row that still reaches the batch's landing (a round in flight at the hand-in) is read by the lane as the
-//    fix-up's own and drops it (the lane's `lane_batch/src/run/fixup.rs`), never ejecting a change for its fault. WHY not refused by path,
-//    as T155 first did: every engine coverage gap then had a fix-up nobody could hand in;
-// 4. THE FIRST PASS IS ASKED, as of every hand-in (FR-002; the plan review of 2026-11-28 blocked a fix-up that asked none):
-//    over the fix-up's own delta, the work staged against the `fixup` line's base, in the pass's delta-wide form
-//    (`Land::fixup_refusals`: the gates and the push's table; no task's rows - the tasks are the batch's, in a mixed batch
-//    `<feature>:<task>` tokens). A refusal says each reason and commits nothing, the work left in the tree unstaged;
-// 5. everything committed as ONE commit on the base, and the ref moved onto it by compare-and-swap, `git update-ref` given the new and
-//    the old value: exactly what the lane's `fixup::arrived` reads, one commit whose first parent is the base. A ref that moved
-//    meanwhile, or a commit git refuses, puts the work back uncommitted on the base;
-// 6. kept (`Found::fixed_line`, `Found::fixed_end`): the `done` line naming the entry it answers, the tree released - between them,
-//    at `hand-in-base` `staged`, the batch with its fix-up merged into `staging` ([`merge`], 497 T48), which alone can hold the tree.
+// 1. The entry must still be open as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, its batch `awaiting
+//    its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base; else refused, nothing done.
+// 2. The tree's own refusals are asked (`Found::unfit`), but not whether the tasks' done commits are carried: those are the batch's
+//    and wait on the lane. A message that claims a task closed is refused too ([`claims`]), and so is a hand-in while the batch's
+//    gate can still show a red ([`later`]).
+// 3. An engine edit is ruled on by the first pass and never refused by its path. A coverage gap in an engine crate is closed by a
+//    test there and a lint by an edit of its code, so a fix-up refused by path could never be handed in. What such an edit owes - a
+//    claim, a declared review occasion (an `Occasion:` line in `MSG`) - is what the first pass's gates ask. A refusal there is the
+//    builder's to report verbatim, a claims round being the session's. A row that still reaches the batch's landing is read by the
+//    lane as the fix-up's own and drops it, never ejecting a change for its fault.
+// 4. The first pass is asked over the fix-up's own delta at every `hand-in-base`, `staged` too (`Land::fixup_refusals`: the gates
+//    and the push's table, no task's rows, the tasks being the batch's), and with it which rule of a process decision a changed
+//    refusal or setting changes (`process_exits.rs`). A refusal says each reason and commits nothing, the work left in the tree
+//    unstaged.
+// 5. Everything is committed as one commit on the base, and the ref moved onto it by compare-and-swap, `git update-ref` given the
+//    new and the old value: the lane's `fixup::arrived` takes exactly that, one commit whose first parent is the base. A ref that
+//    moved meanwhile, or a commit git refuses, puts the work back uncommitted on the base.
+// 6. It is kept: the `done` line naming the entry it answers (`Found::fixed_line`), then the tree released (`Found::fixed_end`).
+//    Between them, at `hand-in-base` `staged`, the batch with its fix-up is merged into `staging` ([`merge`]), which alone can hold
+//    the tree.
 //
-// A BATCH THE LANE ENDED AS SUPERSEDED (468 T39, [`ended`]) is asked before step 1: its entry is closed, and its fix-up's work is
-// committed and kept under the tasks' done refs for a carry, the tree released - never refused and left uncommitted in the tree.
+// A batch the lane ended as superseded is asked before step 1 ([`ended`]): its entry is closed, and its fix-up's work is committed
+// and kept under the tasks' done refs for a carry, never refused and left uncommitted in the tree.
 //
-// THE RUNNER IS STARTED by the caller, as after every hand-in that exits 0 (`l7r_gate_lane_runner::runner::on_hand_in`, the binary's
-// `land_or_hand_in`): `wake::dead` is quiet for a batch awaiting its fix-up, so nothing else would take the commit where no
-// runner lives, and a start's resume runs a batch whose commit arrived (`fixup::waits`).
+// The runner is started by the caller, as after every hand-in that ends handed in (`l7r_gate_lane_runner::runner::on_hand_in`), and
+// also where this one exits [`OWED`] with its merge into `staging` left to the builder. `wake::dead` is quiet for a batch awaiting
+// its fix-up, so where no runner lives nothing else would take the commit.
 
 use std::time::SystemTime;
 
@@ -61,12 +59,11 @@ pub(super) fn is(f: &Found) -> bool {
     f.kind().as_deref() == Some(repairs::FIXUP)
 }
 
-// THE FIRST PASS OF A COMMIT THE LANE MAKES ITSELF (468 T209): the lane's lint head start (the lane's `lane_batch/src/run/fixup/head.rs`),
-// its fixes uncommitted in `tree` over `base`, asked what step 4 asks of a fix-up's hand-in - the delta-wide part, `feature` the
-// repair's filing feature, `message` the commit's - so that an engine crate's head start the pass asks nothing of is taken whole as
-// the fix-up, as a builder's hand-in of the same fixes would be. Its tools are the tree's own (`scripts/` and its own build, no
-// tool pin inherited: [`Land::own_tools`], 477 T85), as the lane's landing in that tree runs them. Each reason, as [`super::pass`]
-// says it; none where it is clear.
+// The first pass of a commit the lane makes itself, its lint head start (`rust/gate/crates/lane_batch/src/run/fixup/head.rs`): its
+// fixes, uncommitted in `tree` over `base`, are asked what step 4 asks of a fix-up's hand-in, but for the process decisions' rules,
+// which are asked by task and it names none; `feature` is the repair's filing feature and `message` the commit's. So a head start
+// in an engine crate that the pass asks nothing of is taken whole as the fix-up, as a builder's hand-in of the same fixes would be.
+// Its tools are the tree's own ([`Land::own_tools`]), as the lane's landing in that tree runs them.
 #[must_use]
 pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &str) -> Vec<String> {
     let land = Land::own_tools(tree);
@@ -94,17 +91,16 @@ fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
     must(f.tree(), &["add", "-A"]).map(|_| message)
 }
 
-// The fix-up handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, `first-pass`, `commit`, `swap`,
-// `keep`, as a queue hand-in's are named).
+// The fix-up handed in (the module's doc), each step its own Phase line, named as a queue hand-in's are.
 pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree();
     let (at, again) = (tree.display(), f.command());
     let id = f.repair().unwrap_or_default();
-    // 497 T48: handed in already, its merge into `staging` left to this builder - asked first, whatever became of its batch since
+    // handed in already, its merge into `staging` left to this builder: asked first, whatever became of its batch since
     if let Some(owed) = stopped_merge::of(tree).filter(|o| o.repair == id) {
         return merge::again(f, &owed);
     }
-    // 468 T39: a batch the lane ended as superseded closed its entry, and its fix-up's work is kept for a carry, not refused
+    // a batch the lane ended as superseded closed its entry, and its fix-up's work is kept for a carry, not refused
     if let Some(batch) = ended::superseded(f.common(), &id) {
         return ended::handed(f, &id, &batch);
     }
@@ -123,11 +119,11 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
         if let Some(why) = f.unfit() {
             return Ok(Err(said(why, 2)));
         }
-        // a fix-up ticks no task, so its message claims none closed (468 T154, [`claims`])
+        // a fix-up ticks no task, so its message may claim none closed
         if let Some(why) = claims::refusal(&f.message(), &at.to_string(), &again) {
             return Ok(Err(said(why, 2)));
         }
-        // a fix-up owed while its gate runs takes every red of that gate first (468 T28, [`later`])
+        // a fix-up owed while its gate runs takes every red of that gate first
         let briefed = f.briefed();
         Ok(later::held(f.common(), &git_dir(tree)?, &r, briefed.as_deref())?.map_or(Ok(r), |why| {
             Err(said(format!("hand-in: refused - nothing done, the work left in {at} uncommitted: {why}: {again}\n"), 2))
@@ -139,7 +135,7 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
     };
     let onto_staging = base == Base::Staged;
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
-    // timed by `stepped`, not `lined`: since 461 T168 the settle refuses nothing, so a refusal's arm would be a line no test reaches
+    // timed by `stepped`, not `lined`: the settle refuses nothing, so a refusal's arm would be a line no test reaches
     let began = SystemTime::now();
     let settled = settle(f);
     stepped(f, "settle", began, i32::from(settled.is_err()));
