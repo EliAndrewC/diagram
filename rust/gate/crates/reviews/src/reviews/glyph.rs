@@ -1,7 +1,7 @@
-// A glyph check is DUE on the feature's hour, not on each occasion (feature 375 amendments 9 and 10, the GM 2026-10-12: "every
-// feature which takes longer than 1 hour to implement is 'due' to run it once after every hour"; ported from `review_owed.py`,
-// feature 449 T89). The clock is `<git dir>/glyph-clock.json`, `{<feature>: {"batch_at", "batch", "reopened", ...}}`; the push's
-// refusal marks the work landing (`glyph-landing`); the pair guard's dispatches are `pairing-state.json`'s `dispatched`.
+// A glyph check is due on the feature's hour and not on each occasion: a feature that takes longer than an hour owes one after every
+// hour, all its glyph units together. The clock is `<git dir>/glyph-clock.json`, `{<feature>: {"batch_at", "batch", "reopened", ...}}`.
+// The push's refusal marks the work as landing (`glyph-landing`), and the pair guard's dispatches are `pairing-state.json`'s
+// `dispatched`.
 
 use l7r_base::env::Rooted;
 use std::path::{Path, PathBuf};
@@ -20,7 +20,7 @@ pub const CLOCK: &str = "glyph-clock.json";
 const LANDING: &str = "glyph-landing";
 // The pair guard's `dispatched[<slug>].at`.
 pub const PAIRING: &str = "pairing-state.json";
-// How far back the reopening is looked for (feature 375 amendment 10: no feature directory had more than 57 commits in an hour).
+// How many commits back the reopening is looked for: far more than the 57 of the busiest hour a feature directory has had.
 const REOPEN_WALK: usize = 200;
 // The states `make open-features` reads as closed.
 const CLOSED: [&str; 2] = ["closed", "done - GM review pending"];
@@ -29,14 +29,14 @@ fn nowhere() -> PathBuf {
     PathBuf::from("/nonexistent")
 }
 
-// The feature whose hour a glyph check keeps, or "" (D54): `.tooling/feature.json` names one, it exists, and `make open-features`
+// The feature whose hour a glyph check keeps, or "": the one `.tooling/feature.json` names, where it exists and `make open-features`
 // does not read it closed.
 #[must_use]
 pub fn active_feature(root: &Rooted, by: &Readings) -> String {
     let Some(d) = l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
         return String::new();
     };
-    // the state asked in process (feature 449 T118, `ask:449-T83-scope`); one the Python could not read answered "", which is not closed
+    // a state that cannot be read is "", which is not closed
     if !d.join("spec.md").is_file() || CLOSED.contains(&(by.state)(&d).as_str()) {
         return String::new();
     }
@@ -45,9 +45,9 @@ pub fn active_feature(root: &Rooted, by: &Readings) -> String {
         .unwrap_or_default()
 }
 
-// The line kinds no hook wrote (feature 451 T04, T05; plan D3, D4): a background run's `BgEnd` and a gate tool's `Phase`. `measure`'s
-// `events::ASIDE`, which this crate cannot import (`measure` builds on `reviews`): every reader of the log outside `measure` that reads
-// a line's time passes them over first, as `measure`'s `load_events` does - a `Phase` line written first would be the feature's start
+// The kinds of line in the event log that mark no event of the session: a background run's `BgEnd`, and a `Phase`, which a tool or a
+// hook writes beside the events. They are the `measure` crate's `events::ASIDE`, which this crate cannot import, since `measure` is
+// built on it. Whatever reads a line's time passes them over first: a `Phase` line written first would be taken for the feature's start
 // (`first_event`), and one inside an idle stretch would split it (`checkpoint.rs`'s `idle`).
 pub const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
 
@@ -57,10 +57,9 @@ pub fn is_event(line: &Value) -> bool {
     !ASIDE.contains(&line.get("ev").and_then(Value::as_str).unwrap_or(""))
 }
 
-// When the feature began in this clone: the first event of `<git dir>/l7r-events/<feature>.jsonl`, the lines no hook wrote passed
-// over (`ASIDE`), or None. The first line unparseable (a blank one, or one not UTF-8) or not `ASIDE` decides it, and the log is read
-// line by line only to there (451 T491: the whole 50 MB log was read for its first line, 50 ms of every Agent call's pair-hooks); a
-// line past that one is never read, so bytes there that are not text no longer make the answer None.
+// When the feature began in this clone: the first event of `<git dir>/l7r-events/<feature>.jsonl`, or None. Lines of the kinds in
+// `ASIDE` are passed over; the first other line decides it, and one that cannot be parsed (a blank one, or one not UTF-8) means None.
+// The log can be tens of megabytes and every Agent call asks this, so it is read only as far as that line.
 #[must_use]
 pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
     use std::io::BufRead;
@@ -79,8 +78,8 @@ pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
     None
 }
 
-// When the feature was last REOPENED (feature 375 amendment 10, FR-042): the newest commit to `specs/<feature>` after which its
-// state is open where the previous change left it closed; kept in the clock, keyed by the directory's newest commit.
+// When the feature was last reopened: the newest commit to its directory after which its state is open where the change before it left
+// it closed. The answer is kept in the clock under the directory's newest commit, since the walk that finds it is slow.
 pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     let dir = l7r_gate_core::spec_dir::rel(root, feature);
     let newest = git(root, &["log", "-1", "--format=%H", "--", &dir]).unwrap_or_default();
@@ -139,7 +138,7 @@ fn reopening(log: &str, since: f64, mut state_at: impl FnMut(&str) -> &'static s
     None
 }
 
-// `clock.setdefault(feature, {})`.
+// The feature's entry in the clock, made where it has none.
 pub fn entry<'a>(clock: &'a mut Map<String, Value>, feature: &str) -> &'a mut Map<String, Value> {
     let slot = clock
         .entry(feature.to_owned())
@@ -150,20 +149,21 @@ pub fn entry<'a>(clock: &'a mut Map<String, Value>, feature: &str) -> &'a mut Ma
     slot.as_object_mut().unwrap_or_else(|| unreachable!())
 }
 
-// When the feature's hour began (D53, D58): the later of its first event and its most recent reopening, or None with no event log.
+// When the feature's hour began: the later of its first event and its most recent reopening, or None with no event log.
 #[must_use]
 pub fn feature_start(root: &Path, feature: &str, by: &Readings) -> Option<f64> {
     let first = first_event(root, feature)?;
     Some((by.reopened)(feature, first).map_or(first, |r| first.max(r)))
 }
 
-// Is the work landing - the push refused for an unanswered glyph unit, the marker naming this feature (or none)?
+// Is the work landing: was the push refused for an unanswered glyph unit, its marker naming this feature, or naming none where `feature`
+// is empty?
 pub fn landing(root: &Path, feature: &str) -> bool {
     let mark = read_object(Some(&gitdir(root).unwrap_or_else(nowhere).join(LANDING)));
     !mark.is_empty() && mark.get("feature").unwrap_or(&json!("")) == &json!(feature)
 }
 
-// The feature's own clock entry (`clock.get(feature) or {}`).
+// The feature's own clock entry, empty where it has none.
 pub fn mine(root: &Path, feature: &str) -> Map<String, Value> {
     let clock = read_object(Some(&gitdir(root).unwrap_or_else(nowhere).join(CLOCK)));
     match clock.get(feature) {
@@ -172,7 +172,7 @@ pub fn mine(root: &Path, feature: &str) -> Map<String, Value> {
     }
 }
 
-// `(the glyph units due, the glyph units owed and waiting with when each comes due)` - plan D53-D55.
+// The glyph units due, and the units owed but waiting, each with when it comes due.
 pub fn glyph_due(
     root: &Rooted,
     units: &[Unit],
@@ -237,7 +237,7 @@ pub fn glyph_due(
     (due, waiting)
 }
 
-// A glyph dispatch passed on the hour, or under `GLYPH_DUE_OK`, opens a batch (D53, D55).
+// Opens a batch of every glyph unit owed, for a glyph dispatch passed on the hour or under `GLYPH_DUE_OK`.
 fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
     let feature = active_feature(root, by);
     let Some(g) = gitdir(root) else { return };
@@ -257,7 +257,7 @@ fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
     let _ = write_json(&g.join(CLOCK), &Value::Object(clock));
 }
 
-// `review-gate.sh`'s refusal for an unanswered glyph unit sets the marker; a clean push clears it (D55).
+// Sets the marker that the work is landing, for the push's refusal over an unanswered glyph unit, or clears it, for a clean push.
 pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
     let Some(g) = gitdir(root) else { return };
     if on {
@@ -271,8 +271,8 @@ pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
     }
 }
 
-// `--glyph-gate SLUG` (`gate`): 0 when the unit may be dispatched now, else 1 naming when it comes due. `--glyph-dispatched
-// SLUG`: a passed dispatch on the hour or under the escape opens a batch. `(exit, stdout)`.
+// The pair guard's two questions, answered as `(exit, stdout)`. With `gate`: may the unit `slug` be dispatched now? 0, or 1 naming when
+// it comes due. Without it: the unit has been dispatched, and on the hour or under the escape that opens a batch.
 #[must_use]
 pub fn glyph_cli(
     root: &Rooted,

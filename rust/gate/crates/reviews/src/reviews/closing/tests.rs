@@ -1,6 +1,5 @@
-// The closing check's reasons on scratch trees: every branch and raise (feature 449 T127). The same answers as
-// `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
-// is a function handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers), so these hand in stand-ins.
+// The closing check's reasons on scratch trees: every branch and every error. The implementation check is a function handed in, so these
+// hand in stand-ins; its own answers are tested in the `claims` crate.
 
 use std::path::{Path, PathBuf};
 
@@ -71,7 +70,7 @@ fn the_carries_are_read_from_every_spec_in_order() {
         .map(|(a, b, c, e)| (a.to_owned(), b.to_owned(), c.to_owned(), e.to_owned()))
     );
     assert_eq!(carries(&d.join("none")).unwrap(), []);
-    // a spec.md that cannot be read raises, as `read_text` did
+    // a spec.md that cannot be read is an error
     std::fs::create_dir_all(d.join("specs/202-c/spec.md")).unwrap();
     assert!(carries(&d.join("specs"))
         .unwrap_err()
@@ -102,7 +101,7 @@ fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
             vec!["102-z owes".to_owned()],
         ]
     );
-    // measurements.json read as `set()` reads it: a list's strings, a string's characters; broken, unreadable or not UTF-8 is none
+    // the keys of measurements.json: a list's strings, a string's characters; broken, unreadable or not UTF-8 is none
     for (text, owed) in [
         (r#"["a", "b", 1, null]"#, 0),
         (r#""ab""#, 0),
@@ -121,7 +120,7 @@ fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
     }
     std::fs::write(d.join("specs/101-y/measurements.json"), b"\xff").unwrap();
     assert_eq!(ask(&d, owes, &["101-y"]).unwrap()[0].len(), 3);
-    // what `set()` cannot take raises
+    // a value that cannot be read as keys is an error
     for text in ["[[1]]", "[{}]", "null", "true", "5"] {
         put(&d, "specs/101-y/measurements.json", text);
         let raised = ask(&d, owes, &["101-y"]).unwrap_err();
@@ -198,7 +197,7 @@ fn a_feature_closed_before_the_check_is_not_asked() {
 fn what_the_python_raised_fails_after_the_directories_before_it_are_asked() {
     let d = dir("closing-raise");
     put(&d, "specs/200-a/report.md", "");
-    // a number that is no number raises on the report's line, the first directory still put to the implementation check
+    // a number that is no number fails on the report's line, the first directory still put to the implementation check
     let got = ask(&d, none, &["200-a", "x-b", "201-c"]).unwrap_err();
     assert!(got.starts_with("ValueError: invalid literal"), "{got}");
     let asked = std::fs::read_to_string(d.join("asked")).unwrap_or_default();
@@ -214,12 +213,12 @@ fn what_the_python_raised_fails_after_the_directories_before_it_are_asked() {
 fn the_implementation_check_failing_fails_the_closing_check() {
     let d = dir("closing-impl");
     put(&d, "specs/200-a/report.md", "");
-    // what it raised, then the closing check's own last line, as the by-path run's traceback came above its words (T127)
+    // the check's own words, then the closing check's line that names it
     assert_eq!(
         ask(&d, raises, &["200-a"]).unwrap_err(),
         "ValueError: the claims are unreadable\nimpl_check.missing raised"
     );
-    // a later directory's raise comes after the implementation check of the earlier ones, whose own raise wins
+    // a later directory's error comes after the implementation check of the earlier ones, whose own error wins
     put(&d, "specs/x-b/x", "");
     assert!(ask(&d, raises, &["200-a", "x-b"])
         .unwrap_err()

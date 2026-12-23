@@ -31,8 +31,8 @@ fn cp(root: &Path, a: &[&str]) -> Reply {
     cli_by(&all, &own(Path::new(".")), &|r| stub(r))
 }
 
-// Each test reads its own environment, never the session's exports (feature 451 T38): the readers below shadow the crate's,
-// handed a root that carries an empty one.
+// Each test reads an environment of its own, never the session's exports: the readers below shadow the crate's and are handed a root
+// that carries an empty one.
 fn own(root: &Path) -> Rooted {
     Rooted::with(root, &[])
 }
@@ -183,9 +183,9 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
     assert_eq!(state(&r, None)["hour"], json!(1));
 }
 
-// A line no hook wrote is no event of the session's (feature 451 T05): a gate tool's `Phase` line, or a background run's `BgEnd`,
-// inside an idle stretch leaves the stretch whole - 2940 s between the two tool calls, 1740 s of it idle - where read as an event it
-// split the stretch in two and booked 540 s.
+// Not every line of the log is an event of the session. A `Phase` line, or a background run's `BgEnd`, inside an idle stretch leaves the
+// stretch whole: 2940 s between the two tool calls, 1740 s of it idle. Read as an event it would split the stretch in two and leave
+// 540 s of idle time.
 #[test]
 fn a_phase_or_a_bgend_line_never_splits_an_idle_stretch() {
     let r = bare("idle-aside");
@@ -207,8 +207,8 @@ fn a_phase_or_a_bgend_line_never_splits_an_idle_stretch() {
     assert_eq!(kinds, ["PreToolUse", "PreToolUse"]);
 }
 
-// With the step-back on, the state reads the feature's event log once for the waits and the idle gaps together (451 T498): it read
-// the whole log, 50 MB in the clone, once for each.
+// With the step-back on, the state reads the feature's event log once for the waits and the idle gaps together: the log can be tens of
+// megabytes.
 #[test]
 fn the_state_reads_the_event_log_once() {
     let r = bare("one-read");
@@ -258,8 +258,7 @@ fn the_hold_names_what_the_checkpoint_owes() {
     assert!(hold(&r, None).contains("(/tmp/l7r-check/step-back-900-x-2/MANIFEST.md)"));
 }
 
-// The units the last checkpoint owed hold until each is answered or dispatched (split from the test above, feature 449 T167: its nine
-// holds, each reading what is owed through git, took 127 ms against FR-008's tenth of a second).
+// The units the last checkpoint owed hold until each is answered or dispatched. A test of its own because its holds together are slow.
 #[test]
 fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_dispatched() {
     let r = bare("hold-units");
@@ -294,9 +293,9 @@ fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_d
     assert_eq!(cp(&r, &["hold"]).code, 0);
 }
 
-// RED FIRST (451 T176): a verdict is written at the engine key that covers every pool sheet, so one sheet's spec edit re-owed the
-// unchanged sheets' reviews (449 T351's bundle: the county's edit re-owed four PASS sheets). A PASS or NEEDS-WORK at an older key
-// answers while its sheet's drawing and notes hash as the review read them (`content_key`); a moved sheet, or no key recorded, does not.
+// A verdict is written at the engine key, which covers every pool sheet, so any one sheet's edit moves it. A PASS or NEEDS-WORK at an
+// older key still answers while its own sheet's drawing and notes hash as the review read them (`content_key`); with a moved sheet, or
+// no hash recorded, it does not.
 #[test]
 fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
     let r = bare("hold-carried");
@@ -353,9 +352,9 @@ fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
     assert_eq!(due(&nogit, "Agent", "x", t), "");
 }
 
-// An off switch answers "not due" before the feature's start is read (451 T491): the start's read of the whole event log, and the
-// reopening walk that keeps its answer in the clock, cost every Agent call 50 ms for an answer the switch had already given. The
-// reopening is asked only for the start; a dispatch is still admitted (its mark written), as when not due.
+// An off switch answers "not due" before the feature's start is read, since that read is slow and every Agent call would pay for it.
+// The stub counts the asks for the feature's reopening, which only the start makes. A dispatch is still admitted (its mark written), as
+// when not due.
 #[test]
 fn an_off_switch_answers_not_due_without_reading_the_start() {
     let r = bare("due-off");
@@ -375,10 +374,8 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
     assert_eq!(asked.get(), 1);
 }
 
-// An off switch holds nothing before the feature's start is read (477 T716): the tick asks the hold of every hand-in, and the start's
-// reopening walk - up to 200 commits of the feature's directory, each read whole with one git process a file of its archive -
-// ran 315 s and 341 s of 477's hand-ins' `tick:tick` on 2026-12-17, its kept answer missed each time (the hand-in moves the
-// directory's newest commit). The reopening is asked only for the start.
+// An off switch holds nothing before the feature's start is read: every hand-in's tick asks the hold, and the walk of the feature's
+// commits that finds the start has taken over five minutes. The stub counts the asks for the reopening, which only the start makes.
 #[test]
 fn an_off_switch_holds_nothing_without_reading_the_start() {
     let r = bare("hold-off");
@@ -480,9 +477,9 @@ fn the_command_line_reads_as_argparse_did() {
     assert_eq!(elsewhere.code, 0);
 }
 
-// RED FIRST (451 T442): in a linked worktree of the clone (a builder's pool tree, the landing worktree) the checkpoint reads the
-// clone's event log, clock, pairing and verdicts from the common git directory, where the hooks and the review write them; read from
-// the tree's own, a verdict the review recorded held its unit as unanswered.
+// In a linked worktree (a builder's pool tree, the landing worktree) the checkpoint reads the event log, the clock, the pairing and the
+// verdicts from the common git directory, where the hooks and the review write them. Read from the tree's own, a verdict the review
+// recorded would leave its unit unanswered.
 #[test]
 fn a_linked_worktree_reads_the_clones_checkpoint_state() {
     let r = bare("linked-checkpoint");
@@ -503,8 +500,8 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
     assert!(answered(&wt, "settlement-review--m", "m", "K"));
 }
 
-// A SWITCH MISSING FROM A TREE OF THIS PROJECT IS SAID, NOT READ AS ON IN SILENCE (477 T174): the hook's build read the switch at
-// a path the coordinator's tree had moved it from, and refused every dispatch with "the feature's hour is up" alone.
+// A switch missing from a tree of this project is said, not read as on in silence: "the feature's hour is up" alone would hide that the
+// tree's layout has moved the switch from the path this build reads.
 #[test]
 fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     let r = bare("due-moved");
@@ -542,8 +539,8 @@ fn built_as(root: &Path, name: &str, said: &str) -> Rooted {
     Rooted::with(root, &[("L7R_GATE_TARGET", &target.to_string_lossy())])
 }
 
-// THE JUDGED TREE'S OWN BUILD IS ASKED (477 T174, review f388): with the switch moved past this build, the tree's own gate says
-// the step-back is suspended and no dispatch is refused; one that says it runs, or a tree with no build, keeps the refusal.
+// The judged tree's own build is asked: with the switch not at the path this build reads, the tree's own gate says the step-back is
+// suspended and no dispatch is refused. One that says it runs, or a tree with no build, keeps the refusal.
 #[test]
 fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
     let r = bare("due-own-build");
@@ -563,7 +560,7 @@ fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
     assert!(super::due(&none, "Bash", "", now(), &stub(&r)).contains("is missing"));
 }
 
-// 502 T64: a tree of the split builds `l7r-gate-reviews` for this verb, so it is asked where the tree has no `l7r-gate`, and before an
+// A tree may have built only `l7r-gate-reviews` for this verb, so that program is asked where the tree has no `l7r-gate`, and before an
 // older one.
 #[test]
 fn the_judged_trees_reviews_program_is_asked() {

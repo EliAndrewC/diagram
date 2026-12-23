@@ -1,24 +1,23 @@
-// THE ADVERSARIAL COVERAGE CHECK (479 T04; spec FR-005, SC-003; plan D3, D7): an agent, `coverage-check`, reads each `COVERED`
-// item of the process reviewer's ledger (`docs/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
-// session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`, its `measurements/` units named, not
-// bundled: [`MEASUREMENTS`], 484 T18) -
-// and rules it `CAPTURED`, `PARTIAL` or `MISSED`; a `PARTIAL` says whether the passage holds DISTINCT concerns, quoting each (the
-// ground D3's split records), or is ONE concern partly spoken to.
+// The adversarial coverage check: an agent, `coverage-check`, reads each `COVERED` item of the process reviewer's ledger
+// (`docs/process/coverage.jsonl`) and says whether the decision it is ledgered under really speaks to it. It is given the item's
+// original words ([`words`]) beside every file of each ident directory the item's `by` names (`docs/process/<IDENT>/`), the
+// `measurements/` units there named and not given ([`MEASUREMENTS`]). It rules `CAPTURED`, `PARTIAL` or `MISSED`. A `PARTIAL` says
+// whether the passage holds distinct concerns, quoting each, which is the ground for splitting the item, or is one concern partly
+// spoken to.
 //
-// - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`): the items in bundles of
-//   [`BUNDLE_ITEMS`] under `<git common dir>/l7r-coverage/<stamp>/`, each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json`
-//   the record reads back (the items, their idents and words, the ledger's commit), and one dispatch line a bundle - a wave,
-//   dispatched at once. A split passage (`split_into`) is counted by its children (D3), so it is bundled through them.
-// - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`): each ruling of the reply one line of
-//   `docs/process/coverage-rulings.jsonl` - `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`,
-//   `why`, `concerns` (the quoted concerns of a DISTINCT `PARTIAL`, else empty), `date`, `ledger_commit`. A reply missing an item of
-//   its bundle, naming one not in it, a ruling outside the three, a `PARTIAL` saying neither DISTINCT nor ONE, or a concern not
-//   quoted from the item's words is refused whole, nothing written (`record.rs`).
+// - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`) writes the items in bundles of
+//   [`BUNDLE_ITEMS`] under `<git common dir>/l7r-coverage/<stamp>/`: each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json` the
+//   record reads back (the items, their idents and words, the ledger's commit). It prints one dispatch line a bundle, for all to go at
+//   once. An item that was split (`split_into`) is judged by its children, so they are bundled and it is not.
+// - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`) adds a line to `docs/process/coverage-rulings.jsonl` for
+//   each ruling of the reply: `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`, `why`,
+//   `concerns` (the quoted concerns of a distinct `PARTIAL`, else empty), `date`, `ledger_commit`. A reply out of form is refused whole
+//   (`record.rs`).
 //
-// INFORMAL (FR-005): run when asked, read by no gate. WHY files of their own and not the tier review's or impl-drift's records:
-// its verdicts and its reading differ from both (FR-020's test for a new agent, D7). The record is the coordinating session's to
-// file: a kept file of `l7r_lane::coordinator` since 479 T18, so `make file-staged` commits it with no `FILES=` and its filing
-// is spec-only.
+// No gate asks for the check: it is run when someone asks. `check process-coverage` reads its rulings only to hold a split item to the
+// ruling that the split names. The check has an agent and records of its own because its verdicts and what it reads differ from the tier
+// review's and from `impl-drift`'s. `l7r_lane::coordinator` keeps the rulings' file as the coordinating session's own, so `make
+// file-staged` commits it with no `FILES=`.
 
 mod record;
 mod words;
@@ -36,17 +35,17 @@ pub use words::Words;
 
 use crate::Reply;
 
-// Items a bundle (GUESS knob, D7: eight passages and their idents' files read well inside one agent's context; no other size tried).
+// Items a bundle. GUESS knob: eight items and their idents' files read well inside one agent's context; no other size was tried.
 pub const BUNDLE_ITEMS: usize = 8;
-// The ledger (D4).
+// The ledger.
 pub const LEDGER: &str = "docs/process/coverage.jsonl";
-// The notes, whose items carry written id lines (D3).
+// The notes, whose items carry written id lines.
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
-// The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent.
+// The notes' parts: `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent.
 pub const PARTS: &str = "docs/process/reviewer-notes";
-// The rulings' record (D7).
+// The rulings' record.
 pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
-// Where each ident's directory stands (D10): `docs/process/<IDENT>/`.
+// Where each ident's directory stands: `docs/process/<IDENT>/`.
 pub const IDENTS: &str = "docs/process";
 // The agent a bundle is dispatched to.
 pub const AGENT: &str = "coverage-check";
@@ -68,7 +67,7 @@ fn text(v: &Value, key: &str) -> String {
     v.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
 }
 
-// The ledger's rows, or the first line that is no JSON object.
+// The ledger's rows.
 //
 // # Errors
 // The first line of the ledger that is no JSON object, named by its number.
@@ -150,7 +149,7 @@ fn notes_text(root: &Path) -> String {
         .join("\n")
 }
 
-// An item's words, by its kind (D3).
+// An item's words, by its kind.
 #[must_use]
 pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     if row.child {
@@ -166,9 +165,9 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     words::of_source(root, row)
 }
 
-// An ident directory's measurement units (484 T10 moved them in): `<ident>/measurements/<date>/<unit>/`, named in a bundle but
-// not bundled whole (484 T18: `BUILDER_CONTEXT_CAP`'s two units were 274,776 bytes of one bundle). WHY: the decision and its
-// `measurements.jsonl` already say what each unit shows, which is what an item is ruled against.
+// An ident directory's measurement units, `<ident>/measurements/<date>/<unit>/`. A bundle names them and does not hold them: they can
+// run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say what each unit shows, which is what an item
+// is ruled against.
 pub const MEASUREMENTS: &str = "measurements";
 
 // Every file under `dir`, sorted; none where it cannot be read.
@@ -349,7 +348,7 @@ pub fn bundle_cli(args: &[String], root: &Path) -> Reply {
     })
 }
 
-// [`bundle_cli`] with the ledger's newest commit handed in, none or "" where it has none (491 T44).
+// [`bundle_cli`] with the ledger's newest commit handed in, none or "" where it has none.
 fn bundle_by(args: &[String], root: &Path, ledger_commit: &dyn Fn() -> Option<String>) -> Reply {
     let ids: Option<Vec<String>> = args
         .windows(2)

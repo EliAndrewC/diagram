@@ -1,12 +1,12 @@
-// The calibration's figures from fixture records: a capped round by its ruling, an overturn only where its ruling's `reviewer` says so
-// (479 T29), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
-// command line.
+// The calibration's figures from fixture records: a capped round by its ruling and an overturn only where the ruling's `reviewer` says
+// so; a wording-only fix and a regression mark each counted to their reviewer; a pass read from its rows' classes; what the records
+// cannot say printed as such; and the command line.
 
 use super::super::tests::{dir, put};
 use super::{cli, figures, read, report, wording, Figures, Reading};
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
-// 490 T66: a table above the measured one - its header and rule no rows, its two data rows counted, never read
+// A table above the measured one: its header and rule are no rows, and its two data rows are counted but never read.
 const OLD: &str = "## Before feature 294\n\n| date | check | verdict |\n|---|---|---|\n| 2026-09-01 | quote-check | PASS |\n| 2026-09-02 | glyph-check | PASS |\n";
 const COST: &str = "10 s | 1k in (0k cached) / 1k out |";
 
@@ -196,10 +196,9 @@ fn each_fixture_is_counted_to_its_reviewer() {
     assert_eq!(c.unread, ["471 T4"]);
 }
 
-// Two real rulings (`specs/343-receiving-court-swept/arbiter.jsonl` lines 10 and 11, guest-quarters' capped rounds): each an
-// `accept` that upheld its reviewer - modal-depiction's round 2 came back clean, modal-form's edits were applied and what it left
-// was filed. Closing a unit is not overturning its reviewer, and these rulings, made before 479 T29, carry no `reviewer` field: each is
-// counted silent, never as an overturn.
+// Two real rulings (guest-quarters' capped rounds), each an `accept` that upheld its reviewer: one's last round came back
+// clean, the other's edits were applied and the rest filed. Closing a unit is not overturning its reviewer, and these carry no
+// `reviewer` field, so each is counted silent and never as an overturn.
 const UPHELD: &str = include_str!("upheld.jsonl");
 
 // Asserts REVIEWER_CALIBRATION.too_harsh.
@@ -224,8 +223,8 @@ fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
     assert_eq!(v["above_table"], 0);
 }
 
-// Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
-// rulings that carry it, and past `HARSH_OVERTURNED` reads as too harsh.
+// The overturn share is read from the rulings' `reviewer` field alone, over the rulings that carry it, and past `HARSH_OVERTURNED` it
+// reads as too harsh.
 // Asserts REVIEWER_CALIBRATION.too_harsh and REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
@@ -294,7 +293,8 @@ fn ledger_of(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     d
 }
 
-// A paperwork finding is a wording-only fix by its `acted on` words, unsure where they say neither.
+// A paperwork finding is a wording-only fix by its `acted on` words, unsure where they are the line `applied or filed as ...`, which
+// does not say which of the two was done.
 // Asserts REVIEWER_CALIBRATION.too_harsh.
 #[test]
 fn a_paperwork_finding_is_a_wording_fix_by_its_acted_on() {
@@ -343,7 +343,7 @@ fn the_report_names_what_the_records_cannot_give() {
         "\nglyph-check | 3 | 1.000 | 0 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 2 | too few runs (under 20)\n"
     ));
     assert!(out.contains("1 arbiter ask ruling(s) not read"));
-    // 490 T66: the gap with its count, as REVIEWER_CALIBRATION's unread_said says each is printed
+    // the gap is printed with its count
     assert!(out.contains(
         "- 2 ledger row(s) above its measured table (feature 294 on): no class a row, so not read\n"
     ));
@@ -443,7 +443,7 @@ fn the_command_line() {
     assert!(gone.stderr.contains("review-ledger"));
 }
 
-// 489 T88: a CLEAR row written from its reply before T88 carries class `judgment`; its run passed all the same.
+// A CLEAR row filled in from the agent's reply may say class `judgment`, as old ones do; its run passed all the same.
 // Asserts REVIEWER_CALIBRATION.too_lenient.
 #[test]
 fn a_clear_row_written_as_judgment_is_a_run_passed() {
@@ -458,8 +458,8 @@ fn a_clear_row_written_as_judgment_is_a_run_passed() {
     assert_eq!((spec.runs, spec.passes, spec.findings), (1, 1, 0));
 }
 
-// 490 T66: the rows above the measured table are counted - a table's header and rule are no rows - and where the ledger has no
-// measured heading, every row is above it.
+// The rows above the measured table are counted; a table's header and rule are no rows. Where the ledger has no measured heading,
+// every row is above it.
 // Asserts REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn the_rows_above_the_measured_table_are_counted() {
