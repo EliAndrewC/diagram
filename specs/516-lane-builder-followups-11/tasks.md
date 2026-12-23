@@ -100,3 +100,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T96 [kind: local/tooling] measure depiction-replay always reports 0 for "owed now among the About-only edits": replay in rust/gate/crates/trials/src/measure/depiction_replay.rs builds about_only from the edits depiction_owed_by does not hold for and then counts those it does hold for (read from the code, not run; found by 509 T21)
       research: rendering
+- [ ] T98 [bugfix] [kind: local/tooling] record modal-triage bundle with a --root that is not there exits 0 and says no pop-up is owed (rust/gate/crates/owed/src/record/triage.rs cli, its canonicalize falling back to the words given; rust/gate/crates/owed/src/record/triage/tests.rs asserts the 0), where translation-owed refuses such a root (rust/gate/crates/owed/src/record/translation.rs no_directory): a mistyped root reads as a clean record; found by reading, 509 T27
+      research: rendering

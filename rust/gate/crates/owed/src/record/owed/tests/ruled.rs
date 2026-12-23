@@ -1,6 +1,6 @@
-// `record record-owed --ruled-since <epoch>` (477 T534): the units a page-session queue's own round-arbiter ACCEPT closed, answered
-// at its end - a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only
-// a unit a dispatch of that check and question named in the queue before the ruling, its text unedited since.
+// `record record-owed --ruled-since <epoch>`: the units a page-session queue's own round-arbiter ACCEPT closed, answered at its end -
+// a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only a unit a
+// dispatch of that check and question named in the queue before the ruling, its text unedited since.
 
 use super::super::answers::{read_answer, store};
 use super::run;
@@ -71,9 +71,9 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     for slug in [format, quote, unread, "intro-check:0094"] {
         assert!(before.iter().any(|s| s == slug), "{slug}");
     }
-    // the rounds the rulings closed, as the dispatch log names them: the latest batch of each check before the ruling, so
-    // quote-check:0094#n, read only in the round before (over ROUND_GAP_S earlier), is not in it; the source-reader units no round
-    // read; a dispatch before the queue is not its round
+    // each ruling closes the latest batch of its check before it. So quote-check:0094#n, read only in an earlier round (more than
+    // ROUND_GAP_S before), stays owed, as do the source-reader units, which no round read. The translation-check dispatch came before
+    // the queue began, so it is no round of the queue's
     dispatched(
         &root,
         &[
