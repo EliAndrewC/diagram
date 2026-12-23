@@ -38,8 +38,8 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-br
 - **Keys other page trees were defining** (2026-12-23) stand in each write brief, "Keys other trees held". No queue waits for them.
 - **Feature 520** (diagram#59 to #61) was prepared beside this one and shares no issue with it.
 - **The archive searches owed: all sixteen.**
-  - **HOLD: ON since 1:47 PM Eastern on 2026-12-22**, when the container's memory filled and the search program was killed. **No session runs one until the coordinating session writes OFF on this line**; only it changes the line, and files it onto staging, where the queues read it.
-  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, each ALONE, one at a time across every tree, in the background, as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
+  - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
+  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T13 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.

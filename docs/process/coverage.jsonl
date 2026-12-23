@@ -246,3 +246,4 @@
 {"id": "RN-246", "source": "docs/process/reviewer-notes.md", "anchor": "Tasks filed are told apart by where they come from, and the measure is follow-up work per task worked, never filed against closed", "status": "UNCOVERED", "returns": []}
 {"id": "RN-247", "source": "docs/process/reviewer-notes.md", "anchor": "A standing duty lives in the runner that always runs: the scheduler starts builders as part of promotion, never of validation", "status": "UNCOVERED", "returns": []}
 {"id": "RN-248", "source": "docs/process/reviewer-notes.md", "anchor": "Small fixes are expedited by their size, never held back for what they affect; whether an expedited route is a documented procedure is weighed", "status": "UNCOVERED", "returns": []}
+{"id": "RN-249", "source": "docs/process/reviewer-notes.md", "anchor": "A task's minutes, turns and tokens are read beside the size of its change: test and non-test lines, files, crates", "status": "UNCOVERED", "returns": []}

@@ -6,7 +6,7 @@ Load this file when: your brief is one of `specs/521-money-brokers-rewards-farm-
 
 ## 1. The machine and the other queues
 
-**The archive searches are on HOLD** (since 2026-12-22, when the container's memory filled). **No session of this feature runs one**: no `make research-search`, no `make semantic-find`, no `l7r-embed` (a `make archive-find` is not one). Each is OWED: a "nothing found" that rests on one is PROVISIONAL, and the handoff names it with its KEY. `launch.md` beside this file holds the commands, for the day the coordinating session lifts the hold.
+**The archive searches run again** (the hold of 2026-12-22 lifted 2026-12-23, 4:50 PM Eastern: every tree's searches now share one model, about 0.93 GB in all, measured with three trees searching at once). Run `make research-search` and `make semantic-find` with `export L7R_GATE_STALE_OK=1` in the same call, in the background, with no lock and no timeout. A search a pass file or a handoff names as OWED is run by the session that next works on its question, before a "nothing found" is written or checked: read the result, settle the verdict, take PROVISIONAL off. `launch.md` beside this file holds the commands. Any line of a brief that still says the searches are on hold is out of date. A search that is killed is not run again: say so in the handoff.
 
 **What cost the most time in the week before this feature, so held to strictly:**
 
