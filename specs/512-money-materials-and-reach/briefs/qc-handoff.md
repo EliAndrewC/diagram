@@ -166,3 +166,4 @@ ROOM: 0467 stands at about 19,440 bytes of its 20,000; an addition there means a
 FOR THE MERGE: none.
 WAITS ON: none.
 FOR A CORRECTION TASK: none.
+**Goes on in `qc-handoff-2.md`**: Session S4 and after (0473, 0474, 0475: light goods, a rule of reach, the comparative question).
