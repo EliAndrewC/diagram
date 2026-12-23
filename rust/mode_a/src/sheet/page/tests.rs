@@ -1,4 +1,4 @@
-// A sheet's page written (feature 449 T150); the page lockstep holds each pool sheet's pieces, census and page to the Python's.
+// A sheet's page written; `page/held.rs` holds the pieces, and the end-to-end test each pool sheet's census and page.
 //
 // Research: the sheet page's tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -10,7 +10,8 @@ use crate::raster::Host;
 #[test]
 fn a_sheet_s_page_is_written_beside_it_and_its_census_returned() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    // one kind of the sheet's vocabulary, built here: the whole registry's modal files took the test near FR-008's bar
+    // one kind of the sheet's vocabulary, built here: reading the whole registry's modal files would take the test near the tenth of a
+    // second it may last
     let registry = [l7r_gate_registry::about::FeatureClass {
         key: "well".into(),
         name: "Well".into(),
@@ -55,7 +56,7 @@ fn a_sheet_s_page_is_written_beside_it_and_its_census_returned() {
     )
     .unwrap();
     assert_eq!(given.unregistered, ["nope"]);
-    // `out` (feature 449 T221): the page written there, under the sheet's name
+    // `out`: the page written there, under the sheet's name
     assert!(dir.path().join("out/karo-plan.html").is_file());
     let missing = dir.path().join("none.svg").to_string_lossy().into_owned();
     assert_eq!(

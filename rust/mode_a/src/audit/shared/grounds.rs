@@ -1,6 +1,6 @@
-// The program's own grounds (feature 449 T175, the rest of `shared.py`): the country shrine's checks, each reading a DECLARED feature by
-// id (feature 254, D8) - [`sanctuary_on_axis`], [`arch_on_approach`], [`well_clear_of_arch`], [`no_precinct_enclosure`],
-// [`hall_at_an_end`] - and the compound's tagged ones: [`one_compound_shrine`], [`stall_width`], [`shrine_tree`], [`well_gear`].
+// The program's own grounds: the country shrine's checks, which find each feature by the id the sheet declares for it -
+// [`sanctuary_on_axis`], [`arch_on_approach`], [`well_clear_of_arch`], [`no_precinct_enclosure`], [`hall_at_an_end`] - and the compound's,
+// which read the sheet's tags: [`one_compound_shrine`], [`stall_width`], [`shrine_tree`], [`well_gear`].
 //
 // Research:
 //     the program's grounds - NONE: lookups, geometry and the tag patterns the checks read by, deciding nothing; each check of the shrine's and the compound's grounds carries its own claim
@@ -24,7 +24,8 @@ use crate::tagged::Mark;
 // Research:
 //     shrine axis tolerance - GUESS: no page says how exactly a sanctuary sat on its approach's axis; its center may stray 3 ft from it.
 pub const AXIS_TOL_FT: f64 = 3.0;
-// The arch stands AT the precinct edge: within this of it.
+// How near the precinct's edge the arch stands, allowing for half its own longer side. The search for a compound wall takes the same
+// figure and allows for the wall stroke's whole length.
 //
 // Research:
 //     arch edge tolerance - GUESS: no page gives it; the arch stands within 2 ft of the precinct edge.
@@ -94,7 +95,8 @@ pub fn sanctuary_on_axis(plan: &ParsedPlan, tol_ft: f64) -> Vec<String> {
 const NO_APPROACH: &str =
     "the sheet declares no approach / arch (mark the rects id=\"approach\", id=\"arch\")";
 
-// The counts of arches an avenue takes (0220's drawing page: one, three or seven, a deliberate deviation of the setting's).
+// The counts of arches an avenue takes: one, three or seven, numbers that carry power in this setting. A row before an ordinary shrine is
+// 0220's deliberate deviation from history.
 //
 // Research:
 //     the arch count - DEVIATION research/questions/0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html: a shrine's approach runs under one, three or seven arches, the counts the page records as a deliberate deviation.
@@ -118,15 +120,15 @@ fn box_gap(a: &Rect, b: &Rect) -> f64 {
 }
 
 // The arches straddle the approach, one, three or seven of them, and the first - the one farthest from the hall - stands where the way
-// enters the precinct, unless the innermost stands its 12 ft off the hall, which holds where both cannot (feature 449 T177: the check
-// judged one arch, in document order, and refused a first arch moved inward for the innermost).
+// enters the precinct. Where the first arch cannot stand there and the innermost also stand its 12 ft off the hall, the innermost's place
+// holds, so a first arch inside the precinct passes when the innermost keeps its distance.
 //
 // Research:
 //     the arch over the approach at the ground's edge - research/questions/0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html, research/questions/0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html: the approach runs under its arches, and the first arch stands where the approach enters the shrine's ground.
 //     the first arch moved for the innermost - research/questions/0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html: where the first arch and the innermost cannot both keep their places, the innermost holds and the first arch moves with the run, off the place where the approach enters the shrine's ground.
 //
 // # Errors
-// A plan with no interior: the Python's `min()` of nothing in `bounds`.
+// A plan with no interior, which has no bounds.
 pub fn arch_on_approach(plan: &ParsedPlan, edge_tol_ft: f64) -> Result<Vec<String>, Error> {
     let arches = plan.by_id("arch");
     let (Some(approach), Some(&leading)) = (one(plan, "approach"), arches.first()) else {
@@ -150,7 +152,7 @@ pub fn arch_on_approach(plan: &ParsedPlan, edge_tol_ft: f64) -> Result<Vec<Strin
     let hall = one(plan, "hall");
     let (mut first, mut innermost) = (leading, leading);
     if let Some(h) = hall {
-        // strict comparisons, so the first of equals is kept, as the Python's loop keeps it
+        // strict comparisons: of arches equally far from the hall, the first in the document is kept
         for &a in &arches[1..] {
             if box_gap(a, h) > box_gap(first, h) {
                 first = a;
@@ -180,9 +182,8 @@ pub fn arch_on_approach(plan: &ParsedPlan, edge_tol_ft: f64) -> Result<Vec<Strin
     Ok(out)
 }
 
-// The basin, and the shrine's own well, stand beside the approach, never on it and never under an arch (feature 449 T182: the check judged
-// the well alone, under the basin's claim, and the first arch alone - the basin 0222 places beside the approach was judged by nothing,
-// and the well is 0196's, a shrine's own water).
+// The basin, and the shrine's own well, stand beside the approach, never on it and never under an arch. Each is judged for itself, since
+// each rests on a page of its own: the basin on 0222, the well on 0196.
 //
 // Research:
 //     the basin beside the approach - research/questions/0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html: a plain stone basin for rinsing the hands and mouth stands beside the approach at the innermost torii, so the basin a sheet declares (id=basin) is never on the approach or under an arch.
@@ -197,8 +198,7 @@ pub fn well_clear_of_arch(plan: &ParsedPlan) -> Vec<String> {
     } else {
         declared
     };
-    // T182 (its claims round): a well stood in for the basin; 0222 draws the basin at every village shrine, and 0196's well comes in
-    // addition
+    // a well never stands in for the basin: 0222 draws the basin at every village shrine, and 0196's well comes in addition
     if basins.is_empty() {
         return vec!["no basin on the sheet - a village shrine has its stone basin beside the approach (mark it id=\"basin\"); a well comes in addition, never in its place".to_owned()];
     }
@@ -230,16 +230,15 @@ pub fn well_clear_of_arch(plan: &ParsedPlan) -> Vec<String> {
     out
 }
 
-// A village shrine's precinct is NOT enclosed (feature 268; research 0223): a fence group whose extent takes in the hall, one whose
-// extent takes in the sanctuary (feature 449 T177: it passed, as a richer shrine's donation, where 0223's drawing page draws none
-// however rich the parish), and a compound wall stroke at the sheet's edge, are reported.
+// A village shrine's precinct is not enclosed (0223). Reported are a fence whose extent, all its segments together, takes in the hall or,
+// failing that, the sanctuary, and a compound wall stroke at the precinct's edge.
 //
 // Research:
 //     the precinct left open - research/questions/0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.drawing.html: a village shrine's precinct has no fence, wall or hedge round it, so a fence whose extent takes in the hall and a compound wall at the sheet's edge are refused.
 //     no fence round the sanctuary - research/questions/0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.drawing.html: no fence is drawn round a village shrine's sanctuary, however rich the parish, so a fence whose extent takes in the sanctuary is refused; a fence lining the approach alone is not judged, the page saying only that none is drawn round the precinct or the sanctuary.
 //
 // # Errors
-// A plan with no interior: the Python's `min()` of nothing in `bounds`.
+// A plan with no interior, which has no bounds.
 pub fn no_precinct_enclosure(plan: &ParsedPlan) -> Result<Vec<String>, Error> {
     let mut out = Vec::new();
     let (hall, sanctuary) = (one(plan, "hall"), one(plan, "sanctuary"));
@@ -280,8 +279,8 @@ pub fn no_precinct_enclosure(plan: &ParsedPlan) -> Result<Vec<String>, Error> {
 static SHRINE_GROUP: LazyLock<Regex> =
     LazyLock::new(|| py(r#"<g data-kind="compound shrine"([^>]*)>"#));
 
-// A compound draws ONE modest shrine (0218's drawing page, a deliberate deviation); a second kami's own shrine, where the sheet's roll
-// says so, declares `data-form="own shrine"` and is not counted (feature 374 wave 123).
+// A compound draws one modest shrine (0218's drawing page, a deliberate deviation). A second kami's own shrine, where the sheet's roll
+// says so, declares `data-form="own shrine"` and is not counted.
 //
 // Research:
 //     one shrine per compound - DEVIATION research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html: a compound draws one modest shrine however many a real office kept, a deliberate deviation; a second kami's own shrine, where the sheet's roll declares one, is not counted.
@@ -317,8 +316,8 @@ fn sorted_set(values: impl IntoIterator<Item = f64>) -> Vec<f64> {
     out
 }
 
-// A warrior's stall was one bay wide, a ken (0108's drawing page; feature 374 wave 126): in each stable (its outlined rect), the
-// partitions drawn across one of its axes part it into spans, and along one axis at least two must be a stall's width.
+// A warrior's stall was one bay wide, a ken (0108's drawing page). In each stable (its outlined rect), the partitions drawn across one of
+// its axes part it into spans, and along one axis at least two must be a stall's width.
 //
 // Research:
 //     at least two stalls - GUESS research/questions/0108-stables-umaya.drawing.html: a stable a few bays long is parted into at least two stalls of a stall's width; the page records the number of horses as a guess.
@@ -398,8 +397,8 @@ pub fn stall_width(svg: &Sheet) -> Result<Vec<String>, Error> {
 //     hall span floor - GUESS: no page gives it; an open stretch of a building under 6 ft (one ken) is a partition's gap, not the hall.
 pub const HALL_MIN_SPAN_FT: f64 = 6.0;
 
-// The spans, along the building's long axis, of every mark drawn as a part of its dwelling end (a group tagged
-// `data-part-of="hall and dwelling"`), clipped to the building.
+// The spans, along the building's long axis, of every mark drawn as a part of its dwelling end (inside the `hall and dwelling` group, or
+// tagged `data-part-of="hall and dwelling"`, under a kind of its own), clipped to the building.
 fn dwelling_spans(found: &[Mark], hall: &Rect, along_x: bool) -> Vec<(f64, f64)> {
     let (lo, hi) = if along_x {
         (hall.x, hall.x + hall.w)
@@ -481,7 +480,7 @@ pub fn hall_at_an_end(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<String>, Err
     Ok(Vec::new())
 }
 
-// THE SHRINE'S TREE (feature 374 wave 130): the compound shrine's `sacred tree` crown stands within this of the hall's walls.
+// The trunk of the compound shrine's `sacred tree` stands within this of the hall's walls.
 //
 // Research:
 //     shrine tree reach - GUESS: the compound shrine's tree trunk stands within 15 ft of the hall's walls; no source gives how near the tree stood.
@@ -535,7 +534,7 @@ static ROOF: LazyLock<Regex> = LazyLock::new(|| {
 });
 static OUTLINE: LazyLock<Regex> = LazyLock::new(|| py(r#"<(?:rect|path)[^>]*fill="none""#));
 
-// The point stands inside a building: a rect of a structure's fill, not a part of a well, holding it.
+// Whether the point stands inside a building: a rect of a structure's fill, not a part of a well, holding it.
 fn indoor(cx: f64, cy: f64, found: &[Mark]) -> bool {
     found.iter().any(|m| {
         m.tag == "rect"
@@ -548,10 +547,9 @@ fn indoor(cx: f64, cy: f64, found: &[Mark]) -> bool {
     })
 }
 
-// A WELL'S LIFTING GEAR (feature 374 wave 135; research 0196 draws every well with "a well-sweep or a pulley frame over it"): every curb,
-// a rect of the curb's stone tagged a `well` of a curb marker's size, carries a `data-gear` group at its center (within 2 px); an indoor
-// well's gear is the beam pulley and it has no roof, an open-air well's is never the beam pulley; a roof is an unfilled outline on four
-// posts.
+// A well is drawn with the gear that lifts its water. Every curb - a rect of the curb's stone tagged a `well`, of a curb marker's size -
+// carries a `data-gear` group at its center (within 2 px). An indoor well's gear is the beam pulley and it has no roof of its own; an
+// open-air well's is never the beam pulley. A roof is an unfilled outline on four posts.
 //
 // Research:
 //     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 15 (smallest curb marker read as a well (px))
@@ -562,7 +560,7 @@ fn indoor(cx: f64, cy: f64, found: &[Mark]) -> bool {
 //     a well roof drawn on four posts - CONVENTION: research/questions/0196-communal-wells-ido.drawing.html draws a well's roof as a dashed outline on four corner posts, so it reads as a roof over the well and not as the paved apron, a map drawing convention; the audit checks for an unfilled outline on four posts and leaves the dash unchecked, since a solid unfilled outline still reads as the roof, not the apron.
 //
 // # Errors
-// A `data-at` number `float()` refuses, or the sheet's marks refused.
+// A `data-at` figure that is no number, or the sheet's marks refused.
 pub fn well_gear(svg: &Sheet) -> Result<Vec<String>, Error> {
     let text = svg.text;
     let mut gears = Vec::new();

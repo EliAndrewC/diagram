@@ -101,7 +101,7 @@ impl Git {
     }
 
     // Every branch's commits since `since`: each one's id and subject. `--max-age` takes the seconds exactly, where `--since=@<n>`
-    // is read as now for any n under nine digits (git's approxidate; 499 T92: `@0` made the scratch tests race the clock).
+    // is read as now for any n under nine digits (git's approxidate).
     fn commits(&self) -> &[(String, String)] {
         self.log.get_or_init(|| {
             let since = format!("--max-age={}", self.since);

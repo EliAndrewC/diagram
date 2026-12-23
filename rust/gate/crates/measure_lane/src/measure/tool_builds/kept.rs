@@ -1,7 +1,7 @@
-// The kept-build runs a builder saw (497 T17's `kept.py`): each tool result of a transcript carrying the launcher's line (489 T65,
-// T66; `scripts/gates/l7r-gate.sh`'s `L7R_GATE_KEPT`), stamped inside the window, counted once by (stamp, rule, transcript) - a
-// result can repeat the line under a refusal - with its task (the transcript's first `BUILDER-BRIEF <feature> <tasks>`) and the
-// make its call ran. An EPISODE is one task, one rule and one kept build: each would have cost at least one build.
+// The kept-build runs a builder saw: each tool result of a transcript carrying the line the launcher prints when it runs a kept build
+// (`L7R_GATE_KEPT` in `scripts/gates/l7r-gate.sh`), stamped inside the window, with its task (the transcript's first
+// `BUILDER-BRIEF <feature> <tasks>`) and the make its call ran. It is counted once by (stamp, rule, transcript), since a result can
+// repeat the line under a refusal. An EPISODE is one task, one rule and one kept build: each would have cost at least one build.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -18,7 +18,8 @@ const MAKE: &str = r"make (?:-C \S+ )?([a-z][\w-]*)";
 // A transcript holds no run where its text lacks this.
 const MARK: &str = "develop's kept build";
 
-// One run: its stamp, the task (none where no brief), the rule (T65 or T66), the kept build, the make and its transcript's name.
+// One run: its stamp, the task (none where no brief), the rule as the line names it (`T65` a paperwork command's, `T66` `l7r-rust`'s), the
+// kept build, the make and its transcript's name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Run {
     pub t: String,

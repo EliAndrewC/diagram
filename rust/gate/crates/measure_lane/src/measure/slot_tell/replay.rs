@@ -1,12 +1,15 @@
-// The replay (497 T46's `why.py`, after 461 T211's `t582-why.py`): `rustc/kept/alone.rs`'s telling replayed over a window's one-crate
-// builds, checks and pre-warm builds, each tree's contents read from its reflog (`contents.rs`), two ways:
+// The replay: the telling of `rust/gate/crates/rustc/src/rustc/kept/alone.rs` replayed over a window's one-crate builds, checks and
+// pre-warm builds, each tree's contents read from its reflog (`contents.rs`), by two rules:
 //
-// - as it was told before 497 T46: a crate's own key (the workspace files, its manifest, its files' times) and each path dependency's
-//   key, kept by a green build of the family; a build told wide that compiled one crate tallied by the first reason that stood;
-// - by 497 T46's rule: a key for each dependency line of a manifest, kept by any green build of the family, in place of the crate's
-//   own first line, and a crate's own build keeping its library's key; tallied against what each build compiled.
+// - THE OLD RULE, kept for the comparison: a crate's own key (the workspace files, its manifest, and when either last moved), and a key
+//   for each path dependency, kept by a green build of the family. A build told wide that compiled one crate is tallied by the first
+//   reason that stood.
+// - THE NEW RULE, the one the telling follows: in place of the crate's own key, a key for each dependency line of a manifest, kept by
+//   any green build of the family, and a crate's own build keeps its library's key too. It is tallied against what each build compiled.
 //
-// It does not see an edit never built, nor a unit the cache sweep dropped. A tree whose reflog is gone is left out, and said.
+// The telling leaves a crate's tests and notes out of its key. The replay counts them under both rules, so it tells some builds wide
+// that the telling would not. It does not see an edit never built, nor a unit the cache sweep dropped. A tree whose reflog is gone is
+// left out, and said.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -18,7 +21,7 @@ use super::contents::{self, closure, key, manifest, Contents, Deps};
 use super::{compiled, secs, stamp, tells, waited, Line, Tally, Trees};
 use crate::measure::tool_builds::git::reflog;
 
-// The wrongly told listed of each class (`why.py`'s first 10).
+// How many of the wrongly told are listed for each class.
 // PROCESS: NONE (a measurement's listing length)
 const WRONG_LISTED: usize = 10;
 
@@ -119,9 +122,9 @@ pub fn heads(mut moves: Vec<(f64, String)>, lo: f64) -> Vec<(f64, String)> {
 // A unit's place: the family (`gate`, `guard`, ...), the crate or dependency line, and the step (`test` or `check`).
 type Unit = (String, String, &'static str);
 
-// What the replay found of one build: its step, its family, why it was told wide before 497 T46 (none: short), the path crates it
-// needs, those whose key did not stand, those of them whose library key did not either (`late`), and the dependency lines whose
-// key did not stand (`miss`); each needed crate's key over the crates below it (`us`).
+// What the replay found of one build: its step, its family, why the old rule told it wide (none: short), the path crates it needs, those
+// whose key did not stand, those of them whose library key did not either (`late`), and the dependency lines whose key did not stand
+// (`miss`); each needed crate's key over the crates below it (`us`).
 struct Verdict {
     step: &'static str,
     fam: String,
@@ -175,7 +178,7 @@ impl Tree {
         }
     }
 
-    // A crate's key: its files and when it was last edited by a build.
+    // A crate's key: its files, and when a build last showed it edited (`record`).
     fn sig(&self, c: &Contents, x: &str) -> (u64, u64) {
         (
             c.crates.get(x).copied().unwrap_or(0),
@@ -254,7 +257,8 @@ impl Tree {
             .is_some_and(|o| o.0 == base && self.base_moved < o.1)
     }
 
-    // A green build's keys kept.
+    // A green build's keys kept. A test build that compiled something though every key stood shows that its crate was edited since: the
+    // reflog holds no uncommitted edit, so the crate is marked as edited just before the build.
     fn record(&mut self, r: &Line, c: &Contents, v: &Verdict) {
         let Some(d) = r.crates.first().filter(|_| r.code == Some(0)) else {
             return;

@@ -1,7 +1,6 @@
-// NO FIXED SEEDS (feature 444 T36; the GM 2026-11-07: "We should probably avoid fixed seeds because of overfitting ... If a seed
-// fails then we want to keep testing it until it succeeds, after which point it gets dropped from the fixed pool and when there are
-// no known bugs then we have no fixed seeds"): the known-failing pool rolled again and fresh seeds rolled beside it. `make seeds`
-// (`hamlet --seeds`) reads and writes the pool, draws the fresh block's start and judges each seed; this is the rule.
+// The seeds known to fail rolled again, and fresh seeds rolled beside them. The stages would be overfitted to a fixed list of seeds,
+// so a seed that fails stays in the pool only until it rolls clean, and with no known bug the pool is empty. `make seeds`
+// (`hamlet --seeds`) reads and writes the pool, draws where the fresh seeds start and judges each seed; the rule is here.
 //
 // Research:
 //     the seeds - NONE: the test bed's own bookkeeping
@@ -9,7 +8,8 @@
 // The field forms the seeds are rolled on: a comb's valley paddy and the two polders.
 pub const FORMS: [&str; 3] = ["comb", "polder_grid", "mulberry_dike_fishpond"];
 
-// Where the fresh seeds start: past every hand roll and pinned row; a run's own start is drawn from the clock above it.
+// The least seed a fresh one can be, far above the small seeds that specs and the cohort use, so that a fresh seed repeats none of
+// them; a run starts at an offset above it drawn from the clock.
 pub const FRESH_FROM: i64 = 10_000_000;
 
 // What a run found: the pool written back, a line each seed it reports, and the counts.

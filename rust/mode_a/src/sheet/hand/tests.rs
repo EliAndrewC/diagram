@@ -1,5 +1,5 @@
-// The hand sheet driver (feature 449 T151): a small sheet drawn whole - placed, rendered or not, its page written, its census judged -
-// and each refusal; the real country shrine drawn by it is the crate's end-to-end test's (`pool_sweep.rs`).
+// The hand sheet driver: a small sheet drawn whole (placed, rendered or not, its page written, its census judged) and each refusal. The
+// real country shrine is drawn by it in the crate's end-to-end test (`pool_sweep.rs`).
 //
 // Research: the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -23,7 +23,8 @@ const SHEET: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400
 </svg>
 "##;
 
-// One kind of the sheet's vocabulary, built here: the whole registry's modal files would take a test past FR-008's tenth of a second.
+// One kind of the sheet's vocabulary, built here: reading the whole registry's modal files would take a test past the tenth of a second it
+// may last.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the registry reader's signature, which the command takes"
@@ -94,7 +95,7 @@ fn a_sheet_is_placed_rendered_and_paged_and_its_reads_listed() {
         .map(|p| p.as_str().unwrap())
         .collect();
     assert!(reads.contains(&at.as_str()), "{reads:?}");
-    // the sheet's notes, looked for and not there, are a read too (feature 449 T221): created later, they re-key the sheet
+    // the sheet's notes, looked for and not there, are a read too: created later, they regenerate the sheet
     let notes = dir.path().join("shrine.notes.md");
     assert!(reads.contains(&notes.to_string_lossy().as_ref()));
     let placed = std::fs::read_to_string(&out).unwrap();
@@ -108,7 +109,7 @@ fn a_sheet_is_placed_rendered_and_paged_and_its_reads_listed() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let png = std::fs::read(dir.path().join("shrine.png")).unwrap();
     assert_eq!(&png[16..24], &[0, 0, 9, 96, 0, 0, 0, 24]);
-    // `--out DIR` (feature 449 T221): the picture and the page drawn there, the sheet's folder left as it was
+    // `--out DIR`: the picture and the page drawn there, the sheet's folder left as it was
     let staged = dir.path().join("staged");
     std::fs::create_dir(&staged).unwrap();
     std::fs::write(&notes, "# Shrine\n").unwrap();

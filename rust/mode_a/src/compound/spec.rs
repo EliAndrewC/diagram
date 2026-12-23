@@ -1,7 +1,7 @@
-// A compound program, read from its spec file (feature 449 T152, `ask:449-phase4-slices`: one Rust sheet driver with a spec file per
-// map): `pool/<tier>/<map>/<map>.compound.json`, the envelope, the reserved court spine, the gates, the buildings in feet with their
-// walls, orders, rooms, bays and doors, the parts the program owes and the knobs it records. Feet throughout, y down, the origin on the
-// compound wall's centerline at the north-west corner; pixels are the emitter's alone.
+// A compound program, read from its spec file, `pool/<tier>/<map>/<map>.compound.json`: the envelope, the reserved court spine, the
+// gates, the buildings with their walls, orders, rooms, bays and doors, the parts the program owes and the knobs it records. One driver
+// draws every generated sheet, so all that is particular to a map stands in its spec. Everything here is in feet, y down, the origin on
+// the compound wall's centerline at the north-west corner; only the emitter knows pixels.
 //
 // Research: the program read - NONE: the spec's values handed on as the program states them, deciding nothing about a building
 
@@ -60,18 +60,14 @@ impl Face {
 // The wall a building backs: one of the compound's four, or the divider between the courts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wall {
-    // A compound wall.
     Side(Face),
-    // The divider wall between the courts.
     Divider,
 }
 
 // The court a thing stands in: the inner (residence, north of the divider) or the outer (office, at the gate).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Court {
-    // The residence court behind the divider.
     Inner,
-    // The office court at the main gate.
     Outer,
 }
 
@@ -80,9 +76,7 @@ pub enum Court {
 pub struct Zone {
     // Its kind (`garden`, `hearing court`, `practice ground`, `outer court`, ...).
     pub kind: String,
-    // Its caption, if it carries one.
     pub caption: Option<String>,
-    // Its ground.
     pub bx: Bx,
     // A hearing court's floor: `white gravel` or `river cobbles`.
     pub floor: Option<String>,
@@ -93,14 +87,11 @@ pub struct Zone {
 // Research: sand hearing court - research/questions/0099-the-hearing-court-shirasu.drawing.html: the roofed court's floor a knob, white gravel or cobbles from the local riverbed, each plan taking one
 pub const FLOORS: [&str; 2] = ["white gravel", "river cobbles"];
 
-// A room, bay or band of a building, as an offset in the building's own frame (feet from its north-west corner).
+// A room, bay or band of a building, its box in the building's own frame (feet from its north-west corner).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Room {
-    // Its kind.
     pub kind: String,
-    // Its caption, if any.
     pub caption: Option<String>,
-    // Its offset and size.
     pub bx: Bx,
     // How it is drawn: `room`, `passage`, `engawa`, `dais` or `seat`.
     pub style: String,
@@ -109,32 +100,25 @@ pub struct Room {
 // A door as the program gives it: the face it opens through and where along that face (0 west or north end, 1 the other).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorSpec {
-    // The face.
     pub face: Face,
-    // The fraction along the face.
     pub at: f64,
     // A formal entrance (genkan): the door opens through a porch built out from the face (the formal entrance form's knob).
     pub genkan: bool,
 }
 
-// A building of the program.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Building {
-    // Its name in the program.
     pub name: String,
     // Its kind (`data-kind`).
     pub kind: String,
-    // Its caption.
     pub caption: String,
     // Its palette role (`lord`, `service`, `plain`, `kura`, `takakura`, `shrine`, `cell`, `dark`).
     pub role: String,
-    // Its extent along x and along y.
+    // Its extent along x.
     pub w: f64,
     // Its extent along y.
     pub h: f64,
-    // Its court.
     pub court: Court,
-    // The wall it backs.
     pub wall: Wall,
     // Its order in its tier (higher first).
     pub order: i64,
@@ -150,26 +134,24 @@ pub struct Building {
     pub beside_gate: bool,
     // Where along its wall its search starts, nearest that point both ways (the program's start knob), where the program names one.
     pub near: Option<f64>,
-    // Its rooms.
     pub rooms: Vec<Room>,
     // Its dwelling walls, as offsets along its long axis.
     pub bays: Vec<f64>,
     // Its doors; empty takes the default.
     pub doors: Vec<DoorSpec>,
-    // A drawn interior by rule: `stables`, `cell` or `open shed` (a hatched roof on six posts, no door; 449 T359).
+    // A drawn interior by rule: `stables`, `cell` or `open shed` (a hatched roof on six posts, no door).
     pub interior: Option<String>,
 }
 
-// A gate in the compound wall: its wall, the middle of its opening along the wall, its passage.
+// A gate in the compound wall, in feet.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Gate {
     // `main gate` or `side gate`.
     pub kind: String,
-    // The wall it opens in.
     pub wall: Face,
-    // The middle of its opening along the wall (feet).
+    // The middle of its opening along the wall.
     pub at: f64,
-    // Its passage (feet).
+    // The width of its passage.
     pub width: f64,
 }
 
@@ -180,7 +162,6 @@ pub struct Knob {
     pub key: String,
     // The forms, in the record's order.
     pub options: Vec<String>,
-    // The form the program takes.
     pub value: String,
 }
 
@@ -195,7 +176,7 @@ pub struct Parts {
     pub privies: Vec<String>,
     // The building the practice ground's weapon rack faces.
     pub rack_by: Option<String>,
-    // The striking posts.
+    // How many striking posts.
     pub posts: usize,
     // The no-genkan approach: a roji from the middle gate to the reception's shoe stone.
     pub roji: bool,
@@ -205,32 +186,26 @@ pub struct Parts {
     pub landform: Option<String>,
 }
 
-// A whole compound program.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Program {
     // The sheet's name: its seed for every roll.
     pub name: String,
-    // The title and subtitle.
     pub title: String,
-    // The subtitle.
     pub subtitle: String,
-    // The envelope's width and depth and the divider's line (feet).
+    // The envelope's width (along x).
     pub w: f64,
-    // Its depth.
+    // The envelope's depth (along y).
     pub h: f64,
-    // The divider's line.
+    // The y of the divider between the courts.
     pub divider: f64,
     // The gates in the compound wall, the main gate first.
     pub gates: Vec<Gate>,
-    // The middle gate's passage.
+    // The width of the middle gate's passage.
     pub middle_gate: f64,
     // The spine and the named yards.
     pub zones: Vec<Zone>,
-    // The buildings.
     pub buildings: Vec<Building>,
-    // The parts.
     pub parts: Parts,
-    // The knobs recorded.
     pub knobs: Vec<Knob>,
 }
 
