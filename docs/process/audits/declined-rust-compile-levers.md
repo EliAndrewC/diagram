@@ -112,6 +112,14 @@ the pool's guards to `l7r_guard_builders` (11.0k) and the questions to `l7r_guar
 another, where 501 T90's cut had the questions build on `session` (1.48M lines a week not recompiled, against 1.35M). Over 48 commits a
 commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seconds were not measured.
 
+What to move out of the three shared crates under nearly every other, measured by 519 T23
+(`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`, 2026-12-23): the 541 commits to `rust/` since 2026-12-20
+replayed over candidate cuts, nothing compiled. Declined: a split of `shared/base`, `shared/lane` or `shared/queue` into modules. With
+every module of the three a crate, 5.0% of the lines recompiled are saved, since the crates in the middle name the modules edited most.
+Decided, 5.9% together: six crates stop naming `shared/queue`, so 27 stand above it, not 46 (4.99M lines, T26); the list of knobs in
+`tiers.rs` becomes a settings file (4.38M, T27); `coordinator`, `behind` and `guard_files` make one small crate (1.59M, T28). What would
+reopen it: `modules.txt` rerun over a later week, showing a module edited often with few crates above it. Compile hours are modeled.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

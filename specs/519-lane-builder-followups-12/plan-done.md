@@ -136,3 +136,45 @@
 
 **Decided by a measurement?** no - the task line names the row and the wait; the figures only show its size.
 
+<!-- plan-archive: archived 2026-12-23 -->
+### T23 (what to move out of the shared crates, 2026-12-23)
+
+- **Approach**: a measurement, no code. `model.py` reads which crate names which module, and `replay.py` lays the commits to `rust/`
+  since 2026-12-20 over each candidate cut; `docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md` states what they show (2026-12-23).
+- **Verdicts**: no crate is split into modules. `shared/queue` pays by six crates no longer naming it, `shared/lane` by its list of
+  knobs becoming a settings file, and a small crate takes `coordinator`, `behind` and `guard_files`, measured 2026-12-23 (replay.py). The rest of `shared/base` is left.
+
+### T23 Approach (checklist part A)
+
+1. **The goal, in the world.** An edit of a shared crate recompiles fewer crates.
+2. **The constraints.** The task line: the files edited most, who names them, the week's commits replayed; no source changed.
+3. **Where each comes from.** G: the GM's words of 2026-12-23; O: the commits, the manifests and the sources.
+4. **Do they describe the world here?** Every commit since 2026-12-20 is read, none sampled; lines are today's sizes, tests counted.
+5. **The order.** Before the changes it ranks, T26, T27 and T28.
+6. **The exits.** Green: the record, its audit entry and a verdict a crate. Red: what failed recorded and the task set down, a claim
+   that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Each crate has its edits, who names them, its cuts replayed and its verdict in `results.md`.
+10. **Before moving a constant.** n/a, none is moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No fix here.
+
+**Found and left?** none: the changes that pay are the follow-ups this measurement ranks, and the checklist's item 4 names their tasks.
+
+**Performance work?** yes, a measurement of what a commit recompiles. No engine speed is touched.
+
+**Decided by a measurement?** Yes: the changes of T26, T27 and T28 adopted, a split of the shared crates by module declined.
+`docs/process/audits/declined-rust-compile-levers.md` ("What to move out of the three shared crates", measured 2026-12-23 (replay.py))
+records it and names `docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`.
+
+### T23 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** In `results.md`: the modules edited most in each crate, who names them, crates and lines recompiled
+   before and after each cut, and a verdict a crate; `modules.txt` and `replay.txt` hold the whole output. Compile hours are modeled.
+2. **The population and the share sampled.** All 541 commits to `rust/` since 2026-12-20 00:00, merges out, none sampled: 44 touch
+   `base`, 63 `lane` and 58 `queue`, measured 2026-12-23 (replay.py).
+3. **What it must run before.** The changes it ranks, T26, T27 and T28. It waited for nothing.
+4. **What is left and where filed.** Of this measurement, nothing. The changes that pay are each filed: the queue's, filed as T26; the
+   knobs' list, filed as T27; the small crate, filed as T28.
+
