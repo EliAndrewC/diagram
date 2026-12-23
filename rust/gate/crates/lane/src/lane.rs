@@ -26,7 +26,7 @@ use crate::runner;
 use crate::supervised::Which;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -45,6 +45,9 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::segment::kept::cached(cwd, exe, std::time::Instant::now())
         }
         ["segment", "--refresh"] => crate::segment::kept::refresh(cwd),
+        // the line a draft of the format would give now, its errors named (502 T02), the tracked file with none given
+        ["segment", "--draft"] => crate::segment::draft::cli(cwd, None),
+        ["segment", "--draft", file] => crate::segment::draft::cli(cwd, Some(file)),
         // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
         // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
         // or the one `--tier` names (497 T86)

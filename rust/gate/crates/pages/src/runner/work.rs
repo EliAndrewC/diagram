@@ -13,6 +13,8 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
+use l7r_gate_core::build::TREE;
+use l7r_gate_core::program::{answering_in, LAND};
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -501,7 +503,15 @@ fn filed(run: &Run, log: &mut File) -> Result<(), String> {
 // The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line; `end` carries
 // `L7R_PAGE_QUEUE_END`, the runner's pid, so the filing's door lets the queue's own filing through its mark (477 T154).
 fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
-    let mut cmd = std::process::Command::new(&run.gate);
+    // the page session's program (`l7r-gate-rest`) answers `record` itself and has no `land` (502 T64)
+    let gate = if args.first() == Some(&"land") {
+        let tree = run.environ.iter().find(|(k, _)| k == TREE);
+        let tree = tree.map_or(run.ctx.root.as_str(), |(_, v)| v);
+        answering_in(&run.gate, LAND, Path::new(tree))
+    } else {
+        run.gate.clone()
+    };
+    let mut cmd = std::process::Command::new(&gate);
     cmd.args(args)
         .current_dir(&run.ctx.root)
         .env_clear()
@@ -535,7 +545,7 @@ fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
                 format!("{label} rc={rc}: {words}")
             }
         }
-        Err(e) => format!("{label}: not run - {}: {e}", run.gate.display()),
+        Err(e) => format!("{label}: not run - {}: {e}", gate.display()),
     }
 }
 

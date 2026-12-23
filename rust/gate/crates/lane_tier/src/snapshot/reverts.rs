@@ -1,23 +1,19 @@
-// A SNAPSHOT THAT REVERTS WHAT `develop` HOLDS (477 T481): before the correctness tier moves `develop`, each lane eject on the
-// snapshot's chain (`eject: revert <feature> <tasks> (<sha>) of snapshot ...`, `land`'s `eject_revert.rs`) whose reverted hand-in
-// `develop` already holds - promoted, so its box ticked there (477 T198) - is asked whether it still stands: a file it changed
-// outside `specs/` that the snapshot holds as the revert left it, or with the hand-in's change undone though a
-// later commit edited it since (a line it added missing, a run it removed standing again with its neighbors), and `develop`
-// holds otherwise. Any such: the snapshot held red
-// (its `run` line's red unit and `owed` `why` [`REVERTS`]), one `owed` line naming each task and file, `develop` unmoved and nothing
-// ejected - as a task id on a second line is held (464 T131) - until a repair puts the files back on `staging`.
+// A snapshot that reverts what `develop` holds. A lane eject takes a hand-in's code off `staging`; where `develop` already holds
+// that hand-in, its box ticked there, moving `develop` to the snapshot would take the code off `develop` while the box still says
+// done. So before `develop` is moved, each lane eject on the snapshot's chain (`eject: revert <feature> <tasks> (<sha>) of
+// snapshot ...`, `land`'s `eject_revert.rs`) whose reverted hand-in `develop` holds is asked whether it still stands. It stands
+// where a file it changed outside `specs/` differs from `develop`'s, and the snapshot holds that file as the revert left it, or
+// with the hand-in's change undone though a later commit edited it since (a line it added missing, or a run it removed standing
+// again with its neighbors).
 //
-// AN EJECT A LATER REPAIR CANCELS (477 T551): where the chain holds, after the eject, a repair's hand-in of one of its tasks
-// (`<key> <tasks> ... repair r<n>`) that no later eject reverts, the eject does not refuse: the net change against `develop` of
-// the files it still reverts is written to the attempt as information. WHY: on 2026-12-15 lane-484's eject of 486 T12
-// (afc8c82b28) and r526's re-apply with its mend (b9a5d2b6e2) held the tier from 03:04Z to past 04:32Z, two arbiter asks
-// (ask:tier-reverts-r526, -2) and a `make tier-carry` - the mend read as the hand-in undone. A DECISION of T551 (the record
-// silent): the repair is read from its subject, so a repair hand-in whose subject names no `repair r<n>` cancels nothing.
+// Where one stands, the snapshot is held red (its `run` line's red unit and `owed` `why` [`REVERTS`]), with one `owed` line
+// naming each task and file, `develop` unmoved and nothing ejected, until a repair puts the files back on `staging`.
 //
-// WHY: on 2026-12-13 lane-446's ejects (63905205c0, 5b1c68dbb1, 517094d123, 8e010b714c) reverted on `staging` the code of 477
-// T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a; the next promotion would have
-// taken each off `develop`, its box still ticked, and a repair answered moot as already built (r492's form) left it so. The cause
-// of those ejects, the lane's tick refusing a task already ticked on develop, is 477 T480's.
+// A later repair cancels an eject: where the chain holds, after the eject, a repair's hand-in of one of its tasks (`<key> <tasks>
+// ... repair r<n>`) that no later eject reverts, the eject does not hold the snapshot. Otherwise a repair that puts the work back
+// with a change of its own would be read as the hand-in undone. The net change against `develop` of the files the eject still
+// reverts is written to the attempt as information. The repair is read from its subject, so a repair hand-in whose subject names
+// no `repair r<n>` cancels nothing.
 
 use std::path::Path;
 
@@ -79,9 +75,8 @@ fn runs_of<'a>(pre: &[(&'a str, bool)], runs: &mut Vec<Vec<&'a str>>) {
     }
 }
 
-// Whether the hand-in `sha`'s change to `path` is undone at `s`, though a later commit edited the file the eject reverted (the
-// plan review of 477 T481, rounds 1 and 2): a line it added missing (blank lines aside), or a run of lines it removed standing
-// again with its neighbors.
+// Whether the hand-in `sha`'s change to `path` is undone at `s`, though a later commit edited the file the eject reverted: a line
+// it added missing (blank lines aside), or a run of lines it removed standing again with its neighbors.
 fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
     let diff =
         crate::git::git(tree, &["diff", &format!("{sha}^"), sha, "--", path]).unwrap_or_default();
@@ -123,8 +118,8 @@ fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
     shares && numbered
 }
 
-// A REPAIR THAT CANCELS AN EJECT (477 T551): the later commit of `subjects` (the chain's, oldest first, with their commits) after
-// the eject at `at` of `feature`'s `tasks`, that is a repair of one of them and that no later eject reverts; none where none is.
+// The repair that cancels an eject: the last commit of `subjects` (the chain's, oldest first, with their commits) after the eject
+// at `at` of `feature`'s `tasks` that is a repair of one of them and that no later eject reverts. None where there is none.
 fn cancelled_by<'a>(
     subjects: &'a [(String, String)],
     at: usize,
@@ -154,15 +149,14 @@ fn cancelled_by<'a>(
 pub(super) struct Reading {
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), still reverting (<file>, ...)` each.
     pub held: Vec<String>,
-    // The feature and tasks of each `held` eject, in its order (477 T637: the repairs its state reads).
+    // The feature and tasks of each `held` eject, in its order, by which [`state`] finds their repairs.
     pub tasks: Vec<(String, String)>,
     // `<feature> <tasks>, ejected by <eject> (reverting <sha>), cancelled by <repair>; net against develop:` and the diff, each.
     pub repaired: Vec<String>,
 }
 
-// Each eject of `chain` (the snapshot `s`'s commits over `develop` `d`) still reverting, at `s`, a hand-in `d` holds - but one a
-// later repair of the same task cancels (477 T551: lane-484's eject of 486 T12 and r526's re-apply held the tier 90 minutes), whose
-// net change against `d` of its files is said as information.
+// Each eject of `chain` (the snapshot `s`'s commits over `develop` `d`) still reverting, at `s`, a hand-in `d` holds. One that a
+// later repair of the same task cancels is apart: the net change against `d` of its files is said as information.
 pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Reading {
     let mut out = Reading::default();
     let subjects: Vec<(String, String)> = chain
@@ -229,15 +223,14 @@ pub(super) fn said(id: &str, s: &str, d: &str, standing: &[String]) -> String {
     )
 }
 
-// SAID ONCE, THEN HOURLY OR WHEN IT MOVES (477 T637): every snapshot of a `staging` still reverting what `develop` holds is held red,
-// but its owed line woke the session on each - 477 T620's eject at check-2941, 2942, 2944, 2946, 2947 and 2949 (2026-12-16
-// 15:47Z to 16:3xZ), the same files and the same repair (r576) waiting each time. So the line carries its STATE ([`state`]) and is
-// written again only where the tier's last reverts line said another state, or said this one [`AGAIN_S`] ago or more ([`quiet`]),
-// as the watchdog's stalls are said (`lane_watch/src/watchdog/stall.rs`). A quiet snapshot is still held red, its `run` line and attempt saying
-// so.
+// When the line is said again. Every snapshot of a `staging` still reverting what `develop` holds is held red, and an owed line
+// on each would wake the session again and again for the same files and the same repair. So the line carries its state
+// ([`state`]) and is written again only where the tier's last reverts line said another state, or said this one [`AGAIN_S`] ago
+// or more ([`quiet`]), as the watchdog's stalls are said (`lane_watch/src/watchdog/stall.rs`). A quiet snapshot is still held
+// red, its `run` line and attempt saying so.
 
-// GUESS knob (477 T637): the period a standing reverts line is said again unchanged. An hour, as the task line asks, the stall
-// lines' own period (`watchdog::stall::AGAIN_S`).
+// GUESS knob: how long before a standing reverts line is said again unchanged. An hour, the stall lines' own period
+// (`watchdog::stall::AGAIN_S`).
 // PROCESS: GUESS
 pub const AGAIN_S: f64 = 60.0 * 60.0;
 
@@ -288,8 +281,8 @@ pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
     )
 }
 
-// Whether the tier's lines `own` hold a reverts line of `state` said less than [`AGAIN_S`] before `now` - its newest reverts
-// line's `state` and `said_at` (a line written before 477 T637, with neither, said again).
+// Whether the tier's lines `own` hold a reverts line of `state` said less than [`AGAIN_S`] before `now`, read from its newest
+// reverts line's `state` and `said_at`. A line with neither is said again.
 pub(super) fn quiet(own: &[serde_json::Value], state: &str, now: f64) -> bool {
     own.iter()
         .rev()

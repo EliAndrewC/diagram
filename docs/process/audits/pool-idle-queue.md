@@ -10,14 +10,14 @@ threshold: GUESS knobs, both: the three warm trees idle more than 15% of such a 
 cost: one read of the clone's pool registry at every Stop of a session with a clone, and where a tree is free under the count one read of each queue, its tasks.md, the pool's log and one git for-each-ref; a Stop refused until the session dispatches or writes the escape's line; one line of queue.txt kept by hand for each dispatch, which stays until its task is landed
 last-audited: 2026-11-27
 cadence-days: 7
-covers: rust/guard/session/src/guards/pool_idle_hooks.rs
+covers: rust/guard/builders/src/guards/pool_idle_hooks.rs
 covers: rust/guard/shared/queue/src/builder_queue.rs
 covers: L7R_BUILDERS
 covers: rule of scripts/container/builder-brief.md: the queue is a file (queue.txt) and make builder-next names the next READY entry, its make builder-brief command pasted whole
 ---
 
 451 T313, with T395 and the first half of T297 (`rust/guard/shared/queue/src/builder_queue.rs`, `rust/gate/crates/task_brief/src/builder_queue.rs`,
-`rust/guard/session/src/guards/pool_idle_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is
+`rust/guard/builders/src/guards/pool_idle_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is
 `specs/<feature>/queue.txt`, one entry a line (a dispatch: its tasks, its kind, its crates and files, what it waits on); `make queue`
 lists it with each state computed - landed, built, in flight, waiting, READY; `make builder-next` and `make builder-done`'s first
 step name the next READY entry (performance work first, FR-013) that overlaps no task holding a tree, with its `make builder-brief` command; and the coordinating

@@ -60,4 +60,16 @@ fn a_term_nothing_uses_is_named() {
     assert_eq!(unused(&terms, "ochiba, bund and ri"), ["empty"]);
     assert_eq!(unused(&terms[2..3], "rice and ri"), Vec::<String>::new());
     assert_eq!(unused(&terms[2..3], "rice"), ["ri"]);
+    // a phrase, one opening on a mark, one inside a longer word before it stands whole, and one of marks alone
+    let terms = [
+        term("head race", &["head race"], false),
+        term("-ji", &["-ji"], false),
+        term("dS/m", &["dS/m"], true),
+        term("marks", &["--"], false),
+    ];
+    let whole = "Heads, head-race, a HEAD RACE. x-ji, then \u{e9} -ji; 4 dS/m -- done";
+    assert_eq!(unused(&terms, whole), ["marks"]);
+    let parts = "head raced, x-ji -jin, ds/m dS/mm, -";
+    assert_eq!(unused(&terms, parts), ["head race", "-ji", "dS/m", "marks"]);
+    assert_eq!(unused(&terms[1..2], "ji"), ["-ji"]);
 }

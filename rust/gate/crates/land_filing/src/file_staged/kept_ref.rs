@@ -1,9 +1,8 @@
-// THE CLONE'S PLACE BESIDE A HELD FILING, KEPT BY REF (477 T355). Where a filing holds a directory back, `staging` takes a commit
-// of its own that lacks the clone's commit, and 477 T41 (T44 from a held tree) moved the clone to its own commit merged with that
-// tip, so what was filed became common ground and the clone's next round on the same lines filed. A filing taken by ref never moves
-// the coordinator's tree (the GM 2026-12-12: "Should filing just go into the same commit queue the builders use?"), so that merge is
-// kept as the tree's own ref, [`REF`], in place of its HEAD: the next filing files the clone's HEAD merged with it ([`from`]), the
-// same commit the moved clone's next round would have had, and a filing that holds nothing back drops it ([`set`]).
+// The clone's place beside a held filing, kept by ref. Where a filing holds a directory back, `staging` takes a commit of its own that
+// lacks the clone's commit. The clone's commit merged with that tip makes what was filed common ground, so that the clone's next change
+// of the same lines files without a conflict. A filing never moves the coordinator's tree to that merge, since another agent may be
+// committing there; it keeps it as the tree's own ref, [`REF`]. The next filing files the clone's HEAD merged with it ([`from`]), and a
+// filing that holds nothing back drops it ([`set`]).
 //
 // `refs/worktree/` is each tree's own (git's per-worktree refs), so a filing aside in a scratch tree, or another tree's, never reads
 // or writes the clone's.
@@ -50,10 +49,9 @@ pub fn set(tree: &Path, at: Option<&str>) -> Result<(), String> {
     }
 }
 
-// THE HELD TREE'S DOOR TAKES THE REF TOO (477 T394): what [`super::file_from`] files for `head` - `head` merged with `clone`'s
-// [`REF`] by [`from`] where `head` is the clone's HEAD, the commit `make file-staged` would file; `head` itself otherwise (a pool
-// tree's own commit, 464 T147, has no place kept). Before T394 the door filed the clone's HEAD alone, so after a held filing the
-// clone's next round on a file filed beside the held directory stopped there, as before 477 T44.
+// What [`super::file_from`] files for `head`. Where `head` is the clone's HEAD, that is the commit `make file-staged` would file: `head`
+// merged with `clone`'s [`REF`] by [`from`]. Filed alone, the clone's next change of a file filed beside a held directory would stop
+// there. Any other `head`, a pool tree's own commit, has no place kept and is itself.
 pub(super) fn of_clone(clone: &Path, head: &str) -> Result<String, String> {
     if git(clone, &["rev-parse", "HEAD"])?.1.trim() != head {
         return Ok(head.to_owned());
@@ -61,13 +59,14 @@ pub(super) fn of_clone(clone: &Path, head: &str) -> Result<String, String> {
     from(clone, head)
 }
 
-// THE CLONE BESIDE A HELD FILING FROM A HELD TREE (477 T44): where [`super::file_from`]'s filing held a directory back, `staging`
-// took a commit of its own and lacks `head`, so `head` merged with the new tip is where its next round files from: `tree` itself
-// moves there where `before`, its HEAD before the filing, was `head` (`make task-add`'s released pool tree filing its own commit,
-// 464 T147; clean, as `file_from` asks), and the clone, never moved by a filing (477 T355), keeps it as its [`REF`] where its HEAD
-// is still `head`; a filing that held nothing back drops the clone's [`REF`] there, as `make file-staged`'s does (477 T394). Before
-// T44 the clone stayed at its own commit and a file filed beside the held directory, changed again by the clone, stopped its next
-// `make file-staged`. What the reply says of the clone.
+// The clone's place set after a filing from a held tree ([`super::file_from`]), and what the reply says of the clone. Where the filing
+// held a directory back, `staging` lacks `head`, so `head` merged with the new tip is where its next round files from:
+// - `tree` itself moves there where its HEAD before the filing, `before`, was `head`: `make task-add`'s released pool tree filing its
+//   own commit, which is clean, as `file_from` asks.
+// - The clone, never moved by such a filing, keeps it as its [`REF`] where its HEAD is still `head`.
+//
+// A filing that held nothing back, or whose every change was held back so that `staging` did not move, drops the clone's [`REF`] where
+// the clone's HEAD is still `head`.
 pub fn beside(
     tree: &Path,
     clone: &Path,

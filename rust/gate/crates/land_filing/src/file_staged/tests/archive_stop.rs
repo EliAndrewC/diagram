@@ -1,6 +1,6 @@
-// 477 T451, RED FIRST: a filing whose merge onto `staging` stops on a path under a feature's `archive/` said "merge it by hand",
-// and the session's hand merges of 477's archive on 2026-12-12 renumbered parts and left an `index.json` that was not JSON in a
-// merge base. The stop names the archive's route instead: `git merge --abort`, then `make archive-split F=<feature>`.
+// A filing that stops on a path under a feature's `archive/` names the archive's route, `git merge --abort` and then
+// `make archive-split F=<feature>`, and never "merge it by hand": a hand merge of an archive renumbers its parts and can leave an
+// `index.json` that is not JSON.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

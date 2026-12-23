@@ -1,5 +1,5 @@
-// The filings step's road on descriptions and its lines on a bare directory, where every git call fails and what is then written is
-// the case (491 T05, plan D1, D4).
+// The filings step's road on descriptions, and its lines on a bare directory, where every git call fails and what is then written
+// is the case.
 
 use l7r_base::tempdir::TempDir;
 
@@ -69,8 +69,8 @@ fn a_tip_is_said_held_until_the_bound_has_passed_and_a_line_with_no_time_once_ag
     assert!(!said(&[line(D, Value::Null)], D, 5000.0));
 }
 
-// 468 T194: the tier ran the tip itself green, or a bisection's prefix it moved to as it ran; never a snapshot merged with a filing
-// made during its run, nor a prefix so merged.
+// The tier ran the tip itself green, or a bisection's prefix it then moved to; never a snapshot or a prefix merged with a filing
+// made during its run.
 #[test]
 fn the_tier_ran_a_tip_only_where_its_move_names_it_as_what_it_ran() {
     let line = |v: Value| {
@@ -153,7 +153,6 @@ fn a_filings_batch_pushed_ends_owing_the_session_nothing_its_mirror_s_refresh_sa
             .as_str()
             .unwrap()
             .contains("2 filing commit(s)"));
-        // 468 T129: a fast-forward of filings owes the session nothing
         assert_eq!(owed["info"], true);
     }
 }

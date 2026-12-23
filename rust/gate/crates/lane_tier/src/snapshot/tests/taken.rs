@@ -1,5 +1,5 @@
-// 464 T131, RED FIRST: a snapshot that puts a task id on a second task line (464 T126 twice in 8ec3d29d88, met only by the landing
-// gate) is held red with one owed line, `develop` unmoved and nothing ejected; a fix filed onto `staging` moves it.
+// A snapshot that puts a task id on a second task line is held red with one owed line, `develop` unmoved and nothing ejected; a fix
+// filed onto `staging` moves it. No check of the tier would find the id, and the landing gate would meet it instead.
 
 use super::*;
 use crate::tier::TAKEN;
@@ -40,7 +40,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     let filed = w.hand_in_files(&[(TASKS_MD, TASKS)]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), filed);
-    // 393e7566a1's shape: the box filed again after T128, its first line standing
+    // the box filed again at the file's end, its first line standing
     let twice = format!("{TASKS}- [ ] T126 b\n");
     let dup = w.hand_in_files(&[(TASKS_MD, &twice)]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
@@ -74,7 +74,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-// A snapshot red in a check AND putting an id on a second line: owed for the id, the check's red placed and ejected as before.
+// A snapshot red in a check AND putting an id on a second line: owed for the id, the check's red placed and ejected.
 #[test]
 fn a_check_red_beside_a_taken_id_still_goes_to_its_placement() {
     let w = World::new("check-taken-red");

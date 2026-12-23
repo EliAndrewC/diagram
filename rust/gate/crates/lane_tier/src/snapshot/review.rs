@@ -1,24 +1,27 @@
-// THE TIER REVIEW ASKED BY THE CORRECTNESS TIER (483 T55; FR-012 as amended 2026-11-28, late evening; 483 T51 refused the knob's
-// value while no tier asked it): at `review-tier` `staged-to-develop` each snapshot is reviewed before it moves `develop`, as the
-// snapshot batch's `lane_snapshot/src/run/snapshot/review.rs` reviews a batch before it moves main at `develop-to-main`.
+// The tier review asked by the correctness tier: at `review-tier` `staged-to-develop` each snapshot is reviewed before it moves
+// `develop`, as `lane_snapshot/src/run/snapshot/review.rs` reviews a batch before it moves main at `develop-to-main`.
 //
-// - THE OWED LINE ([`owe`]): at the snapshot's `snapshot` line, before its checks, its bundle (`crate::review::write_bundle` over
-//   the chain's changes less the merges that took main and the tier's own reverts, [`reviewed`]) and ONE `owed` line of the tier
-//   (`batch` the snapshot's id, `review` the bundle, `changes` the reviewed commits - what `make tier-review DO=record
-//   BATCH=check-<n>` reads, `crate::review`'s `commits`), moved to the runner's `tier-cycle` dispatch where the clone's
-//   `lane-dispatch` is `runner` (`crate::dispatch::moved`). None where the snapshot holds no change to review.
-// - THE GATE BESIDE: the snapshot's own checks, run after the owed line while the reviewer reads.
-// - HELD ([`hold`]): green checks whose review is not yet green write one `held` line and leave `develop` where it stands. Each
-//   later step reads the standing hold first ([`poll`]): OWED, the step waits (no new snapshot); GREEN, `develop` moved to the held
-//   snapshot as a green run moves it (`super::moved_to`); RED, below. A red check run is read as ever (placed, bisected, ejected)
-//   and its review left: the run again is a new snapshot whose own bundle shows each change's earlier verdict.
-// - RED: each open finding on a change of the held chain is ejected as a placed red is (`red.rs`'s `one`, its units `review <id>
-//   <class>`), one `released` line, and the next step runs the snapshot again over `staging` as the ejection left it. THE FIX-UP
-//   CHECK's place is the ejected change's repair: a fresh builder hands it in onto `staging`, and the next snapshot's review reads it.
-// - SPENT: a finding on a commit no ejection takes out (a merge, a revert, a commit the held chain does not review) ends the hold -
-//   ONE `integrate` repair `why` `review` filed with its owed line (`dispatch::builder::tier::owe`), nothing ejected, one `released`
-//   line `spent`, `develop` unmoved; the tier waits for `staging` to move (`super::ran_red` reads the spent snapshot as a red one).
-// - BISECTION: a green prefix moves `develop` at no review ([`asked_here`]; `red.rs`'s `bisect`): it only finds the red change.
+// - The owed line ([`owe`]): at the snapshot's `snapshot` line, before its checks, its bundle is written
+//   (`crate::review::write_bundle` over the chain's changes less the merges that took main and the tier's own reverts,
+//   [`reviewed`]) and one `owed` line of the tier: `batch` the snapshot's id, `review` the bundle, `changes` the reviewed
+//   commits, which `make tier-review DO=record BATCH=check-<n>` reads (`crate::review`'s `commits`). Where the clone's
+//   `lane-dispatch` is `runner` the line is moved to the runner's `tier-cycle` dispatch (`crate::dispatch::moved`). There is none
+//   where the snapshot holds no change to review. The snapshot's own checks run while the reviewer reads.
+// - Held ([`hold`]): green checks whose review is not yet green write one [`HELD`] line and leave `develop` where it stands. Each
+//   later step reads the standing hold first ([`poll`]). While the review is owed, the step waits and freezes no new snapshot.
+//   Where it is green, `develop` is moved to the held snapshot as a green run moves it (`super::moved_to`). A red check run is
+//   read as any other (placed, bisected, ejected) and its review left: the run again is a new snapshot, whose own bundle shows
+//   each change's earlier verdict.
+// - Red: each open finding on a change of the held chain ejects that change as a placed red does (`red.rs`'s `one`, its units
+//   `review <id> <class>`). One [`RELEASED`] line is written, and the next step runs the snapshot again over `staging` as the
+//   ejection left it. The ejected change's repair stands in place of a fix-up check: a fresh builder hands it in onto `staging`,
+//   and the next snapshot's review reads it.
+// - Spent: a finding on a commit no ejection takes out (a merge, a revert, a commit the held chain does not review) ends the
+//   hold. One `integrate` repair `why` `review` is filed with its owed line (`dispatch::builder::tier::owe`), nothing is ejected,
+//   one [`RELEASED`] line says `spent`, and `develop` stays. The tier waits for `staging` to move (`super::ran_red` reads the
+//   spent snapshot as a red one).
+// - Bisection: a green prefix has had no review, so it moves no `develop` ([`asked_here`]; `red.rs`'s `bisect`) and only helps to
+//   find the red change.
 
 use std::path::Path;
 
@@ -58,11 +61,7 @@ fn reviewed(tree: &Path, chain: &[String], lane: &[Value]) -> Vec<String> {
         .collect()
 }
 
-// THE OWED LINE (the module's doc) of snapshot `id` (`s`, its chain `chain` read in `tree`): true where the review was asked.
-//
-// # Errors
-//
-// The bundle or the line that could not be written.
+// The owed line (the module's doc) of snapshot `id` (`s`, its chain `chain` read in `tree`): true where the review was asked.
 pub(super) fn owe(
     t: &Tier,
     id: &str,
@@ -104,16 +103,12 @@ pub(super) fn green(common: &Path, id: &str) -> bool {
     tier_review::standing(common, id) == State::Green
 }
 
-// HELD (the module's doc): snapshot `id` (`s`) ran green, its review not yet green - one `held` line, `develop` left.
-//
-// # Errors
-//
-// The line that could not be written.
+// Snapshot `id` (`s`) held (the module's doc): it ran green, its review not yet green. One [`HELD`] line, `develop` left.
 pub(super) fn hold(common: &Path, id: &str, s: &str) -> Result<(), String> {
     line(common, HELD, &json!({"id": id, "snapshot": s, "why": WHY}))
 }
 
-// The tier's standing hold among its lines `own`: the last `held` line with no `moved` or `released` line of its id after it.
+// The tier's standing hold among its lines `own`: the last [`HELD`] line with no `moved` or [`RELEASED`] line of its id after it.
 pub(super) fn standing(own: &[Value]) -> Option<&Value> {
     let at = own.iter().rposition(|l| l["event"] == HELD)?;
     let held = &own[at];
@@ -134,11 +129,7 @@ pub(super) enum Poll {
     Ended,
 }
 
-// THE STANDING HOLD READ (the module's doc) at a step.
-//
-// # Errors
-//
-// A tree that could not be brought, `develop` moved by another writer, a line or entry that could not be written.
+// The standing hold read at a step (the module's doc).
 pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
     let own = lines(t.common);
     let Some(held) = standing(&own) else {
@@ -192,7 +183,7 @@ pub(super) fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// RED and SPENT (the module's doc): the `open` findings of the held snapshot `snap` whose review read `reviewed`.
+// A red review, and a spent one (the module's doc): the `open` findings of the held snapshot `snap` whose review read `reviewed`.
 fn red(
     t: &Tier,
     snap: &Snap,
@@ -235,7 +226,7 @@ fn red(
     )
 }
 
-// SPENT (the module's doc): the `units` of findings no ejection takes out filed as the held snapshot's ONE repair.
+// A spent review (the module's doc): the `units` of findings no ejection takes out filed as the held snapshot's one repair.
 fn spent(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
     let repair = write::file(
         t.common,

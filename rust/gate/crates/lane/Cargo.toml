@@ -8,16 +8,16 @@ publish = false
 
 # What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
-# reran nothing), and `segment::format`'s test reads the tracked `docs/settings/status-line.txt` (499 T44)
+# reran nothing), and `segment::format`'s test reads the tracked `docs/settings/status-line.jinja` (499 T44)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh", "docs/settings/status-line.txt"]
+reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh", "docs/settings/status-line.jinja"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
   "flow::tests::cut_call::",
   "flow::tests::last_check::",
   "segment::tests::script::",
-  "segment::format::tests::the_tracked_format_reads",
+  "segment::format::tests::tracked::",
   "lane::tests::builders_set::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
 ]
 
@@ -37,6 +37,8 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
+# the status line's template (502 T02, `segment/format.rs`)
+minijinja = { workspace = true }
 l7r_gate_land = { path = "../land" }
 l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }

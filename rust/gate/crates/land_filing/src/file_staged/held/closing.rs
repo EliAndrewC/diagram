@@ -1,15 +1,14 @@
-// A CLOSING HELD WHERE IT IS FILED (477 T34): a feature directory the filing would put on `staging` reading closed (its tasks all
-// ticked, or a closing status word) while it owes what closing owes (feature 375: its report, a carried measurement, its
-// implementation check, an open arbiter tooling fix). On 2026-12-07 449's closing report (5ddc212fa2) went spec-only through
-// `make file-staged` and onto `develop`, and the closing check was first asked by lane-254's push (`push-checks`' `closing` row),
-// which refused the whole batch, nothing ejected, the lane stopped - "a row naming no change of the batch".
+// A closing held where it is filed: a feature directory the filing would put on `staging` reading closed (its tasks all ticked, or a
+// closing status word) while it owes what closing owes (its report, a carried measurement, its implementation check, an open arbiter
+// tooling fix). A closing report is spec-only, so it would reach `develop` unasked, and the closing check would first be asked by the
+// lane's push, which refuses the whole batch with nothing to eject.
 //
-// The judgment is the push's own: `cohort`'s [`closing_owed`], the state and reasons `close-check --push` asks, the implementation
-// check the claims crate's. It is asked only of a touched directory that reads closed in the filing's scratch copy (a directory
-// that reads closed only by the GM-box arm reads so only where its close check passes, so it owes nothing), and then in a
-// detached worktree of the commit `staging` would move to - the implementation check reads the code's claims and the feature's
-// commits, which the scratch copy of the spec directories does not hold. The worktree is made and removed here, a closing filing's
-// cost alone (3.4 s to add one on the repository of 2026-12-06, 23,403 files).
+// The judgment is the push's own: `cohort`'s [`closing_owed`], the state and reasons `close-check --push` asks, with the claims crate's
+// implementation check. It is asked only of a touched directory that reads closed in the filing's scratch copy. One that reads closed
+// only by its box for the GM's review reads so only where its close check passes, so it owes nothing. The judgment is made in a detached
+// worktree of the commit `staging` would move to, since the implementation check reads the code's claims and the feature's commits, which
+// the scratch copy of the spec directories does not hold. Adding a worktree of the whole repository takes seconds (3.4 s measured), and
+// only a filing that closes a feature pays it.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back
 
 use std::path::{Path, PathBuf};

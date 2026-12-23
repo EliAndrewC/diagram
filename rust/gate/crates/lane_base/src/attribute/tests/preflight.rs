@@ -1,4 +1,4 @@
-// 477 T606: a preflight red no unit names is said by its failing check and first refusal line (`attribute::preflight`).
+// A preflight red no unit names is said by its failing check and first refusal line (`attribute::preflight`).
 
 use crate::attribute::preflight::{red_in, refusals};
 
@@ -35,7 +35,7 @@ fn no_preflight_or_no_quick_failure_or_nothing_above_it_says_nothing() {
     assert_eq!(red_in(&[], FAILED), "");
 }
 
-// 497 T84: every refusal of the failing check, whole and in order, an earlier notice of its left out.
+// Every refusal of the failing check, whole and in order, an earlier notice of its left out.
 #[test]
 fn the_failing_check_s_refusals_are_its_own_run_of_lines() {
     let long = "y".repeat(300);

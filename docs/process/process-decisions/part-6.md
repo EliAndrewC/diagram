@@ -180,7 +180,7 @@ The GM, 2026-12-03, of five wakes in 14 minutes over landed and fast-forward lin
 turns!"* 468 T129 writes such lines `info`: a batch landed, a filings fast-forward, and a heartbeat while the landing runner's own
 batches move (`wake.rs`'s `MOVES`, narrowed by review f195). None of them ends `make lane-wait`. Each rides, summed up, with the next
 line that owes an action. The record, which `python3 -I replay.py /diagram/.git/l7r-lane/lane.jsonl <from> <to>` reproduces, is
-`docs/records/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
+`docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
 
 - **Wakes.** Over 08:30-11:30Z 2026-12-03, 10 -> 3. Over 11:09-11:23Z, 4 -> 0. Over 2026-12-01, 194 -> 170.
 - **Bytes.** About even: 3,190 before against 2,606 in wakes plus 611 carried to a later wake or prompt (+27). Every info line is
@@ -214,8 +214,9 @@ the decision it bore is that task's, as its commit subject and its section in th
 it, and this backfill repeats only that - it adds no reasoning of its own. Where the record states no decision, the line says so.
 The verdicts: **adopted** (a change built on it), **declined** (a lever measured and not built), **left for more data** (a follow-up
 filed, nothing decided yet), **no decision** (a record that decided nothing - a check-first, a close-out, a cause found - and why).
-A later session reopening one starts from its task's record and its results file. A unit marked (deleted) was removed by 503 T47 on 2026-12-22,
-nothing in force resting on it; commit d9b934ceb7 is the last that holds it, under `docs/records/measurements/`.
+A later session reopening one starts from its task's record and its results file. A unit marked (deleted) was removed on 2026-12-22 or
+2026-12-23, nothing in force resting on it. The last commit that holds it, under `docs/records/measurements/`: d9b934ceb7 for a unit of
+November (503 T47), a987753711 for one of 1 to 16 December (503 T48).
 
 ### 2026-11-25 (one commit, 9d1a6f58b7: the session's measurements kept so a fresh container can pick up)
 

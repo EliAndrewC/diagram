@@ -7,7 +7,7 @@
 # of the gate's and the guard's builds. `mode_a` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
 # `l7r-mode-a` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
-members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "mode_a"]
+members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "mode_a"]
 resolver = "2"
 
 # ONE FEATURE SET FOR EVERY OUTSIDE CRATE (feature 449 T92): a gate crate names an outside dependency only as `{ workspace = true }`, so
@@ -82,6 +82,12 @@ image = { version = "=0.25.9", default-features = false, features = ["png", "jpe
 # the lock as `image`'s, at this version, so naming it builds nothing new.
 tiff = { version = "=0.10.3", default-features = false }
 
+# THE STATUS LINE'S TEMPLATE (502 T02): its format file does ifs, comparisons and arithmetic in Jinja, read by this crate rather than by a
+# syntax of our own. Measured 2026-12-22 at load 80 in a scratch crate: 35 s wall and 30 s of processor at opt-level 0, once a target
+# directory (67 s and 148 s at 2, so 0 below); a render's own time is not measured. It has no dependencies with these features. PINNED:
+# its error texts are asserted by the segment's tests.
+minijinja = { version = "=3.1.0", default-features = false, features = ["builtins", "macros", "std_collections"] }
+
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 # THE COVERAGE BUILD'S CFG IS EXPECTED (feature 449 T116): `cargo llvm-cov` builds with `--cfg=coverage`, and a whole-tree test leaves that
 # build by it
@@ -130,6 +136,10 @@ debug = 0
 [profile.dev.package."*"]
 opt-level = 2
 
+# the status line's template alone runs in it, once a refresh (502 T02, its line above)
+[profile.dev.package.minijinja]
+opt-level = 0
+
 [profile.dev.package.l7r_phases]
 opt-level = 2
 
@@ -142,7 +152,7 @@ opt-level = 2
 [profile.dev.package.l7r_guard]
 opt-level = 2
 
-# its families (494 T41, 501 T46): the Stop's guards are their code
+# its families (494 T41, 501 T46, 501 T94): the Stop's guards are their code
 [profile.dev.package.l7r_guard_run_state]
 opt-level = 2
 
@@ -153,6 +163,12 @@ opt-level = 2
 opt-level = 2
 
 [profile.dev.package.l7r_guard_session]
+opt-level = 2
+
+[profile.dev.package.l7r_guard_builders]
+opt-level = 2
+
+[profile.dev.package.l7r_guard_questions]
 opt-level = 2
 
 [profile.dev.package.l7r_guard_tree_rules]
@@ -168,3 +184,6 @@ opt-level = 2
 [profile.tool]
 inherits = "release"
 incremental = true
+
+[profile.tool.package.minijinja]
+opt-level = 0

@@ -1,4 +1,4 @@
-// Which reds a re-check on `staging`'s tip answers (465 T20), and over which crates (465 T22).
+// Which reds a re-check on `staging`'s tip answers, and over which crates.
 
 use super::*;
 use crate::run::seam::Action;
@@ -27,7 +27,7 @@ fn one_step_over_crate_units_is_checkable_each_crate_once() {
     );
 }
 
-// 465 T22: a cover-build or cover-run unit is the crate-scoped `cover` step over its crates, a file the cover step names one of them.
+// A cover-build or cover-run unit is the `cover` step over its crates, a file that the cover step names among them.
 #[test]
 fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     let got = checkable(&units(&[
@@ -39,7 +39,6 @@ fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     assert_eq!(got, Some(("cover".to_owned(), want)));
 }
 
-// 465 T22: a failing test's file is the `test` step beside a crate's red test line.
 #[test]
 fn a_failing_test_s_file_is_the_test_step() {
     let got = checkable(&units(&["rust/a/src/x.rs test", "rust/b test"]));
@@ -47,8 +46,8 @@ fn a_failing_test_s_file_is_the_test_step() {
     assert_eq!(got, Some(("test".to_owned(), want)));
 }
 
-// 465 T22's f97: the recorded shape of a failing test under coverage - its crate's `cover-run` beside its file's `test` - is one
-// `cover` run over both, whichever comes first.
+// A test that fails under coverage is recorded as its crate's `cover-run` beside its file's `test`. The two are one `cover` run
+// over both, whichever comes first.
 #[test]
 fn a_test_beside_a_cover_run_is_one_cover_step() {
     let got = checkable(&units(&[
@@ -95,7 +94,7 @@ fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     d
 }
 
-// 465 T22: a crate is itself, a file is the nearest crate holding it (`[package]`, not the workspace's manifest), each once.
+// A crate is itself, and a file's crate is the nearest one holding it (`[package]`, not the workspace's manifest), each once.
 #[test]
 fn a_file_s_crate_is_the_nearest_package_above_it() {
     let d = tree("recheck-crates");
@@ -103,7 +102,7 @@ fn a_file_s_crate_is_the_nearest_package_above_it() {
     assert_eq!(got, Some(owned(&["rust/x"])));
 }
 
-// 465 T22: a path the tip lacks, or a file under no crate, leaves the red as it was (no re-check).
+// Where the tip lacks a path, or a file is under no crate, no re-check is made and the red stands.
 #[test]
 fn a_missing_path_or_a_file_under_no_crate_is_not_checkable() {
     let d = tree("recheck-none");
@@ -157,7 +156,7 @@ fn rechecks(common: &std::path::Path) -> Vec<Value> {
         .collect()
 }
 
-// 491 T19: the reader's decisions on what git said. No `staging` tip: the decider ends at once, nothing run or written.
+// With no `staging` tip the step ends at once, nothing run or written.
 #[test]
 fn no_staging_branch_drops_nothing_and_runs_nothing() {
     let check = checkable(&units(&["rust/c lint"]));
@@ -180,9 +179,9 @@ fn no_staging_branch_drops_nothing_and_runs_nothing() {
     assert_eq!((desc.snapshots, desc.done, desc.back), want);
 }
 
-// 491 T19 (465 T22, T23): what the tip's files say - the red's crates there, none where a path is gone, and whether a `cover` run
-// answers its `test` units: a crate of unit tests alone, not one with an integration test (`tests/`), which a coverage build (`--lib`)
-// never runs.
+// What the tip's files say: the red's crates there, none where a path is gone; and whether a `cover` run answers its `test` units,
+// which it does for a crate of unit tests alone and not for one with an integration test (`tests/`), which a coverage build
+// (`--lib`) never runs.
 #[test]
 fn a_crate_the_tip_lacks_or_more_than_unit_tests_is_read_off_the_tip_s_files() {
     let d = tree("recheck-on-tip");
@@ -203,7 +202,7 @@ fn a_crate_the_tip_lacks_or_more_than_unit_tests_is_read_off_the_tip_s_files() {
     assert!(!on_tip(d.path(), &desc(&["rust/x"]), &us).cover);
 }
 
-// 491 T19: an attempt file that cannot be created is a run that could not start (-1), no `make` asked; its line says so.
+// An attempt file that cannot be created is a run that could not start (-1): no `make` is asked, and the line says so.
 #[test]
 fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
     let d = tree("recheck-noattempt");
@@ -238,7 +237,7 @@ fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
     assert_eq!(got, (&json!(-1), &json!("lint"), &json!("s1")));
 }
 
-// 489 T77 (lane-587): a red is asked again only where `staging` moved since the batch's re-check; another batch's re-check is not its own.
+// A red is checked again only where `staging` has moved since the batch's last re-check; another batch's does not count.
 #[test]
 fn a_batch_is_asked_once_a_tip() {
     let line = |id: &str, tip: &str| json!({"event": EVENT, "batch": id, "staging": tip});
@@ -248,7 +247,7 @@ fn a_batch_is_asked_once_a_tip() {
     assert!(!asked(&lines, "lane-1", None));
 }
 
-// 465 T20: a green re-check's end line names the units, the tip, the step and its output; only such a batch's frozen tip waits.
+// A green re-check's end line names the units, the tip, the step and its output. Only the tip such a batch froze is waited on.
 #[test]
 fn a_green_re_check_ends_the_batch_by_its_line_and_holds_its_frozen_tip() {
     use crate::run::bare::{changes, gap, redden, reds};
@@ -272,9 +271,8 @@ fn a_green_re_check_ends_the_batch_by_its_line_and_holds_its_frozen_tip() {
     assert!(!waits(&line(1), "d") && !waits(&line(0), "e"));
 }
 
-// KEPT END TO END (491 T19, plan D4): the re-check whole on a real clone - `staging`'s tip read by git and checked out, the run asked
-// and the tree put back by git - git's own work no description stands in for; its decisions are `step/tests.rs`'s and the tests
-// above.
+// The re-check whole on a real clone: `staging`'s tip read by git and checked out, the run asked for, and the tree put back. That
+// is git's own work, which no description can stand in for; the decisions are tested in `step/tests.rs` and above.
 mod e2e {
     use super::*;
 
@@ -328,7 +326,7 @@ mod e2e {
         World { base, ..w }
     }
 
-    // 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
+    // The red of a crate of unit tests alone is one `cover` re-check. It is red here, since the fixture has no Makefile.
     #[test]
     fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
         let w = world_with("lane-recheck-unit");

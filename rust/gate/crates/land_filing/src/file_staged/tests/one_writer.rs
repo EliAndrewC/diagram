@@ -1,5 +1,5 @@
-// 477 T588: the filing is the one writer of a feature's roll-overs and archive moves - on the commit `staging` takes, after its
-// merge, never in the clone - so a `plan/<n>-` or `tasks/<n>-` part is never made on two sides.
+// The filing is the one writer of a feature's roll-overs and of a tick's archive moves - on the commit `staging` takes, never in the clone
+// - so a `plan/<n>-` or `tasks/<n>-` part is never made on two sides.
 
 use std::fmt::Write as _;
 
@@ -44,11 +44,9 @@ fn at(w: &super::World, rev: &str, path: &str) -> String {
     }
 }
 
-// RED FIRST (477 T588): the clone rolled a plan.md past the bar over into `plan/<n>-` parts and archived the ticked boxes before its
-// merge onto `staging` - its own part names, which a hand-in's roll-over on `staging` met as add/add (C1, C6, C7 and the runner's R2,
-// R4 of 2026-12-15). Now the clone's commit holds plan.md and tasks.md as it wrote them, and the commit `staging` takes - after the
-// merge with a hand-in that moved it meanwhile - rolls the plan over and moves the finished T01 to the archive. Old code: the
-// clone's commit held the parts, the archive moved nowhere.
+// The clone's commit holds plan.md and tasks.md as it wrote them, and the commit `staging` takes, on the clone's commit laid on a hand-in
+// that moved it meanwhile, rolls the plan over and moves the finished T01 to the archive. Rolled over in the clone, its parts would meet
+// those of a hand-in's own roll-over as add/add conflicts.
 #[test]
 fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_its_own() {
     let w = with_a_foreign_draft("file-staged-one-writer");
@@ -57,7 +55,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    // a hand-in moves staging meanwhile, so the filing merges
+    // a hand-in moves staging meanwhile, so the filing replays
     w.hand_in(&[("docs/a-hand-in.md", "a hand-in's own file\n")]);
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
@@ -75,8 +73,8 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
         "{}",
         said.stdout
     );
-    // the clone's commit, replayed onto the hand-in, as it wrote it: no part, nothing archived; the one writer's commit on it is
-    // the one staging takes, and the clone is moved onto that (477 T591)
+    // the clone's commit, replayed onto the hand-in, as it wrote it: no part, nothing archived; the one writer's commit on it is the one
+    // staging takes, and the clone is moved onto that
     let own = format!("{}^", w.rev(STAGING));
     assert_eq!(w.rev("HEAD"), w.rev(STAGING));
     assert_eq!(at(&w, &own, PLAN_MD), whole);

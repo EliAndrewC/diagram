@@ -5,7 +5,7 @@
 # file of this name at or above the session's directory, runs it with no arguments, its cwd that root, timeout 0.5 s, and shows its
 # first stdout line on exit 0 - e.g. `2 + 1LR / 3 builders, 5 queued · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate +
 # review), 4 queued`, the GM's words (470 T127, T129, T155; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`;
-# its words and order the format in `docs/settings/status-line.txt`, 499 T44).
+# its words and order the template `docs/settings/status-line.jinja`, 499 T44).
 #
 # THE LOGIC IS THE GATE'S, RUN FROM THE BUILD ALREADY MADE: develop's last good build of `l7r-gate` (`scripts/hooks/lib/tool-source.sh`,
 # `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there, or one from before the verb, prints nothing. THE REDRAW

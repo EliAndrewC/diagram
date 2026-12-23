@@ -38,7 +38,7 @@ fn the_holder_is_the_pid_the_file_names_only_where_that_process_holds_the_lock()
     let held_lock = locked(&path);
     assert!(held(common));
     assert_eq!(holder(common), Some(std::process::id()));
-    // the last runner's pid still in the file (461 T62): held, by no one it names
+    // the last runner's pid still in the file: held, by no one it names
     std::fs::write(&path, "1\n").unwrap();
     assert_eq!(holder(common), None);
     drop(held_lock);

@@ -28,6 +28,33 @@ pub fn named(root: &Path) -> Option<String> {
     .filter(|s| !s.is_empty())
 }
 
+// THE ONE PLACE THAT SAYS A DELTA'S BASE (511 T09): the commit [`VAR`] names, else the merge base of HEAD with origin/main, which is
+// validation's whole look; empty where there is neither. A check that works out its delta asks here, never git itself. WHY:
+// `house-style-delta` and `question-size` asked git alone, so no base handed them was ever read, and with origin/main standing still from
+// 2026-12-21 each `make task-add` judged 1,847 commits, 4,740 files, for its three lines (2026-12-23).
+#[must_use]
+pub fn of(root: &Path) -> String {
+    named(root).unwrap_or_else(|| {
+        git(root, &["merge-base", "HEAD", "origin/main"])
+            .trim()
+            .to_owned()
+    })
+}
+
+// THE BASE OF WORK NOT YET CHECKED (511 T09), which a filing hands its checks in [`VAR`]: the base already named, else HEAD's merge
+// base with `staging`, since what stands there was checked as it was handed in or filed; None where the repository holds no
+// `staging`, and its checks then read [`of`]'s. Validation never asks this: it judges everything main lacks.
+#[must_use]
+pub fn unchecked(root: &Path) -> Option<String> {
+    named(root).or_else(|| {
+        let at = git(root, &["merge-base", "HEAD", STAGING]);
+        Some(at.trim().to_owned()).filter(|b| !b.is_empty())
+    })
+}
+
+// `land_base`'s `branches::STAGING`, a crate above this one.
+const STAGING: &str = "refs/heads/staging";
+
 // A base GIVEN on this thread, in place of the process's variable (461 T38): `make land` asks the claims in its own process, which
 // never sees the variable it hands its child processes, so the claims door takes the base as an argument and reads it here. An empty
 // value given is a base given as none - a landing's own ask - so a stray export never narrows what an in-process call judges.
@@ -61,7 +88,7 @@ pub fn with<R>(base: &str, f: impl FnOnce() -> R) -> R {
 
 #[cfg(test)]
 mod tests {
-    use super::{named, with};
+    use super::{named, of, unchecked, with};
     use crate::ci::fixtures::{git, repo};
 
     #[test]
@@ -78,5 +105,25 @@ mod tests {
         assert_eq!(named(root), None);
         let outer = with("HEAD", || (with("", || named(root)), named(root)));
         assert_eq!(outer, (None, Some(git(root, &["rev-parse", "HEAD"]))));
+    }
+    // main two commits behind, `staging` one: a filing's base is `staging`'s, validation's stays main's, a named one is both.
+    #[test]
+    fn a_filing_s_base_is_staging_s_and_validation_s_is_main_s() {
+        let dir = repo("delta-base-of");
+        let root: &std::path::Path = &dir;
+        let commit = || {
+            git(root, &["commit", "-q", "--allow-empty", "-m", "more"]);
+            git(root, &["rev-parse", "HEAD"])
+        };
+        let main = git(root, &["rev-parse", "origin/main"]);
+        assert_eq!(unchecked(root), None);
+        let staging = commit();
+        git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
+        let head = commit();
+        assert_eq!((of(root), unchecked(root)), (main, Some(staging)));
+        let named = with(&head, || (of(root), unchecked(root)));
+        assert_eq!(named, (head.clone(), Some(head)));
+        git(root, &["update-ref", "-d", "refs/remotes/origin/main"]);
+        assert_eq!(of(root), "");
     }
 }

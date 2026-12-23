@@ -1,5 +1,5 @@
-// A span's revert applied at a prefix (feature 464 T42, the night's coverage debt): the revert's own diff where it applies, else the
-// ejected commit reverted, else the error naming both.
+// A span's revert applied at a prefix: the revert's own diff where it applies, else the ejected commit reverted, else the error
+// naming both.
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
@@ -51,8 +51,8 @@ fn a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_
     assert!(said.contains(&e[..10]), "{said}");
 }
 
-// 470 T43: the event logs are read a line at a time and only the red Phase lines inside the span kept - every line of the clone's
-// 246 MB of logs parsed and held at once took the tier's runner to 1.6 GiB resident until its next exec (2026-12-02).
+// The event logs are read a line at a time and only the red Phase lines inside the span kept: all of the clone's logs parsed and
+// held at once take the tier's runner past a gigabyte of memory until its next exec.
 #[test]
 fn only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs() {
     let dir = l7r_base::tempdir::TempDir::new("check-red-events");

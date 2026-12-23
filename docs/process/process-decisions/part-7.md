@@ -146,18 +146,17 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-12-01 and 2026-12-02
 
-- `docs/records/measurements/2026-12-01/462-t607-coverage/` - 462 T607: the 10 crates' coverage reds all reached by 464 T41-T43, T155.
+- `2026-12-01/462-t607-coverage` (deleted) - 462 T607: the 10 crates' coverage reds all reached by 464 T41-T43, T155.
   **No decision**: nothing left to close.
-- `docs/records/measurements/2026-12-01/468-t01-t04-check-first/`, `docs/records/measurements/2026-12-01/470-t01-t03-check-first/` and
-  `docs/records/measurements/2026-12-01/470-t04-t05-check-first/` - check-first records: 468 T01 done by 461 T30 and others, T04's first half
-  built; 470 T01, T03, T04, T05 overtaken by 451 T285 (and 464 T62, builder-done's commit). **No decision**: the tasks were done
-  elsewhere.
+- `2026-12-01/468-t01-t04-check-first` (deleted), `2026-12-01/470-t01-t03-check-first` (deleted) and `2026-12-01/470-t04-t05-check-first`
+  (deleted) - check-first records: 468 T01 done by 461 T30 and others, T04's first half built; 470 T01, T03, T04, T05 overtaken by 451 T285
+  (and 464 T62, builder-done's commit). **No decision**: the tasks were done elsewhere.
 - `docs/records/measurements/2026-12-01/468-t15-clippy-fix/` - 468 T15: clippy --fix mends 2 of 14 batch lint errors. **Declined**: the
   lane step not built.
-- `docs/records/measurements/2026-12-01/469-t05-stray-land-run.md` - 469 T05: the stray land test run was a builder by hand. **No decision**:
+- `2026-12-01/469-t05-stray-land-run.md` (deleted) - 469 T05: the stray land test run was a builder by hand. **No decision**:
   a cause found, no runner outside the leak pin.
-- `docs/records/measurements/2026-12-01/470-t10-brief-sizing-week/` - 470 T10: 906 briefs. **Declined**, both open sizing rules: no JOBS
-  refusal on a measurement, no numbered form in EDITS.
+- `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/` - 470 T10: 906 briefs. **Declined**, both
+  open sizing rules: no JOBS refusal on a measurement, no numbered form in EDITS.
 - `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/` - 472 T01: the close of 451 measured. CONTEXT_CAP_TOKENS **kept** at 300k (flat
   per-call speed); the rest as its record states (SC-001, SC-002 met; the D14 knob table missing).
 - `docs/records/measurements/2026-12-01/472-t05-plan-reads/` - 472 T05: a builder's plan bytes after make plan-section down 89%. **Adopted**
@@ -166,7 +165,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   0.45 to 0.83 ms saved. **Declined**: not built.
 - `docs/records/measurements/2026-12-01/472-t07-cover-binary-hits/` - 472 T07: T574's cover-binary key, 0 of 102 crate runs stood in. **No
   decision** recorded against this file.
-- `docs/records/measurements/2026-12-01/472-t20-callgrind-task-time/` - 472 T20: 472 T10's callgrind saving not measurable through make.
+- `2026-12-01/472-t20-callgrind-task-time` (deleted) - 472 T20: 472 T10's callgrind saving not measurable through make.
   **Left for more data**: the target filed as 472 T21 (the next date's line).
 - `docs/records/measurements/2026-12-02/callgrind-472-t10-task-time/` - 472 T21's make callgrind, 472 T10's saving measured (2.69 G of
   53.15 G instructions). **Adopted** (the target); the saving a record of 472 T10's change.
@@ -174,7 +173,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   193 MB of shared memory). **Adopted**.
 - `docs/records/measurements/2026-12-01/t02-link-heal/` - 472 T02: the gate test build's link heal on a broken cache healed (73 s). **Adopted**
   as it stands; the narrower drop **declined** (it healed 1 of 7 in 58.5 s, not taken on two tries).
-- `docs/records/measurements/2026-12-01/t04-tmpdir/` - 469 T04: the four guard tests pass under a scratchpad TMPDIR (743/743). **No
+- `2026-12-01/t04-tmpdir` (deleted) - 469 T04: the four guard tests pass under a scratchpad TMPDIR (743/743). **No
   decision**: not reproduced.
 - `docs/records/measurements/2026-12-02/463-t135-d4-cold-trees/` - 463 T135: step 7's eleven trees, their expected cold builds (the tool
   and guard builds 6 min a pool tree, check 13, land 12) and disk (16 GB a pool tree, about 133 GB in all against 193 free). **Adopted**

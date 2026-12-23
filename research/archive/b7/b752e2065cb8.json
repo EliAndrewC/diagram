@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:30:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1020188/R0000317/full/2400,/0/default.jpg",
+ "first": "b7/b752e2065cb8/20261222T203026Z",
+ "gm_copies": [],
+ "keys": [
+  "hino-gunshi-1926-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "b7/b752e2065cb8/20261222T203026Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "00cb9d82495d1830b03b654857a7309556df4c5d1227264d5fdb32a5bb332c8b",
+ "url": "https://dl.ndl.go.jp/api/iiif/1020188/R0000317/full/2400,/0/default.jpg"
+}

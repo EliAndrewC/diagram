@@ -1104,6 +1104,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "minijinja",
  "serde_json",
 ]
 
@@ -1896,7 +1897,9 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_event_log",
+ "l7r_guard_builders",
  "l7r_guard_command_rules",
+ "l7r_guard_questions",
  "l7r_guard_run_state",
  "l7r_guard_session",
  "l7r_guard_tree_rules",
@@ -1908,6 +1911,24 @@ dependencies = [
  "l7r_set_down",
  "l7r_tree_walk",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_builders"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_event_log",
+ "l7r_guard_run_state",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "l7r_set_down",
+ "l7r_tree_walk",
  "serde_json",
 ]
 
@@ -1924,6 +1945,24 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_questions"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_event_log",
+ "l7r_guard_run_state",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "l7r_set_down",
  "l7r_tree_walk",
  "serde_json",
 ]
@@ -1953,13 +1992,9 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_run_state",
  "l7r_hooks",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
- "l7r_set_down",
  "l7r_tree_walk",
  "serde",
  "serde_json",
@@ -2168,6 +2203,12 @@ checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "minijinja"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4"
 
 [[package]]
 name = "minimal-lexical"

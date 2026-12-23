@@ -135,13 +135,7 @@ impl Delta {
         let root = &self.root;
         self.revs
             .merge
-            .get_or_insert_with(|| {
-                l7r_gate_core::delta_base::named(root).unwrap_or_else(|| {
-                    git(root, &["merge-base", "HEAD", "origin/main"])
-                        .trim()
-                        .to_owned()
-                })
-            })
+            .get_or_insert_with(|| l7r_gate_core::delta_base::of(root))
             .clone()
     }
 

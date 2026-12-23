@@ -1,5 +1,5 @@
-// A RED CHANGE LEFT ON `staging` WITH ITS REPAIR FIXED ON TOP (497 T61): the correctness tier ejected it and its revert could not be made
-// (an `integrate` entry of a tier snapshot, `why` `on-top` or `revert`), so every chain through it is red until the repair is in.
+// A red change left on `staging` with its repair fixed on top: the correctness tier ejected it and its revert could not be made (an
+// `integrate` entry of a tier snapshot, `why` `on-top` or `revert`), so every chain through it is red until the repair is in.
 // [`standing`] names each such change of a chain, its entry, and the repair the chain holds after it, where it does. Read by:
 //
 // - `waits.rs`: with no repair on the chain the snapshot is cut short of the change, as of a hand-in whose dependency is out;
@@ -7,12 +7,11 @@
 // - `red.rs`: a bisection's prefix between them runs with the repair applied, and a failing case the entry names is charged to no
 //   other change (`red/on_top.rs`).
 //
-// THE REPAIR is the hand-in whose `done` line names the entry (`repair_of`); one ejected in its turn is answered by its own repair.
-// A hand-in that only shares the task is none: a task may hand in two halves. An entry or a change answered moot stands no longer.
+// Without this a snapshot cut between the two is red in the case already filed, and an innocent change behind it is ejected for it.
 //
-// WHY: 494 T22 (213059fdaa) was red at check-3358 on 2026-12-20, its revert reaching past its files, and r660 was filed. check-3359 was cut
-// 46 s later through T22 and without r660, red in the same one case, and ejected 497 T09 for it; check-3360, cut at T22 itself by
-// another wait, was red a third time with r660 on `staging` (the round arbiter's ruling ask:tier-494-T22-stuck).
+// The repair is the hand-in whose `done` line names the entry (`repair_of`); one ejected in its turn is answered by its own repair.
+// A hand-in that only shares the task is none, since a task may hand in two halves. An entry or a change answered moot stands no
+// longer.
 
 use std::path::Path;
 
@@ -38,7 +37,7 @@ pub(super) struct Unreverted {
     pub fixed: Option<(usize, String)>,
 }
 
-// The unreverted red changes of `chain` (the module's doc), from the repair entries under `common` and both logs.
+// The unreverted red changes of `chain`, from the repair entries under `common` and both logs.
 pub(super) fn standing(
     common: &Path,
     chain: &[String],

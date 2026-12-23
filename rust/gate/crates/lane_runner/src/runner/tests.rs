@@ -697,18 +697,6 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     for k in ["MSG", "GUARD", "T", "F", "L7R_GATE_TREE", "MAKEFLAGS"] {
         assert!(removed.iter().any(|r| r == k), "{k}");
     }
-    // 502 T28: nor the caller's builder settings, at the start and at the runner's own replacement
-    let replaced = super::exec_command(&["l7r-gate.sh".to_owned(), "lane".to_owned()], 9);
-    let settings = [
-        "L7R_BUILDERS",
-        "L7R_BUILDER_POOL",
-        "L7R_BUILDERS_LIGHT",
-        "L7R_BUILD_TOKENS",
-    ];
-    for k in settings {
-        let dropped = |c: &std::process::Command| c.get_envs().any(|(n, v)| n == k && v.is_none());
-        assert!(dropped(&c) && dropped(&replaced), "{k}");
-    }
     // the runner is the tools' build (464 T62): its spawn asks the launcher for it
     let tools = c.get_envs().find(|(k, _)| *k == super::TOOLS);
     assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));

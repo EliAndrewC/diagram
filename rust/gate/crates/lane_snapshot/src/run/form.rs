@@ -1,5 +1,5 @@
-// THE BATCH FORMED (feature 461 T14, out of `run.rs` by 491 T08): where the lane's tree's lock is had and no batch is open, what waits
-// read once, D5's batch picked from it and [`step`]'s decider asked what the runner does with it.
+// A batch formed: where the lane's tree's lock is had and no batch is open, what waits is read once, a batch is picked from it, and
+// [`step`] decides what the runner does with it.
 
 use std::collections::BTreeSet;
 
@@ -21,11 +21,11 @@ pub(super) fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     form_by(l, asked, &|| done_refs(l.common))
 }
 
-// The hand-in refs, name and commit each: git's `for-each-ref`, read where the step first needs them.
+// The hand-in refs, name and commit each, as git's `for-each-ref` gives them. A function, so that git is asked only where a step
+// needs them.
 type Refs<'a> = dyn Fn() -> Vec<(String, String)> + 'a;
 
-// [`form`], the hand-in refs read by `refs` (491 T19: the git call handed in, so a hand-in on the lane by its ref alone is tested on
-// the refs as values).
+// [`form`], the hand-in refs read by `refs`, so that a test can give a hand-in that is on the lane by its ref alone.
 fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let pid = std::process::id();
     let who = format!("the lane's runner (pid {pid}), forming a batch");
@@ -39,14 +39,14 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         }
         return Ok(false);
     };
-    // the switch record first (477 T176): one that cannot be read ends the step before any batch or tick is written
+    // the switch record first: one that cannot be read ends the step before any line is written
     let staged = snapshot::staged(l.common)?;
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
     if let Some(open) = batches.iter().find(|b| b.open()) {
-        // an open batch is run by its resume alone - but one whose fix-up's commit arrived is taken here (461 T120)
-        // ... and one held for its tier review whose reply is recorded (464 T09), or waiting on a develop now moved (477 T151)
+        // an open batch is run by its resume alone, but for three things a step takes up: a fix-up's commit that arrived, a tier
+        // review's reply that was recorded, and a develop that has moved for a batch waiting on it
         return Ok(fixup_poll::poll(l, open)?
             || snapshot::review::poll(l, open)?
             || unowned::develop::poll(l, open)?
@@ -58,17 +58,17 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     let on_main = log::landed_on(&l.coordinator_tree(), "origin/main", &hand_ins, &lane);
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
-    // a hand-in main holds is ticked by its own commit (486 T05): the step ticks nothing (486 T06, plan D3)
-    // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
-    // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
+    // A hand-in main holds is ticked by its own commit, so the step ticks nothing. Where such a hand-in was never in a batch, its
+    // done ref is deleted here, as a batch deletes those of the changes it lands: the Stop rule (`lane_wake`) counts a ref as a
+    // waiting hand-in without asking whether main holds it, and no batch will ever take this one.
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
-        // never under a tree that stands on it, or holds its tasks, at the delete (497 T25)
+        // not where a tree stands on the ref or holds its tasks at that moment; the next step asks again
         let _ = l7r_lane::task_refs::delete(l.common, name, sha);
     }
-    // UNDER THE STAGED SETTING (464 T01, [`snapshot`]): the hand-ins made at `origin` still waiting are landed first as `origin`
-    // batches; once none is, the batch is `develop`'s snapshot
+    // under the staged setting, hand-ins made at `origin` that still wait are landed first, as batches of their own; once none is
+    // left, the batch is `develop`'s snapshot ([`snapshot`])
     let at_origin = snapshot::at_origin(staged, &hand_ins, &snapshot::bases(l.common));
-    // A HELD CHANGE PUT OFF (461 T123, [`held`]): formed again only once origin/main moves or its recheck is due
+    // a change put off by a hold ([`held`]) is taken again only once origin/main moves or its recheck is due
     let off = held::put_off(l, &lane);
     let at_origin: Vec<HandIn> = at_origin
         .into_iter()
@@ -122,8 +122,8 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     Ok(fin.ran)
 }
 
-// The batch of `w` D5 forms, each hand-in carried with the lane's changes it is built on, or the batch cut short of it (477 T175,
-// [`batch::chained`]), as the pool's lines `pool` name them.
+// The batch picked of `w`, each hand-in carried with the lane's changes it is built on, or the batch cut short before it
+// ([`batch::chained`]), as the pool's lines `pool` name them.
 fn pick<'a>(w: &World<'a>, pool: &[Value]) -> batch::Chained<'a> {
     batch::chained(
         w,
@@ -138,9 +138,9 @@ fn pick<'a>(w: &World<'a>, pool: &[Value]) -> batch::Chained<'a> {
     )
 }
 
-// A HAND-IN CUT SHORT OF THE BATCH FOR A CHANGE IT IS BUILT ON (477 T175, [`batch::chained`]): one `waits` line (no `tier`: the
-// lane's own, beside the correctness tier's) naming it, the change, that change's state and its repair - once a pair, where the
-// log's last `waits` line of the lane's already names the same.
+// One `waits` line for a hand-in that the batch was cut short of, because a change it is built on cannot be carried: the two
+// changes, the state of the one it is built on and that one's repair. It has no `tier`, which tells it from the correctness tier's.
+// It is written once for a pair: not where the lane's last such line names the same two.
 pub(super) fn chain_waits(
     l: &Lane,
     lane: &[serde_json::Value],
@@ -163,15 +163,15 @@ pub(super) fn chain_waits(
     l.append("waits", &fields)
 }
 
-// Whether a hand-in waits on the lane: one of the pool's log still the lane's by a hand-in ref or a line of the log, as the
-// runner's loop reads them, the refs read by `refs` (477 T314: a held tree declines a batch only then).
+// Whether a hand-in waits on the lane, by a hand-in ref (`refs`) or a line of the log, as the runner's loop reads them. A step put
+// off by a held tree says that it declines only then.
 fn waiting(l: &Lane, refs: &Refs) -> bool {
     let refs: BTreeSet<String> = refs().into_iter().map(|(_, s)| s).collect();
     !log::on_lane(all_hand_ins(l.common), &refs, &log::read(l.common)).is_empty()
 }
 
-// THE STEP PUT OFF BY ANOTHER HOLDER OF THE TREE (461 T116): a `tree-held` line naming it, once a holding - none where the log's last
-// `tree-held`, `batch` or `start` line is a `tree-held` naming the same holder - so `lane.jsonl` says why a hand-in waits.
+// A `tree-held` line naming who holds the tree, so that `lane.jsonl` says why a hand-in waits. It is written once a holding: not
+// where the last `tree-held`, `batch` or `start` line is a `tree-held` naming the same holder.
 fn tree_held(l: &Lane) -> Result<(), String> {
     let holder = tree_lock::holder(l.common);
     let lane = log::read(l.common);

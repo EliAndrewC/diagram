@@ -1,16 +1,15 @@
-// THE CLONE'S COMMITS REPLAYED, NEVER MERGED (477 T591; 477 T577's top cause 3): a clone whose HEAD `staging`'s tip is not under
-// has its own commits - `tip...head`'s right side, merges left out, each one whose change the tip already holds (git's patch id)
-// left out too - cherry-picked onto the tip in order by the carry's one pick (`carry/pick.rs`: its rules for a conflict, an empty
-// pick skipped; a task line the tip holds by id kept, so `taken_ids` stops the filing on it), each kept as a commit of its own with
-// its message and authorship. So `staging` never takes a merge of the clone's, and the clone, moved onto the new tip after
-// (`super::filing`), never gains a second merge base with it. WHY: on 2026-12-15 the filing's merges and the clone's hand merges
-// of `staging` made 7 criss-cross stops in 4 episodes (C5, C7, R1, R3), C7 alone 42 messages and 29.3M cache-read tokens, each
-// hand merge a new merge base whose virtual base held a conflict of its own (`docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md`).
+// The clone's commits replayed onto `staging`'s tip, never merged. Where the clone's HEAD does not hold the tip, its own commits ([`own`])
+// are cherry-picked onto the tip in order by the carry's one pick (`carry/pick.rs`): its rules settle a conflict, an empty pick is
+// skipped, and a task line of the clone's whose id the tip already holds is kept, so that `taken_ids` stops the filing on it and no
+// task is lost. Each stays a commit of its own, with its message and authorship.
 //
-// The end is verified, never assumed: nothing in progress, unmerged, staged or changed, HEAD the replay's own line on the tip, and
-// every path outside `specs/` that the clone's own commits changed and the tip did not (against their merge base) holds the clone's
-// text - a change the replay dropped is said, as
-// 2026-12-15's C3 and C4 dropped two by hand.
+// So `staging` never takes a merge of the clone's, and the clone, moved onto the new tip afterward (`super::filing`), never gains a
+// second merge base with it. With two, git merges against a virtual base that can hold a conflict of its own, and the filings after it
+// stop one after another.
+//
+// The end is verified, never assumed: nothing in progress, unmerged, staged or changed; HEAD the replay's own line on the tip; and
+// every path outside `specs/` that the clone's own commits changed and the tip did not (against their merge base) holding the clone's
+// text. A change the replay dropped is said.
 
 use std::path::Path;
 
@@ -28,9 +27,9 @@ pub(super) type Replayed = Result<(String, usize, Vec<String>), Stop>;
 // `staging`'s promoted - a sync's merge of either brings commits the replay leaves to them.
 const NOT_OWN: [&str; 2] = ["refs/remotes/origin/main", "refs/heads/develop"];
 
-// `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side, merges left out, a commit whose change `tip`
-// holds (its patch id) left out, a task filing `tip` holds by its boxes' ids and words and its plan lines left out (477 T619,
-// `carry/taken/filed.rs`), and [`NOT_OWN`]'s commits left out. Empty where `staging` holds every change of the clone's own.
+// `head`'s own commits that `tip` lacks, oldest first: `tip...head`'s right side. Left out are merges, a commit whose change `tip` holds
+// (its patch id), a task filing `tip` holds by its boxes' ids and words and its plan lines (`carry/taken/filed.rs`), and [`NOT_OWN`]'s
+// commits. Empty where `staging` holds every change of the clone's own.
 pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
     let range = format!("{tip}...{head}");
     let mut args = vec![
@@ -56,8 +55,8 @@ pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-// `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the module's doc): the new end, how many were made and the
-// paths a rule resolved; or the stop. An end that does not verify is the error.
+// `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the file's opening comment): the new end, how many were made and
+// the paths a rule resolved; or the stop. An end that does not verify is the error.
 pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, String> {
     must(tree, &["checkout", "-q", "--detach", tip])?;
     let own = own(tree, head, tip)?;
@@ -124,8 +123,8 @@ fn shape(tree: &Path, tip: &str, picked: usize) -> Result<Vec<String>, String> {
 }
 
 // Each path outside `specs/` that the clone's own commits `own` changed, and that neither `tip` nor [`NOT_OWN`]'s refs changed since
-// `head`'s merge base with `tip`, whose text at the tree's HEAD is not `head`'s: a change the replay dropped, said. A ledger part a rule of `kept` wrote is left out: the
-// clone's own new part takes the rows its replay rolled over from the one before it (500 T97).
+// `head`'s merge base with `tip`, whose text at the tree's HEAD is not `head`'s: a change the replay dropped, said. A ledger part a
+// rule of `kept` wrote is left out, since the clone's own new part takes the rows its replay rolled over from the one before it.
 fn dropped(
     tree: &Path,
     head: &str,
@@ -175,9 +174,9 @@ fn dropped(
 }
 
 // The reply "nothing to file" where `staging`'s tip is not under `from` and `from` holds no commit of its own that `staging` lacks
-// ([`replay::own`], 477 T591): a clone its filing replayed but could not move, whose next filing would replay nothing. `moves`
-// where `from` is the clone's own HEAD: the clone is moved onto the tip then ([`moved_plain`], 477 T619), or the reply says why not -
-// a clone left beside `staging` filed its task-adds again on 2026-12-16 (T616 and T617 twice). None otherwise, a filing owed.
+// ([`own`]): a clone whose filing was replayed but which could not be moved, and whose next filing would replay nothing. None
+// otherwise, a filing owed. `moves` is whether `from` is the clone's own HEAD. The clone is then moved onto the tip ([`moved_plain`]), or
+// the reply says why not: a clone left beside `staging` can file its task-adds a second time.
 pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option<Reply>, String> {
     let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
     if git(tree, &["merge-base", "--is-ancestor", &tip, from])?.0 == 0
@@ -208,12 +207,11 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
     )))
 }
 
-// THE CLONE MOVED ONTO ITS FILING (477 T591): `tree` checked out at `to` where its HEAD still stands at `head` ([`super::under`]), by a plain
-// checkout, which carries uncommitted work that `to` does not change; where that checkout stops, the clone is left at `head` and
-// the note names the files that stop it (`l7r_lane::behind`, 499 T82), the filing that takes them where they are the session's own
-// records, and the checkout to run once another writer's are committed. Nothing is laid on another writer's files ([`super::carried`] is
-// the pages tree's alone, where no session runs). A note, none where the clone moved. WHY (499 T82): on 2026-12-21 the clone stood
-// behind for ~15 minutes on an arbiter ruling and two queue lines a tool left uncommitted, the note naming no file and no filing.
+// `tree` checked out at `to` after its filing, where its HEAD still stands at `head` ([`super::under`]). It is a plain checkout, which
+// carries uncommitted work that `to` does not change. Returns none where the clone moved, else a note. Where the checkout stops, the
+// clone is left at `head` and the note names the files that stop it (`l7r_lane::behind`), the filing that takes them where they are the
+// session's own records, and the checkout to run once another writer's are committed; without those names the clone can stand behind
+// unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for the pages tree alone, where no session runs.
 pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
     if let Some(note) = under(tree, head, to)? {
         return Ok(Some(note));

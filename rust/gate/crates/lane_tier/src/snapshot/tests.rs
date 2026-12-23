@@ -1,7 +1,7 @@
-// The correctness tier's step (feature 461 T135, plan D20) on a scratch repository in the develop branch layout (476 T53: its
-// checkout, the coordinator's tree under its `.worktrees/` named in the registry): its tree made once by the pool, main taken into
-// `staging`, `staging`'s tip frozen and run, `develop` moved on green with no owed line, a red owed once and never run again, the
-// wait honored, and every line the tier's.
+// The correctness tier's step on a scratch repository in the develop branch layout (its checkout, and the coordinator's tree
+// under its `.worktrees/`, named in the registry): its tree made once by the pool, main taken into `staging`, `staging`'s tip
+// frozen and run, `develop` moved on green with no owed line, a red owed once and never run again, the wait honored, and every
+// line the tier's.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -60,7 +60,7 @@ impl World {
         }
         git(&side, &["checkout", "-q", "--detach", STAGING]);
         commit(&side, file, "x\n");
-        // a subject of its own: main's commit of the same second and subject would read as its copy (489 T84)
+        // a subject of its own: a commit of main's with the same second and subject would read as its copy
         let subject = format!("a hand-in of {file}");
         git(&side, &["commit", "-q", "--amend", "-m", &subject]);
         let sha = git(&side, &["rev-parse", "HEAD"]);
@@ -96,7 +96,7 @@ impl Make {
     }
 }
 
-// The tools' refresh stand-in (464 T71): a line a call, under the clone's common directory.
+// The tools' refresh stand-in: a line a call, under the clone's common directory.
 fn refreshed(common: &Path) {
     let file = common.join("t71-refreshed");
     let text = std::fs::read_to_string(&file).unwrap_or_default();
@@ -111,12 +111,12 @@ fn refreshes(w: &World) -> usize {
         .count()
 }
 
-// The commit `develop` was moved to: its tip, the promotion making no tick commit on it (486 T06; 477 T198's tick removed).
+// The commit `develop` was moved to: its tip, since the promotion makes no tick commit on it.
 fn develop_at(w: &World) -> String {
     w.tip(DEVELOP)
 }
 
-// `staging`'s tip: no merge of a promotion's tick commit lands on it (486 T06).
+// `staging`'s tip: no merge of a promotion's tick commit lands on it.
 fn staging_at(w: &World) -> String {
     w.tip(STAGING)
 }
@@ -176,7 +176,7 @@ fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_nam
     );
 }
 
-// The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree (463 T068).
+// The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree.
 #[test]
 fn the_production_tree_is_the_pool_s_check_tree() {
     let w = World::new("check-tree-layout");
@@ -231,7 +231,7 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), s);
     assert_eq!(events(&w), ["snapshot", "run", "moved"]);
-    // the move started the tools' refresh, once (464 T71)
+    // the move started the tools' refresh, once
     assert_eq!(refreshes(&w), 1);
     let own = lines(&w.common);
     assert!(own.iter().all(|l| l["tier"] == TIER));
@@ -309,9 +309,8 @@ fn main_is_taken_into_staging_before_the_snapshot() {
     assert!(all.iter().any(|l| l["event"] == "take-main"));
 }
 
-// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150; 2026-12-04 06:36Z r204, which neither runner started): its repair is owed on ONE
-// line of the tier's - through the tier's repair builder (468 T98), so at `lane-dispatch=runner` its builder starts headless - and
-// not again while the conflict stands.
+// A merge of main stopped in conflict: its repair is owed on one line of the tier's, through the tier's repair builder, so that
+// at `lane-dispatch=runner` its builder starts headless; and it is not owed again while the conflict stands.
 #[test]
 fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
     let w = World::new("check-take-main-conflict");
@@ -413,8 +412,8 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
 }
 
-// A make stand-in for 461 T137: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it
-// held recorded; a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
+// A make stand-in: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it held recorded;
+// a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
 struct ByFile {
     bad: Vec<&'static str>,
     phase: Option<(&'static str, PathBuf)>,
@@ -532,8 +531,8 @@ fn ceil_log2(n: usize) -> usize {
     (usize::BITS - (n - 1).leading_zeros()) as usize
 }
 
-// One bad change among `n` at index `bad` (461 T137's red-first test): found in at most ceil(log2 n) prefix runs, the changes
-// ahead of it on develop before it is ejected, its code at no tip of develop, and the snapshot run again without it green.
+// One bad change among `n` at index `bad`: found in at most ceil(log2 n) prefix runs, the changes ahead of it on develop before
+// it is ejected, its code at no tip of develop, and the snapshot run again without it green.
 fn one_bad_among(n: usize, bad: usize) {
     let w = World::new(&format!("check-bisect-{n}-{bad}"));
     let m = ByFile::new(&["bad.txt"]);
@@ -556,7 +555,7 @@ fn one_bad_among(n: usize, bad: usize) {
         assert!(at.ends_with(&format!("check-1-p{}.log", r["k"])), "{at}");
         assert!(Path::new(at).is_file());
     }
-    // each move of develop, a green prefix's or the snapshot's run again, started the tools' refresh (464 T71)
+    // each move of develop, a green prefix's or the snapshot's run again, started the tools' refresh
     assert_eq!(refreshes(&w), develop_tips(&w).len(), "n {n} bad {bad}");
     let eject = of(&w, "eject");
     assert_eq!(eject.len(), 1, "n {n} bad {bad}");
@@ -590,7 +589,7 @@ fn one_bad_among(n: usize, bad: usize) {
         said.contains(repair),
     );
     assert!(by && names, "{said}");
-    // 468 T98: the line carries the repair's id, which the runner's headless builder (lane-dispatch=runner) is briefed for
+    // the line carries the repair's id, which the runner's headless builder (lane-dispatch=runner) is briefed for
     assert_eq!(owed[0]["repair"], repair);
     // run again without it: green, develop at staging's tip, the revert
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
@@ -730,7 +729,7 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     assert_eq!(repairs[0]["kind"], "integrate");
     let merge = w.tip(STAGING);
     assert_eq!(repairs[0]["batch"], format!("main-{merge}").as_str());
-    // promotion waits for it, so its builder builds on the critical slot (494 T58)
+    // promotion waits for it, so its builder builds on the critical slot
     let id = repairs[0]["repair"].as_str().unwrap();
     let all = lines(&w.common);
     assert!(l7r_lane::lane_log::promotion::red_holds(
@@ -760,7 +759,7 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
     let _a = w.hand_in("a.txt");
     commit(&w.root, "m.txt", "main\n");
     git(&w.root, &["update-ref", MAIN, "HEAD"]);
-    // an earlier red merge's repair, still open (468 T141)
+    // an earlier red merge's repair, still open
     let first = format!(
         r#"{{"utc": "2026-12-03T15:56:33Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{}", "why": "main", "units": ["rust-changed"], "attempt": "/a/r1.log"}}"#,
         "c".repeat(40)

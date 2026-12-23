@@ -1,11 +1,12 @@
-// A POLL THAT WOULD READ WHAT THE LAST ONE READ RESTS (494 T52): where the last pass of the tier ran nothing and no branch tip and no
-// log has moved since, the pass is skipped - it could only find the same wait. WHY: while `develop` waited for r634 (`waits.rs`) the
-// runner read both logs whole and asked git the same questions every 5 s, 346 s of CPU in its first 6 minutes as the 02:24:40Z image.
+// A poll that would read only what the last one read is skipped. Where the last pass of the tier ran nothing and no branch tip
+// and no log has moved since, another pass could only find the same wait, and reading both logs whole and asking git the same
+// questions every few seconds keeps a processor busy for as long as the wait lasts.
 //
-// What moves a pass ([`marks`]): `staging`, `develop` or `origin/main` (fetched first, so main landed elsewhere is seen at its poll), the
-// lane's log (a ruling, a carry, a knob set), the pool's (a hand-in, a moot), the tier review's replies, and the repair entries. Read
-// BEFORE the pass, so what lands while it runs is read by the next one. A tip still inside `check-tier-wait-s` never rests: its
-// seconds pass with nothing moving. Where git names no tip nothing rests either.
+// What moves a pass ([`marks`]): `staging`, `develop` or `origin/main` (fetched first, so that main landed elsewhere is seen at
+// its poll), the lane's log (a ruling, a carry, a changed setting), the pool's (a hand-in, a moot), the tier review's replies,
+// and the repair entries. They are read before the pass, so that what lands while it runs is read by the next one. A tip still
+// inside `check-tier-wait-s` never rests, since its seconds pass with nothing moving. Where git names no tip nothing rests
+// either.
 
 use std::path::Path;
 

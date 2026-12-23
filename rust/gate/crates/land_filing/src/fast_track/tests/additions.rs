@@ -1,6 +1,5 @@
-// 497 T45: a filing that only adds - a task, its plan stub, its queue line, words at the end of request.md - goes onto `develop` at
-// once where its files conflict there, each shape one of 2026-12-19's (T31, T36, T37, T38 and T42 of 497, f33b47c070), and the
-// later promotion takes `develop` with it.
+// A filing that only adds - a task, its plan stub, its queue line, words at the end of request.md - goes onto `develop` at once where
+// its files conflict there, and the later promotion takes `develop` with it.
 
 use std::path::{Path, PathBuf};
 
@@ -140,7 +139,7 @@ fn shapes() -> Vec<(&'static str, [Files; 5])> {
         words("\n## one\n\nfirst\n\n## two\n\nsecond\n"),
     ];
     vec![
-        // T31, T36, T38: the hand-in wrote and archived a section develop holds open
+        // the hand-in wrote and archived a section develop holds open
         (
             "archived-before",
             [
@@ -151,7 +150,7 @@ fn shapes() -> Vec<(&'static str, [Files; 5])> {
                 filing,
             ],
         ),
-        // T37, T42: and the filing's own roll-over archived another, which develop keeps as it has it
+        // and the filing's own roll-over archived another, which develop keeps as it has it
         (
             "archived-by-it",
             [
@@ -162,7 +161,7 @@ fn shapes() -> Vec<(&'static str, [Files; 5])> {
                 built(&["T7", "T8", "T10"]),
             ],
         ),
-        // T42's queue line, the queue itself not on develop, and its words, a ledger row beside them
+        // a queue line, the queue itself not on develop, and words, a ledger row beside them
         (
             "queue-and-words",
             [
@@ -220,7 +219,8 @@ fn a_filing_that_changes_what_stands_waits_for_the_promotion() {
     let ticked = boxes(&["T7", "T8", "T10"]).replace("[ ] T10", "[x] T10");
     let changed = "a task that stands is changed";
     let stands = "(what stands there is changed)";
-    // each filing adds words at the end of request.md, which conflict, beside a change of its own: f33b47c070's a standing task's line
+    // each filing adds words at the end of request.md, which conflict, beside a change of its own to something that stands, such as a
+    // task's line
     let filings = [
         (
             (
