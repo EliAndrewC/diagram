@@ -29,7 +29,6 @@
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CALLEES_MAX","kind":"rust","init":"6"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CHASE_CHARS","kind":"rust","init":"30_000"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"DEPTH","kind":"rust","init":"2"}
-{"file":"rust/gate/crates/claims/src/claims/flight.rs","name":"MAX_AGE_S","kind":"rust","init":"1200.0"}
 {"file":"rust/gate/crates/claims/src/claims/silent.rs","name":"NEAREST","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/claims/src/claims/tunables.rs","name":"TRIVIAL","kind":"rust","init":"[ 0.0, 1.0, 2.0, 3.0, 4.0, 10.0, 100.0, 90.0, 180.0, 360.0, 255.0, 0.5, ]"}
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"TOKENIZED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
@@ -44,7 +43,6 @@
 {"file":"rust/gate/crates/core/src/record/units.rs","name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 } else { 20_000 }"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_secs(1)"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_millis(50)"}
-{"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_WAIT_S","kind":"rust","init":"1200.0"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_POLL_S","kind":"rust","init":"15.0"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"MERGED","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_S","kind":"rust","init":"3600"}

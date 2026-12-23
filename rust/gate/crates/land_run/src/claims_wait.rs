@@ -1,4 +1,4 @@
-// PROCESS: `CLAIMS_REFUSAL_ROUTED_EARLY`
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY
 //
 // The claims round the landing waits for after its gate (405 T50, D23), what waiting cannot cure (feature 426 D1, feature 440 T01), and
 // the gate's own lint, committed while it waited (the GM 2026-10-24), left with ruff (feature 449 T158; its step deleted by T247).
@@ -11,6 +11,7 @@ use l7r_records::features::splitlines;
 use super::{head, Land};
 
 // How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure
 const CURE_OPENINGS: [&str; 3] = [
     "claims-gate.sh refuses on a finding no check in flight can cure",
     "claims-gate.sh: a claim is owed a check and none is in flight",
@@ -19,6 +20,8 @@ const CURE_OPENINGS: [&str; 3] = [
 
 // Where a claims refusal met in the preflight goes: `(false, its cure)` - a stop - when no wait can cure it ([`claims_cure`]), else
 // `(true, what it said)`, deferred: the round beside the gate may still answer it (feature 440 T01).
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
 pub(super) fn claims_route(out: &str, said: &str, in_flight: &[String]) -> (bool, String) {
     let cure = claims_cure(out, in_flight);
     if cure.is_empty() {
@@ -54,6 +57,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
         .copied()
         .filter(|l| l.starts_with("unported:"))
         .collect();
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops
     if !unported.is_empty() {
         return format!(
             "{} - {}. Each line names its fix: map the unit in docs/settings/claims-ports.json, or carry its `Research:` line onto its port, then `make claims-rekey` (ask:449-phase4-slices Q10) - then run make land again",
@@ -61,6 +65,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
             head(&unported.join(" | "), 600)
         );
     }
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops
     if !introduced.is_empty() {
         let also = if owed.is_empty() {
             String::new()
@@ -72,6 +77,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
             head(&introduced.join(" | "), 600)
         );
     }
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops
     if !owed.is_empty() && in_flight.is_empty() {
         return format!(
             "claims-gate.sh: a claim is owed a check and none is in flight - {}. Run `make claims-triage` / `make claims-bundle OWED=1`, dispatch the agent on its MANIFEST, record its reply (`make claims-triaged` / `make claims-checked`) - then run make land again",
@@ -83,6 +89,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
 
 // The landing's stop on the claims round: "refused at once" for a refusal no wait can end ([`claims_cure`]), "did not finish" only for
 // the wait run out - feature 427 T12's landing printed the second for the first, and read as a 20-minute wait.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure
 pub(super) fn claims_stop_line(why: &str) -> String {
     if CURE_OPENINGS.iter().any(|o| why.starts_with(o)) {
         return format!(
@@ -105,6 +112,8 @@ impl Land {
 
     // The claims gate passing and the tree clean - the claims round recorded and committed beside the gate - or the refusal that still
     // stands: at once when nothing waiting could cure it ([`claims_cure`], feature 426 D1), else past the wait's bound (405 T50, D23).
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once
     pub(super) fn wait_for_claims(
         &self,
         tasks: &[String],

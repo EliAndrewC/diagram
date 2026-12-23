@@ -1,0 +1,8 @@
+stop	logs	logs_with_a_gate_step
+all logs	5397	-
+owed, none in flight	31	5
+introduced	0	0
+unported	0	0
+after the gate, no wait can cure	0	0
+the wait run out	1	1
+refused before anything ran (any reason)	367	55

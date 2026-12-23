@@ -1,7 +1,80 @@
-# CLAIMS_REFUSAL_ROUTED_EARLY: history
+## 2026-10-21: the claims round runs beside the gate
 
-Append-only: one dated entry a change.
+- **Weighed**: a claims round run in series before `make land` could start, 1.5 min on 405 T13's landing, against one run while the
+  gate runs (405 T50).
+- **Taken**: `in_flight_waits`: the first pass sets the claims refusal aside, and the landing asks the claims gate again after its
+  gate, every 15 s for up to 20 min (405's plan D23, which gives no reason for either figure).
+- **Reopens**: 1 or more of the last 50 landed tasks stopped by the wait run out on a claim whose check came back later (a GUESS).
 
-## 2026-12-07
+## 2026-10-26: the wait ends when nothing can arrive
 
-Made by feature 481 T12 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/06-guard-table.md` at 4a1c5b85e1, its relative links rewritten for this directory: the row opening "THE LANDING REFUSES AT ONCE WHAT ITS CLAIMS WAIT CANNOT CURE" (line 1). Cited by `rust/gate/crates/land/src/land/claims_wait.rs`.
+- **Weighed**: what the wait may wait for (426 T01). The landing took an owed claim to mean a check was running, and 417 T50's
+  landing waited its full 20 minutes twice for a round no agent was running.
+- **Taken**: `introduced_stops`, `owed_unchecked_stops` and `wait_ends_at_once`, with `in_flight_waits` read from a mark the claims
+  commands write and clear (426's plan D1).
+- **Rejected**: inferring that a check is in flight from a claim being owed. It is what waited twice for nothing.
+- **Reopens**: 1 or more of the last 50 landed tasks stopped as unchecked while its check was in fact running (a GUESS).
+
+## 2026-10-26: a known drift is recorded, not ruled on
+
+- **Weighed**: whether a drift already filed on an open task still stops a landing (430 T06), as 426's plan D1 had it stop until
+  the round arbiter accepted it.
+- **Taken**: the landing records it for the GM's review and asks the gate again, so it ends no wait (`wait_ends_at_once`).
+- **Rejected**: an arbiter round for each such drift (430's FR-006 and SC-005).
+
+## 2026-10-27: the stop comes before the gate
+
+- **Weighed**: where the stop is made (440 T01, the first of five improvements the GM approved, `specs/440-iteration-tooling-five/request.md`).
+  Since 426 T01 it was made only once the gate had run: feature 438's landing ran its whole gate, about 19 min, and then refused on a
+  claim never dispatched.
+- **Taken**: `stopped_before_gate`: the first pass sorts the claims refusal, a stop where no wait can end it, else left to the wait.
+- **Taken**: `stop_names_cure`: the two stops are worded apart, because 427 T12's landing printed the wait's words for a refusal
+  made at once.
+- **Rejected**: keeping the stop after the gate, as 426's first user story placed it, for the 19 minutes above.
+- **Reopens**: 1 or more of the last 50 landed tasks whose landing ran its gate and then stopped on a claims refusal that stood
+  before it (a GUESS).
+
+## 2026-10-28: an introduced finding stops only where the claims gate refuses it
+
+- **Weighed**: the claims switch (445 T02), which at `report` makes introduced, carried and known findings warnings and at `clean`
+  refuses every open finding.
+- **Taken**: this decision's reading was left as it was (445's FR-002), so `introduced_stops` holds where the gate refuses the
+  finding, at `clean`, and a warning stops nothing.
+- **Reopens**: the switch thrown to `clean`, where an open finding the delta did not introduce is refused and waited on; 502 T85
+  holds that fault.
+
+## 2026-11-17: a claim on a deleted unit
+
+- **Weighed**: a claim keyed to a unit a port deleted and nothing carried (449 T166; the arbiter's ruling `ask:449-phase4-slices`,
+  Q10, which lets no landing keep a claim keyed to a deleted unit).
+- **Taken**: `unported_stops`, whatever check is in flight, because the port map and a rekey cure it and a check does not.
+
+## 2026-11-27: the hand-in asks it too
+
+- **Weighed**: which of the first pass's refusals a builder can answer at the hand-in, and which are the lane's (461 T06; 461's plan
+  D4).
+- **Taken**: `hand_in_asks_too`: an owed claim with no check in flight is the hand-in's refusal, one with a check in flight is the
+  landing's to wait on, and any other claims refusal is the builder's.
+- **Rejected**: the whole first pass unchanged in the builder's tree. It refuses there for reasons no builder can cure (461's plan D4).
+
+## 2026-12-07: the decision gets its own directory
+
+- **Weighed**: one row of the guard table that held three of feature 440's changes: this stop, the quick check judged net of the
+  host's load, and the stale-terms search sparing a rewritten line (481 T12, moving the row verbatim into each decision's file).
+- **Taken**: the two others are no rule of this decision. Each is stated as its own decision's:
+  `docs/process/TARGET_TIME_RATCHETED/` for the load, `docs/process/STALE_TERMS_SEARCHED/` for the rewritten line.
+
+## 2026-12-22: the rules named, and two refusals the code still waits on
+
+- **Weighed**: whether the card states what the code does, or what was decided, where the two differ (502 T76). The code sorts three
+  kinds of refusal as beyond waiting; the decision is about any. It also waits on an owed claim while any claims check runs, where
+  the decision waits for one that may answer it.
+- **Taken**: `stopped_before_gate` and `in_flight_waits` as decided, the code's fault filed as 502 T85.
+- **Rejected**: narrowing the rules to the code. No ruling or task chose either limit for the landing's first pass.
+- **Reopens**: more than 5 of the last 50 landed tasks stopped before the gate on an owed claim (a GUESS), which would ask for the
+  check to be dispatched earlier.
+- **Measurements**:
+  - `measurements/results/2026-12-22T23-50-00Z/`: of 5,397 attempt logs of 2026-12-02 to 2026-12-22, 31 were stopped on an owed
+    claim with no check in flight, all 31 before the landing's gate; 5 of them hold gate steps the lane ran after that refusal. The
+    26 with a run row took 1.5 min at the median, 18.1 at most, the lane's own steps included. None was stopped after the gate on a
+    refusal no wait can cure. One wait ran out, on an uncommitted file and no claim (`lane-348-1.log`).
