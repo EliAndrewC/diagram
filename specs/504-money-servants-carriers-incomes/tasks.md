@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T01 [kind: docs/map] S1+C1, queue A: servants live-in and live-out, diagram#32 Q1-Q3 (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0380 to 0382, 0407 and 0408 on staging at b759bea471; make record-owed names none of them and make record CHECK=1 passes, 2026-12-23
 - [ ] T03 [kind: docs/map] S2+C2, queue B: hired carriers, diagram#33 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-009, FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
