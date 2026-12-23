@@ -6,6 +6,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::measure::time_kind;
 use l7r_records::ledger::cost::{cells, cost, read_segments, transcript};
 use l7r_records::ledger::{measured_rows, problems, COLUMNS};
 use serde_json::json;
@@ -131,7 +132,12 @@ pub fn cost_cli(args: &[String], home: &str) -> Reply {
             Err(why) => return raised(out, "review-cost", &why),
         }
     }
-    reply(out, String::new(), 0)
+    // the cells go into the ledger as they are, so what they are is said beside them
+    time_kind::headed(
+        &["review-cost".to_owned()],
+        true,
+        reply(out, String::new(), 0),
+    )
 }
 
 #[cfg(test)]

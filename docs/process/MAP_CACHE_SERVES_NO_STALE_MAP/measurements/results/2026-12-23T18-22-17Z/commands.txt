@@ -1,0 +1,3 @@
+# at 15663200ac
+git grep -nE "fs::read|File::open|read_to_string" -- rust/mode_a/src | grep -v /tests | wc -l    # 12
+git grep -nE "reads::note|note_asset" -- rust/mode_a/src | grep -v /tests | wc -l    # 9

@@ -1,26 +1,23 @@
-// A REPAIR PROMOTION OR VALIDATION WAITS FOR (494 T58; the GM 2026-12-17: "Can we reserve a builder slot for the promotion queue?"): which
-// repair a builder's tree holds, and whether the move to `develop`, or the lane's next batch (497 T31), waits for it, read from the files alone - the registry, the pool's log,
-// the repairs and the lane's log - so a build in that tree takes the critical slot (`rustc/slot/critical.rs`, `build-slot.sh`).
+// Which repair a builder's tree holds, and whether the lane waits for it: the move to `develop` (promotion) or the lane's next batch
+// (validation). A build in such a tree takes the critical build slot (`rust/gate/crates/rustc/src/rustc/slot/critical.rs`,
+// `build-slot.sh`), since every change behind the repair would otherwise wait while its builder waits for a slot like any other. It is read
+// from the files (the pool's registry and log, the repairs and the lane's log), with one git call where a hand-in is held short of the
+// snapshot ([`held_short`]).
 //
-// WHICH REPAIRS COUNT, none once answered moot:
-// - develop's own red (`why` `develop`), over which nothing is promoted;
-// - an ejected change's, while a hand-in built on that change holds `develop` at the commit before it (470 T36, as 494 T52 narrows
-//   it: [`held_short`], what `make lane` names);
-// - an `integrate` repair of a red snapshot no ejection clears ([`red_holds`]): a red merge of main, the hand-ins' red behind one, a
-//   revert that cannot be made, a fix on top, a tier review's findings. `develop` stands until that red is fixed on `staging`;
-// - an `integrate` repair of main's CONFLICT while VALIDATION stands for it ([`declined_for`], 497 T31): the lane's newest decline names
-//   the main commit the repair takes, and no batch has formed since. WHY: on 2026-12-20 r653's builder waited 600 s and more for a
-//   counted slot while the lane formed no batch over main 5ae3ba2036, ten changes waiting.
-// - a batch's FIX-UP from the batch's asking to its taking it or its end ([`asks`], 497 T98), its gate still running or not. WHY:
-//   lane-626 held 43 changes from 2026-12-20T11:12Z for r662, whose builder linted as an ordinary one, 945 s of its first hour of
-//   checks spent waiting for slots.
+// Which repairs count, none once answered moot:
+// - Develop's own red (`why` `develop`), over which nothing is promoted.
+// - An ejected change's, while a hand-in built on that change holds `develop` at the commit before it ([`held_short`], what `make lane`
+//   names).
+// - An `integrate` repair of a red snapshot that no ejection clears ([`red_holds`]): a red merge of main, the hand-ins' red behind one, a
+//   revert that cannot be made, a fix on top, a tier review's findings. `develop` stands until that red is fixed on `staging`.
+// - An `integrate` repair of main's conflict while validation stands for it ([`declined_for`]): the lane's newest decline names the main
+//   commit the repair takes, and no batch has formed since.
+// - A batch's fix-up, from the batch's asking for it to its taking it or its end ([`asks`]), whether or not its gate still runs.
 //
-// Told apart by the lane's log, not by the entry's `why`: an `integrate` repair of main's CONFLICT carries a red merge's `why`
-// `main`, but its owed line is the taking's and not a red snapshot's - it keeps main's change off `staging`, and promotion goes on
-// without it (r635, 2026-12-19), so only the lane's decline counts it. A landing batch's repair has no such line either (r631), and holds main, not `develop`.
-// GUARD_EDIT_OK: feature 494 T58 - a new operation, the repair a tree holds that promotion waits for; no guard reads it
-// GUARD_EDIT_OK: feature 497 T31 - adding an operation, the repair of main's conflict while validation waits for it; no guard reads it
-// GUARD_EDIT_OK: feature 497 T98 - adding an operation, a batch's fix-up while its batch asks it, and its red lints; no guard reads them
+// The other `integrate` repairs are told apart by the lane's log, not by the entry's `why`. One of main's conflict carries `why` `main` as
+// a red merge's does, but its `owed` line is the taking's and not a red snapshot's: it keeps main's change off `staging`, and promotion
+// goes on without it, so only the lane's decline counts it. The repair of a landing batch has no such line either, and holds main, not
+// `develop`.
 
 use std::borrow::Borrow;
 use std::path::Path;
@@ -31,9 +28,11 @@ use serde_json::Value;
 use super::{lines_with, mooted, write};
 use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP};
 
-// The tier's line of a hand-in held short of the snapshot (470 T36, the lane's `snapshot/waits.rs`, which writes it).
+// The event of the correctness tier's line on a hand-in held short of the snapshot (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`
+// writes it). A line of this event with no `tier` is the batch former's, on a hand-in that a batch was cut short of
+// (`rust/gate/crates/lane_snapshot/src/run/form.rs`).
 pub const WAITS: &str = "waits";
-// The `why` of the tier's `owed` line on a red snapshot (the lane's `snapshot.rs`, whose `RED` this is).
+// The `why` of the tier's `owed` line on a red snapshot (`rust/gate/crates/lane_tier/src/snapshot.rs`, whose `RED` this is).
 pub const RED: &str = "check-red";
 
 // The entry of the repair that `tree`'s builder holds, none once answered moot. The repair is the one the newest brief of the tree's
@@ -56,8 +55,8 @@ fn held(common: &Path, tree: &Path) -> Option<Value> {
     mooted(&pool, repair).is_none().then_some(entry)
 }
 
-// The crates, by directory, whose lint the gate found red in the repair `tree`'s builder holds (497 T98): its entry's `<crates> lint`
-// units. `lint --fix` takes them first; none for a tree that holds no repair.
+// The crates, by directory, whose lint the gate found red in the repair that `tree`'s builder holds: the `<crates> lint` units of its
+// entry. `lint --fix` takes them first; none for a tree that holds no repair.
 #[must_use]
 pub fn red_lints(common: &Path, tree: &Path) -> Vec<String> {
     let entry = held(common, tree).unwrap_or_default();
@@ -99,8 +98,8 @@ pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
     waits.then(|| repair.to_owned())
 }
 
-// WHETHER ITS BATCH ASKS THE FIX-UP `entry` (497 T98), from the lane's lines in order: a `fixup` line of the batch naming it, with no
-// line of the batch since that takes a fix-up (`taken`) or ends it (`landed`, `stop`).
+// Whether its batch still asks for the fix-up `entry`, from the lane's lines in order: a `fixup` line of the batch names it, and no line of
+// the batch since takes a fix-up (`taken`) or ends the batch (`landed`, `stop`).
 fn asks(entry: &Value, lane: &[Value]) -> bool {
     let of_batch = lane.iter().rev().filter(|l| l["batch"] == entry["batch"]);
     of_batch
@@ -118,9 +117,10 @@ fn taken<'a>(entry: &'a Value, lane: &'a [Value]) -> Option<&'a str> {
     own.or_else(|| lane.iter().rev().find(filed)?["main"].as_str())
 }
 
-// WHETHER VALIDATION STANDS FOR `main` (497 T31), from the lane's lines `newest` first: its newest `declines` line, with no batch formed
-// since, names that commit of `origin/main` (the lane's `run/snapshot.rs` words it, by the commit's first ten characters). Never with
-// validation switched off under `common`, the last decline then standing for nothing. The status line asks it too.
+// Whether validation stands for `main`, from the lane's lines `newest` first: its newest `declines` line, with no batch formed since, names
+// that commit of `origin/main` by its first characters. The commit is read out of the words of that line's `why`, which
+// `rust/gate/crates/lane_snapshot/src/run/snapshot.rs` writes. Never with validation switched off under `common`, since the last decline
+// then stands for nothing. The status line asks it too.
 pub fn declined_for<L: Borrow<Value>>(
     common: &Path,
     newest: impl Iterator<Item = L>,
@@ -152,8 +152,8 @@ pub fn red_holds<'a>(newest: impl Iterator<Item = &'a Value>, repair: &str) -> b
         })
 }
 
-// THE WAIT THAT STANDS (494 T52), from the tier's lines `newest` first: the newest `waits` line, unless a snapshot since has taken its
-// dependent. `make lane` and the status line name it.
+// The wait that stands, from the tier's lines `newest` first: the newest `waits` line, unless a snapshot since has taken its dependent.
+// `make lane` and the status line name it.
 pub fn standing<'a>(newest: impl Iterator<Item = &'a Value>) -> Option<&'a Value> {
     let mut taken: Vec<&Value> = Vec::new();
     for l in newest {

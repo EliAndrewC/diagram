@@ -1,0 +1,231 @@
+// What the status line is compared with, read live (`super`): the recorded counts, the holds of the trees it calls empty, the processes
+// of the stages it shows at work, and the GM's priorities with their last moves.
+//
+// THE PRIORITIES JUDGED: every task `make prioritize NAMED=` marked with the GM's words, wherever it stands; and of the priority list
+// (a run list's prioritized head, else `make prioritize`'s own) the first names still open, as many as the recorded builder count,
+// since those past the places cannot start (the list held about 100 names on 2026-12-23), with each one handed in and not yet on
+// `develop`. One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
+//
+// A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
+// builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
+// its commit, where the pool's log holds one, is on `develop`.
+
+use std::collections::HashSet;
+use std::path::Path;
+
+use l7r_base::builder_pool::Tree as Held;
+use l7r_lane::lane_wake::{agent, ancestry};
+use l7r_lane::pool_hold;
+use l7r_queue::builder_queue::policy::run::{mark, Mark};
+use serde_json::Value;
+
+use super::{Asked, Shown, Tree, Waiting};
+use crate::watchdog::orphan;
+
+// The stages' names in a finding.
+const PROMOTION: &str = "promotion";
+const VALIDATION: &str = "validation";
+
+// The pool log's events that move a task. A handout refused or a pre-warm moves none.
+const MOVES: [&str; 4] = ["take", "brief", "done", "hand-in-conflict"];
+
+// What `shown` is compared with, read under `common` with the processes under `proc` (`/proc`); `briefs` the running agents' of the
+// session, `log` the watchdog's own.
+#[must_use]
+pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: &[Value]) -> Asked {
+    let clone = crate::git::pool_tree(common);
+    let held: Vec<Held> = l7r_base::builder_pool::read(common)
+        .into_iter()
+        .filter(|t| !t.free())
+        .collect();
+    let count =
+        l7r_queue::builder_queue::recorded(Some(&clone), l7r_queue::builder_queue::BUILDERS);
+    let off = off(common);
+    let mut idle = Vec::new();
+    let promoting = shown.promoting.as_ref();
+    if let Some(step) = promoting.filter(|_| !stands(common, proc, "check")) {
+        idle.push((PROMOTION, step.clone()));
+    }
+    let validating = shown.validating.as_ref().filter(|_| off.is_none());
+    if let Some(step) = validating.filter(|_| !validates(common, proc, &held, briefs)) {
+        idle.push((VALIDATION, step.clone()));
+    }
+    Asked {
+        count,
+        lights: l7r_base::builder_pool::lights(),
+        empty: empty(&held, shown, log),
+        off,
+        idle,
+        priorities: priorities(common, &clone, &held, shown, count),
+    }
+}
+
+// The last part of tree `t`'s path, as the line names it.
+fn name(t: &Held) -> String {
+    let name = t.tree.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}
+
+// The holds of the trees `shown` calls empty, but each the watchdog's log `log` has said as an orphan.
+fn empty(held: &[Held], shown: &Shown, log: &[Value]) -> Vec<Tree> {
+    let said = orphan::said(log, f64::MIN);
+    held.iter()
+        .filter(|t| shown.empty.contains(&name(t)))
+        .map(|t| Tree {
+            path: t.tree.display().to_string(),
+            holder: t.holder(),
+            since: t.since.clone(),
+        })
+        .filter(|t| !said.contains(&(t.path.clone(), t.since.clone())))
+        .collect()
+}
+
+// How validation is switched off under `common`, by its switch or by `make lane-hold`; none where it is on.
+fn off(common: &Path) -> Option<String> {
+    if l7r_lane::validation::off(common) {
+        return Some("make tiers SET=validation=off".to_owned());
+    }
+    crate::hold::standing(common).map(|h| format!("make lane-hold, {}", h.reason))
+}
+
+// Whether a process stands in the tree of `role`, where that stage's commands run.
+fn stands(common: &Path, proc: &Path, role: &str) -> bool {
+    let tree = l7r_base::layout::Layout::from_common(common).role_tree(role);
+    !orphan::builders(proc, &tree).is_empty()
+}
+
+// Whether anything of the lane's open batch lives: a process in the lane's tree, an agent the lane's log records as dispatched for
+// it, a builder in the tree held for its repair, or a running agent of the session's whose brief names it.
+fn validates(common: &Path, proc: &Path, held: &[Held], briefs: &[String]) -> bool {
+    if stands(common, proc, "land") {
+        return true;
+    }
+    let batches = crate::log::batches(&crate::log::read(common));
+    batches.iter().filter(|b| b.open()).any(|b| {
+        let repairs: Vec<&str> = b
+            .lines
+            .iter()
+            .filter_map(|l| l["repair"].as_str())
+            .collect();
+        let dispatched = |l: &Value| {
+            l["pid"]
+                .as_u64()
+                .is_some_and(|p| agent::lives(proc, p, &b.id))
+        };
+        let built = |t: &Held| {
+            t.tasks.iter().any(|x| repairs.contains(&x.as_str()))
+                && !orphan::builders(proc, &t.tree).is_empty()
+        };
+        b.lines.iter().any(dispatched)
+            || held.iter().any(built)
+            || briefs.iter().any(|x| x.contains(&b.id))
+    })
+}
+
+// Whether `detail` of a pool line (`511 T21,T22`) names the task `name` (`511 T21`).
+fn details(detail: &str, name: &str) -> bool {
+    let (Some((key, ids)), Some((k, id))) = (detail.split_once(' '), name.split_once(' ')) else {
+        return detail == name;
+    };
+    key == k && ids.split(',').any(|x| x.trim() == id)
+}
+
+// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` calls empty.
+fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
+    held.iter().any(|t| {
+        let key = t.feature.split('-').next().unwrap_or_default();
+        details(&format!("{key} {}", t.tasks.join(",")), task) && !shown.empty.contains(&name(t))
+    })
+}
+
+// The priorities judged (the module's doc), the marked ones first.
+fn priorities(
+    common: &Path,
+    clone: &Path,
+    held: &[Held],
+    shown: &Shown,
+    count: usize,
+) -> Vec<Waiting> {
+    let pool = crate::log::pool(common);
+    let marks = pool_hold::named::read(common);
+    let listed = match pool_hold::run::read(common) {
+        Some(r) => r.priority,
+        None => pool_hold::run::standing_priority(common),
+    };
+    let stopped = pool_hold::read(common);
+    let mut names: Vec<(String, Option<String>)> = marks
+        .iter()
+        .map(|m| (m.name.clone(), Some(m.words.clone())))
+        .collect();
+    let unmarked = listed.into_iter().filter(|n| {
+        !marks.iter().any(|m| m.name == *n) && pool_hold::holding(&stopped, n).is_none()
+    });
+    names.extend(unmarked.map(|n| (n, None)));
+    // each name's last commit handed in, and those `develop` holds
+    let done = |n: &str| {
+        pool.iter()
+            .rev()
+            .filter(|l| l["event"] == "done")
+            .find(|l| details(l["detail"].as_str().unwrap_or_default(), n))
+            .and_then(|l| l["commit"].as_str())
+    };
+    let commits: Vec<Option<&str>> = names.iter().map(|(n, _)| done(n)).collect();
+    let landed: HashSet<String> = ancestry::contained(
+        common,
+        commits.iter().flatten().copied(),
+        "refs/heads/develop",
+    );
+    let mut places = count;
+    let mut out = Vec::new();
+    for ((n, words), commit) in names.into_iter().zip(commits) {
+        let placed = words.is_none();
+        // past the places only a task handed in is still judged, so no box of the rest is read
+        if placed && places == 0 && commit.is_none() {
+            continue;
+        }
+        let ticked = mark(clone, &n) == Mark::Ticked;
+        if ticked && commit.is_none_or(|c| landed.contains(c)) {
+            continue;
+        }
+        if placed && !ticked {
+            if places == 0 {
+                continue;
+            }
+            places -= 1;
+        }
+        if worked(held, shown, &n) {
+            continue;
+        }
+        out.push(Waiting {
+            moved: moved(common, &pool, &n, commit),
+            held: pool_hold::holding(&stopped, &n).map(|h| h.reason.clone()),
+            name: n,
+            words,
+        });
+    }
+    out
+}
+
+// The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.
+fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Option<f64> {
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let own = pool
+        .iter()
+        .rev()
+        .filter(|l| MOVES.iter().any(|m| l["event"] == *m))
+        .find(|l| details(l["detail"].as_str().unwrap_or_default(), name))
+        .and_then(at);
+    let lane = commit.and_then(|c| {
+        let short = c.get(..10).unwrap_or(c);
+        crate::log::read(common)
+            .iter()
+            .rev()
+            .take_while(|l| own.is_none_or(|o| at(l).is_none_or(|t| t >= o)))
+            .find(|l| l.to_string().contains(short))
+            .and_then(at)
+    });
+    own.into_iter().chain(lane).reduce(f64::max)
+}
+
+#[cfg(test)]
+mod tests;

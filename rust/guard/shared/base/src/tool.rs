@@ -9,6 +9,9 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+mod apart;
+pub use apart::ask_gate_apart;
+
 // What a tool answered.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Said {

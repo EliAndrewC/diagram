@@ -9,7 +9,7 @@
 
 ## A passage of the engine's guide, or a decision about maps (2026-12-23, 503 T43)
 
-- **Weighed**: the rule left in `docs/guidance/engine/pool.md`, against a decision with a question that asks it.
+- **Weighed**: the rule left in the engine's guide to the pool, against a decision with a question that asks it.
 - **Taken**: a decision about maps (503 request.md, 2026-12-22), with `lag_asked` added.
 - **Reopens**: the last hand-drawn map converted, which leaves the rule nothing to say.
 - **Measurements**: the maps still drawn by hand

@@ -55,6 +55,7 @@ pub struct Row {
 // The hamlets' reference is Inashiro, the canonical hamlet (`docs/guidance/engine/loop.md`). The building maps' is a generated compound,
 // because a reference has to show a generator's change first and a hand sheet does not move under one. A new tier needs a row here, its
 // reference chosen on purpose and not by the alphabet.
+// PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.one_map_first
 pub const TIERS: &[Row] = &[
     Row {
         name: "hamlets",

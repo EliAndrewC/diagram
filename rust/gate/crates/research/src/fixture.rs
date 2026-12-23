@@ -1,5 +1,5 @@
-// The crate's test record (feature 449 T144): a few questions, their notes and originals, a registry, the vocabularies and the lists,
-// written into a scratch directory a test owns. Its expectations are the Python's answers on the same files.
+// A small research record for the tests: a few questions, their notes and originals, a registry, the vocabularies and the lists, written
+// into a scratch directory that the test owns.
 
 use std::path::Path;
 
@@ -49,8 +49,8 @@ pub fn put(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// What the record's site is built from beside the record (feature 449 T148): the hand-written assets, the glossary and its term files, the
-// derived variant index, the source-applicability contract.
+// What the record's site is built from beside the record: the hand-written assets, the glossary and its term files, the derived variant
+// index, and the page that lists the source tags.
 pub const TREE: &[(&str, &str)] = &[
     ("research/sources/_front.html", "<html><body><main>\n<h1 id=\"the-registry\">The <em>registry</em></h1>\n<p>Every work, and <a href=\"#works-cited\">the cited</a>.</p>\n<hr>\n"),
     ("research/sources/010-works-cited/0010-src-a.html", "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Src A, https://e.org/a READ <!-- READ 2026-10-01 at https://e.org/a2 --></p>\n<p><em>What it is:</em> a book</p>\n<p><em>Why it applies, and its limits:</em> it does</p>\n<p><em>Used for:</em> paddies (<a href=\"contents.json#land\">Land</a>)</p>\n<!-- tags: period=modern,premodern; region=japan; kind=book -->\n"),
@@ -72,8 +72,8 @@ pub const TREE: &[(&str, &str)] = &[
     ("docs/guidance/research/source-tags.md", "# contract\n<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->\nold\n<!-- /source-tags -->\nend\n"),
 ];
 
-// The record under `research/` of a tree that builds its site cleanly: the crate's record less what its lists refuse (the blocked
-// entry, the banned section, the archive's uncovered rows), with [`TREE`] beside it.
+// The record under `research/` of a tree that builds its site cleanly: [`FILES`] less what the record's own lists refuse (the blocked
+// entry, the banned section), with [`TREE`] beside it and every cited URL archived.
 //
 // # Panics
 // A record the crate's archive reader refuses, which the fixture never is.

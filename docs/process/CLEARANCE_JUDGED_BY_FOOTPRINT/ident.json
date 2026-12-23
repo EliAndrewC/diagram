@@ -12,12 +12,30 @@
     {
       "kind": "tool",
       "what": "the building maps' audit measures a tub against a building's outline (rust/mode_a/src/audit/checks.rs, `tubs_in_buildings`)"
+    },
+    {
+      "kind": "tool",
+      "what": "lies_over in rust/phases/src/driver/check.rs asks whole areas of the finished map"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 5 of docs/process/map-work-checklist.md"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the lines of the building maps' audit that name a center, found by the search in a run's commands.txt"
+    },
+    {
+      "kind": "tool",
+      "what": "the hamlet stages' lines that speak of a centroid, to be opened one by one, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/phases/src/driver/check/tests.rs",
+      "why": "the rest plant one break for each check of the finished map, whatever it measures"
     }
   ]
 }

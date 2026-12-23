@@ -81,6 +81,10 @@ a command run by hand prints every item; a repeat unchanged is one line
 (`l7r_base::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 
+**What a guard costs is what its caller waits** (the GM, 2026-12-23, RN-243): a hook holds up every call it matches, so its time is all
+waited on; what it starts in the background runs beside the work. Where a guard's reason or audit entry states time - what it costs or
+what it saves - it says which of the two each figure is, or that it was not measured, and never adds them.
+
 **A GUARD THAT CAN PRODUCE THE COMPLIANT COMMAND SHOULD PRODUCE IT** (GM 2026-08-30: *"are there
 places where a makefile command is refusing to do something but a tool could do a rewrite or return
 additional context or whatever?"*). A `PreToolUse` hook may return `updatedInput` - the command

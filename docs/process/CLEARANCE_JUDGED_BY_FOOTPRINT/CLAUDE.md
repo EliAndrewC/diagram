@@ -8,5 +8,12 @@ Whether two things on a map overlap or stand too close is judged by their outlin
 - `center_where_right`: a center serves for three uses: to say which ward or side of a wall a thing belongs to, to ask whether one is
   within reach of another, and for a thing recorded as a bare point. A circle may sort out pairs before the exact test. The rule says
   in a comment which use it is.
+- `no_average_stands_in`: no average stands in for the thing a distance is measured to: it is the nearest house, not the middle of
+  the houses. A direction may be taken from the middle.
+- `both_shapes_asked`: the distance is asked from both shapes, since a long side can pass close to a corner while its own ends are
+  far off.
 
-No tool refuses a rule that measures from a center, so there is no escape.
+**Asked, not refused**, so there is no escape:
+
+- `measure_named`: question 5 of `docs/process/map-work-checklist.md` asks each new rule what it measures from, and for a test at the
+  distance where the measures disagree.

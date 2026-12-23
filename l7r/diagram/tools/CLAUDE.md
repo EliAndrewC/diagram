@@ -4,7 +4,7 @@ Things you RUN when a map comes out wrong or a number needs measuring, and the b
 record call. **Nothing in this directory is imported by a generator or by the engine** - that is the membership rule
 for the folder, and it is what makes these modules safe to change without thinking about map output. (No engine is
 Python any more: the Rust generation cache keys a map on its engine's binary and the files it reports reading,
-[`docs/guidance/engine/cache.md`](../../../docs/guidance/engine/cache.md).)
+[`rust/gate/crates/pool/cache.md`](../../../rust/gate/crates/pool/cache.md).)
 
 Run them through their `make` targets at the repository root (named in the table; `docs/generated/make-targets.html` lists each
 target's arguments). A tool with no target of its own is run by a test or by another target, never by a bare
@@ -35,16 +35,16 @@ interpreter (`rust/guard/command_rules/src/guards/make_only_hooks.rs` refuses on
 | How long does this loop take, and where does the time go? | `make audit`, `l7r-gate measure gatecost <target>` (`scripts/gates/l7r-gate.sh measure gatecost`) |
 
 Each module's own docstring carries the WHY it exists, usually with the incident that produced it. Read that before
-extending one. The operational guidance for `why_placed` and `open_seat` is [`docs/guidance/engine/diagnostics.md`](../../../docs/guidance/engine/diagnostics.md).
+extending one. Whether a new one prints the right thing is question 10 of
+[`docs/process/map-work-checklist.md`](../../../docs/process/map-work-checklist.md).
 
 ## The rule these share: a diagnostic OBSERVES, it never restates
 
-`why_placed` reads its refusal causes off the real `_in_blocked` / `_near_corridor` / `_hard_clear` as they return; it
-re-implements no rule, and that is not style. A predecessor that re-derived every rule as its own predicate drifted
+<!-- PROCESS: DIAGNOSTIC_OBSERVES_NEVER_RESTATES.real_answer_read -->
+A tool here reads the engine's own answer and re-implements no rule, and that is not style. A predecessor that re-derived every rule as its own predicate drifted
 **within a single session** - a relaxation made to satisfy one map persisted and put Nagahara's boundary stone in a
 field off the highway. A tool that re-derives a rule will eventually disagree with the placer and then tell you the
-wrong thing with total confidence. To ask where a feature may go, use `open_seat` and `why_placed`, which read the
-placer's own refusals rather than a second opinion about them.
+wrong thing with total confidence.
 
 The Mode A audit (`make pack-audit`, Rust) and `scatter_audit` are the exception that proves the rule: Mode A has no manifest and scatter is
 draw-time ink, so both parse the rendered SVG. They are the source of truth for their own questions rather than a

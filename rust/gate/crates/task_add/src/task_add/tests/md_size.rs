@@ -1,7 +1,6 @@
-// 484 T56: `check md-size` (armed by 484 T08) holds a feature's plan.md over the bar to its baseline row, and a filing appended a
-// 2,450-byte template stub to it - so every `make task-add` on a feature whose plan.md sat at its row was refused by quick's run of
-// the check (484 plan.md 33,893 bytes against its row on 2026-12-08). Past review-tier `builder` a builder writes no plan section
-// (461 T171, T173) and the stub is never filled, so the filing writes none there; at `builder` it still does.
+// `check md-size` holds a feature's plan.md that is over the bar to the size in its baseline row, so a filing that added a plan
+// stub to one would be refused by quick's run of the check. Past review-tier `builder` a builder writes no plan section and the
+// stub would never be filled, so the filing writes none there; at `builder` it does.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -18,7 +17,7 @@ fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_
     put(&root, "Makefile", HELD);
     put(&root, "held.sh", HELD_SH);
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    // no finished task's section, which a builder-tier filing would archive first (484 T59)
+    // a plan.md with no finished task's section
     let plan = "# Plan\n\n## Notes\n";
     put(&root, "specs/9001-x/plan.md", plan);
     put(&root, "row", &plan.len().to_string());
@@ -53,7 +52,7 @@ fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_
         std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
         plan
     );
-    // at review-tier `builder` the stub is written as before, and the held plan refuses it
+    // at review-tier `builder` the stub is written, and the held plan refuses it
     at_tier(&root, "builder");
     let refused = add("a finding at builder");
     assert_eq!(refused.code, 2, "{}", refused.stdout);

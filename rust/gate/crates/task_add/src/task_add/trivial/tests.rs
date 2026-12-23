@@ -1,6 +1,5 @@
-// A trivial finding is no task (468 T152): two of the 14 trivial filings since 2026-12-03 02:00Z replayed - 468 T96 (a clippy
-// `doc_markdown` red) and 472 T36 (an unused `#[must_use]` return) - each refused through `make task-add`, nothing written; a real
-// defect naming a lint past its head (468 T109) filed; the escape files one.
+// A trivial finding is no task: titles that open with a lint are refused through `make task-add`, nothing written; a real defect
+// that names a lint past its head is filed; and the escape files a trivial one. The titles are ones that were filed.
 
 use l7r_gate_core::ci::fixtures::put;
 

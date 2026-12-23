@@ -1,5 +1,5 @@
-// `l7r-gate task-tag` (461 T236): a tag written into an open box, blocking first; an already tagged box left alone; a ticked, missing
-// or unknown ask refused with nothing written.
+// Tests of `l7r-gate task-tag`: a tag written into an open box, blocking first; an already tagged box left alone; an ask for a
+// ticked, a missing or an unknown one refused with nothing written.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -14,8 +14,8 @@ fn ask(root: &std::path::Path, a: &[&str]) -> crate::Reply {
     cli_with(&words(a), root, &env_of(&[]))
 }
 
-// RED FIRST: the tag goes among the box's leading tags - `[blocking]` right after the id, `[bugfix]` after a leading `[blocking]` -
-// so the policy's own readers take it; the rest of the line and the file are kept.
+// The tag goes among the box's leading tags, `[blocking]` right after the id and `[bugfix]` after a leading `[blocking]`, so that
+// the policy's own readers take it; the rest of the line and the file are kept.
 #[test]
 fn a_tag_goes_in_after_the_id_blocking_first() {
     let text = "# Tasks\n\n- [ ] T05 [perf] a slow thing\n      research: rendering\n- [ ] T06 plain\n- [ ] T07 [blocking] urgent\n";
@@ -50,7 +50,7 @@ fn a_tag_goes_in_after_the_id_blocking_first() {
         with_tag("- [ ] T08\n", "T08", "[bugfix]").unwrap().unwrap(),
         "- [ ] T08 [bugfix]\n"
     );
-    // no file ending kept as it was
+    // a file with no newline at its end keeps none
     assert_eq!(
         with_tag("- [ ] T08 x", "T08", "[bugfix]").unwrap().unwrap(),
         "- [ ] T08 [bugfix] x"
@@ -127,8 +127,8 @@ fn the_command_tags_the_box_in_the_features_tasks() {
     assert_eq!(crate::task_tag::cli(&[], &root).code, 2);
 }
 
-// At `hand-in-base` `staged` the tag is filed onto staging so the queue reads it, the command reading the process's own
-// environment (r93: the staged line and the live `cli` were reached by no test).
+// At `hand-in-base` `staged` the reply says to file the tag onto staging, so that the queue reads it. The command's own entry is
+// called, which reads the process's environment.
 #[test]
 fn at_staged_the_tag_is_filed_onto_staging() {
     let dir = repo("tag-staged");
@@ -171,7 +171,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     );
 }
 
-// 477 T330: a box a roll-over moved into a `tasks/` part is tagged there, tasks.md left as it stood.
+// A box a roll-over moved into a `tasks/` part is tagged there, tasks.md left as it stood.
 #[test]
 fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
     let dir = repo("tag-parts");

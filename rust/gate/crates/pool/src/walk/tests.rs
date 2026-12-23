@@ -47,6 +47,7 @@ fn kinds(w: &Walk) -> Vec<(String, Kind)> {
 
 // Each folder is classified once by the precedence: a spec, then a program, then an svg in a declared tier, then (legacy only) a
 // manifest; anything else is reported with the fix, never guessed at.
+// Asserts POOL_SHAPE_ASKED_OF_WALK.new_kind_classified.
 #[test]
 fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
     let root = fixture("kinds");
@@ -99,6 +100,7 @@ fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
 }
 
 // A consumer asks the walk's listing, by name and suffix, and finds a folder by its name, the live pool first.
+// Asserts POOL_SHAPE_ASKED_OF_WALK.walk_asked.
 #[test]
 fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     let root = fixture("find");
@@ -217,6 +219,7 @@ fn the_walk_counts_the_derivations_terms_and_no_more() {
 // Every map folder of both trees of the real pool is walked and classified - every live folder a hamlet, a generated compound or a hand
 // sheet, every legacy folder a frozen exhibit - and nothing is reported. The floor on the count keeps an all but empty checkout from
 // passing.
+// Asserts POOL_SHAPE_ASKED_OF_WALK.new_kind_classified.
 #[test]
 fn the_real_pool_is_walked_whole_and_nothing_in_it_is_unclassified() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

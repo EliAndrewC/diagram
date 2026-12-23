@@ -1,4 +1,4 @@
-// Clippy's function-length bar asked with no compile (477 T677, `fn_length.rs`): its count, the functions it finds and allows, and
+// Clippy's function-length bar asked with no compile (`fn_length.rs`): its count, the functions it finds and allows, and
 // the verb over a scratch repository's delta.
 
 use std::path::Path;

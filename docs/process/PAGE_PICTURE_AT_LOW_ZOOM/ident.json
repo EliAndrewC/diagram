@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "With the whole map in view a map's page shows one picture, and only what is lit is drawn as vector over it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a page the GM finds slow, or a lit kind not seen as lit"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/mode_a/src/raster.rs makes the picture on the render's own condition; rust/mode_a/src/page/merge.rs splits a scatter by its cells"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the three settings the rules name (the scale, the cell and the marks a cell needs), found in the code by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/mode_a/src/page/merge/tests.rs",
+      "why": "the merge's extents, no cell read"
+    },
+    {
+      "tests": "rust/mode_a/src/raster/tests.rs",
+      "why": "the renderer's own refusals and the id map's colors, no scale read"
+    }
+  ]
+}

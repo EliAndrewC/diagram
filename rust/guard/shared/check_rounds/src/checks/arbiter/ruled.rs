@@ -1,6 +1,4 @@
-// 494 T75: the tasks a ruling is about, which its open tooling fix holds whoever works the fix.
-
-// GUARD_EDIT_OK: feature 494 T75 - a new operation: a ruling's own tasks, read by the tick's hold and the queue's wait alike
+// The tasks a ruling is about, which its open tooling fix holds whoever works the fix.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,10 +12,10 @@ use l7r_records::features::{moved::moved_to, tasks::id_key};
 // A task an ask's question names, with its feature's number where it gives one: `490 T92`, `T92`.
 static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})[ :-])?(T\d+[a-z]?)\b"));
 
-// The tasks of feature `home` (its number) that the ruling `trigger`, its fix open in `rows`, is about, each as [`id_key`] reads it:
-// every task its trigger names (`ask:t92-...`, `round:...#T24@3`), else the first its question names. None where neither names a
-// task of `home`: a ruling on a lane batch or a tool is about no task. A trigger copied here with a moved task (489 T05) names that
-// task by its old id, read through the map under `root`.
+// The tasks of feature `home` (its number) that the ruling `trigger`, its fix open in `rows`, is about, each as [`id_key`] reads it: every
+// task its trigger names (`ask:t92-...`, `round:...#T24@3`), else the first its question names. None where neither names a task of `home`:
+// a ruling on a lane batch or a tool is about no task. A trigger that was copied here with a moved task names that task by its old id,
+// which is read through the map of moved tasks under `root`.
 #[must_use]
 pub fn ruled_tasks(root: &Path, home: &str, rows: &str, trigger: &str) -> Vec<String> {
     let row = rows

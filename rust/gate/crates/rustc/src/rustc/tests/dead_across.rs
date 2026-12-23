@@ -1,6 +1,5 @@
-// A PUB FN CALLED ONLY FROM ANOTHER FAMILY IS NOT DEAD (494 T55, `dead.rs`'s `counted_dirs`): `rust/guard/shared`'s
-// `lane_log::ref_name`, called in the gate's crates alone, was read dead while the uses were counted over its own family; batch
-// lane-603's gate was red on it.
+// A PUB FN CALLED ONLY FROM ANOTHER FAMILY IS NOT DEAD (`dead.rs`'s `counted_dirs`): a function of `rust/guard/shared` that the
+// gate's crates alone call would be read dead were its uses counted over its own family.
 
 use std::collections::BTreeMap;
 

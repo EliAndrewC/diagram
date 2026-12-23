@@ -1,5 +1,5 @@
-// A WAIT CLAUSE IS ONE THE TOOLS READ (494 T60): a title whose `(waits: ...)` clause `l7r_records::features::waits` cannot read is
-// refused with the forms, nothing written. It was filed, read as no wait by the queue and the policy, and nobody was told.
+// A WAIT CLAUSE IS ONE THE TOOLS READ. A title whose `(waits: ...)` clause `l7r_records::features::waits` cannot read is refused
+// with the forms, nothing written: filed, it would be read as no wait by the queue and the policy, and nobody would be told.
 
 use l7r_records::features::waits::{unread, FORMS};
 

@@ -2,7 +2,7 @@
 // through the hand-in's own chain of git commands; the other grows stand on a repository described
 // in memory (`told`), which starts no `git`.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 

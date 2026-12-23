@@ -266,6 +266,10 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
         name: "UserPromptSubmit".to_owned(),
         input: json!({"session_id": "sid"}),
     };
+    // the dead builds' sweep, started a moment ago, starts no second process that writes the marker
+    std::fs::create_dir_all(&c.state).unwrap();
+    let swept = File::create(c.state.join("dead-stamp")).unwrap();
+    swept.set_modified(now()).unwrap();
     assert!(judge(&e, &c, now()).is_empty());
     // polled every 2 ms, the 5 s ceiling kept: the detached sweeper is a shell's start away
     assert!((0..2500).any(|_| {

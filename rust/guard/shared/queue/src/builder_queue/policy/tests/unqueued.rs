@@ -1,8 +1,7 @@
-// 470 T16: an open feature with neither a builders' queue nor a started task. On 2026-12-01 features 467-474 (115 open tasks, their
-// specs FAITHFUL) had neither, so the class walk (which read started and queued features) and the form's unlisted walk (which read
-// the features the record names) passed them all over: `make builder-next` said "0 of 6 builders in flight" with every tree free.
-// Such a feature - its spec's last verdict FAITHFUL, its Status not closed, Deferred or Draft - is ranked as any other: its class
-// work in its class, and its other open boxes at its form, briefed by `make builder-brief` as an unlisted task is.
+// An open feature with neither a builders' queue nor a started task - its spec's last verdict FAITHFUL, its Status not closed,
+// Deferred or Draft - is ranked as any other: its class work in its class, and its other open boxes at its form, briefed by `make
+// builder-brief` as an unlisted task is. Read only from started and queued features, its tasks would be offered to nobody with
+// every tree free.
 
 use super::*;
 
@@ -96,10 +95,8 @@ fn of_key(r: &Ranking, key: &str) -> Vec<String> {
         .collect()
 }
 
-// 470 T68: a builders' queue with no READY line held its feature's every other open box back unnamed. On 2026-12-02 features 467,
-// 469, 470, 472 and 473 (50 open tasks; 473's queue only its header) each had a `queue.txt`, so the walk above passed them over at
-// form `share`, and `make builder-next` named no pick and no reason with a slot free while `make builder-brief T=T25 F=467` briefed at
-// once. A builders' queue now quiets only the tasks its lines name; a queue of another form (a page session's) still walks nothing.
+// A builders' queue quiets only the tasks its lines name: with no READY line it holds none of its feature's other open boxes back.
+// A queue of another form (a page session's) still walks nothing.
 #[test]
 fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes() {
     let (_dir, clone) = world("queued-empty", "");
@@ -132,8 +129,8 @@ fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes
     assert!(of_key(&r, "9114").is_empty(), "{:?}", of_key(&r, "9114"));
 }
 
-// 470 T68: an open task the walk drops is said with why - its feature not put forward (a class task's feature not open and
-// FAITHFUL), a ruling, a parked stage or a wait - and [`passed::summary`] lists them by reason, counting past its first few.
+// An open task the walk drops is said with why - its feature not put forward (a class task's feature not open and FAITHFUL), a
+// ruling, a parked stage or a wait - and [`passed::summary`] lists them by reason, counting past its first few.
 #[test]
 fn an_open_task_the_walk_drops_is_said_with_why() {
     let (_dir, clone) = world("passed", "");
@@ -173,7 +170,7 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
         of("9121 T3").as_deref(),
         Some("its feature is not put forward (its spec's Status is Draft, not open), only its class work offered")
     );
-    // 477 T63: the one condition that holds is named - 479 T14 and T17 on 2026-12-07 read as FAITHFUL and queued, their Status Draft
+    // the one condition that holds is named, not the whole list of them
     for (name, what) in [
         (
             "9122-changes",
@@ -209,9 +206,9 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
     );
 }
 
-// 477 T66 (f332 on 5aa89e962a): "set down since its last start" was the fallback reason, given too where nothing was set down - a
-// started feature holding a page session's `queue.txt` (`unqueued::features` walks it out) whose bugfix brings it into the walk. A
-// feature's set-down is said only where `set-downs.jsonl` holds one since its last start, and a page session's queue as its own.
+// A feature's set-down is said only where `set-downs.jsonl` holds one since its last start, never as a fallback reason, and a page
+// session's queue is said as its own: here a started feature holding a page session's `queue.txt` (`unqueued::features` walks it
+// out), whose bugfix brings it into the walk.
 #[test]
 fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
     let (_dir, clone) = world("setdown", "");
@@ -247,9 +244,8 @@ fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
     );
 }
 
-// 477 T63 (lane-260 r311), as 477 T66 reads it: a ready feature (open, FAITHFUL) the walk reached by its class work alone, not put
-// forward, with no set-down logged, no page session's queue and the open features read, is said by the reason that names no cause -
-// no longer "set down since its last start", which T66 says only where `set-downs.jsonl` holds one.
+// A ready feature (open, FAITHFUL) the walk reached by its class work alone, not put forward, with no set-down logged, no page
+// session's queue and the open features read, is said by the reason that names no cause.
 #[test]
 fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
     let (_dir, clone) = world("set-down-said", "");

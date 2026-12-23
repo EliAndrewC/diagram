@@ -2,26 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.no_later_pass -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.room_for_all -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_before_next -->"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_asked -->"
     }
   ],
   "named_by": [
-    "docs/guidance/engine/placement/part-1.md",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/refs.json",
-    "docs/process/approach-checklist.md"
+    "docs/process/PLACEMENT_STAGE_ORDER/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/why.md",
+    "docs/process/approach-checklist.md",
+    "rust/parked/CLAUDE.md"
   ],
   "names": [
     {
@@ -50,18 +40,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEAD_PLACED_WHOLE.no_later_pass"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEAD_PLACED_WHOLE.room_for_all"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEAD_PLACED_WHOLE.whole_before_next"
-    },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "HOMESTEAD_PLACED_WHOLE.whole_asked"

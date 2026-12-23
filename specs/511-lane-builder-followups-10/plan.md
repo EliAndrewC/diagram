@@ -5,9 +5,9 @@
 - `plan/04-t13-to-t14.md`
 - `plan/05-t15-to-t17.md`
 - `plan/06-t10-to-t19.md`
-- `plan/07-t21-to-t23.md`
 - `plan/21-t22.md`
 - `plan/22-t23.md`
+- `plan/33-t23-checklist.md`
 - `plan/08-t20-to-t33.md`
 - `plan/09-t30-to-t35.md`
 - `plan/10-t26-to-t11.md`

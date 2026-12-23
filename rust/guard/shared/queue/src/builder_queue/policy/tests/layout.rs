@@ -1,7 +1,7 @@
-// 463 T77: in the develop branch layout the coordinator's tree (`/diagram/.worktrees/coordinator`) is a worktree whose `.git` is a
-// FILE, so a ranking that read its pool at `<tree>/.git` read nothing: every held tree free, a task in flight offered again. The one
-// reader takes the registry, the lane's log and the queues' facts from the layout resolver's common directory (`/diagram/.git`).
-// 463 T006's case asks only for the ranking's first pick, which an empty pool also gives; this case holds the pick in flight.
+// In the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE, so a ranking that read its pool at
+// `<tree>/.git` would read nothing: every held tree free, a task in flight offered again. The ranking takes the registry, the
+// lane's log and the queues' facts from the layout resolver's common directory. This case holds the first task in flight: with none
+// in flight, a ranking that read an empty pool would still name the right pick, and the fault would not show.
 
 use super::*;
 

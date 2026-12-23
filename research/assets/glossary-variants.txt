@@ -56,6 +56,7 @@ adopted sons-in-law	adopted husband
 adze	adze
 adzes	adze
 afcd	AFCD
+ag	Ag
 agariya	agariya
 agarwood	aloeswood
 ai-no-shuku	ai-no-shuku
@@ -122,6 +123,9 @@ annual cottons	annual cotton
 anpei	anpei
 ansei	Ansei
 anthropogenic	anthropogenic
+apostolic camera	apostolic camera
+applied crest	applied crest
+applied crests	applied crest
 apron	apron
 aprons	apron
 aqueduct	aqueduct
@@ -363,6 +367,7 @@ bettō	bettō
 bettō-ji	bettō
 betula	Betula
 betweenness centrality	betweenness centrality
+beyond the passes	beyond the passes
 bezaisen	bezaisen
 biao	biao
 biao cloth	biao
@@ -370,6 +375,7 @@ bidens	Bidens tripartita
 bidens tripartita	Bidens tripartita
 bier	bier
 biers	bier
+big cash	big cash
 big door	ōdo
 bijapur	Bijapur
 bilberries	bilberry
@@ -450,6 +456,8 @@ bondservants'	bondservant
 bonito	bonito
 bonitos	bonito
 bonji	bonji
+bonnet	bonnet
+bonnets	bonnet
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -471,6 +479,8 @@ boxer rebellion	Boxer upheaval
 boxer upheaval	Boxer upheaval
 boxer uprising	Boxer upheaval
 bozu	bozu
+brabant groat	Brabant groat
+brabant groats	Brabant groat
 braced frame	braced frame
 braced frames	braced frame
 braced-frame	braced frame
@@ -593,6 +603,8 @@ cancellation edict	cancellation edict
 cancellation edicts	cancellation edict
 candareen	candareen
 candareens	candareen
+candeal	candeal bread
+candeal bread	candeal bread
 candy height	candy height
 cangue	cangue
 canopy tree	canopy-tree
@@ -617,6 +629,8 @@ caravanserais	caravanserai
 carex	Carex
 carex lyngbyei	Carex
 carex rostrata	Carex rostrata
+carlini	carlino
+carlino	carlino
 carr	carr
 carriage-way	carriage-way
 carriage-ways	carriage-way
@@ -700,6 +714,7 @@ charwoman	charwoman
 charwomen	charwoman
 chaser boat	chaser boat
 chaser boats	chaser boat
+chau silk	chau silk
 chaya	chaya
 chazuke	chazuke
 che-kiang	Zhejiang
@@ -723,6 +738,8 @@ chi	chi
 chiang-nan	Chiang-nan
 chicken-feather inn	chicken-feather inn
 chicken-feather inns	chicken-feather inn
+chief house elder	chief house elder
+chief house elders	chief house elder
 chien	chien
 chigaidana	staggered shelves
 chigaya	chigaya
@@ -867,7 +884,9 @@ cohong	Cohong
 coir	coir
 coke	coke
 cold still	cold still
+collar turned	collar turned
 collateral kin	collateral kin
+collateralized	collateralized
 collected statutes	Collected Statutes
 collective farm	collective farm
 collective farms	collective farm
@@ -899,6 +918,8 @@ commutable death sentences	commutable death sentence
 commutation	commutation
 commute	commutation
 commuted	commutation
+commuted salaries	commuted salary
+commuted salary	commuted salary
 compactification	compactification
 compound shrine	compound shrine
 compound shrines	compound shrine
@@ -943,6 +964,7 @@ copper monme	copper monme
 copper monme of account	copper monme
 copper rate	copper rate
 copper rates	copper rate
+copperas	copperas
 coppers	coppers
 coppice	coppice
 coppiced	coppice
@@ -967,6 +989,8 @@ cosmopolitan	cosmopolitan lineage
 cosmopolitan lineage	cosmopolitan lineage
 cosmopolitan lineages	cosmopolitan lineage
 cost of living index	consumer price index
+cotter	cotter
+cotters	cotter
 cotton armor	cotton armor
 cotton beater	cotton beater
 cotton beaters	cotton beater
@@ -1029,6 +1053,8 @@ crude drug	crude drug
 crude drugs	crude drug
 cryptomeria	sugi
 cryptomeria japonica	sugi
+cuarto	cuarto
+cuartos	cuarto
 cudrania	cudrania
 cudrania tricuspidata	cudrania
 cuirass	cuirass
@@ -1046,6 +1072,7 @@ curb	curb
 curbs	curb
 curfew ward	lifang
 curfew wards	lifang
+curia	Curia
 curtain	curtain
 curtain wall	curtain
 curtains	curtain
@@ -1307,6 +1334,8 @@ draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
 dream of the red chamber	Hongloumeng
+dress coat	dress coat
+dress coats	dress coat
 dressed stone	dressed stone
 dried fillet	fish fillet
 dried fillets	fish fillet
@@ -1552,6 +1581,8 @@ fan-foot	fan foot
 fan-palm	fan palm
 fan-palm-dike	fan palm
 fan-shu	fan-shu
+fanega	fanega
+fanegas	fanega
 fang	fang
 fanzi	fanzi
 fao	FAO
@@ -1723,6 +1754,8 @@ floodways	floodway
 flophouse	kichin-yado
 flophouses	kichin-yado
 flora	flora
+florin	florin
+florins	florin
 floss	floss
 flow-through irrigation	flow-through irrigation
 flower money	flower money
@@ -1791,6 +1824,8 @@ foxnut	foxnut
 foxnuts	foxnut
 foxtail millet	foxtail millet
 foxtail millets	foxtail millet
+franc	franc
+francs	franc
 frass	frass
 free stall	free stall
 free stalls	free stall
@@ -1903,13 +1938,17 @@ gabled roof	gabled roof
 gaijin	gaijin
 gaison	gaison
 gakuzuka	gakuzuka
+gall and logwood	gall and logwood
 galleried mining	siege mining
 game master	GM
 gan	kanme
 gang salt	gang salt
+ganger	ganger
+gangers	ganger
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
+gansu	Gansu
 garan	garan
 garans	garan
 garret	garret
@@ -1961,6 +2000,7 @@ genkan	genkan
 genkan-no-ma	genkan-no-ma
 genna	Genna
 genna era	Genna
+genovino	genovino
 genpuku	gempukku
 genroku	Genroku
 gentry	gentry
@@ -2104,6 +2144,8 @@ groin	groyne
 groins	groyne
 gross-up	gross-up
 gross-ups	gross-up
+grosz	grosz
+grosze	grosz
 ground mulberry	root-cut
 ground tenancies	ground tenant
 ground tenancy	ground tenant
@@ -2111,6 +2153,7 @@ ground tenant	ground tenant
 ground tenants	ground tenant
 groundling	groundling
 groundlings	groundling
+grounds-collateralized	collateralized
 group head	kumigashira
 group heads	kumigashira
 group quarter	kumi-yashiki
@@ -2322,6 +2365,7 @@ heisei	Heisei
 heisei era	Heisei
 heishi	heishi
 hem	hem
+henan	Henan
 heping	heping
 hepings	heping
 hereditary house	hereditary temple
@@ -2986,6 +3030,7 @@ kamidaidokoro	kamidaidokoro
 kamidana	kamidana
 kamigata	Kamigata
 kaminarimon	Kaminarimon
+kamishimo	kamishimo
 kamiza	kamiza
 kan	kan
 kan stone	kan stone
@@ -3056,6 +3101,7 @@ kasumi dikes	open-ended dike
 kasō-dera	kaso-dera
 kata	kata
 kata-hōdōe-chi	jōgōe-chi
+katabira	katabira
 katairo	eiro
 katakana	katakana
 katana	katana
@@ -3158,6 +3204,8 @@ kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
+kirk	kirk
+kirks	kirk
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
@@ -3229,6 +3277,7 @@ kokumori	kokumori
 kokuso	kokuso
 kokuzo	kokuso
 koma	koma
+koma district	Koma district
 komae	komae
 komai	lath
 komainu	lion-dog
@@ -3246,6 +3295,7 @@ kong-fu	Congou
 konnyaku	konnyaku
 konnyaku brick	konnyaku brick
 konnyaku bricks	konnyaku brick
+konoike	Konoike
 konya	kon-ya
 konyamachi	Kon'yamachi
 koraimon	koraimon
@@ -3278,6 +3328,8 @@ koyasan	Kōyasan
 kozashi	kozashi
 kozuke	Kozuke
 kozuke province	Kozuke
+kreuzer	kreuzer
+kreuzers	kreuzer
 kuai	kuai
 kublai	Qubilai
 kuchi-agariya	agariya
@@ -3383,6 +3435,7 @@ land class	land class
 land classes	land class
 land consolidation	kochi seiri
 land fall	land fall
+land of koshi	land of Koshi
 land readjustment	kochi seiri
 land steward	steward
 land stewards	steward
@@ -3506,6 +3559,8 @@ lion clan	Lion Clan
 lion-dog	lion-dog
 lion-dogs	lion-dog
 liquea	Liquea
+lira	lira
+lire	lira
 lisbon sugar	Lisbon sugar
 litchi	litchi
 litchis	litchi
@@ -3522,7 +3577,13 @@ live sales	live sale
 live-sale	live sale
 liveries	livery
 livery	livery
+livery coat	livery coat
+livery coats	livery coat
 living sale	live sale
+livre	livre
+livre tournois	livre
+livres	livre
+livres tournois	livre
 loaf sugar	loaf sugar
 loaf-sugar	loaf sugar
 loan armor	munitions armor
@@ -3670,6 +3731,10 @@ manzairaku	manzai
 mao	Mao commentary
 mao commentary	Mao commentary
 maoqu	maoqu
+maravedi	maravedi
+maravedis	maravedi
+maravedí	maravedi
+maravedís	maravedi
 marco polo	Marco Polo
 maritime ban	sea ban
 market god	ichigami
@@ -3764,6 +3829,7 @@ miao and zhuang	Miao and Zhuang
 miaohui	miaohui
 michaelmas	Michaelmas
 michikiri	michikiri
+michinoku	Michinoku
 michinoshima	Michinoshima
 micro-high	micro-high
 micro-high ground	micro-high ground
@@ -3869,6 +3935,8 @@ mj	MJ
 mlit	MLIT
 mo	mo
 mochinoki	mochinoki
+modal value	modal value
+modal values	modal value
 modern consolidation	kochi seiri
 modern times	modern times
 modii	modius
@@ -3885,6 +3953,8 @@ momme	monme
 momoyama	Momoyama
 momoyama period	Momoyama
 mon	mon
+money changer	money changer
+money changers	money changer
 money shop	money shop
 money shops	money shop
 mongol yam	yam
@@ -4088,6 +4158,7 @@ neo-confucianism	Cheng-Zhu Neo-Confucianism
 neribei	neribei
 net share	net share
 net shares	net share
+new castile	New Castile
 new field	shinden
 new fields	shinden
 new-field	shinden
@@ -4219,6 +4290,8 @@ oei	Oei
 offering hall	offering hall
 office for national statistics	Office for National Statistics
 office of the commandant	Commandant
+officer of the guards	officers of the guards
+officers of the guards	officers of the guards
 official cash	official cash
 official convoy	official convoy
 official convoys	official convoy
@@ -4443,6 +4516,8 @@ perry	Perry
 persimmon tannin	persimmon tannin
 person-year	person-year
 person-years	person-year
+peseta	peseta
+pesetas	peseta
 petties	petties
 petuntse	petuntse
 phalansteries	phalanstery
@@ -4454,6 +4529,7 @@ phragmites australis	Phragmites
 phytoplankton	phytoplankton
 pi	pi
 pianyuan	Pianyuan
+piccioli	piccioli
 picket line	picket line
 picket lines	picket line
 picul	picul
@@ -4504,6 +4580,7 @@ pocket ponds	pocket pond
 polder	polder
 poldered	polder
 polders	polder
+polish zloty	zloty
 poll silver	poll tax
 poll tax	poll tax
 pollard	pollard
@@ -4739,6 +4816,8 @@ regime theory	regime equation
 registered hongs	letter hong
 registered tangible cultural property	Tangible Cultural Property
 regression	regression
+regular mechanic	regular mechanic
+regular mechanics	regular mechanic
 regulator	regulator
 regulators	regulator
 rehe	Jehol
@@ -5056,6 +5135,7 @@ satoyama	satoyama
 satsuma	Satsuma
 satsuma fillets	fish fillet
 saury	saury
+sawara cypress	sawara cypress
 sawyer	sawyer
 sawyer's	sawyer
 sawyers	sawyer
@@ -5070,6 +5150,8 @@ scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
 scattered-farmstead	sankyoson
+scavager	scavager
+scavagers	scavager
 scheffel	scheffel
 scheffels	scheffel
 schilling	schilling
@@ -5444,6 +5526,8 @@ sill	sill
 silla	Silla
 sillok	sillok
 sills	sill
+silver agent	silver agent
+silver agents	silver agent
 silver carp	silver carp
 silver note	silver note
 silver notes	silver note
@@ -5483,6 +5567,12 @@ slave tribute	slave tribute
 slaves' tribute	slave tribute
 sleeper	sleeper
 sleepers	sleeper
+slop shop	slop-shop
+slop shops	slop-shop
+slop thing	slop-shop
+slop things	slop-shop
+slop-shop	slop-shop
+slop-shops	slop-shop
 slope face	slope face
 slope faces	slope face
 slope-face	slope face
@@ -5511,6 +5601,8 @@ sogamae	sogamae
 soja	soja
 sokohi	sokohi
 solar time	solar time
+soldi	soldo
+soldo	soldo
 solidity	solidity
 sols	sols
 somokuka shasei zukan	Somokuka shasei zukan
@@ -5533,8 +5625,12 @@ soto zen	Sōtō
 soto-machi	outer town
 sotobori	sotobori
 sotomachi	outer town
+sou	sou
+sou tournois	sou
 soul tablet	soul tablet
 soul tablets	soul tablet
+sous	sou
+sous tournois	sou
 south range	south range
 south ranges	south range
 south seas agency	South Seas Agency
@@ -5598,6 +5694,8 @@ stage ship	passage boat
 stage ships	passage boat
 stage-ship	passage boat
 staggered shelves	staggered shelves
+staia	staio
+staio	staio
 stair string	stair string
 stair strings	stair string
 staking frame	staking frame
@@ -5611,6 +5709,7 @@ standard deviations	standard deviation
 standard error	standard error
 standard errors	standard error
 standard settlement price	settlement price
+staria	staio
 state altar	state altar
 state altars	state altar
 state cult	state cult
@@ -5783,6 +5882,7 @@ susuki	susuki
 sutra house	sutra house
 sutra houses	sutra house
 suwa	Suwa
+suwa cloth	Suwa cloth
 suwo	Suo
 suzaku avenue	Suzaku-oji
 suzaku boulevard	Suzaku-oji
@@ -6340,6 +6440,8 @@ udegi	udegi gate
 udegi gate	udegi gate
 udegimon	udegi gate
 udon	udon
+uighur	Uighur
+uighurs	Uighur
 uji	Uji
 uji's	Uji
 ujibito	ujibito
@@ -6419,6 +6521,8 @@ ushu	Ushu
 ussuriland	Ussuriland
 usufruct	usufruct
 uwadori	uwadori
+uyghur	Uighur
+uyghurs	Uighur
 uzen	Uzen
 uzen province	Uzen
 uzumimon	umon
@@ -6434,6 +6538,8 @@ variety hall	variety hall
 variety halls	variety hall
 vat hall	vat hall
 vat halls	vat hall
+vellon	vellon
+vellón	vellon
 verge	verge
 verges	verge
 vermilion line	shubiki
@@ -6484,6 +6590,8 @@ wakato	wakato
 waki-honjin	waki-honjin
 wakizashi	wakizashi
 waku	waku
+wall plate	wall plate
+wall plates	wall plate
 walled ward	lifang
 walled wards	lifang
 wallow	wallow
@@ -6577,6 +6685,8 @@ way titles	way title
 wayside hall	tsujido
 wayside halls	tsujido
 wazi	wazi
+weather band	weather band
+weather bands	weather band
 weathering	weathering
 weblio	weblio
 weft	weft
@@ -6684,6 +6794,7 @@ xining	Xining
 xinjiang	Xinjiang
 xinyou	xinyou
 xiongnu	Xiongnu
+xrf	XRF
 xu	xu
 xu guangqi	Xu Guangqi
 xu tan	Xu Tan
@@ -6721,12 +6832,16 @@ yamato	Yamato
 yamato honzo	Yamato honzo
 yamen	yamen
 yamen god	yamen-god
+yamen runner	yayi
+yamen runners	yayi
 yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
 yamun	yamen
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
+yanagiwara	Yanagiwara
+yanagiwara bank	Yanagiwara
 yangtze delta	Lower Yangzi
 yangtze-delta	Lower Yangzi
 yangzi delta	Lower Yangzi
@@ -6819,6 +6934,7 @@ yose-deshi	yose-deshi
 yosemune	yosemune-zukuri
 yosemune-zukuri	yosemune-zukuri
 yoshi	Phragmites
+yoshida shoin	Yoshida Shoin
 yoshihara	yoshihara
 yoshimune	Yoshimune
 yoshiwara	Yoshiwara
@@ -6919,6 +7035,9 @@ zhu yuanzhang	Taizu
 zhuque dajie	Suzaku-oji
 zicheng	zicheng
 zizania	makomo
+zloty	zloty
+zlotys	zloty
+zlp	zloty
 zodiac date	zodiac date
 zodiac dates	zodiac date
 zodiac year	zodiac date

@@ -1,4 +1,4 @@
-// The caller's files (feature 451 T86): a red crate whose key reads none of the files of the task running `make closing-checks` is
+// The caller's files: a red crate whose key reads none of the files of the task running `make closing-checks` is
 // reported apart and not counted; a red crate the caller's files reach - its own, one that builds on it - still fails the check.
 
 use std::process::Command;

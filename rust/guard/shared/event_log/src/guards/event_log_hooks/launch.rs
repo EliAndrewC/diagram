@@ -1,9 +1,6 @@
-// GUARD_EDIT_OK: 501 T08 - the launch line's search bounded to the logs written lately and their tails first, the line found unchanged
-// A BACKGROUND RUN'S LAUNCH, FOUND FAST (501 T08): the search [`launch_line`] makes for the line a completion notice's `BgEnd` is
-// filed beside reads only the logs written within [`FRESH_SECS`], and the last [`TAIL_BYTES`] of each before any whole log. WHY:
-// it read every log under `l7r-events` whole, most recent first, to the one holding the id - 81 logs, 756 MB, the largest 117 MB
-// (2026-12-21) - and every slow event-log-hooks row of a prompt from 2026-12-20T05:00Z to 12-21 15:13Z checked so far (1.06 to
-// 5.07 s) was a prompt carrying a `BgEnd` (the rows' seconds against the logs' `BgEnd` lines, 2026-12-21).
+// The search for a background run's launch, beside whose line the run's `BgEnd` is filed. The logs together run to hundreds of
+// megabytes, and reading each whole to the one that holds the id took 1 to 5 seconds of a prompt's hook. So only the logs written
+// within [`FRESH_SECS`] are read, and the last [`TAIL_BYTES`] of each before any whole log.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -11,20 +8,19 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value};
 
-// A log not written for this long holds no launch the notice can end: a shell's background run is stopped at two hours (the
-// harness's 7,200,000 ms ceiling), so a day leaves a long agent's launch room too.
+// A log not written for this long holds no launch that a notice can still end: the harness stops a shell's background run at two
+// hours, and a day leaves room for a long agent's launch too.
 // PROCESS: GUESS - a knob: well past the harness's ceiling, short enough to pass over the closed features' logs.
 pub(super) const FRESH_SECS: u64 = 24 * 3600;
 
-// The tail of each log read first: a launch is recent, and some 0.5 MB an hour reaches the busiest log (477's, 117 MB from
-// 2026-12-09 to 12-21).
+// How much of each log's end is read first: a launch is recent, and the busiest log grows by some 0.5 MB an hour.
 // PROCESS: GUESS - a knob: hours of the busiest log's lines, a small read beside its whole.
 pub(super) const TAIL_BYTES: u64 = 8 << 20;
 
-// The launching call's line for tool-use id `id` and its log, at `now`: the `PreToolUse` (its start), else the `PostToolUse`, in
-// the first of the logs under `dir` written within [`FRESH_SECS`] that holds one, the most recently written first (the launch is
-// recent). Each log's tail is searched first; only where no tail holds the start is any log read whole. Each read is scanned for
-// the id's text before any line of it is parsed.
+// The line of the launching call for tool-use id `id`, and its log, at `now`: its `PreToolUse`, else its `PostToolUse`, in the
+// first log under `dir` that holds one. Only the logs written within [`FRESH_SECS`] are read, the most recently written first. Each
+// log's end is searched first, for the `PreToolUse` alone; only where none holds it is any log read whole. The id's text is looked
+// for before any line is parsed.
 pub(super) fn launch_line(
     dir: &Path,
     id: &str,

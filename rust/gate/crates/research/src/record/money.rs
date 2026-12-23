@@ -1,15 +1,14 @@
-// What a historical amount of money was worth, shown on hover (`record/money.py`, feature 413, diagram#14; ported by feature 449 T148,
-// `ask:449-phase4-slices`). An amount the author marks - `<span class="money" data-amount="20" data-coin="mon">20 mon</span>`, its era
-// named by `data-era` on the span or on the nearest element around it carrying one - is converted at build time into the text its hover
-// box shows: goods dollars as a range from the central reading to the high one (feature 421), wage dollars and Rokugani coin, each the
-// per-unit figure of gm-assistant's table times the amount.
+// What a historical amount of money was worth, shown on hover. An amount the author marks - `<span class="money" data-amount="20"
+// data-coin="mon">20 mon</span>`, its era named by `data-era` on the span or on the nearest element around it carrying one - is converted
+// at build time into the text its hover box shows: goods dollars as a range from the central reading to the high one, wage dollars and
+// Rokugani coin, each the per-unit figure of gm-assistant's table times the amount.
 //
-// THE TABLE IS GM-ASSISTANT'S (`research/assets/money-conversions.json`, refreshed by `make money-conversions`); nothing here computes a
-// price. THE ERA IS THE AUTHOR'S CHOICE, NEVER THE BUILD'S (the asker, #14: *"no automatic fallback in the build"*).
+// The table is gm-assistant's (`research/assets/money-conversions.json`, refreshed by `make money-conversions`); nothing here computes a
+// price. The era is the author's choice, never the build's: a mark that names none is refused, and none is assumed for it.
 //
-// The figures are written as the Python wrote them: `round()` half to even on the float's exact value (to an integer, or to tens and
-// hundreds for a sum past $10,000), `:,` thousands separators, `:.2f` and `:.1f` correctly rounded, and a digit read as Python's `float()`
-// and `int()` read any decimal digit of Unicode.
+// The figures are rounded and written as Python does it: `round()` half to even on the float's exact value (to an integer, or to three
+// significant figures for a sum of $10,000 or more), `:,` thousands separators, `:.2f` and `:.1f` correctly rounded, and a digit read as
+// Python's `float()` and `int()` read any decimal digit of Unicode.
 //
 // Research: money conversion on the record's site - NONE: presentation of gm-assistant's conversion table
 
@@ -70,7 +69,7 @@ fn read_json(path: &Path) -> Result<Map<String, Value>> {
 // The table and the awaiting list beside the record; a missing file reads as empty.
 //
 // # Errors
-// A file that is not JSON, or a table whose `eras` is not an object (the Python's `.get` on it failing).
+// A file that is not JSON or cannot be read, or a table whose `eras` is not an object.
 pub fn load(record_dir: &Path) -> Result<Table> {
     let assets = record_dir.join("assets");
     let eras = match read_json(&assets.join(CONVERSIONS))?.remove("eras") {
@@ -127,7 +126,7 @@ pub fn years(text: &str) -> Option<(i64, i64)> {
     Some((first, last))
 }
 
-// `1745-1754` as `1745-54`, as the asker wrote it; anything else as written.
+// `1745-1754` as `1745-54`, both years of one century; anything else as written.
 #[must_use]
 pub fn short_years(text: &str) -> String {
     match years(text) {
@@ -301,7 +300,7 @@ fn field(era: &Map<String, Value>, k: &str) -> Result<String> {
 // The hover box's text for one amount (one figure, or the two ends of a range) at one era's row.
 //
 // # Errors
-// A unit or era missing a figure the box reads (the Python's `KeyError`).
+// A unit or era missing a figure the box reads.
 pub fn hover_box(
     amount: &[f64],
     label: &str,
@@ -376,7 +375,7 @@ fn inherited<'a>(
 }
 
 // The box text for an amount converted (`Ok(Some)`), the refusal of a bad mark (`Err`'s message), or nothing for an amount whose era is
-// awaiting its row, which keeps the glossary tooltip alone (FR-005).
+// awaiting its row, which keeps the glossary tooltip alone.
 fn checked(
     own: &[(String, String)],
     stack: &[&[(String, String)]],
@@ -452,7 +451,7 @@ fn checked(
 // amount. Markup with no `class="money"` is returned as it is.
 //
 // # Errors
-// An era's row missing a figure the box reads (the Python's uncaught `KeyError`).
+// An era's row missing a figure the box reads.
 pub fn annotate(markup: &str, place: &str, table: &Table) -> Result<(String, Vec<String>)> {
     if !markup.contains("class=\"money\"") {
         return Ok((markup.to_owned(), Vec::new()));

@@ -1,6 +1,5 @@
-// The answer modes of `record record-owed` on a scratch record, refused and recorded as the Python did: one test of fifteen answers in
-// order until feature 449 T164 split it at the answers that read nothing the earlier ones wrote (FR-008's tenth of a second), and moved
-// the parts here from `tests.rs`, which they took past the 1,000-line bar.
+// The answer modes of `record record-owed` on a scratch record, refused and recorded. Each test answers on a record of its own, since
+// one record answering every mode in turn runs past the tenth of a second a test is held to.
 
 use super::super::answers::{
     bundle_less_refusal, fixed_answer, keep_reading, read_answer, store, write_answer,
@@ -8,10 +7,8 @@ use super::super::answers::{
 use super::run;
 use crate::record::testkit::{edit_everything, put, record};
 
-// The answer modes, refused and recorded as the Python did. One scratch record answered fifteen times in order took 306 ms; it is
-// split at the answers that read nothing the earlier ones wrote, each part on a record of its own (feature 449 T164, FR-008's
-// tenth of a second): a record-format answer is refused without its result, a bundle or a reason, recorded with them, and an
-// answer matching no owed unit records nothing.
+// A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
+// unit records nothing.
 #[test]
 fn answers_are_recorded_and_refused_as_the_python_did() {
     let root = record("owed-answers");
@@ -133,8 +130,8 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
     );
 }
 
-// An answer with a bundle answers the units its manifest names, given its directory or the manifest itself (477 T123: 0359's
-// record-format and translation-check answers, given `.../MANIFEST.md`, matched nothing), and a bundle that is not there is refused.
+// An answer with a bundle answers the units its manifest names, given its directory or the manifest itself, and a bundle that is not
+// there is refused.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
     let root = record("owed-answers-bundle");

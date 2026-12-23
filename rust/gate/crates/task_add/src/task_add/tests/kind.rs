@@ -1,5 +1,5 @@
-// 477 T343: `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the
-// mark `make pre-review-figures` counts follow-ups by (the GM 2026-12-10: judge them "by category").
+// `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the mark by
+// which `make pre-review-figures` counts follow-ups by category.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -90,7 +90,7 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
         "{}",
         r.stderr
     );
-    // 501 T23: a speed filing is [perf], its benefit asked
+    // a speed filing is [perf], its benefit asked
     let r = add(
         "[kind: speed/map] a slow page",
         &[("TASK_BENEFIT", "2 min/day, GUESS"), ("TASK_BLOCKING", "0")],

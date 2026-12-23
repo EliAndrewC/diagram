@@ -1,4 +1,6 @@
-// The depiction replay (feature 449 T88, from `depiction_replay.py`, feature 375 amendment 6, onto the Rust `modal_owed` with no door, `ask:449-T77-replays`): how many existing pop-up edits since a date owed `modal-depiction` under amendment 1's rule (FR-015) and under amendment 6's, and how many of the About-only edits that once owed one owe none now.
+// How many past edits of existing pop-ups owed the `modal-depiction` check: under the rule that holds now (`depiction_owed_by`), which
+// the output calls amendment 6, and under the one before it (`old_rule`), amendment 1. It also counts the edits that only the old rule
+// asked for: those that changed the About tag and nothing the present rule reads.
 //
 // `l7r-gate measure depiction-replay [--since 2026-10-05] [--until <commit>] [--record <measurements.json> --key <key>]`.
 
@@ -11,7 +13,7 @@ use crate::record::args::{parse, Spec};
 use crate::record::modals::{choice_modal, depiction_owed_by, Modal, MODALS};
 use crate::record::repo::{cat_blobs, git_out, read_text, tree_of, universal};
 
-// Amendment 1's rule (FR-015), as `modal_owed.owed` held it until amendment 6.
+// The old rule: a changed About tag owed the check too.
 fn old_rule(was: &Modal, m: &Modal) -> bool {
     depiction_owed_by(Some(was), m) || was.tag("About") != m.tag("About")
 }
@@ -30,10 +32,9 @@ fn same_tags(a: &Modal, b: &Modal) -> bool {
     reason = "the pop-up files' names, as `str.endswith` read them"
 )]
 // (before, after) of every pop-up file a non-merge commit changed, present on both sides, its tags moved. The commits and the files
-// each changed come from one `git log --name-only` and every version from one `git cat-file --batch` (feature 449 T167), where a
-// `git diff-tree` a commit and a `git show` a version were 111 processes for the test's three commits and seven runs, 205 ms against
-// FR-008's tenth of a second. The log's diff is a commit's against its one parent, renames not followed, as the `diff-tree` of
-// `<commit>^` and `<commit>` read it; a commit with no parent had no `<commit>^` to read and has none here.
+// each changed come from one `git log --name-only` and every version from one `git cat-file --batch`, since a git process for each commit
+// and each version makes the replay slow. The log's diff is a commit's against its one parent, renames not followed; a commit with no
+// parent has nothing before it and is passed over.
 fn edits(root: &Path, since: &str, until: &str) -> Vec<(Modal, Modal)> {
     let listed = git_out(
         root,

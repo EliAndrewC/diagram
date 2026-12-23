@@ -14,15 +14,27 @@
       "what": "items 6 and 11 of part A of docs/process/approach-checklist.md"
     },
     {
+      "kind": "checklist",
+      "what": "question 7 of docs/process/map-work-checklist.md"
+    },
+    {
       "kind": "reviewer",
       "what": "A placement stuck for want of room is given room",
       "agent": "round-arbiter"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/mode_a/src/compound/layout.rs refuses a program with a building its wall has no room for"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the arbiter records that speak of more room, counted by the search in a run's commands.txt"
+    },
+    {
+      "kind": "tool",
+      "what": "the arbiter's rulings that speak of packing or of more room, counted by the search in a run's commands.txt"
     }
   ]
 }

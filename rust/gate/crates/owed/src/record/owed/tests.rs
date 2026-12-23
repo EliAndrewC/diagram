@@ -23,7 +23,7 @@ use crate::record::testkit::{commit, edit_everything, git, put, record, record_a
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
     all.extend(args.iter().map(|s| (*s).to_owned()));
-    // its own environment, never the session's (feature 451 T38)
+    // its own environment, never the session's
     super::cli_in(&all, &l7r_base::env::Rooted::with(".", &[]))
 }
 
@@ -36,9 +36,9 @@ fn none() -> Named<'static> {
     }
 }
 
-// The scratch record with every kind of edit the listing reads, a hamlet well's text changed and the entry-drift seam's lines: what
-// each of the listing's tests reads, built anew by each, as the one test they were split from built it once (feature 449 T164: a test
-// a tenth of a second, FR-008, where one record answered five listings in 160 ms).
+// The scratch record with every kind of edit the listing reads, a hamlet well's text changed and the entry-drift seam's lines. Each of
+// the listing's tests builds it anew: a test is held to a tenth of a second, which one record answering every listing in turn ran
+// past.
 fn listed(tag: &str) -> crate::checks::TempDir {
     let root = record(tag);
     listed_edits(&root);
@@ -113,21 +113,21 @@ fn the_listing_between_two_revisions_and_its_refusals() {
     assert_eq!(cli(&["--root".to_owned(), "/proc".to_owned()]).code, 1);
 }
 
-// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (`docs/process/FILE_LINE_CAP/`)
+// the answer modes, apart so that this file stays under the 1,000-line bar (`docs/process/FILE_LINE_CAP/`), as the modules below are
 mod answer_modes;
-// the listing's closing line (451 T241), beside it for the same bar
+// the listing's closing line
 mod listing_tail;
-// a listed note echoed and kept (451 T229), beside it for the same bar
+// a listed note echoed and kept
 mod noted;
-// a re-run on text answered before, marked (451 T232)
+// a re-run on text answered before, marked
 mod rerun;
-// a unit answered only at develop's content (477 T127)
+// a unit answered only at develop's content
 mod at_develop;
 
 mod narrow;
-// the stores read through the layout resolver (463 T057)
+// the stores read through the layout resolver
 mod layout;
-// BETWEEN's answered units (477 T520)
+// BETWEEN's answered units
 mod between;
 mod ruled;
 use layout::checkout_at;
@@ -182,7 +182,7 @@ fn the_store_keeps_every_answer_and_settles() {
         1
     );
     assert!(root.join("specs/_unfiled/found.jsonl").is_file());
-    // the finding in the house style, a straight-quoted word too: found.jsonl is a JSON record (feature 449 T242); its file as given
+    // the finding in the house style, a straight-quoted word too, since found.jsonl is a JSON record; its file as given
     let brit = format!("behavio{}", "ur");
     let got = file_outside_in(
         &own,
@@ -198,11 +198,10 @@ fn the_store_keeps_every_answer_and_settles() {
     assert!(written.contains("the \\\"behavior\\\" - off"), "{written}");
 }
 
-// Feature 451 T219: an outside-the-change note is filed only where it names a wrong outcome a reader of the map, the sheet or the
-// page would meet. The two rows are feature 449's own, as its `found.jsonl` holds them: row 178 (2026-11-23, impl-drift), which says
-// `effect: none on the map` in its own text and was filed, then settled by the wording audit as needing no change; and row 170
-// (2026-11-22, impl-drift), the place card that contradicted itself on a declared northwest wind, fixed as 449 T317 - its last
-// sentence, `The place card a reader sees contradicts itself`, said as the effect the form asks for.
+// An outside-the-change note is filed only where it names a wrong outcome that a reader of the map, the sheet or the page, or a tool's
+// user, would meet. Two of the rows are real notes: `row_178` says `effect: none on the map` in its own text, and `row_170` is a place
+// card that contradicted itself on a declared northwest wind, its last sentence, `The place card a reader sees contradicts itself`,
+// said as the effect the form asks for. `silent` names no effect.
 #[test]
 fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets() {
     let root = crate::checks::scratch("owed-outside-effect");
@@ -242,9 +241,9 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
         &format!("## OUTSIDE THE CHANGE\n{silent}\n"),
     )
     .unwrap();
-    // nothing filed, no found row written; the listed note is kept in noted.jsonl (451 T229)
+    // nothing filed, no found row written; the listed note is kept in noted.jsonl
     assert!(none.filed.is_empty() && !bare.join("specs/_unfiled/found.jsonl").exists());
-    // the other defect of `docs/process/feature-work/part-2.md`, a tool that refuses valid input, is filed too: 451's found row 26 (the make-only guard)
+    // the other defect of `docs/process/feature-work/part-2.md`, a tool that refuses valid input, is filed too
     let guard = "- rust/guard/src/guards/make_only_hooks.rs | the direct-binary refusal | it reads a mention of the gate binary's path as a run of it | effect: tool - the make-only guard refuses `find ... -newer <tool/l7r-gate>`, a valid command";
     let tool = file_outside_in(
         &own,
@@ -258,8 +257,8 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     );
 }
 
-// No session clone stands since 463 step 13 (the develop branch layout's trees share the checkout's one store), so an answer in a
-// store under the checkout's `.clones` answers nothing here: the old shape's sibling walk and its adoption are gone (476 T81).
+// An answer in a store under the checkout's `.clones` answers nothing: the checkout and its worktrees share one store, and no other is
+// read.
 #[test]
 fn an_answer_in_a_store_under_clones_answers_nothing() {
     let base = crate::checks::scratch("owed-adopt");
@@ -277,9 +276,9 @@ fn an_answer_in_a_store_under_clones_answers_nothing() {
     assert!(read_answer(&store(&root), "record-format:0094").is_empty());
 }
 
-// A depiction answered under the formula before amendment 1, or under amendment 1's, still answers; a record of another unit, or of
-// no time or an old one, answers neither. Split from the test above, in the same layout and edits (feature 449 T164: the one
-// test took 128 ms, over FR-008's tenth of a second).
+// The depiction fingerprint has had two older formulas (`modals::legacy_depiction_fingerprint` and
+// `modals::amendment1_depiction_fingerprint`), and an answer kept under either still counts, so the change of formula owed no check
+// again. A record of another unit does not count, nor one with no time or a time before the pop-up's file stood.
 #[test]
 fn a_depiction_answered_under_an_older_formula_still_answers() {
     let (base, now) = well_redrawn("owed-adopt-formula");
@@ -318,8 +317,8 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
     }
 }
 
-// The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and
-// committed, its store made as the answers before the split made it; the pop-ups now.
+// The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and committed and
+// its store made; the pop-ups now.
 fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     let base = crate::checks::scratch(tag);
     let root = checkout_at(&base);
@@ -331,8 +330,7 @@ fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     (base, now)
 }
 
-// A depiction answered under amendment 1's formula is not listed unanswered. Split from the test above, on the same redrawn well
-// (feature 449 T164: with it the test took 102 ms, over FR-008's tenth of a second).
+// A depiction answered at `modals::amendment1_depiction_fingerprint` is not listed unanswered.
 #[test]
 fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
     let (base, now) = well_redrawn("owed-adopt-unanswered");
@@ -381,8 +379,8 @@ fn a_reader_who_quoted_their_own_passages_is_not_owed_again() {
     let _ = s;
 }
 
-// An answer that names no owed unit of its check answers none: an intro-check named by nothing, a source-reader on notes the page
-// does not hold. Split from the test above, on the same edited notes (feature 449 T164, FR-008's tenth of a second).
+// An answer that names no owed unit of its check answers none: an intro-check named by nothing, a source-reader on notes the page does
+// not hold.
 #[test]
 fn an_answer_naming_no_owed_unit_answers_none() {
     let root = record("owed-readers-none");
@@ -439,7 +437,7 @@ fn the_entry_drift_units_and_their_commands() {
     assert!(said[2].starts_with(
         "make check-bundle Q=<its section> FOR=entry-drift KIND=\"<the class of nodash>\""
     ));
-    // a key both registries hold names each class by its module (feature 449 T149: the registry's kinds, as the lexing met them)
+    // a key both registries hold names each class by its module
     assert_eq!(
         modal_classes("well"),
         ["water_and_ways.Well", "household.Well"]
@@ -462,7 +460,7 @@ fn the_entry_drift_report_runs_in_process() {
     assert!(entry_report(&mut Delta::new(&root)).is_err());
     std::fs::remove_file(root.join("entry-lines.json")).unwrap();
     assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
-    // a tree with no modal files is a tree with no engine: refused, as the Python's import refused it
+    // a tree with no modal files is a tree with no engine: refused
     put(&root, "entry-real", "");
     std::fs::remove_dir_all(root.join(crate::record::modals::MODALS)).unwrap();
     assert!(entry_report(&mut Delta::new(&root)).is_err());
@@ -479,15 +477,15 @@ fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
     let root = record("owed-entry-moved");
     put(&root, "entry-real", "");
     let now = read_at(&root, None, None).unwrap();
-    // a page's findings moved: the registry loads, and the scratch tree holds only a few of its kinds' files - the Python's import error
+    // a page's findings moved: the registry loads, and fails, since the scratch tree holds only a few of its kinds' files
     put(
         &root,
         PAGE,
         "<h2 id=\"t\">Trade</h2>\n<p>A new finding.</p>\n",
     );
     assert!(entry_report(&mut Delta::new(&root)).is_err());
-    // every kind's file, written in the working tree (no commit, FR-008): the registry loads and the report runs, and every kind it
-    // names is About-form, owed the modal checks instead
+    // every kind's file, written in the working tree (no commit, to save the test's time): the registry loads and the report runs, and
+    // every kind it names is About-form, owed the modal checks instead
     l7r_gate_registry::testkit::modals(&root, "research/questions/0094-trade.html");
     put(
         &root,
@@ -555,8 +553,8 @@ fn a_revision_read_and_a_failing_read() {
 
 #[test]
 fn the_store_with_the_test_variable_given() {
-    // the three trees in one scratch directory: each `TempDir` sweeps the temp directory of dead ones first, 20 ms where it holds
-    // 8,500 entries, and FR-008 holds a test to a tenth of a second (feature 449 T164)
+    // the three trees in one scratch directory: making a `TempDir` first sweeps dead ones out of the temp directory. Where thousands
+    // stand there, that takes about 20 ms of the 100 ms a test is allowed
     let top = crate::checks::scratch("owed-env");
     let root = record_at(&top.join("rec"));
     assert_eq!(
@@ -564,7 +562,7 @@ fn the_store_with_the_test_variable_given() {
         std::path::PathBuf::from("/x/y")
     );
     assert!(store_given(&root, Some("".into())).ends_with(".git/record-checks"));
-    // the store a root's own environment names (feature 451 T38), and none named there though the process may export one
+    // the store a root's own environment names, and none named there though the process may export one
     let rooted = l7r_base::env::Rooted::with(&*root, &[("RECORD_CHECKS_DIR", "/x/z")]);
     assert_eq!(
         super::answers::store_in(&rooted),
@@ -663,8 +661,8 @@ fn a_transcript_gives_its_last_assistant_reply() {
     assert_eq!(reply_text(&rec.join(".jsonl")).unwrap(), "<<<");
 }
 
-// The source-reader answers [`what_a_source_reader_read_is_kept_and_netted`] starts from: what each kept of what it read, and the
-// `n` note's reader netted by a quote-check answered at the note's fingerprint now. Returns the store and the `n` reader's slug.
+// The source-reader answers [`what_a_source_reader_read_is_kept_and_netted`] starts from: what each kept of what it read, and the `n`
+// note's reader excused by a quote-check answered at the note's fingerprint now. Returns the store and the `n` reader's slug.
 fn readers_kept(root: &Path) -> (std::path::PathBuf, String) {
     let s = store(root);
     keep_parts(&s, "source-reader:0094#n", root, "").unwrap();
@@ -677,8 +675,8 @@ fn readers_kept(root: &Path) -> (std::path::PathBuf, String) {
         .is_some_and(|a| !a.is_empty()));
     write_answer(&s, "source-reader:0094#gone", "f", "r", None).unwrap();
     keep_parts(&s, "source-reader:0094#gone", root, "").unwrap();
-    // the record family alone, whose units these are: the other three families' work and git reads are not this helper's (feature 449
-    // T164, FR-008)
+    // the record family alone, whose units these are: the other three families would add their own work and git reads to a test held
+    // to a tenth of a second
     let rows = units(root, None, None, &["record"], "").unwrap();
     let n = rows
         .iter()
@@ -705,8 +703,8 @@ fn quotation_changed(root: &Path, s: &Path) {
         "\"new\" \u{300c}more\u{300d} \"newer\"",
     );
     put(root, "research/questions/0094-trade.notes.html", &text);
-    // the record family alone, whose units these are: the other three families' work and git reads are not this helper's (feature 449
-    // T164, FR-008)
+    // the record family alone, whose units these are: the other three families would add their own work and git reads to a test held
+    // to a tenth of a second
     let rows = units(root, None, None, &["record"], "").unwrap();
     let qn = rows
         .iter()
@@ -716,9 +714,8 @@ fn quotation_changed(root: &Path, s: &Path) {
     write_answer(s, &qn.slug, &qn.fingerprint, "V", None).unwrap();
 }
 
-// What a source-reader read is kept, and a reader whose note changed by nothing but the passages it quoted is netted: not owed.
-// The one record this and the next two tests shared took 141 ms; each now builds the state its own assertions read (feature 449
-// T164, FR-008's tenth of a second).
+// What a source-reader read is kept, and where its note changed by nothing but passages that reader quoted itself, it is not owed
+// again.
 #[test]
 fn what_a_source_reader_read_is_kept_and_netted() {
     let root = record("owed-parts");
@@ -735,7 +732,7 @@ fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
     let (s, n) = readers_kept(&root);
     quotation_changed(&root, &s);
     assert!(unanswered(&root).unwrap().iter().any(|u| u.slug == n));
-    // the reader's record, which the test this was split from removed next
+    // the reader's record is still kept
     assert!(s.join("source-reader%3A0094%23n.json").is_file());
 }
 
@@ -788,18 +785,17 @@ fn notes_outside_the_questions_owe_nothing() {
     assert!(!run(&root, &["--slugs"]).stdout.contains("research/other"));
 }
 
-// Split, with the test above, from [`an_answered_listing_and_a_docstring_modal_then`], on the same edits (feature 449 T164: the one
-// test took 119 ms, over FR-008's tenth of a second).
+// An answer at an older fingerprint does not count for a pop-up read from a class docstring.
 #[test]
 fn an_old_answer_is_never_taken_for_a_docstring_modal() {
     let root = record("owed-listed-docstring");
     edit_everything(&root);
     let s = store(&root);
-    // the store the answer before the split had made
+    // the store an answer would have made
     std::fs::create_dir_all(&s).unwrap();
     let now = modals::modals_now(&root, true).unwrap();
-    // a pop-up read from a class docstring (its origin a module's line; none is since feature 319, and the registry reads none since
-    // feature 449 T149): an old answer is never taken for it, there being no file to read as it stood
+    // a pop-up whose origin is a module's line, as one read from a class docstring has it (the registry reads none now): there is no
+    // file to read as it stood when the answer was given
     let docstring = modals::Modal {
         origin: "l7r/diagram/interactive/classes/homestead.py:6".to_owned(),
         ..modals::find(&now, "hamlet/notice-board").unwrap().clone()
@@ -863,7 +859,7 @@ fn a_translated_pair_and_a_gloss_are_owed_units() {
 
 // Each answer records the build that judged it, a settled one keeps its judge's, and a landing alone re-owes an answer whose build
 // held an uncommitted file other than the landing's own, naming it (a file deleted then and absent from the landing is as landed);
-// outside a landing, or with the build's files as landed, it stands (feature 451 T197, gap audit item 9).
+// outside a landing, or with the build's files as landed, it stands.
 #[test]
 fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     use l7r_gate_core::build::with;
@@ -917,9 +913,9 @@ fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     assert!(read_answer(&s, &rf.slug)["builds"].get("fp3").is_none());
 }
 
-// The round arbiter's red fixture (feature 451 T225, `ask:stamp-reads-committed-code-as-mixed`): an answer whose build's stamped blob
-// is the file's at an earlier commit of the landing's delta, and not HEAD's, was made by the landing's own committed code and
-// stands; one whose blob no commit of the landing holds is re-owed, as is the first once no base names the delta.
+// An answer whose build's stamped blob is the file's at an earlier commit of the landing's delta, and not HEAD's, was made by the
+// landing's own committed code and stands; one whose blob no commit of the landing holds is re-owed, as is the first once no base
+// names the delta.
 #[test]
 fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     use l7r_gate_core::build::with;
@@ -962,8 +958,8 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     assert!(owes(then.trim()).is_some());
 }
 
-// A landing alone re-owes a record answer only for uncommitted code its own verbs can run (feature 451 T224, the round arbiter's
-// `ask:mixed-build-53-record-answers`): the claims crate's files and a Markdown doc mix nothing, the check bundle's builder does.
+// A landing alone re-owes a record answer only for uncommitted code that the record commands themselves can run: the claims crate's
+// files and a Markdown doc do not count, the check bundle's builder does.
 #[test]
 fn a_record_answer_is_mixed_only_by_code_that_builds_or_records_it() {
     use l7r_gate_core::build::with;

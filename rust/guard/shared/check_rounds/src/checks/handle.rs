@@ -1,4 +1,4 @@
-// One hook event against the check state (from `hm_checks.handle`, `_handle`, `close`, `main`).
+// One hook event against the check state.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -26,13 +26,13 @@ use l7r_base::log;
 mod part;
 use part::Row;
 
-// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts to FR-010 only.
+// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts toward the cascade alone.
 fn is_check_kind(check: &str) -> bool {
     PAGE_CHECKS.contains(&check) || check == "impl-drift"
 }
 
 const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
-// The tool a restored plan section records in the usage log (`usage_log`'s registry, `check tool-signals`).
+// The name a restored plan section is recorded under in the usage log (`usage_log`'s registry, which `check tool-signals` reads).
 const USAGE_LOG_TOOL: &str = "planhold-restore";
 
 fn re(pattern: &str) -> Regex {
@@ -56,7 +56,8 @@ fn manifest_of(prompt: &str) -> (String, String) {
     (path, body)
 }
 
-// A reason that is two words and eight characters: the escape is taken and RECORDED in the guard census; a bare token is no escape.
+// Whether `body` holds the escape `token` with a reason of at least two words and eight characters, which is recorded in the guard census;
+// a bare token is no escape.
 #[must_use]
 pub fn escaped(token: &str, body: &str) -> bool {
     let pattern = re(&format!(r#"\b{token}="([^"]*)""#));
@@ -93,19 +94,17 @@ fn here() -> String {
         .unwrap_or_default()
 }
 
-// A test build's: the test thread's own `PWD` (`l7r_base::env`), and where the test names none no tree, so no test's call reaches a
-// live clone's check state (451 T123: the guard's `PostToolUse` with no cwd, its tests run in the landing worktree while a review held
-// a section of the clone, found the hold through the common dir, wrote it back and failed the landing).
+// A test build's: the test thread's own `PWD` (`l7r_base::env`), or no tree where the test names none. By the process's directory, a test's
+// call with no `cwd` would reach a live clone's check state and could write a held plan section back.
 #[cfg(any(test, feature = "test-env"))]
 fn here() -> String {
     l7r_base::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
 }
 
-// The tree a call's work is in, which the plan hold snapshots, judges and writes back (451 T306, T295's D3 limit): a Bash call's
-// is where its command lands as the walk reads its `cd`s and `-C`s - its first write's tree, else the tree it ends in - so a
-// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged in the worktree, where it was
-// neither refused nor written back. A command naming no `cd` or `-C` lands in its cwd and is not walked; any other tool's call is
-// its cwd's tree.
+// The tree a call's work is in, which the plan hold snapshots, judges and writes back. A Bash call's is where its command lands as the walk
+// reads its `cd`s and `-C`s: its first write's tree, else the tree it ends in. A builder's `cd <worktree> && sed -i ... plan.md` runs with
+// the session's clone as its cwd, and judged there it would be neither refused nor written back. A command naming no `cd` or `-C` lands in
+// its cwd and is not walked; any other tool's call is its cwd's tree.
 pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     let cwd = cwd_of(payload);
     let input = tool_input(payload);
@@ -137,8 +136,8 @@ pub fn cwd_of(payload: &Value) -> String {
     }
 }
 
-// One hook event; a refusal message (the hook exits 2 with it) or "". A lock is taken only where the event changes what it guards
-// (502 T44): every read is of a whole file, since `save` renames one into place.
+// One hook event: a refusal message (the hook exits 2 with it) or "". A lock is taken only where the event changes what it guards; a read
+// needs none, since `save` renames a whole file into place.
 pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     let Some(path) = state_path(&cwd_of(payload)) else {
         return String::new();
@@ -157,8 +156,8 @@ pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     }
 }
 
-// The holds' file at `path` put through `change`: asked first on a copy, and only where that changes it done again under the holds'
-// lock and saved, so a call that changes no hold waits for none (502 T44).
+// The holds' file at `path` put through `change`: asked first on a copy, and only where that changes it done again under the holds' lock
+// and saved, so a call that changes no hold waits for none.
 fn change_holds(path: &Path, change: &dyn Fn(&mut Value)) {
     let changed = |mut state: Value| {
         let was = state.clone();
@@ -248,8 +247,8 @@ fn stopped_by(payload: &Value) -> String {
     id.to_owned()
 }
 
-// A launch or a return: its hold, then its check's row. One that no hold or row names takes no lock and writes nothing (451 T387: 98 ms
-// on every Agent call's end, most of it a whole state compared).
+// A launch or a return: its hold, then its check's row. One that no hold or row names takes no lock and writes nothing, since this runs at
+// the end of every Agent call.
 fn book_call(mode: &str, tool: &str, payload: &Value, path: &Path, t: f64) {
     passes::log_pass(parent_of(path), mode, payload, t);
     change_holds(&holds_path(path), &|holds| match (mode, tool) {
@@ -337,9 +336,9 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
 // A state counted under another feature than `feature` switched to it, by the next call that saves the state.
 fn switch_feature(state: &mut Value, feature: &str) {
     if state.get("feature").and_then(Value::as_str) != Some(feature) {
-        // A RECORD CHECK'S COUNT FOLLOWS ITS UNIT, whatever feature is active (451 T227): a change of feature wiped every count, so
-        // record-format's rounds on 0097 in one feature were unseen in the next and no third round was held (2026-11-24). Nothing is
-        // wiped now; a unit counted before keeps the feature it was counted in as its home, where its triggers are filed and ruled.
+        // A record check's count follows its unit, whatever feature is active: wiped at a change of feature, the rounds of one unit spread
+        // over several features would never reach the cap. So nothing is wiped, and a unit counted before keeps the feature it was counted
+        // in as its home, where its triggers are filed and ruled.
         let old = text(state, "feature").to_owned();
         let units: Vec<String> = state
             .get("rounds")
@@ -355,8 +354,8 @@ fn switch_feature(state: &mut Value, feature: &str) {
 }
 
 // Whether a launch or a return books anything: an Agent launch whose call id is a dispatch's; a `TaskStop` or a return whose agent is a
-// dispatch's, or a return that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`, its
-// wait bounded by `rounds::wave_waits`, 451 T505).
+// dispatch's, or a return that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`, its wait
+// bounded by `rounds::wave_waits`).
 fn concerns(
     mode: &str,
     tool: &str,
@@ -376,13 +375,10 @@ fn concerns(
         .any(|d| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
 }
 
-// A REFUSED dispatch saves nothing of what it counted - but the footnote hold's own record must outlive its refusal: the trigger
-// it tripped (`flag_trips`) and the flags a ruling reset (`flags`), written onto the state as it stands on disk. WHY (feature 454's
-// check session, 2026-11-24, ruling `ask:454-c1b-fixloop-retrip`): the trip was written into a state never saved, so a ruled
-// trigger was never matched to its footnote and the same footnote tripped a new round number at every dispatch - three trips and
-// three arbiter dispatches with no round run. `GUARD_EDIT_OK`: fixing a guard that fires on correct work.
+// A refused dispatch saves nothing of what it counted, but the footnote hold's own record must outlive the refusal: the trigger it tripped
+// (`flag_trips`) and the flags a ruling reset (`flags`), written onto the state as it stands on disk. Left unsaved, a ruled trigger would
+// never be matched to its footnote, and the same footnote would trip a new round number at every dispatch.
 fn keep_trips(path: &Path, state: &Value, now: f64) {
-    // GUARD_EDIT_OK: the same fix, written with no branch a test cannot reach (the coverage floor)
     let trips = state.get("flag_trips").cloned().unwrap_or(Value::Null);
     let mut kept = load(path);
     let moved = kept.get("flag_trips") != Some(&trips) || kept.get("flags") != state.get("flags");
@@ -393,8 +389,8 @@ fn keep_trips(path: &Path, state: &Value, now: f64) {
     }
 }
 
-// An Agent call before it runs: a check's dispatch counted, or its refusal. The state and its lock are for a counted check alone (502
-// T44); what asks git of the whole tree, the cascade, runs once the lock is given back.
+// An Agent call before it runs: a check's dispatch counted, or its refusal. The state and its lock are for a counted check alone; the
+// cascade, which asks git of the whole tree, runs once the lock is given back.
 fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     let ti = &tool_input(payload);
     let check = text(ti, "subagent_type").to_owned();
@@ -408,7 +404,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
             .flatten()
             .map(|c| c[1].trim().to_owned());
         if let (Some(r), Some(trig)) = (root.as_deref(), trigger) {
-            // its trigger's own feature's rulings, and any tree's; its owed row cleared with the refusal (477 T321)
+            // the rulings of its trigger's own feature, and any tree's; its owed row is cleared with the refusal
             if arbiter::ruled(r, &trig) {
                 let d = arbiter::feature_dir(r, &trig).map_or_else(String::new, |d| name_of(&d));
                 let _ = arbiter::pop_ruled(&common_dir(r), &d, &trig);
@@ -477,9 +473,9 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     let out = count_dispatch(&mut state, &ask, &prompt, path);
     drop(held);
     if let Some(r) = root.as_deref().filter(|_| out.is_empty()) {
-        // THE LOCK IS EVERY TREE'S, SO NO WORK-TREE DIFF RUNS UNDER IT (502 T40): the cascade's question refuses nothing of this call (its
-        // trip holds the next dispatch), so it is asked once the lock is let go. WHY: on 2026-12-22 the diff, 1.2 to 22 s, ran inside it,
-        // and a wave's dispatches queued behind one another, 13 to 69 s each at 18:27Z to 18:29Z, every tree's guarded edit behind them.
+        // The lock is every tree's, so no work-tree diff runs under it: the diff can take many seconds, and every other tree's check
+        // dispatches, launches and returns would queue behind it. The cascade's question refuses nothing of this call (its trip holds the
+        // next dispatch), so it is asked once the lock is let go.
         cascade_check(&|since| times(&state, path, since, t), r, t);
     }
     out
@@ -501,7 +497,7 @@ fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) 
         row["wave"] = json!(rounds::wave_key(prompt));
         row["wave_len"] = json!(collapsed_len(prompt));
     }
-    // before the state's save, which moves an earlier build's texts only to a page with no file yet
+    // before the state's save, which moves texts still kept in the state only to a page with no file yet
     for (file, texts) in &texts {
         let _ = save(file, texts);
     }
@@ -556,8 +552,8 @@ fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<
     out
 }
 
-// When each check dispatch of a window opened at `since` was made. A window opened before the ended checks' records began to leave the
-// state counts them from their log (502 T44).
+// When each check dispatch of a window opened at `since` was made. The ended checks' records leave the state for their log after
+// [`store::KEPT_S`], so a window opened before that is counted from both.
 fn times(state: &Value, path: &Path, since: f64, t: f64) -> Vec<f64> {
     if since < t - store::KEPT_S {
         rounds::dispatch_times(&store::load_all(path))
@@ -571,7 +567,7 @@ fn cascade_check(times: &dyn Fn(f64) -> Vec<f64>, root: &Path, t: f64) {
     let (base, since) = rounds::window(root);
     let n = rounds::dispatches_since(&times(since), since);
     let (trigger, last) = arbiter::cascade_state(root, since);
-    // the minimum first (451 T492): under it the trip cannot fire, so the work-tree diff (40 to 79 ms, 451 T388) is not run
+    // the minimum first: under it the trip cannot fire, so the work-tree diff is not run
     if !arbiter::cascade_can_trip(n, last) {
         return;
     }
@@ -637,9 +633,9 @@ fn batch_refusal(root: Option<&Path>, check: &str, body: &str, t: f64) -> Option
     Some(batch_said(check, &kinds))
 }
 
-// The batch refusal's words over its pop-ups (feature 385 T81: one agent on them all). Its list is its fix command's argument, so it
-// is never capped (`l7r_base::listed`); 451 T177 holds it at its worst case in `suite_tools/messages/worst.rs` instead. `, batched`
-// ends it, since [`escape_for`] reads its escape, `BATCH_OK`, from that.
+// The batch refusal's words over its pop-ups: one agent on them all. Its list is its fix command's argument, so it is never capped
+// (`l7r_base::listed`); `rust/guard/src/suite_tools/messages/worst.rs` judges it at its worst case instead. `, batched` ends it, since
+// [`escape_for`] reads its escape, `BATCH_OK`, from that.
 #[must_use]
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn batch_said(check: &str, kinds: &[String]) -> String {
@@ -650,8 +646,8 @@ pub fn batch_said(check: &str, kinds: &[String]) -> String {
     )
 }
 
-// A call before it runs: the held texts of its tree kept, then its refusal, or "". It changes nothing of the state, so it reads it with no
-// lock, and only where its freeze is asked: for `apply-edits` (its pattern names it) or a page with a subject (451 T490).
+// A call before it runs: the held texts of its tree kept, then its refusal, or "". It changes nothing of the check state, so it reads that
+// with no lock, and only where a freeze can be asked: for `apply-edits` (its pattern names it) or a page with a subject.
 fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
     let ti = &tool_input(payload);
     let root = clone_root(&cwd_of(payload));
@@ -676,7 +672,7 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
         let command = text(ti, "command");
         if let Some(r) = root
             .as_deref()
-            // the gate, read by the one make detector (feature 451 D1), as `record_edit_gate`'s prefilter reads it
+            // the gate, read by the one make detector, as `record_edit_gate`'s prefilter reads it
             .filter(|_| l7r_base::make::invoked(command).iter().any(|t| t == "done"))
         {
             // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
@@ -710,7 +706,7 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
     String::new()
 }
 
-// The escape that reaches the rule which refused (`hm_checks.escape_for`).
+// The escape that reaches the rule which refused.
 #[must_use]
 pub fn escape_for(msg: &str) -> &'static str {
     if msg.ends_with(", batched") {
@@ -722,9 +718,7 @@ pub fn escape_for(msg: &str) -> &'static str {
     }
 }
 
-// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already
-// goes without (451 T170, message-check: the tripwire refusal says `ARBITER_OK` in full; the line's source path,
-// `scripts/hooks/lib/hm_checks.py`, named a file deleted with the Python guards).
+// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already goes without.
 #[must_use]
 pub fn blocked_text(msg: &str) -> String {
     let escape = escape_for(msg);

@@ -1,5 +1,5 @@
-// The features in the middle of the fields (feature 444 T16): the pocket pond sunk in one low plot, and the grave - an island
-// that splits its plot in two, or a corner grave the bund is carried round.
+// The features in the middle of the fields: the pocket pond sunk in one low plot, and the grave - an island that splits its plot
+// in two, or a corner grave the bund is carried round.
 //
 // Research:
 //     ponds, rocks and graves - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: paddy on a broad valley floor - a pond on a low plot, no rock outcrop, may have a grave
@@ -10,7 +10,7 @@ use super::lattice::Basin;
 use super::rules::{held, FieldRefused};
 use crate::pyrand::knob_rng;
 
-// The share of maps with low plots that sink a pond in one, in hundredths.
+// The share of fields with low plots that sink a pond in one, in hundredths.
 //
 // Research:
 //     the pond's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a little over half the time, where it has low plots, a GUESS
@@ -30,8 +30,8 @@ pub const POND_FIT: f64 = 0.95;
 // Research:
 //     the grave's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: about three maps in ten, this project's choice and an arbitrary one
 pub const GRAVE_IN_TEN: u32 = 3;
-// How far a corner grave's middle stands clear of each edge of its corner, and how far every way the plot keeps off a grave's
-// mound (feet): the mound's 6.5 ft half-length and a bund's 1.5.
+// How far a corner grave's middle stands clear of each edge of its corner, and how far every way the plot keeps off the middle of
+// a grave's mound (feet): the mound's 6.5 ft half-length and a bund's 1.5.
 //
 // Research:
 //     the corner grave - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a short step in from its corner, clear of any ditch or path along the plot's edge, with the bund carried round it; the step a GUESS, 8 ft clear of each edge
@@ -50,7 +50,7 @@ pub struct Pond {
     pub ry: f64,
 }
 
-// A grave in the fields: where it stands, its form, and the plots it leaves in place of its host (the host's index first).
+// A grave in the fields: where it stands, its form, its host plot's index, and the rings of the plots left in the host's place.
 //
 // Research:
 //     a grave's record - NONE: the record's type, holding what `grave` decides
@@ -75,8 +75,8 @@ fn centroid(ring: &[Pt]) -> Pt {
     )
 }
 
-// The pocket pond, if this map sinks one: in a plot of the lowest row chosen from the seed, at its middle, its radii fitted once
-// inside the middle's least distance to the plot's sides, so its edge lies wholly inside the plot.
+// The pocket pond, if this field sinks one: in a plot of the lowest row chosen from the seed, at its middle, its radii fitted
+// once inside the middle's least distance to the plot's sides, so its edge lies wholly inside the plot.
 //
 // Research:
 //     which low plot - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on which low plot holds the pond; any plot of the lowest row, at even odds
@@ -97,8 +97,7 @@ pub fn pocket_pond(
     tag: &str,
     work: &mut u64,
 ) -> Option<(usize, Pond)> {
-    // the lowest row's plots: the comb's as the lattice laid it (`low_row`), else found by two walks of the basins, counted
-    // (the work-budget audit, T16)
+    // the lowest row's plots: the comb's as the lattice laid it (`low_row`), else found by two walks of the basins
     let low: Vec<usize> = if let Some(r) = low_row {
         *work += r.len() as u64;
         r.collect()
@@ -130,8 +129,8 @@ pub fn pocket_pond(
             super::geom::inside((x + rx * a.cos(), y + ry * a.sin()), r)
         })
     };
-    // the radii fitted once, not shrunk until they pass (the MODE BUDGET, T16): an ellipse whose longer radius is under the middle's
-    // least distance to the plot's sides lies within that disc, and so within the plot
+    // the radii are fitted once, not shrunk until they pass: an ellipse whose longer radius is under the middle's least distance
+    // to the plot's sides lies within that disc, and so within the plot
     let room = (0..r.len())
         .map(|k| seg_dist((x, y), r[k], r[(k + 1) % r.len()]))
         .fold(f64::INFINITY, f64::min);
@@ -341,7 +340,7 @@ mod tests {
         let refused =
             (0..40).find_map(|s| grave(&tiny, s, "f0", "island", Some(0), 1488.0, &mut 0).err());
         assert!(refused.is_some());
-        // a skewed sliver of a plot: the pond shrunk until its edge is inside, or none where no size fits
+        // a skewed sliver of a plot: the pond's radii are cut to the room it has
         let sliver = |w: f64| Basin {
             row: 0,
             col: 0,
