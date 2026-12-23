@@ -1,11 +1,10 @@
-// EVERY TOKEN FIGURE BY MODEL (feature 451 T532; the GM's fifteenth process-reviewer message, 2026-11-27, kept in
-// `specs/449-rust-codebase/port-talk-gm-goal.md`: a day on Fable "really don't want that to make it look like everything was twice as
-// expensive that day"). The counts stay the raw `usage` fields the report already reads - never dollars, never weighted by a
-// model's rate against the weekly quota, and no rate stored here - split by each call's `message.model`: a landed task's by actor
-// and model, each actor's window totals by model, and the window's model mix with its concurrency (the pool trees held,
-// time-weighted, 461 FR-010), so a window is compared with one alike in both. One session's transcript held both models
-// (observed 2026-11-27, method: counting `message.model` in c6fd72d1's transcript - 16,248 calls on `claude-opus-5-5`, 2,583 on
-// `claude-fable-5-2`). A row naming no model (none was seen but `<synthetic>`, which names its own) is [`NO_MODEL`]'s.
+// Every token figure by model, so that a day on a dearer model is not read as a day on which all the work cost more. The counts
+// are the raw `usage` fields, split by each call's `message.model`: never dollars, never weighted by a model's rate against the
+// weekly quota, and no rate is stored here. One session's transcript can hold several models, so the split is made by call.
+//
+// The report gives a landed task's tokens by actor and model, each actor's window totals by model, and the window's model mix
+// with the pool trees held (time-weighted), so that a window is compared with one alike in both. A row naming no model is
+// [`NO_MODEL`]'s.
 
 use std::fmt::Write as _;
 
@@ -27,7 +26,6 @@ pub fn trees(cross: &Cross, (lo, hi): (f64, f64)) -> f64 {
     }
 }
 
-// Every token a call's usage names.
 fn all(t: &Tok) -> f64 {
     t.out + t.fresh + t.cached + t.created
 }
@@ -37,7 +35,6 @@ fn kilo(x: f64) -> String {
     format!("{}k", fixed(x / 1000.0, 1))
 }
 
-// Every token of every actor of `b`.
 fn whole(b: &ByModel) -> f64 {
     [&b.builders, &b.agents, &b.session]
         .iter()
@@ -46,7 +43,7 @@ fn whole(b: &ByModel) -> f64 {
         .sum()
 }
 
-// One table row a model of each actor of `b`, `who` its first cell, each total its share of `b`'s.
+// One table row for each model of each actor of `b`, `who` its first cell, each row's total with its share of all `b`'s tokens.
 fn rows(out: &mut String, who: &str, b: &ByModel) {
     let of = whole(b);
     for (actor, m) in [
