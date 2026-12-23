@@ -61,6 +61,8 @@ pub mod tool;
 // GUARD_EDIT_OK: feature 496 T17 - adding an operation, the one path function of the tooling home and its move
 pub mod tooling_home;
 pub mod transcript;
+// GUARD_EDIT_OK: feature 502 T21 - adding an operation, the one reader of the files git does not track
+pub mod untracked;
 pub mod url_host;
 pub mod usage;
 pub mod wait;

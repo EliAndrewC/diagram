@@ -33,7 +33,7 @@ pub fn stopping(tree: &Path, to: &str) -> Vec<String> {
         "HEAD",
         to,
     ]);
-    let untracked = lines(&["ls-files", "--others", "--exclude-standard"]);
+    let untracked = l7r_base::untracked::under(tree, &[]);
     let mut out: Vec<String> = changed
         .into_iter()
         .filter(|p| moved.contains(p))

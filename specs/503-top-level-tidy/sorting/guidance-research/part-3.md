@@ -62,7 +62,7 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 5-17 | a key is always a link: to its page if read, to its registry entry if not | decision | `CITATION_QUOTES_PUBLIC_PAGE.key_linked`; the `../SOURCES.md` form is dead |  |
 | 18-22 | a work named in prose or by surname is linked at first mention | decision | `CITATION_QUOTES_PUBLIC_PAGE.key_linked` |  |
 | 22-26 | a read document gets an entry first; the registry is searched by URL before a key is coined | decision | `CITATION_QUOTES_PUBLIC_PAGE.entry_first` |  |
-| 26-28 | what stays plain; the build refuses a bare key or a wrong link | decision | `CITATION_QUOTES_PUBLIC_PAGE.key_linked`; `research/CLAUDE.md` line 134 still says no check holds it, and `rules.rs` does |  |
+| 26-28 | what stays plain; the build refuses a bare key or a wrong link | decision | `CITATION_QUOTES_PUBLIC_PAGE.key_linked`; `rules.rs` refuses both in a note, and `quote-check` reports a work named in prose and not linked (`UNLINKED-NAME`) |  |
 | 28-31 | the one-time conversion of feature 190 | dead | finished; its spec holds the figures |  |
 | 32-37 | a footnote that quotes, one an assertion | decision | `CITATION_QUOTES_PUBLIC_PAGE.quoted_at_assertion`; the typed `fnref-n` form is dead, `data-note` replaced it |  |
 | 38-39 | the note's place on a citations page | dead | the citations pages went with feature 301 |  |

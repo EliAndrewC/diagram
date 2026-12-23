@@ -274,7 +274,10 @@ fn the_command_line_and_the_replay() {
     );
     assert_eq!(raw.code, 1, "{raw:?}");
     // the delta's form through the command line: committed, nothing past the base (no origin/main: the base is HEAD)
+    let _ = l7r_base::untracked::scans();
     assert_eq!(cli(&owned(&["--delta", &root]), &dir).code, 0);
+    // its asks for the untracked files answered from one scan (502 T21)
+    assert_eq!(l7r_base::untracked::scans(), 1);
 }
 
 #[test]

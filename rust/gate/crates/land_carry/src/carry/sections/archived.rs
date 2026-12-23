@@ -24,10 +24,14 @@ use super::{marker, merged_with, named, same_words, split, unmarked, Carried, Wh
 // or holds no such section.
 //
 // # Errors
-// A part holding one heading twice.
+// A part holding one heading over two different texts.
 pub fn into_part(text: &str, carried: &Carried) -> Result<Option<String>, String> {
-    let (opening, mut sections) = split(text)
-        .map_err(|head| format!("an archive part holds the heading {} twice", named(&head)))?;
+    let (opening, mut sections) = split(text).map_err(|head| {
+        format!(
+            "an archive part holds the heading {} twice, over different texts",
+            named(&head)
+        )
+    })?;
     let Some(at) = sections.iter().position(|s| s.0 == carried.head) else {
         return Ok(None);
     };

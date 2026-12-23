@@ -74,10 +74,14 @@ fn briefed_after(w: &World, last: &str) -> String {
             "ONLY",
             "RUST_OWN",
             "L7R_GATE_KEPT_SAID",
+            // a headless builder's shell exports it (502 T51)
+            "L7R_GATE_STALE_OK",
             // the batch gate's own, read as knobs of the check (lane-626)
             "L7R_GATE_FEATURE",
             "L7R_GATE_TASKS",
             "L7R_RUST_FRESH",
+            // a headless builder's own environment holds it, and the kept command then names it (502 T56)
+            "L7R_GATE_STALE_OK",
         ] {
             c.env_remove(name);
         }

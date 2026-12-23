@@ -15,7 +15,7 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
-- [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
+- [ ] T36 [kind: docs/tooling] (waits: T35 lands) the six findings of the guidance sorting's last reading applied to its lists by a builder other than its reader, then the session's check of them, as the round arbiter ruled; nothing moves before that
       research: rendering
 - [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
@@ -104,8 +104,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
       research: rendering
 - [ ] T95 [kind: local/tooling] (waits: T65 lands) two fixes the sheet audit prints send their reader wrong: matches_map's says to size the subject to the map's footprint, against the GM's ruling of 2026-09-27 that the record sizes it and the map follows, and palette_roles' names SKILL.md, which is gone - rust/mode_a/src/audit/registry.rs
-      research: rendering
-- [ ] T99 [kind: docs/tooling] research/CLAUDE.md line 134 says of a bare source key 'No check holds it', though rust/gate/crates/research/src/record/rules.rs refuses a bare key in a note, and one linked to the wrong kind of target, since 496 T26: the sentence says which half a check holds (a key in a note) and which quote-check holds (a work named in prose); found by T32
       research: rendering
 - [ ] T96 [kind: local/tooling] make rust-tooling guards a port that is over: the only tracked .py files are 392 under docs/records and docs/process, which its scan leaves out, and many keys of its inventory name files that are gone - retire the check with its inventory, or cut both to what still runs (rust/gate/crates/checks/src/checks/rust_tooling.rs, docs/guidance/engine/rust-tooling.md, rust-tooling/proven.md)
       research: rendering

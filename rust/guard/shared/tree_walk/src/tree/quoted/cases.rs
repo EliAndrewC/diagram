@@ -1,8 +1,7 @@
-// A substitution's `case ... esac` as bash reads it (467 T37): a pattern's `)` - `$(case $x in a) echo;; esac)` - and its optional
-// opening `(` are no parenthesis of the substitution, so the scans that find where a `$(...)` closes (`Nest::sub`,
-// `substitution_end`) ask this reader of each unquoted character first. Found by 467 T12: the `)` after `a` closed the
-// substitution, the rest of the command then read across it.
-// GUARD_EDIT_OK: the shell walk reads a case pattern's paren inside a substitution as bash does, a guard misreading correct work fixed (467 T37)
+// A substitution's `case ... esac` as bash reads it: a pattern's `)` - `$(case $x in a) echo;; esac)` - and its optional opening `(`
+// are no parenthesis of the substitution, so the scans that find where a `$(...)` closes (`Nest::sub`, `substitution_end`) ask this
+// reader of each unquoted character first. Otherwise the `)` after `a` would close the substitution, and the rest of the command be
+// read across it.
 
 // Where a `case` the reader is inside stands: its subject word, the `in`, a pattern list, or a pattern's commands.
 #[derive(Clone, Copy, PartialEq, Eq)]

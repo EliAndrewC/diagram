@@ -1,4 +1,4 @@
-// The backfill's lanes (feature 449 T146).
+// The backfill and its lanes.
 
 use std::sync::Mutex;
 
@@ -65,7 +65,7 @@ fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
         said.lock().unwrap()[0],
         format!("{:26} https://e.org/n0", "unreachable")
     );
-    // past the limit with a remote that refuses: the failure said, the lane goes on
+    // past the limit, with a remote that refuses: the failure is said and the lane goes on
     std::fs::write(w.home.join("source-archive.unpushed"), "999999999999").unwrap();
     crate::testkit::git(
         &store.dir,
@@ -103,7 +103,7 @@ fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
 #[test]
 fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     let w = World::new("backfill-all");
-    // the blocked entry out: a cited URL on a blocked domain raises in the lane, as the Python's did
+    // the fixture's source on a blocked domain is taken out, because it would end its lane with an error
     std::fs::remove_file(w.research().join("sources/010-works-cited/0030-grok.html")).unwrap();
     let store = w.store();
     let said = Mutex::new(Vec::new());
@@ -119,7 +119,7 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     );
     assert!(lines.last().unwrap().starts_with("archive coverage: "));
     assert_eq!((code, err.as_str()), (0, ""));
-    // a push that fails at the end keeps the captures and says where
+    // a last push that fails keeps the captures and says where they are
     crate::testkit::git(
         &store.dir,
         &["remote", "set-url", "origin", "/no/such/remote.git"],

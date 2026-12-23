@@ -324,21 +324,10 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
         .map(str::to_owned)
         .collect();
     if let Head::Tree = head {
-        added.extend(
-            git(
-                root,
-                &[
-                    "ls-files",
-                    "--others",
-                    "--exclude-standard",
-                    "--",
-                    "rust/guard",
-                    ".claude/agents",
-                ],
-            )
-            .lines()
-            .map(str::to_owned),
-        );
+        added.extend(l7r_base::untracked::under(
+            root,
+            &["rust/guard", ".claude/agents"],
+        ));
     }
     added.retain(|p| is_guard_module(p) || is_agent(p));
     added
@@ -364,20 +353,9 @@ fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
                 CONST_SCOPE[3],
             ],
         ),
-        None => git(
-            root,
-            &[
-                "ls-files",
-                "--cached",
-                "--others",
-                "--exclude-standard",
-                "--",
-                CONST_SCOPE[0],
-                CONST_SCOPE[1],
-                CONST_SCOPE[2],
-                CONST_SCOPE[3],
-            ],
-        ),
+        None => l7r_base::untracked::with_tracked(root, &CONST_SCOPE)
+            .unwrap_or_default()
+            .join("\n"),
     };
     let kept: Vec<&str> = listed
         .lines()

@@ -1,15 +1,17 @@
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 //
-// Where the shell MAY stand instead of where the walk puts it (477 T232): a `cd` that fails leaves the shell where it stood and
-// skips the rest of its and-or list, but the next list (after `;`, a lone `&` or a line's end) runs. WHY: on 2026-12-08 at
-// 20:58:52Z 477 T226's builder ran `cd <scratch>/477-t226-exp && ... git init r && cd r` with no such directory, and its next lines'
-// `git add -A; git commit` ran in its reset shell, the session's clone, committing there: the walk had read every line in `r`.
-// So the places are kept apart by how the last command ended: after `&&` runs what its success leaves, after `||` what its
-// failure does, after a list's end both. A failure path ends at an `exit` or `return` (`cd X || exit 1`, `mkdir -p X && cd X ||
-// exit 1`), one inside a `{ ...; exit 1; }` group too (490 T73: its separators are the group's own), unless a branch or a loop in
-// the group may skip it. Over-read still (490 T75): an `if`, loop or `case` after `cd X &&`, whose own separators are read as
-// the list's, and `if ! cd X; then exit 1; fi`, whose exit is read as no failure path's.
-// GUARD_EDIT_OK: feature 477 T232 - a builder's git write after a cd that may fail is judged where the shell stood before it
+// Where the shell may stand instead of where the walk puts it: a `cd` that fails leaves the shell where it stood and skips the rest of
+// its and-or list, but the next list (after `;`, a lone `&` or a line's end) runs. Without this, `cd <a missing directory> && ...`
+// followed by a line `git add -A; git commit` commits in the tree the shell stood in, while the walk reads that line in the missing
+// directory.
+//
+// The places are kept apart by how the last command ended: a command after `&&` runs where the one before it leaves the shell on
+// success, one after `||` where it leaves it on failure, and one after a list's end in either place. A failure path ends at an `exit`
+// or `return` (`cd X || exit 1`, `mkdir -p X && cd X || exit 1`), one inside a `{ ...; exit 1; }` group too, whose separators are the
+// group's own, unless a branch or a loop in the group may skip it.
+//
+// Two shapes are given a doubt they do not have: an `if`, loop or `case` after `cd X &&`, whose own separators are read as the list's,
+// and `if ! cd X; then exit 1; fi`, whose exit is not read as a failure path's.
 
 use super::split::{Piece, Sep};
 use super::Target;
@@ -236,12 +238,12 @@ mod tests {
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_line_after_a_cd_that_may_fail_lands_where_the_shell_stood_too() {
-        // 477 T226's builder's shape: the next line runs in /s had the cd failed; the same list's write does not
+        // the line after the list runs in /s had the cd failed; the same list's write does not
         assert_eq!(
             lands("cd /a && touch f\ntouch g"),
             [at("/a/f", &[]), at("/a/g", &["/s/g"])]
         );
-        // a word read only in part, by its start in each place; an absolute one has the one place (495 T72)
+        // a word read only in part, by its start in each place; an absolute one has the one place
         assert_eq!(
             lands("cd /a\ntouch g-$1 /b/h-$1"),
             [at("", &["/s/g-..."]), at("", &[])]

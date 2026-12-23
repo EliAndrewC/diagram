@@ -199,6 +199,133 @@
     "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
    }
+  },
+  "T21": {
+   "section_sha256": "fa36a116f73860f2c62b5b2d583199a65e225f5eaedaad95106653ef3d98ecaa",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "13e19ac20b5723f6ff41d98672a06348560c5566c820e869f4225ee4e6efbbe0",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "The cause is recorded as a git diff held under the shared lock and per-URL re-reads, not a build, so the remedy is aimed at those",
+     "class": "within",
+     "why": "The task line says to find first what the guards wait on and measure which; its build was a hypothesis, and its complaint is that a call is held for minutes."
+    },
+    {
+     "id": "D2-cascade-after-lock",
+     "summary": "The cascade tripwire's question is asked after the lock is let go; a trip holds the next dispatch as before",
+     "class": "within",
+     "why": "Removes the queue the line complains of; the plan keeps the tripwire's count, ratio and hold."
+    },
+    {
+     "id": "D3-kept-count",
+     "summary": "A tree's changed-line count is kept per merge base while at least twice the dispatches (KEPT_OVER); a call that finds another counting asks nothing",
+     "class": "within",
+     "why": "Asking an answer already kept is the line's own first remedy. The skipped question is asked by a later dispatch, and nothing the GM asked for is left out."
+    },
+    {
+     "id": "D4-main-once",
+     "summary": "origin/main is resolved once a dispatch, not once a subject",
+     "class": "within",
+     "why": "Removes repeated work only."
+    },
+    {
+     "id": "D5-attempts",
+     "summary": "The attempts log and filter lists are read once a call, attempts written in one append, uncited pages' URLs kept and re-read only when size or time moved",
+     "class": "within",
+     "why": "Speeds blocked-fetch-hooks as the line asks; the log still keeps a row a fetch and the notices their words."
+    },
+    {
+     "id": "D6-first-diff-stays",
+     "summary": "The first dispatch of a tree after origin/main moves still waits in the call for one diff, outside the lock",
+     "class": "within",
+     "why": "The line bars waiting on a build, and this is none; a kept answer is one of its two remedies and must be computed once. The remaining wait is seconds, is disclosed, and no longer queues other calls."
+    },
+    {
+     "id": "D7-T50",
+     "summary": "The state's whole read and rewrite under the lock, about 0.9 s a dispatch, is left to T50",
+     "class": "within",
+     "why": "The line sets no figure a wave must reach; its minutes-long holds are what this task ends. The remainder is disclosed, measured and given to a named task with an order, not excepted."
+    },
+    {
+     "id": "D8-T48",
+     "summary": "The cascade tripwire's being unable to fire in a tree on develop is left to T48",
+     "class": "within",
+     "why": "The line asks about how long guards hold a call, not what the tripwire counts against; the defect is given to a named task with an order."
+    },
+    {
+     "id": "D9-after-measure",
+     "summary": "The task is shown done by timed runs before and after; the day of research sessions is the first audit in guard-waits.md",
+     "class": "within",
+     "why": "A day of sessions under the changed guards can only be measured once they have landed; the line's After measure is kept and given a place."
+    },
+    {
+     "id": "D10-third-guard",
+     "summary": "record-edit-hooks, which queued on the same lock, is counted with the two guards named",
+     "class": "within",
+     "why": "Same cause and same change; it widens the benefit and drops nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -237,6 +364,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "cdb40e498d4c983ec1a3bc3cdf3de32dda7230e401cf5f6b2f8cd2337692b4d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)": {
+   "sha256": "d94055ab139129505f8a24d358422f827f16345e011895697c39241e42415dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "633e88461e0fe4a6a671a77cb17c524526e36e93ea4e7bdfcf2b949f1f8ab3cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "101882c504d75eef609999f7c676f4f2077ae48fbddfe75538718454890023cf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5b70851b9c0a7fdde688e981d163c047cc43a8785914d5b8ad5d8360c3d796b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (a shell's exported builder counts turned tests, and with them check-3590, red)": {
+   "sha256": "8b7de496b35976093b55a2dd0f18c13b8dc9af8eec9aa9a8e2771460dee8a04d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "4cfe7f7933ecc17f85355eeda2ecc48eff213733329be8f4a3b2e3aaa1618fb6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "c9f0e1c6dc258a52c0e5e38710df121daef778d622192b4426c82ffe367edda7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "3efda4ce17d113197df650aac5c5785757a1ccc16bf81f062e62a1e3c388ccca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -573,6 +754,308 @@
    ],
    "tasks": [
     "T27"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T21 (git's scans for untracked files held builders' commands 625 process-minutes in one hour)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "split reads a repeated section with the same words as the earlier one and still refuses one heading over two different texts",
+     "class": "within",
+     "why": "It is the arbiter's tooling_fix for ask:promote-3588 and T56's own line, both halves kept."
+    },
+    {
+     "id": "a",
+     "summary": "'The same' is the section rule's own same_words: archive markers and surrounding blank space are set aside, rather than strict byte equality",
+     "class": "within",
+     "why": "The ruling and the task line say byte for byte. This merges slightly more, never less: the words must still be equal, so no two texts are chosen between, and the last copy in a file ends without the blank line the others have, so strict bytes would miss the very case the task is for."
+    },
+    {
+     "id": "b",
+     "summary": "A repeated copy's archive marker held by no earlier text moves to the text before it; one already held is not written again",
+     "class": "within",
+     "why": "Keeps what decision (a) sets aside in the comparison from being lost."
+    },
+    {
+     "id": "c",
+     "summary": "The first copy's place is kept, and a text whose last section was a repeat ends as it did",
+     "class": "within",
+     "why": "Placement of one section; nothing asked is reduced."
+    },
+    {
+     "id": "d",
+     "summary": "The refusal now ends 'twice, over different texts'",
+     "class": "within",
+     "why": "The refusal stands; only its wording says which fault it is."
+    },
+    {
+     "id": "e",
+     "summary": "split cuts the text by the existing known::loose instead of a second copy of the loop",
+     "class": "within",
+     "why": "Implementation only."
+    },
+    {
+     "id": "A12-notes",
+     "summary": "The reviewer notes' keyed split (carry/notes.rs) is left as it is",
+     "class": "within",
+     "why": "The ruling and T56 name only sections.rs split over plan.md sections. The plan also states, with date and method, that a doubled note item is refused before filing, so no known defect is left by it."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is shown by the unit tests, the promotion flow test and a replay of the real merge whose test is not kept",
+     "class": "within",
+     "why": "The kept tests hold the behavior; the replay read live plans, and nothing asked for it to be kept."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T40 (why: the task line's rows, guards holding a tool call for minutes on 2026-12-22)",
+    "### T40 Approach (checklist part A)",
+    "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "The cause is recorded as a git diff held under the shared lock and per-URL re-reads, not a build, so the remedy is aimed at those",
+     "class": "within",
+     "why": "The task line says to find first what the guards wait on and measure which; its build was a hypothesis, and its complaint is that a call is held for minutes."
+    },
+    {
+     "id": "D2-cascade-after-lock",
+     "summary": "The cascade tripwire's question is asked after the lock is let go; a trip holds the next dispatch as before",
+     "class": "within",
+     "why": "Removes the queue the line complains of; the plan keeps the tripwire's count, ratio and hold."
+    },
+    {
+     "id": "D3-kept-count",
+     "summary": "A tree's changed-line count is kept per merge base while at least twice the dispatches (KEPT_OVER); a call that finds another counting asks nothing",
+     "class": "within",
+     "why": "Asking an answer already kept is the line's own first remedy. The skipped question is asked by a later dispatch, and nothing the GM asked for is left out."
+    },
+    {
+     "id": "D4-main-once",
+     "summary": "origin/main is resolved once a dispatch, not once a subject",
+     "class": "within",
+     "why": "Removes repeated work only."
+    },
+    {
+     "id": "D5-attempts",
+     "summary": "The attempts log and filter lists are read once a call, attempts written in one append, uncited pages' URLs kept and re-read only when size or time moved",
+     "class": "within",
+     "why": "Speeds blocked-fetch-hooks as the line asks; the log still keeps a row a fetch and the notices their words."
+    },
+    {
+     "id": "D6-first-diff-stays",
+     "summary": "The first dispatch of a tree after origin/main moves still waits in the call for one diff, outside the lock",
+     "class": "within",
+     "why": "The line bars waiting on a build, and this is none; a kept answer is one of its two remedies and must be computed once. The remaining wait is seconds, is disclosed, and no longer queues other calls."
+    },
+    {
+     "id": "D7-T50",
+     "summary": "The state's whole read and rewrite under the lock, about 0.9 s a dispatch, is left to T50",
+     "class": "within",
+     "why": "The line sets no figure a wave must reach; its minutes-long holds are what this task ends. The remainder is disclosed, measured and given to a named task with an order, not excepted."
+    },
+    {
+     "id": "D8-T48",
+     "summary": "The cascade tripwire's being unable to fire in a tree on develop is left to T48",
+     "class": "within",
+     "why": "The line asks about how long guards hold a call, not what the tripwire counts against; the defect is given to a named task with an order."
+    },
+    {
+     "id": "D9-after-measure",
+     "summary": "The task is shown done by timed runs before and after; the day of research sessions is the first audit in guard-waits.md",
+     "class": "within",
+     "why": "A day of sessions under the changed guards can only be measured once they have landed; the line's After measure is kept and given a place."
+    },
+    {
+     "id": "D10-third-guard",
+     "summary": "record-edit-hooks, which queued on the same lock, is counted with the two guards named",
+     "class": "within",
+     "why": "Same cause and same change; it widens the benefit and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T28 (a shell's exported builder counts turned tests, and with them check-3590, red)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "The mend is made where the environment is handed down, in the one function every crate's test and coverage run goes through, which removes L7R_BUILDERS, L7R_BUILDER_POOL and L7R_BUILDERS_LIGHT; the failing tests are not edited",
+     "class": "within",
+     "why": "The task line (FR-001) asks that the test run unset the lane's variables once for every crate; this is that place."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "L7R_BUILD_TOKENS is left set in a test run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read widely, 'the lane's variables' could take in the tokens, so it is ruled on as a narrowing. The task line reports the red from the builder counts and names the tokens only for the runner's start. Dropping them from cargo alone under a make that has them would make the split-pool finding report a split, against the one token pool a machine the plan holds to (499 T83). The three tests the task is about do not read it, by the plan's statement, so the purpose is met."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "The runner's starts (lane, tier, supervisor) drop all four variables",
+     "class": "within",
+     "why": "The four the task line names, at the place it names."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "The runner's own replacement drops the four too, so a runner already started from such a shell sheds them at its next replacement",
+     "class": "within",
+     "why": "Widens the mend to the same cause; takes nothing away."
+    },
+    {
+     "id": "T28-D5",
+     "summary": "tests/hooks/hookrun.sh unsets the three counts for the guard suites",
+     "class": "within",
+     "why": "Same cause in a second test runner; an extension, not a narrowing."
+    },
+    {
+     "id": "T28-D6",
+     "summary": "lane_watch's token-split line now says to restart the side that sets the variable with it unset",
+     "class": "within",
+     "why": "The old advice becomes impossible once the runner drops the tokens; follows from the mend the task asks for."
+    },
+    {
+     "id": "T28-D7",
+     "summary": "A command's own L7R_BUILDERS= still stands over the recorded count for that command",
+     "class": "within",
+     "why": "The task asks for the test run and the runner's start to shed the variables, not for the override to go."
+    },
+    {
+     "id": "T28-D8",
+     "summary": "The red is shown from kept logs, and the measure_time test's red is not rerun on the old code",
+     "class": "within",
+     "why": "A choice of evidence, disclosed as such; all three tests the task names are shown green with the variables exported."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (check-3587 on 2026-12-22: a promotion's crates built one cargo call each, every call back in line for a compile place)",
+    "### T51 Approach (checklist part A)",
+    "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-D1",
+     "summary": "Join a crate family's owed test builds into one cargo call under one compile place, rather than hold the place between calls",
+     "class": "within",
+     "why": "The task line offers either, the joined call where it is as sound; the plan gives its soundness ground (497 T67 and T76). It also fits RN-237: no place is held while nothing compiles."
+    },
+    {
+     "id": "T51-D2",
+     "summary": "The join is per crate family, so a run with several families still takes a place once a family",
+     "class": "within",
+     "why": "The plan says so openly in its goal and counts only waits past a family's first as savable (3,346 s of 4,143 s). The GM's request sets no once-a-run rule, and the task line asks for one call only where that is sound."
+    },
+    {
+     "id": "T51-D3",
+     "summary": "Joining is keyed on the critical-path mark, so the tier's run and the repairs and fix-ups promotion waits for all join",
+     "class": "within",
+     "why": "Covers the promotion's test run the task names, and the other promotion-blocking runs with the same cause."
+    },
+    {
+     "id": "T51-D4",
+     "summary": "A builder's plain rust-test over several crates is left unjoined",
+     "class": "within",
+     "why": "The task is about a promotion's test run; a builder's own run was not asked for, and joining it would lose the short lane."
+    },
+    {
+     "id": "T51-D5",
+     "summary": "test-counters is left, and the coverage build is already joined",
+     "class": "within",
+     "why": "Neither is the run the task names; test-counters builds with other features, so it is not the same cargo call."
+    },
+    {
+     "id": "T51-D6",
+     "summary": "Attribution reads no unit from a red build line naming several crates; the crate that does not compile is named by its own red line after it",
+     "class": "within",
+     "why": "Keeps a red on the change that made it, a consequence of joining; nothing asked for is dropped, and a test is named for it."
+    },
+    {
+     "id": "T51-D7",
+     "summary": "The day's waits are measured first; the tier's minutes after the change are not measured, and a falsifier is left to read them",
+     "class": "within",
+     "why": "The task asks for a measurement of the last day's promotions before the change, which is given. The missing after-measurement is stated plainly, not claimed."
+    }
    ]
   }
  ]

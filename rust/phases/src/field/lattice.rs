@@ -1,6 +1,5 @@
-// The comb's lattice (feature 444 T16): the fan cut into rows across the fall and each row into basins along it, every basin a
-// four-cornered ring of the lattice's own crossings. Written from `phases/field_greenfield.derivation.md`'s algorithm and
-// `phases/field.md`'s "The comb's design, next"; the old field code unread.
+// The comb's lattice: the fan cut into rows across the fall and each row into basins along it, every basin a four-cornered ring of
+// the lattice's own crossings.
 //
 // Research:
 //     a basin's size - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it
@@ -79,9 +78,8 @@ pub fn cuts(seed: i64, row: usize, breadth: f64) -> Vec<f64> {
 
 // The cut positions across one row, as fractions s in [-1, 1], with a cut at 0 where the drain runs down the fan's middle: each
 // half's lengths rolled in `ALONG_FT` from the row's own stream (positional, so a change to one row re-rolls only it), as many as
-// the band holds across the half's breadth (the count nearest its middle), then fitted to it: what they fall short or run over
-// is shared among them, each held inside the band. Each fit's reads of its lengths are counted in `work` (the work-budget
-// audit at T16's landing: `fit`'s passes uncounted).
+// the band holds across the half's breadth (the count nearest its middle), then fitted to it: what they fall short or run over is
+// shared among them, each held inside the band. Each fit's reads of its lengths are counted in `work`.
 //
 // Research:
 //     the basin's length - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: 26 to 36 ft along it, a knob rolled each basin, every basin of a half-row inside the band where a whole count fits it
@@ -135,9 +133,7 @@ pub fn cuts_counted(seed: i64, row: usize, breadth: f64, work: &mut u64) -> Vec<
 // Research:
 //     the fit - NONE: arithmetic; the band is `cuts`'s
 fn fit(lengths: &mut [f64], whole: f64, band: (f64, f64), work: &mut u64) {
-    // THE SUM KEPT AS THE LENGTHS MOVE, and done the moment a share moves none onto the band (the work-budget audit at T16's
-    // landing: every pass summed and tested every length again, about five reads a basin): one sum, then each pass reads only
-    // the lengths it may move
+    // The sum is kept as the lengths move, so no pass sums them again, and the fit is done the moment every share is taken whole.
     let n = lengths.len() as u64;
     *work += n;
     let mut sum: f64 = lengths.iter().sum();
@@ -182,8 +178,7 @@ fn fit(lengths: &mut [f64], whole: f64, band: (f64, f64), work: &mut u64) {
     }
 }
 
-// How far an interior row line bows off straight, as a share of the row's spacing (a GUESS: the record draws the comb's bunds as
-// a patchwork, never the grid of rectangles; so no bund runs ruled across the fan).
+// How far an interior row line bows off straight, as a share of the row's spacing, so no bund runs ruled across the fan.
 //
 // Research:
 //     the bund's bow - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles; the bow's size a GUESS, up to 15% of a row
@@ -272,7 +267,7 @@ pub const SLANT: f64 = 0.4;
 //     the triangles - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: "a triangular basin is legitimate, and several stand on every map" - one row end in `TRIANGLE_IN` closed so, a GUESS that leaves a few on a hamlet's field
 pub const TRIANGLE_IN: u32 = 10;
 
-// A row's dividers with their two ends leant apart (feature 444 T25): each divider but the field's flanks and the drain
+// A row's dividers with their two ends leant apart: each divider but the field's flanks and the drain
 // moved up to `SLANT` of the narrower basin beside it, its top and its foot apart; the divider nearest each flank run to it
 // one row end in `TRIANGLE_IN`, its top or its foot.
 //
@@ -342,9 +337,8 @@ fn row_basins(
     out
 }
 
-// `basins`, counting as it lays them each basin's 4 corners and its record (5, the derivation's interior basin: every basin of
-// the comb is one, its corners the lattice's own crossings) and each row's cuts, for the counters (D6); each row's first and last
-// basin recorded in `ends` as the row is laid, so no reader walks the basins to find a row (the work-budget audit, T16).
+// `basins`, counting as it lays them each basin's 4 corners and its record (5) and each row's cuts, for the counted operations;
+// each row's first and last basin recorded in `ends` as the row is laid, so no reader walks the basins to find a row.
 //
 // Research:
 //     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the bunds converging toward the drain
@@ -366,8 +360,8 @@ pub fn basins_counted(
         let s = cuts_counted(seed, row, breadth, work);
         *work += s.len() as u64;
         let start = out.len();
-        // THE ROW'S FORM, THE FIRST THAT KEEPS EVERY BASIN'S RULES (`rules::held`: no corner under 25 degrees, none under a quarter of
-        // its cell): askew with its triangles, askew without them, then square - an organic field's, a planned field's square
+        // An organic field's row takes the first form whose every basin keeps the rules (`rules::held`): askew with its triangles,
+        // then askew without them; where neither does it is laid square, unasked. A planned field's rows are always square.
         let forms: Vec<(Vec<f64>, Vec<f64>)> = if organic {
             vec![
                 slanted(seed, row, &s, true),
@@ -446,7 +440,7 @@ mod tests {
         #[expect(clippy::cast_precision_loss, reason = "a few hundred basins")]
         let mean = total / b.len() as f64;
         assert!((1_200.0..1_800.0).contains(&mean));
-        // every basin four corners; an organic field's triangles two of them one (T25: several on every map); a planned field none
+        // every basin four corners; an organic field's triangles two of them one; a planned field none
         let closed = |x: &super::Basin| (0..4).any(|i| x.ring[i] == x.ring[(i + 1) % 4]);
         assert!(b.iter().all(|x| x.ring.len() == 4) && b.iter().any(closed));
         let planned = super::basins_counted(

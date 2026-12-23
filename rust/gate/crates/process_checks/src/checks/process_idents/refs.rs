@@ -27,7 +27,7 @@ use serde_json::{json, Value};
 use super::rules::Reference;
 use super::{cite, place, DIR};
 use crate::checks::decision_quiz::bundles::code;
-use crate::checks::{git_z, Outcome};
+use crate::checks::Outcome;
 
 mod refresh;
 use refresh::settle;
@@ -100,19 +100,7 @@ impl<'a> Scan<'a> {
         if names.is_empty() {
             return scan;
         }
-        scan.files = git_z(
-            root,
-            &[
-                "ls-files",
-                "-z",
-                "--cached",
-                "--others",
-                "--exclude-standard",
-            ],
-        )
-        .unwrap_or_default();
-        scan.files.sort();
-        scan.files.dedup();
+        scan.files = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
         scan.paths = paths_of(&scan.files);
         scan.grep(root, names);
         scan

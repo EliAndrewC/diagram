@@ -1,5 +1,5 @@
-// The builder-count columns (461 T163): the largest process outside the builds sampled, and the report's code builders, hours,
-// hand-ins, slot waits and largest process, read from fixture pool and event logs beside fixture samples.
+// The builder-count columns: the largest process outside the builds sampled, and the report's code builders, hours, hand-ins, slot
+// waits and largest process, read from fixture pool and event logs beside fixture samples.
 
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -30,7 +30,7 @@ fn a_sample_names_the_largest_process_outside_the_builds() {
     put(&env.proc.join("24/comm"), "kthreadd\n");
     put(&env.proc.join("26/comm"), "zombie\n");
     put(&env.proc.join("26/status"), "Name:\tzombie\n");
-    // its command line, NUL-separated, read as words (461 T209: an l7r-gate of 1.23 GiB, 2026-11-29, could not be told apart)
+    // its command line, NUL-separated, read as words, so that two processes of one name can be told apart
     put(
         &env.proc.join("20/cmdline"),
         "/usr/bin/rust-analyzer\0--log\0x\0",
@@ -125,7 +125,7 @@ fn held_row(secs: u64, anon: f64, held: &[&str], top: Option<(&str, u64)>) -> St
     if let Some((comm, rss)) = top {
         v["top"] = json!(comm);
         v["top_rss"] = json!(rss);
-        // a sample before 461 T209 gave no pid: the claude row stands for one
+        // an older sample gives no pid: the claude row stands for one
         if comm != "claude" {
             v["top_pid"] = json!(4242);
         }
@@ -229,7 +229,7 @@ fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_larg
     assert!(out.contains("\n     2 |    2 |      13 | 0.04 | "), "{out}");
 }
 
-// 471 T09: a row a count of pool trees AT WORK - a build, test, lint or cover span over the sample - beside the rows by trees held.
+// A row a count of pool trees at work - a build, test, lint or cover span over the sample - beside the rows by trees held.
 #[test]
 fn a_row_for_each_count_of_trees_at_work() {
     let (dir, env) = world("at-work");

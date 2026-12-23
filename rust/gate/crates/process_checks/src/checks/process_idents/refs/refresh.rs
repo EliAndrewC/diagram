@@ -245,29 +245,27 @@ fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, Str
 // `staging`'s check refused that ident stale once filed. No `ls-tree` where `git status`
 // lists nothing.
 fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
+    l7r_base::untracked::held(|| parted(root, touched))
+}
+
+fn parted(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
     let status = [
         "status",
         "--porcelain=v1",
         "-z",
-        "--untracked-files=all",
+        "--untracked-files=no",
         "--no-renames",
     ];
-    let dirty: Vec<String> = git_z(root, &status)
+    let mut dirty: Vec<String> = git_z(root, &status)
         .unwrap_or_default()
         .iter()
         .filter_map(|e| e.get(3..).map(str::to_owned))
         .collect();
+    dirty.extend(l7r_base::untracked::under(root, &[]));
     if dirty.is_empty() {
         return (touched, Vec::new());
     }
-    let listed = [
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-    ];
-    let working = paths_of(&git_z(root, &listed).unwrap_or_default());
+    let working = paths_of(&l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default());
     let head = ["ls-tree", "-r", "-z", "--name-only", "HEAD"];
     let committed = paths_of(&git_z(root, &head).unwrap_or_default());
     touched.into_iter().partition(|name| {

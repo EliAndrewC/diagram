@@ -1,7 +1,7 @@
-// One fetch of a URL (`archive.py`'s first part, feature 309; ported by feature 449 T146): the bytes from a plain request, and for a
-// web page its render - the MHTML snapshot and the visible text - through the one browser crate (`rust/browser/`, `l7r-browser serve`,
-// `ask:449-phase4-slices` Q4); a PDF's text from `pdftotext`, a Word `.doc`'s from `catdoc` (454 T11), a text file's from itself. The
-// browser sits behind [`Client`], the seam a test replaces (the Python's `get` and `render`).
+// One fetch of a URL. A plain request brings the bytes. A web page is then rendered, for its MHTML snapshot and its visible text. The text
+// of a PDF comes from `pdftotext`, that of a Word `.doc` from `catdoc`, and that of a text file is the file.
+//
+// The browser stands behind the trait [`Client`], so that a test can put tables in its place.
 
 use std::path::Path;
 use std::process::Command;
@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use crate::{Error, Result};
 
-// What one fetch of a URL brought back. `error` is set where nothing usable came.
+// What one fetch of a URL brought back. `error` is set where the request itself failed, and then there is no status.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fetched {
     pub url: String,
@@ -28,7 +28,6 @@ pub struct Fetched {
 }
 
 impl Fetched {
-    // `Fetched(url, error=...)`.
     #[must_use]
     pub fn failed(url: &str, error: &str) -> Self {
         Self {
@@ -38,13 +37,12 @@ impl Fetched {
         }
     }
 
-    // Whether the type names HTML (`"html" in content_type`, as written).
     #[must_use]
     pub fn is_html(&self) -> bool {
         self.content_type.contains("html")
     }
 
-    // `final_url or url`.
+    // Where the fetch ended after its redirects, or the URL asked where the browser named none.
     #[must_use]
     pub fn landed(&self) -> &str {
         if self.final_url.is_empty() {
@@ -55,18 +53,17 @@ impl Fetched {
     }
 }
 
-// The browser, as `archive.py`'s `Browser` was used: a request and a render, each politely spaced per host and retried as the Python
-// retried them.
+// The browser as this crate uses it. An implementation that reaches real sites keeps the gap between two requests to one host, and the
+// retries.
 pub trait Client {
-    // One request's outcome (`Browser.get`).
+    // One request.
     fn get(&mut self, url: &str) -> Fetched;
-    // The page's MHTML and visible text, `("", "")` where it will not render (`Browser.render`).
+    // The page's MHTML and visible text, both empty where it will not render.
     fn render(&mut self, url: &str) -> (String, String);
 }
 
-// `mimetypes.guess_extension` as this container's Python 3.14 answers it, every type it knows (generated 2026-11-16 from
-// `mimetypes.init()`'s tables, the system's `/etc/mime.types` read in: the Python read that file at run time, so the table is the
-// Python's answer on this container, the case the differential compared).
+// Each media type and its file extension, from a table made of Python's `mimetypes` and the system's `/etc/mime.types`. It is kept as a
+// file so that an extension does not depend on what the machine has installed.
 static MIME: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
     include_str!("mimetypes.tsv")
         .lines()
@@ -74,7 +71,7 @@ static MIME: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
         .collect()
 });
 
-// A URL's path as `urlparse` gives it: no query, no fragment, and no `;params` after its last segment.
+// A URL's path with no query, no fragment, and no `;params` after its last segment.
 fn url_path(url: &str) -> String {
     let parts = l7r_gate_research::verbatim::fetch::urlsplit(url).unwrap_or_default();
     let path = &parts[2];
@@ -85,7 +82,7 @@ fn url_path(url: &str) -> String {
     }
 }
 
-// `PurePosixPath(path).suffix` as Python 3.14 reads it: the name's leading dots dropped, then from its last dot on (`a.` gives `.`).
+// The extension of a path's last segment with its dot, or empty; leading dots start no extension, and `a.` gives `.`.
 fn suffix(path: &str) -> String {
     let name = path
         .split('/')
@@ -97,7 +94,7 @@ fn suffix(path: &str) -> String {
         .map_or_else(String::new, |i| name[i..].to_owned())
 }
 
-// The served file's extension, from its type and then its URL.
+// The extension for the served file, by its type, else by its URL, else `.bin`.
 #[must_use]
 pub fn ext_of(content_type: &str, url: &str) -> String {
     let kind = strip(content_type.split(';').next().unwrap_or_default()).to_lowercase();
@@ -125,21 +122,21 @@ pub fn ext_of(content_type: &str, url: &str) -> String {
     }
 }
 
-// A PDF's text, by `pdftotext` (poppler); empty where it has none or the tool fails.
+// A PDF's text; empty where it has none or `pdftotext` fails.
 #[must_use]
 pub fn pdf_text(body: &[u8]) -> String {
     tool_text(body, "pdf", "pdftotext", &["-layout"], &["-"])
 }
 
-// A Word `.doc`'s text, by `catdoc` (454 T11: the Yurihama capture `cb820aa46b30` was kept with no `text.txt`, so no bundle carried
-// its passages), as UTF-8 (`-d utf-8`) and unwrapped (`-w`: catdoc's 72-column wrap would cut a quoted passage); empty where the
-// tool fails.
+// The text of a Word `.doc`, so that passages quoted from one can be checked; empty where `catdoc` fails. `-w` turns off catdoc's wrap at
+// 72 columns, which would cut a quoted passage.
 #[must_use]
 pub fn doc_text(body: &[u8]) -> String {
     tool_text(body, "doc", "catdoc", &["-d", "utf-8", "-w"], &[])
 }
 
-// `body` written to a scratch `f.<ext>` and read by `tool` (`before`, the file, `after`): its output, or empty where it fails.
+// The output of `tool`, run on `body` written to a scratch file `f.<ext>`, its name between the arguments `before` and `after`; empty
+// where any of it fails.
 fn tool_text(body: &[u8], ext: &str, tool: &str, before: &[&str], after: &[&str]) -> String {
     let dir = std::env::temp_dir().join(format!(
         "l7r-archive-{ext}-{}-{}",
@@ -166,8 +163,8 @@ fn tool_text(body: &[u8], ext: &str, tool: &str, before: &[&str], after: &[&str]
 }
 
 static TAGS: LazyLock<Regex> = LazyLock::new(|| {
-    // `<(script|style|noscript)\b.*?</\1>|<[^>]+>` under `re.S | re.I`, its back-reference spelled out: Python matches `\1` without
-    // regard to case (`<SCRIPT>...</script>`), where `fancy_regex`'s back-reference matches the captured text exactly
+    // each closing tag is spelled out, not a back-reference to the opening one: `fancy_regex` would match that in the same case alone,
+    // and miss `<SCRIPT>...</script>`
     crate::re(r"(?si)<script\b.*?</script>|<style\b.*?</style>|<noscript\b.*?</noscript>|<[^>]+>")
 });
 static BLANKS: LazyLock<Regex> = LazyLock::new(|| crate::re("[ \t]+"));
@@ -177,7 +174,7 @@ static REVISION: LazyLock<Regex> =
 static SNAPSHOT_TS: LazyLock<Regex> =
     LazyLock::new(|| crate::re(r"^(https?://web\.archive\.org/web/)(\d{14})/"));
 
-// A served HTML document's text without a browser - the text of a page that would not render whole.
+// The text of an HTML document as served, for a page that would not render.
 #[must_use]
 pub fn served_text(body: &[u8]) -> String {
     let decoded = String::from_utf8_lossy(body);
@@ -187,7 +184,7 @@ pub fn served_text(body: &[u8]) -> String {
     strip(&LINE_ENDS.replace_all(&squeezed, "\n")).to_owned()
 }
 
-// A `MediaWiki` page's revision id, from its page config (plan D7); empty for any other page.
+// A `MediaWiki` page's revision id, from the configuration in the page; empty for any other page.
 #[must_use]
 pub fn revision(body: &[u8]) -> String {
     let text = String::from_utf8_lossy(body);
@@ -198,13 +195,13 @@ pub fn revision(body: &[u8]) -> String {
         .map_or_else(String::new, |c| c[1].to_owned())
 }
 
-// The statuses that mean the site is THERE but refuses an automated reader (a bot wall, a login, a rate limit), as against gone: a
-// refused page takes the GM's downloaded copy before a Wayback snapshot, a dead one the reverse (plan D2).
+// The statuses of a site that is there but refuses an automated reader: a bot wall, a login, a rate limit. The difference matters to
+// [`crate::capture`], which tries the GM's copy first for a refused page and a snapshot first for a dead one.
 pub const REFUSING: [i64; 5] = [401, 403, 406, 429, 451];
 
-// `("", "")` where a live fetch brought the page back; else `("dead" | "refused", why)` (plan D10). Dead: a network error, a missing
-// page or a server failure, an empty body, or a redirect from a deeper path to the site's root (a moved page answered by its front
-// page). Refused: a [`REFUSING`] status, or a web page that rendered no text.
+// How a live fetch failed, `dead` or `refused`, and why; both empty where it brought the page. Refused is a [`REFUSING`] status, or a web
+// page that showed no text. Dead is a network error, any other status of 400 or more, an empty body, or a redirect from a deeper path
+// to the site's root, which is how some sites answer for a page that is gone.
 #[must_use]
 pub fn failure(cited: &str, got: &Fetched) -> (&'static str, String) {
     if !got.error.is_empty() {
@@ -236,18 +233,17 @@ pub fn failure(cited: &str, got: &Fetched) -> (&'static str, String) {
     ("", String::new())
 }
 
-// A Wayback snapshot's URL for the bytes as archived (`id_`), without the archive's toolbar.
+// The address of a Wayback snapshot's bytes as archived (`id_` after its time), without the archive's toolbar.
 #[must_use]
 pub fn snapshot_raw(url: &str) -> String {
     SNAPSHOT_TS.replace(url, "${1}${2}id_/").into_owned()
 }
 
-// One URL's bytes, and for a web page its render; a PDF's text from the PDF, a Word `.doc`'s (by its type, then its URL) from the
-// document, a text file's from itself. A URL on a blocked domain is
-// refused before any request (feature 312 FR-002).
+// Fetches one URL: its bytes, a web page's render, and the text. A `.doc` is known by its type, else by its URL. A URL on a blocked
+// domain is refused before any request.
 //
 // # Errors
-// `Blocked`, as the Python raised it; or a blocked list that will not load.
+// `Blocked`, or a blocked list that will not load.
 pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fetched> {
     l7r_gate_research::record::blocked::check(url, "an archive fetch", record_dir)?;
     let mut got = client.get(url);
@@ -272,13 +268,12 @@ pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fe
     Ok(got)
 }
 
-// The Wayback Machine's availability API.
 pub const WAYBACK: &str = "https://archive.org/wayback/available?url=";
 
-// The newest snapshot the Wayback Machine holds of `url`: (its URL, its 14-digit time), or none.
+// The newest snapshot the Wayback Machine holds of `url`, as its URL and its 14-digit time; none where it holds none or gives no answer.
 //
 // # Errors
-// An answer the Python's `.get` chain would have raised on (`archived_snapshots` or `closest` not an object).
+// An answer in JSON whose shape is not the API's: the answer, its `archived_snapshots` or their `closest` being no object.
 pub fn wayback(client: &mut dyn Client, url: &str) -> Result<Option<(String, String)>> {
     let asked = format!(
         "{WAYBACK}{}",
@@ -321,7 +316,7 @@ pub fn wayback(client: &mut dyn Client, url: &str) -> Result<Option<(String, Str
     Ok(Some((at, when)))
 }
 
-// Python's name for a JSON value's type, as an `AttributeError` names it.
+// The name of a JSON value's type in Python's words, for the message of an `AttributeError`.
 fn py_type(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",

@@ -1,16 +1,13 @@
-// A segment's command head and `realpath` (split out of `tree.rs` at the 1,000-line bar, 2026-11-29).
+// A segment's command head, and `realpath`.
 
 use std::path::{Component, Path, PathBuf};
 
-// The wrappers a segment's command can stand behind, which a reader of its head reads past: the walk's own and `timeout`, with its
-// duration (451 T79).
+// The wrappers a segment's command can stand behind, which a reader of its head reads past: the walk's own list.
 pub const HEAD_WRAPPERS: [&str; 12] = l7r_base::spelled::WRAPPERS;
 
-// A segment from its command on, whole: its leading `VAR=value` words dropped, among the wrappers too, which are kept (451 T90:
-// T79's `L7R_FEATURE_DIRECTORY=... L7R_PAGE_SESSION=... make rust-test` lost its `make` to the segment's cut and was refused as a
-// shell write of `.` under a running gate, measured 2026-11-21). NOT CUT (462 T371): at 120 characters, as it was, the builder-pool
-// guard read no `worktree remove` behind a `git -C <path>` of 105 characters and the parked guard no `git mv` destination past the
-// cut - found when `TempDir`'s fixture paths grew by its `l7r-tmp/` subdirectory; a message cuts its own copy.
+// A segment from its command on: its leading `VAR=value` words dropped, among the wrappers too, which are kept. It is not cut to a
+// length, as the segment a message shows is: guards read a `git -C <long path> worktree remove`, a `make` behind long variables and
+// a `git mv`'s destination from it, and a cut would hide them. A message cuts its own copy.
 #[must_use]
 pub fn command_head(segment: &str) -> String {
     let mut kept: Vec<&str> = Vec::new();
@@ -29,7 +26,7 @@ pub fn command_head(segment: &str) -> String {
     kept.join(" ").trim().to_owned()
 }
 
-// `os.path.realpath`: a path that need not exist, its existing part's symlinks resolved.
+// A path that need not exist, with the symlinks of the part that does exist resolved (Python's `os.path.realpath`).
 #[must_use]
 pub fn realpath(p: &Path) -> PathBuf {
     let mut clean = PathBuf::new();

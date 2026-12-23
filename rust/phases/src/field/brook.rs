@@ -1,6 +1,5 @@
-// The brook that feeds the comb (feature 444 T16): down the valley through its intake, on along the fall for its tap's stride,
-// then bending in to run past the fan's flank outside the crop, meandering, and on to the frame. Its figures are the
-// plan's (`consts_water.py`, passed in); the course is rebuilt from them, the old field code unread.
+// The brook that feeds the comb: down the valley through its intake, on along the fall for its tap's stride, then bending in to run
+// past the fan's flank outside the crop, meandering, and on to the frame. Its figures are the driver's, passed in.
 //
 // Research:
 //     the intake on the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the head race leaves the brook at its intake
@@ -25,7 +24,7 @@ pub const MEANDER_FT: f64 = 12.0;
 // Research:
 //     the meander's wave - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html silent on a meander's length; 80 ft, about fifteen of the brook's widths, which keeps every straight run under the ten widths a natural stream rarely passes (`brook_rules.RULED_MAX_FT`)
 pub const MEANDER_WAVE_FT: f64 = 80.0;
-// The least lean a brook segment keeps off the screen's axes (degrees): past the brook rules' 1.6.
+// The least lean a brook segment keeps off the screen's axes (degrees).
 //
 // Research:
 //     no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook ("appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse 1.6 degrees, and this keeps a margin past it, 2
@@ -41,9 +40,9 @@ pub const CENTER_SWING_DEG: f64 = 45.0;
 //     the bound - NONE: a guard
 const MAX_STATIONS: usize = 1000;
 
-// The brook's figures, every one the plan's (`consts_water.py`): the head race's length (the plan's rolled `head_lead`), the angle
-// it leaves the brook at, the tap's straight stride, the most the course moves across in one station, its skirt outside the crop
-// and its wander past the skirt, the station spacing, and its width.
+// The brook's figures, handed in by the driver: the head race's length (the plan's rolled `head_lead`), the angle it leaves the
+// brook at, the tap's straight stride, the most the course moves in toward its line in one station, its skirt outside the crop and
+// its wander past the skirt, the station spacing, and its width.
 //
 // Research:
 //     the brook's figures - NONE: the plan's, carried in; each is claimed where the plan sets it (`consts_water.py`)
@@ -67,7 +66,7 @@ pub struct BrookIn {
 pub struct Brook {
     pub pts: Vec<Pt>,
     pub intake: Pt,
-    // Each station placed and its bend kept, counted as laid (2 a station, the derivation's), for the counters (D6).
+    // Each station placed and its bend kept, counted as laid (2 a station), for the counted operations.
     pub work: u64,
 }
 
@@ -83,12 +82,12 @@ fn local(fan: &Fan, u: f64, x: f64) -> Pt {
 }
 
 // The brook past the fan on its `side` (+1 the fan's right, -1 its left), its intake at that shoulder of the head or, `center`,
-// straight into its middle. At a shoulder the head race leaves the division point's intake turned `offtake_deg` off the fall
-// away from the brook's flank, so the intake lies `lead` up that line from the fork; at the middle the race runs straight down
-// the fall and the brook swings out to its flank at `CENTER_SWING_DEG`. The brook comes
-// down the fall to it, holds the intake's line for `tap_run`, then each `station` moves across at most `slew` toward its line -
-// the flank, plus the skirt - and runs on past the fan's foot, off the `canvas` both ways, meandering outward by the wider of
-// `wander` and `MEANDER_FT`, the meander's trough at the intake.
+// straight into its middle. At a shoulder the head race leaves the division point's intake turned `offtake_deg` off the fall away
+// from the brook's flank, so the intake lies `lead` up that line from the fork; at the middle the race runs straight down the fall
+// and the brook swings out to its flank at `CENTER_SWING_DEG`. The brook comes down the fall to it, holds the intake's line for
+// `tap_run`, then each `station` moves in toward its line - the flank, plus the skirt - by at most `slew`, or out to it at once,
+// and runs on past the fan's foot, off the `canvas` both ways, meandering outward by the wider of `wander` and `MEANDER_FT`, the
+// meander's trough at the intake.
 //
 // Research:
 //     the intake's place - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the intake stands at the left, the center or the right of the fan's head - the brook down past one shoulder of the fan or straight into the middle (the `intake_place` knob, with the plan's flank)
@@ -146,22 +145,22 @@ pub fn brook(fan: &Fan, side: f64, b: BrookIn, place: (bool, bool), canvas: Pt) 
             || p.1 > canvas.1 + OFF_MAP_FT
     };
     // the wave's trough at the intake: no offset and no slope there, so the brook passes through the intake heading down the fall
-    // (a straight stride at the tap, measured on 120 rolls, ran 110-160 ft straight against 0054's ten widths; T16's claims round)
-    // ...or, sited on a straight reach, where the wave crosses its line heading away from the fields: the intake then stands on
-    // the course there, the wave held outward of the skirt either way
+    // (a straight stride at the tap would run longer than the ten widths a natural stream rarely passes); or, sited on a straight
+    // reach, where the wave crosses its line heading away from the fields: the intake then stands on the course there, the wave
+    // held outward of the skirt either way
     let phase = if straight {
         0.0
     } else {
         -std::f64::consts::FRAC_PI_2
     } - u_i / MEANDER_WAVE_FT * std::f64::consts::TAU;
-    // the meander held to the outward side, so the skirt is kept; a wave of `MEANDER_WAVE_FT` down the fall
-    // its swing the plan's wander or the meander's, whichever is wider: the one wave carries the course's whole stray, so no
-    // second walk can cancel it into a level run
+    // The meander is held to the outward side, so the skirt is kept: a wave of `MEANDER_WAVE_FT` down the fall. Its swing is the
+    // wider of the wander handed in and the meander's: the one wave carries the course's whole stray, so no second walk can cancel
+    // it into a level run.
     let meander = |u: f64| {
         side * swing * (1.0 + (u / MEANDER_WAVE_FT * std::f64::consts::TAU + phase).sin()) / 2.0
     };
     let intake = local(fan, u_i, x_i + meander(u_i));
-    // each station laid off the screen's axes against the one before it, so nothing laid is moved (D7: held where decided)
+    // each station laid off the screen's axes against the one before it, so nothing laid is moved
     let out = (fan.across.0 * side, fan.across.1 * side);
     // upstream: from off the map down the fall to the intake
     let mut up = Vec::new();
@@ -281,7 +280,7 @@ pub fn weir(
     (ring, bar.1.atan2(bar.0).to_degrees().rem_euclid(360.0))
 }
 
-// The brook's segments filed in the water index (D5), for the tests: the stage files them with their width (`build::one`).
+// The brook's segments filed in the water index, for the tests: the stage files them with their width (`build::one`).
 //
 // Research:
 //     the filing - NONE: the index's bookkeeping

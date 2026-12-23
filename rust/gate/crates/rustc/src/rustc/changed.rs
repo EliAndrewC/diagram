@@ -86,10 +86,7 @@ pub(super) fn delta(
         git_z(root, &["diff", "--name-only", "--no-renames", "-z", &base])
             .into_iter()
             .collect();
-    files.extend(git_z(
-        root,
-        &["ls-files", "-z", "--others", "--exclude-standard"],
-    ));
+    files.extend(l7r_base::untracked::under(root, &[]));
     let shift = Shift::of(root, (&base, None), &files);
     Ok((files, shift))
 }
