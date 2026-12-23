@@ -1200,6 +1200,8 @@ double ninth	Double Ninth
 double refined	double refined sugar
 double refined sugar	double refined sugar
 double-cropped	nimosaku
+double-hour	double-hour
+double-hours	double-hour
 double-layer eave	double-layer eave
 double-layer eaves	double-layer eave
 down-sake	down-sake
@@ -1895,6 +1897,7 @@ gokusoroi	gokusoroi
 gold paper	gold paper
 gold-back	gold-back
 gold-back cash	gold-back
+golden terrace	golden terrace
 gomabashi	gomabashi
 gongbu changku xuzhi	Gongbu changku xuzhi
 gonin-gumi	five-household group
@@ -2579,6 +2582,7 @@ irimoya-roofed	irimoya
 iroha	iroha companies
 iroha companies	iroha companies
 iroha-gumi	iroha-gumi
+iron jar	iron jar
 iron office	Iron Office
 iron offices	Iron Office
 irori	irori
@@ -5691,6 +5695,8 @@ thinned	thinning
 thinned out	thinning
 thinning	thinning
 thirty guardian deities	thirty guardian deities
+thirty-koku boat	thirty-koku boat
+thirty-koku boats	thirty-koku boat
 thousand character classic	Thousand Character Classic
 thousand-koku ship	bezaisen
 thousand-koku ships	bezaisen

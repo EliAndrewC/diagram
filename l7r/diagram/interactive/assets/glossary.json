@@ -23755,5 +23755,31 @@
   "variants": [
    "mandarin fish"
   ]
+ },
+ "double-hour": {
+  "def": "The old Chinese hour, a twelfth of a day and a night, or two hours by a modern clock. Twenty-two of them are 44 hours.",
+  "variants": [
+   "double-hour",
+   "double-hours"
+  ]
+ },
+ "golden terrace": {
+  "def": "A poet's name for Beijing, from a terrace that a king of the ancient state of Yan is said to have built there to draw able men to the court.",
+  "variants": [
+   "golden terrace"
+  ]
+ },
+ "iron jar": {
+  "def": "A poet's name for Zhenjiang, a city on the Yangzi below Nanjing, whose old inner wall was called the Iron Jar. The emperor's shad set out from there by land for Beijing.",
+  "variants": [
+   "iron jar"
+  ]
+ },
+ "thirty-koku boat": {
+  "def": "A river boat that ran between Osaka and Fushimi, just below Kyoto, named for the load it could carry, 30 koku of rice. The trip up to Fushimi is said to have taken a day.",
+  "variants": [
+   "thirty-koku boat",
+   "thirty-koku boats"
+  ]
  }
 }
