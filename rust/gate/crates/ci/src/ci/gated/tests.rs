@@ -1,4 +1,4 @@
-// The route and a gated push's conditions, on a real repository with a stand-in Python.
+// The route and a gated push's conditions, on a real repository.
 
 use super::super::fixtures::{commit, git, put, repo, scratch};
 use super::{cli, entry, excused, green_since_edit, merged_engine_green};
@@ -18,10 +18,9 @@ fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "GATED\n");
 }
 
-// A repository whose delta changes engine code: [`repo`]'s, `origin/main` at its first commit, laid out with
-// four git processes where `repo` and the commit took eight (feature 449 T167) - `git init`'s HEAD, object and ref directories and
-// config written without the process, the committer and no automatic maintenance (a process each commit) in the config itself, and
-// `origin/main` the first commit's loose ref copied.
+// A repository whose delta changes engine code: [`repo`]'s, `origin/main` at its first commit. To keep the test fast it is laid out
+// with four git processes where `repo` and a commit take eight: `git init`'s files are written by hand, the config names the
+// committer and turns off the maintenance that each commit would start, and `origin/main` is a copy of the first commit's ref.
 fn engine_delta(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = scratch(tag);
     for sub in ["objects", "refs/heads", "refs/remotes/origin"] {
@@ -58,8 +57,8 @@ fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() 
         .contains("the last gate FAILED"));
 }
 
-// A green local `make quick` in place of `make done`, apart from the checks above (feature 449 T167: the six checks in one test ran
-// over FR-008's tenth of a second).
+// A green local `make quick` in place of `make done`. This and the next are tests of their own because all the checks in one test
+// ran over the time a test may take.
 #[test]
 fn a_green_local_quick_is_no_green_local_done() {
     let dir = engine_delta("gated-quick");
@@ -68,8 +67,8 @@ fn a_green_local_quick_is_no_green_local_done() {
     assert!(quick.stdout.contains("no green local `make done`"));
 }
 
-// The green local `make done` of [`a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content`] and the code moving
-// after it, a test of their own (feature 449 T167: the six checks in one test ran over FR-008's tenth of a second).
+// The green local `make done` that [`a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content`] asks for, and the
+// code moving after it.
 #[test]
 fn a_green_local_done_pushes_until_the_code_changes() {
     let dir = engine_delta("gated-done");
@@ -152,8 +151,7 @@ fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
     assert!(!got.stderr.contains("make ci-status"));
 }
 
-// The GM's expedite (2026-11-28): a failed condition passes on a reason of two words or more and says what it excused; one word, no
-// reason, or a condition that already holds changes nothing.
+// A failed condition passes on a reason of two words or more and says what it excused; one word or no reason leaves it failed.
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.gate_excused.
 #[test]
 fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {

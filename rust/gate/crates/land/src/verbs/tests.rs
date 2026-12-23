@@ -1,4 +1,4 @@
-// 499 T38: a verb is told from a landing by the same table that runs it, its words' count among the table's rules.
+// A verb is told from a landing by the table that runs it, the count of its words among the table's rules.
 
 use super::is_verb;
 
