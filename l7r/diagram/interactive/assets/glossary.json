@@ -25175,5 +25175,52 @@
   "variants": [
    "renyin"
   ]
+ },
+ "Daikoku umbrella": {
+  "def": "A cheap kind of common paper umbrella in Edo-period Japan. It long cost 200 or 300 mon, and was also sold more cheaply with new paper on it.",
+  "variants": [
+   "Daikoku umbrella",
+   "Daikoku umbrellas"
+  ]
+ },
+ "bentwood": {
+  "def": "Thin wood bent to shape to make a box or vessel, rather than boards joined at the corners.",
+  "variants": [
+   "bentwood"
+  ]
+ },
+ "waraji": {
+  "def": "Straw traveling sandals of Edo-period Japan, tied on at the ankle with cords; the footwear of a long road, where a pair was changed after some 40 to 50 km of walking.",
+  "variants": [
+   "waraji"
+  ]
+ },
+ "paulownia": {
+  "def": "A broad-leaved tree, kiri in Japanese, with pale and very light wood. It made the dearest plain wooden clogs in Edo in 1842.",
+  "variants": [
+   "paulownia",
+   "paulownias"
+  ]
+ },
+ "wingnut": {
+  "def": "The Japanese wingnut, sawagurumi, a tree of the walnut family; its wood made clogs far cheaper than paulownia ones in Edo in 1842.",
+  "variants": [
+   "wingnut",
+   "wingnuts"
+  ]
+ },
+ "straight grain": {
+  "def": "The look of a board cut so that the tree's growth rings show on its face as close, parallel lines. In Edo's clog prices of 1842 it cost more than flat grain.",
+  "variants": [
+   "straight grain",
+   "straight-grained"
+  ]
+ },
+ "flat grain": {
+  "def": "The look of a board cut so that the tree's growth rings show on its face as broad waves and arches, not as parallel lines; cheaper than straight grain in Edo's clog prices of 1842.",
+  "variants": [
+   "flat grain",
+   "flat-grained"
+  ]
  }
 }
