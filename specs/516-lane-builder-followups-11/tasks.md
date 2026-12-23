@@ -102,3 +102,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T98 [bugfix] [kind: local/tooling] record modal-triage bundle with a --root that is not there exits 0 and says no pop-up is owed (rust/gate/crates/owed/src/record/triage.rs cli, its canonicalize falling back to the words given; rust/gate/crates/owed/src/record/triage/tests.rs asserts the 0), where translation-owed refuses such a root (rust/gate/crates/owed/src/record/translation.rs no_directory): a mistyped root reads as a clean record; found by reading, 509 T27
       research: rendering
+- [ ] T97 [bugfix] [kind: local/tooling] a compiler-token wait under a scratch slot directory is booked to no category though the tokens are always the machine's: rust/gate/crates/rustc/src/rustc/phase.rs marks every slot-wait line scratch by world.slots.scratch, slot.rs's joined writes the token's wait by the same step
+      research: rendering
+- [ ] T99 [bugfix] [kind: local/tooling] L7R_COVER_JOBS likely does nothing while the token pool is on: rust/gate/crates/rustc/src/rustc/cover.rs passes its -j in cargo's words, which a cargo with a jobserver ignores (slot/jobs.rs says so); unmeasured, seen by reading
+      research: rendering

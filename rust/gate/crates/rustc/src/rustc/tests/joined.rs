@@ -1,5 +1,5 @@
-// The dependents' test builds joined (497 T67, `kept/joined.rs`): r659's 26 dependents each ran in a run of their own, one cargo call
-// and one reading of the tree a crate, 1,325 s on 2026-12-20.
+// The dependents' test builds joined (`kept/joined.rs`): a change can have more than twenty dependents, and a run for each would
+// cost a cargo call and a reading of the tree every time.
 
 use super::alone::lane;
 use super::phases::phases;
@@ -218,7 +218,7 @@ fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_wh
     assert!(root.join(".git/rust-checks/test-land").exists());
 }
 
-// A fresh run reads no kept key, so each crate's build is asked as before.
+// A fresh run reads no kept key, so each crate's build is asked by itself.
 #[test]
 fn a_fresh_run_joins_nothing() {
     let (root, world) = shape();
@@ -227,7 +227,7 @@ fn a_fresh_run_joins_nothing() {
     assert_eq!(builds, ["land", "lane", "guard"]);
 }
 
-// Catches a promotion's test run going back in line for a compile place at every crate (check-3587, 2026-12-22: 13 of 16 builds).
+// Catches a promotion's test run going back in line for a compile place at every crate.
 #[test]
 fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
     let (root, world) = shape();
@@ -279,8 +279,8 @@ fn promoted(root: &Path, world: &World) -> (Reply, Vec<String>, Vec<String>) {
     run_as(root, world, (false, 1), (&own(&args), "test --no-run"))
 }
 
-// Catches a promotion whose first tests wait for every family's build (check-3717, 2026-12-23: 3 minutes): the guard's build here ends
-// only once a gate test has run.
+// Catches a promotion whose first tests wait for every family's build, minutes on the real crates: the guard's build here ends only
+// once a gate test has run.
 #[test]
 fn a_promotion_s_first_family_is_tested_while_the_second_builds() {
     let (root, world) = two_families();
@@ -373,11 +373,11 @@ fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
     );
 }
 
-// `check --dependents`, the step before the tests (497 T76): a day's steps waited 40,843 s for tokens, crate by crate.
+// `check --dependents`, the step before the tests: crate by crate, each compile waits for a token of its own.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
 
 // `plan` with a function added that no dependent's test reaches: a change to `held` is reached by every dependent's test, whose
-// step's build compiles them, so the check leaves them all to it (501 T06, `dependents.rs`'s `untested`).
+// step's build compiles them, so the check leaves them all to it (`dependents.rs`'s `untested`).
 fn unreached(root: &Path) {
     plan(
         root,

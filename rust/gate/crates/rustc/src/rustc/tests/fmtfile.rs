@@ -1,4 +1,4 @@
-// `make format FILE=<path>` (feature 451 T34): rustfmt over the one file named, read on its standard input so rustfmt follows none of
+// `make format FILE=<path>`: rustfmt over the one file named, read on its standard input so rustfmt follows none of
 // its `mod` children, with its crate's edition; another crate's file, and the file's own children, keep their bytes.
 
 use std::path::Path;
@@ -275,7 +275,7 @@ fn git(root: &Path, args: &[&str]) {
     assert!(done.status.success(), "{args:?}");
 }
 
-// Feature 462 T586: the builder tier's format rewrites the changed files of the crates named - edited and untracked - and no other,
+// The builder tier's format rewrites the changed files of the crates named - edited and untracked - and no other,
 // and says so in one line.
 #[test]
 fn a_changed_run_formats_the_tree_s_changed_files_of_the_crates_named_and_names_them_in_one_line() {
@@ -366,10 +366,10 @@ fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() 
     }
 }
 
-// Feature 468 T04 (451 T343): the first tier names an assert's message a builder WROTE on a line of its own, though the file was
-// already formatted - three batch gates in a row (T289, T298, T308, 2026-11-26) paid the coverage red on such a line, which T114's
-// check, asking only what the format pass made, let through. A message the tree's HEAD already had, and a file under a `tests/`
-// directory (which the coverage report leaves out), are not named.
+// The first tier names an assert's message a builder WROTE on a line of its own, though the file was already formatted: such a line
+// is never reached while the assert holds, so the batch gate's coverage would refuse it, and a check that asked only what the
+// format pass made would let it through. A message the tree's HEAD already had, and a file under a `tests/` directory (which the
+// coverage report leaves out), are not named.
 #[test]
 fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_already_formatted() {
     let (root, ..) = two_crates();

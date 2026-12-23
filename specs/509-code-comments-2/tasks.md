@@ -3,8 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T13 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
-      research: rendering
 - [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add, part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
       research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
@@ -46,4 +44,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T52 [kind: local/tooling] verbs and functions of the owed crate that only tests call: record moved-only and record americanize (rust/gate/crates/owed/src/record/leaves.rs), whose callers a search of the tracked files outside specs does not find, and Modal::json and Modal::from_json (record/modals.rs); moved-only also answers names that are not UTF-8 with nothing moved and exit 0 (found by 509 T01)
       research: rendering
 - [ ] T53 [kind: local/tooling] a new CONVENTION item on a drawing page owes a modal-form look that its agent is told to leave: labeled::LABELS (rust/gate/crates/owed/src/record/modals/labeled.rs) holds CONVENTION, while .claude/agents/modal-form.md line 59 says a CONVENTION is the Depiction tab's (modal-depiction) and to leave it; the page's move owes modal-depiction already (read from the code, found by 509 T01)
+      research: rendering
+- [ ] T54 [bugfix] [kind: local/tooling] past the ceiling a waiter reads the signature of a slot nobody holds: rust/gate/crates/rustc/src/rustc/slot/hung.rs's live never asks whether the slot is held, so a free slot's old signer compiling elsewhere keeps a call waiting while ahead is held (found by reading, 509 T13)
       research: rendering
