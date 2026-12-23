@@ -24,15 +24,25 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      (0339-0345)"; Q4 "none; it would set when `carry` answers "not traded here" instead of a price".
 
    Where the setting holds a line on the thing that the issue does not name, that line is quoted as the canon's too (this spec's choice, as
-   510's). Those known, from `make canon` on 2026-12-23 with the terms `stone|bricks|brick|quarry|lime|plaster|timber|lumber|tiles` and
-   `fresh fish|incense|firewood|charcoal|overland|perishable|transport cost|freight` (the list is not closed; the write session searches
-   again for its own questions):
+   510's). Those known, from `make canon` on 2026-12-23 with the terms `stone|bricks|brick|quarry|lime|plaster|timber|lumber|tiles`,
+   `fresh fish|incense|firewood|charcoal|overland|perishable|transport cost|freight` and
+   `physically transport|prohibitively|not available locally|through a caravan` (the list is not closed; the write session searches again
+   for its own questions, and since `make canon` prints only a term's first 15 hits, a term with more, as `stone`, `charcoal` and
+   `incense` have, is searched again with narrower terms, so that every hit is seen):
    - #46 Q1, `setting/budgets.md` (l. 990): a waystation's road repair materials for about 10 miles of road, about 200 koku a year, "Stone,
      lumber, specialized tools, materials for bridge and culvert maintenance";
-   - #46 Q2, `setting/l7r.md` (l. 5787): a company encampment's buildings, "usually made of stone or clay/mud bricks";
+   - #46 Q2, `setting/l7r.md` (l. 5787): a company encampment's buildings, "usually made of stone or clay/mud bricks"; and (l. 5811)
+     Outsider Keep, "a large compound of brick buildings";
    - #46 Q4 and #47 Q2, `setting/l7r.md` (l. 7296): the Fox forest's lumber, "easily ten thousand koku of income per year just from what can
      be transported by cart, with significantly more being shipped downriver";
+   - #47 Q1, `setting/l7r.md` (l. 5655): the Borrowed Scenery garden's lake, seeded with river and lake fish, is "the prince's personal
+     fishery so that he can occasionally eat fresh fish";
    - #47 Q2, `setting/budgets.md` (l. 1062): "Premodern water carriage ran roughly 5-30 times cheaper than land carriage";
+   - #47 Q2 and Q4, `setting/budgets.md` (l. 1236): "Rokugan is ~1,000 by ~1,500 miles, and physically transporting grain over those
+     distances would be prohibitively expensive";
+   - #47 Q3, `setting/l7r.md` (l. 7061): "Fox Clan white charcoal commands a premium throughout the Empire";
+   - #47 Q3 and Q4, `setting/RokuganHistory.md` (l. 411-418): a product "not available locally or from local merchants" must come by caravan
+     or by trade over the seas, and the "factors make any good gained through a caravan very expensive";
    - #47 Q3 and Q4, `setting/l7r.md` (l. 7300, 7302): charcoal is "significantly easier to transport"; incense has "less overall demand but
      significantly easier transport costs" and is "highly sought after throughout the Empire".
 
@@ -48,6 +58,9 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      famous goods far from home), 0292 (price gaps between cities), 0339 to 0345 (producer against market), 0352 (the wholesaler), 0279
      (charcoal), 0273 (salt), 0318 and 0319 (cotton); and, not landed, feature 508's 0413 (processed fish and how far it went), 0414 and
      0420 (what fish cost), and feature 510's 0449 (the fish wholesalers).
+
+   0278 found no Edo-period rate for carrying stone, only Qing ones: the reply on #46 says so where it answers the GM's "then move", and
+   points to #47 Q2 for whatever that finds. The pair of lanterns at 4 ryo 3 bu, which #46 cites to 0268, is written in 0269, and the reply names 0269.
 
    The numbers not landed were read off the page trees on 2026-12-23 and are reserved there. The parts answered by reference to them, and
    the replies those parts stand in, wait until each file has landed. If one does not land, or is silent on the part, this feature searches
@@ -96,8 +109,9 @@ The issues state none of these but the weight and the unsprung carts; each other
 - "Carts in the setting are unsprung" (both issues), "so a sprung coach's speed or a railway's reach is comparative only": no speed or
   distance of a sprung coach, a steamship or a railway answers any part.
 - A price at the quarry, kiln or forest, a price at a city yard, a price delivered to a site and a rate an office allowed are four
-  things, each named; none is subtracted from another of a different source, place or date. A price that includes carriage or laying
-  says so.
+  things, each named; none is subtracted from another of a different source or date, or of a different good, size or grade. Where one source
+  gives the same good at both ends of its route, the difference may be given, labeled as this project's arithmetic and as everything added
+  on the way (dealers' margins and dues included), not as freight alone. A price that includes carriage or laying says so.
 - An official schedule's rate is what the state would allow, not what a buyer paid.
 - Wall stone sold rough, a dressed block, a paving slab and a finished work (a lantern, a gravestone) are apart; a finished work's price
   answers none of the others.
