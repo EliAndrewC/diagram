@@ -1,4 +1,4 @@
-// A ruling's row filed at once from the coordinator's tree (499 T82).
+// A ruling's row filed at once from the coordinator's tree.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -69,8 +69,8 @@ fn gate(at: &Path, said: &str, code: i32) -> PathBuf {
     script
 }
 
-// The 2026-12-21 case: a ruling's row written in the coordinator's tree at `staged` is filed by `make file-staged`'s door, MSG the
-// ruling's and FILES its arbiter.jsonl; a door that refuses is said with the command; a row committed, or another base, files nothing.
+// A ruling's row written in the coordinator's tree at `staged` is filed by `make file-staged`'s door, MSG the ruling's and FILES its
+// arbiter.jsonl; a door that refuses is said with the command; a row already committed, or another base, files nothing.
 #[test]
 fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     let d = world("staged", "staged");

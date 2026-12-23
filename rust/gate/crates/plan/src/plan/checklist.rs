@@ -194,22 +194,10 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
 
 // The paths the tree `root` changes against its HEAD, tracked and untracked: a builder's whole work, which it never commits.
 fn changed(root: &Path) -> Vec<String> {
-    let asks: [&[&str]; 2] = [
-        &["diff", "--name-only", "HEAD"],
-        &["ls-files", "--others", "--exclude-standard"],
-    ];
-    asks.iter()
-        .filter_map(|args| {
-            let out = std::process::Command::new("git")
-                .arg("-C")
-                .arg(root)
-                .args(*args)
-                .output()
-                .ok()?;
-            Some(String::from_utf8_lossy(&out.stdout).into_owned())
-        })
-        .flat_map(|text| text.lines().map(str::to_owned).collect::<Vec<_>>())
-        .collect()
+    let diff = l7r_gate_core::plan::git_line(root, &["diff", "--name-only", "HEAD"]);
+    let mut paths: Vec<String> = diff.lines().map(str::to_owned).collect();
+    paths.extend(l7r_base::untracked::under(root, &[]));
+    paths
 }
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.

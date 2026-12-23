@@ -445,10 +445,7 @@ fn delta_crates(root: &Path) -> Vec<String> {
         paths = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", &base]).out;
     }
     paths.push('\n');
-    paths.push_str(&git_stdout(
-        root,
-        &["ls-files", "--others", "--exclude-standard"],
-    ));
+    paths.push_str(&l7r_base::untracked::lines(root));
     crates_of(root, paths.lines())
 }
 

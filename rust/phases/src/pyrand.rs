@@ -1,7 +1,6 @@
-// Python's knob draw, reproduced (feature 444 T19, D7 amended 2026-10-31): `settlement/_knobs.py`'s `knob_rng(seed, knob)` -
-// a SHA-256 of `"{seed}\0{knob}"`, its first 8 bytes big-endian seeding Python's `random.Random` (MT19937, `init_by_array`) - and
-// `randrange(n)` on it, so a phase rolled in Rust draws the plan Python drew and every seed keeps its map (the GM's landing rule,
-// "no regressed seed"). Public algorithms only: FIPS 180-4's SHA-256, Matsumoto and Nishimura's MT19937, `CPython`'s
+// A knob's random draws, the same as `CPython`'s `random.Random` gives: a SHA-256 of `"{seed}\0{knob}"`, its first 8 bytes
+// big-endian seeding MT19937 by `init_by_array`, and `randrange(n)` on it. Every pool map's seed was rolled on these draws, so a
+// change here moves every map. Public algorithms only: FIPS 180-4's SHA-256, Matsumoto and Nishimura's MT19937, `CPython`'s
 // `_randbelow_with_getrandbits`; no crate dependency.
 //
 // Research:
@@ -240,8 +239,8 @@ impl PyRandom {
     }
 }
 
-// A knob's roll as `Knob.roll` draws it from its typing-filtered pool: `randrange(len)` when `weights` is empty, else the first
-// form whose running weight passes `random()` times the pool's total (the last on float dust). Returns the form's index.
+// A knob's roll from its pool of `n` allowed forms: `randrange(n)` when `weights` is empty, else the first form whose running
+// weight passes `random()` times the pool's total (the last on float dust). Returns the form's index.
 //
 // Research:
 //     knob rolls - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each knob's form rolled per hamlet, never chosen
@@ -291,7 +290,7 @@ mod tests {
 
     #[test]
     fn a_draw_is_python_s() {
-        // random.Random(42).randrange(10) for ten draws, and the sub-seed of (1, "x")'s first draw below 7, from CPython 3.12
+        // random.Random(42).randrange(10) for ten draws, from CPython 3.12
         let mut r = PyRandom::new(42);
         let got: Vec<u32> = (0..10).map(|_| r.randbelow(10)).collect();
         assert_eq!(got, vec![1, 0, 4, 3, 3, 2, 1, 8, 1, 9]);

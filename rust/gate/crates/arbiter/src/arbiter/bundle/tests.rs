@@ -1,6 +1,6 @@
 // The arbiter's bundle end to end, on a scratch record with a check state, an owed record and a feature.
 
-// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment, so that a test never reads the session's exports.
 fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
     l7r_base::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -38,8 +38,8 @@ fn owed(root: &Path, value: &serde_json::Value) {
     .unwrap();
 }
 
-// The bundle's tests give the capped round's owed list instead of computing it (T99): the owed crate tests that computation, about
-// 35 `git` calls a time, and these test the bundle around it.
+// The bundle's tests give the capped round's owed list instead of computing it: the owed crate tests that computation, about 35 `git`
+// calls a time, and these test the bundle around it.
 fn no_owed() {
     super::sections::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
 }
@@ -128,7 +128,7 @@ fn a_round_trigger_and_its_rounds() {
 #[test]
 fn an_ask_s_bundle_and_a_busy_out() {
     no_owed();
-    // the spec rounds read a fixture's transcripts, not this machine's (T99)
+    // the spec rounds read a fixture's transcripts, not this machine's
     let none = scratch("arbiter-no-transcripts");
     super::reviews::TRANSCRIPTS.with(|t| *t.borrow_mut() = Some(none.to_path_buf()));
     let root = scratch("arbiter-bundle-kinds");
@@ -169,12 +169,11 @@ fn an_ask_s_bundle_and_a_busy_out() {
     );
 }
 
-// The reversals, a red gate and the review rounds, split from the ask's test (T99): together they took 0.123 s run alone,
-// over FR-008's bar.
+// The reversals, a red gate and the review rounds, apart from the ask's test because together they ran over the 0.1 s a test may take.
 #[test]
 fn reversals_red_gates_and_reviews() {
     no_owed();
-    // the spec rounds read a fixture's transcripts, not this machine's (T99)
+    // the spec rounds read a fixture's transcripts, not this machine's
     let none = scratch("arbiter-no-transcripts");
     super::reviews::TRANSCRIPTS.with(|t| *t.borrow_mut() = Some(none.to_path_buf()));
     let root = scratch("arbiter-bundle-kinds");
@@ -269,7 +268,8 @@ fn a_batch_and_the_command_line() {
             "- `round:quote-check|q:0094@3` - its bundle: `round-quote-check-q-0094-3/MANIFEST.md`"
         ) && text.contains("Left out - owed in another feature")
     );
-    // the reply form asks `reviewer` of the batch and of each exception, as `make arbiter-ruled BATCH=1` refuses a round's accept without it (479 T29)
+    // the reply form asks `reviewer` of the batch and of each exception, as `make arbiter-ruled BATCH=1` refuses a round's accept
+    // without it
     let asked = text
         .matches("\"reviewer\": \"upheld|overturned (a round's accept)\"")
         .count();
@@ -379,8 +379,8 @@ fn the_rare_paths_of_the_arbiters_bundle() {
 
 #[test]
 fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_form() {
-    // RED FIRST (451 T179): `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3` - the feature's path, not its directory name -
-    // was bundled, then ruled in the active feature's log, whose accept cleared 18 of its blocks (observed 2026-11-23)
+    // a feature named by its path, not its directory name, must not be bundled: it would then be ruled in the active feature's log,
+    // whose accept clears that feature's blocks
     no_owed();
     let root = scratch("arbiter-bundle-form");
     feature(&root);
@@ -436,9 +436,8 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
     );
 }
 
-// A red-gate trigger no guard owes is refused, naming the owed ones (451 T477: the session derived
-// red-gate@2026-11-27T09:39:16Z from a Phase line where the tripwire owed red-gate@2026-11-27T09:39:13Z; the ruling on the
-// mis-keyed id discharged nothing and the next landing was refused for the real one).
+// A red-gate trigger no guard owes is refused, naming the owed ones. The id is easily taken from a Phase line, seconds off the one the
+// tripwire keyed, and a ruling on it discharges nothing, so that the next landing is refused for the real one.
 #[test]
 fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     no_owed();
@@ -482,8 +481,8 @@ fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     assert!(again.stderr.contains("is already ruled"));
 }
 
-// 468 T50: where no feature resolves - no owed row naming one, no active feature - the bundle still reads the feature a round
-// trigger's unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
+// Where no feature resolves (no owed row naming one, no active feature), the bundle still reads the feature that a round trigger's
+// unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
 #[test]
 fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     no_owed();
@@ -502,8 +501,8 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     assert!(manifest.contains("from specs/500-f"), "{manifest}");
 }
 
-// 489 T27 (plan D10 (b)): a plan round's trigger naming a task the map moved is read in the feature it moved to, its old directory
-// gone; a spec round's (no task) in the directory it names.
+// A plan round's trigger naming a task that the map moved is read in the feature it moved to, its old directory gone; a spec round's,
+// which names no task, in the directory it names.
 #[test]
 fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     let root = l7r_base::tempdir::TempDir::new("bundle-moved");

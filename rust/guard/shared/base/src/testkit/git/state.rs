@@ -139,8 +139,11 @@ fn known(sub: &str) -> &'static [&'static str] {
         ],
         "status" => &[
             "--porcelain",
+            "--no-renames",
             "--untracked-files=all",
             "--untracked-files=no",
+            "--untracked-files=normal",
+            "-z",
         ],
         "cat-file" => &["-e"],
         "ls-tree" => &["--name-only", "-r"],

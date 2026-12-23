@@ -138,10 +138,8 @@ pub const WRITTEN: &str = "check-process-idents: written: ";
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let mut changed = git_lines(root, &["diff", "--name-only", "--no-renames", base])?;
-    changed.extend(git_lines(
-        root,
-        &["ls-files", "--others", "--exclude-standard"],
-    )?);
+    changed
+        .extend(l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?);
     refresh_work(root, &changed)
 }
 
@@ -497,7 +495,8 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
         },
         "--cite-all" => rewrite::run_all(root),
         "--view" => Outcome::out(view::print(root)),
-        "--delta" => delta(root),
+        // it writes nothing, so its seven asks for the untracked files are one scan (502 T21)
+        "--delta" => l7r_base::untracked::held(|| delta(root)),
         _ => return None,
     })
 }
@@ -505,11 +504,13 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
 // The check itself: what is owed and never due said, each problem refused; `owed_flag` runs the figure triggers' targets too.
 fn judged(root: &Path, owed_flag: bool) -> Outcome {
     let figure = |target: &str| run_target(root, target);
-    let verdict = judge(
-        root,
-        &l7r_gate_core::record::bundle::today(),
-        owed_flag.then_some(&figure as Figure<'_>),
-    );
+    let today = l7r_gate_core::record::bundle::today();
+    // one scan of the untracked files, but where a figure trigger's make target may write one (502 T21)
+    let verdict = if owed_flag {
+        judge(root, &today, Some(&figure))
+    } else {
+        l7r_base::untracked::held(|| judge(root, &today, None))
+    };
     let mut lines: Vec<String> = verdict
         .owed
         .iter()

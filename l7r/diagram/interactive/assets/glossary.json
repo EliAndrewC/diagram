@@ -2461,7 +2461,10 @@
  "kumigashira": {
   "def": "A village officer under the headman, in charge of a group of households.",
   "variants": [
-   "kumigashira"
+   "kumigashira",
+   "group head",
+   "group heads",
+   "heads of groups"
   ]
  },
  "kunugi": {
@@ -6183,7 +6186,8 @@
   "variants": [
    "gun-bugyo",
    "gun bugyo",
-   "district magistrate"
+   "district magistrate",
+   "district magistrates"
   ]
  },
  "kirisute-gomen": {
@@ -21172,6 +21176,21 @@
    "pooled replacement silver"
   ]
  },
+ "kaimyo": {
+  "def": "The posthumous name (戒名) a temple gives a dead parishioner, written on the grave and the memorial tablet; its grade showed the household's standing.",
+  "variants": [
+   "kaimyo",
+   "kaimyō",
+   "hōmyō",
+   "homyo"
+  ]
+ },
+ "incense money": {
+  "def": "Money brought to a house in mourning by kin, neighbors and colleagues (koden, 香典), which helped to pay for the funeral.",
+  "variants": [
+   "incense money"
+  ]
+ },
  "mori soba": {
   "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
   "variants": [
@@ -21537,6 +21556,180 @@
    "metropolitan graduate",
    "metropolitan graduates",
    "jinshi"
+  ]
+ },
+ "bier": {
+  "def": "The stand or frame on which a dead body or its coffin is carried to the grave or the pyre. Kyoto's funeral dues were set by the kind of bier used.",
+  "variants": [
+   "bier",
+   "biers"
+  ]
+ },
+ "full cash": {
+  "def": "Copper cash counted at full number, a hundred coins to the hundred, and not in the short strings that passed for a hundred with some coins missing.",
+  "variants": [
+   "full cash"
+  ]
+ },
+ "cloister title": {
+  "def": "The grandest grade of posthumous name in Edo Japan (院号), named from the cloister of a temple. Kengo and ango were two titles of the same kind, priced with it.",
+  "variants": [
+   "cloister title",
+   "cloister titles",
+   "in-title",
+   "in-title licenses",
+   "ingō",
+   "kengō",
+   "angō"
+  ]
+ },
+ "way title": {
+  "def": "An extra name (道号) set before a dead person's posthumous name, which raised its grade. At one temple west of Edo in the 1790s it cost 3 ryo to hold for ever, less than the layman's and laywoman's titles for a couple.",
+  "variants": [
+   "way title",
+   "way titles",
+   "do-title"
+  ]
+ },
+ "koji and daishi": {
+  "def": "The titles for a devout layman (koji, 居士) and a devout laywoman (daishi, 大姉) in a posthumous name. With \"inden\" before them they were the grander form given to daimyo and lords.",
+  "variants": [
+   "koji and daishi",
+   "koji or daishi",
+   "koji title",
+   "koji for one life",
+   "koji to one person",
+   "inden koji",
+   "inden daishi",
+   "daishi title",
+   "daishi to two people",
+   "kojigō",
+   "daishigō"
+  ]
+ },
+ "segaki": {
+  "def": "A Buddhist rite that offers food to the hungry ghosts, the dead who suffer hunger or have no family to feed them. A house could have it held for all its ancestors, and in China a charity paid monks to hold it for the lonely dead.",
+  "variants": [
+   "segaki",
+   "hungry ghosts",
+   "hungry ghost",
+   "feeding of the hungry ghosts",
+   "Feeding of the Flaming Mouths"
+  ]
+ },
+ "shinji and shinnyo": {
+  "def": "The plain titles for a believer in a posthumous name, shinji (信士) for a man and shinnyo (信女) for a woman, below the titles for a devout layman and laywoman.",
+  "variants": [
+   "shinji and shinnyo",
+   "shinji",
+   "shinnyo"
+  ]
+ },
+ "zenjomon": {
+  "def": "The humblest titles in a posthumous name, zenjomon (禅定門) for a man and zenjoni (禅定尼) for a woman. The Soto sect gave them to peasants and those below.",
+  "variants": [
+   "zenjomon",
+   "zenjōmon",
+   "zenjoni",
+   "zenjōni"
+  ]
+ },
+ "Ji sect": {
+  "def": "A Buddhist sect of Japan whose leader traveled about the country and granted names to laypeople. A list of 1712 gives the prices of those names by grade.",
+  "variants": [
+   "Ji sect"
+  ]
+ },
+ "memorial service": {
+  "def": "A Buddhist service held for a dead person after the funeral, on set days such as the 7th and the 49th and on set anniversaries.",
+  "variants": [
+   "memorial service",
+   "memorial services"
+  ]
+ },
+ "Liang repentance": {
+  "def": "A Buddhist text chanted to clear away the wrongs of the dead, named for an emperor of the Liang dynasty. An order of 1391 priced a reading at 1,000 cash.",
+  "variants": [
+   "Liang repentance",
+   "Liang Emperor's repentance"
+  ]
+ },
+ "Water Repentance": {
+  "def": "A shorter Buddhist text of repentance chanted for the dead in China. An order of 1391 priced a reading at 500 cash, the cheapest of the main scriptures.",
+  "variants": [
+   "Water Repentance"
+  ]
+ },
+ "Zhongyuan festival": {
+  "def": "The Chinese festival of the 7th month, when monks hold rites for the hungry ghosts and the lonely dead. Yulanpen is its Buddhist name.",
+  "variants": [
+   "Zhongyuan festival",
+   "Zhongyuan",
+   "yulanpen"
+  ]
+ },
+ "yoga order": {
+  "def": "The class of Buddhist monks in Ming China who performed rites for lay households. An order of 1391 gathered them into temples and fixed their pay.",
+  "variants": [
+   "yoga order"
+  ]
+ },
+ "Yugyo Shonin": {
+  "def": "The title of the leader of the Ji sect, who went about the country as a pilgrim and granted names to laypeople.",
+  "variants": [
+   "Yugyo Shonin",
+   "Yugyō Shōnin"
+  ]
+ },
+ "funeral household": {
+  "def": "A household whose funerals a temple performs, and which gives to it as its parishioner - as against one that comes to the temple only for prayers.",
+  "variants": [
+   "funeral household",
+   "funeral households"
+  ]
+ },
+ "prayer household": {
+  "def": "A household that asks a temple only for prayers, against sickness and for luck, and has its funerals elsewhere.",
+  "variants": [
+   "prayer household",
+   "prayer households"
+  ]
+ },
+ "soul tablet": {
+  "def": "A tablet that stands for a dead person; in China a family might place it in a monastery and have rites for the dead performed there.",
+  "variants": [
+   "soul tablet",
+   "soul tablets"
+  ]
+ },
+ "seven sevenths": {
+  "def": "The rites held for the dead on every seventh day after a death, seven times in all, ending on the forty-ninth day.",
+  "variants": [
+   "seven sevenths",
+   "seventh-day rites",
+   "seventh-day rite",
+   "49th day",
+   "forty-ninth day"
+  ]
+ },
+ "burial society": {
+  "def": "A voluntary association in Ming and Qing China whose members each paid in a set share or gift of money, so that a member or a poor household could bury its dead.",
+  "variants": [
+   "burial society",
+   "burial societies"
+  ]
+ },
+ "Directorate of Ceremonial": {
+  "def": "An office of the Ming palace in Beijing, which passed the court's demands on to other offices, such as the county governments that had to supply the goods.",
+  "variants": [
+   "Directorate of Ceremonial"
+  ]
+ },
+ "copper rate": {
+  "def": "How much copper coin was exchanged for one ryo of gold; it moved from year to year.",
+  "variants": [
+   "copper rate",
+   "copper rates"
   ]
  }
 }

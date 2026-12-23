@@ -1,4 +1,4 @@
-// A tooling fix's record: what is open, the settling of one, and the nit an accepted round's words ask for (from `hm_arbiter.py`, split from `arbiter.rs` at the file-scale bar).
+// A tooling fix's record: what is open, the settling of one, and the nit that an accepted round's words ask for.
 
 use std::path::{Path, PathBuf};
 
@@ -12,33 +12,30 @@ use super::{
     accept_answers, append_jsonl, gm_question, py_repr, py_str, text, utc_now, Stop, HOUR_TRIGGER,
 };
 
-// `open_fixes` and `fix_hold` moved to `reviews::closing` (feature 449 T127): the closing check reads them in process, and `reviews`
-// cannot build on this crate; `arbiter.rs` re-exports them.
+// These are in `reviews::closing` because the closing check reads them too and `reviews` cannot build on this crate.
 use l7r_gate_reviews::reviews::closing::{landing, open_fixes};
 
-// `make arbiter-fix-done ... LANDING=<task> FILES="<the fix's files>" [F=<feature>]` (feature 451 T182): the fix lands with that task.
+// `make arbiter-fix-done ... LANDING=<task> FILES="<the fix's files>" [F=<feature>]`: the fix lands with that task.
 pub(super) struct Landing {
     pub task: String,
     pub feature: String,
     pub files: Vec<String>,
-    // Asked by the task's own hand-in ([`pend_at_hand_in`], 461 T144): the fix's files and test stand in the builder's tree
-    // uncommitted, and the hand-in's commit carries them.
+    // Asked by the task's own hand-in ([`pend_at_hand_in`]): the fix's files and test stand in the builder's tree uncommitted, and
+    // the hand-in's commit carries them.
     pub hand_in: bool,
 }
 
-// THE HAND-IN'S FORM OF `make arbiter-fix-done ... LANDING=` (461 T144; `make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`):
-// the fix `trigger`, built in the pool tree `root` inside `task` of `feature`, DONE by its row in its home's `arbiter.jsonl`,
-// naming the task (486 T11, plan D8: [`pend_fix`]), written in the tree before the hand-in's first pass, which then holds no open
-// fix, and committed with the work - so the fix is done where its hand-in is and open where it is not; a tree released with no
-// commit takes the row with it. A rerun after a refused pass finds its row standing and writes none ([`done_here`]). `files` is
-// the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the tree whole. WHY: a builder makes no
-// commit by hand in a pool tree, so `LANDING=`, which wants the fix committed first, could not be answered there, and the hand-in's
-// first pass refused the open fix - 461 T125 (2026-11-28) stood built and CLEAR until the session carried it by hand and landed it
-// with `LAND_HERE_OK`.
+// The hand-in's form of `make arbiter-fix-done ... LANDING=` (`make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`), for the fix
+// `trigger` built in the pool tree `root` inside `task` of `feature`. `LANDING=` wants the fix committed first, and a builder makes
+// no commit by hand in a pool tree.
 //
-// # Errors
-// Each refusal of `fix done ... --landing` but the committed one, in its words: no such open fix, a short note, a test that is no
-// test file, a task that is not open.
+// The fix's done row, naming the task, is written into its home's `arbiter.jsonl` in the tree ([`pend_fix`]) before the hand-in's
+// first pass, which would refuse the fix as open, and is committed with the work. So the fix is done where its hand-in is and open
+// where it is not; a tree released with no commit takes the row with it. A rerun after a refused pass finds its row standing and
+// writes none ([`done_here`]). `files` is the hand-in's own delta, and nothing is asked to be committed.
+//
+// It refuses what `fix done ... --landing` refuses, except files not committed. It also refuses a task already ticked, and a ruling
+// whose feature directory stands in the clone alone.
 pub fn pend_at_hand_in(
     root: &Rooted,
     trigger: &str,
@@ -62,9 +59,8 @@ pub fn pend_at_hand_in(
 }
 
 // The feature directory whose log holds `trigger` open: the active feature, the one an hour trigger names, every feature of the
-// tree, then the clone's that the tree lacks ([`landing::held_homes`], 477 T254) - a ruling whose feature `make file-staged` held
-// back stands in the clone alone, and a pool tree at `staging`'s tip handing its fix in found none ("no open tooling fix in 477",
-// `ask:report-over-size-bar`, its ruling in 484).
+// tree, then the clone's that the tree lacks ([`landing::held_homes`]). Those last are features that `make file-staged` held back,
+// which stand in the clone alone, so that a pool tree handing in such a fix would otherwise find none.
 pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
     let active = core::feature_dir_in(root, "", root.reader());
     let named = HOUR_TRIGGER
@@ -93,7 +89,7 @@ fn git_output(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
 }
 
-// `hm_arbiter.committed_here`: committed at HEAD exactly as it stands in the tree.
+// Committed at HEAD exactly as it stands in the tree.
 fn committed_here(root: &Path, path: &str) -> bool {
     git_output(
         root,
@@ -104,7 +100,7 @@ fn committed_here(root: &Path, path: &str) -> bool {
             .is_some_and(|out| out.is_empty())
 }
 
-// `hm_arbiter.on_main`: on main (after a fetch) with the same content as at the clone's HEAD.
+// On main (after a fetch) with the same content as at the clone's HEAD.
 fn on_main(root: &Path, path: &str) -> bool {
     let _ = git_output(root, &["fetch", "-q", "origin"]);
     let here = git_output(
@@ -126,10 +122,8 @@ fn on_main(root: &Path, path: &str) -> bool {
     })
 }
 
-// A test that proves a fix: a file under `tests/`, or a Rust crate's own tests under `rust/` - a `tests.rs` or a file in a `tests/`
-// directory. WHY the second: feature 449 moved the tooling into Rust crates, each tested from its own `src/`, and deleted the Python
-// tests (FR-001b), so the round arbiter's fix to `rust/gate/crates/claims/src/claims/ports.rs` had no `tests/` file to name
-// (ask:449-T184-elongated-retired-2, observed 2026-11-18).
+// A test that proves a fix: a file under `tests/`, or a Rust crate's own tests under `rust/`, which stand beside its source as a
+// `tests.rs` or a file in a `tests/` directory.
 fn is_test_file(root: &Path, test: &str) -> bool {
     if test.is_empty() {
         return false;
@@ -148,8 +142,8 @@ fn is_test_file(root: &Path, test: &str) -> bool {
     t.ancestors().skip(1).any(|p| p == tests) || rust_test
 }
 
-// `hm_arbiter.settle_fix`: close an open tooling fix in the feature that holds it; a declined one becomes a question for the GM; one
-// that lands with its task ([`Landing`]) is left pending for that landing ([`pend_fix`]).
+// Close an open tooling fix in the feature that holds it. A declined one becomes a question for the GM; one that lands with its task
+// ([`Landing`]) is recorded for that landing ([`pend_fix`]).
 pub(super) fn settle_fix(
     root: &Rooted,
     trigger: &str,
@@ -189,8 +183,7 @@ pub(super) fn settle_fix(
         return pend_fix(root, &d, trigger, (status, note, test), l);
     }
     if status == "done" {
-        // ENGINE=1, which settled a fix committed here before it landed, gave way to LANDING= (451 T182): its done row was on main
-        // before its code, and the task's landing was still refused until then
+        // a done row settled before its code is on main could reach main without it
         if !on_main(root, test) {
             return Err(Stop::Refused(format!("{test} is not on main as it is here - land and settle it in one command: the same make arbiter-fix-done with LAND=\"<the fix's files>\" (it runs make land-tooling on them first); a fix in rust/, which land-tooling refuses, lands with its task: commit it and its test, then the same command with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND=")));
         }
@@ -214,10 +207,9 @@ pub(super) fn settle_fix(
     Ok(value)
 }
 
-// The task `LANDING=` names and the feature it names it in: `<feature>:<task>` (477 T250) or `<task>` with `F=` (`named`), never
-// two different features. Each is resolved to its directory before they are compared (477 T259, tier finding f422), so one feature
-// named by its number in one and its directory in the other (`F=998-y LANDING=998:T05`) is one feature.
-// A task the map moved is read where it stands now, each side resolved before the two are compared (489 T27, plan D10 (b)).
+// The task `LANDING=` names and the feature it names it in: `<feature>:<task>`, or `<task>` with `F=` (`named`), never two different
+// features. A task that the map moved is read where it stands now, and each feature is resolved to its directory before the two are
+// compared, so that a feature named by its number in one and by its directory in the other is one feature.
 fn landing_task(
     root: &Path,
     home: &Path,
@@ -260,7 +252,7 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
 
 // Is `task` open in the feature directory `d`'s tasks.md?
 fn open_in(d: &Path, task: &str) -> bool {
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    // read whole, the parts of a rolled-over tasks.md too
     l7r_records::features::archive::tasks_parts::full(d)
         .lines()
         .any(|l| {
@@ -271,9 +263,8 @@ fn open_in(d: &Path, task: &str) -> bool {
 }
 
 // Where `LANDING=`'s task stands in the feature `named` (its directory name or number; the fix's `home` when empty): that feature's
-// directory and whether the task is TICKED there (open, `false`), or why not. WHY THE TICKED (477 T250): a fix whose task is already
-// ticked has nothing left to land with - 477 T245, `ask:report-over-size-bar`'s fix, was refused "no open task" and its fix stayed
-// open in 484 until its test reached main; its box is the record that its work landed (477 T204's `ticked_here`), so it settles now.
+// directory and whether the task is ticked there, or why neither. A ticked task is taken because its box says that its work landed:
+// the fix has nothing left to land with, so it settles now and would stay open if it were refused.
 fn landing_feature(
     root: &Path,
     named: &str,
@@ -289,7 +280,7 @@ fn landing_feature(
     {
         return Ok((d, true));
     }
-    // 477 T250: `F=484`, the ruling's feature, given for 477's T245 - name where the task is open
+    // `F=` is easily given as the ruling's feature and not the task's, so the refusal names where the task is open
     let elsewhere: Vec<String> = core::spec_dirs(root, "")
         .iter()
         .filter(|o| **o != d && open_in(o, task))
@@ -306,8 +297,8 @@ fn landing_feature(
     )))
 }
 
-// A fix whose task `task` of `d` is already ticked (477 T250): its done row written now to its `home`'s log, naming the tick as a
-// landing's names its landing.
+// A fix whose task `task` of `d` is already ticked: its done row written now to its `home`'s log, naming the tick as a landing's
+// names its landing.
 fn settle_ticked_now(
     (home, d): (&Path, &Path),
     trigger: &str,
@@ -331,10 +322,9 @@ fn settle_ticked_now(
     Ok(json!({"settled": said}))
 }
 
-// A fix that lands with its task (feature 451 T182), its task open: its files and test committed here as they stand, its PENDING
-// row (`status` `pending`, the task named) appended to its home's log in this tree for the filing onto staging that carries it -
-// or, asked by the task's hand-in, standing in its tree for the hand-in's commit (461 T144), its DONE row, which that commit
-// carries (486 T11, plan D8). The row is returned.
+// A fix that lands with its task, whose row is appended to its home's log and returned. For `LANDING=`, its files and test are
+// committed here as they stand, and the row is a pending one that names the task, for the filing onto staging that carries it. Asked
+// by the task's own hand-in, they stand in its tree for the hand-in's commit, and so does the row, which is a done one.
 fn pend_fix(
     root: &Rooted,
     home: &Path,
@@ -370,15 +360,13 @@ fn pend_fix(
         }
         return settle_ticked_now((home, &d), trigger, (note, test), task);
     }
-    // A RULING HELD BACK FROM STAGING (477 T254's held home, the clone's alone) cannot take its done row into the hand-in's commit,
-    // whose tree has no such directory (486 T11's plan review: a row in the clone's log would be done on a branch lacking the work,
-    // and stay done when the hand-in is ejected)
+    // a ruling held back from staging, whose feature directory is in the clone alone: the hand-in's commit cannot carry its done row,
+    // and a row in the clone's log would say done on a branch that lacks the work, and go on saying it if the hand-in is ejected
     if l.hand_in && !home.starts_with(&**root) {
         return Err(Stop::Refused(format!("{trigger}'s ruling stands in {}, a feature directory make file-staged held back from staging, so its done row cannot ride this hand-in's commit (486 T11): the fix stays open until {0} stands on staging (make file-staged files it once nothing holds it back), then a hand-in with ARBITER_FIX= carries its done row with the work; where {0} is held back for this very fix, the session asks the round arbiter (make arbiter-ask)", super::home::name_of(home))));
     }
-    // 486 T11 (plan D8): the fix's state is a ROW of its home's tracked log, written into the commit that carries it - the hand-in's
-    // done row, `LANDING=`'s pending row in the clone for its filing onto staging - never the entry in the clone's git directory
-    // this wrote before (461 T144, T151, 477 T172: retired), which a landing settled and no branch carried
+    // the fix's state is a row of its home's tracked log, so that the branches carry it: a hand-in's done row goes into the commit that
+    // holds the fix, and a `LANDING=` pending row into the next filing
     let status = if l.hand_in { "done" } else { "pending" };
     let mut row = Map::new();
     row.insert("fix_of".to_owned(), json!(trigger));
@@ -395,15 +383,15 @@ fn pend_fix(
     Ok(row)
 }
 
-// The `task` a fix's row names: `<feature> <task>`, the feature by its number (`486 T11`), as the project names a task (486 T11,
-// plan D8); a directory with no number, by its whole name.
+// The `task` a fix's row names: `<feature> <task>`, the feature by its number, as the project names a task; a directory with no
+// number, by its whole name.
 fn task_named(feature: &str, task: &str) -> String {
     let number = feature.split('-').next().unwrap_or(feature);
     format!("{number} {task}")
 }
 
-// Is `trigger` already DONE by a row naming `task` of feature `d` in its home's log (486 T11)? A hand-in's first pass that refused
-// left its done row in the tree, uncommitted, and its rerun asks the fix again: the row stands, so nothing is written twice.
+// Is `trigger` already done by a row naming `task` of feature `d` in its home's log? A hand-in's first pass that refused leaves its
+// done row in the tree, uncommitted, and its rerun asks the fix again: the row stands, so nothing is written twice.
 fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> bool {
     let named = task_named(feature, task);
     core::spec_dirs(root, "").into_iter().any(|h| {
@@ -418,14 +406,14 @@ fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> boo
     })
 }
 
-// `hm_arbiter.nit_answers`: the wording an `accept` ruling asked to fix in passing, made, answers the accepted unit again.
+// The wording that an `accept` ruling asked to fix in passing, once made, answers the accepted unit again.
 pub(super) fn nit_answers(
     root: &Rooted,
     trigger: &str,
     old: &str,
     new: &str,
 ) -> Result<Vec<String>, Stop> {
-    // the rulings of the feature the trigger names (a spec review's round, `asked_feature`), else the active one's (483 T34)
+    // the rulings of the feature the trigger names, as a spec review's round does, else the active one's
     let ruled = core::rulings_in(root, trigger, root.reader());
     let r = ruled
         .get(trigger)
@@ -460,12 +448,14 @@ pub(super) fn nit_answers(
     )
 }
 
-// What a nit's unit names and the words it holds now: a pop-up's (`modal:<kind>/<name>`) its page; a spec review's
-// (`spec-fidelity|<NNN-slug>#<pass>`) every `spec*.md` of that feature's directory, the spec and its dated amendments, read as one
-// (483 T34: the accept on `round:spec-fidelity|483-process-ident-format#spec@5` asked a nit in `spec-2026-12-12.md`, and with no
-// body read it was refused after the edit was made); a plan review's (`spec-fidelity|plan:<NNN-slug>#<Tnn>`) that task's section
-// of the plan read whole, plan.md and its rolled-over `plan/` parts (483 T56: a plan round's nit was refused after its edit); any
-// other unit, its subject named and nothing read.
+// What a nit's unit names and the words it holds now, against which the edit is judged:
+//
+// - A pop-up (`modal:<kind>/<name>`): its page.
+// - A spec review (`spec-fidelity|<NNN-slug>#<pass>`): every `spec*.md` of that feature's directory read as one, since a nit may be
+//   in an amendment with a file of its own.
+// - A plan review (`spec-fidelity|plan:<NNN-slug>#<Tnn>`): that task's section of the plan, `plan.md` and its rolled-over `plan/`
+//   parts read whole.
+// - Any other unit: its subject, and nothing read.
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
     if let Some(name) = subject.strip_prefix("modal:") {
         let p = root.join(format!("l7r/diagram/interactive/assets/modals/{name}.md"));

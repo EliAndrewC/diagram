@@ -96,9 +96,7 @@ pub fn delta_base(root: &Path) -> String {
 pub fn delta_files(root: &Path) -> Vec<String> {
     let base = delta_base(root);
     let mut files = git_z(root, &["diff", "-z", "--name-only", &base]).unwrap_or_default();
-    files.extend(
-        git_z(root, &["ls-files", "-z", "--others", "--exclude-standard"]).unwrap_or_default(),
-    );
+    files.extend(l7r_base::untracked::under(root, &[]));
     files
 }
 
@@ -179,7 +177,7 @@ pub fn needs(check: &str, root: &Path) -> i32 {
         return 0; // no base to compare with: cannot tell, so it runs
     }
     let mut names = git_text(root, &["diff", "--name-only", base.trim()]);
-    names += &git_text(root, &["ls-files", "--others", "--exclude-standard"]);
+    names += &l7r_base::untracked::lines(root);
     i32::from(!names.lines().any(|p| reads(check, p)))
 }
 

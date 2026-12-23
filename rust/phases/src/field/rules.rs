@@ -1,5 +1,5 @@
-// The basin's rules, refused where they are decided (feature 444 T16 D7): no corner sharper than 25 degrees, none smaller than a
-// quarter of its cell, none an arrowhead.
+// The basin's rules, refused where they are decided: no corner sharper than 25 degrees, none smaller than a quarter of its cell,
+// none an arrowhead.
 //
 // Research:
 //     the basin's shape - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin tapering to a point sharper than 25 degrees, none smaller than a quarter of its cell, none an arrowhead
@@ -70,7 +70,8 @@ pub fn arrowhead(ring: &[Pt]) -> bool {
 // # Errors
 // `FieldRefused` naming the first rule the basin breaks.
 pub fn held(ring: &[Pt], cell: f64) -> Result<(), FieldRefused> {
-    // a triangle at a flank keeps its four corners, two of them one (`lattice::row_basins`, T25): its corners read once each
+    // a triangle at a flank keeps its four corners, two of them one (`lattice::row_basins`), so repeated corners are dropped first:
+    // a corner's angle cannot be read at a repeated point
     let mut once: Vec<Pt> = Vec::with_capacity(ring.len());
     for &p in ring {
         if once
