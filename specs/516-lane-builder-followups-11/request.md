@@ -58,3 +58,14 @@ I think, based on my observations, is that you will see a problem that is, in fa
 > Okay. I mean, I actually don't see any reason why we wouldn't run that in parallel, do you? Like, can we just make that change now?
 > I mean, the process reviewer can examine it later, but I can't think of any reason why we wouldn't be doing the review while we're
 > doing the work, you know?
+>
+> Yeah. I mean, the point of running the plan while doing the implementation is that oftentimes we will do an implementation based on
+> what is already there, and then our plan review finds edge cases or other things. And then if that happens, then obviously there
+> should be a step where we say, "Hey, cool. What you've done is great. Make sure to also incorporate this other stuff that we have
+> now found. There are some places that you might not have thought needed to be modified that actually do, or there are some edge
+> cases that you might need to consider or make sure that you handle." But most of the time, the work already done will not be for
+> nothing. Now, occasionally, the plan review might realize that the whole feature is ill-formed and that everything should be
+> canceled or something, or that the feature is good and that the task is fine and that the implementation that's been done so far
+> actually does need to be thrown away. And that will happen occasionally, but I think the waste from that is more than made up for by
+> the efficiency of running it in parallel, because that usually doesn't happen, right? I mean, I just want to make sure that we're on
+> the same page about what I'm talking about and what benefit we think we're gonna get, et cetera.

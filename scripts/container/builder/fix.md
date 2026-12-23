@@ -11,8 +11,10 @@ Work that lands NO CODE (documents and records alone) takes a filing checklist i
 
 THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243; PROCESS: GUESS): as soon as you know the approach - for a bug, its
 cause - write the plan section, run `make decide`, dispatch the review and START THE WORK AT ONCE; do not wait for the reply. Read it
-at your next pause (`make wait-reply FORM=plan-review`, which answers at once where the verdict is in). BLOCKED: put right what it
-names before building further on it. The review judges the section alone, never your code: put in it what you decide and why, and what
+at your next pause (`make wait-reply FORM=plan-review`, which answers at once where the verdict is in). BLOCKED mostly
+means MORE, not again: keep what you have built and add what the review found - a part of the line left out, a case or a place not
+thought of, an exception with no bound - with its tests. Work is thrown away only where the finding makes it wrong, and where it says
+the task itself should not be done, stop and report that. The review judges the section alone, never your code: put in it what you decide and why, and what
 you leave; a figure measured later goes in the report, since a decision changed in the section owes its block another review. Where
 the work does change a decision, change the section and have that block reviewed. The hand-in still asks for a CLEAR. Where your
 brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
