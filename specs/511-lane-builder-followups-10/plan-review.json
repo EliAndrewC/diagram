@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T17 (the round arbiter's tooling fix on `ask:508-0402-ruled-round-held`, 2026-12-23)": {
+   "sha256": "31c86d69df6362906924fcef44584914fda449d82e3b27a7c016d207a6df2b29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "89741e547fe96c198aab2bb88ae6cd9f28c23433f8cf6e2ca888ba9757cfe40f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2310,6 +2322,46 @@
      "summary": "T23's section and its Approach have left the open plan for archive/plan-done/012-T23-T23.md and 013-T23-T23.md",
      "class": "within",
      "why": "FR-044 moves a ticked task's CLEAR sections out of the plan. Checked: 7df0a1e489 ticks T23, plan-review.json at e7a5f77e47 holds both blocks CLEAR, that commit renames both plan parts into the archive with their text kept, both commits are ancestors of HEAD, and T15's own change touches neither. Whether T23 was ticked too early is not decided by this removal or by T15."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T17 (the round arbiter's tooling fix on `ask:508-0402-ruled-round-held`, 2026-12-23)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One shared helper joins the active feature's rulings with the unit's home feature's; hold() and next_round() read through it",
+     "class": "within",
+     "why": "The ruling's tooling_fix asks for exactly this lookup and join."
+    },
+    {
+     "id": "T17-2",
+     "summary": "The home's row wins a trigger both features hold",
+     "class": "within",
+     "why": "The tooling_fix leaves precedence open; home is where the cap reads, and active-feature rulings still count."
+    },
+    {
+     "id": "T17-3",
+     "summary": "hold() files its trigger with trip_under the home; with no home directory found it files as before",
+     "class": "within",
+     "why": "The first half is the tooling_fix's own words; without a home there is nothing to file under, so nothing asked is dropped."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The bundle's Earlier rounds section and make arbiter-nit are fixed by the same helper",
+     "class": "within",
+     "why": "Same cause at two more readers; adds to the named fix and removes nothing from it."
+    },
+    {
+     "id": "T17-5",
+     "summary": "The cap still reads the home alone; its count, HOLD_AT and message wording stay; other call sites are left",
+     "class": "within",
+     "why": "The tooling_fix asks for no change to the cap, the threshold or wording; the plan states the other sites have no home feature."
     }
    ]
   }
