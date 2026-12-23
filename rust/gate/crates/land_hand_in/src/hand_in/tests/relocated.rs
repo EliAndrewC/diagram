@@ -1,7 +1,7 @@
-// RED FIRST (477 T90): a hand-in's conflict resolved by taking the base's side of a file whole, the work's change laid into the
-// file the base moved that code to - 477 T88's r325 hand-in (2026-12-07), its `land.rs` dispatch arm moved by 477 T89 into
-// `land/verbs.rs` - was refused "does not hold the applied commit's" the file, with no road but an edit that made the file differ
-// from the base. `MOVED="<file>=<the file it moved to>"` on the resume names it, and the file is held.
+// A hand-in's conflict resolved by taking the base's side of a file whole, with the work's change laid into the file the base moved
+// that code to. The check at the hand-in's end (`verified`) reads the first file as not holding the work's change, and
+// `MOVED="<file>=<the file it moved to>"` on the resume says where the change went, so that the file is held. Without it the only way
+// through would be an edit made to differ from the base.
 
 use std::path::Path;
 

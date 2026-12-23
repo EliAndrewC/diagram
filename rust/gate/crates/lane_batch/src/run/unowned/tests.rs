@@ -1,5 +1,5 @@
-// The paths a row names and their owners (468 T11), and the batch's end on them on a bare directory, where no file has a filing
-// (491 T05, plan D1, D4); a review's first pass refused so is `tests/snapshot/review/first_pass.rs`'s.
+// The paths a row names and their owners, and the batch's end on them, on a bare directory where no file has a filing. A review's first
+// pass refused so is in `tests/snapshot/review/first_pass.rs`.
 
 use super::*;
 use crate::run::fixup::tests::{lane, of, row};
@@ -90,7 +90,7 @@ fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_n
 
 #[test]
 fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_before_them() {
-    // lane-256's a0bc8d71e1 (477 T36): a change of the batch writing under the closing feature's directory
+    // a change of the batch that writes under the closing feature's directory
     let change = "a0bc8d71e1".to_owned();
     let wrote = |_: &str| format!("{change}\t477 T36: noted\n{FILED}\tc\n");
     let paths = ["specs/449-a/".to_owned()];
@@ -118,10 +118,11 @@ const STALE: &str =
     "research/questions/0359-what-did-a-teapot-cost-in-edo-japan-plain-to-fine.originals.html";
 const PART: &str = "specs/461-x/archive/refuse.md";
 
-// A row on [`PART`], as lane-50's attempt 5 printed it.
+// A row on [`PART`], as the push checks print it.
 const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
 
-// The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content (`owed`'s `at_develop::said`).
+// The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content, in the words of `owed`'s
+// `at_develop::said`.
 fn record_row(owed: usize, m: usize) -> String {
     format!(
         "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: {owed} unit(s) owed | {AT_DEVELOP}: {STALE} ({m} unit(s)) - the answer stands for content this tree does not hold | (+7 more line(s))"
@@ -200,7 +201,7 @@ fn refused_at(
     }
 }
 
-// What [`refused_at`] says of a split's part read as its red (499 T35).
+// What [`refused_at`] says of a split's part read as its red.
 const PART_RED: &str = "the part's red";
 
 // A bare directory holding the stale page, and a lane over it.
@@ -258,7 +259,7 @@ fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
     assert_eq!(of(dir.path(), EVENT)[0]["owners"], owners);
 }
 
-// The same row in a batch whose line is no snapshot's: the runner stopped, each file said with its owner (468 T11, T22).
+// The same row in a batch that froze no snapshot: the runner stops, each file said with its owner.
 #[test]
 fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_owner() {
     let dir = bare("lane-unowned-stop");
@@ -275,8 +276,8 @@ fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_
     assert!(of(dir.path(), "eject").is_empty());
 }
 
-// Lane-280 and lane-283 (477 T127, T138): every unit answered at `develop`'s content is nothing of the session's; a unit owed
-// anywhere, or another row beside it, keeps the session's stop.
+// Where `develop` answers every unit, nothing is left to the session; a unit owed anywhere, or another row beside it, keeps the
+// session's step.
 #[test]
 fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_what_is_owed_anywhere(
 ) {
@@ -294,7 +295,7 @@ fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_
     assert!(!beside.contains("nothing is the session's to do"));
 }
 
-// Lane-292 (477 T153): the stop on the pathless row names the change a row beside it names; with no such row it waits on `develop`.
+// The stop on the pathless row names the change that a row beside it names; with no such row the batch waits on `develop`.
 #[test]
 fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on_develop() {
     let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
@@ -313,7 +314,7 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on
     let stop = ended(&l, "lane-2", &row(pathless), &stops, &["a.txt"]).unwrap_err();
     assert!(stop.contains("waits for develop to move past its snapshot"));
     assert_eq!(of(dir.path(), develop::WAIT)[0]["state"], "pending");
-    // `develop` moved past the snapshot while the attempt ran (477 T511): the batch ended to re-form on its tip, no stop
+    // `develop` moved past the snapshot while the attempt ran: the batch ends to form again on its tip, with no stop
     let files = ["a.txt", "b.txt"];
     let line = ended_at(&l, "lane-3", &text, &stops, &files, Some("d2")).unwrap();
     assert!(line
@@ -322,8 +323,8 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on
     assert_eq!(of(dir.path(), develop::REFORMED)[0]["develop"], "d2");
 }
 
-// 497 T62: rows naming no change, no row beside them, and `develop` past the snapshot already: the batch ends to re-form on its tip at
-// once, the runner not stopped; one re-formed so, refused so again, waits on `develop` as before (477 T151's once).
+// Rows that name no change, with no row beside them, and `develop` past the snapshot already: the batch ends at once to form again on
+// the tip, and the runner does not stop. A batch that was itself formed again so, and is refused so once more, waits on `develop`.
 #[test]
 fn a_refusal_naming_no_change_with_develop_past_the_snapshot_re_forms_the_batch_at_once() {
     let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
@@ -343,7 +344,7 @@ fn a_refusal_naming_no_change_with_develop_past_the_snapshot_re_forms_the_batch_
     assert_eq!(of(dir.path(), develop::REFORMED).len(), 1);
 }
 
-// 468 T284: an md-size red on a file two changes grew ends the batch as a file no change holds does, saying how many hold it.
+// An md-size red on a file that two changes grew ends the batch as a file no change holds does, and says how many hold it.
 #[test]
 fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
     let text = "md-size: docs/shared.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet - build that roll-over now.\nGATE FAILED: preflight\n";
@@ -357,8 +358,8 @@ fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
     assert!(line.contains("docs/shared.md is held by 2 of the batch's changes"));
 }
 
-// 497 T84 (lane-625's attempts 2 and 5): a part refused on a row naming no change, its whole set's red on content none wrote, ends the
-// batch where `develop` is past the snapshot - though the row names a file - and leaves a stop a restart reads where it is not.
+// A part refused on a row naming no change, where its whole set was red on content no change wrote, ends the batch once `develop` is
+// past the snapshot, although the row names a file. In a bisection of any other red such a row is the part's own red.
 #[test]
 fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_was_no_change_s_else_is_its_red(
 ) {
@@ -373,7 +374,8 @@ fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_wa
     let line = part(&l, "lane-1", &text, Some("d2")).unwrap().unwrap();
     assert!(line.contains("refused at attempt 2 on a row naming no change"));
     assert!(line.contains("develop has moved past its snapshot to d2"));
-    // 499 T35: a part refused on a row naming a file is that part's red, never a stop, `develop` past the snapshot or not
+    // a part refused on a row naming a file is that part's red and no stop, whether its red is marked and `develop` stands at the
+    // snapshot, or its red is not marked and `develop` is past it
     mark("lane-2");
     assert_eq!(part(&l, "lane-2", &text, None), Err(PART_RED.to_owned()));
     let stale = of(dir.path(), past::STALE).pop().unwrap();
@@ -385,7 +387,7 @@ fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_wa
     assert_eq!(of(dir.path(), past::STALE).len(), 3);
     assert_eq!(of(dir.path(), develop::REFORMED).len(), 1);
     assert!(of(dir.path(), "owed").is_empty(), "no stop");
-    // a row naming no file (a lock, an owed round) says nothing of the part: it stops the runner as before
+    // a row naming no file (a lock, an owed round) says nothing of the part: it stops the runner
     let pathless = row("entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed.");
     let stop = part(&l, "lane-4", &pathless, None).unwrap_err();
     assert!(stop.contains("the runner stopped"), "{stop}");

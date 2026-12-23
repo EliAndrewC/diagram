@@ -1,7 +1,6 @@
-// RED FIRST (477 T537): a hand-in's file the base already holds in its own form, resolved by taking the base's side whole, reads
-// at the verified end as the change dropped, and no road took it - 477 T515 was committed onto `staging` by hand under the round
-// arbiter's `ask:t515-hand-in` (90f1884a89), past the audit register's delta check, and lane-474 to lane-478 refused on its knobs.
-// `RULED="<trigger>"` on the resume holds each file the ruling's `what` names, every other check standing.
+// A hand-in's file that the base already holds in its own form, resolved by taking the base's side whole, reads at the verified end as
+// the change dropped. `RULED="<trigger>"` on the resume holds each file that the round arbiter's ruling names in its `what`, and every
+// other check stands.
 
 use std::path::Path;
 
@@ -36,9 +35,9 @@ fn row(trigger: &str, ruling: &str, what: &str) -> String {
     format!("{r}\n")
 }
 
-// The world: the builder changes `rust/check/plan_twice.rs` and adds `rust/own.rs` while the base takes the same rule in its own
-// form, and the feature's `arbiter.jsonl` in the coordinator's tree holds `rows`; the hand-in stops on the file, and the builder resolves it by taking the
-// base's side whole. The temp directory, the clone's root and the tree.
+// The world: the builder changes `rust/check/plan_twice.rs` and adds `rust/own.rs` while the base takes the same rule in its own form,
+// and the feature's `arbiter.jsonl` in the coordinator's tree holds `rows`. The hand-in stops on the file, and the builder resolves it
+// by taking the base's side whole. It gives the temp directory, the clone's root and the tree.
 fn dropped_world(
     tag: &str,
     rows: &str,

@@ -1,6 +1,6 @@
-// A batch's fix-up judged by the batch's own tools (477 T85): its first pass runs the tree's `scripts/` and the tree's own tool
-// build, never the hand-in process's (the coordinator's, at develop's or staging's checks) - lane-265's fix-up r324 was refused by
-// a `check-measurement-doc` develop had gained since the batch was cut, 241 problems in a batch that carried no such check.
+// A batch's fix-up is judged by the batch's own tools: its first pass runs the tree's `scripts/` and the tree's own tool build, never
+// the hand-in process's, which are the coordinator's. Those hold checks that `develop` or `staging` has gained since the batch was cut,
+// and would refuse the fix-up for faults the batch never had to answer.
 
 use std::ffi::OsStr;
 use std::path::Path;

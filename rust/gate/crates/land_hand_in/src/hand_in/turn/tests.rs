@@ -1,5 +1,5 @@
-// The hand-ins' turns (501 T91): the line kept in the order they came, a killed hand-in's ticket stopping nobody, and the ways one
-// goes on without a turn. Each catches a hand-in that starts while another applies, or one held up by a hand-in that has ended.
+// The hand-ins' turns: the line kept in the order they came, a killed hand-in's ticket stopping nobody, and the ways one goes on
+// without a turn. Each test catches a hand-in that starts while another applies, or one held up by a hand-in that has ended.
 
 use std::path::Path;
 use std::sync::mpsc::channel;
@@ -47,8 +47,8 @@ fn hand_ins_go_on_one_at_a_time_in_the_order_they_came() {
     assert!(tickets(common).is_empty());
 }
 
-// The third hand-in, already past the first's ticket and waiting for the second, does not hold the second up. Seen wrong on this
-// task's first code (2026-12-22): it kept the first ticket's lock, and both waited until the test run was killed at 900 s.
+// The third hand-in, already past the first's ticket and waiting for the second, does not hold the second up. If it kept the first
+// ticket's lock, each would wait for the other.
 #[test]
 fn a_hand_in_waiting_for_the_one_before_it_holds_that_one_up_for_nothing() {
     let dir = TempDir::new("hand-in-turn-between");

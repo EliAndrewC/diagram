@@ -1,5 +1,5 @@
-// 485 T04 (plan D5): a hand-in whose every task runs a procedure replacing the plan review puts its section's asks off, as a build
-// half's are - its close-out is the session's dispatch after the hand-in; a hand-in with any other task owes them as its kind does.
+// A hand-in whose every task runs a procedure that replaces the plan review puts its section's asks off, as a build half's are: the
+// close-out is the session's dispatch after the hand-in. A hand-in with any other task owes them as its kind does.
 
 use l7r_base::builder_pool::Base;
 use l7r_base::tempdir::TempDir;
@@ -32,9 +32,8 @@ fn a_hand_in_of_procedure_tasks_alone_puts_the_section_off() {
     assert_eq!(of(&[], "fix"), Section::HandIn);
 }
 
-// RED FIRST (485 T77): a hand-in mixing a procedure task with a default one asks nothing of the procedure task's close-out - its
-// close-out runs after the hand-in (PLAN_REVIEWED_BEFORE_TICK's why.md: "The builder's stop and the hand-in ask nothing of it") -
-// while a tick of it, at `Section::Owed`, still holds it there
+// A hand-in that mixes a procedure task with a default one asks nothing of the procedure task's close-out, which runs after the
+// hand-in, while a tick of that task, at `Section::Owed`, still holds it there.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
@@ -64,9 +63,9 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
     assert!(tick.contains("close-out is unrecorded"), "{tick}");
 }
 
-// RED FIRST (495 T60): the hand-in of a task whose procedure replaces the plan review is asked the scope its close-out asks before it
-// does anything: a file out of it refused by name, the work left as it stood; the file taken out, the work is handed in, its box left
-// open. A resume is asked it too, of what its builder added since the stop.
+// The hand-in of a task whose procedure replaces the plan review is asked, before it does anything, the scope that its close-out will
+// ask for. A file outside it is refused by name and the work left as it stood. Once the file is taken out, the work is handed in, its
+// box left open. A resume is asked too, of what its builder added since the stop.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
