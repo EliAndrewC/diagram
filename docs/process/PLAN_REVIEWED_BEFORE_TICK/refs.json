@@ -309,8 +309,8 @@
     "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
@@ -1211,10 +1211,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
       "file": "docs/process/claims-index.json",

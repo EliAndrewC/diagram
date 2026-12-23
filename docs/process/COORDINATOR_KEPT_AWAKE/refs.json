@@ -282,7 +282,7 @@
     ".claude/agents/tier-cycle.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
@@ -995,10 +995,6 @@
     },
     {
       "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
