@@ -190,6 +190,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T70 (two wrong texts found by reading in 505 T75: a missing no-edit form, a stale figure in a comment)": {
+   "sha256": "9f89fadd104b0491a6429cf7e070dd0a78277512451c74b31e45361d9b884ba3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "55c7e5bb7d4bdbb844e4cc565b25e71fa8d54da795729b7a19b12f63734daadc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -480,6 +492,46 @@
      "summary": "A builder step's own row is T08's, worked after this task",
      "class": "within",
      "why": "An order of work inside the same feature, stated in the task line; nothing asked for is dropped"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T70 (two wrong texts found by reading in 505 T75: a missing no-edit form, a stale figure in a comment)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-a",
+     "summary": "source-reader.md gains the no-edit form: most items need no line; a misstated wording the agent cannot reword ends with EDIT: none - <why>",
+     "class": "within",
+     "why": "It supplies exactly the form the task line says is missing, in the wording the parser reads."
+    },
+    {
+     "id": "T70-b",
+     "summary": "The comment over KEPT_S names WAVE_WAIT_S and gives no figure; KEPT_S keeps its value",
+     "class": "within",
+     "why": "The task reports the comment's 5 h against the constant's 6 h; naming the constant removes the wrong figure. Nothing asked for KEPT_S to change."
+    },
+    {
+     "id": "T70-b-rest",
+     "summary": "store.rs missing from 505's batch-files.tsv: no row added, because open task 509 T34 reads every .rs file no record names as done",
+     "class": "within",
+     "why": "The observation is answered, not dropped: the reading of the file is owed by a named open task. The task line asks for no row. That 509 T34 covers it is the plan's statement; the bundle does not hold that task's text."
+    },
+    {
+     "id": "T70-tests",
+     "summary": "No test added, since only text changes; the existing test holds the no-edit line's wording",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a new test on a text correction."
+    },
+    {
+     "id": "T70-left",
+     "summary": "source-reader.md is not added to the test's list of files that must keep the line; reported to the session, since make task-add refused at the cap",
+     "class": "within",
+     "why": "A further guard against a later removal, asked for by neither the task nor the GM; no wrong outcome is left today, and the plan states the gap openly."
     }
    ]
   }
