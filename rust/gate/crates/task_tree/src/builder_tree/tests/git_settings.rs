@@ -1,11 +1,11 @@
-// THE REPOSITORY'S GIT SETTINGS, SET WHERE A TREE IS MADE (494 T93): `cold.rs` runs the container setup's git-config section there.
+// The repository's git settings, set where a tree is made: `cold.rs` runs the container setup's git-config section there.
 
 use l7r_gate_core::ci::fixtures::git;
 
 use super::{env, layout_world, words};
 use crate::builder_tree::run;
 
-// 494 T93: a tree's making runs the container setup's git-config section once, in the new tree; a warm handout runs none.
+// A tree's making runs the container setup's git-config section once, in the new tree; a warm handout runs none.
 #[test]
 fn a_made_tree_sets_the_git_settings_and_a_warm_handout_asks_none() {
     let (dir, root) = layout_world("pool-git-settings");

@@ -1,7 +1,6 @@
-// THE POOL IN THE DEVELOP BRANCH LAYOUT (463 T063, step 3 unit T23): once the registry names the coordinator's tree
-// (`/diagram/.worktrees/coordinator`, `l7r_base::layout`), every tree the pool makes or names is `<checkout>/.worktrees/<role>` as
-// the resolver answers it - a builder's `b<N>`, the lane's `land`, the correctness tier's `check` - and the checkout and the
-// coordinator's tree are no builder's to adopt. The rest of this suite stands in the same layout ([`super::layout_world`], 476 T48);
+// The pool in the develop branch layout: every tree the pool makes or names is `<checkout>/.worktrees/<role>`, as the resolver
+// (`l7r_base::layout`) answers it - a builder's `b<N>`, the lane's `land`, the correctness tier's `check` - and the checkout and
+// the coordinator's tree are no builder's to adopt. The rest of this suite stands in the same layout ([`super::layout_world`]);
 // these cases also ask from the checkout itself.
 
 use std::path::{Path, PathBuf};

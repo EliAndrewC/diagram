@@ -1,5 +1,5 @@
-// 497 T09: a light task turned back - its work kept at a ref and its tree freed - is a Rust builder's, whose tree starts with that
-// work; a conflict is left for the builder, an apply that fails refuses the handout, and a task handed in since starts as ever.
+// A light task turned back, its work kept at a ref and its tree freed, goes to a Rust builder, whose tree starts with that work. A
+// conflict is left for the builder, an apply that fails refuses the handout, and a task handed in since starts as usual.
 
 use std::path::{Path, PathBuf};
 
@@ -39,7 +39,7 @@ fn back(tag: &str) -> (TempDir, PathBuf, Env, l7r_gate_core::Reply) {
     put(&tree, "rust/new.rs", "fn new() {}\n");
     let held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
     crate::dones::builds_on(&p, &tree, "9001 T01", "abc123", &e);
-    // work that cannot be kept is not turned back, the tree as it stood and still held (497 T09)
+    // work that cannot be kept is not turned back: the tree stays as it stood, still held
     let code = ["rust/new.rs".to_owned()];
     assert!(turned_back(&p, &held, "no-such-commit", &code, &e).is_err());
     assert!(tree.join("rust/new.rs").is_file());
@@ -97,7 +97,7 @@ fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
         git(&tree, &["reset", "-q", "--hard"]);
         run(&words(&["release", "T01", "9001"]), &root, &e);
     }
-    // handed in since: the next handout starts as ever
+    // handed in since: the next handout starts as usual
     log_in(
         &common_of(&root),
         &json!({"event": "done", "tree": "x", "detail": "9001 T01"}),
@@ -155,7 +155,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     );
     assert!(more.unwrap().unwrap().contains("IN CONFLICT"));
     assert!(crate::dones::built_on(&p, &tree, "9001 T01").contains(&pick));
-    // another keep form applies what it ever did
+    // a `keep` of another form than `pick`: the turned-back work is not applied here
     assert!(crate::builder_tree::back::applied(
         &p,
         &tree,
