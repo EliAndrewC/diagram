@@ -95,3 +95,77 @@ All are in the continuation's brief. Tsai 2024's note 184 names a modern history
 - Run clean: `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`, `make style-prepass` on the four questions. No new glossary term was made.
 - Readings to test in the checks: 無口 (Awa, 1831) read as "without the mouth silver"; 分金三千兩餘請取 (Edo) read as a payment received.
 - A lead from the readers: note 184 of Tsai 2024 rests on a history of Fujian's fisheries (Fuzhou, 1988), pp. 184-185.
+
+## Session S3b
+
+**Sections**
+- SECTION=0452/what-was-the-tithe-on-fish-in-europe
+- SECTION=0447/how-a-fishing-village-was-taxed
+- SECTION=0449/what-the-fish-wholesalers-took-and-paid
+- SECTION=0450/how-much-fish-escaped-the-tax
+
+**Archive searches: ALL FOUR STILL OWED** (KEY=510c-1 to 510c-4): `launch.md` on staging said HOLD: ON at the start and at the end. Every silence stays PROVISIONAL.
+
+### Verdicts changed since S3
+- Q1 (`0447`), share laid down: now with Hachinohe, 1707, a tenth of each boat's catch (the north), and an undated handbook's twentieth on sardines and whales. Before 1600: ATTESTED ONLY FOR Mikao in Wakasa, 1513, 5 kan a village a year paid in priced fish (no share of a catch; no wage of the time). Rivers and ponds: ATTESTED as a rule with no sum (weirs by size, ponds by holder); lakes SILENT, provisional. Kyushu SILENT, provisional.
+- Kii's "two parts": still NO RATE. The one try (CiNii 1050851497141623552) found no open text.
+- Q3 (`0449`), commission: ATTESTED also for Komatsu 1647 (6 parts, "as at Kanazawa and Toyama"), Sendai (4 in 100, undated), Ajisu (6, before 1868).
+- Q3, the indirect tax: ATTESTED at its plainest for Sendai, where the domain set a yearly sum on the commission and gave a tenth back; Miyakoshi 1662, a collector kept a tenth and sent the rest up; Komatsu, 70 sheets of silver a year; Ajisu, 1,100 monme (in 80-mon reckoning) a year, 1814-1836, and 500 more from 1837.
+- Q3, before 1600: ATTESTED for Kyoto's fish-stall due (500 mon for a month, 1532); a commission SILENT, provisional.
+- Q3, the fisherman's share: ATTESTED ONLY FOR dried abalone sold to the government in Tsugaru, 1847: 144.5 of 170 mon, 85 percent, with the bounty, at the domain's port; less if the dealers' tenth came off too. Fresh fish and any city price SILENT, provisional.
+- Q4 (`0450`), known to the authorities: also Hirao 1852 and 1857, Tsugaru 1847, Kyoto 1545 (one side's charge). Allowed for by rule: Ajisu's fish for the fishermen's own need (undated), Komatsu 1647 (a townsman's own purchase; carp and crucian). An untaxed share: still SILENT, provisional.
+- Comparative (`0452`), no verdict: England 1 share in 80 after costs, or money by the boat; the Faroes one fish in ten, with set-asides.
+
+**The GM's guess, met further**: "if you sold fish to a fishing wholesaler and then they get taxed on their business" is Sendai's rule almost word for word.
+
+### The canon beside it
+No contradiction found. The pool's own notes hold that "a tithe implies a tenth"; 0452 opens on that sense.
+
+### The pass's readings that were wrong on the page
+- The handbook (NDL 1902331) is the 地方活法, part 18, named by the volume at koma 60; it is NOT the 地方凡例録.
+- Komatsu's paper is dated: the first of the eighth month of 1647. The search pass called it undated.
+- Tsugaru's extra tenth is a fish DEALER's commission (居鯖 is isaba), not a "stay-in-port" one; its date is 1847, third month.
+- Gerish's text layer misreads 1827 as 1837.
+
+### The grid's empty cells
+Periods: the 1600s and 1700s for any burden; before 1600 for any share or commission. Places: Kyushu; mainland China as S3 says. Kinds: lake fishermen; a river or pond's sum.
+
+### New keys (10, the cap)
+gerish-1898-christs-half-dole, guttesen-2014-fisketiende, jikata-kappo-ndl-1902331, aomori-kenshi-4-ndl-1020332, haruta-2016-mikao, nihon-nominshi-goi-ndl-1021680, kibe-choshu-uoichiba-2, aomori-shi-enkakushi-2-ndl-763194, kokuji-zassho-ndl-1210414, shiga-kenshi-3-ndl-1218244. `clark-2006-gpih-england-prices-wages` stood already.
+
+### Scans a check must see (archive path; all read on the image by this session)
+- 1902331 (handbook): koma 57 `78/78137355b9ea`, 58 `f3/f38444c270a3`, 60 `11/11a13eafb526`
+- 1020332 (Hachinohe): koma 229 `8a/8ae7e61fad43`
+- 1021680 (Sendai): koma 19 `a1/a1cc6ef248d4`
+- 763194 (Tsugaru): koma 128 `c4/c4e368def484`, 129 `61/6182dbca095a`, 130 `e6/e6f542049f64`
+- 1210414 (Kaga): koma 45 `d7/d7be8d4edc3a`, 46 `01/010bec09e959`
+- 1218244 (Kyoto): koma 107 `33/33ee951289ad`, 108 `be/be72ad2a1e51`
+- Kibe, markets part 2 `30/307629f4277e`: text in broken columns; printed pp. 7 and 15 are file pages 7 and 15
+- Gerish `e9/e9ab8b922f0c`: pp. 245-250 are file pages 3 to 8; Guttesen `90/90a10bf8b290` and Haruta `4d/4d7622423b8c` have a sound text layer
+- The NDL archive copies are the viewer's page, not the picture: render from `https://dl.ndl.go.jp/api/iiif/<PID>/R<koma>/full/2000,/0/default.jpg`.
+
+NOT-CHECKED by `make quote-verbatim`, to be read on the image: every passage of the six NDL scans; Gerish's digits.
+
+IMPLEMENTATION-CHECK LINES:
+- 0452: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tithe' l7r pool (two magistracies' notes explain why "tithe" was renamed "tax" there; no fish, no price)
+
+### Tried and not opened
+Norway's lexicon (lokalhistoriewiki.no, times out), Orford (Norfolk Archaeology 35, refused), en.wikisource (refuses automated reads; Gerish was read from Zenodo instead). KAKEN 22520674's report was read: no sum advanced a boat, but it says Choshu's advances were commonly free of interest.
+
+### Leads not followed
+All in the continuation's brief (session S3c): Iyo first, then Shimizu, Sakai, Futtsu, Fukagawa, Yodo 1520, the castle's contractor. *Heimskringla* was left out at the key cap.
+
+### FOR THE MERGE:
+S3's lines stand; none added.
+
+### WAITS ON:
+S3's lines stand.
+
+### FOR A CORRECTION TASK:
+S3's lines stand; none added.
+
+### Checks run and owed (Session S3b)
+- source-reader: run on all ten new keys and every finding applied. Eight were read from their bundles. The bundles of `gerish-1898-christs-half-dole` and `kokuji-zassho-ndl-1210414` had not been built when their readers ran: both took their claims from the pages themselves and fetched the images, and are recorded by note.
+- What the readers found wrong, now mended: Kyoto's townsfolk only CLAIMED to have joined Awazu's guild; the right to the stall due had already slipped to Awazu; the handbook's fishermen offered no sum, and its pond due is no lease for years; Haruta's own words had been given to the documents; the vicar's clergy were not said to know of the dodge; the Faroes' decked ships had never paid; Komatsu's rule binds fishmongers as well as pedlars.
+- Not re-read since: notes whose words were mended after their reading, `gerish-1898-christs-half-dole-5` (added after it) and `clark-wages` (0452, its cells read by this session). `make record-owed UNANSWERED=1 Q=<n>` names them.
+- OWED: quote-check, record-format, intro-check (0452), source-applicability (ten write-ups), translation-check (`make translation-owed`).
