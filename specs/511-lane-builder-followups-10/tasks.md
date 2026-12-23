@@ -70,3 +70,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T99 [bugfix] [kind: local/tooling] the landing's first pass reads the feature pointer raw: pointer() in rust/gate/crates/land_run/src/parity.rs takes .tooling/feature.json's path as written, while the push resolves it through l7r-gate find (scripts/sync-with-main.sh), so a pointer kept from before its feature's directory moved names no tasks.md, passes the first pass and is refused only at the push, after the gate; found by reading by 505 T80, not seen happen
       research: rendering
+- [ ] T62 [kind: local/tooling] the translation pairs are read a notes file at a time: rust/gate/crates/owed/src/record/translation.rs holds every notes file, original and page of the tree and the base, and the whole of record-checks/translation-pairs.json (14.7 MB on 2026-12-23) as parsed JSON, so a translation-check bundle still peaked at 214 MB after 511 T04 (223 MB before) where a quote-check's fell from 223 to 91 MB; record-owed, apply-edits and FOR=all bundles read the same pairs
+      research: rendering

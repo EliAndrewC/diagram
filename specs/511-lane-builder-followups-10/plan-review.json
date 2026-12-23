@@ -126,6 +126,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "49553a6971f98fb60ba3ad10ba05501b2755212da10505784690d3641f09eb4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1039,6 +1045,148 @@
      "why": "Existing disk rules left unchanged; costs one making after an idle spell and narrows nothing asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T04 (check bundles started together filled the container's memory, and memguard killed the promotion's runner)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "check-bundle, record-owed, apply-edits and modal-bundle each take a machine-wide flock place before reading anything; a waiter holds nothing else and says who holds the places",
+     "class": "within",
+     "why": "The four commands, the wait before any read, no other lock held and the message are what the task line asks. That a landing's own caller holds the lane meanwhile is disclosed; the line names the check state and the tree."
+    },
+    {
+     "id": "D2",
+     "summary": "the count is a knob, record-places of make tiers, 3 as a GUESS",
+     "class": "within",
+     "why": "The line asks for a few at once by a recorded setting. The plan's 'where the stopgap stood' disagrees with the line's 'lets two run at once', a statement to correct or explain, not a narrowing."
+    },
+    {
+     "id": "D3a",
+     "summary": "past the longest wait (15 minutes) a call made by a landing's record gate runs without a place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the commands wait their turn. This caller waits with the lane held, so a stuck holder would stall every landing; the line's own condition that a waiter blocks nobody else (no lock of the check state or tree held) implies a bounded wait here. One lane means one such call at a time, so the memory bound is exceeded by at most one run."
+    },
+    {
+     "id": "D3b",
+     "summary": "past the longest wait every other call (a research session's check-bundle, record-owed, apply-edits, modal-bundle) also runs without a place",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The only reason given is the landing's lane, which these callers do not hold: one argument stretched over two unlike cases. They are the incident's own class. Runs started within a minute reach the limit within a minute of each other, so if the holders are stuck or slowed by memory stalls the waiters all start together, the burst the places exist to prevent, and translation-check bundles are still 214 MB each. Conforming: such a call keeps waiting, or ends unrun saying who holds the places; it does not run without one."
+    },
+    {
+     "id": "D4",
+     "summary": "a question's bundle asks its own check's family of that question alone, the listing reads the questions the delta touches, and the rest of the base is read a page at a time and kept as 128-bit marks",
+     "class": "within",
+     "why": "This is the line's 'reads the pages it bundles rather than the whole record where it can', with units, occasions and fingerprints held the same."
+    },
+    {
+     "id": "D5",
+     "summary": "fingerprints_at still reads the record whole for at_develop.rs's and ruled.rs's question at another commit",
+     "class": "within",
+     "why": "The line asks for the narrow read of a bundle's run, where it can; this is disclosed as another kind of question, and the plan does not put it in a bundle's run."
+    },
+    {
+     "id": "D6",
+     "summary": "the translation pairs' whole read is left, so a translation-check bundle goes only from 223 to 214 MB; filed as T62, before T21",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not because it is a rework, which is no ground. The line's own 'where it can' leaves room, its purpose is held meanwhile by the places (three such bundles at once, not seven), and the work is filed and ordered rather than dropped. It rests on the places really bounding these bundles, so on D3b being corrected."
+    },
+    {
+     "id": "D7",
+     "summary": "peaks before and after are given for three check bundles; record-owed's peak after is stated as not measured",
+     "class": "within",
+     "why": "The line asks for a bundle's run's peak before and after, which is given; record-owed is not a bundle and the gap is stated."
+    },
+    {
+     "id": "D8",
+     "summary": "the session's stopgap goes once the research trees hold this commit",
+     "class": "within",
+     "why": "The line says this replaces the stopgap."
+    }
+   ],
+   "tasks": [
+    "T04"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T04 (check bundles started together filled the container's memory, and memguard killed the promotion's runner)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "check-bundle, record-owed, apply-edits and modal-bundle each hold one machine-wide place (a flock in the account's home) from before they read anything to their end",
+     "class": "within",
+     "why": "The four commands and the wait before reading are the task line's own."
+    },
+    {
+     "id": "D2",
+     "summary": "the count is the record-places knob of make tiers, 3, a GUESS",
+     "class": "within",
+     "why": "The task line asks for a few at once by a recorded setting; it does not fix the count at the stopgap's two."
+    },
+    {
+     "id": "D3a",
+     "summary": "a landing's record gate alone has a longest wait (15 minutes, a GUESS) and past it runs without a place, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The landing waits with the lane held, so an endless wait would stall every landing, the promotion the task exists to protect among them. The plan now confines it to the one caller that holds the lane, and the overrun is announced."
+    },
+    {
+     "id": "D3b",
+     "summary": "every other call, the record gate at a builder's hand-in included, waits until a place is let go, however long",
+     "class": "within",
+     "why": "Cures round 1's NOT LEGITIMATE: the carve-out for calls that hold no lane is gone, and the test row pins that with no longest wait named a call waits on."
+    },
+    {
+     "id": "D4",
+     "summary": "a waiting call holds nothing else, names the holders as it starts and each minute after",
+     "class": "within",
+     "why": "The task line asks that it hold no lock of the check state or the tree and say what it waits for. The lane a landing holds is neither, and is disclosed."
+    },
+    {
+     "id": "D5",
+     "summary": "a question's bundle asks its own check's family of that question alone; the rest of the base is read a page at a time and kept as 128-bit marks; the units owed are unchanged",
+     "class": "within",
+     "why": "This is the task line's reading of the pages it bundles rather than the whole record where it can."
+    },
+    {
+     "id": "D6",
+     "summary": "the translation pairs' whole read is left, so a translation-check bundle goes only from 223 to 214 MB; filed as T62, before T21",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the narrower read where it can, and its other half, the places, bounds these runs meanwhile. The remainder is disclosed, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "fingerprints_at still reads the record whole, for record-owed --ruled-since alone",
+     "class": "within",
+     "why": "The narrower read is asked of a bundle's run; the plan says no bundle's run calls this one, and record-owed takes a place."
+    },
+    {
+     "id": "D8",
+     "summary": "peaks written before and after for three check bundles and record-owed; apply-edits and modal-bundle not measured",
+     "class": "within",
+     "why": "The task line asks for the peak of a check bundle's run, which is given; the unmeasured two are said to be so."
+    },
+    {
+     "id": "D9",
+     "summary": "the session's stopgap goes once the research trees hold this commit",
+     "class": "within",
+     "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1264,6 +1412,76 @@
      "summary": "The day's sweep still removes an idle standing tree, and the next filing makes it again; the build directory still goes at the drop",
      "class": "within",
      "why": "Existing disk rules left unchanged; costs one making after an idle spell and narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T04": {
+   "section_sha256": "dc30a7ab22a68e4c051ac01b53d3c0202e692c3ed50a0e36887b1378d10e60ba",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "check-bundle, record-owed, apply-edits and modal-bundle each hold one machine-wide place (a flock in the account's home) from before they read anything to their end",
+     "class": "within",
+     "why": "The four commands and the wait before reading are the task line's own."
+    },
+    {
+     "id": "D2",
+     "summary": "the count is the record-places knob of make tiers, 3, a GUESS",
+     "class": "within",
+     "why": "The task line asks for a few at once by a recorded setting; it does not fix the count at the stopgap's two."
+    },
+    {
+     "id": "D3a",
+     "summary": "a landing's record gate alone has a longest wait (15 minutes, a GUESS) and past it runs without a place, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The landing waits with the lane held, so an endless wait would stall every landing, the promotion the task exists to protect among them. The plan now confines it to the one caller that holds the lane, and the overrun is announced."
+    },
+    {
+     "id": "D3b",
+     "summary": "every other call, the record gate at a builder's hand-in included, waits until a place is let go, however long",
+     "class": "within",
+     "why": "Cures round 1's NOT LEGITIMATE: the carve-out for calls that hold no lane is gone, and the test row pins that with no longest wait named a call waits on."
+    },
+    {
+     "id": "D4",
+     "summary": "a waiting call holds nothing else, names the holders as it starts and each minute after",
+     "class": "within",
+     "why": "The task line asks that it hold no lock of the check state or the tree and say what it waits for. The lane a landing holds is neither, and is disclosed."
+    },
+    {
+     "id": "D5",
+     "summary": "a question's bundle asks its own check's family of that question alone; the rest of the base is read a page at a time and kept as 128-bit marks; the units owed are unchanged",
+     "class": "within",
+     "why": "This is the task line's reading of the pages it bundles rather than the whole record where it can."
+    },
+    {
+     "id": "D6",
+     "summary": "the translation pairs' whole read is left, so a translation-check bundle goes only from 223 to 214 MB; filed as T62, before T21",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the narrower read where it can, and its other half, the places, bounds these runs meanwhile. The remainder is disclosed, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "fingerprints_at still reads the record whole, for record-owed --ruled-since alone",
+     "class": "within",
+     "why": "The narrower read is asked of a bundle's run; the plan says no bundle's run calls this one, and record-owed takes a place."
+    },
+    {
+     "id": "D8",
+     "summary": "peaks written before and after for three check bundles and record-owed; apply-edits and modal-bundle not measured",
+     "class": "within",
+     "why": "The task line asks for the peak of a check bundle's run, which is given; the unmeasured two are said to be so."
+    },
+    {
+     "id": "D9",
+     "summary": "the session's stopgap goes once the research trees hold this commit",
+     "class": "within",
+     "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
     }
    ],
    "verdict": "CLEAR"

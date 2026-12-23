@@ -19,6 +19,7 @@ l7r_gate_semantic = { path = "../semantic" }
 l7r_gate_trials = { path = "../trials" }
 l7r_gate_uncited = { path = "../uncited" }
 l7r_base = { path = "../../../guard/shared/base" }
+l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }

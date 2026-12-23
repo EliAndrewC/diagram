@@ -155,6 +155,12 @@ pub const BUILDER_ACCOUNT: &str = "builder-account";
 // How many archive searches hold the embedder's model at once, machine-wide (501 T97): [`embed_places_at`]. The GM's 1 (2026-12-22:
 // "only one of them can be doing an archive search at any given time").
 pub const EMBED_PLACES: &str = "embed-places";
+// GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' count
+// How many of the record's heavy commands run at once, machine-wide (511 T04): [`record_places_at`]. Three, where the coordinating
+// session's stopgap stood when this replaced it.
+//
+// PROCESS: GUESS
+pub const RECORD_PLACES: &str = "record-places";
 // How many research queues run at once, each in a pages tree of its own (501 T97): [`research_trees`]. Three, the GM's "several",
 // unmeasured, a GUESS.
 //
@@ -164,7 +170,7 @@ pub const RESEARCH_TREES: &str = "research-trees";
 pub const INHERIT: &str = "inherit";
 
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 27] = [
+pub const KNOBS: [Knob; 28] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -362,6 +368,13 @@ pub const KNOBS: [Knob; 27] = [
         default: "1",
         sets: "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
     },
+    // GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' count
+    Knob {
+        name: RECORD_PLACES,
+        takes: Takes::Count,
+        default: "3",
+        sets: "the record's heavy commands (make check-bundle, record-owed, apply-edits, modal-bundle) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing's record gate 15 minutes at most)",
+    },
     Knob {
         name: RESEARCH_TREES,
         takes: Takes::Count,
@@ -393,6 +406,13 @@ pub fn builder_account(common: &Path) -> String {
 #[must_use]
 pub fn embed_places_at(at: &Path) -> usize {
     common_of(at).map_or(1, |common| count(&common, EMBED_PLACES, 1))
+}
+
+// GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' count read
+// The record's heavy commands at once ([`RECORD_PLACES`]) in the repository holding `at`; its default as [`embed_places_at`]'s.
+#[must_use]
+pub fn record_places_at(at: &Path) -> usize {
+    common_of(at).map_or(3, |common| count(&common, RECORD_PLACES, 3))
 }
 
 // The research queues at once ([`RESEARCH_TREES`]) in the clone whose git common directory is `common`; its default where the record
