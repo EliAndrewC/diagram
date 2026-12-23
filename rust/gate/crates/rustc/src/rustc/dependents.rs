@@ -1,19 +1,17 @@
-// THE CRATES BUILT ON A CHANGED CRATE, COMPILED (477 T281; ruling `ask:staging-tip-does-not-compile`, process-fault): `l7r-gate
-// rust check --dependents --crate <dirs>`, `make builder-checks`' step after the tests. 477 T265 changed a function of
-// `rust/guard/shared` that `rust/gate/crates/task` calls; its builder's checks tested the changed crate alone, so the E0308 reached
-// staging and `l7r-gate` stopped building in every tree synced there.
+// The crates built on a changed crate, compiled: `l7r-gate rust check --dependents --crate <dirs>`, a step of `make builder-checks`. A
+// builder tests only the crates it changed, so without this a changed function that another crate calls would reach `staging` and stop
+// the build in every tree that takes it.
 //
 // The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
-// across the families: the guard's and the gate's alike), less those named, which their own tests build, and less those the tests'
-// step after it builds ([`untested`], 501 T06). Each is compiled, never
-// tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
-// the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
-// work: a `--crate` list left empty would name every crate. A family's compiles are joined in one cargo call first (497 T76,
-// `kept/joined.rs`), so each crate's own after it compiles nothing and waits for no token.
+// across the families, the guard's and the gate's alike), less those named, which their own tests build, and less those that the tests'
+// step after this one builds ([`untested`]). Each is compiled, never tested, with `cargo check --all-targets`, so that a caller in its
+// tests is reached too. Its result is kept by the key of its sources and of the crates it builds from (`kept_reads`), so a crate is
+// checked again only where its own code or a dependency's moved. Where none is found the run ends there: an empty `--crate` list would
+// name every crate. The compiles of a family are joined in one cargo call first (`kept/joined.rs`), so each crate's own, after it,
+// compiles nothing and waits for no build slot.
 //
-// THEIR TESTS (477 T326): `test --dependents`, the step after, runs the tests of those crates that reach what the named crates'
-// delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on
-// it while two of `land`'s tests asserted the old scope.
+// Their tests: `test --dependents`, the step after, runs the tests of those crates that reach what the named crates' delta changed
+// ([`tested`], `kept/reach.rs`). A change of what a function does can compile in every crate built on it and still break their tests.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -22,16 +20,16 @@ use std::path::{Path, PathBuf};
 use super::{crates, kept, phase, shown as shown_of, Ran, Told, World};
 use crate::Reply;
 
-// The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
-// (477 T326, [`tested`]; `parse`).
+// The flag that puts the crates built on the named ones in their place: a `check` run's, and a `test` run's of the tests that reach the
+// change ([`tested`]; `parse`).
 pub(super) const FLAG: &str = "--dependents";
 
 // The words of a crate's check (`check`).
 pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 
-// One crate's check, its `Phase` line counting the crates it compiled, in the lane its telling gives (489 T47, `kept/alone.rs`): the first crate after
-// an edit compiles the edited one too and is wide, each after it itself alone. Until then every one took a wide slot: 1,123 checks in
-// pool trees from 2026-12-19 01:35Z to 13:35Z, half under 5 s and 1,007 under 30, waited 283 min.
+// One crate's check, its `Phase` line counting the crates it compiled, in the lane its telling gives (`kept/alone.rs`). After a joined
+// build (`kept/joined.rs`) it has nothing left to compile. Where none was joined, the first crate after an edit compiles the edited one
+// too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
 pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&kept::Kept>) -> Ran {
     let began = std::time::SystemTime::now();
     let told = inputs
@@ -138,12 +136,11 @@ pub(super) fn routed(
     Some(reply)
 }
 
-// THE DEPENDENTS THE TESTS' STEP BUILDS ANYWAY (501 T06): `found` split into those `check --dependents` compiles and those it
-// leaves to `test --dependents`, which `make builder-checks` asks right after it - a crate with a test reaching the change, or
-// every one where the change cannot be followed (`tested` runs them whole). Their test build, `cargo test --no-run`, compiles the
-// library, every binary and every test, all a check's `--all-targets` reads (no crate under `rust/` has a bench or an example),
-// so a red the check would find is the build's. Measured 2026-12-21 over the pool trees' Phase lines since 12-20: of 875 min of
-// `check` lines, 375 were on crates the same run then test-built.
+// The dependents that the tests' step builds anyway: `found` split into those `check --dependents` compiles and those it leaves to
+// `test --dependents`, which `make builder-checks` asks right after it. Left are a crate with a test that reaches the change, or every
+// one where the change cannot be followed (`tested` runs them whole). Their test build, `cargo test --no-run`, compiles the library,
+// every binary and every test, which is all that a check's `--all-targets` reads (no crate under `rust/` has a bench or an example), so
+// a red the check would find is the build's, and a check first would compile them twice.
 fn untested(root: &Path, named: &[String], found: Vec<String>) -> (Vec<String>, Vec<String>) {
     let reached = kept::reached(
         root,
@@ -162,8 +159,8 @@ fn untested(root: &Path, named: &[String], found: Vec<String>) -> (Vec<String>, 
     (dirs(left), dirs(built))
 }
 
-// The commit a builder's change is taken from: the tree's own start, else develop's merge base with HEAD (`start::of`, 490 T43),
-// HEAD itself where there is neither.
+// The commit a builder's change is taken from: the tree's own start, else develop's merge base with HEAD (`start::of`), or HEAD itself
+// where there is neither.
 pub(super) fn base_of(root: &Path) -> String {
     super::start::of(root).unwrap_or_else(|| "HEAD".to_owned())
 }
@@ -179,10 +176,10 @@ pub(super) fn first_three(names: &[String]) -> String {
     }
 }
 
-// THE DEPENDENTS' TESTS THE CHANGE REACHES (477 T326, `kept/reach.rs`): a `test --dependents` run - each crate built on a named one
-// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since the tree's own start (`start::of`) changed
-// in a named crate (`part` gives the run's world with those filters), none where no test reaches it; every dependent whole where a
-// changed line names no function or item. `then` runs each.
+// The dependents' tests that the change reaches (`kept/reach.rs`): a `test --dependents` run. Each crate built on a named one runs, by
+// libtest's name filters, the tests whose functions reach a function or item that the delta since the tree's own start (`start::of`)
+// changed in a named crate, and none where no test reaches it. Every dependent runs whole where a changed line names no function or
+// item. `part` gives the run's world, and `then` runs it.
 pub(super) fn tested(
     world: &World,
     args: &[String],
@@ -210,7 +207,7 @@ pub(super) fn tested(
         &crates(&world.root, &found),
         &base,
     );
-    // one run over them, each crate's own filters in it, so the tree is read once and their binaries build together (497 T67)
+    // one run over them, each crate's own filters in it, so the tree is read once and their binaries are built together
     let run = |each: BTreeMap<PathBuf, Vec<String>>| {
         let dirs: Vec<String> = each.keys().map(|m| shown_of(world, m)).collect();
         let args = [args[0].clone(), "--crate".to_owned(), dirs.join(" ")];

@@ -1,32 +1,30 @@
-// A COMMENT-ONLY CHANGE COMPILES NOTHING IN A BUILDER'S TREE (485 T58; the GM 2026-12-15: "if we're only updating comments then we
-// should probably not even have the builders recompile, since that can happen at the promotion phase"). `l7r-gate rust comments
-// --base <rev>` reads the tree's delta against `rev` (`changed::delta`: the diff, the work tree and the untracked files) and prints
-// one line, which `make builder-checks` reads before its build steps. A held pool tree's delta is read from its own start, the
-// commit the pool's registry records it taken at, in `rev`'s place (485 T69: a tree on `staging`'s tip read against develop's merge
-// base took other tasks' staged work as its own):
+// A change of comments alone compiles nothing in a builder's tree. `l7r-gate rust comments --base <rev>` reads the tree's delta against
+// `rev` (`changed::delta`: the diff, the work tree and the untracked files) and prints one line, which `make builder-checks` reads before
+// its build steps. For a held pool tree the delta is read from the tree's own start in place of `rev` ([`own_start`]).
 //
-// - `comments`: every change is a comment - a `.rs` file the same once its comments are taken out, doc comments (`///`, `//!`,
-//   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell, Makefile,
-//   Python, TOML or YAML file's changed lines each a `#` comment (core's `comment_form::opener`, the close-out's table too, 495 T92), a `.md` file's any line, a process decision's own `docs/process/<IDENT>/ident.json` or
-//   `refs.json` any line as its `.md` is (490 T67: check process-idents, which runs whatever this says, reads them; 490 T02's
-//   conversion of comment lines, .md and those two ran every test of two crates), its `measurements.jsonl` too, which the same check
-//   reads (495 T71: 495 T68's conversion in a light tree had to leave its line out), a saved measurement's data (`.txt`, `.tsv`, `.csv`,
-//   `.json`, `.log` under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`) any line too (490 T90: 490 T81's
-//   conversion saved its run's two such files and compiled and tested, 21.1 of its 31.2 minutes), its scripts (`.py`, `.sh`) there
-//   too, and a change of the citation baseline that only takes rows out, `check process-idents --prune`'s (490 T95: 490 T92's
-//   conversion saved two scripts and pruned one row, and 5 crates' checks ran past 10 minutes), and the records the stop point's own steps write - the claims
-//   triage's, a feature's `plan-review.json` and the like (497 T73: `make claims-triage` made 495 T55's documents read as code). No
-//   build, test or lint runs; the
-//   correctness tier's promotion runs them as always, so a doc line clippy refuses (lane-486's r530, `doc_lazy_continuation` on a
-//   `//!` line) is red there, not here (the plan review of 2026-12-15: the GM's words part no comment from another).
-// - `code`: anything else, so every check runs as before. A file it cannot read or a base it cannot find is `code` too: the answer
-//   that skips is given only where it is sure.
+// - `comments`: every change is a comment or a document. For each kind of file (`comment_form::only`, in the gate's core):
+//   - a `.rs` file is the same once its comments are taken out, `//`, `/* */` and the doc forms alike, the white space between two tokens
+//     read as one space;
+//   - in a shell, Makefile, Python, TOML or YAML file, each changed line is a `#` comment (core's `comment_form::opener`);
+//   - a `.md` file, any line;
+//   - a process decision's own `ident.json`, `refs.json` or `measurements.jsonl`, any line, since check process-idents reads
+//     them and runs whatever this says;
+//   - a saved measurement's data or scripts, under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`, any line,
+//     since no crate builds on them and no test runs them;
+//   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does;
+//   - a record that a builder's own closing steps write, such as the claims triage's or a feature's `plan-review.json`: without these
+//     a tree of documents would read as code because it had been reviewed.
 //
-// The `.rs` reading is a comparison of the file's two sides with the comments taken out, never a line's look: a line opening `//`
-// inside a string literal is the string's, so a lexer (core's `comment_form::strip`) tells strings, raw strings, byte strings and char literals from
-// comments and lifetimes. A file whose comments open `#` is the same where its lines but its `#` comments are, in order; a `#` line after
-// a line ending `\` continues a command, so it is code. What it cannot tell: a `#` line inside a shell heredoc or a
-// TOML, YAML or Python string of several lines is data, read as a comment - the promotion's checks run over it all the same.
+//   No build, test or lint runs here. The correctness tier's promotion runs them all the same, so a comment that clippy refuses is red
+//   there.
+// - `code`: anything else, so every check runs. A file that cannot be read, or a base that cannot be found, is `code` too: the answer
+//   that skips the checks is given only where it is sure.
+//
+// The `.rs` reading compares the file's two sides with the comments taken out, and never judges by how a line looks: a line that opens
+// with `//` inside a string literal is the string's, so a lexer (core's `comment_form::strip`) tells strings and char literals from
+// comments and lifetimes. A file whose comments open with `#` is the same where its other lines are, in order; a `#` line after a line
+// that ends in `\` continues a command, so it is code. What this cannot tell: a `#` line inside a shell heredoc, or in a string of
+// several lines in TOML, YAML or Python, is data and is read as a comment. The promotion's checks run over it all the same.
 
 use std::path::Path;
 
@@ -59,11 +57,10 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     )
 }
 
-// The commit a held pool tree was taken at, as the pool's registry records it (`builder_pool::started`), none for a tree it
-// records no start for (the coordinator's, a tree outside the pool). 485 T69: a tree started on `staging`'s tip ahead of `develop`
-// read against develop's merge base counted the staged work of other tasks as its own (b1 on 2026-12-15, 15 commits past develop:
-// a one-line comment edit read `code`, 22 of 56 files), so its own start is read first and `--base` stands only where none is.
-// While a hand-in of it stands stopped, its HEAD, the base that hand-in put it on (`only::work_base`, shared with the hand-in; 497 T85).
+// The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one
+// outside the pool), which is read from `--base`. A tree is often taken on `staging`'s tip, ahead of `develop`; read against develop's
+// merge base, it would count the staged work of other tasks as its own. While a hand-in of the tree stands stopped, the commit is its
+// HEAD, where that hand-in put it (`only::work_base`, shared with the hand-in).
 pub(super) fn own_start(root: &Path) -> Option<String> {
     let common = l7r_gate_core::codeid::common_git_dir(root)?;
     work_base(&common, root)

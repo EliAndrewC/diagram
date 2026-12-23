@@ -1,37 +1,26 @@
-// THE CORRECTNESS TIER'S CRATES (feature 461 T188; the GM 2026-11-29: "That feels like something that could come later in develop
-// to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent").
-// `make rust-changed` is `make rust-test RUST_OWN=develop`, `l7r-gate rust test --own develop`: the tests of the crates whose OWN
-// inputs changed since the merge base of the revision and HEAD, not of every crate built on them. check-32 (2026-11-29), one change to
-// `rust/guard/shared`, built and tested 34 crates (583 s of builds, 359 s of tests summed, 12.6 min wall), and that night's seven
-// rust-test reds at the tier were all repository-wide tests reading the tree (reviews' `agent_sync`, checks' `file_scale`), none a
-// dependent broken by a crate it builds on. The dependents, and every crate, run at the develop-to-main promotion (`make done`).
+// The crates whose own files changed (`--own <rev>`). `make rust-changed`, the correctness tier's (`make rust-test RUST_OWN=develop`),
+// tests only the crates whose own inputs changed since the merge base of the revision and HEAD, not every crate built on them. A change
+// to a crate that most others build on would make the tier build and test nearly all of them, and its reds had come from tests that read
+// the whole tree, not from a dependent broken by a crate it builds on. The dependents, and every other crate, run at the
+// develop-to-main promotion (`make done`).
 //
-// A crate's own inputs: a file its directory holds most nearly (the gate's `crates/*` sit inside the binary's), a workspace manifest
-// every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`, 502 T34), a path
-// its tests declare they read (`[package.metadata.l7r] reads`, the append-only records left out) - the precedent's reds were all of
-// this kind - and a file its own Rust files compile in (`include_str!`). Not a file of a crate it builds from: that is the dependent's
-// test the GM put at develop-to-main. A picked crate's run keeps its green as any whole run.
+// A crate's own inputs are: a file its directory holds most nearly (the gate's `crates/*` stand inside the binary's); a workspace
+// manifest that every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`); a
+// path its tests declare they read (`[package.metadata.l7r] reads`, the append-only records left out), which is how a test of the
+// whole tree is picked; and a file its own Rust files compile in (`include_str!`). A file of a crate it builds from is not one: that is
+// a dependent's test. A picked crate's run keeps its green as any whole run does.
 //
-// The delta is `git diff --no-renames` against the merge base, the work tree included, and the untracked files: both sides of a rename
-// count, and an edit not yet committed counts where the mode is run by hand. `test` and `lint` take it.
+// The delta is `git diff --no-renames` against the merge base, with the work tree and the untracked files. So both sides of a rename
+// count, and so does an edit not yet committed where the mode is run by hand. `test` and `lint` take it.
 //
-// THE LANDING TIER'S LINT TAKES IT TOO (feature 462 T581), on a knob: `make static LINT_OWN=<rev>` lints only the crates whose own
-// files changed, the crates built on them not linted. Its own inputs are a test's but the declared reads, which no lint key reads.
-// WHY: on 2026-11-28 `make land`'s lint was 173.2 min, 828 lines, 0 red, 826 of them compiling a crate. Its kept key already lints
-// only a changed crate and the crates built on it (their key reads a dependency by its interface, 449 T113), but 33 of the 35 crates
-// build on `rust/guard/shared`, and 16 of the 32 landings from 2026-11-28 00:00Z to 2026-11-29 11:00Z changed its (or `core`'s)
-// non-test files, nearly always its `pub` items (a new `pub fn`, a `pub struct`), so nearly every landing linted every crate
-// (measured: the landings' gate records' deltas; a lint at T567's landing and again at T126's, whose Rust was the same, kept all 35,
-// 0.8 s - the key itself is sound). Every red lint line of the landing tier from 2026-11-20 to 2026-11-29 (15 of 3,537) was a
-// changed crate's own finding or one a dependent's clippy repeats from a changed member it lints (`format_push_string` in `task`,
-// red again on `gate`, `land` and `lane`): none was a dependent's own. What it costs: a lint a dependency's change raises in a
-// dependent's unchanged code (a deprecation, a type that became `Copy`) goes unlinted where the knob is on - none in the record.
-// `make land`'s gate turns it on, `LINT_OWN=origin/main` in its make's environment (462 T609: the four red landing lints of
-// 2026-11-29, 24 crate lines, each had its error in a changed crate - lane-26's 14 lines were one error in `reviews`).
+// The landing's lint takes `--own` too: `make static LINT_OWN=<rev>`, the variable set to `origin/main` by `make land`'s gate. Only the
+// crates whose own files changed are linted. Its own inputs are a test's but for the declared reads, which no lint key reads. Without
+// it a landing that changes a shared crate lints every crate built on that one, nearly all of them, though the red lints on record were
+// each a changed crate's own finding. The cost is that a lint which a dependency's change raises in a dependent's unchanged code (a
+// deprecation, a type that became `Copy`) is not seen while this is on.
 //
-// THE CORRECTNESS TIER LINTS THE SAME WAY (464 T101): `make lint-changed`, `l7r-gate rust lint --own develop`, one of
-// `check-tier-checks` (lane-26, -27, -29 and -30 each ended or took a fix-up over one). Since 464 T153 its red is REPORTED, never
-// ejected (lane's `snapshot::REPORTED`): the develop-to-main batch's one fix-up mends it, blocking no builder (the GM for 462).
+// The correctness tier lints the same way: `make lint-changed`, `l7r-gate rust lint --own develop`. Its red is reported and ejects
+// nothing: the develop-to-main batch's one fix-up mends it, so that a lint blocks no builder.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -91,14 +80,10 @@ pub(super) fn delta(
     Ok((files, shift))
 }
 
-// Is `path` a directory's `CLAUDE.md`, a session's notes on the code beside it: never a crate's own input, so neither a kept key
-// (`kept::inputs`) nor a `--own` pick reads it, but where it is compiled in or under a declared read (477 T117, as core's `runs_in`
-// since 477 T110). WHY: T110 gave each gate crate its own CLAUDE.md, so a row edit moved that crate's keys: `lane`'s tests, their
-// green standing in 0.8 s, ran again in 60.0 s on one appended line; and 245 of the 264 commits that edited `rust/gate/CLAUDE.md`
-// (2026-11-20 to T110) touched no other file of the gate crate (`docs/records/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
-// No test of a crate reads its own CLAUDE.md: `checks`' tree-wide tests do, and declare `.`. The parts a CLAUDE.md is split into, a
-// `.md` directly in a `guide/` directory, are its notes too (481 T21): 481 T04 moved rust/guard's file-table rows into
-// `rust/guard/guide/NN-*.md`, and a row edit there moved rust/guard's keys again.
+// Is `path` a directory's `CLAUDE.md`, or a part of one (a `.md` file directly in a `guide/` directory)? These are notes for a session
+// on the code beside them and never a crate's own input, so neither a kept key (`kept::inputs`) nor a `--own` pick reads one, except
+// where it is compiled in or stands under a declared read. Counted as an input, an edited line of a crate's notes would run all its
+// tests again, though they do not read it: the tests that read every CLAUDE.md belong to the tree-wide checks, which declare `.`.
 pub(super) fn notes(path: &str) -> bool {
     let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
     let md = std::path::Path::new(name)
@@ -143,7 +128,7 @@ pub(super) fn owns(
         })
 }
 
-// The crates of `found` a `--own` run tests, and its line saying which; `found` whole where the run names no revision.
+// The crates of `found` that a `--own` run tests or lints, and its line saying which; `found` whole where the run names no revision.
 pub(super) fn pick(
     world: &World,
     cmd: &str,
