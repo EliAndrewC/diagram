@@ -393,6 +393,7 @@ block villages	kaison
 bloomeries	bloomery
 bloomery	bloomery
 blubber	blubber
+bluish-white stone	bluish-white stone
 blyxa	Blyxa
 bo	bo
 board feet	board foot
@@ -1467,6 +1468,8 @@ ezo	Ezo
 fabric	building fabric
 fabric is later	building fabric
 face-opening	face-opening
+facing stone	facing stone
+facing stones	facing stone
 fair market rent	fair market rent
 fairway	fairway
 fall line	fall line
@@ -1667,6 +1670,8 @@ foochow	Fuzhou
 foot samurai	foot-samurai
 foot-samurai	foot-samurai
 footing	footing
+footing stone	footing stone
+footing stones	footing stone
 footings	footing
 footplank	footplank
 footplanks	footplank
@@ -2635,6 +2640,8 @@ irimoya-roofed	irimoya
 iroha	iroha companies
 iroha companies	iroha companies
 iroha-gumi	iroha-gumi
+iron cramp	iron cramp
+iron cramps	iron cramp
 iron office	Iron Office
 iron offices	Iron Office
 irori	irori
@@ -2873,6 +2880,8 @@ kamigata	Kamigata
 kaminarimon	Kaminarimon
 kamiza	kamiza
 kan	kan
+kan stone	kan stone
+kan stones	kan stone
 kan'ei	Kan'ei
 kan'ei period	Kan'ei
 kan'en	Kan'en
@@ -4296,6 +4305,8 @@ piculs	picul
 piece goods	piece goods
 piece of silver	piece of silver
 pieces of silver	piece of silver
+pier's nose	pier's nose
+piers' noses	pier's nose
 pig iron	pig iron
 pigsty privy	pigsty-privy
 pigsty-privies	pigsty-privy
@@ -4626,6 +4637,7 @@ rhenish	Rhenish wine
 rhenish wine	Rhenish wine
 rhizome	rhizome
 rhizomes	rhizome
+rhyolitic tuff	tuff
 ri	ri
 ribbon valley	ribbon-valley
 ribbon-valley	ribbon-valley
@@ -5382,6 +5394,7 @@ spur	spur
 spurs	spur
 square keep	shell keep
 square keeps	shell keep
+squared zhang	squared zhang
 srtm	SRTM
 stacked pond	stacked pond
 stacked ponds	stacked pond
@@ -5391,6 +5404,8 @@ stage ship	passage boat
 stage ships	passage boat
 stage-ship	passage boat
 staggered shelves	staggered shelves
+stair string	stair string
+stair strings	stair string
 staking frame	staking frame
 staking frames	staking frame
 stand age	forest stand
@@ -6064,6 +6079,8 @@ tsushima's	Tsushima
 tsutaju	Tsutaju
 tudi miao	tudi miao
 tudigong	tudi miao
+tuff	tuff
+tuffs	tuff
 tulou	tulou
 tulous	tulou
 tumu crisis	Tumu crisis
@@ -6426,6 +6443,7 @@ wudu	wudu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
+xian	xian
 xianfeng	Xianfeng
 xiang	xiang
 xiang river	Xiang River
