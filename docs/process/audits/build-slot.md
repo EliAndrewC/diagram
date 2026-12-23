@@ -71,12 +71,12 @@ compile nothing are filed beside it: a test run keeps its wide slot while its bi
 minutes, 461 T252; T249 booked 133.0 + 51.2 of 846, the coverage runs' 51.2 holding no slot - 461 T259), and a build held one 24 s of 63 blocked on its own tree's cargo lock behind the pre-warm (461 T253).
 The tool build now takes a wide slot (461 T207) and was the largest holder, 247.8 minutes.
 
-**Waiters are not served in arrival order.** Each looks every half second, and a tree that lets a slot go takes one again the
-instant its next compile starts, so under sustained load one waiter can wait long, to the ceiling at worst, with no holder hung.
-Measured by
+**Waiters are served in arrival order, among builds that may start on the same tokens** (`slot/ticket.rs`; the shell's tool builds,
+`build-slot.sh`, in the same line since 511 T81). Each waiter still looks every half second, and takes a token only while no older ticket
+file of its kind is held. Before, whoever looked first took it. Measured by
 502 T47 over the two days to 2026-12-23 13:00Z (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
-trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. A queue (a waiter's
-ticket file, lowest first) is the fix not built, filed as 511 T81; it moves waiting between builders and takes none off the total.
+trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. The order moves
+waiting between builders and takes none off the total.
 
 **What a step's span holds.** A coverage build's slot is taken before its phase's clock starts. A lint's, a test build's and a
 test run's phase lines span their wait, and the readers take the `slot-wait` line out first (`PHASE_COLUMNS`' order), so

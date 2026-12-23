@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T81 (waiters for a compiler token are served in arrival order; from 502 T47's measurement)": {
+   "sha256": "b5b81a81ff03f40d5811371010a2a718bbe4eba39b0bf08b0a72a2e5a3560eb1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "62fe0296ea0cb7534bea6a0a2ce280fe0522f9f58e24a7f17e4bfcd641a82884",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2112,6 +2124,69 @@
      "summary": "The lane runner and last_check are not touched",
      "class": "within",
      "why": "The corrected task line itself says both already drop or clear the variable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T81 (waiters for a compiler token are served in arrival order; from 502 T47's measurement)",
+    "### T81 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-1",
+     "summary": "The shell's tool builds stand in the same ticket line as the Rust checks; the already landed Rust half is not rebuilt",
+     "class": "within",
+     "why": "The task line names both programs' first-token takers and asks for arrival order among builds of one rank; one shared line is that."
+    },
+    {
+     "id": "T81-2",
+     "summary": "The kind is spelled as Pool::kind spells it, so both programs' builds of one rank share one line, pinned by a test on each side",
+     "class": "within",
+     "why": "It is what 'among builds of one rank' needs when two programs take the tokens."
+    },
+    {
+     "id": "T81-3",
+     "summary": "A dead waiter's ticket is removed; a living one untouched for 30 s (STALE, GUESS) is passed over and left in place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to strict arrival order, but a waiter that has stopped looking cannot take a token, so holding the line for it would leave the token idle and serve nobody. The ticket is left, so a waiter that resumes has its place again."
+    },
+    {
+     "id": "T81-4",
+     "summary": "A builder's gate build has a line of its own and may pass an older long build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In one line the rule cannot work: long builds give way to the gate build's mark while it would wait on their older ticket, so neither would take a token. That precedence already exists and the task does not ask for its removal; gate builds are in arrival order among themselves, as are long builds."
+    },
+    {
+     "id": "T81-5",
+     "summary": "Precedence between ranks is unchanged: critical, short, long, the gate build before long, the ninth token",
+     "class": "within",
+     "why": "The task line keeps the precedence of the critical path and the short builds, and asks for order within a rank only."
+    },
+    {
+     "id": "T81-6",
+     "summary": "The task is done on its tests; the spread.py reading after it is filed as 519 T19",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to judge it by spread.py before and after. The after reading needs two days of builds past the landing, so it cannot exist before it; the before is recorded and the after is given a named task, not dropped. The bundle does not hold 519 T19's line, so its text was not read."
+    },
+    {
+     "id": "T81-7",
+     "summary": "No saving is claimed: it moves waiting between builders",
+     "class": "within",
+     "why": "The task line says so in the same words."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's two plan sections are deleted",
+     "class": "within",
+     "why": "Judged as a removal of plan text only. It puts no narrower approach in place, and the GM's words it answered (RN-239, RN-247) still stand in request.md. The bundle does not say whether T23 landed, moved or was withdrawn: this verdict does not find T23 done and approves no withdrawal of it; if T23 is still open its approach is owed a plan and a review again."
     }
    ]
   }
