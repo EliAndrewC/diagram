@@ -77,3 +77,4 @@ IMPLEMENTATION-CHECK LINES (S2's stand; the terms this session added):
 - 0508: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'florin|soldo|soldi|toulon|gros' l7r pool (its one hit is the glossary entry `31870-sols.json`)
 - 0509: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'grosz|zloty' l7r pool (no hit)
 - 0510: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'maravedi|Toledo' l7r pool (no hit)
+- `make record-owed` at this session's end (2026-12-23) also names, for `source-reader`, the notes of 0508, 0509 and 0510 citing `allen-2001-great-divergence` (a key that stood before; S2 made no bundle for it): one bundle, KEY=allen-2001-great-divergence, answers them all.
