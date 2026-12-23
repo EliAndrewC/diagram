@@ -1,5 +1,5 @@
-// The guard on the real git (491 T58), where no repository in memory stands in: the marks a merge leaves, and the index file itself -
-// a lock another holds on it, and its bytes after a read.
+// The guard on the real git, where a repository held in memory cannot stand in: the marks a merge leaves, and the index file
+// itself, with a lock that another holds on it and its bytes after a read.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -36,8 +36,8 @@ fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
     d.hold(at)
 }
 
-// 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
-// dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
+// What an add or a commit stages is read on a private index. With another's `index.lock` standing, the dry run does not die and
+// leave a conflicted file unseen, and with a stale entry the tree's index is left as it was.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {

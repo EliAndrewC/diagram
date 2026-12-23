@@ -147,6 +147,9 @@
 - [x] T72 [kind: docs/tooling] the comments of part of rust/guard/upkeep, part of rust/guard/command_rules to the comment standard of spec 505, comments alone: row T72 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T74 [kind: docs/tooling] the comments of rust/guard/shared/set_down, rust/guard/shared/hooks to the comment standard of spec 505, comments alone: row T74 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T78 [kind: docs/tooling] the comments of part of rust/gate/crates/land_hand_in to the comment standard of spec 505, comments alone: row T78 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
