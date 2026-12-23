@@ -142,6 +142,7 @@ areca palm	areca
 ares	are
 arita mandarin	Arita mandarins
 arita mandarins	Arita mandarins
+army of runners	army of runners
 army rice	army rice
 arresting tools	three arresting tools
 arrow bamboo	yadake
@@ -832,6 +833,8 @@ clearance	clearance
 clearances	clearance
 cleared	clearance
 clearing	clearance
+clearing-house	clearing-house
+clearing-houses	clearing-house
 climax type	climax type
 climbing kiln	noborigama
 climbing kilns	noborigama
@@ -1348,6 +1351,7 @@ dunned	dunning
 dunner	dunning
 dunners	dunning
 dunning	dunning
+duns for debts	duns for debts
 duomin	beggar household
 dutch learning	Dutch learning
 dutch school	Dutch school
@@ -1405,6 +1409,7 @@ egune's	igune
 ei	ei
 ei money	ei money
 ei-sen	ei-sen
+eic	EIC
 eight trigrams	eight trigrams
 eighty-coin money	eighty-coin money
 eighty-eighth night	eighty-eighth night
@@ -2672,6 +2677,7 @@ inden koji	koji and daishi
 indenture	indenture
 indentures	indenture
 independent department	zhilizhou
+indian country	Indian country
 inekake	hazakake
 informer	informer
 informers	informer
@@ -4694,6 +4700,7 @@ recharges	recharge
 reckoning money	reckoning money
 recoinage	recoinage
 recoinages	recoinage
+recommended to the court	recommended to the Court
 red chinquapin	chinquapin
 red date	red dates
 red dates	red dates
@@ -4754,6 +4761,7 @@ rennyo	Rennyo
 rent bursary	rent bursary
 rent-collection bursaries	rent bursary
 rent-collection bursary	rent bursary
+renyin	renyin
 republican	Republican era
 republican era	Republican era
 republican-era	Republican era
@@ -5754,6 +5762,7 @@ supervising secretary	supervising secretary
 supplement to the farm manual	Bu nongshu
 sureties	surety
 surety	surety
+surgeon to the factory	surgeon to the factory
 suruga	Suruga
 suruga province	Suruga
 surveillance commissioner	surveillance commissioner
@@ -6234,6 +6243,7 @@ trunk streets	trunk street
 tsinan	Tsinan
 tsinan's	Tsinan
 tsingtao	Tsingtao
+tsontoc	Tsontoc
 tsubo	tsubo
 tsubo-niwa	tsubo-niwa
 tsuchinoe-ne	sexagenary year
@@ -6294,6 +6304,7 @@ twelve-mat	tatami
 twill	twill
 twills	twill
 two degrees more	one degree more
+two jiang	two Jiang
 two-grave	two-grave
 two-grave settlements	two-grave
 two-grave villages	two-grave

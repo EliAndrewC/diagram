@@ -14153,7 +14153,8 @@
   "def": "Japanese for the chrysanthemum. It came to Japan from China as a medicine and an ornament, became the emblem of the imperial house, and was bred into many distinct lines in the Edo period.",
   "variants": [
    "kiku"
-  ]
+  ],
+  "cased": true
  },
  "chengmen": {
   "def": "A Chinese city gate: the passage through the city wall, with the gate tower built over it and, before it, the drawbridge across the moat.",
@@ -25112,6 +25113,67 @@
   "def": "An old province of Japan in the west of Kyushu, now Kumamoto prefecture, ruled through most of the Edo period by the Hosokawa house.",
   "variants": [
    "Higo"
+  ]
+ },
+ "duns for debts": {
+  "def": "Repeated demands that a debtor pay what they owe.",
+  "variants": [
+   "duns for debts"
+  ]
+ },
+ "army of runners": {
+  "def": "Here, the many men a shop sent out to collect what its customers owed; not the constables of a magistrate's office.",
+  "variants": [
+   "army of runners"
+  ]
+ },
+ "clearing-house": {
+  "def": "A place or occasion where many debts are brought together and settled against one another.",
+  "variants": [
+   "clearing-house",
+   "clearing-houses"
+  ]
+ },
+ "surgeon to the factory": {
+  "def": "The doctor at the English trading house in Canton; a factory in this older sense is a trading post, not a works.",
+  "variants": [
+   "surgeon to the factory"
+  ]
+ },
+ "recommended to the Court": {
+  "def": "Put forward to the Court of Directors, the board in London that governed the English East India Company.",
+  "variants": [
+   "recommended to the Court"
+  ]
+ },
+ "two Jiang": {
+  "def": "Liangjiang in English: the Qing governor-generalship over the lower Yangzi provinces of Jiangsu, Anhui and Jiangxi, with its seat at Nanjing.",
+  "variants": [
+   "two Jiang"
+  ]
+ },
+ "Tsontoc": {
+  "def": "An old English spelling of zongdu, the Chinese title of the governor-general or viceroy, the highest official over one Qing province or several.",
+  "variants": [
+   "Tsontoc"
+  ]
+ },
+ "EIC": {
+  "def": "Short for the English East India Company, the English trading company that bought tea and other goods at Canton through the licensed Hong merchants.",
+  "variants": [
+   "EIC"
+  ]
+ },
+ "Indian country": {
+  "def": "In the old English of the China trade, the private \"country\" merchants who traded between India and China on their own account, apart from the East India Company's own trade.",
+  "variants": [
+   "Indian country"
+  ]
+ },
+ "renyin": {
+  "def": "The 39th name in the Chinese cycle of sixty by which days and years were counted; old chronicles date an event by the name of its day.",
+  "variants": [
+   "renyin"
   ]
  }
 }
