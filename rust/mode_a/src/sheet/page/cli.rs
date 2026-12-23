@@ -1,10 +1,9 @@
-// `l7r-mode-a sheet-page`: a sheet's page written and its census printed (feature 449 T150, the engine port's step 2), the command
-// `interactive/sheet.py`'s `write_sheet_page` runs for the six pool generators - so the generators stay as they were, their one call the
-// same, and the page's Python (`page.py`, `place.py`, `raster.py` and the rest) is gone.
+// `l7r-mode-a sheet-page`: a sheet's page written and its census printed, and nothing else. `hand-sheet` ([`super::super::hand`]) also
+// places the captions and draws the PNG.
 //
 // The reply is one JSON line on stdout: the census (`counts` as ordered pairs, `unclassed`, `unregistered`) and `reads`, every data file
-// the writer read ([`crate::reads`], for the generation cache); a refusal is `{"error": {"kind", "message"}}` with exit 1 and the
-// traceback's last line on stderr, which the wrapper raises as the exception the Python writer raised.
+// the writer read or looked for ([`crate::reads`]). A refusal is `{"error": {"kind", "message"}}` with exit 1 and `<kind>: <message>` on
+// stderr.
 //
 // Research: the page command - NONE: arguments in, the census and the reads out, deciding nothing about a building
 
@@ -18,7 +17,6 @@ use serde_json::json;
 
 use crate::raster::Host;
 
-// The command's usage line.
 pub const USAGE: &str =
     "usage: l7r-mode-a sheet-page <map.svg> [--with-raster | --no-raster] [--stdin]\n";
 
@@ -38,8 +36,7 @@ fn parse(args: &[String]) -> Option<(&str, Option<bool>, bool)> {
     Some((path?, raster, stdin))
 }
 
-// The page of the sheet the arguments name, with the text read from `input` when `--stdin` is given; the registry the sheets' own
-// (`compound_classes`, the modal files `interactive/compound_kinds` reads).
+// The page of the sheet the arguments name, its text read from `input` when `--stdin` is given, with the sheets' own registry.
 #[must_use]
 pub fn main(args: &[String], tree: &Path, host: &Host, input: &mut dyn Read) -> Reply {
     run(
@@ -149,9 +146,10 @@ mod tests {
 
     #[test]
     fn the_command_prints_the_census_and_its_reads_or_the_refusal() {
-        // the read log this test's runs take, no other test's run draining it meanwhile (feature 449 T151)
+        // the read log, held so that no other test's run drains it meanwhile
         let _log = crate::reads::taker();
-        // a tree of its own, its registry empty: the whole registry's modal files would take the test past FR-008's tenth of a second
+        // a tree of its own, and one kind for a registry: reading the whole registry's modal files would take the test past the tenth of a
+        // second it may last
         let dir = l7r_base::tempdir::TempDir::new("sheet-page-cli");
         let tree = dir.path();
         let assets = tree.join(crate::page::ASSETS);
@@ -211,8 +209,7 @@ mod tests {
             .starts_with("{\"error\":{\"kind\":\"FileNotFoundError\""));
         let r = run(&[&svg, "--stdin"], "<svg><g></svg>");
         assert_eq!((r.code, r.stderr.starts_with("ValueError: ")), (1, true));
-        // a render the guard refuses leaves no page where there was none (FIXED, feature 449 T183: the Python's open-before-render
-        // left it empty); a page with nowhere to go is refused before any render
+        // a render the guard refuses leaves no page where there was none; a page with nowhere to go is refused before any render
         let big = tree.join("big.svg").to_string_lossy().into_owned();
         let wide = "<svg viewBox=\"0 0 900 900\" width=\"900\" height=\"900\"><rect data-kind=\"well\"/></svg>";
         let r = run(&[&big, "--with-raster", "--stdin"], wide);
