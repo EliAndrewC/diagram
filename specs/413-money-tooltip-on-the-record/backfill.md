@@ -81,3 +81,7 @@ money-candidates` reads every part.
 - 0382-how-were-servants-hired-by-the-day-or-the-season-through-a-broker.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0408-how-much-of-a-lords-procession-was-hired-and-what-did-it-cost | * | feature 504: the canon's 12.5 sen quoted in the intro, Kaga's undated 33.8 monme, a day wage restated from 0250, this project's sums per man and per day, the parts of Tottori's cost; the headline prices of 1864 and 1865 and Tottori's total are marked
 - 0408-how-much-of-a-lords-procession-was-hired-and-what-did-it-cost.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost | 60 monme | feature 510: the assumed official rate of the gold ryo, no price
+- 0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost | 20 kanmon | feature 510: a fine in a domain's paper notes, whose worth in coin is not said
+- 0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost | 190 mon | feature 510: the same fine per man, at the notes' face value
+- 0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes | 20 kanmon | feature 510: the same fine in the domain's paper notes
