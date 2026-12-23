@@ -23,11 +23,30 @@ use std::path::{Path, PathBuf};
 
 use super::dependents::{self, base_of, first_three, named_of};
 use super::kept::{self, declared_readers, depended, rel_dir, Kept};
-use super::{changed, crates, named, shown, World};
+use super::{changed, crates, named, phase, shown, Ran, Told, World};
 use crate::Reply;
 
 // The flag: a `test` run's alone.
 pub(super) const FLAG: &str = "--reaching";
+
+// The words of a crate's compile alone (`check`).
+pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
+
+// One crate's check, its `Phase` line counting the crates it compiled, in the lane its telling gives (`kept/alone.rs`). After a joined
+// build (`kept/joined.rs`) it has nothing left to compile. Where none was joined, the first crate after an edit compiles the edited one
+// too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
+pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) -> Ran {
+    let began = std::time::SystemTime::now();
+    let told = inputs
+        .filter(|k| !k.git_dir.is_empty())
+        .map_or_else(Told::wide, |k| {
+            Told::of(world, "check", manifest, k, &WORDS)
+        });
+    let words = [&WORDS[..], &[phase::JSON]].concat();
+    let (done, count) = phase::counted(told.cargo(world, &words, manifest));
+    phase::wrote_compiled(world, "check", &[manifest], (began, done.code), count);
+    done
+}
 
 // The run of the tests a change reaches that `args` ask for: of the crates built on the named ones (`--dependents`), or of the named
 // ones themselves. Each `--crate` word is resolved first, as any run's is. None for another run, or where a word names no crate, whose

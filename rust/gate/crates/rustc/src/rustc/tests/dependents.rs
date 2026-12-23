@@ -1,7 +1,4 @@
-// The crates built on a changed crate, compiled (`dependents.rs`): a changed signature breaks its callers in crates the builder did
-// not touch, and checks of the changed crate alone would let that through to staging.
-
-use std::path::Path;
+// The crates built on a changed crate (`dependents.rs`), whose tests that reach the change `test --dependents` runs.
 
 use l7r_base::tempdir::TempDir;
 
@@ -36,103 +33,38 @@ fn families() -> TempDir {
     root
 }
 
-// The fake cargo: `task`'s compile fails as a caller of a changed function does, every other passes.
-const CALLER_BROKEN: &str = "case \"$*\" in *gate/crates/task/Cargo.toml*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac\nexit 0";
-
-// The crate directories the fake cargo was asked to check, in order.
-fn checked(world: &super::World, root: &Path) -> Vec<String> {
-    let at = format!("{}/rust/", root.display());
-    calls(world)
-        .iter()
-        .filter(|c| c.starts_with("check "))
-        .filter_map(|c| {
-            c.split_once(&at)
-                .map(|(_, m)| m.trim_end_matches("/Cargo.toml").to_owned())
-        })
-        .collect()
-}
-
+// The crates picked for `named`: every crate built on it, the gate's binary through `task` alone, across families; never a named
+// crate itself, whose own tests run, nor `core`, which builds on none of them.
 #[test]
-fn a_shared_signature_s_caller_in_another_family_fails_the_run() {
+fn the_crates_built_on_the_named_ones_are_picked_and_never_a_named_one() {
     let root = families();
-    let world = world_with(&root, CALLER_BROKEN);
-    let done = dispatch(
-        &world,
-        &words(&["check", "--dependents", "--crate", "rust/guard/shared"]),
-    );
-    assert_eq!(done.code, 1, "{}{}", done.stdout, done.stderr);
-    assert!(
-        done.stderr
-            .contains("check FAILED on rust/gate/crates/task"),
-        "{}",
-        done.stderr
-    );
-    assert!(done.stderr.contains("E0308"), "{}", done.stderr);
-    let mut got = checked(&world, &root);
-    got.sort();
-    // every crate built on it, the gate's binary through task alone; never the changed crate itself, which its tests build, nor core
-    assert_eq!(got, ["gate", "gate/crates/task", "guard"]);
-    let mut compiled = calls(&world)
-        .into_iter()
-        .filter(|c| c.contains("--manifest-path"));
-    assert!(
-        compiled.all(|c| c.starts_with("check --all-targets")),
-        "{:?}",
-        calls(&world)
-    );
-    assert!(
-        done.stdout
-            .contains("3 crate(s) built on rust/guard/shared"),
-        "{}",
-        done.stdout
-    );
+    let of = |named: &[&str]| super::super::dependents::of(&root, &words(named));
+    let mut found = of(&["rust/guard/shared"]);
+    found.sort();
+    assert_eq!(found, ["rust/gate", "rust/gate/crates/task", "rust/guard"]);
+    let mut found = of(&["rust/guard/shared", "rust/gate/crates/task"]);
+    found.sort();
+    assert_eq!(found, ["rust/gate", "rust/guard"]);
+    assert!(of(&["rust/gate/crates/core"]).is_empty());
 }
 
+// No run compiles the dependents alone, and a nested `test --dependents` is refused before any cargo call.
 #[test]
-fn a_crate_nothing_builds_on_checks_nothing() {
-    let root = families();
-    let world = world_with(&root, CALLER_BROKEN);
-    let done = dispatch(
-        &world,
-        &words(&["check", "--dependents", "--crate", "rust/gate/crates/core"]),
-    );
-    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
-    assert!(
-        done.stdout
-            .contains("no crate builds on rust/gate/crates/core"),
-        "{}",
-        done.stdout
-    );
-    // never every crate, as a `--crate` list left empty would ask
-    assert!(checked(&world, &root).is_empty(), "{:?}", calls(&world));
-}
-
-#[test]
-fn a_named_crate_is_not_checked_again() {
-    let root = families();
-    let world = world_with(&root, CALLER_BROKEN);
-    let named = "rust/guard/shared rust/gate/crates/task";
-    let done = dispatch(&world, &words(&["check", "--dependents", "--crate", named]));
-    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
-    let mut got = checked(&world, &root);
-    got.sort();
-    assert_eq!(got, ["gate", "guard"]);
-}
-
-#[test]
-fn the_flag_is_a_check_s_alone() {
+fn the_dependents_are_never_checked_alone_and_a_nested_test_of_them_is_refused() {
     let root = families();
     let world = world_with(&root, "exit 0");
-    let done = dispatch(
-        &world,
-        &words(&["test", "--dependents", "--crate", "rust/guard/shared"]),
-    );
-    assert_eq!(done.code, 2, "{}{}", done.stdout, done.stderr);
-    assert!(checked(&world, &root).is_empty(), "{:?}", calls(&world));
+    for cmd in ["check", "test"] {
+        let done = dispatch(
+            &world,
+            &words(&[cmd, "--dependents", "--crate", "rust/guard/shared"]),
+        );
+        assert_eq!(done.code, 2, "{}{}", done.stdout, done.stderr);
+    }
+    assert!(calls(&world).is_empty(), "{:?}", calls(&world));
 }
 
-// An edit of a crate `l7r-rust` builds on is run by develop's kept build in a builder's tree, so the real tree's dependents
-// of each such crate name l7r-rust's own: its compile over the edit is this step's.
+// An edit of a crate `l7r-rust` builds on is run by develop's kept build in a builder's tree, so the real tree's dependents of each such
+// crate name `l7r-rust`'s own: its tests that reach the edit are compiled and run over it by this step.
 #[test]
 fn a_shared_crate_s_dependents_name_the_checks_own_crate() {
     for shared in ["base", "lane", "queue", "records"] {

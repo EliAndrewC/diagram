@@ -292,8 +292,8 @@ pub(super) type AllViews = (
     BTreeSet<String>,
 );
 
-// The checks a comment cannot change: clippy, the tests, coverage and a dependent's compile. rustfmt formats comments, and the dead
-// check counts a word in one as a use, so they read the whole text.
+// The checks a comment cannot change: clippy, the tests, coverage and a crate's compile alone (`reaching.rs`). rustfmt formats
+// comments, and the dead check counts a word in one as a use, so they read the whole text.
 const BY_CODE: [&str; 5] = ["lint", "test", "test-counters", "cover", "check"];
 
 // `verdict_key`, each Rust file of a check in `BY_CODE` keyed by its code (`code`, its text without its plain comments) where it is

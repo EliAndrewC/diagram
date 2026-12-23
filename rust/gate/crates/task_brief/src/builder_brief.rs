@@ -410,7 +410,7 @@ fn block(
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!(
-            "{} and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.",
+            "{}. No claims step: the promotion asks it. Review tier: builder.",
             a.plan.map_or_else(
                 || format!(
                     "the plan section, `make decide`, the plan review (`make plan-delta F={key}`)"

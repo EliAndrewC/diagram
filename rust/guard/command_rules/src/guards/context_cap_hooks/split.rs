@@ -134,8 +134,8 @@ fn no_reason() -> String {
 pub(super) fn refusal(kind: &str) -> String {
     format!(
         "\n\u{1b}[1mBLOCKED: a code builder does not dispatch {kind}; the claims round is the coordinating session's.\u{1b}[0m\n\n\
-Your brief's STOP POINT: run `make claims-triage` (mechanical) and stop there. Report what you built and measured, the claim\n\
-keys you touched, what `make claims-owed` lists and the exact paths to commit.\n\n\
+Your brief's STOP POINT: stop there, with no claims command either. Report what you\n\
+built and measured and the exact paths to commit.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
     )
 }

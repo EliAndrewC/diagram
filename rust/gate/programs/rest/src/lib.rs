@@ -238,10 +238,10 @@ fn diff_run(args: &[String]) -> Reply {
 fn linted_plan(
     words: &[String],
     root: &Path,
-    plan: &dyn Fn(&[String], &Path, &plan::Claims) -> Reply,
+    plan: &dyn Fn(&[String], &Path) -> Reply,
     check: &dyn Fn(&[String], &Path) -> Reply,
 ) -> Reply {
-    let plan = |w: &[String]| plan(w, root, &claims::cli);
+    let plan = |w: &[String]| plan(w, root);
     let shown = match words.first().map(String::as_str) {
         Some("delta") => "plan-delta",
         Some("decide") => "decide",

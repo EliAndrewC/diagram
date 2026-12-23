@@ -62,9 +62,6 @@ pub use task::{touched_features, unreviewed};
 
 pub use l7r_gate_core::plan::*;
 
-// `l7r-gate claims <words>`, as the binary answers it.
-pub type Claims = dyn Fn(&[String]) -> crate::Reply;
-
 const BUNDLES: &str = "/tmp/l7r-check";
 
 fn clock() -> (i64, u32, u32, u64, u64, u64) {
@@ -237,20 +234,6 @@ fn stop_reply(prefix: &str, stop: Stop) -> crate::Reply {
     }
 }
 
-// The line `make decide` and `make plan-delta` add to stderr when the clone owes claims a triage.
-fn triage_hint(root: &Path, claims: &Claims) -> String {
-    let args = ["--root", &root.to_string_lossy(), "triage-owed"].map(str::to_owned);
-    hint_of(&claims(&args).stdout)
-}
-
-// The hint for `claims triage-owed`'s answer: the count it printed last, when above none.
-fn hint_of(out: &str) -> String {
-    match out.lines().last().and_then(|l| l.trim().parse::<u64>().ok()) {
-        Some(n) if n > 0 => format!("claims owed a triage: {n} - `make claims-triage`, and dispatch it beside this review (impl-drift waits for the verdict)\n"),
-        _ => String::new(),
-    }
-}
-
 // Where a verb's spec directory is, or the refusal saying it is not exactly one.
 fn dir_of(feature: &str, root: &Path, prefix: &str) -> Result<PathBuf, crate::Reply> {
     resolve(feature, root)
@@ -262,13 +245,7 @@ fn parse_file(path: &str) -> Result<Value, Stop> {
     serde_json::from_str(&text).map_err(|e| Stop::Refused(e.to_string()))
 }
 
-fn decide(
-    words: &[String],
-    root: &Path,
-    out_root: &Path,
-    claims: &Claims,
-    env: defer::Env<'_>,
-) -> crate::Reply {
+fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let verb = words[0].as_str();
     let dir = resolve(&words[1], root);
     let plan = dir
@@ -353,7 +330,7 @@ fn decide(
     match prompt {
         Ok(text) => {
             let kept = if unasked.is_some() { "" } else { KEPT };
-            reply(text + "\n", triage_hint(&top, claims) + kept, 0)
+            reply(text + "\n", kept.to_owned(), 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
@@ -407,7 +384,7 @@ fn bundle_refusal(
     None
 }
 
-fn plan_delta(dir: &Path, out_root: &Path, claims: &Claims, env: defer::Env<'_>) -> crate::Reply {
+fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
     let text = once::text(&plan);
     if let Some(ahead) = approach::future_refusal(&text, None) {
@@ -459,7 +436,7 @@ fn plan_delta(dir: &Path, out_root: &Path, claims: &Claims, env: defer::Env<'_>)
         defer::record(top, dir, "plan-delta", reason);
     }
     match bundle::delta_prompt(dir, out_root, &keys) {
-        Ok(prompt) => reply(prompt + "\n", triage_hint(top, claims), 0),
+        Ok(prompt) => reply(prompt + "\n", String::new(), 0),
         Err(why) => fail(why + "\n", 1),
     }
 }
@@ -660,7 +637,6 @@ fn answer(
     root: &Path,
     out_root: &Path,
     stdin: &mut dyn Read,
-    claims: &Claims,
     env: defer::Env<'_>,
 ) -> crate::Reply {
     let verb = words.first().map_or("", String::as_str);
@@ -707,7 +683,7 @@ fn answer(
         }
         // Each file is read once a call: decide writes none of the files it reads - its bundle goes under the bundles root, its escape to
         // the guard log.
-        ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, claims, env)),
+        ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, env)),
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
         ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),
@@ -793,7 +769,7 @@ fn answer(
                     said(format!("plan-archive: {} task section(s) moved to {name}/plan-done.md: {list}\nplan-archive: {} ticked task(s) moved to {name}/tasks-done.md: {tasks}\n", ids.len(), moved.len()))
                 }
                 // Each file is read once a call: plan-delta writes none of the files it reads.
-                _ => once::held(|| plan_delta(&dir, out_root, claims, env)),
+                _ => once::held(|| plan_delta(&dir, out_root, env)),
             }
         }
         // Git's merge driver for the record: `%O %A %B`, the merge written to `%A`.
@@ -968,15 +944,13 @@ pub fn arbiter_accept_listed(dir: &Path, trigger: &str) -> Accepted {
     record::arbiter_accept(dir, trigger, None).unwrap_or_default()
 }
 
-// `l7r-gate plan <verb> ...`; `claims` is `l7r-gate claims`, which the binary hands in because the claims crate reads this one, so this one
-// cannot name it. It is asked for the triage hint `decide` and `delta` print.
-pub fn cli(words: &[String], root: &Path, claims: &Claims) -> crate::Reply {
+// `l7r-gate plan <verb> ...`.
+pub fn cli(words: &[String], root: &Path) -> crate::Reply {
     answer(
         words,
         root,
         Path::new(BUNDLES),
         &mut std::io::stdin(),
-        claims,
         &environment,
     )
 }

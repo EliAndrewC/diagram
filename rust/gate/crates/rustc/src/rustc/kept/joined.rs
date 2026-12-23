@@ -6,9 +6,9 @@
 // WHY: a run of its own for each crate would read the tree's files and code views again each time, and a build of its own would wait
 // for a compiler token each time. One run, and one build a family, save those; the compile itself is about as long joined as not.
 //
-// THEIR COMPILES TOO: `check --dependents`, the step before, joins its `cargo check` the same way and for the same reason
-// (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still asked its own `cargo check` after,
-// which compiles nothing, so a crate that passes only beside its family is red by its own name.
+// COMPILES TOO: a `check`, which compiles the builder's own crates that no test reaches (`reaching.rs`), joins its `cargo check` the
+// same way and for the same reason (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still
+// asked its own `cargo check` after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
 //
 // A CRITICAL RUN'S TEST BUILDS TOO: a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or a fix-up
 // promotion waits for) would otherwise take and give back its compile place once a crate. A builder's plain `rust-test` over several
@@ -27,7 +27,7 @@ use std::time::SystemTime;
 
 use super::super::cover::package_name;
 use super::super::run::{cargo_call, run_in};
-use super::super::{dependents, family, phase, slot, Ran};
+use super::super::{family, phase, reaching, slot, Ran};
 use super::{
     binary_args, kept_lines, kept_path, line_of, part, readers, time_of, verdict_key_with, Kept,
     Told, Verdict, World,
@@ -36,13 +36,14 @@ use super::{
 // The words of a crate's own ask, which its telling is keyed by.
 fn words_of(cmd: &str) -> Vec<&'static str> {
     if cmd == "check" {
-        dependents::WORDS.to_vec()
+        reaching::WORDS.to_vec()
     } else {
         binary_args("test")
     }
 }
 
-// Whether a run of `cmd` joins its builds: the dependents' compiles, their tests, and any `test` on the critical path.
+// Whether a run of `cmd` joins its builds: the compiles of a builder's own crates no test reaches, the
+// dependents' tests, and any `test` on the critical path.
 pub(in crate::rustc) fn joins(world: &World, cmd: &str) -> bool {
     cmd == "check" || !world.each.is_empty() || (cmd == "test" && world.critical.count > 0)
 }

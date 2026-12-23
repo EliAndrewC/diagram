@@ -184,15 +184,9 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     git(&w.root, &["merge-base", "--is-ancestor", &snapshot, &main]);
     // the push's plan gate over what it pushed: no task held for its review
     let lane = w.lane();
-    let claims = |_: &[String]| Reply {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    };
     let range = format!("{before}...HEAD");
-    let gate = l7r_gate_plan::plan::cli(&["push".to_owned(), range], &lane, &claims);
+    let gate = l7r_gate_plan::plan::cli(&["push".to_owned(), range], &lane);
     assert_eq!(gate.code, 0, "{}\n{}", gate.stdout, gate.stderr);
-    assert_eq!((claims)(&[]).code, 0);
 }
 
 #[test]

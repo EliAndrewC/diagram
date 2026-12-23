@@ -283,7 +283,7 @@ fn stepped(
         return done;
     }
     if cmd == "check" {
-        return dependents::compiled(world, manifest, inputs);
+        return reaching::compiled(world, manifest, inputs);
     }
     let (mut done, caught) = match phase::step_of(cmd) {
         // a test run past its bound is recorded alive, and its record named on its line (`alive.rs`)
@@ -486,8 +486,8 @@ fn asked_each<'a>(
     found: &'a [PathBuf],
     inputs: Option<&Kept>,
 ) -> Asked<'a> {
-    // the dependents' test binaries and compiles, and a promotion's test binaries, are built together before each crate is asked
-    // (`kept/joined.rs`)
+    // the dependents' test binaries, a promotion's test binaries and a `check`'s compiles are built together before each crate is
+    // asked (`kept/joined.rs`)
     if let Some(k) = inputs.filter(|_| kept::joined::joins(world, cmd)) {
         kept::joined::build(world, cmd, found, k);
     }
@@ -804,8 +804,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
             code: 2,
         };
     };
-    // a `check --dependents` run checks the crates built on the named ones in their place (`dependents.rs`)
-    if let Some(reply) = dependents::routed(world, args, routed) {
+    if let Some(reply) = dependents::nested(args) {
         return reply;
     }
     if cmd == "uncovered" {

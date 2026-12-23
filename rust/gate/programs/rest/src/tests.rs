@@ -69,10 +69,8 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
         )
     };
     let green = |_: &[String], _: &Path| said("", "", 0);
-    let prompt = |_: &[String], _: &Path, _: &crate::plan::Claims| said("PROMPT\n", "", 0);
-    let refused = |_: &[String], _: &Path, _: &crate::plan::Claims| {
-        said("", "decide: refused - PLANWHY\n", 2)
-    };
+    let prompt = |_: &[String], _: &Path| said("PROMPT\n", "", 0);
+    let refused = |_: &[String], _: &Path| said("", "decide: refused - PLANWHY\n", 2);
     let r = super::linted_plan(&words(&["delta", "200"]), &root, &prompt, &red);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
     assert!(r.stderr.contains("'40 s'") && r.stderr.ends_with("run make plan-delta again\n"));
@@ -119,8 +117,7 @@ fn the_lint_and_the_plan_share_one_reader_a_call() {
         let _ = l7r_base::held::read(&file);
         said("", "", 0)
     };
-    let plan =
-        |_: &[String], _: &Path, _: &crate::plan::Claims| said(&l7r_base::held::text(&file), "", 0);
+    let plan = |_: &[String], _: &Path| said(&l7r_base::held::text(&file), "", 0);
     let _ = l7r_base::held::reads();
     let r = super::linted_plan(&words(&["decide", "200", "T01"]), &root, &plan, &lint);
     assert_eq!((r.code, r.stdout.as_str()), (0, "# Tasks\n"));

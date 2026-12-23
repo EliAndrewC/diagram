@@ -28,6 +28,8 @@ pairs under one hold took 112.5 s joined, those own checks counted, against 134.
 Price: a joined call asks the common tokens, not the short lane's, and a step of nine crates or so compiles no faster. Falsifier: the
 step's minutes, waits counted, not lower over a day, over the checks with five or more dependents (`steps.py` of that record).
 
+Taken out 2026-12-23 with the step itself (516 T19, [builder-steps.md](../builder-steps.md)).
+
 ## A lane build gives up no token yet (497 T94)
 
 Measured 2026-12-20, nothing built; left for more data. The GM: "are we sure that our quick builds are no longer queued behind slow builds?" They

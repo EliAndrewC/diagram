@@ -1,47 +1,23 @@
-// The crates built on a changed crate, compiled: `l7r-gate rust check --dependents --crate <dirs>`, a step of `make builder-checks`. A
-// builder tests only the crates it changed, so without this a changed function that another crate calls would reach `staging` and stop
-// the build in every tree that takes it.
-//
+// The tests of the crates built on a changed crate: `l7r-gate rust test --dependents --crate <dirs>`, a step of `make builder-checks`.
 // The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
-// across the families, the guard's and the gate's alike), less those named, which their own tests build, and less those that the tests'
-// step after this one builds ([`untested`]). Each is compiled, never tested, with `cargo check --all-targets`, so that a caller in its
-// tests is reached too. Its result is kept by the key of its sources and of the crates it builds from (`kept_reads`), so a crate is
-// checked again only where its own code or a dependency's moved. Where none is found the run ends there: an empty `--crate` list would
-// name every crate. The compiles of a family are joined in one cargo call first (`kept/joined.rs`), so each crate's own, after it,
-// compiles nothing and waits for no build slot.
+// across the families, the guard's and the gate's alike), less those named, which their own tests build. Each runs the tests that
+// reach what the named crates' delta changed ([`tested`], `kept/reach.rs`): a change of what a function does can compile in every
+// crate built on it and still break their tests.
 //
-// Their tests: `test --dependents`, the step after, runs the tests of those crates that reach what the named crates' delta changed
-// ([`tested`], `kept/reach.rs`). A change of what a function does can compile in every crate built on it and still break their tests.
+// A dependent none of whose tests reaches the change is not compiled here. Compiling each took builders hours a day and found next to
+// nothing (`docs/process/audits/builder-steps-taken-out.md`). Where such a caller no longer compiles, the promotion meets it if its own delta
+// holds the caller, and otherwise the develop-to-main gate, which builds every crate.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use super::{crates, kept, phase, shown as shown_of, Ran, Told, World};
+use super::{crates, kept, shown as shown_of, World};
 use crate::Reply;
 
-// The flag that puts the crates built on the named ones in their place: a `check` run's, and a `test` run's of the tests that reach the
-// change ([`tested`]; `parse`).
+// The flag that puts the crates built on the named ones in their place: a `test` run's, of the tests that reach the change ([`tested`];
+// `parse`).
 pub(super) const FLAG: &str = "--dependents";
-
-// The words of a crate's check (`check`).
-pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
-
-// One crate's check, its `Phase` line counting the crates it compiled, in the lane its telling gives (`kept/alone.rs`). After a joined
-// build (`kept/joined.rs`) it has nothing left to compile. Where none was joined, the first crate after an edit compiles the edited one
-// too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
-pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&kept::Kept>) -> Ran {
-    let began = std::time::SystemTime::now();
-    let told = inputs
-        .filter(|k| !k.git_dir.is_empty())
-        .map_or_else(Told::wide, |k| {
-            Told::of(world, "check", manifest, k, &WORDS)
-        });
-    let words = [&WORDS[..], &[phase::JSON]].concat();
-    let (done, count) = phase::counted(told.cargo(world, &words, manifest));
-    phase::wrote_compiled(world, "check", &[manifest], (began, done.code), count);
-    done
-}
 
 // The directories, from the tree's root, of every crate building on one of `named` and not itself named.
 pub(super) fn of(root: &Path, named: &[String]) -> Vec<String> {
@@ -76,87 +52,14 @@ pub(super) fn named_of(args: &[String]) -> Vec<String> {
     named
 }
 
-// A `check --dependents` run: `then` asked with the named crates' dependents in their place, its reply opened by the line naming them;
-// none where the flag is not given.
-pub(super) fn routed(
-    world: &World,
-    args: &[String],
-    then: fn(&World, &[String]) -> Reply,
-) -> Option<Reply> {
-    args.iter().any(|a| a == FLAG).then_some(())?;
-    // a `test` run's filtered worlds are built by the command line itself (`cli`, [`tested`]): asked here, it is a usage error
-    if args[0] == "test" {
-        return Some(Reply {
-            stdout: String::new(),
-            stderr: "rust-checks: test --dependents is l7r-gate rust's own run (477 T326), never a nested one\n"
-                .to_owned(),
-            code: 2,
-        });
-    }
-    let named = named_of(args);
-    let shown = named.join(" ");
-    let found = of(&world.root, &named);
-    if found.is_empty() {
-        return Some(Reply {
-            stdout: format!(
-                "rust-checks: check - no crate builds on {shown}, nothing to check (477 T281)\n"
-            ),
-            stderr: String::new(),
-            code: 0,
-        });
-    }
-    let (found, built) = untested(&world.root, &named, found);
-    let mut said = String::new();
-    if !built.is_empty() {
-        let _ = writeln!(
-            said,
-            "rust-checks: check - {} crate(s) whose tests reach the change left to test --dependents, whose test build compiles every target of each (501 T06): {}",
-            built.len(),
-            first_three(&built)
-        );
-    }
-    if found.is_empty() {
-        return Some(Reply {
-            stdout: said,
-            stderr: String::new(),
-            code: 0,
-        });
-    }
-    let _ = writeln!(
-        said,
-        "rust-checks: check over the {} crate(s) built on {shown} (477 T281): {}",
-        found.len(),
-        found.join(" ")
-    );
-    let mut reply = then(
-        world,
-        &[args[0].clone(), "--crate".to_owned(), found.join(" ")],
-    );
-    reply.stdout.insert_str(0, &said);
-    Some(reply)
-}
-
-// The dependents that the tests' step builds anyway: `found` split into those `check --dependents` compiles and those it leaves to
-// `test --dependents`, which `make builder-checks` asks right after it. Left are a crate with a test that reaches the change, or every
-// one where the change cannot be followed (`tested` runs them whole). Their test build, `cargo test --no-run`, compiles the library,
-// every binary and every test, which is all that a check's `--all-targets` reads (no crate under `rust/` has a bench or an example), so
-// a red the check would find is the build's, and a check first would compile them twice.
-fn untested(root: &Path, named: &[String], found: Vec<String>) -> (Vec<String>, Vec<String>) {
-    let reached = kept::reached(
-        root,
-        &crates(root, named),
-        &crates(root, &found),
-        &base_of(root),
-    );
-    let Ok(reached) = reached else {
-        return (Vec::new(), found);
-    };
-    let (built, left): (Vec<_>, Vec<_>) = found
-        .into_iter()
-        .zip(reached.each)
-        .partition(|(_, (_, tests))| !tests.is_empty());
-    let dirs = |v: Vec<(String, _)>| v.into_iter().map(|(d, _)| d).collect();
-    (dirs(left), dirs(built))
+// The refusal of a nested `test --dependents`, whose filtered worlds the command line itself builds (`reaching.rs`, [`tested`]).
+pub(super) fn nested(args: &[String]) -> Option<Reply> {
+    args.iter().any(|a| a == FLAG).then(|| Reply {
+        stdout: String::new(),
+        stderr: "rust-checks: test --dependents is l7r-gate rust's own run (477 T326), never a nested one\n"
+            .to_owned(),
+        code: 2,
+    })
 }
 
 // The commit a builder's change is taken from: the tree's own start, else develop's merge base with HEAD (`start::of`), or HEAD itself

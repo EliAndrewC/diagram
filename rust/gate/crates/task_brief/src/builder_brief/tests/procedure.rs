@@ -88,7 +88,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
         out.contains("Read plan sections by `make plan-section T=T01` only"),
         "{out}"
     );
-    assert!(out.contains("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`"), "{out}");
+    assert!(out.contains("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step"), "{out}");
     assert!(out.contains(HAND_IN), "{out}");
     // (the fixture's own path names "procedure")
     assert!(

@@ -44,13 +44,13 @@ THE STOP POINT (451 T237, `rust/guard/command_rules/src/guards/context_cap_hooks
 `STOP POINT` is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either), and its
 context-cap handoff says it stops there. The claims round (the claims-triage agent, make claims-bundle, impl-drift, make
 claims-checked) is the coordinating session's own dispatch, its prompt opening `Run the claims round for feature ...`, never
-held; a DRIFTED fix: claim comes back to a small builder. WHY: on 2026-11-24/25
+held; you run no claims command, the promotion asks what is owed (516 T19); a DRIFTED fix: claim comes back to a small builder. WHY: on 2026-11-24/25
 six builders hit the 300k context cap, each handoff costing a fresh builder 10 to 20 minutes of re-reading; the claims round
 (agents, replies, re-bundles) is the part that ran them out. Past the cap a WRAP-UP BAND to 340k (451 T417) lets a builder run its
 stop point's own steps and write the handoff file its brief names by full path (451 T352), never new code.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->
-THE REVIEW TIER (461 T171, T173): the knob `review-tier` of `make tiers` (builder | staged-to-develop | develop-to-main, the
+THE REVIEW TIER (461 T171, T173): the knob `review-tier`, its setting said in your block, so never run `make tiers` (516 T19) (builder | staged-to-develop | develop-to-main, the
 default develop-to-main; staged-to-develop asked by the correctness tier of each snapshot, 483 T55) says where a task's review is asked. Past `builder`, a builder edits, runs the first tier's checks of
 the crates it touched and hands in with a `Decisions:` list in MSG's body - each choice the task line and plan did not dictate,
 one a line with its why, or `Decisions: none` - and writes no plan section, runs no `make decide` and asks no plan review; the
@@ -85,7 +85,7 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - spec-lint, process citations,
-  comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then tests, then every crate built on a changed one compiled, 477 T281)
+  comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests, and those of the crates built on them that reach your change)
   and a changed guard's own suite (below). No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate's tests that reach your change at the end (489 T80).
@@ -97,10 +97,11 @@ kind that changes source stops at the FIRST TIER's checks.
   every line you add driven by a test you wrote; the landing tier alone measures it. `BUILDER_COVER=1` is the opt-in no brief
   names; a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`) run theirs.
 <!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->
+- A process decision's `refs.json` is written by `make builder-checks` and the hand-in, never by you (516 T19).
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,
-  `crate-checks`, `rust-test`, `decide`, `plan-delta` and `process-refs` (497 T64, 500 T89: the last three build the tree's gate first) as `timeout 170 make ...`
+  `crate-checks`, `rust-test`, `decide` and `plan-delta` (497 T64: the last two build the tree's gate first) as `timeout 170 make ...`
   and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
   plan section between two asks: `specs/`, `docs/` (not `docs/settings/`), a crate's notes and a crate the check does not build start
   nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make

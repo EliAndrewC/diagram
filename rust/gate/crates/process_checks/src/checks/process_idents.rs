@@ -389,6 +389,10 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 //
 // Two things are asked of the delta alone (`exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused,
 // and a clean run says which decisions the hand-in will ask a rule of.
+//
+// An ident's `refs.json` that the delta left missing or stale is written here and never refused: the hand-in writes the same bytes, so a
+// refusal would only send the builder to a command. Only an ident refused is written, so a clean run writes nothing. An integrate
+// repair's hand-in writes no list, and has its own from this run.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let verdict = specs_alone::judged(root, &super::delta_base(root))
@@ -401,7 +405,17 @@ fn delta(root: &Path) -> Outcome {
         .problems
         .iter()
         .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    let stale: Vec<&str> = mine.iter().filter_map(|p| refs::rewritten(p)).collect();
+    let wrote = match refs::regenerate(root, &stale) {
+        Ok(wrote) => wrote,
+        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
+    };
+    mine.retain(|p| refs::rewritten(p).is_none());
     mine.extend(&bare);
+    let wrote: String = wrote
+        .iter()
+        .map(|rel| format!("{WRITTEN}{rel}\n"))
+        .collect();
     let counts = format!(
         "in the delta's {} file(s); {} elsewhere, the landing's",
         files.len(),
@@ -409,7 +423,7 @@ fn delta(root: &Path) -> Outcome {
     );
     if mine.is_empty() {
         return Outcome::out(format!(
-            "check-process-idents: no problem {counts}\n{}",
+            "{wrote}check-process-idents: no problem {counts}\n{}",
             exits::notice(root, &exits)
         ));
     }
@@ -421,7 +435,7 @@ fn delta(root: &Path) -> Outcome {
         "check-process-idents: {} problem(s) {counts}",
         mine.len()
     ));
-    Outcome::refuse(refused.join("\n") + "\n")
+    Outcome::refuse(wrote + &refused.join("\n") + "\n")
 }
 
 // The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).

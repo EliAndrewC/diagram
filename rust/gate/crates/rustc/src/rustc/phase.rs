@@ -84,8 +84,9 @@ pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
         .unwrap_or_else(|| format!("rust-{cmd}"))
 }
 
-// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build is booked apart
-// first, `stepped`), and `check --dependents`' compile of each crate, whose line closes its slot's start mark for `make holder-peaks`.
+// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build booked apart
+// first, `stepped`), and the `check` of a builder's own crate that no test reaches (`reaching.rs`), whose slot's start mark is step
+// `check`, which this line closes for `make holder-peaks`.
 pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     match cmd {
         "lint" => Some("lint"),

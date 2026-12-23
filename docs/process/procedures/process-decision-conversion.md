@@ -63,19 +63,19 @@ with no bundle ever written for it, so its close-out judged the old text with th
 - Write each part of the directory as soon as its sources are read, a file a command, before opening the next part's sources
   (495 T25); each source is read once:
   1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
-     `decision.md`, and run `make process-refs IDENT=<IDENT>`, which takes the new layout alone.
+     `decision.md`. Leave `refs.json` to `make builder-checks` and the hand-in, which write it (516 T19).
   2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read about
      15 lines around each hit and not the whole file, cite the site, add to `why.md` the limit it shows - or, where the code does less or other
      than the old `decision.md` says, the fault it is (`decision_as_decided`, `conversion-content-rules.md`) -, note it, and only then open the
-     next; `make process-refs` after each file.
+     next.
   3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
   4. `make process-untested-fold IDENT=<IDENT>` once `untested_by_design` is written: one entry for a test file or `tests/` directory
      of one reason (495 T29), never one a test.
   - Pitfall: trial 6's first builder (495 T23) read for 5 minutes, 98 result blocks in batches of up to 30 KB, three source
     files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
     directory; a second builder started from its handoff.
-- Run the cheap checks first: `make process-refs IDENT=<IDENT>` after each edit to the directory (`refs_generated` is checked),
-  then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
+- Run the cheap checks first: `scripts/gates/l7r-gate.sh check process-idents --delta .`, which writes a missing or stale
+  `refs.json` itself (516 T19), then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
   process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.
   <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->

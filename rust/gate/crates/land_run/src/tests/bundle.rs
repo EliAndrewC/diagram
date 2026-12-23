@@ -18,12 +18,7 @@ const BUNDLE: &str = "# Plan\n\nThe fixture's plan.\n\n### T1, T2, T3 (bundle)\n
 
 fn plan(root: &Path, words: &[&str]) -> Reply {
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
-    let none = |_: &[String]| Reply {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    };
-    l7r_gate_plan::plan::cli(&owned, root, &none)
+    l7r_gate_plan::plan::cli(&owned, root)
 }
 
 fn verdict(root: &Path, name: &str, value: &serde_json::Value) -> String {

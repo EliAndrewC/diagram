@@ -323,6 +323,24 @@
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
+  "### T19 (five steps leave the builder: claims-triage, process-refs, tiers, the dependents' compile, the hand-in's compile)": {
+   "sha256": "f156cc6184eabfbb9a931434aa980b2eb2755f1b241377ad35cdb5ab08c15ae9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "0adc9e3a3f1e413ac3b1b685084906cffbc142745442591cf9a7e3f50db3d612",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "4e3d3e7f876d3504068784316f816f713a4786173cd26183117c61500ddc45a6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
   "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)": {
    "sha256": "888a5459004d9aff0b1461eb55fc5cbf7f946b111e6ec2ae656cc7fcb1a50bc0",
    "verdict": "CLEAR",
@@ -939,6 +957,136 @@
      "summary": "The gain is not measured after the change; the audit entry names first_test.py over two days as the falsifier",
      "class": "within",
      "why": "Neither the request nor the line asks for a measurement after the change before the task closes, and the plan says plainly that it is not measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (five steps leave the builder: claims-triage, process-refs, tiers, the dependents' compile, the hand-in's compile)",
+    "### T19 Approach (checklist part A)",
+    "### T19 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claims-triage leaves the builder; the hand-in writes the session an owed line and the lane holds the change",
+     "class": "within",
+     "why": "The GM asks that costly steps not sit at the builder where a later stage can do them; the fault keeps a named place."
+    },
+    {
+     "id": "D2",
+     "summary": "process-refs: the check writes refs.json for the ident it would have refused; the whole check still refuses a stale one",
+     "class": "within",
+     "why": "Takes the separate command away from the builder; what is caught is unchanged."
+    },
+    {
+     "id": "D3",
+     "summary": "make tiers: the brief states the setting and common.md says never to run the command",
+     "class": "within",
+     "why": "Removes a costly step with no reason to run at the builder."
+    },
+    {
+     "id": "D4",
+     "summary": "check --dependents and the whole rust check command are deleted",
+     "class": "within",
+     "why": "The GM: rebuilding tools should mostly not be happening in the builders at all."
+    },
+    {
+     "id": "D5",
+     "summary": "test --dependents stays in builder-checks and compiles crates with a test reaching the change",
+     "class": "within",
+     "why": "The task names only the check. The GM said 'mostly not' and expects the builder to have tested before the hand-in; the tests kept are those the builder's own change reaches. The plan states that its compile offsets some of the saving."
+    },
+    {
+     "id": "D6",
+     "summary": "The hand-in's side-by-side compile (crossed.rs) is deleted, from the integrate repairs' path too",
+     "class": "within",
+     "why": "Directly the GM's words: never recompile, 'certainly not at builder hand-in'."
+    },
+    {
+     "id": "D7",
+     "summary": "A broken caller outside the promotion's delta is met at the develop-to-main gate; no step is added to the promotion",
+     "class": "within",
+     "why": "The GM asks for checks at the promotion or validation stages and against adding steps for rare faults; the plan says openly that the task line's 'promotion builds them' is true only in part."
+    },
+    {
+     "id": "D8",
+     "summary": "The after half of the three-day promotion comparison is moved to its own task, T23",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 has the task worked as its line says, and the line asks for both halves. The three days after cannot be measured before they happen, so it is physically impossible within this landing; the before half is recorded with its window and method, and the rest is filed rather than dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The audit's other rows stay open as T01, T03 and T21",
+     "class": "within",
+     "why": "T19's line names five steps and all five are taken; the others are held by their own tasks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (five steps leave the builder: claims-triage, process-refs, tiers, the dependents' compile, the hand-in's compile)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claims-triage leaves the brief, common.md, the context cap's band and the split guard's message; make decide and make plan-delta stop counting owed claims; the hand-in writes the owed line and the lane holds the change",
+     "class": "within",
+     "why": "The task names this step for removal and asks where its fault is caught now; the block says where."
+    },
+    {
+     "id": "D2",
+     "summary": "check process-idents --delta writes refs.json for the ident it would have refused, and the conversion procedure and common.md stop asking make process-refs; the whole check still refuses a stale file",
+     "class": "within",
+     "why": "The builder's separate step is removed and an already-running tool does the work, which is what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "make tiers: the brief states the review tier and common.md says never to run the command",
+     "class": "within",
+     "why": "The task line itself proposes that the brief state the setting."
+    },
+    {
+     "id": "D4",
+     "summary": "The check --dependents step of make builder-checks and the command's --dependents form are deleted",
+     "class": "within",
+     "why": "This is the step the task names, taken out of both the code and the builder's checks."
+    },
+    {
+     "id": "D5",
+     "summary": "Changed since round 1: plain rust check stays, because test --reaching compiles a builder's own crate with it where none of its tests reaches the change",
+     "class": "within",
+     "why": "The task asks only for the check of the DEPENDENT crates to go. Compiling the crate the builder itself changed is the case the GM left in: rebuilding should mostly not happen in builders 'unless the builder is modifying that one specific tool'."
+    },
+    {
+     "id": "D6",
+     "summary": "test --dependents stays, compiling each crate that has a test reaching the change",
+     "class": "within",
+     "why": "It is a test run, not the compile-only check of dependents the task names; stated openly and unchanged since round 1."
+    },
+    {
+     "id": "D7",
+     "summary": "The hand-in's compile of two changes side by side (crossed.rs) is deleted, from the integrate repairs' path too",
+     "class": "within",
+     "why": "The GM: a hand-in confirms, it does not test or compile again. The repairs' path is covered as well, so no carve-out is left."
+    },
+    {
+     "id": "D8",
+     "summary": "No step is added to the promotion for a broken caller outside its delta; the develop-to-main gate meets it, and the audit entry corrects the task line's 'promotion builds them'",
+     "class": "within",
+     "why": "The task asks to say where each fault is caught now, and the block does so truthfully; adding a compile was not asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "The after half of the three-day promotion comparison is moved to its own task, T23",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The three days after the change have not happened, so measuring them now is physically impossible; the before half is recorded with its window and method, and the after half is filed as a task, not dropped."
     }
    ]
   },

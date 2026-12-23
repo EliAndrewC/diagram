@@ -142,10 +142,10 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
     assert_eq!(lines, Vec::<Value>::new());
 }
 
-// `check --dependents` runs a `cargo check` of each crate in a build slot and writes the slot's start mark as step `check`. Its `check`
-// Phase line, one a crate, is what closes that mark for `make holder-peaks`; without it the compile cannot be read.
+// A `check` runs a `cargo check` of each crate in a build slot and writes the slot's start mark as step `check`. Its `check` Phase
+// line, one a crate, is what closes that mark for `make holder-peaks`; without it the compile cannot be read.
 #[test]
-fn a_dependents_check_writes_a_check_line_a_crate() {
+fn a_check_writes_a_check_line_a_crate() {
     let (root, world) = built("phases-check");
     let (done, lines) = during(&root, 0, || answer(&world, "check", &[], false));
     assert_eq!(done.code, 0, "{}", done.stderr);

@@ -67,13 +67,24 @@ fn plan(root: &Path, text: &str) {
 // `test --dependents` over `plan` as the command line runs it: its reply, the builds asked (the packages a joined one names, else the
 // crate's directory), and each test binary's run with its filters.
 fn ran(root: &Path, world: &World, fresh: bool) -> (Reply, Vec<String>, Vec<String>) {
-    asked(root, world, fresh, ("test", "test --no-run"))
+    let args = own(&["test", "--dependents", "--crate", "rust/gate/crates/plan"]);
+    run_as(root, world, (fresh, 0), (&args, "test --no-run"))
 }
 
 // A plain `test` over `land`, `lane` and the guard, as the correctness tier's `rust-changed` runs its crates, `critical` or not.
 fn plain(root: &Path, world: &World, critical: usize) -> (Reply, Vec<String>, Vec<String>) {
+    each_of(root, world, (false, critical), ("test", "test --no-run"))
+}
+
+// `cmd` over the three crates named, its cargo calls those opening with `opens`.
+fn each_of(
+    root: &Path,
+    world: &World,
+    how: (bool, usize),
+    (cmd, opens): (&str, &str),
+) -> (Reply, Vec<String>, Vec<String>) {
     let args = own(&[
-        "test",
+        cmd,
         "--crate",
         "rust/gate/crates/land",
         "--crate",
@@ -81,18 +92,7 @@ fn plain(root: &Path, world: &World, critical: usize) -> (Reply, Vec<String>, Ve
         "--crate",
         "rust/guard",
     ]);
-    run_as(root, world, (false, critical), (&args, "test --no-run"))
-}
-
-// `ran` for either step of the dependents: `cmd`, its cargo calls those opening with `opens`.
-fn asked(
-    root: &Path,
-    world: &World,
-    fresh: bool,
-    (cmd, opens): (&str, &str),
-) -> (Reply, Vec<String>, Vec<String>) {
-    let args = own(&[cmd, "--dependents", "--crate", "rust/gate/crates/plan"]);
-    run_as(root, world, (fresh, 0), (&args, opens))
+    run_as(root, world, how, (&args, opens))
 }
 
 // The command line `args` over a world `fresh` or not, `critical` slots its own.
@@ -373,23 +373,13 @@ fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
     );
 }
 
-// `check --dependents`, the step before the tests: crate by crate, each compile waits for a token of its own.
+// `check`, the compile of a builder's own crates no test of which reaches the change (`reaching.rs`), joined a family.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
-
-// `plan` with a function added that no dependent's test reaches: a change to `held` is reached by every dependent's test, whose
-// step's build compiles them, so the check leaves them all to it (`dependents.rs`'s `untested`).
-fn unreached(root: &Path) {
-    plan(
-        root,
-        &format!("{PLAN}\npub fn unread() -> u8 {{\n    1\n}}\n"),
-    );
-}
 
 #[test]
 fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile() {
     let (root, world) = shape();
-    unreached(&root);
-    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    let (done, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     // catches a crate left to its own wait, and a pass taken from its family's call alone
     assert_eq!(compiles.len(), 4, "{compiles:?}");
@@ -401,24 +391,15 @@ fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to
         (&joined["code"], &joined["compiled"]),
         (&0.into(), &1.into())
     );
-    for krate in ["land", "lane"] {
-        let at = format!("rust/gate/crates/{krate}");
-        let told = lines
-            .iter()
-            .rfind(|l| l["step"] == "slot-tell" && l["crates"][0] == *at)
-            .unwrap();
-        assert_eq!(told["code"], 2, "{told}");
-    }
-    let (again, compiles, _) = asked(&root, &world, false, CHECK);
+    let (again, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!((again.code, compiles.len()), (0, 0));
 }
 
 #[test]
 fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     let (root, world) = shape();
-    unreached(&root);
     std::fs::write(world.target.join("red"), "lane").unwrap();
-    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    let (done, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!((done.code, compiles.len()), (1, 4), "{compiles:?}");
     let why = done.stderr;
     assert!(
@@ -426,13 +407,4 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
         "{why}"
     );
     assert!(!why.contains("FAILED on rust/gate/crates/land"), "{why}");
-}
-
-#[test]
-fn a_fresh_run_s_compiles_are_not_joined() {
-    let (root, world) = shape();
-    unreached(&root);
-    let (_, compiles, _) = asked(&root, &world, true, CHECK);
-    assert!(!compiles.iter().any(|c| c.contains('+')), "{compiles:?}");
-    assert_eq!(compiles.len(), 3);
 }

@@ -135,15 +135,14 @@
       "does": "compiles the crates built on a changed one",
       "catches": "a crate that no longer compiles",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 103.5,
-      "gb_min_day": 36.5,
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "a fault here breaks develop for every builder who starts from it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": [
-        "builder-checks:check"
-      ]
+      "measured": "0: taken out",
+      "later": "promotion compiles the crates its change holds; the develop-to-main gate builds every crate",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "builder-checks: rust test --dependents",
@@ -1040,32 +1039,28 @@
       "does": "bundles the research claims whose pages or code moved",
       "catches": "a claim the code no longer meets",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 33.8,
-      "gb_min_day": 5.3,
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "2026-12-22, the 62 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": [
-        "make claims-triage"
-      ],
-      "logged_only": true
+      "measured": "0: taken out",
+      "later": "the hand-in writes the session an owed line, and the lane holds the change while a claim is owed",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "make tiers",
       "does": "prints which tier asks which review",
       "catches": "a review asked at the wrong tier",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 31.6,
-      "gb_min_day": 2.8,
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "2026-12-22, the 131 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": [
-        "make tiers"
-      ],
-      "logged_only": true
+      "measured": "0: taken out",
+      "later": "nothing to catch: the brief says the review tier",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "make switches",
