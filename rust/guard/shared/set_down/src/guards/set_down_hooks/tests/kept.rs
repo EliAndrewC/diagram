@@ -1,4 +1,4 @@
-// 477 T373: THE READING KEPT BY THE TRANSCRIPT'S GROWTH is read back by a new process as it was folded, by both of its askers.
+// The reading of a transcript that is kept by its growth, and what the stall reading keeps for one call.
 
 use std::path::Path;
 
@@ -6,9 +6,9 @@ use super::super::{running, still_running};
 use super::{append, notice, world, FINISHED, WAITING};
 use l7r_base::transcript::grown::forget;
 
-// The reading kept (477 T373) is read back by a new process as it was folded - each id's word, launched, interim or ended, with its
-// time or none - by both of its askers; a kept file holding a word it never writes is folded afresh; a transcript with no session
-// directory keeps its reading in the process alone.
+// The kept reading is read back by a new process as it was folded - each id's word, launched, interim or ended, with its time or
+// none - by both of its askers. A kept file with a word that is never written there is folded afresh. A transcript with no
+// session directory keeps its reading in the process alone.
 #[test]
 fn a_kept_reading_is_read_back_as_it_was_folded() {
     let (dir, _c, tr) = world("kept", "no");
@@ -56,8 +56,8 @@ fn a_kept_reading_is_read_back_as_it_was_folded() {
     assert!(!bare.with_extension("").exists());
 }
 
-// 477 T370: the stall reading asks the session's transcript through the kept fold - its reading kept beside it, never read whole
-// at every call - as `running` does (red before T370: `stalled` read the 820 MB transcript whole, 5.9 s a call at load 35).
+// The stall reading asks the session's transcript through the kept fold, as `running` does, and never reads it whole at every
+// call.
 #[test]
 fn the_stall_reading_keeps_the_session_s_reading() {
     let (_dir, c, tr) = world("kept-stalls", "no");
@@ -74,8 +74,8 @@ fn the_stall_reading_keeps_the_session_s_reading() {
     forget();
 }
 
-// 477 T370: the open-task test reads its logs and its number's features once a stall reading, however many builders it asks of,
-// and no other number's features (red before T370: each builder read all 401 features' tasks and 477's 56 MB event log afresh).
+// The open-task test reads its logs and the features of its number once for each stall reading, however many builders it asks
+// about, and reads no other number's features.
 #[test]
 fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
     use super::super::stalls::{in_progress, Reads};
@@ -96,8 +96,8 @@ fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
     );
 }
 
-// 489 T27 (plan D10 (b)): a builder whose brief names a task by its old reference (`300 T9`, the map moving it to `385 T02`) is
-// read where its task stands now, so its stall is seen; an unmoved old reference is no task in progress.
+// A builder whose brief names a task by its old reference (`300 T9`, which the map moves to `385 T02`) is read where its task
+// stands now, so that its stall is seen. An old reference that the map does not move is no task in progress.
 #[test]
 fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
     use super::super::stalls::{in_progress, Reads};

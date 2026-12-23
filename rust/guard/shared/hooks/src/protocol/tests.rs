@@ -146,9 +146,8 @@ fn a_guard_decides_only_its_events_and_its_tools() {
     assert!(g.takes(&stop));
 }
 
-// GUARD_EDIT_OK: feature 461 T152 - fixing a lost block: RED FIRST, a guard's printed line at a Stop no longer drops another's block
-// RED FIRST (461 T152): a guard that prints at a Stop (finished-run's reminder, pool-idle's standing hold) no longer drops
-// another guard's block of the same Stop: the block is the reply, the printed line after its reason.
+// A guard that prints at a Stop drops no other guard's block of the same Stop: the block is the reply, with the printed line
+// after its reason.
 #[test]
 fn a_stop_block_wins_over_a_printed_line_and_carries_it() {
     let mut e = Event {
@@ -178,10 +177,8 @@ fn say(_: &Event, _: &Session) -> Vec<Answer> {
     vec![Answer::Print("subset_pending=0".to_owned())]
 }
 
-// GUARD_EDIT_OK: feature 461 T152 - fixing a lost notice: RED FIRST, a guard's printed line at a prompt no longer drops another's notice
-// RED FIRST (461 T152): a guard that prints at a prompt (clone-sync's lines, a standing lane hold's among them) no longer drops
-// another guard's notice of the same prompt, nor a rewrite: the printed line is first among the notices. At a Stop, where a
-// notice would keep the turn going, the printed line is the reply as it was.
+// A guard that prints at a prompt drops neither another guard's notice of the same prompt nor a rewrite: the printed line is
+// first among the notices. At a Stop, where a notice would keep the turn going, the printed line is the whole reply.
 #[test]
 fn a_printed_line_is_said_with_another_guard_s_notice_and_rewrite() {
     let guards = |event: &'static str| {
@@ -277,7 +274,7 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
         .iter()
         .map(|l| (l["event"].as_str().unwrap(), l["kind"].as_str().unwrap()))
         .collect();
-    // a hand-run mode's printed answer is no hook's; a prompt's is its context
+    // a text printed at a prompt is context and is kept; one printed at another event is not
     assert_eq!(
         kinds,
         [
@@ -299,8 +296,8 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
     l7r_base::env::unset("L7R_MESSAGE_CORPUS");
 }
 
-// 477 T129: an answer said outside `run` (the Stop's idle check) is kept as a hook's where a suite names a corpus, and nowhere
-// where none is named (lane-283's r342: `keep_said` reached by no test of this crate).
+// An answer said outside `run`, as the Stop's idle check says its block, is kept as a hook's is where a suite names a corpus, and
+// nowhere where none is named.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn an_answer_said_outside_run_is_kept_only_under_a_suite_s_corpus() {
@@ -338,10 +335,8 @@ fn stop_guard(name: &'static str, decide: fn(&Event, &Session) -> Vec<Answer>) -
     }
 }
 
-// RED FIRST (477 T258): each guard that decides a Stop leaves a timing row - when, the event, the guard, its seconds, the session
-// and its directory - so a guard grown slow (T249's pool-idle-hooks, 22-60 s against 1.2 s for the other six) shows without a hand
-// measurement; no other event's fast guard (477 T284: only one past `timing::SLOW_SECS`) and no suite's run (a message corpus named)
-// leaves one.
+// Each guard that decides a Stop leaves a timing row - when, the event, the guard, its seconds, the session and its directory. A
+// fast guard of another event leaves none, nor does a suite's run (a message corpus named).
 #[test]
 fn each_guard_of_a_stop_leaves_a_timing_row() {
     let d = l7r_base::tempdir::TempDir::new("protocol-timing");
@@ -377,7 +372,7 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
         ],
     );
     let got = rows();
-    // the Stop's rows end with its total (477 T648)
+    // the Stop's rows end with its total
     assert_eq!(got.len(), 3);
     assert_eq!(got[2][2], super::timing::TOTAL);
     let named: Vec<_> = got[..2]
@@ -417,7 +412,7 @@ fn keeps(e: &Event, _: &Session) -> Vec<Answer> {
     })]
 }
 
-// 477 T566: a guard's kept write is applied only when no guard refuses or holds the call, whichever guard decides first.
+// A guard's kept write is applied only when no guard refuses or holds the call, whichever guard decides first.
 #[test]
 fn a_kept_write_waits_for_the_call_to_pass() {
     let d = l7r_base::tempdir::TempDir::new("protocol-on-pass");

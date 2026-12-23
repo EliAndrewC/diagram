@@ -1,22 +1,15 @@
-// A BUILDER WAITING ON A WATCH THAT NEVER FIRES IS SEEN AND WOKEN (451 T193; the GM 2026-11-23: "I don't see any work happening").
-// WHY: 451 T184's builder (`a676c53072fd7258b`) ended its turn at 20:27:39Z waiting on its Monitor `bx5gtybg3`. The watch ended at
-// 20:39 - the coordinator's Stops listed it in `background_tasks` until 20:39:12 and never after - but its notice reached the
-// builder's transcript only after the coordinator's message at 21:35 (record 846, stamped 20:39:12, written after record 842, stamped
-// 21:35:26), so the builder waited about an hour on nothing, and the idle check said nothing: 451's hold (`holds`, "451 starts no new
-// task") silences the open-task block, and nothing else looked at the builder (measured 2026-11-23 from the coordinator's transcript
-// `c6fd72d1-...jsonl`, its subagents directory and 451's event log).
+// Finds a builder that waits on something that will never wake it, so that the idle check can name it. A watch can end without
+// its notice reaching the builder, which then waits on nothing. Nothing else looks for that, and a hold silences the open-task
+// block.
 //
-// A builder the session's transcript reads as running (launched or resumed, or its last notice interim) COUNTS AS RUNNING ONLY WHILE
-// IT HAS LIVE WORK: the Stop's `background_tasks` (the harness's own list of what runs, subagents' shells and sub-agents among them -
-// the builder's `bx5gtybg3` listed while it ran) names the builder itself or one of the runs its own transcript launched, or a
-// sub-agent of its own is still writing; or its own transcript moved within [`STALL_SECS`]. One with neither, whose task is still
-// open, is STALLED, and the idle check names it with its last line and the wake command - through a hold, which holds new tasks,
-// never a started builder's wake.
+// A builder that the session's transcript reads as running (launched or resumed, or its last notice interim) counts as running
+// only while it has live work. It has some where the Stop's `background_tasks`, the harness's own list of what runs, names the
+// builder itself or a run its own transcript launched, or where a sub-agent of its own is still writing. One with none, whose own
+// transcript has not moved within [`STALL_SECS`] and whose task is still open, is stalled. The idle check names it with its last
+// line and the wake command, even through a hold, which holds new tasks and never the wake of a started builder.
 //
-// WHY A BUILDER WITH AN OPEN TASK (a CONVENTION, the easier route where the record is silent): replayed over the coordinator's 42 idle
-// checks of 2026-11-23, every agent read as running with no live work named 21 agents at a check, the oldest silent for 6.7 days -
-// interim agents that never notified again, their work done by others; a builder (`builder_brief`) of a task still open named 3 in
-// all: T184's, and 451 T51's and 449 T158's, abandoned a day earlier with their tasks still open. Each is said once (`idle`).
+// Only a builder of an open task is asked, a CONVENTION: of every agent read as running without live work, most are interim
+// agents that never notified again and whose work others have done.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -24,21 +17,19 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
-use super::last_words::kept_read; // GUARD_EDIT_OK: 477 T370 - the session transcript read by the kept fold
+use super::last_words::kept_read;
 use super::{
     builder_brief, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits_on,
     Lands,
 };
 use l7r_base::state::field;
 
-// How long a builder with no live work may be silent before it is named, in seconds: `L7R_STALL_SECS`, a GUESS of 600. Measured
-// 2026-11-23 over the 479 subagent transcripts written that day: the longest silence of an agent at work - a gap that ends in its own
-// reply or a tool's result, not in a notice or a prompt that woke it - was 280.6 s (an advisor call; p99.9 181 s, 20,003 gaps), so
-// 600 s is about twice it. A foreground call longer than that (the Bash tool's cap is 600 s) is no stall either way: the harness lists
-// an agent mid-turn as a running `subagent`, which is live work.
+// How long a builder with no live work may be silent before it is named, in seconds: `L7R_STALL_SECS`, a GUESS of 600. It is
+// about twice the longest silence measured of an agent at work, 281 s. A foreground call may last longer (the Bash tool's cap is
+// 600 s) and is no stall, because the harness lists an agent in mid-turn as a running `subagent`, which is live work.
 pub(super) const STALL_SECS: u64 = 600;
 
-// How many characters of a builder's last line the notice quotes (a CONVENTION: one line of a terminal).
+// How many characters of a builder's last line the notice quotes. A CONVENTION: about one line of a terminal.
 const LAST: usize = 160;
 
 // A builder read as running with no live work and a silent transcript.
@@ -51,21 +42,22 @@ pub(super) struct Stall {
     pub last: String,
     // When its transcript last moved, seconds past the epoch.
     pub since: i64,
-    // Whether its context is past the cap (`context::CAP_TOKENS`): FR-006 resumes it only by a fresh dispatch from its handoff.
+    // Whether its context is past the cap (`context::CAP_TOKENS`), when only a fresh dispatch from its handoff may resume it.
     // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
     pub capped: bool,
 }
 
-// What [`stalled`] found: the stalled builders; how long until the next one that would be crosses the bound - a builder with no
-// live work still within it - None where none waits so; and whether one has live work that may yet end.
+// What [`stalled`] found. `soonest` is how long until the next builder crosses the bound, of those with no live work and still
+// within it; None where there is none.
 #[derive(Debug, Default)]
 pub(super) struct Found {
     pub stalls: Vec<Stall>,
     pub soonest: Option<Duration>,
-    // Whether a builder of an open task has live work that may end with no notice to the session (its own run, its child), so the
-    // idle check looks again while it waits (`idle`).
+    // Whether a builder of an open task has live work that may end with no notice to the session (its own run, its child), so
+    // that the idle check looks again while it waits (`idle`).
     pub watched: bool,
-    // The other builders of open tasks read as running, each its status line (the status probe's, `idle::status`).
+    // The builders of open tasks that have live work or are still within the bound, each as its status line for the status probe
+    // (`idle::status`). One that the harness's list names itself is not among them.
     pub working: Vec<String>,
 }
 
@@ -96,24 +88,25 @@ fn age(file: &Path, now: SystemTime) -> Option<Duration> {
     now.duration_since(at).ok()
 }
 
-// Whether one of a builder's tasks `ids` of feature `number` is IN PROGRESS NOW in the clone at `root` (451 T201; the coordinator's
-// live false positives of 2026-11-23: 451 T51's builder, its line `(waits: T138 lands)` with T138 open, and 449 T158's, done and
-// parked, 449 set down at 2026-11-23T10:34:24Z after the task's start at 2026-11-22T06:12:24Z - both named only because their boxes
-// were open). A task is in progress where its box is open (`specs/<number>-*/tasks.md`'s `- [ ]` lines), it is STARTED since its
-// last landing - a `task-starts.jsonl` row of its own later than that landing (the feature's event log, [`landings`]), or the
-// clone's marks (`make task-start`'s, one a task in any tree, 451 T254) naming it - and nothing holds it: no unmet `(waits: ...)`
-// ([`waits`], the reading the nothing-running refusal shares), no binding ruling holding it by name ([`holds::named`]), no `make set-down` of its
-// feature at or after its last start (`active`'s set-down test). A ruling that holds NEW work ([`holds::held`]) does not hold it: it
-// holds the tasks not yet started (T183), and T184's builder - started 2026-11-23T19:22:55Z under 451's hold, after a page
-// session's set-down at 11:06:29 - is the one T193 was built to name. A log that cannot be read starts nothing: it fails toward
-// silence, as the idle check's other readers do.
+// Whether one of a builder's tasks `ids` of feature `number` is in progress now in the clone at `root`. An open box is not
+// enough: a builder whose task waits on another, or whose feature was set down, has ended rightly and must not be named. A task
+// is in progress where all of these hold:
 //
-// READ ONCE A CALL (477 T370): `reads` holds the logs, the marks and each feature number's features as [`stalled`]'s first builder
-// read them, so its later builders read nothing again; a feature's tasks are read only where its directory opens with `number`.
-// WHY: `make builder-status` took 17.5 s at load 35 (2026-12-12), 8.0 s of it 33 builders each reading all 401 features' tasks and
-// 477's 56 MB event log afresh.
+// - Its box is open (the `- [ ]` lines of `specs/<number>-*/tasks.md`).
+// - It was started since its last landing: a row of its own in `task-starts.jsonl` is later than that landing (the feature's
+//   event log, [`landings`]), or the marks of `make task-start`, which cover every tree of the clone, name it.
+// - Nothing holds it: no unmet `(waits: ...)` ([`waits_on`], which the refusal that nothing is running reads too), no binding
+//   ruling that names it ([`holds::named`]), and no `make set-down` of its feature at or after its last start.
+//
+// A ruling that holds new work ([`holds::held`]) does not count, because it holds only tasks not yet started. A log of starts
+// that cannot be read starts nothing. One of set-downs, landings or rulings that cannot be read holds nothing, so the builder may
+// be named.
+//
+// `reads` keeps the logs, the marks and the features of each number as the first builder of a [`stalled`] call read them, so that
+// later builders read nothing again. The tasks of a feature are read only where its directory opens with `number`. Read afresh
+// for each builder, the event logs and every feature's tasks take seconds.
 pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut Reads) -> bool {
-    // GUARD_EDIT_OK: 489 T27 - a new operation: a builder named by a moved task's old reference read where the task stands now
+    // a builder may be named by the old reference of a task moved since, so its task is read where it stands now
     let moved: Vec<(String, String)> = ids
         .iter()
         .filter_map(|id| l7r_records::features::moved::moved_to(root, number, id))
@@ -183,8 +176,8 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
         )
 }
 
-// What [`in_progress`] reads, kept for one [`stalled`] call (477 T370): the task starts, the set-downs and the marks; each feature
-// number's features; and the landings the waits read ([`waits`]' own map, shared by every builder).
+// What [`in_progress`] reads, kept for one call of [`stalled`]: the task starts, the set-downs and the marks; the features of
+// each number; and the landings that the waits read ([`waits_on`]'s own map, shared by every builder).
 #[derive(Default)]
 pub(super) struct Reads {
     logs: Option<(Vec<Value>, Vec<Value>, Vec<Value>)>,
@@ -192,7 +185,8 @@ pub(super) struct Reads {
     lands: Lands,
 }
 
-// One feature of a number, as [`in_progress`] reads it: its directory name, open boxes, landings and the tasks a ruling holds.
+// One feature of a number, as [`in_progress`] reads it: the name of its directory, its open boxes, its landings and the tasks a
+// ruling holds by name.
 pub(super) struct Feature {
     name: String,
     boxes: Vec<(String, String)>,
@@ -200,8 +194,8 @@ pub(super) struct Feature {
     named: Vec<String>,
 }
 
-// The features whose directory opens with `number-` in the clone at `root`, a tasks file of their own read (a rolled-over one's
-// parts too); no other feature's tasks are read.
+// The features whose directory in the clone at `root` opens with `number-` and holds a tasks file. No other feature's tasks are
+// read.
 fn numbered(root: &Path, number: &str) -> Vec<Feature> {
     let prefix = format!("{number}-");
     l7r_records::features::feature_dirs(&root.join("specs"))
@@ -211,7 +205,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
             if !name.starts_with(&prefix) {
                 return None;
             }
-            // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+            // a tasks.md too long for one file is read with its parts
             std::fs::read_to_string(d.join("tasks.md")).ok()?;
             let text = l7r_records::features::tasks::open_text(d).ok()?;
             Some(Feature {
@@ -224,18 +218,17 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
         .collect()
 }
 
-// The builders the session's transcript reads as running, of a task still open in the clone at `root`, that have no live work by
-// `live` (the Stop's `background_tasks` ids) and whose own transcript has been silent past `bound`, in id order, and how soon the next
-// such builder still within the bound crosses it. An id with no transcript of its own (a shell) is never one; a read error names none
-// (failing toward silence, as the idle check's other readers do).
+// The builders that the session's transcript reads as running, of a task in progress in the clone at `root`, that have no live
+// work by `live` (the ids of the Stop's `background_tasks`) and whose own transcript has been silent past `bound`, in the order
+// of their ids; and how soon the next such builder still within the bound crosses it. An id with no transcript of its own, as a
+// shell, is never one. A read error names none, which errs toward silence as the idle check's other readers do.
 pub(super) fn stalled(
     transcript: &Path,
     root: &Path,
     live: &HashSet<String>,
     bound: Duration,
 ) -> Found {
-    // the session's reading kept by its transcript's growth (477 T373's fold; 477 T370: read whole here, the coordinator's 820 MB
-    // transcript cost 5.9 s a call at load 35, 2026-12-12)
+    // the session's reading is kept by its transcript's growth, since a long transcript takes seconds to read whole
     let Ok((mut running, _)) = kept_read(transcript, |read| {
         read.ids.keys().cloned().collect::<Vec<String>>()
     }) else {
@@ -258,7 +251,7 @@ pub(super) fn stalled(
         let Some((number, tasks)) = builder_brief(&dir, id) else {
             continue;
         };
-        // the open-task test before the builder's own transcript is read (477 T370: 37 of them read for 33 builders none in progress)
+        // the open-task test comes before the builder's own transcript is read, so that most builders' transcripts are never read
         if !in_progress(root, &number, &tasks, &mut reads) {
             continue;
         }
