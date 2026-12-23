@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:18:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11223498/R0000003/full/2400,/0/default.jpg",
+ "first": "8b/8b5e5ac1d855/20261222T211814Z",
+ "gm_copies": [],
+ "keys": [
+  "seitokuko-edo-kiroku-4-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "8b/8b5e5ac1d855/20261222T211814Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "047e86dfc9d0b22f5db18d46e615612c94bab7eed14ffd7d2c44aba4dc9fab29",
+ "url": "https://dl.ndl.go.jp/api/iiif/11223498/R0000003/full/2400,/0/default.jpg"
+}
