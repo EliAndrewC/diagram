@@ -1,15 +1,15 @@
-// AN AGENT'S REPLY, AWAITED IN THE DISPATCHER'S OWN TURN (468 T33): `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`,
-// `make wait-reply FORM= OUTPUT= REPLY=` - the wait a dispatching agent (`spec-cycle` for its `spec-amend` and `spec-fidelity`
-// rounds) runs on an agent it launched, generalized from 468 T26's `make tier-review DO=reply` by the reply's FORM.
+// An agent's reply, awaited in the dispatcher's own turn: `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`, run as
+// `make wait-reply FORM= OUTPUT= REPLY=`. An agent that dispatched another (`spec-cycle` its `spec-amend` and `spec-fidelity` rounds, a
+// builder its plan review) waits with it.
 //
-// WHY: a subagent's Agent dispatch is ALWAYS asynchronous - asked for the foreground or not, it returns "Async agent launched"
-// with the agent's `output_file` (468 T26's measurement: every nested dispatch that launched under Claude Code 2.1.321 to 2.1.332).
-// A dispatcher that ends its turn to wait is gone when the reply comes, so the reply's notice wakes the coordinating session
-// instead and the reply is lost (lane-71, 2026-12-01: over an hour, 29 hand-ins behind it). And an agent that ends its own turn on
-// background work of its own sends an INTERIM message first ("I'll wait for the background task's completion notification."), so
-// the reply is the agent's FINAL message only where it holds its form's closing line: this command waits in a Bash call of the
-// dispatcher's own turn, at most [`WAIT`] a call (under the 180 s at which a subagent's foreground call is moved to the background,
-// 464 T86), exit 3 to be run again, and saves the reply WHOLE as it reads it.
+// A subagent's Agent dispatch is always asynchronous: asked for the foreground or not, it returns "Async agent launched" with the
+// agent's `output_file`. A dispatcher that ends its turn to wait is gone when the reply comes: the notice that the agent has finished
+// wakes the coordinating session instead, and the reply is lost. So the wait is a Bash call in the dispatcher's own turn: at most
+// [`WAIT`] a call, exit 3 to be run again.
+//
+// An agent that ends its own turn on background work first sends an interim message ("I'll wait for the background task's completion
+// notification."). So an agent's last message counts as its reply only where it holds the closing line of its form, and it is saved
+// whole.
 
 use std::path::Path;
 use std::thread::sleep;
@@ -20,30 +20,29 @@ use serde_json::Value;
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::{reply, tier_review};
 
-// A call's longest wait (GUESS knob, T26's: under the 180 s at which a subagent's foreground call is moved to the background, 464 T86).
+// A call's longest wait: under the 180 s at which a subagent's foreground call is moved to the background. How far under is a guess.
 // PROCESS: GUESS
 pub const WAIT: Duration = Duration::from_secs(160);
-// How often the transcript is read again while it waits (GUESS knob, T26's: a reading is a file of well under a megabyte).
+// How often the transcript is read again while it waits. A guess: a reading is cheap, a file of well under a megabyte.
 // PROCESS: GUESS
 pub const STEP: Duration = Duration::from_secs(2);
 
-// The reply forms an agent's final message is known by.
+// The forms of reply, each known by the line that closes it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Form {
-    // The tier review's: a line opening `VERDICT:` (`tier_review::VERDICT`, 468 T26).
+    // The tier review's: a line opening `VERDICT:` (`tier_review::VERDICT`).
     Verdict,
     // `spec-fidelity`'s and `spec-fidelity-verify`'s: a line that opens with `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`.
     SpecFidelity,
     // `spec-amend`'s report: a line opening `COMMIT:` or `NOT SETTLED:`.
     SpecAmend,
-    // A plan review's (`spec-fidelity` MODE 4, a builder's own dispatch, 477 T407): a line that opens with `CLEAR` or `BLOCKED`,
-    // its markup and lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence, bold or as `make
-    // plan-verdict` recorded it (477 T445).
+    // A plan review's (`spec-fidelity` MODE 4, which a builder dispatches): a line that opens with `CLEAR` or `BLOCKED`, its markup and
+    // lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence, bold or as `make plan-verdict` recorded it.
     PlanReview,
-    // The close-out cycle's waits (485 T56), one an agent of a procedure's close-out: `process-format`'s line opening
-    // `process-format: `, `process-drift`'s opening `process-drift: `, the claims triage's `TOUCHES ` line or a lone `NONE`, the
-    // round arbiter's JSON ruling (a line naming `"ruling"`), the decision quiz agents' report opening `decision-quiz: ` and a
-    // fix round builder's headline opening `STATE:`.
+    // The forms from here to [`Form::Builder`] are for agents waited on by hand, those of a procedure's close-out and of a decision quiz:
+    // `process-format`'s line opening `process-format: `, `process-drift`'s opening `process-drift: `, the claims triage's `TOUCHES `
+    // line or a lone `NONE`, the round arbiter's JSON ruling (a line naming `"ruling"`), the quiz agents' report opening
+    // `decision-quiz: ` and a fix round builder's headline opening `STATE:`.
     ProcessFormat,
     // See [`Form::ProcessFormat`].
     ProcessDrift,
@@ -55,7 +54,7 @@ pub enum Form {
     DecisionQuiz,
     // See [`Form::ProcessFormat`].
     Builder,
-    // The verdict-apply step's (485 T132, `.claude/agents/verdict-apply.md`): its one reply line opening `verdict-apply: `.
+    // The verdict-apply step's (`.claude/agents/verdict-apply.md`): its one reply line, opening `verdict-apply: `.
     VerdictApply,
 }
 
@@ -82,9 +81,9 @@ impl Form {
         }
     }
 
-    // Whether one line of a message closes a reply of this form. A spec-fidelity verdict word counts where it OPENS the line once
-    // its markup (`#`, `*`, `` ` ``, `-`, `>`) and a `Verdict:` lead are stripped, so a sentence that names the words in passing -
-    // an interim plan's "I will return FAITHFUL or CHANGES REQUIRED" - is no verdict.
+    // Whether one line of a message closes a reply of this form. A `spec-fidelity` verdict word counts only where it opens the line, once
+    // its markup and a `Verdict:` lead are stripped, so that a sentence naming the words in passing - an interim plan's "I will return
+    // FAITHFUL or CHANGES REQUIRED" - is no verdict. A plan review's may also be named in mid-sentence (`verdict_named`).
     fn closes(self, line: &str) -> bool {
         let bare = line.trim_start();
         match self {
@@ -107,12 +106,11 @@ impl Form {
     }
 }
 
-// A plan review's verdict words.
 const PLAN_VERDICTS: [&str; 2] = ["CLEAR", "BLOCKED"];
 
-// Whether `line` names exactly one of `words` as a verdict in the middle of a sentence (477 T445): bold (`**CLEAR**`), or in the
-// line `make plan-verdict` prints on recording it (`plan-verdict: CLEAR recorded`), which a reviewer quotes. A line naming more
-// than one - "I will record **CLEAR** or **BLOCKED**" - is a plan, not a verdict.
+// Whether `line` names exactly one of `words` as a verdict in the middle of a sentence, as reviewers often do: bold (`**CLEAR**`), or in
+// the line `make plan-verdict` prints on recording it (`plan-verdict: CLEAR recorded`), which a reviewer quotes. A line naming more than
+// one - "I will record **CLEAR** or **BLOCKED**" - is a plan, not a verdict.
 fn verdict_named(line: &str, words: &[&str]) -> bool {
     let named = |w: &&&str| {
         line.contains(&format!("**{w}**")) || line.contains(&format!("plan-verdict: {w} recorded"))
@@ -161,9 +159,9 @@ fn records(transcript: &str) -> Vec<(Option<String>, Vec<String>)> {
         .collect()
 }
 
-// The agent's final reply in its JSONL `transcript`, in `form`, or None while it has none: the text of the last assistant message
-// that has any (the records sharing its message id, a streamed message's blocks, joined by a blank line), and only where one of
-// its lines closes `form`.
+// The agent's final reply in its JSONL `transcript`, in `form`, or None while it has none. It is the text of the last assistant message
+// that has any, and only where one of its lines closes `form`. A streamed message is several records that share its id, so their texts
+// are joined by a blank line.
 #[must_use]
 pub fn final_reply(transcript: &str, form: Form) -> Option<String> {
     let records = records(transcript);
@@ -183,7 +181,7 @@ pub fn final_reply(transcript: &str, form: Form) -> Option<String> {
         .then(|| reply.trim().to_owned())
 }
 
-// The last words of a transcript with no reply yet, for the owed line: its last assistant text, cut.
+// The last assistant text of a transcript with no reply yet, cut short, for the line that says the reply is owed.
 fn last_words(transcript: &str) -> String {
     records(transcript)
         .into_iter()
@@ -196,8 +194,8 @@ fn last_words(transcript: &str) -> String {
         .replace('\n', " ")
 }
 
-// How long the transcript `out` has stood unchanged, for the owed line: the dispatcher's ceiling on an agent that ended with no
-// reply in its form (a "Prompt is too long" error, a report with no verdict), which no wait would ever see.
+// How long the transcript `out` has stood unchanged, for the line that says the reply is owed. An agent that ended with no reply in its
+// form (a "Prompt is too long" error, a report with no verdict) would be waited on forever; this is how its dispatcher can tell.
 fn idle(out: &Path) -> String {
     std::fs::metadata(out)
         .and_then(|m| m.modified())
@@ -209,9 +207,9 @@ fn idle(out: &Path) -> String {
         )
 }
 
-// Wait up to `wait` for the agent's final reply in `form` in its transcript `out`, reading it every `step`; once it is there,
-// write it WHOLE to `reply`, its directory made (exit 0), else say it is owed and how to wait on (exit 3). A transcript not yet
-// written reads as no reply.
+// Wait up to `wait` for the agent's final reply in `form` in its transcript `out`, reading it every `step`. Once it is there, write it
+// whole to `reply`, its directory made (exit 0); else say that it is owed and how to wait on (exit 3). A transcript not yet written
+// reads as no reply.
 //
 // # Errors
 //
@@ -226,11 +224,11 @@ pub fn await_reply(
     await_new_reply(out, reply, form, None, wait, step)
 }
 
-// [`await_reply`] for an agent RESUMED by `SendMessage` (477 T390): its transcript still ends in the reply to its previous prompt
-// until the resume's own prompt lands (0.2 s to 19.3 s after the send, 451 T297's record of 130 resumes) and its new reply
-// follows, so a final reply whose text is `prior`'s, the reply saved for that previous prompt, is no reply yet. Text, not a
-// count of prompts: the harness writes prompts of its own into a transcript (a cut-off reply's "Write the complete response
-// again", seen 2026-12-08), and a new reply names a new commit.
+// [`await_reply`] for an agent resumed by `SendMessage`. Its transcript still ends in the reply to its previous prompt until the resume's
+// own prompt lands, up to about 20 s after the send, and its new reply follows. So a final reply whose text is `prior`'s, the reply saved
+// for that previous prompt, is no reply yet. The text is compared, not a count of prompts, because the harness writes prompts of its own
+// into a transcript (a cut-off reply's "Write the complete response again"), while a new report of `spec-amend`, the agent that is
+// resumed so, names a new commit.
 //
 // # Errors
 //
@@ -294,8 +292,8 @@ pub fn await_new_reply(
     }
 }
 
-// `l7r-gate reviews wait-reply <form> <output-file> <reply-file> [<prior-reply-file>]` (the last for an agent resumed by
-// `SendMessage`, 477 T390): exit 0 saved, 3 owed (run it again), 1 unwritable, 2 usage.
+// `l7r-gate reviews wait-reply <form> <output-file> <reply-file> [<prior-reply-file>]`, the last for an agent resumed by `SendMessage`:
+// exit 0 saved, 3 owed (run it again), 1 a file that cannot be read or written, 2 usage.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let usage = || {
