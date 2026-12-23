@@ -99,3 +99,80 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - 0270 says of an offering chest and its lock "No price was found, for the chest or the lock". Fushimi Inari's accounts answer the lock: 2 monme (1787, frame 117), 200 mon (1830, frame 173), 180 mon lock and key (1840, frame 275); and a money box itself, 350 mon (1830, frame 173, machine text).
+
+## Session S1b
+
+The continuation of S1. Ten new sources, one new question (0507, split from 0492 at its size cap: other places and earlier years). The archive-search hold was still ON: 515a-1 and 515a-2 stay OWED and every SILENT is PROVISIONAL. Develop was taken into the tree, which brought `gongbu-changku-xuzhi-4` and `zhihe-zouji-shu-2`; both are now cited.
+
+- SECTION=0492/what-did-iron-nails-cost (the section "Earlier years and other places" moved out, a `moved` pointer left; Edo 1863-64 added)
+- SECTION=0507/what-did-iron-nails-cost-in-other-places-and-earlier-years (new)
+- SECTION=0493/how-many-iron-nails-went-into-a-building
+- SECTION=0494/what-did-locks-keys-and-hinges-cost
+- SECTION=0499/what-did-iron-nails-cost-in-china
+
+### Verdicts changed or added (the rest stand as S1 has them)
+
+| asked | verdict | file |
+|---|---|---|
+| Q1 Osaka, 1830-1867 | ATTESTED ONLY FOR one dealer's books: a hundred large five-sun 1.5 to 7.2 monme, common four-sun 0.65 to 3.1; the days are by KYOTO's wage | 0507 |
+| Q1 before 1603, by the hundred | SILENT: whole sums only (Kyoto 1345, a string for 5 mon; To-ji 1356, a lot of seven-sun nails for 100 mon, one or two carpenter-days) | 0507 |
+| Q1 Edo, 1863-64 | ATTESTED, large five-sun 2.5 monme a hundred, on one official bill | 0492 |
+| Q1 how much used, Japan before 1603 | ATTESTED ONLY FOR To-ji's roofing, 1356: 15 percent of the money, 1,200 mon beside carpenters' 1,800; no count | 0493 |
+| Q1 how much used, a storehouse, 1867 | ATTESTED ONLY FOR nine large nails, the rest uncounted, seven coils of rope | 0493 |
+| Q1 China before 1368, use | ATTESTED ONLY FOR the official standard of 1103: rafter 4, large corner beam 1, two a square chi of boards | 0493 |
+| Q1 China, Ming, use | ATTESTED ONLY FOR a Beijing granary by rule, 1615: 1,300 nails of 4-7 cun beside 240 carpenter-days; a house or hall SILENT | 0493 |
+| Q1 China, count to the jin | ATTESTED ONLY FOR official figures: 1615, three-cun about 51, two-pointed 30 or 67, double-linked 53 or 111, mushroom 333; Song weights by length | 0499 |
+| Q1 China, by the hundred | ATTESTED ONLY FOR an official rate, 1615: three-cun about 0.058 tael, worked here | 0499 |
+| Q1 China, by weight, 1600s | ATTESTED ONLY FOR official rates: 0.03 tael a jin, 1615, and on the river works late in the century | 0499 |
+| Q1 China, a shop's price | SILENT | 0499 |
+| Q2 lock with hasp, Edo 1863-65 | ATTESTED ONLY FOR two official bills: 5.5 monme (4 sun), 7.5 (no size) | 0494 |
+| Q2 lock before 1603 | ATTESTED ONLY FOR To-ji's gates, 1356, 250 mon with fittings, 2.5 or 5 carpenter-days (the word may mean a chain), and Nara 760, 115 mon in a coin that compares with nothing later | 0494 |
+| Q2 China, a cabinet's lock | ATTESTED ONLY FOR an official rate, 1615: 0.02 tael (S1 had a chest's lock SILENT); a hinge, a key, a storehouse's lock and a shop price stay SILENT | 0494 |
+
+### The grid, what it adds to S1's
+
+- Nails, price: before 1603, whole sums only; 1603-1664 empty; Osaka before 1830 empty; Edo 1863-64 filled. China: 1615 and the late 1600s filled.
+- Nails, use: 1356 and 1867 filled; the 1600s still empty.
+- Locks: 760 and 1356 filled; 1357-1664 empty; Edo 1863-65 filled.
+
+### Errors found in the brief and the pass
+
+- The Song standard gives a large corner beam ONE nail, not two (two is the added corner beam's, three the small one's).
+- To-ji's carpenter at 50 mon a day is one reading. 「番匠二日分八人」 may be 8 man-days in all, 100 a day, as the stonecutters of the same account have by the like words. The pages give both; the roof lots are 11 and 13 days of one carpenter, or half that.
+
+### Canon beside the history
+
+- Nothing to add to S1's; no contradiction found. China's three-cun nail (about 10 cm) is the nearest there to E0395's nail "a finger long", and larger: 0.8 to 1.9 days a hundred.
+
+### Leads, each tried once
+
+- The 1615 handbook: all twelve chapters read for 釘 and 鎖. Prices found in chapters 3, 4, 6, 8, 10 and 11; new key `gongbu-changku-xuzhi-6`. It is MACHINE-READ and its page images sit behind signed links, so no passage was read on an image. The brief sends a session to this site for a new key; shared.md's rule on machine text says otherwise. S1b cited it, said so on the page, and tested each figure by the page's own sums. Whoever closes the feature may rule the other way: the notes to drop are the seven of `gongbu-changku-xuzhi-4` and `-6` in 0493, 0494 and 0499.
+- Not used: the handbook's chapter 9 has 92,000 「釘線」 of 4.5 cun at 2 liang each, 0.03 tael a jin (8 to the jin, 0.38 tael a hundred): what the word names was not settled.
+- *Gongcheng zuofa*: two searches, no open text. A chest-maker's bill: one web search, only catalog titles (Takagi family papers, a chest at 4 ryo 1 bu, a cedar long chest at 1 ryo 3 bu: https://da.adm.thers.ac.jp/en/item/N0001-20230901-48590), for S2 if wanted. Oyanagi's book of 1998: no open text; Hirayama is its only route.
+- The National Diet Library's full-text service refused every page query today, so no new term was searched there.
+- Left for the next key: the encyclopedia of 1712's count of nails to a bundle, as Hirayama 2017 quotes it (record 216, note 16); Nara 1475 (NDL 3450590 frame 251). Both are in the continuation brief.
+
+### New keys
+
+`hirayama-2020-osaka-nails`, `yingzao-fashi-28`, `josui-dome-1863-ndl-2587430`, `josui-dome-1864-ndl-2587436`, `toji-shuri-1356-ndl-2551001`, `dai-nihon-shiryo-6-8-ndl-782846`, `dai-nihon-komonjo-14-ndl-1909013`, `shin-sapporo-shishi-1-1867`, `hirayama-kaken-24k07862`, `gongbu-changku-xuzhi-6`.
+
+### Checks
+
+- source-reader: done on every new note of the five questions (0492: 1; 0507: 3; 0493: 7; 0494: 6; 0499: 6), no quotation wrong, its findings applied by hand. Not read by it since: the fourth passage of `gongbu-changku-xuzhi-6` in 0499 and the reworded `zhihe-zouji-shu-2`, both added from its findings. The notes that moved from 0492 to 0507 are S1's, their words as S1's reader saw them.
+- Owed to C1, on 0492, 0493, 0494, 0499 AND 0507: quote-check, record-format, intro-check, translation-check, source-applicability on the ten new entries (S1's own list stands beside them).
+- Images: `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg`: 2587430 frames 35-36, 2587436 frame 93, 2551001 frames 84-85, 782846 frame 522, 1909013 frame 191. Hirayama 2020: archive 05/05646214632c is PARTIAL (HTTP 406 to the archiver); the PDF downloads by curl, table on its page 3 (p. 44).
+- NOT-CHECKED by `make quote-verbatim`, expected: every NDL passage. The handbook's passages are mended where the machine's text is plainly wrong (耒 for 柒, 衆 for 銀, 雨 for 兩, 毋 for 每, a stop misplaced before 釘 twice), each said in the note's comment, so a character-for-character match fails there.
+
+IMPLEMENTATION-CHECK LINES:
+- 0507: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'wakugi|iron nail|nail price' l7r pool
+
+FOR THE MERGE:
+- S1's four entries as it lists them, and:
+- `43290-gongbu-changku-xuzhi-4.html`: to "Used for": "the nails of a granary and their price by weight".
+- `43450-zhihe-zouji-shu-2.html`: to "Used for": "the price of nails and a pile-driver's day".
+
+WAITS ON:
+- `chikkyo-yohitsu-ndl` (514): Kitami, 1692, for 0507 and 0494; S1 has the passages. The other two S1 waited on are done.
+
+FOR A CORRECTION TASK:
+- S1's on 0270 stands; nothing new.
