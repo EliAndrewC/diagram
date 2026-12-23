@@ -1,7 +1,6 @@
-// The rules a hamlet stage and a pool-sheet stage share (feature 449 T243, split from `rules.rs` at the file-scale bar): a raise's
-// readiness, whether it raises and its caps against the first figure; a change's words and re-pointing; an accept's audit and its
-// hold of one counted figure to its budget. `rules.rs` asks each at a hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's
-// sheets.
+// The rules a hamlet stage and a pool-sheet stage share: a raise's readiness, whether it raises and its caps against the first figure;
+// a change's words and re-pointing; an accept's audit and its hold of one counted figure to its budget. `rules.rs` asks each at a
+// hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's sheets.
 
 use std::path::Path;
 
@@ -11,15 +10,15 @@ use serde_json::Value;
 use super::super::{fixed, verdict_of, LEEWAY, MISSED, R, RAISE_CAP, SOUND};
 use super::{accepted_by, is, missed_work};
 
-// A re-derived figure `at` (`at 40`, `on all sheets`) that is no raise on its standing one: why, else none. A pool-sheet stage's
-// raise asks it of its sheets together, as a hamlet stage's asks it at its top size (feature 449 T243).
+// Why a re-derived figure is no raise on the standing one, or none where it is one. `at` says where it stands: a hamlet stage is asked
+// at 40 households (`at 40`), a form at the top of its bounded n, a pool-sheet stage on its sheets together (`on all sheets`).
 pub(in super::super) fn no_raise(phase: &str, at: &str, new: f64, standing: f64) -> Option<String> {
     (new <= standing).then(|| format!("`{phase}`'s re-derived budget {at}, {}, is no raise on {} - a lowering re-pins with LOWER=1", fixed(new, 0, true), fixed(standing, 0, true)))
 }
 
-// A raise's caps on one figure `at` against its `first` (444 FR-022): past ten times it, the GM's words (`to` the change's figure
-// form); past twice it, a second SOUND (`sound`: the raise's verdict and its second) - "" when within. A hamlet stage's raise asks
-// it at its top size, a pool-sheet stage's on each sheet (feature 449 T243).
+// A raise's caps on one figure against its `first`: past ten times it, the GM's words (`to`: how the change's figure is written); past
+// twice it, a second SOUND (`sound`: the raise's verdict and its second); "" when within. A hamlet stage's raise asks it at 40
+// households, a form's at the top of its bounded n, a pool-sheet stage's on each sheet.
 pub(in super::super) fn past_first(
     root: &Path,
     phase: &str,
@@ -36,9 +35,8 @@ pub(in super::super) fn past_first(
             fixed(first, 0, true)
         ));
     }
-    // PAST TWICE THE FIRST, THE RIGOROUS ANALYSIS (FR-022 rule 2; the GM: "I don't want us to just think it's reasonable to have
-    // things take an order of magnitude more operations than we estimated. Without extremely rigorous analysis"): a second
-    // MODE BUDGET dispatch of the same bundle, blind to the first, judges it SOUND too
+    // Past twice the first estimate, one judgment is too little ground for calling the work reasonable: a second MODE BUDGET dispatch of
+    // the same bundle, blind to the first, has to judge it SOUND too.
     let (verdict, second) = sound;
     if new > LEEWAY * first
         && (second.is_empty() || second == verdict || verdict_of(&root.join(second))? != SOUND)
@@ -62,9 +60,8 @@ pub(in super::super) fn past_first(
     Ok(String::new())
 }
 
-// What a raise owes before its figures (444 FR-022): a budgeted stage, before its acceptance - or an accepted one the round
-// arbiter `opened` to it (449 T250, ask:449-T250-raise-accepted) - and a derivation naming the work its first one missed - "" when
-// it owes nothing more. A hamlet stage's and a pool-sheet stage's (feature 449 T243).
+// What a raise owes before its figures: a budgeted stage not yet accepted, or an accepted one that the round arbiter's ruling `opened`,
+// and a derivation naming the work its first one missed; "" when it owes nothing more.
 pub(in super::super) fn raise_ready(
     root: &Path,
     phase: &str,
@@ -83,12 +80,11 @@ pub(in super::super) fn raise_ready(
     Ok(String::new())
 }
 
-// A change without the GM's words, refused.
+// The refusal of a change that does not give the GM's words.
 pub(in super::super) const NO_WORDS: &str =
     "no WORDS - a budget changes only with the GM's own words";
 
-// A change's re-pointing (444 FR-015): both a DERIVATION and its VERDICT or neither, the derivation a file, the verdict SOUND - ""
-// when it holds. A hamlet stage's change and a pool-sheet stage's (feature 449 T243).
+// A change's re-pointing: both a DERIVATION and its VERDICT or neither, the derivation a file, the verdict SOUND; "" when it holds.
 pub(in super::super) fn repoint_refusal(root: &Path, derivation: &str, verdict: &str) -> R<String> {
     if derivation.is_empty() != verdict.is_empty() {
         return Ok("re-pointing a stage names both its DERIVATION= and its VERDICT=".to_owned());
@@ -102,8 +98,7 @@ pub(in super::super) fn repoint_refusal(root: &Path, derivation: &str, verdict: 
     Ok(String::new())
 }
 
-// An accept's audit (444 FR-005, FR-013): its MODE AUDIT WITHIN or LEEWAY, or the round arbiter's accept naming the phase - ""
-// when it stands. A hamlet stage's accept and a pool-sheet stage's (feature 449 T243).
+// An accept's audit: its MODE AUDIT WITHIN or LEEWAY, or the round arbiter's accept naming the phase; "" when it stands.
 pub(in super::super) fn audit_refusal(
     root: &Path,
     phase: &str,
@@ -135,7 +130,7 @@ pub(in super::super) struct Held<'a> {
     pub second: bool,
 }
 
-// A counted figure an accept holds to its budget (444 FR-022 rules 1 and 2): "" when within, else why not.
+// A counted figure an accept holds to its budget: "" when within, else why not.
 pub(in super::super) fn over_refusal(
     root: &Path,
     held: &Held,
@@ -146,8 +141,8 @@ pub(in super::super) fn over_refusal(
     let Held {
         phase, at, budget, ..
     } = *held;
-    // FR-022 rule 1: past the budget only on the audit's LEEWAY (the agent named the excess and judged it), never past twice it;
-    // the arbiter's accept stands in for a WITHIN, never for a LEEWAY (FR-006: the arbiter accepts no phase over its budget)
+    // past the budget only on the audit's LEEWAY (the agent named the excess and judged it), never past twice it; the arbiter's accept
+    // stands in for a WITHIN, never for a LEEWAY, so the arbiter accepts no phase over its budget
     if ops > LEEWAY * budget
         || (ops > budget && (!arbiter.is_empty() || verdict_of(&root.join(audit))? != "LEEWAY"))
     {
@@ -163,8 +158,8 @@ pub(in super::super) fn over_refusal(
             if past { ", past the leeway's 2 times" } else { " - over it, a phase is accepted on the MODE AUDIT's LEEWAY" }
         ));
     }
-    // FR-022 rule 2: raise and leeway together - within twice the FIRST budget on a raise judged by one SOUND, within ten
-    // times it on one judged by two independent ones; past that, the GM's words
+    // raise and leeway together: within twice the FIRST budget on a raise judged by one SOUND, within ten times it on one judged by two
+    // independent ones; past that, the GM's words
     let cap = if held.second { RAISE_CAP } else { LEEWAY };
     if let Some(first) = held.first.filter(|f| ops > cap * f) {
         return Ok(format!(

@@ -12,7 +12,7 @@ use super::{children, fold_usage, named, read, records_of, Trial};
 use crate::cohort::int;
 use crate::measure::{commas, text_err};
 
-// A run as a SUBAGENT (plan D34): `omitClaudeMd` is ignored for a session's main agent, so a cheap headless session dispatches the check once with
+// A run as a SUBAGENT: `omitClaudeMd` is ignored for a session's main agent, so a cheap headless session dispatches the check once with
 // the recorded prompt.
 const DISPATCH: &str = "Read the file {prompt}. Then use the Agent tool EXACTLY ONCE: subagent_type \"{agent}\", description \"seeded run\", and as its prompt the COMPLETE contents of that file, character for character - add nothing, remove nothing, summarize nothing. Do not run it in the background. When it returns, reply with the single word DONE. Do nothing else.";
 
@@ -30,7 +30,7 @@ fn meta_of(out: &Path) -> Result<Value, String> {
         .ok_or_else(|| format!("{}: no readable meta.json", out.display()))
 }
 
-// The local time, as the Python's `strftime` read it; the standard library has no zone database, so `date` reads it.
+// The local time, from `date`, since the standard library has no zone database.
 fn clock() -> String {
     let done = Command::new("date").arg("+%H:%M:%S").output();
     done.ok()
@@ -156,7 +156,8 @@ impl Trial {
         Ok(format!("{} all {total} run(s) finished\n", clock()))
     }
 
-    // (the reply) of the one subagent an `as_subagent` run dispatched, from its own transcript.
+    // The reply of the one subagent an `as_subagent` run dispatched, from that subagent's own transcript: the session itself answers only
+    // DONE.
     fn subagent_reply(&self, run_json: &Path) -> Option<String> {
         let parsed = parsed(run_json)?;
         let sid = parsed["session_id"].as_str().filter(|s| !s.is_empty())?;
@@ -169,7 +170,7 @@ impl Trial {
         Some(read(&first).reply).filter(|r| !r.is_empty())
     }
 
-    // Each `as_subagent` run's reply, from the subagent's own transcript, to `reply-<i>.md` - what the scorer reads.
+    // Writes each `as_subagent` run's reply, from the subagent's own transcript, to `reply-<i>.md` beside the run.
     #[must_use]
     pub fn collect(&self, out: &Path) -> (String, i32) {
         let mut n = 0;

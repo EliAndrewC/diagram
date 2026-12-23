@@ -1,5 +1,3 @@
-// The vocabulary and the table of contents (feature 449 T144; each expected value `contents.py`'s on the same files, 2026-11-16).
-
 use std::path::Path;
 
 use super::{
@@ -8,7 +6,8 @@ use super::{
 };
 use crate::fixture::{put, record};
 
-// Each broken file and what (the vocabulary, the contents, the opening) the Python answered; a "not JSON (" refusal quotes the parser.
+// Each broken file and what the vocabulary, the contents and the opening answer; a "not JSON (" refusal goes on with the parser's own
+// words.
 const CASES: &[(&str, Option<&str>, [&str; 3])] = &[
     ("contents.json", None, ["ok", "ContentsError: contents.json: missing - the record's table of contents is a file, and the build will not invent it", "ContentsError: contents.json: missing - the record's table of contents is a file, and the build will not invent it"]),
     ("contents.json", Some("{nope"), ["ok", "ContentsError: contents.json: not JSON (", "ContentsError: contents.json: not JSON ("]),

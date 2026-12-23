@@ -1,6 +1,6 @@
-// Where a fragment of the REGISTRY lives and what its name means (`record/fragments.py`, features 258, 303; ported by feature 449 T144):
-// `sources/`, its front matter and closing, a group per `<prefix>-<heading id>.html` and the group's entries beside it. The prefixes are
-// gapped, counting by ten (the GM, 2026-09-20), so an insertion renumbers nothing. `free_prefix`, which nothing calls, is not ported.
+// Where a fragment of the registry lives and what its name means: `sources/` holds its front matter and closing, a `<prefix>-<heading
+// id>.html` for each group, and the group's entries in a folder of that name beside it. The prefixes count by ten, so an insertion
+// renumbers nothing.
 
 use std::sync::LazyLock;
 

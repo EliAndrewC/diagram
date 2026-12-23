@@ -1,5 +1,4 @@
-// `l7r/diagram/interactive/record/`'s modules, one each under the Python's name: S1's reading half (feature 449 T144), and S5's site, its
-// links, its pages and the money tooltips (`site.py`, `site_links.py`, `site_pages.py`, `money.py`; feature 449 T148).
+// The research record: a module for each kind of file or markup it holds, and those that build the site from them.
 
 pub mod absence;
 pub mod archive;
@@ -23,8 +22,8 @@ pub mod split;
 pub mod store;
 pub mod xref;
 
-// `assemble.py`: the page as a reader opens it - front, the sections in order with their entries, tail - concatenated byte for byte,
-// nothing reformatted (feature 258), so the record's bytes stay what a session wrote.
+// The page as a reader opens it: front, the sections in order with their entries, tail. They are joined byte for byte and nothing is
+// reformatted, so the record's bytes stay what a session wrote.
 #[must_use]
 pub fn assemble(page: &split::Page) -> String {
     let mut out = page.front.clone();

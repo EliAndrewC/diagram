@@ -1,9 +1,9 @@
-// A review check re-run on another model against a RECORDED run with known findings (feature 383 amendment 3, plan D24; feature 449 T77, from
-// `model_trial.py`). Feature 251's seeded-run method, kept as a tool so the next trial is a command, not an archaeology.
+// Re-runs a review check on another model against a RECORDED run whose findings are known, so that the two replies can be compared.
 //
-// `prepare` builds a clone at the last commit of this clone's history before the recorded run, copies the CURRENT agent files in with the tested
-// model written into the tested agent's copy, and rewrites the prompt's clone paths. A prompt naming a path outside the repository that no longer
-// exists is reported MISSING: such a case is not a fair re-run. A run is `claude -p --agent <name>` in that clone with every hook off.
+// `prepare` builds a clone at the commit the recorded run read, copies the CURRENT agent files in with the tested model written into the
+// tested agent's copy, and rewrites the prompt's paths to the case's own. A prompt naming a path outside the repository that no longer
+// exists is reported MISSING, and one written to since is reported too: neither case is a fair re-run. A run is `claude -p` in that
+// clone with every hook off.
 
 mod case;
 mod runs;
@@ -49,8 +49,8 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .map(|s| (*s, compiled(&format!(r"\b{}\b", fancy_regex::escape(s)))))
         .collect()
 });
-// A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's common one in the
-// develop branch layout (463 T067), or a session clone's in a run recorded before 463 step 13 (the clones directory's name the resolver's).
+// A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's, which every worktree shares, or that
+// of a session clone (`/diagram/.clones/<name>`), which older recorded runs name.
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
         r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
@@ -142,9 +142,8 @@ pub fn signature(reply: &str) -> String {
         .join(" ")
 }
 
-// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a git directory (the review snapshots under
-// `<clone>/.git/review-snapshot/`, or the main checkout's `.git/review-snapshot/` in the develop branch layout, which hold the renders
-// a glyph or building review judges).
+// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a git directory, whose `review-snapshot/` holds the
+// renders a glyph or building review judges.
 pub fn outside_paths(prompt: &str) -> Vec<String> {
     let mut found: Vec<String> = OUTSIDE
         .find_iter(prompt)
@@ -285,8 +284,9 @@ impl Trial {
     }
 }
 
-// One run's totals: usage folded per message id as the per-field maximum (R2 of feature 383), then summed; `started` is the run's first timestamp, of any
-// record. The one fold: `record agent-census` calls this (`ask:449-T77-replays`).
+// One run's totals: usage folded per message id as the per-field maximum, since a transcript writes one message as several records, then
+// summed; `started` is the run's first timestamp, of any record. `record agent-census` and other tools that report a run's totals call
+// this too, so that they count alike.
 pub fn fold_usage(records: &[Value]) -> Value {
     let mut per: BTreeMap<String, [i64; 4]> = BTreeMap::new();
     let mut models: Vec<(String, i64)> = Vec::new();
@@ -334,7 +334,7 @@ pub fn fold_usage(records: &[Value]) -> Value {
     json!({"fresh": sum(0), "cached": sum(1), "output": sum(2), "thinking": sum(3), "turns": per.len(), "model": top.map_or("none", |m| m.0.as_str()), "started": started})
 }
 
-// `model_trial`'s words after its subcommand: the flags with a value, the bare flags and the positional words.
+// A verb's words: the plain ones, the flags that take a value and the bare flags.
 pub struct Words<'a> {
     pub plain: Vec<&'a str>,
     pub valued: BTreeMap<&'a str, &'a str>,
@@ -430,7 +430,7 @@ pub fn cli(args: &[String], trial: &Trial) -> crate::Reply {
     }
 }
 
-// `model-trial` as the live command finds things.
+// The trial the live command runs: the user's own transcripts and the `claude` on the path.
 #[must_use]
 pub fn live(home: &Path, clone: &Path) -> Trial {
     Trial {

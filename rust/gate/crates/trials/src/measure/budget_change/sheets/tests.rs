@@ -1,4 +1,4 @@
-// A building-map stage's first budget, per pool sheet, and its counts compared per sheet (feature 449 T201).
+// A building-map stage's budget per pool sheet: its first, raise, change and accept, and its counts compared per sheet.
 
 use l7r_gate_core::checks::scratch;
 
@@ -59,7 +59,7 @@ fn a_pool_sheet_stage_is_budgeted_per_sheet_from_its_totals() {
     assert_eq!(t["sheet_stages"]["placer"]["verdict"], V);
     // the roll's stages untouched
     assert!(t["stages"].get("placer").is_none());
-    // a second pin is a change, not built for a pool-sheet stage
+    // a second pin is a change, never a first budget again
     assert!(set(&d, &[])
         .stderr
         .contains("`placer` is budgeted per sheet already"));
@@ -177,7 +177,7 @@ const RAISED: &str = "# d
 const D2: &str = "specs/y/derivations/placer-r.md";
 const V2: &str = "specs/y/derivations/placer-r.verdict-1.txt";
 
-// The red case of 449 T243: a pool-sheet raise on a SOUND re-derivation, refused at HEAD as not built.
+// A raise on a SOUND re-derivation, with what it owes at each cap.
 #[test]
 fn a_pool_sheet_stage_is_raised_on_a_sound_re_derivation() {
     let d = pool_tree("bc-sheets-raise");
@@ -452,7 +452,7 @@ fn accepts_only_what_it_can_take(d: &std::path::Path) {
     assert!(bad.stderr.contains("`alpha-sheet` is no count"), "{bad:?}");
     let ruling = b"{\"trigger\": \"ask:placer-x\", \"ruling\": \"accept\", \"what\": \"placer\"}\n";
     put(d, "specs/y/arbiter.jsonl", ruling);
-    // the arbiter accepts no sheet over its budget, even within twice it: LEEWAY is the MODE AUDIT's alone (444 FR-006)
+    // the arbiter accepts no sheet over its budget, even within twice it: LEEWAY is the MODE AUDIT's alone
     let over = "alpha-sheet=1 beta-sheet=961 gamma-sheet=1";
     let ruled_over = run(
         d,
