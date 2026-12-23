@@ -1,16 +1,16 @@
-// GUARD_EDIT_OK: feature 498 T02 - a new operation: the one lookup of a feature or a task by its number (FR-006), no guard rule changes
-// THE ONE LOOKUP (498 T02; plan T01, 1a; spec FR-006): a feature or a task found by its number wherever it stands, so no reader
-// builds a path under the spec root. It reads both layouts at once, since a tree may hold one half moved:
+// THE ONE LOOKUP: a feature or a task found by its number wherever it stands, so no reader builds a path under the spec root. It
+// reads both layouts at once, since a tree may hold one half moved:
 //
-// - today's: every feature a directory of the spec root, its tasks lines of `tasks.md`, of its rolled-over parts and of the archive;
-// - the new: `open/` and `closed/`, each with `features/` and `standalone-tasks/`, a task one file - `S123.md`, or `F498.T06.md` in
-//   its feature's `tasks/` or `tasks/closed/` (plan D1).
+// - the flat layout: every feature a directory of the spec root, its tasks lines of `tasks.md`, of its rolled-over parts and of the
+//   archive;
+// - the new layout: `open/` and `closed/`, each with `features/` and `standalone-tasks/`, a task one file - `S123.md`, or
+//   `F498.T06.md` in its feature's `tasks/` or `tasks/closed/`.
 //
 // It answers from a working tree or from a revision ([`At`]). What is found twice or nowhere is an error that says so ([`Missed`]),
 // never a first match taken: two features share the number 196, and a half-moved feature stands in two places.
 //
-// The calls: [`feature`], [`features`], [`file`], [`task`], [`read`] (a path's own words, no disk read), [`pathspecs`], [`home`]. The
-// shell asks `l7r-gate find`. [`word`] lists the forms a reference takes.
+// The calls: [`feature`], [`features`], [`file`], [`task`], [`read`] (a path's own words, no disk read), [`pathspecs`], [`home`].
+// The shell asks `l7r-gate find`. [`word`] lists the forms a reference takes.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -59,7 +59,7 @@ impl Folder {
     }
 }
 
-// A feature's directory: its name (`498-standalone-tasks`), its path from the repository's root, and its folder, none in today's
+// A feature's directory: its name (`498-standalone-tasks`), its path from the repository's root, and its folder, none in the flat
 // layout, where the state rule alone says whether it is closed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Feature {
@@ -180,9 +180,9 @@ pub enum Which {
     All,
 }
 
-// The features, in number order. Open or closed is the folder's word where a feature has one; in today's layout it is the state rule's
-// (`features::state`), which a revision answers by the Status line and the ticks alone: a feature whose one open box is the GM's
-// is read there as open, since its close check reads a working tree.
+// The features, in number order. Open or closed is the folder's word where a feature has one; in the flat layout it is the state
+// rule's (`features::state`), which a revision answers by the Status line and the ticks alone: a feature whose one open box is the
+// GM's is read there as open, since its close check reads a working tree.
 //
 // # Errors
 // The revision, or a file the state rule reads, that cannot be read.
@@ -256,8 +256,8 @@ pub fn pathspecs(name: &str) -> [String; 3] {
 // path in a text, its own words before and after it.
 pub const PATTERN: &str = r"specs/(?:(?:open|closed)/features/)?";
 
-// The path of `file` inside the feature named `name` as today's layout has it: for a list made with no tree to ask, whose readers take
-// a path by the name in it ([`read`]) wherever the feature stands.
+// The path of `file` inside the feature named `name` as the flat layout has it: for a list made with no tree to ask, whose readers
+// take a path by the name in it ([`read`]) wherever the feature stands.
 #[must_use]
 pub fn old_path(name: &str, file: &str) -> String {
     format!("{SPECS}/{name}/{file}")
@@ -271,8 +271,8 @@ pub enum Kind<'a> {
     Task(&'a Feature),
 }
 
-// The directory, from the root, a new feature or task is written in. A feature goes where the tree keeps its features: the new layout
-// as soon as one stands there. A standalone task has one place from the first, since they are filed before the move.
+// The directory, from the root, a new feature or task is written in. A feature goes where the tree keeps its features: the new
+// layout as soon as one stands there. A standalone task has one place in either layout, since the flat one has none for it.
 //
 // # Errors
 // The revision that cannot be read.
@@ -288,8 +288,8 @@ pub fn home(at: At, kind: Kind) -> Result<String, String> {
     })
 }
 
-// The directory of the feature whose directory's name is `name`, in either layout under `root`; none where none stands: three looks, for
-// a caller that holds the name and asks often. Found in two places, today's layout answers.
+// The directory of the feature whose directory's name is `name`, in either layout under `root`; none where none stands: three looks
+// at most, for a caller that holds the name and asks often. Found in two places, the flat layout answers.
 #[must_use]
 pub fn dir_named(root: &Path, name: &str) -> Option<PathBuf> {
     if name.is_empty() {
