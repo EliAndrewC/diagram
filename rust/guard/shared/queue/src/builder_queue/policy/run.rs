@@ -10,6 +10,7 @@
 use std::path::Path;
 
 // the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
+use super::super::light::Lights;
 use super::super::staging_start::{task_line, STAGING};
 use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
 use l7r_lane::pool_hold::run::Run;
@@ -387,12 +388,23 @@ pub const RUNNER_REFUSED: &str = "run-refused";
 // Why the session's offer passes over a run-list pick the lane's runner takes ([`runners`]).
 pub const RUNNER_TAKES: &str = "the lane's runner takes it (run-dispatch=runner), briefing the run list's next task as a tree frees";
 
-// THE RUN LIST'S PICKS THE LANE'S RUNNER TAKES: where the run list `run` stands, the `run-dispatch` knob is `runner`
-// (`l7r_lane::tiers::run_dispatches`) and the lane's runner lives or is being restarted
-// (`l7r_lane::lane_wake::runner_or_restart`), each piece of `work` the runner's sweep would brief itself - a listed task or a
-// lane repair, whose command is a `make builder-brief`, as the lane crate's `dispatch::run::listed` takes it - is passed over
-// (named by [`runner_name`]), unless that runner logged a [`RUNNER_REFUSED`] move for it under this run list (it gave the task
-// back). The work kept, and each piece passed over by name.
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking's picks taken by the runner with no run list standing
+// How many of the runner's picks are said by name: with no run list the runner takes the whole ranking, hundreds of tasks.
+// PROCESS: NONE
+const TAKEN_SAID: usize = 5;
+
+// THE PICKS THE LANE'S RUNNER TAKES: where the run list `run` stands, or its stand-in where the runner works the ranking with
+// none (`l7r_lane::pool_hold::run::dispatching`), the `run-dispatch` knob is `runner` (`l7r_lane::tiers::run_dispatches`) and
+// the runner that starts the builders lives or is being restarted (`l7r_lane::lane_wake::dispatcher_lives`), each piece of `work`
+// that runner's sweep would brief itself - a task the run takes or a lane repair, whose command is a `make builder-brief`, as the
+// lane crate's `dispatch::run::listed` takes it - is passed over (named by [`runner_name`]). The work kept, and each piece passed
+// over by name.
+//
+// A listed task that runner logged a [`RUNNER_REFUSED`] move for under this list is given back to the session. Under the stand-in
+// nothing is: the session set no list and waits for none of its tasks, the runner tries each refused one again itself, and handing
+// them back would name to the session, one after another, whatever the ranking holds that cannot be briefed yet.
+//
+// A light task is no pick of the runner's under the stand-in ([`left_light`]), so it stays the session's.
 //
 // Asked for the session alone - its offers (`make builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's
 // free tree) and the departure test of its own `make builder-brief` - never by the runner's own walk
@@ -406,37 +418,62 @@ pub fn runners<'a>(
     work: Vec<&'a Ranked>,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
     let common = read.common();
-    let Some(run) = run
-        .map(|s| &s.run)
-        // a runner its supervisor restarts takes its picks within the grace
-        .filter(|_| {
-            l7r_lane::tiers::run_dispatches(common)
-                && l7r_lane::lane_wake::runner_or_restart(common)
-        })
-    else {
+    // a runner its supervisor restarts takes its picks within the grace
+    let serves =
+        l7r_lane::tiers::run_dispatches(common) && l7r_lane::lane_wake::dispatcher_lives(common);
+    let list = run.map(|s| s.run.clone());
+    let run = list.or_else(|| l7r_lane::pool_hold::run::dispatching(common));
+    let Some(run) = run.filter(|_| serves) else {
         return (work, Vec::new());
     };
+    let clone = l7r_base::layout::Layout::from_common(common).coordinator();
+    let lights = Lights::new(&clone, common);
     // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ`
     let lane = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
     let refused = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let given_back = |name: &str| {
-        refused.iter().any(|l| {
-            l["event"] == "move"
-                && l["move"] == RUNNER_REFUSED
-                && l["run"] == run.utc.as_str()
-                && l["task"] == name
-        })
+        !run.stands_in()
+            && refused.iter().any(|l| {
+                l["event"] == "move"
+                    && l["move"] == RUNNER_REFUSED
+                    && l["run"] == run.utc.as_str()
+                    && l["task"] == name
+            })
     };
     // the run's lane repairs are the runner's too, said and given back by their own name
     let (taken, kept): (Vec<&Ranked>, Vec<&Ranked>) = work.into_iter().partition(|w| {
         let name = runner_name(&w.work);
-        let ours = matches!(w.work.source, Source::Repair(_)) || run.place(&name).is_some();
-        ours && w.work.command.starts_with("make builder-brief ") && !given_back(&name)
+        let repair = matches!(w.work.source, Source::Repair(_));
+        let ours = repair || run.takes(&name);
+        ours && w.work.command.starts_with("make builder-brief ")
+            && !given_back(&name)
+            && (repair || !left_light(&run, &lights, &w.work.key, &w.work.tasks))
     });
     (
         kept,
         taken.into_iter().map(|w| runner_name(&w.work)).collect(),
     )
+}
+
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, a light task left by the runner with no run list standing
+// Whether the runner leaves `tasks` of feature `key` under `run`: a light builder's, under the stand-in alone. Light builders are
+// started apart from the runner, with their scripts' memory capped, which its launch does not do. A list that names one asks for it.
+#[must_use]
+pub fn left_light(run: &Run, lights: &Lights, key: &str, tasks: &[String]) -> bool {
+    run.stands_in() && lights.takes(key, tasks)
+}
+
+// The lines that say the picks `taken` by the runner ([`runners`]): the first few by name, the rest counted.
+#[must_use]
+pub fn taken_said(taken: &[String]) -> Vec<String> {
+    let named = taken.iter().take(TAKEN_SAID);
+    let mut out: Vec<String> = named
+        .map(|n| format!("passed over: {n} - {RUNNER_TAKES}"))
+        .collect();
+    if let Some(more) = taken.len().checked_sub(TAKEN_SAID).filter(|n| *n > 0) {
+        out.push(format!("passed over: {more} more - {RUNNER_TAKES}"));
+    }
+    out
 }
 
 // The name the lane's runner briefs the work `w` by, and gives it back by ([`RUNNER_REFUSED`]): a listed task's `477 T416`, a
@@ -455,10 +492,7 @@ pub fn runner_name(w: &Work) -> String {
 pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let (kept, taken) = runners(&read, r.run.as_ref(), r.work.iter().collect());
-    let said = taken
-        .iter()
-        .map(|n| format!("passed over: {n} - {RUNNER_TAKES}"));
-    (kept, said.collect())
+    (kept, taken_said(&taken))
 }
 
 // The priority set with no run standing over the clone `clone` (`make prioritize`,

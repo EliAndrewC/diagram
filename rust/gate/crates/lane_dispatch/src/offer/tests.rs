@@ -425,3 +425,59 @@ fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
     };
     assert!(!super::fix_room(&common, &[b1]));
 }
+
+// With no run list the runner leaves a documentation task to those who start its builder, and a task that only ticks others to the
+// session: either, at the head of the ranking, would stop every sweep, or start a builder whose scripts' memory no one caps. The light one
+// is not named in the escape, since the brief ranks a Rust task among Rust tasks alone; the tick is, since the brief ranks it first.
+#[test]
+fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    let t = TempDir::new("lane-offer-light");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    let by = By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T12:00:00Z",
+    };
+    set(&repo, HAND_IN_BASE, "staged", by).unwrap();
+    set(&repo, RUN_DISPATCH, "runner", by).unwrap();
+    let common = repo.join(".git");
+    let commit = |tasks: &str| {
+        put(&repo, "specs/451-x/tasks.md", tasks);
+        let mut queue = "T3 fix crates=- files=-\n".to_owned();
+        if tasks.contains("T4") {
+            queue.push_str("T4 fix crates=rust/guard files=-\n");
+        }
+        put(&repo, "specs/451-x/queue.txt", &queue);
+        git(&repo, &["add", "-A"]);
+        let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
+    };
+    let b1 = t.path().join("repo-b1");
+    std::fs::create_dir_all(&b1).unwrap();
+    let free = Tree {
+        tree: b1,
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[free]).unwrap();
+    let picked = || crate::dispatch::run::pick(&common, &[], false);
+    commit("- [ ] T3 [kind: docs/tooling] a page\n- [ ] T4 [kind: mechanism/tooling] code\n");
+    let (name, cmd) = picked().unwrap();
+    assert_eq!(name, "451 T4");
+    assert!(!cmd.contains("SCHED_OK"), "{cmd}");
+    commit("- [ ] T3 [kind: mechanism/tooling] tick T1 and T2 (make tick)\n- [ ] T4 [kind: mechanism/tooling] code\n");
+    let (name, cmd) = picked().unwrap();
+    assert_eq!((name.as_str(), cmd.contains("451 T3")), ("451 T4", true));
+    // a documentation task alone: nothing to start
+    commit("- [ ] T3 [kind: docs/tooling] a page\n");
+    assert_eq!(picked(), None);
+    // a run list that names it asks for it
+    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    assert_eq!(picked().unwrap().0, "451 T3");
+}

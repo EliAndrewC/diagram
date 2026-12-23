@@ -457,6 +457,35 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     assert!(took >= 2.4, "{took}");
 }
 
+// Catches the pool left with no one to start its builders once `staging` has been quiet for an hour.
+#[test]
+fn the_check_runner_does_not_idle_out_while_it_dispatches() {
+    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    let w = world("check-runner-dispatches", true);
+    let by = By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T12:00:00Z",
+    };
+    set(&w.root, HAND_IN_BASE, "staged", by).unwrap();
+    set(&w.root, RUN_DISPATCH, "runner", by).unwrap();
+    let env = |k: &str| match k {
+        "LANE_IDLE_S" => Some("0.3".to_owned()),
+        "LANE_POLL_S" => Some("0.1".to_owned()),
+        _ => None,
+    };
+    let began = std::time::Instant::now();
+    let said = std::thread::scope(|s| {
+        let runs = s.spawn(|| work_cli(&w.common, &env));
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        // the knob turned: no builder is its to start, so it idles out
+        set(&w.root, RUN_DISPATCH, "session", by).unwrap();
+        runs.join().unwrap()
+    });
+    assert!(began.elapsed().as_secs_f64() >= 1.5);
+    assert!(said.stdout.contains("stopped (idle)"), "{}", said.stdout);
+}
+
 // Whether `pid` still runs: it has an entry in `/proc` and is no zombie.
 fn runs(pid: u32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|s| {

@@ -85,7 +85,12 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   list the GM named. A list whose every task is done hands out nothing else until a new list, `CLEAR=1` or `make pool-resume`;
   the runner says it twice, on `develop` as a wake asking for the next list and on main as information that wakes no one, and a
   list set again before it lands keeps that landing's saying owed.
-- **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** With the knob `run-dispatch` at
+- **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** At the `staged` base the runner is
+  promotion's, since validation can be held or off for days (the GM, 2026-12-23); elsewhere it is validation's. With no run list
+  it works the ranking, no list having to be kept filled: it leaves a documentation task or tree, whose builder is started
+  apart with its scripts' memory capped, and hands no refused task to the session, but waits longer after each refusal past the third,
+  ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes), and an end
+  that owes something is left unread till there is room, since it is read once. With the knob `run-dispatch` at
   `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree frees, and the
   run's lane repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those
   picks over while the runner lives, but a pick the runner gave back after a refusal under this list, which is the session's to

@@ -88,6 +88,26 @@ named above.
 - A reader who wrote none of it checks the diff and reads the three new files whole. What that reader finds is fixed in the same task and
   confirmed by them. That check is FR-016's last verdict. T14 stays open for this work.
 
+## The correction, 2026-12-23
+
+By a builder that is not this reading's reader, against `3fedac7e44`. Each sentence written was checked against the recipe, file or test
+behind it. It waits for the check the ruling asks: a reader who wrote none of it reads the diff, and the three `l7r` files whole.
+
+| finding | what was done |
+|---|---|
+| 1 | `rust/phases/CLAUDE.md` and the root file say that `make done`'s seeds still go through the crate |
+| 2 | "a file's first lines say what its case shows" |
+| 3 | `l7r/diagram/CLAUDE.md`: the table of places in the Rust's names, the deleted engine said once, `FRESH=0 JOBS=3` and "Mode A" gone. 503 T44 had already rewritten "Placement" and "Performance" |
+| the three files no reading named | rewritten for the Rust, the GM's words kept, but for a clause on skipping browser tests that are deleted, which stands in `specs/206-skip-the-browser-tests-when-nothing-they-read-changed/request.md` |
+
+**The search of every `CLAUDE.md`** for `.py`, "Python", "Mode A" and "Mode B", and of all but the process decisions' own for names in backticks
+that nothing in the tree holds, found three more, corrected too: `docs/guidance/CLAUDE.md` and its `maps/CLAUDE.md` ("Mode A"; the first also
+named guidance that has moved), and `shiro_daika/CLAUDE.md` in the legacy pool, an index of nine Python files that are deleted. What is left names Python as
+history, or a script kept with a measurement.
+
+**Untrue in the three files, beyond the names:** a hamlet has no page now, and the old text said each has one; `make page-check` runs no test,
+only records a state; no test drives `page.js` in a browser; `see_through`, `marsh_edges`, `cohort_audit` and `cache_audit` are gone.
+
 ## What the readers caught, for RN-234
 
 | kind (the brief's numbers) | round 1 | round 2 |

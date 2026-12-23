@@ -54,12 +54,18 @@ pub fn newest(dir: &Path, now: f64) -> Option<Reading> {
         .find_map(|(_, sid)| soft_cap::reading(dir, sid, now))
 }
 
-// Writes the soft cap's pause at `now`, and says it, where a run list stands, no pause does, the newest reading is at its
-// account's cap, the runner's builders run on no key with budget left, and the pause was not said before for that run list,
-// account and cap. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). The lines written.
+// The seconds of the week a 7-day figure covers.
+// PROCESS: NONE
+const WEEK_S: f64 = 7.0 * 86_400.0;
+
+// Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause stands, the
+// newest reading is at its account's cap, the runner's builders run on no key with budget left, and the pause was not said before for
+// that run list, account and cap. The stand-in is never set anew, so under it the pause is said once a week of the account's: else the
+// second week to reach the cap would pause nothing. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). Returns
+// the lines written.
 #[must_use]
 pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
-    let Some(run) = pool_hold::run::read(common) else {
+    let Some(run) = pool_hold::run::dispatching(common) else {
         return Vec::new();
     };
     let Some(dir) = soft_cap::cap_dir(env) else {
@@ -68,12 +74,19 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     if pool_hold::paused_in(common, Some(&dir)).is_some() {
         return Vec::new();
     }
-    let Some(r) = newest(&dir, l7r_base::iso::parse(now).unwrap_or(0.0)) else {
+    let clock = l7r_base::iso::parse(now).unwrap_or(0.0);
+    let Some(r) = newest(&dir, clock) else {
         return Vec::new();
     };
     let cap = soft_cap::cap_in_force(&dir, &r.account);
+    let week = r.resets.unwrap_or(clock) - WEEK_S;
+    let lapsed = |l: &Value| {
+        let at = l["utc"].as_str().and_then(l7r_base::iso::parse);
+        run.stands_in() && at.is_some_and(|t| t < week)
+    };
     let told = log::read(common).iter().any(|l| {
-        l["event"] == moves::MOVE
+        !lapsed(l)
+            && l["event"] == moves::MOVE
             && l["move"] == PAUSED
             && l["run"] == run.utc.as_str()
             && l["account"] == r.account.as_str()

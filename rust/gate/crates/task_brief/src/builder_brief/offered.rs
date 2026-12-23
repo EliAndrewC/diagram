@@ -53,8 +53,7 @@ pub(crate) fn offered<'a>(
     }
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let (kept, taken) = policy::run::runners(&read, r.run.as_ref(), out);
-    let takes = policy::run::RUNNER_TAKES;
-    said.extend(taken.iter().map(|n| format!("passed over: {n} - {takes}")));
+    said.extend(policy::run::taken_said(&taken));
     (kept, said)
 }
 

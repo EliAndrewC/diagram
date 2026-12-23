@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:38:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587561/R0000042/full/2400,/0/default.jpg",
+ "first": "b3/b3efb8e11907/20261223T183818Z",
+ "gm_copies": [],
+ "keys": [
+  "machi-nyuyo-kakiage-6-ndl-2587561"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "b3/b3efb8e11907/20261223T183818Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "f724eb641f04224a22214846f88da6d4fbfeb9977bb1cd7d2ee53bd04dbef998",
+ "url": "https://dl.ndl.go.jp/api/iiif/2587561/R0000042/full/2400,/0/default.jpg"
+}

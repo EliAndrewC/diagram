@@ -2,7 +2,7 @@
 
 The real hand-in, filing, promotion, landing, ejection and tick, run on a scratch repository. A change to one of those steps extends its
 case, or adds one (`scripts/container/builder/common.md`). `tests.rs` makes the repository the cases share and names each case's
-module; a file's first lines say what happened that asked for it. A case that crosses two steps is under the one it tests.
+module; a file's first lines say what its case shows. A case that crosses two steps is under the one it tests.
 
 | the step | the cases, in `tests/` |
 |---|---|

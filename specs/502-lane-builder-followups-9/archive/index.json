@@ -207,6 +207,9 @@
       ],
       "T97": [
         "tasks-done/033-T82-T97.md"
+      ],
+      "T74": [
+        "tasks-done/034-T74-T74.md"
       ]
     }
   },
@@ -263,7 +266,8 @@
       "tasks-done/030-T47-T47.md",
       "tasks-done/031-T36-T36.md",
       "tasks-done/032-T38-T38.md",
-      "tasks-done/033-T82-T97.md"
+      "tasks-done/033-T82-T97.md",
+      "tasks-done/034-T74-T74.md"
     ]
   },
   "bound": 20000

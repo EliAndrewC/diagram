@@ -109,6 +109,14 @@ impl Lights {
         })
     }
 
+    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, work no builder does read where the runner walks the ranking
+    // Whether every one of `tasks` of feature `key` only ticks others, read at any light count: the session's `make tick`, no builder's.
+    #[must_use]
+    pub fn ticks(&self, key: &str, tasks: &[String]) -> bool {
+        let tick = |l: String| l7r_lane::builder_brief::tick_only(&l);
+        tasks.iter().all(|t| self.line_of(key, t).is_some_and(tick))
+    }
+
     fn tagged(&self, key: &str, task: &str) -> bool {
         self.line_of(key, task).is_some_and(|l| line(&l))
     }

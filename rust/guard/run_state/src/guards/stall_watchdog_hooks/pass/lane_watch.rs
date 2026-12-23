@@ -35,6 +35,10 @@ fn start(p: &Paths, common: &Path) -> bool {
         .arg(gate)
         .args(["lane", "watchdog"])
         .current_dir(&tree)
+        // develop's shared tools, no build: from 3:52 PM ET on 2026-12-23 each turn's start stood in line for a compile of the
+        // tree's own tools, and the GM's status line read "watchdog down"
+        .env("L7R_GATE_TOOLS", "1")
+        .env("L7R_GATE_STALE_OK", "1")
         .env(watchdog::UNATTENDED_VAR, "1")
         .stdin(Stdio::null())
         .stdout(Stdio::null())

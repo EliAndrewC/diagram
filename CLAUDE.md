@@ -87,7 +87,8 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 - Everything runs through `make` (each target's `##` line in the Makefile says what it takes): `make quick` while iterating,
   `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
-  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`.
+  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`,
+  but for the hamlet seeds `make done` rolls through `rust/phases/`.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
   to its bytes, and speed work may always change maps.
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.

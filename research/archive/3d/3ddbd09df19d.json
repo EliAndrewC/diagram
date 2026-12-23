@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:47:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588264/R0000023/full/2400,/0/default.jpg",
+ "first": "3d/3ddbd09df19d/20261223T174737Z",
+ "gm_copies": [],
+ "keys": [
+  "edo-holding-jails-1867-ndl-2588264"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "3d/3ddbd09df19d/20261223T174737Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "cde013b08c40fc71d0292f38e00191e8b0de99cd969c2d968307204c49eac860",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588264/R0000023/full/2400,/0/default.jpg"
+}
