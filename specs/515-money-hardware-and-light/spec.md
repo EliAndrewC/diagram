@@ -111,6 +111,7 @@ In its own parts, under the 20,000-byte md-size bar:
 - 2026-12-23, round 1: CHANGES REQUIRED, 4 items (the exception for a building's or fleet's nails struck, so every sum has its day wage;
   lantern hire not made to wait on 507, whose passes hold only a re-papering; 0387, 0391, 0394 and 0416 described as they are; FR-012 takes
   a source's own comparison of candles with oil first), applied.
+- 2026-12-23, round 2: FAITHFUL.
 
 ## Assumptions
 
