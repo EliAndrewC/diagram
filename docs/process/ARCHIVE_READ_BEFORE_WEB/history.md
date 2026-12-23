@@ -34,8 +34,8 @@
   measurement found to get a tooling fix (376 `spec.md`, FR-005 and FR-006).
 - **Taken**: no fix for web searches: `local_before_web` stays an instruction.
 - **Rejected**: a guard on web searches: the measurement found no gap for one to close.
-- **Reopens**: of the sessions and agents that searched the web for research in the span of the last 50 landed tasks, more than a tenth
-  had made no local search first (a GUESS).
+- **Reopens**: in the span of the last 50 landed tasks, the sessions and agents that searched the web for research with no local search
+  first, each taken as a task of its own, come to more than a tenth of those tasks (a GUESS; the share is an upper bound).
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: all 23 main sessions that had
   searched the web had looked locally before their first web call, and 618 of the 625 agents that went to the web started from a bundle.
   None of 227 searches (207 by agents, 20 by main sessions) matched a record question's heading.
@@ -46,8 +46,8 @@
   how to reach those agents: by each agent's instructions, or by a refusal on the fetch.
 - **Taken**: `held_page_read_first`, with `second_fetch_live` for an actor that needs the live page and `each_actor_first` to tell the actors
   apart. The GM asked in 376 `request.md` that existing findings be searched before new research. The reason is in `why.md`,
-  at `held_page_read_first`. A page counts as held only with readable text, since the refusal names that text; the guard's first version
-  (80d893b8fc) drew the limit so, though the old `decision.md` did not state it.
+  at `held_page_read_first`, as is the reason for its limit to pages with readable text; the guard's first version (80d893b8fc) drew
+  that limit, though the old `decision.md` did not state it.
 - **Reopens**: the trigger of `ident.json`.
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: 946 of agents' 1,213 web fetches
   were of held pages, and 572 of those were PDFs read through a summary. Since the guard, a run over the transcripts still kept, 2026-12-22:
