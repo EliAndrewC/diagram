@@ -3,8 +3,9 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
+- [x] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
       research: rendering
+      verify: DONE. built in a light tree, filed by hand; the 36 guard files left are T58
 - [ ] T35 [kind: local/tooling] the behind-main notice of clone-sync-hooks calls no Rust file an engine path: ENGINE_PATH in rust/guard/upkeep/src/guards/clone_sync_hooks.rs matches l7r/*.py, of which git holds none, and pool json and svg, so a tree behind a Rust engine change is told its gate result still stands; its tests in clone_sync_hooks/tests.rs use l7r/x.py (found by 505 T70)
       research: rendering
 - [ ] T36 [bugfix] [kind: local/tooling] a restart review misses, and a CONTINUE can overwrite, the moved-aside reports of a task the runner took over from a stopped hand builder: resume.rs again() moves a report to -ended-<n>.md with n = attempted(), which adds the hold's earlier briefs (stopped::BEFORE), while restart.rs attempt() looks for -ended-<i>.md by its place in attempts() and granted() numbers its brief by attempts().len(), both without them; with BEFORE 1 the first report goes to -ended-2.md, the bundle says it left no report, and the CONTINUE renames the next report over it (read from the code, not run; found by 505 T86)
