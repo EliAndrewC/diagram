@@ -31,7 +31,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    sterling|shilling|florin|gaijin coin|foreign coin|livery|perquisite|apprentice|severance`; its one hit on coin is the "medina", Medin al
    Salaat's gold coin, which is no European money).
 5. What the record already holds is answered by reference, named by file and not repeated (FR-009). The overlaps:
-   - #48: 0297 (English prices and the building and farm laborer's wage as series, 1209-1914), 0298 (how historians carry a basket into
+   - #48: 0297 (how far English prices and day wages moved, 1209-1914; no level of a wage), 0298 (how historians carry a basket into
      another time's money: welfare ratios, the Fisher index, MeasuringWorth), 0249 and 0286 (Bassino and Ma's basket at Kyoto and era by
      era), 0288 (China's baskets), 0299 to 0302 (the basket today; what was observed and what reconstructed), 0290 to 0294 (how steady prices
      were), 0287 and 0289 (the coins of Japan and China);
