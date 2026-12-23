@@ -1,25 +1,21 @@
 // PROCESS: `UNFINISHED_CARRY_LANDS_NOTHING`
 //
-// AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292). WHY: on 2026-11-26 the coordinating session ran `git cherry-pick` of a
-// builder worktree's commit (558d9af6ea) and `make land F=451 T=T270` in one shell command. The cherry-pick stopped on a tasks.md
-// conflict - `CHERRY_PICK_HEAD` present, the code staged and uncommitted, one path unmerged - and the landing went through: a dirty
-// clone then sent the landing to `scripts/land-alone.sh` (451 T88; retired by 461 T30), which landed the clone's HEAD apart from the
-// uncommitted work, so it committed T270's plan section and tasks.md lines, ticked T270 and pushed (0526d8b7df) WITHOUT the code
-// (repaired by 83f65718d7). It was the third landing over an unfinished carry-over, after 451 T235 and T262.
+// An unfinished carry-over lands nothing. A `git cherry-pick` stopped on a conflict in tasks.md leaves the code staged and
+// uncommitted, and a pick paused between two commits leaves the rest unpicked under a clean status: what is pushed then lacks the
+// task's code.
 //
-// So, before its first pass writes anything, the tree is asked three things, each
-// refusal printing the command that finishes it: (a) is a cherry-pick, merge, revert, rebase or mailbox apply in progress, a pick of several commits paused between two
-// of them (`sequencer/todo`) among them (its marker in the tree's
-// OWN git directory - a linked worktree's `.git` is a file, 451 T267, so the directory is `git rev-parse --absolute-git-dir`'s);
-// (b) is any path unmerged; (c) do staged changes stand uncommitted. `l7r-gate land --unfinished <tree>` asks the same of
-// `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh`, and `make carry` ([`super::carry`]) starts and ends with it.
+// So before its first pass writes anything, the tree is asked three things, each refusal printing the command that finishes it: (a) is
+// a cherry-pick, merge, revert, rebase or mailbox apply in progress, a pick of several commits paused between two of them
+// (`sequencer/todo`) included; its marker stands in the tree's own git directory, and a linked worktree's `.git` is a file, so the
+// directory is `git rev-parse --absolute-git-dir`'s; (b) is any path unmerged; (c) do staged changes stand uncommitted. `l7r-gate land
+// --unfinished <tree>` asks the same for `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh`, and `make carry`
+// (`rust/gate/crates/land_carry/src/carry.rs`) starts and ends with it.
 //
-// WHY FIRST AND APART from the first pass's other refusals (this builder, 2026-11-26): that pass COMMITS on its way (the ledger rows,
-// the make-targets page, the escape records), and a `git commit` while a cherry-pick or merge stands concludes it with whatever is
-// staged. Nothing else is asked of a tree in this state.
+// It comes first and apart from the first pass's other refusals because a landing may commit on its way, and a `git commit` while a
+// cherry-pick or merge stands concludes it with whatever is staged. Nothing else is asked of a tree in this state.
 //
-// Staged changes with nothing in progress are refused too: the landing and its ticks stage and commit in one step and put back what
-// fails ([`super::writers`], 451 T242), a builder is told never to stage, so a staged change is a commit somebody began.
+// Staged changes with nothing in progress are refused too: the project's own commands stage and commit in one step, and a builder is
+// told never to stage, so a staged change is a commit somebody began.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -53,16 +49,17 @@ const HEADS: [Op; 3] = [
         verb: "revert",
     },
 ];
-// A pick or revert of SEVERAL commits paused between two of them: no `*_HEAD` stands (the one it stopped on was committed by hand),
-// the status is clean, and the commits still to come are this file's lines - `pick <sha> ...` or `revert <sha> ...`. Unread, a
-// landing would tick a task without the rest of its code (the plan review's measurement, 2026-11-26).
+// A pick or revert of several commits paused between two of them: no `*_HEAD` stands (the one it stopped on was committed by hand), the
+// status is clean, and the commits still to come are this file's lines, `pick <sha> ...` or `revert <sha> ...`. Unread, a landing would
+// go through without the rest of the task's code.
 const SEQUENCER: &str = "sequencer/todo";
 // A rebase's two directories; the second is also a mailbox apply's (`git am`), which its `applying` file tells apart.
 const REBASE: [&str; 2] = ["rebase-merge", "rebase-apply"];
 
-// The operations standing in the git directory `dir`: each one's marker, its name, and the git arguments that finish it (a
-// continue) or - a rebase, an apply - take it back. A rebase is never continued: this project rewrites no history, and its
-// `--abort` is the one form of `git rebase` the history guard lets through (`repo_safety_hooks.rs`).
+// The operations standing in the git directory `dir`: each one's marker, its name, the git arguments that finish it (a continue) or, for
+// a rebase or an apply, take it back, and whether they continue it. A rebase is never continued: this project rewrites no history, and
+// `--abort` is the one form of `git rebase` the history guard lets through
+// (`rust/guard/tree_rules/src/guards/repo_safety_hooks.rs`).
 fn standing(dir: &Path) -> Vec<(String, String, String, bool)> {
     let mut out: Vec<(String, String, String, bool)> = HEADS
         .iter()
@@ -111,7 +108,7 @@ fn standing(dir: &Path) -> Vec<(String, String, String, bool)> {
 
 #[cfg(any(test, feature = "testkit"))]
 thread_local! {
-    // Every git command this thread asked while [`asked`] records them: a test's count of the tree-wide questions (462 T594).
+    // Every git command this thread asked while [`asked`] records them, for a test that counts the questions asked of a tree.
     static ASKED: std::cell::RefCell<Option<Vec<Vec<String>>>> = const { std::cell::RefCell::new(None) };
 }
 
@@ -139,8 +136,8 @@ pub fn program(sub: &str) -> &'static str {
     }
 }
 
-// What `run` returned, every start of git subcommand `sub` on this thread failing while it ran (468 r203: a start's failure
-// mid-step, which no real git gives on demand).
+// What `run` returned, every start of git subcommand `sub` on this thread failing while it ran: a start's failure mid-step, which no
+// real git gives on demand.
 #[cfg(any(test, feature = "testkit"))]
 pub fn unstartable<T>(sub: &str, run: impl FnOnce() -> T) -> T {
     UNSTARTABLE.with(|u| *u.borrow_mut() = Some(sub.to_owned()));
@@ -168,7 +165,7 @@ pub fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
             all.push(args.iter().map(|s| (*s).to_owned()).collect());
         }
     });
-    // a start that failed for a passing reason is made again (462 T638)
+    // a start that failed for a passing reason is made again
     let out = l7r_gate_core::spawn::output(
         Command::new(program(args.first().copied().unwrap_or_default()))
             .arg("-C")
@@ -223,10 +220,9 @@ pub fn refusals(root: &Path) -> Result<Vec<String>, String> {
     Ok(asked_of(root)?.0)
 }
 
-// The index's unmerged paths and its other staged ones, by ONE question of the index against HEAD (462 T594): `diff --cached`
-// reads no working tree, and names an unmerged path once, `U` - where `diff --diff-filter=U` and `diff --cached` were two, the
-// first a stat of every tracked file (85 to 221 ms each over a 21,668-file tree, measured 2026-11-29 by `GIT_TRACE2_EVENT`).
-// No rename pairing: a staged rename is its two paths, each staged.
+// The index's unmerged paths and its other staged ones, by one question of the index against HEAD. `diff --cached` reads no working tree
+// and names an unmerged path once, `U`; `diff --diff-filter=U` would stat every tracked file, about a tenth of a second and more on a
+// tree of this size. No rename pairing: a staged rename is its two paths, each staged.
 pub fn index_paths(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
     let (mut unmerged, mut staged) = (Vec::new(), Vec::new());
     for line in lines(&git(root, &["diff", "--cached", "--name-status", "--no-renames"])?.1) {
@@ -241,13 +237,13 @@ pub fn index_paths(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
     Ok((unmerged, staged))
 }
 
-// [`refusals`], and the unmerged paths it read: what the no-commit form's verified end asks of both at once (462 T594).
+// [`refusals`], and the unmerged paths it read, for a caller that needs both from one question.
 pub fn asked_of(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
     asked_sparing(root, &|_| false)
 }
 
-// [`refusals`], but a staged path `spared` names is no commit somebody began: what `make file-staged` commits with its MSG, the
-// tick's own archive writes (464 T95; [`super::file_staged`]). Spared paths still count in an in-progress operation's line.
+// [`refusals`], but a staged path `spared` names is no commit somebody began, for `make file-staged`, which commits the tick's own
+// archive writes with its message. Spared paths still count in an in-progress operation's line.
 pub fn refusals_sparing(root: &Path, spared: &dyn Fn(&str) -> bool) -> Result<Vec<String>, String> {
     Ok(asked_sparing(root, spared)?.0)
 }
@@ -269,8 +265,8 @@ fn asked_sparing(
             names = shown(&unmerged)
         )
     };
-    // each refusal is pushed onto `stops`: the audit register's check counts those calls in this file (`audit_register/detect.rs`'s
-    // `REFUSALS`), so a refusal added here owes its entry
+    // each refusal is pushed onto `stops`: the audit register's check counts those calls in this file (`REFUSALS` in
+    // `rust/gate/crates/checks/src/checks/audit_register/detect.rs`), so a refusal added here owes its entry
     let mut stops = Vec::new();
     for (marker, name, finish, continued) in standing(&dir) {
         let held = if staged.is_empty() {

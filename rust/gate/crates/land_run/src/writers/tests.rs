@@ -1,6 +1,6 @@
-// Another writer in the clone (451 T242), on the landing's scratch clone: a writer arriving during the gate is met before the push, and
-// a builder's linked worktree bears on nothing (the commit of the fixes' rows, a tick's until 486 T07, went with 486 T16). Each
-// asserts the clone's end state - its status, its index, its files and its commits - not the landing's words alone.
+// Another writer in the clone, on the landing's scratch clone: a writer arriving during the gate is met before the push, and a
+// builder's linked worktree bears on nothing. Each asserts the clone's end state - its status, its index, its files and its commits
+// - not the landing's words alone.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -33,8 +33,8 @@ fn writer_during_the_gate(fx: &Fx, sh: &str) {
 
 #[test]
 fn a_writer_arriving_during_the_gate_ticks_nothing() {
-    // T238's landing, 2026-11-25: the clone clean at the first pass, another writer's file there by the push - the claims wait, which
-    // waits for a clean tree, meets it first (a pin: it held before T242), and nothing is ticked or staged
+    // the clone clean at the first pass, another writer's file there by the push: the claims wait, which waits for a clean tree,
+    // meets it first, and nothing is ticked or staged
     let fx = fx("writers-mid");
     writer_during_the_gate(&fx, "printf 'x\\n' > foreign.rs\n");
     assert_eq!(land(&fx), Ok(2));
@@ -88,7 +88,7 @@ fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
     put(&handoffs, "T7-a4.md", &format!("work in {root}\n"));
     put(&handoffs, "notes.md", &format!("work in {root}\n"));
     put(&handoffs, "T2-a5.txt", &format!("work in {root}\n"));
-    // ...nor a finished handoff under a name a brief gives (451 T352): a build half's, a bundle's build half's, a done one's
+    // ...nor a finished handoff under a name a brief gives: a build half's, a bundle's build half's, a done one's
     put(&handoffs, "T2-build.md", &format!("work in {root}\n"));
     put(&handoffs, "T2-T7-build.md", &format!("work in {root}\n"));
     put(
@@ -132,7 +132,7 @@ fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
 
 #[test]
 fn a_builders_worktree_bears_on_nothing() {
-    // today's parallel trial: a builder's linked worktree of the clone, its own work uncommitted, and its handoff naming the worktree
+    // a builder's linked worktree of the clone, its own work uncommitted, and its handoff naming the worktree
     let fx = fx("writers-worktree");
     let wt = fx.dir.join("repo-t2");
     git(

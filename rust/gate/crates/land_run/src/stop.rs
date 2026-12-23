@@ -1,15 +1,13 @@
-// A STOPPED LANDING STOPS ITS RUNS (405 T79): a landing stopped by hand left its gate and the cohort beside it running as orphans
-// (batch 6). On TERM the landing ignores a second TERM, ends the process group of every gate and cohort it started ([`hold`]), then its
-// own group - `make done` and the other runs it waits on run there - and exits 143, as `land.py`'s `_stopped` did. `make land-stop`
-// ([`stop`]) sends that TERM to this tree's landing.
+// A stopped landing stops its runs; otherwise its gate and the cohort beside it would run on as orphans. On TERM the landing
+// ignores a second TERM, ends the process group of every gate and cohort it started ([`hold`]) and its own group, where `make done`
+// and the other runs it waits on run, and exits 143. `make land-stop` ([`stop`]) sends that TERM to this tree's landing.
 //
 // The catch is the guard's one INT and TERM handler (`l7r_base::tempdir::before_exit`), which runs [`stopped`] first and then
-// removes the process's scratch directories and exits as the signal would: a handler of the land's own was replaced the moment an
-// in-process call made its first `TempDir` (the differential's stopped landing, 2026-11-12: exit 143 with its gate left running). An INT
-// (a Ctrl-C) stops nothing more than the guard's handler does: `land.py`'s `KeyboardInterrupt` ran no `_stopped` either.
+// removes the process's scratch directories and exits as the signal would. A handler of the land's own would be replaced the moment
+// an in-process call made its first `TempDir`. An INT (a Ctrl-C) stops nothing more than the guard's handler does.
 //
-// Every TERM is sent through `l7r_base::signal` (468 T190): a group by its id - this process's own by `getpgrp(2)`, never kill(0)
-// - and never to pid 0, 1 or one past `i32`.
+// Every TERM is sent through `l7r_base::signal`: a group by its id - this process's own by `getpgrp(2)`, never kill(0) - and never
+// to pid 0, 1 or one past `i32`.
 //
 // The crate's one use of `unsafe`: `signal(2)` and `getpgrp(2)` from the C library std already links, there being no safe form of
 // them in std.
@@ -54,8 +52,8 @@ pub(super) fn catch_term() {
     l7r_base::tempdir::before_exit(stopped);
 }
 
-// `_stopped`, on TERM: TERM ignored from here, every held group stopped, then the landing's own group (the gate's `make` and every run
-// it waits on); the guard's handler then exits 143.
+// On TERM: TERM ignored from here, every held group stopped, and the landing's own group (the gate's `make` and every run it waits
+// on); the guard's handler then exits 143.
 fn stopped(signum: i32) {
     if signum != SIGTERM {
         return;
@@ -67,11 +65,10 @@ fn stopped(signum: i32) {
     stop_groups();
 }
 
-// Every held group, then this process's own, sent TERM; then each held group sent TERM until no member is left, then KILL (477
-// T266, `long_runs.rs`'s `end_group`, as `stop_cohort` ends its cohort since 477 T241): one TERM could land on a member between its
-// fork and its exec, the shell's trap still its handler, and be swallowed, the member outliving the stop. The landing's own group
-// has its one TERM alone: the landing is a member of it, so it is never empty, and a KILL there would end the handler before its
-// exit 143 and its scratch directories' removal.
+// Every held group, then this process's own, sent TERM; then each held group sent TERM until no member is left, then KILL
+// (`end_group` in `long_runs.rs`): a single TERM can land on a member between its fork and its exec, the shell's trap still its
+// handler, and be swallowed, the member outliving the stop. The landing's own group has its one TERM alone: the landing is a member
+// of it, so it is never empty, and a KILL there would end the handler before its exit 143 and its scratch directories' removal.
 fn stop_groups() {
     let held = RUNNING.lock().map(|r| r.clone()).unwrap_or_default();
     for pgid in &held {
@@ -85,10 +82,9 @@ fn stop_groups() {
     }
 }
 
-// This tree's running landings: the `l7r-gate land` processes ([`is_landing`]) whose working directory is `root`, never this one - nor the `sh -c`
-// recipe shell or `make` above it, whose command lines name the command too (405 T90: a SIGTERM aimed at the first process match hit
-// the recipe shell, so the landing's cleanup never ran and its gate ran on). `land.py` matched a python process running
-// `scripts/land.py`; the Rust land is the binary itself (`l7r-gate.sh` execs it), so it matches that (feature 449 T121).
+// This tree's running landings: the processes that run one ([`is_landing`]) whose working directory is `root`, never this one, nor
+// the `sh -c` recipe shell or the `make` above it, whose command lines name the command too: a TERM sent to the recipe shell would
+// never reach the landing, and its gate would run on.
 pub(super) fn landing_pids(root: &Path, proc: &Path) -> Vec<i32> {
     let me = std::process::id();
     let root = root.canonicalize().unwrap_or(root.to_path_buf());
@@ -115,8 +111,8 @@ pub(super) fn landing_pids(root: &Path, proc: &Path) -> Vec<i32> {
     out
 }
 
-// Whether the command line `args` runs a landing: `l7r-gate land ...`, or the lane program's step that runs one under the lane's hold
-// (499 T38: `l7r-gate-lane lane-step land-held <reply file>`, the land program's `make land` asking it, its own words on stdin).
+// Whether the command line `args` runs a landing: `l7r-gate land ...`, or the lane program's step that runs one under the lane's
+// hold (`l7r-gate-lane lane-step land-held <reply file>`, which the land program's `make land` asks for, its own words on stdin).
 fn is_landing(args: &[&[u8]]) -> bool {
     let name = |a: &[u8]| {
         String::from_utf8_lossy(a)
@@ -133,18 +129,19 @@ fn is_landing(args: &[&[u8]]) -> bool {
     }
 }
 
-// How long `make land-stop` waits for the landings it sent TERM to end before it lifts their hold: the handler stops its groups and
-// exits in milliseconds (`a_running_landing_is_sent_term`), so 10 s is a GUESS cap with room for a loaded machine.
+// How long `make land-stop` waits for the landings it sent TERM to end before it lifts their hold: the handler usually ends in
+// milliseconds, but takes about a second for each held group with a member that ignores TERM, so 10 s is a GUESS cap with room for
+// a loaded machine.
 const STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 
 // `make land-stop`: TERM to this tree's landing, whose handler stops its gate and cohort ([`stopped`]); then, once every landing it
-// stopped has ended, `hold`'s [`super::HandHold::lift_stopped`] - the hold a hand landing placed (461 T186: the handler exits 143 past `main_held`'s lift, so the hold
-// stood until the pool-idle Stop rule named it at `LANE_HOLD_STALE_S`). Lifting is the stop's, outside the handler: a release writes
-// the lane's log and may start its runner, no work for a signal handler.
+// stopped has ended, `hold`'s [`super::HandHold::lift_stopped`]: the handler exits before the landing would lift the hold it
+// placed, which would otherwise stand. The stop lifts it and not the handler, since a release writes the lane's log and may start
+// its runner, no work for a signal handler.
 // PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 //
 // # Errors
-// A landing that ended between the look and the signal, as `os.kill` raised `ProcessLookupError`.
+// A landing that ended between the look and the signal.
 pub fn stop(
     root: &Path,
     proc: &Path,

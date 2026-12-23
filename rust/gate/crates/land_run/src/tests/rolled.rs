@@ -1,9 +1,9 @@
-// The landing's open-tasks reader over a tasks.md rolled over into parts (477 T330).
+// The landing's open-tasks reader over a tasks.md rolled over into parts.
 
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 
-// 477 T330: the landing's open-tasks reader reads a tasks.md rolled over into `tasks/` parts whole, a plain one as it stands.
+// The landing's open-tasks reader reads a tasks.md rolled over into `tasks/` parts whole, a plain one as it stands.
 #[test]
 fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};

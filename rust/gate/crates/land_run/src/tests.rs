@@ -1,4 +1,4 @@
-// The landing on [`crate::testkit`]'s scratch repositories (feature 449 T121).
+// The landing on [`crate::testkit`]'s scratch repositories.
 
 use std::path::Path;
 use std::rc::Rc;
@@ -23,7 +23,7 @@ mod tickless;
 mod unfinished;
 mod untick;
 
-// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
+// The real clock the landing runs on, every fixture standing [`Stepped`] in its place.
 #[test]
 fn the_real_clock_reads_the_time_and_sleeps() {
     use super::Clock as _;
@@ -32,8 +32,8 @@ fn the_real_clock_reads_the_time_and_sleeps() {
     assert!(super::RealClock.now() > before);
 }
 
-// The stand-in ledger's write dirties [`Answers::ledger_writes`]'s path, as a real write would: the first-pass tests that set it
-// and find no `review-ledger` change (486 T09) could see one were a write asked.
+// The stand-in ledger's write dirties [`Answers::ledger_writes`]'s path, as a real write would: so the first-pass tests that set it
+// and find no `review-ledger` change would see one were a write asked.
 #[test]
 fn the_stand_in_ledger_write_dirties_its_path() {
     let dir = TempDir::new("land-fake-ledger-write");
@@ -55,11 +55,10 @@ fn land(fx: &Fx) -> Result<i32, String> {
         .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE)
 }
 
-// The line a landing of `T1` says of its open box (486 T07).
+// The line a landing of `T1` says of its open box.
 pub(super) const OWED_T1: &str = "land: T1 not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)\n";
 
-// RED FIRST (486 T07, plan D3; FR-003): a landing ticks nothing - T1's box stays open, said as owed, and no tick commit is made;
-// the old landing ticked T1, archived it and committed `449-x: T1 ticked (make land)`.
+// A landing ticks nothing: T1's box stays open, said as owed, and no tick commit is made.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_clean_landing_pushes_once_and_ticks_nothing() {
@@ -78,14 +77,14 @@ fn a_clean_landing_pushes_once_and_ticks_nothing() {
     assert!(log.contains("stamp --check origin/main"));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("holding"));
-    // the claims rows re-keyed by the hand-in that moved their unit, never the landing (486 T10, plan D7)
+    // the claims rows are re-keyed by the hand-in that moved their unit, never the landing
     assert!(!asked.contains("claims rekey"));
 }
 
 #[test]
 fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     let fx = fx("land-refused");
-    // uncommitted work in the tree is refused with the rest: the dirty-clone route retired (461 T30)
+    // uncommitted work in the tree is refused with the rest
     put(&fx.root, "untracked.txt", "x");
     *fx.answers.holding.borrow_mut() =
         "T9 nine  <- the active task\n  its second line\n".to_owned();
@@ -102,13 +101,13 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     assert!(err.contains("uncommitted changes in the clone, not this landing's: ?? untracked.txt"));
     assert!(err.contains("held by T9 nine"));
     assert!(err.contains("review passes with no ledger row"));
-    // a row's own further lines four spaces deeper than the rows, so the lane reads it one refusal (461 T76)
+    // a row's own further lines four spaces deeper than the rows, so the lane reads it as one refusal
     let row = "\n  held by T9 nine  <- the active task\n      its second line - and T1 cannot land";
     assert!(err.contains(row));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("/docs/records/review-ledger --refuse --landing 449-x --tasks T1"));
-    // the landing writes no ledger row (486 T09, plan D7): its tasks' rows ride in their hand-ins, and with no `staging` nothing is
-    // filed there either (`rows_filed.rs`)
+    // the landing writes no ledger row: its tasks' rows ride in their hand-ins, and with no `staging` nothing is filed there either
+    // (`rows_filed.rs`)
     assert!(!asked.contains("ledger --write"), "{asked}");
     assert!(err.contains("review-gate.sh: a review is owed"));
     assert!(!fx.log().contains("stamp --check"));
@@ -117,7 +116,7 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_first_pass_alone_runs_no_gate_and_ticks_nothing() {
-    // the lane's gated attempt asks the first pass beside its own `make done` (464 T67): clean, it ends 0 having run nothing long
+    // the lane's gated attempt asks the first pass beside its own `make done`: clean, it ends 0 having run nothing long
     let mut fx = fx("land-first-pass");
     fx.land.first_pass_only = true;
     assert_eq!(land(&fx), Ok(0));
@@ -165,8 +164,8 @@ fn a_red_long_run_stops_before_the_push() {
     assert!(!fx.log().contains("sync-with-main.sh"));
 }
 
-// RED FIRST (461 T84): the gate is told the landing it runs for, so a second red names it and its ruling is filed there - the
-// ruling of red-gate@2026-11-28T03:47:58Z on 461's landing was filed under the clone's `.tooling/feature.json` (462).
+// The gate is told the landing it runs for, so a second red names that landing and its ruling is filed there, not under the feature
+// the clone's `.tooling/feature.json` names.
 #[test]
 fn the_gate_is_told_the_landing_it_runs_for() {
     let fx = fx("land-gate-told");
@@ -193,8 +192,8 @@ fn the_gate_is_told_the_landing_it_runs_for() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "449-x|T1");
 }
 
-// RED FIRST (462 T609): the landing's gate lints only the crates whose own files changed since main (`make static LINT_OWN=`,
-// 462 T581), its make told by the environment so the gate's command line stays as the fixtures answer it.
+// The landing's gate lints only the crates whose own files changed since main (`make static LINT_OWN=`), its make told by the
+// environment so the gate's command line stays as the fixtures answer it.
 #[test]
 fn the_landing_gate_lints_only_its_own_crates() {
     let fx = fx("land-gate-lint-own");
@@ -218,8 +217,8 @@ fn the_landing_gate_lints_only_its_own_crates() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "origin/main");
 }
 
-// RED FIRST (486 T07): a change the tick would have refused, made after the first pass asked everything - T2's closing tick, its
-// report gone - meets no tick: the landing ticks nothing, so it lands, both boxes open. The old landing refused T2's tick (exit 2).
+// A change a tick would refuse, made after the first pass asked everything - T2's closing tick, its report gone - meets no tick:
+// the landing ticks nothing, so it lands, both boxes open.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_change_after_the_first_pass_meets_no_tick() {
@@ -248,7 +247,7 @@ fn a_push_that_merged_says_so() {
         .contains("the pull merged other sessions' edits"));
 }
 
-// A failed push with no commit of the landing's own to revert (486 T07: a landing ticks nothing): nothing landed.
+// A failed push lands nothing, and the landing has no commit of its own to revert.
 #[test]
 fn a_push_that_failed_lands_nothing() {
     let fx = fx("land-push-failed");
@@ -277,8 +276,8 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     let out = fx.said().0;
     assert!(out.contains("land: the cohort's fresh block started after the push"));
     assert!(out.contains("work budget: no standing record yet"));
-    // the fresh block's `make cohort`, started in the background, has run before the test's directory goes: it logs into it, and the
-    // second landing that once followed here no longer holds the directory while it does (feature 449 T167)
+    // the fresh block's `make cohort`, started in the background, logs into the test's directory, so it must have run before that
+    // goes
     let ran = (0..10_000).any(|_| {
         std::thread::sleep(Duration::from_millis(1));
         fx.log()
@@ -287,11 +286,11 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     assert!(ran, "the fresh block never ran");
 }
 
-// The second landing of [`an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget`], a test of its own (feature 449 T167:
-// the two landings together ran over FR-008's tenth of a second).
+// The landing after [`an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget`]'s, a test of its own: the two landings
+// together run past the tenth of a second a test may take.
 #[test]
 fn a_work_budget_run_that_is_no_json_fails_the_landing_after_its_push() {
-    // a work-budget run that is no JSON fails the landing after its push, as the import raised
+    // a work-budget run that is no JSON fails the landing after its push
     let fx = fx_engine_with_budget("land-engine-budget", "{");
     assert!(land(&fx).is_err());
 }
@@ -415,7 +414,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
         ),
         Ok(2)
     );
-    // a landing from main whose tasks.md cannot be read: the first pass raises before any tool runs (in the lane's tree, 461 T29)
+    // a landing from main, in the lane's tree, whose tasks.md cannot be read: the first pass raises before any tool runs
     super::route::tests::adopt(&fx.root, &fx.root);
     std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
     assert!(super::main(
@@ -481,7 +480,7 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     assert_eq!(fx.land.dirty().unwrap(), "");
 }
 
-// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).
+// The process's landing reads the process's environment, its root as given; every other test reads its own.
 #[test]
 fn the_process_landing_keeps_its_root() {
     let land = Land::new(Path::new("/r"), Path::new("/r/scripts"));
@@ -501,13 +500,13 @@ fn census_holding(needle: &str) -> usize {
         .count()
 }
 
-// 451 T94: a landing's escapes are its root's environment, never the process's - a test's own map, so a session's exported
-// `PLAN_REVIEW_OK`, `ARBITER_OK` or `BOXES=1` reaches no test - and its tick checks' firings go to the census, never `~/.claude/guard-log`.
+// A landing's escapes are its root's environment, never the process's - a test's own map, so a session's exported `PLAN_REVIEW_OK`,
+// `ARBITER_OK` or `BOXES=1` reaches no test - and its tick checks' firings go to the census, never `~/.claude/guard-log`.
 #[test]
 fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");
     let d = fx.root.join("specs/449-x");
-    // T1's own section written since the review: the tick asks it and no block outside it (477 T311)
+    // T1's own section written since the review: the tick asks it and no block outside it
     put(
         &d,
         "plan.md",
@@ -519,7 +518,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
             .unwrap()
             .join("\n")
     };
-    // the first pass asks the tick's checks of a hand landing (486 T07: no landing ticks, so they are asked here alone)
+    // the first pass asks the tick's checks of a hand landing, the one place a landing asks them
     let refused = pass(&fx);
     has(&refused, "plan decisions have no current CLEAR review");
     // read before this test names the census itself: the fixture's own build set it, or the check wrote the live log
@@ -567,7 +566,7 @@ fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
     assert!(kept.is_empty(), "{kept:?}");
 }
 
-// 502 T26: what a landing runs finds its freed memory given back while it waits.
+// While a landing waits on a command it runs, its own freed memory has been given back to the system.
 #[test]
 fn a_landing_waits_with_freed_memory_given_back() {
     let fx = fx("land-freed");
