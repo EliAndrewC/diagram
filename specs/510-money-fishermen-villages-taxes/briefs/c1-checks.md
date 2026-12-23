@@ -1,0 +1,13 @@
+# Checks - feature 510, session C1 (queue A, diagram#42: questions 0437-0440)
+
+Round 1, 2026-12-23, on 0437-0440 and 21 registry write-ups (S1's ten, S1b's ten, and `guangdong-xinyu-22`; `suo-fudoki-ndl-2560847`, the other entry S1b edited, is one of S1's ten).
+
+- quote-check 0437: 32 notes, 23 SUPPORTS, 5 PARTIAL; every scan passage found on its image. Fixed: 200-300 taels is one of the croaker's three yearly RUNS, not one tide (the same word corrected on 0438 and 0439); Sagojima's and Ushima's takings a house say what they hold; Iwaishima's fish is a ninth of its silver, not of what it sold; the brewers' wages were for about half a year.
+- quote-check 0438: 28 notes, 20 SUPPORTS, 6 PARTIAL. Fixed: passages added for the brushwood and the 1,550 inhabitants; every FISHING house of two shores farmed, not every house; Shidai's 138 houses.
+- quote-check 0439: 17 notes, 9 SUPPORTS, 6 PARTIAL. Fixed: Shima's borrowing is on record in the 1680s and again in 1773, not as an unbroken run.
+- quote-check 0440: 24 notes, 17 SUPPORTS, 4 PARTIAL. Fixed: two lead claims the pages do not bear out (cloth second only to fish on every island; as many women divers as fishermen in every village) cut to Sagojima and Ijika; cloth's value a day is no longer called pay.
+- Characters settled on the images: the second thing the women of Sagojima gathered is 蠣, oysters (2560847 frame 37, as on 2560846 frame 36). The cost item read as bait (Sagojima, Ushima) and as line (Murotsu) is ONE character, an insect radical beside a thread, so neither: printed [?] in all three notes and left unnamed in the prose; no sum moves.
+- intro-check 0437-0440: 2 INTRO-OK, 2 INTRO-FIX, applied.
+- record-format: 0437 9, 0438 13, 0440 8 VOCABULARY, no session note, no history; applied but for duplicates. 0439 was first read before its own bundle was built (13 VOCABULARY, from the quote-check bundle, no pre-pass), then again on its bundle: 32 of 32 words ruled on, 1 new finding.
+- translation-check: 249 pairs, 236 FAITHFUL, 12 LOOSE, 1 CANNOT-TELL; the loose ones applied. The CANNOT-TELL (艤居, "boatmen") stands: the article counts one to every three divers and names the men who served as such (p. 20).
+- source-applicability, in four bundles by kind of source (`KEYS=`) rather than one a key, because the machine's two record slots made each bundle a wait of 6 to 8 minutes; each key has its own verdict: 21 APPLICABLE-WITH-LIMITS, 14 HONEST, 7 MISSING one, none NOT-APPLICABLE. Applied: `tsukamoto-2019-dekasegi` is of 2015, not 2019 (the key stays); the customs guide's notes are unsigned, so no page says "a customs officer" now; the abalone prices of 1726 are probably the lord's rate.
