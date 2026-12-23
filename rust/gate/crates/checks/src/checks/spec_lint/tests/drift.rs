@@ -1,5 +1,5 @@
-// 495 T82: the five places process-drift found the lint short of SPEC_LINTED_BEFORE_REVIEW's text, each case written by breaking
-// the rule the way the drift said it slipped through or refused good work.
+// Five ways the lint could fall short of SPEC_LINTED_BEFORE_REVIEW's text, each case written by breaking the rule in a way that would
+// slip through, or by good work that would be refused.
 
 use super::super::super::scratch;
 use super::super::{

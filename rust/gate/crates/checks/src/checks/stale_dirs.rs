@@ -1,5 +1,6 @@
-// No directory of an importable tree left holding only `__pycache__` (features 184, 449 T065, from `check-stale-dirs.py`): it would be an importable PEP 420 namespace package, so a long-lived clone behaves differently from a
-// fresh one, in the direction that hides the bug. One whose caches hold only `.pyc` files is removed; anything else is left for a person (the GM, 2026-10-19). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// No directory of an importable tree is left holding only `__pycache__`. Python would import it as an empty namespace package, so a
+// long-lived clone would pass where a fresh one fails, which hides the bug. One whose caches hold only `.pyc` files is removed;
+// anything else is left for a person, since something in it may be wanted. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -10,7 +11,7 @@ use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-stale-dirs";
 const IMPORTABLE: [&str; 2] = ["l7r", "tests"];
-// `WORKTREES`: another tree's copy (463 T043, the layout resolver's name; the old layout's `.clones` dropped by 476 T28).
+// `WORKTREES` holds the copies of other trees.
 const SKIP: [&str; 5] = [".git", WORKTREES, "node_modules", ".venv", "venv"];
 const CACHE: &str = "__pycache__";
 
@@ -19,7 +20,7 @@ fn scan(dir: &Path, found: &mut Vec<PathBuf>) {
     let mut any_file = false;
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        // os.walk's split: a link to a directory counts as a directory and is not descended
+        // a link to a directory counts as a directory here and is not descended below
         let is_dir = entry.path().is_dir();
         if !is_dir {
             any_file = true;
@@ -102,7 +103,8 @@ fn check(root: &Path) -> Outcome {
     }
 }
 
-// Plant a stale directory and prove the scan fires on it, and that a package with source, a data directory and a tree outside the importable ones all pass.
+// Plant a stale directory and prove the scan fires on it alone: a package with source, a data directory and a tree outside the
+// importable ones all pass.
 fn selftest() -> Outcome {
     let root = super::scratch("stale-dirs");
     let mk = |rel: &str| {

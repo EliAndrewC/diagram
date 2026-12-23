@@ -1,16 +1,15 @@
-// Check 11 (500 T17): a task file's `research:` line carrying text past its value - the mark one sentence appended to EVERY line of
-// a tasks.md leaves, its value a word alone or followed by a parenthesized note. WHY: twice a hand `sed -i "${n}s/$/ .../"` whose
-// `n` came back empty did so - 8dff008b2a (477, 2026-12-16; its archive carried it into T625's and T626's lines) and 2bac65082b
-// (500, 2026-12-21; ticks carried it into T10's and T12's, and plan reviews of T11 read it as part of T11's line) - and nothing
-// said so. `shell-check-hooks`' sed-address rule refuses that command; this finds the damage, whatever wrote it.
-// PROCESS: GUESS - no process decision owns this check yet (495 T78).
+// Check 11: a task file's `research:` line carrying text past its value, which is a word alone or one followed by a parenthesized note.
+// It is the mark of one sentence appended to every line of a tasks.md, as a `sed` does whose line address came out empty. The sentence
+// then reads as part of each task, and an archive or a tick carries it on. `shell-check-hooks` refuses that `sed` command; this finds
+// the damage, whatever wrote it.
+// PROCESS: GUESS - no process decision owns this check yet.
 
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-// A research line, its value and what follows it: none, or a parenthesized note.
+// A research line, its value and what follows it.
 static RESEARCH: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"^\s+research:\s*\S+(.*)$").unwrap_or_else(|e| unreachable!("{e}"))
 });
