@@ -62,3 +62,7 @@ Someone who opens any Rust file of ours, one of these batches' files included, r
 - **SC-001** (FR-001): Each batch here meets 505's SC-002 to SC-005.
 - **SC-002** (FR-002): A command that compares the records of 505 and 509 with `git ls-files` finds no `.rs` file of 505's FR-001 unnamed.
 - **SC-003** (FR-003): No row of `specs/task-map.tsv` moves a task from 505 to 509.
+
+## Review history
+
+- 2026-12-23, round 1: CHANGES REQUIRED, 1 item (T34's wait on 505), applied; round 2: FAITHFUL.

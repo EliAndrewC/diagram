@@ -211,3 +211,4 @@ What a batch notices goes into its record (D7), never into this block.
 - 2026-12-22, round 4: CHANGES REQUIRED, 1 item (parts added to parked), applied.
 - 2026-12-22, round 5: FAITHFUL.
 - 2026-12-22, round 6: not held. The round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12 (`arbiter.jsonl`).
+- 2026-12-23, the packing amendment (T12), round 1: CHANGES REQUIRED, 1 item (the last batch's wait on this feature's batches), applied; round 2: FAITHFUL.
