@@ -189,3 +189,32 @@ WAITS ON:
 - as in the first section; none is named in a page.
 FOR A CORRECTION TASK:
 - none
+## Session S2, third continuation
+**Section changed**: SECTION=0435/was-overfishing-known-and-what-was-done-about-it (the other three, and 0446, untouched)
+**Verdicts, new or changed** (where an earlier section differs, this one stands)
+- Q3 closed days at sea, Japan (0435): ATTESTED ONLY FOR Otsuchi, 1827, octopus shut by the authorities above until its "opening". The paper gives no reason; that a levy is likelier than the stock is this project's reading, labeled.
+- Q3 sparing what grows, at sea (0435): ATTESTED ONLY FOR a seaweed at four harbors around Otsuchi, 1846 (wakame cutting stopped from early in the 5th month while menoko grows up), and a day set each year, 1854. Of fish, 1881 is still the earliest.
+- What an offender gave (0435): ATTESTED ONLY FOR Otsuchi, 1827: 2 bu of gold and 40 duty octopuses (one man); 10 octopuses (two men). No Otsuchi wage found, OPEN: both of Edo's stand beside the 2 bu (about 33 and 11 days, arithmetic, assumed rates).
+- Q3 China, rivers (0435): a ban on poison ATTESTED ONLY FOR Shanghai, 1899, for cruelty and for drinking water, not for the stock; banned before, no date given. Whether it was kept is not said.
+- Q3 the idea in the classics (0435): Mencius 1A, a saying and no practice.
+- Buddhist bans: still no verdict, nothing read on a page. Fine nets in Japan, and a measured decline in both countries: SILENT, PROVISIONAL, KEY=510b-3.
+**Grid, cells newly filled**: Q3 Japan 1827, 1846, 1854 (sea); China 1899 (rivers), and a saying older than Qin. Still empty: Q3 Japan at sea before 1700; the cells of Q1, Q2 and Q4 as in the section above.
+**Canon beside**: unchanged; no contradiction.
+**Searches**: KEY=510b-1, 510b-2, 510b-3 and 510b-4 all OWED still. launch.md on staging said HOLD: ON at my start and when I wrote this.
+**New registry keys, three**: suisan-chosa-shiryo-3-ndl-1234176, shenbao-1899-12-28, mencius-1a-zhws.
+**Archive hashes**: NDL 1234176 koma 16 4faa56391382 (left page, p. 11), koma 17 a1410f8499b2 (pp. 12-13), koma 18 e834885baffd (p. 14 right, p. 15 left), each read on its page image. Texts: Shanghai 1899 c4a41d77d184, Mencius b33deecc946b.
+**Where the page departs from the passes**
+- The pass has one confession of 1827; the page prints two, of the 8th and the 9th month. The verb is 相調, "got", by fishing or buying, so the page does not call the men poachers.
+- The pass doubts whose closure it was: the paper names the authorities above (御上樣ヨリ御留), and gives no reason.
+- The rule of 1846 is on wakame, for the sake of menoko; the day set each year is of 1854. The pass had both in 1846, with pole sickles, which were not found on koma 16 to 18.
+IMPLEMENTATION-CHECK LINES: as in the sections above; no new question.
+**source-reader, all seven of this session's source notes read** (bundles `/tmp/l7r-check/510b-c3-<key>-source-reader`): 7 READ, none contradicted; its edits applied. It ran on NEW claims, so `make record-owed` may still name the notes. Replies: `/diagram/.git/check-replies/toolu_01Xsd54st1NeG4CC5cW2RfrZ.md`, `toolu_01T1fqJL6T85D6gofrb4QmNe.md`. By my hand after it, from its leads and read by me on the image: the date of 1846 (koma 17), the penalty of 1854 (koma 18), and the century taken off Mencius.
+**For the check session**: `make check-bundle Q=` is REFUSED in this tree until it takes develop (`research/assets/glossary-variants.txt` is behind); `KEY=` bundles work. EXTRA= was dropped again: the claims went into `added/` by hand.
+**Checks still owed**: as in the section above for all four questions, and on 0435's new notes quote-check, translation-check and record-format; source-applicability on the three new entries.
+**Leads not followed**: Uji's ban of 1281 (NDL 1208017, koma not found) and the release waters of 1891 and 1894, extracts only; 呂氏春秋 14 (one classic at most was asked).
+FOR THE MERGE:
+- NDL 946016 (`awa-gun-suisan-1914`), NDL 1038203 (`gyoson-ijiho-ndl-1038203`) and `suo-fudoki-ndl-2560847` are still not in this tree: as in the first section. Written in once they land; 0434 and 0436 split if they take an addition.
+WAITS ON:
+- as in the first section; none is named in a page.
+FOR A CORRECTION TASK:
+- none
