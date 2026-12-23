@@ -1,8 +1,9 @@
 ## 2026-10-01: a measured row carries its cells (294)
 
 - **Weighed**: whether the ledger's total can be read by a script or stays an impression: 7 of 133 settlement-review rows had a wall
-  time and none a token count (294 spec, User Story 7).
-- **Taken**: `row_complete`, a commit of a row without cost, class or check refused.
+  time and none a token count (294 spec, User Story 7), and the author-missed column was empty from 2026-09-27 (294 spec, R0).
+- **Taken**: `row_complete`, a commit of a row without cost, class or check refused (294 spec, User Story 7), and one whose
+  author-missed cell is not filled with it (294 T31).
 - **Reopens**: `LEDGER_LINT_OK` used more than 2 times over the span of the last 100 landed tasks (2%, a GUESS; a bound from above,
   each use taken as a task of its own).
 

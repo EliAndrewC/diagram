@@ -22,9 +22,13 @@ written by hand as well, it stood in the ledger twice. A write naming a feature'
 that feature. A write by hand leaves another open task's pass, whose own hand-in writes it. How a write's rows are committed
 alone is `docs/process/WHO_MAY_WRITE_WHERE/`'s.
 
-`row_complete` holds at the commit because a row without its cost, class or check cannot be totaled. It reads the measured table alone, not the older rows
-above it, which were written without those cells. Refused, fill the cell the message names: `make review-cost AGENT=<the agent id>`
-prints wall and tokens, and the class is geometric, judgment, paperwork or nothing.
+`row_complete` holds at the commit because a row without its cost, class or check cannot be totaled. The author-missed cell is
+required because that column, left to the session, went empty for a week; it says whether the session would have shipped what the
+check found, and takes `yes`, `no` or `-`. It reads the measured table alone, not the older rows above it, which were written
+without those cells. Refused, fill the cell the message names: `make review-cost AGENT=<the agent id>`
+prints wall and tokens, and the class is geometric, judgment, paperwork or nothing. The escape is for a row whose cell can no
+longer be known, such as the class of a pass whose transcript is gone and whose reply was not kept. A cell that can still be filled
+is no case for it, and an author-missed cell never is, since it takes `-`.
 
 `commit_told` never refuses, since the commit in hand may have nothing to do with the check. It shows the count, the first row and
 the command for the rest, so the notice stays short however many are owed. It asks the gate binary there is and builds none, so that
@@ -32,7 +36,8 @@ a commit never waits on a build; a tree with none is told nothing.
 
 `push_refuses` stands at the push because that is where a missing row would leave the session that can still write it. Refused, write
 the rows with `row_from_reply`'s command, commit and push again. The escape is for passes whose rows another tree is to write. Its
-reason is two words and eight characters or more, and it is logged. `make land-tooling` asks before its other checks, on the
+reason is two words and eight characters or more, the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's
+escape; a shorter one leaves the push refused, and each use is logged. `make land-tooling` asks before its other checks, on the
 ledger as committed, and takes the same escape. Why a landing's first pass and a hand-in take none is unexplained.
 
 `own_tasks_only` is drawn at the task because a task's landing cannot write a row for work it has not seen: another open task's verdict
