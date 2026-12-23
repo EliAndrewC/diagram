@@ -1,7 +1,8 @@
-// A CONVERSION'S HAND-IN FILES ITS CLOSE-OUT, AND THE CLOSE-OUT'S TICKS THE CONVERSION (500 T62): a hand-in of a procedure task whose
-// close-out is unrecorded finds or files that close-out's own task (`task_add::close_out::filed`) and says `Leaves open: T50 -> T71`,
-// so the ranking passes the conversion over and offers the close-out to a light builder; the close-out's own hand-in names the
-// conversion built here, so one commit ticks both. Both are read from the task lines, so neither rests on a builder's words.
+// A conversion's hand-in files its close-out, and the close-out's hand-in ticks the conversion. A hand-in of a procedure task whose
+// close-out is unrecorded finds or files that close-out's own task (`task_add::close_out::filed`) and says so in its message
+// (`Leaves open: T50 -> T71`), so the ranking passes the conversion over and offers the close-out to a light builder. The
+// close-out's own hand-in names the conversion as built here, so one commit ticks both. Both are read from the task lines, so
+// neither rests on a builder's words.
 
 use l7r_base::names::own;
 use l7r_gate_task_brief::builder_done::Found;

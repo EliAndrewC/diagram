@@ -1,6 +1,6 @@
-// The hand-in that would not compile on `staging` (501 T42): 501 T07 onto 499 T97 on 2026-12-21, on a scratch clone's three crates -
-// `core`, `rounds` built on it and `watch` built on both - with a stand-in `rust-compiles.sh` that writes what it is asked and is
-// red while `watch` names the moved function at its old place.
+// A hand-in that would not compile on `staging`, on a scratch clone's three crates - `core`, `rounds` built on it and `watch` built
+// on both - with a stand-in `rust-compiles.sh` that writes down what it is asked and is red while `watch` names the moved function
+// at its old place.
 
 use std::path::{Path, PathBuf};
 
@@ -58,7 +58,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     (dir, root, t01, t02)
 }
 
-// 499 T97's change in `tree`: the function moved from `core` to `rounds`.
+// The change that moves the function from `core` to `rounds`, made in `tree`.
 fn move_it(tree: &Path) {
     put(tree, CORE, "pub fn kept() {}\n");
     put(
@@ -88,7 +88,7 @@ fn a_hand_in_naming_what_staging_moved_is_refused_and_goes_once_mended() {
     let (_dir, root, t01, t02) = world("crossed-forward");
     move_it(&t02);
     assert_eq!(second(&t02).code, 0);
-    // nothing had moved under T02: no compile
+    // nothing had moved under the second tree's hand-in: no compile
     assert_eq!(asked(&root), "");
     let moved = tip(&root);
     put(&t01, WATCH, OLD_USE);
@@ -133,7 +133,7 @@ fn a_lost_swap_s_carry_is_asked_over_the_new_tip() {
     let (_dir, root, t01, t02) = world("crossed-carry");
     move_it(&t02);
     let _seam = Seam::set(move || {
-        // each later pass finds T02 handed in already
+        // each later pass finds the second tree handed in already
         second(&t02);
     });
     put(&t01, WATCH, OLD_USE);
