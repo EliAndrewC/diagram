@@ -72,3 +72,57 @@ FOR THE MERGE: as in `qb-handoff.md`, unchanged: none of the three entries (NDL 
 WAITS ON: 0443, 0451 and 0441, as in `qb-handoff.md`. On 0471 the clay by the load is still the missing part.
 
 FOR A CORRECTION TASK: as in `qb-handoff.md` (0268), nothing new.
+
+## Session S2c
+
+Written 2026-12-23 in `/diagram/.worktrees/pages3`: items 1 and 2 of the brief; item 3 had not landed; the hold was ON.
+
+- SECTION=0470/roof-tiles-japan
+- SECTION=0472/timber-edo
+- SECTION=0472/timber-forest
+- SECTION=0472/timber-floating
+- SECTION=0484/timber-china
+- SPLIT: 0472 passed the size cap, so its China half is now the fourth question, `research/questions/0484-what-did-building-timber-cost-in-china.html`, moved whole with its notes; only its intro and opening paragraph are new, on standing notes. Whatever `c2-check.md` says of 0472's China part is 0484's. The reply on diagram#46 names both files.
+
+### Verdicts, changed or added (every SILENT stays PROVISIONAL: 512b-1, 512b-2 and 512b-3 are owed)
+
+- Q2 (0470) fired paving in Japan: a TILE, not a brick, on the floors of Sofukuji's main hall (Nagasaki, 1646) and Manpukuji's lecture hall (Uji, 1662). The paper dates the halls, not the floors. Brick's own verdict is unchanged.
+- Q4 (0472) near the forest: also ATTESTED ONLY FOR Funakoshi in Akita, 1692 (cedar, chestnut; the domain's sale prices), the Owari domain's sales, 1845 (many woods; place of delivery not found), and Shingu in Kumano, 1864-1866 (cedar, cypress; sold for official use).
+- Q4 (0472) carriage: also ATTESTED ONLY FOR freight by the piece at Funakoshi, 1692: 24 to 36 parts in 100 of the sale price for squared timber (boards in the same list run lower, from about 13), haul not named.
+- Q4 (0472) forest against city, Japan: SILENT still. Two pairs stand side by side and are NOT ratios: a 5-sun cedar piece, about 52 to the ryo at Shingu (1866, official orders) against 9 to 10 from an Edo dealer (1864); and Owari's cypress at 87.4 monme a shakujime against Edo's 24 to 37, both 1845. A reply must not call either a forest-to-city ratio.
+- Q4 (0472) before 1737: 1692 is filled. Before 1692: SILENT.
+
+### The grid, cells filled
+
+0472 Japan: 1692, 1845, 1864-1866. Empty still: Osaka by the piece, standing trees, before 1692.
+
+### New keys, four
+
+rinseishi-9-ndl-1242708, rinseishi-13-ndl-1242778, rinseishi-19-ndl-1242883, sukegawa-2014-obaku-halls.
+
+IMPLEMENTATION-CHECK LINES:
+- 0484: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber|fir log' l7r pool
+- the rest as in `qb-handoff.md`.
+
+### Checks and scans
+
+- Three source-readers read all ten new citing notes on the page images: all READ. 13 wording edits applied, the rest of their findings by hand. `akita-remark`, written after them, quotes what a reader itself found; this session read it again on image 59, and no second reader has.
+- A TOOL FAULT, and what it leaves unread: a bundle narrowed by `NOTES=` still carries a `unit:` line for every note its page owes, so `make record-checked BUNDLE=` answers notes no reader saw (`answer_from_bundle`, `rust/gate/crates/owed/src/record/owed/answers.rs`). It happened in S2, S2b and this session. The store therefore says source-reader is answered for notes that by S2's own account had none: the database, handbook and text-page notes of 0470 and 0471 (beijing, zhili, suzhou, nanjing, zhenjiang, changsha, kunming, lanzhou and their wages, jiangsu-distance, nanjing-no-freight, the notes of 1637, and in 0471 ganyu, huaian, changzhou). The check session reads them with `NOT_OWED_OK="answered by a bundle that did not hold them"`, and records with `Q= NOTES=`, not `BUNDLE=`. The store was not edited. The fault needs a task of its own.
+- Owed to the check session: quote-check on every new or changed note, translation-check on the new pairs, record-format on 0470, 0472 and 0484, intro-check on 0484 and 0472, source-applicability on the four entries, source-reader on 0484's moved notes (new units there) and on `akita-remark`, and `make page-check` for the terms.
+- Images: NDL 1242708 (3, 320, 321, 325-328, 367), 1242778 (3, 293, 294, 305), 1242883 (3, 56-59); the archive copy of each cited one by `make archive-find URL=https://dl.ndl.go.jp/pid/<id>/1/<image>`, whose folder is its hash. The library serves an image at `https://www.dl.ndl.go.jp/api/iiif/<id>/R<image, 7 digits>/full/2600,/0/default.jpg`. `make quote-verbatim` cannot check them. The paper: PDF pages 1 and 2, archived (98/98f0f79c0639).
+- Owari's images 297-304 were searched by their machine text alone, for a place of delivery.
+- Archive searches OWED, not run (the hold was ON): 512b-1, 512b-2, 512b-3.
+
+### Leads not followed
+
+- NDL 1242778 images 309-322, the price book of the Shiratori timber store, 1848: shingles and staves by size. NDL 1242883 images 57-58: boards, katsura planks, and each piece's rice allotment.
+- NDL 1242708 images 136-139 and 145-147: what villages paid for the right to cut, 1770-1773, a lead for standing trees; machine text only.
+- Canon beside the history: nothing new, no contradiction.
+
+FOR THE MERGE: as in `qb-handoff.md`, unchanged: none of NDL 2587637, 2548348 and 980476 stands in this tree.
+
+WAITS ON: 0441, 0443 and 0451, as in `qb-handoff.md`.
+
+FOR A CORRECTION TASK:
+- `research/questions/0445-what-did-woodcutters-and-charcoal-burners-earn.html` does not cite the Kiso wages of 1845, a woodcutter 2 shu a day and a day laborer 1 monme (NDL 1242778, image 305, p. 515).
+- 0268 as in `qb-handoff.md`.
