@@ -1,10 +1,10 @@
-// A RUN-LIST TASK PASSED OVER AS BUILT, SAID ONCE (497 T04): the runner's walk passes over a listed task whose line names its
-// standing evidence of being built - a repair a done commit on a branch answers, a guard message key recorded PASS - as `make
-// builder-brief` refuses it (477 T159, `crate::offer`'s `walked`). On 2026-12-19 it passed 495 T29 over so in silence, its line
-// naming repair r643 (on `staging`) as the incident behind it, and gave a tree to 497 T02 below it; T29 held trial 7 and was found
-// only by a hand brief. So each open listed task the brief would refuse as built is said once under its run list, in one `owed`
-// line that WAKES, naming the task, the evidence and the two ways on: withdraw it, or brief it by hand on `BUILT_OK` (the runner
-// never briefs past the evidence itself). Read beside the sweep's briefs ([`super::handouts`]).
+// A run-list task passed over as built, said once. The runner's walk passes over a listed task whose line names standing evidence
+// that it is built - a repair that a done commit on a branch answers, a guard message key recorded PASS - as `make builder-brief`
+// refuses it (`walked` in `crate::offer`). The evidence can be wrong: a line may name a repair only as the incident behind the
+// task, and such a task passed over in silence would wait until someone missed it. So each open listed task the brief would
+// refuse as built is said once under its run list, in one `owed` line that wakes, naming the task, the evidence and the two ways
+// on: withdraw it, or brief it by hand on `BUILT_OK`. The runner itself never briefs past the evidence. Read beside the sweep's
+// briefs ([`super::handouts`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
