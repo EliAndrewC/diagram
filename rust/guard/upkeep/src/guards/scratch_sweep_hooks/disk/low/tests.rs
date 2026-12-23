@@ -36,7 +36,7 @@ fn world() -> (TempDir, Config) {
     c.state = base.join("state");
     c.lock_wait = 60.0;
     c.proc = base.join("proc");
-    // the age shares' places (451 T246), never the machine's own
+    // the age shares' places, never the machine's own
     c.root = base.join("root");
     c.projects = base.join("projects");
     c.sessions = base.join("sessions");
@@ -121,7 +121,7 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     assert!(trigger(&c, "sid", now));
     std::fs::create_dir_all(c.proc.join("8")).unwrap();
     std::fs::write(c.proc.join("8/comm"), "cargo\n").unwrap();
-    // the age shares run while a build holds the cache's (451 T246): a loose entry idle four days goes
+    // the age shares run while a build holds the cache's: a loose entry idle four days goes
     put(&c.root, &c.root.join("old.log"), 96);
     let dry = evict(&c, now, true);
     let listed = dry.stdout.contains("would remove") && c.root.join("old.log").exists();
@@ -134,15 +134,14 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     assert!(evict(&c, now, false)
         .stdout
         .starts_with("evict: a build runs"));
-    // its stamp kept (451 T515: the prune ran beside the build, and each retry walks the whole cache): not again within the hour
+    // its stamp stands, though a build held part of it, since each retry walks the whole cache: not again within the hour
     assert!(!trigger(&c, "sid", now));
     // another sweep holds the lock
     std::fs::remove_dir_all(c.proc.join("8")).unwrap();
     let lock = File::create(c.state.join("lock")).unwrap();
-    // WAITED for (`flock -w`: the kernel wakes it as the lock frees), under a minute's ceiling a free lock pays none of (462 T575). The
-    // lock the eviction above let go can still be held by a child another test's thread forked meanwhile, until that child's exec
-    // - and beside a busy disk an exec waits on its program's pages. 500 tries with no wait between were a clock of about 0.6 s
-    // (641 ms timed 2026-11-28 at load 25), which that outlasted in 1 of T572's 4 coverage runs.
+    // waited for (`flock -w`: the kernel wakes it as the lock frees), under a minute's ceiling a free lock pays none of. The lock the
+    // eviction above let go can still be held by a child another test's thread forked meanwhile, until that child's exec, which beside
+    // a busy disk waits on its program's pages for longer than a count of quick tries lasts.
     assert!(l7r_base::tool::flock(&lock, "-w60"));
     c.lock_wait = 0.0;
     assert!(evict(&c, now, false).stdout.contains("holds the lock"));

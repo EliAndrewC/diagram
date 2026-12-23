@@ -1,0 +1,29 @@
+{
+  "label": "CONVENTION",
+  "summary": "A `kill` or `pkill` that can reach process 1 or every process is refused: it stops the whole container",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a session's kill stops the container again, or in the span of the last 50 landed tasks more than 1 (a GUESS) met a refusal of a kill that could not have reached process 1"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs refuses the command, naming the safe form"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rule container-killed, its command read for whether it could have reached process 1; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-builder-pool-hooks.sh",
+      "why": "the pool's trees and the lane's runner, other rules of the same guard; asserts no rule of this card but those its cases name"
+    }
+  ]
+}

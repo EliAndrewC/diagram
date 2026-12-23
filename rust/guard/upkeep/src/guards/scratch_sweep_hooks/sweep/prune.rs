@@ -1,25 +1,25 @@
-// THE PRUNE INSIDE A LIVE BUILD DIRECTORY (451 T515; the GM 2026-11-27: "we are reusing builder worktrees for efficiency, then maybe
-// that means that a lot of the cleanup that we are relying on never actually happens"): the eviction (`evict.rs`) takes only whole
-// idle profiles, never a pool tree's, and a reused tree is never idle. What a Cargo.lock proves dead is `dead.rs`'s (494 T97); this is
-// the age rule for the rest.
+// The prune inside a live build directory. The eviction (`evict.rs`) takes only whole idle profiles and never a kept pool tree's, and
+// a tree that is reused is never idle, so without this its old incremental directories would only gather. What a Cargo.lock proves
+// dead is `dead.rs`'s; this is the age rule for the rest.
 //
-// The rule, per PROFILE (a directory holding `.fingerprint/`: `debug`, `tool`, `cover-gate/target/debug`, ...): an
-// `incremental/<crate>-<id>/` directory goes when (a) nothing was written in it in the `L7R_CACHE_STALE_HOURS` before the profile's
-// own last build, and (b) it is not its crate's newest in the profile - an exemption only a crate its tree's manifests still name
-// has (494 T97): a package of the tree's Cargo.lock, or a target (a test, a binary) a unit of such a package was built for. A
-// profile a live process holds a path under (a cargo's `.cargo-lock`, a rustc's output: `cargo::in_use`'s first half, at the profile)
-// and a build directory whose run record names a live member (its second half) are skipped whole. A build running ELSEWHERE holds
-// nothing here, unlike the cache's other shares, and a pool tree's profiles are pruned like any other's. Measured "before the
-// profile's own last build", not "before now", so a profile no one has built for a while keeps its working set whole (the
-// eviction's to take).
+// The rule, for each profile (a directory holding `.fingerprint/`: `debug`, `tool`, `cover-gate/target/debug`, ...): an
+// `incremental/<crate>-<id>/` directory goes when
+// - nothing was written in it in the `L7R_CACHE_STALE_HOURS` before the profile's own last build. It is not "before now", so a profile
+//   no one has built for a while keeps its working set whole (the eviction's to take);
+// - and it is not its crate's newest in the profile. Only a crate its tree's manifests still name has this exemption: a package of the
+//   tree's Cargo.lock, or a target (a test, a binary) a unit of such a package was built for. Where no one tree answers for the
+//   profile, every crate has it.
 //
-// NO UNIT GOES BY AGE, AND NO RULE READS AN ACCESS TIME (494 T97). The cache's disk is mounted `noatime` and stays so (the GM
-// 2026-12-19: recording reads slows the builds), so "48 h unread" was only 48 h unwritten, and a `deps/` library every build reads is
-// written once: the rule could take one in use. What our builds used is known only where cargo's JSON messages are read, and the
-// launchers' builds of the tools and the guard, the lints and the coverage builds ask for none, so that record would call their units
-// unused. An incremental directory is different: rustc writes it at every compile of its crate, and one taken costs its crate one
-// compile from scratch, on its next edit, never a wrong build. A build that starts in the profile after the plan is met by
-// `still_stale` at removal: its compile writes the directory.
+// A profile a live process holds a path under (a cargo's `.cargo-lock`, a rustc's output) and a build directory whose run record names
+// a live member are skipped whole. A build running elsewhere holds nothing here, unlike the cache's other shares, and a pool tree's
+// profiles are pruned like any other's.
+//
+// No unit goes by age, and no rule reads an access time. The cache's disk is mounted `noatime`, since recording reads slows the
+// builds, and a `deps/` library every build reads is written once, so an age rule could take one in use. What our builds used is known
+// only where cargo's JSON messages are read, and several of them ask for none, so that record would call their units unused. An
+// incremental directory is different: rustc writes it at every compile of its crate, and one wrongly taken costs its crate one compile
+// from scratch, never a wrong build. A build that starts in the profile after the plan is met by `still_stale` at removal: its compile
+// writes the directory.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -37,9 +37,9 @@ pub(super) const DEPTH: usize = 4;
 
 // Every stale incremental directory, in every profile no live process holds, each with why.
 //
-// EACH PROFILE WALKED ON ITS OWN THREAD (477 T370), the plan the same and in the same order: the walk stats every file of the
-// cache - 797,864 entries in 19 build directories, 697,618 of them under `incremental/` (2026-12-12) - and was `make scratch-sweep
-// DRY=1`'s largest share, 3.2 to 6.4 s of a 5.2 to 11.6 s run at load 35 to 46, the kernel's stat time most of it.
+// Each profile is walked on its own thread, the plan the same and in the same order: the walk stats every file of each profile's
+// `.fingerprint/` and `incremental/`, hundreds of thousands in all, and one profile after another would be the largest share of the
+// sweep's time.
 pub(super) fn plan(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
     let mut profiles: Vec<(PathBuf, Arc<Option<Lock>>)> = Vec::new();
     for (target, name, meta) in children(&c.cargo) {

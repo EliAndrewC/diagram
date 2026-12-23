@@ -1,19 +1,16 @@
-// THE HANDOFF A BRIEF NAMES (feature 451 T352): past the cap the exit also takes a Write, Edit or Read of any `.md` file of the
-// handoffs directory that the builder's own brief names there. WHY: the exit took only a name ending `<agent_id>.md`, while
-// `make builder-brief`'s build-half block tells a builder to END at `<task>-build.md` (a bundle's `<a>-<b>-build.md`), its
-// closing-half block reads that file first, and the coordinating session's briefs name `done-pending-<task>.md` - so a builder past
-// the cap could not write the file its brief named, and its successor's brief named a file that did not exist.
+// The handoff a brief names: past the cap the exit also takes any `.md` file of the handoffs directory that the
+// builder's own brief names there. A build half is told to end at `<task>-build.md` and other briefs name
+// `done-pending-<task>.md`, files its successor's brief tells it to read; an exit that took only names ending
+// `<agent_id>.md` would refuse to let them be written.
 //
-// WHY THE BRIEF, NOT THE TASK ID in the name: the task the cap reads is its call's line's (`filed_at`), the first `T<n>` of a bundle's
-// description, while a bundle's build-half file names every member; and a task id is matched only by guessing at name forms. The
-// brief is the one text that says which file this builder was told to write, read where the split already reads it (its first row).
-// Only a name in THIS repository's handoffs directory counts: a brief's path elsewhere gives its file name, never another directory.
+// The brief is read, not the task's id, because it is the one text that says which file this builder was told to write:
+// a bundle's file names every task of it, and an id could be matched only by guessing at the forms of names. A path the
+// brief gives in another directory counts by its file name alone, in this repository's handoffs directory.
 
 use std::path::{Path, PathBuf};
 
-// The handoff files `brief` names: each word holding `/l7r-handoffs/` and ending `.md` (its quotes, backticks, brackets and a
-// closing stop or comma trimmed), its name plain (letters, digits, `-`, `_`, `.`), as that file name in `dir`, in the brief's
-// order, each once.
+// The handoff files `brief` names, as paths in `dir`, in the brief's order, each once: every word holding
+// `/l7r-handoffs/` whose file name ends `.md`, less the punctuation around it.
 // PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
@@ -24,7 +21,8 @@ pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
         let Some((_, name)) = w.rsplit_once("/l7r-handoffs/") else {
             continue;
         };
-        // a `.md` alone is a dotfile of no extension; a placeholder (`<task>-<agent_id>.md`, `$T.md`) is no plain name, no file
+        // A placeholder (`<task>-<agent_id>.md`, `$T.md`) is no plain name and so no file, and a `.md` alone has no
+        // extension.
         let plain = name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
@@ -61,8 +59,8 @@ mod tests {
         assert!(named("", d).is_empty());
     }
 
-    // A brief's prose naming the directory's form (this bundle's own brief: `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`)
-    // names no file: only a plain name counts, so the refusal never names a placeholder.
+    // A brief's prose may give the form of a handoff's name; read as a file, it would have the refusal name a
+    // placeholder.
     #[test]
     fn a_placeholder_name_is_no_file() {
         // Asserts BUILDER_CONTEXT_CAP.handoff_exit.

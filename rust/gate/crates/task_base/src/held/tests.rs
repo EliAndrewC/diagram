@@ -1,4 +1,4 @@
-// The one rule of "carried" on values (461 T11; 491 T35, moved down from `task_brief`'s hand-in tests).
+// The rule of a carried commit, on values.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -9,8 +9,8 @@ fn set(of: &[&str]) -> BTreeSet<String> {
     of.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// Catches a commit picked onto a rev under another sha read as not held there, one on a side branch alone read as held, one the
-// object store lost given a place, and a commit asked by its sha and its prefix (470 T97) held or named under only one.
+// Catches a commit picked onto a rev under another sha read as not held there, one on a side branch alone read as held, one the object
+// store lost given a place, and a commit asked by its sha and its prefix held or named under only one.
 #[test]
 fn a_commit_is_held_by_its_author_s_time_and_subject_under_each_name_asked() {
     let log =

@@ -1,8 +1,7 @@
-// The budget's eviction on a fixture in the develop branch layout (463 T013; step 11's world, 476 T13): a cargo root whose build
-// directories are the main checkout's (`diagram`, its `.git` the one registry, naming the coordinator's tree), its registered
-// worktrees' under `.worktrees/` - one whose HEAD moved an hour ago (active), two idle two days - a landing tree's with no tree on
-// disk, and one a live process holds - every profile aged by hand. The checkout's `.clones/` holds only the old shape's leftovers
-// with a live reader (`.tools/`, `.session-clones/`), no clone.
+// The budget's eviction on a fixture in the develop branch layout: a cargo root whose build directories are the main checkout's
+// (`diagram`, its `.git` the one registry, naming the coordinator's tree), its registered worktrees' under `.worktrees/` - one whose
+// HEAD moved an hour ago (active), two idle two days - a landing tree's with no tree on disk, and one a live process holds - every
+// profile aged by hand. The checkout's `.clones/` holds only `.tools/` and `.session-clones/`, no clone.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -58,7 +57,7 @@ fn register(c: &Config, trees: &[Tree]) {
     write(&c.mirror.join(".git"), &all).unwrap();
 }
 
-// The coordinator's tree's switch record, where the clone's knobs are read (463 T003).
+// The coordinator's tree's switch record, where the clone's knobs are read.
 fn record(c: &Config, text: &str) {
     let at = c
         .mirror
@@ -71,7 +70,7 @@ fn record(c: &Config, text: &str) {
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-evict");
     let mut c = Config::from_env(&|_| None, 4242);
-    // the count these cases are written for, whatever the default (an interim 4 since 2026-11-28)
+    // the count these cases are written for, whatever the default
     c.builders = Some(3);
     c.cargo = base.join("cargo");
     c.mirror = base.join("diagram");
@@ -84,7 +83,7 @@ fn world() -> (TempDir, Config) {
     std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
     std::fs::create_dir_all(c.mirror.join(".worktrees/coordinator")).unwrap();
     register(&c, &[]);
-    // the pool's spare trees (499 T96) none, so the line stands at the builder count; the default is its own case's
+    // the pool's spare trees none, so the line stands at the builder count; the default is its own case's
     record(&c, r#"{"tree-spare": {"state": "0"}}"#);
     let k = c.cargo.clone();
     tree(&c, "busy", 1);
@@ -161,7 +160,7 @@ fn a_tree_a_live_process_works_in_is_active_however_old_its_head() {
     assert_eq!(all[0], "land/debug");
 }
 
-// A builder pool tree's build directory is never the budget's (451 T285): free, it is idle, and its cache is what the pool keeps.
+// A builder pool tree's build directory is never the budget's: free, it is idle, and its cache is what the pool keeps.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_pool_tree_s_profiles_are_never_taken() {
@@ -204,9 +203,9 @@ fn taken(c: &Config, held: &[PathBuf], of: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// 451 T526: a free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's
-// order - has its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's,
-// 463 T013) uncounted, and an entry with no tree's name passed over and counted for nothing.
+// A free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's order - has
+// its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's) uncounted, and an
+// entry with no tree's name passed over and counted for nothing.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
@@ -252,9 +251,8 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     assert_eq!(taken(&c, &[], &of), ["p3", "p5"]);
 }
 
-// 461 T161: where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch
-// record, 463 T003) moves the line: at a recorded two, the third tree is taken; with none recorded, the settled count keeps the
-// first four.
+// Where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch record) moves the
+// line: at a recorded two, the third tree is taken; with none recorded, the default count keeps the first four.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
@@ -279,9 +277,9 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     assert_eq!(taken(&c, &[], &of), ["p3", "p4", "p5"]);
 }
 
-// 499 T96: the spare trees the pool holds past the builder count, for repairs and fix-ups, keep their profiles past the budget as the
-// builders' own do - three by default, as many as the clone records, and three where its record does not read; the tree past them all
-// is the budget's.
+// The spare trees the pool holds past the builder count, for repairs and fix-ups, keep their profiles past the budget as the builders'
+// own do - three by default, as many as the clone records, and three where its record does not read; the tree past them all is the
+// budget's.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
@@ -300,8 +298,8 @@ fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
     assert!(taken(&c, &[], &of).is_empty());
 }
 
-// The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its role's place
-// (`.worktrees/land`) or its holder marks it; a tree gone from disk is not counted either, since a handout skips it.
+// The landing lane's tree is kept wherever it stands and is not counted, whether its role's place (`.worktrees/land`) or its holder
+// marks it; a tree gone from disk is not counted either, since a handout skips it.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
@@ -354,8 +352,7 @@ fn a_relative_gitdir_s_head_log_is_read() {
     assert!(super::head_moved(&tree).is_some_and(|t| t >= cutoff()));
 }
 
-// GUARD_EDIT_OK: feature 497 T07 - the light builders' trees outside the sweep's count: their own test
-// 497 T07: a light builder's tree takes no warm tree's place in the count: the three Rust trees after it are all kept.
+// A light builder's tree takes no warm tree's place in the count: the three Rust trees after it are all kept.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_light_tree_takes_no_warm_tree_s_place() {

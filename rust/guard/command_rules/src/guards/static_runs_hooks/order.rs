@@ -1,57 +1,44 @@
-// THE CLOSING STEP'S ORDER (feature 451 T55): the closing checks start in the background the moment the code is done, and the plan
-// section and `make decide` are written while they run. WHY: over 39 builders' transcripts, after a builder's last code edit its closing
-// checks ran one after another - 63 min in the foreground and 101 min idle on its own background runs - beside 158 min of model time
-// writing the plan section, running `make decide` and writing the report, none of which needs a check's result (measured 2026-11-21).
+// The closing step's order: the closing checks start in the background the moment the code is done, and the plan section and `make
+// decide` are written while they run. None of that writing needs a check's result, so a builder that waits for its checks in the
+// foreground first loses time in which it could have been done.
 //
-// Two rules:
-// - a `make decide` whose caller's last code edit has no `make closing-checks` started after it is TOLD the order (a NOTICE: an
-//   `additionalContext` line, recorded `noticed` in the guard log). The caller is the builder by its `agent_id` (the log's `by`), else
-//   the main session by its `session_id` with no `by`: a builder sharing the clone is another caller, so a neighbor's edits never fire
-//   it. A start is a `PreToolUse` line naming `closing-checks` that ran (a `PostToolUse` carries its `id`: a backgrounded call's comes
-//   at once, with `bg`). A LANDED edit is no code edit here (T64): one a landing of its own task went out after - a landing's `end`
-//   line later in the log whose `landed` is true and whose `tasks` names the edit line's `task`, `static_runs_hooks`' landed rule
-//   ([`landings`]) - so the notice reads back past it to the caller's last edit not landed. A landing line is the main session's,
-//   so it lands a builder's edits of its tasks too; an edit with no `task` (the log's first hours, 2026-11-20) no landing names.
-//   WHY THE EDIT'S TASK, NOT THE DECIDE'S: the main session was told at every `make decide` of its Makefile edit of
-//   2026-11-20T15:48:51Z, filed under T12, which landed at 15:55:22Z; its decides were filed under the task it was deciding, not
-//   yet landed. Replayed over 451's log to 2026-11-21T08:09Z (211 decides; measured 2026-11-21, `/tmp/claude-T64/replay.py`), the
-//   rule fires on 127, keyed on the decide's task still 127, keyed on the edit's task 105: the 22 it drops are all the main session's
-//   on edits landed, and the main session's 3 left are within 4 min of their edit, before its landing.
-//   A BUILDER (`l7r_lane::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
-//   log lines its session's with no `by`; 468 T268) is told both tiers' runs, the first tier's `make builder-checks` first - in the
-//   foreground, the call `builder_confine_hooks/background.rs` makes of a backgrounded one (468 T263) - and a
-//   `builder-checks` it started since its last code edit is a start as `closing-checks` is (451 T308). THE MAIN SESSION is told
-//   the closing run - unless work is carried in its clone for a batch landing ([`staged`]: a `make carry` it ran since the last
-//   landing that went out), where the batch gate is the check (the second tier) and it is told the lane runs it (`make lane-start`), since `make land` is refused outside the lane (461 T97); and it
-//   is told nothing while a landing it started since the edit runs ([`landing_runs`]). WHY: on 2026-11-26/27 the notice told the
-//   coordinating session, after each one-line repair of a red batch gate, to start `make closing-checks T=<task>` - the full
-//   rigor a second time, on a tree whose gate was about to run or was running.
-// - a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is REFUSED, naming
-//   `run_in_background` and `make closing-checks`, recorded `blocked`; [`TOKEN`] with a reason escapes, recorded. It reads no log.
-//   A BUILDER (as above: a headless one was refused as the main session until 468 T268) whose tree's review tier is past `builder` (`tiers::review_tier_at`, the `beside` reader) is not refused (464 T68):
-//   it writes no plan section and runs no `make decide`, so nothing runs beside its check, and a background run only ends its turn,
-//   each interim stop waking the coordinating session for nothing (the GM 2026-11-29: "is that a good use of a turn? should that be
-//   part of our process?"). The background run stands only where a plan section or `make decide` runs beside it.
+// Two rules. Both name the closing run as the caller starts it ([`closing_run`]), except where the lane runs the check: for the task
+// and feature the call's own event-log line is filed under (`event_log_hooks::filed_at`), which are asked for only when something is
+// said.
 //
-// Both name the closing run as the caller starts it, `make closing-checks T=<task> F=<feature>` ([`closing_run`], 451 T86): the task
-// and feature the call's own event-log line is filed under (`event_log_hooks::filed_at`), asked only when something is said.
-//   It is judged FIRST, on every command of the chain: a `make decide` chained with a foreground closing check, either order, is
-//   refused, never covered by the decide notice (T55's open hole, closed red first).
-//   `STATIC_OK` does not stand it aside: that escape is the run count's, and a builder past its count would get a foreground run with it.
+// First, a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is refused, naming
+// `run_in_background` and `make closing-checks`; [`TOKEN`] with a reason escapes. It reads no log.
+// - It is a refusal, not a notice, because the caller has already chosen to run the check, so refusing changes only how it is
+//   launched. The cost is a check run in mid-build whose result the caller needs at once, with nothing to do beside it: about one
+//   foreground run in eleven, and the escape's case.
+// - It is judged first, on every command of the chain: a `make decide` chained with a foreground closing check, in either order, is
+//   refused, never covered by the decide notice.
+// - `STATIC_OK` does not stand it aside: that escape is the run count's, and a builder past its count would get a foreground run with
+//   it.
+// - A builder whose tree's review tier is past `builder` (the `beside` reader) is not refused: it writes no plan section and runs no
+//   `make decide`, so nothing runs beside its check, and a background run would only end its turn and wake the coordinating session
+//   for nothing.
 //
-// WHY THE DECIDE RULE IS A NOTICE: replayed over 451's log, the decide rule fired on 75 of 170 `make decide` calls, 45 after the
-// caller's last code edit (the order the finding prices) and 30 with code edited after them - a decide in mid-build, where a refusal
-// would force a check run on unfinished code or an escape: 40% wrong (measured 2026-11-21, the decide rule replayed by hand over
-// `.git/l7r-events/451-time-retro-and-efficiency.jsonl`; T55's plan section). A Bash write (`sed -i`, a heredoc) leaves no Edit line, so
-// it is no code edit here - the notice can miss, never wrongly refuse.
-//
-// WHY THE FOREGROUND RULE REFUSES (T55's plan review, 2026-11-21, ruled a notice there NOT LEGITIMATE): the caller has already chosen
-// to run the check, so a refusal changes only how it is launched - D12's form. Replayed by hand over the same log (measured 2026-11-21:
-// each foreground `make static` or `make hooks-test` call that ran, against what its caller did after it before its next code edit),
-// 55 such calls (51.6 min): none the main session's, none chained with a landing, and 5 (5.5 min) whose result the caller needed at
-// once - mid-build, the check followed only by itself again, a crate-scoped check or a fixer, then a code edit, nothing to run beside
-// it. Those 5 are the refusal's cost and the escape's case; the other 50 were followed by work that needs no check result (T55's plan
-// section). `make closing-checks` has no foreground call in the log: its refusal rests on the review's ruling.
+// Second, a `make decide` whose caller's last code edit has no `make closing-checks` started after it is told the order, in a notice.
+// - It is a notice, not a refusal, because in about two firings of five the caller edits code again afterward: a decide in mid-build,
+//   where a refusal would force a check run on unfinished code, or an escape. A Bash write (`sed -i`, a heredoc) leaves no Edit line
+//   and so is no code edit here: the notice can miss one.
+// - The caller is the builder by its `agent_id` (the log's `by`), else the main session by its `session_id` with no `by`. A builder
+//   sharing the clone is another caller, so a neighbor's edits never fire it.
+// - A start is a `PreToolUse` line naming `closing-checks` that ran: a `PostToolUse` carries its `id`, which for a backgrounded call
+//   comes at once.
+// - A landed edit is no code edit here: one after which a landing of its own task went out ([`landings`]), so the notice reads back
+//   past it to the caller's last edit not landed. The landing is matched on the edit's task, not the decide's: the main session's
+//   decides are filed under the task it is deciding, not yet landed, so keyed on that it would be told of an edit landed long before.
+//   A landing line is the main session's, so it lands a builder's edits of its tasks too; an edit with no `task` is landed by none.
+// - A builder (`l7r_lane::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+//   log lines its session's with no `by`) is told both tiers' runs, the first tier's `make builder-checks` first and in the
+//   foreground, since `builder_confine_hooks/background.rs` makes a backgrounded one so. A `builder-checks` it started since its last
+//   code edit is a start as `closing-checks` is.
+// - The main session is told the closing run, unless work is carried in its clone for a batch landing ([`staged`]): the batch gate is
+//   that work's check, and `make land` is refused outside the lane, so it is told that the lane runs it (`make lane-start`). It is
+//   told nothing while a landing it started since the edit runs ([`landing_runs`]). Otherwise, after each small repair of a red batch
+//   gate, it would be sent to run the full checks a second time on a tree whose gate is about to run or is running.
 
 use std::collections::HashMap;
 
@@ -79,9 +66,9 @@ pub(super) enum Told {
 
 // The checks a closing run runs together, and the target that runs them.
 const CLOSING: [&str; 3] = ["static", "hooks-test", "closing-checks"];
-// The first tier's check run, a builder's in its own tree (451 T308, the two-tier trial of 2026-11-26): tests, lint and format of the
-// crates it changed, the full gate run once at the landing. WHY IT COUNTS AS THE START: a first-tier builder's brief forbids
-// `make closing-checks`, so the notice told it at every `make decide` to start a run it may not start.
+// The first tier's check run, a builder's in its own tree: the checks of the crates it changed, the full gate being run once at the
+// landing. It counts as the start because a first-tier builder's brief forbids `make closing-checks`: otherwise the notice would tell
+// it at every `make decide` to start a run it may not start.
 const FIRST_TIER: &str = "builder-checks";
 
 // Is `path` code a closing check checks: inside the clone `root`, and not its plan or tasks (`specs/`), a Markdown document or
@@ -127,7 +114,7 @@ pub(super) fn told(
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
-    // 464 T68: a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
+    // a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
     if let Some(ran) = closing.filter(|_| !background && (!builder() || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
@@ -166,7 +153,7 @@ fn decide(
             && landed.get(text(l, "task")).is_none_or(|went| went < at)
     })?;
     let after = &lines[at + 1..];
-    // a builder's check run is the first tier's too (451 T308); the main session builds under no tier
+    // a builder's check run is the first tier's too; the main session builds under no tier
     let started = after.iter().any(|l| {
         text(l, "ev") == "PreToolUse"
             && mine(l)
@@ -221,17 +208,17 @@ fn landing_end(l: &Value) -> bool {
     text(l, "ev") == "Phase" && text(l, "src") == "land" && text(l, "step") == "end"
 }
 
-// Is a landing running: a `make land` the caller started in `after` (the lines since its last code edit) with no landing's `end`
-// line after it? WHY SILENT THEN (451 T308): under two tiers the batch gate is the check, and it is already running. A landing
-// killed before its `end` line keeps the notice silent until the next landing ends: it can miss, never wrongly tell.
+// Is a landing running: a `make land` the caller started in `after` (the lines since its last code edit) with no landing's `end` line
+// after it? The notice is silent then, because the batch gate is the check and it is already running. A landing killed before its
+// `end` line keeps the notice silent until the next landing ends: it can miss, never wrongly tell.
 fn landing_runs(after: &[Value], mine: &dyn Fn(&Value) -> bool) -> bool {
     let start = after.iter().rposition(|l| ran(l, "land", after, mine));
     start.is_some_and(|at| !after[at + 1..].iter().any(landing_end))
 }
 
-// Is work STAGED for a batch landing: a `make carry` the caller ran since the last landing that went out? Read from the log like
-// the rest of the notice: a carry that stopped on a conflict counts as one, so the notice can name a landing `make land` then
-// refuses in its own words - a notice, never a refusal.
+// Is work staged for a batch landing: a `make carry` the caller ran since the last landing that went out? A carry that stopped on a
+// conflict counts as one too, so the notice can say that the lane will check work that is not yet carried, which is acceptable in a
+// notice.
 fn staged(lines: &[Value], mine: &dyn Fn(&Value) -> bool) -> bool {
     let out = |l: &Value| landing_end(l) && l.get("landed") == Some(&Value::Bool(true));
     let since = lines.iter().rposition(out).map_or(0, |at| at + 1);
@@ -266,9 +253,9 @@ fn run_of(caller: &dyn Fn() -> (String, Option<String>)) -> String {
     closing_run(&feature, task.as_deref())
 }
 
-// `make closing-checks` as the caller starts it (451 T86): `T=` its task and `F=` its feature's number, so the run judges the files
-// and crates that task changed, another task's red apart. WHY NAMED: with no `T=` the run judges the whole clone, another builder's
-// half-done crate counted - the verdict T86 exists to fix. A call filed under no task, or outside any clone, gets the placeholders.
+// `make closing-checks` as the caller starts it: `T=` its task and `F=` its feature's number, so the run judges the files and crates
+// that task changed. With no `T=` it would judge the whole clone, another builder's half-done crate counted. A call filed under no
+// task, or outside any clone, gets the placeholders.
 pub(super) fn closing_run(feature: &str, task: Option<&str>) -> String {
     let number = feature.split('-').next().unwrap_or(feature);
     let feature = if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) {

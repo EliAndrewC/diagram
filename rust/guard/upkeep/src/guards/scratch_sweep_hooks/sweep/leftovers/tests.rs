@@ -67,8 +67,8 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     let clone = c.clones.join("clone/.git/review-snapshot");
     put(top, &clone.join("building-review--old/dispatch.md"), 8);
     put(top, &clone.join("building-review--fresh/dispatch.md"), 1);
-    // the review tree's, its verdict carried by its copy: its copy keys the unit's content key after its review (`tree::of_unit`),
-    // kept whatever its age (473 T09)
+    // the review tree's, its verdict carried by its copy: its copy keys the unit's content key after its review (`tree::of_unit`), so
+    // it is kept whatever its age
     let carried = format!(
         r#"{{"verdict": "PASS", "content_key": "{}"}}"#,
         sheet_key("s", "x", "x")
@@ -129,9 +129,9 @@ fn tree_snap(top: &Path, git: &Path, unit: &str, days: u64, verdict: Option<&str
     }
 }
 
-// 473 T09: a review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a
-// PASS or NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle
-// past the snapshot age like any other - 33 of the mirror's 58 had no verdict at all and 10 a verdict on another key (2026-12-03).
+// A review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a PASS or
+// NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle past the
+// snapshot age like any other.
 // Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
 fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
@@ -172,8 +172,8 @@ fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
 // `<tree>/owes` lists (none where it is missing), and exits `<tree>/rc`'s code where that file is there.
 fn stub_gate(base: &Path) -> PathBuf {
     let gate = base.join("gate");
-    // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the
-    // stub's run then fails `Text file busy` - every tree's ask unanswered, nothing taken (the correctness tier's check-1005, 470 T99)
+    // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the stub's
+    // run then fails `Text file busy`, every tree's ask unanswered and nothing taken
     l7r_base::testkit::write_executable(
         &gate,
         "#!/bin/sh\n[ \"$1 $2 $3 $5 $6\" = 'reviews owed --root --units --landing' ] || exit 9\n\
@@ -183,9 +183,9 @@ fn stub_gate(base: &Path) -> PathBuf {
     gate
 }
 
-// 473 T10: a review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit (12 of the
-// mirror's 58 on 2026-12-03, about 48 MB, their live sheets moved since): every tree is asked `reviews owed --units --landing`, the
-// mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so does no gate to ask.
+// A review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit: every tree is asked
+// `reviews owed --units --landing`, the mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so
+// does no gate to ask.
 // Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
 fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
@@ -223,8 +223,8 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
 }
 
-// 473 T10: with no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked - never a
-// launcher, which would build one.
+// With no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked, never a launcher, which
+// would build one.
 #[test]
 fn the_gate_asked_is_the_newest_built() {
     let (base, mut c) = world();
@@ -239,8 +239,7 @@ fn the_gate_asked_is_the_newest_built() {
     assert_eq!(gate(&c), Some(base.join("named")));
 }
 
-// 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on
-// 2026-11-23 and read by nothing since) goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
+// A hand-made copy of an event log beside it goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
 // files outside the event logs' directory, never.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
@@ -484,8 +483,8 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     assert_eq!(open_elsewhere(&starts, "461", &[22, 40, 50]), [22]);
 }
 
-// 464 T60: the GitHub credential file, and a directory holding it, are never an entry of any plan - here a landed task's scratch
-// directory holding one (a dummy) is left while its neighbor goes.
+// The GitHub credential file, and a directory holding it, are never an entry of any plan: here a landed task's scratch directory
+// holding one (a dummy) is left while its neighbor goes.
 // Asserts DISK_SWEPT_BY_AGE.live_kept.
 #[test]
 fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
@@ -507,7 +506,8 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     assert!(git.join("t204").join(CREDENTIALS).exists());
 }
 
-// The coordinator's entry in the registry of the common directory `common`: the develop branch layout's switch (463 D3).
+// The coordinator's entry in the registry of the common directory `common`, which is what makes a tree read as the develop branch
+// layout.
 fn name_coordinator(common: &Path, tree: &Path) {
     l7r_base::builder_pool::write(
         common,
@@ -521,8 +521,8 @@ fn name_coordinator(common: &Path, tree: &Path) {
     .unwrap();
 }
 
-// 463 T023 (FR-008): in the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming
-// the mirror's common directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
+// In the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming the mirror's common
+// directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
 // Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
@@ -557,8 +557,8 @@ fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
     );
 }
 
-// 463 T023 (FR-008): in the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the
-// main checkout - not where the open boxes are read: the coordinator's tree, the layout resolver's word, holds the live `specs/`.
+// In the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the main checkout. The
+// open boxes are not read there but in the coordinator's tree, which holds the live `specs/`.
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
@@ -579,12 +579,13 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     let starts = git.join("task-starts.jsonl");
     std::fs::write(&starts, "").unwrap();
     assert_eq!(open_elsewhere(&starts, "451", &[163]), [163]);
-    // today's shape, no coordinator's entry: the common directory's parent, as before
+    // no coordinator's entry: the common directory's parent
     std::fs::remove_file(git.join(l7r_base::builder_pool::FILE)).unwrap();
     assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
 }
 
-// 498 T05: a number open in a feature of the new layout holds as one in today's does, and its feature is read, never held as unreadable.
+// A number open in a feature of the new spec layout holds as one in the old layout does, and its feature is read, never held as
+// unreadable.
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn an_open_number_of_a_moved_feature_holds() {

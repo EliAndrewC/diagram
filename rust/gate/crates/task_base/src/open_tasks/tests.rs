@@ -1,4 +1,4 @@
-// The whole open tasks read and written back over rolled-over parts (477 T330).
+// The whole open tasks read and written back over parts.
 
 use super::*;
 use crate::testkit::rolled;

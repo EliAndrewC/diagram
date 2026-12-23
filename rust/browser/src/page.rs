@@ -1,8 +1,7 @@
-// A browser context and its pages, set up as Playwright set them up (feature 449 T146): the same protocol commands in the same order
-// for a new page - the window and its metrics, the user agent and its metadata, the font families, the emulated media - read off
-// Playwright's own protocol log for `archive.py`'s render and `glyph_crop.py`'s crop (observed 2026-11-16 with `DEBUG=pw:protocol`),
-// so a page lays out and draws as it did. What Playwright did only for its own bookkeeping (its utility world, the network domain it
-// tracked requests by, its download folder) is not done.
+// A browser context and its pages, set up as Playwright 1.62 sets them up: the same protocol commands in the same order for a new page -
+// the window and its metrics, the user agent and its metadata, the font families, the emulated media - read off Playwright's own protocol
+// log (`DEBUG=pw:protocol` prints it), so a page lays out and draws as it does there. What Playwright does only for its own bookkeeping
+// (its utility world, the network domain it tracks requests by, its download folder) is left out.
 
 use std::time::{Duration, Instant};
 
@@ -10,7 +9,7 @@ use serde_json::{json, Value};
 
 use crate::chromium::Launched;
 
-// How a context's pages are made (Playwright's `new_context` and `new_page` options this repository passes).
+// How a context's pages are made: those of Playwright's `new_context` and `new_page` options that this repository needs.
 #[derive(Debug, Clone)]
 pub struct Options {
     pub width: u32,
@@ -42,8 +41,8 @@ fn text_of(v: &Value, key: &str) -> String {
 }
 
 impl Browser {
-    // Starts the browser and makes its context, downloads refused (a page that turns out to be a download fails to render, as it
-    // failed under Playwright, and no file lands anywhere).
+    // Starts the browser and makes its context, downloads refused: a page that turns out to be a download fails to render, as it does
+    // under Playwright, and no file lands anywhere.
     //
     // # Errors
     // The browser cannot start or answer.
@@ -71,7 +70,7 @@ impl Browser {
         self.launched.cdp.call(method, params, Some(&page.session))
     }
 
-    // A new blank page, its emulation set as Playwright set it.
+    // A new blank page, its emulation set as Playwright sets it.
     //
     // # Errors
     // A protocol command failed.
@@ -206,7 +205,7 @@ impl Browser {
             .is_some()
     }
 
-    // The page saved whole as MHTML (`Page.captureSnapshot`, as `archive.py` asked it through a CDP session).
+    // The page saved whole as MHTML (`Page.captureSnapshot`).
     //
     // # Errors
     // The protocol's.
@@ -224,8 +223,8 @@ impl Browser {
         self.evaluate_within(page, function, arg, crate::cdp::ANSWER)
     }
 
-    // [`Browser::evaluate`] answered within `wait`: a promise the page settles late (`page_lit`'s wait for its raster, a minute,
-    // feature 449 T150).
+    // [`Browser::evaluate`] answered within `wait`, for a promise that the page settles late: the wait for a map's raster
+    // ([`crate::lit`]).
     //
     // # Errors
     // The page's exception, the protocol's, or no answer within `wait`.
@@ -253,7 +252,8 @@ impl Browser {
         Ok(got.pointer("/result/value").cloned().unwrap_or(Value::Null))
     }
 
-    // `page.inner_text("body")`: the body's rendered text, once there is a body (Playwright waited up to its 30-second default).
+    // `page.inner_text("body")`: the body's rendered text, once there is a body (Playwright too waits for one, up to 30 seconds by
+    // default).
     //
     // # Errors
     // No body within the wait, or the protocol's.
@@ -274,14 +274,14 @@ impl Browser {
                     wait.as_millis()
                 ));
             }
-            // every 100 ms, never past the deadline: a short wait ends at its time (feature 449 T160)
+            // every 100 ms, never past the deadline: a wait shorter than that ends at its own time
             std::thread::sleep(
                 Duration::from_millis(100).min(deadline.saturating_duration_since(Instant::now())),
             );
         }
     }
 
-    // `page.mouse.move(x, y)`, no modifier held (as Playwright sent it).
+    // `page.mouse.move(x, y)`, no modifier held.
     //
     // # Errors
     // The protocol's.
@@ -294,7 +294,7 @@ impl Browser {
         .map(drop)
     }
 
-    // `keyboard.down("Control")`, `mouse.wheel(0, dy)` at (x, y), `keyboard.up("Control")`: the events Playwright sent for them.
+    // `keyboard.down("Control")`, `mouse.wheel(0, dy)` at (x, y), `keyboard.up("Control")`: the events Playwright sends for them.
     //
     // # Errors
     // The protocol's.
@@ -319,8 +319,8 @@ impl Browser {
         .map(drop)
     }
 
-    // `page.keyboard.press("Control+=")`, the page's own zoom key: the four events Playwright sent for it, Control held through the
-    // equals key's down and up (observed 2026-11-18 with `DEBUG=pw:protocol` on `page_lit --vector`, feature 449 T150).
+    // `page.keyboard.press("Control+=")`, the page's own zoom key: the four events Playwright sends for it, Control held through the
+    // equals key's down and up.
     //
     // # Errors
     // The protocol's.
@@ -351,7 +351,8 @@ impl Browser {
         .map(drop)
     }
 
-    // `page.screenshot(clip=...)`: the PNG Chromium encodes for the clip, after the page's fonts are ready (as Playwright waited).
+    // `page.screenshot(clip=...)`: the PNG Chromium encodes for the clip, taken once the page's fonts are ready (Playwright waits for
+    // them too).
     //
     // # Errors
     // The protocol's, or a reply that is not base64.
@@ -388,7 +389,7 @@ impl Browser {
             .unwrap_or_default())
     }
 
-    // Cookies stored in the context (`Storage.setCookies`), as Playwright stored a response's.
+    // Cookies stored in the context (`Storage.setCookies`), as Playwright stores a response's.
     //
     // # Errors
     // The protocol's.

@@ -1,7 +1,6 @@
-// The `DevTools` protocol over Chromium's pipe (feature 449 T146): Chromium started with `--remote-debugging-pipe` reads commands on its
-// fd 3 and writes replies and events on its fd 4, one JSON message each, NUL-terminated - the transport Playwright drove it by (its
-// launch line, observed 2026-11-16 with `DEBUG=pw:browser`). A shell puts the child's stdin on fd 3 and its stdout on fd 4 before
-// it execs Chromium, so no `unsafe` `dup2` is needed here.
+// The `DevTools` protocol over Chromium's pipe: Chromium started with `--remote-debugging-pipe` reads commands on its fd 3 and writes
+// replies and events on its fd 4, one JSON message each, NUL-terminated. A shell puts the child's stdin on fd 3 and its stdout on fd 4
+// before it execs Chromium, so no `unsafe` `dup2` is needed here.
 //
 // A reader thread splits the stream into messages; [`Cdp::call`] waits for its reply by id and keeps the events that arrive meanwhile
 // for [`Cdp::wait_event`].
@@ -15,11 +14,12 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
-// How long a protocol command may take to answer. A command that waits on the page (a navigation, an evaluation that awaits a promise)
-// has its own deadline; this one only bounds a browser that stopped answering.
+// How long a protocol command may take to answer, unless its caller gives a deadline ([`Cdp::call_within`]). It bounds a browser that
+// stopped answering; the wait for a page's load event has a deadline of its own.
 pub const ANSWER: Duration = Duration::from_secs(90);
 
-// The events kept for [`Cdp::wait_event`] at most: the oldest are dropped past it (an event nobody waits for, from a long page).
+// The most events kept for [`Cdp::wait_event`]. Past it the oldest are dropped, so that a long page whose events nobody waits for does
+// not fill the memory.
 #[cfg(not(test))]
 const KEPT_EVENTS: usize = 20_000;
 #[cfg(test)]
@@ -27,11 +27,10 @@ const KEPT_EVENTS: usize = 2;
 // How long a closing browser has to answer and then to exit before it is killed.
 #[cfg(not(test))]
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
-// The test build's, a minute as `lit`'s `READY_WAIT` (462 T575): the wait ends at the browser's exit, so one that closes pays nothing
-// for the ceiling, and no load reaches it. It was 300 ms: the fake is this test binary, which under coverage writes its profile as it
-// exits, and beside a busy disk (the kernel holding writers back) that write outlasted the wait - the fake was killed mid-write, and
-// the report refused the cut profiles (`file header is corrupt`, `no profile can be merged`) with every test green and none named:
-// 1 of T572's 4 coverage runs and a landing's gate on 2026-11-28, and 2 of 8 runs beside three disk writers.
+// The test build's is a minute, a ceiling no load reaches. The wait ends at the browser's exit, so a browser that closes pays nothing for
+// it. A short one breaks the coverage run: the fake browser is this test binary, which under coverage writes its profile as it exits, and
+// beside a busy disk that write can take longer than 300 ms. The fake is then killed mid-write, and the coverage report refuses the cut
+// profile (`file header is corrupt`) with every test green and none named.
 #[cfg(test)]
 const CLOSE_WAIT: Duration = Duration::from_secs(60);
 // How often a browser whose pipe has ended is asked for: the pipe's end comes an instant before the process is there to reap.
@@ -47,8 +46,8 @@ pub struct Cdp {
     from: Receiver<Value>,
     next: u64,
     events: VecDeque<Value>,
-    // `CLOSE_WAIT`; a field so the test of a browser that will not close waits milliseconds (feature 449 T160: it waited out 300 ms twice,
-    // 1.2 s against FR-008's tenth of a second), every other close - the real Chromium's in its end-to-end test among them - its own.
+    // `CLOSE_WAIT`, but in a field, so that the test of a browser that will not close can wait milliseconds while every other close, the
+    // real Chromium's in its end-to-end test among them, keeps its own.
     pub(crate) close_wait: Duration,
 }
 
@@ -60,8 +59,8 @@ fn read_messages(out: impl Read, to: &std::sync::mpsc::Sender<Value>) {
         if raw.last() == Some(&0) {
             raw.pop();
         }
-        // a message that is not JSON (a lone surrogate in a page's text, which `serde_json` refuses) is dropped: its command then
-        // fails at its deadline, as a page that will not render
+        // a message that is not JSON (a lone surrogate in a page's text, which `serde_json` refuses) is dropped: the command it answered
+        // then fails at its deadline, as it does for a page that will not render
         if let Ok(message) = serde_json::from_slice::<Value>(&raw) {
             let _ = to.send(message);
         }
@@ -218,8 +217,8 @@ impl Cdp {
         let _ = self.call_within("Browser.close", &json!({}), None, self.close_wait);
         self.to = None;
         let deadline = Instant::now() + self.close_wait;
-        // its exit ends its pipe, which the reader thread tells by hanging up: waited ON, where a step of the wait was slept toward
-        // it (462 T575; 20 ms of the real 5 s, and a 250th of any other wait)
+        // the browser's exit ends its pipe, and the reader thread then hangs up: waiting on that ends the moment the browser is gone,
+        // where sleeping between looks would add up to a step to every close
         while let Some(left) = deadline.checked_duration_since(Instant::now()) {
             if matches!(
                 self.from.recv_timeout(left),

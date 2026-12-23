@@ -1,26 +1,18 @@
-// `make disk-audit` (451 T245; the GM 2026-11-25: "having some kind of audit of disk space and what this container specifically is
-// leaving sitting around is probably something we should add to our performance tuning and checks"): every place this container
-// writes, each with its size, its owner (a tree, a session), its age and a budget, the largest entries under it, and the total against
-// the disk - and what the low-disk eviction would free now. Read-only; nothing is removed.
+// `make disk-audit`: every place this container writes, each with its size, its owner (a tree, a session), its age and a budget, the
+// largest entries under it, and the total against the disk - and what the low-disk eviction would free now. Read-only; nothing is
+// removed.
 //
-// The places and their budgets (each a GUESS, a constant here but the cache's, from the 2026-11-25 measurement: `du` of each, `df`):
-// the build cache 100 GB (`L7R_CACHE_BUDGET_GB`, T158's); Claude Code's scratch under `/tmp/claude-<uid>` 20 GB (17 GB measured, the
-// sweep's three-day age holding it); this project's session transcripts, `~/.claude/projects/-diagram*` 10 GB (451 T246: 6.8 GB of
-// the 14 GB there; the directory is every container's and the host's, so the other projects' are never counted here; nothing of ours
-// removes them, Claude Code's own `cleanupPeriodDays` does); the guard log 1 GB (0.5 GB, 123,137 files); `/tmp/l7r-*` 5 GB (2 GB in
-// 1,184 entries); the rest of this user's `/tmp` 10 GB (the day's sweep takes it idle a day); the session clones 25 GB (13 GB in 7);
-// the mirror outside the clones 25 GB (17 GB); the rest of `~/.cache` 5 GB (1.7 GB). Their sum, 201 GB, is under half the 461 GB
-// disk.
+// The budgets are each a GUESS, a constant here but the cache's (`L7R_CACHE_BUDGET_GB`): each place's size as once measured, less what
+// the sweep would take of it, with room over it. Their sum is under half the 461 GB disk. Of the session transcripts only this
+// project's, `~/.claude/projects/-diagram*`, are counted, since that directory is every container's and the host's; nothing of ours
+// removes them, Claude Code's own `cleanupPeriodDays` does.
 //
-// WITHIN THE CLONES AND THE MIRROR (451 T246, `sweep/leftovers.rs`), each its own line but not added to the total again, measured
-// 2026-11-25: the tasks' scratch in the git directories, `.git/t<N>*`, 1 GB (1.1 MB left; T204's 335 MB copy the case); the handoff
-// folders `.git/l7r-handoffs` 0.5 GB (207 MB, 166 MB of it seven scratch folders); the review snapshots 1.5 GB (1.75 GB in 141, 0.9
-// GB once the week's rule takes the 37 idle past it); the generation caches `.gencache` 1 GB (6.2 GB, 6.1 GB of it the dead `rolls`
-// store; the live `rust` store 16 MB). Each budget a GUESS: the day's working set, about twice it.
+// The places within the clones and the mirror (`sweep/leftovers.rs`) each have a line of their own but are not added to the total
+// again: the tasks' scratch and the handoff folders in the git directories, the review snapshots, and the generation caches.
 //
 // The overlay's `df` reports the host's disk, so "used" holds what no place here writes (the image, other containers, other projects'
-// transcripts, the host's own files): the audit states it as unaccounted, not as ours (2026-11-25: 392 GB used, about 240 GB in these
-// places), and names the host's podman storage, which this container cannot see, as the host's.
+// transcripts, the host's own files): the audit states it as unaccounted, not as ours, and names the host's podman storage, which this
+// container cannot see, as the host's.
 
 use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt;
@@ -44,8 +36,8 @@ struct Place {
     within: bool,
 }
 
-// THE HOST'S, NOT OURS (451 T246, the host session's measurement of 2026-11-25): about 13 GB of podman's storage on the host is unused
-// image layers, which this container cannot see or remove.
+// The host's, not ours: unused image layers in podman's storage on the host, which this container cannot see or remove. The figure is
+// one the host measured, and nothing here renews it.
 const HOST_SIDE: &str = "host-side, not counted: podman's image storage on the host (about 13 GB of unused layers, the host's \
                          measurement of 2026-11-25) - the host's to clean (podman image prune), unseen from this container";
 
@@ -160,7 +152,7 @@ fn places(c: &Config) -> Vec<Place> {
         within: false,
     };
     let mine = |m: &std::fs::Metadata| m.uid() == c.uid;
-    // this project's transcripts alone: the mirror's slug, and every path under it (its clones'), never another project's (451 T246)
+    // this project's transcripts alone: the mirror's slug, and every path under it (its clones'), never another project's
     let slug = slug_of(&c.mirror);
     let ours = |n: &str| n == slug || n.starts_with(&format!("{slug}-"));
     let tmp_root = c.root.clone();
@@ -244,8 +236,8 @@ fn places(c: &Config) -> Vec<Place> {
     ]
     .into_iter()
     .chain(own.map(|o| {
-        // 463 T024 (FR-008): the develop branch layout's trees, its builders', the lane's and the coordinator's, where the session
-        // clones stood; the clones' 25 GB carried over (a GUESS knob: the same trees, moved)
+        // the develop branch layout's trees: its builders', the lane's and the coordinator's. They are the trees the session clones
+        // held, so the budget is the clones' (a GUESS).
         place(
             format!("the develop branch layout's trees {}", o.display()),
             25 * GB,
@@ -256,7 +248,7 @@ fn places(c: &Config) -> Vec<Place> {
     .collect()
 }
 
-// The places within the clones and the mirror (451 T246): sized, each its own line, not added to the total again.
+// The places within the clones and the mirror: sized, each its own line, not added to the total again.
 fn within_places(c: &Config) -> Vec<Place> {
     let inner = |name: String, budget: u64, entries| Place {
         name,
@@ -351,8 +343,7 @@ fn owner(c: &Config, name: &str) -> String {
     if c.mirror.file_name().is_some_and(|n| n == name) {
         return "the mirror's: the guard's kept binary".to_owned();
     }
-    // the tree of that name: a clone or its tree today, a tree under the main checkout's `.worktrees/` in the develop branch layout
-    // (463 T024)
+    // the tree of that name: a clone or its tree, or in the develop branch layout a tree under the main checkout's `.worktrees/`
     if let Some(tree) = std::iter::once(c.clones.clone())
         .chain(sweep::layout_trees(c))
         .map(|d| d.join(name))

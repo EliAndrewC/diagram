@@ -1,7 +1,7 @@
-// What the sweep removes: the root's own children and its slug directories' children, each read with `lstat` - a symlink is never
-// followed, never descended, never removed - and judged idle by the newest mtime anywhere inside (a session by its transcript where it
-// has one). Every live process's cwd, binary and open files are read from `/proc` first; an entry holding one is kept, and where
-// `/proc` cannot be read nothing is removed.
+// What the sweep removes. The root's own children and its slug directories' children are read with `lstat` - a symlink is never
+// followed, never descended, never removed - and judged idle by the newest mtime anywhere inside, a session by its transcript as well
+// where it has one. Every live process's cwd, binary and open files are read from `/proc` first; an entry holding one is kept, and
+// where `/proc` cannot be read nothing is removed.
 
 use std::fs::Metadata;
 use std::os::unix::fs::MetadataExt;
@@ -46,7 +46,7 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
 }
 
 // The cache's whole share, planned while no build runs: what nothing can use and the idle profiles, then live variants for what those
-// leave short (497 T29, `variants.rs`).
+// leave short (`variants.rs`).
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
 fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static str)> {
     let dead = cargo::plan(c, asked.shells, live, asked.budget);
@@ -55,17 +55,15 @@ fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static 
     out
 }
 
-// What the cache's share plans whether or not a build runs: the dead build directories (473 T03, `cargo::gone`), the prune's stale
-// builds (451 T515) and the loose files (462 T301 part 4, `cargo::loose`, idle since `cutoff`).
+// What the cache's share plans whether or not a build runs: the dead build directories (`cargo::gone`), the prune's stale builds and
+// the loose files (`cargo::loose`, idle since `cutoff`).
 fn beside(c: &Config, live: &[PathBuf], cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
-    // a dead build directory whole (473 T03, `cargo::gone`), the prune's entries under one left out
     let mut out = merge(cargo::gone(c, live), prune::plan(c, live));
     out.extend(cargo::loose(c, cutoff));
     out
 }
 
-// The prune's entries (451 T515, `prune.rs`) beside a plan, those at or under one of its paths left out (a dead build directory
-// going whole, a profile evicted, a variant listed already).
+// `pruned` added to a plan, but for what lies at or under a path already in it (a dead build directory going whole, a profile evicted).
 fn merge(
     mut out: Vec<(PathBuf, &'static str)>,
     pruned: Vec<(PathBuf, &'static str)>,
@@ -79,7 +77,7 @@ fn merge(
     out
 }
 
-// The age shares alone, held by no live process (451 T246: the low-disk trigger runs them too, a build running or not).
+// The age shares alone, held by no live process: the low-disk trigger runs them too, a build running or not.
 pub(crate) fn aged_plan(c: &Config, now: SystemTime) -> Vec<Item> {
     let (Some(root), Some(live)) = (real_root(&c.root), live_paths(&c.proc)) else {
         return Vec::new();
@@ -88,7 +86,8 @@ pub(crate) fn aged_plan(c: &Config, now: SystemTime) -> Vec<Item> {
 }
 
 // Every share judged by age: the root's sessions, loose entries and finished sessions' scratchpad entries, the task outputs, `/tmp`'s
-// scratch, the first-prompt marks, and the clones' review snapshots and dead generation-cache stores (451 T246, `leftovers.rs`).
+// scratch, the first-prompt marks, and the clones' review snapshots, dead generation-cache stores and copies of an event log
+// (`leftovers.rs`).
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)> {
     // a session whose process still runs is live however long its transcript has been quiet; where the registry cannot be read, no
@@ -119,10 +118,10 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
                 Err(_) if idle(&session, cutoff) => {
                     out.push((session, "no transcript, nothing inside changed"));
                 }
-                // A FINISHED SESSION'S SCRATCHPAD, ENTRY BY ENTRY (451 T246): a session no process runs whose transcript moved within
-                // the threshold (resumed, or written by a subagent) kept its whole scratchpad - 12.8 GB of one session's on 2026-11-25,
-                // every file of it over three days old (`find -mtime +3` summed), its pid gone. Each top-level entry of its
-                // `scratchpad/` goes once nothing inside changed; a running session's, and the prompting one's, are never judged.
+                // A finished session's scratchpad, entry by entry: a session no process runs whose transcript or files moved within
+                // the threshold (resumed, or written by a subagent) would else keep its whole scratchpad, however old most of it. Each
+                // top-level entry of its `scratchpad/` goes once nothing inside changed; a running session's, and the prompting
+                // one's, are never judged.
                 Ok(_) | Err(_) => out.extend(
                     children(&session.join("scratchpad"))
                         .into_iter()
@@ -145,7 +144,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
         }
     }
     out.extend(tmp::idle_scratch(c, ago(c.tmp_age), cutoff));
-    // a session's first-prompt mark (451 T158), kept a month: one gone too soon only sweeps once more
+    // a session's first-prompt mark, kept a month: one gone too soon only sweeps once more
     out.extend(
         children(&c.state.join("seen"))
             .into_iter()
@@ -158,8 +157,8 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
     out
 }
 
-// The landed tasks' own directories in the git directory `git` (451 T246, `leftovers::landed`), held by no live process; none where
-// `/proc` cannot be read.
+// The landed tasks' own directories in the git directory `git` (`leftovers::landed`), held by no live process; none where `/proc`
+// cannot be read.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(crate) fn landed_leftovers(c: &Config, git: &Path, numbers: &[u64]) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
@@ -168,10 +167,9 @@ pub(crate) fn landed_leftovers(c: &Config, git: &Path, numbers: &[u64]) -> Vec<I
     items(leftovers::landed(git, numbers), &live)
 }
 
-// The landed tasks' scratch worlds in the landing session's scratchpad (451 T517, `leftovers::scratchpad`): a bare `t<N>` entry but
-// for a number of `numbers` another feature holds open, started or not (`leftovers::open_elsewhere`, 462 T550); an entry naming
-// this feature (`<F>-t<N>`, 473 T05) for every number of `landed`, the shared ones too. Held by no live process; none where `/proc`
-// cannot be read.
+// The landed tasks' scratch worlds in the landing session's scratchpad (`leftovers::scratchpad`): a bare `t<N>` entry but for a number
+// of `numbers` another feature holds open, started or not (`leftovers::open_elsewhere`); an entry naming this feature (`<F>-t<N>`) for
+// every number of `landed`, the shared ones too. Held by no live process; none where `/proc` cannot be read.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(crate) fn landed_scratchpad(
     c: &Config,
@@ -198,10 +196,10 @@ struct Asked {
     budget: cargo::Budget,
 }
 
-// THE CACHE'S SIZE BUDGET (451 T158): past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (451 T245,
-// `evict.rs`) and then every crate's variants past its newest few (497 T29, `variants.rs`) until the cache is back within it, or
-// `short` more bytes are free (the low-disk trigger's shortfall), whichever asks more - never one in use, never while a build runs.
-// What a dry run `listed` and left on the disk is counted as gone.
+// The cache's size budget: past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (`evict.rs`) and then
+// every crate's variants past its newest few (`variants.rs`) until the cache is back within it, or `short` more bytes are free (the
+// low-disk trigger's shortfall), whichever asks more - never one in use, never while a build runs. What a dry run `listed` and left on
+// the disk is counted as gone.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u64, u64)) -> Asked {
     let total: u64 = targets(c).iter().map(|t| t.bytes).sum();
@@ -245,9 +243,9 @@ fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
         .collect()
 }
 
-// `make cache-clean`'s share alone (451 T158): the cargo target cache's entries idle since `cutoff`, and the build that holds the
-// rest - the prune inside live profiles (451 T515) is planned while a build runs elsewhere, every other share waits for none to run;
-// nothing where `/proc` cannot be read. `short` and `listed` as `budgeted` has them.
+// `make cache-clean`'s share alone, idle since `cutoff`, and the build that holds part of it: what [`beside`] plans goes while a build
+// runs elsewhere, every other share waits for none to run. Nothing where `/proc` cannot be read. `asked` is `budgeted`'s `short` and
+// `listed`.
 pub(crate) fn cache_plan(
     c: &Config,
     cutoff: SystemTime,
@@ -266,10 +264,10 @@ pub(crate) fn cache_plan(
     (items(found, &live), build)
 }
 
-// Remove one entry of the plan unless a build has started since it was made (451 T245: an eviction walks for seconds, and a build
-// begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build wrote it since;
-// a loose file (462 T301 part 4) whatever runs, no build reading or writing one; a dead build directory (473 T03) whatever runs
-// elsewhere, once proven dead and unheld again; whether it went.
+// Remove one entry of the plan unless a build has started since it was made: an eviction walks for seconds, and a build begun
+// meanwhile holds its profile from the moment it starts. The prune's entry goes unless a build wrote it since; a loose file whatever
+// runs, no build reading or writing one; a dead build directory whatever runs elsewhere, once proven dead and unheld again. Whether
+// it went.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn take(c: &Config, item: &Item) -> bool {
     let free = if item.why == prune::WHY {
@@ -284,8 +282,8 @@ pub(crate) fn take(c: &Config, item: &Item) -> bool {
     free && remove(item)
 }
 
-// The first live cargo, rustc or clippy process (`/proc/<pid>/comm`), as `<pid> <name>`: a build runs, so the cache's share waits
-// (451 T158; the run lock's record alone misses a bare `cargo build`).
+// The first live cargo, rustc or clippy process (`/proc/<pid>/comm`), as `<pid> <name>`: a build runs, so the cache's share waits. Read
+// from the processes because the run lock's record misses a bare `cargo build`.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn building(proc: &Path) -> Option<String> {
     const BUILDERS: [&str; 4] = ["cargo", "rustc", "clippy-driver", "cargo-llvm-cov"];
@@ -311,7 +309,7 @@ pub(crate) struct Target {
     pub newest: SystemTime,
 }
 
-// Every build directory of the cache, largest first (the floor's refusal, 451 T158).
+// Every build directory of the cache, largest first, as the floor's refusal names them.
 pub(crate) fn targets(c: &Config) -> Vec<Target> {
     let live = cargo::trees(c).unwrap_or_default();
     let mut out: Vec<Target> = children(&c.cargo)
@@ -334,7 +332,7 @@ pub(crate) use cargo::{worktrees, BUILT_INTO};
 pub(crate) use trees::fixture;
 pub(crate) use trees::{layout_trees, scratch};
 
-// The clean, idle scratch worktrees, removed (451 T158, `sweep/trees.rs`): the trees that went; none where `/proc` cannot be read.
+// The clean, idle scratch worktrees, removed (`sweep/trees.rs`): the trees that went; none where `/proc` cannot be read.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {
     let Some(live) = live_paths(&c.proc) else {
@@ -344,13 +342,12 @@ pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {
     trees::remove_clean(c, cutoff, &live)
 }
 
-// The build directories of the trees just removed (451 T245), each named for its tree's basename and taken once proven dead (another
-// tree of that name keeps it), none in use, a build elsewhere or not (473 T03).
+// The build directories of the trees just removed, each named for its tree's basename and taken once proven dead (another tree of that
+// name keeps it), none in use. A build elsewhere holds none of them: one into it is `in_use`, and [`take`] asks again.
 pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
         return Vec::new();
     };
-    // a build elsewhere holds none of them (473 T03): one into it is `in_use`, and `take` asks again
     if removed.is_empty() {
         return Vec::new();
     }
@@ -440,7 +437,7 @@ fn idle(path: &Path, cutoff: SystemTime) -> bool {
     walk(path, |m| m.modified().is_ok_and(|t| t < cutoff))
 }
 
-// The blocks `path` and everything under it hold on disk, and the newest mtime there, in one walk (`make disk-audit`, 451 T245).
+// The blocks `path` and everything under it hold on disk, and the newest mtime there, in one walk (`make disk-audit`).
 pub(crate) fn measure(path: &Path) -> (u64, SystemTime) {
     let (mut total, mut latest) = (0, UNIX_EPOCH);
     walk(path, |m| {
@@ -451,7 +448,7 @@ pub(crate) fn measure(path: &Path) -> (u64, SystemTime) {
     (total, latest)
 }
 
-// A directory's entries that are not symlinks (`make disk-audit`'s listing, 451 T245).
+// A directory's entries that are not symlinks (`make disk-audit`'s listing).
 pub(crate) fn entries(dir: &Path) -> Vec<(PathBuf, String, Metadata)> {
     children(dir)
 }

@@ -1,6 +1,5 @@
-// Claude Code's hook protocol as the repository's guards speak it (`specs/449-rust-codebase/contracts/guard-protocol.md`, research
-// R3): the event read once, each guard's answers, and their merge into one reply - every refusal together, the rewrites in order,
-// the notices joined.
+// Claude Code's hook protocol as the repository's guards speak it: the event is read once, each guard answers it, and the answers
+// are merged into one reply that says every refusal together, applies the rewrites in order and joins the notices.
 
 use std::path::Path;
 
@@ -25,7 +24,7 @@ impl Event {
     }
 }
 
-// One guard's answer (data-model.md, "The answer").
+// One guard's answer.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Answer {
     // The call is refused: exit 2, the reason on stderr.
@@ -36,15 +35,15 @@ pub enum Answer {
     Notice(String),
     // A `Stop` or `SubagentStop` held: `decision: "block"` with the reason.
     StopBlock(String),
-    // Plain text for a person, printed as it is: a hand-run mode's answer (`gate-hooks status`), never a hook event's.
+    // Plain text, printed as it is where it is the whole reply: the answer of a hand-run mode (`gate-hooks status`), or a guard's
+    // line at a prompt or a Stop.
     Print(String),
-    // A write kept for the call's passing every guard (477 T566): applied once the merge finds no refusal and no stop-block, so
-    // a count a guard keeps is never spent on a call another guard refused.
+    // A write kept until the call has passed every guard: applied once the merge finds no refusal and no stop-block, so that a
+    // count a guard keeps is never spent on a call another guard refused.
     OnPass(OnPass),
 }
 
-// A guard's deferred write: the function and the facts it writes, held as data so the answer stays comparable (477 T566: a
-// spec review's round, counted by `review-round-hooks`, was spent on a dispatch `agent-prefix-hooks` refused, 2026-12-15).
+// A guard's deferred write: the function and the facts it writes, held as data so that the answer can still be compared.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OnPass {
     pub apply: fn(&Value),
@@ -80,28 +79,28 @@ pub struct Reply {
     pub code: i32,
 }
 
-// Run `guards`, in their order, on `event`, merging their answers by the contract: a refusal wins and every refusal is reported;
-// a rewrite replaces the tool's input before the next guard decides; notices are joined; a stop-block's reasons are joined, and
-// win over a printed text, which they carry; a printed text beside a notice or a rewrite is said with them, first among the
-// notices (461 T152); a write kept for the call's passing is applied only where nothing refused or held it (477 T566).
+// Runs `guards`, in their order, on `event` and merges their answers. A refusal wins, and every refusal is reported. A rewrite
+// replaces the tool's input before the next guard decides. Notices are joined. The reasons of stop-blocks are joined, and win
+// over a printed text, which they carry. A printed text beside a notice or a rewrite is said with them, first among the notices.
+// A write kept for the call's passing is applied only where nothing refused or held the call.
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    let mut on_pass: Vec<OnPass> = Vec::new(); // GUARD_EDIT_OK: 477 T566 - a guard's write kept for the call's passing
+    let mut on_pass: Vec<OnPass> = Vec::new();
     let mut rewritten = false;
     // which guards decide is fixed by the event's name and tool, which no rewrite changes: chosen before any guard runs
     let takers: Vec<&Guard> = guards.iter().filter(|g| g.takes(event)).collect();
-    // the session's facts, read once for every guard (D6)
+    // the session's facts, read once for every guard
     let session = Session::from_input(&event.input);
     let corpus = l7r_base::env::opt("L7R_MESSAGE_CORPUS");
-    // GUARD_EDIT_OK: 477 T258 - a new operation: each Stop guard's seconds kept as a row, no decision changed
-    let timed = timing::timed(); // GUARD_EDIT_OK: 477 T284 - every event's guards timed, a row kept past SLOW_SECS
+    let timed = timing::timed();
     let mut timings = Vec::new();
     for guard in takers {
         let began = std::time::Instant::now();
-        let _ = timing::parts(); // GUARD_EDIT_OK: 477 T627 - parts timed outside a run (a decision called alone) not taken as this guard's
+        // parts timed outside a run, as by a decision called alone, are thrown away here so that they are not taken for this
+        // guard's
+        let _ = timing::parts();
         let answers = (guard.decide)(event, &session);
-        // GUARD_EDIT_OK: 477 T627 - a guard's parts kept as rows of their own after its row, no decision changed
         let parts = timing::parts();
         if timed {
             timings.push((guard.name.to_owned(), began.elapsed().as_secs_f64()));
@@ -132,7 +131,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
         .iter()
         .map(|(n, took)| (n.as_str(), *took))
         .collect();
-    timing::record(&event.name, &session, &timings); // GUARD_EDIT_OK: 477 T258 - the Stop guards' rows written, no decision changed
+    timing::record(&event.name, &session, &timings);
     if !refusals.is_empty() {
         return Reply {
             stdout: String::new(),
@@ -140,10 +139,8 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             code: 2,
         };
     }
-    // GUARD_EDIT_OK: feature 461 T152 - fixing a lost block: a stop-block is asked before the printed text, which it carries
-    // A STOP-BLOCK BEFORE THE PRINTED TEXT (461 T152): a guard that prints at a passing Stop (finished-run's reminder, pool-idle's
-    // standing hold) used to return here first, so another guard's block of the same Stop was dropped unsaid; the block now wins
-    // and carries the printed lines after its reasons (GUARD_EDIT_OK: 461 T152 - fixing a lost block, the red-first stub taken out)
+    // A stop-block is answered before the printed text and carries it after its reasons: were the text the reply, the block of
+    // another guard at the same Stop would be dropped unsaid.
     if !held.is_empty() {
         held.extend(printed);
         return Reply {
@@ -152,16 +149,13 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             code: 0,
         };
     }
-    // GUARD_EDIT_OK: 477 T566 - the writes kept for the call's passing, applied now that no guard refused or held it
     for write in on_pass {
         (write.apply)(&write.with);
     }
-    // GUARD_EDIT_OK: feature 461 T152 - fixing a lost notice: a printed text beside a notice or a rewrite is said with them
-    // A PRINTED TEXT DROPS NO OTHER ANSWER (461 T152, T158's finding): alone it is the reply as it is, a hand-run mode's and a
-    // prompt's plain text; beside another guard's notice or rewrite it used to return here first and drop them unsaid (clone-sync's
-    // or escalation's printed prompt line over scratch-sweep's disk note - at every prompt once a standing lane hold prints
-    // there), so it now goes first among the notices, in the one `additionalContext`. Not at a Stop, whose `additionalContext`
-    // keeps the turn going (461 T143): there the printed text is the reply as before, and no guard answers a Stop with a notice
+    // A printed text alone is the reply as it is: the plain text of a hand-run mode, or of a prompt. Beside another guard's
+    // notice or rewrite it goes first among the notices, in the one `additionalContext`, since as the reply it would drop them
+    // unsaid. A Stop is the exception, because its `additionalContext` keeps the turn going: there the printed text is the reply,
+    // and no guard answers a Stop with a notice.
     let stop = ["Stop", "SubagentStop"].contains(&event.name.as_str());
     if !printed.is_empty() && (stop || (notices.is_empty() && !rewritten)) {
         return Reply {
@@ -200,10 +194,11 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     }
 }
 
-// EVERY MESSAGE A SUITE RENDERS IS KEPT FOR ITS BUDGET (451 T170): with `L7R_MESSAGE_CORPUS` set - by `tests/hooks/hookrun.sh`,
-// for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of `<dir>/messages.jsonl`, which
-// `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A rewrite says nothing to the reader, and
-// a hand-run mode's printed answer is no hook's.
+// Keeps each message a suite renders, so that it can be held to its budget. With `L7R_MESSAGE_CORPUS` set - by
+// `tests/hooks/hookrun.sh` for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of
+// `<dir>/messages.jsonl`, which `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A
+// rewrite is not kept, since it says nothing to the reader. A printed text is kept only at a prompt or a session's start, where
+// it is context.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     let (kind, text) = match answer {
@@ -226,16 +221,16 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     }
 }
 
-// 477 T129: an answer said outside [`run`] is kept as [`keep`] keeps a hook's: the Stop's background idle check
-// (`l7r-guard --idle-check`, 451 T183) speaks set-down-hooks' block with no hook path, so its suite rendered none of it and its
-// rows of `docs/records/guard-messages.tsv` could be neither judged nor pruned.
+// Keeps an answer said outside [`run`] as [`keep`] keeps a hook's. The background idle check of the Stop (`l7r-guard
+// --idle-check`) speaks the block of set-down-hooks with no hook run, so without this its messages could be neither judged nor
+// pruned in `docs/records/guard-messages.tsv`.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
     if let Some(dir) = l7r_base::env::opt("L7R_MESSAGE_CORPUS") {
         keep(Path::new(&dir), guard, event, answer);
     }
 }
 
-pub mod timing; // GUARD_EDIT_OK: 477 T258 - each Stop guard's seconds (a new operation)
+pub mod timing;
 
 #[cfg(test)]
 mod tests;

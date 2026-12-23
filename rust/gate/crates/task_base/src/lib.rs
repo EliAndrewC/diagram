@@ -1,5 +1,4 @@
-// What every crate of the task gate reads (497 T92): see `Cargo.toml`. The root holds the git and file helpers the whole gate had in
-// its one crate.
+// What the task gate's crates share: the modules below, and here the git and file helpers.
 
 pub mod carried;
 pub mod held;
@@ -20,7 +19,7 @@ use l7r_base::py_text::strip;
 use l7r_gate_core::Reply;
 use l7r_records::features::lookup;
 
-// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
+// The text of a file, every line end made `\n`. Strictly UTF-8: a byte that is not is an error, never a replacement character.
 pub fn read_strict(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes)
@@ -28,8 +27,8 @@ pub fn read_strict(path: &Path) -> Result<String, String> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-// THE GIT PROGRAM, GIVEN on this thread in place of `git` (475 T06): a test names a program that cannot start, so the crate's
-// git-did-not-start and could-not-name-the-git-directory paths are reached without breaking the host's git.
+// The program run in place of `git` on this thread, given by tests alone: one that cannot start reaches the paths for a git that did not
+// start, without breaking the host's git.
 thread_local! {
     static GIT: std::cell::RefCell<Option<std::ffi::OsString>> = const { std::cell::RefCell::new(None) };
 }
@@ -52,8 +51,8 @@ pub fn with_git<R>(program: impl Into<std::ffi::OsString>, f: impl FnOnce() -> R
     out
 }
 
-// `git <args>` in `root`, a start that failed for a passing reason made again (`l7r_gate_core::spawn`, 462 T640): its output, or why
-// it did not start - an error, never an empty answer.
+// `git <args>` in `root`, started again where the start failed for a passing reason (`l7r_gate_core::spawn`): its output, or why it did
+// not start - an error, never an empty answer.
 pub fn git_out(root: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     l7r_gate_core::spawn::output(git_command().arg("-C").arg(root).args(args))
 }
@@ -67,19 +66,18 @@ pub fn git(root: &Path, args: &[&str]) -> (Option<i32>, Vec<u8>) {
     git_out(root, args).map_or((None, Vec::new()), |o| (o.status.code(), o.stdout))
 }
 
-// `path` written with `data`; the error what the Python's write raised.
+// `path` written with `data`; a failure's error names the path.
 pub fn write_file(path: &Path, data: &[u8]) -> Result<(), String> {
     std::fs::write(path, data).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-// `git rev-parse <args>` in `root`, its messages in git's own words (`LC_ALL=C`), its start through the shared retry ([`git_out`]'s
-// `l7r_gate_core::spawn`): its stdout stripped, or "" where git's own word is that `root` is in no repository ("not a git
-// repository", or "cannot change to" a directory gone; exit 128) - 462 T641's split (`lane::runner::clone_of`).
+// `git rev-parse <args>` in `root`: its output stripped, or "" where git says that `root` is in no repository, or is a directory that is
+// gone. `LC_ALL=C` keeps git's messages in English, because only their words tell these two from another failure that also exits 128.
 //
 // # Errors
 //
-// Any other failure (463 T96): the tree, git's exit status and its stderr, or why git did not start - never the "" or "." a relative
-// path was built from.
+// Any other failure: the tree, git's exit status and its stderr, or why git did not start. It is never the "" above, since callers build
+// paths from the answer and would build a relative one.
 pub fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
     let asked = format!("git rev-parse {} in {}", args.join(" "), root.display());
     let o = unstarted(
@@ -107,8 +105,8 @@ pub fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
     }
 }
 
-// `r`, a program's start, its error said after `before` (`<what> did not start: `) - one place, so the start no test can fail
-// is said by a line a test reaches (lane-74's fix-up r118).
+// A program's start, its error said after `before` (`<what> did not start: `). It is a function of its own so that a test can hand it a
+// failed start.
 pub fn unstarted(
     r: std::io::Result<std::process::Output>,
     before: &str,
@@ -132,7 +130,7 @@ pub fn common_text(root: &Path) -> Result<String, String> {
     rev_parse(root, &["--path-format=absolute", "--git-common-dir"])
 }
 
-// `git rev-parse --show-toplevel` in the working directory, stripped, as `Path(...)` reads it ("" - no repository - is `.`).
+// `git rev-parse --show-toplevel` in `cwd`, stripped; `.` where `cwd` is in no repository.
 //
 // # Errors
 //
@@ -171,7 +169,8 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// A raise: what was printed before it, then its message after a `Traceback` line, exit 1, as the Python's uncaught exception ended.
+// A failure that ends the command: what it had printed, then the message after a `Traceback` line, exit 1 - the form of an uncaught
+// Python exception.
 #[must_use]
 pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
     reply(
@@ -181,17 +180,16 @@ pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
     )
 }
 
-// Every task pattern, its search given no step limit, as the plan gate's (`l7r_gate_plan`'s `sections::re`, whose comment has the why):
-// `fancy_regex` gives up a word-boundary pattern's search past a million steps, about one a character, with an error its iterators
-// repeat without advancing - `make task-add`'s id scan over 449's 1.1 MB of tasks and plans spun without end on it (feature 449, found
-// 2026-11-18: five minutes at 99.9% CPU, nothing written).
+// A task pattern, compiled with no step limit. Under the limit `fancy_regex` gives up a word-boundary search past a million steps, about
+// one a character, with an error that its iterators repeat without advancing: a scan over a megabyte of tasks and plans, which a large
+// feature has, would never end.
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// The directory of the one feature `key` names in the tree at `root`, in either layout (498 T04: the one lookup); why not, as the
-// lookup says it, where it stands nowhere or twice.
+// The directory of the one feature that `key` names in the tree at `root`, in either layout of `specs/`; an error where it stands nowhere
+// or twice.
 //
 // # Errors
 //

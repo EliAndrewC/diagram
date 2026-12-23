@@ -1,5 +1,5 @@
-// 492 T02: a session's in-process builder's lines carry the tree its `BUILDER-BRIEF` named (`tree`), so the status line's builders
-// active (`lane`'s `segment/active.rs`) counts it between its make runs, whatever task or file its lines are filed under.
+// A session's in-process builder's lines carry the tree its `BUILDER-BRIEF` named (`tree`), so the status line's count of active
+// builders (the `lane` crate's `segment/active.rs`) holds it between its make runs, whatever task or file its lines are filed under.
 
 use serde_json::{json, Value};
 

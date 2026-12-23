@@ -1,5 +1,5 @@
-// The hand brief's turn asked of this crate's own tests (497 T92 r672): a run-list builder at work, a launch record's builder, a
-// lock another command holds, the runner's own brief of a tree a hand brief handed out, and a release's or a hold's turn.
+// A brief's turn and a command's: a run-list builder at work, a launch record's builder, a lock another command holds, the runner's own
+// brief of a tree a hand brief handed out, and a release's or a hold's turn.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -31,7 +31,7 @@ fn process(proc: &Path, pid: u64, parent: u64, marker: &str) {
     std::fs::write(at.join("environ"), format!("L7R_LANE_AGENT={marker}\0")).unwrap();
 }
 
-// `lines` appended to the file at `path`, one JSON line each.
+// The file at `path` written with `lines` alone, one JSON line each.
 fn logged(path: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let text: String = lines.iter().fold(String::new(), |mut folded, l| {
@@ -171,7 +171,7 @@ fn a_turn_passes_its_own_lock_and_names_another_s() {
     assert!(briefing_within(&common, "9001 T01", (me, BRIEFS), 0.0).missed());
     let why = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap_err();
     assert_eq!(why, format!("9001 T01's briefing lock is taken by {HOLDS} (pid {OTHER}): run this again once it ends"));
-    // a lock stamped with its pid alone (before 494 T78)
+    // a lock stamped with a pid alone
     std::fs::write(briefing_path(&common, "9001", "T01"), "123").unwrap();
     let why = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap_err();
     has(&why, "taken by another command (pid 123)");
@@ -195,8 +195,8 @@ fn a_lock_that_cannot_be_made_holds_no_one() {
     assert!(got.0.is_empty() && !runs);
 }
 
-// Catches a file written after a stamp read as older than it, the kernel's file clock up to a tick behind (499 T43's repair r691),
-// and an earlier builder's file read as this one's.
+// Catches a file written after a stamp read as older than it, the kernel's file clock being up to a tick behind, and an earlier builder's
+// file read as this one's.
 #[test]
 fn a_file_the_coarse_clock_dates_a_tick_before_its_stamp_was_written_after_it() {
     let stamp = 1_797_915_868.0;

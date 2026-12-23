@@ -1,6 +1,6 @@
-// A paperwork dispatch's own tree (477 T656): made off `staging`'s tip under `.worktrees/`, marked, listed, and dropped only where
-// it holds nothing `staging` lacks (or with a reason); refused outside the develop branch layout, with no `staging`, for a bad name
-// and where it stands already.
+// A paperwork dispatch's own tree: made off `staging`'s tip under `.worktrees/`, marked, listed, and dropped only where it holds nothing
+// `staging` lacks (or with a reason); refused outside the develop branch layout, with no `staging`, for a bad name and where it stands
+// already.
 
 use std::path::{Path, PathBuf};
 
