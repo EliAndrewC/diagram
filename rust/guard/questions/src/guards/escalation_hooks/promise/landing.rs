@@ -1,17 +1,16 @@
-// A STEP THAT WAITS ON A LANDING, WITH NOTHING TO WAKE THE SESSION FOR IT (489 T54): the owed rule's neighbor on the coordinating
-// session's Stop. A final message that puts the session's own next step off until a named task lands (`Once it lands, I'll resume
-// the close-out`, `I'm still waiting on 490 T54`) is held while that task has not landed and nothing reads its landing - an open
-// owed item whose `WHEN=` is `landed:` with the task, or a running `make wait-for` on it. The block names the `make owe` to run;
-// a line of the final message that STARTS `LANDING_OK: <reason>`, two words or more, recorded, is the escape. WHY: on 2026-12-18
-// 490 T54 landed at 13:49:48Z and the session, its watchdog running, slept on to the GM's message at ~14:24Z: the landing owed the
-// lane nothing, and the step waiting on it was written only in the final messages of 13:29Z and 13:35Z.
+// A STEP THAT WAITS ON A LANDING, WITH NOTHING TO WAKE THE SESSION FOR IT: the owed rule's neighbor on the coordinating session's Stop.
+// A landing that owes the lane nothing wakes no one, so a step that waits on it and is written only in a final message is slept
+// through, the watchdog running or not. A final message that puts the session's own next step off until a named task lands (`Once it
+// lands, I'll resume the close-out`, `I'm still waiting on 490 T54`) is held while that task has not landed and nothing reads its
+// landing - an open owed item whose `WHEN=` is `landed:` with the task, or a running `make wait-for` on it. The block names the `make
+// owe` to run; a line of the final message that STARTS `LANDING_OK: <reason>`, two words or more, recorded, is the escape.
 //
 // Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked, as [`super::defer`] reads it. Two forms, each in
 // one sentence: a trigger and `lands` (`once`, `when`, `after`, `as soon as`, `until` ... `lands`) beside what the session itself
 // will do (`I'll`, `I will`, `I can`), and `I'm waiting on <task>`. A pronoun for the task (`once it lands`) is the last task its
 // line names before it. A task named with no feature anywhere is not read, and a landing git cannot read holds nothing.
-// [`worded`] reads the same landing in `make owe`'s `WHEN=` words, which nothing reads (owed #313, `490 T51 landed`).
-// GUARD_EDIT_OK: feature 489 T54 - the landing-wait Stop rule beside the owed rule
+// [`worded`] finds a landing written as words in `make owe`'s `WHEN=` (`490 T51 landed`). Nothing would ever wake the session for such
+// words, so `make owe` refuses them and names the condition to write.
 
 use std::collections::BTreeMap;
 use std::path::Path;

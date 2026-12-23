@@ -1,5 +1,4 @@
-// The work-under-way Stop rule (489 T55), on the final message of 2026-12-18 14:26Z and the shapes beside it.
-// GUARD_EDIT_OK: feature 489 T55 - the work-under-way rule's tests
+// The work-under-way Stop rule, on a final message that promised work with nothing running and the shapes beside it.
 
 use std::path::{Path, PathBuf};
 
@@ -79,8 +78,8 @@ fn what_says_none() {
     }
 }
 
-// 2026-12-18 14:26Z: nothing listed as running, and the final message says the check is under way. Held, its line quoted as said,
-// the three ways out named.
+// Nothing listed as running, and the final message says the check is under way: held, its line quoted as said, the three ways out
+// named.
 #[test]
 fn a_promise_of_work_with_nothing_running_is_held() {
     let d = world("held");

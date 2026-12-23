@@ -1,10 +1,9 @@
-// THE PROMISE CHECK AND THE OWED LIST'S STOP RULES (feature 461 T143; the GM 2026-11-28, request.md "a promise to do something
-// differently is checked for whether it deserves tooling": "any time that you say that you will do something in the future, then we
-// ask whether or not that deserves a tooling change"). Two kinds of promise are read from what the session said this TURN, and no
-// other future tense:
+// THE PROMISE CHECK AND THE OWED LIST'S STOP RULES. A session forgets what it says it will do later, so each such promise is read and
+// either written down or judged for whether a tool should enforce it. Two kinds of promise are read from what the session said this
+// TURN, and no other future tense:
 //
 // - a DEFERRED ONE-OFF (`I'll file X once the landing finishes`) is held until `make owe` has written it to the owed list
-//   ([`super::owed`]), and a later Stop is held while an owed item stands open past the hold interval;
+//   ([`super::owed`]), and a later Stop is held over an open item that is due, at most once in each hold interval;
 // - a STANDING CHANGE in how the session works (`What I'll change, starting now`) is held, across turns, until `escalation-check`
 //   (its MODE PROMISE) was dispatched for it and its ruling recorded (`make promise-ruled`); a Stop passes while the check is out,
 //   for `owed::wait_minutes` and no longer; a NOT ENFORCED ruling also owes the final message the plain words that it is an
@@ -12,21 +11,20 @@
 //
 // A FILING DONE IN ITS OWN TURN OWES NOTHING ([`promises`]): `I'll file X after the landing`, then a `make task-add`, `make claim`
 // or `make trial` later in the same turn whose result is no error. `file` is the one verb with a command that does it; a tag, a
-// note or a spec edit put off and then done is an edit like any other of the work in hand, so its answer stays `OWED_OK`. Measured
-// on 2026-11-26..28 (the replay below): 0 of 41 held turns would have been released, so this spares a rare case, not a common one.
+// note or a spec edit put off and then done is an edit like any other of the work in hand, so its answer stays `OWED_OK`. This spares
+// a rare case, not a common one.
 //
-// THE WHOLE TURN IS READ, not the final message alone: of the four promises of 2026-11-28 this was built on, two were said only
-// mid-turn (`so I'll tag it once that lands`, 14:41Z; `I'll file the deadlock as a bug afterwards`, 17:32Z). A turn starts at the
-// last `user` record that is no tool result and no hook feedback (`isMeta`): the GM's message or a task notification - so a Stop
-// refused and stopped again is still the same turn, its promise still in view.
+// THE WHOLE TURN IS READ, not the final message alone, since a promise is as often said mid-turn (`so I'll tag it once that lands`)
+// and never repeated at the end. A turn starts at the last `user` record that is no tool result and no hook feedback (`isMeta`): the
+// GM's message or a task notification - so a Stop refused and stopped again is still the same turn, its promise still in view.
 //
-// NOT READ: the next step of the work in hand (`when T125 lands I'll restart the lane`, `I'll brief T129 next`), which the pool-idle
-// and lane-wait rules hold - but a step waiting on a named task's landing is [`landing`]'s (489 T54) - and an offer that waits on the GM's word (`Say go and I'll file ...`, 461 T150). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs (file, tag,
-// add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
-// `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to
-// 2026-11-28's final messages and read against 2026-11-26's and 27's (`l7r-guard --escalation promise-scan`); the escapes are a
-// line of the final message that STARTS `OWED_OK: <reason>` or `PROMISE_OK: <reason>`, two words or more, recorded.
-// GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, a new module of the escalation Stop hook
+// NOT READ: the next step of the work in hand (`when T125 lands I'll restart the lane`, `I'll brief T129 next`), which the lane rule at
+// the Stop and the watchdog's wakes cover - but a step waiting on a named task's landing is [`landing`]'s - and an offer that waits on
+// the GM's word (`Say go and I'll file ...`). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs
+// (file, tag, add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
+// `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to final messages
+// the session wrote (`l7r-guard --escalation promise-scan` shows what they read in a transcript); the escapes are a line of the final
+// message that STARTS `OWED_OK: <reason>` or `PROMISE_OK: <reason>`, two words or more, recorded.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -44,12 +42,11 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 
 // The rest of a clause: anything up to a `.`, `!`, `?`, `;` or `:` that ends it (one before a blank or the line's end, so `report.md`
-// ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` (2026-11-26 16:02Z) names what is added, no trigger.
+// ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` names what is added, no trigger.
 const GAP: &str = r"(?:(?![.!?;:](?:\s|$)).)*?";
 // The bookkeeping verbs: the one-offs a session defers and drops. `write ... rows` is left out: a ledger row owed to the landing in
-// hand is that landing's next step (03:43Z and 15:35Z on 2026-11-28); so is `write` the feature's next document, the task list or
-// the plan, but not a plan section (2026-11-27 17:09Z and 17:20Z: `Once the review clears, I'll write the task list and start
-// building phase 1`, 461 T150). `bring` only as `bring <it> in(to) line` (05:04Z: `I'll bring
+// hand is that landing's next step; so is `write` the feature's next document, the task list or the plan (`Once the review clears,
+// I'll write the task list and start building phase 1`), but not a plan section. `bring` only as `bring <it> in(to) line` (`I'll bring
 // the spec in line once this is landed`): `I'll bring T125's change into my clone` is the work in hand.
 macro_rules! verbs {
     () => {
@@ -58,9 +55,9 @@ macro_rules! verbs {
 }
 // `I'll <a bookkeeping verb>`.
 const I_DO: &str = concat!(r"\bI(?:'ll| will)\s+(?:also\s+|then\s+)?", verbs!());
-// A heading that puts its list off with no `I'll` and no trigger word (13:31Z: `**Still to do:**` over `- File the T82 bundle gap.`).
+// A heading that puts its list off with no `I'll` and no trigger word (`**Still to do:**` over `- File the T82 bundle gap.`).
 const TO_DO: &str = r"\b(?:still to do|left to do|to do later|to do after(?:wards)?|still owed)\b";
-// What defers it. `at least once` is a count (02:55Z: `a closure that runs at least once`).
+// What defers it. `at least once` is a count (`a closure that runs at least once`).
 const TRIGGER: &str = r"\b(?:afterwards?|after|(?<!at least )once|when|later|as soon as)\b";
 // The session speaking of itself.
 const FIRST: &str = r"\bI(?:'ll|'m| will| am| won't| will not)\b";
@@ -73,16 +70,16 @@ static DEFERRED: LazyLock<Regex> = LazyLock::new(|| {
         "(?i)(?:{I_DO}{GAP}{TRIGGER}|{TRIGGER}{GAP}{I_DO})"
     ))
 });
-// A sentence whose condition is the GM's word, blanked before a deferral is read (461 T150; 2026-11-27 18:27Z: `Say go and I'll file
-// the placeholder feature ... when the set is in`): his reply opens the turn that does it, so nothing put off is dropped. Only that
-// sentence: a deferral beside it on the line is still read.
+// A sentence whose condition is the GM's word, blanked before a deferral is read (`Say go and I'll file the placeholder feature ...
+// when the set is in`): his reply opens the turn that does it, so nothing put off is dropped. Only that sentence: a deferral beside
+// it on the line is still read.
 static ON_THE_GM: LazyLock<Regex> = LazyLock::new(|| {
     let rest = r"(?:(?![.!?](?:\s|$)).)*";
     re(&format!(
         r"(?i){rest}?(?:\bsay\s+(?:go|yes|the word|so)\b|\b(?:if|once|when|after|as soon as)\s+you(?:'ve|'re|\s+have|\s+are)?\s+(?:\w+\s+)?(?:agree|approve|confirm|decide|say|said|repl|answer|finish|give|gave|want|prefer|ok|choose|pick|rule)\w*|\b(?:with|on)\s+your\s+(?:go-ahead|approval|ok|okay|word|go|say-so)\b){rest}[.!?]?"
     ))
 });
-// A list item that opens `I'll <verb>`, deferred by its list's lead-in (17:33Z: `- I'll file the deadlock` under `**When it lands:**`).
+// A list item that opens `I'll <verb>`, deferred by its list's lead-in (`- I'll file the deadlock` under `**When it lands:**`).
 static ITEM_DOES: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*{I_DO}")));
 // A list item that opens with the bare verb (`- File the T82 bundle gap.`), read only under a to-do heading: under a trigger's
@@ -92,19 +89,18 @@ static ITEM_BIDS: LazyLock<Regex> =
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:[-*]|\d+[.)])\s+\S"));
 static TRIGGERED: LazyLock<Regex> = LazyLock::new(|| re(&format!("(?i){TRIGGER}")));
 static TO_DO_LEAD: LazyLock<Regex> = LazyLock::new(|| re(&format!("(?i){TO_DO}")));
-// `I'll always`, `I'll make sure to always` (`where it always has` is no promise, 13:20Z), `I'll make future briefs` (16:47Z) and
-// `What I'll change now.` (03:02Z, a heading over how the session will work).
+// `I'll always`, `I'll make sure to always` (`where it always has` is no promise), `I'll make future briefs` and `What I'll change
+// now.` (a heading over how the session will work).
 static STANDING: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?i)(?:{FIRST}{GAP}{STANDS}|{STANDS},?\s+I\b|\bI(?:'ll| will)\s+(?:\w+\s+){{0,3}}?always\b|\bI(?:'ll| will)\s+make\s+(?:all\s+|every\s+|my\s+)?future\b|\bwhat I(?:'ll| will)\s+(?:change|do differently)\b|{CEASE})"
     ))
 });
-// GUARD_EDIT_OK: feature 470 T152 - the promise check missed a standing change said as a cessation; it now holds more, never less
-// A promise to cease or keep to a behavior with no `from now on` in it (470 T152; 2026-12-05 ~01:00Z: `I'll stop telling builders
-// to build on other branches' tips` passed the Stop). Fitted to the main transcripts of 2026-11-09..12-05, whose 33 `I'll stop`
-// and 39 `I won't` were nearly all one-offs: `I'll stop` only before a gerund (`I'll stop it`, `I'll stop and report`, `I'll stop
-// there` are the work in hand), `I won't` only with `again`, `anymore` or `ever` and no `until` after it (`I won't touch the tree
-// until it finishes`); `I'll no longer`, `I'll never` and `I'll make sure to` (none in that corpus) as they stand.
+// A promise to cease or keep to a behavior with no `from now on` in it (`I'll stop telling builders to build on other branches' tips`).
+// Most `I'll stop` and `I won't` a session says are one-offs, so each is read only in the form that stands: `I'll stop` only before a
+// gerund (`I'll stop it`, `I'll stop and report`, `I'll stop there` are the work in hand), `I won't` only with `again`, `anymore` or
+// `ever` and no `until` after it (`I won't touch the tree until it finishes`); `I'll no longer`, `I'll never` and `I'll make sure to`
+// as they stand.
 const CEASE: &str = concat!(
     r"\bI(?:'ll| will)\s+(?:stop\s+(?!(?:no|any|every|some)thing\b)\w+ing\b|no\s+longer\b|never\b|(?:make|be)\s+sure\s+to\b)",
     r"|\bI\s+(?:won't|will\s+not)\b(?:(?![.!?;:](?:\s|$)).)*?\b(?:again|anymore|any\s+more|any\s+longer|ever)\b",
@@ -124,9 +120,9 @@ static NO_GUARANTEE: LazyLock<Regex> =
 pub(crate) const DEFERRAL: &str = "deferred-one-off";
 pub(crate) const CHANGE: &str = "standing-change";
 
-// One promise read: its rule, the words that matched, its line as read (code spans and quotations blanked) and its line as SAID,
-// the one a refusal quotes (477 T559: quoted blanked, `come in  lines, and my  was filtering`, the session recorded its ruling
-// in that wording too, as though the hold matched words; it reads a ruling by its time alone).
+// One promise read: its rule, the words that matched, its line as read (code spans and quotations blanked) and its line as SAID, the
+// one a refusal quotes. Quoted with its code spans blanked, the line would read as a different sentence, and the session would think
+// that rewording its ruling could lift the hold.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub(crate) struct Hit {
     pub rule: &'static str,
@@ -215,8 +211,8 @@ pub(crate) enum Part {
 }
 
 // Does `command` file, its exit status the filing's own? Whatever follows the `make` - a pipe (`| tail`), a `;`, a background
-// `&` - reports its own status in the filing's place, so a refused filing would read as done: such a command releases nothing
-// (92 of the 139 filing commands of 2026-11-26..28 pipe or go on after the make). `&&` and `2>&1` hide no failure.
+// `&` - reports its own status in the filing's place, so a refused filing would read as done: such a command releases nothing.
+// `&&` and `2>&1` hide no failure.
 fn files(command: &str) -> bool {
     let Some(m) = FILING.find(command).ok().flatten() else {
         return false;
@@ -318,8 +314,8 @@ pub(crate) fn turn(path: &str) -> Turn {
 
 // The promises a turn and its final message make, and those RELEASED: a deferred `I'll file ...` said before a filing command of
 // the same turn that did not fail, and not said again after it - the turn did what it put off (the one verb with a command that
-// does it; for the rest the escape stands), one line a filing ([`Turn::filed`]). A line that puts a second thing off (`I'll file it afterwards, and I'll tag T117 once
-// that lands`) is released of nothing.
+// does it; for the rest the escape stands), one line a filing ([`Turn::filed`]). A line that puts a second thing off (`I'll file it
+// afterwards, and I'll tag T117 once that lands`) is released of nothing.
 pub(crate) fn promises(turn: &Turn, last: &str) -> (Vec<Hit>, Vec<Hit>) {
     let all = detect(&format!("{}\n{last}", turn.text));
     let still = detect(&format!("{}\n{last}", turn.after));
@@ -386,7 +382,7 @@ fn gate(
     Gate::Check
 }
 
-// The owed list's rule: a deferred one-off of this turn is owed, and an open item past the hold interval is named.
+// The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named, once in each hold interval.
 fn owed_rule(
     hits: &[Hit],
     turn: &Turn,
@@ -416,7 +412,6 @@ fn owed_rule(
             }
         }
     }
-    // GUARD_EDIT_OK: feature 468 T142 - a due item a running agent of the session holds passes
     let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));
     if late.is_empty() {
         return None;
@@ -432,9 +427,9 @@ fn owed_rule(
     Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
 }
 
-// The filter's own dispatch and return, kept for the promise rule: its return is a task notification, a NEW turn, so the turn's
-// text alone cannot say a check is out (10 of 10 escalation-check dispatches on 2026-11-28 were async). Out, it is marked with
-// the second of its dispatch: a check not back `owed::wait_minutes` later (killed, no `SubagentStop`) is waited for no longer.
+// The filter's own dispatch and return, kept for the promise rule: the check runs in the background and its return is a task
+// notification, a NEW turn, so the turn's text alone cannot say a check is out. Out, it is marked with the second of its dispatch: a
+// check not back `owed::wait_minutes` later (killed, no `SubagentStop`) is waited for no longer.
 pub(crate) fn filter_out(clone: &Path, out: bool) {
     let mark = if out {
         owed::now().to_string()
@@ -454,7 +449,7 @@ fn clear(clone: &Path) {
 
 // The promise check: a standing change is OPEN from the turn that makes it - across the turns after, its lines kept in the hook's
 // state - until `escalation-check` was dispatched for it and a ruling recorded since that turn began. While the check is out a
-// Stop passes (its return wakes the session, as a review's does, 451 T183); a NOT ENFORCED ruling also owes the plain words.
+// Stop passes (its return wakes the session, as a review's does); a NOT ENFORCED ruling also owes the plain words.
 fn promise_rule(
     hits: &[Hit],
     turn: &Turn,
@@ -504,8 +499,8 @@ fn promise_rule(
         }
         return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason>`."));
     }
-    // GUARD_EDIT_OK: feature 477 T559 - a ruling recorded with no dispatch is named as such; it was held as NOT RULED, and the
-    // session re-recorded it in the quoted wording, the hold reading no wording at all. It holds exactly where it held.
+    // a ruling recorded with no dispatch is named as such: told only that it is not ruled, the session would record the ruling again in
+    // other words, and the hold reads no wording at all
     if !ruled.is_empty() && !filtered {
         return block("ruled-unchecked", format!("STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an `escalation-check` dispatch; only the check's ruling counts (re-recording changes nothing):\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each promise line above - a Stop passes while it is out - then record the ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason of two words or more>`."));
     }
@@ -525,13 +520,12 @@ fn promise_rule(
     block("not-enforced-unsaid", format!("PROMISE NOT ENFORCED, AND NOT SAID SO: escalation-check ruled that nothing enforces\n{}\nSay so in the final message in plain words: it is an intention and no guarantee.", loose.join("\n")))
 }
 
-// The two rules on one Stop of the session; a subagent's message is never read.
+// Every rule of this module on one Stop of the session; a subagent's message is never read.
 pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let input = &event.input;
     if !field(input, "agent_id").is_empty() {
         return Vec::new();
     }
-    // GUARD_EDIT_OK: 477 T648 probe - the turn's read and its detection timed apart
     let turn = l7r_hooks::protocol::timing::part("turn", || turn(field(input, "transcript_path")));
     let (hits, released) = l7r_hooks::protocol::timing::part("detect", || {
         promises(&turn, field(input, "last_assistant_message"))
@@ -546,11 +540,6 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    // GUARD_EDIT_OK: feature 461 T229 - a known defect deferred in the final message, held beside the promise
-    // GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left, held until its remaining pieces are listed
-    // GUARD_EDIT_OK: feature 489 T55 - work said to be under way with nothing of the session running, held beside the hour range
-    // GUARD_EDIT_OK: feature 489 T54 - a step put off until a task lands, held until its landing is owed
-    // GUARD_EDIT_OK: feature 494 T51 - the coordinator's filings not filed, held until they are
     let rules = [
         owed_rule,
         promise_rule,
@@ -568,13 +557,10 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
 }
 
 mod defer;
-// GUARD_EDIT_OK: feature 470 T123 - the hour-range rule's module
 mod estimate;
-// GUARD_EDIT_OK: feature 489 T55 - the work-under-way rule's module
 mod underway;
-// GUARD_EDIT_OK: feature 489 T54 - the landing-wait rule's module
+
 pub(crate) mod landing;
-// GUARD_EDIT_OK: feature 494 T51 - the unfiled Stop rule's module
 mod unfiled;
 
 #[cfg(test)]

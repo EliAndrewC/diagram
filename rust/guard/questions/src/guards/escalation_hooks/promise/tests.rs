@@ -1,4 +1,4 @@
-// The promise check and the owed list's Stop rules, on the words of 2026-11-28 and on fixture transcripts.
+// The promise check and the owed list's Stop rules, on the session's own words and on fixture transcripts.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ fn rules(text: &str) -> Vec<&'static str> {
     detect(text).into_iter().map(|h| h.rule).collect()
 }
 
-// The four promises of 2026-11-28 the task names, in the session's words, and that day's other deferred one-offs.
+// Deferred one-offs and standing changes, in the words a session said them in.
 #[test]
 fn the_day_s_promises_are_read() {
     let deferred = [
@@ -53,9 +53,8 @@ fn the_day_s_promises_are_read() {
     assert_eq!(bid.phrase, "Still to do ... - File");
 }
 
-// 470 T152: a promise to cease or change a behavior with no `from now on` in it - 2026-12-05 ~01:00Z's final message passed the
-// Stop with `I'll stop telling builders ...` - is a standing change; the session's own one-off `I'll stop` and `I won't` reports
-// (the main transcripts' 33 and 39 of them, 2026-11-09..12-05) and a report of what comes next are not.
+// A promise to cease or change a behavior with no `from now on` in it is a standing change; the session's own one-off `I'll stop` and
+// `I won't` reports and a report of what comes next are not.
 #[test]
 fn a_promise_to_cease_is_a_standing_change() {
     let standing = [
@@ -93,7 +92,7 @@ fn a_promise_to_cease_is_a_standing_change() {
     }
 }
 
-// The next step of the work in hand, and the day's false holds, are not read.
+// The next step of the work in hand, and words the patterns could mistake for a promise, are not read.
 #[test]
 fn next_steps_and_other_words_are_not_read() {
     let quiet = [
@@ -126,8 +125,8 @@ fn next_steps_and_other_words_are_not_read() {
     assert_eq!(detect("I'll file it later.\nI'll file it later.").len(), 1);
 }
 
-// 461 T150, read out of sample on 2026-11-27: `write` the feature's next document is the work in hand's next step, and an offer
-// that waits on the GM's word is his to start; a `write` of anything else, and a deferral beside the offer's sentence, still hold.
+// `write` the feature's next document is the work in hand's next step, and an offer that waits on the GM's word is his to start; a
+// `write` of anything else, and a deferral beside the offer's sentence, still hold.
 #[test]
 fn next_documents_and_offers_to_the_gm_are_not_read() {
     let quiet = [
@@ -242,8 +241,8 @@ fn a_turn_runs_from_the_last_message_that_is_no_feedback() {
     assert!(!turn(&d.join("empty.jsonl").to_string_lossy()).filtered);
 }
 
-// A deferred one-off said mid-turn is held until it is owed - past a hook's feedback too - and an owed one of an earlier turn does
-// not answer for it.
+// A deferred one-off said mid-turn is held until it is owed - past a hook's feedback too - and an unrelated item owed in an earlier
+// turn does not answer for it.
 #[test]
 fn a_deferred_one_off_is_held_until_it_is_owed() {
     let d = world("owed");
@@ -302,9 +301,8 @@ fn the_owed_escape_takes_a_reason() {
     ));
 }
 
-// A Stop names an open item only once its trigger has come (468 T106, the GM 2026-12-03: "I'm seeing this pop up so much that I
-// expect it will be costing us a lot of tokens"): a `when` that names an event never, however long it waits (`make owed` lists
-// it); a dated `when` from its date on, then once an interval; closed, nothing.
+// A Stop names an open item only once its trigger has come, since naming it at every Stop costs a turn each time: a `when` that names an
+// event never, however long it waits (`make owed` lists it); a dated `when` from its date on, then once an interval; closed, nothing.
 #[test]
 fn an_open_item_is_named_once_its_date_has_come() {
     let d = world("late");
@@ -313,7 +311,7 @@ fn an_open_item_is_named_once_its_date_has_come() {
     run(&d, &["owe", "add .gitignore", "1970-01-13"]);
     run(&d, &["owe", "the three-week check", "1970-01-13T06:00"]);
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    // a date alone is the GM's (468 T142): the 13th begins at 05:00Z
+    // a date alone is a day of the GM's, on Eastern time: the 13th begins at 05:00Z
     l7r_base::env::set("L7R_OWED_NOW", "1054799");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
     l7r_base::env::set("L7R_OWED_NOW", "1054800");
@@ -464,10 +462,9 @@ fn a_standing_change_is_held_across_the_check_s_return() {
     assert!(stop(&e, &rows, "From now on, I check the lane hourly.").is_empty());
 }
 
-// 477 T559, 2026-12-15 09:46Z: a promise with code spans was quoted with them blanked (`come in  lines, and my  was filtering`),
-// and two `make promise-ruled` records, one in each wording, left it held three times as NOT RULED. The hold reads a ruling by its
-// time, never its words: what it lacked was the `escalation-check` dispatch. It now quotes the line as said and, a ruling recorded
-// with no dispatch, names the dispatch as what is missing.
+// The hold reads a ruling by its time, never its words, so a ruling recorded with no `escalation-check` dispatch does not lift it: what
+// is missing, the dispatch, is named, or the session would record the ruling again in other words. The promise is quoted as said, its
+// code spans kept.
 #[test]
 fn a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said() {
     let d = world("spans");
@@ -528,7 +525,7 @@ fn detections_holds_and_rulings_are_recorded() {
     );
     run(&d, &["owe", "file the gap", "the landing"]);
     run(&d, &["owed-done", "1", "filed as T150"]);
-    // a FILE ruling ranks an open box of its feature (461 T224)
+    // a FILE ruling ranks an open box of its feature
     std::fs::create_dir_all(d.join("specs/461-x")).unwrap();
     std::fs::write(d.join("specs/461-x/tasks.md"), "- [ ] T150 the gap\n").unwrap();
     run(
@@ -631,8 +628,8 @@ fn a_filing_done_in_its_own_turn_is_released() {
     assert!(refused(&stop(&d, &none, "Done."), "NOT OWED"));
 }
 
-// Every prompt of the session carries ONE short line while nothing owed is due, and names the due items alone otherwise - three,
-// then a count (468 T106: three items' full text rode every prompt and every task notification); a subagent's prompt, nothing.
+// Every prompt of the session carries ONE short line while nothing owed is due, and names the due items alone otherwise - three, then
+// a count, since the text rides every prompt and every task notification; a subagent's prompt, nothing.
 #[test]
 fn a_prompt_names_the_due_items() {
     let d = world("note");
@@ -659,7 +656,7 @@ fn a_prompt_names_the_due_items() {
 }
 
 // One owed item a deferred line, and one `I'll file` line a filing: neither a single `make owe` nor a single filing answers for
-// a turn's every promise (the plan review of 2026-11-28: three one-offs, two dropped, was the incident).
+// a turn's every promise, or the others would be dropped unseen.
 #[test]
 fn each_deferred_line_owes_its_own_answer() {
     let d = world("each");
@@ -727,9 +724,8 @@ fn a_filing_whose_status_is_hidden_releases_nothing() {
     }
 }
 
-// A promise an open item of an earlier turn already holds passes (468 T132): the item's words overlap the line's, or the line
-// or the final message names its `#<id>`. Each item answers one promise, and an unrelated one is still held. The words are the
-// coordinator's of 2026-12-03 12:24Z, held twice over owed item #142.
+// A promise an open item of an earlier turn already holds passes: the item's words overlap the line's, or the line or the final
+// message names its `#<id>`. Each item answers one promise, and an unrelated one is still held.
 #[test]
 fn a_promise_an_open_item_holds_passes() {
     let d = world("held");
@@ -774,8 +770,7 @@ fn a_promise_an_open_item_holds_passes() {
     assert!(refused(&got, "puts 1 one-off(s) off and the owed list holds 0 written this turn:\n  I'll tag the release"));
 }
 
-// An item owed and closed in the same turn still answers that turn's promise (review f197): the items written this turn are
-// counted open or closed, as `owed::list` counted them before 468 T132.
+// An item owed and closed in the same turn still answers that turn's promise: the items written this turn are counted open or closed.
 #[test]
 fn an_item_owed_and_done_this_turn_still_counts() {
     let d = world("owed-done");
@@ -796,8 +791,8 @@ fn an_item_owed_and_done_this_turn_still_counts() {
     ));
 }
 
-// A name in the final message holds whatever the words left (review f198): line A shares its words with #2 and line B with
-// none, the message names #1; A goes to #2 and B to #1, though #1 comes first in the list and would hold A too.
+// A name in the final message holds whatever the words left: line A shares its words with #2 and line B with none, the message names
+// #1; A goes to #2 and B to #1, though #1 comes first in the list and would hold A too.
 #[test]
 fn a_named_item_takes_only_what_the_words_left() {
     let d = world("named-last");

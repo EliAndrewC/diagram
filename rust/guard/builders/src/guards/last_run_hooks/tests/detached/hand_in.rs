@@ -1,5 +1,5 @@
-// A hand-in outlives the call that asked for it (497 T14): 495 T29's built its tree's tools cold and was cut twice by its call's
-// limit. It moves the tree itself and frees it at its end, so no edit stops it and its end is told though the tree is held no more.
+// A hand-in outlives the call that asked for it, since one that builds its tree's tools first can outlast its call's limit. It moves
+// the tree itself and frees it at its end, so no edit stops it and its end is told though the tree is held no more.
 
 use std::os::unix::process::CommandExt as _;
 use std::process::{Command, Stdio};
@@ -94,9 +94,9 @@ fn a_hand_in_in_other_words_starts_none_beside_the_one_under_way() {
     assert_eq!((text.as_str(), runs), ("one\na\n\nDecisions: none", 1));
 }
 
-// 497 T55: the hand-in's apply onto staging laid a script whose key left out names the one that began it had put in, and the same words
-// were refused as other words (three times on 2026-12-20). The files are put as that older script left them: a name of its own for the
-// run, and a knob among the words.
+// The hand-in's apply onto staging can lay another version of the script in the tree, one whose key names other things; the same words
+// must still be read as the same words. The files are put as an older script leaves them: a name of its own for the run, and a knob
+// among the words.
 #[test]
 fn a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words() {
     let w = handing("last-run-hand-version", "exit 0");
@@ -176,9 +176,9 @@ fn bare(w: &World, cmd: &str) -> Command {
     call
 }
 
-// 500 T89: 498 T06's, 500 T58's and T59's hand-ins, run from a script file, were make's own and died with their `timeout 170`. Catches a
-// hand-in that dies with its call however it is asked, one whose words differ by the way of asking, one asked again after a red end that
-// is held no more, and the mark left for what the hand-in starts.
+// A hand-in run from a script file is one the guard may never see, and make's own would die with its call. Catches a hand-in that dies
+// with its call however it is asked, one whose words differ by the way of asking, one asked again after a red end that is held no
+// more, and the mark left for what the hand-in starts.
 #[test]
 fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
     let w = handing("last-run-hand-bare", "exit 1");
@@ -210,7 +210,7 @@ fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
     assert_eq!(shell(&w, HAND).1, 2);
 }
 
-// 500 T89: the guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
+// The guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
 #[test]
 fn a_check_in_a_script_file_is_given_the_stand_in() {
     let w = built("last-run-script");
