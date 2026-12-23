@@ -94,7 +94,7 @@ Chinese Wikisource after its first pages (429: 大明會典 192-193, 會典則�
 
 Paused at the coordinating session's request (the GM is holding research for some hours).
 
-- **Done**: section 5's steps 1, 2, 4 and 5: one pass a question, all four saved, and this file. Step 3: Q1, Q2 and Q4 each have three or more passages read again (Q2's Kushibuchi in page text, Tsu and Hisai on images); Q3 has two and a half.
-- **Half done**: Q3's step 3. Not opened: Mimibukuro image 124 (the 10-monme polish; `/tmp/l7r-pass/togi/mb124.jpg` or https://dl.ndl.go.jp/pid/1243517/1/124) and Mimasaka's table on image 76 (https://dl.ndl.go.jp/pid/1912986/1/76).
-- **Not begun**: step 6, the one further pass a question may have. The best use is lead 1 (Q4), then lead 2 (Q2).
-- **Next action**: open those two images and correct the head of `a-arms-3-sword-care.md` if either fails; run lead 1 as one `research-pass`, append what it finds to `a-arms-4-armor-upkeep.md` (or a `4b`) and change the verdicts above; commit. Then `s1-write.md` may start. If no further search is wanted, `s1-write.md` (Q1, Q2) can start from these files as they stand.
+- **Done**: section 5's steps 1 to 5: one pass a question, all four saved, the weightiest passages of each read again by the session (each file's head says which, and what was corrected), and this file.
+- **Half done**: nothing.
+- **Not begun**: step 6, the one further pass a question may have, which is optional.
+- **Next action**: run lead 1 as one `research-pass` (the Hinomisaki repair paper of 1805, Q4), save what it finds as `a-arms-4b-armor-upkeep.md`, change the verdicts above, commit; lead 2 (Q2) the same way if wanted. Then `s1-write.md` starts. If no further search is wanted, `s1-write.md` (Q1, Q2) can start from these files as they stand.

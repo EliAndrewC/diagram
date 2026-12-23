@@ -2,7 +2,7 @@
 
 Pass of 2026-12-23, saved as the search agent reported it.
 
-**Read again on the image by the session**: K (Bakin 1828, image 61: holds; 10 + 12 + 6 + 5 + 9 = 42, and the shop's master is printed 大和田), H (Yamagata 1842 scabbards, image 43: every sum holds; the list is the scabbard makers' and prices 塗賃, "lacquering charge", for "one new scabbard", and does not say whether the wood is in it), B (Mimibukuro, image 123: the hilt wrap, 5 cut to 3, holds; the 10-monme polish stands on image 124, which the session did NOT open). NOT read again: A's table. A write session reads it on image 76 before citing it.
+**Read again on the image by the session**: K (Bakin 1828, image 61: holds; 10 + 12 + 6 + 5 + 9 = 42, and the shop's master is printed 大和田), H (Yamagata 1842 scabbards, image 43: every sum holds; the list is the scabbard makers' and prices 塗賃, "lacquering charge", for "one new scabbard", and does not say whether the wood is in it), B (Mimibukuro, image 123: the hilt wrap, 5 cut to 3, holds; the polish, 10 cut to 7, holds on image 124), A (Mimasaka 1665, image 76: every figure of both blocks holds, and the headings are kinds and lengths of blade).
 
 ---
 
