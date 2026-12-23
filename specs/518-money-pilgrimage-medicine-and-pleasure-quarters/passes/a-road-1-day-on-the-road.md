@@ -86,3 +86,5 @@ Nothing found. SILENT, provisional.
 | Tolls | ATTESTED ONLY FOR northern domain barriers (10 to 200, 1850), a side barrier (24) and road-repair keepers (50, 72; 1855) |
 | Tips | ATTESTED for tea-stall money (2 up) and sake money (8 to 20). A commoner's tip at an inn: SILENT |
 | China | ATTESTED ONLY FOR Mount Tai's inn package and tax, and a novel's supper and donkey. The rest SILENT |
+
+The second round (`a-road-1b-day-on-the-road.md`) goes past this table for the 1700s, the 1600s and China.
