@@ -9,6 +9,7 @@ command: python3 -I docs/records/measurements/2026-12-23/516-t19-builder-steps/p
 falsifier: more promotions red over a crate that does not compile, or over a missing or stale refs.json, than the time saved pays for
 threshold: more than 3 such reds in three days (GUESS)
 cost: a caller broken in a crate the promotion's own delta does not hold is met at the develop-to-main gate, not before staging
+cadence-days: 3
 last-audited: 2026-12-23
 ---
 
