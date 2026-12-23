@@ -284,31 +284,6 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- ".claude/agents/message-check.md::(file)#GUARD_MESSAGE_TERSE": {
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->",
-  "code": "f8c9cbd91cd8c996",
-  "note": "the review rubric and its OVER-BUDGET NEEDED/CUT ruling match the budget escape",
-  "pages": {
-   "GUARD_MESSAGE_TERSE": {
-    "blocks": [
-     "3eaf859bf27383fe",
-     "e1f1affa65cad4dd",
-     "21ce5f2d22755e52",
-     "9eeaab36a03b7949",
-     "d8f2847ea5a5505b",
-     "9213883c914f3844",
-     "12b549643b11fd7d",
-     "4a03a1a5559943cc",
-     "3c284f0d8bb02f00",
-     "6a4e3bb283d694f3"
-    ],
-    "ident": "7dddb447761741f8"
-   }
-  },
-  "research": "4b7aeb5b944ac077",
-  "verdict": "IN-STEP"
- },
  ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->",
@@ -2127,7 +2102,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -2139,7 +2114,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -2148,7 +2123,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -2855,7 +2830,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -2867,7 +2842,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -2876,7 +2851,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -2896,7 +2871,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -2908,7 +2883,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -2917,7 +2892,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -3286,7 +3261,7 @@
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
-     "960f614f2fd5d024",
+     "65fd8221bac127c9",
      "1370340933fa7cc8",
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
@@ -3296,7 +3271,7 @@
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "db84a13e04a5646f",
+  "research": "eb4ff1f4796ecf50",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -3729,7 +3704,7 @@
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
-     "960f614f2fd5d024",
+     "65fd8221bac127c9",
      "1370340933fa7cc8",
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
@@ -3739,7 +3714,7 @@
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "db84a13e04a5646f",
+  "research": "eb4ff1f4796ecf50",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -3956,6 +3931,62 @@
    }
   },
   "research": "fe8fb053671ca058",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-2.md::Review subagents#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->",
+  "code": "1de091a25ba5479a",
+  "note": "shared text goes in the agent file, a recurring job becomes a defined agent",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-2.md::Review subagents#AGENT_SHARED_PROMPT_IN_FILE@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->",
+  "code": "1de091a25ba5479a",
+  "note": "no repeat of another prompt of its type, wherever it sits",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-2.md::Review subagents#REVIEW_OWED_ON_OCCASION": {
@@ -4367,6 +4398,62 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "the same rule, with its reason",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_SHARED_PROMPT_IN_FILE@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "states the refusal at any position",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
  "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -4386,7 +4473,7 @@
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
-     "960f614f2fd5d024",
+     "65fd8221bac127c9",
      "1370340933fa7cc8",
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
@@ -4396,7 +4483,7 @@
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "db84a13e04a5646f",
+  "research": "eb4ff1f4796ecf50",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -6365,6 +6452,7 @@
    }
   },
   "research": "50a2997d5e747757",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/cohort/src/open_features.rs::holding_reply#LANDING_TAKES_FINISHED_WORK": {
@@ -6394,6 +6482,7 @@
    }
   },
   "research": "50a2997d5e747757",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/cohort/src/push.rs::CHECKS#CONFLICT_MARKERS_NEVER_STAGED": {
@@ -6665,14 +6754,14 @@
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
      "610314544a7ce568",
-     "adb5be47a88d0ed4",
+     "8789370e39ce343c",
      "1e5b39e813d44f5c",
      "666aaa75f1c5f04e",
      "e35bf6ebfcc282e2",
      "c803d78a7eb58a29",
      "9af5adab598a45dd",
      "f5df28545098da34",
-     "91cf6c4f69e01d73",
+     "75e466765c1210d8",
      "d7972f41a336919a",
      "b35eb5d92a4f83c9",
      "ea0c72251b1bca1f",
@@ -6682,7 +6771,8 @@
     "ident": "18bb72b4e225ca43"
    }
   },
-  "research": "50a2997d5e747757",
+  "research": "c8a0d5b889748b5c",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_filing/src/file_staged/held/closing.rs::(file)#LANDING_TAKES_FINISHED_WORK": {
@@ -6694,14 +6784,14 @@
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
      "610314544a7ce568",
-     "adb5be47a88d0ed4",
+     "8789370e39ce343c",
      "1e5b39e813d44f5c",
      "666aaa75f1c5f04e",
      "e35bf6ebfcc282e2",
      "c803d78a7eb58a29",
      "9af5adab598a45dd",
      "f5df28545098da34",
-     "91cf6c4f69e01d73",
+     "75e466765c1210d8",
      "d7972f41a336919a",
      "b35eb5d92a4f83c9",
      "ea0c72251b1bca1f",
@@ -6711,7 +6801,8 @@
     "ident": "18bb72b4e225ca43"
    }
   },
-  "research": "50a2997d5e747757",
+  "research": "c8a0d5b889748b5c",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_filing/src/file_staged/tick.rs::(file)#TASK_TICK_BRANCH": {
@@ -7197,14 +7288,14 @@
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
      "610314544a7ce568",
-     "adb5be47a88d0ed4",
+     "8789370e39ce343c",
      "1e5b39e813d44f5c",
      "666aaa75f1c5f04e",
      "e35bf6ebfcc282e2",
      "c803d78a7eb58a29",
      "9af5adab598a45dd",
      "f5df28545098da34",
-     "91cf6c4f69e01d73",
+     "75e466765c1210d8",
      "d7972f41a336919a",
      "b35eb5d92a4f83c9",
      "ea0c72251b1bca1f",
@@ -7214,7 +7305,8 @@
     "ident": "18bb72b4e225ca43"
    }
   },
-  "research": "50a2997d5e747757",
+  "research": "c8a0d5b889748b5c",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/inproc.rs::Inproc#LANDING_TAKES_FINISHED_WORK": {
@@ -7244,6 +7336,7 @@
    }
   },
   "research": "50a2997d5e747757",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/lib.rs::Land.land_groups#TASK_TICK_BRANCH": {
@@ -7440,14 +7533,14 @@
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
      "610314544a7ce568",
-     "adb5be47a88d0ed4",
+     "8789370e39ce343c",
      "1e5b39e813d44f5c",
      "666aaa75f1c5f04e",
      "e35bf6ebfcc282e2",
      "c803d78a7eb58a29",
      "9af5adab598a45dd",
      "f5df28545098da34",
-     "91cf6c4f69e01d73",
+     "75e466765c1210d8",
      "d7972f41a336919a",
      "b35eb5d92a4f83c9",
      "ea0c72251b1bca1f",
@@ -7457,7 +7550,8 @@
     "ident": "18bb72b4e225ca43"
    }
   },
-  "research": "50a2997d5e747757",
+  "research": "c8a0d5b889748b5c",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/route.rs::(file)#LANDING_ONLY_IN_LANE": {
@@ -7750,7 +7844,7 @@
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
-     "960f614f2fd5d024",
+     "65fd8221bac127c9",
      "1370340933fa7cc8",
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
@@ -7760,7 +7854,7 @@
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "db84a13e04a5646f",
+  "research": "eb4ff1f4796ecf50",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -12124,6 +12218,34 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/reviews/src/reviews/agent_sync.rs::(file)#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file",
+  "code": "8868b7cd00f23758",
+  "note": "writes the shared sources into the agent files",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/calibration.rs::Figures.reading#REVIEWER_CALIBRATION": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: REVIEWER_CALIBRATION.min_runs",
@@ -15260,73 +15382,6 @@
   "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/rustc/src/rustc/manifests.rs::crates#COVERAGE_FLOOR_FULL": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes",
-  "code": "560f6e20d354aaa7",
-  "note": "every package found by walking rust/, no list",
-  "pages": {
-   "COVERAGE_FLOOR_FULL": {
-    "blocks": [
-     "698b75b3a94cf197",
-     "ef21ece959edb10c",
-     "a62bc22c2d68a86c",
-     "edfdbd1c4bdd95a3",
-     "33cae111a1b88d27",
-     "2ac2041deb637453",
-     "70368ea80669c2c9",
-     "9aa58126a4f5f6be",
-     "bd46c909ec41da21",
-     "c8ce8e8ed541192a",
-     "32632b78ada7ffc5",
-     "2d36dd3b8a328a54",
-     "d62bc1139a0f6511",
-     "f3adb1e61f68f390",
-     "e803e1da7921dc08",
-     "b68bcf812ce23af6",
-     "af94ac6df33c6d1d",
-     "d1f5f2989075312f",
-     "d530732acb1e9543",
-     "43ea75e4dd1c06cb",
-     "6680ce0b7bfea53d",
-     "f647cb1a55ec74dd",
-     "7ed2448822b16bdd",
-     "b41b9f6b4e73cc8b",
-     "81357559da52cfe2",
-     "02275e7c3905f8cf",
-     "0434c7f285411690",
-     "5cffd0d69acefbc7",
-     "7435f305e1076fa5",
-     "35de820169e95bde",
-     "10258efad2f6ecb0",
-     "90255c2dc942558a",
-     "bfb82de43be7b56b",
-     "9d9cdb6fda9d082d",
-     "184b3e962cd98a9d",
-     "163a2a64e3a5a145",
-     "e4d3fb0bbf51750f",
-     "89fe413519ec8d72",
-     "3fbac03f6a4fac21",
-     "17a68473d0e014bb",
-     "f3960daad3ae3c7d",
-     "b86f38efd993685f",
-     "cebd74ac045fc2d1",
-     "32e77ecd674af590",
-     "df0bdd2ebfd070be",
-     "2bd3caaf9d794eba",
-     "fb55c846a3ebc3d8",
-     "8e42148ba0b1575d",
-     "15b810f2532a72a5",
-     "0c7a8320791a43e4",
-     "d4163fac17d374ba"
-    ],
-    "ident": "c764362889605959"
-   }
-  },
-  "research": "4a0011ab943969c1",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
  "rust/gate/crates/rustc/src/rustc/run.rs::leak_checked#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
@@ -16076,40 +16131,6 @@
   "research": "1b2c77882f01d198",
   "verdict": "DRIFTED"
  },
- "rust/gate/crates/task_brief/src/pool_hold.rs::run#BUILDER_SCHEDULING_POLICY": {
-  "checked": "2026-12-18",
-  "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
-  "code": "7b6be45a618ea8e2",
-  "note": "CLEAR=1 ends a pass, which is said as no hold",
-  "pages": {
-   "BUILDER_SCHEDULING_POLICY": {
-    "blocks": [
-     "6a2ac8d154a87744",
-     "938c8da92e322568",
-     "ed4a2a857d90f79f",
-     "7fc267c7444ade54",
-     "0949469785e42c14",
-     "6c3604453f4ad4de",
-     "9f3969bec0f4113e",
-     "be3233bbfa3b0f44",
-     "f44b00217c9b6541",
-     "b4fa40802cba9eef",
-     "d33769d4c1db96f6",
-     "635793267ba1388c",
-     "135358b0efcee08c",
-     "a0e550be090ab44d",
-     "6dd78b64525b678a",
-     "ee4c30135c3ef7aa",
-     "f6525e71d7be3b9a",
-     "a17ffa402ffd02d6",
-     "0006e4cc6d836a5e"
-    ],
-    "ident": "95922f279ab2d027"
-   }
-  },
-  "research": "38a2b3cadd62bec5",
-  "verdict": "IN-STEP"
- },
  "rust/gate/crates/task_brief/src/pool_hold/run.rs::kinded#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
@@ -16421,14 +16442,14 @@
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
      "610314544a7ce568",
-     "adb5be47a88d0ed4",
+     "8789370e39ce343c",
      "1e5b39e813d44f5c",
      "666aaa75f1c5f04e",
      "e35bf6ebfcc282e2",
      "c803d78a7eb58a29",
      "9af5adab598a45dd",
      "f5df28545098da34",
-     "91cf6c4f69e01d73",
+     "75e466765c1210d8",
      "d7972f41a336919a",
      "b35eb5d92a4f83c9",
      "ea0c72251b1bca1f",
@@ -16438,7 +16459,8 @@
     "ident": "18bb72b4e225ca43"
    }
   },
-  "research": "50a2997d5e747757",
+  "research": "c8a0d5b889748b5c",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs::(file)#RUST_FORMATTED_ON_COMMIT": {
@@ -19114,7 +19136,7 @@
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
-     "960f614f2fd5d024",
+     "65fd8221bac127c9",
      "1370340933fa7cc8",
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
@@ -19124,7 +19146,7 @@
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "db84a13e04a5646f",
+  "research": "eb4ff1f4796ecf50",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -19257,6 +19279,7 @@
    }
   },
   "research": "db84a13e04a5646f",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -19549,6 +19572,337 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::(file)#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`",
+  "code": "143f66ade19accae",
+  "note": "known (502 T60): `verdict` returns `Said::Wave` before any block is compared and `judge` passes that wave when `headless`, so a headless session's 4th launch of a type within ten seconds is never judged for a repeated block; decided: \"a run of 2,000+ characters is refused wherever it sits\"; fix: code; effect: a wrong write passes, a headless 4th launch repeating 2,000+ characters goes out with no AGENT_PREFIX_OK; reopens: a headless session's fourth launch in a burst whose repeated block the cache read back, not wrote fresh",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::CAP#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared",
+  "code": "a289c2c5fc630d77",
+  "note": "65,536, as the decision holds",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::ESCAPE#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason",
+  "code": "8abf976a57dd5a3d",
+  "note": "known (502 T60): the pattern's `\\s*` and `\\s+` cross line ends, so a bare `AGENT_PREFIX_OK:` or a one-word reason takes its words from the prompt's next lines and matches; decided: \"`AGENT_PREFIX_OK: <reason>` in the prompt, recorded\"; fix: code; effect: a wrong write passes, a repeated block goes out on a token with no reason whenever prompt text follows it; reopens: an escape whose reason stood on the line below its token, refused though it explained the repeat",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::KEEP#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared",
+  "code": "f415d5218a1816f5",
+  "note": "30, as decided",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::SHARED#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused",
+  "code": "602701d2a01d0c74",
+  "note": "2,000, as decided",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::finding#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused",
+  "code": "46aca05a48674c2d",
+  "note": "known (502 T60): `if new == old` runs after both are cut to `CAP`, so two prompts alike in their first 65,536 characters and different after pass as identical; decided: \"a prompt identical as a whole passes\"; fix: code; effect: a wrong write passes, a prompt differing only past the cut repeats its whole head unrefused; reopens: two launches alike to character 65,536 and parted after it, the second's shared head read from the cache",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::finding#AGENT_SHARED_PROMPT_IN_FILE@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes",
+  "code": "46aca05a48674c2d",
+  "note": "known (502 T60): None for an identical prompt only moves `verdict` on to the next kept prompt, so an identical prompt is refused where another kept one shares its block, and identity is judged on the first `CAP` characters alone; decided: \"a prompt identical as a whole passes\"; fix: code; effect: a good identical dispatch is refused, and a wrong write passes where two prompts differ only past the cut; reopens: an identical prompt resent beside a sibling sharing its block, yet written to the cache fresh",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::remember#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared",
+  "code": "2a704890c3f0c36b",
+  "note": "keeps the session's last 30, each cut to CAP",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::repeat_text#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file",
+  "code": "74183faf7ce7b95a",
+  "note": "names the agent file, or a new defined agent",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::repeat_text#AGENT_SHARED_PROMPT_IN_FILE@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused",
+  "code": "74183faf7ce7b95a",
+  "note": "the refusal and its fix as decided",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::verdict#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared",
+  "code": "f4eab0dd6ed78c79",
+  "note": "known (502 T60): `return Said::Wave` leaves without `remember` though `judge` passes that launch when headless, so a passed prompt is not kept; and the loop's `continue` on an identical prompt goes on to refuse it where another kept prompt shares its block; decided: \"the last 30 that passed\" and \"a prompt identical as a whole passes\"; fix: code; effect: a wrong write passes, a later prompt repeating a block only that headless launch held is not refused, and an identical re-dispatch is refused; reopens: a headless burst's unkept fourth prompt shown never to be repeated later in its session, or an identical re-dispatch written fresh because a sibling prompt shared its block",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::verdict#AGENT_SHARED_PROMPT_IN_FILE@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason",
+  "code": "f4eab0dd6ed78c79",
+  "note": "the escape opens the repeated block alone, and is recorded",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/builder_brief_hooks/coverage.rs::(file)#COVERAGE_FLOOR_FULL": {
@@ -28870,7 +29224,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -28882,7 +29236,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -28891,7 +29245,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28911,7 +29265,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -28923,7 +29277,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -28932,7 +29286,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28952,7 +29306,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -28964,7 +29318,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -28973,7 +29327,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28993,7 +29347,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29005,7 +29359,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29014,7 +29368,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29034,7 +29388,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29046,7 +29400,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29055,7 +29409,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29075,7 +29429,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29087,7 +29441,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29096,7 +29450,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29116,7 +29470,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29128,7 +29482,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29137,7 +29491,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29157,7 +29511,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29169,7 +29523,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29178,7 +29532,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29198,7 +29552,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29210,7 +29564,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29219,7 +29573,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29239,7 +29593,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29251,7 +29605,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29260,7 +29614,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29280,7 +29634,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29292,7 +29646,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29301,7 +29655,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -29321,7 +29675,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29333,7 +29687,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29342,7 +29696,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29362,7 +29716,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29374,7 +29728,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29383,7 +29737,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -29403,7 +29757,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29415,7 +29769,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29424,7 +29778,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29444,7 +29798,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29456,7 +29810,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29465,7 +29819,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29485,7 +29839,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29497,7 +29851,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29506,7 +29860,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29526,7 +29880,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29538,7 +29892,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29547,7 +29901,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29567,7 +29921,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29579,7 +29933,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29588,7 +29942,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29608,7 +29962,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29620,7 +29974,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29629,7 +29983,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29649,7 +30003,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29661,7 +30015,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29670,7 +30024,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29690,7 +30044,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29702,7 +30056,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29711,7 +30065,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29731,7 +30085,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29743,7 +30097,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29752,7 +30106,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29772,7 +30126,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29784,7 +30138,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29793,7 +30147,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29813,7 +30167,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29825,7 +30179,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29834,7 +30188,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29854,7 +30208,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29866,7 +30220,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29875,7 +30229,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29895,7 +30249,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29907,7 +30261,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29916,7 +30270,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29936,7 +30290,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29948,7 +30302,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29957,7 +30311,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29977,7 +30331,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -29989,7 +30343,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -29998,7 +30352,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30100,7 +30454,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30112,7 +30466,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30121,7 +30475,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30163,6 +30517,7 @@
    }
   },
   "research": "ca03434c0fa1a99f",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30286,6 +30641,7 @@
    }
   },
   "research": "ca03434c0fa1a99f",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30327,6 +30683,7 @@
    }
   },
   "research": "ca03434c0fa1a99f",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30387,7 +30744,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30399,7 +30756,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30408,7 +30765,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30428,7 +30785,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30440,7 +30797,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30449,7 +30806,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30469,7 +30826,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30481,7 +30838,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30490,7 +30847,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30510,7 +30867,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30522,7 +30879,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30531,7 +30888,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30551,7 +30908,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30563,7 +30920,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30572,7 +30929,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -30592,7 +30949,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30604,7 +30961,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30613,7 +30970,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30633,7 +30990,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30645,7 +31002,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30654,7 +31011,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30674,7 +31031,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30686,7 +31043,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30695,7 +31052,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30715,7 +31072,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30727,7 +31084,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30736,7 +31093,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30756,7 +31113,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30768,7 +31125,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30777,7 +31134,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30797,7 +31154,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30809,7 +31166,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30818,7 +31175,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30838,7 +31195,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30850,7 +31207,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30859,7 +31216,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30879,7 +31236,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30891,7 +31248,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30900,7 +31257,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30920,7 +31277,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30932,7 +31289,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30941,7 +31298,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30961,7 +31318,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -30973,7 +31330,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -30982,7 +31339,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -31002,7 +31359,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31014,7 +31371,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31023,7 +31380,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -31043,7 +31400,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31055,7 +31412,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31064,7 +31421,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -31084,7 +31441,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31096,7 +31453,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31105,7 +31462,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -31125,7 +31482,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31137,7 +31494,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31146,7 +31503,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -31166,7 +31523,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31178,7 +31535,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31187,7 +31544,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -31207,7 +31564,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31219,7 +31576,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31228,7 +31585,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -31248,7 +31605,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31260,7 +31617,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31269,7 +31626,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -31289,7 +31646,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31301,7 +31658,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31310,7 +31667,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -31371,7 +31728,7 @@
      "d701fa5f45d7a3f2",
      "4612f5c200e118df",
      "559960b3f7b29063",
-     "43edeba43cd74403",
+     "d0082e045fe6d4d9",
      "dc1eb25ae6105ead",
      "2dc907456b868135",
      "17df50e0ee7621e9",
@@ -31383,7 +31740,7 @@
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
-     "2ede0e71e2e49da3",
+     "cb0882c79743561f",
      "8e933013cc066aeb",
      "52ed668383c274dc",
      "d23ba8f0eb53f35a",
@@ -31392,7 +31749,35 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "ca03434c0fa1a99f",
+  "research": "457ba9d210292a26",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "the block is kept under the 2,000 characters refused",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
