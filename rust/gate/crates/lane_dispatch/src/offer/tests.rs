@@ -386,14 +386,14 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
         owed: Vec::new(),
     };
     let asked = |mut i: Idle| {
-        super::grounded(&mut i, "495 T71");
+        super::grounded(&mut i, &["495 T71"]);
         i.unlisted.first().map_or(i.command, |u| u.command.clone())
     };
-    let ground = format!("{brief} SCHED_OK=\"495 T71 refused by the handout\"");
+    let ground = format!("{brief} SCHED_OK=\"494 T77 past 495 T71: refused by the handout\"");
     assert_eq!(asked(idle(true, false)), ground);
     assert_eq!(asked(idle(false, false)), ground);
     assert_eq!(asked(idle(false, true)), brief);
-    // the runner's walk: grounded below the first pick it held back, as it was where it held none back
+    // the runner's walk: grounded below the picks it held back, as it was where it held none back
     let walked = |passed: Vec<(String, Option<l7r_queue::handout::Refusal>)>| {
         let walk = l7r_queue::builder_queue::Walk {
             verdict: l7r_queue::builder_queue::Verdict::Idle(idle(false, false)),
@@ -403,8 +403,9 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
         };
         format!("{:?}", super::on_ground(walk))
     };
-    let on_ground = walked(vec![("495 T71".to_owned(), None)]);
-    let grounded = on_ground.contains("SCHED_OK=\\\"495 T71 refused by the handout");
+    let back = |t: &str| (t.to_owned(), None);
+    let on_ground = walked(vec![back("495 T71"), back("495 T72")]);
+    let grounded = on_ground.contains("494 T77 past 495 T71, 495 T72: refused by the handout");
     assert!(grounded, "{on_ground}");
     assert!(!walked(Vec::new()).contains("SCHED_OK"));
 }

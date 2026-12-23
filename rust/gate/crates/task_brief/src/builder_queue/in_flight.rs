@@ -47,7 +47,7 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
         let _ = write!(beside, " (+{light} light, by their own count)");
     }
     let flying = builder_tree::count::held(common, proc, trees).len();
-    (flying, format!("builder-next: {flying} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free\n"))
+    (flying, format!("builder-next: {flying} of {builders} builders in flight{beside}, {free} pool tree(s) free\n"))
 }
 
 // A tree's name as the pool says it, `b1` of `/diagram/.worktrees/b1`.

@@ -10,7 +10,9 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "make static's rust cover step (scripts/gates/static-run.sh, rust/gate/crates/rustc/src/rustc/cover.rs), run by make done and the landing gate"},
-    {"kind": "tool", "what": "the builder-brief guard refuses a note asking a builder for a coverage run (rust/guard/session/src/guards/builder_brief_hooks/coverage.rs)"}
+    {"kind": "tool", "what": "the builder-brief guard refuses a note asking a builder for a coverage run (rust/guard/session/src/guards/builder_brief_hooks/coverage.rs)"},
+    {"kind": "tool", "what": "make format and make builder-checks name an assert message no passing test runs (rust/gate/crates/rustc/src/rustc/assertline.rs)"},
+    {"kind": "tool", "what": "a test over the documents a session acts on (rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs)"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the lane log's landing-gate runs red in coverage and changes landed by the direct route, over the last 200 changes to reach main, and the code marked out of the coverage build, recorded under measurements/results/"}
@@ -20,7 +22,6 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone_units.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/caller.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/caller_counts.rs", "why": "what a run takes of its caller's environment (502 T28), not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
@@ -37,6 +38,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/slot.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/start.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/ticket.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/tmpfs.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/prewarm.rs", "why": "the pre-warm's builds ahead of a run, which decide no result"},
@@ -85,7 +87,6 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/stale.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/assertline.rs", "why": "make format naming a message it moved onto a line of its own: no rule of the card names it, a task is filed to settle whose it is"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs", "why": "the coverage build's grouping, instrumenting, slot and link heal: how it is built, not what it must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/kept.rs", "why": "the kept keys of lint, format and the plain test run; those that assert the coverage key say so"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests.rs", "why": "the Rust checks' command line, cargo calls, keys and small helpers; those that assert the count say so"},
@@ -94,7 +95,6 @@
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs", "why": "which commit the direct route pushes and what it records, not what it runs"},
     {"tests": "rust/gate/crates/tree/src/stamp/tests.rs", "why": "the stamps' areas, hashes and places, PUSH_NEEDS_GREEN_GATE's; the one on the gate's standard says so"},
     {"tests": "rust/gate/crates/tree/src/exempt/tests.rs", "why": "the command's unknown verb"},
-    {"tests": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs", "why": "documents telling a coverage mechanism the tree lacks: no rule of the card names it, a task is filed to settle whose it is"},
     {"tests": "rust/guard/src/lib.rs", "why": "the guard list and its command line; the file cites the rule for a test left out of the coverage build"},
     {"tests": "tests/hooks/test-builder-brief-hooks.sh", "why": "the brief guard's other refusals, not its coverage one"}
   ]

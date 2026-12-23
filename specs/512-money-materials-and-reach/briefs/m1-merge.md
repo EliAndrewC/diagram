@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 512, session M1: the parts that waited on other trees (diagram#46 Q2-Q4, two links for #47)
 
-You are a FRESH session for a small set of record edits. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for a small set of record edits. Work in this tree (`/diagram/.worktrees/pages9`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/512-money-materials-and-reach/briefs/shared.md` whole**: its sections 1 to 3 bind you. Your queue's letter is `m`; your handoff is `specs/512-money-materials-and-reach/briefs/m1-handoff.md`. Queues A, B and C have ended and stand in this tree. Write no new question and look for no new source: every source below has its registry entry here already.
 

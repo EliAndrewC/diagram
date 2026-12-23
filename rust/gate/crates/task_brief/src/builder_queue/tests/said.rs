@@ -96,7 +96,7 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert_eq!(took.code, 0, "{}", took.stderr);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     let name = took.stdout.trim().rsplit('/').next().unwrap().to_owned();
-    assert!(said.contains(&format!("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 repairs and fix-ups, outside the count: {name} repair r1), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1")), "{said}");
+    assert!(said.contains(&format!("builder-next: 1 of 1 builders in flight (+1 repairs and fix-ups, outside the count: {name} repair r1), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1")), "{said}");
     // such a tree that is a light one is said once, among the light
     let common = common_of(&root);
     let mut trees = l7r_base::builder_pool::read_all(&common);
@@ -208,6 +208,6 @@ fn a_tree_held_idle_is_said_outside_the_count() {
     put(&common_of(&root), "l7r-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     let name = tree.file_name().unwrap().to_string_lossy();
-    assert!(said.contains(&format!("builder-next: 0 of 1 builders in flight (L7R_BUILDERS) (+1 held idle, outside the count: {name} (9001 T01, its builder ended 2026-11-26T12:30:00Z)), 0 pool tree(s) free\n")), "{said}");
+    assert!(said.contains(&format!("builder-next: 0 of 1 builders in flight (+1 held idle, outside the count: {name} (9001 T01, its builder ended 2026-11-26T12:30:00Z)), 0 pool tree(s) free\n")), "{said}");
     assert!(!said.contains("at the count"), "{said}");
 }

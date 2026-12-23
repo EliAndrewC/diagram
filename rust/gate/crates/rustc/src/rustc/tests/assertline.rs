@@ -28,6 +28,7 @@ const T108: &str = r#"    let said = String::from_utf8_lossy(&out.stdout);
         );
 "#;
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn t108_s_three_messages_are_named_and_its_fold_is_not() {
     let hits = scan(T108);
@@ -46,6 +47,7 @@ fn t108_s_three_messages_are_named_and_its_fold_is_not() {
     assert!(scan(folded).is_empty());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn the_shapes_a_passing_assert_runs_are_not_named() {
     // assert!'s bare "{}" and a place (the fixture: lines 138-139 ran), a message beside its condition, an assert on one line
@@ -56,6 +58,7 @@ fn the_shapes_a_passing_assert_runs_are_not_named() {
     assert!(scan(unread).is_empty());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn every_shape_the_fixture_found_unrun_is_named() {
     // assert!'s literal and its worded "{}" (fixture lines 41, 148); assert_eq!'s bare "{}" (159), and a call among the arguments (32)
@@ -73,6 +76,7 @@ fn every_shape_the_fixture_found_unrun_is_named() {
     );
 }
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn literals_comments_and_lifetimes_hide_no_bracket() {
     // a raw string, an escaped quote, a character literal of a bracket, a lifetime, a block comment: the message is still found
@@ -94,6 +98,7 @@ fn literals_comments_and_lifetimes_hide_no_bracket() {
     }
 }
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn only_a_message_the_pass_made_is_reported() {
     let split = "assert_eq!(\n    a,\n    b,\n    \"{a}\"\n);\n";
@@ -121,6 +126,7 @@ const ONE: &str = "fn t() {\n    assert_eq!(a, b, \"{a}\");\n}\n";
 const SPLIT: &str =
     "fn t() {\n    assert_eq!(\n        a,\n        b,\n        \"{a}\"\n    );\n}\n";
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_crate_format_names_the_line_it_made_and_its_fix() {
     let (root, ..) = two_crates();
@@ -174,6 +180,7 @@ fn a_crate_format_names_the_line_it_made_and_its_fix() {
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_file_format_names_the_line_it_made_and_its_fix() {
     let (root, ..) = two_crates();

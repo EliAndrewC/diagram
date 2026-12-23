@@ -17,6 +17,8 @@
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree", "why": "the watchdog's mend of a repair's tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on", "why": "the watchdog's mend of a tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_release_is_builder_tree_release_s_own_call", "why": "a seam: the release the mend calls"},
+    {"tests": "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs::a_bound_is_its_knob_s_or_its_default", "why": "the knobs of the status line's faults read; plumbing under watchdog_idle_wake"},
+    {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::a_session_with_no_transcript_has_no_briefs", "why": "the reader of a session's agent briefs, of a missing transcript; plumbing under watchdog_idle_wake"},
     {"tests": "rust/guard/shared/lane/src/lane_wake/tests.rs", "why": "the lane log's reader (its mark, a torn line, its lock); plumbing under the wake rules"},
     {"tests": "rust/guard/shared/lane/src/owed_due/tests.rs", "why": "an owed item's date and its knob read; plumbing under unwoken_stop, asserted in pool_idle_hooks/tests/unwoken.rs"},
     {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/launched/tests.rs", "why": "the transcript reader finding a session's launches (its newest call, its process start, a brief); plumbing under lane_wait_running"},

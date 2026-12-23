@@ -23,6 +23,10 @@
 // nothing over (`policy::run::prioritized`), and a run list set later takes the names it lists as its own prioritized head. `CLEAR=1`
 // ends this priority.
 //
+// `NAMED="<the GM's words>"` marks a task the GM called a priority in words (`l7r_lane::pool_hold::named`), and moves nothing: the
+// coordinator's watchdog says a marked task that stands still an hour, on the list or off it. `T=` and `F=` with `CLEAR=1` take the
+// mark off.
+//
 // Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -32,7 +36,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::Reply;
-use l7r_lane::pool_hold::{self, run::Run};
+use l7r_lane::pool_hold::{self, named, run::Run};
 use l7r_lane::tiers;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
 use l7r_records::features::tasks::id_key;
@@ -60,15 +64,69 @@ static BEFORE: LazyLock<Regex> =
 static FOLLOW_UP: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d+) )?(T\d+[a-z]?)'s follow-up"));
 
 // `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
-// `F=` and `CLEAR=`).
+// `F=` and `CLEAR=`), and `PRIORITIZE_NAMED` (its `NAMED=`).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     let var = |k: &str| std::env::var(format!("PRIORITIZE_{k}")).unwrap_or_default();
-    run(
+    asked(
         cwd,
         (&var("T"), &var("F"), !var("CLEAR").is_empty()),
+        &var("NAMED"),
         &l7r_gate_core::record::repo::utc_now(),
     )
+}
+
+// The mark ([`marked`]) where the GM's `words` are given, or a task beside `clear`; the priority ([`run`]) otherwise.
+pub(super) fn asked(cwd: &Path, given: (&str, &str, bool), words: &str, utc: &str) -> Reply {
+    if !words.trim().is_empty() || (given.2 && !given.0.trim().is_empty()) {
+        return marked(cwd, given, words, utc);
+    }
+    run(cwd, given, utc)
+}
+
+// The mark of `task` of `feature` made with the GM's `words` at `utc`, or with `clear` taken off (the module's doc).
+fn marked(
+    cwd: &Path,
+    (task, feature_word, clear): (&str, &str, bool),
+    words: &str,
+    utc: &str,
+) -> Reply {
+    let (task, feature_word, words) = (task.trim(), feature_word.trim(), words.trim());
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("prioritize: {no}\n")),
+    };
+    if task.is_empty() || feature_word.is_empty() {
+        return refused("prioritize: usage: make prioritize T=<task> F=<feature> NAMED=\"<the GM's words>\" | T=<task> F=<feature> CLEAR=1\n".to_owned());
+    }
+    let name = format!("{} {task}", feature_key(feature_word));
+    let unwritten = |e: String| reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
+    if clear {
+        return match named::clear(&p.common, &name) {
+            Ok(true) => reply(format!("prioritize: {name} is no longer marked as named by the GM\n"), String::new(), 0),
+            Ok(false) => refused(format!("prioritize: {name} has no mark to take off; nothing changed (CLEAR=1 with no T= ends the pool's priority)\n")),
+            Err(e) => unwritten(e),
+        };
+    }
+    let unfiled = match mark(&p.clone, &name) {
+        Mark::Ticked => {
+            return refused(format!(
+                "prioritize: {name} is ticked - nothing to mark; nothing set\n"
+            ));
+        }
+        // marked all the same: a task just filed waits for its filing to reach staging, one of the waits the mark is for
+        Mark::Absent => {
+            " No open box of it is on the branch read yet: check the id if it was not just filed."
+        }
+        Mark::Open => "",
+    };
+    if let Err(e) = named::set(&p.common, &name, words, utc) {
+        return unwritten(e);
+    }
+    let said = format!(
+        "prioritize: {name} marked as named by the GM (\"{words}\"): the watchdog says it once it has stood still an hour.{unfiled} Its place is unchanged; make prioritize T={task} F={feature_word} puts it first\n"
+    );
+    reply(said, String::new(), 0)
 }
 
 // The verb over the clone of `cwd`: `task` of `feature` put first at `utc`, or with `clear` the priority with no run ended (the

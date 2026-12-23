@@ -1,4 +1,4 @@
-// The audit register's delta check at a filing onto `staging`: [`refusals`]. A hand-in is asked it too (`hand_in/audit_register.rs`).
+// The audit register's delta check at a filing onto `staging`: [`refusals`]. A builder's work is asked it at the promotion.
 // Without it here, a measurement filed with no entry naming it would pass the promotion and stop a whole batch at `make land`'s first
 // pass, on a fault that none of the batch's hand-ins made.
 

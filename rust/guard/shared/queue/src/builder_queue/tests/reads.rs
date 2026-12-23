@@ -680,7 +680,6 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
     let (_dir, clone) = world("walk-light", "T3 fix files=a\nT6 fix files=b\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
@@ -706,7 +705,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         let runner = walk(
             runner_walk_in(
                 &clone,
-                (builders, l7r_base::builder_pool::lights()),
+                (builders, l7r_lane::tiers::lights(&common)),
                 &read,
                 |_| None::<String>,
             )
@@ -744,7 +743,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let full = [busy(&l1), busy(&l2), busy(&b2)];
     assert_eq!(named(&full, 1), (quiet.clone(), quiet.clone()));
     // a light count of 0: the docs task is a Rust builder's, and a full Rust set is quiet
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    crate::builder_queue::light::record(&common, 0);
     assert_eq!(named(&[busy(&b2)], 3), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
@@ -759,13 +758,13 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "1");
     let (_dir, clone) = world("walk-light-repair", "T3 fix files=a\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
     let common = clone.join(".git");
+    crate::builder_queue::light::record(&common, 1);
     let at = |name: &str| {
         let p = clone.join(".worktrees").join(name);
         std::fs::create_dir_all(&p).unwrap();

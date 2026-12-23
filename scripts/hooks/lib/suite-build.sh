@@ -32,7 +32,7 @@ suite_kept() {
     p=${s[1]}
   done
   [ -n "$key" ] || [ "${L7R_SUITE_BUILD:-}" = kept ] || return 1
-  SUITE_RUN=1
+  SUITE_RUN=1 # PROCESS: NONE
   declare -F tools_newest > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
   tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$tree"
   [ -z "$key" ] || { [ -r "$stamp" ] && read -r was bin < "$stamp" && [ "$was" = "$key" ]; } || bin=

@@ -19,7 +19,7 @@
 //    commit's parents come from the entry and never from git's marker, so a builder who aborted or finished the merge by hand hands
 //    in the same merge.
 // 3. The tree's own refusals are asked (`Found::unfit`: an unmerged path, a conflict's markers, nothing to commit, a guard file
-//    with no `GUARD=`), but not `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held
+//    with no `GUARD=`) and a green over each crate the repair's own code changes (`confirmed.rs`), but not `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held
 //    under the failing change's task, whose done commit stands uncarried because its own repair builds on it.
 // 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of, and its rule for a repair's
 //    review would read a revert's record, put back unchanged, as a section owing its review. What is asked is the commit message's
@@ -29,8 +29,7 @@
 //    onto the tip that stands, at most `HAND_IN_TRIES` times: a merge by merging it in uncommitted (`keep::merge`), a plain commit
 //    by the no-commit carry (`carry::apply`). A carry that stops is left in the tree for the builder, the commit kept at the
 //    scratch ref, and the next run commits the resolution on the new tip; one refused or not verified puts the work back
-//    uncommitted on the old HEAD. Where a carried commit's code meets the tip's change it is compiled there first, and a red is
-//    left to mend (`crossed.rs`).
+//    uncommitted on the old HEAD.
 // 6. It is kept (`Found::integrated`): a `done` line naming the entry it answers, with no done ref and no `handed_in`, since the
 //    commit already stands on `staging`, where the correctness tier reads it. The tree is released.
 
@@ -48,7 +47,7 @@ use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
 use super::{
-    crossed, decisions, io, lined, must, process_exits, said, scratch_ref, stepped, Asked,
+    confirmed, decisions, io, lined, must, process_exits, said, scratch_ref, stepped, Asked,
 };
 
 // The file of the tree's own git directory the commit's message is written to.
@@ -106,6 +105,10 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             }
         }
         if let Some(why) = f.unfit() {
+            return Ok(Err(said(why, 2)));
+        }
+        let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
+        if let Some(why) = confirmed::repair_refused(tree, main)? {
             return Ok(Err(said(why, 2)));
         }
         let head = must(tree, &["rev-parse", "HEAD"])?;
@@ -174,10 +177,6 @@ pub(super) fn swapped(
     let at = tree.display();
     let mut on = (head, 0);
     loop {
-        // carried work is compiled on the tip it now stands on, where the two changes meet
-        if let Some(refused) = crossed::owed(f, &on.0)? {
-            return Ok(refused);
-        }
         let began = SystemTime::now();
         let sha = made(tree, r, &on.0, message);
         stepped(f, "commit", began, i32::from(sha.is_err()));
@@ -278,7 +277,6 @@ fn onto(
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
     let began = SystemTime::now();
-    crossed::owe(f, from)?;
     let carry = carried(tree, merge, sha, tip);
     stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
     match carry? {

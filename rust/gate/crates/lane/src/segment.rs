@@ -8,10 +8,12 @@
 // order are a template's, `docs/settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
 // template.
 //
-// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`), Y how
+// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`: the
+//   recorded count, `make builders-set`, lowered to the living sampler's stepped one; no environment variable is over it), Y how
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
-//   come the held trees with no builder in them, `(empty: b1, b2)`, and the tasks that wait for a builder, `, 17 queued`.
+//   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
+//   filing: b2; empty: b3)`, and the tasks that wait for a builder, `, 17 queued`.
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
 //   (<state>), <m> queued`. A stuck one names each cause and where its repair stands, `stuck - <cause>: <repair state>`
 //   ([`stuck`]). Once `develop` has moved, or before any snapshot, it reads `promotion queue empty`, or `promotion: <m> queued`.
@@ -171,6 +173,34 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     }
 }
 
+// What the line shows under `common`, as the coordinator's watchdog compares it with what was asked for (511 T21,
+// `lane_watch`'s `watchdog/line.rs`): the line's own fields, read from the coordinator's tree.
+#[must_use]
+pub fn shown(common: &Path) -> crate::watchdog::line::Shown {
+    shown_of(&fields(common, &crate::git::pool_tree(common)))
+}
+
+// [`shown`]'s reading of the fields `f`.
+fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
+    // a stage stuck, stopped or with none open is not at work
+    let promoting = f
+        .text("promoting_state")
+        .filter(|s| ["checking", "rechecking", "finding bad commit"].contains(&s.as_str()));
+    let steps: Vec<String> = f
+        .text("validating_state")
+        .into_iter()
+        .chain(f.list("validating_also"))
+        .collect();
+    crate::watchdog::line::Shown {
+        builders: f.number("builders"),
+        light: f.number("doc"),
+        empty: f.list("empty"),
+        queued: f.number("queued"),
+        promoting,
+        validating: (f.number("validating") > 0).then(|| steps.join(" + ")),
+    }
+}
+
 // The line's fields under `common`, its refs read from `cwd` ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path) -> Fields {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
@@ -281,6 +311,8 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
         f.count(name, k);
     }
     f.count("max", n);
+    f.set("handing_in", active.handing_in.clone());
+    f.set("filing", active.filing.clone());
     f.set("empty", active.empty.clone());
     f.count("queued", queued);
 }
@@ -415,6 +447,10 @@ fn promotion_phrase(
             f.count("promoting", n);
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
             times(f, ["promoting_since", "promoting_minutes"], since);
+            // a prefix that moved `develop` is a landing too, of the changes it held
+            let landed = ours.iter().find(|x| x["event"] == "moved");
+            let landed = landed.and_then(|x| x["utc"].as_str());
+            times(f, ["landed_at", "landed_minutes"], landed);
             f.set("promoting_state", said);
             f.count("promotion_queued", m);
             return;

@@ -51,6 +51,11 @@ fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, dir.path().join("Makefile")).unwrap();
     std::fs::create_dir_all(dir.path().join("scripts/gates")).unwrap();
+    // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
+    write_executable(
+        &dir.path().join("scripts/gates/builder-green.sh"),
+        "#!/bin/sh\nexit 0\n",
+    );
     git(dir.path(), &["add", "Makefile"]);
     git(
         dir.path(),

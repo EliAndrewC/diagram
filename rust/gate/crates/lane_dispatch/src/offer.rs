@@ -94,7 +94,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             &[],
             &|_, _| 0,
             None,
-            l7r_base::builder_pool::lights(),
+            l7r_lane::tiers::lights(common),
         );
         // No pick is offered while every take is refused for the clone's own commits.
         if matches!(walk.refused, Some(Some(handout::Refusal::Clone(_)))) {
@@ -110,7 +110,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 // offered" (`lane_watch::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
-    free_walk(common, None, l7r_base::builder_pool::lights(), false)
+    free_walk(common, None, l7r_lane::tiers::lights(common), false)
         .map(|w| named(w.verdict))
         .unwrap_or_default()
 }
@@ -127,7 +127,7 @@ pub fn free_verdict(
     back: &dyn Fn(&handout::Pick) -> bool,
     keyed: bool,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_verdict_at(common, back, l7r_base::builder_pool::lights(), keyed)
+    free_verdict_at(common, back, l7r_lane::tiers::lights(common), keyed)
 }
 
 // [`free_verdict`] at a light count of `lights`: a light builder's place is offered whatever the Rust set holds.
@@ -141,26 +141,28 @@ pub fn free_verdict_at(
     free_walk(common, Some(back), lights, keyed).map(on_ground)
 }
 
-// The verdict of the runner's `walk`, its pick [`grounded`] below the first pick passed over without a handout refusal, if any: one the
-// runner holds back, or one built already.
+// The verdict of the runner's `walk`, its pick [`grounded`] below the picks passed over without a handout refusal, if any: those the
+// runner holds back, or built already. Every one is named, since the brief asks after the first of the pick's own set, a light tree's
+// or a Rust one's.
 fn on_ground(mut walk: Walk<Option<handout::Refusal>>) -> Verdict {
-    let above = walk.passed.iter().find(|(_, why)| why.is_none());
-    if let (Verdict::Idle(i), Some((name, _))) = (&mut walk.verdict, above) {
-        grounded(i, name);
+    let back = walk.passed.iter().filter(|(_, why)| why.is_none());
+    let above: Vec<&str> = back.map(|(name, _)| name.as_str()).collect();
+    if let Verdict::Idle(i) = &mut walk.verdict {
+        grounded(i, &above);
     }
     walk.verdict
 }
 
-// The pick of `i` named below `above`, a pick passed over without a handout refusal, briefed with its `SCHED_OK` (`handout::sched_ok`,
-// as `make builder-next` names it). The brief's departure test ranks `above` first, so without it one task held back would hold back
-// every one below it. A lane repair departs from nothing.
-fn grounded(i: &mut Idle, above: &str) {
+// The pick of `i` named below `above`, the picks passed over without a handout refusal, briefed with its `SCHED_OK`
+// (`handout::sched_ok`, as `make builder-next` names it). The brief's departure test ranks `above` first, so without it one task held
+// back would hold back every one below it. A lane repair departs from nothing.
+fn grounded(i: &mut Idle, above: &[&str]) {
     let command = match i.unlisted.first_mut() {
         _ if i.pick.repair => return,
         Some(u) => &mut u.command,
         None => &mut i.command,
     };
-    *command = handout::sched_ok(command, &[above]);
+    *command = handout::sched_ok(command, above);
 }
 
 // With no tree free, whether there is room for a new one because a repair's or fix-up's tree, or a tree held idle, stands outside the

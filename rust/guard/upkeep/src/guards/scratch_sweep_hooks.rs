@@ -95,9 +95,6 @@ pub(crate) struct Config {
     // `~/.cache` and the guard log's directory, which `make disk-audit` sizes.
     pub cache_home: PathBuf,
     pub guard_log: PathBuf,
-    // The builder count where `L7R_BUILDERS`, the pool-idle guard's knob, names it: a free pool tree past it and the clone's spare
-    // trees is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`), else the settled one.
-    pub builders: Option<usize>,
 }
 
 impl Config {
@@ -193,8 +190,6 @@ impl Config {
             cache_home: home.join(".cache"),
             guard_log: set("GUARD_LOG_DIR")
                 .map_or_else(|| home.join(".claude/guard-log"), PathBuf::from),
-            // the same parse as `builder_queue::builders`, read through this seam so that a test can set it
-            builders: set("L7R_BUILDERS").and_then(|v| v.parse().ok()),
         }
     }
 

@@ -536,6 +536,7 @@ pub fn hold_filed_as(
 pub mod reviewer;
 
 pub mod detection;
+pub mod named;
 pub mod run;
 
 #[cfg(test)]

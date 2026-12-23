@@ -1,3 +1,16 @@
+## The status line's faults: left to the GM's eye, or judged by the watchdog (2026-12-23, 511 T21)
+
+- **Weighed**: the watchdog's findings as they stood, against the line's own fields judged beside them.
+- **Rejected**: as they stood: on 2026-12-22 the line showed 14 builders on a count of nine, empty trees, validation at work while
+  switched off and the queue growing for hours. Each finding asked whether a process lives, a log moves or an item is owed, and none
+  compared the line with the settings, so the GM found it.
+- **Taken**: `watchdog_idle_wake` says five faults of the line, each once, from the values the line prints.
+- **Weighed**: a pool pause or a lane hold silencing them, against neither.
+- **Rejected**: silencing them: a line that disagrees with the hold is the very fault the GM asked about.
+- **Weighed**: the priorities judged from `make prioritize`'s list alone, against a mark of their own for a task the GM named.
+- **Rejected**: the list alone: it held about 100 names on 2026-12-23, and a task's place there does not say who asked for it.
+- **Reopens**: a fault of the line the GM finds before the watchdog says it, or one said over a line that was right.
+
 ## The watchdog down unsaid: started by the session alone, or from outside it too (2026-12-22, 502 T36)
 
 - **Weighed**: the watchdog's start left to the coordinator's session, against the stall watchdog, which outlives every session,
@@ -152,20 +165,6 @@
 - **Taken**: the gave-up line read as owed once; no dead-runner line while the supervisor holds its lock (486 T12; why.md).
 - **Reopens**: a gave-up line the session never saw.
 
-## Wakes from outside the lane's log: an owed item come due, a pick offered (2026-12-04, 470 T114, 468 T184, T185)
-
-- **Weighed**: the wait waking on the lane's lines alone, against also on an owed item come due and on work offered with the
-  pool idle.
-- **Rejected**: the lane's lines alone: the run stalled 11 hours on 2026-12-04 (470 T114) and 2.5 hours on 2026-12-05 (468 T184)
-  with the wait running and nothing waking the session.
-- **Taken**: each said once as the wait's own line, with no new Stop block (470 T114); a pick once it has stood 10 minutes with
-  no builder in flight, a GUESS (468 T184).
-- **Weighed**: a wake on the top pick alone, against on any task newly offerable, one ranked below a standing pick too.
-- **Rejected**: the top pick alone: a wait armed with pick X standing never woke when a task ranked below X became offerable,
-  though `make builder-next` would hand it to a second free tree (468 T185, the tier review of lane-190's finding f248).
-- **Taken**: any name new to the pick or the next since the wait started (468 T185).
-- **Reopens**: a wake at a hand-in for a pick the session was about to brief, or a stall neither caught.
-
 ## A wait that has just delivered: dead, or still running (2026-12-02, 470 T33; 2026-12-15, 477 T543)
 
 - **Weighed**: a running wait read from `/proc` alone, against also a background launch of the session's with no notice yet.
@@ -229,11 +228,3 @@
 - **Taken**: under a soft cap's pause the lane rule is not asked, and a due item is named once, marked with the pause's time;
   both return when it lifts. The GM's own pause holds as before.
 - **Reopens**: work owed under a soft cap's pause that no layer woke the session for once it lifted.
-
-## An owed item at a Stop or a prompt: every item, or a due one (2026-12-03, 468 T106, T116)
-
-- **Weighed**: all the items named each time, against only those come due, from the GM's words on what it cost
-  (`specs/503-top-level-tidy/rulings-2026-12-03.md`, "An owed item is named only once it is due").
-- **Taken**: the due ones, with one line that counts the rest: 78,758 bytes and 8 held Stops in two hours fell to 890 and none.
-- **Rejected**: the count dropped too: it is where an undated item can still be seen.
-- **Reopens**: a due item's hourly hold as frequent as the old ones. 477 T385 has since held a quiet Stop over any open item.
