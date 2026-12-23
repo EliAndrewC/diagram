@@ -31,8 +31,8 @@ fn kept(root: &Path, name: &str) -> bool {
     root.join(".git/rust-checks").join(name).exists()
 }
 
-// A second `test --dependents` over an unchanged tree: without a green of their own, its dependents' filtered runs would each ask
-// cargo for the crate's build and run its tests again.
+// A second filtered run over an unchanged tree: without a green of its own it would ask cargo for the crate's build and run its tests
+// again.
 #[test]
 fn a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing() {
     let (root, world) = built("part");

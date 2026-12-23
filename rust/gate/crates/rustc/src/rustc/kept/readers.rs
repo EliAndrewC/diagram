@@ -71,7 +71,7 @@ pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<S
 
 // A source file's module path from its crate's root, as libtest names its tests: `src/a/b.rs` and `src/a/b/mod.rs` are `a::b`,
 // `src/lib.rs` the root itself.
-pub(super) fn module_of(file: &Path, src: &Path) -> String {
+fn module_of(file: &Path, src: &Path) -> String {
     let rel = file.strip_prefix(src).unwrap_or(file).with_extension("");
     let parts: Vec<String> = rel
         .iter()

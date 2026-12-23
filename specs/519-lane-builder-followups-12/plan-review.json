@@ -12,6 +12,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T06 (516 T03 took the step that asked it out of `make builder-checks`; nothing asks it since)": {
+   "sha256": "15d6310d0966c246405dbe84c6a26a074a6929d6a59db1cd9e1844341f5a048f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "db28390babd2b5072eefddff12cc709c38e4307c241ed52653b2b6315ee15544",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -70,6 +82,64 @@
      "summary": "Done is the unit tests and one real push-checks run seen to hold a place; the container's memory afterwards is not measured",
      "class": "within",
      "why": "The task asks that the place be held, which this shows; the plan states the unmeasured part openly and claims no memory result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T06 (516 T03 took the step that asked it out of `make builder-checks`; nothing asks it since)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-delete-whole",
+     "summary": "Delete test --dependents whole (its file, tests, words, routed arm, nested refusal, per-crate filters); the flag becomes a usage error, exit 2.",
+     "class": "within",
+     "why": "The task line asks for this deletion; the extra places named exist only for the deleted run."
+    },
+    {
+     "id": "T06-helpers-move",
+     "summary": "named_of, base_of and first_three move to the files that use them; reach.rs keeps the closure for own, still crossing crates.",
+     "class": "within",
+     "why": "The task line says to keep what test --reaching uses."
+    },
+    {
+     "id": "T06-joined-stay",
+     "summary": "Joined builds stay for a check and any critical-path test; only the dependents' run leaves joins.",
+     "class": "within",
+     "why": "The task line keeps what the promotion's joined builds use; nothing of theirs is dropped."
+    },
+    {
+     "id": "T06-seed-by-crate",
+     "summary": "Fix own's seeding so a changed function starts only at its own crate, with changed_in keeping one set per crate.",
+     "class": "within",
+     "why": "A fault met in the code that stays, fixed as it is found; it drops only tests the change does not reach, and the cross-crate closure stays."
+    },
+    {
+     "id": "T06-items-by-word",
+     "summary": "Changed types and constants stay matched by word across crates.",
+     "class": "within",
+     "why": "Existing behavior kept; it can only run more tests, never miss one, so it is not a wrong outcome and leaves no defect."
+    },
+    {
+     "id": "T06-tests",
+     "summary": "Closure tests are kept and ask own; the deleted run's tests go; the joined builds' tests stay, the fresh-run one asked of a promotion's run.",
+     "class": "within",
+     "why": "Only the tests of deleted code go; what is kept keeps its tests."
+    },
+    {
+     "id": "T06-makefile-suite",
+     "summary": "Fix the Makefile suite's cases that still expect the step; the red-does-not-stop case also asks for the lint.",
+     "class": "within",
+     "why": "The suite expects a step 516 T03 removed; the property the case checks is still checked, on the steps left."
+    },
+    {
+     "id": "T06-documents",
+     "summary": "Comments, the crate's CLAUDE.md, the audit and the deleted test file's coverage entry are updated; dated measurement records keep the name.",
+     "class": "within",
+     "why": "Follows from the deletion; a dated record says what was measured then."
     }
    ]
   }

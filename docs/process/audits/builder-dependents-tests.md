@@ -32,4 +32,5 @@ is not known. That is why the falsifier counts the ones the develop-to-main gate
 - A caller that no longer compiles: at the promotion where its delta holds the caller, else at the develop-to-main gate. 516 T19 took the
   step that compiled the dependents alone out the same day ([builder-steps-taken-out.md](builder-steps-taken-out.md)).
 
-A builder who doubts one dependent runs it by hand: `make rust-test CRATE=<dir> ONLY=<module>`.
+A builder who doubts one dependent runs it by hand: `make rust-test CRATE=<dir> ONLY=<module>`. `test --dependents` itself is gone, as
+nothing asked it any longer (519 T06); what picked its tests stays for `test --reaching`, over a builder's own crates.

@@ -1,6 +1,6 @@
 // A run's words read: the commands, and each flag with the command it belongs to.
 
-use super::{changed, dependents, kept, lint, only, reaching};
+use super::{changed, kept, lint, only, reaching};
 
 pub(super) const COMMANDS: [&str; 10] = [
     "lint",
@@ -45,8 +45,6 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             changed::FLAG if cmd == "test" || cmd == "lint" => {
                 (!rest.next()?.trim().is_empty()).then_some(())?;
             }
-            // the crates built on the named ones in their place, their tests reaching the change (`dependents.rs`)
-            dependents::FLAG if cmd == "test" => {}
             // a `test` run of the named crates' tests that reach their change (`reaching.rs`), and a `test` run whose crates a
             // coverage run follows (`kept/part.rs`)
             reaching::FLAG | kept::part::FLAG if cmd == "test" => {}

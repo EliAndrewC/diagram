@@ -26,7 +26,6 @@ mod changed;
 mod comments;
 mod cover;
 mod dead;
-mod dependents;
 mod drain;
 mod failed;
 mod fmtfile;
@@ -104,8 +103,6 @@ pub struct World {
     // A `test` run's filter words (`--only`, `make rust-test ONLY=`, `only.rs`), handed to each test binary. Such a run is kept as no
     // crate's green and its `test` Phase line is marked. Empty for every other run.
     only: Vec<String>,
-    // Each crate's own filter words, by manifest, in place of `only` in a `test --dependents` run (`only.rs`'s `only_of`).
-    each: BTreeMap<PathBuf, Vec<String>>,
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, `make static LINT_OWN=`, `changed.rs`): only the crates
     // whose own files changed since its merge base with HEAD are tested or linted. None for every other run.
     own: Option<String>,
@@ -349,7 +346,7 @@ fn keep_green(
         return;
     }
     // a filtered run is a part of the crate's tests: kept as that part's green, never the crate's (`kept/part.rs`)
-    if !world.only_of(manifest).is_empty() {
+    if !world.only.is_empty() {
         return verdict.keep_part(world, manifest, inputs);
     }
     verdict.keep();
@@ -486,8 +483,7 @@ fn asked_each<'a>(
     found: &'a [PathBuf],
     inputs: Option<&Kept>,
 ) -> Asked<'a> {
-    // the dependents' test binaries, a promotion's test binaries and a `check`'s compiles are built together before each crate is
-    // asked (`kept/joined.rs`)
+    // a promotion's test binaries and a `check`'s compiles are built together before each crate is asked (`kept/joined.rs`)
     if let Some(k) = inputs.filter(|_| kept::joined::joins(world, cmd)) {
         kept::joined::build(world, cmd, found, k);
     }
@@ -523,7 +519,7 @@ impl Said {
         verdict: &Verdict,
         inputs: Option<&Kept>,
     ) {
-        let line = verdict.line(world.only_of(manifest), cmd, shown);
+        let line = verdict.line(&world.only, cmd, shown);
         self.stdout.push_str(&line);
         if verdict.left {
             self.left += 1;
@@ -543,8 +539,7 @@ impl Said {
         if cmd == "hamlet" {
             self.stdout.push_str(&done.stdout);
         }
-        let only = world.only_of(manifest);
-        test_line(only, cmd, shown, &mut done, &mut self.stdout);
+        test_line(&world.only, cmd, shown, &mut done, &mut self.stdout);
         if done.code == 0 {
             // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
             for line in done.stderr.lines().filter(|l| l.starts_with(alive::SLOW)) {
@@ -634,8 +629,7 @@ fn answer_wide(
             said.stood(world, at, &verdict, inputs);
             continue;
         }
-        let only = world.only_of(manifest);
-        let line = kept::readers_said(only, cmd, &shown, &verdict.readers);
+        let line = kept::readers_said(&world.only, cmd, &shown, &verdict.readers);
         said.stdout.push_str(&line);
         let lane = (verdict.built, &verdict.told);
         let done = together
@@ -753,7 +747,6 @@ fn world_here(make: String) -> World {
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
-        each: BTreeMap::new(),
         own: None,
         cover_next: false,
     }
@@ -804,9 +797,6 @@ fn routed(world: &World, args: &[String]) -> Reply {
             code: 2,
         };
     };
-    if let Some(reply) = dependents::nested(args) {
-        return reply;
-    }
     if cmd == "uncovered" {
         uncovered_json(world, &named)
     } else if args.iter().any(|a| a == "--fix") {

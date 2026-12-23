@@ -1,7 +1,7 @@
 // THE CHECKS' PHASE LINES: without them a `make static` is one span in the event log, its compiling and its tests one figure. Each step
 // a check runs writes one `Phase` line at its end, through the writer the hooks use: a test binary's `build` (`kept.rs`'s
 // `binary_key`), its `test` run (`side.rs`, or a `cargo test` after its own `--no-run` build, `stepped`), a family's `cover-build` and
-// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`dependents.rs`), and a crate's `lint` and `format`. A kept result
+// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`reaching.rs`), and a crate's `lint` and `format`. A kept result
 // ran nothing and writes none; `dead`, `hamlet` and `test-times` write none either (no cargo; a stage run; a timing tool of its own).
 // The readers book the `build` and `cover-build` spans as compiling.
 //
@@ -228,11 +228,8 @@ fn write<P: AsRef<Path>>(
     );
     row.insert("crates".into(), json!(crates));
     // a filtered test run is a part of its crates' tests, kept as no green (`only.rs`), so its words are said
-    let only = manifests
-        .first()
-        .map_or(&[][..], |m| world.only_of(m.as_ref()));
-    if step == "test" && !only.is_empty() {
-        row.insert("only".into(), json!(only.join(" ")));
+    if step == "test" && !world.only.is_empty() {
+        row.insert("only".into(), json!(world.only.join(" ")));
     }
     // a wait on a scratch slot directory is a measurement's own (`slot.rs`): marked, so the readers leave it out
     if world.slots.scratch && (step == slot::STEP || step == slot::USE) {

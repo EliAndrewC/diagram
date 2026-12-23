@@ -65,7 +65,6 @@
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree", "why": "which crate declares it reads a path; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_crate_whose_unit_tests_are_its_whole_cargo_test", "why": "when a green coverage run answers for a crate's test run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/dependents.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/joined.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/named.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},

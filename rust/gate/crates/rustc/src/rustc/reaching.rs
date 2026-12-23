@@ -4,9 +4,8 @@
 // (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 //
 // Each named crate runs its tests that reach what changed since the tree's own start, or since develop's merge base where the tree has
-// none kept, and the tests it declares read the tree (`readers`). The reach is `kept/reach.rs`'s `own`: the selection `test
-// --dependents` makes for the crates built on a changed one, here with the crate's test modules read too. A crate none of whose tests
-// is either is compiled, as no other step builds it.
+// none kept, and the tests it declares read the tree (`readers`). The reach is `kept/reach.rs`'s `own`. A crate none of whose
+// tests is either is compiled, as no other step builds it.
 //
 // THE CRATE RUNS WHOLE where the scan of its sources cannot follow the change: a file of it that is no Rust source under `src/` (its
 // manifest, `build.rs`, `tests/`, a data file), a workspace manifest, or a file it compiles in, whether of it or of a crate it builds
@@ -21,8 +20,9 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use super::dependents::{self, base_of, first_three, named_of};
 use super::kept::{self, declared_readers, depended, rel_dir, Kept};
+use super::only::first_three;
+use super::start::base_of;
 use super::{changed, crates, named, phase, shown, Ran, Told, World};
 use crate::Reply;
 
@@ -48,9 +48,17 @@ pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) ->
     done
 }
 
-// The run of the tests a change reaches that `args` ask for: of the crates built on the named ones (`--dependents`), or of the named
-// ones themselves. Each `--crate` word is resolved first, as any run's is. None for another run, or where a word names no crate, whose
-// refusal is the run's own.
+// The crate directories the arguments name, each `--crate` value split on white space.
+fn named_of(args: &[String]) -> Vec<String> {
+    args.windows(2)
+        .filter(|w| w[0] == "--crate")
+        .flat_map(|w| w[1].split_whitespace())
+        .map(str::to_owned)
+        .collect()
+}
+
+// The run of the tests a change reaches, where `args` ask for one (`--reaching`). Each `--crate` word is resolved first, as any run's
+// is. None for another run, or where a word names no crate, whose refusal is the run's own.
 pub(super) fn routed(
     world: &World,
     cmd: &str,
@@ -58,16 +66,11 @@ pub(super) fn routed(
     part: &dyn Fn(Vec<String>) -> World,
     then: &dyn Fn(&World, &[String]) -> Reply,
 ) -> Option<Reply> {
-    let asks = |flag: &str| cmd == "test" && args.iter().any(|a| a == flag);
-    let step = if asks(dependents::FLAG) {
-        dependents::tested
-    } else if asks(FLAG) {
-        tested
-    } else {
+    if cmd != "test" || !args.iter().any(|a| a == FLAG) {
         return None;
-    };
+    }
     let (args, said) = named::resolve(&world.root, args).ok()?;
-    let mut reply = step(world, &args, part, then);
+    let mut reply = tested(world, &args, part, then);
     reply.stdout.insert_str(0, &said);
     Some(reply)
 }
@@ -155,7 +158,7 @@ fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), 
 // A `test --reaching` run: the crates that run whole in one run, those with a part in another - filtered to every such crate's picks
 // together, so their binaries still build and run side by side; a name two crates share runs in both - and those with none compiled.
 // `part` gives the run's world with the filters, `then` runs each.
-pub(super) fn tested(
+fn tested(
     world: &World,
     args: &[String],
     part: &dyn Fn(Vec<String>) -> World,

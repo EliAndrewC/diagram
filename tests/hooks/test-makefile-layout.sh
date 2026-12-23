@@ -166,7 +166,7 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
 case \$1 in rust | check) ;; *) exit 0 ;; esac
-step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; *--refresh-work*) step="\$step --refresh-work" ;; esac
+step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
@@ -180,7 +180,7 @@ steps() { # <the delta's kind> <the exits> [a knob]
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
 QUICK="rust base,rust format,check process-idents --refresh-work,check spec-lint,check md-size,check process-idents,check comment-form"
-BUILT="rust test,rust test --dependents"
+BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
@@ -195,8 +195,8 @@ steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
 steps code $'2 check process-idents\n2 check comment-form'
 ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
-steps code '1 rust test'
-ok "a test's red: the steps after it still run" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+steps code '1 rust test' BUILDER_LINT=1
+ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 steps comments ''
 ok "a comment-only delta: the quick checks, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ]'
 steps comments '1 check spec-lint'

@@ -30,7 +30,7 @@ mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
-pub(super) use reach::{changed_lines, own as own_reached, reached};
+pub(super) use reach::{changed_lines, own as own_reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
 pub(super) use readers::{

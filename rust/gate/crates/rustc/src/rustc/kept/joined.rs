@@ -1,16 +1,14 @@
-// THE DEPENDENTS' TEST BUILDS JOINED: a `test --dependents` run (`dependents.rs`'s `tested`) is one run over every crate it reaches, and
-// the test binaries that run still owes are built by one cargo call a family before any crate is asked for its own. Each crate's ask
-// after it finds its binary built (`alone.rs`: nothing to compile, no slot and no token), and its tests run and its pass is kept crate
-// by crate.
+// SEVERAL CRATES' BUILDS JOINED: what a run over several crates still has to compile is built by one cargo call a family before any crate
+// is asked for its own. Each crate's ask after it finds its build made (`alone.rs`: nothing to compile, no slot and no token), and its
+// result is kept crate by crate. Two runs join theirs.
 //
-// WHY: a run of its own for each crate would read the tree's files and code views again each time, and a build of its own would wait
-// for a compiler token each time. One run, and one build a family, save those; the compile itself is about as long joined as not.
+// WHY: a build of its own for each crate would wait for a compiler token each time. The compile itself is about as long joined as not
+// (`docs/process/audits/build-slot/part-6.md`).
 //
-// COMPILES TOO: a `check`, which compiles the builder's own crates that no test reaches (`reaching.rs`), joins its `cargo check` the
-// same way and for the same reason (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still
-// asked its own `cargo check` after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
+// COMPILES: a `check`, which compiles the builder's own crates that no test reaches (`reaching.rs`). Each crate is still asked its own
+// `cargo check` after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
 //
-// A CRITICAL RUN'S TEST BUILDS TOO: a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or a fix-up
+// A CRITICAL RUN'S TEST BUILDS: a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or a fix-up
 // promotion waits for) would otherwise take and give back its compile place once a crate. A builder's plain `rust-test` over several
 // crates is not joined: its crates told alone take the short lane, which a joined build would lose; a critical run has no lane to lose.
 //
@@ -42,10 +40,10 @@ fn words_of(cmd: &str) -> Vec<&'static str> {
     }
 }
 
-// Whether a run of `cmd` joins its builds: the compiles of a builder's own crates no test reaches, the
-// dependents' tests, and any `test` on the critical path.
+// Whether a run of `cmd` joins its builds: the compiles of a builder's own crates no test reaches, and any
+// `test` on the critical path.
 pub(in crate::rustc) fn joins(world: &World, cmd: &str) -> bool {
-    cmd == "check" || !world.each.is_empty() || (cmd == "test" && world.critical.count > 0)
+    cmd == "check" || (cmd == "test" && world.critical.count > 0)
 }
 
 // The test builds (`cmd` `test`) or the compiles (`check`) `found` owes, joined a family; a family with one to build is left to that
@@ -155,7 +153,7 @@ impl Verdict {
         }
         if cmd == "test" {
             if let Some(line) = part::stands(world, manifest, k, key) {
-                let whole = world.only_of(manifest).is_empty();
+                let whole = world.only.is_empty();
                 verdict.stood = time_of(&line);
                 (verdict.part, verdict.left) = (!whole, whole);
                 return (verdict, Some(true));

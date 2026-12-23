@@ -43,7 +43,7 @@ pub(super) fn keep(world: &World, manifest: &Path, ran: &mut Ran) -> Option<Path
         std::process::id()
     ));
     let mut text = record(&krate, &world.make, ran.code, &ran.stdout, &ran.stderr);
-    let only = world.only_of(manifest);
+    let only = &world.only;
     if !only.is_empty() {
         text.insert_str(0, &format!("filter: {}\n", only.join(" ")));
     }
