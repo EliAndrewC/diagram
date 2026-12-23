@@ -69,7 +69,7 @@ In its own parts, under the 20,000-byte md-size bar:
   file changes.
 - **FR-008**: "each figure beside the same place and period's day wages (0250, 0275), so it converts at the laborer-day" (both issues):
   each sum of money stands beside the same place and period's day wage, the wage's source said (acceptance scenario 2 gives the
-  exceptions). Two sources that disagree are both given; a figure from one source only says so.
+  one exception, a wage not found). Two sources that disagree are both given; a figure from one source only says so.
 - **FR-009**: What another question of the record already answers is answered BY REFERENCE, its file named with the figure it holds, and is
   neither searched nor written twice. The overlaps are listed in acceptance scenario 5, among them questions that other features are to
   write and that have not landed: an answer by reference waits until the file it names exists on the queue's base, and if that file does
@@ -89,8 +89,10 @@ In its own parts, under the 20,000-byte md-size bar:
   "burning hours" are answered from a source that states or measures them, with the wick or the candle's size, and the maker of the
   measurement and its date. A period text, a modern measurement of a period lamp or candle, and a figure worked here from an oil's weight
   and a rate of burning are three things, each labeled; a modern measurement may stand, dated, as a fact of the thing burned (this spec's
-  reading: how fast an oil or a wax burns is no custom of its time). "how did they compare with oil for an hour's light" is this project's
-  arithmetic on a price and an hour count of the nearest place and decade, both ends shown, or SILENT where either is missing.
+  reading: how fast an oil or a wax burns is no custom of its time). "how did they compare with oil for an hour's light" is answered first by
+  a source that itself says how the two compared, with its place and date. This project's arithmetic, on a price and an hour count of the
+  nearest place and decade, both ends shown, stands beside it, or in its place where no source compares them. The part is SILENT only
+  where neither can be had.
 
 ## Success Criteria
 
@@ -100,11 +102,15 @@ In its own parts, under the 20,000-byte md-size bar:
 - **SC-002** (FR-003, FR-004, FR-005): `make record-owed` shows no unanswered unit for the touched questions at landing, no write session
   writes more than four questions or ten new registry keys (its brief and its reservations), and `make impl-check F=515` reports nothing
   missing.
-- **SC-003** (FR-007, FR-008, FR-011): every sum of money in the new questions has its day wage beside it, says that none was found, or
-  stands under one of acceptance scenario 2's exceptions; no fragment prices anything in Rokugan; and no question without the tag
+- **SC-003** (FR-007, FR-008, FR-011): every sum of money in the new questions has its day wage beside it or, where none of
+  that place and period was found, says so and has the nearest beside it (acceptance scenario 2's one exception); no fragment prices anything in Rokugan; and no question without the tag
   `comparative` cites a source of that kind, as `make record` and the check rounds read them.
 
 ## Review history
+
+- 2026-12-23, round 1: CHANGES REQUIRED, 4 items (the exception for a building's or fleet's nails struck, so every sum has its day wage;
+  lantern hire not made to wait on 507, whose passes hold only a re-papering; 0387, 0391, 0394 and 0416 described as they are; FR-012 takes
+  a source's own comparison of candles with oil first), applied.
 
 ## Assumptions
 

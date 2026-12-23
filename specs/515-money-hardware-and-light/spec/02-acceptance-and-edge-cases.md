@@ -9,10 +9,10 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    SILENT). A figure for a neighboring thing, size, grade, place or century is not an answer to the figure asked: that figure is SILENT,
    the nearest named, and a neighbor's figure never lifts the verdict of the one asked.
 2. Each sum of money (FR-008) stands beside the same place and period's day wage (0250 and 0275 where they hold it), and says where that
-   wage comes from. An hour count, a count of nails, a weight or a share stands without one. EXCEPTIONS (this spec's): where no wage of
-   that place and period is found, the nearest stands beside it, named as of another place or decade, and the missing wage is listed under
-   what is still open; and the sum of a whole building's or fleet's nails stands beside the work it is a part of where a source gives that,
-   and not beside a day's wage.
+   wage comes from. An hour count, a count of nails, a weight or a share stands without one. ONE EXCEPTION (this spec's): where no wage
+   of that place and period is found, the nearest stands beside it, named as of another place or decade, and the missing wage is listed
+   under what is still open. The sum of a whole building's or fleet's nails stands beside its day wage like any other, and also beside the
+   cost of the whole work where a source gives that.
 3. Japan comes first, then China, in each question. No question of the eight holds a figure from another society or cites its source: that
    stands in a question tagged `subject=comparative,money`, which the issue's question names by file (FR-011).
 4. The canon each question names beside it is quoted in the REPLY beside the history, never altered or applied to a figure (this spec's
@@ -50,16 +50,20 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      range by place and period, the traveling tinker's rounds and stock, China's, and whatever that question leaves silent. Where it has not
      landed when this feature's queue writes, what its passes hold (`specs/507-money-dues-upkeep-services/passes/`,
      `c-services-3-masseurs-sewing-menders.md` and `c2-services-2-barbers-baths-small-trades-2.md`) is not written here: the part waits under
-     the handoff's `WAITS ON:`. So for a day's or a year's hire of lanterns those passes hold.
+     the handoff's `WAITS ON:`.
    - The rest of #52: 0205 (smiths, and the tinkers who cut into their trade), 0276 (a kitchen knife, and what a shop's price list by the
      ten prices beside it), 0270 (a shrine's metal fittings), 0256 and 0400 to 0402 (nails in a roof's and a boat's bill), 0399 and 0401 (nails
      by weight in the Ming yards), 0306 (what a smith earned), 0339 and 0198 (iron).
    - #53: 0249, 0286, 0290, 0292 to 0294 and 0301 (lamp oil in the Kyoto, Osaka and Edo account books, its swings, and candles from one city
      to the next), 0288 and 0302 (sesame oil in the Ming and Qing handbooks; lamp oil only rebuilt), 0304 (what the opened ports did to
-     oil), 0200 (oil pressers), 0413 (fish oil by the cask), 0269 with 0268 (a pair of stone lanterns), 0391 (lanterns bought for a
-     wedding), 0387, 0389, 0393 and 0416 (candles given at rites), 0279 (charcoal), 0250 and 0275 (day wages).
+     oil), 0200 (oil pressers), 0413 (fish oil by the cask), 0269 with 0268 (a pair of stone lanterns), 0391 (lanterns hired for a
+     wedding), 0387 (six white lanterns in a funeral's account, and candles given), 0389, 0393 and 0394 (candles given at rites), 0416
+     (sesame oil bought for a funeral, and lanterns within an undertaker's hire), 0279 (charcoal), 0250 and 0275 (day wages).
      What oil cost by the year in those books is theirs, by file; #53 Q1 turns the figure they hold into the sho and writes what they do not
      hold: the kinds, the retail price by the measure, other places and periods, and the hours.
+   - #53 Q3 against feature 507's passes: they hold no hire of a lantern, so none waits on 507. They hold a lantern's re-papering, 1.2 monme,
+     in a story's list of about 1699, the date unchecked (`c2-services-2-barbers-baths-small-trades-2.md`, S71), and an untried lead to
+     watch-post budgets that name lanterns (`b-upkeep-5-searches-and-leads.md`).
    - A brazier's or a kotatsu's charcoal by the day or winter is asked by neither issue and is written only where a source gives it beside
      the brazier's price.
 
