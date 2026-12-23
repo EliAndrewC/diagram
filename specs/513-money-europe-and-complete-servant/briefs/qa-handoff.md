@@ -91,3 +91,82 @@ FOR A CORRECTION TASK: none.
 | An index used from: Japan; China | the continuation's | - | not yet answered |
 
 Allen's grams are the market's: divide a cost in grams by the market's pound (116 g), never by the 104.6 g of the coin.
+
+## Session S1b
+
+Written 2026-12-23. Work is left for a continuation (`$L7R_CONTINUE`), at the key cap: six items of Q1, three of Q4.
+
+- SECTION=0456/london-1820s-wages
+- SECTION=0456/london-1820s-coins
+- SECTION=0456/london-1820s-rents
+- SECTION=0457/basket-pairs
+- SECTION=0466/index-from-when (moved from 0457, its words unchanged)
+- SECTION=0466/index-japan-china (new)
+- SECTION=0466/index-no-jump (moved from 0457, its words unchanged)
+
+**The split.** 0457 would have passed its size cap with the regions in, so the index left it: `research/questions/0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money.html`. 0457's heading lost its second half; its id is unchanged, and it points to 0466.
+
+**Q1, verdicts changed or added** (0456)
+- What a price-book wage was: ATTESTED ONLY FOR 1827, a carpenter or joiner: 6s. 6d. charged, 5s. 6d. paid. Allen says the markup fell on journeymen, not on masters or laborers. He also reports one builder about 1700 whose laborers got 18 percent less than the Greenwich Hospital rate, and calls it unclear. So "never mark a laborer's printed rate down" is NOT ATTESTED.
+- Whose wages 36d. and 60d. are: ATTESTED, Greenwich Hospital's (Schwarz's summary), 1700-1860.
+- The sovereign's weight, 7.99 g: now ATTESTED for 1817 in the proclamation of 1 July 1817, 5 dwt 3 2,740/10,000 grains of "standard gold". Its fineness still rests on Jevons.
+- When the coins came: the sovereign ATTESTED, proclaimed current 1 July 1817. The silver coins' own date and the return to gold: the continuation's.
+- A cottage's rent south of London: ATTESTED ONLY FOR Goudhurst, Kent, about 1832, an average of 4 pounds a year; earnings there up to 40 pounds in constant work, many under 20. The 1820s themselves: SILENT, provisional on 513a-1.
+- A London room, the South East's winter day, what Clark's 71 shillings are: not done, the continuation's.
+
+**Q4, verdicts changed or added**
+- Bare bones with Japan B (0457): ATTESTED, "roughly equivalent", in its authors' words as printed in 2011.
+- Japan (0466): the official consumer index from August 1946, ATTESTED; retail survey prices from the 1951 base. An estimate for 1879-1938, ATTESTED to exist (catalog record and Koike; the table itself was not read). "Consistently comparable" with the postwar index: ATTESTED, one author in passing. No consumer index 1939-1945: ATTESTED. How good the estimate is before 1900: SILENT, provisional on 513a-2.
+- China (0466): reliable from 1979, ATTESTED as one author's judgment. City cost of living indexes from 1925-26 (Shanghai two, Tianjin, Beijing): ATTESTED. A link from them to today's index, and any cost of living index for the Qing: SILENT, provisional on 513a-2.
+- For the Tokyo 1882 era: an index does reach it (all Japan, not Tokyo), as an estimate with an ungraded beginning and a wartime hole. This project's advice on the page: work the basket and the index side by side and show the gap.
+
+**The grid.** 0466: Britain by five spans, the United States from 1914 or 1917, Japan 1879-1938 estimated and 1946 on official, China 1925-31 by city and 1979 on; China 1932-1978 and every year before the 1870s are empty or unreliable. 0456: a southern cottage now stands for one Kent parish; the London room and the rural basket are still empty.
+
+**The search hits sorted.** As S1 sorted them; no question written since in this tree gives a figure asked. 0286, 0288 and 0291 are now linked from 0466.
+
+**The canon beside the history** (for the reply; in no fragment). As S1 has it. New for the skill: the Tokyo 1882 era is the only one of its eras an index can reach.
+
+**Searches.** Web, this session: Japan's prewar index (three, in Japanese and English), China's official index (two), the prewar Shanghai and Tianjin indexes (two), southern cottage rents (two), the proclamation of 1817 (one). ARCHIVE SEARCHES OWED, both on hold: KEY=513a-1 (Q1), KEY=513a-2 (Q4).
+
+**New keys**: allen-2011-china-wages-printed, statjp-cpi-history, jdcat-ltes-prewar-cpi, koike-2019-wartime-consumption, franses-2019-china-inflation, fong-economic-statistics-china, boj-old-yen-today, bagshaw-goudhurst-1832, london-gazette-1817-sovereign, allen-2017-real-wages-stephenson. Ten, the cap.
+
+**Checks run.** source-reader, one bundle a source, all ten: every owed note READ; one registry sentence CONTRADICTED (Fong's essay does date itself, to the end of 1933) and one inference NOT-FOUND (a laborer's printed rate "needs no marking down", now cut). Seventeen EDITs in one `make apply-edits`; then by hand 0466 (Japan's estimate, the wartime index, China from 1979, the new note `fong-years`), "nearly twice the lamp oil" in 0457, and two registry sentences.
+**Checks owed.** source-reader on the notes those hand edits changed (0466: `ltes-cpi`, `koike-gap`, `franses-reliable`, `fong-years`), and S1's on `allen-2009-china-wages`. quote-check, record-format and intro-check on 0456, 0457 and 0466; source-applicability on S1's ten entries and these ten; translation-check on 0466's Japanese (`boj-wholesale`, `boj-kinds`, `boj-guide`, `ltes-cpi`).
+
+**Scans and files a check must see.**
+- `london-gazette-1817-sovereign`, archive 27/271792f50b3d: a PARTIAL row, no copy of the page: the Gazette's site answers the archiver with HTTP 403. A plain `curl` was served on 2026-12-23. The fraction of a grain shows only on the image: `/tmp/l7r-pass/513-a/s1b/gzcrop.png` (column 1) and `gz1513-1.png` (the page), rendered from `gz1513.pdf` beside them; `pdftoppm -r 220` on the PDF makes them again.
+- `fong-economic-statistics-china`, archive a9/a9e9c7a2cea3: a retyped text on a reading site.
+
+**IMPLEMENTATION-CHECK LINES:**
+- 0466: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price index|inflation|splice' l7r pool
+(It meets glossary definitions and, in four pool notes files, joints in lanes and texts called splices, and "inflation" of a courtyard's width.)
+
+**Leads not followed** (beyond the continuation's items): the 1967 volume of prices itself (Ohkawa and others, volume 8), its table 2-1 as a workbook at Hitotsubashi University; Imai 1994 on China's inflation; Nankai's rice price index of Shanghai, 1872-1928, named in Fong's list.
+
+FOR THE MERGE: `specs/413-money-tooltip-on-the-record/backfill.md` gains two lines for 0466; keep them beside any other queue's.
+WAITS ON: nothing.
+FOR A CORRECTION TASK: none.
+
+**The table for gm-assistant's era, London 1820-29** (the history alone, nothing converted; * marks a row changed or answered by S1b)
+
+| Part | Figure | Fragment | Verdict |
+|---|---|---|---|
+| Allen's basket of 2001, one man a year | 1,041 g of silver; 180s. | 0456 | ATTESTED (series), mean by arithmetic |
+| The basket that pairs with Kyoto A | 916 g; 158s. 6d. | 0457 | this project's arithmetic |
+| The bare-bones basket | 213 g, about 1750 only; 69s. or 93s. by reconstruction | 0456 | SILENT for the 1820s |
+| Its Japanese partner * | Japan B, "roughly equivalent" | 0457 | ATTESTED |
+| Laborer's day, London; the south | 36d.; 32d. | 0456 | ATTESTED, flat rates |
+| Craftsman's day, London; the south | 60d.; 48d. | 0456 | ATTESTED, flat rates |
+| A price book's rate and the man's pay * | 6s. 6d. charged, 5s. 6d. paid, a carpenter, 1827 | 0456 | ATTESTED ONLY FOR that rate |
+| Farm laborer's week, southern counties, 1824 | 7s. to 11s. 9d. | 0456 | ATTESTED |
+| The shilling | 5.655 g, 5.23 g fine silver | 0456 | ATTESTED |
+| The sovereign * | 7.99 g, proclaimed 1 July 1817; 7.32 g fine | 0456 | ATTESTED; the fineness ONLY FOR the 1870s |
+| The pound as coin; on the market; in gold | 104.6 g; 113 to 118 g, mean 116 g; 7.32 g of gold | 0456 | ATTESTED; ATTESTED; ONLY FOR the 1870s |
+| A cottage's rent a year * | 40s. to 5 pounds, Bedfordshire 1824; 4 pounds, Goudhurst in Kent, about 1832 | 0456 | ATTESTED ONLY FOR each |
+| A room's rent, London | none | 0456 | SILENT |
+| An index used from: Britain; the United States * | 1914 (graded firm), 1947 (official); 1914 (all shop prices), 1917 (Officer's own use) | 0466 | ATTESTED, the single date this project's |
+| An index used from: Japan * | 1946 (official), shop prices from 1951; 1879-1938 by historians' estimate; none 1939-45 | 0466 | ATTESTED; its early years ungraded |
+| An index used from: China * | 1979 (one author's judgment); city indexes from 1925-26, not joined to it | 0466 | ATTESTED |
+
+Allen's grams are the market's: divide a cost in grams by the market's pound (116 g), never by the 104.6 g of the coin.
+**S1b, left NOT-CHECKED by `make quote-verbatim`.** What S1 lists (0466 now holds the statistics office's passages), and in 0466 `koike-gap`'s last sentence, which a page break's footnotes run through (read by the source-reader, pp. 8-9). Nuffield's site stalled on 0457 and the Gazette refused on 0456: run it again. The next session's section goes in `qa-handoff-2.md`.

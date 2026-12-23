@@ -81,3 +81,5 @@ money-candidates` reads every part.
 - 0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes | * | feature 508: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0408-how-much-of-a-lords-procession-was-hired-and-what-did-it-cost | * | feature 504: the canon's 12.5 sen quoted in the intro, Kaga's undated 33.8 monme, a day wage restated from 0250, this project's sums per man and per day, the parts of Tottori's cost; the headline prices of 1864 and 1865 and Tottori's total are marked
 - 0408-how-much-of-a-lords-procession-was-hired-and-what-did-it-cost.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money | * | feature 513: the Bank of Japan's own worked example in yen of 1965 and 2025, postwar money of no era the tooltip converts
+- 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money.notes | * | feature 513: the same example quoted in translation
