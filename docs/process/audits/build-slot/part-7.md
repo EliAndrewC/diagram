@@ -72,3 +72,20 @@ trees there was room and little to gain: 5.3 minutes against 6.7. Nine hours a r
 Price: the waits stay, 18.1 minutes a tree-hour on 2026-12-23. What reopens it: a containers' cap over 10 GiB that stays, a cap on what one tree may
 take (501 T24; the 99th percentile of the trees' peaks is 3.52 GiB), or fewer than 7.5 trees held with waits over 11 minutes a tree-hour (GUESS). The
 count is a setting (`L7R_BUILD_TOKENS` where the builders are started), so a trial needs no build. Judge it by `read.py` there.
+
+## No cap on the linkers at once (502 T29)
+
+Declined 2026-12-23, on `docs/records/measurements/2026-12-23/502-t29-linker-cap/results.md`. On 2026-12-22 one build had six or seven linkers
+open, waiting on the disk. A cap of 2, 3 or 4 was tried through a stand-in `cc` before any was built, to be kept only if builds were no slower.
+
+- Nineteen links replayed, eight wanted at once, ran no faster at the median under any cap, and with a cold cache at 2 took 16.0 s against 6.7.
+- In nine real builds of twelve crates' tests no two links ran together, so the cap never acted. Over 17 minutes of every tree's builds, two or
+  more linkers were open in 10 of 970 looks.
+- It would save about a third of a GiB of the linkers' own memory at 2, while eight want to link; the rest they hold is file pages.
+- A rustc keeps its token while it links, so the tokens bound the linkers already, and a link held back leaves its token idle.
+
+The runs were few and the machine loaded, and no build with overlapping links was timed: this says no gain was seen, not what a cap costs.
+Reopen it if a day's looks by that record's `sample.sh` show five or more linkers open in one look of a hundred (GUESS).
+
+`BASE_MIB` was fitted again and left at 3.83 GiB. The samples since the waiting tools gave their memory back (502 T26) give 7.31, mostly
+extrapolated, and it moves by 5 GiB between days. At that figure one token would fit where eight stand, and the count is not lowered to meet it.
