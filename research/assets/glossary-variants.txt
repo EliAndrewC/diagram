@@ -1874,6 +1874,7 @@ guangxi	Guangxi
 guangxu	Guangxu
 guangxu era	Guangxu era
 guangxu-era	Guangxu
+guangyuan	Guangyuan
 guanxiang	guanxiang
 guard cities	guard city
 guard city	guard city
@@ -3200,6 +3201,7 @@ luantan	luantan
 luban ruler	Luban ruler
 luban rulers	Luban ruler
 luermen	Lu-erh-men
+lueyang	Lueyang
 lulu	lulu
 lumen	lumen
 lump village	kaison
