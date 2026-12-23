@@ -2268,6 +2268,8 @@ hinoe-inu	sexagenary year
 hinoe-saru	hinoe-saru
 hinoki	hinoki
 hinomi-yagura	hinomi-yagura
+hip rafter	hip rafter
+hip rafters	hip rafter
 hip roof	hip roof
 hip-and-gable	irimoya
 hip-and-gable roof	hip-and-gable roof
@@ -3633,6 +3635,8 @@ middle coat	middle coat
 middle coats	middle coat
 middle gate	nakamon
 middle gates	nakamon
+middle mansion	middle mansion
+middle mansions	middle mansion
 middle moat	middle moat
 middle moats	middle moat
 middle rowhouse	middle rowhouse
@@ -3863,11 +3867,13 @@ nagewatashi-zeki	throw-across weir
 naginata	naginata
 nago	nago
 nahb	NAHB
+naikaku bunko	Naikaku Bunko
 nail cover	nail cover
 nail covers	nail cover
 naka-bori	middle moat
 naka-oku	naka-oku
 naka-shoin	Naka-shoin
+naka-yashiki	middle mansion
 nakaboshi	nakaboshi
 nakai	nakai
 nakamon	nakamon
@@ -4257,6 +4263,7 @@ penal servitude	penal servitude
 penghu	Penghu
 penning	penning
 penningen	penning
+pent eaves	pent eaves
 pent roof	pent roof
 pent roofs	pent roof
 penthouse	penthouse

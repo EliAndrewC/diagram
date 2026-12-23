@@ -24247,5 +24247,32 @@
    "battens",
    "onuki"
   ]
+ },
+ "pent eaves": {
+  "def": "A narrow lean-to roof of one slope set against the wall of a building below its main roof. On a storehouse its area was counted in with the main roof's when the tiles were reckoned.",
+  "variants": [
+   "pent eaves"
+  ]
+ },
+ "middle mansion": {
+  "def": "A domain lord's second compound in Edo, ranking between the upper mansion, where the lord's household was centered, and the lower mansion. It often housed the heir or a retired lord.",
+  "variants": [
+   "middle mansion",
+   "middle mansions",
+   "naka-yashiki"
+  ]
+ },
+ "Naikaku Bunko": {
+  "def": "The former library of Japan's cabinet, in Tokyo, now part of the National Archives of Japan. It holds many old Chinese and Japanese books, among them books the Tokugawa shogunate had collected.",
+  "variants": [
+   "Naikaku Bunko"
+  ]
+ },
+ "hip rafter": {
+  "def": "The rafter that runs out to a corner of the eaves, along the line where two slopes of a roof meet. A roof that slopes down on all four sides has one at each corner.",
+  "variants": [
+   "hip rafter",
+   "hip rafters"
+  ]
  }
 }
