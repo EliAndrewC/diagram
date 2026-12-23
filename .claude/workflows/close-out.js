@@ -62,7 +62,7 @@ const RUN = {
     line: { type: 'string', description: 'the line the step names, verbatim; on a failure the first error line' },
     prompt: { type: 'string', description: 'the dispatch line or block a command printed, whole' },
     path: { type: 'string', description: 'the file or directory the step names' },
-    text: { type: 'string', description: 'where asked' },
+    text: { type: 'string', description: 'where asked; on a failure every line the failed command printed after that first one, verbatim' },
     count: { type: 'integer', description: 'where asked, else 0' },
   },
   required: ['label', 'ok', 'line', 'prompt', 'path', 'text', 'count'],
@@ -673,56 +673,65 @@ const driftNaming = async (pass, named) => {
 phase('Claims')
 let triage = ''
 let drift = 'none owed'
-for (let pass = 1; pass <= 2; pass++) {
+const claimsPass = async pass => {
   const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 'Claims')
-  if (failed(tb)) return stopped(3, said(tb))
+  if (failed(tb)) return { stop: stopped(3, said(tb)) }
   // 490 T54: the runner may return the command's whole none-owed line in place of the word `NONE`, here and at the drift bundle
   const owedNone = `${tb.line || ''} ${tb.text || ''}`
   if (tb.line === 'NONE' || /\bTRIAGE=\//.test(owedNone)) {
     // the recorded reply's path read from the line make claims-triage printed (485 T157: T136's runner returned `NONE` as its
     // path, and make procedure-close ran with TRIAGE=NONE), the runner's path where that line holds none
     triage = (owedNone.match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
-    if (!triage) return stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`)
+    if (!triage) return { stop: stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`) }
   } else {
     const tv = await judged('claims-triage', `triage${pass}`, tb, 'MANIFEST.md', 'triage every claim in it', 'Claims')
-    if (tv.stop) return stopped(3, tv.stop)
+    if (tv.stop) return { stop: stopped(3, tv.stop) }
     const t = tv.reply
-    triage = `${OUT}/${F}-${T}-triage${pass}.md`
-    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
-    if (failed(r)) return stopped(3, said(r), triage)
+    // the reply is saved with its bundle's triage.json beside it (511 T13): make procedure-close reads there which claims the triage
+    // showed, and make claims-triage empties the bundle's own directory at each run. Saved alone, a reply that touches only other
+    // decisions' claims was refused at the record step of 502 T57, T58 and T59
+    triage = `${OUT}/${F}-${T}-triage${pass}/reply.md`
+    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && cp ${dirAt(tb.path)}/triage.json ${dirAt(triage)}/triage.json && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
+    if (failed(r)) return { stop: stopped(3, said(r), triage) }
   }
   const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
-  if (failed(cb)) return stopped(4, said(cb), triage)
-  if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
+  if (failed(cb)) return { stop: stopped(4, said(cb), triage) }
+  if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) return {}
   const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore(), ungrounded)
-  if (dv.stop) return stopped(4, dv.stop, triage)
+  if (dv.stop) return { stop: stopped(4, dv.stop, triage) }
   const d = dv.reply
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
   const r = await run(`drift${pass} record`, `Write this text to ${dfile}, verbatim:\n<<<TEXT\n${d.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}`, 'Claims')
-  if (failed(r)) return stopped(4, said(r), dfile)
+  if (failed(r)) return { stop: stopped(4, said(r), dfile) }
   drift = d.verdict
   // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
   const { code, text, none } = driftOwed(d.text)
   listed.push(...none.map(c => c.key))
-  if (!code.length && !text.length) break
+  if (!code.length && !text.length) return {}
   const before = filedCode.length
   const fc = await fileCode(pass, code)
-  if (fc.stop) return stopped(4, fc.stop, dfile)
+  if (fc.stop) return { stop: stopped(4, fc.stop, dfile) }
   const named = filedCode.slice(before)
   if (pass === 1 && text.length) {
     const br = await driftText(pass, dfile, text)
-    if (br.stop) return stopped(4, br.stop, dfile)
+    if (br.stop) return { stop: stopped(4, br.stop, dfile) }
   }
   if (named.length) {
     const nr = await driftNaming(pass, named)
-    if (nr.stop) return stopped(4, nr.stop, dfile)
+    if (nr.stop) return { stop: stopped(4, nr.stop, dfile) }
   }
-  if (pass === 1 && (text.length || code.some(c => !none.includes(c)))) continue
-  if (!text.length) break
-  const ar = await arbiter(`${ID}-drift`, `the second run's claims whose fix is the text, after one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
-  if (ar.stop) return stopped(4, ar.stop, dfile)
-  if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file)
+  if (pass === 1 && (text.length || code.some(c => !none.includes(c)))) return { again: true }
+  if (!text.length) return {}
+  const ar = await arbiter(`${ID}-drift`, `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
+  if (ar.stop) return { stop: stopped(4, ar.stop, dfile) }
+  if (!ar.accept) return { stop: stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file) }
   ruled = ruled || ar.trigger
+  return {}
+}
+for (let pass = 1; pass <= 2; pass++) {
+  const cp = await claimsPass(pass)
+  if (cp.stop) return cp.stop
+  if (!cp.again) break
 }
 
 // THE CLOSING RUN (495 T22, process-format.md's closing_run): the format runs end before the drift step, whose fixes and history entry no
@@ -733,6 +742,7 @@ for (let pass = 1; pass <= 2; pass++) {
 // `format` owes it too, so the fixes of a third run's ruling are read, but for the closing run's own ruling, which a second would follow.
 // The limit: what the drift step of a resume on that last ruling writes is read by no run, as the closing run's own edits are.
 let closed = 'none owed'
+let closeWrote = false
 if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
   const kept = [A.format, newOf('format-close'), `${OUT}/${F}-${T}-format-close.md`, newOf('format3'), verdictFile(3), verdictFile(2), verdictFile(1)]
   const last = A.format ? `"$(grep -ls '^BUNDLE:' ${kept.join(' ')} | head -1)"` : classed ? newOf('format3') : format
@@ -755,6 +765,7 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
       if (sort.count > 0) {
         const ap = await judge['verdict-apply']('apply-close', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=close IDENT=${ID} VERDICT=${newOf('format-close')}${HELD}`, 'Format')
         if (!ap) return stopped(4, 'verdict-apply on the closing run gave no reply', file)
+        closeWrote = ap.count >= 0
         if (ap.count < 0) rest.push(`every finding of ${newOf('format-close')} (verdict-apply refused: ${ap.verdict})`)
         if (ap.count > 0) rest.push(...asides(ap, 'the closing run').items)
       }
@@ -769,6 +780,14 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
       }
     }
   }
+}
+
+// THE CLAIMS ASKED AGAIN (511 T13): a fix the closing run applied may change the decision's text, and its claims then owe a triage again,
+// made by hand in 502 T58 and T59. One more claims pass, a finding on the text left after it the arbiter's as the second pass's is; what
+// that pass writes is a history entry, which no claim hangs on, so none follows it.
+if (closeWrote) {
+  const cp = await claimsPass(3)
+  if (cp.stop) return cp.stop
 }
 
 // 5-8. the record and tick, the ledger rows, the figures, the records committed and filed

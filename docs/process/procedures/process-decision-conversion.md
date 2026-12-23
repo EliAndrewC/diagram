@@ -148,6 +148,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   text (spec US2 scenario 3).
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
+  - The reply is saved with its bundle's `triage.json` beside it (511 T13): `make procedure-close` reads there which claims the triage
+    showed, so a reply that names only other decisions' claims stands with that file and is refused without it.
 - The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT> OLD=<IDENT>` bundles every claim citing the ident
   that owes `process-drift` (new, or its unit moved), one `process-drift` dispatch on its MANIFEST, its reply recorded by
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
@@ -163,6 +165,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
     it, and each entry of the run's `filed` that matched no claim.
 - The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
+  - Where it changed the decision's text, the triage and the citations' judging run once more before the record (511 T13), a claim
+    whose fix is the text going to the arbiter.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
   `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
   and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.

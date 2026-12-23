@@ -389,6 +389,8 @@ fn names(word: &str, ident: &str) -> bool {
 // - it lists one under `cited`, every claim the triage read, and none under `units`, the claims it was owed: a claim never judged
 //   is owed the process-drift agent instead of a triage;
 // - the reply has a `TOUCHES` line (`.claude/agents/claims-triage.md`) whose key names the ident;
+// - `units` shows a claim of the ident, and every `TOUCHES` line's key is one of `units`: the reply is that bundle's, and a claim it
+//   was shown and does not name is cleared, as `make claims-triaged` records it;
 // - the reply is the one line `NONE`, and `units` shows a claim of the ident. Without that last condition the `NONE` of another
 //   ident's triage would pass.
 fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
@@ -409,10 +411,21 @@ fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
         return None;
     }
     if text.trim() != "NONE" {
-        let touched = text
+        let touched: Vec<&str> = text
             .lines()
-            .any(|l| l.strip_prefix("TOUCHES ").is_some_and(|k| names(k, ident)));
-        return (!touched).then(|| format!("names no claim of {ident} and is not NONE - triage the ident's process claims (make claims-triage KIND=process)"));
+            .filter_map(|l| l.strip_prefix("TOUCHES "))
+            .filter_map(|l| l.split(" - ").next())
+            .map(str::trim)
+            .collect();
+        if touched.iter().any(|k| names(k, ident)) {
+            return None;
+        }
+        if beside.is_null() {
+            return Some(format!("names no claim of {ident}, and no triage.json beside it ({}) shows what the triage read - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()));
+        }
+        let its_own =
+            !touched.is_empty() && touched.iter().all(|k| beside["units"].get(*k).is_some());
+        return (!(shown && its_own)).then(|| format!("names no claim of {ident} and is not NONE - triage the ident's process claims (make claims-triage KIND=process)"));
     }
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }

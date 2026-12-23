@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T13 (conversion trials 22 and 23, 502 T58 and T59: the record step refused the triage's reply as the workflow saved it)": {
+   "sha256": "26664e3ad2d12a4280463e14eebfaf6c0219a5f3068e83fb64132f5aa46109da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "1224650aaf22019b215fe93157708918fad6f0c3a431f895402c61fc91b242f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1998,6 +2010,58 @@
      "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T13 (conversion trials 22 and 23, 502 T58 and T59: the record step refused the triage's reply as the workflow saved it)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The record step saves the triage reply as reply.md in its own folder and copies the bundle's triage.json beside it before claims-triaged runs",
+     "class": "within",
+     "why": "The task line asks that the workflow save the triage.json with the reply; the folder and the order are how."
+    },
+    {
+     "id": "2a",
+     "summary": "procedure-close accepts a reply naming only other decisions' claims when this decision's claims were among those shown and every named claim is one of that bundle's units",
+     "class": "within",
+     "why": "The task is that the record step take the project-wide triage as the workflow saved it; this removes the refusal of sound evidence one step on, and a reply of another bundle is still refused."
+    },
+    {
+     "id": "2b",
+     "summary": "A reply with no triage.json beside it stays refused, in words naming the missing file",
+     "class": "within",
+     "why": "The task line's own condition is that the file stand beside the reply; the wording serves its ask that a stop give its reason."
+    },
+    {
+     "id": "3a",
+     "summary": "The claims steps run once more after the closing run, only where its verdict-apply made edits",
+     "class": "within",
+     "why": "The task line asks for the triage again where the closing run's own edits make one owed; with no edits none is owed."
+    },
+    {
+     "id": "3b",
+     "summary": "That third pass is the last: a code fault is filed and named in history.md, a claim whose fix is the text goes to the arbiter",
+     "class": "within",
+     "why": "Every claim still gets an outcome and none is dropped; the task line asks for the triage to be asked again and sets no further rounds. The plan gives the text route as the second pass's own."
+    },
+    {
+     "id": "4",
+     "summary": "The runner's contract and result schema ask for every line printed after the first on any failure, at every step",
+     "class": "within",
+     "why": "Covers the asked-for reason on the stop line and applies it to all steps, wider than asked and not narrower."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
+     "class": "within",
+     "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2751,6 +2815,56 @@
      "summary": "One test holds both kinds in both layouts and seven near misses refused; no red-first run",
      "class": "within",
      "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "b6dba2e043a0bece4153af6b38e4eca1d43bd2cce29accd29608e52549a4e311",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The record step saves the triage reply as reply.md in its own folder and copies the bundle's triage.json beside it before claims-triaged runs",
+     "class": "within",
+     "why": "The task line asks that the workflow save the triage.json with the reply; the folder and the order are how."
+    },
+    {
+     "id": "2a",
+     "summary": "procedure-close accepts a reply naming only other decisions' claims when this decision's claims were among those shown and every named claim is one of that bundle's units",
+     "class": "within",
+     "why": "The task is that the record step take the project-wide triage as the workflow saved it; this removes the refusal of sound evidence one step on, and a reply of another bundle is still refused."
+    },
+    {
+     "id": "2b",
+     "summary": "A reply with no triage.json beside it stays refused, in words naming the missing file",
+     "class": "within",
+     "why": "The task line's own condition is that the file stand beside the reply; the wording serves its ask that a stop give its reason."
+    },
+    {
+     "id": "3a",
+     "summary": "The claims steps run once more after the closing run, only where its verdict-apply made edits",
+     "class": "within",
+     "why": "The task line asks for the triage again where the closing run's own edits make one owed; with no edits none is owed."
+    },
+    {
+     "id": "3b",
+     "summary": "That third pass is the last: a code fault is filed and named in history.md, a claim whose fix is the text goes to the arbiter",
+     "class": "within",
+     "why": "Every claim still gets an outcome and none is dropped; the task line asks for the triage to be asked again and sets no further rounds. The plan gives the text route as the second pass's own."
+    },
+    {
+     "id": "4",
+     "summary": "The runner's contract and result schema ask for every line printed after the first on any failure, at every step",
+     "class": "within",
+     "why": "Covers the asked-for reason on the stop line and applies it to all steps, wider than asked and not narrower."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
+     "class": "within",
+     "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
     }
    ],
    "verdict": "CLEAR"

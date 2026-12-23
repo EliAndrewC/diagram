@@ -500,6 +500,21 @@ fn a_stop_carries_the_failed_reply_s_text() {
     let result = stop(&"reason ".repeat(500));
     let short = result.contains("reason ...; last reply") && result.len() < 1_200;
     assert!(short, "{result}");
+    // the runner gives the reasons only where it is told to: both places that say what a failure returns ask for them
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    for (file, asks) in [
+        (
+            ".claude/workflows/close-out.js",
+            "on a failure every line the failed command printed after that first one",
+        ),
+        (
+            ".claude/agents/close-out-runner.md",
+            "every line it printed after that one, verbatim, in `text`",
+        ),
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        assert!(text.contains(asks), "{file}");
+    }
 }
 
 // A fix round filed whose brief is refused is resumed at its brief: a rerun of the filing step would file the round a second time.

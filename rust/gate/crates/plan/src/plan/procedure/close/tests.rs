@@ -193,6 +193,18 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         &put("ty/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
     )
     .is_empty());
+    // the ident's claims were shown and the reply names another's alone, a claim of the same bundle: the ident's are cleared
+    std::fs::create_dir_all(root.join("tq")).unwrap();
+    put(
+        "tq/triage.json",
+        r#"{"units": {"a.rs::f#X_Y": {}, "a.rs::f#X_YZ": {}}}"#,
+    );
+    let others = "TOUCHES a.rs::f#X_YZ - another\n";
+    assert!(refused(&good_f, &put("tq/reply.md", others)).is_empty());
+    // the same reply saved with no triage.json beside it is refused, and the refusal says where to save it
+    let alone = refused(&good_f, &put("tq-reply.md", others));
+    let said = "no triage.json beside it";
+    assert!(alone.len() == 1 && alone[0].contains(said), "{alone:?}");
     for (f, t, why) in [
         ("none", good_t.as_str(), "FORMAT=none reads no file"),
         ("fb", &good_t, "FORMAT=fb does not pass"),
