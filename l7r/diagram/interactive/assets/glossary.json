@@ -76,7 +76,8 @@
   "variants": [
    "Fortune",
    "Fortunes"
-  ]
+  ],
+  "cased": true
  },
  "GIS": {
   "def": "Mapping software that measures an area from a boundary drawn on a map.",
@@ -350,7 +351,8 @@
   "variants": [
    "Roju",
    "rōjū",
-   "senior councilor"
+   "senior councilor",
+   "senior councilors"
   ]
  },
  "Rokugan": {
@@ -2151,7 +2153,9 @@
    "upper residence",
    "upper residences",
    "upper estate",
-   "upper estates"
+   "upper estates",
+   "upper mansion",
+   "upper mansions"
   ]
  },
  "kamiza": {
@@ -10574,7 +10578,9 @@
  "terakoya": {
   "def": "An Edo-period writing school where a master taught commoners' children to read, write and reckon; it needed only a master and one room, in his house, the headman's or a temple, not a building of its own.",
   "variants": [
-   "terakoya"
+   "terakoya",
+   "temple school",
+   "temple schools"
   ]
  },
  "nokaji": {
@@ -14653,8 +14659,8 @@
  "tortoise-shell": {
   "def": "A Chinese planners' name for a mesh of streets and lanes crossing one another into blocks, like the plates of a tortoise's shell; Leping's old town has one of 14 lanes across and 9 along on either side of its main avenue.",
   "variants": [
-   "tortoise-shell",
-   "tortoise-shell net"
+   "tortoise-shell net",
+   "tortoise-shell texture"
   ]
  },
  "Jowa": {
@@ -20959,6 +20965,230 @@
   "def": "A small, sour citrus fruit of Japan, used for its juice and rind.",
   "variants": [
    "yuzu"
+  ]
+ },
+ "young men's company": {
+  "def": "A village's organized body of its young men, also called the young men's association. In some villages its rules set what a household owed it in money or sake when someone married.",
+  "variants": [
+   "young men's company",
+   "young men's companies"
+  ]
+ },
+ "horned cask": {
+  "def": "A sake cask with two tall upright handles like horns, given at weddings and other celebrations.",
+  "variants": [
+   "horned cask",
+   "horned casks"
+  ]
+ },
+ "adopted husband": {
+  "def": "A man who married into his wife's family and was adopted as its son. He moved to her house, so his own family sent the goods, as a bride's family otherwise would.",
+  "variants": [
+   "adopted husband",
+   "adopted husbands",
+   "adopted son-in-law",
+   "adopted sons-in-law"
+  ]
+ },
+ "lottery club": {
+  "def": "A savings club of Edo Japan (tanomoshi): the members paid in shares at each meeting, and one of them, often drawn by lot, took the pot.",
+  "variants": [
+   "lottery club",
+   "lottery-club",
+   "lottery clubs"
+  ]
+ },
+ "koto": {
+  "def": "A long Japanese zither laid flat and plucked.",
+  "variants": [
+   "koto"
+  ]
+ },
+ "noshi": {
+  "def": "A strip of dried abalone, or a folded paper standing for it, sent with a gift as a sign of good fortune. It was among the betrothal goods of an Osaka merchant house in 1827.",
+  "variants": [
+   "noshi"
+  ]
+ },
+ "sugoroku": {
+  "def": "A Japanese board game played with dice, in its older form a kind of backgammon.",
+  "variants": [
+   "sugoroku"
+  ]
+ },
+ "Great Guard": {
+  "def": "One of the standing guard units of the Tokugawa shogun, manned by his bannermen.",
+  "variants": [
+   "Great Guard"
+  ]
+ },
+ "fish money": {
+  "def": "Money a household taking a bride paid in place of a feast for the village's young men, by a rule of 1816 at Okkawa in Owari province.",
+  "variants": [
+   "fish money"
+  ]
+ },
+ "old count": {
+  "def": "The traditional way of counting age, in which the year of birth is the first year and the next year the second, so that a child of five by the old count is three or four by today's.",
+  "variants": [
+   "old count"
+  ]
+ },
+ "first festival": {
+  "def": "The first yearly children's festival after a child's birth, when gifts came to the house: dolls for a girl, and toy horses, bows and arrows for a boy.",
+  "variants": [
+   "first festival",
+   "first festivals"
+  ]
+ },
+ "Annaka": {
+  "def": "A domain in Kozuke province, north of Edo, whose lord kept mansions in the city.",
+  "variants": [
+   "Annaka"
+  ]
+ },
+ "Kuwana": {
+  "def": "A castle town on the Tokaido, on the far shore of the road's sea crossing from the post station of Miya.",
+  "variants": [
+   "Kuwana"
+  ]
+ },
+ "forelock": {
+  "def": "The front hair that a boy wore until his coming-of-age. Cutting it was the act that marked him as an adult.",
+  "variants": [
+   "forelock",
+   "forelocks"
+  ]
+ },
+ "hakama": {
+  "def": "The formal trousers of Japanese dress. A boy's first putting on of them, the hakamagi, was a rite of childhood.",
+  "variants": [
+   "hakama"
+  ]
+ },
+ "sasayu": {
+  "def": "A bath given to a child who had come through smallpox, to mark the recovery.",
+  "variants": [
+   "sasayu",
+   "sasayu bath"
+  ]
+ },
+ "yamabushi": {
+  "def": "A practitioner of Shugendo, the Japanese order that mixes Buddhism with the worship of mountain gods. Many lived settled in a village or town and said prayers there for a fee.",
+  "variants": [
+   "yamabushi",
+   "mountain ascetic",
+   "mountain ascetics",
+   "village ascetic",
+   "village ascetics"
+  ]
+ },
+ "sun-vigil": {
+  "def": "A gathering that stays awake together through the night to worship the rising sun, often with a priest or an ascetic to lead the prayers.",
+  "variants": [
+   "sun-vigil",
+   "sun-vigils"
+  ]
+ },
+ "first-fruits": {
+  "def": "An offering to a god, at first the earliest rice of the harvest. The name was kept for money given to a shrine, a priest or an ascetic, often for a prayer.",
+  "variants": [
+   "first-fruits"
+  ]
+ },
+ "hundredfold purification": {
+  "def": "A shrine rite in which the words of purification are recited a hundred times over, to clear away defilement or to strengthen a prayer.",
+  "variants": [
+   "hundredfold purification"
+  ]
+ },
+ "fire rite": {
+  "def": "A Buddhist rite, called goma in Japanese, in which a priest burns sticks of wood and offerings on an altar while praying for what the giver has asked.",
+  "variants": [
+   "fire rite",
+   "fire rites"
+  ]
+ },
+ "Hubei": {
+  "def": "A province of central China, on the middle Yangzi.",
+  "variants": [
+   "Hubei"
+  ]
+ },
+ "Ningbo": {
+  "def": "A port city on the east coast of China, in Zhejiang province, south of Shanghai.",
+  "variants": [
+   "Ningbo",
+   "Ningpo"
+  ]
+ },
+ "figured silk": {
+  "def": "Silk with a pattern woven into it, as against plain silk.",
+  "variants": [
+   "figured silk",
+   "figured silks"
+  ]
+ },
+ "Gioro": {
+  "def": "The collateral kin of the Qing emperors, outside the nearer imperial clan. An \"idle\" Gioro was one who held no office.",
+  "variants": [
+   "Gioro",
+   "idle Gioro"
+  ]
+ },
+ "Grand Preceptor": {
+  "def": "One of the highest titles of the Chinese court, given to a great minister. It was a rank of honor, not a religious office.",
+  "variants": [
+   "Grand Preceptor",
+   "Grand Preceptors",
+   "Grand Preceptor's"
+  ]
+ },
+ "loan club": {
+  "def": "A group whose members each pay into a common pot and take it in turn, so that a household can raise a large sum at once.",
+  "variants": [
+   "loan club",
+   "loan clubs"
+  ]
+ },
+ "Tsushima shrine": {
+  "def": "The shrine of the god Gozu Tenno at Tsushima, whose agents carried its talismans to households in other provinces. It is not the island of Tsushima.",
+  "variants": [
+   "Tsushima shrine",
+   "Tsushima Gozu Tenno"
+  ]
+ },
+ "Tozan school": {
+  "def": "One of the two main schools into which the mountain ascetics (yamabushi) of Edo-period Japan were organized.",
+  "variants": [
+   "Tozan school"
+  ]
+ },
+ "shrine-temple": {
+  "def": "A shrine and a Buddhist temple run as one establishment, as many were in Japan before the government separated them in 1868.",
+  "variants": [
+   "shrine-temple",
+   "shrine-temples"
+  ]
+ },
+ "horse day": {
+  "def": "One day in the repeating cycle of twelve, each named for an animal, by which the Japanese calendar counted days. The first horse day of the second month is the festival of Inari.",
+  "variants": [
+   "horse day",
+   "horse days"
+  ]
+ },
+ "year of the dog": {
+  "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
+  "variants": [
+   "year of the dog",
+   "years of the dog"
+  ]
+ },
+ "Guan Wengong": {
+  "def": "The honorary name, given after death, of Guanwen, a former governor-general over Hubei whose limits on wedding spending a Shanghai newspaper praised in 1891.",
+  "variants": [
+   "Guan Wengong"
   ]
  }
 }
