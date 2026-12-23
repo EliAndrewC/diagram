@@ -1,5 +1,5 @@
-// A quiz file past the md-size bar is stored in parts, each within it, read back whole (483 T25: the pilot's first run stored a
-// 22,678-byte questions.md and a 20,629-byte answers file, and every lane batch went red on md-size).
+// A quiz file past the md-size bar is stored in parts, each within it, and read back whole; stored in one, `check md-size` would
+// refuse it.
 
 use std::path::Path;
 

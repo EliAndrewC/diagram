@@ -1,17 +1,14 @@
-// A GLYPH UNIT THE ROUND ARBITER DISCHARGED (feature 449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`, its what (3): "If
-// the push has no route that reads an arbiter accept as a glyph unit's discharge, that route is built with the fix and its test"). An
-// `ask:` ruling names the units it discharges in its words alone, and the push read only a `round:` ruling bound to one unit (`arbiter
-// unit-ruled`, asked only once a unit has a verdict record), so a discharged glyph unit reached the review gate with no record and was
-// refused - `ask:449-land-final-glyphs`'s 50 units, then this ruling's 48, carried only by `REVIEW_GATE_OK`.
+// A glyph unit the round arbiter's ruling discharged. An `ask:` ruling names the units it discharges in its words alone, which no check
+// can read, so the session names them here; without this record a discharged unit reaches the review gate with no verdict and is refused.
 //
 // `l7r-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
-// and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use):
-// `<git dir>/review-verdicts/<unit>.discharge.json`, beside the verdicts, in the clone's common git dir that every worktree of it
-// (a pool tree, the landing worktree) reads (451 T442). The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature's `arbiter.jsonl` and whose kind's
-// marks hash as recorded - so `make verify`, the glyph hour, the checkpoint and the push all read it discharged - and owes it again once
-// they move (the ruling: "If a sheet changes again before the push, any kind whose marks change is owed again under the rule"). The
-// session names the units, since only the ruling's words do; the tool refuses a ruling that is no accept, and a unit not owed, not a
-// glyph check, or drawn by no mark of its kind to bind it to (a hamlet's, whose drawing is no sheet read by kind) - all before it writes.
+// and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use), in
+// `<git dir>/review-verdicts/<unit>.discharge.json`: beside the verdicts, in the clone's common git dir, which every worktree of it
+// reads. The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature's `arbiter.jsonl` and whose
+// kind's marks hash as recorded, and owes it again once they change, since the arbiter ruled on the marks as they were.
+//
+// The tool refuses a ruling that is no accept, and a unit not owed, not a glyph check, or with no mark of its kind to bind it to (a
+// hamlet's, whose drawing is no sheet read by kind) - all before it writes anything.
 //
 // Research: plumbing - NONE: records and reads a ruling's discharge of a review unit, deciding nothing about a map
 
@@ -30,8 +27,8 @@ use crate::Reply;
 const SUFFIX: &str = ".discharge.json";
 const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRIGGER UNIT...\n";
 
-// Where unit `slug`'s discharge is recorded: the git common directory's, beside the verdicts, as the layout resolver reads it from
-// the files (463 T062: a worktree's `.git` is a file, so nothing joins `.git` onto a tree); None where no repository stands above.
+// Where unit `slug`'s discharge is recorded: in the git common directory, beside the verdicts. The layout resolver finds it, since a
+// worktree's `.git` is a file and nothing can be joined onto it; None where no repository stands above.
 fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
     Some(
         l7r_base::layout::common_dir(root)?

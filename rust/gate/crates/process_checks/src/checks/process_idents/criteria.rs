@@ -1,14 +1,12 @@
-// An ident's adversarial reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): kept in the ident's own `criteria.md`, each a
-// `## <criterion>` heading and the text under it, and fed to the shared reviewer agent that applies it in that agent's bundle.
+// An ident's adversarial reviewer criteria: kept in the ident's own `criteria.md`, each a `## <criterion>` heading and the text
+// under it, and fed to the shared reviewer agent that applies it in that agent's bundle. This way a few shared agents serve every
+// decision; written into the agents' own briefs, the criteria would need an agent for each decision.
 //
 // An `enforcement` entry of kind `reviewer` names its criterion in `what` (the heading's text) and the existing agent that applies
 // it in `agent` (a file `.claude/agents/<agent>.md`). The check ([`check`]) refuses one with no agent, an agent with no file, and a
 // criterion `criteria.md` lacks. A bundle writer finds the idents a change cites ([`cited`]) and takes, of each, the criteria whose
-// entries name its agent ([`for_agent`]). A `self_assessment` entry of kind `reviewer` is the assessor's (plan D18), not read here.
-//
-// WHY in the ident's directory and fed in the bundle, not in the agent's brief: the GM asked whether "the shared standard
-// subagent(s) get a detailed structural brief and then are fed additional context per process decision" (2026-12-07), and the
-// session's answer he approved was few shared agents, each decision's criteria fed in its bundle (impl-drift's pattern).
+// entries name its agent ([`for_agent`]). A `self_assessment` entry of kind `reviewer` is for the agent that assesses the decision
+// (`process-assessor`), and is not read here.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -25,9 +23,9 @@ pub struct Criterion {
     pub text: String,
 }
 
-// Every ident of D8's form a unified `diff` cites on a line of its hunks (added, removed or context), in a file under `CITED`
-// whose kind cites; GUESS and NONE are no ident. A file is named by its `+++ b/` line, or its `--- a/` line where it was deleted;
-// a hunk's lines run from its `@@` to the next `diff --git`, so a removed line reading like a header is still the hunk's.
+// Every name of an ident's form that a unified `diff` cites on a line of its hunks (added, removed or context), in a file under
+// `CITED` whose kind cites; GUESS and NONE are no ident. A file is named by its `+++ b/` line, or its `--- a/` line where it was
+// deleted; a hunk's lines run from its `@@` to the next `diff --git`, so a removed line reading like a header is still the hunk's.
 #[must_use]
 pub fn cited(diff: &str) -> BTreeSet<String> {
     let mut files: Vec<(String, String)> = Vec::new();

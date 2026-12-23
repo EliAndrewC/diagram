@@ -378,7 +378,7 @@ fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-// Steps 3 and 4, run in a scratch tree of `tree` at `head`, so that a replay's checkout and a stopped replay's `reset --hard`
+// Steps 3 and 4, run in a standing scratch tree ([`super::scratch_tree::standing`]) at `head`, so that a replay's checkout and a stopped replay's `reset --hard`
 // ([`replay`]) never reach `tree`. A checkout made in the coordinator's tree while an agent commits there can leave that agent's commit
 // on no branch, so at the clone's door the tree is never merged or reset; only [`filing`]'s one plain checkout onto the tip moves it
 // afterward. It takes `develop`'s tip by its own sync (`scripts/sync-with-main.sh`'s `take_develop`).
@@ -392,14 +392,12 @@ fn filed_aside(
     between: Option<&dyn Fn()>,
     door: Door,
 ) -> Result<(Filed, Option<String>), String> {
-    let aside = common_dir(tree)?.join(format!("l7r-file-staged-{}", std::process::id()));
-    let place = aside.to_string_lossy().into_owned();
-    must(tree, &["worktree", "add", "-q", "--detach", &place, head])?;
-    let done = match md_size::md_sized(&aside, head) {
-        Ok(None) => filed(&aside, head, between),
+    let aside = super::scratch_tree::standing(tree, head)?;
+    let done = match md_size::md_sized(aside.at(), head) {
+        Ok(None) => filed(aside.at(), head, between),
         Ok(Some(why)) | Err(why) => Err(why),
     };
-    super::scratch_tree::gone(tree, &aside);
+    drop(aside);
     let done = done?;
     if door == Door::Clone {
         return Ok((done, None));

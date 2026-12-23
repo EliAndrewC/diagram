@@ -7,7 +7,7 @@ use super::super::tests::{bare, commit, events, feature, put, repo};
 use super::*;
 use std::path::Path;
 
-// Each test reads its own environment, never the session's exports (feature 451 T38): the readers below shadow the crate's.
+// Each test reads an environment of its own, never the session's exports: the readers below shadow the crate's.
 fn own(root: &Path) -> Rooted {
     Rooted::with(root, &[])
 }
@@ -92,8 +92,8 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
     assert_eq!(first_event(&r, "900-y"), None);
 }
 
-// A line no hook wrote is never the feature's start (feature 451 T05): a gate tool's `Phase` line, or a background run's `BgEnd`,
-// written first in the log, is passed over for the first event; a log of those alone has no start.
+// A line that marks no event is never the feature's start: a `Phase` line, or a background run's `BgEnd`, written first in the log is
+// passed over for the first event, and a log of those alone has no start.
 #[test]
 fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     let r = bare("start-aside");
@@ -112,8 +112,8 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     assert_eq!(first_event(&r, "900-y"), None);
 }
 
-// The start is read from the log's first lines alone (451 T491): a 50 MB log was read whole for its first event on every Agent call.
-// Past the first event the log is never read - bytes no reader of the whole file could take (not UTF-8) do not move the answer.
+// The log can be tens of megabytes and every Agent call asks for the start, so it is read only as far as its first event. Bytes past
+// that which are not UTF-8, and which a reader of the whole file could not take, do not move the answer.
 #[test]
 fn the_start_reads_the_log_only_to_its_first_event() {
     let r = bare("start-first-line");
@@ -123,7 +123,7 @@ fn the_start_reads_the_log_only_to_its_first_event() {
     bytes.extend_from_slice(b"\xff\xfe not text\n");
     std::fs::write(&path, &bytes).unwrap();
     assert_eq!(first_event(&r, "900-x"), Some(60.0));
-    // a first line that is not text is still the find rule's unparseable line: no start
+    // a first line that is not text cannot be parsed: no start
     std::fs::write(&path, b"\xff\n{\"t\": \"1970-01-01T00:01:00Z\"}\n").unwrap();
     assert_eq!(first_event(&r, "900-x"), None);
     // a last line with no newline is read as one, and a blank line is unparseable
@@ -133,8 +133,8 @@ fn the_start_reads_the_log_only_to_its_first_event() {
     assert_eq!(first_event(&r, "900-x"), None);
 }
 
-// The reopening read from the feature's changes, newest first, their states given (491 T44: four commits in a real repository until
-// then): the commit after which the feature is open again where the change before it left it closed.
+// The reopening read from the feature's changes, newest first, their states given: the commit after which the feature is open again
+// where the change before it left it closed.
 #[test]
 fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     let log = "d 400\nc 300\nb 200\na 100\n";
@@ -226,9 +226,7 @@ fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
     assert!(glyph_due(&r, std::slice::from_ref(&u), None).0.is_empty());
 }
 
-// The gate's answers, a unit not owed, not a glyph check, escaped or not yet due (split from the test below, feature 449 T167: each
-// answer reads what is owed through about a dozen git calls, and the two halves on one repository took 181 ms against FR-008's tenth
-// of a second).
+// The gate's answers for a unit not owed, not a glyph check, escaped or not yet due.
 #[test]
 fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_due() {
     let r = bare("gate");
@@ -264,7 +262,7 @@ fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
     assert_eq!(clock(&r)["900-x"]["batch"], json!([slug]));
 }
 
-// On the hour the gate passes and a plain dispatch opens the batch (split from the test above, feature 449 T167).
+// On the hour the gate passes and a plain dispatch opens the batch.
 #[test]
 fn on_the_hour_a_plain_dispatch_opens_the_batch() {
     let r = bare("batch-hour");
@@ -280,12 +278,12 @@ fn on_the_hour_a_plain_dispatch_opens_the_batch() {
     open_batch(&own(&nogit), &[glyph_unit()], 1.0, &stub(&nogit));
 }
 
-// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+// The tests kept on the real program, each saying why no value stands in for it.
 mod e2e {
     use super::*;
 
-    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the walk's own reading - `git log` of the feature's directory and its state at
-    // each commit - and the answer kept in the clock by the newest commit, read again from there.
+    // on real `git`: the walk's own reading, `git log` of the feature's directory and its state at each commit; and the answer kept in
+    // the clock under the newest commit, read again from there
     #[test]
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
         let r = repo("reopen");

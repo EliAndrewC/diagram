@@ -1,9 +1,9 @@
-// What makes a process claim owed (feature 479 T15; plan D14, `make claims-owed`'s rule reused): new; its unit's code moved; a
-// triage named it; or what it cites moved since its last verdict - in full where its idents, an `ident.json` or a `decision.md`
-// block the index's snapshot cannot show again changed, else a TRIAGE of the decision's changed blocks (`claims-triage`'s
-// question). Not reused: the research rule's code triage (`code triage`, a unit's diff hunks for the triage agent), since D14 sends
-// only a changed decision to triage and a changed citer to a full check; and the landing's mixed-build reading, since no landing
-// waits on a process claim (D14).
+// What makes a process claim owed, by the rule of the research claims (`make claims-owed`): it is new; its unit's code moved; a triage
+// named it; or what it cites moved since its last verdict. That last is a full check where its idents or an `ident.json` changed, or
+// where the store no longer holds every decision block it was judged at; else it is a TRIAGE of the decision's changed blocks.
+// Two parts of the research rule are left out: its code triage (a unit's diff hunks for the triage agent), since only a changed decision
+// goes to triage here and a changed citer gets a full check; and its second look at rows cleared by a gate built with uncommitted code,
+// since no landing waits on a process claim.
 
 use serde_json::{Map, Value};
 

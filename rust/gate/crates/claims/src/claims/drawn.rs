@@ -1,11 +1,10 @@
-// A procedure section's known departure, owed again when the code that draws it moves (feature 451 T220).
+// Owes a claim on a building procedure a fresh check when the code that draws it changes.
 //
-// A claim of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` is fingerprinted by its section's text and its pages, never by the
-// Rust that draws the section. So a claim judged DRIFTED with `fix: code` - "known (417 T33): the porch is drawn 8 by 6 ft" - stood
-// in `make claims-report` after `layout.rs` drew the porch at the page's size: nothing the index reads had moved, and the claim was
-// never judged again. Such a finding's row keeps a digest of the building-map engine's sources (`drawn`), and is owed again when it
-// differs. What it costs: every `fix: code` finding on a section is judged once more after any change under `rust/mode_a/src`,
-// whether or not the change draws that section - two rows on 2026-11-24, six at the most the report has held.
+// A claim of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` is fingerprinted by its section's text and
+// its pages, never by the Rust that draws the section. By those alone, a claim judged DRIFTED with `fix: code` would stand in `make
+// claims-report` after the code was mended, since nothing the index reads would have moved. So such a finding's row keeps a digest of
+// the building-map engine's sources (`drawn`), and the claim is owed again when the digest differs. The price is that every such
+// finding is judged once more after any change under `rust/mode_a/src`, whether or not the change draws its section.
 
 use std::path::Path;
 
@@ -14,7 +13,7 @@ use serde_json::Value;
 
 use super::index::field;
 
-// Why such a finding is owed again.
+// The reason given when such a finding is owed again.
 pub const DRAWN: &str = "the code that draws it changed since the finding";
 // The sources that draw the procedure sections' plans.
 const ENGINE: &str = "rust/mode_a/src";
@@ -36,7 +35,7 @@ fn walk(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
-// The building-map engine's sources under `root`, fingerprinted: every `.rs` file's path and bytes.
+// A fingerprint of the building-map engine's sources under `root`: the path and bytes of every `.rs` file.
 pub fn drawn_by(root: &Path) -> String {
     let mut files = Vec::new();
     walk(&root.join(ENGINE), &mut files);
@@ -55,7 +54,7 @@ pub fn drawn_by(root: &Path) -> String {
     sha256::hex(&all).chars().take(16).collect()
 }
 
-// Does a finding's row keep the engine it was judged against? Only a section's DRIFTED whose note says the code is what moves.
+// Does a finding's row keep the engine it was judged against? Only a DRIFTED whose note says that the code is what must change.
 pub fn keeps(verdict: &str, note: &str) -> bool {
     verdict == "DRIFTED" && note.contains("fix: code")
 }
@@ -82,7 +81,7 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, text).unwrap();
         };
-        // 417 T33's genkan porch: the section said the porch is drawn 8 by 6 ft, the code to be fixed
+        // the section says the porch is drawn 8 by 6 ft, and the code is what must be mended
         put(
             "rust/mode_a/src/compound/layout.rs",
             "const GENKAN: (f64, f64) = (8.0, 6.0);\n",
@@ -93,13 +92,13 @@ mod tests {
         assert!(!moved(&known, &root));
         put("rust/mode_a/src/notes.md", "still not code\n");
         assert!(!moved(&known, &root));
-        // the fix lands in the code: the finding is owed again, where no section or page moved
+        // the code is mended: the finding is owed again, though no section or page moved
         put(
             "rust/mode_a/src/compound/layout.rs",
             "const GENKAN: (f64, f64) = (12.0, 9.0);\n",
         );
         assert!(moved(&known, &root));
-        // a finding the claim is to answer, a pass, and a row judged before the digest was kept are not
+        // not owed again: a finding whose claim is what must change, a pass, and a row that keeps no digest
         for other in [
             json!({"verdict": "DRIFTED", "note": "reads loosely; fix: claim; effect: none", "drawn": at}),
             json!({"verdict": "IN-STEP", "note": "fine", "drawn": at}),

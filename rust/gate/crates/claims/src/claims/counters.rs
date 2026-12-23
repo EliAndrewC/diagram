@@ -1,27 +1,25 @@
-// The counter-only clear (feature 446, FR-003, plan D3; `scripts/record/claims_counters.py`): at `claims-owed` and `claims-triage`, a
-// claim owed a code triage only because its unit GAINED counter blocks since the version its check read is recorded cleared, with its
-// new fingerprints, and bundled nowhere. A `.rs` unit is read here (feature 449 T165, the GM 2026-11-17: the claims tools track the Rust
-// engine before S7 ports it); the `.py` unit's arm, asked of the Python (`ast`'s `if __debug__: OPS[...] +=`), left with the engine's
-// Python (feature 449 T158).
+// The counter-only clear: at `claims-owed` and `claims-triage`, a claim owed a code triage only because its unit gained counter
+// blocks since the version its check read is recorded cleared, with its new fingerprints, and bundled nowhere.
 //
-// THE RUST RULE. Cleared only when the recorded `code` is the merge base's version of the unit (its core rebuilt from the base text) and
-// the working unit is that version's tokens with counter statements only added - every counter statement of the base standing
-// unchanged, in its place. A COUNTER STATEMENT, at a statement's start (the body's first token, or after `{`, `;` or `}`):
-// - `#[cfg(feature = "counters")]` and the statement or block it gates: no map build enables the feature (the Makefile's `HAMLET_RUN`
-//   builds `rust/phases` without it; the GM 2026-11-07: "We should probably run with counters compiled out by default"), and
-//   `make counters-inert` holds every test equal in both builds - the Rust form of `if __debug__:` under `python -O`;
+// It is cleared only when the recorded `code` is the base's version of the unit and the working unit is that version's tokens with
+// counter statements only added - every counter statement of the base standing unchanged, in its place. The base is the merge
+// base with origin/main, or the one a hand-in names, and the unit's core there is rebuilt from the text it held. A counter
+// statement stands at a statement's start (the body's first token, or after `{`, `;` or `}`) and is one of:
+// - `#[cfg(feature = "counters")]` and the statement or block it gates: no map build enables the feature, and `make
+//   counters-inert` holds that every test passes in both builds;
 // - `tally(<counts>, "<kind>@<function>", <value>);` - `tally`, `merge` or a `use ... tally as <alias>` (`hem.rs`'s `add`), by any path
 //   (`crate::counts::tally`) - and `merge(<counts>, <counts>);`, each `<counts>` a place whose last name is `counts`;
 // - `<...>.counts.add("<kind>@<function>", <value>);` (`Counts::add`).
 //
-// These calls run in every build (only their bodies compile out), so their arguments are held to what can only be read, as
-// `codeid._counter_value` held Python's (until feature 449 T247 deleted `codeid.py`): a key in the counters' `<kind>@<function>` form (feature 444 D9), and a value that is
-// numbers and places read, `.len()`, `as <integer type>`, `*`, `+` and parentheses - no other call, no indexing (it can panic), no `-`
-// (an underflow panics in a debug build). A counter that needs a new local (`tests += 1`) or a new parameter is code, and owed as before.
-// A Rust unit's core holds the value of each crate constant it reads (feature 449 T166, [`super::reads`]), so the base version's core is
-// rebuilt from the base item's tokens and the constants THOSE tokens read, at their values now: it equals the recorded code only where
-// no constant the unit read changed since its check, so a counter added beside a changed constant is never cleared, and a counter
-// reading a constant the base did not (`BINS as u64`) still clears - the Python's rule.
+// These calls run in every build (only their bodies compile out), so their arguments are held to what can only be read: a key in
+// the counters' `<kind>@<function>` form, and a value that is numbers and places read, `.len()`, `as <integer type>`, `*`, `+`
+// and parentheses - no other call, no indexing (it can panic), no `-` (an underflow panics in a debug build). A counter that
+// needs a new local (`tests += 1`) or a new parameter is code, and owed a triage.
+//
+// A unit's core holds the value of each crate constant it reads ([`super::reads`]), so the base version's core is rebuilt from
+// the base item's tokens and the constants those tokens read, at their values now. It equals the recorded code only where no
+// constant the unit read changed since its check: a counter added beside a changed constant is never cleared, and a counter
+// reading a constant the base did not (`BINS as u64`) still clears.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -39,7 +37,7 @@ use super::units::{items, Unit};
 use crate::record::repo::{git_show, read_text, Fail};
 use crate::record::units::re;
 
-// What a claim cleared by the counter-only rule records (feature 446, FR-003).
+// What a claim cleared by the counter-only rule records.
 const COUNTER_CLEARED: &str = "counter-only (feature 446)";
 // `#[cfg(feature = "counters")]`, as the lexer gives it.
 const GATE: [&str; 9] = [
@@ -56,17 +54,17 @@ const GATE: [&str; 9] = [
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r#"\A"[a-z_]+@[A-Za-z_][A-Za-z0-9_.]*"\z"#));
 static ALIAS: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(tally|merge)\s+as\s+([A-Za-z_][A-Za-z0-9_]*)"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 2] = [&KEY, &ALIAS];
 const INT_TYPES: [&str; 12] = [
     "u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize",
 ];
 
-// At `owed` and `triage`: every claim owed a code triage only because counter blocks were added recorded cleared (feature 446, FR-003).
+// At `owed` and `triage`: every claim owed a code triage only because counter blocks were added recorded cleared.
 //
 // # Errors
 //
-// Where the runner, a read or the index's write fails: the error says which and why.
+// Where a read or the index's write fails: the error says which and why.
 pub fn counters_clear(
     root: &Path,
     cur: &Cur,
@@ -90,7 +88,8 @@ pub fn counters_clear(
     if keys.is_empty() {
         return Ok(index);
     }
-    // at a hand-in, the base it names: its version is the recorded one, not another staged batch's below it (461 T41)
+    // at a hand-in, the base it names: the merge base lacks what other tasks' staged batches changed, so its version of the unit
+    // may not be the one recorded
     let base = l7r_gate_core::delta_base::of(root);
     let base = l7r_base::py_text::strip(&base).to_owned();
     if base.is_empty() {
@@ -101,9 +100,7 @@ pub fn counters_clear(
     for k in keys.iter().filter(|k| index.contains_key(*k)) {
         let row = cur.get(k).unwrap_or_else(|| unreachable!());
         let unit = &row.unit;
-        // every unit here is a Rust item's, of a counter kind: `owed` names a line-keyed unit's change "code changed", never a
-        // code triage, and a Rust item is always a function, method, class or constant (a `.py` unit's arm left with the Python,
-        // feature 449 T158)
+        // every unit here is a Rust item's: `owed` names a procedure section's change "code changed", never a code triage
         let was = index[k].get("code").and_then(Value::as_str);
         let mut reads =
             |body: &str| super::reads::values(&mut tables, root, &unit.path, &unit.qualname, body);

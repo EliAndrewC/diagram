@@ -1,8 +1,8 @@
-// ONE FEATURE'S ROWS (feature 395's step-back, hour:395@1): `--write specs/395-.../checks.md` from the main session wrote rows for every
-// owed pass in the clone - 396's and 397's spec reviews among them - each claiming 395's checks file as where it was acted on. A write
-// that names a feature's specs directory now writes only the passes that feature's work can be traced to: a subject naming the feature,
-// one of its questions (the claims sheet, its implementation check, its briefs' SECTION= lines), or a `key-<key>` bundle of a source
-// those questions cite. The rest stay owed for the feature that ran them.
+// Which owed passes a feature's work can be traced to. A `--write` that names a feature's specs directory writes rows for those passes
+// alone: the clone's pass log holds every feature's, and a row written for another's would claim this feature's file as where it was
+// acted on. A pass is traced by a subject naming the feature, by one of the feature's questions (its rows of the claims sheet, its
+// implementation check, its briefs' SECTION= lines), by a `key-<key>` bundle of a source those questions cite, or, while the feature is
+// the active one, by one of the clone's own bundles. The rest stay owed for the feature that ran them.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -26,10 +26,8 @@ static FEATURE_DIR: LazyLock<Regex> =
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])(\d{4})(?!\d)"));
 static CHECKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- (\d{4}):"));
 static SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"SECTION=(\d{4})"));
-// A CLAIMS ROUND'S PASS IS THE ACTIVE FEATURE'S (feature 405 T39, D13): its bundle is the clone's own (`make claims-bundle`, `make
-// claims-triage`) and its prompt names no feature - T14's landing refused once on three impl-drift passes for that. A WORK-BUDGET PASS
-// IS THE ACTIVE FEATURE'S TOO (feature 444 FR-015): its bundle (`make work-budget-bundle`) is the clone's own and its prompt names only
-// the bundle - nine greenfield passes stayed owed under a WRITE naming the feature.
+// The clone's own bundles, whose prompts name no feature (`make claims-bundle`, `make claims-triage`, `make work-budget-bundle`): a
+// pass on one is the active feature's, or no feature's write would ever answer it.
 static OWN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"l7r-check/(?:claims-(?:owed|triage)|work-budget-(?:budget|audit|table)-)")
 });
@@ -48,7 +46,7 @@ fn all(pattern: &Regex, text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// The first match's group 1 (`re.search(...).group(1)`).
+// The first match's group 1.
 fn first_group(pattern: &Regex, text: &str) -> Option<String> {
     pattern
         .captures(text)
@@ -64,12 +62,12 @@ pub fn feature_of(write: &str) -> Option<String> {
     first_group(&FEATURE_DIR, write)
 }
 
-// A file read as `read_text(encoding="utf-8")`: the raise where it is not UTF-8.
+// A file's text; an error where it cannot be read or is not UTF-8.
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-// The entries of `dir` whose name `keep` takes (one level of `Path.glob`), in listing order.
+// The entries of `dir` whose name `keep` takes, in listing order.
 fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -80,18 +78,18 @@ fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
         .collect()
 }
 
-// The question numbers feature `num` worked: its claims on the sheet and the numbers its own files name (`feature_questions`).
+// The question numbers feature `num` worked: its claims on the claims sheet and the numbers its own files name.
 //
 // # Errors
 //
-// Where a file read is not UTF-8 (the Python's raise).
+// Where a file cannot be read or is not UTF-8.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "fnmatch on Linux is case-sensitive, as the Python's globs of `*.md` and `*.html` were"
 )]
 pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<String>, String> {
     let mut out = BTreeSet::new();
-    // `L7R_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes (463 T92)
+    // `L7R_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes
     let sheet = env.claims_sheet.as_deref().map_or_else(
         || l7r_base::layout::claims_sheet(&env.cwd),
         |named| env.cwd.join(py_path(named)),
@@ -106,7 +104,7 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
         }
     }
     let prefix = format!("{num}-");
-    // either layout (498 T03)
+    // a feature's directory stands under `specs/` itself or under `specs/<open|closed>/features/`
     let mut dirs = l7r_gate_core::spec_dir::all(repo);
     dirs.retain(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix));
     dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
@@ -122,7 +120,7 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     Ok(out)
 }
 
-// The first five lines of a transcript read as JSON, the ones that are not skipped (`_lines_of`).
+// The JSON values among a transcript's first five lines; a line that is no JSON is skipped.
 fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
     let Some(path) = path.filter(|p| p.is_file()) else {
         return Ok(Vec::new());
@@ -135,22 +133,20 @@ fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
         .collect())
 }
 
-// A check-wave unit's own prompt: its logged subject is the workflow's framing ("[Workflow harness - computed task] ..."), so the prompt
-// naming its bundle is read from the agent's transcript (its first user message) (`_unit_prompt`). A wave's agents are kept under
-// `subagents/workflows/<run>/`, one level below where `review_cost.transcript` looks.
+// A check-wave unit's own prompt, read from its agent's transcript: its logged subject can be the workflow harness's frame line, which
+// names no bundle.
 fn unit_prompt(p: &Pass, index: &mut Transcripts) -> Result<String, String> {
     prompt_in(index.any(text(p, "agent")).as_deref())
 }
 
-// The prompt a transcript opens with, its first user message whole; a workflow agent's its task, the harness's frame taken off and a
-// relay of the user's request passed over (`l7r_base::harness`, 495 T51); "" where there is none.
+// The task a transcript opens with: its first user message that is no relay of the user's request, the harness's frame taken off
+// (`l7r_base::harness`); "" where there is none.
 pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
     let said = said_in(transcript)?;
     Ok(l7r_base::harness::first_task(said))
 }
 
-// The texts of a transcript's user messages among its first lines, in order, to the first that is no relay (`prompt_in`'s reading
-// before 495 T51, which stopped at the first).
+// The texts of a transcript's user messages among its first five lines, in order, up to and with the first that is no relay.
 fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let no_get = |v: &Value| format!("AttributeError: {v} has no attribute 'get'");
@@ -190,7 +186,7 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-// The number of the feature `.tooling/feature.json` names (this tree's active feature), or "" (`_active_feature`).
+// The number of this tree's active feature, by its feature pointer, or "".
 fn active_feature(repo: &Path) -> Result<String, String> {
     let Some(rec) = std::fs::read_to_string(l7r_base::tooling_home::pointer(repo))
         .ok()
@@ -207,11 +203,12 @@ fn active_feature(repo: &Path) -> Result<String, String> {
     Ok(feature_of(&format!("{fd}-")).unwrap_or_default())
 }
 
-// Whether feature `num`'s work can be traced to this pass (`belongs`).
+// Whether feature `num`'s work can be traced to this pass.
 //
 // # Errors
 //
-// Where a file read is not UTF-8 or a transcript's first lines made the Python raise.
+// Where a file cannot be read or is not UTF-8, the feature pointer is JSON but no object, or a transcript's first lines are not of a
+// transcript's shape (`said_in`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "fnmatch on Linux is case-sensitive, as the Python's globs of `*.md` and `*.html` were"
@@ -234,8 +231,7 @@ pub(super) fn belongs(
     if found(&named, &subject) {
         return Ok(true);
     }
-    // A SUBJECT IS LOGGED CUT AT 100 CHARACTERS: a prompt naming its feature after that (feature 443's MODE 2, "MODE 2: SPECIFICATION
-    // REVIEW. Clone: ... Request (the GM's words verba") stayed owed under every WRITE, so read the whole prompt
+    // a logged subject is cut at 100 characters, so a prompt may name its feature past the cut: the whole prompt is read
     if subject.chars().count() >= 100 && found(&named, &unit_prompt(p, index)?) {
         return Ok(true);
     }
@@ -262,15 +258,14 @@ pub(super) fn belongs(
     Ok(false)
 }
 
-// A PASS LOGGED UNDER THE HARNESS'S FRAME LINE (495 T51): before the pass log read past the frame (`l7r_base::harness`), a workflow
-// agent's pass was logged with the frame as its subject - trial 7's close-out (495 T46, 2026-12-19) every one, so `SUBJECT="CLOSE-OUT
-// ..."` took none and wrote 0 rows. Each such owed pass has its subject read again from its unit's transcript by the pass log's own
-// reading (`l7r_check_rounds::checks::passes::logged_as`), so a write's `SUBJECT=` takes it and its row names its task; one whose transcript
-// is gone keeps the frame. A pass is answered by its check and cost cells, never its subject, so no answered pass is owed again.
+// The owed passes, each one logged under the harness's frame line given its real subject. Some logged passes hold that frame as their
+// subject, which no `SUBJECT=` of a write takes, so the subject is read again from the agent's transcript by the pass log's own reading
+// (`l7r_check_rounds::checks::passes::logged_as`); one whose transcript is gone keeps the frame. A pass is answered by its check and
+// cost cells, never by its subject, so no answered pass is owed again.
 //
 // # Errors
 //
-// Where a transcript's first lines made the Python raise (`prompt_in`).
+// Where a transcript's first lines are not of a transcript's shape (`said_in`).
 pub(super) fn told(owed: Vec<Pass>, index: &mut Transcripts) -> Result<Vec<Pass>, String> {
     owed.into_iter()
         .map(|mut p| {

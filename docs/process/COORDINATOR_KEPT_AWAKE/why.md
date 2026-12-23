@@ -7,7 +7,9 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   the main session's stop, and no source gives its reason. A session the lane's runner started (its environment marker) passes
   because every hook would otherwise read it as the coordinator: its Stop held over the lane would hold the runner's own
   dispatch, and its first prompt would take the lane's unread lines from the session they are owed to. The watchdog's start
-  skips the same sessions and any tree but the coordinator's; beyond the runner's, its reason is unexplained.
+  skips the same sessions and any tree but the coordinator's; beyond the runner's, its reason is unexplained. A builder another
+  session's shell started is told by `CLAUDE_CODE_CHILD_SESSION` in its own `claude` process: in a hook's environment every
+  session has it, and read there it took the coordinator for a builder for 28.8 hours.
 - **`lane_wait_running`: the lane's own lines are the wake the session can count on.** The runner lands, ejects and asks for
   repairs without the session, and owes it a line for each; the wait turns those lines into one wake and has no ceiling of its
   own; reds appended to a fix-up are held 30 s (`LANE_APPEND_SETTLE_S`, GUESS: such pairs came 7 to 23 s apart) so a second
@@ -90,7 +92,14 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   is judged correct where within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the
   dispatch named; `make watchdog-report` prints the share. A session rightly idle stops it with `make watchdog-stop REASON=`,
   recorded, so a stop is a decision, not a silence. No token passes it: a session woken wrongly does nothing, and the report
-  counts a wake with no act in its window as incorrect.
+  counts a wake with no act in its window as incorrect. The session's starts are not enough: down for 28.8 hours to
+  2026-12-22T18:25Z, it told nobody that a check ran past 100 minutes, nor did anything say it was down. So the stall
+  watchdog, which outlives every session, asks at each pass (`STALLED_SESSION_MARKED`), and once it is down over 10 minutes
+  while a runner lives, says so, once and then hourly, and starts a stand-in, or names the stop that stands and starts
+  nothing over it: a stop forgotten while the lane runs is as silent as the outage. A stand-in has no session to
+  wake: it writes what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes
+  its lock over. Its limit: an idle session is not woken by one. Do instead of leaving it down: end the turn, which starts
+  the session's own.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog that steps
   the same wait, adds no wake source and doubles each wake. `LANE_WAIT_OK="<why>"` in the command passes it, but no source names
   a case for it, so a session never uses it: where the running one is wrong, it stops that wait and starts one. Do instead:

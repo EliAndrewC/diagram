@@ -1,9 +1,8 @@
-// A ROW ON `staging` ANSWERS A LANDING'S REFUSAL (486 T09; plan D7, FR-008): the landing writes no ledger row onto main, and the rows
-// it files are those owed for its tasks handed in before T09, filed onto `staging` by the filing's own route (`land`'s
-// `rows_filed.rs`), reaching main with the next batch; every other row on `staging` came by a hand-in or `make file-staged`. So a
-// `--refuse` that is a landing's (`--landing <feature dir>`) or the lane's (`left/lane.rs`, the push of a batch) counts as written a
-// pass whose row stands in the ledger of `staging`'s tip, read in the ledger's repository: its row is in the record, on its way to main.
-// The session's own push names no landing and is unchanged: it refuses on what its own tree's ledger lacks.
+// A row on `staging` answers a landing's refusal. A landing writes no ledger row onto main: a hand-in carries its own rows, and the
+// landing files onto `staging` only the rows of a task whose hand-in wrote none, from where they reach main with the next batch. So
+// a `--refuse` that is a landing's (`--landing <feature dir>`) or the lane's (`left/lane.rs`) counts a pass as written where its
+// row stands in the ledger of `staging`'s tip: the row is in the record, on its way to main. A push that is not the lane's names no
+// landing, and is refused on what its own tree's ledger lacks.
 
 use std::path::Path;
 use std::process::Command;
@@ -17,7 +16,7 @@ const STAGING: &str = "refs/heads/staging";
 //
 // # Errors
 //
-// A pass with no `wall` or `tokens`, as [`settle::unanswered`] raises.
+// A pass with no `wall` or `tokens`, as in [`settle::unanswered`].
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts
 pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     if owed.is_empty() {

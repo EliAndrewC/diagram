@@ -1,15 +1,13 @@
-// A claim's class held to the tag of the item it names (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
-// *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A claim whose
-// pointer names an item, `research/questions/NNNN-<slug>[.drawing].html#<id>`, carries the class its tag says
-// (`l7r_gate_research::record::items`): `GUESS`, `CONVENTION`, `DEVIATION`, or a plain pointer for ATTESTED. A relabel on the page makes
-// this name each claim to flip, and the flip moves no fingerprint (`grammar::Claim::normalized`), so it owes no impl-drift.
+// Holds a claim's class to the tag of the item it names, so that a change of an item's label reaches the claims on it mechanically and
+// needs no review. A claim whose pointer names an item, `research/questions/NNNN-<slug>[.drawing].html#<id>`, carries the class its tag
+// says (`l7r_gate_research::record::items`): `GUESS`, `UNRESEARCHED`, `CONVENTION`, `DEVIATION`, or a plain pointer for ATTESTED. When a
+// page relabels an item, this names each claim to flip, and the flip moves no fingerprint (`grammar::Claim::normalized`), so it owes
+// no impl-drift.
 //
-// A MOVED ITEM (451 T200, the gap audit's item 12b; the GM 2026-11-23: "a split is a move", and "as long as the original page being
-// linked to directs a reader to the other page where the full information can be found, then nothing needs to cascade simply because
-// a split occurs"): an item no longer on the page a claim names is FOLLOWED where that page's split pointers reach the one page that
-// now tags it - the claim owes no edit, its class held to that tag, and its round reads the reached page already
-// (`bundle::read_pages`). Where no pointer directs the reader there, an item tagged on exactly one other page is named with the
-// pointer to write, since the cited page no longer leads to it.
+// An item that has moved off the page a claim names is followed where that page's split pointers lead to the one page that now tags it.
+// The claim then owes no edit: the cited page still directs a reader to the item, and the claim's check reads the reached page anyway
+// (`bundle::read_pages`). Its class is held to the tag there. Where no pointer leads to the item, and exactly one other page tags it, the
+// message gives the pointer to write.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -20,7 +18,7 @@ use super::scope::all_units;
 use super::units::Unit;
 use crate::record::repo::Fail;
 
-// Every tagged item of every research and drawing page of the record (not a notes page), each with its page's repository path.
+// Every tagged item of every research and drawing page of the record (not of a notes page), each with its page's path.
 pub(super) fn every_tag(root: &Path) -> Vec<(String, Item)> {
     let dir = "research/questions";
     let mut names: Vec<String> = std::fs::read_dir(root.join(dir))
@@ -46,7 +44,7 @@ pub(super) fn every_tag(root: &Path) -> Vec<(String, Item)> {
         .collect()
 }
 
-// The backing a claim on `file#id` writes for an item labeled `label`.
+// The backing to write for a claim on `file#id`, whose item is labeled `label`.
 fn backing(label: &str, file: &str, id: &str) -> String {
     let want = if label == "ATTESTED" {
         String::new()
@@ -65,7 +63,7 @@ fn class_for(label: &str) -> &str {
     }
 }
 
-// Each claim on a tagged item whose class its tag does not hold, with the fix.
+// Each claim on a tagged item whose class is not the one its tag holds, with what to write instead.
 #[must_use]
 pub fn disagreements(root: &Path, units: &[Unit]) -> Vec<String> {
     let mut pages: HashMap<String, Vec<Item>> = HashMap::new();
@@ -86,7 +84,7 @@ pub fn disagreements(root: &Path, units: &[Unit]) -> Vec<String> {
                             .iter()
                             .filter(|(f, i)| &i.id == id && f != file)
                             .collect();
-                        // the pages the cited page's split pointers reach, the claim's own reading (T196's `follow`)
+                        // the pages that the cited page's split pointers reach, which the claim's check reads too
                         let reached = crate::record::triage::change::follow(
                             std::slice::from_ref(file),
                             |page| std::fs::read_to_string(root.join(page)).unwrap_or_default(),

@@ -1,6 +1,5 @@
-// A claim carried across a port (feature 449 T166, Q10): the map's form, each claim's fate, the carry of the index and the deferred
-// list, and the push's refusal of a claim on a deleted unit no port carried - on rows built in memory; the commands end to end are
-// `ports::flow`'s tests.
+// Carrying claims across a port: the map's form, each claim's fate, the carry of the index and the deferred list, and the push's refusal
+// of a claim on a deleted unit that nothing accounts for, on rows built in memory. The commands end to end are in `ports::flow`.
 
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -17,7 +16,7 @@ use crate::claims::index::{Cur, Index, Row};
 use crate::claims::units::rust_units;
 use crate::record::testkit::put;
 
-// The page a research claim points to, built from parts so the test holds no pointer of its own.
+// The page a research claim points to, built from parts so that this file holds no pointer of its own.
 fn page() -> String {
     ["research", "questions", "0001-gap.html"].join("/")
 }
@@ -26,7 +25,7 @@ fn span_line() -> String {
     format!("span - {}: 12 ft", page())
 }
 
-// The port: a constant carrying the Python's research claim, a function its NONE claim, one more reading another claim.
+// The port's source: a constant with the Python's research claim, a function with its NONE claim, and one with another claim.
 fn port_src() -> String {
     format!("// Research: {}\npub const SPAN: f64 = 12.0;\n// Research: helper - NONE: plumbing\npub fn helper() {{}}\n// Research: other - NONE: a different claim\npub fn other() {{}}\n", span_line())
 }
@@ -133,7 +132,7 @@ fn each_claim_meets_its_fate() {
         at("l7r/diagram/m.py::lost#lost", Some("lost - NONE: x"))
     );
     assert!(why.contains("carries no claim `lost`: carry the Python's `Research:` line onto it as it stands (`// Research: lost - NONE: x`)"), );
-    // a NONE claim ported into a tooling crate is dropped (ask:449-T148-claims); one citing research there is a new ask
+    // a NONE claim ported into a tooling crate is dropped; one there that cites research goes to the round arbiter
     assert_eq!(
         at("l7r/diagram/m.py::tool#tool", Some("tool - NONE: plumbing")),
         Fate::Dropped
@@ -176,8 +175,8 @@ fn the_carry_rekeys_drops_and_leaves_each_row() {
         asked.push(k.to_owned());
         Some(span.clone())
     });
-    // the rows without their text read it from the base - the unmapped `kept` too, which rule C reads (its research holds the file, so
-    // the NONE claim `lost` stays stuck); its verdict, note and pages kept, its old key recorded
+    // the rows without their text take it from the base, the unmapped `kept` too, since whether a claim is left behind depends on every
+    // claim of its file: `kept` cites research, so the NONE claim `lost` stays stuck
     assert_eq!(
         asked,
         ["l7r/diagram/m.py::SPAN#span", "l7r/diagram/m.py::kept#kept"]
@@ -210,7 +209,7 @@ fn the_carry_rekeys_drops_and_leaves_each_row() {
     for gone in ["l7r/diagram/m.py::SPAN#span", "l7r/diagram/m.py::tool#tool"] {
         assert!(!idx.contains_key(gone));
     }
-    // left: the stuck row, an UNCLAIMED row, an unmapped unit's
+    // left as they were: the stuck row, an UNCLAIMED row, and an unmapped unit's
     for left in [
         "l7r/diagram/m.py::lost#lost",
         "l7r/diagram/m.py::lost#a decision",
@@ -264,7 +263,7 @@ fn the_deferred_list_follows_its_units() {
     ));
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     save_deferred(&root, &d).unwrap();
-    // written as the list is kept: `json.dumps(indent=1)`, its keys in their order
+    // written as the list is kept: JSON indented by one space, its keys in their order
     assert_eq!(
         std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
         "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/mode_a/src/lib.rs::SPAN\",\n  \"l7r/diagram/x.py::f\"\n ],\n \"keys\": [\n  \"rust/mode_a/src/lib.rs::helper#helper\"\n ]\n}\n"
@@ -290,12 +289,12 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     let unmapped = PortMap::default();
     let mut all_gone = |_: &str| true;
     let got = unported(&cur, &base, &before, &unmapped, &mut all_gone);
-    // every claimed row of a deleted `.py` unit, its UNCLAIMED row and the Rust row aside
+    // every claimed row of a deleted `.py` unit is refused, but not its UNCLAIMED row nor the Rust row
     assert_eq!(got.len(), 5, "{got:?}");
     assert!(got[0].starts_with("unported: l7r/diagram/m.py::SPAN#span - its unit l7r/diagram/m.py::SPAN is deleted, and docs/settings/claims-ports.json maps it to no unit: if it was ported, add `\"l7r/diagram/m.py::SPAN\": {\"to\": \"rust/<crate>/src/<file>.rs::<item>\", \"by\": \"<feature> <task>\"}` under its `ports`"), "{}", got[0]);
     // a unit still in another scope is not deleted
     assert!(unported(&cur, &base, &before, &unmapped, &mut |_: &str| false).is_empty());
-    // mapped, not yet carried: rekey; carried or dropped: nothing; stuck: its fix; unmapped: the map's
+    // a mapped row not yet carried is told to rekey, a stuck one how to mend it, and an unmapped one how to map it
     let got = unported(&cur, &base, &before, &PortMap::from(ports()), &mut all_gone);
     assert_eq!(got.len(), 5, "{got:?}");
     for line in &got[..3] {
@@ -310,7 +309,7 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     assert_eq!(done.carried.len(), 2);
     let got = unported(&cur, &now, &before, &PortMap::from(ports()), &mut all_gone);
     assert_eq!(got.len(), 2, "{got:?}");
-    // a carried row a record already pruned leaves its port's claim owed as new: no carry is left to run
+    // where a carried row was pruned by a later record, no carry is left to run, and its port's claim is owed as new
     let mut pruned: Map<String, Value> = now.clone();
     pruned.shift_remove("rust/mode_a/src/lib.rs::helper#helper");
     assert_eq!(
@@ -326,7 +325,7 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     );
 }
 
-// The claims round's record keeps a carried row's old key on the row it writes, so the push reads its finding against the Python's.
+// The round's record of a carried claim keeps the old key on the row it writes, so that the push can compare it with the Python's.
 #[test]
 fn the_round_records_a_carried_claim_keeping_its_old_key() {
     let key = "rust/mode_a/src/lib.rs::SPAN#span";
@@ -349,12 +348,11 @@ fn the_round_records_a_carried_claim_keeping_its_old_key() {
     assert!(new["x.rs::f#f"].get("ported").is_none());
 }
 
-// A retired unit (feature 449 T184, `ask:449-T184-elongated-retired`, `ask:449-T184-elongated-retired-2`): a `.py` unit deleted because
-// the research overruled its rule, the claims round's finding against it named under `finding`.
+// Retired units: deleted because research overruled their rule, with the claims round's finding against it named under `finding`.
 
 const OLD: &str = "l7r/diagram/m.py::OLD";
 const OLD_KEY: &str = "l7r/diagram/m.py::OLD#old ratio";
-// The finding against the rule: a twin's claim of the same label.
+// The finding against the rule: a claim of the same label on another unit with the same rule.
 const FINDING: &str = "rust/mode_a/src/old.rs::subjects#old ratio";
 
 fn retired_map() -> PortMap {
@@ -374,8 +372,8 @@ fn retired_map() -> PortMap {
     }
 }
 
-// The merge base's rows of the retired unit, its own claim IN-STEP beside an UNCLAIMED decision on it, and its finding's row at
-// `finding` reading `verdict` (none where `finding` is `None`).
+// The merge base's rows of the retired unit: its own claim IN-STEP, an UNCLAIMED decision, and, where `finding` is given, the finding's row
+// reading `verdict`.
 fn retired_base(finding: Option<&str>, verdict: &str) -> Index {
     let mut base = json!({
         OLD_KEY: {"verdict": "IN-STEP", "code": "py", "claim": norm("old ratio - CONVENTION: 3 to 1")},
@@ -409,7 +407,7 @@ fn a_retired_entry_is_read_with_its_form_held() {
     let map = load(&root).unwrap();
     assert_eq!(map.ports.len(), 1);
     assert_eq!(map.retired, retired_map().retired);
-    // RED: the page is no file in the tree
+    // the page is no file in the tree
     put(
         &root,
         PORTS,
@@ -419,7 +417,7 @@ fn a_retired_entry_is_read_with_its_form_held() {
     assert!(why.contains(
         "names the page research/questions/0999-none.html, which is no file in the tree"
     ));
-    // RED: the unit is also under `ports`
+    // the unit is also under `ports`
     put(&root, PORTS, &entry("l7r/diagram/m.py::SPAN", &page()));
     let why = load(&root).unwrap_err();
     assert!(why.contains("is both retired and under `ports`"));
@@ -432,7 +430,7 @@ fn a_retired_entry_is_read_with_its_form_held() {
         json!({"retired": {OLD: {"by": "t", "page": "research/questions/0001-gap.md", "why": "w", "finding": FINDING}}}),
         json!({"retired": {OLD: {"by": "t", "page": "research/questions/../x.html", "why": "w", "finding": FINDING}}}),
         json!({"retired": {OLD: "a page"}}),
-        // RED: no `finding`, or one that is no `<path>::<qualname>#<label>` key
+        // no `finding`, or one that is no `<path>::<qualname>#<label>` key
         json!({"retired": {OLD: {"by": "t", "page": page(), "why": "w"}}}),
         json!({"retired": {OLD: {"by": "t", "page": page(), "why": "w", "finding": "rust/x.rs::f"}}}),
         json!({"retired": {OLD: {"by": "t", "page": page(), "why": "w", "finding": "x#label"}}}),
@@ -449,7 +447,7 @@ fn a_retired_entry_is_read_with_its_form_held() {
 
 #[test]
 fn a_retired_unit_still_in_the_tree_is_refused() {
-    // RED: its claim still in the tree (a unit of `cur`), with no merge-base row at all
+    // its claim is still in the tree (a unit of `cur`)
     let mut cur = cur();
     let (unit, _) = crate::claims::units::from_json(
         &json!({"path": "l7r/diagram/m.py", "qualname": "OLD", "kind": "function", "claims": ["old ratio - CONVENTION: 3 to 1"], "core": "c"}),
@@ -493,13 +491,13 @@ fn a_retired_unit_still_in_the_tree_is_refused() {
         unported(&cur, &base, &nobase, &retired_map(), &mut gone),
         [still]
     );
-    // RED: its claims gone, the unit itself still in another scope
+    // its claims are gone, but the unit itself still stands in another scope
     let got = unported(&self::cur(), &base, &before, &retired_map(), &mut gone);
     assert_eq!(got, [still]);
     assert_eq!(asked, [OLD]);
 }
 
-// What the push says of the retired claim, its unit gone and `map` read, on the merge base `base`.
+// What the push says of the retired claim, its unit gone, with `map` read and the merge base's index `base`.
 fn retired_push(base: &Index, map: &PortMap) -> Vec<String> {
     let uids = base_uids(base);
     let texts = HashMap::new();
@@ -518,7 +516,7 @@ fn new_ask(finding: &str, why: &str) -> Vec<String> {
 
 #[test]
 fn a_retirement_whose_finding_is_not_in_the_merge_base_is_a_new_ask() {
-    // RED: the finding names no row of the merge base's index
+    // the finding names no row of the merge base's index
     assert_eq!(
         retired_push(&retired_base(None, ""), &retired_map()),
         new_ask(FINDING, "is no key of the merge base's index")
@@ -527,7 +525,7 @@ fn a_retirement_whose_finding_is_not_in_the_merge_base_is_a_new_ask() {
 
 #[test]
 fn a_retirement_whose_finding_reads_in_step_is_a_new_ask() {
-    // RED: the finding's row reads IN-STEP, or holds no verdict
+    // the finding's row reads IN-STEP, or holds no verdict
     assert_eq!(
         retired_push(&retired_base(Some(FINDING), "IN-STEP"), &retired_map()),
         new_ask(FINDING, "reads IN-STEP at the merge base")
@@ -540,7 +538,7 @@ fn a_retirement_whose_finding_reads_in_step_is_a_new_ask() {
 
 #[test]
 fn a_retirement_whose_finding_names_another_label_is_a_new_ask() {
-    // RED: the finding is a DRIFTED row of the merge base, but of another claim than the retired one
+    // the finding is a DRIFTED row of the merge base, but of a claim with another label than the retired one
     let other = "rust/mode_a/src/old.rs::subjects#another rule";
     let mut map = retired_map();
     map.retired.get_mut(OLD).unwrap().finding = other.to_owned();
@@ -552,7 +550,7 @@ fn a_retirement_whose_finding_names_another_label_is_a_new_ask() {
 
 #[test]
 fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops() {
-    // the retired unit's own row reads IN-STEP; its finding, the same label on the twin, MISLABELED
+    // the retired unit's own row reads IN-STEP; its finding, the same label on the other unit, reads MISLABELED
     let cur = cur();
     let base = retired_base(Some(FINDING), "MISLABELED");
     let uids = base_uids(&base);
@@ -564,13 +562,13 @@ fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops(
         owed: &[],
     };
     let mut gone = |_: &str| true;
-    // its row still in the index: `make claims-rekey`
+    // its row is still in the index: `make claims-rekey`
     let mut now = base.clone();
     assert_eq!(
         unported(&cur, &now, &before, &retired_map(), &mut gone),
         [format!("unported: {OLD_KEY} - its unit is retired ({}) but its row not yet dropped: `make claims-rekey` (make land runs it)", page())]
     );
-    // the carry drops the claim's row and keeps the UNCLAIMED one, a ported unit's row carried beside it as before
+    // the carry drops the claim's row, keeps the UNCLAIMED one, and still carries a ported unit's row beside them
     now.insert(
         "l7r/diagram/m.py::SPAN#span".to_owned(),
         json!({"verdict": "IN-STEP", "code": "py"}),
@@ -600,13 +598,12 @@ fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops(
     assert!(!carry_deferred(&mut d, &retired_map(), &cur));
 }
 
-// Three more outcomes of a port (feature 449 T212, `ask:449-T212-stranded-claims`): a relabeled claim (A), a split unit (B) and a NONE
-// claim left behind in a file a port's cut deleted (C).
+// Three more outcomes of a port: a relabeled claim, a split unit, and a NONE claim left behind in a file that a port deleted.
 
 const FIXED: &str = "rust/mode_a/src/lib.rs::FIXED#ratio";
 const RATIO: &str = "l7r/diagram/n.py::RATIO#ratio";
 
-// The ports: a constant carrying a corrected claim (A), and the three units of the first source (B, C).
+// The units of `cur`, a constant that carries a corrected claim, and those of `extra`.
 fn cur_of(extra: &[(&str, &str)]) -> Cur {
     let mut cur = cur();
     let fixed = "// Research: ratio - GUESS: no page gives it; the sanctuary may stray 3 ft\npub const FIXED: f64 = 3.0;\n";
@@ -640,7 +637,7 @@ fn relabeled(to: &str) -> Port {
     }
 }
 
-// The Python row MISLABELED at the merge base, and its correction checked on its port.
+// The Python row reading `verdict` and, where `checked` is set, the row of the correction on its port.
 fn relabel_index(verdict: &str, checked: bool) -> Index {
     let mut idx = json!({
         RATIO: {"verdict": verdict, "code": "py", "claim": norm("ratio - NONE: an audit tolerance")},
@@ -672,7 +669,7 @@ fn a_relabeled_claim_goes_only_mislabeled_with_its_correction_checked() {
         at(&fixed, &relabel_index("MISLABELED", true), "MISLABELED"),
         format!("{:?}", Fate::Relabeled(FIXED.to_owned()))
     );
-    // each gate: no flag, a verdict not MISLABELED, the correction unchecked, no target carrying the label
+    // what each condition refuses: no `relabeled` flag, a verdict not MISLABELED, a correction not checked, no target with the label
     let plain = port("rust/mode_a/src/lib.rs::FIXED");
     assert!(at(&plain, &relabel_index("MISLABELED", true), "MISLABELED")
         .contains("carries the label `ratio` but reads"));
@@ -701,7 +698,7 @@ fn a_relabeled_claim_goes_only_mislabeled_with_its_correction_checked() {
         ),
         Fate::Carried(NEW_SPAN.to_owned())
     );
-    // rekey drops the row, not carried, the correction's own row untouched; the push refuses it until then, and not after
+    // rekey drops the row and leaves the correction's own as it is; the push refuses the row until then, and not after
     let map = PortMap::from(Ports::from([("l7r/diagram/n.py::RATIO".to_owned(), fixed)]));
     let base = relabel_index("MISLABELED", true);
     let uids: HashSet<String> = HashSet::from(["l7r/diagram/n.py::RATIO".to_owned()]);
@@ -796,7 +793,7 @@ fn left_behind(cited: bool) -> Index {
     idx
 }
 
-// The merge base's text of a row recorded before the index held it: `c.py`'s unmapped `memo`.
+// The merge base's text of the one row that holds none: `memo` of `c.py`, on no port.
 fn base_text(key: &str) -> Option<String> {
     key.ends_with("c.py::memo#its cache size")
         .then(|| norm("its cache size - NONE: 8"))
@@ -822,7 +819,8 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
         "l7r/diagram/c.py::rx#its salts",
         "l7r/diagram/c.py::memo#its cache size",
     );
-    // every other claim of the deleted file carried: its two NONE claims go, ported or not; `d.py`, in no port's cut, keeps its own
+    // every other claim of the deleted file is carried, so its two NONE claims go, whether on a port or not; `d.py`, which no port deleted,
+    // keeps its own
     let mut idx = left_behind(false);
     let done = carry(&cur, &mut idx, &cut(), &mut base_text);
     assert_eq!(
@@ -838,7 +836,7 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
     assert!(o.out.contains(
         "2 claim row(s) of NONE research dropped, left on no unit in a file a port's cut deleted"
     ));
-    // a claim citing research left behind holds the whole file: nothing of it goes, the NONE claim's port left stuck
+    // a claim left behind that cites research holds its whole file: nothing of it goes, and the NONE claim on a port stays stuck
     let mut idx = left_behind(true);
     let done = carry(&cur, &mut idx, &cut(), &mut base_text);
     assert_eq!(
@@ -846,8 +844,8 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
         (1, 0, 1)
     );
     assert!(idx.contains_key(rx) && idx.contains_key(memo));
-    // a NONE claim its port's target carries under its own label is a relabel, A's and not C's: unflagged it stays stuck, and holds
-    // the file's other NONE claims
+    // a NONE claim whose label a target of its port carries is a relabel, not one left behind: without the `relabeled` flag it stays stuck
+    // and holds the file's other NONE claims
     let mut idx = left_behind(false);
     idx.insert(
         "l7r/diagram/c.py::RATIO#ratio".to_owned(),
@@ -869,7 +867,7 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
     assert!(carry(&still, &mut idx, &cut(), &mut base_text)
         .orphaned
         .is_empty());
-    // the push: refused until rekey drops them, then not; a file held by research refuses each claim left behind
+    // the push refuses them until rekey drops them; where a claim citing research holds the file, it refuses each claim left behind
     let base = left_behind(false);
     let uids: HashSet<String> = base
         .keys()

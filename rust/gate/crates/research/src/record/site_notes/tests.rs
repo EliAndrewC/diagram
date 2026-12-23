@@ -1,5 +1,3 @@
-// The site's footnotes (feature 449 T144; each expected value `site_notes.py`'s on the same record, 2026-11-16).
-
 use super::{foot, keyed_to, small_page, Numbering};
 use crate::fixture::record;
 use crate::record::{questions, store};

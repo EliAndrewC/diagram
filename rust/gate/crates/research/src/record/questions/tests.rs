@@ -1,5 +1,3 @@
-// The questions loaded, tagged and homed (feature 449 T144; each expected value `questions.py`'s on the same record, 2026-11-16).
-
 use super::{digits_value, heading, load, text_of};
 use crate::fixture::{put, record};
 
@@ -90,7 +88,7 @@ fn the_page_readers() {
     assert_eq!(digits_value("0\u{0661}2"), 12);
 }
 
-// Each broken record, the refusal the Python gave for it.
+// Each broken record and the refusal it gets.
 #[test]
 fn every_refusal_is_gathered_and_named() {
     let cases: [(&str, &str, &str); 13] = [

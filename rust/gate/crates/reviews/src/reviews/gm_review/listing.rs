@@ -1,7 +1,7 @@
-// What `make gm-review` prints (feature 449 T91, from `scripts/gm_review.py`'s `listing`, `explain` and `_needs_you`): the questions
-// escalation-check KEPT (the GM's decisions, the one source - feature 432), the ones OWED it, the ranking rows held behind another
-// (328's `audit/overrides.json`, which waits on other work and is no decision of his), and per feature the rows he may overturn; with
-// `EXPLAIN=1`, each row in full - what fired it, what the arbiter ruled and why, the tooling fix and its fate, what he is asked.
+// What `make gm-review` prints: the questions escalation-check kept, which are the GM's decisions, those still owed that check, the
+// ranking rows held behind another row (they wait on other work and are no decision of the GM's), and for each feature the rows the
+// GM may overturn. With `EXPLAIN=1`, each row in full: what fired it, what the arbiter ruled and why, the tooling fix and its fate,
+// and what the GM is asked.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 use super::py::{get, has, head, len, py_str, read_text, rstrip, text, truthy, wrap, Raised, R};
 use super::{feature, name, num, re, rows, Ctx, QUESTION};
 
-// 328's ranking: its rows held behind another wait on other work, never on the GM (feature 432, FR-004).
+// The ranking whose rows may be held behind another. A held row waits on other work, never on the GM.
 const HELD: &str = "specs/328-match-the-research/audit/overrides.json";
 
 // Each kind of row, in the order a feature's rows are shown, with its heading and its count's word.
@@ -39,7 +39,8 @@ const KINDS: [(&str, &str, &str); 5] = [
     ),
 ];
 
-// What each ruling DID, in the words the GM reads it in (continue lifts a cap by one round, accept and process-fault close the unit).
+// What each ruling did, in the words the GM reads it in: continue lifts a cap by one round, accept and process-fault close the
+// unit.
 const VERDICTS: [(&str, &str); 3] = [
     ("accept", "ACCEPT - stop checking; the work stands as it is now and this check runs no further round on it"),
     ("continue", "CONTINUE - allow one more round of the check"),
@@ -65,7 +66,7 @@ fn caps(r: &Regex, t: &str) -> Option<Vec<String>> {
     })
 }
 
-// `_fit`: a line cut to `width` with `...`.
+// A line cut to `width`, ending in `...` where it was cut.
 fn fit(line: &str, width: i128) -> String {
     if i128::try_from(len(line)).unwrap_or(i128::MAX) <= width {
         return line.to_owned();
@@ -73,7 +74,7 @@ fn fit(line: &str, width: i128) -> String {
     format!("{}...", rstrip(&head(line, width - 3)))
 }
 
-// `_wrap`: a labeled paragraph wrapped under a four-space indent; nothing where the text is empty.
+// A labeled paragraph wrapped under a four-space indent; nothing where the text is empty.
 fn para(label: &str, t: &str, width: i128) -> Vec<String> {
     if t.is_empty() {
         return Vec::new();
@@ -81,7 +82,7 @@ fn para(label: &str, t: &str, width: i128) -> Vec<String> {
     wrap(&format!("{label}{t}"), width, "    ", "      ")
 }
 
-// `_wrap` of a row's value: nothing where it is false, its `str()` otherwise.
+// [`para`] of a row's value; nothing where the value is false.
 fn para_of(label: &str, v: Option<&Value>, width: i128) -> Vec<String> {
     if !truthy(v) {
         return Vec::new();
@@ -89,8 +90,9 @@ fn para_of(label: &str, v: Option<&Value>, width: i128) -> Vec<String> {
     para(label, &v.map_or_else(String::new, py_str), width)
 }
 
-// A row's trigger as (check, subject): `round:modal-form|modal:sheet/kitchen@3` -> (`modal-form`, `sheet/kitchen`), `red-gate@<utc>`
-// -> (`red-gate`, `<utc>`), a reversal -> its file's name; an accepted finding is its own subject.
+// A row's trigger as (check, subject): `round:modal-form|modal:sheet/kitchen@3` -> (`modal-form`, `sheet/kitchen`),
+// `red-gate@<utc>` -> (`red-gate`, `<utc>`), a reversal -> its file's name. A row with no trigger, such as an accepted finding, has
+// its finding for subject.
 fn subject(r: &Value) -> R<(String, String)> {
     let trigger = get(r, "trigger")?;
     let t = if truthy(trigger) {
@@ -115,7 +117,7 @@ fn subject(r: &Value) -> R<(String, String)> {
     Ok((String::new(), t))
 }
 
-// `" ".join(x for x in _subject(r) if x)`.
+// A row's check and subject on one line, whichever of them it has.
 fn subject_line(r: &Value) -> R<String> {
     let (a, b) = subject(r)?;
     Ok([a, b]
@@ -151,14 +153,14 @@ type Open = Vec<(PathBuf, Vec<(usize, Value)>)>;
 // Rows sharing one reason: (the ruling, the why or the fix) and the rows.
 type Group<'a> = ((Value, Value), Vec<&'a (usize, Value)>);
 
-// `sorted((root / "specs").glob("*/"))`: every feature directory, either layout (498 T03), in name order.
+// Every feature directory, wherever its specs stand, in name order.
 fn spec_dirs(root: &Path) -> Vec<PathBuf> {
     let mut out = l7r_gate_core::spec_dir::all(root);
     out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
     out
 }
 
-// Each feature with rows the GM has not reviewed, and those rows with their numbers (OVERTURN= takes the number).
+// Each feature with rows the GM has not reviewed, and those rows with their numbers, which `OVERTURN=` takes.
 pub(super) fn open_rows(root: &Path) -> R<Open> {
     let mut out = Vec::new();
     for d in spec_dirs(root) {
@@ -188,19 +190,19 @@ fn questions(root: &Path, status: &str) -> R<Vec<(PathBuf, usize, Value)>> {
     Ok(out)
 }
 
-// `r.get(key) == want`.
+// Whether a row's `key` holds the string `want`.
 fn is(r: &Value, key: &str, want: &str) -> R<bool> {
     Ok(get(r, key)?.and_then(Value::as_str) == Some(want))
 }
 
-// `r.get("kind", "")`, the value a row's kind is grouped by.
+// The value a row's kind is grouped by, an empty string where it has none.
 fn kind_of(r: &Value) -> R<Value> {
     Ok(get(r, "kind")?
         .cloned()
         .unwrap_or_else(|| Value::String(String::new())))
 }
 
-// The kinds of `o` in the order `KINDS` gives, any other after them (the Python's tie among those was its set's order; here, by name).
+// The kinds of `o` in the order `KINDS` gives, any other after them by name.
 fn kinds(o: &[(usize, Value)]) -> R<Vec<Value>> {
     let mut ks: Vec<Value> = Vec::new();
     for (_, r) in o {
@@ -233,7 +235,7 @@ fn kind_word(k: &Value, which: usize) -> String {
         )
 }
 
-// `49 rulings (2 continue), 34 fixes made` - the feature's rows by kind; a ruling other than accept is counted by verdict.
+// `49 rulings (2 continue), 34 fixes made`: the feature's rows by kind, a ruling other than accept counted by verdict too.
 fn counts(o: &[(usize, Value)]) -> R<String> {
     let mut parts = Vec::new();
     for kind in kinds(o)? {
@@ -323,9 +325,8 @@ fn detail(d: &Path, o: &[(usize, Value)], width: i128) -> R<Vec<String>> {
     Ok(out)
 }
 
-// The rows of 328's ranking held behind another row (`Held behind ...`), which wait on other work (`full`: the whole flag, and the
-// fix it would make). A ranking row's own "Held" flag or `held` key is NOT a decision of the GM's: those come only from the questions
-// escalation-check kept (feature 432, FR-004).
+// The ranking rows held behind another row (`Held behind ...`), which wait on other work. With `full`, the whole flag and the fix
+// the row would make. No held row is a decision of the GM's: those come only from the questions escalation-check kept.
 fn held(root: &Path, full: bool) -> R<Vec<String>> {
     let f = l7r_gate_core::spec_dir::resolve(root, HELD);
     let load = |p: &Path| -> R<Value> {
@@ -335,8 +336,7 @@ fn held(root: &Path, full: bool) -> R<Vec<String>> {
         serde_json::from_str(&read_text(p)?).map_err(|e| Raised::Refused(e.to_string()))
     };
     let data = load(&f)?;
-    // a row the ranking closed (`audit/waves.json`, the wave that closed it) waits on nothing, whatever its flag still says: the tubs row
-    // stayed "Held behind" after 374's wave 115 closed it and the row it waited on (the GM, 2026-10-12)
+    // a row the ranking closed (`audit/waves.json`) waits on nothing, though its flag may still say that it is held
     let closed = load(&f.with_file_name("waves.json"))?;
     let Value::Object(data) = data else {
         return Err(Raised::Trace(
@@ -371,7 +371,7 @@ fn held(root: &Path, full: bool) -> R<Vec<String>> {
     Ok(out)
 }
 
-// `listing`: the whole queue, or one feature's rows.
+// The whole queue, or one feature's rows.
 pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
     let width = i128::try_from((ctx.columns)(140).max(80)).unwrap_or(i128::MAX);
     let features = open_rows(ctx.root)?;
@@ -531,9 +531,8 @@ fn where_(root: &Path, trigger: &str) -> String {
     trigger
         .strip_prefix("reversal:")
         .map_or_else(String::new, |rest| {
-            // a tree's top as the row recorded it: `<checkout>/.worktrees/<role>/` in the develop branch layout (463 T061), and
-            // `<mirror>/.clones/<clone>/` in a row written before it - a dated record (specs/368, 370, 383, 417), read past step 11's R0
-            // (476 T46)
+            // the path is cut below its tree's top, `<checkout>/.worktrees/<role>/`, or `<mirror>/.clones/<clone>/` as older rows
+            // recorded it
             let tail = [layout::CLONES, layout::WORKTREES]
                 .iter()
                 .find_map(|d| rest.split_once(&format!("/{d}/")).map(|(_, b)| b))
@@ -605,7 +604,7 @@ fn minute(r: &Value) -> R<String> {
     match get(r, "utc")? {
         None => Ok(String::new()),
         Some(Value::String(u)) => Ok(head(u, 16).replace('T', " ")),
-        // `r.get('utc', '')[:16].replace(...)`: a time that is no string raised
+        // a time that is no string is a broken row
         Some(other) => Err(Raised::Trace(format!(
             "TypeError: cannot slice {}",
             py_str(other)
@@ -613,8 +612,9 @@ fn minute(r: &Value) -> R<String> {
     }
 }
 
-// A question row in full (468 T103): its question, its status and how it is answered - never a ruling to overturn, which it is not.
-// Kept: the GM's, answered with his words. Owed: escalation-check's first (the session's step), though he may answer it now.
+// A question row in full: its question, its status and how it is answered. It offers no overturn, since a question is no ruling. A
+// kept question is the GM's, answered with his words; an owed one is the session's to put to escalation-check first, though the GM
+// may answer it now.
 fn question_row(f: i128, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
     let kept = is(r, "status", "kept")?;
     let state = if kept {
@@ -684,7 +684,7 @@ fn explain_row(
         ));
         out.extend(para("Its reason: ", &text(r, "why")?, width));
     } else if is(r, "kind", "known-drift")? {
-        // a known drift has no trigger and no ruling: its claim, finding and fixing task are the row (468 T108)
+        // a known drift has no trigger and no ruling: its claim, finding and fixing task are the row
         out.extend(para(
             "What happened: ",
             "A claims check found the code drifting from a research claim, and the session landed it as a known drift on the open task that fixes it (feature 430).",
@@ -708,7 +708,7 @@ fn explain_row(
         let ruled = if ruling_value.and_then(Value::as_str) == Some("continue")
             && !text(r, "trigger")?.starts_with("round:")
         {
-            // no round to add: work goes on
+            // these triggers have no round to add, so the ruling means that work goes on
             "CONTINUE - nothing is stuck; the work carries on as it was".to_owned()
         } else {
             VERDICTS
@@ -770,8 +770,9 @@ fn detail_of(d: &Path) -> R<Vec<((Value, Value), Value)>> {
     Ok(out)
 }
 
-// `explain`: each open row in full: what fired it, what the arbiter ruled and why, the tooling fix and its fate, and what the GM is
-// asked. With no feature: only what NEEDS the GM - the held questions and the fixes declined to him.
+// Each open row in full: what fired it, what the arbiter ruled and why, the tooling fix and its fate, and what the GM is asked.
+// With no feature named, only what needs the GM - the kept questions and the fixes declined to the GM - and then what waits on
+// other work.
 pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
     let width = i128::try_from((ctx.columns)(110).min(110)).unwrap_or(110);
     if feat.is_empty() {
@@ -814,7 +815,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
         rows_in.push((i, super::merged(&base, &refs)?));
     }
     let o = rows_in;
-    // the feature's number is asked only where a row is shown, as the Python's `_num(d)` was
+    // asked only where a row is shown: a feature whose name has no number raises here, and with no row to show it need not
     let f = || num(&d);
     let (fixes, rulings): (Vec<_>, Vec<_>) = o
         .iter()
@@ -863,7 +864,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
     })
 }
 
-// `_needs_you`: the questions kept for the GM, the fixes declined to him, then what waits on other work.
+// The questions kept for the GM, the fixes declined to the GM, then what waits on other work.
 fn needs_you(root: &Path, width: i128) -> R<String> {
     let waits = held(root, true)?;
     let asks = questions(root, "kept")?;

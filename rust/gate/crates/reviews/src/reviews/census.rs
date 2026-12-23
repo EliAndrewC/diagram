@@ -1,15 +1,12 @@
-// `l7r-gate reviews census [--root CLONE]` (feature 449 T136, the round arbiter's `ask:449-phase3-remainder`): `scripts/reviews/review_census.py`'s
-// port behind `make review-census`. Is each review check pulling its weight? One line per check: runs, NOT-REVIEWABLE runs, findings
-// by class, author-missed, and for the measured rows wall time and tokens (feature 294, FR-013 and US7; the GM 2026-10-01: *"I want to
-// take a hard look at what it is doing, what it is buying us"*).
+// `l7r-gate reviews census [--root CLONE]`, behind `make review-census`: is each review check pulling its weight? One line for each
+// check: its runs, its NOT-REVIEWABLE runs, its findings by class, the faults its author had missed, its wall time, and its tokens (of
+// the measured table's rows alone, since the older data holds none).
 //
-// The rows before feature 294 carry no class, so they are classified once, as data (`docs/records/review-ledger-r0.json`); the measured table's
-// rows carry their class and cost in the row. The Python read the measured rows by running `reviews ledger-rows`; here they are the
-// guard's `l7r_records::ledger::measured_rows`, asked in process (one implementation, FR-003).
+// The measured table's rows carry their class and cost in the row. The older rows of the ledger carry neither, so they were classified
+// once and what they come to is kept as data in `docs/records/review-ledger-r0.json`.
 //
-// Where the Python raised (a missing or undecodable ledger, an r0 file that is not JSON or not a list of objects, a figure `float()`
-// refuses, a measured row with an empty wall cell) the reply is exit 1 and a `Traceback` line, nothing on stdout, as `ledger::raised`
-// answers one.
+// Where a file cannot be read or decoded, the r0 data is not JSON or not a list of objects, a figure in it is no number, or a measured
+// row's wall cell is empty, the command prints a `Traceback` line and exits 1 with nothing on stdout (`ledger::raised`).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -30,10 +27,10 @@ use crate::Reply;
 
 // The finding classes, in the report's column order.
 pub const CLASSES: [&str; 4] = ["geometric", "judgment", "paperwork", "nothing"];
-// `_TOK`: the thousands of input tokens a tokens cell opens with (`\d` any script's decimal digit, as Python's `re` reads it).
+// The thousands of input tokens a tokens cell opens with, in the decimal digits of any script.
 static TOK: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}")));
-// One decimal digit of any script (Unicode `Nd`), as Python's `\d` and `float()` read one.
+// One decimal digit of any script (Unicode `Nd`).
 static ND: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
 
@@ -53,9 +50,8 @@ fn digit_value(c: char) -> Option<u32> {
     Some((u32::from(c) - start) % 10)
 }
 
-// `float(text)` of a word of decimal digits, any script's (Python's `str.isdigit()` then `float()`), or None where a character is no
-// decimal digit. A word of other numeric characters (a superscript) is none here, where `isdigit` took it and `float` raised: the
-// ledger's lint (`^\d+ s$`) refuses such a wall cell at the commit, so no committed row reaches it.
+// The number a word of decimal digits writes, in any script, or None where a character is no decimal digit. A superscript is none, and
+// no committed row holds one: the ledger's lint refuses such a wall cell.
 fn decimal(word: &str) -> Option<f64> {
     let ascii: Option<String> = word
         .chars()
@@ -64,10 +60,10 @@ fn decimal(word: &str) -> Option<f64> {
     ascii?.parse().ok()
 }
 
-// One check's totals, keyed by the Python's names (`runs`, `not_reviewable`, a class, `author_missed`, `wall_s`, `tokens_k`).
+// One check's totals, by name: `runs`, `not_reviewable`, a class, `author_missed`, `wall_s`, `tokens_k`.
 pub type Totals = HashMap<&'static str, f64>;
 
-// The checks in the order the Python's `defaultdict` first met them, each with its totals.
+// The checks in the order they were first met, each with its totals.
 #[derive(Default)]
 pub struct Tally {
     order: Vec<(String, Totals)>,
@@ -88,7 +84,7 @@ fn add(t: &mut Totals, key: &'static str, by: f64) {
     *t.entry(key).or_insert(0.0) += by;
 }
 
-// Whether Python reads the value as false (`x or ...` takes the other side).
+// Whether the value counts as nothing given: absent, null, false, zero or empty.
 fn falsy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => true,
@@ -100,7 +96,7 @@ fn falsy(v: Option<&Value>) -> bool {
     }
 }
 
-// `float(x or 0)`.
+// The value as a number, or 0 where it counts as nothing given.
 fn float_or_zero(v: Option<&Value>) -> Result<f64, String> {
     match v {
         Some(v) if !falsy(Some(v)) => py_float_of(v),
@@ -108,7 +104,7 @@ fn float_or_zero(v: Option<&Value>) -> Result<f64, String> {
     }
 }
 
-// The rows `for row in r0` walks: a list's items; an empty object or string none; any other value raised as Python raised it.
+// The r0 data's rows. An empty object or string holds none; any other value that is no list of objects is an error.
 fn r0_rows(r0: &Value) -> Result<Vec<&serde_json::Map<String, Value>>, String> {
     let items: Vec<&Value> = match r0 {
         Value::Array(a) => a.iter().collect(),
@@ -128,11 +124,9 @@ fn r0_rows(r0: &Value) -> Result<Vec<&serde_json::Map<String, Value>>, String> {
         .collect()
 }
 
-// THE FINDING A ROW RECORDS, the key a reader counts a row by (461 T166): every cell but `acted on`. WHY: the clone's pass log is
-// every worktree's, so two writers in two trees - a `make ledger-owed WRITE=` and the task's own landing or hand-in (451 T105's kind) -
-// each wrote a row of one pass, the merge kept both, and this census and `make review-yield` counted the finding twice (57 rows on
-// 2026-11-29, one pass four times). A second finding of one pass (another finding cell) stays a row of its own, as the ledger's head
-// asks; of the repeats, the first row read stands.
+// The finding a row records, the key a reader counts a row by: every cell but `acted on`. The ledger is written from every worktree, so
+// two writers can each write a row of one pass and the merge keeps both; counted by its row, such a finding would count twice. A second
+// finding of one pass has another finding cell and so stays a row of its own. Of the repeats, the first row read stands.
 #[must_use]
 pub fn finding_key(cells: &[String]) -> Vec<&str> {
     let acted = COLUMNS.iter().position(|c| *c == "acted on");
@@ -144,13 +138,12 @@ pub fn finding_key(cells: &[String]) -> Vec<&str> {
         .collect()
 }
 
-// How a row written from its agent's own reply opens its `acted on` cell (`ledger_passes/rows.rs`'s `filled_row`).
+// How a row filled in from its agent's own reply opens its `acted on` cell (`ledger_passes/rows.rs`'s `filled_row`).
 pub const FILLED: &str = "applied or filed as";
 
-// A ROW'S CLASS AS ITS READERS COUNT IT (489 T88): the cell's, but `nothing` for a row written from its reply ([`FILLED`]) whose
-// verdict is clean. WHY: until T88 the writer gave a CLEAR the class `judgment`, so `make review-yield` read 815 of 830 spec-fidelity
-// passes since 2026-12-08 as a finding acted on, and the census and the calibration counted the same rows as findings. A row a
-// session wrote by hand keeps its class: it records a finding on a CLEAR pass on purpose (one row a finding).
+// A row's class as its readers count it: the cell's, but `nothing` for a row filled in from its reply ([`FILLED`]) whose verdict is
+// clean. Old rows of that kind say `judgment` there, and would count a clean pass as a finding acted on. A row written by hand keeps
+// its class, since it records a finding on a CLEAR pass on purpose.
 #[must_use]
 pub fn class_of(cells: &[String]) -> &str {
     if cell(cells, "acted on").starts_with(FILLED) && clean(cell(cells, "verdict")) {
@@ -160,12 +153,12 @@ pub fn class_of(cells: &[String]) -> &str {
     }
 }
 
-// `tally(r0, ledger_text)`: the old rows' data, then the measured table's rows. A measured row is one finding; its run is counted
-// once per (date, check, subject, wall).
+// The older rows' data, then the measured table's rows. A measured row is one finding; its run is counted once per (date, check,
+// subject, wall).
 //
 // # Errors
 //
-// What the Python raised, as its traceback's last line names it.
+// The r0 data is no list of objects, a figure in it is no number, or a measured row's wall cell is empty.
 pub fn tally(r0: &Value, ledger_text: &str) -> Result<Tally, String> {
     let mut out = Tally::default();
     for row in r0_rows(r0)? {
@@ -233,7 +226,7 @@ pub fn tally(r0: &Value, ledger_text: &str) -> Result<Tally, String> {
     Ok(out)
 }
 
-// `f"{x:.<places>f}"`, `nan` as Python spells it.
+// `x` with that many decimals; a NaN prints as `nan`.
 fn fixed(x: f64, places: usize) -> String {
     if x.is_nan() {
         "nan".to_owned()
@@ -242,7 +235,7 @@ fn fixed(x: f64, places: usize) -> String {
     }
 }
 
-// `report(totals)`: the table, the checks by most runs first, ties in the order they were met.
+// The table, the checks by most runs first, ties in the order they were met.
 #[must_use]
 pub fn report(totals: &Tally) -> String {
     let mut rows: Vec<&(String, Totals)> = totals.order.iter().collect();
@@ -269,11 +262,11 @@ pub fn report(totals: &Tally) -> String {
     out
 }
 
-// The census of the clone at `root`: its r0 data (none where the file is not a file), then its ledger.
+// The census of the clone at `root`: its r0 data (none where there is no such file), then its ledger.
 //
 // # Errors
 //
-// What the Python raised: an unreadable or undecodable file, r0 that is not JSON, and what `tally` raises.
+// A file unreadable or undecodable, r0 data that is not JSON, and what `tally` refuses.
 pub fn census(root: &Path) -> Result<String, String> {
     let r0_path = root.join("docs/records/review-ledger-r0.json");
     let r0 = if r0_path.is_file() {
@@ -283,14 +276,14 @@ pub fn census(root: &Path) -> Result<String, String> {
     } else {
         Value::Array(Vec::new())
     };
-    // the month files joined (484 T04)
+    // the ledger is a file a month, read here as one text
     let ledger = root.join(l7r_records::ledger::folder::DIR);
     let text = l7r_records::ledger::folder::read(&ledger)
         .map_err(|e| format!("{}: {e}", ledger.display()))?;
     Ok(report(&tally(&r0, &universal(&text))?))
 }
 
-// `review_census.py [--root CLONE]`: the clone defaults to the gate's own tree (`tree`, where the Python's `__file__` stood).
+// The command line. The clone defaults to the gate's own tree, `tree`.
 #[must_use]
 pub fn cli(args: &[String], tree: &Path) -> Reply {
     let p = match parse(args, &[Spec::value("--root")]) {

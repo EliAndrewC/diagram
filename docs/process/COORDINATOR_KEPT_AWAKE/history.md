@@ -1,3 +1,19 @@
+## The watchdog down unsaid: started by the session alone, or from outside it too (2026-12-22, 502 T36)
+
+- **Weighed**: the watchdog's start left to the coordinator's session, against the stall watchdog, which outlives every session,
+  starting it and saying it was down.
+- **Rejected**: the session alone: `watchdog.jsonl` holds no line from 2026-12-21T13:35Z to 2026-12-22T18:25Z, a promotion check
+  past 100 minutes in that span, and nothing said so. The guards took the coordinator for a builder: they read
+  `CLAUDE_CODE_CHILD_SESSION` from the hook's environment, where every session's hooks hold it.
+- **Taken**: the variable read from the session's own process (`coordinator_alone`); a stand-in, the line and the status line's
+  words once it is down 10 minutes while the lane runs (`watchdog_idle_wake`), the two figures the task line's.
+- **Weighed**: the outside start a plain watchdog, against a stand-in that takes no owed line and gives its lock over.
+- **Rejected**: a plain one: it wakes a session by ending under that session's hook, so started from outside it would take the
+  lane's unread lines and wake nobody.
+- **Weighed**: a recorded stop silencing the line, against the line naming the stop, nothing started over it.
+- **Rejected**: silencing it: a stop forgotten while the lane runs is as silent as the outage (T36's plan review).
+- **Reopens**: the watchdog down past 10 minutes while the lane ran, unsaid; or an idle coordinator that slept on a stand-in's line.
+
 ## The session on an old version: restarted by the GM, or by the runner at a quiet moment (2026-12-19, 494 T91)
 
 - **Weighed**: an update waiting on the GM to restart the session, against the session restarting itself, against a process
@@ -136,15 +152,6 @@
 - **Taken**: the gave-up line read as owed once; no dead-runner line while the supervisor holds its lock (486 T12; why.md).
 - **Reopens**: a gave-up line the session never saw.
 
-## Lines that owe nothing: a wake each, or carried to the next (2026-12-03, 468 T129, 477 T486, T546)
-
-- **Weighed**: every owed line a wake, against one asking no act - a batch landed, main fast-forwarded, a heartbeat while the
-  log moves - summed up ahead of the next that does.
-- **Rejected**: a wake each: five in 14 minutes after the morning report of 2026-12-03, each a full turn (468 T129); about 15%
-  of the coordinator's turns on 2026-12-14/15 were wakes answered with nothing to do (477 T546).
-- **Taken**: the informational line (468 T129), narrowed to the lines the session owes an act (477 T486, T546).
-- **Reopens**: an act the session owed that a line marked informational hid.
-
 ## Wakes from outside the lane's log: an owed item come due, a pick offered (2026-12-04, 470 T114, 468 T184, T185)
 
 - **Weighed**: the wait waking on the lane's lines alone, against also on an owed item come due and on work offered with the
@@ -211,14 +218,6 @@
   builders of one tree ended within it, and 85 of 94 wakes naming a pick were followed by a tree taken within it. The lane's line
   that a brief of the runner's was refused waits the same bound.
 - **Reopens**: a tree that stood free past the bound with work ready and no wake, or such wakes again for trees the runner fills.
-
-## The waiter's conditions: as built (2026-12-13, 477 T440)
-
-- **Weighed**: a `ref:` condition's ref cut at its first slash, against kept whole.
-- **Rejected**: cut: `make wait-for` refused its own documented `ref:refs/heads/develop <commit>` form twice on 2026-12-12
-  (477 T440).
-- **Taken**: the ref kept whole, each form its message names tested.
-- **Reopens**: a form the message names that the waiter refuses.
 
 ## The soft cap's pause: every Stop held, or the turn ended quietly (2026-12-20, 499 T23)
 

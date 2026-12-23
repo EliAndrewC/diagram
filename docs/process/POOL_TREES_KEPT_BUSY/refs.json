@@ -183,7 +183,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
-    "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane/src/pool_run.rs",
@@ -795,6 +794,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "497 T07"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "502 T36"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-03/468-t115-hook-cost-after/measure.py",

@@ -1,25 +1,13 @@
-// A LANE BATCH IS REFUSED ONLY ON ITS OWN TASKS' PASSES (feature 461 T122). WHY: the lane's first pass (`land`'s `cheap.rs`
-// `ledger_refusal`) refused a whole batch on the coordinating session's own check passes that had no row yet - passes tied to none
-// of the batch's tasks - and only the session could write them: batch 461-7 (461 T36, T87) stopped at attempts 2 and 3 on
-// 2026-11-28 (`l7r-lane/attempts/461-7-2.log`, `-3.log`, 14:54Z and 14:58Z) and batch 462-10 (462 T560) at attempt 1 (15:01Z), each
-// cleared only by the session writing its rows and restarting the lane. Replayed that day (the clone's pass log, the ledger as it
-// stood before each hand-written row, `--refuse --landing --tasks` as the first pass asks it): 461-7 was refused on an
-// escalation-check (`Judge this draft item for the GM ...`) and a spec-fidelity-verify round (`MODE 3 (VERIFY) - round 1 of
-// feature 461-landing-lane ...`), 462-10 on that round's round 2 - each read Unowned (no task named, no pool tree held), beside the
-// batch's own two plan reviews, Own, which the landing's own write takes. Fixing the first pass alone would only move the refusal
-// past the gate: the push's `ledger-owed --refuse` row (`cohort`'s `push.rs`) asks the same passes with no landing named.
+// A lane batch is refused only on its own tasks' passes. The coordinating session's own check passes, tied to none of the batch's
+// tasks, are in the same log, and only the session can write their rows; a batch refused on them would stop the lane until it did.
+// So they are left to the session, and the note line says how many.
 //
-// So a `--refuse` that is the LANE'S counts only the passes tied to the batch's own tasks (`Side::Own`: a plan review naming one, a
-// pass whose words, builder or pool-tree hold - 451 T305 - name one); another open task's are left as before (451 T147, T157), and
-// the rest - the session's own - are left to the session's own push, which refuses them as it always did, and the note line says
-// how many. At the push, which names no landing, the batch's feature and tasks are read from `SPECIFY_FEATURE` (the lane's runner
-// sets it) and `L7R_LAND_TICKS` (the landing sets it for its push). A hand landing and every push not the lane's are
-// unchanged; a hand-in has the same rule over its own pool tree (461 T124, `hand_in.rs`).
+// The rule holds at the landing's first pass and at its push alike, or the refusal would only move past the gate. The push names no
+// landing, so there the batch's feature and tasks are read from `SPECIFY_FEATURE` and `L7R_LAND_TICKS`.
 //
-// WHAT MAKES A RUN THE LANE'S: `L7R_LANE_BATCH` set, the ledger's repository the lane's tree (the one the pool's registry holds
-// under `builder_pool::LANE`, matched by its canonical path), and that batch open in `l7r-lane/lane.jsonl` - the reading of the
-// red-gate tripwire's stand-down (`tree`'s `state.rs`, `lane_run`), since the variable alone is a plain export anyone can set and
-// would make an unrecorded escape of this refusal.
+// A run is the lane's where `L7R_LANE_BATCH` is set, the ledger's repository is the lane's tree (the one the pool's registry holds
+// under `builder_pool::LANE`), and that batch is open in `l7r-lane/lane.jsonl`. The variable alone is not enough, because an export
+// anyone can set would be an escape that leaves no record.
 
 use std::path::Path;
 

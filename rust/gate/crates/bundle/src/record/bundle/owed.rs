@@ -12,7 +12,7 @@ use l7r_base::escape::enough;
 use l7r_check_rounds::checks::pages::read_page;
 
 use crate::record::modals;
-use crate::record::owed::{read_at, units as owed_units, FAMILIES};
+use crate::record::owed::{read_questions, units as owed_units, units_asked, FAMILIES};
 use crate::record::repo::{read_text, Fail};
 use crate::record::units::{self, fingerprint, re, Unit, QUESTIONS};
 
@@ -81,12 +81,14 @@ pub fn owed_for_question(
     let scoped = if let Some(rows) = every {
         rows.to_vec()
     } else {
-        let families: &[&str] = if drift {
-            &["record", "translation", "entry-drift"]
-        } else {
-            &["record", "translation"]
+        // a check's own family alone: a quote-check's bundle read every translated pair of the record twice over (511 T04)
+        let families: &[&str] = match for_ {
+            "entry-drift" => &["entry-drift"],
+            "translation-check" => &["translation"],
+            "all" => &["record", "translation", "entry-drift"],
+            _ => &["record"],
         };
-        owed_units(root, None, None, families, "")?
+        units_asked(root, families, &HashSet::from([qn.clone()]))?
     };
     let mut rows: Vec<Unit> = scoped
         .into_iter()
@@ -152,7 +154,7 @@ pub fn owed_for_question(
 // The units a `NOT_OWED_OK` bundle carries, at today's content: every intro-check, record-format and quote-check unit on the question, of
 // the checks asked. A translation-check or an entry-drift bundled this way carries none.
 fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> {
-    let rec = read_at(root, None, Some(&HashSet::new()))?;
+    let rec = read_questions(root, None, &HashSet::from([q.to_owned()]))?;
     let mut slugs: Vec<String> = Vec::new();
     for check in checks {
         if matches!(*check, "intro-check" | "record-format") {
@@ -195,7 +197,8 @@ pub fn owed_for_key(
         None => owed_units(root, None, None, &["record"], "")?,
     };
     let (rows, check): (Vec<Unit>, &str) = if whole {
-        let record = read_at(root, None, Some(&HashSet::new()))?;
+        let asked: HashSet<String> = every.iter().map(|u| units::question(u.subject())).collect();
+        let record = read_questions(root, None, &asked)?;
         let cited = |u: &Unit| {
             let (stem, note) = u.subject().split_once('#').unwrap_or((u.subject(), ""));
             record

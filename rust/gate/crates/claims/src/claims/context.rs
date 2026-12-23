@@ -1,23 +1,19 @@
-// What a Rust unit's code turns on, carried into its claims bundle as context: `scripts/record/claims_context.py`'s rules (feature 385
-// T25, plan D47) on a Rust item (feature 449 T165). Before T165 a `.rs` unit's bundle carried only the constants of its own file it
-// named (feature 444 T16), where a `.py` unit's carries the functions of its module it calls, the constants it reads wherever they are
-// defined, what a distance claim turns on two calls down, and what a CANNOT-TELL's note names - so a Rust unit judged CANNOT-TELL for
-// want of a callee had no bundle that would show it.
+// What a Rust unit's code turns on, carried into its claims bundle as context: impl-drift judges from its bundle alone, so a
+// claim that rests on a callee or on a constant defined elsewhere is judged CANNOT-TELL unless the bundle shows it.
 //
-// THE RULES, the Python's: a FIRST bundle (`callees`) carries the unit's own file's functions it calls, at most [`CALLEES_MAX`], then
-// every constant it reads; a claim whose label names a distance (`direct`) carries every function it calls and theirs, two calls down,
-// with every constant any of them reads, uncapped; a re-bundle of a CANNOT-TELL (`chase`) carries each name its note puts in
-// backticks and, breadth first, what each calls or reads, within [`CHASE_CHARS`].
+// What is carried: a first bundle carries the unit's own file's functions it calls, at most [`CALLEES_MAX`], then every constant
+// it reads; a claim whose label names a distance (`direct`) carries every function it calls and theirs, two calls down, with
+// every constant any of them reads, uncapped; a re-bundle of a CANNOT-TELL (`chase`) carries each name its note puts in backticks
+// and, breadth first, what each calls or reads, within [`CHASE_CHARS`].
 //
-// THE NAMES, read from the item's tokens: a call by a bare name (`drawn(`), by a path (`crate::course::drawn(`, `Brook::new(`,
-// `Self::lay(`), and a constant read (an all-capitals name). A name resolves in the unit's own file first; else a path, or a bare name a
-// `use` of the file brings in (a glob `use super::*;` too), resolves to the one item of its crate (`rust/<crate>/`, test files left
-// out) that defines it - the path's or the `use`'s module choosing among several, a type naming its method (`Brook.new`). A method
-// whose receiver's type the tokens tell is followed as that type's (feature 449 T184, past the Python's bare-name rule): `self.lay(` its
-// own type's, and `Brook::new(..).lay(` the type's whose path call made the value - so `caption_clears_ways`' bundle carries the
-// index's `cost` and `score`. A bare name the file neither defines nor imports (a closure's, a local's), a name no item of the crate
-// defines (the standard library's, another crate's) and a method called on any other value (`x.lay(`, whose type the tokens cannot
-// tell) are not followed.
+// The names are read from the item's tokens: a call by a bare name (`drawn(`), by a path (`crate::course::drawn(`, `Brook::new(`,
+// `Self::lay(`), and a constant read (an all-capitals name). A name resolves in the unit's own file first; else a path, or a bare
+// name a `use` of the file brings in (a glob `use super::*;` too), resolves to the one item of its crate (`rust/<crate>/`, test
+// files left out) that defines it - the path's or the `use`'s module choosing among several, a type naming its method
+// (`Brook.new`). A method whose receiver's type the tokens tell is followed as that type's: `self.lay(` its own type's, and
+// `Brook::new(..).lay(` the type's whose path call made the value. Not followed are a bare name the file neither defines nor
+// imports (a closure's, a local's), a name no item of the crate defines (the standard library's, another crate's) and a method
+// called on any other value (`x.lay(`, whose type the tokens cannot tell).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -28,11 +24,11 @@ use fancy_regex::Regex;
 use super::units::{items, rel, rglob, walked, Unit};
 use crate::record::units::re;
 
-// The most of a unit's own file's functions a first bundle carries (`claims.CALLEES_MAX`).
+// The most of a unit's own file's functions a first bundle carries (a guess).
 pub const CALLEES_MAX: usize = 6;
-// The most characters a CANNOT-TELL's chase adds to a bundle (`claims_context.CHASE_CHARS`, D47b).
+// The most characters a CANNOT-TELL's chase adds to a bundle (a guess).
 pub const CHASE_CHARS: usize = 30_000;
-// The calls a distance claim's context follows down (`claims_context.direct`'s `depth`).
+// How many calls down a distance claim's context follows.
 const DEPTH: usize = 2;
 
 // One file of a crate: its path, the bodies of its `use` statements, and its items' (qualname, kind, source).
@@ -42,9 +38,8 @@ struct File {
     items: Vec<(String, String, String)>,
 }
 
-// One crate's files, in walk order, and the files defining each qualname, so a name resolves by a lookup and not a scan of every
-// item of the crate (462 T619: [`Tables::resolve`] scanned them for each name a body reads, 101M of `claims triage-owed`'s 2,208M
-// instructions, callgrind 2026-11-29).
+// One crate's files, in walk order, and the files defining each qualname, so a name resolves by a lookup: scanning every item of
+// the crate for each name a body reads was about 5% of `claims triage-owed`'s instructions.
 #[derive(Default)]
 struct Table {
     files: Vec<File>,
@@ -85,8 +80,8 @@ impl Table {
     }
 }
 
-// The items of each crate a bundle has read, built once a bundle.
-// Each crate's table, built once, and each constant's `<name>=<value fingerprint>` once worked out (462 T560).
+// Each crate's table, built once in the life of a `Tables` (one walk, one bundle or one counter-only clear), and each constant's
+// `<name>=<value fingerprint>` once worked out.
 #[derive(Default)]
 pub struct Tables {
     crates: HashMap<String, Table>,
@@ -101,7 +96,7 @@ pub struct Gather {
 
 static USE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([^;]*);"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 1] = [&USE];
 
 // `rust/<crate>` of a repository path under `rust/`: the path to its second `/`, or the whole path where it has none.
@@ -116,7 +111,7 @@ fn crate_of(path: &str) -> String {
     crate_key(path).to_owned()
 }
 
-// Python's `str.isupper()`: a cased character, and every cased one upper case.
+// Whether `name` is all capitals: it has an upper-case character and no lower-case one.
 fn caps(name: &str) -> bool {
     name.chars().any(char::is_uppercase) && !name.chars().any(char::is_lowercase)
 }
@@ -152,7 +147,7 @@ fn imported(file: &File, name: &str) -> Option<String> {
 }
 
 // Whether `text` holds `name` as a whole word, as `\b{name}\b` matches it: scanned where both are ASCII and the name a word, else
-// by the pattern. A pattern was compiled a call, about 6% of the claims walk (462 T560, callgrind over `claims triage-owed`).
+// by the pattern. Compiling a pattern for each call was about 6% of the claims walk.
 fn names_word(text: &str, name: &str) -> bool {
     let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
     if !(text.is_ascii() && !name.is_empty() && name.bytes().all(word)) {
@@ -166,9 +161,9 @@ fn names_word(text: &str, name: &str) -> bool {
 }
 
 impl Tables {
-    // Each walked crate's table from the walk's own reading of its files (462 T560: [`Tables::of`] read and parsed each again), in
-    // the walk's order, which is the crate's own; a crate with a file whose newlines the walk normalized is left to [`Tables::of`],
-    // which parses the text as it stands.
+    // Each walked crate's table from the walk's own reading of its files, so that [`Tables::of`] does not read and parse each
+    // again; in the walk's order, which is the crate's own. A crate with a file whose newlines the walk normalized is left to
+    // [`Tables::of`], which parses the text as it stands.
     pub(super) fn seed(&mut self, files: &[super::units::Parsed]) {
         let mut built: HashMap<String, (Vec<File>, bool)> = HashMap::new();
         for f in files {
@@ -202,7 +197,7 @@ impl Tables {
         }
     }
 
-    // `<name>=<value fingerprint>` of the constant `reference` names, worked out once a walk (462 T560).
+    // `<name>=<value fingerprint>` of the constant `reference` names, worked out once a walk.
     pub(super) fn value(&mut self, root: &Path, reference: &str) -> String {
         if let Some(v) = self.values.get(reference) {
             return v.clone();
@@ -217,8 +212,8 @@ impl Tables {
 
     // The files of `path`'s crate, its test files left out (a file that does not read, empty).
     fn of(&mut self, root: &Path, path: &str) -> &Table {
-        // looked up before the key is made: a resolve asks it a name, about 9,600 times a walk, 12M of `claims triage-owed`'s
-        // instructions in a `String` key each (472 T09, callgrind 2026-12-01)
+        // looked up before the key is made: this is asked for each name resolved, thousands of times a walk, and a `String` key
+        // each time is a cost for nothing
         let krate = crate_key(path);
         if self.crates.contains_key(krate) {
             return &self.crates[krate];
@@ -287,13 +282,13 @@ impl Tables {
         (hits.len() == 1).then(|| format!("{}::{want}", hits[0]))
     }
 
-    // `path::qualname` of each function or constant `source` (an item of `path`, named `own`) uses that its crate defines: its own
-    // file's first, then the rest (`claims_context._refs`).
+    // `path::qualname` of each function or constant `source` (an item of `path`, named `own`) uses that its crate defines: its
+    // own file's first, then the rest.
     pub(super) fn refs(&mut self, root: &Path, path: &str, source: &str, own: &str) -> Vec<String> {
         self.refs_of_tokens(root, path, &super::units::tokens(source), own)
     }
 
-    // [`Tables::refs`] of a text already tokenized (`codeid::rust_tokens`), so the walk tokenizes a body once (462 T560).
+    // [`Tables::refs`] of a text already tokenized (`codeid::rust_tokens`), so the walk tokenizes a body once.
     pub(super) fn refs_of_tokens(
         &mut self,
         root: &Path,
@@ -324,7 +319,7 @@ impl Tables {
         local
     }
 
-    // Each crate definition of `name` (a function or a constant) - every walked crate's, at most three (`claims_context.defined_in`).
+    // Each crate definition of `name` (a function or a constant) - every walked crate's, at most three.
     fn defined_in(&mut self, root: &Path, name: &str) -> Vec<String> {
         let crates: Vec<String> = std::fs::read_dir(root.join("rust"))
             .map(|d| {
@@ -364,13 +359,14 @@ impl Tables {
     }
 }
 
-// (name, called, its path's last qualifier) for each call and each all-capitals name read in `source`, in order of first use.
+// (name, called, its path's last qualifier) for each call and each all-capitals name read in the tokens `raw`, in order of first
+// use.
 //
-// Each a slice of `raw`'s tokens, owned by no one (462 T620: the names and their seen-set were a `String` each, and the token vector
-// grew as it was split, 69M of `refs_of_tokens`' 173M in `claims triage-owed`, callgrind 2026-11-29).
+// Each is a slice of `raw`'s tokens: a `String` for each name, and a token vector grown as it was split, were over a third of the
+// work of [`Tables::refs_of_tokens`].
 fn named(raw: &[u8]) -> Vec<(&str, bool, Option<&str>)> {
     let text = std::str::from_utf8(raw).unwrap_or_default();
-    // split at each `\0` by a byte loop: the tokens are a few bytes each, so a `memchr` a token cost more than the scan (462 T620)
+    // split at each `\0` by a byte loop: the tokens are a few bytes each, so a `memchr` a token costs more than the scan
     let mut t: Vec<&str> = Vec::with_capacity(raw.len() / 4 + 1);
     let mut start = 0;
     for (i, b) in text.bytes().enumerate() {
@@ -388,8 +384,8 @@ fn named(raw: &[u8]) -> Vec<(&str, bool, Option<&str>)> {
         // a `.` before a name is a field or a method, but `..` is a range or a struct's rest: `0..BINS` reads `BINS`
         let field = before == "." && (i < 2 || at(i - 2) != ".");
         if field && ident(tok) && at(i + 1) == "(" {
-            // a method whose receiver's type the tokens tell (feature 449 T184): `self.m(` is its own type's, and `T::f(..).m(` is `T`'s,
-            // as a constructor's value is - so `ObstacleIndex::new(..).cost(` reads the index's cost
+            // a method whose receiver's type the tokens tell: `self.m(` is its own type's, and `T::f(..).m(` is `T`'s, as a
+            // constructor's value is
             if let Some(owner) = receiver(&t, i - 1) {
                 if seen.insert((tok, true, Some(owner))) {
                     out.push((tok, true, Some(owner)));
@@ -445,8 +441,8 @@ fn receiver<'a>(t: &[&'a str], dot: usize) -> Option<&'a str> {
         .then_some(ty)
 }
 
-// The context a Rust unit's bundle carries (`bundle.py_context`'s rules): the first bundle's; when a claim's label names a distance,
-// what it turns on two calls down; and what the CANNOT-TELL notes `asked` for.
+// The context a Rust unit's bundle carries: the first bundle's; when a claim's label names a distance, what it turns on two calls
+// down; and what the CANNOT-TELL notes `asked` for.
 pub fn rust_context(
     tables: &mut Tables,
     root: &Path,
@@ -479,7 +475,7 @@ pub(super) fn constant(reference: &str) -> bool {
     caps(qual.rsplit('.').next().unwrap_or(qual))
 }
 
-// Every function the unit calls and theirs, [`DEPTH`] calls down, with every constant any of them reads - uncapped (D47a).
+// Every function the unit calls and theirs, [`DEPTH`] calls down, with every constant any of them reads - uncapped.
 fn direct(tables: &mut Tables, root: &Path, unit: &Unit, src: &str) -> Vec<String> {
     let own = unit
         .qualname
@@ -517,8 +513,8 @@ fn direct(tables: &mut Tables, root: &Path, unit: &Unit, src: &str) -> Vec<Strin
     out
 }
 
-// Each name a CANNOT-TELL asked for that the unit's file or crate defines (else every walked crate's definition of it, at most
-// three) and, breadth first, what each calls or reads, within [`CHASE_CHARS`] (D47b).
+// Each name a CANNOT-TELL asked for: the item the unit's file defines or imports, else every walked crate's definition of it, at
+// most three; and, breadth first, what each calls or reads, within [`CHASE_CHARS`].
 fn chase(tables: &mut Tables, root: &Path, unit: &Unit, names: &[String]) -> Vec<String> {
     let mut queue: Vec<String> = Vec::new();
     for name in names {

@@ -18,10 +18,10 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-// The develop branch layout's main checkout `<d>/diagram` in git with one tree `.worktrees/me`, a real linked worktree (the command
-// reads its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two
-// features closed (one in the checkout, one in the tree) and one open, and feature 303's move record naming an old page's section
-// (the question's path built from parts: no research pointer in a fixture). 476 T43: it was a session clone `<mirror>/.clones/me`.
+// The develop branch layout's main checkout `<d>/diagram` in git with one tree `.worktrees/me`, a real linked worktree (the command reads
+// its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two features
+// closed (one in the checkout, one in the tree) and one open, and a move record naming an old page's section (the question's path built
+// from parts, so the research-pointer check reads no pointer here).
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
@@ -61,7 +61,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     (d, top)
 }
 
-// feature 449 T137: the old page-and-number item is built from parts, so the research-pointer check reads no retired pointer here
+// the old page-and-number item is built from parts, so the research-pointer check reads no retired pointer here
 const SHEET_TEXT: &str = concat!(
     "# owner | feature | item\n\
 other | 376 | Q=0060 | in progress | 2026-10-01\n\
@@ -92,11 +92,11 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     assert_eq!(held["0091"][0].feature, "377");
     assert_eq!(old_map(&top).len(), 1);
     assert!(old_map(Path::new("/no/such")).is_empty());
-    // the tree is `<checkout>/.worktrees/me`: no `.clones` above it, so a name's reading gave the tree itself (463 T058)
+    // the tree is `<checkout>/.worktrees/me`: its checkout is read from its git common directory, not from the path's names
     let checkout = top.parent().unwrap().parent().unwrap();
     assert_eq!(mirror(&top), checkout);
     assert_eq!(mirror(Path::new("/a/b")), Path::new("/a/b"));
-    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees (463 T92), the fixed one outside any tree
+    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees, the fixed one outside any tree
     assert_eq!(
         sheet(None, &top),
         checkout.join(".worktrees/RESEARCH-CLAIMS.md")

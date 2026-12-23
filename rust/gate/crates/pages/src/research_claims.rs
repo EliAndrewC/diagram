@@ -1,35 +1,29 @@
-// The research claims sign-up sheet, claimed and asked through one tool - never opened by hand (feature 376). Ported whole from
-// `scripts/pages/research_claims.py` by feature 449 T137 (`ask:449-phase3-remainder`):
+// The research claims sign-up sheet, claimed and asked through one tool - never opened by hand:
 //
 // ```text
 // l7r-gate research-claims claim <questions> --feature N [--status S] [--release OWNER --why W]   make research-claim
 // l7r-gate research-claims query <questions>                                                     make research-claims
-// l7r-gate research-claims sweep                                 release every live claim of a closed feature, one line each
-// l7r-gate research-claims move --to DIR [--then SWITCH] [--reown FROM=TO]   the sheet moved under its lock, the old sealed (463 T104,
-//                                                                              T105, [`moving`])
+// l7r-gate research-claims sweep                                 release every live claim of a finished feature, a line for each owner
+// l7r-gate research-claims move --to DIR [--then SWITCH] [--reown FROM=TO]   the sheet moved under its lock, the old sealed ([`moving`])
 // ```
 //
-// WHY (the GM, 2026-10-10, specs/376-research-group-fixed-costs/request.md): *"any time we have a process that requires editing a
-// potentially large file, then we should use tooling to edit the file ... the same sensibility that is why we have a make target for
-// doing a task tick"*. Parallel research sessions share one sheet, the main checkout's (in `/diagram/.worktrees/` in the
-// develop branch layout, 463 T92): a session says which questions it is working on and checks that nobody
-// else holds them. By 2026-10-10 the sheet was 1,138 lines (170 KB), and a check by page name (`make lines KEY=<page>`) returned a median of 4,147 characters, carried on every later turn - about 16 M tokens across the research groups
-// after feature 274 (376's spec).
+// WHY. Parallel research sessions share one sheet, the main checkout's: a session says which questions it is working on and checks that
+// nobody else holds them. The sheet only grows, and what a session reads of it is carried on every later turn, so the tool reads it and
+// answers in a few lines.
 //
-// A LINE keeps the sheet's own shape, `<owner> | <feature> | <item> | <status> | <date>`; a new one names its questions as
-// `Q=0060,0246`. A line names a question by any 4-digit number in its item, or by an old `<page>/<NNN>` or `<page> <NNN>` (`PAGE=<page>
-// SECTION=<NNN>` too) mapped through `research/moved-303.json`.
+// A LINE is `<owner> | <feature> | <item> | <status> | <date>`; one written here names its questions as `Q=0060,0246`. A line names a
+// question by any 4-digit number in its item, or by an old `<page>/<NNN>` or `<page> <NNN>` (`PAGE=<page> SECTION=<NNN>` too) mapped
+// through `research/moved-303.json`, since the sheet still holds lines from before the questions were numbered.
 //
 // A claim is LIVE while it is the latest line of its owner naming that question and that line carries none of `done`, `released`,
-// `landed`, `complete` or `withdrawn` after its owner (the spec: "an old line counts as live unless a later line for the same owner and
-// item says it is done" - old lines put the word in the item or a sixth field, so the whole line is read). A forgotten claim is released
-// by a later line: by name with a reason, or by `sweep`, which writes one release line for each live claim whose feature `make
-// open-features` reads as closed (plan review of 376, which ruled an implicit retirement by the feature's state outside the spec).
+// `landed`, `complete` or `withdrawn` after its owner. The whole line is read, since old lines put the word in the item or in a sixth
+// field. A forgotten claim is released by a later line: by name with a reason, or by `sweep`, which writes one release line for each
+// owner's live claims of a feature `make open-features` reads as closed, or as done with a review pending. A claim is never retired on a
+// read by its feature's state, which would leave no line saying so.
 //
-// The OWNER is the tree's directory name, so a session cannot claim as another; another owner's stale claim is released only by name
-// and with a reason (`--release OWNER --why`), which the line records. A claim is read, checked and appended under `flock` on
-// `<sheet>.lock` (the lock `flock(1)` and the Python's `fcntl.flock` take, so a session on either side waits for the other). Output is
-// one line per live claim the questions touch, and one summary line.
+// The OWNER is the tree's directory name, so a session cannot claim as another; another owner's stale claim is released only by name and
+// with a reason (`--release OWNER --why`), which the line records. A claim is read, checked and appended under `flock` on `<sheet>.lock`.
+// Output is one line per live claim the questions touch, and one summary line.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -45,12 +39,11 @@ use serde_json::Value;
 use crate::{py_path, raised, reply, text};
 use l7r_gate_core::Reply;
 
-// The sheet a cwd in no repository reads, unless `L7R_CLAIMS_SHEET` names another; a tree reads the layout's (463 T92).
+// The sheet a cwd in no repository reads, unless `L7R_CLAIMS_SHEET` names another; a tree reads its layout's.
 pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
-// The sheet: `L7R_CLAIMS_SHEET` as `pathlib.Path` reads it (an empty value the directory `.`, as the Python's was), else the
-// layout's sheet seen from `cwd` (`l7r_base::layout::claims_sheet`: the main checkout's,
-// `<checkout>/.worktrees/` in the develop branch layout; [`SHEET`] outside any repository).
+// The sheet: `L7R_CLAIMS_SHEET` where it is set (an empty value is the directory `.`), else the layout's sheet seen from `cwd`
+// (`l7r_base::layout::claims_sheet`: the main checkout's, or [`SHEET`] outside any repository).
 #[must_use]
 pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
     var.map_or_else(|| l7r_base::layout::claims_sheet(cwd), |v| py_path(&v))
@@ -62,12 +55,12 @@ fn re(pattern: &str) -> Regex {
 
 static RELEASED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(done|released|landed|complete|withdrawn)\b"));
-// `RELEASED.match(status)`: anchored at the start, where `search` is not
+// the same words where they open a status
 static RELEASED_AT_START: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^\b(done|released|landed|complete|withdrawn)\b"));
 static QNUM: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])(\d{4})(?![\d])"));
 // an old page name and the RUN of three-digit section numbers after it - `<page> 050 110 145`, `<page>/090 080`, or the PAGE= / SECTION=
-// arguments (plan review: 27 of 300 owner-question pairs sat after the first number of a run)
+// arguments: a line often names several sections of one page, and one read alone would lose the rest
 static OLD: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?:PAGE=)?([a-z][a-z-]*(?:/[a-z][a-z-]*)?)((?:(?:/|\s+SECTION=|\s*,?\s+(?:and\s+)?)\d{3}(?![\d]))+)",
@@ -103,13 +96,13 @@ fn root(cwd: &Path) -> PathBuf {
     py_path(strip(&top))
 }
 
-// The main checkout the tree at `top` belongs to - `/diagram` of a tree `/diagram/.worktrees/<role>` in the develop branch layout - as the layout resolver answers it (463 T058, plan D2); the tree itself
-// where no repository stands above it.
+// The main checkout the tree at `top` belongs to, as the layout resolver answers it - `/diagram` of a tree `/diagram/.worktrees/<role>`;
+// the tree itself where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
     l7r_base::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
 }
 
-// (old page, old section number) -> the question's number, from feature 303's move record; nothing where it cannot be read.
+// (old page, old section number) -> the question's number, from `research/moved-303.json`; nothing where it cannot be read.
 fn old_map(top: &Path) -> HashMap<(String, u32), String> {
     let read = std::fs::read(top.join("research/moved-303.json"))
         .ok()
@@ -176,17 +169,17 @@ fn strip_start(text: &str) -> &str {
     text.trim_start_matches(l7r_base::py_text::is_space)
 }
 
-// Every feature number `make open-features` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
-// `l7r_records::features`, which `l7r-gate open-features --each-state` serves, where the Python asked that command once). The top's vocabulary
-// read once: a broken one retires nothing, as the command's raise did; a directory that cannot be read is skipped, as its `error:` line
-// was. A top with no gate of its own retires nothing, as the Python's run of its missing `scripts/gates/l7r-gate.sh` did.
+// The number of every feature `make open-features` reads as closed, or as done with a review pending, in the main checkout's `specs/` and
+// this tree's (`l7r_records::features`, in process). A vocabulary that cannot be read, or a top with no gate script to run, retires
+// nothing, and a directory whose state cannot be read is skipped: a claim is released only on an answer that is sure. The vocabulary is
+// read once here, not again for each feature.
 fn settled_features(top: &Path) -> BTreeSet<String> {
     use l7r_records::features::{state_given_vocabulary, vocabulary};
     let mut roots: Vec<PathBuf> = vec![mirror(top).join("specs"), top.join("specs")];
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
         .iter()
-        // either layout (498 T03)
+        // the features of either layout of `specs/`
         .flat_map(|specs| l7r_records::features::feature_dirs(specs))
         .filter(|d| {
             let n = py_name(d);
@@ -210,14 +203,14 @@ fn settled_features(top: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-// Whether a file is there to run (a file with an execute bit), as the Python's `subprocess.run` of it found it.
+// Whether a file is there to run: a file with an execute bit.
 fn runnable(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt as _;
     std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 
-// question -> the live claims on it (the latest line of each owner naming it, carrying no released word), in the order the Python's
-// dicts kept: an owner's question by its first line, its row the last.
+// question -> the live claims on it (the latest line of each owner naming it, carrying no released word), the owners in the order their
+// first lines stand in.
 fn live(lines: &[&str], top: &Path) -> BTreeMap<String, Vec<Row>> {
     let olds = old_map(top);
     let mut order: Vec<(String, String)> = Vec::new();
@@ -249,8 +242,8 @@ fn live(lines: &[&str], top: &Path) -> BTreeMap<String, Vec<Row>> {
     out
 }
 
-// The rows of `held` on the questions `qs` that `keep` keeps, one per line (the first line's place, its last row), as the Python's
-// `{r["line"]: r for ...}` kept them.
+// The rows of `held` on the questions `qs` that `keep` keeps, one for each line of the sheet: a line naming several questions is one
+// claim.
 fn distinct(
     held: &BTreeMap<String, Vec<Row>>,
     qs: &[String],
@@ -281,8 +274,7 @@ fn read_lines(sheet: &Path) -> String {
     }
 }
 
-// The sheet's lock held: `<sheet>.lock` opened (its directory made) and `flock`ed exclusively, until the file is dropped. Its failures
-// are what the Python's `mkdir`, `open` or `fcntl.flock` raised.
+// The sheet's lock held: `<sheet>.lock` opened (its directory made) and `flock`ed exclusively, until the file is dropped.
 fn locked(sheet: &Path) -> Result<std::fs::File, String> {
     let lock = PathBuf::from(format!("{}.lock", text(sheet)));
     let fail = |e: std::io::Error| format!("{}: {e}", lock.display());
@@ -299,7 +291,7 @@ fn locked(sheet: &Path) -> Result<std::fs::File, String> {
         .ok_or(refused)
 }
 
-// `open(sheet, "a")` and `lines` written to it.
+// `lines` written at the sheet's end, the sheet made where there is none.
 fn append(sheet: &Path, lines: &[String]) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("{}: {e}", sheet.display());
     let body: String = lines.iter().flat_map(|l| [l.as_str(), "\n"]).collect();
@@ -311,8 +303,8 @@ fn append(sheet: &Path, lines: &[String]) -> Result<(), String> {
         .map_err(fail)
 }
 
-// One release line for each live claim whose feature `make open-features` reads as closed - the later line the spec asks for, written
-// once, not a rule applied silently on every read.
+// One release line for each owner's live claims of a feature `make open-features` reads as closed, or as done with a review pending,
+// written once, so that the sheet itself says the claim ended.
 //
 // # Errors
 //
@@ -353,7 +345,7 @@ pub fn sweep(top: &Path, sheet: &Path, today: &str) -> Result<String, String> {
     ))
 }
 
-// The first three digits of a feature cell (`re.search(r"\d{3}", ...)`), "" where there are none.
+// The first three consecutive digits in a feature cell, "" where there are none.
 fn feature_number(feature: &str) -> String {
     THREE
         .find(feature)
@@ -366,7 +358,7 @@ fn feature_number(feature: &str) -> String {
 //
 // # Errors
 //
-// It names none: the Python's `SystemExit` message.
+// It names none: the message the command ends with.
 pub fn asked(spec: &str) -> Result<Vec<String>, String> {
     let qs: BTreeSet<String> = all(&FOUR, spec, 0).into_iter().collect();
     if qs.is_empty() {
@@ -470,12 +462,12 @@ pub struct Env {
     pub cwd: PathBuf,
     // [`sheet`]: `L7R_CLAIMS_SHEET`, else the layout's.
     pub sheet: PathBuf,
-    // The local date, `datetime.date.today().isoformat()`, asked only by a write.
+    // The local date as `YYYY-MM-DD`, asked only by a write.
     pub today: fn() -> String,
 }
 
-// `l7r-gate research-claims claim|query|sweep ...`: the Python's exits - a query 0, a claim 0, 1 refused or 2 for a release with no why
-// or no feature, `Q=` naming nothing 1 (its `SystemExit`), argparse's 2 on a command line it cannot read.
+// `l7r-gate research-claims claim|query|sweep|move ...`: a query exits 0 whether or not a claim is live; a claim 0, 1 refused, or 2 for a
+// release with no why or a claim with no feature; a move 0 or 1 refused; `Q=` naming nothing 1; a command line that cannot be read 2.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     use l7r_gate_core::record::args::{parse_with, Spec};

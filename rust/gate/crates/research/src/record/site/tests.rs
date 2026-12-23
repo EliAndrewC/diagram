@@ -1,7 +1,5 @@
-// The record's site (feature 449 T148): `cases.json` holds, for the crate's fixture tree under each of its edits, HEAD's Python build's
-// answer - every file's sha256, or the exception's kind and `str` - written by the T148 scratch's `pyexpect.py` (its glossary read from the
-// fixture's tree), and the Rust must give the same. 496 T26 re-pinned them from the Rust: the fixture's registry entries and notes
-// were made to keep the record's rules the build refuses since (`record/rules.rs`), and the refused cases name those rules' refusals too.
+// The record's site. `cases.json` holds what the build must give for the crate's fixture tree under each of a list of edits: every file's
+// sha256, or the refusal's kind and words.
 
 use std::path::Path;
 
@@ -40,8 +38,8 @@ fn edit(root: &Path, e: &[Value]) {
     }
 }
 
-// The cases `cases.json` holds, every third from `first`: the 28 cases a fresh tree and a build each, about 4 ms a case, split three ways so
-// each test stays under FR-008's tenth of a second (feature 449 T167); the three tests together build every case.
+// The cases `cases.json` holds, every third from `first`. Each case is a fresh tree and a build, so the 28 are split three ways to keep
+// each test under a tenth of a second; the three tests together build every case.
 fn cases_from(first: usize) -> Vec<(String, Value)> {
     let cases: serde_json::Map<String, Value> =
         serde_json::from_str(include_str!("cases.json")).unwrap();
@@ -98,7 +96,7 @@ fn builds_as_the_python_built(cases: &[(String, Value)]) {
             Err(e) => {
                 assert!(case["error"].is_string());
                 let kind = case["error"].as_str().unwrap();
-                // an `OSError`'s subclass names what the C library said, its words no caller binds (`ask:449-usage-text`)
+                // the build calls a missing file an `OSError`, and its words are the operating system's, so only the kind is held
                 if kind == "FileNotFoundError" {
                     assert_eq!(e.kind, "OSError", "{name}");
                 } else {
@@ -210,7 +208,7 @@ fn the_site_is_written_whole_and_built_again_only_when_an_input_moved() {
                 || f.contains("deep/site"))
     );
     assert_eq!(read_stamp(&t.join("nowhere")), "");
-    // `os.walk` passes over a directory it cannot list
+    // a directory that cannot be listed gives no files
     assert!(record_files(&t.join("nowhere")).is_empty());
     std::fs::remove_dir_all(&out).unwrap();
     assert!(rebuild_if_stale(&t, b"code").unwrap());

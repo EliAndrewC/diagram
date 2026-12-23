@@ -1,10 +1,5 @@
-// Which open claims findings a Rust stage's landing answers for (`scripts/record/claims_scope.py`'s `split`, ported by feature 449 T82;
-// feature 444 FR-021 as amended 2026-11-01). Its `file_left`, which only `land.py` reached through the claims door and never with its
-// filing asked for, left with `land.py` (feature 449 T121's landing commit).
-//
-// No `.py` half (feature 449 T158): the units a seam imports and a changed Python module's unit spans were read by Python's syntax tree,
-// through the runner (`ask:449-T82-claims`); with the engine's Python deleted there are none, so a finding in a changed Rust file is the
-// landing's own and one in any other changed file is left, as a changed module whose units could not be read always was.
+// Which open claims findings a Rust stage's landing answers for: a finding in a changed Rust file is the landing's own, and one in any
+// other changed file is left.
 
 use std::sync::LazyLock;
 
@@ -14,7 +9,7 @@ use crate::record::units::re;
 
 static FINDING: LazyLock<Regex> =
     LazyLock::new(|| re(r"\A\s+([A-Z][A-Z-]+)\s+(\S[^:]*?)::(\S+?)#"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 1] = [&FINDING];
 
 // The open findings the landing answers for, and the rest in the files it changes, each a report line.

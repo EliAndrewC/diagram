@@ -44,7 +44,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let proc = l7r_base::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     let watched = || {
         let common = super::common_of(clone);
-        lane_wake::lock_held(&common, lane_wake::WATCHDOG_LOCK).then(|| WATCHDOG.to_owned())
+        lane_wake::watchdog::attended(&common).then(|| WATCHDOG.to_owned())
     };
     let transcript = Path::new(field(&event.input, "transcript_path"));
     let running = waiter(Path::new(&proc), clone).map(|p| format!("pid {p}"));
@@ -89,7 +89,7 @@ fn watchdog_again(
 ) -> Option<Answer> {
     let held = event.tool() == "Bash"
         && launched::runs_watchdog(command, cwd, clone)
-        && lane_wake::lock_held(&super::common_of(clone), lane_wake::WATCHDOG_LOCK);
+        && lane_wake::watchdog::attended(&super::common_of(clone));
     held.then(|| {
         fire("pool-idle", "blocked", WATCHDOG, "watchdog-again", &event.input, session);
         // GUARD_EDIT_OK: feature 494 T44 - adding an operation: the refusal of a second make watchdog

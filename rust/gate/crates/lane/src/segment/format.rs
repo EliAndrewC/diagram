@@ -77,8 +77,10 @@ impl Kind {
 //   (`gate`, `rechecking`) or end stage's (`pushing`, `splitting`, `ejecting`), empty where neither runs, `validating_also` the steps running
 //   beside it, a list (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
 //   `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict validation stands for (497 T31);
-//   `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree (470 T156).
-pub(super) const NAMES: [(&str, Kind); 40] = [
+//   `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree (470 T156);
+// - `watchdog_down` the H:MM the coordinator's watchdog has been down since, while the lane runs, or `watchdog_stopped` that of the `make
+//   watchdog-stop` that stands (502 T36).
+pub(super) const NAMES: [(&str, Kind); 42] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -119,6 +121,8 @@ pub(super) const NAMES: [(&str, Kind); 40] = [
     ("validation_rebuilding", Kind::Flag),
     ("validation_rebuilding_since", Kind::Text),
     ("validation_rebuilding_minutes", Kind::Number),
+    ("watchdog_down", Kind::Text),
+    ("watchdog_stopped", Kind::Text),
 ];
 
 // The fields' values, every name of [`NAMES`] in it.

@@ -16,8 +16,6 @@ use std::path::{Path, PathBuf};
 use l7r_gate_cohort::close_check::closing_owed;
 use l7r_records::features::state_given_vocabulary;
 
-use super::super::super::common_dir;
-use super::super::must;
 use super::Held;
 
 // Each of `dirs` (`specs/<feature>`, written under `scratch` as `to` has them) that reads closed and owes what closing owes,
@@ -32,20 +30,18 @@ pub fn held(tree: &Path, to: &str, scratch: &Path, dirs: &[String]) -> Result<Ve
     if closed.is_empty() {
         return Ok(Vec::new());
     }
-    let at = common_dir(tree)?.join(format!("l7r-file-staged-closing-{}", std::process::id()));
-    let place = at.to_string_lossy().into_owned();
-    must(tree, &["worktree", "add", "-q", "--detach", &place, to])?;
+    let aside = super::super::super::scratch_tree::standing(tree, to)?;
+    let at = aside.at();
     let found = closing_owed(
-        &at,
+        at,
         &closed.iter().map(|d| at.join(d)).collect::<Vec<PathBuf>>(),
         l7r_gate_claims::claims::impl_check::missing_each,
     );
-    super::super::super::scratch_tree::gone(tree, &at);
     Ok(found?
         .into_iter()
         .map(|(d, reasons)| Held {
             dir: d
-                .strip_prefix(&at)
+                .strip_prefix(at)
                 .unwrap_or(&d)
                 .to_string_lossy()
                 .into_owned(),

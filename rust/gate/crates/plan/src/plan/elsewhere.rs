@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-// Every tree `git worktree list` names from `root`, `root` itself left out.
+// Every tree `git worktree list` names from `root`, `root` itself and a tool's own trees left out.
 pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
     let here = std::fs::canonicalize(root).ok();
     let listed = Command::new("git")
@@ -21,6 +21,8 @@ pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
         .filter_map(|l| l.strip_prefix("worktree "))
         .map(PathBuf::from)
         .filter(|t| std::fs::canonicalize(t).ok() != here)
+        // a tool's own tree under a git directory (a filing's standing one, 511 T29) is nobody's to record in
+        .filter(|t| !t.components().any(|c| c.as_os_str() == ".git"))
         .collect()
 }
 

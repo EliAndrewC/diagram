@@ -53,7 +53,7 @@ fn the_switch_and_the_record() {
     feature(&root);
     let d = root.join("specs/405-claims");
     assert_eq!(open_ids(&d).unwrap().len(), 2);
-    // a tasks.md rolled over into parts (477 T330) is read whole: a box in its part is open as one in tasks.md
+    // a tasks.md rolled over into parts is read whole: a box in its part is open as one in tasks.md
     {
         use l7r_records::features::archive::tasks_parts::{END, MARK};
         put(
@@ -95,7 +95,7 @@ fn the_switch_and_the_record() {
     let (boxed, task) = new_box(&text, "", &["a".into(), "b".into()], "");
     assert_eq!(task, "T04");
     assert!(boxed.contains("- [ ] T04 Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: a, b [lands-open]\n      research: rendering\n- [ ] GM review"));
-    // an id archived in tasks-done.md is taken (feature 449 T142)
+    // an id archived in tasks-done.md is taken
     assert_eq!(
         new_box(&text, "# h\n\n- [x] T11 x\n", &["a".into()], "").1,
         "T12"
@@ -109,8 +109,8 @@ fn the_switch_and_the_record() {
     assert!(recorded_known(&root).unwrap().is_empty());
 }
 
-// The carry's tree: the claims feature and the active one committed as `origin/main` (feature 449 T167 split the test of where a carry is
-// filed, over FR-008's tenth of a second, into three, each on a tree of its own).
+// The carry's tree: the claims feature and the active one committed as `origin/main`. Each test of it builds its own, to keep
+// each under the tenth of a second a test may take.
 fn filing(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = fixture(tag);
     feature(&root);
@@ -158,7 +158,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
             .unwrap()
             .contains("\"ruling\": \"ask:x\"")
     );
-    // a task archived in tasks-done.md is ticked, and its id is taken (feature 449 T142)
+    // a task archived in tasks-done.md is ticked, and its id is taken
     put(
         &root,
         "specs/405-claims/tasks-done.md",
@@ -199,8 +199,7 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
 
 #[test]
 fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
-    // a Rust module in the merge base's first commit; a `.py` file is no engine code since 477 T697 (the Python engine deleted by
-    // feature 444 T39)
+    // a Rust module in the merge base's first commit; a `.py` file is no engine code
     let root = crate::claims::tests::fixture_with("claims-carry-module", &|r| {
         put(r, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
     });
@@ -215,7 +214,7 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     put(&root, "l7r/diagram/added.py", "x = 1\n");
     assert!(!touches_engine(&root));
     std::fs::remove_file(root.join("l7r/diagram/added.py")).unwrap();
-    // a comment alone is engine code since feature 449 T247: the docstring-blind id left with `codeid.py`
+    // a comment alone is engine code: the delta is judged by its paths, not by what changed in them
     put(
         &root,
         "rust/phases/src/m.rs",
@@ -233,10 +232,9 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
         .contains("(none: `make task-start F=<n> T=<Txx>` first), not 405"));
 }
 
-// THE PUSH'S TEST IN PARTS (feature 449 T167): one test read the push through every step, gate after gate on one tree, near four tenths
-// of a second against FR-008's one; each part below builds the tree its steps read - the claims recorded on `origin/main` and `reach`
-// renamed for its task, the two findings recorded, the switch thrown, the GM's queue and box written - and asks its own steps of it.
-// The tree has no Python module: its Python half answered nothing, and its start cost 16 ms a part.
+// The push's test stands in parts, since every step on one tree took several times the tenth of a second a test may take: each
+// part below builds the tree its steps read - the claims recorded on `origin/main` and `reach` renamed for its task, the two
+// findings recorded, the switch thrown, the GM's queue and box written - and asks its own steps of it.
 
 const REACH: &str = "rust/phases/src/lib.rs::reach#reach";
 const GAP: &str = "rust/phases/src/lib.rs::GAP#gap";
@@ -249,8 +247,8 @@ const KNOWN_TASKS: &str = "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] 
 fn pushed(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::claims::tests::fixture(tag);
     feature(&root);
-    // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`: a bundle and a
-    // record through the Python half, half of each carry test's time against FR-008's tenth of a second (feature 449 T167)
+    // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`: a real
+    // bundle and record would take half of each test's time
     crate::claims::tests::write_recorded(&root, "{}", "{}");
     commit_as_origin(&root, "recorded");
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
@@ -341,8 +339,7 @@ fn at_clean_a_known_drift_unrecorded_is_refused() {
 #[test]
 fn at_clean_the_known_drift_is_recorded_for_the_gm() {
     let root = at_clean("claims-carry-gate-known");
-    // the GM-review queue's one writer, in process (feature 449 T91): the row and the GM's box, the bytes HEAD's `gm_review.add_row`
-    // wrote for this row and these tasks (the differential's `scratchpad/t91/diff2.py`, its `utc` aside)
+    // the row and the GM's box as the GM-review queue's one writer writes them
     let tasks =
         "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n\n";
     put(&root, "specs/405-claims/tasks.md", tasks);
@@ -367,8 +364,8 @@ fn at_clean_the_known_drift_is_recorded_for_the_gm() {
 #[test]
 fn an_unwritable_queue_fails_the_known() {
     let root = known_recorded("claims-carry-gate-queue");
-    // the queue unwritable (a link to a directory that is not there, which the reading of the recorded drifts passes over): the command
-    // fails, as the Python's raise through the runner did
+    // the queue unwritable (a link to a directory that is not there, which the reading of the recorded drifts passes over): the
+    // command fails
     let q = root.join("specs/405-claims/gm-review.jsonl");
     std::fs::remove_file(&q).unwrap();
     std::os::unix::fs::symlink(root.join("no-such-dir/gm-review.jsonl"), &q).unwrap();
@@ -445,8 +442,8 @@ fn a_carried_finding_is_named_with_its_task_and_stays_open() {
     );
 }
 
-// A ruling's carry, and the recorded drifts read as the Python read them: the engine change in the working tree, nothing recorded -
-// the carry files the keys it is given (feature 449 T167: the push's last part, on a tree of its own).
+// A ruling's carry files the keys it is given. The recorded drifts pass over a line that is no JSON, and fail on one that is JSON
+// but no object.
 #[test]
 fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_them() {
     let root = filing_clean("claims-carry-ruling");
@@ -501,8 +498,8 @@ fn every_unit_the_base_held_is_gone() {
     assert!(gone);
 }
 
-// A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows - RED FIRST (486 T25, plan D7):
-// the gate read its own tree's alone, so a landing that files them onto `staging` re-met its own `carry:` and `known:` refusals.
+// A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows. Read from its own tree
+// alone, the gate would give the landing that filed them its own `carry:` and `known:` refusals again.
 #[test]
 fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     let root = filing("claims-carry-staged");
@@ -534,8 +531,7 @@ fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     assert_eq!(open("own").as_deref(), Some("T01"));
 }
 
-// The landing's replay of a carry (486 T25, `land`'s `carry_filed.rs`) through `claims::carry_keys`: a new box where no task is
-// named, its row in the carry record.
+// The landing's replay of a carry through `claims::carry_keys`: a new box where no task is named, its row in the carry record.
 #[test]
 fn carry_keys_files_a_new_box_and_its_row() {
     let root = filing("claims-carry-keys");
@@ -551,7 +547,7 @@ fn carry_keys_files_a_new_box_and_its_row() {
     );
 }
 
-// 489 T27 (plan D10 (b)): a carry naming a task the map moved, by its old feature and id, is filed under the task it moved to.
+// A carry naming a task the map of moved tasks holds, by its old feature and id, is filed under the task it moved to.
 #[test]
 fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
     let root = filing_clean("claims-carry-moved");
@@ -565,7 +561,7 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
         .contains("1 finding(s) filed into 405-claims T03"));
 }
 
-// A feature and its known drifts are found in the new layout as in today's (498 T04).
+// A feature under `specs/closed/features/` and its known drifts are found as one directly under `specs/` is.
 #[test]
 fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
     let root = fixture("carry-new-layout");

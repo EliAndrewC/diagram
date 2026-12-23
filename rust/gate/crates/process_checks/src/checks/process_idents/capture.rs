@@ -1,16 +1,13 @@
-// The capture rules' mechanical parts (feature 483 T29; spec US8 scenario 5, FR-032; plan D16), beside the four judged rules of
-// `docs/process/process-format.md`: `history_on_change`'s task-line check and `reasons_sourced`'s bundle section.
+// The mechanical parts of two of the capture rules of `docs/process/process-format.md`: `history_on_change`'s task-line check and
+// `reasons_sourced`'s bundle section. Without them a decision's behavior can change with no entry weighing the change, and a reason
+// can be restated from memory: the bundle carries each entry's named source, so the `process-format` agent judges a reason against
+// the text it came from.
 //
-// The check: a ticked line of a `specs/*/tasks.md`, `tasks-done.md` or a part of it under `archive/tasks-done/` that declares a
-// change to a new-layout ident's rule - the marker `changes <IDENT>.<rule>`, the plan's - is refused unless that ident's
-// history.md names its `<feature> T<n>`. An open line has made no change yet; a line naming a rule without the marker owes no
-// entry (history.md records decisions weighed, never what was done); an old-layout ident is not read until the roll-out
-// rewrites it. The marker is new with this check, so every marked line is one ticked after it landed (none stood, observed
-// 2026-12-12). The archive's parts are read because a landing moves its ticked lines there.
-//
-// WHY: the pilot's quiz found decisions whose behavior changed with no entry weighing the change, and its Q9 a reason restated
-// from memory (483 spec US8 scenario 5); the bundle carries each entry's named source so the `process-format` agent judges a
-// reason against the text it came from.
+// The check: a ticked line of a `specs/*/tasks.md`, of a part of it under `tasks/`, of `tasks-done.md` or of a part of that under
+// `archive/tasks-done/`, that declares a change to a new-layout ident's rule by the marker `changes <IDENT>.<rule>`, is refused
+// unless that ident's history.md names its `<feature> T<n>`. An open line has made no change yet; a line naming a rule without the
+// marker owes no entry (history.md records decisions weighed, never what was done); an old-layout ident is not read, having no such
+// rules. The archive's parts are read because a landing moves its ticked lines there.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -27,13 +24,13 @@ static IDS: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
-// (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`; 485 T152), a closing hyphen the prose's.
+// (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`), a closing hyphen the prose's.
 static RULING: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// The change marker of a task line (plan D16).
+// The change marker of a task line.
 static MARKER: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -76,7 +73,7 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
     Some((n.parse().ok()?, ticked, format!("T{n}")))
 }
 
-// Every feature directory, in either layout (498 T04), sorted, with its feature number: its path from `root`.
+// Every feature directory, in either layout of `specs/`, sorted, with its feature number: its path from `root`.
 pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     let mut dirs: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
         .iter()
@@ -97,8 +94,8 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     dirs
 }
 
-// A feature directory's task files, as paths from `root`: `tasks.md`, `tasks-done.md`, the open tasks' parts under `tasks/` (a
-// split feature's open boxes stand there, 477 T330; read since 490 T41), then the archive's parts in order.
+// A feature directory's task files, as paths from `root`: `tasks.md`, `tasks-done.md`, the open tasks' parts under `tasks/` (where
+// a split feature's open boxes stand), then the archive's parts in order.
 fn task_files(root: &Path, dir: &str) -> Vec<String> {
     let mut out: Vec<String> = ["tasks.md", "tasks-done.md"]
         .iter()
@@ -166,9 +163,8 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
     }
 }
 
-// The task line of `feature`'s task `n`, with its file, from the first task file holding its box: the box's line and the
-// indented lines that wrap it, whole (490 T41: 239 T17's four-line box reached the bundle as its first line alone, its reason
-// cut off).
+// The task line of `feature`'s task `n`, with its file, from the first task file holding its box: the box's line and the indented
+// lines that wrap it, whole, since a reason may stand in any of them.
 pub(super) fn task_line(
     root: &Path,
     dirs: &[(String, String)],
@@ -195,8 +191,8 @@ pub(super) fn task_line(
     None
 }
 
-// A feature's plan decisions named after its number, `243 D1, D2`, `243 D3 to D5`, `485 plan D2/D5`, `461 T136, D21`: the
-// feature and the list as written (490 T41).
+// A feature's plan decisions named after its number, `243 D1, D2`, `243 D3 to D5`, `485 plan D2/D5`, `461 T136, D21`: the feature
+// and the list as written.
 static DECISIONS: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(
         r"\b(\d{3}) (?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
@@ -236,7 +232,7 @@ pub(super) fn decision_ids(text: &str) -> Vec<(String, String)> {
 }
 
 // Decision `id`'s block in `feature`'s plan, as `make plan-section T=<id>` prints it, else in its spec (spec.md, then its parts
-// under spec/, in order; `243 D1` to `D5` are 243 spec.md's), with its file.
+// under spec/, in order), since some features keep their decisions there; with its file.
 fn decision(
     root: &Path,
     dirs: &[(String, String)],
@@ -281,8 +277,8 @@ fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(Stri
     None
 }
 
-// `reasons_sourced`'s bundle section: under each history.md entry's heading, the task line of each id it names, the block of
-// each plan decision (490 T41) and the ruling of each trigger, or that none was found.
+// `reasons_sourced`'s bundle section: under each history.md entry's heading, the task line of each id it names, the block of each
+// plan decision and the ruling of each trigger, or that none was found.
 pub(super) fn sources(root: &Path, history: &str) -> String {
     let dirs = features(root);
     let mut entries: Vec<(&str, String)> = Vec::new();

@@ -101,6 +101,14 @@ money-candidates` reads every part.
 - 0501-how-long-did-lamp-oil-burn.notes | * | feature 515: every amount is a source's own figure quoted in translation, or this project's arithmetic beside it; the page marks the prices
 - 0506-how-did-lamp-oils-compare-in-price | * | feature 515: sums restated from a marked figure or from another question, the far end of a range whose near end is marked, rates between coins and wages reckoned with, and this project's arithmetic
 - 0506-how-did-lamp-oils-compare-in-price.notes | * | feature 515: every amount is a source's own figure quoted in translation, or this project's arithmetic beside it; the page marks the prices
+- 0470-what-did-bricks-and-roof-tiles-cost | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0470-what-did-bricks-and-roof-tiles-cost.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0471-what-did-lime-plaster-and-wall-clay-cost | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0471-what-did-lime-plaster-and-wall-clay-cost.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0472-what-did-building-timber-cost-and-what-did-floating-it-add | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0484-what-did-building-timber-cost-in-china | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0484-what-did-building-timber-cost-in-china.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money | * | feature 513: the Bank of Japan's own worked example in yen of 1965 and 2025, postwar money of no era the tooltip converts
 - 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money.notes | * | feature 513: the same example quoted in translation
 - 0467-how-far-were-fresh-fish-and-other-goods-that-spoil-carried | 125 mon | an exchange rate, mon to the monme, not a price

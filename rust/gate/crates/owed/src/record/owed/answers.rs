@@ -681,7 +681,11 @@ fn quotation_keys_in(
     rev: Option<&str>,
     slugs: &[String],
 ) -> Result<std::collections::HashMap<String, String>, Fail> {
-    let record = super::read_at_in(delta, rev, Some(&HashSet::new()))?;
+    let asked: HashSet<String> = slugs
+        .iter()
+        .filter_map(|s| Some(question(s.split_once(':')?.1)))
+        .collect();
+    let record = super::read_at_in(delta, rev, Some(&HashSet::new()), Some(&asked))?;
     Ok(slugs
         .iter()
         .filter(|s| s.starts_with("quote-check:") && !s.ends_with("#unfootnoted"))
