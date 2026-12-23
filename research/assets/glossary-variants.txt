@@ -200,6 +200,7 @@ baku-nose	baku
 bakufu	bakufu
 bakuhan	bakuhan
 bakumatsu	bakumatsu
+bakurocho	Bakurocho
 bakushu	bakushu
 bald hill	bald hill
 bald hills	bald hill
@@ -2026,7 +2027,9 @@ high loom	high loom
 high looms	high loom
 high-loom	high loom
 high-volatile	volatiles
+higo no kami	no-kami
 higo rice	Higo rice
+higo-no-kami	no-kami
 hikae-no-ma	hikae-no-ma
 hikan	hikan
 hikawa	Hikawa
@@ -3081,6 +3084,8 @@ lion-dogs	lion-dog
 liquea	Liquea
 litchi	litchi
 litchis	litchi
+litigation master	litigation master
+litigation masters	litigation master
 litter	litter
 litters	litter
 little new year	Little New Year
@@ -5925,11 +5930,13 @@ year of the boar	year of the hare
 year of the cock	year of the hare
 year of the dragon	year of the dragon
 year of the hare	year of the hare
+year of the metal sheep	year of the wood hare
 year of the monkey	year of the hare
 year of the rat	year of the hare
 year of the sheep	year of the hare
 year of the snake	year of the hare
 year of the tiger	year of the hare
+year of the wood hare	year of the wood hare
 year-hand	year-hand
 year-hands	year-hand
 years of the dragon	year of the dragon

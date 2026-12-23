@@ -14750,7 +14750,9 @@
    "Iyo-no-kami",
    "Kawachi-no-kami",
    "Izumi-no-kami",
-   "Iki-no-kami"
+   "Iki-no-kami",
+   "Higo-no-kami",
+   "Higo no Kami"
   ]
  },
  "diluvial upland": {
@@ -22090,6 +22092,26 @@
   "def": "A charge (段銭, tansen) that medieval Japanese governments laid on farmland by its area, for a particular expense.",
   "variants": [
    "field money"
+  ]
+ },
+ "Bakurocho": {
+  "def": "A quarter of Edo where suit inns stood, the lodgings for country folk who had come to the capital over a lawsuit.",
+  "variants": [
+   "Bakurocho"
+  ]
+ },
+ "litigation master": {
+  "def": "In imperial China, a person who took payment from those going to law for helping them with their case.",
+  "variants": [
+   "litigation master",
+   "litigation masters"
+  ]
+ },
+ "year of the wood hare": {
+  "def": "One year in the repeating cycle of sixty by which East Asian calendars counted, named for one of five elements, such as wood or metal, and one of twelve animals. The same name comes round only every sixtieth year.",
+  "variants": [
+   "year of the wood hare",
+   "year of the metal sheep"
   ]
  }
 }
