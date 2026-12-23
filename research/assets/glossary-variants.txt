@@ -353,6 +353,7 @@ block village	kaison
 block villages	kaison
 bloomeries	bloomery
 bloomery	bloomery
+bluish-white stone	bluish-white stone
 blyxa	Blyxa
 bo	bo
 board feet	board foot
@@ -1308,6 +1309,8 @@ ezo	Ezo
 fabric	building fabric
 fabric is later	building fabric
 face-opening	face-opening
+facing stone	facing stone
+facing stones	facing stone
 fair market rent	fair market rent
 fairway	fairway
 fall line	fall line
@@ -2374,6 +2377,8 @@ irimoya-roofed	irimoya
 iroha	iroha companies
 iroha companies	iroha companies
 iroha-gumi	iroha-gumi
+iron cramp	iron cramp
+iron cramps	iron cramp
 iron office	Iron Office
 iron offices	Iron Office
 irori	irori
@@ -3916,6 +3921,8 @@ picket lines	picket line
 picul	picul
 piculs	picul
 piece goods	piece goods
+pier's nose	pier's nose
+piers' noses	pier's nose
 pig iron	pig iron
 pigsty privy	pigsty-privy
 pigsty-privies	pigsty-privy
@@ -4206,6 +4213,7 @@ review hall	review hall
 review halls	review hall
 rhizome	rhizome
 rhizomes	rhizome
+rhyolitic tuff	tuff
 ri	ri
 ribbon valley	ribbon-valley
 ribbon-valley	ribbon-valley
@@ -4866,10 +4874,13 @@ spur	spur
 spurs	spur
 square keep	shell keep
 square keeps	shell keep
+squared zhang	squared zhang
 srtm	SRTM
 stacked pond	stacked pond
 stacked ponds	stacked pond
 staggered shelves	staggered shelves
+stair string	stair string
+stair strings	stair string
 staking frame	staking frame
 staking frames	staking frame
 stand age	forest stand
@@ -5479,6 +5490,8 @@ tsushima's	Tsushima
 tsutaju	Tsutaju
 tudi miao	tudi miao
 tudigong	tudi miao
+tuff	tuff
+tuffs	tuff
 tulou	tulou
 tulous	tulou
 tumu crisis	Tumu crisis
@@ -5824,6 +5837,7 @@ wudu	wudu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
+xian	xian
 xianfeng	Xianfeng
 xiang	xiang
 xiang river	Xiang River
