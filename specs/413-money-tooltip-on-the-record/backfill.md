@@ -61,3 +61,7 @@ money-candidates` reads every part.
 - 0531-what-did-a-commoner-pilgrim-spend-in-a-day-on-the-road.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-paid-for | * | feature 518: totals of 1419 and 1563-64, outside every era; wages restated from 0250 and 0275; a rate a historian reckons by; the parts of totals that are marked, and gold with an unexplained purpose; a cost this project worked out
 - 0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-paid-for.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0539-what-did-a-pilgrim-in-china-spend-in-a-day-on-the-road | * | feature 518: a wage restated from 0288; the parts and the total of a tax a writer reckons; cash of 1866, outside every era
+- 0539-what-did-a-pilgrim-in-china-spend-in-a-day-on-the-road.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0540-how-did-a-pilgrim-pay-for-a-long-journey | * | feature 518: a sum this project worked out from a gift list; what each giver gave
+- 0540-how-did-a-pilgrim-pay-for-a-long-journey.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
