@@ -7,6 +7,8 @@
 6-mat	tatami
 8 mats	tatami
 8-mat	tatami
+80-mon coin	80-mon silver
+80-mon silver	80-mon silver
 abatis	abatis
 ablution well	ablution well
 ablution wells	ablution well
@@ -149,6 +151,9 @@ autumn assize	assize
 auxiliary post duty	sukego
 awa	Awa
 awa province	Awa
+awazu	Awazu
+awazu's	Awazu
+ayu	sweetfish
 aze	bund
 aze-mame	azemame
 aze-zukuri	azezukuri
@@ -186,6 +191,8 @@ backwaters	backwater
 baekje	Baekje
 baekje's	Baekje
 baekje-period	Baekje
+bag net	bag net
+bag nets	bag net
 baidie	bodie
 baidu baike	Baidu Baike
 bailey	bailey
@@ -269,6 +276,8 @@ baulk	baulk
 baulks	baulk
 bay	bay
 bays	bay
+beach seine	seine
+beach seines	seine
 beam end	beam-end nose
 beam ends	beam-end nose
 beam span	ridge span
@@ -675,6 +684,8 @@ chuma	chuma
 chumon-zukuri	chumon-zukuri
 chunyou	Chunyou
 chunyou era	Chunyou
+church terrier	church terrier
+church terriers	church terrier
 churo	churo
 chō	cho
 chōgin	chogin
@@ -1414,6 +1425,8 @@ fish fry	fish fry
 fish landing	fry landing
 fish landings	fry landing
 fish mouth	fish mouth
+fish weir	fish weir
+fish weirs	fish weir
 fish-scale polder	yulin wei
 fish-scale polders	yulin wei
 fish-scale register	fish-scale register
@@ -2015,6 +2028,7 @@ hinoe-inu	sexagenary year
 hinoe-saru	hinoe-saru
 hinoki	hinoki
 hinomi-yagura	hinomi-yagura
+hinoto-i	hinoto-i
 hip roof	hip roof
 hip-and-gable	irimoya
 hip-and-gable roof	hip-and-gable roof
@@ -2048,6 +2062,7 @@ hitoyado	hitoyado
 hitsu	hitsu
 hitto	hitto
 hiyokechi	hiyokechi
+hiyoshi	Hiyoshi
 hiyoza	hiyoza
 hizen	Hizen
 hizen province	Hizen
@@ -3384,6 +3399,7 @@ moto-kiba	Eitaijima
 motojime	motojime
 mou	mu
 mount koya	Kōyasan
+mouth silver	mouth silver
 mow	mu
 mozi	Mozi
 mu	mu
@@ -4096,6 +4112,7 @@ refectory	refectory
 refining forge	refining forge
 refining forges	refining forge
 reform and opening-up	reform and opening-up
+regent's house	regent's house
 regime equation	regime equation
 regime power laws	regime equation
 regime theory	regime equation
@@ -4291,6 +4308,8 @@ salt censor	salt censor
 salt censors	salt censor
 salt convoys	official convoy
 salt road	Salt Road
+salt yard	salt yard
+salt yards	salt yard
 salt-advance rice	salt-advance rice
 salvage excavation	salvage excavation
 sampan	sampan
@@ -4383,6 +4402,7 @@ scuttles	scuttle
 se	se
 se-machi	se-machi
 sea ban	sea ban
+sea koku	sea koku
 seal fee	seal fee
 seal fees	seal fee
 seam	seam
@@ -4418,6 +4438,8 @@ segaki	segaki
 segi-ita	segi-ita
 seigaiha	seigaiha
 seijoue	seijoue
+seine	seine
+seines	seine
 seiryoki	Seiryoki
 seiryoki's	Seiryoki
 seisatsu	kosatsuba
@@ -4856,9 +4878,13 @@ stippled	stipple
 stippling	stipple
 stoke mouth	stoke mouth
 stoke mouths	stoke mouth
+stone fish weir	fish weir
+stone fish weirs	fish weir
 stone lantern	stone lantern
 stone lanterns	stone lantern
 stone pitching	stone pitching
+stone weir	fish weir
+stone weirs	fish weir
 stoplog	stoplog gate
 stoplog gate	stoplog gate
 stoplog gates	stoplog gate
@@ -4879,9 +4905,11 @@ street-village	gaison
 strength stone	chikaraishi
 strength stones	chikaraishi
 string of cash	string of cash
+string of paper money	string of paper money
 stringer	stringer
 stringers	stringer
 strings of cash	string of cash
+strings of paper money	string of paper money
 strip footing	strip footing
 strip footings	strip footing
 stroke	stroke
@@ -4896,6 +4924,8 @@ sub-commentaries	sub-commentary
 sub-commentary	sub-commentary
 sub-prefect	sub-prefect
 sub-prefects	sub-prefect
+sub-prefecture	sub-prefecture
+sub-prefectures	sub-prefecture
 sub-temple	sub-temple
 sub-temple's	sub-temple
 sub-temples	sub-temple
@@ -4979,6 +5009,7 @@ suzhou basket	bare-bones basket
 sward	sward
 sweep well	well-sweep
 sweep-type well	well-sweep
+sweetfish	sweetfish
 swept collar	swept collar
 swept ground	swept collar
 swi	SWI
@@ -5011,6 +5042,7 @@ taiko survey	Taiko survey
 taimenjo	taimenjo
 taiping	Taiping
 taiping heavenly kingdom	Taiping
+taiping prefecture	Taiping prefecture
 taiping rebellion	Taiping
 taiping vat	taiping-gang
 taiping vats	taiping-gang
@@ -5550,6 +5582,9 @@ vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
 vestimentary	vestimentary
 vff	VFF
+vicar	vicar
+vicar's	vicar
+vicars	vicar
 vicinage	vicinage
 village district	village district
 village districts	village district
