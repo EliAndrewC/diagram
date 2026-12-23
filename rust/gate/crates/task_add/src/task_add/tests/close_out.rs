@@ -1,5 +1,5 @@
-// 490 T62: a close-out's fix round filed with `CLOSE_OUT=T<n>` is held from the run list, never joined to it, and the close-out's
-// own brief of it lifts the hold - so the lane's runner never briefs it first.
+// A close-out's fix round filed with `CLOSE_OUT=T<n>` is held from the run list, never joined to it, and the close-out's own brief
+// of it lifts the hold, so that the lane's runner never briefs it first.
 
 use super::*;
 

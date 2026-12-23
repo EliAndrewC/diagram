@@ -1,5 +1,5 @@
-// 498 T06: `make task-add FORM=file` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else
-// tracked changes, ids no two filings share, and each way it is refused with nothing left behind.
+// `make task-add FORM=file` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else tracked
+// changes, ids no two filings share, and each way it is refused with nothing left behind.
 
 use std::path::{Path, PathBuf};
 
@@ -91,7 +91,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     assert_eq!(wrote.moved.len(), 1);
     assert_eq!(wrote.moved[0].path, root.join(&rel));
     assert_eq!(changed(&root), format!("?? {rel}\n"));
-    // the next is past it, as is one in the closed folder
+    // the next id is past it, and past one in the closed folder
     put(&root, "specs/closed/standalone-tasks/S6.md", "x");
     let (next, _) = file(&root, &[], "[odd] another", &[kind]);
     assert!(next.stdout.contains("S7 filed in"), "{}", next.stderr);
@@ -101,7 +101,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "[odd] another"
     );
 
-    // a feature's (its list on `main` holds T09), its physical research boxes and its performance questions under the header
+    // a feature's (its plan.md holds T09), its physical research boxes and its performance questions under the header
     let env = [kind, ("TASK_BENEFIT", "3 min/day, GUESS")];
     let words = ["9001", "--physical", "--performance"];
     let (said, _) = file(&root, &words, "[perf] the feature's own", &env);
@@ -136,7 +136,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     assert!(said.stdout.contains("F9001.T12 filed"), "{}", said.stderr);
 }
 
-// SC-002, SC-003 of the spec: a draft's own header is taken, a field like a known one warned of, an unknown one filed without a word.
+// A draft's own header is taken, a field like a known one is warned of, and an unknown one is filed without a word.
 #[test]
 fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
     let (_dir, root) = world("own-file-draft");
@@ -272,7 +272,7 @@ fn a_file_another_writer_edited_while_quick_ran_is_left() {
     }
 }
 
-// SC-001, plan D2: two trees filing at once, of each kind, and an id that stands only on `develop` or `staging`.
+// Two trees filing at once, tasks of each kind, and an id that stands only on `staging`.
 #[test]
 fn two_trees_filing_at_once_never_get_one_id() {
     let (_dir, root) = world("own-file-two");
