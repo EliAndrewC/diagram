@@ -2,3 +2,6 @@
 
 - [x] T07 [detection] [kind: local/tooling] CHECK_PASS_OWES_LEDGER_ROW: the code disagrees with the decision's text, which stands (process-drift in 502 T70's close-out): rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs::still_owed#CHECK_PASS_OWES_LEDGER_ROW - settle::unanswered(&owed, &text) counts all of staging's rows afresh against only the passes left owed, so a row that already answered one pass in the tree's ledger answers a second of the same check and cost cells; decided: each owes a measured row in the review ledger; fix: code; effect: a wrong write passes: of two short passes with equal cells and one row, a landing or lane batch is let through with the second unrowed Withdrawn 2026-12-23: not worth doing by the audit of 2026-12-22's filings, withdrawn on the GM's word (2026-12-23): it needs two passes of identical cost and loses one ledger row
       research: rendering
+- [x] T16 [kind: docs/tooling] BUILDER_STOPS_READY_TO_LAND process-format fix round 1 of 502 T66: /diagram/.git/l7r-close-out/502-T66-format1.md, the findings verdict-apply set aside: old_rules_kept at docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
