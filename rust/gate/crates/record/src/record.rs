@@ -393,12 +393,7 @@ fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     // before anything is read or locked, and let go as the verb ends (511 T04)
-    let _place = places::held(
-        args,
-        &|k| std::env::var(k).unwrap_or_default(),
-        &current_dir(),
-        &|line| eprintln!("{line}"),
-    );
+    let _place = places::held_here("record", args);
     match args.first().map(String::as_str) {
         Some("canon") => canon(rest, &CANON_ROOTS.map(PathBuf::from)),
         Some("money-conversions") => money(rest, Path::new(MONEY_SOURCE), Path::new(".")),

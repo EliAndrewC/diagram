@@ -354,7 +354,7 @@ pub const KNOBS: [Knob; 30] = [
         name: RECORD_PLACES,
         takes: Takes::Count,
         default: "3",
-        sets: "the record's heavy commands (make check-bundle, record-owed, apply-edits, modal-bundle) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing's record gate 15 minutes at most)",
+        sets: "the record's heavy commands (make record, check-bundle, record-owed, apply-edits, modal-bundle, arbiter-bundle and the others measured past about 150 MB) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing 15 minutes at most)",
     },
     Knob {
         name: RESEARCH_TREES,

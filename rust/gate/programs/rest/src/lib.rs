@@ -137,7 +137,11 @@ fn arm_records(verb: &str) -> Option<Arm> {
         "rust" => |a| rustc::cli(a),
         "record" => |a| record::cli(a),
         "registry" => |a| registry::cli::cli(a),
-        "arbiter" => |a| arbiter::cli(a),
+        "arbiter" => |a| {
+            // its bundle is one of the record's heavy commands (511 T93)
+            let _place = record::places::held_here("arbiter", a);
+            arbiter::cli(a)
+        },
         "checks-close" => |a| checks_door::close_cli(a),
         "gm-review" => |a| reviews::gm_review::cli(a, claims::impl_check::missing_each),
         "open-features" => |a| open_features::cli(a, Path::new(".")),

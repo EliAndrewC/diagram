@@ -186,6 +186,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "e2d0b8a5af77e46825fc2c376db5922ebda354454ff92c8551a08411b08f2e74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1706,6 +1712,170 @@
      "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T93 (runs of record site stood outside the places, and memguard killed a builder's test run)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every record command measured past 150 MB is named in HEAVY: site-stale, check record, agent-census, beside those already on develop",
+     "class": "within",
+     "why": "The task line's first branch: measure each subcommand's peak and name the ones past about 150 MB."
+    },
+    {
+     "id": "D2",
+     "summary": "arbiter bundle (397 MB) takes a place too, though it is no record subcommand",
+     "class": "within",
+     "why": "It narrows nothing: a heavy command the session's wrapper bounded, which this task replaces, stays bounded."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The wrapper only runs another command; were it to hold a place, a heavy command inside would wait on its own caller's place. The literal rule would hang the work it is meant to protect, and the heavy command inside still takes its own place."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the landing lane held, so a wait without end would stop every landing, against the GM's words of 2026-12-23 that throughput is the goal. It takes a place in the ordinary case, and the way out is bounded and said aloud. site-stale, run with no lane held, gets no such way out."
+    },
+    {
+     "id": "D5",
+     "summary": "Every verb stands in HEAVY or the tests' LIGHT; one in neither fails the suite",
+     "class": "within",
+     "why": "It enforces the task's 'every heavy record subcommand' for verbs added later."
+    },
+    {
+     "id": "D6",
+     "summary": "Commands measured under the bar hold no place, archive find (149 and 133 MB) included",
+     "class": "within",
+     "why": "The task's bar is 'past about 150 MB'; each was measured and none is past it."
+    },
+    {
+     "id": "D7",
+     "summary": "source-pages and an archive fetch are left unmeasured and hold no place, because each writes to the shared archive",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task gives two ways: measure each and name the heavy ones, or hold a place for all but the ones shown small. These two are neither measured nor shown small, and the plan does not claim they are small. Writing to the shared archive makes a measurement awkward, not impossible, and is no obstacle to holding a place. Once the session's wrapper goes, nothing the plan names bounds them. Either measure them (for example against a scratch archive) and list by the result, or put them in HEAVY."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its heavy part already waits on a place, so the purpose, bounding how many heavy runs stand at once, is met; a second place would add nothing the task asks for."
+    },
+    {
+     "id": "D9",
+     "summary": "Verbs that read one edit or one small file are left unmeasured and hold no place; LIGHT says what each reads",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's second branch exempts 'the ones shown small' and does not say how they are shown; a verb whose whole input is one small file is shown small by that input. This covers only verbs that load nothing more of the record; one that does is owed a measurement."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build holds no place here; filed as 519 T07, to land before 511 T81",
+     "class": "within",
+     "why": "The task is about record subcommands and this is not one; it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session takes its own make wrapper off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
+    }
+   ],
+   "tasks": [
+    "T93"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T93 (runs of record site stood outside the places, and memguard killed a builder's test run)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "HEAVY gains site-stale, check record, agent-census and arbiter bundle, beside the verbs landed by hand; bar 150 MB",
+     "class": "within",
+     "why": "The task line asks for each subcommand past about 150 MB to be named; arbiter bundle is an addition past the same bar, not a cut."
+    },
+    {
+     "id": "D2",
+     "summary": "511 T04's place count and waits are kept unchanged",
+     "class": "within",
+     "why": "The task line asks for more verbs to take a place, not for a different count."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wrapper holding a place while its child waits for one can wait on itself; a heavy child takes its own place, so the memory is still bounded and the purpose is met."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the lane held, where an endless wait would stop every landing; the exception is one caller, bounded and announced, and that caller still takes a place whenever one frees in time."
+    },
+    {
+     "id": "D5",
+     "summary": "Every record verb stands in HEAVY or LIGHT and a new verb in neither fails the suite",
+     "class": "within",
+     "why": "Keeps the list whole, which is what every heavy subcommand taking a place needs."
+    },
+    {
+     "id": "D6",
+     "summary": "Verbs measured under the bar hold no place, archive find at 149 MB included",
+     "class": "within",
+     "why": "The task line names the ones past about 150 MB; each of these has a measured peak not past it."
+    },
+    {
+     "id": "D7",
+     "summary": "Archiving a PDF and source-pages are now measured, against a scratch archive (91 and 43 MB), and hold no place",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: both are measured as the task line asks and shown under the bar."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already waits on a place of its own kind, so its memory is bounded; a second place would add nothing the task is for."
+    },
+    {
+     "id": "D9",
+     "summary": "americanize, edit-route, moved-only, reserve and stale-terms are left unmeasured and hold no place; LIGHT says so of each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now named one by one: each loads one edit, one key or git's answer and not the record, which is what makes a verb heavy, so none can defeat the purpose; round 1 ruled the same class so, and the list is now narrower."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build is not fixed here, filed as 519 T07 to land before 511 T81",
+     "class": "within",
+     "why": "The task line covers record subcommands; this is another caller, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session's make wrapper is taken off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2287,6 +2457,84 @@
      "summary": "Shown done by a test running both commands in a scratch repository: staging's commit told to each check, none left in the shell, empty with no staging",
      "class": "within",
      "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "e77857dc8a6fb73950091bd7145432587bc58523f860100f5f43da73e3c6f9e5",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "HEAVY gains site-stale, check record, agent-census and arbiter bundle, beside the verbs landed by hand; bar 150 MB",
+     "class": "within",
+     "why": "The task line asks for each subcommand past about 150 MB to be named; arbiter bundle is an addition past the same bar, not a cut."
+    },
+    {
+     "id": "D2",
+     "summary": "511 T04's place count and waits are kept unchanged",
+     "class": "within",
+     "why": "The task line asks for more verbs to take a place, not for a different count."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wrapper holding a place while its child waits for one can wait on itself; a heavy child takes its own place, so the memory is still bounded and the purpose is met."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the lane held, where an endless wait would stop every landing; the exception is one caller, bounded and announced, and that caller still takes a place whenever one frees in time."
+    },
+    {
+     "id": "D5",
+     "summary": "Every record verb stands in HEAVY or LIGHT and a new verb in neither fails the suite",
+     "class": "within",
+     "why": "Keeps the list whole, which is what every heavy subcommand taking a place needs."
+    },
+    {
+     "id": "D6",
+     "summary": "Verbs measured under the bar hold no place, archive find at 149 MB included",
+     "class": "within",
+     "why": "The task line names the ones past about 150 MB; each of these has a measured peak not past it."
+    },
+    {
+     "id": "D7",
+     "summary": "Archiving a PDF and source-pages are now measured, against a scratch archive (91 and 43 MB), and hold no place",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: both are measured as the task line asks and shown under the bar."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already waits on a place of its own kind, so its memory is bounded; a second place would add nothing the task is for."
+    },
+    {
+     "id": "D9",
+     "summary": "americanize, edit-route, moved-only, reserve and stale-terms are left unmeasured and hold no place; LIGHT says so of each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now named one by one: each loads one edit, one key or git's answer and not the record, which is what makes a verb heavy, so none can defeat the purpose; round 1 ruled the same class so, and the list is now narrower."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build is not fixed here, filed as 519 T07 to land before 511 T81",
+     "class": "within",
+     "why": "The task line covers record subcommands; this is another caller, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session's make wrapper is taken off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
     }
    ],
    "verdict": "CLEAR"

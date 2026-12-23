@@ -2,8 +2,51 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::Duration;
 
-use super::{held, take, Wait, DIR_VAR, MOST_VAR};
+use super::{heavy, held, take, Wait, DIR_VAR, HEAVY, MOST_VAR};
 use crate::checks::TempDir;
+
+// The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
+// what it reads where it was not run for this list.
+const LIGHT: [(&str, &str); 29] = [
+    ("access-tags", "33"),
+    ("americanize", "not measured: the text it is given"),
+    (
+        "archive",
+        "149 and 133 (find, at the bar and not past it); 91 archiving a PDF of 40 MB",
+    ),
+    ("attempts", "114"),
+    ("canon", "9"),
+    ("downloads", "11"),
+    ("edit-route", "not measured: one edit"),
+    ("entry-owed", "36"),
+    ("footnote-census", "25"),
+    ("found", "8"),
+    ("fragment-move", "20"),
+    ("glossary", "69"),
+    ("merge-answers", "8, of two trees with no answers apart"),
+    ("modal-owed", "36"),
+    ("money-candidates", "32"),
+    ("money-conversions", "8"),
+    ("moved-only", "not measured: one edit"),
+    ("quote-verbatim", "37"),
+    ("record-prepass", "54"),
+    ("reserve", "not measured: the registry's keys"),
+    (
+        "search",
+        "34 by terms; its model has the archive searches' own places",
+    ),
+    (
+        "semantic",
+        "not measured: its model has the archive searches' own places",
+    ),
+    ("source-pages", "43, given a PDF of 40 MB"),
+    ("source-tags-contract", "10"),
+    ("sources", "67"),
+    ("stale-dirs", "29"),
+    ("stale-terms", "not measured: git's own search"),
+    ("style-prepass", "under 70"),
+    ("uncited", "75"),
+];
 
 // `f` with a wait of short times (its notice and its longest, in ms; no longest, no end), and what it said.
 fn said<T>(notice: u64, most: Option<u64>, f: impl FnOnce(&Wait) -> T) -> (T, Vec<String>) {
@@ -53,7 +96,7 @@ fn a_wait_past_the_longest_and_a_directory_that_cannot_be_made_run_with_no_place
 }
 
 #[test]
-fn a_heavy_verb_alone_holds_a_place_and_only_where_the_wrapper_names_the_directory() {
+fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_directory() {
     let tmp = TempDir::new("record-places-verb");
     let dir = tmp.path().display().to_string();
     let named = |k: &str| {
@@ -63,21 +106,69 @@ fn a_heavy_verb_alone_holds_a_place_and_only_where_the_wrapper_names_the_directo
             String::new()
         }
     };
-    let asked = |verb: &str, var: &dyn Fn(&str) -> String| {
-        held(&[verb.to_owned()], var, Path::new("/no/such/tree"), &|_| {})
+    let asked = |line: &str, var: &dyn Fn(&str) -> String| {
+        let words: Vec<String> = line.split(' ').map(str::to_owned).collect();
+        held(
+            &words[0],
+            &words[1..],
+            var,
+            Path::new("/no/such/tree"),
+            &|_| {},
+        )
     };
-    for verb in super::HEAVY {
-        assert!(asked(verb, &named).is_some(), "{verb}");
+    for command in HEAVY {
+        assert!(asked(command, &named).is_some(), "{command}");
     }
     // in whichever place: a child another test starts holds a place let go until its exec
     let marks: Vec<String> = std::fs::read_dir(tmp.path())
         .unwrap()
         .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
         .collect();
-    let last = "(modal-triage in /no/such/tree)";
+    let last = "(arbiter bundle in /no/such/tree)";
     assert!(marks.iter().any(|m| m.ends_with(last)), "{marks:?}");
-    assert!(asked("search", &named).is_none());
-    assert!(asked("check-bundle", &|_| String::new()).is_none());
+    // a stamped check of another command, which may be a heavy one itself, holds none: that command takes its own
+    for command in [
+        "record search",
+        "record check glossary",
+        "record check site --inputs x -- record site",
+        "record check",
+        "record",
+        "arbiter gate-held",
+        "bundle check-bundle",
+    ] {
+        assert!(asked(command, &named).is_none(), "{command}");
+    }
+    assert!(asked("record check-bundle", &|_| String::new()).is_none());
+}
+
+// A verb added to the record's command line is measured and listed, or this fails (511 T93: four heavy ones stood outside the list).
+#[test]
+fn every_verb_of_the_record_is_listed_as_heavy_or_as_light() {
+    let source = include_str!("../../record.rs");
+    let body = source.split_once("pub fn cli(").unwrap().1;
+    let arms = body.split_once("mod tests;").unwrap().0;
+    // the quoted words of the arms, a usage line's own words left out
+    let mut verbs: Vec<&str> = arms
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .filter(|w| !w.contains(' '))
+        .collect();
+    // the area's name and the paths the arms hand on are no verbs
+    verbs.retain(|v| *v != "record" && *v != ".");
+    verbs.sort_unstable();
+    let mut listed: Vec<&str> = LIGHT.iter().map(|(verb, _)| *verb).collect();
+    listed.extend(
+        HEAVY
+            .iter()
+            .filter_map(|c| c.strip_prefix("record ")?.split(' ').next()),
+    );
+    listed.sort_unstable();
+    assert_eq!(verbs, listed);
+    let light = |verb: &str| heavy("record", &[verb.to_owned()]).is_none();
+    assert!(LIGHT
+        .iter()
+        .all(|(verb, why)| light(verb) && !why.is_empty()));
 }
 
 #[test]
@@ -95,7 +186,13 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
             MOST_VAR => most.to_owned(),
             _ => String::new(),
         };
-        held(&["record-owed".to_owned()], &var, Path::new("/no"), say)
+        held(
+            "record",
+            &["record-owed".to_owned()],
+            &var,
+            Path::new("/no"),
+            say,
+        )
     };
     let lines = RefCell::new(Vec::new());
     let ended = asked("0", &|l| lines.borrow_mut().push(l.to_owned()));
