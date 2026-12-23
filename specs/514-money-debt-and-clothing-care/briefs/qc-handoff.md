@@ -78,3 +78,38 @@ FOR A CORRECTION TASK:
 CHECKS RUN (S3): source-reader on all sixteen sources, 2026-12-23, from bundles, the scans on their images; every fault mended. RECORDED as answered, their notes unmoved since: chikkyo-yohitsu-ndl (4 notes), yoshida-shoin-zenshu-10-ndl, sakai-nesage-1842-ndl (0476), jin-ping-mei-cihua (0476), furugi-donya-kyuki-ndl, shenbao-1895-11-04, pinhua-baojian-51 (3 notes).
 CHECKS OWED (their notes moved with the mending, or were never run): source-reader once more on kibi-gunsho-2-sakushuki, waga-ie-waga-han-ndl (3 notes, frame 138 new), shoshiki-shirabe-16-ndl-2548856 (2, frame 184 new), oshioki-reiruishu-2550221, sakai-nesage-1842-ndl (0477), yoshida-shoin-zenshu-10-ndl-2, shenbao-1890-07-31, shenbao-1897-02-26, tamada-2010-textile-recycling, ishiyama-hirosaki-cotton, xingshi-yinyuan-zhuan; and quote-check, record-format, intro-check, source-applicability on the ten new entries and the changed standing ones, translation-check. `make page-check` for the terms kamishimo and katabira.
 NOT-CHECKED by `make quote-verbatim`: three passages of tamada-2010-textile-recycling (a two-column PDF broken over lines; a source-reader read all three). Every NDL passage reads NOT-ON-PAGE, since those pages are scans: they are read on the images above.
+
+## Session S3b (sewing and mending, what waited for a key), 2026-12-23
+
+- SECTION=0476/what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth (days of work; the opening; the China section moved out)
+- SECTION=0477/what-did-mending-clothes-cost-and-who-did-it (who mended: Beijing, two pictures)
+- SECTION=0483/what-did-it-cost-to-have-clothes-sewn-in-ming-and-qing-china (NEW: 0476's China section, split off at the 20,000-byte cap, with S3b's finds)
+
+VERDICTS that moved (every SILENT is PROVISIONAL still)
+- Q1 Japan, days in a garment (0476): ATTESTED ONLY FOR one praised wife, a layered set of kosode a day, in the notes of Yanagisawa Kien (1703-1758) as a school reader of 1880 quotes them. A craftsman's days: SILENT.
+- Q1 China (0483): a plain, named garment SILENT. A job in cash ATTESTED ONLY FOR two Shanghai court cases, 150 cash (1889) and 550 (1890), garment not named. Days: ATTESTED ONLY FOR a story of about 1905, at least three days a suit. Shop tailors' rise of 70 cash a workday, Shanghai 1906.
+- Q2 China (0477): the trade ATTESTED at Beijing too, in a tale of the 1700s. No new price.
+
+WHAT THE BRIEF HAD OTHERWISE
+- The two women of 1889 and 1890 are not shown to have SEWN: both went to collect the money. In 1890 the sewer is the son, and the debtor owned the debt. So women sewing for pay in China rests on 0477's mending women alone.
+- NDL 756439 is no mere tale of 1880: frame 25 names whose notes it quotes, so the pace is of the 1700s.
+- Shen bao, 9 June 1906, has the strike's settlement, so 4 June (the demand, 100 cash) is not cited.
+
+NEW KEYS (ten, the cap): shenbao-1889-03-06, shenbao-1890-03-08, wenming-xiaoshi-47, shenbao-1906-06-09, yingchuang-yicao-03, koreascience-yingchuang-yicao (dates the tales), vam-clothes-mender-1800, hku-seamstress-1870s, shushin-kunmo-1880-ndl, serai-yanagisawa-kien (dates Kien).
+
+SCANS A CHECK MUST SEE: shushin-kunmo-1880-ndl, NDL pid 756439, frame 25 (note -2, archive hash 54b0663883c7) and frame 26 (5f861a0aa947); images at the address given above.
+
+IMPLEMENTATION-CHECK LINES:
+- 0483: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tailor|seamstress|sewing' l7r pool
+
+LEADS not followed: Fengyue meng 3 (Yangzhou, 1848 by its preface 道光戊申, checked): mending women with a basket on the arm, one line of verse, no key left. FOR S4: Yingchuang yicao 3, the mending mother and daughter took in washing too (「蓋母女業亦兼此」), no price; the key stands. Which of Kien's writings the 1880 reader quotes.
+
+SEARCHES: 514c-1 and 514c-2 still OWED, on hold (`launch.md` says ON).
+
+CHECKS RUN (S3b): source-reader on all ten new sources, from bundles; every finding mended.
+CHECKS OWED: source-reader once more where its mending moved a note: shenbao-1889-03-06, shenbao-1906-06-09, yingchuang-yicao-03, shushin-kunmo-1880-ndl-2, serai-yanagisawa-kien; and on 0476, 0477 and 0483 the quote-check, record-format and intro-check, source-applicability on the ten entries, translation-check. The notes for jin-ping-mei-cihua, shenbao-1897-02-26 and shenbao-1890-07-31 moved from 0476 to 0483 unchanged: `make record-owed` says whether they are owed there.
+NOT-CHECKED by `make quote-verbatim`: on 2026-12-23 Wikisource refused it (429), so 0477 and 0483 have no verdict from it; run it again, one question at a time. The new Chinese passages and Serai's were matched by script against the pages' text (Wikisource's read through its API). shushin-kunmo is a scan.
+
+FOR THE MERGE: none beyond S3's.
+WAITS ON: as S3's.
+FOR A CORRECTION TASK: S3's line on 0275 holds, but the Shanghai tailors' day pay is now in 0483, not 0476.
