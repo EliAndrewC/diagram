@@ -182,6 +182,8 @@ fn archived(root: &Path, url: &str) -> bool {
     held("path") || held("gm_copies")
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
 // Each URL's earlier attempts, the attempts written: `l7r_records::attempts::seen` in process (feature 449 T145, where it ran `attempts.py` by
 // path, T039 decision (c)); a log it cannot read answers nothing, as the Python's failure did.
 fn earlier(
@@ -216,6 +218,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         return Vec::new();
     };
     let tool = event.tool();
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
     if let Some((url, rule)) = fetch
         .urls
         .iter()

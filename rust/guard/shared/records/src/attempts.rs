@@ -66,6 +66,7 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>, Fault> {
     consulted::read_lines(&base(root).join(rel))
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
 // `write`: append under the ledger's kind of lock, each URL checked against the blocked list (read from `record_dir`) first.
 //
 // # Errors
@@ -208,6 +209,8 @@ fn add_all(
     Ok(made)
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
 // `seen`: what the fetch guard asks, once a fetch - each URL's report when it says more than its head and the URL with every entity
 // decoded, and with `record` its attempt written (a failure to write never blocks the read). The log is read once a call and the
 // attempts written once, after every report (502 T40: a command naming ten URLs read the 11 MB log and the 1,057 uncited pages ten

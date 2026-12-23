@@ -272,6 +272,7 @@ fn one_url_archived_its_capture_committed_its_gms_copies_placed_and_its_row_writ
 }
 
 // Apart from the test above, on a world of its own: the two together would take longer than the tenth of a second a test may.
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused() {
     let world = World::new("manifest-dead");

@@ -73,6 +73,9 @@
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
+    "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
+    "docs/process/PAGE_FETCH_CHECKED_FIRST/refs.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -91,10 +94,6 @@
     "tests/hooks/test-blocked-fetch-hooks.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/CLAUDE.md",
-      "name": "502 T68"
-    },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
       "name": "docs/guidance/research/research-doctrine/part-3.md"
@@ -204,6 +203,10 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
     },
     {
       "file": "research/downloads.md",

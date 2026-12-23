@@ -522,6 +522,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T68 (502 T61 found that the blocked-site refusal and the earlier-attempts notice had no process ident)": {
+   "sha256": "c8ecebc0737b95c7a8f9c50dbd1abe1f0dd3bee08b88a74ea14aa0d3de92262d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "24a6f03367774423f42996d86a51b3f5866818634e84a546bc9e065e1a726e5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1314,6 +1326,47 @@
      "summary": "The check runner's stop on a check that writes Cargo.lock is not fixed here but filed as T65",
      "class": "within",
      "why": "Not part of the status line request, and filed with an order rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T68 (502 T61 found that the blocked-site refusal and the earlier-attempts notice had no process ident)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T68-1",
+     "summary": "One new ident, PAGE_FETCH_CHECKED_FIRST, owns both the blocked-site refusal and the earlier-attempts notice, stated as seven rules drawn from 312's request, FR-001 to FR-003, FR-017, FR-018 and its plan",
+     "class": "within",
+     "why": "The task asks for one process ident for these two behaviors, and both come from 312's request: citation rules enforced by tooling, and what a source was tried for recorded and consulted first."
+    },
+    {
+     "id": "T68-2",
+     "summary": "The guard, the list's reader, the stores and the source tools cite the rules by name, and their tests say which rule they assert",
+     "class": "within",
+     "why": "The task names the guard; citing the other sites of the same rules covers FR-002's and FR-003's own routes and stores and drops nothing."
+    },
+    {
+     "id": "T68-3",
+     "summary": "ARCHIVE_READ_BEFORE_WEB's card names the new owner in place of saying there is none",
+     "class": "within",
+     "why": "The task line names that statement as part of what is wrong."
+    },
+    {
+     "id": "T68-4",
+     "summary": "Comments and documents alone; no behavior changes",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for an ident and its citations, not a change to what the guard does."
+    },
+    {
+     "id": "T68-5",
+     "summary": "The hook letting every fetch pass, silently, when research/blocked-domains.json cannot be trusted is not fixed here; filed as 511 T30, to land before 511 T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against the GM's 'blacklisted across the board' and 'tool enforced', so leaving it is judged, not waved through. T68's ask is the ident, which is delivered whole; the fix is a code change that a tree compiling nothing cannot build or test; and the plan states the gap openly and files it with a landing order, so the GM's rule is deferred to a named task and not excepted. The ruling rests on that task and its order standing: dropping either would be a new narrowing."
     }
    ]
   }
