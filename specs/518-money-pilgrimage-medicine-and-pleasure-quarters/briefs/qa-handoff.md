@@ -74,9 +74,9 @@ Q2, `research/questions/0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-pai
 |---|---|---|
 | tanigama-2010-tabi-no-hiyo | ba1da64eba5b | 5, 6, 10, 11, 13, 16, 17 |
 | toyama-archives-2011-tabi | 4586d1004037 | 10, 11, 16 |
-| nishigai-2010-dochu-nikki | 292dd6a6830d | 2, 5-11 |
-| shinomura-2011-dochu-techo | 15f8a5d54d95 | 1, 2, 8, 9, 10 |
-| kojima-2004-tabi-to-shohi | 7564481ebd40 | 5, 6, 7 |
+| nishigai-2010-dochu-nikki | 292dd6a6830d | 2, 3, 5-11, 16 |
+| shinomura-2011-dochu-techo | 15f8a5d54d95 holds NO PDF: the site answered the archive HTTP 406, so its row is a refusal page of 558 bytes. Images: `im/shi/` in session S1's scratchpad | 1, 2, 8, 9, 10 |
+| kojima-2004-tabi-to-shohi | 7564481ebd40 | 2, 5, 6, 7, 19, 20 |
 | tanigama-2015-kyushu-ise | 0b2b18f4db2b | 13, 14, 16 |
 | tanigama-2012-hoko-kyori | f90e356d2297 | 2, 3, 4 |
 | imes-2012-sankin-kotai | its own row | 6 |
@@ -111,5 +111,11 @@ WAITS ON: feature 517's queue B (`pages6`), for its keys and its question 0523.
 
 FOR A CORRECTION TASK:
 
-- `research/questions/0403-what-did-a-travel-pass-a-barrier-or-a-bridge-cost.html`, its opening ("What little was found is small change") and its section on the barrier, where two pilgrims' 32 mon is the only fee found: Shinomura 2011 (key above, PDF pp. 8-10) goes past it. 816 mon in all at barriers for one traveler of 1850, 10 to 200 at each post of six northern domains, none at Hakone; 120 in all for a poor man in 1781, 20 of it at Arai. An addition, not a contradiction.
+- `research/questions/0403-what-did-a-travel-pass-a-barrier-or-a-bridge-cost.html`, its opening ("What little was found is small change") and its section on the barrier, where two pilgrims' 32 mon is the only fee found: Shinomura 2011 (key above, PDF pp. 8-10) goes past it. 816 mon in all at barriers for one traveler of 1850, 10 to 200 at each post of six northern domains, none at Hakone; 120 in all for a villager in 1781, 20 of it at Arai. An addition, not a contradiction.
 - For queue B (#57): Okura bought medicine at Ise in 1840 (`passes/a-road-5-searches-and-leads.md`, section 4).
+
+CHECKS RUN BY S1 (source-reader, 2026-12-23):
+
+- Ten sources read (tanigama 2010, 2012 and 2015, toyama, nishigai, shinomura, kojima, globalization-research, ebina, zhang-dai): 48 notes, every figure of money found on its page. What the readers called CONTRADICTED or unsupported was corrected in one pass, the passages behind the larger changes read again on the page images: the ranges of 1855 (days, inns, sandals, ferries), the reach of the 24 mon of 1563, the inn's gifts of 1855, "poor" said of Sen'emon, the two ryo totals of the opening, the ship left out of the Karatsu priest's road.
+- Left as they are: Zhang Dai's chapter number and the 0.12 tael of its registry entry are on no cited page (source-applicability to rule); "Komagi" in the 1855 book is probably Komagino, by the Kobotoke barrier, unproven.
+- Lead: the 1768 party's diary may give its costs, 『鶴ヶ島町史 近世資料編Ⅳ』 (1985), pp. 607-612; no public copy was looked for. It would answer the month-long journey of 0532.
