@@ -24,7 +24,7 @@ New questions 0437 (Q1), 0438 (Q2), 0439 (Q3), 0440 (Q4). Every SILENT and NOT A
 - Ports, north coast, gross: 1,684 (Kayoi) and 1,411 (Senzaki) a fishing house; farmer-fishers 294 (Ohibi) and 211 (Shirakata). True or paper silver is not stated in those volumes.
 - Eaten against sold: SILENT, both countries.
 - Shares of a catch, China: ATTESTED ONLY FOR the Swatow coast, 1883 (a plain hand 1.5, 13.3 and 20 percent; Tatapou by its cash; Namoa of the remainder after rations). Japan: held by 0425 and 0411.
-- China, a household's year: SILENT. A boat's best tide: 200-300 taels, gross, about 1597.
+- China, a household's year: SILENT. A boat's best tide: 200-300 taels, gross or net not said, about 1597.
 - Grid. Japan: Muromachi, Sengoku and the 1600s EMPTY; 1700s empty here (Awa 1726 and Izu elsewhere); 1840s found, western Japan only; other coasts empty. China: about 1597 Zhejiang and 1883 Guangdong found; Qing before 1883 and Fujian empty. Kinds: line boats, port fisheries as a whole, farmer-fishers found; whaling's and great nets' costs empty.
 ### Verdicts, Q2 (0438)
 - Seasons: ATTESTED ONLY FOR Ijika 1681, Koshika 1686, Wagu 1710, Zhejiang about 1597, Namoa 1883. Days at sea a year: SILENT, both countries.
@@ -92,6 +92,11 @@ suo-fudoki-ndl-2560847, suo-fudoki-ndl-2560844, nagato-fudoki-ndl-2577664, nagat
 
 ### FOR A CORRECTION TASK:
 - 0425, once merged: its words that no fisherman's or household's year is on record should point to 0437 for a man's and a village's year, about 1841, and its China sentence on shares to 0437's Swatow table.
+
+### Checks run by S1, and those owed
+- source-reader: RUN on all ten sources, every note, 2026-12-22, and recorded; the findings are applied. Claims it overturned: a hand's share going by the size of the boat (Haimen's kinds only); Ohibi's few fields as the cause of mixed trades (now this project's reading); Koshika's five years "at most" (at least); the divers' tea-picking as off-season work; "something lost" in 1804 (stolen money).
+- Run and clean: make record, make glossary, make question-sizes, make money-candidates CHECK=1, make quote-verbatim (the unread passages above).
+- OWED to the check session: quote-check, translation-check, record-format, intro-check where named, source-applicability on the ten write-ups. `make check-bundle` and `make record-owed` wait for one of two slots on the whole machine, up to 15 minutes each.
 
 ### Leads not followed (all to the continuation)
 - Smith 1969 and 1988 (walled), the Ningbo collection catalog (Berlin 1880), Muscolino chapters 1 and 2.
