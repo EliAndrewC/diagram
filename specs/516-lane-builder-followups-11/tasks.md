@@ -42,3 +42,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T31 [bugfix] [kind: local/tooling] holds_lines in rust/gate/crates/task_tree/src/builder_tree/settled.rs skips a removed line that itself starts with -- (its diff line starts with ---) as a diff header, so a commit that removed it reads as only adding lines and a handout may pass over a change staging lacks; and the rehold message in rehold.rs still names a memory gate no handout has
       research: rendering
+- [ ] T34 [bugfix] [kind: local/tooling] our scratch in /tmp has an end: on 2026-12-23 at 11:10 AM ET the container's /tmp held 21.8 GB on the laptop's own disk (Host's measure), /tmp/l7r-check 7.0 GB in 5,010 entries and /tmp/l7r-pass 3.9 GB, 1.1 GB written in 90 min, the disk full by evening at that rate. A stopgap moves entries untouched for 6 h to /diagram/.git/l7r-tmp-kept by hand. Have the check bundles and the search passes written on the /diagram image from the start, and an age-based sweep take those whose task has landed (say what still reads an old bundle: a verdict's hash, a resumed page session)
+      research: rendering
