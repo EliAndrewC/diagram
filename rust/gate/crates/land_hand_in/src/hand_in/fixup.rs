@@ -8,18 +8,18 @@
 //
 // 1. The entry must still be open as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, its batch `awaiting
 //    its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base; else refused, nothing done.
-// 2. The tree's own refusals are asked (`Found::unfit`), but not whether the tasks' done commits are carried: those are the batch's
+// 2. The tree's own refusals are asked (`Found::unfit`), and a green over each crate its code changes (`confirmed.rs`), but not whether the tasks' done commits are carried: those are the batch's
 //    and wait on the lane. A message that claims a task closed is refused too ([`claims`]), and so is a hand-in while the batch's
 //    gate can still show a red ([`later`]).
-// 3. An engine edit is ruled on by the first pass and never refused by its path. A coverage gap in an engine crate is closed by a
-//    test there and a lint by an edit of its code, so a fix-up refused by path could never be handed in. What such an edit owes - a
-//    claim, a declared review occasion (an `Occasion:` line in `MSG`) - is what the first pass's gates ask. A refusal there is the
-//    builder's to report verbatim, a claims round being the session's. A row that still reaches the batch's landing is read by the
-//    lane as the fix-up's own and drops it, never ejecting a change for its fault.
-// 4. The first pass is asked over the fix-up's own delta at every `hand-in-base`, `staged` too (`Land::fixup_refusals`: the gates
-//    and the push's table, no task's rows, the tasks being the batch's), and with it which rule of a process decision a changed
-//    refusal or setting changes (`process_exits.rs`). A refusal says each reason and commits nothing, the work left in the tree
-//    unstaged.
+// 3. An engine edit is never refused by its path. A coverage gap in an engine crate is closed by a test there and a lint by an edit
+//    of its code, so a fix-up refused by path could never be handed in. What such an edit owes - a claim, a declared review occasion
+//    (an `Occasion:` line in `MSG`) - is asked by the batch's landing, the promotion.
+// 4. The landing's first pass is not asked here: a hand-in tests nothing. The batch's next attempt opens with that pass, before its
+//    gate, over the batch with this commit on top: the same history, coverage-exempt, gate and push-table checks, and more. A row
+//    there that names a file of this commit is read by the lane as the fix-up's own and drops it, ejecting no change for its fault
+//    (`fixup::own`). The one thing asked is which rule of a process decision a changed refusal or setting changes
+//    (`process_exits.rs`), since the commit's message, which only this command has, may be its answer. A refusal says each reason and
+//    commits nothing, the work left in the tree unstaged.
 // 5. Everything is committed as one commit on the base, and the ref moved onto it by compare-and-swap, `git update-ref` given the
 //    new and the old value: the lane's `fixup::arrived` takes exactly that, one commit whose first parent is the base. A ref that
 //    moved meanwhile, or a commit git refuses, puts the work back uncommitted on the base.
@@ -44,7 +44,7 @@ use l7r_lane::repair_type::Repair;
 use l7r_queue::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
-use super::{io, lined, must, pass, said, stepped, Asked, FirstPass, Hand};
+use super::{confirmed, io, lined, must, pass, said, stepped, Asked, FirstPass, Hand};
 use crate::Land;
 
 mod claims;
@@ -60,9 +60,9 @@ pub(super) fn is(f: &Found) -> bool {
 }
 
 // The first pass of a commit the lane makes itself, its lint head start (`rust/gate/crates/lane_batch/src/run/fixup/head.rs`): its
-// fixes, uncommitted in `tree` over `base`, are asked what step 4 asks of a fix-up's hand-in, but for the process decisions' rules,
-// which are asked by task and it names none; `feature` is the repair's filing feature and `message` the commit's. So a head start
-// in an engine crate that the pass asks nothing of is taken whole as the fix-up, as a builder's hand-in of the same fixes would be.
+// fixes, uncommitted in `tree` over `base`, are asked the landing's first pass over their whole delta (`Land::fixup_refusals`);
+// `feature` is the repair's filing feature and `message` the commit's. So a head start in an engine crate that the pass asks
+// nothing of is taken whole as the fix-up. It is part of the promotion and no hand-in.
 // Its tools are the tree's own ([`Land::own_tools`]), as the lane's landing in that tree runs them.
 #[must_use]
 pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &str) -> Vec<String> {
@@ -82,7 +82,7 @@ pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &st
     )
 }
 
-// The work staged whole, engine code too (what it owes is the first pass's to rule, the module's doc, step 3), with its message
+// The work staged whole, engine code too (what it owes is the batch's landing's to rule, the module's doc, step 3), with its message
 // written into the tree's git directory: that message's path.
 fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
     f.sweep();
@@ -123,6 +123,10 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
         if let Some(why) = claims::refusal(&f.message(), &at.to_string(), &again) {
             return Ok(Err(said(why, 2)));
         }
+        // its crates' own tests are confirmed, never run here
+        if let Some(why) = confirmed::repair_refused(tree, None)? {
+            return Ok(Err(said(why, 2)));
+        }
         // a fix-up owed while its gate runs takes every red of that gate first
         let briefed = f.briefed();
         Ok(later::held(f.common(), &git_dir(tree)?, &r, briefed.as_deref())?.map_or(Ok(r), |why| {
@@ -157,9 +161,7 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
         must(tree, &["reset", "-q"])?;
         return Ok(said(format!("hand-in: refused by the first pass - nothing committed, {} still at the batch's base {short}, the work left in {at} uncommitted; answer each, then run it again ({again}):\n  {}\n", r.at, reasons.join("\n  ")), 2));
     }
-    // the records a clear first pass wrote into the tree go into the commit with the work
     let made = lined(f, "commit", || {
-        must(tree, &["add", "-A"])?;
         let (rc, out) = git(tree, &["commit", "-q", "-F", &message.to_string_lossy()])?;
         if rc != 0 {
             must(tree, &["reset", "-q"])?;

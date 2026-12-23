@@ -272,3 +272,5 @@
 {"target":"procedure-free","reason":"drops a close-out's hold of its pool tree (500 T06), no figure"}
 {"target":"task-files","reason":"lists the tasks that are files of their own, each with its title or what is malformed (498 T06), no figure of work"}
 {"target":"status-line","reason":"prints the status line a draft of its format would give now (502 T02), no figure of work"}
+{"target":"builder-steps","reason":"checks the list of a builder's steps at a promotion (516 T08); its figures are make builder-steps-cost's"}
+{"target":"builder-step-judged","reason":"records a reader's verdict on a builder's step (516 T08), no figure of work"}

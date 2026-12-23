@@ -39,7 +39,8 @@ WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the ol
 The block's CHECKS line names the coverage-repair exception in a fix's block alone (a repair is briefed as a fix): with the
 hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).
 A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -
-coverage is what it was sent to mend (`common.md`, TWO TIERS).
+coverage is what it was sent to mend (`common.md`, TWO TIERS). Its hand-in confirms that green of the
+crates (516 T01) and wants `make builder-checks` with no `CRATE=` once beside it.
 
 A REPAIR OF A TICKED TASK (an integrate repair whose task's section is archived; 477 T342) writes its OWN section in the open plan,
 headed `### T<n> repair r<m> (<why>)`, never an item in the archived one: `make decide` and `make plan-delta` read the open plan

@@ -31,12 +31,9 @@ pub const STRIPPED: [&str; 14] = [
     l7r_gate_rustc_base::BUILD_CRITICAL,
 ];
 
-// `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the recorded counts and the
+// `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the
 // pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
 pub fn no_builder_settings(c: &mut Command) {
-    for k in l7r_gate_rustc_base::BUILDER_COUNTS {
-        c.env_remove(k);
-    }
     c.env_remove(l7r_gate_rustc_base::BUILD_TOKENS);
 }
 

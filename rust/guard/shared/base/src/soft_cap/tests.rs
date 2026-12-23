@@ -71,13 +71,15 @@ fn a_session_s_reading_is_its_account_and_figure_until_its_week_resets() {
         account: "u1".to_owned(),
         name: "main".to_owned(),
         usage: 42.5,
+        resets: Some(20.0),
     };
     assert_eq!(reading(&d, "s/1", 10.0), Some(want));
     assert_eq!(reading(&d, "s/1", 21.0), None);
     put(json!({"seven_day": 42.5})).unwrap();
     assert_eq!(reading(&d, "s/1", 10.0), None);
     put(json!({"seven_day": 1.0, "account": {"uuid": "u2"}})).unwrap();
-    assert_eq!(reading(&d, "s/1", 10.0).unwrap().name, "");
+    let bare = reading(&d, "s/1", 10.0).unwrap();
+    assert_eq!((bare.name.as_str(), bare.resets), ("", None));
 }
 
 #[test]

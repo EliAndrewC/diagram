@@ -20,7 +20,8 @@
 #   builders, doc, fix          the builders active the count bounds; the light builders; those outside the count (499 T81: the
 #   lr, fu, cr                  sum of these three - the lane-repair, fix-up and correctness-repair builders, each still a field)
 #   max, queued                 the builders the system allows; the tasks queued for one: the run list's, or with none the ranking's ready tasks (499 T85)
-#   empty                       the held trees with no builder in them, a list, its builder stopped or gone (501 T68)
+#   handing_in, filing          the held trees with no builder in them whose hand-in or task filing still runs, a list each
+#   empty                       the held trees with neither a builder nor such a run in them, a list
 #   promoting_state             an open snapshot's state, empty with none open: the names in `promotion_words` below
 #   promoting, promoting_run    its hand-ins, 0 where it carries filings alone; its run, 1 the first
 #   promoting_since, promoting_minutes   its start as H:MM; the whole minutes since
@@ -90,7 +91,11 @@
 
 # THE LINE: the builders
 {{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if fix %} + {{ fix }}fix{% endif %} / {{ max }} builders
-{% if empty %}(empty: {{ empty | join(", ") }}){% endif %}
+{% if handing_in or filing or empty %}
+  ({% if handing_in %}handing in: {{ handing_in | join(", ") }}{% endif %}
+  {% if filing %}{% if handing_in %};{% endif %} filing: {{ filing | join(", ") }}{% endif %}
+  {% if empty %}{% if handing_in or filing %};{% endif %} empty: {{ empty | join(", ") }}{% endif %})
+{% endif %}
 {% if queued %}, {{ queued }} queued{% endif %}
 ·
 # promotion

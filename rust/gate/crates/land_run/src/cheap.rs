@@ -233,9 +233,9 @@ impl Land {
             .collect())
     }
 
-    // The first pass over a batch's fix-up, whose delta is the tree against `base`, the batch as carried. It asks only what reads
-    // the whole delta: the history, the stale coverage-exempt entry, the four gates and the push's table, each told the base as a
-    // hand-in's is.
+    // The first pass over the fix-up the lane makes itself, its lint head start, whose delta is the tree against `base`, the batch as
+    // carried. A builder's fix-up is asked none of it at its hand-in, the batch's landing asking it. It asks only what reads the whole
+    // delta: the history, the stale coverage-exempt entry, the four gates and the push's table, each told the base as a hand-in's is.
     //
     // It asks no task's rows, ledger rows or hold. A fix-up ticks nothing and writes no plan section. Its tasks are the batch's,
     // which in a batch of several features no one spec directory holds, and their rows are asked by the batch's landing. It

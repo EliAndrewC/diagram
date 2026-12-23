@@ -32,8 +32,9 @@ use super::{io, kept_times, must, outcome, placed, said, scratch_ref, FirstPass,
 
 // A lost swap of `staging` is carried onto the tip that stands and tried again at most this many times before the hand-in stops. It
 // is a guess (`docs/process/audits/hand-in-tries.md`): a swap is lost only where another writer moved `staging` since this hand-in
-// read its base, so one lost again after three carries is read as a writer in a loop, which a fourth carry would not outlast.
-pub const HAND_IN_TRIES: usize = 3;
+// read its base. No hand-in waits for another and a carry builds nothing, so one more is cheaper than a stop its builder must answer.
+// PROCESS: GUESS
+pub const HAND_IN_TRIES: usize = 10;
 
 // The kind a build half's brief names (`builder_brief.rs`).
 const BUILD_HALF: &str = "build-half";

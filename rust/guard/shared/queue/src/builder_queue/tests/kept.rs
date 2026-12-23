@@ -212,6 +212,7 @@ fn a_change_to_any_input_moves_the_print() {
         l7r_lane::lane_wake::RUNNER_LOCK,
         l7r_lane::lane_wake::CHECK_LOCK,
         "supervise-lane.lock",
+        "supervise-check.lock",
     ] {
         let held = l7r_base::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
             .unwrap()

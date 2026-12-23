@@ -52,7 +52,7 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
     }
     Asked {
         count,
-        lights: l7r_base::builder_pool::lights(),
+        lights: l7r_lane::tiers::lights(common),
         empty: empty(&held, shown, log),
         off,
         idle,

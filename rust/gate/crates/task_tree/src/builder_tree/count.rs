@@ -1,6 +1,6 @@
 // The builder count bounds the trees held: a handout that would give a tree to tasks holding none is refused while the builders' trees
-// held are at or past the count (`env.builders`: the recorded count lowered to the one the sampler stepped to, `L7R_BUILDERS` over
-// both). A repair or fix-up the lane owes ([`owed`]), or a task that builds its feature's open tooling fix, takes the next tree past it
+// held are at or past the count (`env.builders`: the recorded count lowered to the one the sampler stepped to). A repair or fix-up the
+// lane owes ([`owed`]), or a task that builds its feature's open tooling fix, takes the next tree past it
 // (`handout::passes`). A tree the tasks already hold is handed back whatever the count, so a step down is a builder fewer from the next
 // handout, never a builder stopped.
 //
@@ -47,7 +47,7 @@ pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> 
 // The repairs the lane owes a tree now. It stands in the queue crate so the pool-idle Stop reads the same list as the count.
 pub use l7r_queue::handout::owed;
 
-// The refusal of a light tree while the light trees at work in `trees` reach their own count, `L7R_BUILDERS_LIGHT`: asked of every light
+// The refusal of a light tree while the light trees at work in `trees` reach their own count, the setting `builders-light`: asked of every light
 // handout, the lane's runner's too, since nothing else bounds the set. What passes the Rust count by `handout::passes` passes this one,
 // and so does a close-out's fix round.
 pub(super) fn light_refusal(
@@ -68,7 +68,7 @@ pub(super) fn light_refusal(
     }
     let holders: Vec<String> = held.iter().map(|t| t.holder()).collect();
     Some(refused(format!(
-        "builder-tree: refused - no light tree handed out: {} light builders' trees are held ({}), at or past their count of {lights} (L7R_BUILDERS_LIGHT, 497 T07): ask again once one hands in (make builder-done frees its tree)\n",
+        "builder-tree: refused - no light tree handed out: {} light builders' trees are held ({}), at or past their count of {lights} (builders-light, make tiers): ask again once one hands in (make builder-done frees its tree)\n",
         held.len(),
         holders.join("; ")
     )))
@@ -116,6 +116,13 @@ pub fn refusal(
             t.since
         );
     }
-    why.push_str("builder-tree: ask again once a builder hands in (make builder-done frees its tree); a repair or fix-up the lane owes takes a tree past the count (470 T28) - make builder-next names it, and make sampler shows the readings that step the count back up\n");
+    why.push_str("builder-tree: ask again once a builder hands in (make builder-done frees its tree); a repair or fix-up the lane owes takes a tree past the count (470 T28) - make builder-next names it, and make sampler shows the readings that step the count back up; no variable raises the count\n");
+    if !tasks.is_empty() {
+        let _ = writeln!(
+            why,
+            "To put {holder} first of all for the next free place: make prioritize T={} F={feature}",
+            tasks.join(",")
+        );
+    }
     Some(refused(why))
 }

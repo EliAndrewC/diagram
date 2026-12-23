@@ -6,7 +6,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{common_of, env, pool_of, run, words, world};
+use super::{common_of, env, past, pool_of, run, words, world};
 use crate::builder_tree::Env;
 
 // feature 9001's procedure task T05 and its close-out's fix round T06 (the workflow's `make task-add` title), with the policy giving
@@ -40,7 +40,7 @@ fn a_close_out_s_fix_round_is_briefed_past_the_pick_and_the_count_and_holds_its_
     let mut e: Env = env(&dir);
     // the pool full: the one builder's tree held for 9001 T01 (on a ground), the count at one
     e.sched = "a test's held builder".to_owned();
-    assert_eq!(run(&ask("T01", "fix", ""), &root, &e, "").code, 0);
+    assert_eq!(past(&ask("T01", "fix", ""), &root, &e, "").code, 0);
     e.sched.clear();
     e.builders = 1;
     // with no CLOSE_OUT the round departs from the pick
@@ -211,7 +211,7 @@ fn a_close_out_s_round_starts_at_staging_s_tip_where_its_line_alone_would_start_
     assert_eq!(doors_asked(&dir), "");
     e.sched = "a test's plain brief".to_owned();
     e.cap = 2;
-    let plain = run(&ask("T01", "fix", ""), &root, &e, "");
+    let plain = past(&ask("T01", "fix", ""), &root, &e, "");
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     assert!(
         !format!("{}{}", plain.stdout, plain.stderr).contains("staging's tip"),

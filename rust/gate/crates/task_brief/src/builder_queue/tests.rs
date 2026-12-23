@@ -74,7 +74,7 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     assert_eq!(said.code, 0);
     assert_eq!(
         said.stdout,
-        "builder-next: no entry of specs/9001-x/queue.txt to hand out - every READY entry is held back by a task in flight\n  passed over: T02 (line 3) - it overlaps T01 in flight at rust/guard\n  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\nbuilder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and no open task of an open FAITHFUL feature stands outside a queue line, a held tree, a hand-in or its tick\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
+        "builder-next: no entry of specs/9001-x/queue.txt to hand out - every READY entry is held back by a task in flight\n  passed over: T02 (line 3) - it overlaps T01 in flight at rust/guard\n  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\nbuilder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and no open task of an open FAITHFUL feature stands outside a queue line, a held tree, a hand-in or its tick\nbuilder-next: 1 of 3 builders in flight, 0 pool tree(s) free\n"
     );
     // T01's tree released, a tree held for a task the queue does not list: T01 is next, the other tree named
     builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
@@ -82,12 +82,12 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     let said = ask("builder-next", &[], &root);
     assert_eq!(
         said.stdout,
-        "builder-next: 9001 T01, line 2 of specs/9001-x/queue.txt, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  not checked: 9001 T07 holds a tree and the queue lists no entry in flight for it - its files are unknown\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
+        "builder-next: 9001 T01, line 2 of specs/9001-x/queue.txt, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  not checked: 9001 T07 holds a tree and the queue lists no entry in flight for it - its files are unknown\nbuilder-next: 1 of 3 builders in flight, 0 pool tree(s) free\n"
     );
     // the count reached is said, and that the next handout to tasks holding no tree is refused at it
     let full = run("builder-next", &words(&["9001"]), &root, "", 1);
     assert!(full.stdout.ends_with(
-        "builder-next: 1 of 1 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)\n"
+        "builder-next: 1 of 1 builders in flight, 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)\n"
     ), "{}", full.stdout);
     // under the count: nothing said
     assert!(!ask("builder-next", &["9001"], &root)
@@ -109,7 +109,7 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     .unwrap();
     let held = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     assert!(held.contains("builder-next: the sampler's stepped count 1 holds the pool under the recorded 4 since 1970-01-01T00:00:01Z ("), "{held}");
-    // the count the caller was given at the recorded one (L7R_BUILDERS over both): nothing said
+    // the count the caller was given at the recorded one: nothing said
     let given = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(!given.contains("stepped count"), "{given}");
 }

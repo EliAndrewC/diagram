@@ -17,6 +17,9 @@
 // The sampler writes the shared slice's memory in use to [`USED`] the same way. It is read for the ninth compiler token alone
 // (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`), which is left untaken near the line where memguard kills ([`quick`]). With
 // no fresh figure there is no room: that token is an extra, and a sampler that stopped must not leave it open.
+//
+// The lane's runner asks this container alone for room before it starts a builder ([`start_room`]), and reads its figures itself,
+// since a sampler that stopped must not hold every start up.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -54,6 +57,15 @@ pub const USED: &str = "mem-used";
 // the 1.42 GiB that a build of one crate alone, the kind the token is for, was measured to take at the most. At 10 GiB the token
 // is left untaken past 7.88 GiB in use.
 pub const QUICK_ROOM_MIB: u64 = 2171;
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the room a builder's start needs
+// PROCESS: GUESS
+// The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
+// GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in.
+pub const START_ROOM_MIB: u64 = 2560;
+// PROCESS: GUESS
+// The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
+// is started. At 26% with 8.5 GB in use the machine did almost no work.
+pub const START_STALL_PCT: f64 = 10.0;
 // PROCESS: GUESS
 // The seconds since [`FILE`] or [`USED`] was written within which it is read. A GUESS: six samples, as `memuse::FRESH_S`.
 pub const FRESH_S: u64 = 60;
@@ -132,6 +144,33 @@ pub fn quick(cgroup: &Path, slots: &Path, now: SystemTime) -> bool {
         .is_some_and(|(limit, used)| (used >> 20) + QUICK_ROOM_MIB <= limit >> 20)
 }
 
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the room a builder's start needs
+// Whether the container of `cgroup` has room for one more builder: its `memory.pressure` under [`START_STALL_PCT`], and the memory
+// its processes and the kernel hold, less what the kernel's slab gives back, at least [`START_ROOM_MIB`] under its own limit. The
+// file cache is no part of that figure, since it is dropped where it is needed. What cannot be read refuses nothing.
+#[must_use]
+pub fn start_room(cgroup: &Path) -> bool {
+    let read = |name: &str| std::fs::read_to_string(cgroup.join(name)).unwrap_or_default();
+    let pressure = read("memory.pressure");
+    let full = pressure.lines().find(|l| l.starts_with("full "));
+    let stalled = full
+        .and_then(|l| l.split(' ').find_map(|w| w.strip_prefix("avg60=")))
+        .and_then(|n| n.parse::<f64>().ok());
+    if stalled.is_some_and(|pct| pct > START_STALL_PCT) {
+        return false;
+    }
+    let stat = read("memory.stat");
+    let held = |key: &str| {
+        let line = |l: &str| l.strip_prefix(key)?.strip_prefix(' ')?.parse::<u64>().ok();
+        stat.lines().find_map(line)
+    };
+    let used = ["anon", "shmem", "kernel"].into_iter().filter_map(held);
+    let used = used
+        .sum::<u64>()
+        .saturating_sub(held("slab_reclaimable").unwrap_or(0));
+    own(cgroup).is_none_or(|limit| used + (START_ROOM_MIB << 20) <= limit)
+}
+
 // `bytes` written to `name` ([`FILE`] or [`USED`]) under `slots`, whole by a rename; nothing where the directory is not there.
 pub fn write(slots: &Path, name: &str, bytes: u64) {
     let tmp = slots.join(format!("{name}.{}", std::process::id()));
@@ -141,7 +180,9 @@ pub fn write(slots: &Path, name: &str, bytes: u64) {
 
 #[cfg(test)]
 mod tests {
-    use super::{live, margin, of_row, quick, tokens, wide, write, FILE, FRESH_S, FULL, USED};
+    use super::{
+        live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S, FULL, USED,
+    };
     use crate::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
 
@@ -221,5 +262,41 @@ mod tests {
         assert!(!quick(&cg, &slots, late), "the sampler stopped");
         std::fs::remove_file(slots.join(USED)).unwrap();
         assert!(!quick(&cg, &slots, now), "never written");
+    }
+
+    // Catches a builder started into a container short of memory, or none started where its figures cannot be read.
+    #[test]
+    fn a_builder_s_start_has_room_only_under_the_limit_s_margin_and_while_memory_is_not_stalled() {
+        let t = TempDir::new("mem-start");
+        let cg = t.join("cg");
+        std::fs::create_dir_all(&cg).unwrap();
+        assert!(start_room(&cg), "nothing read refuses nothing");
+        std::fs::write(cg.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
+        assert!(start_room(&cg), "no use read");
+        // anon, shmem and the kernel's, less what its slab gives back; the file cache and a longer name are no part of it
+        let used = |mib: u64| {
+            let stat = format!(
+                "anon {}\nfile {}\nkernel {}\nshmem {}\nanon_thp {}\nslab_reclaimable {}\n",
+                (mib - 200) << 20,
+                9 * GIB,
+                200 << 20,
+                100 << 20,
+                9 * GIB,
+                100 << 20,
+            );
+            std::fs::write(cg.join("memory.stat"), stat).unwrap();
+            start_room(&cg)
+        };
+        assert_eq!([7680, 7681].map(used), [true, false]);
+        let full = |pct: &str| {
+            let some = "some avg10=90.00 avg60=90.00 avg300=90.00 total=1";
+            let text = format!("{some}\nfull avg10=99.00 avg60={pct} avg300=0.00 total=1\n");
+            std::fs::write(cg.join("memory.pressure"), text).unwrap();
+            used(1000)
+        };
+        assert_eq!(["10.00", "10.01", "x"].map(full), [true, false, true]);
+        // no limit of its own: only a stall refuses
+        std::fs::write(cg.join("memory.max"), "max\n").unwrap();
+        assert!(used(9000));
     }
 }

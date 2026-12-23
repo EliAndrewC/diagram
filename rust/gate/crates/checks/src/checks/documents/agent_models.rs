@@ -30,7 +30,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 // agent, model, effort. A tier marked GUESS has not been measured; where it was taken from another check, the row names it.
-const TIERS: [(&str, &str, &str); 43] = [
+const TIERS: [(&str, &str, &str); 44] = [
     ("record-format", "opus", "medium"), // Sonnet missed known findings at medium and at high
     ("source-reader", "opus", "high"),   // Sonnet missed known findings
     ("quote-check", "opus", "medium"),
@@ -44,6 +44,7 @@ const TIERS: [(&str, &str, &str); 43] = [
     ("modal-depiction", "opus", "medium"),   // Sonnet missed known findings
     ("escalation-check", "opus", "medium"),
     ("round-arbiter", "opus", "high"), // judges a process in the GM's place at a round cap, and its ruling binds
+    ("builder-step-check", "opus", "medium"), // doubts an author's figures for a step every builder would pay for (a GUESS)
     ("restart-review", "opus", "high"), // judges in the session's place whether a stopped task's builders make progress; round-arbiter's tier (a GUESS)
     ("spec-fidelity-verify", "opus", "high"), // medium effort missed known findings
     ("spec-fidelity", "opus", "high"),  // Sonnet missed known findings
