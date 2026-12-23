@@ -220,7 +220,10 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
     if l7r_lane::validation::off(common) {
         f.set("validation_off", true);
-        f.count("validation_queued", queued);
+        f.count(
+            "validation_queued",
+            queued + parked(last_batch(&lines, &replies).as_ref()),
+        );
     } else {
         let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
             .filter(|_| said.rebuilding.is_none() || said.rebuilding != tree_hold::pid(common));
@@ -546,6 +549,7 @@ fn validation(
     if let Some(b) = &mut open {
         told.running.extend(b.fixup.take());
     }
+    let parked = parked(open.as_ref());
     // a hold over an open batch (511 T19): the batch waits for the release with the rest of the queue
     if let Some(b) = open.filter(|_| held.is_none()) {
         let changes: Vec<&str> = b.line["changes"]
@@ -569,7 +573,7 @@ fn validation(
         f.count("validation_queued", queued);
         return;
     }
-    f.count("validation_queued", queued);
+    f.count("validation_queued", queued + parked);
     if let Some(at) = held {
         f.set("validation_held", true);
         if let Some(at) = date(at, "+%a %-I:%M %p", None) {
@@ -584,6 +588,13 @@ fn validation(
         (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at.as_deref()),
         (None, None) => {}
     }
+}
+
+// The hand-ins of a batch left open while validation is off or held (511 T19; the GM 2026-12-23: "show both the 118 and the 247 added
+// together as being queued when validation is off"): they wait as the queue does, which leaves out a batch's own.
+fn parked(open: Option<&LastBatch>) -> usize {
+    open.and_then(|b| b.line["changes"].as_array())
+        .map_or(0, Vec::len)
 }
 
 // An open batch's start, a line's `utc` (501 T27, [`entered`]): the earliest entry standing of its hand-ins into a batch, from the lane's log `lines`

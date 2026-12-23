@@ -632,7 +632,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
     assert!(segment(root).ends_with(&format!(" · {}\n", held_off())));
     // a hold over an open batch (511 T19; the GM 2026-12-22, of `118 validating since 8:42` a day after validation was switched off)
     lines(root, &[formed, json!({"event": "push", "batch": "lane-7"})]);
-    assert!(segment(root).ends_with(&format!(" · {}\n", held_off())));
+    assert!(segment(root).ends_with(&format!(" · {}, 2 queued\n", held_off())));
 }
 
 #[test]

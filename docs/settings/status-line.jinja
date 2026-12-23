@@ -33,7 +33,7 @@
 #   validating                  an open batch's changes
 #   validating_state, validating_also   its gate's or end stage's name, empty where neither runs; the steps beside it, a list
 #   validating_run, validating_since, validating_minutes   as promotion's
-#   validation_queued           the hand-ins queued for validation
+#   validation_queued           the hand-ins queued for validation; with validation off or held, those of the batch left open too
 #   validation_off, validation_held   flags: the switch off; make lane-hold, and validation_held_since, its day and time
 #   validation_stuck, validation_stuck_repair, validation_stuck_state   the main conflict validation stands for
 #   validation_rebuilding, validation_rebuilding_since, validation_rebuilding_minutes   its runner rebuilding (or the lane's tree held)
@@ -120,7 +120,7 @@
   {% if validation_rebuilding %}; rebuilding tools{{ since(validation_rebuilding_since) }}{% endif %})
   {% if validation_queued %}, {{ validation_queued }} queued{% endif %}
 {% elif validation_off or validating %}
-  validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+  validation off{% if validation_queued + validating %}, {{ validation_queued + validating }} queued{% endif %}
 {% else %}
   {% if validation_held %}validation off{{ since(validation_held_since) }}{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
   {% elif validation_queued %}validation: {{ validation_queued }} queued
