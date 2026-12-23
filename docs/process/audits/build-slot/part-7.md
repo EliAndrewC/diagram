@@ -34,3 +34,17 @@ Price: a kept build of staging's may be one a promotion later refuses, so a faul
 
 Measure: the median wall of the two commands in the builders' transcripts over a later day. Falsifier: a median over 10 s, or a
 `kept_why` of `HEAD off develop and staging` on more than a few builds a day (both thresholds GUESSes).
+
+## What a promotion does before its first test (516 T51)
+
+Measured 2026-12-23, `docs/records/measurements/2026-12-23/516-t51-promotion-tools/results.md`; no rule changed yet. Over two days, 188
+promotions took 1,661 minutes from start to first test: 172 waiting for tools or building them, 1,297 on the changed crates' test programs,
+token waits counted in both. All of it was blocking.
+
+Decided: a promotion runs develop's kept `l7r-rust` unless its snapshot changes that program's own crates (`rustc`, `rustc_base`), and then
+builds it at once, waiting for no shared build. That is a builder's rule already (489 T66), and 23 of the 40 promotions that waited or built,
+90 minutes, had changed neither crate. Filed as 516 T54, with a staging build nobody waits for giving its tokens up. The larger part, the
+test programs, is 516 T55: tests start once the first group of programs is built.
+
+Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
+`tool_changes.py` finds neither crate changed.
