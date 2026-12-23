@@ -244,8 +244,8 @@ N/A: no generator change.
 
 ### T10 Filing checklist (in place of the plan review)
 
-1. **Every figure the line names.** the day counts on four pages: 0396 (52 mon of 1724, and its 0.86 of the 1740s), 0397 (the lighter of 1674, and its price's silver mark), 0398 (the Yakage due of 1698), 0399 (a ryo of 60 monme in 1719 or 1731), each corrected on its own page; the correction added 0395 (3,000 cash of 1785) and the levy on 0397, both Chinese cash
-2. **The population and the share sampled.** the four pages queue B's merge named, all four, chosen because each divides a price in one silver by Kyoto's 1.19 monme of 1713; read by the merge session from the money table's grams, by no reader yet
+1. **Every figure the line names.** the day counts on four pages: 0396 (52 mon of 1724, and its 0.86 of the 1740s), 0397 (the lighter of 1674, and its price's silver mark), 0398 (the Yakage due of 1698), 0399 (a ryo of 60 monme in 1719 or 1731), each corrected on its own page, and the correction added 0395 (3,000 cash of 1785, 0395) and the levy on 0397, both Chinese cash, observed 2026-12-23, method: the pages and the diff of dfe24f02f4 read
+2. **The population and the share sampled.** the four pages queue B's merge named, all four, chosen because each divides a price in one silver by Kyoto's 1.19 monme of 1713; read by the merge session from the money table's grams, by no reader yet, observed 2026-12-23, method: the task line and the four pages read
 3. **What it must run before.** T02 and T04, the replies on diagram#40 and #41, wait for it
 4. **What is left and where filed.** Nothing left.
 
