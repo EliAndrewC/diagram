@@ -331,7 +331,16 @@ if [ -n "${L7R_GUARD_FRESH:-}" ] && [ "$L7R_GUARD_FRESH" = "$GOOD" ] && [ -x "$G
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then
     for p in "${SOURCES[@]}"; do printf '%s\tc-tree\t%s\n' "${L7R_TEST_DEP_FILE:-}" "$p"; done >> "$L7R_TEST_DEP_LOG"
   fi
-elif stale; then mkdir -p "$TARGET" && build; fi
+elif stale; then
+  # A SHELL SUITE'S CALL RUNS A KEPT GUARD (516; `lib/suite-build.sh`). The shim's target and cargo are this tree's own: no fixture's seam
+  seams=${L7R_TOOLS_DIR:-} SUITE_BIN=
+  case ${L7R_GUARD_TARGET:-} in ''|*/.cache/l7r-cargo-target/"${TREE##*/}") ;; *) seams=1 ;; esac
+  case ${L7R_GUARD_CARGO:-} in ''|*/.cargo/bin/cargo) ;; *) seams=1 ;; esac
+  if [ -z "$HOOK" ] && [ -r "$HERE/lib/suite-build.sh" ] && . "$HERE/lib/suite-build.sh" && suite_kept "$TREE" l7r-guard "$TARGET/.suite.l7r-guard" "$seams" "${SOURCES[@]}"; then
+    [ -z "${L7R_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$SUITE_BIN"; exit 0; }
+    GOOD=$SUITE_BIN
+  else mkdir -p "$TARGET" && build; fi
+fi
 # L7R_GUARD_PRINT_FRESH=1 (T205): the good binary, built above when stale, printed where no source is newer than it (exit 1 where
 # one is: a failed build, a build past its limit, none ever built). With none named, its stderr is ONE line, the reason (feature 451 T449):
 # the build log's first error line where the build failed, so `make hooks-test` and test-parts.3.sh stop on it instead of running fixtures
