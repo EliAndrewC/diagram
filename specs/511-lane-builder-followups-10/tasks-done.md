@@ -15,3 +15,7 @@
       research: rendering
 - [x] T49 [kind: local/tooling] the gate's tree check lets a change to the active feature's tasks.md and its parts through as a file no phase reads (FEATURE_RECORDS and plainly_unseen, rust/gate/crates/measure/src/preflight.rs; GATE_PREFLIGHT_FIRST.unseen_changes), but the static checks' spec-lint --delta reads them (rust/gate/crates/checks/src/checks/spec_lint.rs: stale tasks, duplicate ids): settle whether they are seen, or say why they may move Withdrawn 2026-12-23: folded into T47
       research: rendering
+- [x] T66 [kind: local/tooling] VACANT_N (3) in rust/mode_a/src/grids.rs is used nowhere: audit/report.rs passes its own REPORT_VACANT_N (4); take the constant and its comment out Withdrawn 2026-12-23: folded into T65
+      research: rendering
+- [x] T70 [kind: local/map] the hamlet spec's own JSON reader misreads two inputs without a word: Reader::string in rust/phases/src/driver/spec.rs turns a \u escape into its letters (\u00e9 becomes u00e9), and object() passes over any text after the closing brace; found by reading in 505 T38, not seen happen, no pool spec holds either Withdrawn 2026-12-23: the same finding filed twice by one builder, T68 holds it
+      research: rendering
