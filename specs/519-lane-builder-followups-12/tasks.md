@@ -11,3 +11,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T04 [bugfix] [kind: local/tooling] make file-staged refuses a commit that leaves a .rs file over the line bar, by the file-scale check on the changed files alone, in milliseconds and compiling nothing: a hand fix that took tool.rs to 1,032 lines turned promotion check-3729 red after 14.8 minutes (2026-12-23)
       research: rendering
+- [ ] T08 [bugfix] [kind: local/tooling] make plan-delta leaves a feature's plan/decisions-*.md parts out of its bundle and its digest, so a plan review is not shown the decisions (521's reviewer had to be given the file by hand, 2026-12-23) and a later edit there owes no review; found by the agents that filed 520 and 521
+      research: rendering
