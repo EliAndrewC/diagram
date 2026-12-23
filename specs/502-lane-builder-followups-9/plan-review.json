@@ -302,6 +302,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)": {
+   "sha256": "d94055ab139129505f8a24d358422f827f16345e011895697c39241e42415dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "633e88461e0fe4a6a671a77cb17c524526e36e93ea4e7bdfcf2b949f1f8ab3cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -698,6 +710,64 @@
      "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
      "class": "within",
      "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "split reads a repeated section with the same words as the earlier one and still refuses one heading over two different texts",
+     "class": "within",
+     "why": "It is the arbiter's tooling_fix for ask:promote-3588 and T56's own line, both halves kept."
+    },
+    {
+     "id": "a",
+     "summary": "'The same' is the section rule's own same_words: archive markers and surrounding blank space are set aside, rather than strict byte equality",
+     "class": "within",
+     "why": "The ruling and the task line say byte for byte. This merges slightly more, never less: the words must still be equal, so no two texts are chosen between, and the last copy in a file ends without the blank line the others have, so strict bytes would miss the very case the task is for."
+    },
+    {
+     "id": "b",
+     "summary": "A repeated copy's archive marker held by no earlier text moves to the text before it; one already held is not written again",
+     "class": "within",
+     "why": "Keeps what decision (a) sets aside in the comparison from being lost."
+    },
+    {
+     "id": "c",
+     "summary": "The first copy's place is kept, and a text whose last section was a repeat ends as it did",
+     "class": "within",
+     "why": "Placement of one section; nothing asked is reduced."
+    },
+    {
+     "id": "d",
+     "summary": "The refusal now ends 'twice, over different texts'",
+     "class": "within",
+     "why": "The refusal stands; only its wording says which fault it is."
+    },
+    {
+     "id": "e",
+     "summary": "split cuts the text by the existing known::loose instead of a second copy of the loop",
+     "class": "within",
+     "why": "Implementation only."
+    },
+    {
+     "id": "A12-notes",
+     "summary": "The reviewer notes' keyed split (carry/notes.rs) is left as it is",
+     "class": "within",
+     "why": "The ruling and T56 name only sections.rs split over plan.md sections. The plan also states, with date and method, that a doubled note item is refused before filing, so no known defect is left by it."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is shown by the unit tests, the promotion flow test and a replay of the real merge whose test is not kept",
+     "class": "within",
+     "why": "The kept tests hold the behavior; the replay read live plans, and nothing asked for it to be kept."
     }
    ]
   }

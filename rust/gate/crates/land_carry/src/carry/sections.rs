@@ -22,7 +22,13 @@
 // differently, where both replaced one section with different headings (a stub filled on both sides), where one side removed a
 // section the other changed (but one that side ARCHIVED leaves the plan, the other's words carried into its archive part:
 // [`merged_with`], 477 T501), where both changed the opening's words (a split plan's parts list and markers, which both sides
-// change as they roll over and tick, merged as sets: [`opening`], 477 T427), or where a side holds one heading twice.
+// change as they roll over and tick, merged as sets: [`opening`], 477 T427), or where a side holds one heading over two different texts.
+//
+// A REPEATED SECTION IS ONE (502 T56): a section a text holds again under the same heading, its words the same (its markers and the
+// blank space around them aside), is read as its first copy, on any side and in an archive part, so the merge writes it once. A
+// repeated copy's marker that no text before it holds goes to the text before it, as a dropped section's does. WHY: on 2026-12-22
+// crossed filings (502 T46) left 502 T44's stub eleven times, the same bytes, in develop's plan.md and the merge base's, and the
+// stop on a doubled heading alone kept check-3588, green after 58.9 min, off develop until the arbiter's ruling ask:promote-3588.
 //
 // ARCHIVE MARKERS ARE THE CLONE'S (461 T74): a landing's archive step moves finished sections to plan-done.md and writes a
 // `<!-- plan-archive: ... -->` line where they stood, on the TAIL of the section before them - often a hand-in's stub. Each
@@ -47,22 +53,35 @@ fn section_id(line: &str) -> Option<&str> {
 // A section: its heading line (the key, its line end aside) and its text.
 type Section = (String, String);
 
-// A plan as its opening and its sections in order - or the heading it holds twice.
+// A plan as its opening and its sections in order, a section repeated under its heading read once - or the heading it holds over
+// two different texts (the module's doc, A REPEATED SECTION IS ONE).
 fn split(text: &str) -> Result<(String, Vec<Section>), String> {
-    let mut opening = String::new();
+    let (opening, every) = known::loose(text);
     let mut sections: Vec<Section> = Vec::new();
-    for line in text.split_inclusive('\n') {
-        if section_id(line).is_some() {
-            let head = line.trim_end().to_owned();
-            if sections.iter().any(|s| s.0 == head) {
-                return Err(head);
+    let mut last_repeats = false;
+    for (head, text) in every {
+        last_repeats = sections.iter().any(|s| s.0 == head);
+        match sections.iter().find(|s| s.0 == head) {
+            None => sections.push((head, text)),
+            Some(first) if same_words(&first.1, &text) => {
+                let holds = |t: &str, mark: &str| t.lines().any(|l| l.trim() == mark.trim());
+                for mark in text.split_inclusive('\n').filter(|l| marker(l)) {
+                    if holds(&opening, mark) || sections.iter().any(|s| holds(&s.1, mark)) {
+                        continue;
+                    }
+                    if let Some(before) = sections.last_mut() {
+                        before.1.push_str(mark);
+                    }
+                }
             }
-            sections.push((head, line.to_owned()));
-        } else if let Some(last) = sections.last_mut() {
-            last.1.push_str(line);
-        } else {
-            opening.push_str(line);
+            Some(_) => return Err(head),
         }
+    }
+    // the text ends as it did, not on the blank line that stood before a repeat at its end
+    if let Some(last) = sections.last_mut().filter(|_| last_repeats) {
+        let words = last.1.trim_end().len();
+        last.1.truncate(words);
+        last.1.push_str(&text[text.trim_end().len()..]);
     }
     Ok((opening, sections))
 }
@@ -286,7 +305,12 @@ pub fn merged_with(
     archived: &mut dyn FnMut(Whose, &str) -> Result<bool, String>,
 ) -> Result<(String, Vec<Carried>), String> {
     let side = |text: &str, whose: &str| {
-        split(text).map_err(|head| format!("{whose} holds the heading {} twice", named(&head)))
+        split(text).map_err(|head| {
+            format!(
+                "{whose} holds the heading {} twice, over different texts",
+                named(&head)
+            )
+        })
     };
     let (base_opening, base) = side(base, "the carried commit's parent")?;
     let (our_opening, ours) = side(ours, "the clone's side")?;
