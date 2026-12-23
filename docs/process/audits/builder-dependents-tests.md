@@ -9,6 +9,7 @@ falsifier: a develop-to-main gate red in a dependent's test that a builder start
 threshold: more than 3 such reds in a week (GUESS)
 cost: a dependent's test broken by a change is met at the develop-to-main gate, after the change is on develop
 last-audited: 2026-12-23
+cadence-days: 7
 ---
 
 `make builder-checks` no longer asks `l7r-gate rust test --dependents`. In the 24 hours to 2026-12-23 14:45Z building those tests took 715
