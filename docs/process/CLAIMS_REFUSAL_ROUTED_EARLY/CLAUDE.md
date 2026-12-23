@@ -8,8 +8,8 @@ The landing stops at once on a claims refusal no wait can cure
 - `unported_stops`: so is a claim whose `.py` unit was deleted with nothing in the port map accounting for it: a port, a
   retirement or a rebuild.
 - `in_flight_waits`: an owed claim a check in flight may still answer waits beside the gate. In flight is a bundle marked within
-  1,200 s and not yet recorded; after the gate the landing asks again every 15 s, for up to 1,200 s, until the
-  claims gate passes and the tree holds no uncommitted change, then stops.
+  1,200 s and not yet recorded; after the gate the landing asks again every 15 s until the claims gate passes and the tree
+  holds no uncommitted change, then goes on; at 1,200 s without both it stops.
 - `wait_ends_at_once`: a refusal no waiting can end that is met in that wait ends it then.
 - `stop_names_cure`: each such stop names the claims and the commands that cure them, and never reads as a wait run out.
 - `hand_in_asks_too`: `make builder-done` asks the same first pass. An owed claim with a check in flight is left to the landing;
