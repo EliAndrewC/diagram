@@ -1,5 +1,4 @@
-// THE CORRECTNESS TIER'S LINES ON THE LANE'S LOG (494 T35, moved down from `snapshot.rs`): its name, its lines written and read, and
-// the lane's own lines without them.
+// The correctness tier's lines on the lane's log: its name, its lines written and read, and the lane's own lines without them.
 
 use std::path::Path;
 
@@ -10,7 +9,7 @@ use crate::log;
 // Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
 
-// A snapshot's red where it puts a task id on a second task line (464 T131): its `run` line's red unit and its `owed` line's `why`.
+// What a snapshot is red in where it puts a task id on a second task line: its `run` line's red unit and its `owed` line's `why`.
 pub const TAKEN: &str = "taken-ids";
 
 // A line of the tier's: `tier` first, then `fields`.
@@ -37,14 +36,14 @@ pub fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 
-// The `why` of a red that is `develop`'s own (the module's doc, step 4): its one repair entry's (`eject` lines' too before 468 T156).
+// The `why` of the repair entry of a red that is `develop`'s own and no change's. Older `eject` lines of the log hold it too.
 pub const DEVELOP_RED: &str = "develop";
 
 // The tier's line of a commit `make tier-carry` carried the tier past.
 pub const EVENT: &str = "carried-past";
 
-// The lane's own lines of `all`: the correctness tier's (`"tier": "check"`, 461 T135) left out, so its runner's `start` and `stop`
-// lines are never read as the lane runner's death or restart. Its `owed` lines still wake the wait, read past the mark whole.
+// The lane's own lines of `all`, the correctness tier's left out, so that the start and stop of the tier's runner are never read
+// as the lane runner's.
 #[must_use]
 pub fn lane_only(all: &[Value]) -> Vec<Value> {
     all.iter().filter(|l| l["tier"] != TIER).cloned().collect()

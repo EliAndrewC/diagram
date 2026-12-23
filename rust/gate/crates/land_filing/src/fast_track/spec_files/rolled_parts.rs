@@ -1,5 +1,5 @@
-// The promotion's side of 494 T96 (`carry/rolled.rs`): a feature's tasks.md parts read from a commit, and a box's edit the other
-// side made carried into the part of the merged tree that holds it.
+// The promotion's side of `carry/rolled.rs`: where one side rolled a tasks.md box over into a part and the other edited the box, the
+// edit is carried into the part of the merged tree that holds it. Here the parts are read from commits.
 
 use std::path::Path;
 
@@ -67,10 +67,10 @@ pub(super) fn carried(
     Ok(out)
 }
 
-// The tree `of` git merged from `sides` with no conflict, each `specs/*/tasks.md` both sides changed where one side rolled a box over
-// into a part and the other edited it merged by the union of the sides so put back ([`rolled::unrolled`]) and the edit laid in the
-// part - git's text merge laid the edit's lines under another box (494 T96's test: a folded note under the task filed after the
-// roll). `base` is the merge's base where given, else the sides' merge base.
+// The tree `of`, which git merged from `sides` with no conflict, with the rolled boxes put right. git's text merge can lay an edit's
+// lines under another box, where one side rolled the edited box over into a part. Each `specs/*/tasks.md` both sides changed in which
+// that happened is merged again by the union of the sides with the box put back ([`rolled::unrolled`]), and the edit is laid in the
+// part. `base` is the merge's base where given, else the sides' merge base.
 pub(super) fn clean(
     tree: &Path,
     base: Option<&str>,

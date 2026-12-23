@@ -1,6 +1,6 @@
-// The re-file's BY A BARE ID rule (feature 471 T23): an agent's line whose task is no task of its log's feature, and whose
-// dispatch's brief names that task bare, moved to the one other feature that has it - the shape of 2026-12-02, 462's plan reviews
-// (`Plan review T580 section`) and an arbiter (`Arbiter: T621 red twice`) filed by feature.json's fallback under 461 and 464.
+// The re-file's BY A BARE ID rule: an agent's line whose task is no task of its log's feature, and whose dispatch's brief names that task
+// bare, is moved to the one other feature that has it. The lines are a plan review's and an arbiter's, filed under a feature that has
+// nothing to do with either.
 
 use std::path::Path;
 
@@ -62,7 +62,7 @@ fn a_bare_id_one_other_feature_has_moves_there_once() {
         &ev.join("461-b.jsonl"),
         &[
             line("580", "A1", "T580", late),
-            // written before 451 T56's writer: no start names it, so the bare id places it after the task-id and fallback rules
+            // written before `WRITER_SINCE`: no start names it, so the bare id places it after the task-id and fallback rules
             line("old", "A1", "T580", "2026-11-01T10:00:00Z"),
             // kept: an id two other features have; a brief naming another id; a task of the log's own; no brief on disk
             line("two", "A2", "T03", late),

@@ -1,4 +1,4 @@
-// The task's own line of tasks.md rides in its plan review's bundle (474 T16).
+// The task's own line of tasks.md rides in its plan review's bundle.
 
 use std::path::Path;
 

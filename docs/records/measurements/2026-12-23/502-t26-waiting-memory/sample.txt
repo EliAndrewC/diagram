@@ -1,0 +1,628 @@
+1 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+1 23488 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+1 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+1 61240 l7r-gate-land land --hand-in T64 502
+1 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+1 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+1 228596 l7r-gate lane --work --tier check
+1 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+1 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+1 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+1 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+1 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+1 66780 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+1 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+1 249336 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/0446-intro-check.md --root
+1 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+1 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+1 77036 l7r-gate measure sampler run --common
+1 231448 l7r-gate record apply-edits /tmp/l7r-pass/513-a/s1b/replies.md --root
+1 53168 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+1 52520 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+1 2612 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+1 2716 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+1 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+1 230496 l7r-gate record record-owed --root /diagram/.worktrees/pages8
+1 154320 l7r-gate lane segment --refresh 
+1 29812 l7r-rust test --reaching --crate rust/guard/builders
+1 233820 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+2 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+2 23488 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+2 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+2 61592 l7r-gate-land land --hand-in T64 502
+2 512 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+2 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+2 228596 l7r-gate lane --work --tier check
+2 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+2 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+2 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+2 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+2 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+2 114408 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+2 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+2 249364 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/0446-intro-check.md --root
+2 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+2 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+2 79576 l7r-gate measure sampler run --common
+2 244576 l7r-gate record apply-edits /tmp/l7r-pass/513-a/s1b/replies.md --root
+2 53220 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+2 52736 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+2 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+2 2716 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+2 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+2 230744 l7r-gate record record-owed --root /diagram/.worktrees/pages8
+2 154320 l7r-gate lane segment --refresh 
+2 29812 l7r-rust test --reaching --crate rust/guard/builders
+2 233824 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+2 50876 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+2 50932 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+2 20200 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 20180 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 20380 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 20452 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 20188 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 20316 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+2 237544 l7r-gate arbiter bundle --batch --root
+3 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+3 23488 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+3 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+3 75676 l7r-gate-land land --hand-in T64 502
+3 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+3 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+3 228596 l7r-gate lane --work --tier check
+3 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+3 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+3 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+3 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+3 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+3 66808 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+3 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+3 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+3 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+3 79576 l7r-gate measure sampler run --common
+3 244576 l7r-gate record apply-edits /tmp/l7r-pass/513-a/s1b/replies.md --root
+3 186956 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+3 52796 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+3 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+3 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+3 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+3 29816 l7r-rust test --reaching --crate rust/guard/builders
+3 233824 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+3 51024 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+3 51080 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+3 20200 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+3 20180 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+3 20380 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+3 20452 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+3 237560 l7r-gate arbiter bundle --batch --root
+4 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+4 23488 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+4 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+4 81584 l7r-gate-land land --hand-in T64 502
+4 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+4 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+4 228596 l7r-gate lane --work --tier check
+4 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+4 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+4 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+4 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+4 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+4 66808 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+4 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+4 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+4 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+4 79576 l7r-gate measure sampler run --common
+4 250804 l7r-gate record apply-edits /tmp/l7r-pass/513-a/s1b/replies.md --root
+4 231756 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+4 52900 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+4 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+4 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+4 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+4 29816 l7r-rust test --reaching --crate rust/guard/builders
+4 51116 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+4 51160 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+4 20180 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+4 20380 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+4 20452 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+4 237560 l7r-gate arbiter bundle --batch --root
+4 17176 l7r-gate record quote-verbatim --root /diagram/.worktrees/pages8
+4 51592 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+4 146216 l7r-gate lane segment --refresh 
+4 53628 l7r-gate record check record 
+5 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+5 35336 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+5 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+5 87424 l7r-gate-land land --hand-in T64 502
+5 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+5 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+5 228596 l7r-gate lane --work --tier check
+5 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+5 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+5 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+5 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+5 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+5 66808 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+5 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+5 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+5 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+5 79576 l7r-gate measure sampler run --common
+5 250804 l7r-gate record apply-edits /tmp/l7r-pass/513-a/s1b/replies.md --root
+5 231756 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+5 52964 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+5 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+5 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+5 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+5 29816 l7r-rust test --reaching --crate rust/guard/builders
+5 51240 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+5 51284 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+5 20452 l7r-gate-rest record quote-verbatim --root /diagram/.worktrees/pages7
+5 237576 l7r-gate arbiter bundle --batch --root
+5 17176 l7r-gate record quote-verbatim --root /diagram/.worktrees/pages8
+5 51660 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+5 152824 l7r-gate lane segment --refresh 
+5 112948 l7r-gate record check record 
+5 28608 l7r-rust test --crate rust/gate/crates/owed 
+5 135228 l7r-gate builder-next   
+6 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+6 24244 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+6 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+6 91280 l7r-gate-land land --hand-in T64 502
+6 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+6 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+6 228596 l7r-gate lane --work --tier check
+6 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+6 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+6 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+6 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+6 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+6 66816 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+6 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+6 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+6 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+6 79576 l7r-gate measure sampler run --common
+6 232080 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+6 53132 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+6 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+6 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+6 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+6 29816 l7r-rust test --reaching --crate rust/guard/builders
+6 51348 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+6 51440 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+6 252036 l7r-gate arbiter bundle --batch --root
+6 17176 l7r-gate record quote-verbatim --root /diagram/.worktrees/pages8
+6 51772 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+6 155336 l7r-gate record check record 
+6 28612 l7r-rust test --crate rust/gate/crates/owed 
+6 135228 l7r-gate builder-next   
+7 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+7 69744 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+7 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+7 91280 l7r-gate-land land --hand-in T64 502
+7 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+7 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+7 228596 l7r-gate lane --work --tier check
+7 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+7 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+7 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+7 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+7 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+7 66816 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+7 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+7 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+7 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+7 79576 l7r-gate measure sampler run --common
+7 3720 l7r-rust test --own develop 
+7 247336 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+7 53168 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+7 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+7 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+7 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+7 29816 l7r-rust test --reaching --crate rust/guard/builders
+7 51436 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+7 51488 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+7 252036 l7r-gate arbiter bundle --batch --root
+7 51860 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+7 343940 l7r-gate record check record 
+7 28612 l7r-rust test --crate rust/gate/crates/owed 
+7 230052 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+7 243008 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+8 127012 l7r-gate-task builder-brief T27 511 fix
+8 126136 l7r-gate-task builder-brief T47 505 fix
+8 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+8 23700 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+8 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+8 91280 l7r-gate-land land --hand-in T64 502
+8 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+8 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+8 228596 l7r-gate lane --work --tier check
+8 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+8 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+8 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+8 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+8 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+8 66816 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+8 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+8 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+8 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+8 79576 l7r-gate measure sampler run --common
+8 18252 l7r-rust test --own develop 
+8 247336 l7r-gate record apply-edits /tmp/claude-507a-c1/rep/507a-r5-three-source-applicability.md --root
+8 53268 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+8 2616 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+8 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+8 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+8 29816 l7r-rust test --reaching --crate rust/guard/builders
+8 51552 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+8 51612 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+8 51968 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+8 28612 l7r-rust test --crate rust/gate/crates/owed 
+8 230052 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+8 242128 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+8 153536 l7r-gate lane segment --refresh 
+9 127012 l7r-gate-task builder-brief T27 511 fix
+9 58812 l7r-gate reviews ledger-owed --ledger /diagram/docs/records/review-ledger
+9 16016 l7r-gate record site  
+9 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+9 34336 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+9 19228 l7r-rust prewarm --since ad4e55f9c89f8a5cd781ebaee6628cc50fbf4dd9 
+9 91280 l7r-gate-land land --hand-in T64 502
+9 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+9 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+9 228596 l7r-gate lane --work --tier check
+9 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+9 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+9 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+9 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+9 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+9 67708 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+9 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+9 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+9 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+9 79576 l7r-gate measure sampler run --common
+9 23276 l7r-rust test --own develop 
+9 53348 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+9 2620 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+9 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+9 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+9 29816 l7r-rust test --reaching --crate rust/guard/builders
+9 51624 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+9 51700 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+9 52088 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+9 28612 l7r-rust test --crate rust/gate/crates/owed 
+9 230052 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+9 242208 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+9 153536 l7r-gate lane segment --refresh 
+10 123740 l7r-gate-task builder-brief T27 511 fix
+10 60316 l7r-gate reviews ledger-owed --ledger /diagram/docs/records/review-ledger
+10 69024 l7r-gate record site  
+10 237448 l7r-gate arbiter bundle --batch --root
+10 17128 l7r-gate record archive find --url
+10 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+10 52556 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+10 8232 l7r-gate-land land --hand-in T64 502
+10 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+10 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+10 228596 l7r-gate lane --work --tier check
+10 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+10 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+10 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+10 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+10 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+10 66828 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+10 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+10 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+10 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+10 79576 l7r-gate measure sampler run --common
+10 23276 l7r-rust test --own develop 
+10 53368 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+10 2620 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+10 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+10 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+10 29816 l7r-rust test --reaching --crate rust/guard/builders
+10 51688 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+10 51752 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+10 52136 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+10 28612 l7r-rust test --crate rust/gate/crates/owed 
+10 217328 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+10 242228 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+11 123740 l7r-gate-task builder-brief T27 511 fix
+11 60316 l7r-gate reviews ledger-owed --ledger /diagram/docs/records/review-ledger
+11 69032 l7r-gate record site  
+11 237448 l7r-gate arbiter bundle --batch --root
+11 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+11 23420 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+11 8232 l7r-gate-land land --hand-in T64 502
+11 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+11 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+11 228596 l7r-gate lane --work --tier check
+11 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+11 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+11 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+11 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+11 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+11 66828 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+11 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+11 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+11 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+11 79576 l7r-gate measure sampler run --common
+11 23276 l7r-rust test --own develop 
+11 53368 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+11 2620 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+11 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+11 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+11 29816 l7r-rust test --reaching --crate rust/guard/builders
+11 51704 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+11 51768 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+11 52152 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+11 28612 l7r-rust test --crate rust/gate/crates/owed 
+11 242228 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+12 128144 l7r-gate-task builder-brief T27 511 fix
+12 60620 l7r-gate reviews ledger-owed --ledger /diagram/docs/records/review-ledger
+12 81840 l7r-gate record site  
+12 237464 l7r-gate arbiter bundle --batch --root
+12 20504 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+12 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+12 45408 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+12 8272 l7r-gate-land land --hand-in T64 502
+12 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+12 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+12 228596 l7r-gate lane --work --tier check
+12 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+12 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+12 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+12 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+12 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+12 66828 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+12 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+12 105172 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+12 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+12 79576 l7r-gate measure sampler run --common
+12 23276 l7r-rust test --own develop 
+12 53408 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+12 2620 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+12 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+12 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+12 29816 l7r-rust test --reaching --crate rust/guard/builders
+12 51868 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+12 51920 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+12 52236 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+12 28612 l7r-rust test --crate rust/gate/crates/owed 
+12 242620 l7r-gate-rest record record-owed --root /tmp/502-t88-tree
+13 129704 l7r-gate-task builder-brief T27 511 fix
+13 136416 l7r-gate record site  
+13 237472 l7r-gate arbiter bundle --batch --root
+13 230140 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+13 16456 l7r-gate-checks check process-idents --delta /diagram/.worktrees/b7
+13 106648 l7r-gate lane segment --refresh 
+13 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+13 25132 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+13 8760 l7r-gate-land land --hand-in T64 502
+13 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+13 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+13 228596 l7r-gate lane --work --tier check
+13 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+13 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+13 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+13 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+13 111780 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+13 67892 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+13 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+13 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+13 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+13 79576 l7r-gate measure sampler run --common
+13 23276 l7r-rust test --own develop 
+13 145844 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+13 2624 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+13 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+13 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+13 29816 l7r-rust test --reaching --crate rust/guard/builders
+13 51948 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+13 52040 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+13 52388 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+13 28612 l7r-rust test --crate rust/gate/crates/owed 
+14 133364 l7r-gate-task builder-brief T27 511 fix
+14 237488 l7r-gate arbiter bundle --batch --root
+14 150100 l7r-gate lane segment --refresh 
+14 131172 l7r-gate-task builder-brief T48 505 fix
+14 231152 l7r-gate-rest record check-bundle --root /diagram/.worktrees/pages7
+14 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+14 28160 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+14 49272 l7r-gate-land land --hand-in T64 502
+14 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+14 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+14 228596 l7r-gate lane --work --tier check
+14 20452 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+14 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+14 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+14 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+14 61384 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+14 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+14 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+14 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+14 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+14 79576 l7r-gate measure sampler run --common
+14 23328 l7r-rust test --own develop 
+14 229620 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+14 2624 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+14 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+14 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+14 29816 l7r-rust test --reaching --crate rust/guard/builders
+14 52220 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+14 52292 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+14 52648 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+15 136404 l7r-gate-task builder-brief T27 511 fix
+15 251844 l7r-gate arbiter bundle --batch --root
+15 229888 l7r-gate-rest record check-bundle --root /diagram/.worktrees/pages7
+15 230260 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+15 29540 l7r-rust test --crate rust/gate/crates/owed 
+15 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+15 30532 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+15 84328 l7r-gate-land land --hand-in T64 502
+15 508 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+15 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+15 228596 l7r-gate lane --work --tier check
+15 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+15 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+15 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+15 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+15 61384 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+15 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+15 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+15 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+15 21792 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+15 77696 l7r-gate measure sampler run --common
+15 23332 l7r-rust test --own develop 
+15 248084 l7r-gate record apply-edits /tmp/l7r-check/510c-join/2-quote.md --root
+15 2624 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+15 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+15 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+15 29816 l7r-rust test --reaching --crate rust/guard/builders
+15 52472 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+15 52544 l7r-gate-rest record apply-edits /tmp/claude-c2-Dboe/join.translation-check --root
+15 52916 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+16 258136 l7r-gate arbiter bundle --batch --root
+16 29540 l7r-rust test --crate rust/gate/crates/owed 
+16 152780 l7r-gate lane segment --refresh 
+16 235432 l7r-gate record record-owed --root /diagram/.worktrees/pages5
+16 230292 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+16 114492 l7r-gate-task builder-brief T29 511 fix
+16 11592 l7r-gate record reserve registry uetsuki-uojiri-line
+16 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+16 31044 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+16 91304 l7r-gate-land land --hand-in T64 502
+16 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+16 228596 l7r-gate lane --work --tier check
+16 20448 l7r-rust prewarm --since 3f3468cbcf6f2b9ab207cb21c90e14b11c76b877 
+16 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+16 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+16 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+16 61380 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+16 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+16 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+16 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+16 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+16 77696 l7r-gate measure sampler run --common
+16 23332 l7r-rust test --own develop 
+16 2628 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+16 9448 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+16 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+16 29816 l7r-rust test --reaching --crate rust/guard/builders
+16 52640 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+16 53144 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+17 258440 l7r-gate arbiter bundle --batch --root
+17 29540 l7r-rust test --crate rust/gate/crates/owed 
+17 130336 l7r-gate-task builder-brief T29 511 fix
+17 51744 l7r-gate record apply-edits /tmp/l7r-check/510c-join/3-trans.md --root
+17 20824 l7r-gate task-add 511  
+17 50184 l7r-gate check house-style-delta . 
+17 15240 l7r-gate check process-idents . 
+17 54444 l7r-gate record check glossary 
+17 2904 l7r-gate check md-size  
+17 230504 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+17 93032 l7r-gate record check record 
+17 152100 l7r-gate lane segment --refresh 
+17 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+17 31420 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+17 103816 l7r-gate-land land --hand-in T64 502
+17 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+17 228596 l7r-gate lane --work --tier check
+17 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+17 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+17 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+17 61356 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+17 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+17 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+17 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+17 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+17 77696 l7r-gate measure sampler run --common
+17 23336 l7r-rust test --own develop 
+17 2628 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+17 9796 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+17 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+17 29816 l7r-rust test --reaching --crate rust/guard/builders
+17 228900 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+17 53300 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+18 29540 l7r-rust test --crate rust/gate/crates/owed 
+18 52088 l7r-gate record apply-edits /tmp/l7r-check/510c-join/3-trans.md --root
+18 20824 l7r-gate task-add 511  
+18 78520 l7r-gate check house-style-delta . 
+18 54444 l7r-gate record check glossary 
+18 2904 l7r-gate check md-size  
+18 153564 l7r-gate lane segment --refresh 
+18 29492 l7r-rust test --crate rust/gate/crates/owed --only
+18 16304 l7r-gate-land land --hand-in T27 511
+18 231020 l7r-gate record record-owed --root /diagram/.worktrees/pages10
+18 230664 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+18 17660 l7r-rust prewarm --since cda3ecfa9906f69338728e7fbb28f5fe0e773c36 
+18 31852 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+18 54284 l7r-gate-land land --hand-in T64 502
+18 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+18 228596 l7r-gate lane --work --tier check
+18 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+18 21364 l7r-rust prewarm --since ad92d954c7e349a5784def72e8c783bfed289f46 
+18 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+18 61356 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+18 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+18 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+18 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+18 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+18 77696 l7r-gate measure sampler run --common
+18 23336 l7r-rust test --own develop 
+18 2628 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+18 9964 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+18 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+18 29816 l7r-rust test --reaching --crate rust/guard/builders
+18 247040 l7r-gate-rest record apply-edits /tmp/claude-510c1-NIHI/rep/translation-check-r3.md --root
+18 243584 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+19 29540 l7r-rust test --crate rust/gate/crates/owed 
+19 52380 l7r-gate record apply-edits /tmp/l7r-check/510c-join/3-trans.md --root
+19 20824 l7r-gate task-add 511  
+19 78520 l7r-gate check house-style-delta . 
+19 29492 l7r-rust test --crate rust/gate/crates/owed --only
+19 228952 l7r-gate-rest record record-owed --root /diagram/.worktrees/pages2
+19 154624 l7r-gate lane segment --refresh 
+19 31896 l7r-rust test --dependents --crate rust/guard/shared/check_rounds
+19 148764 l7r-gate-land land --hand-in T64 502
+19 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+19 228596 l7r-gate lane --work --tier check
+19 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+19 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+19 61356 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+19 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+19 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+19 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+19 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+19 77696 l7r-gate measure sampler run --common
+19 23336 l7r-rust test --own develop 
+19 2628 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+19 9964 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+19 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+19 29816 l7r-rust test --reaching --crate rust/guard/builders
+19 246144 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root
+20 29540 l7r-rust test --crate rust/gate/crates/owed 
+20 52620 l7r-gate record apply-edits /tmp/l7r-check/510c-join/3-trans.md --root
+20 29492 l7r-rust test --crate rust/gate/crates/owed --only
+20 234168 l7r-gate record check-bundle --root /diagram/.worktrees/pages5
+20 230744 l7r-gate record record-owed --root /diagram/.worktrees/pages6
+20 20316 l7r-rust prewarm --since 4e8bb25eeeaed3fb89a10f28330eb8a89998e4b5 
+20 230500 l7r-gate-rest record check-bundle --root /diagram/.worktrees/pages7
+20 229032 l7r-gate-rest record record-owed --root /diagram/.worktrees/pages2
+20 56380 l7r-gate reviews ledger-owed --ledger /diagram/.worktrees/pages10/docs/records/review-ledger
+20 51448 l7r-gate-rest record check record 
+20 151708 l7r-gate-land land --hand-in T64 502
+20 1184 l7r-gate-lane lane --supervise check /diagram/.worktrees/land/scripts/gates/l7r-gate.sh
+20 228596 l7r-gate lane --work --tier check
+20 1752 l7r-gate-rest page-session --work /diagram/.worktrees/pages2 pages2
+20 2396 l7r-gate page-session --work /diagram/.worktrees/pages9 pages9
+20 61356 l7r-gate-rest page-session --work /diagram/.worktrees/pages pages
+20 66856 l7r-gate page-session --work /diagram/.worktrees/pages10 pages10
+20 51684 l7r-gate-rest page-session --work /diagram/.worktrees/pages7 pages7
+20 57152 l7r-gate page-session --work /diagram/.worktrees/pages4 pages4
+20 21784 l7r-rust prewarm --since 454d97c622b0580baadc322e4e20129f71979a94 
+20 77696 l7r-gate measure sampler run --common
+20 23340 l7r-rust test --own develop 
+20 2628 l7r-gate page-session --work /diagram/.worktrees/pages11 pages11
+20 9964 l7r-gate page-session --work /diagram/.worktrees/pages6 pages6
+20 54704 l7r-gate page-session --work /diagram/.worktrees/pages8 pages8
+20 29816 l7r-rust test --reaching --crate rust/guard/builders
+20 246144 l7r-gate record apply-edits /tmp/claude-1000/-diagram--worktrees-pages4/388da4b3-a64d-4524-b7e6-909dcc61c859/scratchpad/r/j/source-applicability.md --root

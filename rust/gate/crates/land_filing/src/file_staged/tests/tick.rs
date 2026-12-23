@@ -1,5 +1,5 @@
-// 486 T03 (plan D5): `make tick` (`land --tick`) in the coordinator's tree at `staged` commits its tick and archive move and files
-// that commit onto `staging` by ref; refused in a pool tree naming the hand-in; the tick alone off `staged` and for its other forms.
+// `make tick` (`land --tick`) in the coordinator's tree where `hand-in-base` is `staged` commits its tick and files that commit onto
+// `staging` by ref; refused in a pool tree, naming the hand-in; the tick alone at any other base and for its other forms.
 
 use std::path::Path;
 
@@ -37,9 +37,8 @@ fn open(tree: &Path) -> String {
     std::fs::read_to_string(tree.join(TASKS_MD)).unwrap()
 }
 
-// RED FIRST (477 T588): the clone's tick commit holds its box ticked in tasks.md alone; the archive move is the filing's, on the commit
-// `staging` takes after its merge, so the clone never writes tasks-done.md or a part another side writes too. Old code: the tick
-// commit held tasks-done.md, `staging` at it.
+// The clone's tick commit holds its box ticked in tasks.md alone; the archive move is the filing's, on the commit `staging` takes, so a
+// tick in the clone never writes tasks-done.md or a part another side writes too.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
@@ -49,7 +48,7 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     put(&w.root, "rust/lib.rs", "fn b() {}\n");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    // the clone moved onto staging's tip (477 T591), the one writer's archive commit on its tick commit
+    // the clone moved onto staging's tip, the one writer's archive commit on its tick commit
     let (tip, own) = (w.rev(STAGING), w.rev(&format!("{STAGING}^")));
     assert_eq!(w.rev("HEAD"), tip);
     assert_eq!(w.rev(&format!("{own}^")), was);
@@ -185,7 +184,7 @@ fn a_filing_that_stops_leaves_the_tick_committed_and_says_how_to_file_it() {
 #[test]
 fn the_archive_step_alone_is_filed_as_a_tick_is() {
     let w = world("tick-archive", STAGED);
-    // a box ticked before the tick archived its tasks (feature 449 T142), committed and filed
+    // a finished box ticked by hand and never archived, committed and filed
     let text = open(&w.root).replace("- [ ] T11 filed\n", "- [x] T11 filed\n");
     put(&w.root, TASKS_MD, &text);
     git(&w.root, &["commit", "-qam", "451: T11 ticked by hand"]);

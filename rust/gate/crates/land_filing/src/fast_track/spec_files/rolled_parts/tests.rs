@@ -1,6 +1,6 @@
-// 494 T96's promotion side, each way it answers: a path with no parts beside it, an edit laid in the part that holds its box (two
-// edits into one part, a part passed over), a part holding the box changed a third way, and a merge whose base lacks the tasks.md
-// or whose union refuses.
+// A box rolled into a part on one side and edited on the other, each way the promotion answers: a path with no parts beside it, an edit
+// laid in the part that holds its box (two edits into one part, a part passed over), a part holding the box changed a third way, and a
+// merge whose base lacks the tasks.md or whose union refuses.
 
 use l7r_gate_core::ci::fixtures::git;
 

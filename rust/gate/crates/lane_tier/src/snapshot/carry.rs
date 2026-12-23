@@ -1,25 +1,25 @@
-// A CUT CARRIED PAST A STUCK EJECT REVERT (477 T500): where a hand-in waits (`waits.rs`) and the snapshot is cut short of it, the cut
-// is carried further in three cases, else it stands:
+// Where a hand-in waits (`waits.rs`) and the snapshot is cut short of it, the cut is carried further in three cases, and else
+// stands:
 //
-// 1. The prefix holds a commit an earlier bisection was stuck on (`red/stuck.rs`'s `owed` line): it is never bisected or ejected
-//    from while that commit stands, so a dependent run without its dependency is charged nothing. Each eject revert of the prefix
-//    (a `revert` line on `staging`) whose repair the chain holds after the cut - a hand-in answering the eject's repair entry
-//    (`repair_of`) or sharing the reverted hand-in's tasks, not ejected itself - carries the cut through that repair, again over the
-//    longer prefix until none does.
+// 1. The prefix holds a commit that an earlier bisection was stuck on (`red/stuck.rs`'s `owed` line). Each eject revert in the
+//    prefix (a `revert` line on `staging`) whose repair the chain holds after the cut carries the cut through that repair, again
+//    over the longer prefix until none does. The repair is a hand-in, not ejected itself, that answers the eject's repair entry
+//    (`repair_of`) or shares the reverted hand-in's tasks. This charges no dependent for running without its dependency, because
+//    the record's charge passes over a change that waits (`red.rs`'s `charge`), and a prefix with a stuck commit is never
+//    bisected.
 // 2. `make tier-carry C= REASON=` carried the tier past a commit of the chain on the round arbiter's ruling (one [`EVENT`] line,
-//    `tier_carry.rs`): a cut at or before it is the whole snapshot.
-// 3. The prefix holds a red change whose revert could not be made and the chain holds its repair after the cut (497 T61,
-//    `unreverted.rs`): the cut is carried through that repair, stuck or not - no ejection takes the change out, so the prefix is red
-//    until it holds the repair - and through the revert of each ejected change it then holds. The hand-ins carried past their wait so
-//    are charged with nothing (`red/on_top.rs`). WHY: check-3360 ran 494 T22 alone, r660 standing 27 commits after it.
+//    `tier_carry.rs`): a cut at or before that commit is carried to the whole snapshot.
+// 3. The prefix holds a red change whose revert could not be made, and the chain holds its repair after the cut
+//    (`unreverted.rs`). The cut is carried through that repair, stuck or not, since no ejection takes the change out and the
+//    prefix is red until it holds the repair. It is carried on through the revert of each ejected change it then holds. The
+//    hand-ins carried past their wait in this way are charged with nothing (`red/on_top.rs`).
 //
-// WHY: on 2026-12-13 check-2527 to check-2536 (~10 min each) snapshotted `staging` cut at dcd61d460b, the lane's eject revert of 485
-// T18, which `develop` held - the prefix reverting it, red by construction (`reverts.rs`) - because 477 T493 waited on 477 T450,
-// whose revert came next; r500's 3c6e616e31, putting T18 back, stood after the cut and was never run. The round arbiter's ruling
-// ask:tier-dcd61d460b-stuck said to carry the tier on that head, and no command did (ask:tier-dcd61d460b-no-carry).
+// Without the first case the tier would stand still: a cut at the eject revert of a change `develop` holds is red by construction
+// (`reverts.rs`), a cut that ran red is not run again, and the repair that puts the change back, after the cut, would never be
+// run.
 //
-// A DECISION of T500 (the record silent): case 1 carries the cut only through the repairs, never to the whole tip, so a later red
-// hand-in, which no stuck chain bisects, does not hold a prefix that could move `develop`.
+// The first case carries the cut only through the repairs and never to the whole tip, so that a later red hand-in, which no stuck
+// chain bisects, does not hold back a prefix that could move `develop`.
 
 use std::path::Path;
 
@@ -32,7 +32,8 @@ use super::{chain, unreverted, waits};
 use crate::log;
 use crate::tier::EVENT;
 
-// The commit the snapshot `develop` `d`..`whole`, cut at `to` by a wait, runs to (the module's doc): `to` where neither case holds.
+// The commit that the snapshot `develop` `d`..`whole`, cut at `to` by a wait, runs to (the module's doc): `to` where no case
+// holds.
 pub(super) fn past(
     common: &Path,
     tree: &Path,

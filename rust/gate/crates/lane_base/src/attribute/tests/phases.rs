@@ -1,4 +1,4 @@
-// What a gate's phases left unnamed (501 T77, `attribute::phases`).
+// What a gate's phases left unnamed (`attribute::phases`).
 
 use serde_json::json;
 use std::path::Path;
@@ -66,8 +66,8 @@ fn a_red_suite_is_named_once_by_its_kept_log_a_shard_its_own() {
     assert_eq!(suites(&text), ["hooks g.sh.5 (log /c/a.log)", "hooks h.sh"]);
 }
 
-// Catches a promotion's red joined test build (502 T51) naming every change under its family, where the red crate's own line after it
-// names the culprit alone.
+// Catches a red joined test build naming every change under its family, where the red crate's own line after it names the culprit
+// alone.
 #[test]
 fn a_red_joined_build_is_no_unit_and_the_red_crate_s_own_line_places_its_change() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");

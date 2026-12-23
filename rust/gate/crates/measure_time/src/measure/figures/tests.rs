@@ -1,5 +1,3 @@
-// Reports, never records; a moved count fails and a timing does not.
-
 use std::path::Path;
 
 use serde_json::{json, Value};

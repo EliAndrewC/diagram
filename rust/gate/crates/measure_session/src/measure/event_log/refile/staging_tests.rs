@@ -1,5 +1,5 @@
-// A task the tree's tasks.md lacks but `staging`'s holds is the feature's own (471 T23's last part): the shape of 2026-12-02, a
-// pool tree whose 471 tasks.md predated the filing of T22 on `staging`, so the fallback rule read 471's own T22 lines as 461's.
+// A task the tree's tasks.md lacks but `staging`'s holds is the feature's own: a pool tree's tasks.md can be older than the task's filing
+// on `staging`, and the fallback rule would then move the feature's own lines to another that has a task of the same id.
 
 use std::path::Path;
 use std::process::Command;

@@ -1,12 +1,12 @@
-// WHAT A STEP WITH NO BATCH OPEN DOES (feature 491 T08; plan D1, D6), as [`super::super::seam`]'s loop over what its reader found: the
-// batch picked run - unless the lane's tree's tool is no longer this runner's build - else, under the staged setting, `develop`'s
-// snapshot, else nothing, the state that declined it said.
+// What a step with no batch open does, decided from what its reader found: the batch picked is run, unless the lane's tree's tool
+// is no longer this runner's build; with none picked, under the staged setting, `develop`'s snapshot is taken; else nothing, and
+// the reason is said.
 
 use super::super::seam::Action;
 use super::super::MOVED;
 
-// THE DESCRIPTION: the staged setting, a ruling's repair filed by this step, a batch picked, the wait that cut it (the change's commit
-// and the one it is built on), and a waiting hand-in put off on its hold.
+// What the reader found: the staged setting, whether this step filed a ruling's repair, whether a batch was picked, the wait that
+// cut it short (the change's commit and the one it is built on), and whether a waiting hand-in is put off by a hold.
 #[expect(
     clippy::struct_excessive_bools,
     reason = "each is one independent reading of the lane, not a state (491 T08)"
@@ -20,11 +20,11 @@ pub(in crate::run) struct Desc {
     pub held: bool,
 }
 
-// What the actor does, one call each.
+// The calls the caller makes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::run) enum Do {
     Snapshot,
-    // the runner's build asked against the tree's tool
+    // whether the runner's build is behind the tree's tool
     Outrun,
     Run,
 }
@@ -36,7 +36,8 @@ pub(in crate::run) struct Fin {
     pub declined: Option<String>,
 }
 
-// THE DECIDER: `outs` is what each call so far returned - a snapshot's step that ran, a runner outrun.
+// The next call, or the end. `outs` holds what each call so far returned: whether a snapshot's step ran, whether the runner's build
+// is behind.
 pub(in crate::run) fn next(d: &Desc, outs: &[(Do, bool)]) -> Action<Do, Fin> {
     let end = |ran, declined| Action::End(Fin { ran, declined });
     match outs.last() {

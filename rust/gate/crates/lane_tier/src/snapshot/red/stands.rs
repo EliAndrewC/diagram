@@ -1,9 +1,8 @@
-// THE REPAIR A RED ALREADY STANDS ON (489 T77): the entry of one `why` sharing a unit with the red, so no second builder is sent for
-// it. An OPEN one, as before; else one HANDED IN SINCE THE SNAPSHOT WAS CUT: a `done` line of the pool's log answers it with a commit
-// `staging` holds, the snapshot lacks and nothing has ejected since. The next snapshot holds that commit and judges it: red again, its
-// repair is then one the snapshot holds, which joins nothing, and the red is filed. WHY: check-3128 (2026-12-18T15:31:23Z) filed r622
-// for develop's red in land's tests 62 s after r621's fix of it, eee2948b90, reached `staging`; only open repairs were read, and
-// r622's builder found the work built.
+// The repair a red already stands on: the entry of one `why` that shares a unit with the red, so that no second builder is sent
+// for it. It is an open one, or else one handed in since the snapshot was cut: a `done` line of the pool's log answers it with a
+// commit that `staging` holds, that the snapshot lacks and that nothing has ejected since. Reading only the open ones would send
+// a builder for work that is already on `staging`. The next snapshot holds that commit and judges it: where it is red again the
+// repair is one the snapshot holds, which joins nothing, and the red is filed.
 
 use std::path::Path;
 

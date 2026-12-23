@@ -7,7 +7,6 @@
 - `plan/06-t15-to-t17.md`
 - `plan/07-t18.md`
 - `plan/08-t19-to-t25.md`
-- `plan/09-t26-to-t27.md`
 - `plan/10-t24-to-t30.md`
 - `plan/11-t31-to-t32.md`
 - `plan/12-t34-to-t36.md`
@@ -115,3 +114,44 @@
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T28 repair r695 (check-3650 red: tests that read what stood around them)
+
+- **Approach**: T28's own change stands as reviewed (its archived section); its commit was ejected for test reds that were no fault of the code tested.
+  - **Red 1, T28's own test** (`rustc/src/rustc/tests/caller_counts.rs`). The CAUSE: it listed the run's environment by the opening `L7R_BUILD`, and the
+    correctness tier's runs export `L7R_BUILD_CRITICAL`, which a builder's shell does not. It now asks each of its four names whole, by `printenv`.
+  - **Red 2, 502 T26's test** `only::a_run_is_waited_on_with_freed_memory_given_back`, not T28's work. The CAUSE: `l7r_gate_core::given_back` reads the
+    resident memory of the whole test process, and `arena::settle` holds its next trim to a figure the whole process shares, so the tests on the
+    other threads can move both. `given_back` now runs its test again alone (`--exact`), in a child
+    marked `L7R_TEST_ALONE`, and answers by that run, whose output a red test shows.
+  - **Every other site of the two causes**: `given_back` in its other callers (`core/src/kit_tests.rs`, `land_run/src/tests.rs`) is
+    mended in the shared helper. T28's other cases name each variable whole (`runner/tests.rs`, `test-parts.2.sh`).
+- **Seen before the fix** (observed 2026-12-23): red 1 in check-3650's log and again by `L7R_BUILD_CRITICAL=1 make rust-test`; red 2 in check-3650's log, and
+  by the old test binary: 1 of 25 runs red beside seven other test filters, 0 of 30 alone (method: a loop of each).
+- **A fault of this repair's first form, mended before the hand-in**: it told the child by its thread's name, which libtest sets on one thread too, so each
+  child started another until the container had no process left. The mark stops it: a marked run measures, and `alone` refuses to start one from it.
+- **A new case** (`core/src/kit_tests.rs`): a wait that gives nothing back is still red from its run alone, a marked run starts no other, and a name with
+  no test is never green.
+
+### T28 Approach (checklist part A)
+
+1. **The goal, in the world.** Each test answers for the code alone, whatever shell or tests run beside them.
+2. **The constraints.** What each test catches stays: a count let through, freed memory kept over a wait.
+3. **Where each comes from.** O: check-3650's log.
+4. **Do they describe the world here?** Yes: both reds were made again on the old code, above.
+5. **The order.** Before T28 can go to develop again.
+6. **The exits.** Green: the crates' tests pass with `L7R_BUILD_CRITICAL=1` exported. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** With `L7R_BUILD_CRITICAL=1` exported, `make builder-checks` over `rustc` and `core` passes their tests, measured 2026-12-23
+   (its log). Loops of the built test programs: `core`'s cases 0 of 15 red, `land_run`'s 0 of 10, each one child deep, and `rustc`'s beside its neighbors
+   0 of 8, too few by themselves to rule out a red of 1 in 25 (measured 2026-12-23, method: each program run in a loop).
+10. **Before moving a constant.** n/a, none moved.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** It breaks the correctness tier: check-3650 ended red on these tests and ejected T28.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

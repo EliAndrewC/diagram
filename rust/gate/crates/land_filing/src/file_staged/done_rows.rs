@@ -1,11 +1,9 @@
-// THE DONE ROWS A LANDING WROTE IN THE CLONE, FILED WITH IT (477 T262): a landing that settles the round arbiter's tooling fix whose
-// home feature `make file-staged` held back writes the fix's done row to the clone's own `specs/<home>/arbiter.jsonl` (477 T254,
-// `reviews::closing::landing::held_homes`), since the landing's tree has no such directory; step 2 left that log uncommitted as
-// another agent's draft, so the hold the row lifts stood until the session remembered to commit it by hand. A changed
-// `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row (`fix_of`
-// named, `status` `done`) - what a landing's or a hand tick's settling wrote (`settle_landing`, `settle_ticked`, gone with
-// 486 T16), and `make arbiter-fix-done LANDING=` of a ticked task still writes (477 T250); a log with any other change, a
-// ruling's own line among them, is left and named.
+// The done rows of the round arbiter's tooling fixes, filed with the session's own files. `make arbiter-fix-done LANDING=` of a task
+// already ticked appends the fix's done row to `specs/<home>/arbiter.jsonl` in the clone. Left as another agent's draft, the row would
+// never reach `staging`, and the hold it lifts would stand.
+//
+// So a changed `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row
+// (`fix_of` named, `status` `done`). A log with any other change, a ruling's own line among them, is left and named.
 
 use std::path::Path;
 
@@ -19,7 +17,7 @@ fn done_row(line: &str) -> bool {
 
 // Whether the clone's changed `path` is a feature's arbiter.jsonl whose only change from HEAD is done rows appended.
 pub(super) fn settled_s(tree: &Path, path: &str) -> Result<bool, String> {
-    // a feature's own log, either layout (498 T03)
+    // a feature's own log, in either layout of `specs/`
     if l7r_gate_core::spec_dir::feature_of(path).is_none_or(|(_, file)| file != "arbiter.jsonl") {
         return Ok(false);
     }

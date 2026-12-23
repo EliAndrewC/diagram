@@ -1,7 +1,7 @@
-// The switch on a real repository (464 T05): every ground refused together, nothing written; a record part-way met as it
-// stands; both directions, each knob's line on the lane's log in the order set; a log that cannot be written said, exit 1. Every
-// world in the develop branch layout (476 T38, step 11's unit R-T13): the main checkout holding the common directory, the
-// coordinator's tree under its `.worktrees/` named in the registry, where the switch is run and its record written.
+// The switch on a real repository: every ground refused together, nothing written; a record part-way met as it stands; both
+// directions, each knob's line on the lane's log in the order set; a log that cannot be written said, exit 1. Every world is in the
+// develop branch layout: the main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in
+// the registry, where the switch is run and its record written.
 
 use std::path::PathBuf;
 
@@ -29,8 +29,8 @@ fn reserved(dir: &std::path::Path, holder: &str) -> Tree {
     }
 }
 
-// A repository with both branches at origin/main and both tool trees in the pool: every ground of D24 standing; with the
-// coordinator's tree it is set from.
+// A repository with both branches at origin/main and both tool trees in the pool, so every ground of the staged switch stands; with
+// the coordinator's tree it is set from.
 fn ready(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     git(dir.path(), &["config", "user.name", "Tester"]);

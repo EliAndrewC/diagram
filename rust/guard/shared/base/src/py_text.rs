@@ -36,6 +36,39 @@ pub fn split(text: &str) -> Vec<&str> {
     text.split(is_space).filter(|p| !p.is_empty()).collect()
 }
 
+// `str.splitlines(keepends=True)` (501 T94, out of `agent-prefix-hooks`: the guards that compare or read a text by line build on one copy).
+#[must_use]
+pub fn lines_kept(text: &str) -> Vec<&str> {
+    let (mut out, mut start) = (Vec::new(), 0);
+    let mut chars = text.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        let mut end = at + c.len_utf8();
+        if c == '\r' && chars.peek().is_some_and(|(_, n)| *n == '\n') {
+            chars.next();
+            end += 1;
+        }
+        if matches!(
+            c,
+            '\n' | '\r'
+                | '\x0b'
+                | '\x0c'
+                | '\x1c'
+                | '\x1d'
+                | '\x1e'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
+        ) {
+            out.push(&text[start..end]);
+            start = end;
+        }
+    }
+    if start < text.len() {
+        out.push(&text[start..]);
+    }
+    out
+}
+
 // `" ".join(text.split())`.
 #[must_use]
 pub fn collapse(text: &str) -> String {
@@ -284,9 +317,19 @@ fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
 #[cfg(test)]
 mod tests {
     use super::{
-        collapse, fmt_g, is_space, is_task, py_float_of, py_float_text, py_lines, repr, split,
-        strip,
+        collapse, fmt_g, is_space, is_task, lines_kept, py_float_of, py_float_text, py_lines, repr,
+        split, strip,
     };
+
+    // `lines_kept` ends a line where Python does, each line with its own ending and the last without one
+    #[test]
+    fn a_text_is_split_into_lines_with_their_endings_kept() {
+        assert_eq!(
+            lines_kept("a\nb\r\nc\rd\u{2028}e"),
+            ["a\n", "b\r\n", "c\r", "d\u{2028}", "e"]
+        );
+        assert_eq!(lines_kept("a\n"), ["a\n"]);
+    }
 
     #[test]
     fn a_number_is_written_as_python_writes_it() {

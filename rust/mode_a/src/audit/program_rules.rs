@@ -1,7 +1,6 @@
-// The program rules feature 294 moved out of the building-review's sweep into the registry (feature 449 T175,
-// `pack_audit/program_rules.py` whole; plan B16-B20): what the review read off every sheet by eye, asked of the sheet's own tags -
-// [`lodging_entrances`] (B16), [`privies_by_zone`] (B17), [`fire_water_distribution`] (B18), [`size_hierarchy`] (B19),
-// [`sheet_furniture`] (B20) and [`veranda_depths`] (feature 374 wave 112).
+// Rules of a compound's program that can be asked of the sheet's own tags: the lodgings' doors ([`lodging_entrances`]), the privies
+// ([`privies_by_zone`]), the fire-water tubs ([`fire_water_distribution`]), the order of sizes ([`size_hierarchy`]), the title and what a
+// sheet leaves out ([`sheet_furniture`]) and the verandas' depth ([`veranda_depths`]).
 //
 // Research:
 //     the program rules - NONE: a sheet's tags read against the rules whose claims stand on each figure, deciding nothing more
@@ -22,8 +21,8 @@ use crate::parse::{is_structure, ParsedPlan, KURA_FILLS};
 use crate::py::{fixed, half_sum, min};
 use crate::tagged::{gap, Mark};
 
-// The kinds someone sleeps in (docs/guidance/maps/building-programs.md, the residence and lodging rows): a composition rule from the
-// building-review sweep, no number in it. A room of the residence reaches the ground by the block's door.
+// The kinds someone sleeps in (`docs/guidance/maps/building-programs/part-4.md`, the residence and lodging rows). A room of the residence
+// reaches the ground by the block's door.
 pub const LODGING: [&str; 10] = [
     "residence",
     "family quarters",
@@ -36,9 +35,9 @@ pub const LODGING: [&str; 10] = [
     "hall and dwelling",
     "the monk's rooms",
 ];
-// The kinds that ARE an entrance: a door glyph, a formal entrance.
+// The kinds that are themselves an entrance: a door glyph, a formal entrance.
 pub const ENTRANCE_KINDS: [&str; 2] = ["door", "genkan"];
-// Two blocks within this of each other are one building (a wing, a corridor, a porch): a MAP DRAWING CONVENTION.
+// Two blocks within this of each other are one building (a wing, a corridor, a porch).
 //
 // Research:
 //     block join distance - NONE: two blocks within 1 px are one building, which is integer-emit rounding.
@@ -75,8 +74,8 @@ fn root(parent: &mut [usize], mut i: usize) -> usize {
     i
 }
 
-// The blocks grouped into buildings: blocks within `join_px` of each other, transitively (the Python's union-find, path halving and
-// its root order kept, so the groups come in its order).
+// The blocks grouped into buildings: blocks within `join_px` of each other, transitively. The groups come in the order of their first
+// blocks.
 #[must_use]
 pub fn components<'m>(blocks: &[&'m Mark], join_px: f64) -> Vec<Vec<&'m Mark>> {
     let mut parent: Vec<usize> = (0..blocks.len()).collect();
@@ -138,21 +137,22 @@ pub fn entrances(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<Mark>, Error> {
     Ok(out)
 }
 
-// The row kinds a partition divides into dwellings, each entered by a door of its own (feature 449 T177: 0097's rowhouse dwellings,
-// 0106's long-house). A residence's rooms keep the building's rule; an undivided servants' quarters is 0097's common room behind one door, and an undivided barracks or long-house is refused (T187).
+// The row kinds a partition divides into dwellings, each entered by a door of its own (the rowhouse dwellings of research question 0097,
+// the long-house of 0106). A residence's rooms keep the building's rule. An undivided servants' quarters is 0097's common room behind one
+// door; an undivided barracks or long-house is refused.
 //
 // Research:
 //     the row-form lodgings - research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html, research/questions/0106-the-chief-retainers-house-karo-yashiki.drawing.html: a barracks and a retainers' long-house are divided into dwellings, each with a door of its own (0097, 0106), and a servants' quarters takes one of 0097's two forms, a row of dwellings each with its door or a common room behind one door, so these three kinds are the ones a dwelling wall can divide.
 pub const ROW_KINDS: [&str; 3] = ["barracks", "retainers' quarters", "servants' quarters"];
-// The one row kind 0097 lets stand undivided, a common room behind one door: the servants' quarters (feature 449 T187).
+// The one row kind that research question 0097 lets stand undivided, a common room behind one door.
 //
 // Research:
 //     the common room is the servants' - research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html: a compound's servants' quarters takes one of two forms, a common room entered by one door or a row of dwellings each with a door of its own, where the barracks is divided into dwellings, so a barracks or a retainers' long-house undivided is refused.
 pub const COMMON_ROOM_KIND: &str = "servants' quarters";
 
-// The spans (px, along its long axis) of the dwellings a row block is divided into: the block cut at every dwelling wall - a SOLID line
-// of its own kind inside it that runs its full depth, within `tol`. A dashed line is a sliding partition, which 0097 lets a common
-// room's bays have behind one door, and cuts no dwelling (feature 449 T182, its claims round).
+// The spans (px, along its long axis) of the dwellings a row block is divided into: the block cut at every dwelling wall, a solid line of
+// its own kind inside it that runs its full depth, within `tol`. A dashed line is a sliding partition, which research question 0097 lets
+// the bays of a common room have behind one door, so it cuts no dwelling.
 #[must_use]
 pub fn dwellings(block: &Mark, ms: &[Mark], tol: f64) -> Vec<(f64, f64)> {
     let along_x = block.w >= block.h;
@@ -197,10 +197,10 @@ pub fn dwellings(block: &Mark, ms: &[Mark], tol: f64) -> Vec<(f64, f64)> {
     edges.windows(2).map(|w| (w[0], w[1])).collect()
 }
 
-// Every building holding a lodging kind has at least one entrance on its OUTER wall: an entrance glyph within `tol` of one of its
-// blocks and not wholly inside any of them (the registry passes `DOOR_FLUSH_TOL_PX`, the floating-door check's flush reach); and every
-// dwelling of a divided row block has one of its own, an outer-wall entrance whose middle lies along that dwelling (feature 449 T177:
-// one door anywhere on a joined block passed every dwelling in it).
+// Every building holding a lodging kind has at least one entrance on its outer wall: an entrance glyph within `tol` of one of its blocks
+// and not wholly inside any of them (the registry passes `DOOR_FLUSH_TOL_PX`, the floating-door check's flush reach). Every dwelling of a
+// divided row block also has one of its own, an outer-wall entrance whose middle lies along that dwelling; without this, one door anywhere
+// on a block would pass every dwelling in it.
 //
 // Research:
 //     a lodging entered from the ground - research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html, research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html, research/questions/0106-the-chief-retainers-house-karo-yashiki.drawing.html: each barracks dwelling has its earth-floored entry and a servants' quarters is entered by its door or by a door to each dwelling (0097); the residence is entered by its genkan where it stands alone and the household by its own kitchen door (0104); the retainers' long-house, where the karo lodges, gives each dwelling a door of its own on the court (0106).
@@ -284,7 +284,7 @@ pub fn lodging_entrances(svg: &Sheet, plan: &ParsedPlan, tol: f64) -> Result<Vec
     Ok(out)
 }
 
-// The palette's latrine / utility fill (SKILL.md, Palette).
+// The palette's fill for latrines and utility (`docs/guidance/maps/buildings/part-1.md`).
 //
 // Research:
 //     a privy drawn gray - CONVENTION: a privy is known on the sheet by the palette's gray, #7E726A, the map drawing convention research/questions/0101-privies-setchin.drawing.html records; no source gives a privy's color.
@@ -293,8 +293,8 @@ pub const PRIVY_FILL: &str = "#7E726A";
 pub const COURT_KINDS: [&str; 2] = ["inner court", "outer court"];
 // A privy within this of a residence block is attached to the house (0.5 ft: flush, with integer-emit rounding).
 pub const ATTACHED_PX: f64 = 0.5 * FTPX;
-// At least this many privies on a county manor: the low end of docs/guidance/maps/building-programs.md's "one per functional zone, about three or
-// four" (research 0101), which the record calls the project's guess.
+// At least this many privies on a county manor: the low end of the "about three or four", one to each functional zone, that research
+// question 0101 records as the project's guess.
 //
 // Research:
 //     least privies on a county manor - GUESS research/questions/0101-privies-setchin.drawing.html: at least 3 privies, the low end of the project's three or four per compound; the page records the count as the project's guess.
@@ -306,8 +306,9 @@ pub const PRIVY_MIN: usize = 3;
 //     the residence's two privies - research/questions/0101-privies-setchin.drawing.html: a samurai residence has two privies, the guests' and the family's.
 pub const RESIDENCE_PRIVIES: usize = 2;
 
-// (a) a privy is the residence's own - tagged a part of it, or attached to one of its blocks (research 0101); (b) every court the sheet
-// tags has a privy, a ZONE being a court kind however many precinct rects draw it; (c) at least `minimum` in all.
+// The residence has its own privies, the guests' and the family's, each tagged a part of it or attached to one of its blocks (research
+// question 0101). Every court the sheet tags has a privy, a zone being a court kind however many precinct rects draw it. There are at least
+// `minimum` in all.
 //
 // Research:
 //     the residence's own privy - research/questions/0101-privies-setchin.drawing.html: a samurai residence's privies are built into the house, so a privy is tagged a part of the residence or attached to one of its blocks.
@@ -338,7 +339,6 @@ pub fn privies_by_zone(svg: &Sheet, minimum: usize) -> Result<Vec<String>, Error
     if !house.is_empty() && owned == 0 {
         out.push("no privy is the residence's own - the family's privy is built into the house (tag it data-part-of=\"residence\" and attach it to a block)".to_owned());
     } else if !house.is_empty() && owned < RESIDENCE_PRIVIES {
-        // FEATURE 449 T182: one of the house's two privies passed the check, where 0101 gives the house the guests' and the family's
         out.push(format!("{owned} privy is the residence's own - the house has {RESIDENCE_PRIVIES}, the guests' and the family's (attach the other to a block)"));
     }
     for kind in COURT_KINDS {
@@ -371,9 +371,9 @@ pub fn privies_by_zone(svg: &Sheet, minimum: usize) -> Result<Vec<String>, Error
     Ok(out)
 }
 
-// The fire-prone wooden buildings a tub must stand by - DECIDED AND RECORDED in `program_rules.py` (feature 294, the scout's note on
-// B18): the buildings docs/guidance/maps/building-programs.md names for the tubs and the generator seats one at; guest quarters, the karo's house and
-// the retainers' quarters are NOT on it, the record naming them nowhere for a tub (GUESS).
+// The fire-prone wooden buildings a tub must stand by. Guest quarters, the karo's house and the retainers' quarters are not among them,
+// since the record names them nowhere for a tub (GUESS). The compound generator reads this list too, and refuses a program where one of
+// these has no seat for its tub.
 //
 // Research:
 //     which wooden buildings carry a tub - GUESS research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: the office hall, the residence, the barracks, the gatehouse, the compound shrine, the stables, the servants' row, the kitchen and a shrine's hall and dwelling are the major wooden buildings that each carry a tub, and the guest quarters, the karo's house and the retainers' quarters are not; the page puts a tub at each major wooden building and records that no page ranks the buildings for fire water, the ranking the project's reasoning.
@@ -388,7 +388,7 @@ pub const TUB_KINDS: [&str; 9] = [
     "kitchen",
     "hall and dwelling",
 ];
-// The kitchen's tubs: "weighted to the kitchen (2)".
+// The kitchen's tubs: two, since its fire burns all day.
 //
 // Research:
 //     kitchen tub count - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: the kitchen gets two fire-water tubs, one at each major wooden building and two at the kitchen, whose fire burns all day.
@@ -398,8 +398,8 @@ fn mark_ft_box(m: &Mark) -> FtBox {
     (m.x / FTPX, m.y / FTPX, m.x2() / FTPX, m.y2() / FTPX)
 }
 
-// A tub by the eaves of every listed wooden building the sheet draws (the engine's [`tub_by_its_eaves`]), two at the kitchen, and no
-// tub served by a plaster kura alone (docs/guidance/maps/building-programs.md: "none at the plaster kura").
+// A tub by the eaves of every listed wooden building the sheet draws ([`tub_by_its_eaves`]), two at the kitchen, and no tub served by a
+// plaster kura alone, which is built not to burn.
 //
 // Research:
 //     a tub at each wooden building - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: one fire-water tub at each major wooden building, two at the kitchen, and none at an earth-walled storehouse (dozo), built not to burn, so a tub served by a plaster kura alone is refused.
@@ -464,10 +464,10 @@ pub fn fire_water_distribution(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<Str
     Ok(out)
 }
 
-// (smaller, larger): the compound's size HIERARCHY, the building-review checklist's pairs - the house out-measures its kitchen, its
-// document storehouse and storehouse, and its shrine (docs/guidance/maps/building-programs.md's own reading; the tax archive pair READ from 0116, the
-// rest GUESS); the barracks and the retainers' quarters, the staff's rowhouses, under the residence (0116, 449 T309); the document storehouse and storehouse under the barracks too (0116's order below the staff rowhouse, held on a hand sheet since impl-drift
-// 2026-11-22 found only the generator holding it); the stables and the cell under the barracks (GUESS); the sanctuary under the hall (docs/guidance/maps/building-programs.md).
+// Pairs (smaller, larger) that hold the compound's order of sizes. The residence is larger than the kitchen, the tax archive, the
+// storehouse, the compound shrine and the staff's rowhouses (the barracks and the retainers' quarters). The barracks is larger than the tax
+// archive, the storehouse, the stables and the cell. A shrine's hall and dwelling is larger than its sanctuary. The claims below say which
+// pairs a page supports and which are guesses.
 //
 // Research:
 //     the storehouses under the residence - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the tax archive and the other small storehouses stand below the staff rowhouse, which stands below the residence, the order of the one office measured, at Takayama; the staff's rowhouses - the barracks and the retainers' quarters - under the residence too, held since feature 449 T309. The pairs hold the order only, as the page now says: Takayama's small fraction is a province's staff rowhouse, and our maps hold the order but not the fraction, a DEVIATION the page records (449 T321).
@@ -515,9 +515,9 @@ static KEY_TEXT: LazyLock<Regex> = LazyLock::new(|| py(r"(?i)^\s*(?:Key|Legend)\
 static FURNITURE_ATTR: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?i)\s(?:id|data-kind)="([^"]*(?:compass|rose|legend)[^"]*)""#));
 
-// SKILL.md 'Title block' and 'Orientation' (map drawing conventions): a title - the sheet's largest bold text, placed, its baseline above
-// the precinct's top edge (its SIZE varies by sheet and is not held); no compass rose (north-at-top is invariant, GM 2026-07); no key
-// box - by text, and by an id or a kind on ANY element (attributes, never comments).
+// The sheet's furniture (`docs/guidance/maps/buildings/part-1.md`, map drawing conventions). A sheet has a title: its largest text, bold,
+// with its baseline above the precinct's top edge; the size varies by sheet and is not held. It has no compass rose, since north is always
+// at the top, and no key box; each is looked for by its text, and by the `id` or `data-kind` of any element.
 //
 // Research:
 //     the sheet's furniture - CONVENTION: the sheet's largest text is a bold title above the compound, and it draws no compass rose (north is always up) and no key box; research/questions/0241-the-map-sheet-its-title-legend-frame-and-margins.drawing.html records the no-compass and no-key conventions for a settlement sheet, and the title's place is the building plans' own; nothing about a building.
@@ -583,7 +583,8 @@ pub fn sheet_furniture(svg: &Sheet) -> Result<Vec<String>, Error> {
     Ok(out)
 }
 
-// A veranda's depth in feet: half a ken to one ken, the widths of Katsura's verandas, ACCURATE; free to change from face to face.
+// A veranda's depth in feet: half a ken to one ken, the widths of Katsura's verandas. One house's veranda may be deeper on one face than on
+// another.
 //
 // Research:
 //     veranda depth band - research/questions/0102-verandas-and-storm-shutters-engawa-and-amado.drawing.html: a drawn veranda is 3 to 6 ft deep, half a ken to one ken, the widths of Katsura's verandas.

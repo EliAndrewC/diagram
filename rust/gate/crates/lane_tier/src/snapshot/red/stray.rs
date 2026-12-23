@@ -1,22 +1,19 @@
-// A PREFIX RED ON ANOTHER CASE OF THE SNAPSHOT'S SUITE ENDS ITS BISECTION (501 T03; the round arbiter's tooling fix on
-// `ask:check-3479-frozen`, 2026-12-21). Where a prefix runs red in a hook suite (`hooks <guard file>`) the snapshot was red in, and
-// none of the snapshot's failing cases of that suite fails there while another of its cases does ([`strayed`]), the bisection stops:
-// a red that moves from case to case blames no change. The snapshot's red checks are run ONCE MORE on the snapshot itself
-// ([`again`], `check-<n>-again.log`, one `rerun` line), and:
+// A prefix red on another case of the snapshot's suite ends its bisection. Where a prefix runs red in a hook suite (`hooks <guard
+// file>`) the snapshot was red in, and none of the snapshot's failing cases of that suite fails there while another of its cases
+// does ([`strayed`]), the bisection stops: a red that moves from case to case blames no change, since the suite is then reading
+// something of its surroundings. The snapshot's red checks are run once more on the snapshot itself ([`again`],
+// `check-<n>-again.log`, one `rerun` line), and the snapshot is:
 //
-// - HELD where one of the snapshot's failing cases fails again (the same case red twice), or where a check of the run again is red in
-//   anything that is not a case of the snapshot's red suites (a lint, a build, a test, another suite: no case read says it moved), or
-//   where the snapshot is held for a task id taken twice or a standing revert (`snapshot.rs`'s `TAKEN`, `REVERTS`): one `owed` line `why`
-//   [`WHY`], nothing ejected, `develop` where the bisection left it. A held snapshot is not run again until `staging` moves (`ran_red`).
-// - NOT REPRODUCING otherwise - green, or red only in other cases of its red suites: the snapshot ends as a green one does
+// - Held, where one of its failing cases fails again (the same case red twice), or where a check of the run again is red in
+//   anything that is not a case of the snapshot's red suites (a lint, a build, a test, another suite: no case read says it
+//   moved), or where the snapshot is held for a task id taken twice or a standing revert (`snapshot.rs`'s `TAKEN`, `REVERTS`).
+//   One `owed` line `why` [`WHY`] is written, nothing is ejected, and `develop` stays where the bisection left it. A held
+//   snapshot is not run again until `staging` moves (`ran_red`).
+// - Not reproducing otherwise: green, or red only in other cases of its red suites. The snapshot ends as a green one does
 //   (`super::super::green`), held for its review where one is owed, else `develop` moved to it.
 //
-// WHY: check-3479 (snapshot cbe3cf9a43, 112 changes) went red on `l7r-gate.sh` case 1 and its prefix p56 on case 12, both reading the
-// live check tree rather than any change; bisecting them held 37+ hand-ins off `develop` for about 8 hours, until the session narrowed
-// `check-tier-checks` by hand.
-//
-// A SUITE, not a crate's test file: a hook suite's cases are its own words under its `HOOK TESTS FAILED` line, read whole; a Rust test
-// that fails differently in a prefix is read as a red as ever (`lane_base`'s `attribute/cases.rs`).
+// This reads hook suites alone and no crate's test file. A suite's cases are its own words under its `HOOK TESTS FAILED` line,
+// read whole; a Rust test that fails in another way in a prefix is not read here (`lane_base`'s `attribute/another.rs`).
 
 use std::path::Path;
 
@@ -78,7 +75,7 @@ fn run_again(t: &Tier, snap: &Snap, tree: &Path, attempt: &Path) -> Result<Vec<R
     let mut out = Vec::new();
     for target in snap.red {
         let before = read().len();
-        let code = (t.make)(tree, target, attempt);
+        let code = crate::snapshot::waited(t, tree, target, attempt);
         let text = read();
         out.push(Ran {
             target: target.clone(),

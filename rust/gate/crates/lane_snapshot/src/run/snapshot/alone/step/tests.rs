@@ -1,4 +1,4 @@
-// A batch of develop's own commits decided on lines and readings held in memory (491 T05, plan D1, D4): no git, no `make`.
+// A batch of develop's own commits decided on lines and readings held in memory: no git, no `make`.
 
 use super::*;
 use crate::run::bare::{phase, strings};
@@ -43,7 +43,7 @@ fn red() -> Last {
     }
 }
 
-// RED FIRST (465 T03, lane-48's f84): a move of develop that does not answer the repair forms no batch over the same code.
+// A move of develop that does not answer the repair forms no batch over the same code.
 #[test]
 fn a_red_holds_every_tip_while_its_repair_is_open_or_its_answer_not_on_develop() {
     let why = |b: &Last| unfixed(b).map(|(id, why)| format!("{id}: {why}"));
@@ -139,7 +139,7 @@ fn an_attempt_s_candidate_waits_for_its_review_then_is_gated_or_ends_on_a_red() 
     assert_eq!(ask(true, None, false), Ask::Gate);
 }
 
-// 465 T01: a red gate whose Phase lines name a crate is read in those units.
+// A red gate whose Phase lines name a crate is read in those units.
 #[test]
 fn a_red_gate_s_units_are_read_by_its_phase_lines() {
     let place = Place {

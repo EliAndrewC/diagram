@@ -1,4 +1,4 @@
-// 471 T03: a builder's background wait loop the session's Stop names in flight blocks nothing once its builder has reported, and
+// A builder's background wait loop that the session's Stop names in flight blocks nothing once its builder has reported, and
 // every wait-loop run that blocked a task, or sat in a wait past its builder's report, is listed with its starter and span.
 
 use std::collections::HashMap;
@@ -77,8 +77,8 @@ fn wait_block(l: &Ledger, k: &Key) -> f64 {
         .sum()
 }
 
-// B reported at 00:40: its loop, in flight in the session's wait from 01:00, blocks nothing - the old booking gave T1 the wait's 65 s
-// as a wait loop because the loop ended last - and D blocks T2 to its stop.
+// B reported at 00:40: its loop, in flight in the session's wait from 01:00, blocks nothing, though it ends last (which would
+// give T1 the wait's 65 s), and D blocks T2 to its stop.
 #[test]
 fn a_reported_builders_wait_loop_blocks_nothing_and_is_listed_leftover() {
     let (stream, aside, commands) = day("00:40");
@@ -122,7 +122,7 @@ fn a_reported_builders_wait_loop_blocks_nothing_and_is_listed_leftover() {
     assert!(out.contains(row), "{out}");
 }
 
-// B still working to 03:00: its loop is its own wait in flight, so it blocks the waiter's task as before - listed held.
+// B works on to 03:00: its loop is its own wait in flight, so it blocks its waiter's task and is listed as held.
 #[test]
 fn a_working_builders_wait_loop_blocks_its_waiters_task_and_is_listed_held() {
     let (stream, aside, commands) = day("03:00");
@@ -164,7 +164,7 @@ fn the_section_reads_none_and_both() {
         },
     );
     l.loops.insert("b8".to_owned(), Loop::default());
-    // a second listed loop, started first, sorts before it (lane-74's fix-up r118)
+    // a second listed loop, started first, sorts before it
     let first = Loop {
         by: "s:s".to_owned(),
         leftover: 60.0,

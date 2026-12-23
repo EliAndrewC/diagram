@@ -24,12 +24,54 @@
 - [x] T08 [kind: docs/tooling] the comments of rust/gate/crates/arbiter, rust/gate/crates/ci and rust/gate/crates/land made to follow the comment standard of spec 505, comments alone: row T08 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
-- [x] T11 [kind: docs/tooling] the comments of rust/phases (all but its driver) made to follow the comment standard of spec 505, comments alone: row T11 of batch-files.tsv
+- [x] T09 [kind: docs/tooling] the comments of rust/guard/shared/tree_walk made to follow the comment standard of spec 505, comments alone: row T09 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T10 [kind: docs/tooling] the comments of rust/gate/crates/measure_time (its sampler, where_time, feature_report and task_phases) made to follow the comment standard of spec 505, comments alone: row T10 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
-- [x] T09 [kind: docs/tooling] the comments of rust/guard/shared/tree_walk made to follow the comment standard of spec 505, comments alone: row T09 of batch-files.tsv
+- [x] T11 [kind: docs/tooling] the comments of rust/phases (all but its driver) made to follow the comment standard of spec 505, comments alone: row T11 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T13 [kind: docs/tooling] the comments of rust/guard/shared/tree_walk to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T14 [kind: docs/tooling] the comments of part of rust/gate/crates/land_filing to the comment standard of spec 505, comments alone: row T14 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T15 [kind: docs/tooling] the comments of part of rust/gate/crates/land_filing to the comment standard of spec 505, comments alone: row T15 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T16 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_snapshot to the comment standard of spec 505, comments alone: row T16 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T17 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_tier to the comment standard of spec 505, comments alone: row T17 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T18 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_tier to the comment standard of spec 505, comments alone: row T18 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T20 [kind: docs/tooling] the comments of rust/gate/crates/lane_base, rust/gate/programs/land to the comment standard of spec 505, comments alone: row T20 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T21 [kind: docs/tooling] the comments of part of rust/gate/crates/measure to the comment standard of spec 505, comments alone: row T21 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T22 [kind: docs/tooling] the comments of part of rust/gate/crates/measure to the comment standard of spec 505, comments alone: row T22 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T24 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_session to the comment standard of spec 505, comments alone: row T24 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T25 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_time to the comment standard of spec 505, comments alone: row T25 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T26 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_time to the comment standard of spec 505, comments alone: row T26 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T28 [kind: docs/tooling] the comments of part of rust/gate/crates/plan to the comment standard of spec 505, comments alone: row T28 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T31 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T31 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

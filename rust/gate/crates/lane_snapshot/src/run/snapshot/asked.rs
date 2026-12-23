@@ -1,8 +1,10 @@
-// A CHANGE ASKED EJECTED BY HAND (477 T146; `crate::eject_ask`'s doc, `make lane-eject`): before each run of a snapshot batch,
-// every change of the set an `eject-asked` line of the batch names is ejected as a placed red is (`red::placed_at`, `why`
-// [`red::ARBITER`]): reverted on `staging` and on the candidate, filed as a `fix` repair whose units are the ruling's and whose
-// `attempt` is its trigger, one `owed` line naming the ruling. Its `eject` line ends the ask: a change ejected leaves the set, and a
-// resumed batch's set holds no ejected change, so it is never made twice.
+// A change that was asked ejected by hand (`make lane-eject`, `crate::eject_ask`). Before each run of a snapshot batch, every
+// change of the set that an `eject-asked` line of the batch names is ejected as a placed red is (`red::placed_at`, `why`
+// [`red::ARBITER`]): it is held out of the candidate, nothing reverted, and a repair is filed whose units are the ruling's and
+// whose `attempt` is its trigger; one `owed` line names the ruling.
+//
+// Its `eject` line ends the ask: an ejected change leaves the set, and a resumed batch's set holds none, so no ask is carried out
+// twice.
 
 use serde_json::Value;
 
@@ -11,7 +13,7 @@ use super::{HandIn, Lane};
 use crate::lines::EVENT;
 use crate::log;
 
-// The asked ejections of `todo` made (the module's doc); `None` where no ask names a change of it.
+// The asked ejections of `todo` made; `None` where no ask names a change of it.
 //
 // # Errors
 //
@@ -31,7 +33,7 @@ pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn]) -> Result<Option<Out>,
     }
     let mut out = Out::default();
     for (i, x) in asked {
-        // one reverted with an earlier ask's change is out already
+        // one that left with an earlier ask's change is not ejected again
         let fresh = !out.gone.contains(&todo[i].commit);
         let units: Vec<String> = x["units"]
             .as_array()

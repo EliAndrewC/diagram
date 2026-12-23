@@ -1,8 +1,6 @@
-// 477 T656, RED FIRST: a paperwork dispatch's own tree (`make paperwork-tree FOR=<dispatch>`, the task crate's `paperwork_tree`) files
-// its commits onto `staging` by `make file-staged` as the coordinator's tree does. Before it every linked tree but the registry's
-// coordinator was refused as "a linked tree, not the clone", so spec-cycle, spec-amend and the close-out workflow committed in the
-// coordinator's own tree, and the session kept out of it while they ran (the GM 2026-12-16: "shouldn't the orchestrator's work be
-// able to always move forward immediately if what we're doing is just, like, filing stuff").
+// A paperwork dispatch's own tree (`make paperwork-tree FOR=<dispatch>`, the task crate's `paperwork_tree`) files its commits onto
+// `staging` by `make file-staged` as the coordinator's tree does, so a spec-cycle or the close-out workflow can commit in a tree of its own
+// and the session's own filing need not wait for it.
 
 use std::path::PathBuf;
 

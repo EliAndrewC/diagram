@@ -50,13 +50,15 @@ const GUARD_NAMES: [&str; 6] = [
 // What else makes a command worth walking (T229): the guards' own sources, whose names are a directory and a script, not a suffix. They
 // never "clear" a write by its name the way `GUARD_NAMES` do - a `.rs` overrules a pattern only where the walk placed it in scratch,
 // for its own statement (451 T87). `l7r-hook` (451 T169) is the launcher's whole name, distinct enough to screen by.
-const SOURCE_NAMES: [&str; 10] = [
+const SOURCE_NAMES: [&str; 12] = [
     "guard/src",
     "guard/shared",
     "guard/run_state",
     "guard/command_rules",
     "guard/upkeep",
     "guard/session",
+    "guard/builders",
+    "guard/questions",
     "guard/tree_rules",
     "Cargo.toml",
     "l7r-guard.sh",

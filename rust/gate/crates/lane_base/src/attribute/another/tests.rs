@@ -1,4 +1,4 @@
-// Which part's red is the whole's (501 T59), over check-3488's own words.
+// Which part's red is the whole's, over a real snapshot's own words.
 
 use super::{another, another_of, tests_alone};
 

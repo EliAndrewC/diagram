@@ -1,18 +1,17 @@
-// A CRATE'S ROW INDEX ROLLED OVER BY TOPIC AT THE HAND-IN (477 T423, RN-190, the left half of 477 T411). Each gate crate's
-// `rust/gate/crates/<crate>/CLAUDE.md` is its module table, one entry a line (468 T03), grown a row a task; past make quick's md-size
-// bar its rows were split by hand into `guide/` parts by topic (468 T281, 477 T151, 477 T411), each opening with when to load it and
-// listed in the index's parts table (`| part | its rows |`), and lane-382 ejected 477 T151 on `lane/CLAUDE.md` past the bar. A roll by
-// age, as plan.md and tasks.md roll, would scatter a topic's rows across parts no line can name, so this roll keeps topics whole:
-// - a row's topic is the first path it names in backticks (`hand_in/relocated.rs` - `hand_in/relocated`); a part claims the topics its
-//   index row names in backticks (`carry/`, `lay.rs`), a row going to the part with the longest topic its own starts with;
-// - a row the index holds whose topic a part claims moves into that part, where it was written ("a new entry goes in its topic's
-//   part");
+// A crate's row index rolled over by topic. Each gate crate's `rust/gate/crates/<crate>/CLAUDE.md` is its module table, one entry a line,
+// which grows with the work until it passes the md-size bar; the hand-in and the filing onto `staging` roll it over before that check meets
+// it. Its rows are split into `guide/` parts, each opening with when to load it and listed in the index's parts table
+// (`| part | its rows |`). A roll by age, as plan.md and tasks.md roll, would scatter a topic's rows across parts no line can name, so this
+// roll keeps topics whole:
+// - a row's topic is the path its first backticked span names (`widget/x.rs` gives `widget/x`); a part claims the topics its index row
+//   names in backticks (`carry/`, `lay.rs`), and a row goes to the part whose claim is the longest that its topic starts with;
+// - a row the index holds whose topic a part claims moves into that part, where a new entry should have been written;
 // - an index still past the bar moves its largest topic (by its first path component, `widget/x.rs` - `widget`) into a new part
 //   `guide/<nn>-<topic>-rows.md`, listed in the index (a parts table made where it has none), until it is within the bar;
 // - a part past the bar moves out its largest topic one component deeper, never all its rows, as a new part the same way.
 //
-// A row naming no path (`make plan-split`, `l7r-gate land`) and the crate's own row (its first cell filled) stay where they are; a
-// file no move brings within the bar is left for md-size's refusal (`super::super::md_size`).
+// A row whose first span is no path (`make plan-split`, `l7r-gate land`) and the crate's own row (its first cell filled) stay where they
+// are; a file no move brings within the bar is left for md-size to refuse.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -20,7 +19,7 @@ use std::path::Path;
 
 use l7r_records::features::archive::MD_BOUND;
 
-// The crates whose row indexes this rolls, `docs/settings/md-rolling.jsonl`'s rows for them (477 T423).
+// The crates whose row indexes this rolls: `docs/settings/md-rolling.jsonl` has the rows that say so.
 pub const CRATES: &str = "rust/gate/crates/";
 const INDEX: &str = "CLAUDE.md";
 const GUIDE: &str = "guide/";
@@ -155,7 +154,7 @@ impl Doc {
     }
 }
 
-// The first backticked span of `line` after its first cell, where that cell is empty (a further entry, 468 T03).
+// The first backticked span of `line` after its first cell, where that cell is empty (a further entry, not the crate's own row).
 fn first_span(line: &str) -> Option<&str> {
     let (first, rest) = line.strip_prefix('|')?.split_once('|')?;
     if !first.trim().is_empty() {

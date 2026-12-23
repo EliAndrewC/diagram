@@ -1,9 +1,6 @@
-// 477 T355, RED FIRST on 2026-12-10's loss: the session ran `git checkout --detach staging` and then `make file-staged` in the
-// coordinator's tree while 483's spec-cycle committed in that same tree, and 54994cc07d and d910852e54 were left on no branch (the
-// cycle cherry-picked them back). The GM's design (2026-12-12, "Should filing just go into the same commit queue the builders use?"):
-// the coordinator's commits are taken onto `staging` BY REF, as a hand-in's are laid on, and the coordinator's tree is never moved -
-// no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing. 477 T591 moves the tree
-// onto the tip it filed by one plain checkout, only where its HEAD still stands where the filing read it.
+// The coordinator's commits are taken onto `staging` by ref, as a hand-in's are laid on, and its tree has no merge or reset run in it, so
+// another agent that commits there while a filing runs loses nothing. Its one move is a plain checkout onto the tip it filed, made only
+// where its HEAD still stands where the filing read it: a checkout at any other time can leave the other agent's commits on no branch.
 
 use std::cell::Cell;
 
@@ -57,7 +54,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
         "{}",
         said.stdout
     );
-    // the other agent's commit moved HEAD under the filing: the clone left there, never checked out (477 T591)
+    // the other agent's commit moved HEAD under the filing: the clone left there, never checked out
     assert!(
         said.stdout
             .contains("the clone's HEAD moved under the filing"),
@@ -153,8 +150,8 @@ fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_
     assert_eq!(from(&w.root, &c).unwrap(), c);
 }
 
-// A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that
-// moved on keeps it for its next filing (477 T394).
+// A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that moved on
+// keeps it for its next filing.
 #[test]
 fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     use super::super::kept_ref::{beside, set, REF};
@@ -179,11 +176,9 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     assert!(!git(&w.root, &["for-each-ref", REF]).contains(REF));
 }
 
-// 477 T433, RED FIRST on 2026-12-12's four runner stops: the session merged `staging` into the clone by hand (`git merge --no-edit
-// staging`, as a stopped filing's words said), so the clone's HEAD held `staging`'s tip only as its merge's SECOND parent, and the
-// filing fast-forwarded `staging` to it - `staging`'s first-parent line became the clone's, the correctness tier's chain `develop..S`
-// ran over commits lacking `develop`'s own, and its bisection ended the runner (check-2432, check-2434, check-2435, check-2436). The
-// filing keeps `staging`'s tip FIRST: a merge of its own, the clone's tree, `staging`'s tip its first parent.
+// A clone whose HEAD holds `staging`'s tip only as the second parent of a hand merge (`git merge --no-edit staging`, as a stopped filing's
+// words say) is filed by a merge that keeps `staging`'s tip first. A fast-forward to that HEAD would make the clone's line `staging`'s
+// first-parent line, and the correctness tier, which follows that line from `develop`, would run over commits that lack `develop`'s own.
 #[test]
 fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping_staging_first() {
     let w = World::new("file-staged-second-parent", STAGED);

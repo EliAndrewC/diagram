@@ -2,7 +2,7 @@
 
 use l7r_base::env::Rooted;
 
-// Each test reads its own environment, never the session's exports (feature 451 T38): this `cli` shadows the crate's.
+// Each test reads its own environment, never the session's exports: this `cli` shadows the module's.
 fn cli(args: &[String], stdin: &mut dyn std::io::Read) -> crate::Reply {
     super::cli_in(args, stdin, Rooted::with(".", &[]).reader())
 }
@@ -27,7 +27,7 @@ fn a_hook_payload_is_appended_and_never_refused() {
     );
     let r = cli(&args(&["hook"]), &mut payload.as_bytes());
     assert_eq!((r.code, r.stdout.as_str(), r.stderr.as_str()), (0, "", ""));
-    // a log, beside it at most the soft cap's record of what it wrote (471 T15: the session's own cap state, read through `HOME`)
+    // a log, beside it at most the soft cap's record of what it wrote (the session's own cap state, read through `HOME`)
     let logs = std::fs::read_dir(d.join(".git/l7r-events"))
         .unwrap()
         .filter(|e| {

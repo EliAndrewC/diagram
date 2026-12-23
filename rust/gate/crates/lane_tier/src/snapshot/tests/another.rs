@@ -1,7 +1,6 @@
-// A PREFIX RED IN ANOTHER TEST THAN THE SNAPSHOT'S (501 T59; the round arbiter's `ask:501-tier-51ae244124-stuck`, 2026-12-21):
-// check-3488's shape. Its first change, the notes edit 51ae244124, failed `land_carry`'s notes test alone, which a later change mended;
-// the snapshot failed `run_state`'s stall test, 499 T90's, and `checks`' regex test, 499 T46's. The search read the first change's red
-// as the snapshot's and ended on it. Here it goes past that change, and the two that turned the snapshot red are ejected.
+// A prefix red in another test than the snapshot's. The first change's test fails alone and a later change mends it, while the
+// snapshot fails two other tests, each broken by a change of its own. A search that read the first change's red as the snapshot's
+// would end on it. Here the search goes past that change, and the two that turned the snapshot red are ejected.
 
 use std::fmt::Write as _;
 
@@ -76,7 +75,7 @@ fn ejected(w: &World) -> Vec<String> {
         .collect()
 }
 
-// The batch of check-3488, its changes in their order.
+// The batch, its changes in their order.
 fn batch(tag: &str) -> (World, Vec<String>) {
     let w = World::new(tag);
     let files = [
@@ -116,7 +115,8 @@ fn a_change_whose_own_red_the_batch_cures_is_passed_and_the_snapshot_s_two_reds_
     assert!(!holds(&w, DEVELOP, "stall.txt"));
 }
 
-// A prefix red with no test named may hide the snapshot's red (a crate that did not build): red as before, the search ends on it.
+// A prefix red with no test named may hide the snapshot's red (a crate that did not build): it is read as red, and the search
+// ends on it.
 #[test]
 fn a_prefix_red_in_no_named_test_is_read_as_the_snapshot_s_red() {
     let (w, shas) = batch("check-another-silent");

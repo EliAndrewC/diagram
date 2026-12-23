@@ -7,7 +7,7 @@
 // next task. Here: the file's one format ([`parse`]), each entry's state computed and never typed ([`states`]), the overlap of two
 // entries' files ([`overlap`], T297), the next entry to hand out ([`next`]) and the one rule the Stop guard asks ([`idle`]). The
 // gate lists and writes it (`rust/gate/crates/task_brief/src/builder_queue.rs`: `make queue`, `make queue-add`, `make builder-next`,
-// `make builder-done`'s last block); the guard reads it (`rust/guard/session/src/guards/pool_idle_hooks.rs`).
+// `make builder-done`'s last block); the guard reads it (`rust/guard/builders/src/guards/pool_idle_hooks.rs`).
 //
 // THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //

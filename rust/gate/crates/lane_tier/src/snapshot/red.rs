@@ -1,71 +1,77 @@
-// A RED SNAPSHOT (feature 461 T137, plan D21 steps 1 and 2; FR-012): what the correctness tier does where a snapshot's checks end
-// red, in place of T135's one owed line with `develop` left behind (2026-11-28: five snapshots behind until the reds were fixed by
-// hand).
+// A red snapshot: what the correctness tier does where a snapshot's checks end red.
 //
-// 1. PLACED FROM THE RECORD, as the lane places a batch's red (`crate::attribute`, as it is): the red Phase lines of the run's
-//    span in the tier's tree (every event log of the clone's `l7r-events/`, the checks running under no feature of their own), the
-//    attempt file's own red lines, each read against the chain's hand-ins - a change's paths its commit's against its first
+// 1. Placed from the record, as the lane places a batch's red (`crate::attribute`). The red Phase lines of the run's span in the
+//    tier's tree (from every event log of the clone's `l7r-events/`, since the checks run under no feature of their own) and the
+//    attempt file's own red lines are read against the chain's hand-ins: a change's paths are its commit's against its first
 //    parent, its tasks its hand-in's (the pool log's `done` line). A merge that took main, a change already ejected and a revert
-//    the tier made are given no paths: no red is placed on them. Every placed change is ejected (`why` `red`, its units).
-// 2. ELSE BISECTED BY PREFIX over the first-parent chain `develop`..S (`crate::bisect`): each prefix run as the snapshot was, its
-//    own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a GREEN prefix moves `develop` to its last commit
-//    at once (a `moved` line with `prefix`) - but never to a commit INSIDE A SPAN, between an earlier ejected commit and the revert
-//    that ejected it (the revert lines of the lane's log on `staging`): such a prefix is run with that revert applied uncommitted
-//    (`git cherry-pick --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is not moved
-//    there. The first red prefix's last commit is the failing change, ejected `why` `red`, its units the red targets.
-//    The search ENDS WITH NOTHING EJECTED as soon as a hand-in on `staging` that names the red mends it (497 T78, `red/fixed.rs`).
-//    It ENDS too where a prefix is red on another case of a hook suite the snapshot was red in (501 T03, `red/stray.rs`): the
-//    snapshot's red checks run once more, held only where a case fails twice, else ended as a green snapshot.
-//    A prefix red in other tests than the snapshot's alone is NOT RED for the search (501 T59, `red/bisect.rs`): a later change cured
-//    them, `develop` not moved to it.
+//    the tier made are given no paths, so no red is placed on them. Every placed change is ejected (`why` `red`, its units).
 //
-// 2b. A PREFIX BETWEEN A DEPENDENT AND ITS DEPENDENCY'S REPAIR (470 T63; `super::waits::repaired`): a hand-in built on a change
-//    ejected since waits for that change's repair (470 T36), but once the repair is on the chain a red for another change bisects
-//    prefixes ending at the dependent or after it and before the repair, which lack the dependency. Such a prefix is run with the
-//    repair applied uncommitted (`git cherry-pick --no-commit -X theirs`, after the spans' reverts; one that does not apply is left
-//    out, its run line's `repaired` lacking it), and `develop` is moved to none of them. Where the first red prefix ran with a
-//    repair, the red is the REPAIR's - the dependent, held under 470 T36, never charged for it (lane-115's tier review, f167) -
-//    when the repair did not apply there, or when the prefix just before its dependent (`develop`, for the chain's first) is red
-//    with the repair alone applied (`check-<n>-p<i>-alone.log`).
+// 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
+//    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
+//    `develop` to its last commit at once (a `moved` line with `prefix`). The last commit of the first red prefix is the failing
+//    change, ejected `why` `red`, its units the red targets.
 //
-// 2c. A RED CHANGE WHOSE REVERT COULD NOT BE MADE (497 T61; `super::unreverted`): a red unit whose every failing case that change's repair
-//    names is placed on no other change (`red/on_top.rs`), and a prefix between it and its repair runs with the repair applied, as
-//    2b's does; its repair is charged where the prefix ending at the change is red with the repair alone applied.
+//    A prefix inside a span, between an earlier ejected commit and the revert that ejected it (the `revert` lines of the lane's
+//    log on `staging`), holds the ejected change's code. It is run with that revert applied uncommitted (`git cherry-pick
+//    --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is never moved there.
 //
-// 2a. A PREFIX LACKING A `[blocking]` HAND-IN of the chain (468 T47; `direct::blocking`, not ejected, no merge) is run with that
-//    hand-in's commit applied uncommitted (`git cherry-pick --no-commit -X theirs`; one that does not apply is left out, its run line saying
-//    so by its absence from `cured`), and `develop` is moved to none of them: a red only the blocking change cures - `develop`'s
-//    own, the reason it is blocking - is red in every prefix before it, so the bisection would charge the first change of the chain
-//    with it (468 T44's taken-first prefix, red for an earlier change's own red). Where the first red prefix ran with a cure, it is
-//    run once more WITHOUT it (`check-<n>-p<k>-alone.log`): green alone, the red is the blocking change's own with that prefix, and
-//    the blocking change is the one ejected - so a blocking hand-in that is itself red is still charged, not the change before it.
-// 3. THE EJECTION is `l7r_gate_land_carry::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
-//    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
-//    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
-//    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix; the snapshot's reds
-//    that merge's prefix is not red in are the hand-ins', ONE repair of their own at `staging`'s tip, and a merge whose repair was
-//    handed in is filed no more, its red the hand-ins' too (477 T79, `hand_ins.rs`). A red the bisection
-//    lands on a change it cannot eject (an earlier ejected commit or a tier's revert) ejects nothing: its reds' own sources are named,
-//    the round arbiter asked once, and no later snapshot whose chain holds that change is bisected again (468 T76, `stuck.rs`).
-//    ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200, [`joinable`]): while a red ejection's repair is open, a later one - the same
-//    snapshot's re-check or a later snapshot's - JOINS it (its `eject` line naming it, its units appended), no second entry or
-//    builder; each task is handed in on its own, the entry open until all are.
+//    The search ends with nothing ejected as soon as `staging` holds a hand-in that names the red (`red/fixed.rs`), which is
+//    taken to mend it. It ends too where a prefix is red on another case of a hook suite the snapshot was red in
+//    (`red/stray.rs`): the snapshot's red checks are run once more, and it is held where a case fails twice or the red is more
+//    than such cases, else ended as a green snapshot. A prefix red only in tests the snapshot passes is not red for the search
+//    (`red/bisect.rs`): a later change cured them, and `develop` is not moved to it.
 //
-// 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
-//    these issues and land everything\""): before any placement's ejection or bisection, each crate the snapshot's red `test` units
-//    name is run again on `develop` alone ([`probe`], a `probe` line each, once a snapshot, the output
-//    `check-<n>-develop.log`), always FRESH, never on a kept green (501 T60). A unit whose every crate is red there too - in a test the snapshot fails, where both name their tests
-//    (501 T59) - is no change's own, and NO CHANGE IS EJECTED OR BISECTED for
-//    it (468 T156, the round arbiter's ruling `ask:tier-463-T149-T153-T155-stuck`): its red is owed as ONE `develop` repair - an
-//    `integrate` entry `why` `develop`, nothing ejected, held under `main` by the queue - the open one whose units meet its own where
-//    it stands (a line that owes nothing), else filed; its builder fixes develop's red and hands it in on `staging`, and the next
-//    snapshot is cut with every staging change. A placed change is ejected for its other units alone; with any unit develop's own,
-//    nothing is bisected (a bisection rests on a green `develop`). WHY: 464 T90's two land tests, red on `develop` since T81, charged
-//    T621 at check-192 and T82 at check-195, a repair each; then 464 T103's ejection under one repair still took innocent changes
-//    out - 2026-12-05 check-1027/1028, develop red alone on land's `carry_done` pin, ejected 463 T149-T155 (r219) and T154 (r220),
-//    held the staged cure behind the ejected T154 and bisected onto the first ejection, about 21 minutes and an arbiter ask. Only
-//    a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as before), and only a crate `develop`
-//    holds.
+// 2a. A prefix lacking a `[blocking]` hand-in of the chain (`direct::blocking`, not ejected, no merge) is run with that hand-in's
+//     commit applied uncommitted (`git cherry-pick --no-commit -X theirs`), and `develop` is not moved to it. A red only the
+//     blocking change cures, `develop`'s own and the reason it is blocking, is red in every prefix before it, so the bisection
+//     would charge the first change of the chain with it. A cure that does not apply is left out, and its run line's `cured`
+//     lacks it. Where the first red prefix lacked a blocking hand-in, it is run once more without any cure
+//     (`check-<n>-p<k>-alone.log`). Where it is not red alone, the red comes from the blocking change (the oldest, where there
+//     are several), which is then the one ejected and not the change before it.
+//
+// 2b. A prefix between a dependent and its dependency's repair (`super::waits::repaired`). A hand-in built on a change ejected
+//     since waits for that change's repair, but once the repair is on the chain a red for another change bisects prefixes that
+//     end at the dependent or after it and before the repair, and those lack the dependency. Such a prefix is run with the repair
+//     applied uncommitted (`git cherry-pick --no-commit -X theirs`, after the spans' reverts), and `develop` is not moved to it.
+//     A repair that does not apply is left out, and its run line's `repaired` lacks it. Where the first red prefix wanted a
+//     repair, the red is the repair's, and the dependent is not charged for it, in two cases: the repair did not apply there, or
+//     the prefix just before the dependent (`develop`, for the chain's first) is red with the repair alone applied
+//     (`check-<n>-p<i>-alone.log`).
+//
+// 2c. A red change whose revert could not be made (`super::unreverted`). Where that change's own red showed every failing case of
+//     a red unit, the unit is placed on no other change (`red/on_top.rs`). A prefix between the change and its repair runs with
+//     the repair applied, as in 2b. The repair is charged where it did not apply there, as in 2b, or where the prefix ending at
+//     the change is red with the repair alone applied.
+//
+// 3. The ejection is `l7r_gate_land_carry::eject_revert::eject` on `staging` in the tier's tree: a revert commit, the fix repair
+//    filed before its `eject` line (a pin, by `crate::tripwire`'s count by task; the line's `batch` is the snapshot's id), and
+//    one `owed` line for each ejection.
+//
+//    While a red ejection's repair is open, a later one, of the same snapshot run again or of a later snapshot, joins it
+//    ([`joinable`]): its `eject` line names the repair and its units are appended, with no second entry or builder. Each task is
+//    handed in on its own, and the entry is open until all are.
+//
+//    A merge that took main, found red by the bisection, is no change to eject: one `integrate` entry `why` `main` (its `batch`
+//    `main-<the merge>`) and its owed line, with `develop` left at the last green prefix. The snapshot's reds that the merge's
+//    prefix is not red in are the hand-ins', with one repair of their own at `staging`'s tip. A merge whose repair was handed in
+//    is filed no more, and its red is the hand-ins' too (`hand_ins.rs`).
+//
+//    A red the bisection lands on a change it cannot eject (an earlier ejected commit or a tier's revert) ejects nothing: the
+//    owed line names the files and lines the red output points at, the round arbiter is asked once, and no later snapshot whose
+//    chain holds that change is bisected again (`stuck.rs`).
+//
+// 4. A red that is `develop`'s own. Before any placement's ejection or bisection, each crate the snapshot's red `test` units name
+//    is run again on `develop` alone ([`probe`]; one `probe` line each, once a snapshot, the output `check-<n>-develop.log`). A
+//    unit whose every crate is red there too is no change's own, unless both outputs name their failing tests and `develop` fails
+//    others than the snapshot does. No change is ejected or bisected for such a unit, because taking changes out of `staging`
+//    cannot cure a red `develop` already has. It is owed as one `develop` repair: an `integrate` entry `why` `develop`, nothing
+//    ejected, held under `main` by the queue. Where such an entry that shares one of its units still stands, it is joined by a
+//    line that owes nothing; else one is filed. Its builder hands the fix in on `staging`, and the next snapshot holds it with
+//    every staging change.
+//
+//    A placed change is ejected for its other units alone. With any unit `develop`'s own nothing is bisected, since a bisection
+//    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
+//    in step 1), and only a crate `develop` holds.
 //
 // After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
 
@@ -169,9 +175,9 @@ fn changes(tree: &Path, chain: &[String], lane: &[Value], hand_ins: &[log::HandI
         .collect()
 }
 
-// The words an ejection's owed line names its change by (499 T67): its hand-in's feature and tasks, or, where no hand-in names
-// it, the lane repair whose `done` line does (`main r674`: no `handed_in`, so no hand-in of [`log::hand_ins`]), else `a change no
-// done line names`. WHY: check-3432 (2026-12-21T00:27:55Z) said `-   (d261d1567f) ejected` for r674's commit.
+// The words an ejection's owed line names its change by: its hand-in's feature and tasks; or, where no hand-in names it, the lane
+// repair whose `done` line does (`main r674`, which has no `handed_in` and so is none of [`log::hand_ins`]); else `a change no
+// done line names`.
 fn named(
     common: &Path,
     h: Option<&log::HandIn>,
@@ -194,11 +200,10 @@ fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn
     hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
 }
 
-// The red Phase lines of the clone's event logs inside `span` (the module's doc, step 1), the only lines [`attribute::reds`] reads
-// of them: the reds are those of the run's span and tree. Read a line at a time, each other line dropped as it is read (470 T43:
-// every line of the logs, 246 MB on 2026-12-02, parsed and held at once took the tier's runner from 37 MB to 1.3-1.7 GiB resident
-// after each red snapshot's `attribute`, and the allocator kept it until the runner's next exec; 3,516 samples 2026-12-01..02,
-// `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`).
+// The red Phase lines of the clone's event logs inside `span` (the module's doc, step 1), the only lines of them that
+// [`attribute::reds`] reads. The logs are read a line at a time and every other line is dropped as it is read: they run to
+// hundreds of megabytes, and all of them parsed and held at once takes the tier's runner past a gigabyte, which the allocator
+// keeps until the runner's next exec.
 fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
     let Ok(dir) = std::fs::read_dir(common.join(EVENTS_DIR)) else {
         return Vec::new();
@@ -246,9 +251,9 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let events = events(t.common, snap.span);
     let place = Place::read(snap.tree, &events);
     let mut reds = attribute::reds(&events, snap.span, &place, &output);
-    // a reported check's red is placed on no change (464 T150)
+    // a reported check's red is placed on no change
     reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
-    // 497 T61: a unit whose failing cases an unreverted change's repair names is that change's, no other's
+    // a unit whose failing cases an unreverted change's own red showed is that change's, no other's
     let unreverted = unreverted::standing(t.common, snap.chain, &pool, &lane);
     let theirs = on_top::take(t.common, &lane, &unreverted, &output, &mut reds);
     on_top::said(t, snap, &theirs)?;
@@ -279,14 +284,14 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         "attribute",
         &json!({"id": snap.id, "snapshot": snap.s, "how": how, "candidates": named}),
     )?;
-    // step 4 (468 T156): develop's own red owes its one repair and ejects and bisects nothing for its units
+    // step 4: develop's own red owes its one repair, and nothing is ejected or bisected for its units
     let own = develops(t, snap, &reds)?;
     if let Some(o) = &own {
         owe_develop(t, snap, o)?;
     }
     let mine = |u: &String| own.as_ref().is_some_and(|o| o.units.contains(u));
     let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
-    // 499 T04: a suite's red the record placed but that stands before its change is bisected for, that change not ejected
+    // a suite's red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
         let placed = placed
@@ -315,14 +320,14 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if own.is_some() {
         return Ok(false);
     }
-    // a chain that holds a change an earlier bisection was stuck on is not bisected again (468 T76, `stuck.rs`)
+    // a chain that holds a change an earlier bisection was stuck on is not bisected again (`stuck.rs`)
     if let Some(stuck) = stuck::standing(&lane, snap.chain) {
         return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
     }
     if !held.is_empty() {
         return on_top::held(t, snap, &held).map(|()| false);
     }
-    // 497 T78: one mended on `staging` since the snapshot was cut is the next snapshot's, nothing bisected
+    // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
     let units: Vec<String> = if spared.is_empty() {
         reds.iter().map(|r| r.unit.clone()).collect()
     } else {
@@ -331,7 +336,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }
-    // 489 T99: a red naming no change wakes the session as its bisection starts
+    // a red that names no change wakes the session as its bisection starts
     if unplaced {
         unnamed::said(t, snap)?;
     }
@@ -341,10 +346,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
 // The units placed on each change, by its index in the chain.
 type Placed = Vec<(usize, Vec<String>)>;
 
-// STEP 1's CHARGE: each change the record `placed` its units on ejected for them (`one`), but one that waits for a repair the snapshot
-// lacks (497 T61, `red/on_top.rs`), and a hook suite's red that stands on the prefix before its change too, each suite run by name
-// (499 T04, `named.rs`): that unit spared, a `spared` line saying so, and the change ejected for its other units alone. Whether
-// `staging` moved, and the spared units by their change's chain index.
+// Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
+// waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a hook suite's red that stands on the prefix
+// before the change too, each suite run by name (`named.rs`): that unit is spared, a `spared` line says so, and the change is
+// ejected for its other units alone. It gives whether `staging` moved, and the spared units by their change's chain index.
 fn charge(
     t: &Tier,
     snap: &Snap,
@@ -377,8 +382,8 @@ fn charge(
     Ok((moved, spared))
 }
 
-// A suite's red that stands on `develop` itself, the chain's first change spared it (499 T04): develop's own red (step 4), owed as its
-// one repair, nothing ejected or bisected.
+// A suite's red that stands on `develop` itself, found where the chain's first change was spared it or by running the spared
+// suites on `develop`. It is develop's own red (step 4), owed as its one repair, with nothing ejected or bisected for it.
 fn develop_suites(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
     let own = Own {
         units: units.to_vec(),
@@ -397,17 +402,17 @@ struct Own {
     stands: Option<stands::Stands>,
 }
 
-// The probe's target for the crate at `dir`, run FRESH (`L7R_RUST_FRESH`): it asks whether `develop` is red now, here, and a kept green
-// answers another question. WHY (501 T60): a green is keyed by what the crate builds from and declares it reads, which holds nothing
-// of the host; check-3488 (2026-12-21T21:40:41Z) read run_state green on `develop` from a run 7 hours old, though its stall watchdog
-// test read the host's `/proc` and was red there, so the bisection blamed the batch and develop's own red was owed to no one.
+// The probe's target for the crate at `dir`, run fresh (`L7R_RUST_FRESH`): it asks whether `develop` is red now, on this machine,
+// and a kept green cannot answer that. A green is keyed by what the crate builds from and declares it reads, which holds nothing
+// of the host, so a test that reads the host's `/proc` may be red here while its kept green stands, and the bisection would then
+// blame the batch for develop's red.
 fn probe(dir: &str) -> String {
     format!("rust-test CRATE={dir} L7R_RUST_FRESH=1")
 }
 
-// STEP 4's PROBE: the red `test` units of the snapshot whose every crate is red on `develop` alone too (468 T156: asked before
-// placement and bisection alike); none where no unit is - a unit no crate's `test`, a crate `develop` does not hold, a probe green.
-// Each crate is probed once a snapshot, in one tree brought once.
+// Step 4's probe: the red `test` units of the snapshot whose every crate is red on `develop` alone too, asked before placement
+// and bisection alike. None where there is no such unit: a unit of no crate's `test`, a crate `develop` does not hold, a probe
+// green. Each crate is probed once a snapshot, in one tree brought once.
 fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt
@@ -428,7 +433,7 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
             None => tree.insert((t.tree)(snap.d)?).clone(),
         };
         // a crate the change itself makes is no red of develop's
-        // 501 T04: the probe timed as a check is
+        // the probe is timed as a check is
         let (code, minutes) = if here.join(dir).is_dir() {
             let (c, said) = super::timed(t, &here, &probe(dir), &attempt);
             (c, said["minutes"].clone())
@@ -452,7 +457,7 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
         if !crates.is_empty()
             && crates.iter().all(|c| red.contains(&c))
             && !units.contains(&r.unit)
-            // 501 T59: develop red in another test of the crate alone, one the snapshot cures, does not hold the snapshot's red
+            // develop red in another test of the crate alone, one the snapshot cures, does not hold the snapshot's red
             && !attribute::another_of(&whole, &probed, &r.unit)
         {
             units.push(r.unit.clone());
@@ -469,10 +474,11 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
     }))
 }
 
-// STEP 4's REPAIR (468 T156): develop's own red `own` owed as its ONE repair - an `integrate` entry `why` `develop`, no change
-// ejected, held under `main` by the queue (`staged::main_open`), its builder handing in one ordinary commit on `staging` - filed
-// with its owed line, its builder started by the runner (468 T98); where a `develop` repair open, or handed in since the snapshot was
-// cut (489 T77, [`stands`]), already names one of its units, a line that owes nothing (`info`), no second builder.
+// Step 4's repair: develop's own red `own` owed as its one repair, an `integrate` entry `why` `develop` with no change ejected,
+// held under `main` by the queue (`staged::main_open`), its builder handing in one ordinary commit on `staging`. It is filed with
+// its owed line, and its builder started by the runner at `lane-dispatch=runner`. Where a `develop` repair that is open, or was
+// handed in since the snapshot was cut ([`stands`]), already names one of its units, a line that owes nothing (`info`) is written
+// instead, so that no second builder is sent.
 fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
     let head = format!(
         "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): nothing ejected, nothing bisected",
@@ -537,7 +543,7 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
             attempt: snap.attempt.to_string_lossy().into_owned(),
         },
     )?;
-    // 468 T141: the same red as an earlier red merge's repair still open - this one mooted, no builder, a line that owes nothing
+    // the same red as an earlier red merge's repair still open: this one is mooted, with no builder and a line that owes nothing
     if let Some(first) = crate::moot::duplicate::same_red(t.common, &repair, &now)? {
         let said = format!(
             "lane: the correctness tier's snapshot {} ({}) turns red at {}, the merge that took main, in {} - the same red as open repair {first}: repair {repair} {}; develop stays at {}; its output {}",
@@ -564,7 +570,7 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
         short(d),
         snap.attempt.display()
     );
-    // 468 T98: its builder started by the runner at lane-dispatch=runner
+    // its builder is started by the runner at lane-dispatch=runner
     crate::dispatch::builder::tier::owe(
         t.common,
         t.env,
@@ -573,8 +579,8 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
     .map(|_| ())
 }
 
-// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. A red of `develop`'s own never
-// reaches here (step 4, 468 T156).
+// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. A red of `develop`'s own
+// never reaches here (step 4).
 #[expect(
     clippy::too_many_lines,
     reason = "one ejection from staging: its revert, its repair, its owed line, each step's outcome read in place"
@@ -594,7 +600,7 @@ pub(super) fn one(
         .and_then(|h| l7r_gate_task_base::place::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again
+    // the tripwire by task: a task this ejection pins a second time is held for the round arbiter, not filed again
     let trips: Vec<Trip> = h.map_or_else(Vec::new, |h| {
         tripwire::trips(
             &log::read(t.common),
@@ -620,7 +626,7 @@ pub(super) fn one(
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
         repair: None,
     };
-    // 468 T200: an open repair of the tier's red ejections is joined, its units grown, no second entry or builder
+    // an open repair of the tier's red ejections is joined, its units grown, no second entry or builder
     let joined = trips.is_empty().then(|| joinable(t.common)).flatten();
     let e = Ejection {
         repair: joined.clone(),
@@ -674,14 +680,14 @@ pub(super) fn one(
                 snap.id,
                 short(snap.s),
                 units.join(", "),
-                // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
+                // a few of them, how many more, and the file that holds them all, as its entry's attempt names them
                 stop_list(t.common, &e, &stops)?,
                 short(d),
                 snap.attempt.display()
             ),
             Some(repair),
         ),
-        // ALREADY REVERTED (477 T467): an earlier ejection took its code out of staging - settled, said once, nothing owed
+        // already reverted: an earlier ejection took its code out of staging, so it is settled, said once, nothing owed
         Ejected::Settled { revert } => {
             let said = format!(
                 "lane: the correctness tier's snapshot {} ({}) is red in {} on {whose}, already reverted from staging{} - settled, nothing ejected again; develop stays at {}",
@@ -703,14 +709,15 @@ pub(super) fn one(
     Ok(moved)
 }
 
-// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for
-// promotion's ejected commits": "all of the correctness checks are fundamentally things that have the same shape of repair"): the
-// open repair a later red ejection of the tier's joins - the newest open `fix` entry `why` `red` of a tier snapshot (`check-<n>`),
-// the same snapshot's re-check or a later snapshot's. Its entry's changes are its `eject` lines' (`builder_queue::repairs`), so
-// the ejection made under it ([`Ejection::repair`]) names its task in the entry's brief; each task's hand-in answers its own,
-// the entry open until every one is in. None where no such entry is open: a repair whose builder handed in every task is closed
-// and the ejection files a new one. DECISION (the easier route): joined while the entry is OPEN, whether or not its builder runs,
-// since one not yet briefed, or ended with the entry open, is briefed on the entry as it then stands.
+// The open repair that a later red ejection of the tier's joins, because the reds of the correctness checks are all repaired in
+// the same way and one builder can do them together (`docs/process/process-decisions.md`, "One repair builder for promotion's
+// ejected commits"). It is the newest open `fix` entry `why` `red` of a tier snapshot (`check-<n>`), the same snapshot run again
+// or an earlier one. An entry's changes are those of its `eject` lines (`builder_queue::repairs`), so the ejection made under it
+// ([`Ejection::repair`]) puts its task into the entry's brief.
+//
+// None where no such entry is open: a repair whose builder handed in every task is closed, and the ejection files a new one. An
+// open entry is joined whether or not its builder runs, since one not yet briefed, or one whose builder ended, is briefed on the
+// entry as it then stands.
 fn joinable(common: &Path) -> Option<String> {
     l7r_queue::builder_queue::repairs::open(common)
         .into_iter()
@@ -720,11 +727,7 @@ fn joinable(common: &Path) -> Option<String> {
 }
 
 // The owed line's words for the repair an ejection was made under: the new `repair`, or the open one `joined` with `units`
-// appended to its entry (468 T200).
-//
-// # Errors
-//
-// The entry that could not be amended.
+// appended to its entry.
 fn join(
     common: &Path,
     joined: Option<&str>,
@@ -740,8 +743,8 @@ fn join(
     ))
 }
 
-// The owed line of change `sha`'s ejection, `said`; a repair it filed carries its id, its builder started by the runner at
-// lane-dispatch=runner (468 T98).
+// The owed line of change `sha`'s ejection, `said`. A repair it filed is named by its id, and its builder started by the runner
+// at lane-dispatch=runner.
 fn owe_ejected(
     t: &Tier,
     snap: &Snap,
@@ -757,10 +760,10 @@ fn owe_ejected(
     crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
 }
 
-// A change the tripwire holds (461 T180): what [`held`] says and asks of it.
+// A change the tripwire holds: what [`held`] says and asks of it.
 struct Held<'a> {
     sha: &'a str,
-    // The changes reverted with it that rest on its lines, which the ruling's repair lays back after it (497 T87).
+    // The changes reverted with it that rest on its lines, which the ruling's repair lays back after it.
     with: Vec<String>,
     feature: &'a str,
     tasks: &'a [String],
@@ -772,11 +775,11 @@ struct Held<'a> {
     d: &'a str,
 }
 
-// THE TRIPWIRE'S HOLD AT THE TIER (461 T180, `crate::tripwire`'s doc): the change reverted with no repair (its `eject` line naming
-// the trigger), `make arbiter-ask` run in the tier's tree with the two attempt files under the held task's own feature, and a
-// `stop` line of the snapshot (`why` `arbiter`) - the line the lane's next step reads (`tripwire::awaiting`) to file the ruling's
-// one repair once `make arbiter-ruled` records it; the owed line's words, returned. The tier itself goes on: the change is out
-// of `staging`.
+// The tripwire's hold at the tier (`crate::tripwire`): the change is reverted with no repair, its `eject` line naming the
+// trigger. `make arbiter-ask` is run in the tier's tree with the two attempt files under the held task's own feature, and a
+// `stop` line of the snapshot (`why` `arbiter`) is written. The lane's next step reads that line (`tripwire::awaiting`) to file
+// the ruling's one repair once `make arbiter-ruled` records it. Returned are the owed line's words. The tier itself goes on,
+// since the change is out of `staging`.
 fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> {
     let attempt = snap.attempt.to_string_lossy();
     let files = tripwire::files(h.trips, &attempt).join(" ");

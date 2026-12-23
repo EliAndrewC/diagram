@@ -1,8 +1,7 @@
-// 477 T591, RED FIRST on 2026-12-15's criss-cross stops (477 T577: C5, C7, R1, R3; C7 alone 42 messages and 29.3M cache-read
-// tokens): the filing merged the clone's HEAD onto `staging` and left the clone where it stood, so the clone's next hand merge of
-// `staging` made a second merge base and git's virtual base held a conflict of its own. The filing now replays the clone's own
-// commits onto `staging`'s tip, each kept as a commit of its own, and moves the clone's detached HEAD there: `staging` never holds a
-// merge of the clone's, and the clone stands on `staging`'s line.
+// The filing replays the clone's own commits onto `staging`'s tip, each kept as a commit of its own, and, where nothing is held back, moves
+// the clone's detached HEAD there, so the clone stands on `staging`'s line. `staging` takes no merge of the clone's, but where the clone
+// merged `staging` by hand (`by_ref.rs`). Were the clone's HEAD merged onto `staging` and the clone left where it stood, its next hand
+// merge of `staging` would make a second merge base, and git's virtual base would hold a conflict of its own.
 
 use std::fmt::Write as _;
 
@@ -59,7 +58,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
         "{}",
         said.stdout
     );
-    // a second round, the clone's hand merge of staging between: one merge base, and still no merge on staging
+    // a second round after another hand-in: one merge base, and still no merge on staging
     let second = w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
     put(&w.root, "docs/b.md", "b\n");
     git(&w.root, &["add", "-A"]);
@@ -150,7 +149,7 @@ fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
         "{}",
         said.stdout
     );
-    // replayed (477 T591): staging the clone's commit laid on the hand-in, no merge, and the clone moved onto it
+    // replayed: staging the clone's commit laid on the hand-in, no merge, and the clone moved onto it
     let tip = w.rev(STAGING);
     assert_eq!(w.rev(&format!("{tip}^")), handed);
     assert_eq!(
@@ -171,7 +170,7 @@ fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
     assert_eq!(at_tip(&w, "rust/handed.rs"), "fn h() {}");
 }
 
-// The task lines of 477's tasks.md around 2026-12-16's doubling, each with its `research:` line: `ids` in order, then the GM's row.
+// Task lines, each with its `research:` line: `ids` in order, then the GM's row.
 fn boxes(ids: &[&str]) -> String {
     let mut out = String::from("# Tasks\n\n## Dependencies\n\n");
     for id in ids {
@@ -208,11 +207,9 @@ fn filed_beside(tag: &str, base: &[&str], tip: &[&str], plan: &[&str]) -> (World
     (w, sha)
 }
 
-// 477 T619, RED FIRST on 2026-12-16's doubled T616 and T617 (the clone's 552c268571 replayed onto staging's 97f13fe059): a clone
-// left off `staging` since an earlier filing replayed its task-add there replays it again - git's patch ids differ, staging having
-// archived the two boxes above it since - and git's clean pick laid the box a second time with the same words, so `taken_ids`
-// stopped every later filing (red: "task id T16 is on two task lines"). The replay skips a filing the tip holds whole, and the
-// clone, with nothing of its own left, is moved onto the tip.
+// A clone left off `staging` since an earlier filing replayed its task-add there replays it again: git's patch ids differ, staging having
+// archived the two boxes above it since. Git's clean pick would lay the box a second time with the same words, and `taken_ids` would stop
+// every later filing. The replay skips a filing the tip holds whole, and the clone, with nothing of its own left, is moved onto the tip.
 #[test]
 fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
     let tip = ["T12", "T15", "T16", "T17"];

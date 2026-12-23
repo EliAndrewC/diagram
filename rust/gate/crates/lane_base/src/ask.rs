@@ -1,5 +1,5 @@
-// A `make` RUN IN A TREE FOR THE LANE (494 T35, moved down from `lane_batch/src/run.rs` and `lane_batch/src/run/eject.rs`): the environment stripped from
-// it, its outcome, and the round arbiter's ask, which the lane's hold and the correctness tier's both make.
+// A `make` run in a tree for the lane: the environment taken off it, its outcome, and the round arbiter's ask, which both the
+// lane's batches and the correctness tier make.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -8,7 +8,9 @@ use l7r_gate_land_base::branches;
 
 use crate::tripwire;
 
-// What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
+// What `make` in the lane's tree never inherits from whoever started the runner. A runner is often started by a hand-in, so it
+// carries `make builder-done`'s own variables, and `MAKEFLAGS` would hand those given on that command line to every `make` below.
+// `L7R_FEATURE_DIRECTORY` would file the attempt's event lines under another feature, where the attribution never looks.
 pub const STRIPPED: [&str; 14] = [
     "MSG",
     "GUARD",
@@ -21,24 +23,33 @@ pub const STRIPPED: [&str; 14] = [
     "MAKELEVEL",
     "L7R_FEATURE_DIRECTORY",
     crate::locks::LOCK_FD,
-    // an attempt's own and a fix-up's (468 T19, `fixup/across.rs`): told by the runner alone, never inherited
+    // an attempt's own mark and its fix-up's: only the runner sets them
     ATTEMPT,
     ACROSS,
-    // the critical slot's mark (477 T676): set on the correctness tier's `make`s (`snapshot::command`) and the lane gate's (`in_tree`,
-    // 477 T700) alone, never inherited by a builder or a tool build
+    // the mark of a build on the critical path: the lane and the correctness tier set it on their own `make`s, and one inherited
+    // would give a builder's or a tool's build the same priority
     l7r_gate_rustc_base::BUILD_CRITICAL,
 ];
+
+// `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the recorded counts and the
+// pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
+pub fn no_builder_settings(c: &mut Command) {
+    for k in l7r_gate_rustc_base::BUILDER_COUNTS {
+        c.env_remove(k);
+    }
+    c.env_remove(l7r_gate_rustc_base::BUILD_TOKENS);
+}
 
 // The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";
 
-// A command in the lane's tree, its environment as the module's doc says.
+// A `make` in the lane's tree, without the variables of [`STRIPPED`] and with those of `env`.
 #[must_use]
 pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     program_in(tree, Path::new("make"), args, env)
 }
 
-// [`in_tree`] of another program than `make` (501 T15: the tree's gate launcher).
+// [`in_tree`] of another program than `make`, such as the tree's gate launcher.
 #[must_use]
 pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     let mut c = Command::new(program);
@@ -46,10 +57,9 @@ pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str
     for k in STRIPPED {
         c.env_remove(k);
     }
-    // the gate's lint of the batch's own crates (the module's doc, 468 T212)
+    // `make static` then lints only the crates changed since main, not the whole workspace
     c.env("LINT_OWN", branches::MAIN);
-    // the lane gate's builds, on the critical path, take the critical slot and the token pool's reserved tokens (477 T700, which
-    // took 477 T685 in: `l7r_gate_rustc`'s `slot/pool.rs`)
+    // the lane waits on these builds, so they take the build slot and the job tokens kept for the critical path
     c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
     c.envs(env.iter().copied());
     c
@@ -69,8 +79,8 @@ pub fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String, String
 }
 
 // `make arbiter-ask SUBJECT= WHY= FILES=` run in `tree` under the spec directory `spec`, its output kept beside `attempt`
-// (`.arbiter.log`): what an owed line says of it - the bundle to dispatch the round arbiter on, or the ask to make by hand. The
-// lane's hold ([`trip`]) and the correctness tier's (`snapshot::red`, 461 T180) both ask it so.
+// (`.arbiter.log`). Returns what an owed line says of it: the bundle to dispatch the round arbiter on, or the ask to make by hand
+// where it failed.
 pub fn ask_in(
     tree: &Path,
     spec: &str,

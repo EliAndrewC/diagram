@@ -1,6 +1,6 @@
-// The coordinator's filing onto `staging` (464 T61) on a scratch clone: refused off `staged` and on each ground, a fast-forward, a
-// merge onto a tip a hand-in moved, a conflict the carry's rules resolve and one they cannot, a lost swap done again and one lost
-// past the bound.
+// The coordinator's filing onto `staging` on a scratch clone: refused where `hand-in-base` is not `staged` and on each other ground, a
+// fast-forward, a replay onto a tip a hand-in moved, a conflict the carry's rules resolve and one they cannot, a lost swap done again and
+// one lost past the bound.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -30,7 +30,7 @@ impl World {
     fn new(tag: &str, knob: &str) -> Self {
         let (dir, root) = repo(tag);
         put(&root, "docs/settings/switches.json", knob);
-        // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing (468 T13)
+        // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
@@ -41,7 +41,7 @@ impl World {
             &root,
             &["worktree", "add", "-q", "--detach", &tool.to_string_lossy()],
         );
-        // the develop branch layout (476 T82): the clone is the coordinator's tree the registry names
+        // the develop branch layout: the clone is the coordinator's tree the registry names
         super::super::tests::layout::coordinator(&root);
         Self { dir, root, tool }
     }
@@ -114,8 +114,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
         "{}",
         said.stderr
     );
-    // the registry's coordinator tree is a linked tree that files (463 T144, the round arbiter's ask:463-coordinator-filing-deadlock);
-    // every other linked tree is still refused
+    // the registry's coordinator tree is a linked tree that files; every other linked tree is still refused
     let other = w.dir.join("other");
     git(
         &w.root,
@@ -221,12 +220,12 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
 }
 
-// A file's text at `staging`'s tip, trimmed: what a filing by ref put there, the clone's own checkout untouched (477 T355).
+// A file's text at `staging`'s tip, trimmed: what a filing put there, whatever the clone's own checkout holds.
 fn at_tip(w: &World, rel: &str) -> String {
     git(&w.root, &["show", &format!("{STAGING}:{rel}")])
 }
 
-// Whether the clone's HEAD is under `staging`'s tip: filed, the clone moved onto it (477 T591).
+// Whether the clone's HEAD is under `staging`'s tip: filed, the clone moved onto it.
 fn filed_under(w: &World) -> bool {
     std::process::Command::new("git")
         .arg("-C")
@@ -256,7 +255,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     // code both sides changed: no rule resolves it
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
-    // not the coordinator's file, so named (462 T626)
+    // not the coordinator's file, so named
     let said = file(
         &w.root,
         "the clone's code",
@@ -285,8 +284,8 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
-// 464 T118, RED FIRST: the clone's tick removed an open task's line where a hand-in on `staging` had edited it (2026-11-30
-// ~06:45Z, 464 T113 against 461 T228's `[blocking]` tag): the tick's side taken (what still stops: `carry/settled/tests.rs`).
+// The clone's tick removed an open task's line where a hand-in on `staging` had edited it: the tick's side is taken. What still stops is in
+// `rust/gate/crates/land_carry/src/carry/settled/tests.rs`.
 #[test]
 fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
     let w = World::new("file-staged-tick", STAGED);
@@ -373,7 +372,7 @@ fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
 #[test]
 fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_path_still_refuses()
 {
-    // 464 T95: a tick git-adds its archive writes (464 T81); a filing takes them as it takes tracked changes
+    // a tick stages its archive writes; a filing takes them as it takes tracked changes
     let w = World::new("file-staged-tick", STAGED);
     put(&w.root, TASKS_MD, &with_task("T10"));
     put(&w.root, "specs/451-x/tasks-done.md", "- [x] T1 one\n");
@@ -397,8 +396,8 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
         "{}",
         said.stdout
     );
-    // the archive's fold of the flat records into the split archive is the one writer's, on the commit staging takes (477 T588);
-    // the clone moved onto staging's tip (477 T591), its tick commit below it
+    // the archive's fold of the flat records into the split archive is the one writer's, on the commit staging takes; the clone moved onto
+    // staging's tip, its tick commit below it
     assert_eq!(w.rev(STAGING), w.rev("HEAD"), "{}", said.stdout);
     assert!(
         said.stdout
@@ -414,7 +413,7 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
         git(&w.root, &["show", "--format=", "--name-only", "HEAD^"]),
         "specs/451-x/archive/index.json\nspecs/451-x/archive/plan-done-001.md\nspecs/451-x/plan-done.md\nspecs/451-x/tasks-done.md\nspecs/451-x/tasks.md"
     );
-    // a staged path that is not the tick's - beside one that is - refuses as before, naming it alone
+    // a staged path that is not the tick's - beside one that is - refuses, naming it alone
     put(&w.root, "specs/451-x/archive/index.json", "{\"a\": 1}\n");
     put(&w.root, "rust/lib.rs", "fn s() {}\n");
     put(&w.root, "specs/451-x/archive-notes.md", "not the archive\n");
@@ -482,9 +481,9 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
     }
 }
 
-// 464 T130: the sync's merge of `origin/main` into the clone - a commit `staging` lacks - filed onto `staging` from a held tool
-// tree, the clone's HEAD and its uncommitted work untouched; refused in a tree not clean, on a sha naming nothing and off `staged`;
-// once filed, nothing to file.
+// The session's own commit, made on the sync's merge of `origin/main`, filed onto `staging` from a held tool tree, the clone's HEAD and its
+// uncommitted work untouched; the merge and main's commits are left to the taking of main. Refused in a tree not clean, on a sha naming
+// nothing and where `hand-in-base` is not `staged`; once filed, nothing to file.
 #[test]
 fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     let w = World::new("file-staged-from", STAGED);
@@ -500,7 +499,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
         &w.root,
         &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
     );
-    // and the session's own commit on the sync's merge (477 T591: the merge's main commits are left to the taking of main)
+    // and the session's own commit on the sync's merge (the merge's main commits are left to the taking of main)
     put(&w.root, "docs/own.md", "own\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the session's own"]);
@@ -550,9 +549,9 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     );
 }
 
-// 464 T131, RED FIRST: a filing that puts a task id on a second task line - here the merge with a hand-in that filed the same box,
-// each side adding it at its own place (393e7566a1's shape) - stops with `staging` unmoved, naming the id; a fix filed after it
-// files. Since 477 T619 the hand-in's box is under other words: one the tip holds with the same words is that filing again, skipped.
+// A filing that puts a task id on a second task line - here beside a hand-in that filed another task under the same id - stops with
+// `staging` unmoved, naming the id; a fix filed after it files. The hand-in's box has other words, since one the tip holds with the same
+// words is that filing again, and is skipped.
 #[test]
 fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     let w = World::new("file-staged-taken", STAGED);
@@ -582,8 +581,8 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
 }
 
-// 464 T130's filing from a held tree where the clone's commit and a hand-in both changed one code file: stopped, `staging` unmoved,
-// the file named; a staged change in the held tree refused; with no `staging`, refused; outside a repository, not filed.
+// The filing from a held tree where the clone's commit and a hand-in both changed one code file: stopped, `staging` unmoved, the file
+// named; a staged change in the held tree refused; with no `staging`, refused; outside a repository, not filed.
 #[test]
 fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() {
     let w = World::new("file-staged-from-stop", STAGED);
@@ -640,10 +639,9 @@ fn the_draft_stands(w: &World) {
     );
 }
 
-// 462 T626, RED FIRST: `make file-staged` ran `git add -u` and swept a dispatched spec-amend's half-written 346 spec.md into the
-// coordinating session's commit 875c1b0ab6 'shakedown baseline' (2026-12-01). A filing commits only the coordinator's own paths
-// (a feature's tasks.md and request.md, the reviewer notes, the review ledger) and those FILES names; any other uncommitted path is
-// left as it stands, named in one notice - through a fast-forward, a merge and a merge that stops.
+// A filing commits only the coordinator's own paths (a feature's tasks.md and request.md, the reviewer notes, the review ledger) and those
+// FILES names; any other uncommitted path is left as it stands, named in one notice - through a fast-forward, a replay and a replay that
+// stops. A filing that took every tracked change would sweep up a half-written file of another agent at work in the same clone.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone() {
@@ -670,7 +668,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(said.stdout.contains(SPEC_MD), "{}", said.stdout);
     the_draft_stands(&w);
-    // a tip a hand-in moved: replayed, the clone moved onto it by a checkout that carries the draft untouched (477 T591)
+    // a tip a hand-in moved: replayed, the clone moved onto it by a checkout that carries the draft untouched
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &with_task("T11"));
     let said = file(&w.root, "451: T11 filed", &[], None);
@@ -716,9 +714,9 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
-// 462 T626: a hand-in on `staging` changed the very file an agent is drafting in the clone - the filing is replayed aside and
-// `staging` moved, but the clone's checkout of the tip would overwrite the draft, so the clone stays at its commit (whose replay `staging`
-// holds), the draft untouched, and the reply says how to move it once the draft is committed (477 T591).
+// A hand-in on `staging` changed the very file an agent is drafting in the clone: the filing is replayed aside and `staging` moved, but the
+// clone's checkout of the tip would overwrite the draft. So the clone stays at its commit (whose replay `staging` holds), the draft
+// untouched, and the reply says how to move it once the draft is committed.
 #[test]
 fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign-tip");
@@ -732,7 +730,7 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
         "{}",
         said.stdout
     );
-    // the clone's checkout of the tip would overwrite the draft: left at its own commit, the checkout to run named (477 T591)
+    // the clone's checkout of the tip would overwrite the draft: left at its own commit, the checkout to run named
     assert!(
         said.stdout
             .contains("the clone not moved onto it, said below")
@@ -743,7 +741,7 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
         "{}",
         said.stdout
     );
-    // 499 T82: the file that holds it named, with the filing that takes it
+    // the file that holds it named, with the filing that takes it
     let filing = format!("the files that hold it: {SPEC_MD}; the session's own records, file them now, which moves it: make file-staged MSG=\"<subject>\" FILES=\"{SPEC_MD}\";");
     assert!(said.stdout.contains(&filing), "{}", said.stdout);
     assert_eq!(
@@ -783,10 +781,9 @@ fn with_section(plan: &str, section: &str) -> String {
     )
 }
 
-// 462 T628, RED FIRST: since 462 T626 a filing committed tasks.md but left uncommitted the plan.md section `make task-add` itself
-// writes (2026-12-01: 358 T15's and 462 T627's sections filed by hand with FILES=), so every filing needed a second one. A plan.md
-// whose only change is the sections headed by the ids the clone's tasks.md adds - the template or a `SECTION=` file's, with its
-// subheadings - is filed with them; a plan.md with any other change is left, named, as before.
+// A plan.md whose only change is the sections headed by the ids the clone's tasks.md adds - the template's or a `SECTION=` file's, with its
+// subheadings - is filed with them, so that a filing of a task needs no second one for the section `make task-add` wrote; a plan.md with
+// any other change is left, named.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_change() {
@@ -874,10 +871,9 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
 
 const REPORT_MD: &str = "specs/451-x/report.md";
 
-// 462 T630, RED FIRST: `make feature-report F= WRITE=1` writes report.md and, for a split feature, the `report/*.md` parts it links -
-// new files, which the filing's tracked-changes list never named, so 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z,
-// report.md's links broken on main. A feature's report.md and every file under its report/ - new, changed or removed - are the
-// session's own; a sibling (`report.md.bak`, `reports/`) and another agent's draft are not.
+// A feature's report.md and every file under its report/ - new, changed or removed - are the session's own; a sibling (`report.md.bak`,
+// `reports/`) and another agent's draft are not. `make feature-report F= WRITE=1` writes the parts as new files, which a list of tracked
+// changes never names, so a filing without them would leave report.md's links broken.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
@@ -951,9 +947,9 @@ mod tick;
 mod uncommitted;
 mod verified;
 
-// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
-// clone's HEAD - are filed by `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree,
-// named; refused beside a MSG or FILES; nothing new is nothing to file.
+// The commits an agent made alone on the clone's HEAD, as the tier-cycle's carried task lines and its ledger row are, filed by
+// `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree, named; refused beside a MSG or
+// FILES; nothing new is nothing to file.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {

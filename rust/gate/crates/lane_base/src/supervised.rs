@@ -1,5 +1,6 @@
-// Which runner a supervisor watches, its lock and the events it writes (494 T35, moved down from `lane_runner/src/runner/supervise.rs`, whose header
-// holds the rules): the wake and the watchdog read them without the runner.
+// Which runner a supervisor watches, its lock and the events it writes. They are apart from the supervisor itself
+// (`rust/gate/crates/lane_runner/src/runner/supervise.rs`, which holds the rules) so that the wake and the watchdog can read them
+// without building on the runner.
 
 use std::path::{Path, PathBuf};
 
@@ -7,10 +8,11 @@ use serde_json::{json, Value};
 
 use crate::{check_lock, locks, log};
 
-// The event of a supervisor's restart line (the tier's revive writes the same event, 470 T39; this one carries `supervisor`).
+// The event of a supervisor's restart line. The tier's revive writes the same event; a supervisor's line is told by its
+// `supervisor`.
 pub const RESTART: &str = "restart";
 
-// The event of a supervisor's line past the cap.
+// The event of a supervisor's line once it has restarted its runner as often as it may.
 pub const GAVE_UP: &str = "gave-up";
 
 // Which runner a supervisor watches.
@@ -25,7 +27,7 @@ pub enum Which {
 // The supervisor's own lock under the git common directory `common`.
 #[must_use]
 pub fn lock_path(common: &Path, which: Which) -> PathBuf {
-    // the names the guard's readers ask (486 T23, `l7r_lane::lane_wake::runner_restarting`)
+    // the names are the guard crates', which read these locks too (`l7r_lane::lane_wake::runner_restarting`)
     common.join(log::DIR).join(match which {
         Which::Lane => l7r_lane::lane_wake::SUPERVISE_LOCK,
         Which::Check => l7r_lane::lane_wake::SUPERVISE_CHECK_LOCK,

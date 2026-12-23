@@ -1,36 +1,31 @@
-// A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36): a hand-in's `done` line names the commits its tree's base held
-// that `origin/main` lacked (`built_on`, written by `make builder-done`); where one of them, X, has been ejected from `staging`
-// by a revert this snapshot holds, the base did not hold that revert too, and no later hand-in of X's tasks (its repair, or work
-// that supersedes it) is on `staging` up to the snapshot's tip, the dependent WAITS: the tier's snapshot is cut short of it - and
-// short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
-// lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
-// `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
-// dependency, written again only where another wait was the last said, so the newest is the one that holds
-// (`lane_log/promotion.rs`'s `standing`, which `make lane`, the status line and a builder's critical slot read, 494 T58).
+// A hand-in waits for its dependency's repair. A hand-in's `done` line names the commits its tree's base held that `origin/main`
+// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released). Those
+// commits are read, and not the tasks its task line names, because a hand-in can rest on a change its line never named. The hand-in
+// waits where one of those commits, X, has been ejected from `staging` by a revert this snapshot holds, the base did not hold that
+// revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip.
+// Run without X, the dependent would be red for X's absence and be ejected for it.
 //
-// WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
-// was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
-// (cace09658c) reached `staging` later. 470 T34 starts a tree at `staging`'s tip only for a dependency its task line names; T62's
-// named none. The base's commits are recorded at the hand-in because the base ref (`refs/l7r/base/<f>-<t>`) goes at the release.
+// The tier's snapshot is then cut short of the dependent - and short of X and of X's revert where the chain holds them, since a
+// prefix through X holds X's red and one through the revert lacks what the dependent was built on - so `develop` moves only to the
+// commit before. The wait lifts once the repair reaches `staging`, or `make repair-moot` answers X's repair, or X itself by `C=`.
+// One `waits` line is written for a dependent and dependency, and again only where another wait was the last said, so the newest is
+// the one that holds (`lane_log/promotion.rs`'s `standing`, which `make lane`, the status line and a builder's critical slot read).
 //
-// A PREFIX BETWEEN A DEPENDENT AND THE REPAIR (470 T63): once the repair is on `staging` the wait lifts, but a snapshot red for
-// another change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair lacks the repair - run
-// as it stands it is red for the dependency's absence and charges the dependent. [`repaired`] names each such dependent and its
-// repair; the bisection runs those prefixes with the repair applied uncommitted, as a span's revert is, and moves `develop` to none.
+// The dependent is held, never ejected with its dependency: its work stays on `staging` and needs no builder. The cost is that
+// `develop` waits on the repair for every hand-in after the cut too.
 //
-// A HAND-IN OF DOCUMENTS ALONE WAITS FOR NOTHING (494 T52, [`documents`]): no check compiles, runs or declares it reads a file of its
-// own change, so no check can be red for the missing dependency and charge it. WHY: 490 T84 (cd9d5727f4), 496 T04 and 496 T05, built
-// on trees whose base held 489 T99, held `develop` from 02:07Z 2026-12-19 until its repair r634 was handed in at 03:02Z, 19 commits
-// waiting. Where its files lie is a DECISION ([`document`]); a hand-in git cannot read waits as before.
+// - A prefix between a dependent and the repair: once the repair is on `staging` the wait lifts, but a snapshot red for another
+//   change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair would charge the dependent
+//   with the dependency's absence. [`repaired`] names each such dependent and its repair; the bisection runs those prefixes with
+//   the repair applied uncommitted, as a span's revert is, and moves `develop` to none of them.
+// - A hand-in of documents alone waits for nothing ([`documents`]): no check compiles, runs or declares it reads a file of its own
+//   change, so no check can be red for the missing dependency and charge it. A hand-in whose files git cannot list waits like any
+//   other.
+// - A red change whose revert cannot be made waits for its own repair (`unreverted.rs`): no revert takes it out, so the snapshot is
+//   cut short of it until the repair is on `staging`. Its `waits` line names the change as both `change` and `on`, and no revert.
 //
-// EACH COMMIT'S EJECTION ASKED ONCE A READING (494 T52, [`Logs`]): through one index of the lane's log, where every `built_on` commit of
-// every hand-in scanned the log whole - 5.4 s of CPU a reading of those 19 (a test build, 34,549 lines), at every 5 s poll.
-//
-// A RED CHANGE WHOSE REVERT CANNOT BE MADE WAITS FOR ITS OWN REPAIR (497 T61, `unreverted.rs`): no revert takes it out, so the snapshot is
-// cut short of it until the repair is on `staging`; its `waits` line names the change as both `change` and `on`, and no revert.
-//
-// A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
-// and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
+// Each commit's ejection is asked once a reading, through one index of the lane's log ([`Logs`]). A scan of the whole log for every
+// `built_on` commit of every hand-in takes seconds, and the tier polls every few seconds.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -54,14 +49,14 @@ pub(super) struct Wait {
     cut: usize,
 }
 
-// A change the chain holds before the repair it needs: a prefix ending between them runs with the repair applied (`red.rs`, step 2b).
+// A change the chain holds before the repair it needs: a prefix ending between them runs with the repair applied (`red.rs`).
 #[derive(Debug, Clone)]
 pub(super) struct Repair {
     // The change's chain index and the repair's, and the repair's commit.
     pub from: usize,
     pub to: usize,
     pub commit: String,
-    // The change is the one the repair mends, red without it and never reverted (497 T61), not a dependent of an ejected one.
+    // The change is the one the repair mends, red without it and never reverted, not a dependent of an ejected one.
     pub own: bool,
 }
 
@@ -93,11 +88,10 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
         .to_owned()
 }
 
-// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks, or one answering its repair ([`later`]), that
-// `at` holds and its revert does not, its repair answered moot, or `x` itself answered moot by change (470 T64, `make
-// repair-moot C=`: a change the tripwire held names no repair to moot). A later hand-in ejected itself (a red repair reverted on
-// `staging`) answers nothing, so the dependent goes on waiting until a hand-in of the same tasks stands (lane-97's tier review,
-// finding f148: 14 of the 98 `eject` lines named a repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
+// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks, or one answering its repair ([`later`]), that `at`
+// holds and its revert does not; its repair answered moot; or `x` itself answered moot by change (`make repair-moot C=`): a change
+// held for the round arbiter has an ejection that names no repair, so there is none to moot, and without this only a later hand-in
+// of its tasks would answer it. A later hand-in ejected itself answers nothing, so the dependent goes on waiting until one stands.
 fn answered(tree: &Path, t: &Logs, x: &str, revert: &str, repair: &str, at: &str) -> bool {
     if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
@@ -106,9 +100,8 @@ fn answered(tree: &Path, t: &Logs, x: &str, revert: &str, repair: &str, at: &str
 }
 
 // The later hand-ins that may repair `x`, none ejected: each sharing a task of `x`'s own hand-in, and each `done` line answering
-// `repair`, the eject's (489 T09: a tier repair is handed in keyed `main r<n>`, `repair_of` r<n> and no task of its own, so it
-// shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all - r603's c8101e5a3f
-// reached `staging` while 477 T740, built on r602's ejected f9f6f87844, waited 3.4 h on it).
+// `repair`, the eject's. The second is needed because a tier repair is handed in under its repair's id (`main r<n>`) and no task of
+// its own: it shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all.
 fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &'a str> {
     let hx = t.all.iter().find(|h| names(&h.commit, x));
     let shared = t
@@ -164,8 +157,8 @@ fn document(path: &str) -> bool {
     name == "CLAUDE.md" || (under(&["specs/", "docs/", "research/"]) && !under(&["docs/settings/"]))
 }
 
-// Whether the hand-in `change` holds documents alone (the module's doc): each path its own commit changes is one ([`document`]) and no
-// crate of `tree` declares its tests read it. False where git cannot say.
+// Whether the hand-in `change` holds documents alone: each path its own commit changes is one ([`document`]) and no crate of `tree`
+// declares its tests read it. False where git cannot say.
 fn documents(tree: &Path, change: &str) -> bool {
     let parent = format!("{change}^");
     let args = ["diff", "--name-only", "--no-renames", &parent, change];
@@ -175,11 +168,11 @@ fn documents(tree: &Path, change: &str) -> bool {
     })
 }
 
-// The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
-// the repair's and its commit - the first later hand-in of the dependency's tasks or answering its repair ([`later`]) the chain
-// holds after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the
-// chain (one on `develop` already, or none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red
-// change's own repair is named the same way (497 T61), the change as its dependent.
+// The repair of each dependent of the chain whose dependency was ejected: the dependent's chain index, the repair's and its commit
+// - the first later hand-in of the dependency's tasks or answering its repair ([`later`]) the chain holds after the dependent, that
+// its revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or
+// none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red change's own repair is named the
+// same way, the change as its dependent.
 pub(super) fn repaired(
     common: &Path,
     tree: &Path,
@@ -248,8 +241,8 @@ pub fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
         .unwrap_or_default()
 }
 
-// The waits of the chain `develop`..`at` (the module's doc), in its order: each unreverted red change whose repair it lacks (497 T61,
-// `unreverted.rs`), waiting on itself, then each dependent of an ejected change.
+// The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
+// then each dependent of an ejected change, in the chain's order.
 pub(super) fn all(
     common: &Path,
     tree: &Path,
@@ -284,7 +277,7 @@ pub(super) fn all(
             if answered(tree, &logs, x, &revert, &repair, at) {
                 continue;
             }
-            // 494 T52: documents alone, which no check can find red for what is missing
+            // documents alone, which no check can find red for what is missing
             if documents(tree, change) {
                 break;
             }

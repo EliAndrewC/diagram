@@ -1,19 +1,16 @@
-// A RED MENDED ON `staging` ENDS ITS BISECTION (497 T78): a hand-in `staging` holds, the snapshot lacks and nothing has ejected since
-// that NAMES THE RED ends the search - nothing ejected, one line that owes nothing - and the next snapshot, which holds it, judges it.
-// Asked before each check of a prefix and once more before a change is charged (`bisect.rs`).
+// A red mended on `staging` ends its bisection. Where `staging` holds a hand-in that names the red, that the snapshot lacks and
+// that nothing has ejected since, the search ends with nothing ejected and one line that owes nothing, and the next snapshot,
+// which holds the hand-in, judges it. Without this the search goes on for hours over a red that is already repaired. It is asked
+// before each check of a prefix and once more before a change is charged (`bisect.rs`).
 //
-// IT NAMES THE RED where its subject names the snapshot's id or one of the red units, each a whole word, or where it answers a repair
-// entry filed for the snapshot, or an `integrate` one (a fix on top, as `stands.rs` reads) sharing a unit. A `fix` entry sharing a unit
-// is another change's: the one it mends was reverted, so this snapshot's red is not that change's. A FILING is no hand-in: no `done` line
-// names its commit.
+// A hand-in names the red where its subject names the snapshot's id or one of the red units, each a whole word, or where it
+// answers a repair entry filed for the snapshot, or an `integrate` one (a fix on top, as `stands.rs` reads) sharing a unit. A
+// `fix` entry sharing a unit is another change's: the change it mends was reverted, so this snapshot's red is not that change's.
+// A filing is no hand-in, since no `done` line names its commit.
 //
-// WHY: check-3370 (2026-12-20, 18 changes) was red at 09:24Z in three cases its output placed on no change. 497 T74, its subject naming
-// check-3370, mended all three and was on `staging` at 09:42Z, 75 s into the second prefix; the first had run 13.9 min. The search never
-// read `staging`, though its line said a fix handed in ends the wait sooner, until the session stopped the lane by hand.
-//
-// A CHECK UNDER WAY IS NOT STOPPED: it runs in the runner's own process group, which a stop of the lane ends whole; a group of its own
-// would outlive that stop. So the wait left is at most the one check's. A hand-in that names the red and does not mend it costs one
-// snapshot, red again and bisected under its own id.
+// A check under way is not stopped. It runs in the runner's own process group, which a stop of the lane ends whole; a group of
+// its own would outlive that stop. So the wait left is at most that one check's. A hand-in that names the red and does not mend
+// it costs one snapshot, red again and bisected under its own id.
 
 use std::path::Path;
 

@@ -1,9 +1,10 @@
-// THE PLAN SECTIONS `make task-add` WROTE, FILED WITH ITS BOX (462 T628): since 462 T626 step 2 committed a feature's tasks.md but
-// left its plan.md, so the section task-add writes beside each box stayed uncommitted and every filing needed a second
-// `make file-staged FILES=` (2026-12-01: 358 T15's and 462 T627's sections). A changed `specs/<feature>/plan.md` is the
-// coordinator's where its only change from HEAD is the sections headed by the ids the clone's tasks.md of that feature adds - each
-// heading `#`s and the id first (`### T628 (...)`, `### T628 Approach ...`, a `SECTION=` file's own), to the next heading no deeper
-// than it - so a plan.md that also holds any other change, or a section under an id HEAD's tasks.md already had, is left and named.
+// The plan sections `make task-add` wrote, filed with their boxes. Without this a filing would commit a feature's tasks.md and leave its
+// plan.md, and every filing of a task would need a second one naming it.
+//
+// A changed plan.md of a feature is the coordinator's own where its only change from HEAD is the sections headed by the ids the clone's
+// tasks.md of that feature adds: each heading `#`s and then the id (`### T628 (...)`, `### T628 Approach ...`, or the heading of a
+// `SECTION=` file), its section running to the next heading no deeper than it. A plan.md that also holds any other change, or a section
+// under an id HEAD's tasks.md already had, is left and named.
 
 use std::path::Path;
 
@@ -62,14 +63,13 @@ fn without(plan: &str, ids: &[String]) -> String {
 // Whether the clone's changed `path` is a feature's plan.md whose only change from HEAD is the sections of the boxes its tasks.md
 // adds - what `make task-add` wrote beside them.
 pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
-    // a feature's own plan.md, either layout (498 T03); the lookup names no feature with an empty name
+    // a feature's own plan.md, in either layout of `specs/`; the lookup names no feature with an empty name
     let Some(read) = l7r_gate_core::spec_dir::read(path).filter(|r| r.file == "plan.md") else {
         return Ok(false);
     };
     let (dir, feature) = (read.home, read.unit.name());
     let tasks = format!("{dir}/tasks.md");
-    // the plan read whole on both sides, its rolled-over parts too, so a roll-over task-add made first is no change (477 T328)
-    // and the tasks whole too, a rolled-over tasks.md's parts read (477 T330)
+    // the plan and the tasks read whole on both sides, with the parts rolled out of them, so a roll-over is no change
     let (Some(plan_was), Some(tasks_was)) = (
         super::rolled::at_head(tree, feature),
         super::rolled::tasks_at(tree, "HEAD", feature),
@@ -115,7 +115,7 @@ mod tests {
     }
 
     // Each ground on which a changed plan.md is no task-add's: not a feature's own plan.md, a plan.md or tasks.md HEAD lacks, and a
-    // tasks.md HEAD has but the tree no longer does (said, not taken).
+    // tasks.md HEAD has but the tree no longer does (an error that names it).
     #[test]
     fn a_plan_md_is_task_add_s_only_beside_its_feature_s_tasks_md() {
         let dir = TempDir::new("sections-grounds");

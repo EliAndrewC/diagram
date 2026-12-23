@@ -1,4 +1,5 @@
-// The Bash hooks' prefilters' read of the check state (feature 451 T508): whether `checks-open.json` holds one key, asked on every
+// The Bash hooks' prefilters' read of the plan holds (feature 451 T508), `plan-holds.json` since 502 T44 took them out of the
+// 10 MB `checks-open.json`, the file the figures below are of: whether it holds one key, asked on every
 // Bash call by record-edit-hooks (`"plan_holds":` with a non-empty object after it) and checks-hooks (`"plan_snaps"` anywhere).
 //
 // WHY A STREAM AND NOT A STRING: each prefilter read the whole 2.6 MB state into one string to find one key - 2.7 ms and 641 page

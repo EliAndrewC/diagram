@@ -27,11 +27,11 @@ sources:
 - specs/470-builder-throughput/tasks-done.md
 - specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md
 - specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md
-- rust/guard/session/src/guards/pool_idle_hooks.rs
-- rust/guard/session/src/guards/pool_idle_hooks/lane.rs
-- rust/guard/session/src/guards/pool_idle_hooks/again.rs
-- rust/guard/session/src/guards/pool_idle_hooks/autostart.rs
-- rust/guard/session/src/guards/escalation_hooks/owed.rs
+- rust/guard/builders/src/guards/pool_idle_hooks.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/lane.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/again.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs
+- rust/guard/questions/src/guards/escalation_hooks/owed.rs
 - rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs
 - rust/guard/shared/lane/src/wait_for.rs
 - rust/guard/shared/lane/src/owed_due.rs
@@ -46,31 +46,31 @@ sources:
 kind: scenario
 question: The weekly soft cap is reached and the pool is paused with make pool-pause. The coordinating session has one open item on the owed list (waiting on an event, not yet due), no batch open, and no watchdog, lane-wait, agent or background task running. It ends its turn. What does the Stop do, and what should the session do?
 answer: The Stop is held. The pause silences only the pool rule and the lane-hold rule; the lane rule, every wake layer (lane_wait_running, owed_dispatch_stop, unwoken_stop), is still asked under any pause, the soft cap's included, and an open owed item counts whether due or not. The block names the open item ids and tells the session to start make -C <clone> watchdog with run_in_background: true; or, if nothing truly need wake it (for example a stop the GM asked for), start a line of the final message with LANE_WAIT_OK: <reason, two words or more>, which passes and is recorded. Not required: with nothing owed at all a paused Stop passes silently, recorded pool-paused.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 352 (ruled = clone filtered by the pause, for the pool and hold rules only) and line 410 (judge_lane_in asked with the clone itself); rust/guard/session/src/guards/pool_idle_hooks/lane.rs line 199 (unwoken: held unless ids empty, a wait, a watchdog or an own agent runs); 477 T400 (archive/tasks-done/181-T400-T400.md, plan-done/134-T400-T400.md), 477 T385, 477 T548
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 352 (ruled = clone filtered by the pause, for the pool and hold rules only) and line 410 (judge_lane_in asked with the clone itself); rust/guard/builders/src/guards/pool_idle_hooks/lane.rs line 199 (unwoken: held unless ids empty, a wait, a watchdog or an own agent runs); 477 T400 (archive/tasks-done/181-T400-T400.md, plan-done/134-T400-T400.md), 477 T385, 477 T548
 
 ## Q2
 kind: scenario
 question: The lane's open batch owes a tier review dispatch, which the session has not made, and a make watchdog of the clone is running. The session ends its turn with a final message line `LANE_WAIT_OK: will dispatch it after lunch`. What happens, and what reason would pass it?
 answer: The Stop is held with the owed dispatch's block naming the owed line (rule owed_dispatch_stop). A running watchdog or lane-wait does not pass an owed dispatch - that line was already shown and wakes nothing again - and LANE_WAIT_OK passes it only with a reason naming a stop the GM asked for or the soft cap's set-down (the reason contains `GM`, or soft cap / set-down). The session should dispatch the review before ending its turn. Not required: a LANE_WAIT_OK reason under two words is held as no-reason first.
-source: rust/guard/session/src/guards/pool_idle_hooks/lane.rs line 141 (Some(o) if !excuses(&why) => Lane::Owed) and line 150 (owed held before any wake source is read), excuses() above it; line 140 for the no-reason arm; 464 T66 (specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md, FR-012 as amended), 464 T85, 477 T323
+source: rust/guard/builders/src/guards/pool_idle_hooks/lane.rs line 141 (Some(o) if !excuses(&why) => Lane::Owed) and line 150 (owed held before any wake source is read), excuses() above it; line 140 for the no-reason arm; 464 T66 (specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md, FR-012 as amended), 464 T85, 477 T323
 
 ## Q3
 kind: scenario
 question: origin/main has not moved for over an hour while the lane has work (a batch open), and no runner line has said so. The session writes `LANE_WAIT_OK: the runners will wake me when it moves` and ends its turn. Neither a watchdog nor a lane-wait of the clone runs. What happens, and what changes if make watchdog is running?
 answer: Held as a stall (the heartbeat, rule lane_wait_running): a claim that the runners will wake the session is refused while the stall stands, since no runner line has for the heartbeat's ceiling (lane-43 held the lane 12 h with none said). The block tells it to act on what the lane waits on and start make watchdog, which wakes it each hour the stall lasts; LANE_WAIT_OK passes only on the GM's stop or the soft cap's set-down. If a make watchdog (or a lane-wait) of the clone runs, the stop passes whether a runner lives or not - recorded as the LANE_WAIT_OK escape, or quietly with no LANE_WAIT_OK line - because the watchdog steps the wait itself and writes the heartbeat line each ceiling.
-source: rust/guard/session/src/guards/pool_idle_hooks/lane.rs line 144 (None if !excuses && !waiting() && !stall_watched() => stalled) and the escape arm after it (Escaped), and line 160 ((Some(_), _) if stall_watched() => Quiet, with no escape line); 464 T160 (archive/tasks-done/022-T160-T160.md), 464 T170 (the running-wait check on the escape arm), 477 T548 (the runner-alive case reversed from 477 T494)
+source: rust/guard/builders/src/guards/pool_idle_hooks/lane.rs line 144 (None if !excuses && !waiting() && !stall_watched() => stalled) and the escape arm after it (Escaped), and line 160 ((Some(_), _) if stall_watched() => Quiet, with no escape line); 464 T160 (archive/tasks-done/022-T160-T160.md), 464 T170 (the running-wait check on the escape arm), 477 T548 (the runner-alive case reversed from 477 T494)
 
 ## Q4
 kind: scenario
 question: After a lane notice the session runs `make -C <clone> lane-wait` in the background while the clone's make watchdog is running. What does the guard do, and what if the session has a real reason to run the wait anyway?
 answer: The PreToolUse call is refused: the clone's watchdog runs and steps the lane's wait itself, so a lane-wait beside it would wake the session twice for one lane line - start none (one wake-up a session). The escape goes in the command, not the final message: `LANE_WAIT_OK="<why, two words or more>"` before the command, recorded. Not required: the same guard also refuses a second lane-wait while one already runs (468 T216).
-source: rust/guard/session/src/guards/pool_idle_hooks/again.rs line 51 (.or_else(watched): the watchdog's lock read as the running wake-up), line 58 (escape_or_refuse with LANE_WAIT_OK) and line 79 (the watchdog refusal); 477 T548 (archive/tasks-done/443-T548-T548.md, plan-done/392-T548-T548.md), 468 T216
+source: rust/guard/builders/src/guards/pool_idle_hooks/again.rs line 51 (.or_else(watched): the watchdog's lock read as the running wake-up), line 58 (escape_or_refuse with LANE_WAIT_OK) and line 79 (the watchdog refusal); 477 T548 (archive/tasks-done/443-T548-T548.md, plan-done/392-T548-T548.md), 468 T216
 
 ## Q5
 kind: scenario
 question: The session owes "brief 483 T38 once its line reaches develop" and runs `make owe NOTE="..." WHEN="on-develop:483 T38"` in the foreground, but develop already holds T38's line. What happens?
 answer: The no-poll guard rewrites the call to run in the background (run_in_background) and tells the session a notice will wake it when the condition holds, at once if it already does; it is not refused. make owe records the item and starts the conditional waiter, which reads the condition first and, since it already holds, exits at once - waking the session so it is not fooled by an event that came before the wait started. Not required: a WHEN= that opens with a condition form but is malformed, or that git cannot read, is refused with nothing written.
-source: rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs line 42 (wait-for, or owe with a conditional WHEN=) and line 47 (rewritten to the background); rust/guard/shared/lane/src/wait_for.rs lines 319-325 (holds read before the loop: at_once); rust/guard/session/src/guards/escalation_hooks/owed.rs line 483 (WHEN= parsed as a condition); 477 T397 (specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md; the GM, 2026-12-12, RN-188)
+source: rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs line 42 (wait-for, or owe with a conditional WHEN=) and line 47 (rewritten to the background); rust/guard/shared/lane/src/wait_for.rs lines 319-325 (holds read before the loop: at_once); rust/guard/questions/src/guards/escalation_hooks/owed.rs line 483 (WHEN= parsed as a condition); 477 T397 (specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md; the GM, 2026-12-12, RN-188)
 
 ## Q6
 kind: history
@@ -100,4 +100,4 @@ source: 477 T548, specs/477-lane-builder-followups/archive/plan-done/392-T548-T5
 kind: history
 question: What keeps the watchdog running without the session having to remember to start it, why was that needed, and what reopens the decision as a whole?
 answer: l7r-guard --watchdog-start runs the clone's make watchdog for the coordinator's own session (no agent, no runner-started session, its cwd the coordinator's tree) from a SessionStart entry (477 T488) and again from a Stop entry (477 T515), with asyncRewake, idempotent by the watchdog's lock. Why: nothing started the watchdog at session start and it stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251); and the watchdog exits after each wake, so on 2026-12-14 it was down from 01:25Z and nothing flagged three runner builders hung from ~04:10Z on a DNS outage. The decision reopens (477 T399, each a GUESS) on a stop the layers missed, LANE_WAIT_OK above 10% of the last 50 landed tasks, or the watchdog's correct-wake share (make watchdog-report: an act within LANE_WATCHDOG_ACT_S) under 80% of its last 20 wakes.
-source: 477 T488 and T515, rust/guard/session/src/guards/pool_idle_hooks/autostart.rs module doc, specs/477-lane-builder-followups/archive/plan-done/361-T488-T488.md and archive/tasks-done/320-T515-T515.md; 477 T399 plan-done/133-T399-T399.md (the label and triggers)
+source: 477 T488 and T515, rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs module doc, specs/477-lane-builder-followups/archive/plan-done/361-T488-T488.md and archive/tasks-done/320-T515-T515.md; 477 T399 plan-done/133-T399-T399.md (the label and triggers)
