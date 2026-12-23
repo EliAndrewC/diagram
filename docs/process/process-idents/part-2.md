@@ -98,6 +98,10 @@ What is OWED is listed and never refused:
 
 `make quick`'s run reads dates and landings only.
 
+Handed a base (`L7R_DELTA_BASE`, as a filing's and a hand-in's checks are) or asked `--delta`, where every changed file is under
+`specs/`, it reads the ticked task lines alone and no other file of the tree, since nothing else it judges is read from there; an
+added or deleted path an ident's files name, or a `self-assessment.md`, still asks the whole check (511 T26, `specs_alone.rs`).
+
 `make process-owed` (`check process-idents --owed`) lists the same, and also runs each `figure` trigger's make target and reads its
 figure against its line. It names each `event` trigger as never due. A figure target that fails, or prints no figure its pattern
 matches, is listed as owed, to be read by hand.
