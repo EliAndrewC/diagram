@@ -1,16 +1,16 @@
-// `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> TRIAGE=<claims-triaged reply>` (485 T04,
-// plan D6): a procedure task's close-out recorded as the plan review's verdict is - its row in the feature's `plan-review.json`,
-// `"as": "procedure"`, CLEAR, its evidence paths beside - after each piece of evidence is checked. A refusal names the evidence
-// missing and writes nothing; there is no escape, as `reviewer_records` has none.
+// `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> TRIAGE=<claims-triage reply>` records the close-out of a task
+// whose procedure replaces the plan review. Its row in the feature's `plan-review.json` (`"as": "procedure"`, CLEAR, the evidence
+// paths beside it) then stands where a plan review's verdict would. Each piece of evidence is checked first; a refusal names what
+// is missing and writes nothing, and there is no escape from it.
 //
-// Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
-// findings for the ident with none BROKEN, on the newest of the ident's bundles that is a run ([`Runs`]: a verdict names it or an agent was sent on it, 495 T21; the stopping rule's last) - or, a third run or later,
-// every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); TRIAGE, the claims-triage
-// reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
-// A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
-// refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format and triage stand.
-// No decision quiz is asked (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
-// check, 8.7% of five close-outs' cost; `make decision-quiz` stays for a hand run.
+// The evidence:
+//
+// - FORMAT, the last process-format verdict on the ident ([`format_refusal`] says which verdicts pass), or a round arbiter's ruling
+//   on the ident's format trigger.
+// - TRIAGE, the claims triage's reply, showing that the ident's claims were triaged or owed no triage ([`triage_refusal`]).
+// - The diffs of the commits carrying the task, held to the scope the procedure's opening check declared ([`scope`]). A round
+//   arbiter's accept of the close-out (`RULED=<trigger>`) waives the scope refusals of the files its `what` names by path, and the
+//   row records it as `ruled` and `waived`; it waives nothing of the format or the triage.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::path::{Path, PathBuf};
@@ -22,16 +22,16 @@ use l7r_records::procedure::close_out;
 use super::super::status::RECORD;
 use super::AS;
 
-// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`): on the format
-// trigger each binds as the process-format verdict (`docs/process/process-format.md`'s `old_text_to_arbiter`, 485 T29); an
-// hour's `change-route` is none of them.
+// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`). On the format
+// trigger each of them binds as the process-format verdict (`old_text_to_arbiter` in `docs/process/process-format.md`).
+// `change-route`, a ruling on another kind of trigger, is not one of them.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
 // The process-format runs' directory under the git common directory, `<UTC>/<IDENT>.md` a bundle.
 const RUNS: &str = "l7r-process-format";
 
-// Where the close-out cycle saves each run's reply (`.claude/workflows/close-out.js`, 485 T94).
+// Where the close-out cycle saves each run's reply (`.claude/workflows/close-out.js`).
 const CLOSE_OUT: &str = "l7r-close-out";
 
 // The evidence `make procedure-close` is given, each a path.
@@ -40,7 +40,8 @@ pub(super) struct Evidence<'a> {
     pub triage: &'a str,
 }
 
-// The one ident a task line names in backticks: an upper-case word of letters, digits and underscores (plan D4).
+// The one ident a task line names in backticks: an upper-case word of letters, digits and underscores. None where the line names no
+// ident, or several.
 #[must_use]
 pub fn ident_of(line: &str) -> Option<String> {
     let named: Vec<&str> = line
@@ -60,13 +61,13 @@ pub fn ident_of(line: &str) -> Option<String> {
     }
 }
 
-// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `root` (its git
-// common directory's `l7r-process-format/<UTC>/` the bundles): a round arbiter's reply recorded on the ident's format trigger
-// ([`format_ruled`], 485 T79), whatever its ruling ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
-// ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
-// the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
-// on a run no other follows ([`last_run`]), whose every finding is new ground ([`new_ground`]), fixed with no further run
-// (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
+// Why the process-format verdict `text` does not pass for `ident`, none where it does. The ident's bundles are read from the git
+// common directory of `root`. Three verdicts pass:
+//
+// - a round arbiter's reply, whatever its ruling ([`RULINGS`]), that is recorded on the ident's format trigger ([`format_ruled`]);
+// - the process-format agent's reply on the ident's newest run, counting `0 finding(s)` with no rule ruled BROKEN;
+// - the agent's reply on a newest run that no other follows ([`last_run`]), where every finding is on new ground ([`new_ground`]):
+//   such findings are fixed with no further run (`new_ground_fixed` in `docs/process/process-format.md`).
 fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
     let common = &l7r_check_rounds::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
@@ -105,13 +106,13 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
     (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
 }
 
-// The process-format runs of an ident under a git common directory, and the one a verdict was given on. A bundle is a run only where
-// a verdict names it or an agent was sent on it (495 T21). WHY: `make process-format-bundle` with no IDENTS wrote 30 bundles,
-// and the one of them no agent was sent on stood as 490 T92's newest, hiding the verdict of its run 3.
+// The process-format runs of an ident under a git common directory, and the one a verdict was given on. A bundle counts as a run
+// only where a verdict names it or an agent was sent on it: `make process-format-bundle` with no IDENTS writes a bundle for many
+// idents at once, and one that nobody judged would otherwise stand as the newest and hide the verdict of the real last run.
 struct Runs {
     // The run the verdict's `BUNDLE:` line names.
     named: Option<String>,
-    // Each run directory (its UTC time) of a bundle of the ident that is a run, oldest first.
+    // Each run's directory name (its UTC time), oldest first.
     all: Vec<String>,
 }
 
@@ -219,9 +220,9 @@ fn earlier<'a>(all: &'a [String], named: Option<&str>) -> Vec<&'a str> {
         .collect()
 }
 
-// Whether the run `named` is one no other follows: a third run or later (two of `earlier`), or a run whose bundle carries a
-// previous verdict counting no finding - a close-out's closing run (`closing_run`, 495 T22), which follows a run that passed and
-// so may be the ident's second.
+// Whether the run `named` is one no other follows: a third run or later (two of `earlier`), or a close-out's closing run
+// (`closing_run` in `docs/process/process-format.md`), known by a previous verdict in its bundle that counts no finding. A closing
+// run follows a run that passed, so it may be the ident's second.
 fn last_run(common: &Path, ident: &str, named: Option<&str>, earlier: &[&str]) -> bool {
     let follows_a_pass = |run: &str| {
         let path = common.join(RUNS).join(run).join(format!("{ident}.md"));
@@ -237,9 +238,9 @@ fn last_run(common: &Path, ident: &str, named: Option<&str>, earlier: &[&str]) -
     earlier.len() >= 2 || named.is_some_and(follows_a_pass)
 }
 
-// What a run saw: its bundle's text, and the ident's files kept beside it, `{path: text}` (`<IDENT>.files.json`, 490 T68), Null
-// for a bundle written before them. WHY: a later run's bundle holds a changed file in its diff alone, so text round 1's fix wrote
-// and run 2 judged was in no `### <file>` section and passed as new ground.
+// What a run saw: its bundle's text, and the ident's files kept beside it as `{path: text}` (`<IDENT>.files.json`), Null for a
+// bundle written without them. The bundle alone is not enough: a later run's bundle holds a changed file only as a diff, so text
+// that an earlier run did judge would be missed there and pass as new ground.
 struct Seen {
     bundle: String,
     kept: Value,
@@ -268,9 +269,10 @@ fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<Seen> {
         .collect()
 }
 
-// The run and the files found at fault of a process-format reply `text` on `ident` that ends the stopping rule by
-// `new_ground_fixed` (490 T51): on the ident's newest bundle under `common`, a run no other follows ([`last_run`]), counting findings, every one
-// new ground ([`new_ground`]) - the class [`format_refusal`] passes; None otherwise. Whether the fix stands is the caller's.
+// The run and the files found at fault of a process-format reply `text` that ends the stopping rule by `new_ground_fixed`: the
+// reply is on the ident's newest run under `common`, no other run follows it ([`last_run`]), and every one of its findings is on
+// new ground. [`format_refusal`] passes the same class; None for any other reply. Whether the findings were fixed is for the caller
+// to ask.
 #[must_use]
 pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String, Vec<String>)> {
     let Runs { named, all } = Runs::of(common, ident, text);
@@ -292,13 +294,13 @@ pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String,
     Some((named, files))
 }
 
-// Whether the round arbiter's `reply` is recorded on `ident`'s format trigger (485 T79): a row of some feature's `arbiter.jsonl`
-// under `root` (the home tree's with the tree's own, `l7r_check_rounds::checks::arbiter::rulings_at`) with its ruling and `why`, whose
-// trigger is an ask whose id says `format` and names the ident as a whole word in its id or its `asked` (`make arbiter-ask
-// SUBJECT=<IDENT>-format`, or an earlier ask such as ask:gpf-format-run3 whose `asked` names its ident).
+// Whether the round arbiter's `reply` is recorded on `ident`'s format trigger: some feature's rulings under `root`
+// (`l7r_check_rounds::checks::arbiter::rulings_at`) hold a row with its ruling and its `why`, on an ask whose id says `format` and
+// which names the ident as a whole word, in its id or in its `asked`. `make arbiter-ask SUBJECT=<IDENT>-format` writes the ident
+// into the id; other asks name it in `asked` alone.
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
     let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().trim().to_owned();
-    // every feature's, in either layout (498 T04)
+    // every feature's, in either layout of `specs/`
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
         .flat_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d))
@@ -330,10 +332,10 @@ pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
     out
 }
 
-// Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
-// earlier run's text of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
-// file or words cannot be classed, so is not; one quoting several passages is new ground only where each is (490 T51, T53: the
-// pair read as one string stood in no bundle, so a passage an earlier run saw passed as a fix's).
+// Whether a finding `(file, words)` is on new ground (`third_run_classed` in `docs/process/process-format.md`): its words stand in
+// no earlier run's text of its file, white space collapsed on both sides, so they are text a fix wrote or a file new to the bundle.
+// A finding with no file or no words cannot be classed, so it is not new ground. One that quotes several passages is new ground
+// only where each of them is: read as one string, the pair would stand in no bundle and always pass.
 fn new_ground(seen: &[Seen], (file, words): &(Option<&str>, Option<&str>)) -> bool {
     let (Some(file), Some(words)) = (file, words) else {
         return false;
@@ -379,13 +381,16 @@ fn names(word: &str, ident: &str) -> bool {
         .any(|w| w == ident)
 }
 
-// Why the claims triage's reply `text`, read from `path`, does not stand for `ident`'s claims, none where it does: a `TOUCHES`
-// line (`.claude/agents/claims-triage.md`'s "Your reply") whose key names the ident, or the one line `NONE` saved beside its
-// bundle's `triage.json` (`make claims-triage KIND=process`'s, its `units` the claims shown), one of whose claims names the ident -
-// so a `NONE` of another ident's triage is refused. Either form stands where that `triage.json` names a claim of the ident among
-// those `checked`, owed nothing when the triage ran (485 T20: a triage owing nothing writes its own `NONE` and `triage.json`), or
-// among those `cited`, every claim it read, with none of the ident's among the `units` it was owed (485 T21: a claim never judged
-// is owed process-drift and no triage, so is neither `checked` nor a unit).
+// Why the claims triage's reply `text`, read from `path`, does not stand for `ident`'s claims; none where it does. The
+// `triage.json` beside the reply (written by `make claims-triage KIND=process`) says which claims the triage read. A reply stands
+// in one of these cases:
+//
+// - that file lists a claim of the ident under `checked`: it was owed nothing when the triage ran;
+// - it lists one under `cited`, every claim the triage read, and none under `units`, the claims it was owed: a claim never judged
+//   is owed the process-drift agent instead of a triage;
+// - the reply has a `TOUCHES` line (`.claude/agents/claims-triage.md`) whose key names the ident;
+// - the reply is the one line `NONE`, and `units` shows a claim of the ident. Without that last condition the `NONE` of another
+//   ident's triage would pass.
 fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
     let bundle = path.with_file_name("triage.json");
     let beside = std::fs::read_to_string(&bundle)
@@ -412,7 +417,7 @@ fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }
 
-// Each refusal of `evidence` for a task naming `ident`, read under `root` (a relative path is the tree's).
+// Each refusal of `evidence` for a task naming `ident`; a relative path is read from `root`.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<String> {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
@@ -439,20 +444,19 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
     why
 }
 
-// A round arbiter's accept of a close-out's scope (485 T31, `RULED=<trigger>`): its trigger and the text naming what it waives.
+// A round arbiter's accept of a close-out's scope (`RULED=<trigger>`): its trigger and the text naming what it waives.
 struct Waiver {
     trigger: String,
     what: String,
-    // The repository's main checkout and its trees directory, as text: a word under either names a path tree-relative (485 T126).
+    // The repository's main checkout and its directory of trees, as text: arbiters write absolute paths under either.
     main: String,
     trees: String,
 }
 
 impl Waiver {
-    // Whether the ruling names `path`: the path itself, whole, as a word of its `what` - never a bare file name, which would reach
-    // a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly) - bare or
-    // under one of the repository's trees, `<main>/<path>` or `<trees>/<one tree>/<path>` (485 T126: 485 T68's
-    // ask:485-T68-scope wrote its paths under `/diagram/.worktrees/coordinator/` and waived nothing).
+    // Whether the ruling names `path`: the whole path as a word of its `what`, either relative to the tree or absolute under one of
+    // the repository's trees (`<main>/<path>`, `<trees>/<one tree>/<path>`). A bare file name does not count, since it would reach
+    // other files of that name, which the ruling never waived.
     fn names(&self, path: &str) -> bool {
         let part = |c: char| c.is_ascii_alphanumeric() || "_-./".contains(c);
         let relative = |w: &str| -> Option<String> {
@@ -469,8 +473,8 @@ impl Waiver {
     }
 }
 
-// Whether `text` names task `task` of feature `number` (485 T120: 485 T66's accept wrote `T66's` and `F=485 T=T66`): `task` as a
-// whole word, bare or after `<number> ` or `F=<number> T=` - never after another number there, which names another feature's task.
+// Whether `text` names task `task` of feature `number`: the task's id as a whole word, bare or after `<number> ` or `F=<number>
+// T=`. After another number in that place it is another feature's task, and does not count.
 fn names_task(text: &str, number: &str, task: &str) -> bool {
     let word = |c: char| c.is_ascii_alphanumeric();
     text.match_indices(task).any(|(i, _)| {
@@ -487,9 +491,9 @@ fn names_task(text: &str, number: &str, task: &str) -> bool {
     })
 }
 
-// The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
-// tree's with the tree's own, `l7r_check_rounds::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
-// names the task ([`names_task`]); the refusal otherwise.
+// The waiver that `trigger` rules for task `<number> <task>`, read from the rulings of the feature directory `dir`
+// (`l7r_check_rounds::checks::arbiter::rulings_at`). Only a ruling of `accept` whose `asked`, `why` or `what` names the task
+// ([`names_task`]) is one; anything else gives the refusal.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
     root: &Path,
@@ -544,8 +548,8 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
     review
 }
 
-// `task`'s line in feature directory `dir`, open or archived (485 T174): a close-out lost from the record is written again after the
-// tick archived the line.
+// `task`'s line in feature directory `dir`, open or archived: a row lost from the record has to be written again after the tick has
+// archived the line.
 fn line_of(dir: &Path, task: &str) -> String {
     let tasks = l7r_records::features::tasks::joined(
         &l7r_records::features::tasks::open_text(dir).unwrap_or_default(),
@@ -561,13 +565,14 @@ fn line_of(dir: &Path, task: &str) -> String {
         .to_owned()
 }
 
-// Where a close-out's own steps write beside its conversion's files: its fix rounds' filings, the ledger and its figures (500 T62).
+// Where a close-out's own steps write beside its conversion's files: the tasks its fix rounds file, the review ledger and its
+// figures.
 const CLOSE_OUT_WRITES: [&str; 3] = ["specs/", "docs/records/", "docs/process/audits/"];
 
-// What `task` of feature directory `dir`, whose procedure replaces the plan review, changes out of its scope between `revs` (the base
-// its hand-in is applied onto and the tree it is about to commit), each refusal as the close-out says it ([`scope::at_hand_in`], 495
-// T60). A file a round arbiter's accept of the task names ([`waiver`]) is passed over: a repair handing the ruled work in again has no
-// `RULED=` of `make procedure-close` to give here.
+// What `task` of feature directory `dir`, whose procedure replaces the plan review, changes outside its scope between `revs` (the
+// base its hand-in is applied onto, and the tree it is about to commit), each refusal worded as the close-out words it
+// ([`scope::at_hand_in`]). A file that any accept of the task names ([`waiver`]) is passed over: a repair that hands the ruled work
+// in again has no `RULED=` to give here.
 #[must_use]
 pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str) -> Vec<String> {
     let line = line_of(dir, task);
@@ -582,13 +587,13 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
         .keys()
         .filter_map(|trigger| waiver(root, dir, trigger, number, task).ok())
         .collect();
-    // a close-out (500 T62) changes what its conversion may, and the records its own steps write
+    // a close-out task changes what its conversion may, and the records its own steps write
     let closes = close_out::closes(&line);
     let waived = |p: &str| {
         waivers.iter().any(|w| w.names(p))
             || closes.is_some() && CLOSE_OUT_WRITES.iter().any(|d| p.starts_with(d))
     };
-    // its conversion's feature may be another: this one is then its successor
+    // the conversion may stand in another feature, of which this one is then the successor
     let of = closes
         .as_ref()
         .and_then(|(f, t)| Some((super::super::task::resolve(f, root)?, t.clone())));
@@ -604,14 +609,14 @@ fn record_at(path: &Path) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
-// `review` written to `path` in the record's own form (485 T174): 3ea992d338's two-space rewrite reformatted all 7,433 lines beside
-// the row it added.
+// `review` written to `path` in the record's own form: any other layout would reformat every line beside the one row added, and
+// conflict with other trees' work on the same record.
 fn kept(path: &Path, review: &Value) -> Result<(), String> {
     std::fs::write(path, super::super::pretty(review))
         .map_err(|e| format!("procedure-close: {} not written: {e}\n", path.display()))
 }
 
-// The conversion's `row` written for its close-out task `own` too, in the record of the feature that task stands in (500 T62).
+// The conversion's `row` written for its close-out task `own` too, in the record of the feature that task stands in.
 fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<(), String> {
     let Some((home, own)) = own else {
         return Ok(());
@@ -668,7 +673,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
         review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
     }
-    // 500 T62: its close-out task closes with it, held by every reader on this one record
+    // its close-out task closes with it: the same row is written for that task too, since each task is judged by its own row
     let own = close_out::open_task(root, number, task);
     let row = review["tasks"][task.as_str()].clone();
     let written = kept(&path, &review).and_then(|()| own_row(root, own.as_ref(), row));

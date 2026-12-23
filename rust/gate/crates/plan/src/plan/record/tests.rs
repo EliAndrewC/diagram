@@ -230,9 +230,9 @@ fn a_clear_task_section_records_its_blocks_reviewed() {
     assert!(recorded.values().all(|v| v["verdict"] == "CLEAR"));
 }
 
-// 451 T240: a BLOCKED section verdict is a round of the review-round guard's count, a row of `block_reviews` naming the section's
-// blocks - 449 T432's two BLOCKED `make decide` rounds left none, so its third dispatch went unheld - while its blocks' own verdicts
-// stay unrecorded (only a CLEAR is their review); the same verdict recorded again on the same section is the same round.
+// A BLOCKED section verdict is a round of the review-round guard's count: a row of `block_reviews` naming the section's blocks,
+// without which a third dispatch would go unheld. Its blocks' own verdicts stay unrecorded (only a CLEAR is their review), and the
+// same entry recorded again is the same round.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_blocked_task_section_is_a_round_of_its_blocks() {
@@ -291,9 +291,8 @@ fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
     assert_eq!(house_style(None), None);
 }
 
-// Feature 449 T242: spec-fidelity's British spelling in a decision id (2026-11-20, three times) landed in plan-review.json and turned
-// `make quick` red; the id, a straight-quoted word (the delta check holds straight quotes only in a prose file) and a nested list
-// are written in the house style, a curly quotation and a code span as given.
+// A British spelling left in plan-review.json fails the style check, so the id, a straight-quoted word (that check holds straight
+// quotes only in a prose file) and a nested list are written in the house style, a curly quotation and a code span as given.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_too() {
@@ -379,7 +378,7 @@ fn a_block_review_names_each_block_and_a_removal_leaves_the_record() {
     .unwrap();
     assert_eq!(blocked["verdict"], "BLOCKED");
     assert!(read(&dir)["blocks"].get("## A").is_some());
-    // 451 T487: a CLEAR on a removed block's older text leaves the verdict of the block of that key the plan still holds
+    // a CLEAR on a removed block's older text leaves the verdict of the block of that key the plan still holds
     record_blocks(
         &dir,
         &json!({"blocks": {"(removed) ## A": "removed"}, "decisions": []}),
