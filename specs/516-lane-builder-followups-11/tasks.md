@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T67 [bugfix] [kind: local/tooling] the ARBITER OWED line and the coordinator's arbiter-bundle BATCH=1 leave out a round on a page a live page session's tree holds, as plan_tree does for a builder's plan review (494 T63); the round is named again once that session ends (2026-12-23: a second arbiter was sent over twelve rounds, six of which pages9 was ruling itself)
       research: rendering
+- [ ] T66 [bugfix] [kind: local/tooling] a roll-over whose git add fails says so: series.rs write_room and tidy, series/once.rs, series/parts.rs and size_row.rs (rust/guard/shared/records/src/features/archive) drop the result of git add (let _ =), so a held index lock leaves new parts unstaged with nobody told, and a filing, which carries tracked changes alone, commits a list naming parts it lacks; their sibling archive::stage_paths returns that failure as an error. Five sites, found by reading in 505 T68, not seen happen; the comment in write_room that excuses it waits on this
+      research: rendering

@@ -1,25 +1,24 @@
-// A STARTED-TASK MARK PER TASK (feature 451 T254; the parallel trials of 2026-11-25, `specs/449-rust-codebase/port-talk-agenda.md`
-// item 1: `make task-start` wrote ONE `active-task` in the git common directory, so a second worktree's builder's start overwrote
-// the first's, and a push of one task was refused while the other was started - worked around by moving the mark by hand for every
-// landing). Each start writes its own mark, `<git common dir>/task-marks/<feature>/<task>/<tree key>.json` - `{"feature", "task",
-// "tasks" (a bundle's members, 451 T141), "tree" (the worktree's top that started it), "utc"}` - and no start moves another's.
-// ONE MARK A TASK A TREE (451 T369): a task started in two trees - a builder's pool tree, then the clone that carries its work -
-// keeps both marks, so one tree's `make task-unstart` leaves the other's mark beside its live start row, as the start log
-// ([`live_starts`], filtered per tree) already read it; with one file a task, the second start overwrote the first tree's mark and
-// the unstart left the first tree's row live with no mark behind it. A mark in the layout of before T369 (`<task>.json`) is read
-// as written and replaced by its own tree's next start.
+// A STARTED-TASK MARK PER TASK PER TREE: each `make task-start` writes its own mark, `<git common
+// dir>/task-marks/<feature>/<task>/<tree key>.json` - `{"feature", "task", "tasks" (a bundle's members), "tree" (the worktree's top
+// that started it), "utc"}` - and no start moves another's. Were there one mark for the repository, a second worktree's start would
+// overwrite the first's, and the first's push would be refused while the other task was started. Were there one a task, a task
+// started in two trees (a builder's, then the one that carries its work) would lose the first tree's mark, and an unstart in one
+// tree would leave the other's start row live with no mark behind it; the start log ([`live_starts`]) is filtered per tree in the
+// same way. A mark in the older layout (`<task>.json`) is read as written and replaced by its own tree's next start.
 //
-// - A TREE'S TASK ([`of_tree`]), the one task a reader asks "what is this session working" of (decide, the review-round guard, the
-//   reviews' declared placement): the newest mark the tree itself wrote. The main worktree also reads the one-mark file of before
-//   (`active-task`, [`LEGACY`]) as its oldest mark, so a start made before this change still counts; its next start removes it.
+// - A TREE'S TASK ([`of_tree`]), the one task a reader asks "what is this session working" of: the newest mark the tree itself
+//   wrote. The main worktree also reads the older file that held one mark for the repository (`active-task`, [`LEGACY`]) as its
+//   oldest mark; its next start removes it.
 // - EVERY STARTED TASK ([`all`]): each mark, the legacy one as the main worktree's - what the push's hold asks
-//   (`features::holding_with`: this tree's started tasks, and another tree's whose files the delta touches) and the stall check reads.
-// - A mark goes when its task lands ([`remove`], `make land`'s sweep), when its task is HANDED IN from its tree ([`end_in`], 461
-//   T110: `make builder-done`, the work the lane's or the landing's from then on, not the tree's), or when its feature is set down
-//   in its tree ([`clear`]). Neither the sweep nor the hand-in writes an `unstart` row: the task WAS started, and the start log says
-//   so to the landing's "was it started" (`land/ready.rs`) and the time breakdown, so from then the log holds a start no mark
-//   answers - which holds nothing, every hold reading the marks. A mark of a ticked task left behind holds nothing: every reader asks for an open box. A mark of a tree that no longer exists holds
-//   nothing either ([`gone`], 451 T437), and any tree's `make task-unstart` removes it.
+//   (`features::holding_with`: this tree's started tasks, and another tree's whose files the delta touches) and the stall check
+//   reads.
+// - A mark goes when its start is undone (`make task-unstart`, which writes the `unstart` row), when its task lands ([`remove`],
+//   `make land`'s sweep), when its task is HANDED IN from its tree ([`end_in`], `make builder-done`: the work is the lane's or the
+//   landing's from then on, not the tree's), or when its feature is set down in its tree ([`clear`]). Neither the sweep nor the
+//   hand-in writes an `unstart` row: the task WAS started, and the start log says so to the landing's "was it started"
+//   (`rust/gate/crates/land_run/src/ready.rs`) and to the time breakdown. The log then holds a start no mark answers, which holds
+//   nothing, since every hold reads the marks. A mark of a ticked task left behind holds nothing either: every reader asks for an
+//   open box. Nor does a mark of a tree that no longer exists ([`gone`]), which any tree's `make task-unstart` removes.
 
 use std::path::{Path, PathBuf};
 
@@ -27,7 +26,7 @@ use serde_json::Value;
 
 // The directory of the marks, in the git common directory.
 pub const DIR: &str = "task-marks";
-// The one mark of before T254, read as the main worktree's oldest.
+// The older file of one mark for the whole repository, read as the main worktree's oldest.
 pub const LEGACY: &str = "active-task";
 
 // The log of every start, in the git common directory: a row a start (`{"feature", "task", "utc", "tree"}`) and a row an undo
@@ -35,14 +34,14 @@ pub const LEGACY: &str = "active-task";
 pub const STARTS: &str = "task-starts.jsonl";
 
 // The start log's text as every reader takes it: each `unstart` row gone, and with it EVERY start row before it of its feature and
-// task in its tree (a start row from before rows named their tree is any tree's). So a start and its undo read as no start
-// (feature 451 T359: `make task-unstart`), and every other line stays as written, a line that is no JSON among them, for the
-// reader's own rule on it. WHY EVERY EARLIER START, not the latest alone: a tree holds one mark a task, which a second start
-// overwrites and the unstart removes, so a task started twice and unstarted once has no mark - and the log, read by the landing's
-// "was it started" (`land/ready.rs`) and the closing order, must say what the mark says. Its cost: the time breakdown loses the
-// earlier start of a task worked, unstarted and never started again; a start made after the undo is kept and dates it.
-// ONE READER TAKES THE RAW LOG INSTEAD, on purpose (T359-D9b): `static_runs_hooks`' count of a task's `make static` runs since its
-// last landing, which no unstart resets - read through this filter, an unstart and a new start would restart it unrecorded.
+// task in its tree (a start row that names no tree is any tree's). So a start and its undo (`make task-unstart`) read as no start,
+// and every other line stays as written, a line that is no JSON among them, for the reader's own rule on it. WHY EVERY EARLIER
+// START, not the latest alone: a tree holds one mark a task, which a second start overwrites and the unstart removes, so a task
+// started twice and unstarted once has no mark - and the log, read by the landing's "was it started"
+// (`rust/gate/crates/land_run/src/ready.rs`) and the closing order, must say what the mark says. Its cost: the time breakdown loses
+// the earlier start of a task worked, unstarted and never started again; a start made after the undo is kept and dates it.
+// ONE READER TAKES THE RAW LOG INSTEAD, on purpose: `static_runs_hooks`' count of a task's `make static` runs since its last
+// landing, which no unstart resets - read through this filter, an unstart and a new start would restart it unrecorded.
 #[must_use]
 pub fn live_starts(text: &str) -> String {
     if !text.contains("\"unstart\"") {
@@ -84,8 +83,8 @@ pub fn places(dir: &Path) -> Option<(PathBuf, PathBuf)> {
     places_of(&l7r_base::spawn::output(&mut places_ask(dir)).ok()?)
 }
 
-// The git command [`places`] asks, unstarted: a caller that must tell a start that failed (its tries spent, [`l7r_base::spawn`]) from
-// no repository starts it itself and reads its answer with [`places_of`] (462 T640).
+// The git command [`places`] asks, unstarted: a caller that must tell a start that failed (its tries spent, [`l7r_base::spawn`])
+// from no repository starts it itself and reads its answer with [`places_of`].
 #[must_use]
 pub fn places_ask(dir: &Path) -> std::process::Command {
     let mut ask = std::process::Command::new("git");
@@ -115,12 +114,12 @@ pub fn same_tree(a: &Path, b: &Path) -> bool {
         || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
 }
 
-// Is `mark`'s tree GONE (451 T437) - its path missing, or no longer a worktree of the repository under `common` (git names another
-// top or another common directory for it, or none)? A pool tree dropped or a worktree removed keeps its marks until the task lands
-// ([`remove`]); read as a start, such a mark held another tree's push and refused a withdrawal with a `make -C` that cannot run.
-// So the hold and the withdrawal ask this, and `make task-unstart` removes a gone tree's mark from any tree. FAILS CLOSED: a mark
-// naming no tree, and the main worktree, are never gone. [`all`] still lists a gone tree's marks: the edit lines name its paths
-// (`touch::prefixes`). Its cost: one `git rev-parse` a mark of another tree that still has a directory.
+// Is `mark`'s tree GONE - its path missing, or no longer a worktree of the repository under `common` (git names another top or
+// another common directory for it, or none)? A pool tree dropped or a worktree removed keeps its marks until the task lands
+// ([`remove`]); read as a start, such a mark would hold another tree's push, and refuse a withdrawal with a `make -C` that cannot
+// run. So the hold and the withdrawal ask this, and `make task-unstart` removes a gone tree's mark from any tree. FAILS CLOSED: a
+// mark naming no tree, and the main worktree, are never gone. [`all`] still lists a gone tree's marks: the edit lines name its
+// paths (`touch::prefixes`). Its cost: one `git rev-parse` a mark of another tree that still has a directory.
 #[must_use]
 pub fn gone(common: &Path, mark: &Value) -> bool {
     let tree = tree_of(mark);
@@ -133,9 +132,9 @@ pub fn gone(common: &Path, mark: &Value) -> bool {
     !matches!(places(tree), Some((c, top)) if same_tree(&top, tree) && same_tree(&c, common))
 }
 
-// The clone's top, the tree the legacy mark is the mark of: the coordinator's tree, by the layout resolver (463 T010) - today the
-// common directory's parent (`<clone>/.git`), in the develop branch layout the tree the registry names, never `/diagram`. Its cost:
-// one read of the pool's registry a call.
+// The top of the tree the legacy mark is the mark of: the coordinator's, by the layout resolver - the common directory's parent
+// (`<clone>/.git`) in a plain clone, and in the develop branch layout the tree the registry names, never the main checkout. Its
+// cost: one read of the pool's registry a call.
 #[must_use]
 pub fn main_top(common: &Path) -> PathBuf {
     l7r_base::layout::Layout::from_common(common).coordinator()
@@ -160,8 +159,8 @@ fn tree_key(tree: &Path) -> String {
     format!("{key}.json")
 }
 
-// The file of `tree`'s own mark of `task` of `feature`: in the task's directory, else the layout of before 451 T369
-// (`<feature>/<task>.json`) where that file names `tree`; none where `tree` holds no mark of it in either.
+// The file of `tree`'s own mark of `task` of `feature`: in the task's directory, else in the older layout (`<feature>/<task>.json`)
+// where that file names `tree`; none where `tree` holds no mark of it in either.
 #[must_use]
 pub fn own_file(common: &Path, feature: &str, task: &str, tree: &Path) -> Option<PathBuf> {
     let dir = common.join(DIR).join(feature);
@@ -176,9 +175,9 @@ pub fn own_file(common: &Path, feature: &str, task: &str, tree: &Path) -> Option
         .find(mine)
 }
 
-// `make task-start`'s mark of `value` (`feature`, `task`, perhaps `tasks`), started in `tree` at `utc`: THIS TREE'S file of the task
-// (`task-marks/<feature>/<task>/<tree key>.json`, 451 T369), which replaces the tree's earlier mark of it - in the layout of before
-// T369 too - and moves no other tree's; the main worktree's legacy mark removed, as this start replaces it.
+// `make task-start`'s mark of `value` (`feature`, `task`, perhaps `tasks`), started in `tree` at `utc`: THIS TREE'S file of the
+// task (`task-marks/<feature>/<task>/<tree key>.json`), which replaces the tree's earlier mark of it - in the older layout too -
+// and moves no other tree's; the main worktree's legacy mark is removed, as this start replaces it.
 //
 // # Errors
 // The tree's earlier mark cannot be removed, the directory made or the file written.
@@ -204,7 +203,8 @@ pub fn write(common: &Path, tree: &Path, mut value: Value, utc: &str) -> Result<
     Ok(())
 }
 
-// One mark read: `Ok(None)` for a file that is not JSON, `Err` for one that cannot be read (the legacy reader's two cases).
+// One mark read: `Ok(None)` for a file that is not JSON, `Err` for one that cannot be read, kept apart because [`of_tree`] fails on
+// a legacy mark that cannot be read and takes one that is not JSON as none.
 fn read(path: &Path) -> Result<Option<Value>, String> {
     let bytes = std::fs::read(path).map_err(|_| format!("{}: unreadable", path.display()))?;
     Ok(String::from_utf8(bytes)
@@ -227,8 +227,8 @@ pub fn all(common: &Path) -> Vec<Value> {
     out
 }
 
-// Every mark file under `common` and its mark, oldest first (by `utc`, then path): a task's directory's files, one a tree (451
-// T369), and a feature's own `<task>.json` files of before T369 alike. A file that cannot be read, or is not an object, is skipped.
+// Every mark file under `common` and its mark, oldest first (by `utc`, then path): a task's directory's files, one a tree, and a
+// feature's own `<task>.json` files of the older layout alike. A file that cannot be read, or is not an object, is skipped.
 fn files(common: &Path) -> Vec<(PathBuf, Value)> {
     let listed = |d: &Path| -> Vec<PathBuf> {
         let entries = std::fs::read_dir(d).into_iter().flatten().flatten();
@@ -263,8 +263,8 @@ pub fn tasks_of(mark: &Value) -> Vec<String> {
     out
 }
 
-// The mark of the tree holding `dir`: its newest own mark, else (the main worktree) the legacy one as written - `Value::Null`
-// where there is none, and the legacy value as it reads where it is not an object (its readers' refusal).
+// The mark of the tree holding `dir`: its newest own mark, else (the main worktree) the legacy one as written - `Value::Null` where
+// there is none, and the legacy value as it reads where it is not an object, for its readers to refuse.
 //
 // # Errors
 // The legacy mark there but unreadable.
@@ -286,9 +286,9 @@ pub fn of_tree(dir: &Path) -> Result<Value, String> {
     Ok(read(&legacy)?.unwrap_or(Value::Null))
 }
 
-// `make set-down`'s clear (451 T29): the marks of `feature` that tree `top` wrote removed, and the legacy one where it names
-// `feature` and `top` is the main worktree; the last task removed, or none. Another tree's marks stay: a set-down in one tree
-// moves no other builder's.
+// `make set-down`'s clear: the marks of `feature` that tree `top` wrote removed, and the legacy one where it names `feature` and
+// `top` is the main worktree; the last task removed, or none. Another tree's marks stay: a set-down in one tree moves no other
+// builder's.
 #[must_use]
 pub fn clear(common: &Path, top: &Path, feature: &str) -> Option<String> {
     let mut named = None;
@@ -316,7 +316,7 @@ pub fn clear(common: &Path, top: &Path, feature: &str) -> Option<String> {
 }
 
 // The marks of `tasks` of `feature` - its directory name, or its number as `make land`'s `F=` gives it - removed once they land
-// (`make land`'s sweep): every tree's (451 T369); a mark that is not there is no error.
+// (`make land`'s sweep), every tree's; a mark that is not there is no error.
 pub fn remove(common: &Path, feature: &str, tasks: &[String]) {
     for (dir, _) in feature_dirs(common, feature) {
         // an empty id would name the feature's own directory
@@ -344,11 +344,10 @@ fn feature_dirs(common: &Path, feature: &str) -> Vec<(PathBuf, String)> {
         .collect()
 }
 
-// `make builder-done`'s end of `tasks`' starts in `tree` (461 T110): the marks of `tasks` of `feature` (named as [`remove`] names
-// it) that `tree` wrote removed - a bundle's one mark with its first task - and every other tree's, task's and feature's left; how
-// many went. WHY: the hand-in releases the tree and its work is the lane's from then on, but its builder's start stood, and the hold
-// read it as a task being worked - 461 T107's mark held the lane's batch 461-5 (T36 and T87 ejected 'held by T107') until the
-// session ran `make task-unstart` at 12:23Z on 2026-11-28. No `unstart` row, as the landing's sweep writes none (this module's doc).
+// `make builder-done`'s end of `tasks`' starts in `tree`: the marks of `tasks` of `feature` (named as [`remove`] names it) that
+// `tree` wrote removed - a bundle's one mark with its first task - and every other tree's, task's and feature's left; how many
+// went. WHY: the hand-in releases the tree and its work is the lane's from then on, so a mark left standing would read as a task
+// still being worked and hold the lane's batch. No `unstart` row, as the landing's sweep writes none (this module's doc).
 #[must_use]
 pub fn end_in(common: &Path, tree: &Path, feature: &str, tasks: &[String]) -> usize {
     let mut ended = 0;

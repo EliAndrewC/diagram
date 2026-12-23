@@ -1,20 +1,19 @@
-// GUARD_EDIT_OK: feature 489 T04 - a new operation: the task map's reader (plan D5), no guard rule changes
-// THE TASK MAP'S READER (489 T04; plan D5, spec FR-004, FR-005): `specs/task-map.tsv`, outside every feature directory, holds one
-// line a moved task - the old reference, the new and the date, tab-separated (`477 T241	489 T07	2026-12-16`) - written by the move
-// tool (`make task-move`, 489 T05) when a closing feature's open tasks are carried into its successors. A reader of a task
-// reference asks [`resolve`], which follows the map until no line names the reference, so a task moved twice (closed into a
-// successor that is itself later closed) resolves through both moves. An unmoved task resolves to itself.
+// THE TASK MAP'S READER: `specs/task-map.tsv`, outside every feature directory, holds one line a moved task - the old reference,
+// the new and the date, tab-separated (`477 T241	489 T07	2026-12-16`) - written by the move tool (`make task-move`) when a closing
+// feature's open tasks are carried into its successors. A reader of a task reference asks [`resolve`], which follows the map until
+// no line names the reference, so a task moved twice (closed into a successor that is itself later closed) resolves through both
+// moves. An unmoved task resolves to itself.
 //
-// Read once a process for each root ([`moves`]): a reader resolving many references reads the file once. A map that is absent (as
-// before the first move) moves nothing. A malformed line is [`read`]'s error, which the move tool's own check reads; [`resolve`]
-// reads such a map as moving nothing, the reference read as written (a reader never fails on the map). A loop, which the move
-// refuses to write ([`would_loop`]), stops [`follow`] where a reference first comes round again, never spinning.
+// Read once a process for each root ([`moves`]): a reader resolving many references reads the file once. A map that is absent moves
+// nothing. A malformed line is [`read`]'s error, which the move tool's own check reads; [`resolve`] reads such a map as moving
+// nothing, the reference read as written, so that a reader never fails on the map. A loop, which the move refuses to write
+// ([`would_loop`]), stops [`follow`] where a reference first comes round again, never spinning.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
 
-// The map, relative to the repository root (plan D5: outside every feature directory, so no feature's close removes it).
+// The map, relative to the repository root: outside every feature directory, so no feature's close removes it.
 pub const MAP: &str = "specs/task-map.tsv";
 
 // A task as a reader names it across features: its feature's number and its id (`("477", "T241")`), "" and the id of a standalone
@@ -30,7 +29,7 @@ pub struct Move {
 }
 
 // `477 T241` read as a reference: a feature number and a task id, one space between. A standalone task is its id alone, `S123`, its
-// feature "" (498 T02: a general feature's open task becomes one at 498's move).
+// feature "": a feature's open task may be moved to a standalone one.
 fn reference(text: &str) -> Option<Reference> {
     if super::lookup::is_standalone(text) {
         return Some((String::new(), text.to_owned()));
@@ -140,10 +139,9 @@ fn number(feature: &str) -> Option<&str> {
     (end > 0).then(|| &name[..end])
 }
 
-// GUARD_EDIT_OK: feature 489 T27 - new operations: a state reader's (feature, task) pair and a trigger's feature read through the map
-// A STATE READER'S PAIR RESOLVED (489 T27, plan D10 (b)): where task `task` of the feature `feature` names - its number, its
-// directory's name or path - stands now by the map under `root`; `None` where the map never moved it, so a reader keeps its own
-// form of the reference (a slug, a path) wherever nothing moved.
+// A STATE READER'S PAIR RESOLVED: where task `task` of the feature `feature` names - its number, its directory's name or path -
+// stands now by the map under `root`; `None` where the map never moved it, so a reader keeps its own form of the reference (a slug,
+// a path) wherever nothing moved.
 #[must_use]
 pub fn moved_to(root: &Path, feature: &str, task: &str) -> Option<Reference> {
     moved_in(&moves(root), feature, task)
@@ -156,9 +154,9 @@ pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> 
     follow(moves, &from)
 }
 
-// The feature number a text naming feature `number` and a task stands under now (489 T27): an arbiter trigger (`ask:477-T241-...`)
-// or a plan trigger (`round:plan-review|plan:477-slug#T241@3`) read by the first task id after the number, through the map under
-// `root`; `number` itself where the text names no task after it or the task never moved.
+// The feature number a text naming feature `number` and a task stands under now: an arbiter trigger (`ask:477-T241-...`) or a plan
+// trigger (`round:plan-review|plan:477-slug#T241@3`) read by the first task id after the number, through the map under `root`;
+// `number` itself where the text names no task after it or the task never moved.
 #[must_use]
 pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
     let after = text
@@ -171,8 +169,8 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
 
-// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now (489 T06, plan D10 (b)): `477-T5`
-// as `489-T7` where the map under `root` moved it; any other name as written.
+// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now: `477-T5` as `489-T7` where the map
+// under `root` moved it, or as the id alone, `S123`, where it is now a standalone task; any other name as written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
@@ -188,11 +186,12 @@ pub fn resolve_name(root: &Path, name: &str) -> String {
     }
 }
 
-// MAKE'S ARGUMENTS RESOLVED (489 T06, plan D10 (b)): a feature argument (`F=`, `477` or its slug) and a task list (`T=`, commas or
-// spaces between, another feature's task as `<feature>:T<n>`) read where each task stands now by the map under `root` - the
-// feature of the first task, every other task bare where it shares that feature and `<feature>:T<n>` where it does not (the
-// hand-in's form, `l7r_base::names::own`). `None` where nothing moved, or where the arguments are not a feature and task ids alone
-// (`T=D10`, a step or a heading, a repair `r<n>`): the command then reads them as written.
+// MAKE'S ARGUMENTS RESOLVED: a feature argument (`F=`, `477` or its slug) and a task list (`T=`, commas or spaces between, another
+// feature's task as `<feature>:T<n>`) read where each task stands now by the map under `root` - the feature of the first task,
+// every other task bare where it shares that feature and `<feature>:T<n>` where it does not (the hand-in's form,
+// `l7r_base::names::own`), and a task that is now a standalone one as its id alone, `S123`. `None` where nothing moved, or where
+// the arguments are not a feature and task ids alone (`T=D10`, a step or a heading, a repair `r<n>`): the command then reads them
+// as written.
 #[must_use]
 pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, String)> {
     let given = number(feature)?;
