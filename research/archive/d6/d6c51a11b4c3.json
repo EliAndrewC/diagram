@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:14:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548710/R0000125/full/2400,/0/default.jpg",
+ "first": "d6/d6c51a11b4c3/20261222T211451Z",
+ "gm_copies": [],
+ "keys": [
+  "saiko-shirabe-38-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "d6/d6c51a11b4c3/20261222T211451Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "a5011251697e96a49b3c1524c8e0f21b99f077d772e314cbcb224897d626ca89",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548710/R0000125/full/2400,/0/default.jpg"
+}

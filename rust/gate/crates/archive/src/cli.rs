@@ -101,6 +101,7 @@ pub fn archive_one(
         route: "archive",
         ..l7r_records::attempts::More::default()
     };
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
     l7r_records::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
     let text = |k: &str| {
         row.get(k)

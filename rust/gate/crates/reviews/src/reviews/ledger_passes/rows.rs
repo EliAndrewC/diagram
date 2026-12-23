@@ -12,9 +12,9 @@ use l7r_check_rounds::checks::reply::reply_of;
 use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_gate_core::change_kind;
 use l7r_records::features::tasks::id_key;
-use l7r_records::ledger::cost::transcript;
 use serde_json::Value;
 
+use super::settle::Transcripts;
 use super::{field, required, row_of, text, Pass};
 use crate::record::bundle::head;
 use crate::reviews::census::FILLED;
@@ -53,10 +53,10 @@ fn group(pattern: &Regex, text: &str) -> Option<String> {
 }
 
 // The agent's newest transcript, none for a pass with no agent.
-fn transcript_of(p: &Pass, root: &Path) -> Option<std::path::PathBuf> {
+fn transcript_of(p: &Pass, index: &mut Transcripts) -> Option<PathBuf> {
     Some(text(p, "agent"))
         .filter(|a| !a.is_empty())
-        .and_then(|a| transcript(a, root))
+        .and_then(|a| index.find(a))
 }
 
 // The row to add: what was measured filled in, the judgment cells left for the session (`?`) (`row_for`). A pass reaching it has
@@ -74,35 +74,11 @@ pub fn row_for(p: &Pass) -> String {
     row_of(&cells)
 }
 
-// A check-wave unit's transcript (451 T151): a Workflow agent's sits under `<session>/subagents/workflows/<run>/`, one level below where
-// `transcript` looks (measured 2026-11-22: the session's 35 owed impl-drift units, every one under `workflows/wf_*/`); the last by path
-// where two runs hold one id. The costing (`settle`) still looks only where `transcript` looks, so a wave pass keeps its logged cells
-// and the wave rows already written still answer their passes.
-fn wave_transcript(p: &Pass, root: &Path) -> Option<PathBuf> {
-    let name = format!("agent-{}.jsonl", text(p, "agent"));
-    let mut hits = Vec::new();
-    for project in dirs(root) {
-        for session in dirs(&project) {
-            for run in dirs(&session.join("subagents").join("workflows")) {
-                hits.push(run.join(&name));
-            }
-        }
-    }
-    hits.retain(|t| t.is_file());
-    hits.pop().filter(|_| !text(p, "agent").is_empty())
-}
-
-// The directories under `dir`, sorted, none where it is no directory.
-fn dirs(dir: &Path) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.is_dir())
-        .collect();
-    out.sort();
-    out
+// A check-wave unit's transcript, none for a pass with no agent ([`Transcripts::wave`]).
+fn wave_transcript(p: &Pass, index: &mut Transcripts) -> Option<PathBuf> {
+    Some(text(p, "agent"))
+        .filter(|a| !a.is_empty())
+        .and_then(|a| index.wave(a))
 }
 
 // A wave unit's reply and label from its run's journal (451 T151): the last result line naming the agent, its `text` and `label` where
@@ -132,14 +108,14 @@ fn journal_reply(p: &Pass, wave: &Path) -> Option<(String, Option<String>)> {
 // The session directory the pass's agent ran under, "" where it has no transcript (`_session_of`): a hand-dispatched agent's
 // `<session>/subagents/agent-<id>.jsonl`, a check-wave unit's `<session>/subagents/workflows/<run>/agent-<id>.jsonl` (451 T151).
 #[must_use]
-pub fn session_of(p: &Pass, root: &Path) -> String {
+pub(super) fn session_of(p: &Pass, index: &mut Transcripts) -> String {
     let name = |d: Option<&Path>| {
         d.and_then(Path::file_name)
             .map(|n| n.to_string_lossy().into_owned())
     };
-    match transcript_of(p, root) {
+    match transcript_of(p, index) {
         Some(t) => name(t.ancestors().nth(2)),
-        None => wave_transcript(p, root).and_then(|t| name(t.ancestors().nth(4))),
+        None => wave_transcript(p, index).and_then(|t| name(t.ancestors().nth(4))),
     }
     .unwrap_or_default()
 }
@@ -198,13 +174,18 @@ fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option
 // Where the pass has no check, wall or tokens (the Python's `KeyError`), or `plan_place` raises.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
-pub fn filled_row(p: &Pass, place: &str, root: &Path, repo: &Path) -> Result<String, String> {
+pub(super) fn filled_row(
+    p: &Pass,
+    place: &str,
+    index: &mut Transcripts,
+    repo: &Path,
+) -> Result<String, String> {
     // a check-wave unit's reply and place from its run's journal (451 T151), a hand-dispatched agent's from its transcript
-    let hand = transcript_of(p, root);
+    let hand = transcript_of(p, index);
     let reviewed = plan_place(p, hand.as_deref(), repo)?;
     let wave = hand
         .is_none()
-        .then(|| wave_transcript(p, root))
+        .then(|| wave_transcript(p, index))
         .flatten()
         .and_then(|t| journal_reply(p, &t));
     let (reply, label) = match (hand, wave) {
@@ -360,11 +341,15 @@ fn held(
 // # Errors
 //
 // Where `in_the_record` or `filled_row` raises.
-pub fn plan_review_rows(owed: &[Pass], root: &Path, repo: &Path) -> Result<Vec<String>, String> {
+pub(super) fn plan_review_rows(
+    owed: &[Pass],
+    index: &mut Transcripts,
+    repo: &Path,
+) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     for p in owed {
-        if recorded_plan_review(p, root, repo)? {
-            out.push(filled_row(p, PLAN_WHERE, root, repo)?);
+        if recorded_plan_review(p, index, repo)? {
+            out.push(filled_row(p, PLAN_WHERE, index, repo)?);
         }
     }
     Ok(out)
@@ -376,11 +361,15 @@ pub fn plan_review_rows(owed: &[Pass], root: &Path, repo: &Path) -> Result<Vec<S
 // # Errors
 //
 // Where `in_the_record` raises.
-pub fn recorded_plan_review(p: &Pass, root: &Path, repo: &Path) -> Result<bool, String> {
+pub(super) fn recorded_plan_review(
+    p: &Pass,
+    index: &mut Transcripts,
+    repo: &Path,
+) -> Result<bool, String> {
     if !text(p, "subject").starts_with(PLAN_REVIEW) {
         return Ok(false);
     }
-    recorded_in(p, transcript_of(p, root), repo)
+    recorded_in(p, transcript_of(p, index), repo)
 }
 
 // [`recorded_plan_review`], its transcript asked of the run's own index (477 T322, `settle.rs`'s `Transcripts`): each plan review's
@@ -391,7 +380,7 @@ pub fn recorded_plan_review(p: &Pass, root: &Path, repo: &Path) -> Result<bool, 
 // As [`recorded_plan_review`].
 pub(super) fn recorded_plan_review_in(
     p: &Pass,
-    (index, records): (&mut super::settle::Transcripts, &mut Records),
+    (index, records): (&mut Transcripts, &mut Records),
     repo: &Path,
 ) -> Result<bool, String> {
     if !text(p, "subject").starts_with(PLAN_REVIEW) {

@@ -1,8 +1,7 @@
-// 499 T06: the promotion's merge of two commits with two merge bases (a criss-cross), whose plan.md git's merge-tree hands the
-// section rule a VIRTUAL base, the bases' own merge with its conflict markers in it. check-3379 (49fee2e962, green) was kept off
-// develop e0f94303e9 with "the builder changed the section `### T89 Approach ...`, which the clone removed": the section's words
-// were the same at both real bases and in develop's roll-over part `plan/28-t87-to-t88.md`, but the virtual base's copy ended in
-// a `<<<<<<<` line. A section whose words equal any real base's, or the removing side's own copy in another plan file, was not
+// The promotion's merge of two commits with two merge bases (a criss-cross). For its plan.md git's merge-tree hands the section rule a
+// virtual base, the bases' own merge with its conflict markers in it, so a section the same at both real bases can end in a `<<<<<<<`
+// line there. Would catch the rule reading such a section as changed by the side that kept it, and refusing the merge because the
+// other side removed it. A section whose words equal any real base's, or the removing side's own copy in another plan file, was not
 // changed.
 
 use super::super::super::branches::DEVELOP;
@@ -77,9 +76,9 @@ fn a_criss_cross_s_section_unchanged_at_a_real_base_or_in_the_other_side_s_part_
     assert_eq!(at(PART), parted.trim_end());
 }
 
-// tasks.md in check-3379's shape: the virtual base holds the bases' conflict, so the union read `=======` as an added line; a box
-// one real base holds as green does (develop's edit of it taken) and the other lacks (both sides "added" it differently: a refusal)
-// is merged by the base that resolves.
+// tasks.md in the same shape: the virtual base holds the bases' conflict, whose `=======` the union would read as an added line. A box
+// that one real base holds as green does (develop's edit of it taken) and the other lacks (both sides "added" it differently: a
+// refusal) is merged by the base that resolves.
 #[test]
 fn a_criss_cross_s_tasks_md_is_merged_by_the_real_bases_that_resolve() {
     let tasks = super::TASKS_MD;

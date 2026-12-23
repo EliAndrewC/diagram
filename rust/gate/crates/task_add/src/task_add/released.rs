@@ -18,6 +18,7 @@ use std::process::Command;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_base::layout::Layout;
+use l7r_gate_core::program::{answering_in, LAND};
 
 use crate::tick::Env;
 use crate::{git, reply, Reply};
@@ -143,6 +144,10 @@ pub(super) fn commit(
         .map(PathBuf::from)
         .or_else(|| std::env::current_exe().ok())
         .unwrap_or_default();
+    // `l7r-gate-task`, which runs this, has no `land` (502 T64)
+    let gate_tree =
+        env(l7r_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);
+    let exe = answering_in(&exe, LAND, &gate_tree);
     let ran = Command::new(&exe)
         .args(["land", "--file-onto-staging", "HEAD"])
         .current_dir(root)

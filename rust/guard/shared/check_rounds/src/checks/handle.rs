@@ -188,6 +188,16 @@ fn str_values(ti: &Value) -> String {
         .join(" ")
 }
 
+// Where a launched agent's transcript is: beside its session's own (`transcript_path`, `<session>.jsonl`), at
+// `<session>/subagents/agent-<id>.jsonl`; "" where the payload names no session.
+fn launched_at(payload: &Value, agent_id: &str) -> String {
+    text(payload, "transcript_path")
+        .strip_suffix(".jsonl")
+        .map_or_else(String::new, |session| {
+            format!("{session}/subagents/agent-{agent_id}.jsonl")
+        })
+}
+
 // A launch's or a return's bookkeeping, the state saved by the caller.
 fn book_keep(
     mode: &str,
@@ -220,6 +230,8 @@ fn book_keep(
                 &super::reply::response_text(&resp),
                 Some(&parent_of(path).join("check-replies")),
             );
+            let aid = text(&resp, "agentId");
+            rounds::placed(state, aid, &launched_at(payload, aid));
         }
         ("launched", "TaskStop") => {
             let stopped = if text(ti, "task_id").is_empty() {
@@ -255,6 +267,11 @@ fn book_keep(
                 text(payload, "agent_id"),
                 &reply_text,
                 Some(&parent_of(path).join("check-replies")),
+            );
+            rounds::placed(
+                state,
+                text(payload, "agent_id"),
+                text(payload, "agent_transcript_path"),
             );
         }
     }
@@ -772,3 +789,6 @@ pub fn close(
 mod hold_writes;
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod placed_tests;

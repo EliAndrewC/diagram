@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:09:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/994021/R0000353/full/2400,/0/default.jpg",
+ "first": "cd/cd12177b8b1f/20261222T220944Z",
+ "gm_copies": [],
+ "keys": [
+  "shinkoku-tsusho-soran-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "cd/cd12177b8b1f/20261222T220944Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "37c2fce8a554084026125f1a3bd9a00b52c8581f27dfda2fb55a1cf7dd1a864d",
+ "url": "https://dl.ndl.go.jp/api/iiif/994021/R0000353/full/2400,/0/default.jpg"
+}

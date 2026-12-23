@@ -306,7 +306,7 @@ pub(crate) fn judge_at(
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
     }
-    // PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
     // GUARD_EDIT_OK: 497 T03 - a new operation: a task handed in since its start passes, its section judged by the hand-in's tick
     if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
@@ -388,7 +388,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         .then_some(since)
 }
 
-// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
 // The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after
 // `since`, its latest start; None where there is none. GUARD_EDIT_OK: 497 T03 (fixing a guard that fires on correct work): the
 // hand-in ran the tick's plan gate on the section the builder wrote and handed in, so its stop owes nothing more, while the clone

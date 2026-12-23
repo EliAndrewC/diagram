@@ -726,7 +726,7 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
 // log) stops unasked, the hand-in's tick having judged its section; the clone may still hold the task's unfilled stub, which the gate
 // holds (495 T37's builder on 2026-12-19). Another task's hand-in, another feature's, or one before a later start of the task holds
 // nothing of this stop.
-// Asserts BUILDER_STOPS_READY_TO_LAND.handed_in_passes.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_task_handed_in_since_its_start_stops_unasked() {
     let w = World::new("handed-in");

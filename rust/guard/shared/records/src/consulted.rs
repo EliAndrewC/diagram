@@ -237,6 +237,7 @@ pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
     }
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
 // `blocked.check`: a URL on a blocked domain refused before it is stored (feature 312), the list read from `record_dir`.
 //
 // # Errors

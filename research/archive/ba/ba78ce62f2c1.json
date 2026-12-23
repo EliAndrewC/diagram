@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:13:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1117559/R0000042/full/2400,/0/default.jpg",
+ "first": "ba/ba78ce62f2c1/20261222T211259Z",
+ "gm_copies": [],
+ "keys": [
+  "kobe-shishi-2-2-1938-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "ba/ba78ce62f2c1/20261222T211259Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "19eee335ed576e696226799a33f7e59feb1b429397258da6a82a53f9596e7bf1",
+ "url": "https://dl.ndl.go.jp/api/iiif/1117559/R0000042/full/2400,/0/default.jpg"
+}

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:02:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548278/R0000124/full/2400,/0/default.jpg",
+ "first": "14/14c557d5f496/20261222T210230Z",
+ "gm_copies": [],
+ "keys": [
+  "kenshi-ikken-3-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "14/14c557d5f496/20261222T210230Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "8375cc5a32606986e8ac7995437badd1380ee69618d65a293fcbc83352777596",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548278/R0000124/full/2400,/0/default.jpg"
+}

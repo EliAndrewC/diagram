@@ -132,19 +132,8 @@ fn side(p: &Pass, repo: &Path, clues: &mut whose::Clues<'_, '_>, landing: &Landi
     Side::Left(format!("{feature} {task}"))
 }
 
-// Each owed pass with whose it is; `transcripts` is where the passes' transcripts and meta files are found.
-#[must_use]
-pub fn sides(
-    owed: &[Pass],
-    repo: &Path,
-    transcripts: &Path,
-    landing: &Landing,
-) -> Vec<(Pass, Side)> {
-    sides_in(owed, repo, &mut Transcripts::new(transcripts), landing)
-}
-
-// [`sides`], the transcripts asked of the run's own index (477 T322, `settle.rs`'s [`Transcripts`]).
-fn sides_in<'a>(
+// Each owed pass with whose it is, the transcripts asked of the run's own index (477 T322, `settle.rs`'s [`Transcripts`]).
+pub(super) fn sides<'a>(
     owed: &[Pass],
     repo: &'a Path,
     transcripts: &mut Transcripts<'a>,
@@ -167,7 +156,7 @@ pub(super) fn split<'a>(
     landing: &Landing,
 ) -> (Vec<Pass>, Vec<String>) {
     let (mut kept, mut left) = (Vec::new(), Vec::new());
-    for (p, side) in sides_in(owed, repo, transcripts, landing) {
+    for (p, side) in sides(owed, repo, transcripts, landing) {
         match side {
             Side::Left(whose) if !left.contains(&whose) => left.push(whose),
             Side::Left(_) => {}
@@ -189,7 +178,7 @@ pub(super) fn split_lane<'a>(
     landing: &Landing,
 ) -> (Vec<Pass>, Vec<String>, usize) {
     let (mut kept, mut left, mut session) = (Vec::new(), Vec::new(), 0);
-    for (p, side) in sides_in(owed, repo, transcripts, landing) {
+    for (p, side) in sides(owed, repo, transcripts, landing) {
         match side {
             Side::Left(whose) if !left.contains(&whose) => left.push(whose),
             Side::Left(_) => {}

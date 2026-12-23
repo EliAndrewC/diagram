@@ -5,6 +5,7 @@
 //
 // The one-word-per-file source the JSON is assembled from is [`source`] (`glossary_source.py`, feature 259).
 
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use serde_json::{json, Map, Value};
@@ -102,44 +103,61 @@ pub fn record_glossary_js(terms: &[Term]) -> String {
 // pages' tooltips match them - a `cased` term as written, any other in any case.
 #[must_use]
 pub fn unused(terms: &[Term], corpus: &str) -> Vec<String> {
-    let lower = corpus.to_lowercase();
+    let held = |cased: bool, text: &str| {
+        let one = |v: &String| if cased { v.clone() } else { v.to_lowercase() };
+        let of = terms.iter().enumerate().filter(|(_, t)| t.cased == cased);
+        found(text, of.map(|(n, t)| (n, t.variants.iter().map(one))))
+    };
+    let mut used = held(true, corpus);
+    used.extend(held(false, &corpus.to_lowercase()));
     terms
         .iter()
-        .filter(|t| {
-            !t.variants.iter().any(|v| {
-                if t.cased {
-                    has_word(corpus, v)
-                } else {
-                    has_word(&lower, &v.to_lowercase())
-                }
-            })
-        })
-        .map(|t| t.term.clone())
+        .enumerate()
+        .filter(|(n, _)| !used.contains(n))
+        .map(|(_, t)| t.term.clone())
         .collect()
 }
 
-// `needle` in `text` with no letter or digit on either side.
-fn has_word(text: &str, needle: &str) -> bool {
-    let Some(first) = needle.chars().next() else {
-        return false;
-    };
-    let mut from = 0;
-    while let Some(at) = text[from..].find(needle) {
-        let (start, end) = (from + at, from + at + needle.len());
-        let before = text[..start]
-            .chars()
-            .next_back()
-            .is_none_or(|c| !c.is_alphanumeric());
-        let after = text[end..]
-            .chars()
-            .next()
-            .is_none_or(|c| !c.is_alphanumeric());
-        if before && after {
-            return true;
+// Which of `terms`, each its number and its variants, `text` holds as a whole word: no letter or digit on either side. ONE PASS OVER
+// THE TEXT (511 T09): a variant's first word, wherever the variant stands whole, is a word of the text, so each word of the text is
+// looked up among the first words and the variant compared there alone. WHY: a search of the whole record for each variant of 3,105
+// terms took 54 CPU-seconds, on every `make quick` and every `make task-add` (2026-12-23). A variant with no letter or digit is none.
+fn found<V: Iterator<Item = String>>(
+    text: &str,
+    terms: impl Iterator<Item = (usize, V)>,
+) -> BTreeSet<usize> {
+    let mut by_word: HashMap<String, Vec<(usize, usize, String)>> = HashMap::new();
+    for (n, variants) in terms {
+        for v in variants {
+            let first = words(&v).next().map(|(at, w)| (at, w.to_owned()));
+            if let Some((at, word)) = first {
+                by_word.entry(word).or_default().push((n, at, v));
+            }
         }
-        from = start + first.len_utf8();
     }
-    false
+    let mut out = BTreeSet::new();
+    for (at, word) in words(text) {
+        for (n, lead, v) in by_word.get(word).into_iter().flatten() {
+            let whole = || {
+                let start = at.checked_sub(*lead)?;
+                let after = text.get(start..)?.strip_prefix(v.as_str())?;
+                let before = text[..start].chars().next_back();
+                let bare = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+                Some(bare(before) && bare(after.chars().next()))
+            };
+            if !out.contains(n) && whole() == Some(true) {
+                out.insert(*n);
+            }
+        }
+    }
+    out
+}
+
+// Each run of letters and digits in `text`, with where it starts.
+fn words(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(|w| (w.as_ptr() as usize - text.as_ptr() as usize, w))
 }
 
 #[cfg(test)]

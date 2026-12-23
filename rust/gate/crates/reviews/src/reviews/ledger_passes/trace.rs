@@ -13,6 +13,7 @@ use l7r_base::py_text::py_lines;
 use l7r_base::py_text::strip;
 use serde_json::Value;
 
+use super::settle::Transcripts;
 use super::{py_path, text, Env, Pass};
 use crate::record::bundle::py_str;
 
@@ -121,24 +122,6 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     Ok(out)
 }
 
-// Every `agent-<id>.jsonl` under `dir` and the directories below it, not through a link, as `**` walks.
-fn walk(dir: &Path, name: &str, out: &mut Vec<PathBuf>) {
-    for path in std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-    {
-        let is_dir = std::fs::symlink_metadata(&path).is_ok_and(|m| m.is_dir());
-        if is_dir {
-            walk(&path, name, out);
-        }
-        if path.file_name().is_some_and(|n| n == name) {
-            out.push(path);
-        }
-    }
-}
-
 // The first five lines of a transcript read as JSON, the ones that are not skipped (`_lines_of`).
 fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
     let Some(path) = path.filter(|p| p.is_file()) else {
@@ -155,19 +138,8 @@ fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
 // A check-wave unit's own prompt: its logged subject is the workflow's framing ("[Workflow harness - computed task] ..."), so the prompt
 // naming its bundle is read from the agent's transcript (its first user message) (`_unit_prompt`). A wave's agents are kept under
 // `subagents/workflows/<run>/`, one level below where `review_cost.transcript` looks.
-fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
-    let agent = text(p, "agent");
-    let mut hits = Vec::new();
-    if !agent.is_empty() {
-        let name = format!("agent-{agent}.jsonl");
-        for project in entries(transcripts, &|_| true) {
-            for session in entries(&project, &|_| true) {
-                walk(&session.join("subagents"), &name, &mut hits);
-            }
-        }
-    }
-    hits.sort();
-    prompt_in(hits.last().map(PathBuf::as_path))
+fn unit_prompt(p: &Pass, index: &mut Transcripts) -> Result<String, String> {
+    prompt_in(index.any(text(p, "agent")).as_deref())
 }
 
 // The prompt a transcript opens with, its first user message whole; a workflow agent's its task, the harness's frame taken off and a
@@ -244,16 +216,16 @@ fn active_feature(repo: &Path) -> Result<String, String> {
     clippy::case_sensitive_file_extension_comparisons,
     reason = "fnmatch on Linux is case-sensitive, as the Python's globs of `*.md` and `*.html` were"
 )]
-pub fn belongs(
+pub(super) fn belongs(
     p: &Pass,
     num: &str,
     questions: &BTreeSet<String>,
     repo: &Path,
-    transcripts: &Path,
+    index: &mut Transcripts,
 ) -> Result<bool, String> {
     let mut subject = text(p, "subject").to_owned();
     if l7r_base::harness::framed(&subject) {
-        let prompt = unit_prompt(p, transcripts)?;
+        let prompt = unit_prompt(p, index)?;
         if !prompt.is_empty() {
             subject = prompt;
         }
@@ -264,7 +236,7 @@ pub fn belongs(
     }
     // A SUBJECT IS LOGGED CUT AT 100 CHARACTERS: a prompt naming its feature after that (feature 443's MODE 2, "MODE 2: SPECIFICATION
     // REVIEW. Clone: ... Request (the GM's words verba") stayed owed under every WRITE, so read the whole prompt
-    if subject.chars().count() >= 100 && found(&named, &unit_prompt(p, transcripts)?) {
+    if subject.chars().count() >= 100 && found(&named, &unit_prompt(p, index)?) {
         return Ok(true);
     }
     if !questions.is_disjoint(&all(&QUESTION, &subject)) {
@@ -299,11 +271,11 @@ pub fn belongs(
 // # Errors
 //
 // Where a transcript's first lines made the Python raise (`prompt_in`).
-pub(super) fn told(owed: Vec<Pass>, transcripts: &Path) -> Result<Vec<Pass>, String> {
+pub(super) fn told(owed: Vec<Pass>, index: &mut Transcripts) -> Result<Vec<Pass>, String> {
     owed.into_iter()
         .map(|mut p| {
             if l7r_base::harness::framed(text(&p, "subject")) {
-                let prompt = unit_prompt(&p, transcripts)?;
+                let prompt = unit_prompt(&p, index)?;
                 let (_, head) =
                     l7r_check_rounds::checks::passes::logged_as(text(&p, "check"), &prompt);
                 if !head.is_empty() {

@@ -27,16 +27,6 @@ fn re(pattern: &str) -> Regex {
 // repair promotion waits for. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument (497 T11).
 pub const BUILD_CRITICAL: &str = "L7R_BUILD_CRITICAL";
 
-// THE BUILDER COUNTS OF A SHELL (502 T28): each is one command's word over the clone's recorded setting, so neither a test, which
-// records its own count in its own fixture, nor the lane's runner, which serves the recorded one, takes it from the shell that
-// started it. On 2026-12-22 a hand-in's shell exporting them restarted promotion's runner, and check-3590 ended red after 44
-// minutes on two tests alone.
-pub const BUILDER_COUNTS: [&str; 3] = ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"];
-
-// The compiler-token pool's size, a shell's word as those are (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
-// them; a check's cargo keeps it, for `lane_watch`'s token split reads each cargo's beside its `make`'s.
-pub const BUILD_TOKENS: &str = "L7R_BUILD_TOKENS";
-
 // What makes a binary a test target of its own: a test (`#[test]`, `#[tokio::test]`), code under `cfg(test)`, or a module file it
 // declares (`mod x;`), whose tests the coverage run (`--lib`) never builds (T57).
 static BIN_TEST: LazyLock<Regex> = LazyLock::new(|| {

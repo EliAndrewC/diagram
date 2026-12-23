@@ -77,6 +77,7 @@ fn url_archives_one_url_and_logs_the_attempt() {
 }
 
 // Apart from the test above, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
 #[test]
 fn url_logs_a_dead_attempt_and_each_failure() {
     let w = World::new("cli-url-dead");

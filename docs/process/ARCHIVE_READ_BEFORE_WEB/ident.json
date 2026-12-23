@@ -39,11 +39,11 @@
     },
     {
       "tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
-      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, the owner to be named; asserts no rule of this card but those its tests name"
+      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, which PAGE_FETCH_CHECKED_FIRST owns; asserts no rule of this card but those its tests name"
     },
     {
       "tests": "tests/hooks/test-blocked-fetch-hooks.sh",
-      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, the owner to be named; asserts no rule of this card but those its tests name"
+      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, which PAGE_FETCH_CHECKED_FIRST owns; asserts no rule of this card but those its tests name"
     }
   ]
 }

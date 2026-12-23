@@ -65,6 +65,7 @@ fn url_of(x: &Value) -> Result<String> {
     }
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
 // Appends to one of the filter's lists, `rel` under the record's base. Where one URL is blocked, none of the lines is written.
 //
 // # Errors

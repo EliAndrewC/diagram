@@ -145,6 +145,7 @@ fn the_lock_is_taken_or_refused() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn the_ledger_is_appended_and_read() {
     clear();

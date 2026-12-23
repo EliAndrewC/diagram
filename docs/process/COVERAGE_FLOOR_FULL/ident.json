@@ -20,7 +20,6 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone_units.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/caller.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/caller_counts.rs", "why": "what a run takes of its caller's environment (502 T28), not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

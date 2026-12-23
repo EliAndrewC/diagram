@@ -77,11 +77,13 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             }
             (l7r_gate_registry::headings::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
         }
+        // the claims index's moved rows, asked here by a hand-in that builds its own checks, so it builds this one program (502 T86)
+        Some("claims-rekey") => return l7r_gate_claims::claims::cli(rest),
         Some("needs") => {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | measurement-doc | pipe-race [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
     };
     crate::stamp::record_for(
         root,

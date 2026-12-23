@@ -512,10 +512,11 @@ const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 // layout may have moved it, so the build made from `root` - the binary its `scripts/gates/l7r-gate.sh` runs, already built, never
 // built here - is asked `reviews checkpoint status` and its `suspended` read. No such build, this build itself, or an answer
 // that is not a suspension: the switch reads on, and the refusal says the file is missing.
+// The build asked is the newer of `l7r-gate` and the reviews program, which is all a tree of the split builds for this verb (502 T64).
 fn own_build_suspends(root: &Rooted) -> bool {
     let script = root.join("scripts/gates/l7r-gate.sh");
     let Some(bin) = l7r_base::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
-        .and_then(|b| b.canonicalize().ok())
+        .and_then(|b| newest_build(&b))
     else {
         return false;
     };
@@ -533,6 +534,14 @@ fn own_build_suspends(root: &Rooted) -> bool {
     said.ok()
         && serde_json::from_str::<Value>(&said.out)
             .is_ok_and(|v| v.get("suspended") == Some(&json!(true)))
+}
+
+// The newer of the tree's `gate` (`<target>/tool/l7r-gate`) and its `l7r-gate-reviews` beside it, links resolved; none where neither is.
+fn newest_build(gate: &Path) -> Option<std::path::PathBuf> {
+    [gate.to_path_buf(), gate.with_file_name("l7r-gate-reviews")]
+        .into_iter()
+        .filter_map(|b| b.canonicalize().ok())
+        .max_by_key(|b| b.metadata().and_then(|m| m.modified()).ok())
 }
 
 fn usage(why: &str) -> Reply {

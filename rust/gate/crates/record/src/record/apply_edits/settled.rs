@@ -35,40 +35,57 @@ struct Earlier {
     check: String,
 }
 
-// Every EDIT of the rounds the check state holds but `report`'s own.
-fn earlier(root: &Path, report: &str) -> Vec<Earlier> {
+// Whether dispatch `v`'s round can have edited one of `files`, asked before its reply is read (502 T83): the files its EDITs name, noted
+// at its return (`edited`, `checks::rounds::returned`). One with no list (returned before 502 T83, or never) is read. Its `subjects`
+// cannot answer this: a source-reader round on a question edits the source's page, which is none of its subject's files.
+fn bears(root: &Path, v: &Value, files: &HashSet<PathBuf>) -> bool {
+    v.get("edited").and_then(Value::as_array).is_none_or(|e| {
+        e.iter()
+            .filter_map(Value::as_str)
+            .filter_map(|p| resolve(root, p))
+            .any(|p| files.contains(&p))
+    })
+}
+
+// Every EDIT on one of `files` of the rounds the check state holds but `report`'s own. Rounds of every tree are asked: a page's settled
+// words travel with it, and the state is one for all the trees.
+fn earlier(root: &Path, report: &str, files: &HashSet<PathBuf>) -> Vec<Earlier> {
     let Some(path) = state_path(&root.to_string_lossy()).filter(|p| p.is_file()) else {
         return Vec::new();
     };
     let state = load(&path);
     let mine = strip(report);
-    state
+    let names: Vec<_> = files
+        .iter()
+        .filter_map(|f| f.file_name())
+        .map(|n| n.to_string_lossy())
+        .collect();
+    let mut out = Vec::new();
+    for v in state
         .get("dispatches")
         .and_then(Value::as_object)
         .into_iter()
         .flat_map(serde_json::Map::values)
-        .flat_map(|v| {
-            let reply = reply_of(v);
-            let check = v
-                .get("check")
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_owned();
-            let theirs = if strip(&reply) == mine {
-                Vec::new()
-            } else {
-                categorized(&reply)
-            };
-            theirs.into_iter().filter_map(move |(p, old, new, _)| {
-                resolve(root, &p).map(|file| Earlier {
+        .filter(|v| bears(root, v, files))
+    {
+        let reply = reply_of(v);
+        // a reply that nowhere holds an edited file's name has no EDIT on it, and is not parsed
+        if !names.iter().any(|n| reply.contains(&**n)) || strip(&reply) == mine {
+            continue;
+        }
+        let check = v.get("check").and_then(Value::as_str).unwrap_or("");
+        for (p, old, new, _) in categorized(&reply) {
+            if let Some(file) = resolve(root, &p).filter(|f| files.contains(f)) {
+                out.push(Earlier {
                     file,
                     old,
                     new,
-                    check: check.clone(),
-                })
-            })
-        })
-        .collect()
+                    check: check.to_owned(),
+                });
+            }
+        }
+    }
+    out
 }
 
 // The earlier EDIT whose words `e` puts back: its new text replaced by that EDIT's old, exactly.
@@ -112,7 +129,11 @@ pub(super) fn refusals(
     if edits.is_empty() {
         return BTreeMap::new();
     }
-    let before = earlier(root, report);
+    let files: HashSet<PathBuf> = edits
+        .iter()
+        .filter_map(|e| resolve(root, &e.path))
+        .collect();
+    let before = earlier(root, report, &files);
     let checks = owed::reply_checks(report);
     edits
         .into_iter()
