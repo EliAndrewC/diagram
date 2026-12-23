@@ -87,3 +87,5 @@ money-candidates` reads every part.
 - 0494-what-did-locks-keys-and-hinges-cost.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0499-what-did-iron-nails-cost-in-china | * | feature 515: Hunan's rates of about 1769, for which no era of the place is built, and sums restated from a marked figure
 - 0499-what-did-iron-nails-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0507-what-did-iron-nails-cost-in-other-places-and-earlier-years | * | feature 515: sums of 1345, 1356 and 1665, dated outside every era, and this project's arithmetic; the headline prices are marked
+- 0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
