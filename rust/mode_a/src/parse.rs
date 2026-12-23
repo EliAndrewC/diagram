@@ -1,13 +1,9 @@
-// A building map's sheet read into the audit's geometry (feature 449 T170): `l7r/diagram/tools/pack_audit/parse.py`'s [`parse_svg`] and its
-// records ([`Rect`], [`Label`], [`ParsedPlan`]) ported, the fill, stroke and pattern vocabulary with them. The notes census counts a
-// sheet's fire-water tubs by it ([`crate::census`]), and the audit's checks read it ([`crate::audit`]).
+// A building map's sheet read into the audit's geometry ([`parse_svg`]), with the palette of fills, strokes and patterns it is read by. The
+// notes census counts a sheet's fire-water tubs by it ([`crate::census`]), and the audit's checks read it ([`crate::audit`]).
 //
-// Every number and refusal is the Python's: a float is read as `float()` reads it ([`crate::py::float`]), a `min`, `max` or `sum` as
-// Python's, an offset as the Python's code-point offset ([`crate::sheet::Offsets`]), and a malformed sheet is refused with the
-// exception the Python raised, in the order it raised them (FR-002 binds a check's verdict exactly, `engine-plan.md`).
-//
-// THE PYTHON IS DELETED: `parse.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by
-// `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10).
+// Numbers, order and refusals follow Python's rules, on which the checks' verdicts were settled: a float is read as `float()` reads it
+// ([`crate::py::float`]), a `min` or `max` keeps the first of equals, an offset counts code points and not bytes ([`crate::sheet::Offsets`]),
+// and a malformed sheet is refused with Python's exception for the first fault met.
 //
 // Research:
 //     the sheet's parse - NONE: a sheet's drawing read into rects and labels by its palette, deciding nothing about a building
@@ -35,11 +31,11 @@ pub const INTERIOR_FILL: &str = "url(#court-earth)";
 pub const BUILDING_FILLS: [&str; 8] = [
     "#DDB87A", "#C9A57A", "#E8D2A8", "#F2EFE4", "#C9876C", "#B89868", "#8C6F3E", "#6B4030",
 ];
-// The building patterns.
+// The building patterns: a granary's slats and a colonnade's hatch.
 pub const BUILDING_PATTERNS: [&str; 2] = ["url(#granary-slats)", "url(#colonnade-hatch)"];
-// The hearing court's floor, either form the record allows (feature 267 R22): white gravel, or river cobbles.
+// The hearing court's floor, either form the record allows: white gravel, or river cobbles.
 pub const COURT_FLOORS: [&str; 2] = ["url(#oshirasu-sand)", "url(#court-cobbles)"];
-// A hearing court drawn ROOFED carries a building's solid outline in this ink (feature 267 R22).
+// A hearing court drawn roofed carries a building's solid outline in this ink.
 pub const ROOF_STROKES: [&str; 1] = ["#5A3F1E"];
 // The open ground's patterns, the court floors among them.
 pub const OPEN_PATTERNS: [&str; 5] = [
@@ -54,13 +50,13 @@ pub const OPEN_PATTERNS: [&str; 5] = [
 // Research:
 //     building area floor - GUESS: no page gives a least building footprint; a rect under 500 px2 (about 55 sq ft) is furniture, not a building mass.
 pub const MIN_BLDG_AREA_PX: f64 = 500.0;
-// The id a sheet declares its precinct by (feature 254, spec FR-002).
+// The id a sheet declares its precinct by.
 pub const PRECINCT_ID: &str = "precinct";
 // The internal court-divider wall's ink.
 pub const DIVIDER_STROKE: &str = "#3F3A30";
 // The fire-water tubs' fill (tensuioke, gutter-fed).
 pub const FIRE_WATER_FILL: &str = "#8FB0C6";
-// The canopy green a tree is known by (feature 257).
+// The canopy green a tree is known by.
 pub const TREE_FILL: &str = "#7A8C5C";
 // The glyph floor: a canopy-green dot smaller than this is a pattern's stipple.
 //
@@ -103,7 +99,7 @@ pub const FURNITURE_MAX_AREA_PX: f64 = MIN_BLDG_AREA_PX;
 // Research:
 //     door glyph area ceiling - NONE: a dark rect over 250 px2 is a hearth or block, not a door, a parser classification.
 pub const DOOR_MAX_AREA_PX: f64 = 250.0;
-// The fireproof plaster kura's fill: a fire-gap beside it IS correct (feature 449 T175, the audit's gaps and tubs read it).
+// The fireproof plaster kura's fill: a fire-gap beside it IS correct.
 pub const KURA_FILLS: [&str; 1] = ["#F2EFE4"];
 // Privies, sheds and well curbs: built things with no area floor.
 pub const UTILITY_FILLS: [&str; 2] = ["#7E726A", WELL_FILL];
@@ -116,7 +112,7 @@ pub fn is_structure(fill: &str) -> bool {
         || UTILITY_FILLS.contains(&fill)
 }
 
-// The ink of a wall a structure may abut and never occupy, with its name (`WALL_KIND`).
+// The name of the wall drawn in this ink, one a structure may abut and never occupy; none for any other ink.
 #[must_use]
 pub fn wall_kind(stroke: &str) -> Option<&'static str> {
     match stroke {
@@ -163,7 +159,7 @@ impl Rect {
         self.w * self.h
     }
 
-    // Its right edge (feature 449 T175: the audit's checks measure edges).
+    // Its right edge.
     #[must_use]
     pub fn x2(&self) -> f64 {
         self.x + self.w
@@ -175,7 +171,6 @@ impl Rect {
         self.y + self.h
     }
 
-    // Filled as a plaster kura.
     #[must_use]
     pub fn is_kura(&self) -> bool {
         KURA_FILLS.contains(&self.fill.as_str())
@@ -220,7 +215,7 @@ pub struct ParsedPlan {
 }
 
 impl ParsedPlan {
-    // The rects the sheet marked `id="<ident>"`, in draw order: its fills, then its interior (feature 449 T175).
+    // The rects the sheet marked `id="<ident>"`: its fills in draw order, then its interior.
     #[must_use]
     pub fn by_id(&self, ident: &str) -> Vec<&Rect> {
         self.fills
@@ -230,11 +225,10 @@ impl ParsedPlan {
             .collect()
     }
 
-    // The walled interior's extent, `(minx, miny, maxx, maxy)` - the Python's `bounds` property, which the grid measures size their
-    // grids by (ported with them, feature 449 T174).
+    // The walled interior's extent, `(minx, miny, maxx, maxy)`, by which the grid measures size their grids.
     //
     // # Errors
-    // No interior: the Python's `min()` of nothing.
+    // A plan with no interior.
     pub fn bounds(&self) -> Result<(f64, f64, f64, f64), Error> {
         let Some(first) = self.interior.first() else {
             return Err(Error::new("ValueError", "min() iterable argument is empty"));
@@ -290,7 +284,7 @@ fn segments(group: &Regex, text: &str) -> Result<Vec<Rect>, Error> {
                 max((x2 - x1).abs(), 2.0),
                 max((y2 - y1).abs(), 2.0),
                 "",
-                // the Python's `Rect(...)` takes the default `pos`
+                // no draw order is kept for a segment
                 -1,
             ));
         }
@@ -298,7 +292,7 @@ fn segments(group: &Regex, text: &str) -> Result<Vec<Rect>, Error> {
     Ok(out)
 }
 
-// Every match's three or four numbers as floats.
+// The first `N` numbers a match caught, as floats.
 fn numbers<const N: usize>(c: &fancy_regex::Captures<'_>) -> Result<[f64; N], Error> {
     let mut v = [0.0; N];
     for (i, slot) in v.iter_mut().enumerate() {
@@ -317,8 +311,9 @@ fn cp(offsets: &Offsets, byte: usize) -> i64 {
 //     its guard - NONE: a sheet with no rect marked `id="precinct"` is refused before anything else is read of it, deciding nothing about the place
 //
 // # Errors
-// The Python's refusals, in its order: a sheet with no rect marked `id="precinct"`, a number `float()` refuses, a path's missing
-// coordinate, an unbalanced sheet, a wall line or roofed court missing an attribute.
+// In this order: a rectilinear path's missing or malformed coordinate; no rect marked `id="precinct"`; a number `float()` refuses in a glyph,
+// a line or a `translate`; an unbalanced sheet; a caption's number; a wall line or roofed court with an attribute missing or malformed. A
+// rect whose own numbers cannot be read is skipped, not refused.
 pub fn parse_svg(text: &str) -> Result<ParsedPlan, Error> {
     let rects = shapes::rects(text, true)?;
     precinct(&rects)?;
@@ -335,8 +330,8 @@ fn precinct(rects: &[Rect]) -> Result<(), Error> {
     ))
 }
 
-// [`parse_svg`] over the marks a caller already read ([`crate::census::sheet_counts`] reads them first, as the Python's did through
-// its memo); the rects are read and the precinct checked here, before the marks are used, in the Python's order.
+// [`parse_svg`] over the marks a caller already read ([`crate::census::sheet_counts`] reads them first); the rects are read and the precinct
+// checked here, before the marks are used, so a sheet with no precinct is refused as [`parse_svg`] refuses it.
 //
 // # Errors
 // As [`parse_svg`].
@@ -346,7 +341,7 @@ pub fn parse_marked(text: &str, marked: &[Mark]) -> Result<ParsedPlan, Error> {
     parse_with(text, &rects, Some(marked))
 }
 
-// The point glyphs, fences, dividers, tubs and walls, read in the Python's order (so its first refusal is this port's).
+// The point glyphs, fences, dividers, tubs and walls, read in one fixed order, so that a sheet with two faults is always refused for the same.
 struct Ink {
     glyphs: Vec<Rect>,
     fence_segs: Vec<Rect>,
@@ -385,7 +380,7 @@ fn ink(text: &str, offsets: &Offsets, trees: &[Rect]) -> Result<Ink, Error> {
         );
         for c in CIRCLE.captures_iter(&grp[1]).map_while(Result::ok) {
             let [cx, cy, rad] = numbers::<3>(&c)?;
-            // the Python's `grp.start() + c.start()`: the group's offset plus the circle's within the group's BODY
+            // the group's offset plus the circle's within the group's body, not the circle's own place in the sheet
             let within = c.get(0).map_or(0, |m| m.start());
             let at = cp(offsets, start) + cp(offsets, inner_at + within) - cp(offsets, inner_at);
             tubs.push(Rect::new(
@@ -408,7 +403,7 @@ fn ink(text: &str, offsets: &Offsets, trees: &[Rect]) -> Result<Ink, Error> {
     })
 }
 
-// The parse past the precinct; the marks read where the Python read them (after the walls) when no caller read them first.
+// The parse past the precinct; the marks are read here, after the walls, when no caller read them first.
 fn parse_with(text: &str, rects: &[Rect], marked: Option<&[Mark]>) -> Result<ParsedPlan, Error> {
     let offsets = Offsets::new(text);
     let interior: Vec<Rect> = rects.iter().filter(|r| r.precinct()).cloned().collect();
@@ -447,7 +442,7 @@ fn parse_with(text: &str, rects: &[Rect], marked: Option<&[Mark]>) -> Result<Par
         .filter(|r| r.area_px() < FURNITURE_MAX_AREA_PX)
         .cloned()
         .collect();
-    // a kamado tagged `hearth` shares a door's ink and size; the sheet says what it is (feature 374 wave 113)
+    // a kamado tagged `hearth` shares a door's ink and size; the sheet says what it is
     let read;
     let marked = if let Some(m) = marked {
         m
