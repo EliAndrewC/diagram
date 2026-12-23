@@ -1,14 +1,13 @@
-// `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
-// store's `run-log/` and `bypass-log/`, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`feature-numbers.jsonl` in the tooling home, `l7r_base::tooling_home`, of
-// main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
-// `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
-// and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
+// `l7r-gate measure audit runs|guards|claims`: three of `make audit`'s sections. They are the gate runs and the bypasses (the run
+// records' store, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed
+// (`feature-numbers.jsonl` in the main checkout's tooling home, `l7r_base::tooling_home`).
 //
-// Each prints what its one-liner printed, ANSI bold and all, and fails where it raised: a record that is no JSON, one missing a field
-// the line reads, a value Python cannot format - exit 1, what was printed before kept, a `Traceback` line and the reason after.
-// The bypasses end, since feature 451 T270, with the plan gate's escapes counted by what each record says was held (`held.rs`), which
-// no recipe printed. The guard firings leave out, since 451 T444, the test fixtures' rows content tells apart (`fixtures.rs`), and
-// say how many.
+// The output and the failures keep the form of the Python recipes this replaced. So a value prints as Python prints it, and a
+// record that is no JSON, or lacks a field its line cannot do without, or holds a value of the wrong type ends the section: what
+// was printed before is kept, a `Traceback` line and Python's own error follow, and the exit is 1.
+//
+// The bypasses end with the plan gate's escapes, counted by what each record says was held (`held.rs`). The guard firings leave out
+// the rows that tests wrote into the live log, and say how many (`fixtures.rs`).
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -197,8 +196,9 @@ fn parse(f: &Path, bytes: Vec<u8>) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))
 }
 
-// The guard log's entries the host's nightly tidy packed into its `archive/`, oldest day first (483 T66: the directory holds only
-// today's), an empty one passed over as `guard_files` passes it and one still in the directory (`files`) read from there.
+// The guard log's entries of past days, oldest day first: a nightly tidy on the host packs each day into `archive/`, and the
+// directory holds only today's. An empty entry is passed over, as `guard_files` passes it, and one still in the directory (`files`)
+// is read from there.
 fn archived(dir: &Path, files: &[PathBuf]) -> Result<Vec<Value>, String> {
     let live: HashSet<String> = files
         .iter()
@@ -222,8 +222,8 @@ fn archived(dir: &Path, files: &[PathBuf]) -> Result<Vec<Value>, String> {
     failed.map_or(Ok(rows), Err)
 }
 
-// The fields the guard section and its fixture tally read of a firing (`guards`, `fixtures.rs`), the rest dropped: an archived day's
-// rows are many (167,878 rows over 30 days on 2026-12-21, 575 MB resident kept whole). A row that is no object is kept as it is.
+// The fields the guard section and its fixture tally read of a firing (`guards`, `fixtures.rs`). The rest is dropped because the
+// archive is large: a month's 170,000 rows took 575 MB of memory kept whole. A row that is no object is kept as it is.
 const GUARD_FIELDS: [&str; 5] = ["utc", "guard", "event", "rule", "detail"];
 
 fn guard_fields(row: Value) -> Value {
@@ -445,8 +445,8 @@ fn guard_files(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// The guard log's rows less the test fixtures' rows content tells apart, which are tallied (451 T444): left out first, so every
-// count, rate and list of the section is of the rest.
+// The guard log's rows less those that tests wrote, which are tallied. They are left out first, so that every count, rate and list
+// of the section is of the rest.
 fn guard_rows(dir: &Path, cwd: &Path) -> Result<(Vec<Value>, fixtures::LeftOut), String> {
     let mut left = fixtures::LeftOut::new(runs::Runs::read(cwd));
     let specs = cwd.join("specs");
@@ -457,8 +457,8 @@ fn guard_rows(dir: &Path, cwd: &Path) -> Result<(Vec<Value>, fixtures::LeftOut),
     Ok((rows, left))
 }
 
-// A guard's escape rate as its line prints it: unknown where its rows rest on rows no signal tells apart (451 T468), none where it
-// neither blocked nor escaped.
+// A guard's escape rate as its line prints it: unknown where some of its rows may be a test's or a real refusal's and nothing tells
+// which, and none where it neither blocked nor escaped.
 fn rate_of(left: &fixtures::LeftOut, g: &Value, c: &Counter) -> String {
     let (blocked, escaped) = (c.get("blocked"), c.get("escaped"));
     if left.untold(&s(g)) {
@@ -571,11 +571,10 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-// The feature numbers claimed, from main's mirror: the layout resolver's main checkout of the tree holding `cwd` (feature 463 T054) -
-// the checkout holding the common directory, where a tree's parent is `.worktrees` and no `.clones` (the old `rev-parse
-// --show-toplevel` and parent test read the tree's own there). Read from the files, no git spawned.
+// The feature numbers claimed, from the main checkout of the tree holding `cwd`: every tree's claims go to that one file. The
+// checkout is found by reading files, with no git process.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
-    // outside a repository the Python's `Path("")`, which pathlib reads as `.` and joins to a relative path under `cwd`
+    // outside a repository the path is relative to `cwd`
     let mirror = l7r_base::layout::Layout::of(cwd)
         .map(|l| l.main_checkout())
         .unwrap_or_default();
@@ -619,8 +618,8 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-// `l7r-gate measure audit runs|guards|claims`, from the working directory `cwd`; `guard_dir` the guard log
-// (`$GUARD_LOG_DIR`, else `~/.claude/guard-log`); the guard section reads `cwd`'s event logs (451 T468).
+// `l7r-gate measure audit runs|guards|claims`, from the working directory `cwd`. `guard_dir` is the guard log (`$GUARD_LOG_DIR`,
+// else `~/.claude/guard-log`); the guard section reads the event logs of `cwd`'s repository too.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
     let mut out = Out {

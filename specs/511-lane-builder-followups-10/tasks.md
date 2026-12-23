@@ -63,3 +63,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [x] T49 [kind: local/tooling] the gate's tree check lets a change to the active feature's tasks.md and its parts through as a file no phase reads (FEATURE_RECORDS and plainly_unseen, rust/gate/crates/measure/src/preflight.rs; GATE_PREFLIGHT_FIRST.unseen_changes), but the static checks' spec-lint --delta reads them (rust/gate/crates/checks/src/checks/spec_lint.rs: stale tasks, duplicate ids): settle whether they are seen, or say why they may move Withdrawn 2026-12-23: folded into T47
       research: rendering
+- [ ] T50 [kind: local/tooling] make done's run log can never hold failed_tests, failed_names, plan_mode, plan_reason, selected or collected: rust/gate/crates/measure/src/measure/runstats.rs reads test and uncovered marks from gate-failures and a selection result from gate-baseline/result.json, and nothing in the repository writes either - write them again, or delete the reading and its comments (found by reading, 505 T21)
+      research: rendering
+- [ ] T51 [kind: local/tooling] make audit's plan-gate escape class 'a plan or its review record missing, no block listed' (Class::NoBlock, rust/gate/crates/measure/src/measure/audit/held.rs) also counts a tier review's holds and an owed procedure close-out, which list no blocks - reword the label or split the class (found by reading, 505 T21)
+      research: rendering
+- [ ] T52 [kind: local/tooling] measure push-check-times' total counts the push's checks about twice: rust/gate/crates/measure/src/measure/push_check_times.rs (report) adds the one-process run of all the checks to each check's own run, the rows push::timing_rows gives (rust/gate/crates/cohort/src/push.rs) (found by reading, 505 T21)
+      research: rendering

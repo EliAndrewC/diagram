@@ -1,5 +1,4 @@
-// Feature 238's reader reports parsed as the Python parsed them: both item shapes, the tiers and the markers, the census's refusals,
-// its per-page form, and the shares.
+// The reader reports parsed: both item shapes, the tiers and the markers, the census's refusals, its per-page form, and the shares.
 
 use std::fmt::Write as _;
 use std::path::Path;

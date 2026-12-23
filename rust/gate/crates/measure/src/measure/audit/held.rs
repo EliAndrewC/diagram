@@ -1,15 +1,14 @@
-// `make audit`'s count of the plan gate's escapes (`PLAN_REVIEW_OK`) by what the gate held, read from each record's `held` list -
-// the `{feature, rule, blocks}` rows the plan gate writes where it honors the escape (`bypass_record`, the plan crate) - and never
-// from its reason.
+// `make audit`'s count of the plan gate's escapes (`PLAN_REVIEW_OK`) by what the gate held. It is read from each record's `held`
+// list, the `{feature, rule, blocks}` rows the plan gate writes where it honors the escape (`bypass_record`, the plan crate).
 //
-// WHY (feature 451 T270): the reason is the session's wording, a standing one carried from push to push. 451 T261's builder,
-// reading reasons, counted 60% of the escapes as unstarted tasks' template stubs; replayed at their commits (2026-11-26, 12
-// records) the gate held no such stub in any and nothing at all in 7, and T261 was withdrawn on it.
+// It is never read from the record's reason: that is the session's wording, often a standing one carried from push to push, and it
+// can name a cause the gate never had. Read by their reasons, 60% of the escapes were laid to unstarted tasks; of 12 replayed, the
+// gate had held no such task's block in any, and nothing at all in 7.
 //
-// The classes are the shapes the record has. It names the place (`plan-gate push`, `plan-gate tick <feature>`): the place says
-// what the gate judged there (451 T84) - at a push the ticked tasks' sections, at a tick the asked task's and those ticked before
-// it, at both the blocks outside every task's section. A tick's record also names the task asked for (`task`, 474 T12), and the
-// tick escapes are counted by it; a record written before 474 T12 has none and is counted apart.
+// The record names the place too (`plan-gate push`, `plan-gate tick <feature>`), and the place says what was judged there: at a
+// push the sections of the ticked tasks, at a tick those of the asked task and of the tasks ticked before it, at both the blocks
+// outside every task's section. A tick's record also names the task asked for (`task`), and the tick escapes are counted by it; the
+// oldest records have none and are counted apart.
 
 use std::collections::BTreeMap;
 
@@ -18,11 +17,12 @@ use serde_json::Value;
 // What one honored escape's record says the gate held.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Class {
-    // No `held` list: a record written before 451 T262, or a push recorded with no range.
+    // No `held` list: a record older than the field, or a push recorded with no range.
     NotRecorded,
     // An empty list: the gate listed no feature.
     Nothing,
-    // Rows, none with a block: `plan-missing` or `plan-review-missing`, where the gate lists no block.
+    // Rows, none with a block: the plan or its review record is missing, a procedure's close-out is owed, or the push was held at a
+    // review tier past `builder`, whose rows list no blocks.
     NoBlock,
     // A block held at a push.
     Push,
@@ -77,8 +77,8 @@ pub(super) fn class(record: &Value) -> Option<Class> {
     })
 }
 
-// The task a tick's escape record asked for: `Named` with `<feature> <task>` (the feature from its place), `Unnamed` for a tick's
-// record with no `task` (written before 474 T12).
+// The task a tick's escape record asked for: `Named` with `<feature> <task>` (the feature from its place), `Unnamed` for a record
+// older than the `task` field.
 enum TickTask {
     Named(String),
     Unnamed,
@@ -101,7 +101,7 @@ fn tick_task(record: &Value) -> Option<TickTask> {
 }
 
 // The count's lines over every bypass record: none where no record is a plan-gate escape, else a heading and each class's count,
-// then the tick escapes by the task asked (474 T12), most first.
+// then the tick escapes by the task asked, most first.
 pub(super) fn lines(records: &[Value]) -> Vec<String> {
     let classes: Vec<Class> = records.iter().filter_map(class).collect();
     if classes.is_empty() {
