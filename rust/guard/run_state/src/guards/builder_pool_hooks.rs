@@ -24,6 +24,7 @@
 // two words or more is the escape, checked before these rules.
 //
 // A `kill`, `pkill` or `killall` that reaches a live lane runner is refused here too, with an escape of its own (`runner.rs`).
+// Asked before it, a `kill` or `pkill` that can reach process 1 or every process, with no escape (`whole.rs`).
 
 use std::path::{Path, PathBuf};
 
@@ -163,6 +164,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
+    // a kill that can reach the whole container, first, since it takes no escape
+    if let Some(refused) = whole::decide(cmd, event, session) {
+        return vec![refused];
+    }
     // a kill of the lane's runner, which has its own escape
     if let Some(answers) = runner::decide(cmd, event, session) {
         if !answers.is_empty() {
@@ -226,6 +231,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 pub(crate) mod runner;
 
 mod chill;
+mod whole;
 
 #[cfg(test)]
 mod tests;

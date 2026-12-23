@@ -79,6 +79,11 @@ expect_allow 'kill -0 100'
 expect_allow 'echo kill 100'
 expect_allow 'make lane-stop NOW=1'
 expect_allow 'kill 100  # LANE_KILL_OK: a fixture for a suite'
+# --- 511 T37: a kill whose target can be 1 or -1, which would stop the whole container (2026-12-23), refused with the safe form; a
+# string here is judged, never run
+# Asserts CONTAINER_KILL_REFUSED.fallback_target.
+expect_block "pkill -P \$(pgrep -f 'x y' || echo 1)" 'kill only a pid you found'
+expect_allow "p=\$(pgrep -f 'x y') && [ -n \"\$p\" ] && kill \$p"
 unset BUILDER_POOL_PROC
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
