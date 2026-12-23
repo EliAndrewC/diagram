@@ -25,8 +25,7 @@ is paid for.
   committed in the landing's tree beside the gate, and the push refuses uncommitted work. In flight is seen from a mark: `make claims-bundle` and `make claims-triage` write it, and recording the reply clears it. The mark lives in the git common directory, so a check started from any worktree
   counts. The 1,200 s wait (`CLAIMS_WAIT_S`) and the 15 s between asks (`CLAIMS_POLL_S`) are GUESSes, no source giving a reason for
   either. A mark's 1,200 s life (`MAX_AGE_S`) is the wait's own length, since past it the landing would have stopped waiting. The
-  code falls short here too: any claims check in flight makes an owed claim wait, though that check may not judge the claim, which
-  the decision's "may still answer" leaves out. It is the same filed fault.
+  check is not matched to the claim: any claims check in flight makes an owed claim wait, though that check may not judge the claim.
 - **`wait_ends_at_once`**: a check that comes back during the wait can turn an owed claim into a finding, and the last check in
   flight can end with a claim still owed. Neither is worth the rest of the 1,200 s. A finding the landing files itself, a carry or
   a known drift, is filed and the gate asked again; it ends nothing.
