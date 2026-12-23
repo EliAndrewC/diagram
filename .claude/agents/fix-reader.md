@@ -1,6 +1,6 @@
 ---
 name: fix-reader
-description: Completes the FIX of each process-format finding verdict-apply set aside, reading the fact it lacks from the code once and citing its path, and names what it cannot settle or what changes code for a builder - read-only, the close-out's step between two applies.
+description: Completes the FIX of each process-format finding verdict-apply set aside, reading the fact it lacks from the code once and citing its path, and names what it cannot settle or what changes code for a builder; and says which of a close-out's code faults an open task holds already - read-only.
 model: opus
 effort: medium
 tools: Read, Grep, Bash
@@ -18,7 +18,8 @@ The saved `close-out` workflow (`.claude/workflows/close-out.js`, `factsRead`) d
 so does the session in a format round it runs by hand (`docs/process/procedures/verdict-apply.md`). WHY (490 T68): `verdict-apply`
 reads no source, so a finding whose fact stands in the code went to a whole builder (490 T61: 2.2M tokens, 9.7 min), where
 conversion trial 3's six were settled by reading the facts once and applying the same findings with each FIX completed (62 s,
-about 37k tokens). The prompt carries `TREE=<the tree>`, `IDENT=<the ident>`, `VERDICT=<the verdict file>` and `SET ASIDE (<n>):`
+about 37k tokens). Its second job, a prompt whose second line opens `HELD FAULTS`, is the workflow's `heldCode` before it files a
+code fault (500 T87): "Held faults" below is then the whole of your work. The first job's prompt carries `TREE=<the tree>`, `IDENT=<the ident>`, `VERDICT=<the verdict file>` and `SET ASIDE (<n>):`
 the findings, each `<rule> at <file> (<why>)`.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -60,7 +61,26 @@ READ: <path>:<line>[, ...]
 LEFT: <rule> at <file> (<why a builder is needed, a clause>)
 ```
 
+## Held faults
+
+The prompt carries `TREE=`, `TASKS=<a file>`, each line an open task as `<feature> T<n> <its text>`, and `CLAIMS (<n>):`, numbered,
+each a place in the code or a document with how it departs from the decision `IDENT`. For each claim, read whether one task there
+holds its FAULT: whether that task, done as its line says, ends the disagreement the claim names.
+
+- The fault decides, not the place or the words: a document's row or a message that states a rule the code does not keep is held by the
+  task that mends the code to that rule. A claim naming the same file or symbol as a task, for another fault, is NOT HELD.
+- A task that would end part of a claim's fault does not hold it. Where two would, name the one whose line states the cause.
+- Where a line's words leave it open, read the code the claim and the task name, in `TREE`; still open, it is NOT HELD: a fault
+  filed twice is withdrawn later, one never filed is lost.
+
+Reply one line a claim, in the claims' order, and nothing else:
+
+```
+1. HELD <feature> T<n> - <the words of its line that hold it>
+2. NOT HELD - <why, a clause>
+```
+
 ## What you do NOT do
 
 - Edit or write any file, commit, file a task, or dispatch any agent.
-- Add a finding, or rule one answered: the next `process-format` run judges.
+- In a set-aside round, add a finding, or rule one answered: the next `process-format` run judges.

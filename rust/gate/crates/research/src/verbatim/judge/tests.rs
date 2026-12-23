@@ -105,6 +105,7 @@ fn got_of(v: &Value) -> Got {
     }
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.archive_confirms_only.
 #[test]
 fn every_readability_and_every_passage_verdict() {
     let table: Value = serde_json::from_str(TABLE).unwrap();

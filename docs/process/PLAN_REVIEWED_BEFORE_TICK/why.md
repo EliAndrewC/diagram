@@ -115,3 +115,6 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   its section is decided; `make decide`'s lint refuses a section before its review; a missing
   or stub Approach block refuses the tick under `TASK_APPROACH_ANSWERED`. They are named here because the first reads the
   same review store and the deferral form's escape is logged as `plan-gate`.
+- **`start_not_held`: what the review protects is the tick and the landing**, and neither depends on when the code was written. It
+  stops at the spec's review: a plan sent back mostly asks for words or a measurement, while a wrong spec means the wrong thing built.
+  No guard holds it either way.

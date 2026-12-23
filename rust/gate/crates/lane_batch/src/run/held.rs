@@ -41,6 +41,7 @@ pub struct Words {
 
 // The shas the step puts off (the module's doc): those the last `landed` line holding them holds at today's `origin/main`, its recheck
 // not due.
+#[must_use]
 pub fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
     off(lane, &main_of(l), (l.now)())
 }
@@ -72,6 +73,7 @@ fn off(lane: &[Value], main: &str, now: f64) -> BTreeSet<String> {
 }
 
 // The `hold` a batch's `landed` line carries, where a hold left changes waiting; none where none did.
+#[must_use]
 pub fn record(l: &Lane, lane: &[Value], (waited, words): (&[&HandIn], &Words)) -> Option<Value> {
     if waited.is_empty() {
         return None;

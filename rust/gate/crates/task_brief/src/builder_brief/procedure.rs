@@ -28,8 +28,9 @@ use std::path::Path;
 use l7r_check_rounds::checks::arbiter::iso_seconds;
 use l7r_gate_core::ident_scope;
 use l7r_queue::builder_queue;
+use l7r_queue::builder_queue::policy::closing;
 use l7r_records::features::lookup;
-use l7r_records::procedure;
+use l7r_records::procedure::{self, close_out};
 
 use super::STAGING;
 
@@ -70,7 +71,10 @@ impl Procedure {
     #[must_use]
     pub fn line(&self) -> String {
         let [open, work, close] = self.counts;
-        if self.replaces {
+        if self.name == close_out::NAME {
+            // 500 T62: the close-out task's own, every part its builder's
+            format!("PROCEDURE {} ({}, read it whole first; it replaces the plan review): its Opening check ({}) passed at this brief{}; its Working checklist ({}, each with its pitfall) is your SHAPE; its Close-out ({}) is yours, your hand-in its last.\n", self.name, self.path(), counted(open, "item"), self.found, counted(work, "step"), counted(close, "step"))
+        } else if self.replaces {
             let at = if self.repaired {
                 "the task's first brief, not run again at a repair's"
             } else {
@@ -84,6 +88,9 @@ impl Procedure {
 
     // The STOP POINT of a procedure replacing the plan review: no plan section, `make decide` or plan review asked.
     pub(super) fn stop(&self) -> String {
+        if self.name == close_out::NAME {
+            return format!("STOP POINT (fix, procedure {}): its Working checklist to the workflow's `recorded`, then hand in - no plan section, `make decide` or plan review.", self.name);
+        }
         format!("STOP POINT (fix, procedure {}): its Working checklist, then hand in; the close-out is the session's - no plan section, `make decide`, plan review or claims step.", self.name)
     }
 }
@@ -223,7 +230,51 @@ pub fn of(
             }
         }
     }
+    if name == close_out::NAME {
+        p.found = close_out_args(o, lines).map_err(|why| {
+            format!(
+                "builder-brief: refused - {} {}'s opening check (procedure {name}): {why}\n",
+                o.key, o.task
+            )
+        })?;
+    }
     Ok(Some(p))
+}
+
+// A close-out task's opening check (500 T62): one task naming one conversion, open still, that no paperwork tree closes out; what the
+// block says is the workflow's args, `brief_at` the conversion's last brief in the pool's log.
+fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String> {
+    let [(own, line)] = lines else {
+        return Err("a close-out is briefed alone, one conversion a tree".to_owned());
+    };
+    let ids = backticked(line);
+    let (Some((feature, task)), [ident]) = (close_out::closes(line), &ids[..]) else {
+        return Err(format!("{own}'s line names no one conversion (`the close-out of <feature> T<n>`, its ident in backticks)"));
+    };
+    let text = l7r_queue::builder_queue::light::text(o.clone, &feature);
+    if !text
+        .lines()
+        .any(|l| l.starts_with(&format!("- [ ] {task} ")))
+    {
+        return Err(format!("{feature} {task} is no open task: closed out already - make task-withdraw takes {own} back"));
+    }
+    if let Some(tree) = closing::elsewhere(o.common, &feature, &task) {
+        return Err(format!("{feature} {task} is being closed out in {tree}"));
+    }
+    // named with its own feature where its conversion's was at its task cap and it stands in the successor
+    let other = Some(o.key).filter(|k| *k != feature);
+    let own = l7r_queue::builder_queue::policy::on_main::written(other, own);
+    let name = format!("{feature} {task}");
+    let briefs = l7r_lane::lane_log::lines_with(
+        &o.common.join(l7r_base::names::POOL_LOG),
+        &["\"brief\"", &format!("\"{name}\"")],
+    );
+    let at = briefs
+        .iter()
+        .rfind(|l| l["event"] == "brief" && l["detail"] == name.as_str())
+        .and_then(|l| l["utc"].as_str())
+        .unwrap_or("not logged");
+    Ok(format!(" for `{ident}`, {name}'s; run Workflow close-out once, args {{\"tree\": \"<your TREE>\", \"feature\": \"{feature}\", \"task\": \"{task}\", \"ident\": \"{ident}\", \"procedure\": \"{CONVERSION}\", \"brief_at\": \"{at}\", \"as\": \"{own}\"}}"))
 }
 
 // The refusal of a bundle whose tasks run different procedures.

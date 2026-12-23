@@ -57,19 +57,15 @@ mod under_load;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;
-use manifests::{crates, family, features, features_but, names_itself, rust_sources, rust_text};
-// Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
-pub use changed::declared;
-pub use kept::unit_tests_only;
-// The mark a lane runner puts on the runs whose builds take the critical slot (477 T676, `slot/critical.rs`).
 #[cfg(test)]
-use kept::{content_ids, declared_reads, relative, verdict_key};
+use kept::{content_ids, relative, verdict_key};
 use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
+use l7r_gate_rustc_base::{crates, rust_sources, rust_text, unit_tests_only};
+use manifests::{family, features, features_but, names_itself};
 use run::{
     cargo, cargo_call, cargo_current, cargo_in, cargo_small, leak_checked, run, run_in, run_seen,
     tested, tests_tmp, Ran,
 };
-pub use slot::critical::MARK as BUILD_CRITICAL;
 use words::{fix_for, parse, COMMANDS};
 
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
@@ -179,7 +175,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, `HAMLET_DEV` it in the dev profile (feature 449 T224: the work-budget
-            // review's Mode A counts, `l7r-mode-a` with its counters, whose dev build shares the test builds' dependencies - 19 s
+            // review's building-map counts, `l7r-mode-a` with its counters, whose dev build shares the test builds' dependencies - 19 s
             // where a release build of its geometry and rendering crates starts from nothing)
             let mut args = vec!["run"];
             if !world.hamlet_dev {
@@ -721,7 +717,7 @@ fn world_here(make: String) -> World {
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_base::env::Rooted::process(tree.clone());
-    nice::at_start(&root, &make, 0, &|said| eprint!("{said}"));
+    nice::at_start(&root, &make, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &make, &home);
     World {
         slots,

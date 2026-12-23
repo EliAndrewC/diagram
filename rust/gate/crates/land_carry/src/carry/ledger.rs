@@ -112,6 +112,13 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
             .map(|l| (*l).to_owned())
             .collect()
     };
+    // a part both sides started (500 T97): what they share of its opening is the base, so a row both hold is kept once there too
+    let opening = prose(&o);
+    let b: Vec<&str> = if base.is_empty() && opening == prose(&t) {
+        opening.iter().map(String::as_str).collect()
+    } else {
+        b
+    };
     if prose(&b) != prose(&t) {
         return Err("the commit changed a line of the ledger that is no row".to_owned());
     }
@@ -155,6 +162,26 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
         out.push('\n');
     }
     Ok(out)
+}
+
+// THE PART A MERGE LEFT PAST THE BAR ROLLED OVER BY THE MERGE ITSELF (500 T97): each month file of `paths` in `root` brought back within
+// the bar ([`l7r_records::ledger::folder::roll`]) and staged; each part written, with why. Asked by the carry's rules once every
+// conflict is resolved (a pick, a hand-in, a filing's replay, the taking of main), and by the filing's one writer
+// (`file_staged/settled.rs`) for a merge a pull made: a driver ([`driver`]) may write its own path alone, so it rolls nothing.
+pub fn rolled(root: &Path, paths: &[&str]) -> Result<Vec<String>, String> {
+    use l7r_records::ledger::folder;
+    let mut done = Vec::new();
+    for path in paths.iter().filter(|p| folder::is_ledger(p)) {
+        let name = path.rsplit('/').next().unwrap_or(path);
+        for part in folder::roll(&root.join(folder::DIR), name).map_err(super::super::io)? {
+            let at = format!("{}/{part}", folder::DIR);
+            git(root, &["add", "--", &at])?;
+            done.push(format!(
+                "{at} (the rows of {name} past the bar rolled over)"
+            ));
+        }
+    }
+    Ok(done)
 }
 
 // The driver's usage, as `.git/config` names it (scripts/sync-with-main.sh).

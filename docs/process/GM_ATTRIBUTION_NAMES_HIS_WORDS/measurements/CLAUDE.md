@@ -1,0 +1,2 @@
+- The rows of the baseline, each an attribution with no record behind it: a run's `commands.txt`.
+- The bound: a pointer to a record that does not hold the words is not in the count, nor is a document the check does not read.

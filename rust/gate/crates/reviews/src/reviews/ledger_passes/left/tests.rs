@@ -18,6 +18,7 @@ fn review(agent: &str, subject: &str) -> String {
 
 #[test]
 fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         review(
             "p1",
@@ -81,6 +82,7 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
 
 #[test]
 fn a_ticked_task_s_a_block_review_s_and_any_other_pass_still_refuse() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         review(
             "q1",
@@ -127,6 +129,7 @@ fn a_ticked_task_s_a_block_review_s_and_any_other_pass_still_refuse() {
 
 #[test]
 fn an_open_task_s_plan_review_alone_refuses_nothing_and_says_so() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     // two rounds of one task's review, the task named once
     let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
     let log = [
@@ -219,6 +222,7 @@ fn record_world(
 
 #[test]
 fn another_started_task_s_record_passes_are_its_own_and_the_landing_s_own_still_refuse() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         pass("quote-check", "q1", "pass-q1 Run quote-check on the bundle /tmp/l7r-check/q-0229-quote-check-t2/MANIFEST.md (question 0229)", &json!({})),
         pass("record-format", "q2", "pass-q2 Run record-format on the bundle /tmp/l7r-check/q-0229-record-format/MANIFEST.md", &json!({})),
@@ -304,6 +308,7 @@ fn another_started_task_s_record_passes_are_its_own_and_the_landing_s_own_still_
 // still refuses.
 #[test]
 fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         pass("quote-check", "s1", "pass-s1 Run your check on the bundle: /tmp/l7r-check/q-0123-quote-check-t2a/MANIFEST.md", &json!({})),
         pass("quote-check", "s2", "pass-s2 Run your check on the bundle: /tmp/l7r-check/q-0116-quote-check-t2b/MANIFEST.md", &json!({})),
@@ -368,6 +373,7 @@ fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
 // session no line names (`a1-write.md`), and a mention of `s1-write.md` in another line's text (T5's), still refuse.
 #[test]
 fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = ["sa", "sb", "sc", "sd"].map(|q| {
         pass(
             "quote-check",
@@ -422,6 +428,7 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
 // refuses it), and the landing of that task writes it; a task with no open line (ticked, withdrawn, absent) is the next push's.
 #[test]
 fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
     let (d, env) = world("t231", &[review("r1", subject), review("r7", gone)]);
@@ -477,6 +484,7 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
 // never offered to `WRITE=`, which refuses it (451 T105).
 #[test]
 fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
     let (d, env) = world("t231-push", &[review("r7", gone)]);
     put(&env.cwd, "specs/449-x/tasks.md", "- [x] T7 seven\n");
@@ -498,6 +506,7 @@ fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
 // line is gone (renumbered, or never filed here) have no landing left to write the row, so each pass is owed here, as an untied one.
 #[test]
 fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         pass(
             "quote-check",
@@ -546,6 +555,7 @@ fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
 // `acted on` cells (57 such in the ledger, 2026-11-29) - and still writes a pass no open task holds.
 #[test]
 fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
     let log = [
         review("r2", subject),
@@ -669,6 +679,7 @@ fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
 // map moved to a number no directory holds (301 T1 to 777 T1) stays owed here.
 #[test]
 fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         review(
             "r1",

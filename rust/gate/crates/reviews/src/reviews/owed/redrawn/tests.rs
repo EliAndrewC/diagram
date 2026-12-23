@@ -159,7 +159,7 @@ mod tests {
 }
 "#;
 
-// The Mode A compound's writer and two of its marks, one tagging a kind of its own and one the kind its caller names; and the sheet.
+// The compound's writer and two of its marks, one tagging a kind of its own and one the kind its caller names; and the sheet.
 #[expect(
     clippy::needless_raw_string_hashes,
     reason = "the text holds `\"##`, which two hashes would end on"
@@ -506,7 +506,7 @@ fn a_drawing_deleted_or_added_owes_its_kinds() {
     assert_eq!(owed(&r), ["glyph-check--weir--inashiro"]);
 }
 
-// The Mode A compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
+// The compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
 // whole legend, and the sheet's call of a mark that mark's kinds.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]

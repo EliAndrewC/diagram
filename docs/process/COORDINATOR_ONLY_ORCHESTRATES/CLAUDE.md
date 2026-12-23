@@ -1,7 +1,7 @@
 The coordinating session talks to the GM and orchestrates; agents and builders do the work
 
-- `main_session_alone`: every rule of the hook but `unbriefed_edits` holds the main session alone, not a subagent or the
-  lane's runner;
+- `main_session_alone`: every rule of the hook but `unbriefed_edits` holds the main session alone, not a subagent, a
+  session the lane's runner started or a builder dispatched as a session of its own;
 - `pool_required`: a tree with no builder pool resolved passes every rule.
 
 **Refused** by `rust/guard/session/src/guards/coordinator_hooks.rs`; each write rule holds the coordinator's tree's working files
@@ -15,7 +15,7 @@ alone:
 - `git_writes`: git write of a held file, judged by the paths it names;
 - `log_scripts`: a read of the event, pool or lane logs past one pipeline of `ONE_LINE_COMMANDS` commands, a loop or an
   interpreter;
-- `unbriefed_edits`: a subagent's Edit or Write of a held file with no `BUILDER-BRIEF` line;
+- `unbriefed_edits`: an ad-hoc subagent's Edit or Write of a held file with no `BUILDER-BRIEF` line; a defined agent type passes;
 - `scratchpad_reads`: Read of a file in any Claude scratchpad;
 - `archive_merge`: write under a feature's `archive/` while a merge is in progress (`MERGE_HEAD`); the route is `git merge
   --abort`, then `make archive-split F=<feature>`.
@@ -32,7 +32,8 @@ alone:
 **Filed:**
 
 - `filings_own_files`: `make file-staged` commits the kept files, the writes of the session's make targets and `FILES`' paths, for
-  any filing in the coordinator's tree, whoever runs it; a builder's tree is refused, sent to `make builder-done`.
+  any filing in the coordinator's tree or a paperwork dispatch's, whoever runs it; a builder's tree is refused, sent to
+  `make builder-done`.
 
 **Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch or
 the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; `archive_merge` has none.

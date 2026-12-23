@@ -67,6 +67,9 @@ fn label(f: &Filed) -> String {
 
 // Each of `filed` classed (the module's doc), `commit` saying where a sha (or prefix) landed and `task` where a task of a feature
 // number did.
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.regression_tagged
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.undertagging_shown
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.nothing_dropped
 pub fn classify(
     filed: &[Filed],
     commit: &dyn Fn(&str) -> Where,

@@ -99,6 +99,8 @@ pub(super) fn resolve_parts(
         done.push(format!("{path} ({rule})"));
     }
     done.extend(kept_once(root, &merged)?);
+    let paths: Vec<&str> = merged.iter().map(|p| p.as_str()).collect();
+    done.extend(super::ledger::rolled(root, &paths)?);
     // the generated page last, from the Makefile as the pick and the rules above left it
     if unmerged.iter().any(|p| p == PAGE) {
         let said = l7r_gate_cohort::make_docs::write(root);

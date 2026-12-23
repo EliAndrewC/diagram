@@ -14,6 +14,7 @@ fn send(message: &str) -> Value {
     json!({"tool_name": "SendMessage", "tool_input": {"to": "a1", "summary": "next task", "message": message}})
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.
 #[test]
 fn a_brief_sent_to_a_reported_builder_is_held_to_the_knob() {
     let good = marker("fix", 1, "T334", T271).line();
@@ -75,6 +76,7 @@ fn a_brief_sent_to_a_reported_builder_is_held_to_the_knob() {
     assert_eq!(resumed(&agent, &pool(), Reuse::Fresh), Said::Pass);
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.
 #[test]
 fn the_fresh_refusal_names_the_fresh_dispatch() {
     let (text, rule) = refusal(&Said::Fresh(marker("fix", 1, "T334", T271))).unwrap();
@@ -89,6 +91,7 @@ fn the_fresh_refusal_names_the_fresh_dispatch() {
     }
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.
 #[test]
 fn the_guard_reads_the_knob_from_the_session_s_tree() {
     l7r_base::log::quiet();

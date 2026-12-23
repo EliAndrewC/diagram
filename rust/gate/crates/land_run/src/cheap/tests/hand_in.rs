@@ -34,6 +34,7 @@ fn pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 
 #[test]
 fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
     let d = fx.root.join("specs/449-x");
     put(&d, "tasks.md", "- [ ] T1 one\n- [x] T3 three\n");

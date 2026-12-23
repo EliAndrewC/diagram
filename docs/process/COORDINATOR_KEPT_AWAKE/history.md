@@ -230,3 +230,11 @@
 - **Taken**: under a soft cap's pause the lane rule is not asked, and a due item is named once, marked with the pause's time;
   both return when it lifts. The GM's own pause holds as before.
 - **Reopens**: work owed under a soft cap's pause that no layer woke the session for once it lifted.
+
+## An owed item at a Stop or a prompt: every item, or a due one (2026-12-03, 468 T106, T116)
+
+- **Weighed**: all the items named each time, against only those come due, from the GM's words on what it cost
+  (`specs/503-top-level-tidy/rulings-2026-12-03.md`, "An owed item is named only once it is due").
+- **Taken**: the due ones, with one line that counts the rest: 78,758 bytes and 8 held Stops in two hours fell to 890 and none.
+- **Rejected**: the count dropped too: it is where an undated item can still be seen.
+- **Reopens**: a due item's hourly hold as frequent as the old ones. 477 T385 has since held a quiet Stop over any open item.

@@ -10,7 +10,8 @@
 #
 # THE KEY is the content a binary is built from: every file of its crate closure (`tools_closure`), the few compiled in from outside it, the workspace's manifest (the
 # profile), the lockfile, cargo's configuration and the toolchain. Files a tool build never reads - `tests/`, `tests.rs`, `*_tests.rs`,
-# `guide/`, `*.md` - are left out, so an edit of a test owes no build. WHAT HOLDS THAT TRUE: a build is kept only where cargo's own list
+# `guide/`, `*.md` - are left out, so an edit of a test owes no build. So is what the lockfile and the manifest say of other crates
+# (`tool_store_shared`, 501 T97). WHAT HOLDS THAT TRUE: a build is kept only where cargo's own list
 # of its sources (`<binary>.d`) names no file of the tree the key lacks, and where no keyed file moved while it compiled; a build that
 # fails either is run by its tree and never kept, `unkept` in the log. An edited tree's build is kept as any other: its key is its edit's.
 #
@@ -52,6 +53,27 @@ tool_store_list() {
   [ -n "$STORE_LIST" ]
 }
 
+# tool_store_shared <tree>: the workspace's lockfile and manifest less what no build of the crates in TOOLS_PATHS reads: the lockfile's
+# block of each workspace crate outside them (one with no `source`; a crate's own block names the versions it took), and the manifest's
+# comments, member list, lints and `dev` profiles. WHY (501 T97): with the two files keyed whole, any crate's new dependency re-keyed
+# every binary - `rust/Cargo.lock` moved in 25 commits of the week to 2026-12-22 - so a tree's first archive search compiled the
+# embedder again, over 3 minutes on 2026-12-22T14:36Z, its own sources unmoved
+tool_store_shared() {
+  local lock=$1/rust/Cargo.lock toml=$1/rust/Cargo.toml
+  [ ! -r "$lock" ] || awk '
+    function out() { if (sourced || name in own) printf "%s", block; block = name = ""; sourced = 0 }
+    FILENAME != ARGV[ARGC - 1] { if (/^name *=/ && !(FILENAME in read)) { read[FILENAME]; gsub(/^name *= *"|".*/, ""); own[$0] }; next }
+    /^\[\[package\]\]/ { out() }
+    { block = block $0 "\n" }
+    /^name = / { name = $3; gsub(/"/, "", name) }
+    /^source = / || /^version = [0-9]/ { sourced = 1 }
+    END { out() }' "${TOOLS_PATHS[@]/%//Cargo.toml}" "$lock" || return 1
+  [ ! -r "$toml" ] || awk '
+    /^[ \t]*(#|$)/ { next }
+    /^\[/ { skip = /^\[(workspace\.lints|profile\.dev)[].]/ }
+    !skip && !/^members *=/' "$toml"
+}
+
 # tool_store_hash <tree> <binary>: STORE_HASH, the key; empty where there is none: no crate, no toolchain to name, or a compiler flag,
 # wrapper or profile set in the environment, which the key does not hold (l7r-gate.sh and the refresh clear the first two themselves
 # and say so by STORE_PLAIN=1)
@@ -67,7 +89,8 @@ tool_store_hash() {
     set -o pipefail
     { printf '%s\n' "$2" "${RUSTUP_TOOLCHAIN:-}"
       cat "$rustup/settings.toml" "$rustup"/update-hashes/* "$cargo/config" "$cargo/config.toml" 2>/dev/null
-      cd "$tree" && printf '%s\n' "$STORE_LIST" | xargs -d '\n' sha256sum; } | sha256sum
+      tool_store_shared "$tree" && cd "$tree" \
+        && printf '%s\n' "$STORE_LIST" | grep -vxF -e rust/Cargo.lock -e rust/Cargo.toml | xargs -d '\n' sha256sum; } | sha256sum
   ) || return 1
   STORE_HASH=${sum%% *}
 }

@@ -1,4 +1,4 @@
-// The Mode A engine (feature 449 T168, the first piece of the engine port's step 1 under `ask:449-engine-order`): the building types
+// The engine of the building and compound maps (feature 449 T168, the first piece of the engine port's step 1 under `ask:449-engine-order`): the building types
 // ([`types`], `l7r/diagram/buildings/types.py`) and `make building-programs` ([`programs`], `tools/building_programs.py`, deleted); and
 // (T170, the second piece) `make notes-census` ([`census`], `tools/notes_census.py`, deleted) with what it reads of a sheet - the reader
 // ([`sheet`], `interactive/sheet.py`'s), the tagged marks ([`tagged`], `pack_audit/tagged.py`) and the audit's parse ([`parse`],
@@ -25,7 +25,7 @@
 // as the browser and the embedder are, and nothing of the gate depends on it.
 //
 // Research:
-//     the Mode A engine's command - NONE: dispatch to its tools, deciding nothing about a building
+//     the building-map engine's command - NONE: dispatch to its tools, deciding nothing about a building
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -102,7 +102,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
         (Some("notes-census"), _) => census::main(rest),
         (Some("size-table"), _) => size_table::cli::main(rest),
         (Some("pack-audit"), _) => audit::report::main(rest, tree),
-        // one pool sheet through its tier's checks, `make maps`' Mode A reference step (feature 449 T252)
+        // one pool sheet through its tier's checks, `make maps`' reference step for building maps (feature 449 T252)
         (Some("sweep"), _) => sweep::main(rest, tree),
         (Some("sheet-counts"), 1) => door(|| {
             let counts = census::sheet_counts(&read(&rest[0])?)?;

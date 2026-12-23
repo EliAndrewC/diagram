@@ -115,7 +115,7 @@ fn each_row_is_counted_to_its_tree() {
 }
 
 // THE REAL POOL'S INDEX LISTS EVERY MAP (T220): one row a map folder of either tree, each named. The page `make pool-index` wrote
-// before linked 6 of the 30 maps, the six Mode A sheets (a measurement of that page on 2026-11-19, not a run of this test).
+// before linked 6 of the 30 maps, the six building sheets (a measurement of that page on 2026-11-19, not a run of this test).
 #[test]
 fn the_real_pools_index_lists_every_map_of_both_trees() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

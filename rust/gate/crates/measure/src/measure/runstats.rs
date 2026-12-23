@@ -3,6 +3,11 @@
 // WHY (GM 2026-10-03): whether streaming a gate's failures as they occur would let a session start fixing early depends on how long a failed
 // gate runs after its first failure, which nothing recorded. The host figures come with them so an outlier can be told from a real slowdown.
 // Every figure is one read of a small `/proc` or `/sys` file, and a figure the host does not expose is left out, never guessed.
+//
+// THE FIELDS, on a `make done` that ran (none on a reuse of an earlier green): `first_failure_s` and `last_failure_s`, seconds after
+// the gate's start - a failed test marks its own moment, any other failed phase the moment it ended; `failed_tests`, how many; and
+// under `host`, `load`, `mem_avail_mb` and `cpu_temp_c` each as `[start, end]`, `stall_s` the seconds some task waited for the `cpu`,
+// the disk (`io`; `io_full`, every task) or `memory`, and `throttle_ms` the thermal throttling (`core` summed over CPUs, `package`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

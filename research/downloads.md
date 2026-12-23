@@ -7,6 +7,7 @@ The rules a session needs on every research turn (archive first, `make download-
 `CLAUDE.md`; this is the workflow behind them. Why: [`../docs/guidance/research/research-doctrine.md`](../docs/guidance/research/research-doctrine.md) and
 `specs/309-source-archive/`, `specs/313-download-list/`.
 
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 ## Look in the archive before the web (feature 309)
 
 The GM, 2026-10-02: *"first check to see if we already have something, rather than going out and trying to find it on

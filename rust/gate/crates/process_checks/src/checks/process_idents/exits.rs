@@ -116,9 +116,13 @@ fn diffed(root: &Path, base: &str) -> (Side, Side) {
     };
     for raw in git_text(root, &args).lines() {
         if let Some(rest) = raw.strip_prefix("--- ") {
-            old.0 = rest.strip_prefix("a/").unwrap_or(rest).to_owned();
+            rest.strip_prefix("a/")
+                .unwrap_or(rest)
+                .clone_into(&mut old.0);
         } else if let Some(rest) = raw.strip_prefix("+++ ") {
-            new.0 = rest.strip_prefix("b/").unwrap_or(rest).to_owned();
+            rest.strip_prefix("b/")
+                .unwrap_or(rest)
+                .clone_into(&mut new.0);
         } else if raw.starts_with("@@") {
             (old.1, new.1) = (start(raw, '-'), start(raw, '+'));
         } else if let Some(text) = raw.strip_prefix('+') {
@@ -475,5 +479,16 @@ pub(super) fn notice(root: &Path, exits: &[Exit]) -> String {
     unanswered(root, exits, ("", &[]), "")
         .iter()
         .map(|(ident, at)| format!("check-process-idents: the hand-in will ask which rule of {ident} this work adds or changes ({}): a history.md entry naming the task, or MSG's line {UNCHANGED} {ident} - <why>\n", at.join(", ")))
-        .collect()
+        .collect::<Vec<_>>()
+        .concat()
+}
+
+#[cfg(test)]
+mod tests {
+    // An exit under no condition stands under none: the walk up ends at the function's first line.
+    #[test]
+    fn an_exit_under_no_condition_has_none() {
+        let lines = ["fn f() {", "    let a = 1;", "    return a;", "}"];
+        assert_eq!(super::condition(&lines, 0, 2), None);
+    }
 }

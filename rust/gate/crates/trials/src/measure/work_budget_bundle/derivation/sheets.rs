@@ -1,4 +1,4 @@
-// A Mode A stage's derivation (feature 449 T201): sized by the pool sheets rather than by households. The hamlet's form was the
+// A building-map stage's derivation (feature 449 T201): sized by the pool sheets rather than by households. The hamlet's form was the
 // only one (feature 443 T13, 444 T07), so T198's caption-placer derivation, judged SOUND, was refused for its form alone - Totals per
 // pool sheet, px on sheets drawn at 3 px to 1 ft, scopes per query. A derivation opts in with its `- Sizes: pool sheets: <sheet>, ...`
 // line; with none, or `- Sizes: households`, every check of `derivation.rs` holds exactly as before, and nothing here is asked.

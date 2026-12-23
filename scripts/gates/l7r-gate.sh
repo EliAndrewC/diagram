@@ -58,8 +58,12 @@ fi
 if [ "${1:-}" = embed ]; then
   shift; BIN="$TARGET/tool/l7r-embed"; PKG=(-p l7r_embed --bin l7r-embed)
   SOURCES=("$TREE"/rust/embed "$TREE"/scripts/container/onnxruntime.pin)
+  GUARD_SRC=()  # it builds on no guard crate but in its tests
+  # ONE ARCHIVE SEARCH AT A TIME ON THE MACHINE (501 T97, `rust/embed/src/places.rs`): the places stand in the account's own home, whatever
+  # HOME a caller has, so every tree's search meets the same ones
+  export L7R_EMBED_PLACES_DIR=${L7R_EMBED_PLACES_DIR:-$real/.cache/l7r-embed-places}
 fi
-# THE MODE A ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
+# THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
 if [ "${1:-}" = mode-a ]; then

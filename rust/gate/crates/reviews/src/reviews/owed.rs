@@ -181,13 +181,13 @@ impl Folder {
         self.files.contains(&format!("{}{ext}", self.name))
     }
 
-    // A Mode A sheet: a generated compound or a hand sheet, by the walk's precedence.
+    // A building sheet: a generated compound or a hand sheet, by the walk's precedence.
     #[must_use]
     pub fn is_sheet(&self) -> bool {
         self.kind.is_sheet()
     }
 
-    // A hand-drawn Mode B map awaiting conversion owes no review: a legacy folder that is no Mode A sheet.
+    // A hand-drawn settlement map awaiting conversion owes no review: a legacy folder that is no building sheet.
     // PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt
     fn exempt(&self) -> bool {
         self.tree == LEGACY && !self.is_sheet()
@@ -318,7 +318,7 @@ pub fn ink_classes(text: Option<&str>) -> BTreeSet<String> {
     }
 }
 
-// The `data-kind`s a Mode A sheet's SVG tags, less what is no element (its placeholder marks `-`, the compound's title among them: read
+// The `data-kind`s a building sheet's SVG tags, less what is no element (its placeholder marks `-`, the compound's title among them: read
 // as an element, a sheet whose base could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can run, 449 T238).
 pub fn sheet_kinds(text: Option<&str>) -> BTreeSet<String> {
     DATA_KIND

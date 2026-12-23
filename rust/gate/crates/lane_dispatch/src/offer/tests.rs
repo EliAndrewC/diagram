@@ -164,6 +164,8 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let common = repo.join(".git");
     // no pool: no free tree
     assert!(free_pick(&common).is_empty());
+    // nor a light builder's place, nor a fix's tree outside the count: no room, so no walk
+    assert!(super::free_walk(&common, None, 0, false).is_none());
     std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
     let tree = |name: &str, tasks: &[&str]| Tree {
         tree: t.path().join(name),

@@ -1,27 +1,27 @@
-# scripts/ - the project's tooling, by purpose
+# scripts/ - the shell around the Rust tools
 
-Everything runs through `make` (the targets name these files); the top level holds only what a session runs by hand.
-Organized 2026-10-08 at the GM's request: a helper inside a subdirectory has no leading underscore.
+Everything runs through `make`; the targets name these files. Most commands are Rust (`rust/gate/`, `rust/guard/`): the shell here
+launches them, or does what must work before they are built. Each script's header says how it works and why.
 
-**In the develop branch layout** (feature 463, cut over 2026-12-02; `docs/process/worktrees.md`): a script's "clone" is the
-coordinating session's tree, `/diagram/.worktrees/coordinator`, and its `.git` the one git directory `/diagram/.git` that every
-tree under `/diagram/.worktrees/` shares; a script's own messages keep their words until 463 step 11.
+A script that says "the clone" means the coordinating session's tree, `/diagram/.worktrees/coordinator`; its `.git` is
+`/diagram/.git`, which every tree under `/diagram/.worktrees/` shares (`docs/process/worktrees.md`).
 
-| path | what is in it |
+| path | look here when |
 |---|---|
-| `sync-with-main.sh`, `take-tip.sh`, `git-askpass-token.sh` | the commands: stop-work and sync (`take-tip.sh`, 461 T30: `sync-in`'s take of main where a pull would stop on an uncommitted sectioned file, its edits kept - the step of the retired `land-alone.sh` the coordinator's tree still needs), git's HTTPS credentials (`make claim`, `make trial`, `make trial-review`, `make docs`, `make task-add`, `make set-down` and the anchored-edit sweep `l7r-gate.sh patch` are `l7r-gate`'s since 449 T135; `record_door.py` and `owed_door.py`, Python's doors to the record tools in Rust, left with their last caller, `entry_owed.py`, 449 T149) |
-| `statusline-segment` | the status line's lane segment (470 T124): one line - builders held, the correctness tier, the lane - that the user-level `~/.claude/hooks/usage_cap.py` shows, from develop's good build's `l7r-gate lane segment` (`rust/gate/crates/lane/src/segment.rs`), nothing where that build is missing; its why in its header |
-| `state-sync.sh` | the tooling state of the shared git directory (feature 451 T258): `make state-push` (run detached by `make land` and `make land-tooling` after their push) and `make state-restore` keep `.git/record-checks`, `.git/l7r-events` and the run records `.git/l7r-records` (462 T595; `make records-move` filled it once, `records-move.sh`) in the PRIVATE tooling-state repository, on the branch named for the coordinator's tree (`coordinator`, 463 T87; a session clone's name before the layout); the why, the mechanism and its measurements in its header, its audit entry `docs/process/audits/tooling-state.md` |
-| `hooks/` | `l7r-hook`, the one command every hook entry of `.claude/settings.json` calls (451 T169: kept short, its why in its header), which runs `l7r-guard.sh`, the Rust guards' dispatcher; the `*-hooks.sh` left are the paths a session runs by hand; `docs/process/guards/CLAUDE.md` is their record |
-| `git-hooks/` | git's own hooks, `core.hooksPath` (relative, so each tree runs its own checkout's; set by `container/setup-dev-env.sh` and `make builder-tree`): `pre-commit` formats each commit's staged Rust files with their crate's edition and stages them again, never refusing (477 T665, `docs/process/RUST_FORMATTED_ON_COMMIT/`) |
-| `hooks/lib/` | what the shell around the guards still shares: `guardlog.sh` (`guard_log`, over the gate's `log guard` since feature 449 T143, `clone-resolve.sh` deleted), `writer-alive.sh`, `lld-path.sh`, `tool-source.sh` (464 T62: under the staged tiers the guard a hook runs, the coordinator's gate and the runners build from develop's tip, the last good build kept; a pool tree whose tool sources match a kept build runs it, 461 T213; its why in its header), `build-slot.sh` (461 T207: the three launchers' tool builds take a wide build slot and write a `tool-build` Phase line), `tool-store.sh` (497 T90: a built tool kept by its content, copied by any tree that would build the same) (the `hm_*` deciders and `usage_log.py` are the guard's shared crates' (`rust/guard/shared/<piece>/src/`) now, feature 449 T129) |
-| `gates/` | what refuses at the gate or the push: `l7r-gate stamp`, the `*-gate.sh` gates, `l7r-gate check <name>` (the text checks and the spec lint, `rust/gate/crates/checks/src/checks/`), `l7r-gate plan` (the plan gates, `rust/gate/crates/plan/src/plan/`), `l7r-gate lock`, `own-make`, `rust`, `push-gate` and `push-checks` (the gate lock, the Rust crates' checks, the push's checks), `closing-checks.sh` (`make closing-checks T=<task>`: make static, hooks-test and quick at once, one result, 451 T55; the task's files and crates judged, another task's red apart, 451 T86), `static-run.sh` (`make static`'s steps side by side, every red named together, 468 T17), `l7r-gate cohort` (the landing cohort, the room table) |
-| `record/` | the research record's tooling: sources, the archive, downloads, canon, check bundles, what a delta owes |
-| `pages/` | page sessions: `page-session.sh` (`make page-session`, which execs the runner, `l7r-gate page-session`), `pull-queue.sh` (its test, with `gates/verify_wait.sh`'s, in the develop branch layout: `tests/hooks/test-queue-and-wait-layout.sh`, 463 T074, 476 T59); the runner, the write cap's count, `make lines`/`append`, the claims sheet and the escape log are `l7r-gate`'s (`rust/gate/crates/pages/`, 449 T137) |
-| `reviews/` | the review checks' tooling left in the shell (`layout_carry.sh`; `size_table.py` is `l7r-mode-a size-table` since 449 T174); the census and the agent sync (`l7r-gate reviews census`, `agent-sync`, 449 T136), the snapshot (`l7r-gate reviews snapshot`, 449 T132), what is owed, the prerequisites, the verdict record and the hourly checkpoint are `l7r-gate reviews` (`rust/gate/crates/reviews/src/reviews/`, 449 T89), and so are the ledger's lint, a review's cost and the rows a pass owes (`reviews ledger-lint`, `review-cost`, `ledger-owed`, 449 T83) |
-| `measure/` | what things cost: `make inline-census` (feature 449's second census), `callgrind.sh` (`make callgrind CMD= REF=`: `l7r-gate` as built at a commit under callgrind, its instructions and top functions under `docs/records/measurements/`, 472 T21), gate cost, the ratchets, run stats, `make figures`, the guard log |
-| `container/` | the container's setup (`setup-dev-env.sh`; the browser crate's Chromium `install-chromium.sh`, its version `chromium.pin`, 449 T146; the embedder crate's ONNX Runtime `install-onnxruntime.sh`, its version `onnxruntime.pin`, 449 T138), the system-prompt text its `claude()` wrapper loads, the page-session rules, `builder-brief.md` (the coordinating session's rules for briefing a code builder) and `builder/` (what a builder reads, 472 T22: `common.md`, every builder's rules - its stop point, the claims round the session's own dispatch, 451 T237 - with its second part `common-end.md`, a builder's end (500 T12), and one file a kind) |
+| `sync-with-main.sh`, `take-tip.sh`, `git-askpass-token.sh` | work synced in, pushed, or the main checkout's maps redrawn; the coordinator's tree moved to a new tip with its uncommitted work kept; git's HTTPS credentials |
+| `land-tooling.sh` | `make land-tooling`: named tooling files landed on main by themselves |
+| `state-sync.sh`, `records-move.sh` | check answers, event logs and run records kept in the private repository (`make state-push`, `make state-restore`); the one-time move that filled their store |
+| `statusline-segment` | the lane's part of the status line |
+| `tool-registry.json` | the tools that record their runs; a new one is listed here |
+| `hooks/` | `l7r-hook` is the command every hook entry of `.claude/settings.json` calls, and `l7r-guard.sh` starts the guards for it; the two `*-hooks.sh` are run by hand or by the gate |
+| `hooks/lib/` | shell the launchers source: which build of a tool runs (`tool-source.sh`, `tool-store.sh`), the wait for a build slot (`build-slot.sh`), the guard log |
+| `git-hooks/` | git's own hooks: `pre-commit` formats a commit's Rust files (`docs/process/RUST_FORMATTED_ON_COMMIT/`) |
+| `gates/l7r-gate.sh` | the launcher of the Rust tools: which binary runs, and when one is built |
+| `gates/` | the push's gates (`*-gate.sh`); `make closing-checks`, `make static` and `make rust-compiles`; `make verify` (`review-tree.sh`, `verify_wait.sh`, `one-gate.sh`); a slow check's last output printed again (`last-run.sh`) |
+| `pages/` | research pages worked in headless sessions: the launcher, and `pull-queue.sh`, which brings a queue's commits back |
+| `reviews/` | `layout_carry.sh`: what a tree kept at the project's old location, moved |
+| `measure/` | `make callgrind`, `make inline-census`; every other measurement is `rust/gate/crates/measure/` |
+| `container/` | the container's setup and installs, the main session's added system prompt, the page sessions' rules, and the briefing of builders: `builder-brief.md` for the session that briefs, `builder/` for the builder |
 
-Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test` (a guard without one fails it); the
-suites' recorded command corpora are `tests/hooks/fixtures/`.
-
+Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test`, which fails a guard that has none; the commands the
+suites replay are in `tests/hooks/fixtures/`.

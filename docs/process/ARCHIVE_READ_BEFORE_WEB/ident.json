@@ -1,7 +1,49 @@
 {
   "label": "RULED",
+  "summary": "The record and its source archive are read before the web; the live page only when it is wanted",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "of the held pages refused in the span of the last 50 landed tasks, more than two thirds are fetched again by the same actor (a GUESS; 44% on 2026-12-22): the archived copy is not serving as the first read"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs refuses an actor's first WebFetch of a held page"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/pages.rs reads the archive behind a page a script cannot read, and rust/gate/crates/research/src/verbatim/judge.rs lets it confirm a quotation and never fail one"
+    },
+    {
+      "kind": "checklist",
+      "what": ".claude/agents/research-pass.md, research/downloads.md and scripts/container/page-session-rules.md put the local search first in a pass"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the archive-first guard-log lines, and measurements/results/<run>/refetch.py over the kept transcripts: the share of refused pages the same actor fetched again; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/research/src/pages/tests.rs",
+      "why": "how a page is fetched, cached and cut into lines; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/verbatim/judge/tests.rs",
+      "why": "how a passage is matched against a page's text, whatever the page came from; asserts no rule of this card but the one its test names"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, the owner to be named; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "tests/hooks/test-blocked-fetch-hooks.sh",
+      "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, the owner to be named; asserts no rule of this card but those its tests name"
+    }
+  ]
 }

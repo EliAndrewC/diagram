@@ -96,6 +96,7 @@ impl Land {
     // session's to the session's own push (461 T122, `left/lane.rs`); the variable reaches the ask in process.
     // A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
     // `left/hand_in.rs`): no variable, the registry alone.
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
         let ledger = self.root.join(l7r_records::ledger::folder::DIR);
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());

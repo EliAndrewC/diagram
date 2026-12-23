@@ -565,3 +565,12 @@ fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
         .collect();
     assert!(kept.is_empty(), "{kept:?}");
 }
+
+// 502 T26: what a landing runs finds its freed memory given back while it waits.
+#[test]
+fn a_landing_waits_with_freed_memory_given_back() {
+    let fx = fx("land-freed");
+    assert!(l7r_gate_core::given_back(|script| {
+        fx.land.run(&["sh", "-c", script], &[]).unwrap().1
+    }));
+}

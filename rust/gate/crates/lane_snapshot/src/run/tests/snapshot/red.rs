@@ -250,7 +250,7 @@ fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &La
     w.filing(ROWS, &question("kept"));
     let five = w.on_develop("T05", "q.txt", "q\n");
     std::fs::write(w.common.join("bad"), "q.txt\n").unwrap();
-    let refused = format!("{}\n", crate::run::gate_lock::GATE_REFUSED);
+    let refused = format!("{}\n", l7r_gate_lane_batch::run::gate_lock::GATE_REFUSED);
     std::fs::write(w.common.join("busy"), refused).unwrap();
     let ejects = of(w, "eject").len();
     let stopped = step(l).unwrap_err();
@@ -399,7 +399,10 @@ fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     assert_eq!(tip(w, "origin/main"), code);
     let b = log::batches(&w.lane()).pop().unwrap();
     assert!(!b.open(), "{:?}", b.lines);
-    assert_eq!(b.lines[0][crate::lines::REVIEW_ONLY], json!([code]));
+    assert_eq!(
+        b.lines[0][l7r_gate_lane_base::lines::REVIEW_ONLY],
+        json!([code])
+    );
     let run = b.lines.iter().find(|x| x["event"] == "run").unwrap();
     assert_eq!((&run["gate"], &run["code"]), (&json!("done"), &json!(0)));
     assert!(w.holds_main("refs/heads/staging"));

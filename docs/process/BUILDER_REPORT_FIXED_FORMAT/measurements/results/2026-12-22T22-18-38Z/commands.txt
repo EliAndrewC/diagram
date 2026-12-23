@@ -1,0 +1,4 @@
+# run in the repository; the reports are in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir)
+wc -c $G/l7r-reports/*.md | grep -v total | awk '{print $1}' | sort -n | awk '{a[NR]=$1}END{print a[int((NR+1)/2)], a[NR]}'    # 2818 10530
+grep -lE '^ ?(\*\*|## )?NOT BUILT' $G/l7r-reports/*.md | wc -l    # 301; the same for each other field, 2876 to 2888

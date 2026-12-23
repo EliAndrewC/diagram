@@ -1,0 +1,1 @@
+bash measure.sh staging <this directory>, at staging 8933c7291b, 2026-12-22T23:18:52Z

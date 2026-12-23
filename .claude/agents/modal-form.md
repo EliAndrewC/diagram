@@ -7,6 +7,9 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+
 ## When to dispatch this agent
 
 Feature 319 (GM 2026-10-03): the map modals are rewritten to written guidelines - *"the first phase of the feature is going to
@@ -32,7 +35,7 @@ line and stop.
 ## What you judge
 
 Every numbered rule of those guidelines that is about the modal's form, voice, tabs and placement of guesses, deviations and
-conventions - in `modals.md` M1-M13 and M16-M20; in a particular modal's `guidelines.txt` P1-P4 and P8. M14 and M15 (which questions are
+conventions - M1-M13 and M16-M20 (`modals.md` and `modals/about.md`); in a particular modal's `guidelines.txt` P1-P4 and P8. M14 and M15 (which questions are
 listed, and whether the record answers what the modal leaves open) and P5-P6 (canon, linked research) are `modal-research`'s;
 leave them. In particular:
 
@@ -109,7 +112,7 @@ short paragraph, so a reader who stops after the first paragraph still knows wha
 
 **M3. Length.** The About tab runs about 120 to 500 words; a paragraph rarely past four sentences. A guess bullet is one or
 two sentences. The dialog scrolls past 90% of the window's height, so a modal with more to say says it. (GM 2026-10-09, raising
-the inferred 250, `docs/gm-rulings.md`, "A modal's length is not held to 250 words (2026-10-09)")
+the inferred 250, `specs/503-top-level-tidy/rulings-2026-10-09.md`, "A modal's length is not held to 250 words (2026-10-09)")
 
 ## The tabs
 

@@ -28,6 +28,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   exception that still looks necessary is put to an independent `spec-fidelity` subagent with the
   GM's request verbatim; if it agrees, carry on and raise it with the GM once the implementation
   works.
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->
 - A spec is reviewed against the GM's own words by `spec-fidelity` before implementation
   (`scripts/gates/review-gate.sh` refuses the push otherwise). **Building may begin before the PLAN review returns** (the GM
   2026-11-25, pre-approving the talk's item 6, `docs/gm-rulings.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may
@@ -59,6 +60,14 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   mechanism and a sketch. Record a fix that FAILED at the point of change.
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike -->
+<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->
+<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved
@@ -120,6 +129,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   (`make arbiter-bundle`) before the next check or gate. A ruling stays in the arbiter's log; the ONE door to the GM is a
   `for_gm` question, owed escalation-check until `make gm-escalated` keeps or cuts it (feature 432). `make gm-review` lists his
   kept questions first.
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->
 - A builder's brief is SIZED - one task, at most three jobs - and opens with the block `make builder-brief T= F= KIND=` prints
   (`scripts/container/builder-brief.md`); a one-turn edit is the session's own.
 - `specs/NNN-*/` - the features. There is deliberately no single active-plan pointer; current status

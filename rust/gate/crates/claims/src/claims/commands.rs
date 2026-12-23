@@ -54,6 +54,17 @@ impl Out {
     }
 }
 
+// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/l7r-check`; a test's own, never the real one -
+// feature 449 T101), and THE TREE'S OWN (500 T97), its path spelled with `-` for `/` as a guard-message bundle's is (477 T21). WHY: each
+// verb removes its directory whole before it writes, and every tree's was one: one close-out's `make claims-triage` could delete the
+// recorded NONE reply another was about to hand `make procedure-close`, as 500 T61's was gone when its record step read it.
+pub(super) fn default_out(root: &Path, name: &str) -> PathBuf {
+    let tree = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
+    let tree = tree.to_string_lossy();
+    let tree = tree.trim_matches('/').replace('/', "-");
+    l7r_gate_core::record::bundle::default_root().join(format!("{name}-{tree}"))
+}
+
 // `pathlib.Path(text)` as `str()` gives it back: repeated and trailing slashes and `.` parts dropped.
 pub fn path_text(text: &str) -> String {
     if text.is_empty() {
@@ -285,8 +296,7 @@ fn bundle_cmd(
     };
     let slug = bundle_slug(&named);
     let out = if p.text("--out", "").is_empty() {
-        // the bundles' root (`/tmp/l7r-check`; a test's own, never the real one - feature 449 T101)
-        l7r_gate_core::record::bundle::default_root().join(format!("claims-{slug}"))
+        default_out(root, &format!("claims-{slug}"))
     } else {
         PathBuf::from(path_text(p.text("--out", "")))
     };
@@ -450,7 +460,7 @@ fn triage_cmd(
     }
     let out = p.text("--out", "");
     let tout = if out.is_empty() {
-        l7r_gate_core::record::bundle::default_root().join("claims-triage")
+        default_out(root, "claims-triage")
     } else {
         PathBuf::from(path_text(out))
     };

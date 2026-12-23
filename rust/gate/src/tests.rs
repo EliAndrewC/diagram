@@ -1,4 +1,5 @@
 use super::cli;
+use std::os::unix::ffi::OsStringExt as _;
 use std::path::Path;
 
 fn words(w: &[&str]) -> Vec<String> {
@@ -19,7 +20,6 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
     for gone in ["owed-door", "checks-door", "claims-door"] {
         assert_eq!(cli(&words(&[gone])).code, 2, "{gone}");
     }
-    use std::os::unix::ffi::OsStringExt as _;
     let bad = vec![std::ffi::OsString::from_vec(vec![0xff])];
     assert_eq!(super::cli_os(&bad).code, 101);
 }

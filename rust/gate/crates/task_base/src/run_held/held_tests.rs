@@ -62,6 +62,7 @@ fn t01() -> Vec<String> {
 }
 
 // Catches a hand brief let through beside a run-list builder that lives, or held back by one that ended or is gone.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
     let (_t, common, proc) = world("run-held-dispatch");
@@ -89,6 +90,7 @@ fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
 }
 
 // Catches a hand brief let through while the runner's launch record names a living builder in the task's tree.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
     let (t, common, proc) = world("run-held-launched");
@@ -106,6 +108,7 @@ fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
 
 // Catches a briefing lock another command holds read as free, the runner's own brief refused, or the runner's brief let into a
 // tree a hand brief handed out with no report of its builder since.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_brief_s_tree() {
     let (t, common, proc) = world("run-held-locked");

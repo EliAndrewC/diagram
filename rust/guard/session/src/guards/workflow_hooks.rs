@@ -91,6 +91,7 @@ static AGENT_TYPE: LazyLock<Regex> =
 static NAMES_WAVE: LazyLock<Regex> = LazyLock::new(|| re(r#"['"`]check-wave['"`]"#));
 static MODEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bmodel\s*:\s*"));
 static MODEL_VALUE: LazyLock<Regex> = LazyLock::new(|| re(r#"^(?:(['"`])([\w.-]*)\1|(\S))"#));
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike
 // `SESSION_MODEL: <reason>` in a call's text - its prompt or a comment (451 T216, `agent_model_hooks`' marker), also behind a
 // prompt's escaped line break (`\nSESSION_MODEL:`, where no word boundary stands; 485 T145).
 static SESSION_MODEL: LazyLock<Regex> =
@@ -274,6 +275,7 @@ fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
             return format!("UNTYPED {}", short(&call));
         }
         used = used || kind.is_none();
+        // PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike
         // 470 T116: the builder's own agent is no check - a script sends it as an Agent dispatch does, on the session's model where its
         // file pins none (`agent_model_hooks::session_typed`'s rule), its brief held by `briefs` below
         let builder = kind.as_deref() == Some(builder_brief::AGENT)
@@ -290,6 +292,7 @@ fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
         if let Some(k) = kind.as_ref().filter(|k| *k == "?" || ours.contains(k)) {
             return format!("GUARDED {k}");
         }
+        // PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike
         // An ad-hoc call's model, by `agent_model_hooks`' rule (451 T216): a reading tier named, or none and the marker - the marker only on a
         // type measured to inherit (`INHERITS`, 451 T217). `agentType` is "resolved from the same registry as the Agent tool" (the
         // workflow-authoring reference, read 2026-11-24), so a typed call's definition can set its model as an Agent dispatch's does. A call with
@@ -380,6 +383,8 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
             let prompt = prompt_of(call)?;
             let label = opening(&prompt);
             let input = json!({"tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}});
+            // PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required
+            // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
             Some((builder_brief_hooks::dispatched(&input, &pool), label))
         })
         .filter(|(said, _)| *said != Said::Pass)
@@ -651,6 +656,7 @@ fn script_of(event: &Event, ctx: &Ctx) -> String {
 const TRAILER: &str = "(rust/guard/session/src/guards/workflow_hooks.rs; feature 383 amendment 7)";
 const PASSED: &str = "check-wave: every unit passed the Agent guards. When this run finishes, `make wave-report` measures it - each agent's first-request cache read and write, and the main session's wakes - against the last hand-launched wave (feature 383 FR-046).";
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike
 // An ad-hoc call's two compliant forms, as `agent_model_hooks` holds an ad-hoc Agent call to them (451 T216). Printed only for a call whose type
 // is in `INHERITS` (any other is `PINNED`), so it names no types; and no file
 // (message-check, 451 T217). It ends unstopped: `MODEL` adds whose model the call then runs on, which `NAMED`'s own why line already says.

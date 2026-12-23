@@ -333,8 +333,8 @@ fn build(
 // The run and the step it ended at ([`Step`], 462 T584): the tests where they are red, else the report.
 fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
     let dir = job.manifest.parent().unwrap_or(Path::new("."));
-    let tag = dir.file_name().unwrap_or_default().to_string_lossy();
-    let view = job.work.join("view").join(&*tag);
+    let tag = tag(&job.manifest);
+    let view = job.work.join("view").join(kept_as(&job.manifest));
     remove(&view);
     let deps = view.join("debug/deps");
     let _ = std::fs::create_dir_all(&deps);
@@ -523,7 +523,23 @@ pub(super) fn next<T>(queue: &std::sync::Mutex<impl Iterator<Item = T>>) -> Opti
         .next()
 }
 
-// A crate's directory name, what its report and its time are kept under.
+// THE NAME A CRATE'S REPORT DIRECTORY, REPORT AND RED LOG ARE KEPT UNDER: its path from its family's directory, the family's name
+// first (`gate-crates-lane`, `gate-programs-lane`), since a coverage directory is shared by a family and by the joined ones. WHY: kept
+// under the directory name alone, two crates of one name run side by side cleared each other's profiles and wrote one report -
+// batch lane-648 (2026-12-22), the first with `rust/gate/programs/*` (499 T38), read every line of `crates/checks`, `lane`, `measure`
+// and `reviews` as reached by no test.
+fn kept_as(manifest: &Path) -> String {
+    let dir = manifest.parent().unwrap_or(Path::new("."));
+    let family = family(manifest);
+    let under = family
+        .parent()
+        .and_then(|above| dir.strip_prefix(above).ok())
+        .unwrap_or(dir);
+    let parts: Vec<_> = under.iter().map(|p| p.to_string_lossy()).collect();
+    parts.join("-")
+}
+
+// A crate's directory name, what its lines of time name it by.
 fn tag(manifest: &Path) -> String {
     let dir = manifest
         .parent()
@@ -539,7 +555,9 @@ type Done = (PathBuf, PathBuf, Ran, String, Step);
 fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
     match job {
         Ok(job) => {
-            let lcov = job.work.join(format!("lcov-{}.info", tag(&job.manifest)));
+            let lcov = job
+                .work
+                .join(format!("lcov-{}.info", kept_as(&job.manifest)));
             let mut said = String::new();
             let began = std::time::SystemTime::now();
             // a run green at its report and red after it is red by the leak pin alone
@@ -569,7 +587,7 @@ fn missed(
     (done, step): (&Ran, Step),
 ) -> (Missed, String) {
     let parent = manifest.parent().unwrap_or(Path::new("."));
-    let kept = cover_dir(world, manifest).join(format!("red-{}.log", tag(manifest)));
+    let kept = cover_dir(world, manifest).join(format!("red-{}.log", kept_as(manifest)));
     let text = std::fs::read_to_string(lcov);
     let (Ok(text), 0) = (text, done.code) else {
         let step = if done.code == 0 { Step::Report } else { step };

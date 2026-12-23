@@ -9,8 +9,9 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page, plan,
-    rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
+    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page,
+    past_filing, plan, rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass,
+    Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -28,6 +29,7 @@ struct Written {
     page: &'static str,
     generated: String,
     rows: String,
+    closing: String,
     message: String,
 }
 
@@ -57,21 +59,27 @@ pub(super) fn committed(
     if let Some(refused) = crossed::asked(hand)? {
         return Ok(refused);
     }
-    let made = match made(hand, &w.message)? {
+    let mut made = match made(hand, &w.message)? {
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
     let onto = staged::onto(hand.f, hand.knob);
-    if onto {
+    while onto {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
         match swap {
-            Ok(None) => {}
-            Ok(Some(tip)) => return staged::carried(hand, &made.sha, tip, first),
+            Ok(None) => break,
+            // 501 T91: a move this hand-in reads nothing of sends it no further back than its swap
+            Ok(Some(tip)) => match past_filing::carried(hand, &made.sha, &tip) {
+                Some(again) => made.sha = again,
+                None => return staged::carried(hand, &made.sha, tip, first),
+            },
             Err(why) => return staged::refused(hand, &made.sha, &why),
         }
     }
+    // the next hand-in's turn: what is left moves no `staging`
+    hand.turn = None;
     kept(hand, &made, &w, onto)
 }
 
@@ -98,6 +106,8 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // 477 T42: a late note this tree held - beside its section, so built - handed in unmarked, archived with its task at the tick
     let unmarked = late::seen(hand)?;
+    // 500 T62: a conversion's close-out filed as its own task, the conversion left open to it
+    let (message, closing) = super::closing::left(hand, hand.f.message())?;
     // 477 T328: the feature's plan.md past the md-size bar rolled over into its parts, which go into the commit
     let rolled = plan::rolled(hand)?;
     // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
@@ -111,13 +121,14 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // 486 T09 (plan D7): its ledger rows written into the tree before the first pass reads the ledger, committed with the work
     let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
     // ...and its commit marked where they were, so the landing reads it as no earlier hand-in (`rows_filed.rs`)
-    let message = rows::stamped(&hand.f.message(), rows.is_empty());
+    let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {
         unmarked,
         rolled,
         page,
         generated,
         rows,
+        closing,
         message,
     })
 }
@@ -202,11 +213,8 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     let owed = claims_owed::owed(&commit);
     let common = l7r_base::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.f, hand.knob)));
-    let owing = if kept.code == 0 {
-        claims_owed::notice(&commit, common.as_deref(), &owed)
-    } else {
-        String::new()
-    };
+    let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
+    let owing = (kept.code == 0).then(noted).unwrap_or_default();
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
     let direct = landed_direct(hand, sha, &made.tick_only, onto && kept.code == 0)?;
@@ -217,10 +225,11 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         page,
         generated,
         rows,
+        closing,
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{flagged}{brought}{owing}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{}{}",
         made.ticked,
         direct.unwrap_or_default(),
         kept.stdout

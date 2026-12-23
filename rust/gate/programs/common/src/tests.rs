@@ -90,3 +90,25 @@ fn the_close_check_is_the_claims_crate_s() {
         ["200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"]
     );
 }
+
+// `main` ends its process on the reply: this test's own binary run again as the program, its line printed and its exit code taken.
+#[test]
+fn main_prints_the_reply_and_ends_the_process_on_its_code() {
+    const CHILD: &str = "L7R_GATE_PROGRAM_MAIN_CHILD";
+    let own = "tests::main_prints_the_reply_and_ends_the_process_on_its_code";
+    if std::env::var_os(CHILD).is_some() {
+        super::main("l7r-gate-x", &|_| {
+            Some(Reply {
+                stdout: "said\n".to_owned(),
+                stderr: "warned\n".to_owned(),
+                code: 7,
+            })
+        });
+    }
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+    child.args(["--exact", own, "--nocapture"]).env(CHILD, "1");
+    let out = l7r_gate_core::spawn::output(&mut child).unwrap();
+    assert_eq!(out.status.code(), Some(7));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("said\n"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("warned\n"));
+}

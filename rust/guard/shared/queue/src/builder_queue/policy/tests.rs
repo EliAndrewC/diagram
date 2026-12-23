@@ -444,6 +444,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
 }
 
 // A floor not met puts its feature's unlisted tasks forward, met it does not; a new mechanism's unlisted task is listed build-half.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half() {
     let (_dir, clone) = world("floor", &format!("461 floor 2{WORDS}\n"));
@@ -755,6 +756,8 @@ mod queued;
 mod tick_only;
 // 477 T626: a [detection] task ranks first after an owed repair, above blocking
 mod detection;
+// 500 T62: a conversion whose close-out is under way elsewhere, passed over
+mod closing;
 // 491 T01: a feature `first` ranks after the showstoppers, ahead of every class and form
 mod first;
 mod fix_wait;

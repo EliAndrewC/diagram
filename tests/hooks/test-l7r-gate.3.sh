@@ -24,7 +24,12 @@ export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=h
 # pinned ONNX Runtime, a vector checked bit for bit against `semantic_index.py`'s own (fastembed 0.9.1, observed 2026-11-16: the first
 # four floats of "the largest single paddy field" embedded alone); then `record semantic build`, `find` and `record search` on their
 # production wiring - the embedder started as a program, the shards committed and pushed to a local bare repository (never GitHub). With
-# no model in the cache it fails, as T146's case fails with no Chromium. About ten seconds and 2 GB, the model held once at a time.
+# no model in the cache it fails, as T146's case fails with no Chromium. About ten seconds and 2 GB, the model held once: the four cases
+# share one server (502 T27), stopped at the shard's end; an idle time of the shard's own (20 to 116 s) keeps it apart from the
+# machine's server and from another tree's shard.
+export L7R_EMBED_IDLE_S=$((20 + $$ % 97))
+servers() { ps -eo pid=,args= | grep "[l]7r-embed host .* --idle $L7R_EMBED_IDLE_S\$" | awk '{print $1}'; }
+trap 'rm -rf "$TMP"; for p in $(servers); do kill "$p"; done' EXIT
 # The cache is the main checkout's, one copy (2.7 GB) for every tree: the layout resolver names that checkout (feature 463 T070, plan D2),
 # the shell's cut at `/.worktrees/` where it does not answer (the old cut at `/.clones/` went with the session clones, 476 T67). Don't
 # drop the cut: a tree of the develop branch layout (`.worktrees/land`, `check`, `review`, the pool's) read its own top as the mirror,
@@ -46,6 +51,7 @@ printf '<h2>Paddies</h2><p>A single paddy was a tan or two, about a thousand squ
 git init -q --bare -b main "$S/remote.git"; git clone -q "$S/remote.git" "$S/home/source-archive" 2>/dev/null
 mkdir -p "$S/home/source-archive/ab/abc/20260101T000000Z"; printf 'Thatched roofs were renewed every twenty years.\n' > "$S/home/source-archive/ab/abc/20260101T000000Z/text.txt"
 git -C "$S/home/source-archive" -c user.name=t -c user.email=t@t commit -q --allow-empty -m seed; git -C "$S/home/source-archive" push -q origin HEAD:main
+ONE=$(servers)
 sem() { (cd "$S/repo" && L7R_SOURCES_HOME="$S/home" DIAGRAM_SECRETS="$S/no-secrets.ini" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t "$STAMP" record "$@" 2>&1); }
 OUT=$(sem semantic build); check "record semantic build: embedded, committed and pushed" 0 $?
 case $OUT in "semantic-index: ab - 1 passages, 1 embedded
@@ -57,6 +63,7 @@ OUT=$(sem semantic find "how often was thatch replaced" --k 1); check "record se
 case $OUT in 0.*"  ab/abc/20260101T000000Z/text.txt [0:48]"*"Thatched roofs were renewed every twenty years."*) : ;; *) echo "FAIL  the find's line: $OUT"; FAILED=1 ;; esac
 OUT=$(sem search --q "田の広さ" --terms "paddy"); check "record search: the meaning and the text search" 0 $?
 case $OUT in "research-search: 1 question(s), 1 term set(s) - 2 of 2 source(s)"*" 1. record 0001  [index+text]"*) : ;; *) echo "FAIL  the search's lines: $OUT"; FAILED=1 ;; esac
+[ -n "$ONE" ] && [ "$(servers)" = "$ONE" ]; check "one model for every search: the server the first case started answered them all ($ONE)" 0 $?
 
 echo -----
 if [ "$FAILED" -eq 0 ]; then echo "all gate-stamp tests passed (shard 3)"; exit 0; else echo "SOME TESTS FAILED"; exit 1; fi

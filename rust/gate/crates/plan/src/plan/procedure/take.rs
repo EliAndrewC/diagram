@@ -15,17 +15,17 @@
 // close-out's runner read the old `already holds ... - nothing taken` as a refusal and stopped 500 T04's close-out (trial 13,
 // 2026-12-21T06:15Z) on a take that had succeeded; the script also tells it to judge by the exit code alone.
 //
-// A BUILDER'S POOL TREE IS REFUSED FIRST (500 T21), held or free, before anything is read or taken: the close-out's record step
-// ticks the task by `make tick`, and its last files by `make file-staged`, both refused in a pool tree (the tick's `pool_tree`,
-// 486 T03; the filing's linked-tree ground), so a close-out run there stopped at step 5 with `make procedure-close`'s row written and
-// nothing ticked or filed - 500 T04's, trial 13, in light2, 2026-12-21T06:25Z. It names the paperwork tree, which files as the
-// coordinator's does. The workflow's held form, which ran no take, is refused at its start (500 T28).
+// A BUILDER'S POOL TREE CLOSES OUT ONLY ITS OWN (500 T62, in place of 500 T21's refusal of every one): the tree held for the
+// conversion's close-out task, whose record step hands in by `make builder-done`. Nothing is merged there: a commit it lacks is
+// refused, naming the hand-in's own command that brings the tree onto staging's tip. In any other tree the take is refused while a
+// builder holds the close-out task, so no conversion is closed out twice.
 
 use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
 use l7r_base::builder_pool;
+use l7r_records::procedure::close_out;
 
 use super::close::scope;
 
@@ -74,22 +74,37 @@ fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
     }
 }
 
-// The refusal of a close-out in a builder's pool tree (`root` one of the registry's trees, held or free), none elsewhere.
-fn pool_tree(root: &Path, name: &str) -> Option<String> {
+// Whether `root`, closing out the task `name` (`<feature>-<task>`) whose own close-out task is `own`, may do so (500 T62): a builder's
+// pool tree only where it is held for `own` - true, and nothing is merged into it - and any other tree only while no pool tree is.
+fn held_here(root: &Path, name: &str, own: Option<&(String, String)>) -> Result<bool, String> {
     let real = |p: &Path| std::fs::canonicalize(p).ok();
-    let here = real(root)?;
     let common = git(
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     )
     .1;
-    builder_pool::read(Path::new(&common))
+    let common = Path::new(&common);
+    let here = real(root);
+    let holder = own.and_then(|(home, t)| builder_pool::holding(common, home, t));
+    if holder.as_deref().is_some_and(|t| real(t) == here) {
+        return Ok(true);
+    }
+    if let (Some(tree), Some((home, own))) = (&holder, own) {
+        return Err(format!(
+            "{name} is being closed out by its own task {home} {own} in {} - nothing owed here\n",
+            tree.display()
+        ));
+    }
+    if builder_pool::read(common)
         .iter()
-        .any(|t| real(&t.tree).as_ref() == Some(&here))
-        .then(|| format!(
-            "procedure-take: refused - nothing taken or recorded: {} is a builder's pool tree, where the close-out's make tick and make file-staged are refused (500 T21) - run {name}'s close-out in its own tree: make paperwork-tree FOR=close-out-{name}, its path as the workflow's tree\n",
+        .any(|t| real(&t.tree) == here)
+    {
+        return Err(format!(
+            "{} is a builder's pool tree not held for {name}'s close-out task - make builder-brief T=<that task> F=<its feature> hands one out, or run it in its own tree: make paperwork-tree FOR=close-out-{name}, its path as the workflow's tree\n",
             root.display()
-        ))
+        ));
+    }
+    Ok(false)
 }
 
 // `l7r-gate plan procedure-take <feature> <task>`: (code, what to print).
@@ -100,14 +115,22 @@ pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
             "usage: l7r-gate plan procedure-take <feature> <task>\n".to_owned(),
         );
     };
-    let number = super::super::task::resolve(feature, root)
+    let dir = super::super::task::resolve(feature, root);
+    let number = dir
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .and_then(|n| n.split('-').next().map(str::to_owned))
         .unwrap_or_else(|| feature.clone());
     let name = format!("{number}-{task}");
-    if let Some(why) = pool_tree(root, &name) {
-        return (1, why);
-    }
+    let own = close_out::open_task(root, &number, task);
+    let pooled = match held_here(root, &name, own.as_ref()) {
+        Ok(p) => p,
+        Err(why) => {
+            return (
+                1,
+                format!("procedure-take: refused - nothing taken or recorded: {why}"),
+            )
+        }
+    };
     let commits = match scope::commits_of(root, &number, task) {
         Ok(c) => c,
         Err(e) => return (2, format!("procedure-take: {e}\n")),
@@ -123,6 +146,10 @@ pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
         .iter()
         .filter(|c| !holds(root, "HEAD", c))
         .count();
+    if pooled && lacked > 0 {
+        let (home, own) = own.unwrap_or_default();
+        return (1, format!("procedure-take: refused - the held tree lacks {lacked} commit(s) of {name} that staging holds - make builder-done T={own} F={home} ONTO_STAGING=1 brings it onto staging's tip\n"));
+    }
     let mut said = if lacked == 0 {
         format!(
             "procedure-take: taken already - the tree holds {name}'s {} commit(s) on staging\n",
