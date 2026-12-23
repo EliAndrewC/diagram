@@ -283,6 +283,7 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
@@ -995,6 +996,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
