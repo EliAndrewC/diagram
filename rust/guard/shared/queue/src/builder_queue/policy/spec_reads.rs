@@ -1,26 +1,25 @@
-// THE RANKING'S SPEC READS (472 T13, moved out of `policy.rs` at the 1,000-line bar): a feature's open boxes and plan read through
-// the ranking's shared [`super::super::Reads`], and the feature directories a ranking will ask, preloaded in one git call a set at
-// `staged` - a `make builder-next` asked 65 `git show`s of 33 files before (observed 2026-12-02, a git shim on PATH).
-// GUARD_EDIT_OK: 472 T13 - the ranking's spec reads, moved here from policy.rs
+// THE RANKING'S SPEC READS: a feature's open boxes and plan read through the ranking's shared [`super::super::Reads`], and the
+// feature directories a ranking will ask, preloaded in one git call a set at `staged`, where a `git show` a file would start
+// dozens of processes a ranking.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use super::{Ground, Policy}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of now defined here
+use super::{Ground, Policy};
 use l7r_base::builder_pool::Tree;
 
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 // `perf::performance` reads.
 //
-// At `hand-in-base` `staged`, `staging`'s copies (464 T154, `facts::spec_text`): a task filed onto `staging` is ranked at once, as
-// the brief reads it.
+// At `hand-in-base` `staged`, `staging`'s copies (`facts::spec_text`): a task filed onto `staging` is ranked at once, as the
+// brief reads it.
 pub(super) fn boxes(dir: &Path, reads: &super::super::Reads) -> (Vec<(String, String)>, String) {
     boxes_by(&|n| reads.spec(dir, n))
 }
 
 // [`boxes`] read by `read` (a file's name to its text): a ranking's shared reads, or [`super::super::facts::spec_text`] alone.
 pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>, String) {
-    // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+    // the open boxes are read whole, a rolled-over tasks.md's parts too
     let open = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)))
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
@@ -29,13 +28,13 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
             l7r_base::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect();
-    // the whole plan where `read` reads it, its rolled-over parts too (477 T329)
+    // the whole plan where `read` reads it, its rolled-over parts too
     let plan = l7r_records::features::archive::plan_parts::full_with(&|n| Some(read(n)));
     (open, plan)
 }
 
 // The directories a ranking reads first: the queues', `queues`, and those of the record's features, the held trees and the pool's
-// hand-ins (472 T31: `on_main::read` asks each hand-in's feature, 10 `git show`s a `make builder-next` outside this set).
+// hand-ins (`on_main::read_from` asks each hand-in's feature, a `git show` apiece outside this set).
 pub(super) fn first(
     clone: &Path,
     queues: &[PathBuf],
@@ -56,8 +55,8 @@ pub(super) fn first(
     out
 }
 
-// The directories of the features `g` puts forward - unqueued, its unlisted and bugfix tasks', those owed their tick or landing,
-// and the repairs' - which the gather reads.
+// The directories of the features `g` puts forward - unqueued, its unlisted and bugfix tasks', those owed their tick or
+// promotion, and the repairs' - which the gather reads.
 pub(super) fn ground(g: &Ground) -> Vec<PathBuf> {
     let keys: BTreeSet<&str> = g
         .unqueued
@@ -78,16 +77,17 @@ pub(super) fn ground(g: &Ground) -> Vec<PathBuf> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a test build counts the specs directory's listings (moved from policy.rs by r447)
+// a test build counts the specs directory's listings
 #[cfg(test)]
 thread_local! {
-    // How many times `specs/` was listed for [`dir_of`] on this thread (477 T356).
+    // How many times `specs/` was listed for [`dir_of`] on this thread.
     // PROCESS: NONE (a test build's counter)
     pub(super) static LISTED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// A feature directory's name for its key, under `clone/specs`: the first by name of its key holding a tasks.md.
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the specs directory listed once a ranking (`memo::kept`), not once an ask
+// The directory of the feature keyed `key`, under `clone/specs`: the first by name of its key holding a tasks.md. The listing is
+// kept for a ranking's length (`memo::kept`), since a ranking asks many features' directories and each listing reads hundreds of
+// entries.
 pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
     // shared, not copied: the memo hands each ask a clone of what it keeps
     let dirs = super::super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));

@@ -1,14 +1,14 @@
-// What an ident's triggers owe (plan D12): a `date` trigger due on its day; a `landings` trigger due once its count of tasks has
-// landed on `origin/main` since its date; a `figure` trigger's make target run and its figure read against its line, only where a
-// reader is handed in (`make process-owed`, never `make quick`, a run costing a run of its own); an `event` trigger named there,
-// never due by any tool.
+// What an ident's triggers owe, that is, when a decision is due to be measured again:
+// - a `date` trigger is due on its day;
+// - a `landings` trigger is due once its count of tasks has landed on `origin/main` (`landed.rs`);
+// - a `figure` trigger's make target is run and its figure compared with its limit, only where a reader is handed in (by
+//   `make process-owed`, never by `make quick`, since running the target takes a run of its own);
+// - an `event` trigger is named there too, and never due by any tool.
 //
-// THE LANDINGS READER (D12: "counted from main's history by a reader T05's builder names and pins"; 490 T14): the boxes ticked on
-// `origin/main`, read from its task files' diff by `landed.rs` (its header says why not the tick commits' subjects).
-// Pinned by `landings_are_counted_from_main_s_ticked_boxes`. Once measured, a landings trigger counts the ticks in
-// `<base>..origin/main`, `base` its ident's last `measurements.jsonl` line's, exact to the landing (479 T40: counted by day, a
-// re-measure on its `since` day left that day's earlier landings owed); its `since` day only before the first measurement, or
-// where that base is not in the clone. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
+// Once the decision is measured, a landings trigger counts the tasks in `<base>..origin/main`, where `base` is the commit that the last
+// line of its ident's `measurements.jsonl` names. Counted by day, a decision measured again on its `since` day would still owe that
+// day's earlier landings. Its `since` day is used only before the first measurement, or where the last line names no base that
+// this clone holds.
 
 use std::path::Path;
 
@@ -50,10 +50,10 @@ fn landed_after(root: &Path, base: &str) -> usize {
     )
 }
 
-// The tree a run reads the triggers in, and `origin/main`'s task files' diff from the day the first landings trigger to read it asked,
-// kept for the rest of the run and read again only for an earlier day (477 T363: one `git log` of main per trigger, 1.5 to 1.9 s
-// each at load 35 on 22 cores, 2026-12-10). A trigger counted from its last measurement's base reads its own range instead, so it
-// never draws the log back to its older `since` day.
+// The tree whose triggers a run reads, and the diff of `origin/main`'s task files. The diff is kept for the rest of the run, because
+// each `git log` of main takes more than a second: it starts at the day of the first landings trigger that asks for it, and is read
+// again only for an earlier day. A trigger counted from its last measurement's base reads its own range instead, so it never draws
+// the log back to its older `since` day.
 pub(super) struct Main<'a> {
     pub root: &'a Path,
     log: std::cell::RefCell<Option<(String, String)>>,
@@ -135,9 +135,9 @@ pub(super) fn due(
                     words(t, "due")
                 ));
             }
-            // NOT FOR ONE CHANGE (511 T09): a run whose base is named - a filing, a hand-in, `make builder-checks` - judges that change,
-            // and what main's landings owe is no part of it. WHY: the two `git log -p` of main cost each such run 6.6 CPU-seconds
-            // (2026-12-23), for lines it never prints. `make process-owed` and `make quick` name none and read them.
+            // A landings trigger is read only where no base is named, as in `make process-owed` and `make quick`. A run with a named
+            // base (a filing, a hand-in, `make builder-checks`) judges one change: what main's landings owe is no part of it and is not
+            // printed, and the `git log -p` of main costs seconds of processor time.
             "landings" if l7r_gate_core::delta_base::named(main.root).is_none() => {
                 let since = words(t, "since");
                 // a count of 0 or less is refused by `ident.rs`, and never due here
@@ -146,8 +146,7 @@ pub(super) fn due(
                 else {
                     continue;
                 };
-                // 479 T40: counted from the last measurement's base where there is one, so a re-measure clears the trigger on
-                // any day; by day from `since` only before the first measurement, or where its base is not in this clone
+                // counted from the last measurement's base where there is one, so measuring again clears the trigger on any day
                 let (n, from) = match last_base(main.root, name) {
                     Some(base) => (
                         landed_after(main.root, &base),

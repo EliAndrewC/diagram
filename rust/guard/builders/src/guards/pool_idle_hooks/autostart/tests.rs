@@ -1,12 +1,11 @@
-// RED FIRST (477 T488, owed #251): nothing started the coordinator's watchdog at a session's start - the coordinator's own session
-// starts it and is woken by its wake; every other session, a lock held, a stop and a refusal start or wake nothing.
-// GUARD_EDIT_OK: feature 477 T488 - adding an operation: the watchdog started at session start, its cases
+// The coordinator's own session starts its watchdog and is woken by its wake; every other session, a lock held, a stop and a refusal
+// start or wake nothing.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{answer, cli, coordinator_tree, stand_by, GATE_VAR, STANDBY_VAR};
+use super::{answer, cli, coordinator_tree, killed, stand_by, GATE_VAR, STANDBY_VAR};
 use l7r_base::tempdir::TempDir;
 
 // A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
@@ -73,7 +72,7 @@ fn a_wake_reaches_the_session_and_a_stop_a_refusal_or_an_error_is_silent() {
 
 // A stand-in for the gate at `path`: it prints its args, its directory and the session id it was handed, exit 0.
 fn stub(path: &Path) {
-    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160, repair r538)
+    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
     l7r_base::testkit::write_executable(
         path,
         "#!/bin/sh\necho \"watchdog: $1 $2 in $(pwd) for $CLAUDE_CODE_SESSION_ID\"\n",
@@ -94,12 +93,18 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(said.stderr, want);
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
-    // nor does a child session (`claude -p --agent builder`, 500 T29), even in the coordinator's tree
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    // nor does a child session (`claude -p --agent builder`), even in the coordinator's tree
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = cli(&start(&coord).to_string());
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert_eq!(child.code, 0, "{child:?}");
-    // one runs already (its lock held past the stand-by's bound, 477 T569): none started
+    // the coordinator's own hook carries `CLAUDE_CODE_CHILD_SESSION` too, and starts it: only the session's own process tells a child
+    // session
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let own = cli(&start(&coord).to_string());
+    drop(main);
+    assert_eq!(own.stderr, want, "{own:?}");
+    // one runs already (its lock held past the stand-by's bound): none started
     l7r_base::env::set(STANDBY_VAR, "0.2");
     let lock = coord.join(".git").join(l7r_base::names::LANE_DIR);
     let lock = lock.join(l7r_lane::lane_wake::WATCHDOG_LOCK);
@@ -144,15 +149,13 @@ fn a_session_start_entry_runs_it_with_async_rewake() {
         h["command"]
             .as_str()
             .unwrap_or("")
-            .ends_with("l7r-hook Watchdog") // the launcher maps Watchdog to --watchdog-start (477 T498)
+            .ends_with("l7r-hook Watchdog") // the launcher maps Watchdog to --watchdog-start
     });
     assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{hooks:?}");
 }
 
-// GUARD_EDIT_OK: feature 477 T515 - the watchdog restarted at each Stop, its case
-// RED FIRST (477 T515): the watchdog exits once it has woken the session, and only `SessionStart` started it - on 2026-12-14 it
-// was down from 01:25Z, so nothing flagged three runner builders hung from ~04:10Z. A `Stop` entry of the project's settings
-// runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
+// The watchdog exits once it has woken the session, so a session's start alone would leave it down after its first wake. A `Stop`
+// entry of the project's settings runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
@@ -184,9 +187,8 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
     assert!(woke, "{said:?}");
 }
 
-// GUARD_EDIT_OK: feature 477 T569 - the restart's stand-by, its cases
-// THE STAND-BY (477 T569): a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a
-// stop, a log with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
+// THE STAND-BY: a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a stop, a log
+// with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
@@ -214,11 +216,59 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     assert!(stand_by(&common, 0.3));
 }
 
-// GUARD_EDIT_OK: feature 477 T597 - a recorded stop held across turn ends, its case
-// RED FIRST (477 T597): after `make watchdog-stop REASON='the weekly soft cap is reached'` (2026-12-16 ~02:5xZ and ~03:5xZ) the
-// Stop's restart started the watchdog again at the next turn end, and it woke the session on free trees each turn while no new
-// work could start. A stop standing - the log's last start or stop a stop - starts nothing and is named; a later start (`make
-// watchdog`) or a cap set in `caps.json` after it lifts it.
+// A watchdog killed - itself, or under its launcher - is started again by the entry that ran it, and the session woken by the next
+// one's wake; one something kills each time is started three times more and left.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_killed_watchdog_is_started_again_and_its_wake_reaches_the_session() {
+    assert!(killed(None) && killed(Some(137)) && killed(Some(143)));
+    assert!(!killed(Some(0)) && !killed(Some(2)) && !killed(Some(1)));
+    let (dir, coord, _builder) = world("killed");
+    let gate = dir.path().join("gate.sh");
+    l7r_base::testkit::write_executable(
+        &gate,
+        "#!/bin/sh\necho x >> \"$PWD/runs\"\n[ $(wc -l < \"$PWD/runs\") -gt 1 ] || kill -9 $$\necho \"watchdog: up again\"\n",
+    );
+    l7r_base::env::set(GATE_VAR, &gate);
+    let said = cli(&start(&coord).to_string());
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (2, "watchdog: up again\n")
+    );
+    std::fs::remove_file(coord.join("runs")).unwrap();
+    l7r_base::testkit::write_executable(&gate, "#!/bin/sh\necho x >> \"$PWD/runs\"\nexit 137\n");
+    let said = cli(&start(&coord).to_string());
+    l7r_base::env::unset(GATE_VAR);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let runs = std::fs::read_to_string(coord.join("runs")).unwrap();
+    assert_eq!(runs.lines().count(), 4);
+}
+
+// The stand-in the stall watchdog started holds the lock and wakes no one, so a turn end starts the session's own beside it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_stand_in_s_lock_holds_no_start() {
+    let (dir, coord, _builder) = world("stand-in");
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    l7r_base::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(STANDBY_VAR, "0.2");
+    let lane = l7r_base::names::lane_dir(&coord.join(".git"));
+    let _held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
+        .unwrap()
+        .unwrap();
+    let log = lane.join("watchdog.jsonl");
+    std::fs::write(&log, "{\"event\":\"start\",\"unattended\":true}\n").unwrap();
+    assert_eq!(cli(&start(&coord).to_string()).code, 2);
+    std::fs::write(&log, "{\"event\":\"start\"}\n").unwrap();
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+    l7r_base::env::unset(GATE_VAR);
+    l7r_base::env::unset(STANDBY_VAR);
+}
+
+// After `make watchdog-stop REASON='the weekly soft cap is reached'` the next turn end must not start the watchdog again: it would
+// wake the session each turn while no new work can start. A stop standing - the log's last start or stop a stop - starts nothing and
+// is named; a later start (`make watchdog`) or a cap set in `caps.json` after it lifts it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
@@ -268,10 +318,9 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     l7r_base::env::unset("USAGE_CAP_DIR");
 }
 
-// RED FIRST (494 T91): a coordinator the runner restarted onto an update said nothing and began no turn. Its resumed start, in
-// the main checkout and not its tree, is told once with the exit that wakes it; any other start or session is not.
+// A coordinator the runner restarted onto an update begins no turn by itself. Its resumed start, in the main checkout and not its tree,
+// is told once with the exit that wakes it; any other start or session is not.
 // Asserts COORDINATOR_KEPT_AWAKE.restart_on_update.
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation: a restarted coordinator told so, its cases
 #[test]
 fn a_session_the_runner_restarted_is_told_once_and_woken() {
     let (dir, coord, _builder) = world("restarted");
@@ -300,7 +349,7 @@ fn a_session_the_runner_restarted_is_told_once_and_woken() {
     for want in ["from Claude Code 2.1.352 to 2.1.353", &watchdog] {
         assert!(said.stderr.contains(want), "{want}: {said:?}");
     }
-    // told once; and the end of its turn starts the watchdog in its tree, though it stands in the main checkout (T91's plan review)
+    // told once; and the end of its turn starts the watchdog in its tree, though it stands in the main checkout
     let gate = dir.path().join("gate.sh");
     stub(&gate);
     l7r_base::env::set(GATE_VAR, &gate);

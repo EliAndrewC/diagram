@@ -1,8 +1,5 @@
-// No tool without its record (feature 406 T05, FR-004, D164; feature 449 T068, from `check-tool-signals.py`).
-//
-// WHY (the GM 2026-10-19): "there should at least be a way that it is notionally possible for us to see how often a tool is used, right?
-// Or how often it makes a difference". `make tool-yield` reads what each tool leaves behind; a tool added later that leaves nothing would
-// sit in its table as a blank row forever. This refuses that tool before it lands.
+// No tool without its record. `make tool-yield` reads what each tool leaves behind, to show how often it is used and how often it makes
+// a difference. A tool that leaves nothing would sit in its table as a blank row forever, so it is refused before it lands.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -16,7 +13,7 @@ use super::Outcome;
 // The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-tool-signals";
 // What a file that records its runs names: the guard log, the usage log by name (a Rust caller's `USAGE_LOG_TOOL`) or by its command
-// (`l7r-gate log usage`, the one writer's door since `usage_log.py` left, feature 449 T129), or a stated record.
+// (`l7r-gate log usage`), or a stated record.
 const RECORDS: [&str; 4] = ["guard_log", "usage_log", "log usage", "# TOOL_RECORD:"];
 fn compiled(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -26,7 +23,8 @@ static CALLS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
     [
         compiled(r#"\bexited\(\s*"([\w-]+)""#),
         compiled(r#"usage_log\.record\([^\n]*?,\s*"([\w-]+)""#),
-        // a tool flag counts only on a usage-log line: the Makefile's callgrind help names valgrind's own flag, which records nothing (472 T21)
+        // a bare `--tool <name>` counts only on a usage-log line: the Makefile's callgrind help names valgrind's own flag, which records
+        // nothing
         compiled(r#"(?:log usage|usage_log)[^\n]*?--tool[ =]"?([\w-]+)"#),
         compiled(r#""--tool",\s*"([\w-]+)""#),
         compiled(r#"USAGE_LOG_TOOL: &str = "([\w-]+)""#),
@@ -48,9 +46,8 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// The hooks and checks that leave no record, each with its fix: the hooks and checks `tool_yield`'s inventory lists, read through
-// the one inventory (`core`'s `measure::tool_inventory`, feature 449 T120), so a settings file, Makefile or gate script it cannot read
-// fails the check as `check-tool-signals.py`'s import of `tool_yield` failed it.
+// The hooks and checks that leave no record, each with its fix. They are listed by the inventory that `make tool-yield` reads too
+// (`l7r_gate_core::measure::tool_inventory`), so a settings file, Makefile or gate script it cannot read fails this check.
 fn unrecorded(root: &Path) -> Result<Vec<String>, String> {
     let mut paths = check_paths(root)?;
     paths.extend(
@@ -90,9 +87,8 @@ fn called(root: &Path) -> BTreeMap<String, String> {
     ] {
         let mut rust = Vec::new();
         walk(&root.join(dir), &mut rust);
-        // a test module records nothing: its fixtures name tools by the same `--tool` words (feature 449 T129, whose door's tests
-        // record scratch tools `a` to `h`), in a `tests.rs` or a file of a `tests/` directory (489 T99: check-3196 read a log quoted
-        // in `lane_base/src/attribute/tests/located.rs` as a run recorded)
+        // a test module records nothing, though its fixtures and the logs it quotes name tools by the same `--tool` words; it is a
+        // `tests.rs` or a file of a `tests/` directory
         files.extend(rust.into_iter().filter(|p| {
             let rel = p.strip_prefix(root).unwrap_or(p).to_string_lossy();
             rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")

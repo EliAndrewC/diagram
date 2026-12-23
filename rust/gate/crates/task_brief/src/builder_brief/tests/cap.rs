@@ -1,7 +1,6 @@
-// A REPAIR'S BLOCK UNDER THE PREFIX GUARD'S CAP (461 T67, T95, T96, T102; from `builder_done`'s repair tests, 491 T35): the longest
-// REPAIR lines - an arbiter's ruling on one change with its red attempts, one change's carry in conflict, two
-// changes with the rest still to apply - each put in a fix's block and counted at a real tree's paths, no repository read, the feature's and tasks' names the
-// fixtures' short ones, as those tests counted it.
+// A REPAIR'S BLOCK UNDER THE PREFIX GUARD'S CAP: the longest REPAIR lines - an arbiter's ruling on one change with its red
+// attempts, one change's carry in conflict, two changes with the rest still to apply - each put in a fix's block and counted at a
+// real tree's paths. No repository is read, and the feature's and tasks' names are the fixtures' short ones.
 
 use std::path::{Path, PathBuf};
 
@@ -97,8 +96,8 @@ fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
     }
 }
 
-// 461 T102: catches a repair of two changes whose first stands in conflict briefed with no word of the rest to apply, or one with
-// no rest told to run a file that does not stand.
+// Catches a repair of two changes whose first stands in conflict briefed with no word of the rest to apply, or one with no rest
+// told to run a file that does not stand.
 #[test]
 fn a_carry_in_conflict_names_the_rest_still_to_apply_where_one_stands() {
     let r = repair("integrate", "conflict");

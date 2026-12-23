@@ -1,5 +1,5 @@
-// The research claims' tools (feature 316; feature 449 T82): `l7r-gate claims <command>` behind `make claims-*`, `l7r-gate tunables`,
-// and `l7r-gate impl-check` (feature 449 T132).
+// The research claims' tools: `l7r-gate claims <command>`, which the `make claims-*` targets run, `l7r-gate tunables` and `l7r-gate
+// impl-check`.
 
 pub mod claims;
 

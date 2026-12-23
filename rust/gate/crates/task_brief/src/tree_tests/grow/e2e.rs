@@ -1,5 +1,6 @@
-// THE GROW KEPT ON REAL `git` (491 plan D4): three hand-ins of a grown hold, each committing in the pool tree and applying that commit
-// onto `staging` through the hand-in's own chain of git commands; the other grows stand on the described repository.
+// The grow kept on real `git`: three hand-ins of a grown hold, each committing in the pool tree and applying that commit onto `staging`
+// through the hand-in's own chain of git commands; the other grows stand on a repository described
+// in memory (`told`), which starts no `git`.
 
 use std::path::{Path, PathBuf};
 
@@ -15,10 +16,9 @@ fn joined(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 
     (*held, root, tree, commits)
 }
 
-// THE HAND-IN HISTORY KEPT ACROSS A GROW (468 T211, the tier review's f260): T01 handed in from a hold grown to T01,T02, then a
-// third ejection joins T03 and the restart grows the hold again. RED FIRST: the grow's `take` line ended the hold's reading, so
-// T01's `done` line was no longer counted - T01 handed in a second time, and the last hand-in left T01 in the rest, the tree never
-// released.
+// The hand-in history kept across a grow: T01 is handed in from a hold grown to T01,T02, then a third ejection joins T03 and the
+// restart grows the hold again. Where the grow's `take` line ended the hold's reading, T01's `done` line would no longer be counted:
+// T01 could be handed in a second time, and the last hand-in would leave T01 in the rest and the tree never released.
 #[test]
 fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_the_tree() {
     let (dir, root, tree, _) = joined("pool-grow-handed");

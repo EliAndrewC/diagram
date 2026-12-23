@@ -1,5 +1,5 @@
-// 485 T02 (plan D1): `make queue-add` copies a task line's `[procedure: <name>]` onto the entry as `procedure=<name>`, refusing a
-// `PROCEDURE=` that differs from the line, and a bundle whose lines name different procedures.
+// `make queue-add` copies a task line's `[procedure: <name>]` onto the entry as `procedure=<name>`, refusing a `PROCEDURE=` that
+// differs from the line, and a bundle whose lines name different procedures.
 
 use l7r_gate_core::ci::fixtures::put;
 

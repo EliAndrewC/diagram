@@ -1,21 +1,12 @@
-// THE HANDOVER NOTE (feature 470 T59; its restart half retired by 477 T269): every coordinator Stop notes the session's id,
-// transcript and context (`l7r_lane::handover::note`), because only a hook's payload names the transcript, and `make
-// coordinator-handover`, which reads the GM's messages from it, is a `make` run with none. It holds no Stop and says nothing.
+// THE HANDOVER NOTE: every coordinator Stop notes the session's id, transcript and context (`l7r_lane::handover::note`), because only
+// a hook's payload names the transcript, and `make coordinator-handover`, which reads the GM's messages from it, is a `make` run with
+// none. It holds no Stop and says nothing. The command is run by hand, and its file is a record that outlives a compaction's summary.
 //
-// RETIRED (477 T269, `docs/process/audits/coordinator-handover.md`): the Stop hold past the knob `handover-at`, its escape
-// `HANDOVER_OK` and the `SessionStart` hand-off after `/clear` (470 T87). WHY: the GM chose autocompact, so the coordinating session
-// never `/clear`s and a restart after a handover cannot happen; 17 compactions past 200k drew 0 holds, and 477 T01 found 2 handovers
-// and 0 restarts. The command stays, run by hand, its file a record that outlives a compaction's summary.
-//
-// IT DOES NOT NOTE in any session that is not the coordinator (review f199): a subagent (its payload's `agent_id`), a page session
-// (a top-level `claude -p` of the clone carrying `L7R_PAGE_SESSION`, `pages::runner::work`), a session whose clone has no builder's
-// pool tree (no feature's coordinator, as the pool rule's `judge`), and where the pool names the coordinator's tree, a session
-// standing in any other tree (review f201; `coordinates`) - a page session's Stop noted would overwrite the coordinator's
-// `session.json`, and its handover be written from the wrong transcript. Nor outside a clone, or on a transcript whose context
-// cannot be read.
-// GUARD_EDIT_OK: feature 470 T59 - adding a rule, the coordinator handover Stop rule past handover-at
-// GUARD_EDIT_OK: feature 470 T59 review f199 - a page session and a clone with no builder's tree pass unnoted
-// GUARD_EDIT_OK: feature 477 T269 - retiring the handover rule's restart half (its Stop hold and /clear hand-off): the GM chose autocompact
+// IT DOES NOT NOTE in any session that is not the coordinator: a subagent (its payload's `agent_id`), a page session (a top-level
+// `claude -p` of the clone carrying `L7R_PAGE_SESSION`), a session whose clone has no builder's pool tree (no feature's coordinator),
+// and where the pool names the coordinator's tree, a session standing in any other tree ([`coordinates`]) - a page session's Stop
+// noted would overwrite the coordinator's `session.json`, and its handover be written from the wrong transcript. Nor outside a clone,
+// or on a transcript whose context cannot be read.
 
 use std::path::Path;
 
@@ -49,10 +40,9 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
 }
 
 // Whether the session standing in the tree `here` coordinates the repository whose git common directory is `common`: its pool
-// holds a tree other than the coordinator's, and where the pool names the coordinator's tree (the new layout, every tree sharing
-// one git directory and one pool), `here` is that tree (review f201: a session started by hand in a review, pages, builder's, lane
-// or check tree is no coordinator). A pool naming none, an old-layout clone's, keeps the rule as it was.
-// GUARD_EDIT_OK: feature 470 T88 - review f201, the coordinator told by the pool's coordinator entry
+// holds a tree other than the coordinator's, and where the pool names the coordinator's tree (the develop branch layout, every tree
+// sharing one git directory and one pool), `here` is that tree - a session started by hand in a review, pages, builder's, lane or
+// check tree is no coordinator. Where the pool names none, any session of the clone is.
 fn coordinates(common: &Path, here: Option<&Path>) -> bool {
     let pool = l7r_base::builder_pool::read_all(common);
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
@@ -63,8 +53,8 @@ fn coordinates(common: &Path, here: Option<&Path>) -> bool {
             .is_none_or(|c| here.is_some_and(|h| real(h) == real(&c.tree)))
 }
 
-// The git common directory where the session of `input`, standing in `here`, is the coordinator: no subagent, no page session
-// (review f199), and `coordinates` holds (review f201).
+// The git common directory where the session of `input`, standing in `here`, is the coordinator: no subagent, no page session, and
+// [`coordinates`] holds.
 fn coordinator<'a>(
     input: &Value,
     common: Option<&'a Path>,
@@ -132,8 +122,8 @@ mod tests {
         );
     }
 
-    // Review f199: a page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator -
-    // neither overwrites the coordinator's noted session.
+    // A page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator - neither overwrites
+    // the coordinator's noted session.
     #[test]
     fn a_page_session_and_a_session_of_a_clone_with_no_pool_pass_unnoted() {
         let t = TempDir::new("guard-handover-not-coordinator");
@@ -157,9 +147,9 @@ mod tests {
         assert!(handover::seen(&common).is_some());
     }
 
-    // Review of 213eea3cda, f201: in the live layout every tree shares one git directory and one pool, which names the
-    // coordinator's tree - a top-level session in any other tree (a review or pages tree, a builder's, the lane's) is no
-    // coordinator and is not noted; only the session standing in the coordinator entry's tree is.
+    // In the develop branch layout every tree shares one git directory and one pool, which names the coordinator's tree - a top-level
+    // session in any other tree (a review or pages tree, a builder's, the lane's) is no coordinator and is not noted; only the session
+    // standing in the coordinator entry's tree is.
     #[test]
     fn a_session_in_a_tree_not_the_pools_coordinator_entry_passes_unnoted() {
         let t = TempDir::new("guard-handover-other-tree");

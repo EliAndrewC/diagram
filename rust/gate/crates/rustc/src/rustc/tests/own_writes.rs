@@ -1,4 +1,4 @@
-// The checks' own rewrites said to the kept output (489 T86): a stub `last-run.sh` whose `--state` is the files' own text.
+// The checks' own rewrites said to the kept output: a stub `last-run.sh` whose `--state` is the files' own text.
 
 use std::time::Duration;
 
@@ -40,7 +40,7 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     assert_eq!(said(), "");
 }
 
-// 497 T15: code no git call could read is not code that moved, and the file says which of the two it was.
+// Code that no git call could read is not code that moved, and the file says which of the two it was.
 #[test]
 fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
     let (root, ..) = two_crates();
@@ -119,8 +119,8 @@ fn the_builder_s_format_and_the_lint_s_fix_are_followed() {
     }
 }
 
-// 494 T72, on the real `last-run.sh --state`: r638's builder edited one crate while another's fix pass stood in the queue, and the pass
-// said the edited code was what it had left, so the old red was kept for the new code.
+// On the real `last-run.sh --state`: a builder may edit one crate while another's fix pass waits in the queue. A pass that said the
+// edited code was what it had left would have the old red kept for the new code.
 #[test]
 fn a_fix_pass_vouches_for_its_own_crate_s_rewrite_and_for_no_edit_made_in_its_wait_or_beside_it() {
     let script = include_str!("../../../../../../../scripts/gates/last-run.sh");

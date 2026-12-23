@@ -1,5 +1,5 @@
-// `l7r-gate open-features` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
-// the work budget's view (feature 449 T118); `scratchpad/t83s2/` compares it with the Python it replaced, byte for byte.
+// `l7r-gate open-features` over scratch trees: every flag, the report's groupings, a session clone left unread, the check's two
+// refusals and the work budget's view.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -218,8 +218,8 @@ fn the_single_answers_come_first_in_mains_order() {
     let root = dir.to_string_lossy().into_owned();
     let given = run(&dir, &["--root", &root, "--each-state", &done]);
     assert_eq!((given.code, given.stdout.as_str()), (0, "closed\n"));
-    // a broken vocabulary fails each form that read it (feature 449 T118 D7): `--state`, `--each-state` above the directory, and
-    // `--each-state --root` before any line
+    // a broken vocabulary fails each form that reads it: `--state`, `--each-state` above the directory, and `--each-state --root`
+    // before any line
     put(&dir, ".tooling/affects.json", "not json");
     assert!(run(&dir, &["--state", &done])
         .stderr
@@ -252,9 +252,7 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-// A session clone beside the tree, its event log `hours` old. Every clone starts the same, so one is built with git, outside
-// `.clones/`, and each clone is a copy of it (feature 449 T167: git started six times a clone, 24 of the test's processes, held it over
-// FR-008's tenth of a second); the committer is written into its config where two `git config` calls set it.
+// A session clone beside the tree, its event log `hours` old: a copy of one built with git outside `.clones/`.
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     let built = dir.join("clone-template");
     if !built.join(".git/HEAD").is_file() {
@@ -282,9 +280,9 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     c
 }
 
-// The develop branch layout (feature 463 T045, FR-008; every world here built so by 476 T30): the main checkout `diagram` holding
-// the common directory, the coordinator's worktree `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers (the
-// world, the checkout, the coordinator's tree, its features written as [`tree`] writes them).
+// The develop branch's layout: the main checkout `diagram` holding the common directory, and the coordinator's worktree
+// `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers the world, the checkout, and the coordinator's tree
+// with its features written as [`tree`] writes them.
 fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let world = scratch(tag);
     let checkout = world.join("diagram");
@@ -309,8 +307,8 @@ fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     (world, checkout, coordinator)
 }
 
-// A tree's report is its own (476 T75): a session clone under the main checkout's `.clones/` - none standing since 463 step 13 -
-// is not read, even one whose session is active and that holds a feature differently.
+// A tree's report is its own: a session clone under the main checkout's `.clones/` is not read, even one whose session is active
+// and that holds a feature differently.
 #[test]
 fn a_session_clone_holding_a_feature_differently_is_not_read() {
     let (_world, checkout, root) = layout("todo-clones");
@@ -453,8 +451,8 @@ fn python_truth_of_a_placeholder() {
     }
 }
 
-// The landing's in-process holding (feature 449 T121): the tasks it ticks handed in, the run recorded as the command recorded it, and
-// a broken active-task mark failing as the command's traceback.
+// The landing asks the holding boxes in process: the tasks it ticks are handed in, the run is recorded as the command records it,
+// and a broken active-task mark fails with the command's traceback.
 #[test]
 fn the_landing_asks_the_holding_box_in_process() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
@@ -497,8 +495,8 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
     crate::close_check::owed(d, owes_one)
 }
 
-// 477 T07: a feature whose one open box is the GM review, no row left to review, lists under IN PROGRESS while its close check owes
-// (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
+// A feature whose one open box is the GM review, no row left to review, lists under IN PROGRESS while its close check owes, its row
+// saying what it owes. One that passes lists under CLOSED.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
     l7r_records::features::ask_close_check(owed_here);
@@ -533,7 +531,7 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
         .contains("    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry"));
 }
 
-// 498 T03: a feature in the new layout is named where it stands, never at today's path.
+// A feature in the new folder layout is named where it stands, never at the old layout's path.
 #[test]
 fn the_check_names_a_moved_feature_where_it_stands() {
     let dir = repo("todo-check-moved");

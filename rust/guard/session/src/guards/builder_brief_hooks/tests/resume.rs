@@ -1,6 +1,5 @@
-// 470 T15, RED FIRST: a brief sent by `SendMessage` to a builder that has reported is held to the knob `builder-reuse` - refused at
-// `fresh`, held to its marker as a dispatch at `warm`; a message with no marker, and the escape on a message line, pass. Before it
-// the guard read `Agent` calls only, so every refusal below passed.
+// A brief sent by `SendMessage` to a builder that has reported is held to the knob `builder-reuse`: refused at `fresh`, and at `warm`
+// held to its marker as a dispatch is. A message with no marker passes, and so does one with the escape on a line of its own.
 
 use serde_json::{json, Value};
 
@@ -43,7 +42,7 @@ fn a_brief_sent_to_a_reported_builder_is_held_to_the_knob() {
         resumed(&send(&measure), &pool(), Reuse::Warm),
         Said::Edits(..)
     ));
-    // no marker line - a question, a mention - passes under either; the escape on a line of its own
+    // no marker line - a question, a mention - passes under either setting; so does the escape on a line of its own
     for reuse in [Reuse::Fresh, Reuse::Warm] {
         assert_eq!(
             resumed(&send("What did the gate say?"), &pool(), reuse),

@@ -1,36 +1,37 @@
-// THE LANE'S HOLD, ITS VERBS (feature 461 T152): `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and
-// `l7r-gate lane release` behind `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists
-// (the three restarts of 2026-11-28 under a hand landing) - is `l7r_lane::lane_hold`, which the pool-idle Stop guard reads too;
-// here are the two writers, each a line of the lane's log (`hold`, `release`; never a `batch` field, which would file the line
-// under a batch), and the lines the other verbs say of a standing hold.
+// THE LANE'S HOLD, ITS VERBS: `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and `l7r-gate lane release` behind
+// `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists - is `l7r_lane::lane_hold`, which the
+// pool-idle Stop guard reads too. Here are its two writers, each a line of the lane's log (`hold`, `release`; never with a `batch` field,
+// which would file the line under a batch), and the lines the other verbs say of a standing hold.
 //
-// WHO ENFORCES IT: `runner::start` starts no runner under a hold (asked before its reset and build and again after them, a build
-// taking minutes), `runner::on_hand_in` says the hand-in is queued instead of starting one, and THE RUNNER ITSELF reads the hold -
-// `runner::work_cli` leaves before its lock, `runner::work`'s loop ends between batches, its `stop` line `why` `make lane-hold`. So
-// THE HOLD ASKS THE STOP ITSELF: a caller runs no `make lane-stop` beside it (a decision; a stop request names one pid and is
-// dropped by the next runner, where the hold is read by every runner at every tick), and the batch in flight finishes first, as
-// `make lane-stop` leaves it. `make lane-stop NOW=1` still ends that batch at once; it is resumed after the release.
+// WHO ENFORCES IT. `runner::start` starts no runner under a hold; it asks before its reset and build and again after them, since a build
+// takes minutes. `runner::on_hand_in` says that the hand-in is queued instead of starting a runner. And the runner itself reads the hold:
+// `runner::work_cli` leaves before its lock, and `runner::work`'s loop ends between batches, its `stop` line's `why` `make lane-hold`. So
+// the hold asks the stop itself, and a caller runs no `make lane-stop` beside it: a stop request names one pid and is dropped by the next
+// runner, where every runner reads the hold at every tick. The batch in flight finishes first, as `make lane-stop` leaves it. `make
+// lane-stop NOW=1` still ends that batch at once, and it is resumed after the release.
 // PROCESS: `LANE_HOLD_RELEASED.runner_held`
 //
-// A WIND-DOWN PARKS THE BATCH INSTEAD (477 T751, [`hold_as`]): `make lane-hold WIND_DOWN=1`, or any hold standing under the pool's
-// pause (`lane_hold::winding`), has the runner park its batch in flight before its next gate attempt and start no builder
-// (`lane_batch/src/run/park.rs`), the batch left open for the release's resume - a plain hold, for a landing by hand, still lets it finish.
+// A WIND-DOWN PARKS THE BATCH INSTEAD ([`hold_as`]). Under `make lane-hold WIND_DOWN=1`, or under any hold while the pool is paused
+// (`lane_hold::winding`), the runner parks its batch in flight before its next gate attempt and starts no builder
+// (`lane_batch/src/run/park.rs`), and the batch is left open for the release to resume. A plain hold, for a landing by hand, lets it
+// finish.
 // PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`
 //
-// THE RELEASE STARTS THE RUNNER where work waits for one (a decision): from phase 2's base, an open batch or a waiting hand-in.
-// The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
-// lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
-// at `LANE_HOLD_STALE_S` (`wake::held_stale`).
+// THE RELEASE STARTS THE RUNNER where work waits for one, an open batch or a waiting hand-in, and the hand-in base is one at which the lane
+// serves hand-ins. The hand-ins made under the hold started no runner, so without this they would lie unserved until the next hand-in, and
+// `make lane-wait` would soon call it a fault. A hold left standing over waiting work wakes `make lane-wait` once at `LANE_HOLD_STALE_S`
+// (`wake::held_stale`).
 // PROCESS: `LANE_HOLD_RELEASED.release_starts_runner`
 //
-// A HAND LANDING HOLDS THE LANE ITSELF (461 T160, [`Hand`]): `make land` let through outside the lane's tree (`LAND_HERE_OK`, the land
-// crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
-// as `make lane-hold` does), and at its end, red or green, lifts what it placed through [`release`] (so the runner starts where
-// hand-ins wait). A hold already standing - placed by hand, on purpose - is left standing (a decision: the hand that placed it lifts
-// it), and so is one that replaced the landing's own while it ran. A landing ended by TERM exits from its signal handler without its
-// end, so `make land-stop`, once the landing it stopped has ended, lifts a hold standing whose reason is a hand landing's and whose
-// holder is its own tree (461 T186, `lift_stopped`: before it the hold stood until the pool-idle Stop rule named it stale); a TERM
-// sent another way still leaves it to that rule.
+// A HAND LANDING HOLDS THE LANE ITSELF ([`Hand`]). `make land` let through outside the lane's tree (`LAND_HERE_OK`, `route.rs` of the
+// `land_run` crate) places the hold at its start where none stands, through [`hold`], so it waits for the runner's batch in flight as `make
+// lane-hold` does. At its end, red or green, it lifts what it placed through [`release`], so the runner starts where hand-ins wait. A hold
+// that already stood is left standing, since the hand that placed it on purpose lifts it, and so is one that replaced the landing's own
+// while it ran.
+//
+// A landing ended by TERM exits from its signal handler without reaching its end. So `make land-stop`, once the landing it stopped has
+// ended, lifts a standing hold whose reason is a hand landing's and whose holder is its own tree (`lift_stopped`). A TERM sent another way
+// leaves the hold to the pool-idle Stop rule, which names it once it is stale.
 // PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 
 use std::cell::RefCell;
@@ -77,8 +78,8 @@ pub fn hold(
     hold_as(common, cwd, (reason, who), false, wait_s)
 }
 
-// [`hold`], a WIND-DOWN where `wind_down` (477 T751, `make lane-hold WIND_DOWN=1`): the running runner parks its batch in flight at
-// its next gate attempt or builder launch ([`crate::run`]'s `park`), rather than finishing it.
+// [`hold`], a WIND-DOWN where `wind_down` (`make lane-hold WIND_DOWN=1`): the running runner parks its batch in flight at its next gate
+// attempt or builder launch ([`crate::run`]'s `park`), rather than finishing it.
 #[must_use]
 pub fn hold_as(
     common: &Path,
@@ -128,7 +129,7 @@ pub fn hold_as(
         "lane: held by {}: {} - a hand-in commits and queues and starts no runner, make lane-start starts only the correctness tier's runner; make lane-release lifts it\n",
         h.who, h.reason
     );
-    // 477 T751: a wind-down (this hold's, or any hold under the pool's pause) parks the batch in flight rather than finishing it
+    // a wind-down (this hold's, or any hold under the pool's pause) parks the batch in flight rather than finishing it
     let winding = lane_hold::winding(common);
     if let Some(why) = &winding {
         let _ = writeln!(out, "lane: winding down ({why}): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped");
@@ -148,9 +149,9 @@ pub fn hold_as(
     reply(out, String::new(), 0)
 }
 
-// `make lane-release`: the hold under `common` removed and its `release` line written; then, where `serve` (phase 2's base) and
-// a batch is open or a hand-in waits, the runner started through `start`, whose reply follows and whose exit is this one's. With no
-// hold, says so, exit 0.
+// `make lane-release`: the hold under `common` removed and its `release` line written. Then, where `serve` (the hand-in base is one at
+// which the lane serves hand-ins) and a batch is open or a hand-in waits, the runner is started through `start`, whose reply follows and
+// whose exit is this one's. With no hold, says so, exit 0.
 #[must_use]
 pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     let Some(h) = standing(common) else {
@@ -178,13 +179,13 @@ pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     reply(out + &started.stdout, started.stderr, started.code)
 }
 
-// A hand landing's hold on the lane (461 T160, the module's doc): placed where none stands, lifted only where it is the one placed.
+// A hand landing's hold on the lane (the module's doc): placed where none stands, lifted only where it is the one placed.
 pub struct Hand<'a> {
     // The clone's git common directory; none where the landing runs in no repository (nothing is held then).
     pub common: Option<PathBuf>,
     // The tree the landing runs in, which names the holder.
     pub cwd: PathBuf,
-    // Phase 2's base: the release starts the runner where work waits.
+    // Whether the lane serves hand-ins at the hand-in base: the release then starts the runner where work waits.
     pub serve: bool,
     // The runner's start, as `make lane-release` runs it.
     pub start: &'a dyn Fn() -> Reply,
@@ -249,7 +250,7 @@ impl l7r_gate_land_run::HandHold for Hand<'_> {
         }
     }
 
-    // 468 T143: a repair's builder that found it already built answers it moot from its own tree (`make builder-done ALREADY_BUILT=`)
+    // a repair's builder that found it already built answers it moot from its own tree (`make builder-done ALREADY_BUILT=`)
     fn moot(&self, repair: &str, reason: &str) -> Reply {
         let Some(common) = &self.common else {
             return Reply {

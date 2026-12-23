@@ -1,4 +1,4 @@
-// The source vocabulary derived into the contract (feature 449 T148): each answer `source_tags_contract.py`'s on the same tree.
+// The source vocabulary derived into the contract.
 
 use super::run;
 use crate::fixture::{put, tree};
@@ -37,7 +37,7 @@ fn the_block_is_checked_and_rewritten() {
         &args(&["--contract", "other.md", "--research-dir", "research"]),
         &t,
     );
-    // a relative path is read from the working directory, as Python's `open` reads it
+    // a relative path is read from the working directory, not from the tree
     assert_eq!(r.unwrap_err().kind, "OSError");
     let other = t.join("other.md").display().to_string();
     let r = run(&args(&["--contract", &other]), &t).unwrap();

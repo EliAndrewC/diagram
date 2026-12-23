@@ -1,17 +1,13 @@
-// A BUILDER THE LANE'S RUNNER STARTED THAT HAS GONE SILENT (477 T515): a headless `claude -p` builder - a run-list builder (the
-// lane's `dispatch/run.rs`, a `run-dispatch` move no `run-ended` move answers) or a batch's fix-up builder (the batch awaiting its
-// fix-up, its last owing `owed` line moved and naming its tree) - whose process lives but whose transcript has not been written
-// for [`SILENT_S`]. Its transcript is read by its tree: `claude -p` started in a pool tree writes under
+// A builder the lane's runner started that has gone silent: a headless `claude -p` builder - a run-list builder (the
+// `lane_dispatch` crate's `dispatch/run.rs`, a `run-dispatch` move no `run-ended` move answers) or a batch's fix-up builder (the
+// batch awaiting its fix-up, its last owing `owed` line moved and naming its tree) - whose process lives but whose transcript has
+// not been written for [`SILENT_S`]. Its transcript is read by its tree: `claude -p` started in a pool tree writes under
 // `<home>/.claude/projects/<the tree's path, each '/' and '.' a '-'>/` (its `<session>.jsonl` and its sub-agents' files in
 // `<session>/subagents/`), and only that tree's builder starts a top-level session there - the session's own builders are its
 // sub-agents and write under the coordinator's tree. Its silence counts from the later of that directory's newest write and its
 // dispatch, so an older builder's files there never read as this one's. Read by the lane's runner, which ends such a builder and
-// briefs its task again, and by the heartbeat's stall line, which names it (`super::heartbeat`).
-//
-// WHY: on 2026-12-14 from about 04:10Z DNS failed (the issue watch: `Temporary failure in name resolution`), and three runner
-// builders (lane-469's fix-up r515, 477 T513, 487 T08) lived 5+ hours with no transcript write after ~04:10Z; lane-469 owed its
-// fix-up 320 minutes, and nothing named the hung builder.
-// GUARD_EDIT_OK: feature 477 T515 - adding an operation: a runner's builder whose transcript stands silent, read for the runner and the stall line
+// briefs its task again, and by the heartbeat's stall line, which names it (`super::heartbeat`). Without it a builder that hangs,
+// as on a failed network, lives for hours with its batch waiting, and nothing names it.
 
 use std::path::Path;
 
@@ -21,9 +17,9 @@ use super::agent::{self, LOG, MOVED, PID};
 use crate::lane_log::{Batch, BatchState};
 
 // GUESS knob (`LANE_RUN_SILENT_S`; unresearched): the seconds a live builder's transcript may stand unwritten before it reads as
-// silent - the agent-stall guard's stale bound for a session's sub-agent (`AGENT_STALE_S`, raised to 600 s by the task's words).
-// A builder's longest quiet at work is one foreground call: the harness moves it to the background at 180 s, and a guard-held
-// `make` runs at most 600 s ([`MAKING_S`] is added where a `make` runs under it).
+// silent - twice the agent-stall guard's stale bound for a session's sub-agent (`AGENT_STALE_S`). A builder's longest quiet at work
+// is one foreground call: the harness moves it to the background at 180 s, and a guard-held `make` runs at most 600 s ([`MAKING_S`]
+// is added where a `make` runs under it).
 // PROCESS: GUESS
 pub const SILENT_S: f64 = 600.0;
 // The knob's variable.
@@ -32,11 +28,11 @@ pub const KNOB: &str = "LANE_RUN_SILENT_S";
 // builder's foreground check run (`builder_confine_hooks/background.rs`), during which its transcript is not written.
 // PROCESS: GUESS
 pub const MAKING_S: f64 = 600.0;
-// The move a run-list dispatch logs (the lane's `dispatch::run::DISPATCHED`).
+// The move a run-list dispatch logs (the `lane_dispatch` crate's `dispatch::run::DISPATCHED`).
 pub const RUN_DISPATCHED: &str = "run-dispatch";
-// The move a run-list builder's end logs (the lane's `dispatch::run::ENDED`).
+// The move a run-list builder's end logs (the `lane_dispatch` crate's `dispatch::run::ENDED`).
 pub const RUN_ENDED: &str = "run-ended";
-// The field naming a builder's pool tree (the lane's `dispatch::builder::FIELD`).
+// The field naming a builder's pool tree (the `lane_dispatch` crate's `dispatch::builder::FIELD`).
 pub const TREE: &str = "builder";
 
 // The bound `env` names ([`KNOB`], seconds), else [`SILENT_S`]: a value that is no positive number is the default's.
@@ -96,7 +92,7 @@ fn at(l: &Value) -> f64 {
         .unwrap_or(0.0)
 }
 
-// The builders of `lines` (the lane's log, its `batches` formed once by the caller, 477 T356) the runner started and has not
+// The builders of `lines` (the lane's log, its `batches` formed once by the caller) the runner started and has not
 // seen end: each run-list dispatch no run-list end answers by its output file, and each batch awaiting its fix-up whose last
 // owing `owed` line is moved and names a tree.
 #[must_use]
@@ -152,7 +148,6 @@ pub fn builders(lines: &[Value], batches: &[Batch]) -> Vec<Builder> {
     out
 }
 
-// GUARD_EDIT_OK: feature 497 T40 - adding an operation: the repair a run-list dispatch's task names, read by the builder count
 // The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
 #[must_use]
 pub fn repair_of(name: &str) -> Option<&str> {
@@ -160,8 +155,8 @@ pub fn repair_of(name: &str) -> Option<&str> {
     name[at..].split(')').next()
 }
 
-// The repairs of `lines` (the lane's log) whose last run-list dispatch no run-list end answers by its output file (497 T40): each
-// one's builder was started by the runner's sweep and is at work, its end not yet said.
+// The repairs of `lines` (the lane's log) whose last run-list dispatch no run-list end answers by its output file: each one's
+// builder was started by the runner's sweep and is at work, its end not yet said.
 #[must_use]
 pub fn repairs_sent(lines: &[Value]) -> Vec<String> {
     let mut last: std::collections::BTreeMap<&str, &Value> = std::collections::BTreeMap::new();

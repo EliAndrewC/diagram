@@ -1,9 +1,9 @@
-// Refuse to record a gate GREEN when the run finished too fast to have done the work (feature 449 T068, from `check-run-plausible.py`).
+// Refuse to record a gate GREEN when the run finished too fast to have done the work.
 //
-// WHY (found 2026-09-05): a dry run was minting a push credential. GNU make executes `$(MAKE)` sub-invocations even under `-n`, so `make -n
-// done` walks the recipe, every phase trivially succeeds, and the closing lines write a correctly-hashed green record in about four seconds.
-// The floor comes from the pinned ratchet baseline: a dry run lands around 1% of it, a genuine warm run has never been below about 30%,
-// and ten percent sits in the empty middle. A smoke alarm for "nothing happened", not a proof that the right thing happened.
+// WHY: a dry run would otherwise mint a push credential. GNU make executes `$(MAKE)` sub-invocations even under `-n`, so `make -n done`
+// walks the recipe, every phase trivially succeeds, and the closing lines write a correctly-hashed green record in a few seconds. A full
+// run's floor comes from the pinned ratchet baseline: a dry run lands around 1% of it, a genuine warm run at about 30% or more, and ten
+// percent sits in the empty middle. A smoke alarm for "nothing happened", not a proof that the right thing happened.
 
 use std::path::Path;
 

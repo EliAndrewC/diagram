@@ -1,70 +1,55 @@
 // PROCESS: `BUILDER_BRIEF_FROM_TOOLING`
 //
-// `builder-brief-hooks` (feature 451 T334; the GM, 2026-11-26: "is this also part of our checklist-based process for kicking off
-// and managing builders? Or do we not have such a checklist? ... I just want to make sure that we're putting the instructions in the
-// right place"): A BUILDER IS DISPATCHED WITH THE BLOCK THE TOOLING MADE. The rules for sizing a builder's brief lived in
-// `scripts/container/builder-brief.md`, a file the coordinating session was to load and remember; on 2026-11-26 it broke them five
-// times with nothing refusing (T285, T298, T316, T308: several jobs, or a measurement and a build, in one brief, each reaching the
-// 300k cap; T315: "one job" that was seven crates and eight levers, ended at 308k). `make builder-brief`
-// (`rust/gate/crates/task_brief/src/builder_brief.rs`) now sizes the brief, takes the pool tree and prints the standing block, whose first
-// line is the marker (`l7r_lane::builder_brief`); this guard holds a dispatch to it.
+// `builder-brief-hooks`: a builder is dispatched with the block that `make builder-brief` prints. That command
+// (`rust/gate/crates/task_brief/src/builder_brief.rs`) sizes the brief, takes the pool tree and prints the standing block, whose first
+// line is the marker (`l7r_lane::builder_brief`). Sizing rules that a session has only to remember get broken, and an oversized brief
+// runs its builder out of context, so this guard asks that the marker be there and true.
 //
-// A BUILDER DISPATCH: an `Agent` call of an ad-hoc type that can build (`BUILDERS`: none named, `general-purpose`, `claude`) whose
-// prompt names a pool tree - a path some clone's registry holds (`l7r_base::builder_pool`), never a name's shape - or carries a marker
-// line, or holds a line opening `STOP POINT` (`l7r_lane::builder_brief::stop_point`; 451 T353: a builder briefed by hand into the
-// session clone names no pool tree - over 2026-11-20..27, 23 dispatches carried the line and named none, every one an Edit/Write
-// into the clone, and none of the 107 that wrote nothing carried it; the 334 in-clone builders before the line existed, 2026-11-25,
-// carried neither and would not be seen). A defined agent (a check) is never one, and neither is the claims round's own dispatch (its prompt opens `Run the claims
-// round`, as `context_cap_hooks/split.rs` reads it), which names the builder's tree to read it.
+// A builder's dispatch is an `Agent` call of a type in `BUILDERS` whose prompt does one of these:
+// - It names a pool tree: a path that a registry holds (`l7r_base::builder_pool`), never a name of the right shape.
+// - It carries a marker line.
+// - It holds a line opening `STOP POINT` (`l7r_lane::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
+//   tree names no pool tree, and that line gives it away.
+// A dispatch of any other type is never judged as a builder's. Nor is the claims round's, whose prompt opens `Run the claims round`
+// (`context_cap_hooks/split.rs` reads it the same way): it names the builder's tree in order to read it.
 //
-// Refused, each printing the command that makes the brief:
-// - no `BUILDER-BRIEF` line of its own (a sentence that mentions the marker is no marker);
-// - a marker whose kind is not one of the four, or whose jobs are past three (a marker edited by hand);
-// - a marker whose tree the pool does not hold for its task - for every task of a bundle (`T=a,b`: one builder, one tree, the
-//   marker naming both);
-// - a marker borne out on a dispatch of another type than the builder's own agent (`builder_brief::AGENT`, 470 T107): sent as
-//   `general-purpose`, `claude` or no type a builder loads both CLAUDE.md files (27,859 bytes), and only a note of the block asked
-//   for the type (a workflow's `agent()` call is not held to it: a defined type is its `GUARDED` rule's there);
-// - a brief line that asks its builder to build on, check out, merge or cherry-pick another task's commit or task branch
-//   (`build_on`, 468 T242; every kind; 477 T386: a line that only names one - "tags to build on", "T363 builds on T11's code" -
-//   was refused four times on 2026-12-10/12 and is not now): on 2026-12-05 the
-//   session told 468 T241's builder to "build on" 468 T240's commits, it moved b1's HEAD to 26b0d2c702, and its hand-in met T240's
-//   changes as its own (3 files in conflict, resolved by hand). The hand-in carries `staging`'s tip forward itself, and a handout
-//   applies the task's own done commits; the hand-in now also takes the delta from such a moved HEAD (`land`'s `since_base.rs`);
-// - a note under the block - a line after its `REPORT to` line - that asks its builder for a coverage run (477 T71, `coverage.rs`;
-//   every kind but a batch gate's coverage repair): the GM ruled on 2026-11-26 that a builder runs none, and on 2026-12-07 the
-//   session asked it under four closing halves' blocks; `COVERAGE_ASK_OK: <reason>` on a notes line escapes, recorded;
-// - a marker whose tree the lane's runner's builder works (477 T611, `runner_works`): its launch record
-//   (`l7r_lane::lane_wake::launched`) names the tree and that builder still lives - on 2026-12-16 a hand-dispatched builder of 485
-//   T126 found the runner's `claude -p` builder's edits appearing in b2 mid-run;
-// - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
-//   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
-//   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
-//   ("change", "add a test"); it would wrongly catch a measurement job whose line uses one of those words of the thing measured.
-//   Don't add the numbered form (470 T10, a week of 906 briefs from the command, `docs/records/measurements/2026-12-01/470-t10-brief-
-//   sizing-week/`): over the 31 measurement briefs it would have refused 4, none of which ordered an edit ("the build it waited
-//   for", "the fix-up builder"), and caught nothing.
-// GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision to keep the EDITS rule and its gap recorded
+// Refused, each with the command or the step that puts it right:
+// - No `BUILDER-BRIEF` line of its own. A sentence that mentions the marker is no marker.
+// - A marker whose kind is not in `KINDS`, or whose jobs are past `JOBS_MAX`: it was edited by hand.
+// - A marker whose tree the pool does not hold for its task. A bundle is one builder in one tree, its marker naming every task, and the
+//   tree must be held for each.
+// - A sound marker on another type of `BUILDERS` than the builder's own agent (`builder_brief::AGENT`), since those load the `CLAUDE.md`
+//   files that a builder does without.
+// - A line that asks the builder to build on, check out, merge or cherry-pick another task's commit or task branch (`build_on`). A
+//   builder told so moves its tree's HEAD onto work that is not its own, which the hand-in must then tell apart from the builder's
+//   (`rust/gate/crates/land_hand_in/src/hand_in/since_base.rs`). It need not do so: the hand-in carries `staging`'s tip forward itself,
+//   and a tree is handed out with the task's own finished commits applied.
+// - A note outside the block that asks its builder for a coverage run (`coverage.rs`). The landing tier measures coverage, and a
+//   builder that does so spends its run on it. A batch gate's coverage repair is excepted, and a notes line
+//   `COVERAGE_ASK_OK: <reason>` escapes, recorded.
+// - A marker whose tree a live builder of the lane's runner works in (`runner_works`): two builders in one tree write over each other.
+// - A `KIND=measurement` brief with a line that orders a source edit (`EDITS`). The rule is narrow on purpose: a line opening `Job <n>`,
+//   `Part <n>` or `Step <n>` that holds one of six words. It misses an edit ordered in a sentence without that opening ("then fix what
+//   you find"), in a numbered list (`(2) ...`) or in other words ("change", "add a test"), and it wrongly catches a line that uses one
+//   of its words of the thing measured. The numbered form is left out because, tried on a week's briefs, it refused only measurements
+//   that ordered no edit.
 //
-// NOT caught at all: a marker typed by hand with a true tree and task (the sizing refusals are the command's); a brief whose jobs
-// outnumber the `JOBS=` its caller stated; a builder briefed with no pool tree named, no marker and no STOP POINT line (held instead
-// at its first Edit or Write of the coordinator's tree, `coordinator_hooks/unbriefed.rs`, 470 T13); a mechanism briefed as one
-// `fix` (the command refuses it from the task's line, which this guard does not read); a brief kept in a FILE the prompt points
-// to (`Your full brief is at <file>`, every dispatch from 2026-12-01T20:08Z): `EDITS` reads the prompt alone, so it sees none of
-// the file's job lines (470 T10: it caught 0 of the week's 31 measurement briefs written inline, so nothing it did is lost).
-// GUARD_EDIT_OK: feature 470 T10 - comments only, the gap a brief in a file opens recorded
+// Not caught:
+// - A marker typed by hand with a true tree and task. The sizing refusals are the command's.
+// - A brief that holds more jobs than its `JOBS=` says.
+// - A builder with no pool tree, marker or `STOP POINT` line in its prompt. `coordinator_hooks/unbriefed.rs` holds it at its first edit
+//   of the coordinator's tree.
+// - A new mechanism briefed as one `fix`. The command refuses that from the task's line, which this guard does not read.
+// - An edit ordered in a brief kept in a file that the prompt points to: `EDITS` reads the prompt alone.
 //
-// A BRIEF SENT TO A BUILDER THAT HAS REPORTED (470 T15, from 462 T616): a `SendMessage` whose `message` carries a marker line is a
-// builder kept warm, which the knob `builder-reuse` of `make tiers` allows at `warm` alone (462 T588; `l7r_lane::tiers`). At `fresh`,
-// the default, it is refused, naming a fresh dispatch of the block; at `warm` its marker is held as a dispatch's is (kind, jobs,
-// the pool's tree, a measurement's edit). Before this the knob was held by `scripts/container/builder-brief.md` alone, as this
-// guard read `Agent` calls only. The knob is read from the call's `cwd` - the coordinating session's tree - as `make builder-brief`
-// reads it from its tree; a `cwd` in no git directory reads `fresh`. A message with no marker line passes (a question to a builder,
-// or 451 T13's resume, which `context_cap_hooks` judges).
+// A `SendMessage` whose `message` carries a marker line gives a new brief to a builder that has reported. The knob `builder-reuse` of
+// `make tiers` allows that only at `warm`, where the marker is held as a dispatch's is. At `fresh`, the default, it is refused, and the
+// refusal says to dispatch the block anew. The knob is read from the call's `cwd`, the coordinating session's tree; a `cwd` in no git
+// directory reads `fresh`. A message with no marker line passes: it is a question to a builder, or the resume of one, which
+// `context_cap_hooks` judges.
 //
-// The escape, checked before any refusal: a prompt line `BUILDER_BRIEF_OK: <reason of two words or more>` (or `="..."`), recorded.
-// A line of its own, as `SESSION_MODEL` is: a brief that quotes the escape in a sentence has not taken it. A `SendMessage` takes it
-// on a line of its `message`.
+// The escape is a line `BUILDER_BRIEF_OK: <reason of two words or more>` (or `="..."`) in the prompt or the `message`, looked for before
+// any refusal and recorded. It is a line of its own so that a brief quoting it in a sentence has not taken it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -83,7 +68,6 @@ use l7r_lane::builder_brief::{self, Marker, JOBS_MAX, KINDS};
 use l7r_lane::lane_wake::launched::{self, Launch};
 use l7r_lane::tiers::{self, Reuse};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-brief-hooks",
     events: &["PreToolUse"],
@@ -91,11 +75,10 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The types a builder is dispatched as: the ad-hoc ones that can edit and run, and the builder's own defined agent
-// (`builder_brief::AGENT`, 470 T103). `Explore` and `Plan` cannot edit, and any other defined agent's file says what it is.
+// The types a builder is dispatched as: the ad-hoc ones that can edit and run (an empty name is `general-purpose`), and the builder's
+// own defined agent. `Explore` and `Plan` cannot edit, and any other defined agent's file says what it is.
 const BUILDERS: [&str; 4] = ["", "general-purpose", "claude", builder_brief::AGENT];
 
-// The escape's token.
 const TOKEN: &str = "BUILDER_BRIEF_OK";
 
 fn re(pattern: &str) -> Regex {
@@ -105,7 +88,7 @@ fn re(pattern: &str) -> Regex {
 // The escape on a line of its own, its reason captured.
 static ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*BUILDER_BRIEF_OK[ \t]*[=:][ \t]*(.*)$"));
-// A line of a measurement brief that orders a source edit (the module's NARROW rule).
+// A line of a measurement brief that orders a source edit, by the narrow rule of the opening comment.
 static EDITS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?im)^[ \t]*(?:job|part|step)[ \t]*\d+\b[^\n]*\b(?:fix|fixes|implement|patch|build it|red-first)\b[^\n]*",
@@ -115,19 +98,21 @@ static EDITS: LazyLock<Regex> = LazyLock::new(|| {
 // A named commit: the word, a sha, a task id or a task branch.
 static NAMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:commits?|[0-9a-f]{7,40}|T\d+|task/[\w.-]+)\b"));
-// `build on` (`on top of`, `atop`, `stack on`) ASKED of the builder (477 T386): an order - at a line's or a clause's head, after
-// `and`, `then`, `first` or `please` - or said of `you`, `your tree`, `this`, `it` or `the builder`; its object up to the clause's end.
-// Not a phrase that only names another task: `tags to build on`, `T363 (...) builds on T11's code`, `T397, building on b5`.
+// `build on` (or `on top of`, `atop`, `stack on`) asked of the builder. It is an order at the head of a line or a clause or after `and`,
+// `then`, `first` or `please`, or it is said of `you`, `your tree`, `this`, `it` or `the builder`. The object runs to the clause's end,
+// 40 characters at most. A phrase that only names another task is no order: `tags to build on`, `T363 (...) builds on T11's code`,
+// `T397, building on b5`.
 static BUILD_ON: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(?:(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:build|building|stack)|\b(?:you|your[ \t]+tree|this|it|the[ \t]+builder)[ \t]+(?:(?:should|must|will|can|need[ \t]+to|has[ \t]+to|have[ \t]+to)[ \t]+)?(?:build|builds|stack|stacks))[ \t]+(?:on(?:[ \t]+top[ \t]+of)?|atop)\b(?P<obj>[^.;\n]{0,40})",
     )
 });
-// An object that points back (`build on it`, `the base this builds on.`): the line's named commit is what it builds on.
+// An object that points back (`build on it`, `the base this builds on.`), so that what is built on is the commit the line names.
 static BACK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[ \t]*(?:(?:it|them|that|those|these|their|its)\b|[,)]|$)"));
-// A check-out, merge, cherry-pick or rebase of a named commit or task branch asked of the builder: a `git` command, or an order as
-// `BUILD_ON`'s; or its HEAD moved or reset (`HEAD` in capitals: a plan's "head" is no tree's).
+// A check-out, switch, reset, merge, cherry-pick or rebase of a named commit or task branch: a `git` command anywhere in the line, or an
+// order placed as `BUILD_ON`'s first form is. `HEAD`, below, is a tree's HEAD moved or reset. It is read in capitals only, because a plan
+// too has a "head".
 static PULLED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(?:\bgit[ \t]+(?:checkout|switch|reset|merge|cherry-pick|rebase)\b|(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:check[ \t]*out|merge|cherry-pick|rebase[ \t]+onto|switch[ \t]+to))(?P<obj>[^.;\n]{0,60})",
@@ -136,15 +121,14 @@ static PULLED: LazyLock<Regex> = LazyLock::new(|| {
 static HEAD: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i:\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?)HEAD\b")
 });
-// An integrate repair's own line, as `make builder-brief` writes it (the task crate's `builder_brief/repair_lines.rs`; 477 T598).
+// The line `make builder-brief` writes for an integrate repair (`builder_brief/repair_lines.rs` of the crate `task_brief`).
 static INTEGRATE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^REPAIR r\d+ \(batch [^,\s]+, integrate: "));
 
-// The first brief line that asks its builder to build on another task's commit - to move its tree's HEAD (468 T242): `BUILD_ON`
-// with a commit named in its object, or pointed back to one the line names; `PULLED` with one in its object; or `HEAD`. The
-// tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none, and so is an integrate
-// repair's (`INTEGRATE`, 477 T598: its `Read first` names the aborted `git merge of origin/main <sha>`, which main r560's brief
-// was refused for).
+// The first brief line that asks its builder to build on another task's commit, which would move its tree's HEAD. It is a `BUILD_ON`
+// whose object names a commit, or points back to one the line names; a `PULLED` whose object names one; or a `HEAD`. The tooling's own
+// lines ask for no such move, though they may name commits, so they are passed over: `builder-tree:`, `builder-brief:` and an integrate
+// repair's (`INTEGRATE`).
 fn build_on(text: &str) -> Option<&str> {
     let named = |s: &str| NAMED.is_match(s).unwrap_or(false);
     let asks = |line: &str| {
@@ -178,31 +162,32 @@ pub(crate) enum Said {
     NoReason,
     // A builder with no marker: the task and feature its named tree is held for, where one is.
     NoMarker(String, String),
-    // A builder's brief written by hand - a STOP POINT line, no marker, no pool tree named - so it builds in the clone (451 T353).
+    // A builder's brief written by hand, with a STOP POINT line, no marker and no pool tree named, so that it builds in the session's
+    // own tree.
     Unbriefed,
     // A marker of no known kind.
     Kind(Marker),
     // A marker of more jobs than a brief holds.
     Jobs(Marker),
-    // A marker whose tree the pool does not hold for its task: who holds it (`not a pool tree` where none does).
+    // A marker whose tree the pool does not hold for its task: who holds it, or `not a pool tree` where no registry lists it.
     Tree(Marker, String),
     // A measurement brief that orders a source edit: the line.
     Edits(Marker, String),
-    // A brief line that asks its builder to build on another task's commit (468 T242): the line.
+    // A brief line that asks its builder to build on another task's commit: the line.
     BuildOn(Marker, String),
-    // A brief sent by `SendMessage` to a builder that has reported while the knob `builder-reuse` is `fresh` (470 T15).
+    // A brief sent by `SendMessage` to a builder that has reported, while the knob `builder-reuse` is `fresh`.
     Fresh(Marker),
-    // A marked builder dispatched as another type than the builder's own agent (470 T107): that type (empty for none).
+    // A marked builder dispatched as another type than the builder's own agent: that type (empty for none).
     Type(Marker, String),
-    // A note after the block's REPORT line that asks its builder for a coverage run (477 T71): the line.
+    // A note outside the block that asks its builder for a coverage run: the line.
     CoverageAsk(Marker, String),
     // That note let through on a `COVERAGE_ASK_OK` line, with its reason.
     CoverageOk(String),
-    // A marker whose tree the lane's runner's live builder works (477 T611): that builder's launch.
+    // A marker whose tree a live builder of the lane's runner works in: that builder's launch.
     Runner(Marker, Launch),
 }
 
-// Does `prompt` name `tree` - its path, ended there?
+// Whether `prompt` names `tree`. The path must end there, so that a longer name beginning with it does not count.
 fn names(prompt: &str, tree: &Path) -> bool {
     let path = tree.to_string_lossy();
     let more = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
@@ -219,12 +204,12 @@ pub(crate) fn escape(prompt: &str) -> Option<String> {
     Some(why.trim().trim_matches(['"', '\'']).trim().to_owned())
 }
 
-// Who holds the marker's tree where it is not the marker's task: none where the pool holds it for that task.
+// Who holds the marker's tree, where the pool does not hold it for the marker's task; none where it does.
 fn not_held(m: &Marker, pool: &[Tree]) -> Option<String> {
     let Some(tree) = pool.iter().find(|t| t.tree == m.tree) else {
         return Some("not a pool tree".to_owned());
     };
-    // a bundle's marker names its tasks joined by commas: the tree is held for every one
+    // a bundle's marker names its tasks joined by commas, and the tree must be held for every one
     let all = m.task.split(',').all(|t| tree.tasks.iter().any(|h| h == t));
     let holds = all && (tree.feature.is_empty() || tree.feature == m.feature);
     (!holds).then(|| format!("held by {}", tree.holder()))
@@ -264,9 +249,9 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
     judge(m, prompt, pool)
 }
 
-// An `Agent` call's verdict (470 T107): [`verdict`], and a marker it passes refused unless its type is the builder's own agent
-// (`builder_brief::AGENT`), which loads no CLAUDE.md. A workflow's `agent()` call is held to it too (470 T116), its `builder` type
-// let through the `GUARDED` rule.
+// The verdict on an `Agent` call, or on a workflow's `agent()` call, which `workflow_hooks` puts through here too: [`verdict`], and then
+// a marker it passes is refused where the call's type is another of `BUILDERS` than the builder's own agent (`builder_brief::AGENT`),
+// which loads no root `CLAUDE.md`.
 pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     let said = verdict(input, pool);
     let kind = input
@@ -278,15 +263,15 @@ pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     }
     let prompt = input.get("tool_input").map_or("", |t| field(t, "prompt"));
     match builder_brief::parse(prompt) {
-        // verdict passed a marker only for a builder's type, its kind, jobs and tree borne out
+        // a marker of a builder's type passed `verdict` only with its kind, jobs and tree borne out, or in a claims round's prompt
         // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
         Some(m) if BUILDERS.contains(&kind) => Said::Type(m, kind.to_owned()),
         _ => said,
     }
 }
 
-// The verdict on a `SendMessage` (470 T15) under the builder reuse `reuse`: a message with no marker line passes; with one, the
-// escape first, then `fresh` refused and `warm` held to the marker as a dispatch is.
+// The verdict on a `SendMessage` under the builder reuse `reuse`. A message with no marker line passes. With one, the escape is looked
+// for first; then `fresh` refuses it, and `warm` holds the marker as a dispatch's is held.
 pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
     let null = Value::Null;
     let ti = input.get("tool_input").unwrap_or(&null);
@@ -309,14 +294,15 @@ pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
     }
 }
 
-// The runner's launch into `tree` whose builder still lives under `proc`, read from the launch record of the tree's git common
-// directory; none where the tree stands in none, or no such builder does.
+// The runner's launch into `tree` whose builder still lives under `proc`, from the launch record in the tree's common git directory;
+// none where the tree is in no repository, or no such builder lives.
 fn runner_works(tree: &Path, proc: &Path) -> Option<Launch> {
     let common = layout::common_dir(tree)?;
     launched::working(&launched::path(&common), proc, tree)
 }
 
-// A marker held to its kind, its jobs, the pool's tree and, for a measurement, `text`'s edit lines.
+// The verdict on a marker: its kind, its jobs, its tree in the pool and no live builder of the runner there; then what `text` asks of the
+// builder: to build on another commit, to run coverage or, of a measurement, to edit source.
 fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     // PROCESS: BUILDER_BRIEF_FROM_TOOLING.marker_borne_out
     if !KINDS.contains(&m.kind.as_str()) {
@@ -351,7 +337,6 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     }
 }
 
-// `word`, or `placeholder` where it is empty.
 fn or<'a>(word: &'a str, placeholder: &'a str) -> &'a str {
     if word.is_empty() {
         placeholder
@@ -372,7 +357,7 @@ fn made(task: &str, feature: &str, kind: &str) -> String {
     )
 }
 
-// The refusal a verdict earns and the rule it is logged under; none for a pass or an escape.
+// The refusal a verdict earns, and the rule it is logged under; none for a pass or an escape.
 pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
     Some(match said {
         Said::Pass | Said::Escaped(_) | Said::CoverageOk(_) => return None,
@@ -428,7 +413,7 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // a SendMessage's text is its message (470 T15), an Agent call's its prompt
+    // a SendMessage's text is its `message`, an Agent call's its `prompt`
     let send = field(&event.input, "tool_name") == "SendMessage";
     let prompt = event
         .input
@@ -437,9 +422,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if send && !prompt.contains(builder_brief::MARKER) {
         return Vec::new();
     }
-    // no read of any registry for a dispatch that names no pool tree's directory and no marker: a pool tree stands under the
-    // resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T015, FR-008: a prompt naming only
-    // `.worktrees/` passed unread before it)
+    // Reading the registries costs time on every dispatch, so a prompt is answered without it where it holds none of these: a directory
+    // a pool tree can stand under, a marker, a `STOP POINT`.
     let tree_dir = [layout::CLONES, layout::WORKTREES]
         .iter()
         .any(|d| prompt.contains(&format!("{d}/")));
@@ -447,10 +431,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     {
         return Vec::new();
     }
-    // every registry from the resolver's main checkout: the checkout's own (the new layout's) first, then each clone's (463 T004)
+    // every registry: the main checkout's own first, then that of each clone under `.clones/`
     let pool = builder_pool::pools(&session.main().join(layout::CLONES));
     let said = if send {
-        // the knob read from the session's own tree, as `make builder-brief` reads it from its tree
+        // the knob is read from the session's own tree
         let reuse = tiers::builder_reuse_at(Path::new(field(&event.input, "cwd")));
         resumed(&event.input, &pool, reuse)
     } else {

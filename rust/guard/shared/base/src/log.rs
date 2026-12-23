@@ -1,10 +1,12 @@
-// The guard log (`scripts/hooks/lib/guardlog.sh`'s `guard_log`): one JSON file a firing, `<UTC to the microsecond>-<pid>.json` in
-// `GUARD_LOG_DIR` (else `~/.claude/guard-log`), written to a temporary beside it and linked into place (never over another entry, [`place`]), its fields those
-// `make audit` and `make guard-log` read. A write that fails is silent: an entry must never cost the guard its answer.
+// The guard log: one JSON file a firing, `<UTC to the microsecond>-<pid>.json` in `GUARD_LOG_DIR` (else `~/.claude/guard-log`),
+// with the fields that `make audit` and `make guard-log` read. A write that fails is silent, since an entry must never cost the
+// guard its answer.
 //
-// ONE WRITER FOR THE GUARDS AND THE SHELL (feature 449 T143, `ask:449-phase4-slices` Q12): `guard_log`'s inline Python is this module's
-// [`write_entry`], which the shell reaches through `l7r-gate log guard`, so an entry is the same text whoever writes it - Python's
-// `json.dumps(indent=2)`, every non-ASCII character escaped, each field `payload.get(k) or ""` as the Python wrote it.
+// The guards and the shell write through this one module: the shell's `guard_log` (`scripts/hooks/lib/guardlog.sh`) reaches
+// [`write_entry`] by `l7r-gate log guard`, so an entry is the same text whoever writes it. That text is what Python's
+// `json.dumps(indent=2)` gives, every non-ASCII character escaped, so that one log's entries are all of one form. One kind of
+// entry is written elsewhere: `scripts/hooks/lib/failed-open-log.sh` records that no guard ran, where there is no binary to write
+// it.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -25,8 +27,9 @@ pub struct Entry<'a> {
     pub session_name: &'a str,
 }
 
-// The log's directory: `GUARD_LOG_DIR`, else `~/.claude/guard-log`. A test build reads the test thread's own first (`env::opt`), so a
-// test that reads back its records owns its log (451 T207), and the process's after it, the crate's shared log (`quiet`).
+// The log's directory: `GUARD_LOG_DIR`, else `~/.claude/guard-log`. A test build reads the test thread's own variable first
+// (`env::opt`), so that a test that reads back its records has a log to itself, and then the process's, the crate's shared log
+// (`quiet`).
 #[must_use]
 pub fn dir() -> PathBuf {
     dir_from(
@@ -35,8 +38,8 @@ pub fn dir() -> PathBuf {
     )
 }
 
-// The log's directory given the environment's `GUARD_LOG_DIR` and `HOME`, read as the shell's `${GUARD_LOG_DIR:-$HOME/.claude/guard-log}`
-// reads them: an empty seam is no seam, so an entry never lands in the working directory (feature 449 T143).
+// The log's directory from the environment's `GUARD_LOG_DIR` and `HOME`. An empty `GUARD_LOG_DIR` counts as unset, as in the
+// shell's `${GUARD_LOG_DIR:-$HOME/.claude/guard-log}`, or an entry would land in the working directory.
 fn dir_from(seam: Option<String>, home: &str) -> PathBuf {
     match seam.filter(|d| !d.is_empty()) {
         Some(d) => PathBuf::from(d),
@@ -69,10 +72,10 @@ pub fn write_at(dir: &Path, e: &Entry, now: SystemTime) -> Option<PathBuf> {
     write_entry(dir, e, "", now)
 }
 
-// Write `e` into `dir` at `now`, `sid` the session the caller's environment names where the input names none (the shell's
-// `${SID:-unknown}`; "" for a guard) - `guard_log`'s Python, field for field (feature 449 T143): the input read as a dict only when it
-// is one, `tool_input` likewise, each field `payload.get(k) or ""` with a value that is not a string written as it is, the session
-// `payload.get("session_id") or sid or "unknown"` (`sid` neither `unknown` nor `nosession`), the name `name or session`.
+// Write `e` into `dir` at `now`. `sid` is the session that the caller's environment names, used where the input names none
+// (`unknown` and `nosession` name none either; "" for a guard). The hook input is not trusted to have its shape: it is read as an
+// object only when it is one, `tool_input` likewise, an empty or missing field is "", and a value that is not text is written as
+// it is. The session's name, where the caller gives none, is its id.
 #[must_use]
 pub fn write_entry(dir: &Path, e: &Entry, sid: &str, now: SystemTime) -> Option<PathBuf> {
     let since = now.duration_since(UNIX_EPOCH).ok()?;
@@ -108,9 +111,9 @@ pub fn write_entry(dir: &Path, e: &Entry, sid: &str, now: SystemTime) -> Option<
 // The first stand-in of [`surrogate_escaped`]: the byte `0x80` is `U+10FF80`, `0xff` is `U+10FFFF`.
 const STAND_IN: u32 = 0x0010_FF00;
 
-// Bytes as Python decodes an argument under this container's `C.UTF-8` locale, with `surrogateescape` (feature 449 T143): each byte UTF-8
-// cannot take is one character, here the stand-in `U+10FF00` plus the byte, which [`write_entry`] writes as the `\udcXX` Python wrote.
-// A gate's detail is `head -c 400` of its output, which can cut a character in two.
+// Bytes as Python decodes an argument with `surrogateescape`: each byte that UTF-8 cannot take becomes one character, here the
+// stand-in `U+10FF00` plus the byte, which [`write_entry`] writes as Python's `\udcXX`. Such bytes do come: a gate's detail is
+// the first 400 bytes of its output, which can cut a character in two.
 #[must_use]
 pub fn surrogate_escaped(raw: &[u8]) -> String {
     let mut out = String::with_capacity(raw.len());
@@ -137,9 +140,9 @@ pub fn surrogate_escaped(raw: &[u8]) -> String {
     out
 }
 
-// JSON text with each stand-in's escape (`\udbff\udfXX`, the pair `ensure_ascii` writes for `U+10FFXX`) written as the lone surrogate
-// `\udcXX` Python's `json.dumps` wrote for a `surrogateescape` byte. It walks the escapes in order, so an escaped backslash followed by
-// the same letters is left alone.
+// JSON text with each stand-in's escape (`\udbff\udfXX`, the pair written for `U+10FFXX`) turned into the lone surrogate `\udcXX`
+// that Python's `json.dumps` writes for a `surrogateescape` byte. It walks the escapes in order, so an escaped backslash followed
+// by the same letters is left alone.
 fn python_surrogates(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
@@ -163,18 +166,16 @@ fn python_surrogates(text: &str) -> String {
     out + rest
 }
 
-// How many later microseconds an entry whose name another entry holds tries before it is dropped (a GUESS knob: one process's
-// writers meet in one microsecond by the handful, never the thousand).
+// How many later microseconds an entry tries when another entry holds its name, before it is dropped. A GUESS: one process's
+// writers meet in one microsecond by the handful, never the thousand.
 const PLACE_TRIES: u32 = 1000;
 
-// One entry's text put into `dir` at `now`: `<UTC to the microsecond>-<pid>.json`, written to a temporary of its own beside it and
-// linked into place; the path, or None where a step failed. The one writer of the file's name and its placing, which the gate's
-// `escape take` (`escape_log.py`'s port, feature 449 T137) shares with [`write_at`].
+// One entry's text put into `dir` at `now`, as `<UTC to the microsecond>-<pid>.json`; the path, or None where a step failed. This
+// is the one Rust writer of the file's name and its placing, which the gate's `escape take` shares.
 //
-// NEVER OVER ANOTHER ENTRY (468 T153, r217): the name was the microsecond and the pid alone, the temporary its `.json.tmp`, and the
-// rename replaced what stood - two writers of one process in one microsecond lost one entry, `task_start`'s escape pin red once in
-// the correctness tier's snapshot check-1023 (its census 0 of 1). The temporary is now the writer's own (a process-wide count), the
-// link refuses a name taken, and the entry takes the next free microsecond.
+// It never replaces another entry. Two threads of one process can write in the same microsecond, and a rename onto the name they
+// share would lose one of the two. So the temporary is the writer's own (a process-wide count), the link refuses a name that is
+// taken, and the entry then takes the next free microsecond.
 #[must_use]
 pub fn place(dir: &Path, text: &str, now: SystemTime) -> Option<PathBuf> {
     static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -200,13 +201,13 @@ pub fn place(dir: &Path, text: &str, now: SystemTime) -> Option<PathBuf> {
     placed.flatten()
 }
 
-// Write `e` into the log now (`guard_log`).
+// Write `e` into the log now.
 #[must_use]
 pub fn write(e: &Entry) -> Option<PathBuf> {
     write_at(&dir(), e, SystemTime::now())
 }
 
-// Record a firing of `guard` on this hook input, the session's clone name beside it (`guard_log <guard> <event> <detail> <rule>`).
+// Record a firing of `guard` on this hook input, with the session's name ([`crate::session::Session::name`]).
 pub fn fire(
     guard: &str,
     event: &str,
@@ -226,18 +227,17 @@ pub fn fire(
     });
 }
 
-// The tests' guard log: one directory for the whole crate, set once before any test logs - each module setting its own raced
-// another's read of the variable (T009, 2026-11-08).
+// The tests' guard log: one directory for the whole crate, set once before any test logs. Were each module to set its own, it
+// would race another's read of the variable.
 #[cfg(any(test, feature = "test-env"))]
 pub fn quiet() {
     static ONCE: std::sync::Once = std::sync::Once::new();
-    // the process's shared directory (`beside_binary`): nothing set once for the whole process is dropped to remove it, so it lives in the
-    // run's own temp directory, which `make rust-test` removes whole when the run ends (feature 449 T101)
+    // the process's shared directory (`beside_binary`): nothing set once for a whole process is ever dropped, so nothing would
+    // remove it; it therefore lives in the run's own temp directory, which `make rust-test` removes whole when the run ends
     ONCE.call_once(|| {
-        // a hang pin's child run of this binary (`passes_in_time`) inherits its parent's log, still being read: emptying it again
-        // deleted the parent's records under load (451 T207). Only a test process's own log under this run's temp directory is kept
-        // so - its parent's, the pid in its name another's since the directory became each process's own (464 T48); any other
-        // inherited value, a session's real log among them, is replaced.
+        // A child run of this binary, which a hang pin starts (`passes_in_time`), inherits its parent's log while the parent's
+        // tests still read it, and emptying it would delete their records. So a log that is a test process's own under this run's
+        // temp directory is kept. Any other inherited value, a session's real log among them, is replaced.
         let inherited =
             std::env::var_os("GUARD_LOG_DIR").is_some_and(|d| a_test_log(Path::new(&d)));
         if !inherited {
@@ -249,8 +249,8 @@ pub fn quiet() {
     });
 }
 
-// Whether `d` is a test process's guard log under this run's temp directory, still there: `beside_binary("guard-tests-log")` of any
-// process (`l7r-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent (464 T48).
+// Whether `d` is a test process's guard log under this run's temp directory, still there: `beside_binary("guard-tests-log")` of
+// any process (`l7r-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent.
 #[cfg(any(test, feature = "test-env"))]
 fn a_test_log(d: &Path) -> bool {
     let shared = std::env::temp_dir().join(crate::tempdir::SHARED);

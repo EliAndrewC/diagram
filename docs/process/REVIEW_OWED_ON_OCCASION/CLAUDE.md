@@ -9,6 +9,9 @@ A map or sheet review is owed only when what it judges is new or changed, and th
   with no feature, as `Occasion: <kind>: <argument>` in its commit message.
 - `hand_drawn_exempt`: a hand-drawn map in `legacy-hand-authored-pool/` owes none; a hand-drawn sheet does.
 
+- `map_handed_back_first`: a map is handed back when its gate is green, and an owed review runs in the background after it. A finding
+  becomes a follow-up task; it does not hold the map back from the GM, though the push still waits for the verdict.
+
 **Refused at the push** by `scripts/gates/review-gate.sh`:
 
 - `undeclared_refused`: a change to drawing or placement code, or to a map's own spec, that `change_detected` does not already

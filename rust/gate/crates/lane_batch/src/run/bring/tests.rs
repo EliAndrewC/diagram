@@ -1,4 +1,4 @@
-// The runner's build and the killed runner's gate read on values (491 T08, plan D4): no git, no `make`, no second slept.
+// The runner's build and the killed runner's gate, read on values: no git, no `make`, and no wait of a second.
 
 use super::super::bare::{bare, ID};
 use super::*;
@@ -65,8 +65,8 @@ fn a_lane_tree_git_cannot_name_is_not_brought_and_a_pool_with_none_has_no_gate()
     assert!(b.lines().is_empty());
 }
 
-// THE BUILD AT THE RESET (461 T54; 491 T15, from `run::tests`' real-git reset): the tree's launcher built where it stands, once,
-// its failure stopping nothing; a tree with no launcher builds nothing.
+// The build at the reset: the tree's launcher is built where it stands, once, and a failure of it stops nothing; a tree with no
+// launcher builds nothing.
 #[test]
 fn a_reset_builds_the_tree_s_launcher_where_it_stands_and_a_failed_build_stops_nothing() {
     let b = bare("lane-bring-prebuild");
@@ -90,8 +90,8 @@ fn a_reset_builds_the_tree_s_launcher_where_it_stands_and_a_failed_build_stops_n
     assert_eq!(*asked.borrow(), [launcher.clone(), launcher]);
 }
 
-// THE RUNNER COMPARED WITH ITS TREE'S TOOL (461 T153; 491 T15): the compare asked with the runner's own build id, a moved tool kept
-// for the runner's loop and read true, an unmoved one false, a failed build the caller's error.
+// The runner compared with its tree's tool: the comparison is asked with the runner's own build id; a moved tool is kept for the
+// runner's loop and read as true, an unmoved one as false, and a failed build is the caller's error.
 #[test]
 fn the_compare_is_asked_with_the_runner_s_id_and_a_moved_tool_is_kept_for_the_loop() {
     let b = bare("lane-bring-moved");

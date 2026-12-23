@@ -1,4 +1,5 @@
-// The carries' loop on picks held in memory (491 T08, plan D4): no git, no `make` - `fixup::e2e` shows the real one's conflict put back.
+// The carries' loop on picks held in memory: no git, no `make`. A real carry's conflict put back is shown in the crate
+// `lane_snapshot`, `run/tests/fixup/e2e.rs`.
 
 use super::super::bare::{bare, hand_ins, ID};
 use super::super::fixup::tests::strings;
@@ -61,7 +62,7 @@ fn a_carry_in_conflict_or_unverified_ejects_its_change_and_the_rest_is_carried()
             entry("r2", "T02", "b", "carry", unverified)
         ]
     );
-    // a conflict pins nothing for the tripwire (data-model.md)
+    // a conflict pins nothing for the tripwire
     let pins = crate::tripwire::pins(&lines, &b.entries(), &all, "461", "T01");
     assert!(pins.is_empty());
 }

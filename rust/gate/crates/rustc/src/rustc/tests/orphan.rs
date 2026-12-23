@@ -1,5 +1,5 @@
-// A TOKEN NOBODY BUILDS ON IS TAKEN BACK (497 T12, `slot/orphan.rs`): a holder with a deleted working directory and no compiler is
-// ended by the call waiting for its token, at its second look; any other holder is left alone.
+// A token nobody builds on is taken back (`slot/orphan.rs`): a holder with a deleted working directory and no compiler is ended by the
+// call waiting for its token, at that call's second look; any other holder is left alone.
 
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
@@ -48,7 +48,7 @@ fn ended(mut child: Child) {
     let _ = child.wait();
 }
 
-// RED ON THE OLD CODE: the waiter waited to its ceiling, the token held for good.
+// Without the taking back, the waiter waits to its ceiling and the token is held for good.
 #[test]
 fn a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory() {
     let dir = scratch("orphan-taken");
@@ -79,8 +79,7 @@ fn a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory() {
     );
 }
 
-// 497 r658, 2026-12-20: the token was held by another for an instant, the holder was taken to have it, and the waiter took a token no
-// holder had.
+// A token found taken may be another's for an instant; a holder believed too soon would let the waiter take a token that no holder had.
 #[test]
 fn a_holder_stands_only_once_it_holds_the_token_itself() {
     let dir = scratch("orphan-holder");
@@ -107,8 +106,8 @@ fn a_holder_with_its_directory_or_a_compiler_is_left_alone() {
     // a linker two below that inherited the launcher's token
     let at = world(&dir);
     let cargo = dir.join("cargo");
-    // copied by a child, never this process: a file it wrote itself can be "Text file busy" when run, another test's fork holding it
-    // open (451 T268's form; met here by 497 T09's check, 2026-12-20)
+    // copied by a child, never by this process: a file this process wrote can be "Text file busy" when it is run, because another test's
+    // fork may still hold it open
     let copy = Command::new("cp").arg("/bin/bash").arg(&cargo).status();
     assert!(copy.unwrap().success());
     let then = format!(

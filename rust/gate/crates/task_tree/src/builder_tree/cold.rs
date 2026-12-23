@@ -1,5 +1,5 @@
-// A TREE MADE FOR A HANDOUT (split from `builder_tree.rs` at the 1,000-line bar, 497 T07): the pool's next tree, cold, and its work
-// applied; a light builder's (`light<N>`), which holds no build cache.
+// A tree made for a handout: the pool's next tree, cold, and its work applied; or a light builder's (`light<N>`), which holds no build
+// cache.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,8 +15,8 @@ use super::{
 };
 use crate::{git, reply};
 
-// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
-// half's builder handed a new tree started without the work its brief said stood applied); the new tree released on a refusal.
+// A cold handout built on its tasks' done commits as a warm one is, since the brief says their work stands applied; the new tree released
+// on a refusal.
 fn built_cold(
     p: &Pool,
     cold: Reply,
@@ -43,8 +43,8 @@ fn built_cold(
     }
 }
 
-// A cold handout of tasks a light builder was turned back from, their work applied (497 T09, `back.rs`), the new tree released on a
-// refusal; the handout as it came (`Err`) where there is none to apply.
+// A cold handout of tasks a light builder was turned back from, their work applied (`back.rs`), the new tree released on a refusal; the
+// handout as it came (`Err`) where there is none to apply.
 fn cold_back(
     p: &Pool,
     cold: Reply,
@@ -88,12 +88,12 @@ pub(super) fn finished(
     }
 }
 
-// What a light tree's handout says in place of its build cache (497 T07).
+// What a light tree's handout says in place of its build cache.
 pub(super) const NO_CACHE: &str =
     "a LIGHT tree: no build cache, nothing compiles there (documents and comments alone)";
 
-// The handout with no tree free and the pool under its cap: one more tree, made cold and said to be - a `light` one `light<N>`, with
-// no guard binary built in it.
+// The handout with no tree free and the cap not in its way: one more tree, made cold and said to be - a `light` one `light<N>`, with no
+// guard binary built in it.
 // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 pub(super) fn make_cold(
     p: &Pool,
@@ -105,7 +105,7 @@ pub(super) fn make_cold(
     turn: Lock,
 ) -> Reply {
     let taken = |c: &Path| c.exists() || trees.iter().any(|t| t.tree == c);
-    // a builder's tree is the role `b<N>`, made where the resolver says (463 T063)
+    // a builder's tree is the role `b<N>`, made where the resolver says
     let tree = if light {
         light::fresh(&p.layout, &trees)
     } else {
@@ -155,10 +155,9 @@ pub(super) fn make_cold(
     reply(format!("{tree_text}\n"), notes, 0)
 }
 
-// The repository's git settings - the committer's identity, the push setting, the plan-review.json merge driver - set where a tree
-// is made, by the container setup's own section (`scripts/container/setup-dev-env.sh --git-config`, in the new tree's checkout); a
-// tree whose checkout holds none is left as it is. WHY (494 T93): `scripts/sync-with-main.sh` asked for them at every run, the
-// prompt's among them; every tree shares one config, so once is enough.
+// The repository's git settings - the committer's identity, the push setting, the plan-review.json merge driver - set by the container
+// setup's own section (`scripts/container/setup-dev-env.sh --git-config`, in the new tree's checkout); a tree whose checkout holds none
+// is left as it is. They are set where a tree is made because every tree shares one config, so no command need ask for them at each run.
 fn git_settings(tree: &std::path::Path) {
     let setup = tree.join("scripts/container/setup-dev-env.sh");
     if setup.is_file() {

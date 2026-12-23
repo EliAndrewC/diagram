@@ -1,4 +1,4 @@
-// The repositories the crate's tests build (feature 449 T167): a history written by one `git fast-import`.
+// The repositories the crate's tests build, each history written by one `git fast-import`.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -7,11 +7,12 @@ use std::process::{Command, Stdio};
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, scratch};
 
-// A repository whose history is `commits` on `main`, each a commit of its files, with `origin/main` at the commit `main_at` counts and
-// the work tree and index at `main`; each commit's id, oldest first. Git's `fast-import` writes the whole history in one process, and
-// the repository's directory is written as `git init` writes the part git reads (its `HEAD`, `objects/`, `refs/` and a config naming
-// the committer), where `ci`'s `repo` and the commits after it started git a dozen times: about 5 ms a process here, and a test's
-// tenth of a second under FR-008 (feature 449 T167).
+// A repository whose history is `commits` on `main`, each a commit of its files, with `origin/main` at the commit of index
+// `main_at` and the work tree and index at `main`. Answers each commit's id, oldest first.
+//
+// Git's `fast-import` writes the whole history in one process, and the part of `.git` that git reads (`HEAD`, `objects/`, `refs/`
+// and a config naming the committer) is written here. A git process costs about 5 ms, so the dozen that `git init` and a commit at
+// a time would start take most of the tenth of a second a test may last.
 pub fn built(tag: &str, commits: &[&[(&str, &str)]], main_at: usize) -> (TempDir, Vec<String>) {
     let root = scratch(tag);
     for dir in [".git/objects", ".git/refs/heads", ".git/refs/tags"] {

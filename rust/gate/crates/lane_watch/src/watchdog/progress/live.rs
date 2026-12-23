@@ -1,11 +1,12 @@
-// The progress checks' live readers (501 T34, `super`): the lane's log, the branches' reflogs, the processes under `/proc` and a
-// run's attempt log.
+// What the progress checks (`super`) read of the live clone: the lane's log, the branches' reflogs, the processes under `/proc`,
+// a run's attempt log and the build slots' log.
 
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
-use super::{Branch, Seen, Taker, DEVELOP, MAIN, TOKENS_VAR};
+use super::{Branch, Seen, Taker, Tier, DEVELOP, MAIN, TOKENS_VAR};
 
-// The names of the processes that take compiler tokens: `make`, `cargo` and `rustc` by name, the gate's programs by prefix.
+// Whether a process named `comm` takes compiler tokens. The gate's programs go by several names with one prefix.
 #[must_use]
 pub fn takes_tokens(comm: &str) -> bool {
     matches!(comm, "make" | "cargo" | "rustc") || comm.starts_with("l7r-gate")
@@ -39,12 +40,11 @@ pub fn takers(proc: &Path) -> Vec<Taker> {
     out
 }
 
-// `git` in `common`, its trimmed output; none on a failure.
 fn git(common: &Path, args: &[&str]) -> Option<String> {
     crate::git::git(common, args).map(|s| s.trim().to_owned())
 }
 
-// The last move of `rf` by its reflog (seconds), and the commits `ahead` stands over it.
+// When `rf` last moved by its reflog (seconds), and how many commits `ahead` holds that it lacks.
 fn moved(common: &Path, rf: &str, ahead: &str) -> (Option<f64>, usize) {
     let at = git(common, &["log", "-g", "-1", "--format=%ct", rf]).and_then(|s| s.parse().ok());
     let n = git(common, &["rev-list", "--count", &format!("{rf}..{ahead}")])
@@ -53,8 +53,8 @@ fn moved(common: &Path, rf: &str, ahead: &str) -> (Option<f64>, usize) {
     (at, n)
 }
 
-// The branches under `common`: `develop` under `staging`; `origin/main` under `develop`, none while the switch `validation` is
-// off (489 T08: validation parked, main stands by design).
+// The branches under `common`: `develop`, fed by `staging`, and `origin/main`, fed by `develop`. The second is none while the
+// switch `validation` is off, since main then stands still by design.
 #[must_use]
 pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
     let (at, behind) = moved(common, "refs/heads/develop", "refs/heads/staging");
@@ -88,6 +88,42 @@ pub fn read(common: &Path, proc: &Path) -> Seen {
         main,
         takers: takers(proc),
     }
+}
+
+// The build slots' logs, older first (`slot/mark.rs` of the `rustc` crate), and the variable that names their directory.
+const HOLDS: [&str; 2] = ["holds.1.jsonl", "holds.jsonl"];
+const SLOT_DIR: &str = "L7R_BUILD_SLOT_DIR";
+
+// How many crates the build slots' log shows built in `tier`'s tree under `common` since `since` (epoch seconds), each counted
+// once, from the `Hold` rows that name that tree. None where there is no such log.
+#[must_use]
+pub fn built(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    tier: &Tier,
+    since: f64,
+) -> Option<usize> {
+    let home = || Some(Path::new(&env("HOME")?).join(".cache/l7r-build-slots"));
+    let dir = env(SLOT_DIR).map(PathBuf::from).or_else(home)?;
+    let tree = l7r_base::layout::Layout::from_common(common).role_tree(tier.tree);
+    let tree = tree.display().to_string();
+    let from = crate::watchdog::stamp(since);
+    let texts: Vec<String> = HOLDS
+        .iter()
+        .filter_map(|f| std::fs::read_to_string(dir.join(f)).ok())
+        .collect();
+    let crates: BTreeSet<String> = texts
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter(|l| l.contains(&tree))
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|v| v["ev"] == "Hold" && v["clone"] == tree.as_str())
+        // both stamps are cut to the second (`2026-12-22T14:04:32`), since what follows the seconds differs between them
+        .filter(|v| v["t0"].as_str().and_then(|t| t.get(..19)) >= from.get(..19))
+        .flat_map(|v| v["crates"].as_array().cloned().unwrap_or_default())
+        .filter_map(|c| c.as_str().map(str::to_owned))
+        .collect();
+    (!texts.is_empty()).then_some(crates.len())
 }
 
 // The attempt log of run `id` in `dir` (the lane's `attempts`): `<id>.log`, else the newest `<id>-*.log`; its path and text.

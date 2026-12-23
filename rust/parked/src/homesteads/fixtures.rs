@@ -1,8 +1,8 @@
-// A homestead's fixtures (feature 444 T30): each kind laid beside the parts already laid, in the house's unturned frame centered on
-// it, in the order the seating lays them - the retirement house, the bath room joined to the house, the wood shed a ken off a
-// wall, the privy within its reach, the manure heap beyond it, the coop, the household shrine and grave at a corner, the
-// persimmon in the dooryard. A kind whose rule finds no seat refuses the homestead's layout (`Unlaid`), never a fixture walked out
-// into the yard. The hamlet's sheet is drawn at a foot a pixel, so every figure is in feet.
+// A homestead's fixtures. Each kind is laid beside the parts already laid, in the house's unturned frame centered on it, in the order
+// of [`ORDER`]: the retirement house, the bath room joined to the house, the wood shed a ken off a wall, the privy within its reach,
+// the manure heap beyond it, the coop, the household shrine and grave at a corner, the persimmon in the dooryard. A kind whose rule
+// finds no seat refuses the homestead's layout ([`Unlaid`]), but for the persimmon, which is then not kept. The hamlet's sheet is
+// drawn at a foot a pixel, so every figure is in feet.
 //
 // Research:
 //     fixture gap 3.5 ft off every other part and bath room slide 4 ft - GUESS research/questions/0043-firewood-stacks-and-sheds-kigoya.drawing.html: the gap of about 3.5 ft our maps keep between a house wall and anything beside it
@@ -21,7 +21,6 @@
 use super::layout::{kura, Rect};
 use super::Counts;
 
-// A fixture's kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     // The retirement house.
@@ -30,7 +29,6 @@ pub enum Kind {
     Bath,
     // The wood shed.
     Woodpile,
-    // The privy.
     Privy,
     // The manure heap or pit.
     Manure,
@@ -44,7 +42,6 @@ pub enum Kind {
     Persimmon,
 }
 
-// The order the kinds are laid in.
 pub const ORDER: [Kind; 9] = [
     Kind::Retirement,
     Kind::Bath,
@@ -79,20 +76,24 @@ pub fn salt(kind: Kind) -> f64 {
 // The gap a fixture keeps off the walls and parts it stands by (feet).
 pub const WALL_GAP_FT: f64 = 3.5;
 
-// The outward pace a fixture takes when every recorded seat is taken (feet), and the paces offered.
+// The pace by which a seat is moved outward once every recorded seat is taken (feet), and how many paces are offered. A privy rolled
+// off the sun side is also slid along its wall by this pace once its first seat is taken, and a persimmon is moved out by it past its
+// own first two paces.
 pub const STEP: (f64, usize) = (8.0, 24);
 
 // The spacing of the places offered along a wall to a bath room or a wood shed (feet).
 pub const WALL_SLIDE_FT: f64 = 4.0;
 
-// The yard privy a ken past the wall gap, the front privy's edge 8 ft out from the front wall (feet).
+// How far past the wall gap a privy stands: a ken in the back yard, and in the front yard what puts its edge 8 ft out from the front
+// wall (feet).
 //
 // Research:
 //     privy in the yard off the back wall - research/questions/0047-farm-privies-and-their-night-soil-benjo.drawing.html: held at a ken plus the wall gap, past the page's ken
 //     privy in the front yard - GUESS research/questions/0047-farm-privies-and-their-night-soil-benjo.drawing.html: its edge 8 ft out from the front wall
 pub const PRIVY_STEPS_FT: (f64, f64) = (6.0, 8.0 - WALL_GAP_FT);
 
-// The privy's sun-side search from 18 to 48 ft, the share of privies seated there, and its reach from its house (feet).
+// The privy's sun-side search: its nearest radius, the privy's reach from its house, which also bounds the search (feet), and the
+// share of privies seated on the sun side.
 //
 // Research:
 //     privy sun-side radii - research/questions/0047-farm-privies-and-their-night-soil-benjo.drawing.html: tried from 18 ft out to the reach, every 4 ft
@@ -106,19 +107,20 @@ pub const PRIVY_SUN: (f64, f64, f64) = (18.0, 48.0, 0.727);
 //     wood shed off its wall - GUESS research/questions/0043-firewood-stacks-and-sheds-kigoya.drawing.html: held at a ken plus the wall gap
 pub const WOODSHED_STEP_FT: f64 = 6.0;
 
-// The bath room: a ken out from its wall, one to two ken along it (feet).
+// The bath room's size: a ken out from its wall, and one to two ken along it (feet).
 //
 // Research:
 //     bath room size - research/questions/0044-baths-on-the-farm-furo.drawing.html: 6 ft out by 6 to 12 ft along
 pub const BATH_FT: (f64, (f64, f64)) = (6.0, (6.0, 12.0));
 
-// The household shrine and grave a plot corner off the house's corner (feet).
+// How far out from the house's corner, on each axis, the centers of the household shrine and grave stand (feet).
 //
 // Research:
 //     shrine off its corner - research/questions/0219-household-shrines-yashikigami.html: the household shrine stood at a corner of the plot, northwest, northeast or southwest; the 14 ft is ours
 pub const CORNER_FT: f64 = 14.0;
 
-// The persimmon's crown radius, its trunk box, its crown's pad off a roof, its paces out and its dooryard (feet).
+// The persimmon's crown radius, its trunk box's side, its crown's gap off a roof, its first two paces out, and how far from the house
+// its dooryard reaches (feet).
 //
 // Research:
 //     persimmon crown - research/questions/0046-fruit-trees-in-the-farmyard-persimmon-chestnut-and-plum-kaki.html: 11.5 ft radius, a full-grown 23 ft crown
@@ -127,10 +129,10 @@ pub const CORNER_FT: f64 = 14.0;
 //     its trunk gap - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - 2 (trunk kept 2 ft clear of every part)
 pub const PERSIMMON: (f64, f64, f64, (f64, f64), f64) = (11.5, 4.0, 0.6, (10.0, 20.0), 30.0);
 
-// The margin a persimmon's seat keeps stricter than the map's shade check (feet).
+// How far past its crown a persimmon is asked of the plots' sun (feet): a foot more than the map's own check asks.
 pub const SHADE_MARGIN_FT: f64 = 2.0;
 
-// The privy's sizes, the Kakimochi table's sixteen, equally likely (feet, along its wall by out from it).
+// The privy's sizes, equally likely (feet, along its wall by out from it).
 //
 // Research:
 //     privy sizes - research/questions/0047-farm-privies-and-their-night-soil-benjo.drawing.html: the Kakimochi table's sixteen, equally likely
@@ -173,7 +175,7 @@ pub const SIZES_FT: [(Kind, (f64, f64)); 5] = [
 // The manure pit's side (feet).
 pub const PIT_FT: f64 = 3.5;
 
-// A privy's attested places on a hamlet farm.
+// A privy's attested places on a farm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
     // By the stable.
@@ -182,7 +184,7 @@ pub enum Place {
     Yard,
     // In the front yard.
     Front,
-    // By the barn - none on a hamlet, which draws no barn.
+    // By the barn: never used on a hamlet, which draws no barn.
     Barn,
 }
 
@@ -239,12 +241,12 @@ impl Default for Forms {
     }
 }
 
-// A fixture kind whose rule found no seat: the layout is not the household's.
+// The words that say which fixture kind found no seat. The layout is then not the household's.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Unlaid(pub String);
 
-// A kind's size in feet, along its wall by out from it: the privy one of the sixteen and the bath room's length rolled off the
-// household's roll, every other kind its one size.
+// A kind's size in feet, along its wall by out from it. The privy's size, one of the sixteen, and the bath room's length are rolled by
+// the household; every other kind has one size.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 101.3 and 104.3 (roll salts)
@@ -271,7 +273,7 @@ pub fn size_ft(kind: Kind, forms: &Forms, roll: &dyn Fn(f64) -> f64) -> (f64, f6
     }
 }
 
-// Does `r` stand clear of every rect in `taken` by `gap` - apart by the two half-sizes and the gap on one axis at least?
+// Does `r` stand clear of every rect in `taken` by `gap`? It must be that far from each on one axis at least.
 #[must_use]
 pub fn clears(r: Rect, taken: &[Rect], gap: f64, tests: &mut Counts) -> bool {
     taken.iter().all(|t| {
@@ -291,7 +293,7 @@ pub fn within_reach_of(r: Rect, house: Rect, reach: f64) -> bool {
     gx * gx + gy * gy <= reach * reach
 }
 
-// Does a seat stand against a wall of `rects` - its edge within `g` (plus `tol`) of one, overlapping it along that wall?
+// Does a seat stand against a wall of `rects`: its edge within `g` (plus `tol`) of one, and overlapping it along that wall?
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 1.5 (slack in the "stands against a wall" test)
@@ -304,7 +306,7 @@ pub fn against_a_wall(seat: Rect, rects: &[Rect], g: f64, tol: f64) -> bool {
     })
 }
 
-// Offsets along a wall from its middle out, `step` apart, and its two ends.
+// Offsets along a wall of half-length `half`, from its middle out, `step` apart, and its two ends.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -325,8 +327,9 @@ pub fn along(half: f64, step: f64) -> Vec<f64> {
     out
 }
 
-// Every place along the outside of each rect's four walls, `off` out from it, `step` apart and at each wall's ends: a seat `w`
-// along a wall and `d` out from it, the back wall first, then the front, then the flanks (turned to lie along them).
+// Every place along the outside of each rect's four walls, `off` out from it and `step` apart, as far along as leaves a foot of the
+// seat facing the wall. A seat is `w` along its wall and `d` out from it. The back wall comes first, then the front, then the flanks,
+// whose seats are turned to lie along them.
 #[must_use]
 pub fn wall_places(rects: &[Rect], w: f64, d: f64, off: f64, step: f64) -> Vec<Rect> {
     let mut out = Vec::new();
@@ -349,7 +352,7 @@ pub fn wall_places(rects: &[Rect], w: f64, d: f64, off: f64, step: f64) -> Vec<R
     out
 }
 
-// The seats stepped `step` further from the house's center, `n` times, each along its own bearing from the center.
+// The seats moved `step` further from the house's center, once for each of `n` paces, each along its own bearing from the center.
 #[must_use]
 #[expect(clippy::cast_precision_loss, reason = "a pace count of a few dozen")]
 pub fn outward(seats: &[Rect], step: f64, n: usize) -> Vec<Rect> {
@@ -365,7 +368,8 @@ pub fn outward(seats: &[Rect], step: f64, n: usize) -> Vec<Rect> {
         .collect()
 }
 
-// `seat` slid along its wall toward its own end, `step` at a time, `n` times, only while the whole seat stands along the wall.
+// `seat` slid along its wall toward the end it is nearer, `step` at a time and at most `n` times, while the whole seat stands along
+// the wall.
 //
 // Research:
 //     slid only while along its wall - research/questions/0047-farm-privies-and-their-night-soil-benjo.drawing.html: "while the whole privy still stands along the wall"
@@ -382,7 +386,7 @@ pub fn along_its_wall(seat: Rect, step: f64, n: usize, half_wall: f64) -> Vec<Re
         .collect()
 }
 
-// The index `u` falls on across the cumulative `weights` (the last past their sum).
+// The index `u` falls on across the cumulative `weights`; the last where `u` is past their sum.
 #[must_use]
 pub fn weighted(weights: &[f64], u: f64) -> usize {
     let mut acc = 0.0;
@@ -575,8 +579,7 @@ pub fn seats(
     }
 }
 
-// The wall a house's bath room is joined to, from its roll: beyond the stable wing, joined to the floored rooms, else by the
-// main door.
+// The wall a house's bath room is joined to, from its roll `u`.
 //
 // Research:
 //     the three walls rolled - research/questions/0044-baths-on-the-farm-furo.html: most beyond the stable, a few at the floored rooms
@@ -593,9 +596,9 @@ pub fn bath_wall(u: f64, forms: &Forms) -> Wall {
     }
 }
 
-// The bath room's recorded seats, `first`'s wall first then the others in the table's order, each with its wall: beside the
-// main door (either side of the door and past the yard's sides), and the stable and floored ends at the middle and quarters -
-// then every place along the three walls, `WALL_SLIDE_FT` apart.
+// The bath room's recorded seats, each with its wall: `first`'s wall first, then the others in the order main door, stable end,
+// floored rooms. By the main door they stand either side of the door and past the yard's sides; on the two end walls, at the middle
+// and the quarters. After all of these comes every place along the three walls, `WALL_SLIDE_FT` apart, in the same order of walls.
 //
 // Research:
 //     three attested walls - research/questions/0044-baths-on-the-farm-furo.drawing.html: the rolled wall first
@@ -685,8 +688,8 @@ pub fn forward_of_front(seat: Rect, hh: f64) -> bool {
     seat.1 + seat.3 / 2.0 > hh + 1e-6
 }
 
-// The wood shed's rule: a ken off a wall of its house - clear of every wall of the steading by the gap and the ken, against the
-// house's own wall at no tolerance, and no part forward of the front wall.
+// The wood shed's rule. It stands a ken off a wall of its house: clear of every building in `walls` by the wall gap and the ken,
+// exactly that far off the house's own wall (the house is the first of `walls`), and with no part forward of the front wall.
 //
 // Research:
 //     wood shed a ken off a wall - GUESS research/questions/0043-firewood-stacks-and-sheds-kigoya.drawing.html: never out across the dooryard
@@ -706,8 +709,8 @@ pub fn in_dooryard(x: f64, y: f64, r: f64, hw: f64, hh: f64, reach: f64) -> bool
     dx.hypot(dy) - r <= reach
 }
 
-// Does a crown at (x, y) of radius `r` meet a plot's sun ground - the plot widened `reach` east and west and deepened `reach`
-// south from its north edge - at any of the rakes in `turns`, the crown and the plots turned together about the house's center?
+// Does a crown at (x, y) of radius `r` meet a plot's sun ground at any of the rakes in `turns`? That ground is the plot widened by
+// `reach` east and west and deepened by it south from its north edge. The crown and the plots turn together about the house's center.
 //
 // Research:
 //     sun ground as a rectangle - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: from the plot's north edge, widened east and west and deepened south by the reach
@@ -741,15 +744,14 @@ pub type Laid = (Vec<(Kind, Rect)>, Option<Wall>);
 pub struct Frame<'a> {
     // The house's width and depth.
     pub house: (f64, f64),
-    // The built parts - the house first, then its kura, byre and other buildings.
+    // The built parts: the house first, then its storehouse annex and byre, or a grove farm's well pocket.
     pub roofs: &'a [Rect],
-    // The open parts whose sun a persimmon keeps out of - the yard and the beds.
+    // The open parts, the yard and the beds, whose sun a persimmon keeps out of.
     pub ground: &'a [Rect],
-    // The threshing yard.
     pub yard: Option<Rect>,
     // Whether the house keeps its kura on its north wall.
     pub kura: bool,
-    // How far a persimmon's crown keeps off the plots' sun, and the rakes it is asked at.
+    // How far the plots' sun ground reaches from them (0 where the map does not ask it), and the rakes a persimmon's crown is asked at.
     pub shade: (f64, &'a [f64]),
     // The ground no fixture but the bath room stands on (a grove farm's way in and its door's room).
     pub keep: &'a [Rect],
@@ -757,10 +759,10 @@ pub struct Frame<'a> {
     pub fruit: &'a [Rect],
 }
 
-// Each of `kinds` laid beside the parts already laid, in the order of `ORDER`, the box as laid; the bath room's wall where one
-// is laid. Refused (`Unlaid`, naming the kind) for a bath room with no place on the house's three walls, a wood shed with no place
-// a ken off a wall of its house, a privy with no seat within 48 ft of it, or any other kind with no seat beside its house; a
-// persimmon with no seat in the dooryard is simply not kept.
+// Each of `kinds` laid beside the parts already laid, in the order of `ORDER`, and the bath room's wall where one is laid. A layout
+// is refused for a bath room with no place on the house's three walls, a wood shed with no place a ken off a wall of its house, a
+// privy with no seat within 48 ft of it, or any other kind whose seats are all taken, those paced outward too. A persimmon with no
+// seat in the dooryard is simply not kept.
 //
 // Research:
 //     no seat, no persimmon - research/questions/0046-fruit-trees-in-the-farmyard-persimmon-chestnut-and-plum-kaki.drawing.html: the farm keeps none
@@ -831,7 +833,7 @@ pub fn lay(
                     })
                 });
                 let shade = r + SHADE_MARGIN_FT;
-                // ...its trunk off every part but its own grove's bands, where it may stand (`fruit`)
+                // The trunk keeps off every part but its own grove's bands, where it may stand.
                 let off: Vec<Rect> = taken
                     .iter()
                     .copied()

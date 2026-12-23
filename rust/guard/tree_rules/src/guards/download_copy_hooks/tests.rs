@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-download-copy-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes; `tests/hooks/test-download-copy-hooks.sh` drives the hook itself.
 
 use serde_json::{json, Value};
 

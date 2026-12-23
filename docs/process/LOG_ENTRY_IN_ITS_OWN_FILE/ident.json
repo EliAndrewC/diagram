@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "A log that several sessions add to is a directory with a file for each entry, never one shared file",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a record log found that several trees append to as one file"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r_records gives every reader and writer of the logs its path (rust/guard/shared/records/src/records.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the store's files, counted by the command in a run's commands.txt"
+    }
+  ]
+}

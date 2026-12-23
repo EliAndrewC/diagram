@@ -8,14 +8,14 @@ fn tracked() -> String {
     std::fs::read_to_string(root.join(FILE)).unwrap()
 }
 
-// Every field one this build names, so that a misspelt one, which the line would show as nothing (501 T02), is red here; and no error
-// in any state.
+// Every field is one this build names, and no state gives an error. A misspelt field would show as nothing in the line, so it has
+// to be red here.
 #[test]
 fn the_tracked_format_reads() {
     assert_eq!(faults(&tracked()), Vec::<String>::new());
 }
 
-// 502 T02: no word a reader sees is set in code - each state the code names has its word in the file.
+// No word that a reader sees is set in code: each state the code names has its word in the file.
 #[test]
 fn the_tracked_format_holds_the_word_of_every_state() {
     let text = tracked();
@@ -25,8 +25,8 @@ fn the_tracked_format_holds_the_word_of_every_state() {
     }
 }
 
-// 502 T02, the GM's first use of it (2026-12-22): "do you think we should say testing and test instead of checking and check for
-// promotion?"; validation's words stand.
+// The file words promotion's checks as `testing`, `retesting` and, past the first run, `retest #<n>`, whatever the code calls the
+// states; validation's words are not changed with them.
 #[test]
 fn promotion_reads_testing_and_retesting() {
     let text = tracked();

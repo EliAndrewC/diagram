@@ -1,10 +1,10 @@
-// One computation's reads against the narrow git calls each family made before (feature 449 T107).
+// One computation's shared reads against the narrow git calls that would each answer one question.
 
 use super::Delta;
 use crate::record::repo::git;
 use crate::record::testkit::{commit, edit_everything, put, record, PAGE};
 
-// What the narrow `git diff --name-only` printed before the shared listing.
+// What `git diff --name-only` prints when it is asked about `specs` alone.
 fn narrow(root: &std::path::Path, base: &str, head: Option<&str>, specs: &[&str]) -> String {
     let mut args = vec!["diff", "--name-only", base];
     args.extend(head);
@@ -46,7 +46,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
             narrow(&root, base, None, specs)
         );
     }
-    // a page deleted and another added under one pathspec could pair as a rename: the narrow diff runs itself
+    // A page deleted and another added under one pathspec could pair as a rename: the narrow diff runs itself.
     git(&root, &["checkout", base, "--", PAGE]);
     std::fs::rename(
         root.join(PAGE),
@@ -101,8 +101,8 @@ fn the_revisions_the_listing_and_the_blobs_are_read_once() {
 
 #[test]
 fn a_one_page_delta_asks_git_for_that_page_alone() {
-    // feature 451 T43: every computation read every page at the base, 1,951 blobs by one `cat-file --batch` for a
-    // one-page delta on the real record; an unchanged page reads the same in the working tree
+    // Only the edited page is asked of git: an unchanged page reads the same in the working tree, and asking git for every page at the base
+    // would slow each computation.
     let root = record("delta-one-page");
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
     put(
@@ -120,7 +120,7 @@ fn a_one_page_delta_asks_git_for_that_page_alone() {
 
 #[test]
 fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
-    // every state a page can be in against the base, each file's text equal to what `cat-file` reads of it (451 T43)
+    // Every state a page can be in against the base, each file's text equal to what `cat-file` reads of it.
     let root = record("delta-same-bytes");
     put(&root, "research/questions/0095-crlf.html", "a\r\nb\r\n");
     put(&root, "research/questions/0096-sparse.html", "kept\n");
@@ -164,7 +164,7 @@ fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
         ],
     );
     put(&root, "research/questions/0100-new.html", "untracked\n");
-    // a file git is told not to compare, edited: its diff is silent, its blob still the base's
+    // A file git is told not to compare, edited: its diff is silent, and its blob is still the base's.
     git(
         &root,
         &[
@@ -186,15 +186,15 @@ fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
         delta.texts(&base, &names),
         crate::record::repo::cat_blobs(&root, &objects)
     );
-    // the edited page, the gone one, the skip-worktree one, the link, the carriage return, the untracked one and the
-    // assumed-unchanged one went to git
+    // The edited page, the gone one, the skip-worktree one, the link, the carriage return, the untracked one and the assumed-unchanged one
+    // went to git.
     assert_eq!(delta.blobs_asked(), 7, "{names:?}");
 }
 
 #[test]
 fn a_diff_git_cannot_run_reads_every_base_file_from_git() {
-    // the ruling on T43's found-and-left: a failed `git diff` printed nothing, so every page read from the tree and the
-    // record owed nothing; a corrupt index fails the diff (and `ls-files -v`) while `cat-file` still reads the base
+    // A corrupt index fails the diff and `ls-files -v` while `cat-file` still reads the base. Were the diff's silence taken for no change, every
+    // page would be read from the tree and the record would owe nothing.
     let root = record("delta-diff-fails");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
@@ -220,8 +220,8 @@ fn a_diff_git_cannot_run_reads_every_base_file_from_git() {
 
 #[test]
 fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
-    // the session's second ruling on T43: a failed `git diff` read as an empty delta, so the pop-ups citing a reworded
-    // page went unowed (six modal-research units on the real record); it refuses with git's error, never owing everything
+    // Were a failed `git diff` read as an empty delta, the pop-ups that cite a reworded page would go unowed. It refuses with git's error, and
+    // does not owe everything instead.
     let root = record("delta-diff-refused");
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
     put(
@@ -248,8 +248,7 @@ fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
 
 #[test]
 fn a_tree_with_no_repository_has_nothing_changed() {
-    // no repository at all is nothing to judge, as before T43 (`land`'s replay test runs the triage in a bare directory);
-    // only a repository whose diff fails is refused
+    // No repository at all is nothing to judge; only a repository whose diff fails is refused.
     let dir = crate::checks::scratch("delta-no-repo");
     std::fs::create_dir_all(dir.join("research/questions")).unwrap();
     assert_eq!(
@@ -258,8 +257,8 @@ fn a_tree_with_no_repository_has_nothing_changed() {
     );
 }
 
-// 461 T34: at a hand-in every base reader takes the base it names, so `record-owed` judges the work applied on it, not another task's
-// staged batch below it.
+// At a hand-in every reader of the base takes the one it names, so `record-owed` judges the work applied on it and not another task's staged
+// batch below it.
 #[test]
 fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     let root = record("delta-hand-in");
@@ -277,8 +276,8 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     assert_eq!(at(&|| Delta::new(&root).merge_base()), base);
 }
 
-// Every path that differs is named, a renamed page's old path with its new one, where the diff that pairs renames names the new alone;
-// files read once are not asked for again (502 T88).
+// Every path that differs is named, a renamed page's old path with its new one, where a diff that pairs renames names the new one alone.
+// What was read once is not asked for again.
 #[test]
 fn the_touched_paths_hold_a_rename_s_two_sides() {
     let root = record("delta-touched");

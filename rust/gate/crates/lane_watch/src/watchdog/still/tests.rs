@@ -1,5 +1,5 @@
-// A command that stands still (489 T78), on a stand-in `/proc`: said past the bound with its owner and its kill, once an hour; one
-// that spends CPU, writes or waits by design is not.
+// A command that stands still, on a stand-in `/proc`: said past the bound with its owner and its kill, once an hour. One that
+// spends CPU, writes or waits by design is not.
 
 use std::path::{Path, PathBuf};
 
@@ -26,8 +26,8 @@ fn link(to: &Path, at: &Path) {
 }
 
 impl World {
-    // The incident of 2026-12-18: the session's `claude` (10), its agent's shell (20), a subshell of it (21) and the `find` and
-    // `head` under it, `head`'s output the harness's task file; beside them a hook's process, which is no command.
+    // A hung pipeline: the session's `claude` (10), its agent's shell (20), a subshell of it (21), and the `find` and `head`
+    // under it, with `head`'s output the harness's task file. Beside them stands a hook's process, which is no command.
     fn new(tag: &str) -> Self {
         let t = TempDir::new(tag);
         let common = t.path().join("m/.git");
@@ -82,8 +82,8 @@ impl World {
     }
 }
 
-// RED FIRST: the hung `find ... | head` is named past the bound, with its owner and the kill of its whole tree, once and then
-// hourly; the marks outlive the watchdog that took them, since each check here is a call of its own.
+// The hung `find ... | head` is named past the bound with its owner and the kill of its whole tree, once and then hourly. Each
+// check here is a call of its own, so it also shows that the marks outlive the watchdog that took them.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_command_still_past_the_bound_is_said_with_its_owner_and_its_kill() {
@@ -167,8 +167,8 @@ fn a_waiter_another_project_and_a_dead_shell_are_passed_over() {
     assert!(commands(&away.join("none"), &m).is_empty());
 }
 
-// The incident's shape once its session ended: the shell's `claude` gone and its directory changed to another, its output file still
-// names the project - the checkout's or one of its worktrees', and no other's.
+// A hung command whose session has ended: the shell's `claude` is gone and its directory has changed to another, but its output
+// file still names the project, the checkout's or one of its worktrees', and no other's.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_orphan_outside_the_checkout_is_known_by_its_output_file() {

@@ -1,10 +1,9 @@
-// Is every quoted passage on the page it cites, character for character? (`scripts/record/quote_verbatim.py`, feature 251 FR-003;
-// ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`.) A question's notes are read as its page in the record's site
-// numbers them, each citation's passages found (a translated quotation's original is what is matched), each page fetched once - each
-// host at most once after it refuses - through the host's page cache, and each passage judged VERBATIM, DIFFERS or NOT-ON-PAGE against
-// the page's visible text, whitespace collapsed on both sides and nothing else forgiven. Its parts: [`html`] the visible text,
-// [`codecs`] the charsets, [`fetch`] the one seam to the network, [`judge`] the verdicts; `l7r-gate record quote-verbatim` is the
-// command (the `bundle` crate), and `owed::translation` reads [`passages`] in process.
+// Is every quoted passage on the page it cites, character for character? A question's notes are read as its page in the record's site
+// numbers them, each citation's passages found (a translated quotation's original is what is matched), each page fetched once through the
+// machine's page cache - a host not asked again in the run once a fetch from it has failed - and each passage judged VERBATIM, DIFFERS or
+// NOT-ON-PAGE against the page's visible text, both sides squeezed alike ([`squeeze`]) and nothing else forgiven. Its parts: [`html`] the
+// visible text, [`codecs`] the charsets, [`fetch`] the one seam to the network, [`judge`] the verdicts, [`canon`] the GM's notes read as
+// a page; `l7r-gate record quote-verbatim` is the command (the `bundle` crate), and `owed::translation` reads [`passages`] in process.
 
 use std::sync::LazyLock;
 
@@ -25,13 +24,13 @@ pub mod judge;
 // The quotation marks that delimit a passage, opening to closing.
 const PAIRS: [(char, char); 4] = [('「', '」'), ('“', '”'), ('"', '"'), ('『', '』')];
 
-// `TRANSLATED`: the parenthetical between a translation and its original; group 1 the language when a translator is named.
+// The parenthetical between a translation and its original; group 1 the language when a translator is named.
 static TRANSLATED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"^[{SPACE_CLASS}]*\((?:title[{SPACE_CLASS}]+)?translated(?: from ([^;()]*(?:\([^()]*\))?[^;()]*?) by [^;()]+)?;[{SPACE_CLASS}]*original:[{SPACE_CLASS}]*\n?\z"
     ))
 });
-// `JOINER`: what may stand between two quotations of one run, or two originals of one parenthetical.
+// What may stand between two quotations of one run, or two originals of one parenthetical.
 static JOINER: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"^[{SPACE_CLASS}]*(?:and|/|,|;)?[{SPACE_CLASS}]*(?:original:)?[{SPACE_CLASS}]*\n?\z"
@@ -39,15 +38,14 @@ static JOINER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static SPACES: LazyLock<Regex> = LazyLock::new(|| re(&format!("[{SPACE_CLASS}]+")));
 const CJK: &str = r"\x{3000}-\x{303f}\x{3040}-\x{30ff}\x{3400}-\x{4dbf}\x{4e00}-\x{9fff}\x{f900}-\x{faff}\x{ff00}-\x{ffef}";
-// A space between two CJK characters: a line break, never a word gap.
-// A space between two CJK characters, or between one and a digit (449 T197: a PDF line broken at 「割合は\n18.23」 kept its space).
+// A space between two CJK characters, or between one and a digit: a line break of the page or of a PDF's text, never a word gap.
 static CJK_GAP: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         "(?<=[{CJK}]) (?=[{CJK}0-9])|(?<=[0-9]) (?=[{CJK}])"
     ))
 });
 // The radicals a PDF's text layer may write for an ideograph, which NFKC folds back; and the superscript digits a
-// quotation writes where a page's `<sup>` leaves the bare digit (449 T257: shakkanho-jawiki's `m<sup>2</sup>`).
+// quotation writes (`m²`) where a page's `m<sup>2</sup>` leaves the bare digit.
 static RADICAL: LazyLock<Regex> = LazyLock::new(|| {
     re(r"[\x{2e80}-\x{2eff}\x{2f00}-\x{2fdf}\x{b2}\x{b3}\x{b9}\x{2070}\x{2074}-\x{2079}]")
 });
@@ -72,7 +70,7 @@ static SENTENCE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static TRAILING_NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"-[0-9]+\n?\z"));
 
-// The first `n` characters of `text` (Python's `text[:n]`).
+// The first `n` characters of `text`.
 #[must_use]
 pub fn head(text: &str, n: usize) -> &str {
     text.char_indices()
@@ -84,7 +82,8 @@ fn matches(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-// `squeeze`: whitespace collapsed, NFC (the radicals by NFKC), and a space between two CJK characters, or a CJK character and a digit, taken out.
+// Whitespace collapsed, NFC (the radicals and superscript digits by NFKC), and a space between two CJK characters, or a CJK character
+// and a digit, taken out.
 #[must_use]
 pub fn squeeze(text: &str) -> String {
     let folded = RADICAL.replace_all(text, |c: &fancy_regex::Captures| {
@@ -95,13 +94,13 @@ pub fn squeeze(text: &str) -> String {
     CJK_GAP.replace_all(strip(&nfc), "").into_owned()
 }
 
-// `visible_text`: the text a reader sees of `markup`, squeezed.
+// The text a reader sees of `markup`, squeezed.
 #[must_use]
 pub fn visible_text(markup: &str) -> String {
     squeeze(&html::visible(markup))
 }
 
-// `decode`: `raw` as text by the declared charset, then the page's own `<meta>`, then the usual suspects - strict throughout (None).
+// `raw` as text by the declared charset, then the page's own `<meta>`, then the usual suspects: the first that decodes every byte, or None.
 #[must_use]
 pub fn decode(raw: &[u8], declared: &str) -> Option<String> {
     static META: LazyLock<Regex> =
@@ -151,7 +150,7 @@ pub fn decode(raw: &[u8], declared: &str) -> Option<String> {
     None
 }
 
-// `top_level_quotes`: (start, end) of each outermost quoted span in `chars`, delimiters included; `「」` nests.
+// (start, end) of each outermost quoted span in `chars`, delimiters included; `「」` nests.
 #[must_use]
 pub fn top_level_quotes(chars: &[char]) -> Vec<(usize, usize)> {
     let mut spans = Vec::new();
@@ -191,7 +190,7 @@ pub struct Passage {
 }
 
 impl Passage {
-    // As the Python's dict: `quote`, `original`, `language`, then `more` where there is one.
+    // The passage as a JSON object, `more` only where the original has several runs.
     #[must_use]
     pub fn to_json(&self) -> Map<String, Value> {
         let mut m = Map::new();
@@ -209,7 +208,7 @@ fn text_of(chars: &[char], from: usize, to: usize) -> String {
     chars[from..to].iter().collect()
 }
 
-// `translated_run`: two or more quotations from span `k` sharing one translation parenthetical holding as many originals.
+// Two or more quotations from span `k` sharing one translation parenthetical holding as many originals.
 #[expect(
     clippy::many_single_char_names,
     reason = "the Python's own names for the spans' indices, kept so the two read side by side"
@@ -245,7 +244,7 @@ fn translated_run(chars: &[char], spans: &[(usize, usize)], k: usize) -> Vec<Pas
         .collect()
 }
 
-// `passages`: the quoted passages of one note; `original` is what is matched.
+// The quoted passages of one note; `original` is what is matched.
 #[must_use]
 pub fn passages(note_text: &str) -> Vec<Passage> {
     let chars: Vec<char> = note_text.chars().collect();
@@ -299,7 +298,7 @@ pub fn passages(note_text: &str) -> Vec<Passage> {
     found
 }
 
-// `classify`: an absence note, a grounds note, a citation (it has links) or an unlinked note.
+// An absence note, a grounds note, a citation (it has links) or an unlinked note.
 #[must_use]
 pub fn classify(note_text: &str, links: &[String]) -> &'static str {
     let lead = squeeze(note_text).to_lowercase();
@@ -314,14 +313,14 @@ pub fn classify(note_text: &str, links: &[String]) -> &'static str {
     }
 }
 
-// `_strip`: a note's markup as squeezed visible text - comments and tags out, entities read.
+// A note's markup as squeezed visible text - comments and tags out, entities read.
 #[must_use]
 pub fn strip_markup(markup: &str) -> String {
     let bare = COMMENT.replace_all(markup, "");
     squeeze(&unescape(&TAG.replace_all(&bare, "")))
 }
 
-// `footnotes`: one entry per `<li id="fn-N">` - id, key, links, class and passages, keyed in the Python's order.
+// One entry per `<li id="fn-N">`: its id, key, links, class and passages.
 #[must_use]
 pub fn footnotes(citations_html: &str) -> Vec<Map<String, Value>> {
     let mut notes = Vec::new();
@@ -359,7 +358,7 @@ pub fn footnotes(citations_html: &str) -> Vec<Map<String, Value>> {
     notes
 }
 
-// `assertions`: fn id to the sentence its `<sup class="fn">` closes, from the page's visible text.
+// Fn id to the sentence its `<sup class="fn">` closes, from the page's visible text.
 #[must_use]
 pub fn assertions(research_html: &str) -> Map<String, Value> {
     let body = COMMENT.replace_all(research_html, "");
@@ -383,7 +382,7 @@ pub fn assertions(research_html: &str) -> Map<String, Value> {
     out
 }
 
-// `wanted`: `90-108,113` as the fn ids it names; a registry key or a note id names every note citing that key; nothing, None.
+// `90-108,113` as the fn ids it names; a registry key or a note id names every note citing that key; nothing, None.
 #[must_use]
 pub fn wanted(spec: &str) -> Option<std::collections::BTreeSet<String>> {
     let mut ids = std::collections::BTreeSet::new();
@@ -407,7 +406,7 @@ pub fn wanted(spec: &str) -> Option<std::collections::BTreeSet<String>> {
     (!ids.is_empty()).then_some(ids)
 }
 
-// `is_wanted`.
+// Whether `only`, [`wanted`]'s answer, takes in `note`; with none, every note is wanted.
 #[must_use]
 pub fn is_wanted(
     note: &Map<String, Value>,
@@ -419,7 +418,7 @@ pub fn is_wanted(
     })
 }
 
-// `render`: a question's report as the session reads it.
+// A question's report as the session reads it.
 #[must_use]
 pub fn render(page: &str, entries: &[Map<String, Value>], refused: &[(String, String)]) -> String {
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();

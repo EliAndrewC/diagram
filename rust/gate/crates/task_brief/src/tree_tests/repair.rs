@@ -1,7 +1,7 @@
-// A REPAIR'S HANDOUT AT `staged` (feature 464 T139, found by repair r77's builder): the lane ejected a change `develop` holds
-// committed and `staging`, the hand-in base, holds reverted. Handed out at `develop`'s tip, the tree held the change committed, so
-// the hand-in carried only the fix onto `staging`, where it did not build. The tree stands at `staging`'s tip instead, the ejected
-// change applied there uncommitted, as the brief's REPAIR line says - so the hand-in carries the whole change and its fix.
+// A repair's handout at `staged`: the lane ejected a change `develop` holds committed and `staging`, the hand-in base, holds reverted.
+// Handed out at `develop`'s tip, the tree would hold the change committed, and the hand-in would carry only the fix onto `staging`,
+// where it does not build. So the tree stands at `staging`'s tip, the ejected change applied there uncommitted, as the brief's REPAIR
+// line says, and the hand-in carries the whole change and its fix.
 
 use std::path::{Path, PathBuf};
 
@@ -15,8 +15,8 @@ const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
-// r77's shape: the change C committed on `develop`, `staging` holding C and the lane's revert of it, the clone's HEAD and
-// `origin/main` before C; the lane's repair entry ejecting C. C's sha and `staging`'s tip.
+// The change C committed on `develop`, `staging` holding C and the lane's revert of it, the clone's HEAD and `origin/main` before C;
+// the lane's repair entry ejecting C. C's sha and `staging`'s tip.
 fn ejected_on_staging(root: &Path) -> (String, String) {
     git(root, &["update-ref", MAIN, "HEAD"]);
     commit(root, "scripts/n.py", "n = 1\n");
@@ -34,7 +34,7 @@ fn ejected_on_staging(root: &Path) -> (String, String) {
 
 #[test]
 fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_uncommitted() {
-    // RED FIRST (r77, 2026-11-30): the tree stood at develop's tip, the change committed and nothing applied
+    // not at develop's tip, with the change committed and nothing applied
     let (dir, root) = layout_world("pool-repair-staged");
     let (change, staging) = ejected_on_staging(&root);
     let e = staged(&dir);
@@ -102,7 +102,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         .all(l7r_base::builder_pool::Tree::free));
 }
 
-// The same entry outside the staged setting is handed out as before: at the clone's HEAD, building on the task's done commits.
+// The same entry outside the staged setting is handed out at the clone's HEAD, building on the task's done commits.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
@@ -132,9 +132,9 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     assert!(!r.stderr.contains("the lane's ejected"), "{}", r.stderr);
 }
 
-// r116's shape: the change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit
-// to its plan and, with `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected
-// change D after C. The ejected changes and `staging`'s tip.
+// The change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit to its plan and, with
+// `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected change D after C. The
+// ejected changes and `staging`'s tip.
 fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, String) {
     git(root, &["update-ref", MAIN, "HEAD"]);
     put(root, "specs/9001-x/plan.md", "change\n");
@@ -184,7 +184,7 @@ fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
 
 #[test]
 fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolves_left_unmerged() {
-    // RED FIRST (468 T51, r116 for 463 T069, 2026-12-02): the apply's conflict refused the handout, so no repair could be briefed
+    // the apply's conflict does not refuse the handout, or no such repair could be briefed
     let (dir, root) = layout_world("pool-repair-conflict");
     let (ejected, staging) = ejected_then_moved(&root, true, false);
     let change = &ejected[0];

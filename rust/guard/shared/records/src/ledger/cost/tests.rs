@@ -1,5 +1,5 @@
-// The cost over hand-made transcripts: a streamed call counted once, the returns split, each raise the Python's, and the newest
-// transcript found.
+// The cost over hand-made transcripts: a streamed call counted once, the returns split, each error named, and the newest transcript
+// found.
 
 use serde_json::json;
 
@@ -111,10 +111,8 @@ fn each_prompt_after_the_first_opens_a_return() {
     assert_eq!(segments(&[parts_prompt.as_str()]).len(), 1);
 }
 
-// RED FIRST (477 T303): one agent's transcript is found by its name in each session's `subagents`, never by listing every
-// transcript there - a `subagents` directory that cannot be listed (mode `--x`) still yields the file it holds. The listing of
-// 22,620 transcripts on each of a commit notice's 14 plan-review lookups was 35.5% of ledger-owed's instructions (callgrind,
-// 2026-12-09).
+// One agent's transcript is found by its name in each session's `subagents`, never by listing the transcripts there: a `subagents`
+// directory that cannot be listed (mode `--x`) still yields the file it holds.
 #[test]
 fn an_agent_s_transcript_is_found_without_listing_its_directory() {
     use std::os::unix::fs::PermissionsExt as _;

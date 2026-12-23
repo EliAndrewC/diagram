@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-claims-file-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes; `tests/hooks/test-claims-file-hooks.sh` drives the hook itself.
 
 use serde_json::{json, Value};
 
@@ -77,7 +77,7 @@ fn the_refusal_names_the_tools_and_nothing_else_is_read() {
     assert!(decide(&mention, &Session::from_input(&mention.input)).is_empty());
 }
 
-// 451 T453: a git command is no touch of the sheet however git is spelled, as the bare `git` is not.
+// A git command is no touch of the sheet however git is spelled, as the bare `git` is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     for s in ["", "\\", "/usr/bin/", "command ", "env -i "] {
@@ -87,8 +87,7 @@ fn git_is_read_however_it_is_spelled() {
     assert_eq!(bash(&format!("legit mv {F} x.md")).as_deref(), Some("Bash"));
 }
 
-// 467 T03: `make lines` or `make append` touches the sheet only as a call (`l7r_base::make::invoked`); a script quoting the Makefile's
-// old example (463 T92's builder, 2026-11-30, the one such command of the sessions' transcripts to 2026-12-01) was refused as one.
+// `make lines` or `make append` touches the sheet only as a call (`l7r_base::make::invoked`), not where a script quotes one.
 #[test]
 fn a_quoted_make_lines_is_no_touch() {
     let script = "cd x && python3 - <<'EOF'\np='Makefile'\ns=open(p).read()\nold='e.g. make lines FILE=/diagram/.clones/RESEARCH-CLAIMS.md KEY=\"^- 269\"'\nassert old in s\nEOF\nmake lines 2>&1 | head -2";
@@ -104,8 +103,8 @@ fn a_quoted_make_lines_is_no_touch() {
     );
 }
 
-// 475 T05 (463 T106): a quoted argument of words is a mention, never a touch - 463 T102's builder's `make task-add` whose TITLE named
-// the sheet's file and the word cp was refused (2026-12-01); a quoted lone path, and a `-c` script, are still read.
+// A quoted argument of several words is a mention, never a touch, such as a `make task-add` TITLE naming the sheet's file and the word
+// cp; a quoted lone path, and a `-c` script, are still read.
 #[test]
 fn a_quoted_title_naming_the_sheet_is_a_mention() {
     let title =
@@ -125,8 +124,8 @@ fn a_quoted_title_naming_the_sheet_is_a_mention() {
     );
 }
 
-// lane-124's finding f174: a multi-word quoted program is a script, never a mention, judged by the pipeline segment the quote stands
-// in (after the last `|`, `(` or backtick), not by the piece's first word; a double quote holding `$(` or a backtick runs a command.
+// A multi-word quoted program is a script, never a mention, judged by the pipeline segment the quote stands in (after the last `|`,
+// `(` or backtick), not by the piece's first word; a double quote holding `$(` or a backtick runs a command.
 #[test]
 fn a_quoted_script_is_a_touch_wherever_it_stands() {
     let touch = |cmd: String| assert_eq!(bash(&cmd).as_deref(), Some("Bash"), "{cmd}");

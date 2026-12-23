@@ -6,7 +6,7 @@ rule there. The other seven files lost nothing that is not said elsewhere (`docu
 **How to place one**: put it in the document named, corrected as its "Out of date" line says, and leave out what that document already
 says. Then write under it where it went. The GM's words are not altered.
 
-**When all are placed**: in `research/CLAUDE.md`, take out the sentence that sends a reader to this file and add `citing.md` to its
+**When all are placed** (done, 2026-12-23): in `research/CLAUDE.md`, take out the sentence that sends a reader to this file and add `citing.md` to its
 table; and in `research/record-checks.md` re-aim "is in `CLAUDE.md`, "Checking"" to `editing-the-record.md`, where that part went in
 feature 383.
 
@@ -16,7 +16,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/record-checks.md`.
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/record-checks.md`, whole.
 
 > ## A finding is checked against the code before its feature closes (GM 2026-10-10, feature 378)
 >
@@ -35,7 +35,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/money-requests.md`.
 - **Out of date in it**: None. The GM's words also stand in `specs/391-comparative-money-sources/request.md`.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/money-requests.md`, whole; its bullet that sent a reader to `CLAUDE.md` now says "below".
 
 > ## Comparative money sources (GM 2026-10-18, feature 391)
 >
@@ -56,7 +56,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/editing-the-record.md`.
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/editing-the-record.md`, whole.
 
 > ## A question has a size (feature 250 D14, GM 2026-09-26)
 >
@@ -75,7 +75,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/STYLE.md`, which holds all of it but the last sentence.
 - **Out of date in it**: `record/xref.py` is now `rust/gate/crates/research/src/record/xref.rs`. STYLE.md is over the size bar and may not grow: mark this one already there, and correct the same kind of path in its section 7 (`record/absence.py`, now `absence.rs` in that folder).
-- **Placed**:
+- **Placed**: 2026-12-23, already in `research/STYLE.md` (sections 1 to 4 and its opening); the last sentence's two facts, which it lacks, went to `research/editing-the-record.md`, the end of "The record is the ONE home per topic". The path in STYLE.md's section 7 corrected, and its "four labels" to five.
 
 > ## How a section reads (GM 2026-09-29, feature 292)
 >
@@ -89,7 +89,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/editing-the-record.md`.
 - **Out of date in it**: "A heading is the question a reader would ask" was overturned by the GM on 2026-09-29 (STYLE.md, section 1: a title names the topic). Keep the rest.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/editing-the-record.md`, its first bullet corrected.
 
 > ## Who the record is for (GM 2026-09-05, feature 180)
 >
@@ -109,7 +109,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/citing.md` (new; T79 makes it, "Load this file when: you write a footnote or a registry entry").
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/citing.md`, whole.
 
 > ## Five labels (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)
 >
@@ -128,7 +128,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 - **Out of date in it**: its last sentence, "No check holds it." In its place: "The site's build refuses a bare key in a note, and one linked to the
   wrong kind of target (`rust/gate/crates/research/src/record/rules.rs`); a work named in prose or by surname and not linked is
   `quote-check`'s to report, as `UNLINKED-NAME`."
-- **Placed**:
+- **Placed**: 2026-12-23, `research/citing.md`, its last sentence replaced.
 
 > ## Every reference is a link (GM 2026-09-06, feature 190)
 >
@@ -144,7 +144,7 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 
 - **Goes to**: `research/citing.md` (new; T79 makes it, "Load this file when: you write a footnote or a registry entry").
 - **Out of date in it**: An original is stored as `NNNN-<id>.originals.html`, four digits; "a `SOURCES.html` entry" is a file of `research/sources/`.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/citing.md`, corrected.
 
 > ## A reference QUOTES what it rests on (GM 2026-09-06, feature 194)
 >

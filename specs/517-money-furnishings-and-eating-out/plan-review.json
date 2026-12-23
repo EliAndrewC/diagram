@@ -1,0 +1,180 @@
+{
+ "feature": "517-money-furnishings-and-eating-out",
+ "blocks": {
+  "preamble": {
+   "sha256": "5e9bc098e1573338c3a400bba61440d10ba4fcaf1ee6f51f31ce77a4f5c503ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "0643041f1e093a1020d05adda99d7f76d353cd967a6a089a02477be0c8cf459f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "d341809bce832f2bd415a5bdbde41d3e1f2bf84d8246ce36d8fbd52455fb6a11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "54796f8005afb70f18c9542881377cbe9a0d2f0c86695e72446094d2e3467d6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "a4170a4e9e4bbd5768d780eb5be209ba70b400c4d66ecba8dc4ebd2e2f51c0f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "771306083fcf4b6efb01de32efae1d1fdae4058b807219dbee9d987e49e9276e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "d601fd201cc0b3f520b345b17374650f51a2e2a77b08ce7fb983de520bae8fd2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "1e42a3cc9a1fe41c15f30790cf96c193df9c68965272028611a0e5393d1d5e05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "94113a98cc3a8cfbee85a076bc0f6a0ab391aabc4c97d87cb9b2c48c0debce77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "8219810848618488f77d067976e69ce117230f05c0db775a013bdf2fa0c4ebe0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "803c0df21dc649b72a8c28b15d7e4296678f34710541c9cac29679a6d0d0be3b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "f504f98d801a444d60f34c48d52486fd74171dbf49cd62136d30db16c6a09fe2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-provisional",
+     "summary": "No archive search runs while the container's hold is on; a SILENT or NOT ATTESTED is provisional and the reply says so under what is still open",
+     "class": "within",
+     "why": "FR-001 and FR-006 have the reply name what is still open and the leads not tried; nothing asked is dropped or reported as settled"
+    },
+    {
+     "id": "D1-leads",
+     "summary": "Passes are leads, not citations; the write session reads each passage itself",
+     "class": "within",
+     "why": "Serves the citation rules of FR-003; removes no question"
+    },
+    {
+     "id": "D2/D3/D4-no-comparative",
+     "summary": "No comparative question from the passes of S1, S2 and S3, which read no source from another society; at most one a queue",
+     "class": "within",
+     "why": "The issues call such cases welcome, not required, and FR-011 says none found is no gap; China stays in each question"
+    },
+    {
+     "id": "D2-D4-silent-unless",
+     "summary": "Parts named silent unless the write session finds the source",
+     "class": "within",
+     "why": "An expectation with the part still sought and its verdict still given in the reply (FR-001, FR-006), not a part cut"
+    },
+    {
+     "id": "D5-by-reference",
+     "summary": "Held answers are named by file; unlanded ones go under WAITS ON and are written in by T04 or T06, or searched and answered there",
+     "class": "within",
+     "why": "FR-009 as written; no part is left unanswered because a file is silent or will not land"
+    },
+    {
+     "id": "D6-queues",
+     "summary": "Three queues, four write sessions, one landing each, all at once, work over the key cap going to continuations",
+     "class": "within",
+     "why": "FR-004 as written; all eight questions are carried and no finding is trimmed"
+    },
+    {
+     "id": "D7-replies",
+     "summary": "One reply an issue, #54 after A, B and T04, #55 after C and T06, with prices in the history's own money for gm-assistant to convert",
+     "class": "within",
+     "why": "FR-002 and FR-007; the issues ask that each figure convert at the laborer-day, which the day wage beside it allows"
+    },
+    {
+     "id": "D7-canon",
+     "summary": "The canon is quoted in the replies alone and nothing edits it",
+     "class": "within",
+     "why": "FR-007; each issue's canon beside it is met in the reply"
+    },
+    {
+     "id": "T04/T06-scope",
+     "summary": "What waited is joined, or searched and answered in the same task; nothing waiting is said and ticked",
+     "class": "within",
+     "why": "FR-009; the approaches name only FR-006 and FR-009 but exempt no figure from FR-008, FR-010 or FR-012, which bind every new question (SC-003)"
+    },
+    {
+     "id": "T08-close",
+     "summary": "The feature closes with no archive search owed or its reason said",
+     "class": "within",
+     "why": "FR-005 and SC-002; an unrun search stays named as open in the reply"
+    }
+   ]
+  }
+ ]
+}

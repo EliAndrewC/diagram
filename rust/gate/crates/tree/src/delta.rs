@@ -1,6 +1,6 @@
-// The delta (feature 449 T063 slice 2, from `l7r/diagram/ci/delta.py`): what this clone's own commits changed since the merge base with main, whether any of it is engine code, and the engine key a
-// green run vouches for. `is_engine` is THE ONE LIST of paths whose change requires the gate; it governs dispatch and never narrows what `stamp` hashes. The GM's rulings on each entry (2026-08-25,
-// 2026-09-05, feature 132 FR-024 and FR-025) are in the git history of `delta.py` and in `l7r/diagram/ci/CLAUDE.md`. Everything here runs in the repository the command was started in.
+// The delta: what this clone's own commits changed since the merge base with main, whether any of it is engine code, and the engine
+// key a green run vouches for. [`is_engine`] is the one list of paths whose change requires the gate. It decides whether the gate
+// runs, and never narrows what `stamp` hashes. Everything here runs in the repository the command was started in.
 
 use std::fmt::Write as _;
 use std::io::{Read, Write};
@@ -12,35 +12,34 @@ use serde_json::json;
 
 use crate::codeid::{self, stated, Cache};
 
-// (directory, accepted endings). `tests/` is deliberately absent (GM 2026-08-25, feature 132 FR-024); the frozen tree stays so the merge route is what it was before feature 161 moved the hand-authored maps.
-// A live pool `.svg` is engine (449 T218): the hand-drawn sheets are source the pool sweep (`rust/mode_a/src/pool_sweep.rs`) judges,
-// and an edit to one landed DIRECT with no sweep while only `.gen.py` and `.json` (a `.compound.json` among them) counted. A render
-// is gitignored, so it never reaches a delta or `ls-files -co --exclude-standard`: the ending alone names the tracked sheets.
-// A live pool `.notes.md` is engine too (449 T223): the GM's 2026-08-25 ruling made a map's notes documentation ("even if the diagram
-// documentation was touched, but not the code itself, then we should not rerun the tests"), and the pool sweep now reads them - a hand
-// sheet's typed counts and `**On map**:` declaration, a hamlet's census block (`rust/mode_a/src/census/pool_check.rs`) - so a notes-only
-// edit that broke one landed DIRECT, judged by no sweep. Every pool tier's notes are read, so the whole of `pool/` counts, not the building-map
-// tiers alone; the frozen exhibits' notes stay documentation, read by no check while none carries a census block.
-// A pool map's spec is its `.spec.json` or `.compound.json` (`.json` covers both) or its `.svg` since feature 449 T221, which deleted
-// the six `.gen.py` files and drew every map through one Rust driver: a `.gen.py` names no map's code now, and is no engine.
-// The building types' declaration `l7r/diagram/buildings/types.json` is engine (449 T231): the building-map engine draws every compound from
-// it and the pool walk tells each sheet's tier by it, so an edit to it landed DIRECT with no sweep and every compound's drawing not
-// current. What only the page reads (its modal texts, `assets/`, `knobs.json`, the research fragments its modals link) stays out: the
-// page's, not the route's (feature 188, the GM 2026-09-05: "there's no actual reason to rerun all the tests for style sheet changes").
+// Each directory that holds engine code, with the endings that are engine in it. A change to an engine path left out here would land
+// with no sweep of the pool having judged it. Of the entries that are not Rust:
+//
+// - A pool map's `.json` (its `.spec.json` or `.compound.json` among them) and `.svg` are its source. The pool sweep
+//   (`rust/mode_a/src/pool_sweep.rs`) judges the hand-drawn sheets. A rendered `.svg` is ignored by git and so never reaches a delta,
+//   which is why the ending alone is enough to name the tracked sheets.
+// - A pool map's `.notes.md` counts, although documentation as a rule needs no gate, because the pool sweep reads it: a hand sheet's
+//   typed counts and `**On map**:` declaration, a hamlet's census block (`rust/mode_a/src/census/pool_check.rs`). The notes of the
+//   frozen maps (`legacy-hand-authored-pool/`) stay documentation: the pool sweep does not read them, and none carries a census block.
+// - `l7r/diagram/buildings/types.json` counts because the building-map engine draws every compound from it and the pool walk tells
+//   each sheet's tier by it. What only the page reads (its modal texts, `assets/`, `knobs.json`, the research fragments its modals
+//   link) stays out: a change of style is no reason to run every test again.
+// - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
+//
+// `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
 pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 4] = [
-    // no `.py` (477 T697): 0 tracked under `l7r/` or `tests/` since feature 444 T39 deleted the Python engine
     ("l7r/", &["/buildings/types.json"]),
     ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
     ("pool/", &[".json", ".svg", ".notes.md"]),
     ("legacy-hand-authored-pool/", &[".json"]),
 ];
 
-// The gate's own decider is tooling, not engine (feature 132 FR-025, the GM: "the engine itself isn't using it ... which makes it test code").
+// A directory under `l7r/` for tooling that decides about the gate, which is not engine because the engine does not use it. It holds no
+// file now: that code is Rust, and counts as engine by the `rust/` entry.
 const NOT_ENGINE_DIR: &str = "l7r/diagram/ci/";
 
-// The files keyed on what runs rather than their bytes: a `.rs` file's comment-free tokens. A `.py` file was too (its docstring-blind
-// AST) until feature 449 T247 deleted `codeid.py`, the last `.py` file outside `specs/`: one is its blob id now, as `content_ids` gives it,
-// so an AST id the cache kept for its blob is never read.
+// The files keyed on what runs rather than on their bytes: a `.rs` file, by its tokens without the comments. Every other file is keyed
+// by its git blob id.
 fn semantic(path: &str) -> bool {
     Path::new(path)
         .extension()
@@ -211,8 +210,7 @@ pub fn compute_delta(root: &Path, base_ref: &str) -> Result<Delta, String> {
         .map(str::to_owned)
         .collect();
     files.sort_unstable();
-    // every engine path git says differs: a `.py` file's docstring-only edit was left out by its AST id until feature 449 T247, and no
-    // `.py` file is left to have one
+    // every engine path that git says differs, one changed in a comment alone among them
     let engine = files.iter().filter(|f| is_engine(f)).cloned().collect();
     Ok(Delta {
         base,
@@ -229,7 +227,8 @@ fn compute(root: &Path, base_ref: &str) -> Result<String, String> {
     ))
 }
 
-// The key from (git blob id, path) pairs: a semantic file by the id kept for that blob, its content read only on a miss, any other by the blob id; rows sorted and hashed as the Python hashed them.
+// The key from pairs of git blob id and path. A file that [`semantic`] takes is keyed by the id the cache keeps for its blob, and its
+// content is read only where the cache has none; any other file is keyed by its blob id. The rows are sorted before they are hashed.
 fn key_from_ids(
     root: &Path,
     entries: &[(String, String)],
@@ -265,8 +264,8 @@ fn key_from_ids(
     Ok(sha256::hex(rows.join("\n").as_bytes()))
 }
 
-// The engine key of a tree or commit: a hash over the engine paths' content ids, with no checkout, the build computing it the same way on its merge. Only the engine trees are listed (2026-10-18: the whole
-// repository is about 21,000 entries and the cohort log keys some 90 commits a push).
+// The engine key of a tree or commit: a hash over the content ids of its engine paths, taken without a checkout. Only the engine
+// directories are listed, because the whole repository is tens of thousands of entries and the cohort log keys dozens of commits a push.
 //
 // # Errors
 //
@@ -294,8 +293,9 @@ pub fn engine_key(root: &Path, tree: &str) -> Result<String, String> {
     })
 }
 
-// `engine_key` for the working tree (tracked and untracked-not-ignored engine files, current contents), so a run before committing keys what the commit will carry. The index holds every unchanged file's
-// blob id (T27: 15 ms against 270 ms), so only files that differ from it are hashed.
+// [`engine_key`] for the working tree: the engine files as they stand, tracked or not, but for those git ignores, so that a run before
+// a commit has the key the commit will have. The index holds the blob id of every unchanged file, so only the files that differ from
+// it are hashed (15 ms against 270 ms).
 //
 // # Errors
 //
@@ -304,9 +304,9 @@ pub fn engine_key_worktree(root: &Path) -> Result<String, String> {
     worktree_key(root, &[], &is_engine)
 }
 
-// `engine_key_worktree` over the working tree's files under `pathspecs` (all of it when none) that `keep` takes: the key of what one
-// tool reads, so its kept result moves only with that (the work-budget review's counts, feature 449 T224). `keep` is a `dyn`, not
-// generic: one instantiation, so the coverage of its closures is one function's, not each caller's.
+// [`engine_key_worktree`] over the files under `pathspecs` (all of them when none is given) that `keep` takes: the key of what one tool
+// reads, so that its kept result goes stale only with that, as the work-budget review's counts do. `keep` is a `dyn` and not generic so
+// that the function is compiled once and its line coverage is not counted apart for each caller.
 //
 // # Errors
 //

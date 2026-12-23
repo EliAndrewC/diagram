@@ -1,13 +1,13 @@
-// 485 T02: the procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its
-// file or US3's list.
+// The procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its file or on
+// [`LISTED`].
 
 use super::{
     check, conversion_records, find, is_conversion_record, is_name, of, parse, tagged, Replaces,
     DIR, LISTED,
 };
 
-// 485 T10: a conversion's own records, the feature's under its directory and the claims triage's two; 485 T15: with the
-// three the archive's tails and the roll-over's and the archive's parts' directories, all `make task-add` writes.
+// A conversion's own records: the feature's in its directory, with the archive's `-done` files and the three directories the roll-over
+// and the archive write, and the claims triage's two.
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
     assert_eq!(
@@ -28,8 +28,8 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
     );
 }
 
-// 485 T15: a record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's,
-// a name merely beginning with a record's, and the feature's other files are no record.
+// A record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's, a name merely
+// beginning with a record's, and the feature's other files are no record.
 #[test]
 fn a_file_under_a_records_directory_is_a_record() {
     for p in [
@@ -39,7 +39,7 @@ fn a_file_under_a_records_directory_is_a_record() {
         "specs/9001-x/tasks",
         "specs/9001-x/archive/plan/01-t1.md",
         "docs/process/claims-index.json",
-        // 498 T02: wherever the feature stands
+        // Wherever the feature stands.
         "specs/open/features/9001-x/tasks.md",
         "specs/closed/features/9001-x/tasks/F9001.T1.md",
     ] {
@@ -56,8 +56,8 @@ fn a_file_under_a_records_directory_is_a_record() {
     }
 }
 
-// A file of T01's shape (`process-decision-conversion.md`): prose and a PROCESS comment before the first part, pitfall lines nested
-// under the steps of every part, the Close-out's among them (T01's closing builder: the reader must accept those).
+// A file in the shape of `process-decision-conversion.md`: prose and a PROCESS comment before the first part, and pitfall lines nested
+// under the steps of every part, the close-out's among them.
 const WHOLE: &str = "# The x procedure\n\nLoad this file when: ...\n\n<!-- PROCESS: GUESS -->\n\n## Opening check\n\nreplaces: plan review\n\nRun first.\n\n- The task line names one ident.\n  - A change past it is not of this kind.\n\n## Working checklist\n\n- Read each source once.\n  - Pitfall: reading took 30%.\n\nThe builder hands in.\n\n## Close-out\n\n<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->\n\n- process-format under its stopping rule.\n  - Pitfall: 27 of 31 findings fell on old text.\n- The record: `make procedure-close F=<feature> T=<task>`.\n";
 
 #[test]

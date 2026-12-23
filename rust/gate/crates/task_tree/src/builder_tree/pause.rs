@@ -1,11 +1,10 @@
-// THE HANDOUT PAUSE (463 T117, plan D7): `make layout-pause` stops the pool handing out a new tree so the held trees drain to free,
-// which the cutover (`make layout-move STEP=cutover`, 463 T118) needs - every tree of the old registry but the reserved ones free.
-// While the marker `layout-pause` stands in the git common directory, a take for tasks holding no tree is refused, naming the
-// cutover and the unpause; a tree the tasks already hold is handed back (its builder finishing its task is the drain itself, as
-// the process slots' refusal hands one back, `pids.rs`). `make layout-unpause` removes the marker, saying the minutes no tree was
-// handed out - the drain's cost D7 records - and both are lines on the pool's log. D7's "or the cutover's end" is step 8's unit V2,
-// job (2), "handouts unpaused", which runs `make layout-unpause` (463 tasks.md, T117's line): no command ends it on its own.
-// A marker whose time reads as none still refuses: a pause is ended by its unpause alone.
+// The handout pause: `make layout-pause` stops the pool handing out a new tree, so that the held trees drain to free, which the
+// cutover to the new layout (`make layout-move STEP=cutover`) needs of every tree but the reserved ones. While the marker
+// `layout-pause` stands in the git common directory, a take for tasks that hold no tree is refused, naming the cutover and the
+// unpause. A tree the tasks already hold is handed back, since its builder finishing its task is the drain itself.
+//
+// `make layout-unpause` removes the marker and says for how many minutes no tree was handed out, which is what the drain cost.
+// Both are lines on the pool's log. Nothing ends a pause on its own, so a marker whose time cannot be read still refuses.
 
 use std::path::Path;
 

@@ -214,7 +214,7 @@ fn a_landing_names_the_task_last_started() {
     assert_eq!(last["outcome"], "push-exit-0");
     assert!(last["log"].as_str().unwrap().ends_with("/land-tooling.log"));
     assert_eq!(log_cli(&words(&["land-tooling", &there]), &dir).code, 1);
-    // the last start undone (`make task-unstart`, 451 T359): the task last started is the one before it
+    // the last start undone (`make task-unstart`): the task last started is the one before it
     let starts = std::fs::read_to_string(dir.join("task-starts.jsonl")).unwrap();
     let undo = json!({"unstart": {"feature": "449", "task": "T069"}, "tree": "/t", "utc": "u"});
     std::fs::write(dir.join("task-starts.jsonl"), format!("{starts}{undo}\n")).unwrap();
@@ -350,7 +350,7 @@ fn every_value_is_written_in_its_python_form() {
 #[test]
 fn the_json_corners_are_pythons() {
     assert_eq!(l7r_base::pyjson::py_float(-0.0), "-0.0");
-    // DEL escaped, as Python's `ensure_ascii` escapes it (feature 449 T143: this line pinned it bare, which no Python wrote)
+    // DEL escaped, as Python's `ensure_ascii` escapes it
     assert_eq!(super::one_line(&json!("del\u{7f}")), "\"del\\u007f\"");
     assert_eq!(super::one_line_utf8(&json!("del\u{7f}")), "\"del\u{7f}\"");
     assert_eq!(super::one_line(&json!(u64::MAX)), "18446744073709551615");

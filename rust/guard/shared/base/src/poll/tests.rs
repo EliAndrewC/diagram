@@ -1,4 +1,5 @@
-// The wait's three ends, each reached by a test whatever the machine's timing (477 T679)
+// The wait's three ends, each reached by a test whatever the machine's timing; then a stand-in's loop condition, and a process
+// found by its command line.
 
 use std::cell::Cell;
 use std::time::Duration;
@@ -59,7 +60,7 @@ fn looped(held: &str, gone: impl FnOnce()) -> (bool, bool) {
     (ran, ended)
 }
 
-// A test that panics lets its directory go while its process runs the others (501 T41).
+// A test that panics lets its directory go while its process runs the others.
 #[test]
 fn a_stand_in_ends_once_its_test_s_directory_is_gone() {
     let dir = TempDir::new("poll-stands-dir");
@@ -67,7 +68,7 @@ fn a_stand_in_ends_once_its_test_s_directory_is_gone() {
     assert_eq!(looped(&held, || drop(dir)), (true, true));
 }
 
-// A test killed leaves its directory standing (501 T41): its process is what is gone.
+// A test that is killed leaves its directory standing; its process is what is gone.
 #[test]
 fn a_stand_in_ends_once_its_test_s_process_is_gone() {
     let dir = TempDir::new("poll-stands-pid");

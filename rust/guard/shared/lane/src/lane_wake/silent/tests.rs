@@ -1,6 +1,5 @@
-// 477 T515: a runner's builder read silent by its tree's transcripts - a run-list builder and a batch's fix-up builder, alive by
-// pid and marker, silent from the later of its transcripts' newest write and its dispatch.
-// GUARD_EDIT_OK: feature 477 T515 - the silent builder reader's cases
+// A runner's builder read silent by its tree's transcripts - a run-list builder and a batch's fix-up builder, alive by pid and
+// marker, silent from the later of its transcripts' newest write and its dispatch.
 
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
@@ -28,7 +27,7 @@ impl Child {
         let waiter = std::thread::spawn(move || {
             let _ = child.wait();
         });
-        // up to 5 s, a look every 5 ms (`poll::until`, 477 T679: every line covered whether the child stood alive at once or not)
+        // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
         let _ = l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
             super::agent::lives(Path::new("/proc"), u64::from(pid), mark)
         });
@@ -61,7 +60,7 @@ fn written(path: &Path, at: u64) {
         .unwrap();
 }
 
-// The lane's log lines of one run-list dispatch and one fix-up batch's builder, at 2026-12-14T04:00:00Z (1797220800).
+// The lane's log lines of one run-list dispatch and one fix-up batch's builder, both at [`DISPATCHED`].
 fn log(run_pid: u32, fix_pid: u32) -> Vec<Value> {
     vec![
         json!({"utc": "2026-12-14T04:00:00Z", "event": "move", "move": "run-dispatch", "task": "477 T513", "pid": run_pid, "agent_log": "/a/1.log", "builder": "/diagram/.worktrees/b2", "marker": "run-477-T513"}),
@@ -119,9 +118,8 @@ fn a_tree_s_transcripts_are_read_three_levels_down() {
     );
 }
 
-// RED FIRST (477 T515): on 2026-12-14 three runner builders lived 5+ hours with no transcript write after ~04:10Z, and nothing
-// read them as hung. A live builder whose tree's transcripts stand unwritten past the bound reads silent, its silence counted from
-// the later of the newest write and its dispatch; one written within the bound, or gone, does not.
+// A live builder whose tree's transcripts stand unwritten past the bound reads silent, its silence counted from the later of the
+// newest write and its dispatch; one written within the bound, or gone, does not.
 #[test]
 fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent() {
     let d = TempDir::new("t515-silent");
@@ -135,7 +133,7 @@ fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent(
         &home.join(".claude/projects/-diagram--worktrees-b2/old.jsonl"),
         1_000,
     );
-    // the fix-up builder wrote at 04:10Z
+    // the fix-up builder wrote ten minutes after its dispatch
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -201,7 +199,7 @@ fn a_silent_builder_is_said_by_its_work_tree_pid_and_minutes() {
     );
 }
 
-// 497 T40: a repair is sent while its last run-list dispatch has no end; a task's own dispatch, a refusal and another event are none.
+// A repair is sent while its last run-list dispatch has no end; a task's own dispatch, a refusal and another event are none.
 #[test]
 fn a_repair_is_sent_from_its_last_dispatch_to_its_end() {
     let mv = |m: &str, task: &str, log: &str| json!({"event": "move", "move": m, "task": task, "agent_log": log});

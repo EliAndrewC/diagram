@@ -1,21 +1,19 @@
-// A conflicted process reviewer's notes part, `docs/process/reviewer-notes/part-<n>.md` (484 T34), merged BY ITEM (477 T443):
-// from its three whole sides, each cut into its opening and its items, an item the `<!-- item: RN-<n> -->` line with everything
-// down to the next item's, KEYED BY ITS ID. An item's CAPTION - the one-line paragraph just before its marker, a heading's aside,
-// ending `:` or `)` ("A spec-cycle round's time (the GM, 2026-12-12):") - is its own; any other line before a marker is the item
-// before it's (a `## ` heading opens a run of items and stays where it stands).
+// A conflicted process reviewer's notes part, `docs/process/reviewer-notes/part-<n>.md`, merged by item from its three whole sides. Each
+// side is cut into its opening and its items; an item is the `<!-- item: RN-<n> -->` line with everything down to the next item's, and
+// its key is that id. An item's caption, the one-line paragraph just before its marker that ends in `:` or `)`, belongs to the item; any
+// other line before a marker belongs to the item before it (a `## ` heading opens a run of items and stays where it stands).
 //
-// WHY: on 2026-12-12 `make file-staged` stopped on part-15.md where `staging` had held RN-190 back (removed it with its caption)
-// and the clone had appended RN-191 after it; the words merge ([`super::words`]) read the removal and the append as one change of
-// the same words. The session merged it by hand (ebad2a52ac), and 477 T427's replay through `take_main::merge_as` still stopped.
+// The merge by words ([`super::words`]) will not do here: where one side removes an item and the other appends one after it, it reads
+// the two as one change of the same words.
 //
-// THE RULE, each text judged against the base with the blank space around it ignored, as a plan's sections are
-// ([`super::sections`]): the opening is the side's that changed it; the clone's order is kept; an item only one side changed is
-// that side's; one a side removed stays out where the other left it alone; an item only the builder has is placed after the item
-// before it on the builder's side (first, where none stands before it). It STOPS, saying which, where both sides changed the
-// opening or one item differently, where one side removed an item the other changed, where both added one id differently, or
-// where a side holds one id twice. An item after the one it followed on either side is joined as it stood, one in a new place a
-// blank line after the text before it, and the file keeps its own ending byte for byte ([`ending`], 501 T26): any part merged
-// with itself is itself, which the filing asks of each part it changes (`land_filing/src/file_staged/coverage.rs`).
+// The rule, each text judged against the base with the blank space around it ignored, as a plan's sections are ([`super::sections`]):
+// the opening is the side's that changed it; the clone's order is kept; an item only one side changed is that side's; one a side
+// removed stays out where the other left it alone; an item only the builder has is placed after the item before it on the builder's
+// side (first, where none stands before it). It stops, saying which, where both sides changed the opening or one item differently,
+// where one side removed an item the other changed, where both added one id differently, or where a side holds one id twice. An item
+// after the one it followed on either side is joined as it stood, one in a new place a blank line after the text before it, and the
+// file keeps its own ending byte for byte ([`ending`]). So any part merged with itself is itself, which the filing asks of each part it
+// changes (`rust/gate/crates/land_filing/src/file_staged/coverage.rs`).
 
 // The rule's name, as the carry says it.
 pub(super) const BY_ITEM: &str = "by item";
@@ -180,11 +178,10 @@ fn end_of(text: &str) -> &str {
     &text[text.trim_end().len()..]
 }
 
-// The merged file's ending (501 T26), of the base, the clone's side and the builder's: the side's that changed it, the clone's where
-// both did - kept byte for byte, never made one line end. WHY: the merge ended every file at one `\n`, so a part ending in a blank
-// line (part-18.md after RN-223's append, 2026-12-21) merged with itself was not itself, and promotion's check-3483 and check-3484
-// went red. DELIBERATE DEVIATION from the items' rule, which stops where both sides changed one text: a blank space's change is
-// no choice a hand need make, so the clone's, the newer side, stands.
+// The merged file's ending, of the base, the clone's side and the builder's: that of the side that changed it, the clone's where both
+// did. It is kept byte for byte and never made one line end, since a part that ends in a blank line would then differ from itself
+// merged with itself. A deliberate deviation from the items' rule, which stops where both sides changed one text: how a file's blank
+// space changed is no choice a person need make, so the clone's, the newer side, stands.
 fn ending<'a>(sides: &[&'a str; 3]) -> &'a str {
     let [was, ours, theirs] = sides.map(end_of);
     if ours == was && theirs != was {
@@ -194,10 +191,10 @@ fn ending<'a>(sides: &[&'a str; 3]) -> &'a str {
     }
 }
 
-// THE NOTES' OWN CHECK AT THE FILING (501 T26): a part's text merged with itself must be itself, or why not - the id it holds twice,
-// or the first line the merge changed. `make file-staged` asks it of each part a filing changes (`land_filing`'s
-// `file_staged/coverage.rs`), so a part the carry would rewrite is refused in seconds, not at promotion. WHY: the walk of the live
-// notes stood in the unit tests (RN-225: a unit test reads no live repo data) and went red on part-18.md at promotion after 88 min.
+// Whether a part's text merged with itself is itself, or why not: the id it holds twice, or the first line the merge changed. `make
+// file-staged` asks it of each part a filing changes (`rust/gate/crates/land_filing/src/file_staged/coverage.rs`), so a part the carry
+// would rewrite is refused within seconds, and not by a promotion that has run for an hour or more. The live parts are checked there and
+// in no unit test, since a unit test reads none of the repository's live records.
 pub fn holds_itself(text: &str) -> Result<(), String> {
     itself(text, &merged(text, text, text)?)
 }
@@ -224,7 +221,8 @@ fn changed_from(text: &str, again: &str) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    // The line a rewrite first changed: the same text none, a changed line its number, an ending cut the line after the last kept.
+    // The line a rewrite first changed: none for the same text, a changed line's number, and for an ending cut off the line after the last
+    // one kept.
     #[test]
     fn the_first_changed_line_is_named() {
         assert_eq!(super::changed_from("a\nb\n", "a\nb\n"), None);

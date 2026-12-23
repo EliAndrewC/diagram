@@ -1,5 +1,5 @@
-// The footnote census (feature 449 T148): the report is HEAD's `footnote_census.render(census(...))` on the crate's fixture tree, its
-// absence note's search said since 496 T26 (the site's build refuses a note of no form), a note of no form put in to be counted.
+// The footnote census over the crate's fixture tree. The fixture has no note of no form, since the site's build refuses one, so the test
+// puts one in to be counted.
 
 use super::run;
 use crate::fixture::{put, tree};

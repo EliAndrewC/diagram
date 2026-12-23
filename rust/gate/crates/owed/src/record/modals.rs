@@ -1,4 +1,5 @@
-// Which About-form modals owe the modal checks (from `modal_owed.py`, feature 449 T87): a modal's text, its fingerprints and the units its words or its pages owe. Reads a revision through one listing and one batch.
+// Which About-form modals (the map's pop-ups) owe the modal checks: a modal's text, its fingerprints, and the units its words or its
+// pages owe.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -18,8 +19,7 @@ use super::repo::{cat_blobs, git, git_show, read_text, read_universal, Fail};
 use super::units::{digest, re, Keyed};
 use reads::Reads;
 
-// Where the registry's kinds' modals are (`l7r_gate_registry::kinds`), named where a modal is not found; the Python packages named
-// here before were deleted by feature 449 T158.
+// Where the modals of the registry's kinds are (`l7r_gate_registry::kinds`), to name where no file of a modal is known.
 pub const MODAL_DIRS: [&str; 2] = [
     "l7r/diagram/interactive/assets/modals/hamlet",
     "l7r/diagram/interactive/assets/modals/sheet",
@@ -29,7 +29,7 @@ pub const FORM_CHECK: &str = "modal-form";
 pub const RESEARCH_CHECKS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
 pub const DEPICTION_CHECK: &str = "modal-depiction";
 pub const RESEARCH_AGENT: &str = "modal-research";
-// A pop-up's checks in their order (feature 375 amendment 3, FR-019).
+// A pop-up's checks in the order they run.
 pub const ORDER: [&str; 3] = [FORM_CHECK, RESEARCH_AGENT, DEPICTION_CHECK];
 
 // The units each check of `ORDER` answers.
@@ -51,7 +51,7 @@ fn agent_of(unit_check: &str) -> &'static str {
         .unwrap_or("")
 }
 
-// The unit checks of every check BEFORE the one answering `unit_checks`; none unless they are one check's.
+// The unit checks of every check that comes before the one answering `unit_checks`; none unless `unit_checks` are all one check's.
 #[must_use]
 pub fn earlier_units(unit_checks: &[String]) -> Vec<String> {
     let agents: HashSet<&str> = unit_checks.iter().map(|c| agent_of(c)).collect();
@@ -83,12 +83,12 @@ static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static MONEY_MARK: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#));
 
-// `re.sub(r"[^a-z0-9-]", "-", key.lower())`.
+// A key as its uid spells it: lower case, every character but a letter, a digit or a hyphen turned into a hyphen.
 fn slug_of(key: &str) -> String {
     NON_SLUG.replace_all(&key.to_lowercase(), "-").into_owned()
 }
 
-// One About-form modal class as its source states it: the parts the checks read.
+// One modal as its file states it: the parts the checks read.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Modal {
     pub cls: String,
@@ -127,8 +127,8 @@ impl Modal {
         self.prose_with(self.tag("Guesses"))
     }
 
-    // [`Modal::prose`] with `guesses` in place of its Guesses: the pop-up as its reader meets it, each reference filled
-    // (`refs::resolved`, feature 451 T192).
+    // [`Modal::prose`] with `guesses` in place of its Guesses, which gives the pop-up as its reader meets it where each reference is
+    // filled (`refs::resolved`).
     #[must_use]
     pub fn prose_with(&self, guesses: &str) -> String {
         [
@@ -175,7 +175,7 @@ impl Modal {
         unique_paths(self.tag("Drawing"))
     }
 
-    // The modal for a Python caller: its fields and every derived property, all computed here.
+    // The modal as JSON: its fields and every property derived from them.
     #[must_use]
     pub fn json(&self) -> Value {
         let tags: Map<String, Value> = self
@@ -190,7 +190,7 @@ impl Modal {
         })
     }
 
-    // A modal handed back by a Python caller.
+    // A modal read back from [`Modal::json`]'s form; a missing field is empty.
     pub fn from_json(value: &Value) -> Self {
         let text = |k: &str| {
             value
@@ -227,8 +227,8 @@ fn unique_paths(text: &str) -> Vec<String> {
     out
 }
 
-// The pages a check of `files` reads: each, then the pages a split's pointers on it name (feature 451 T185: a block moved to another
-// page is read there, so a later edit of it re-owes its readers), each once.
+// The pages a check of `files` reads: each, then the pages a split's pointers on it name, each once. A block moved to another page is
+// read there, so a later edit of it owes its readers a check again.
 #[must_use]
 pub fn followed(root: &Path, files: &[String]) -> Vec<String> {
     super::triage::change::follow(
@@ -245,7 +245,7 @@ pub fn stem(path: &str) -> String {
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
-// A modal file's tags, each value its lines (`modal_owed.parse_tags`); insertion order kept.
+// A modal file's tags in the order they first stand, each value put together from its lines; a tag given twice keeps the last value.
 pub fn parse_tags(doc: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     let mut cur: Option<usize> = None;
@@ -307,11 +307,8 @@ fn join_tag(tag: &str, lines: &[String]) -> String {
 // The file at `f`, or None; reads the tree now or a revision.
 pub type Reader<'a> = &'a mut dyn FnMut(&str) -> Result<Option<String>, Fail>;
 
-// The modals of the registry's kinds (feature 449 T149, `ask:449-phase4-slices` Q5): each kind's file read through `read`, in the order
-// this module met them when it lexed `classes/*.py` and `compound_kinds/*.py` (the modules by file name, the classes in definition
-// order), `cls` the module and class as before. A kind with no file is skipped, as the Python's class with no docstring was; no kind
-// carries one since feature 319, so the Rust registry (`l7r_gate_registry::kinds`) replaces the lexing and no uid or fingerprint moves
-// (`specs/449-rust-codebase/t149-modal-map.json`, measured).
+// The modals of the registry's kinds, each kind's file read through `read`, in the order of `by_file`. A kind with no file or no tags is
+// skipped, and with `about_only` one with no About.
 fn kind_modals(read: Reader, about_only: bool) -> Result<Vec<Modal>, Fail> {
     let mut out = Vec::new();
     for registry in &REGISTRIES {
@@ -407,7 +404,7 @@ impl RevReader {
     }
 }
 
-// `read_at` on a revision's modal directories and any path else.
+// The reader of a revision's modals: their directories by one batch, any other path by itself.
 #[must_use]
 pub fn read_at(root: &Path, rev: &str) -> RevReader {
     RevReader::new(root, rev, &modal_dirs())
@@ -427,7 +424,7 @@ pub fn rev_names(delta: &mut Delta, rev: &str) -> Vec<String> {
         .collect()
 }
 
-// [`read_at`] with the modal directories' files read of one computation's reads.
+// [`read_at`] with the modal files taken from a computation's reads.
 pub(super) fn read_in(delta: &mut Delta, rev: &str) -> RevReader {
     let names = rev_names(delta, rev);
     let texts = delta.texts(rev, &names);
@@ -514,7 +511,7 @@ fn modals_of(mut read: RevReader, about_only: bool) -> Result<Keyed<Modal>, Fail
     Ok(out)
 }
 
-// An About-form modal by class name, key or uid, among `modals`.
+// The modal `kind` names by its uid, its key, its class or its module and class, the first of `modals` that fits.
 #[must_use]
 pub fn find<'a>(modals: &'a [Modal], kind: &str) -> Option<&'a Modal> {
     modals.iter().find(|m| {
@@ -525,8 +522,8 @@ pub fn find<'a>(modals: &'a [Modal], kind: &str) -> Option<&'a Modal> {
     })
 }
 
-// A research page's words for a fingerprint: comments and item tags out (feature 451 T192: tagging a page owes no pop-up; a tag's
-// `data-guess` is read where a pop-up references it, `refs`), whitespace folded.
+// A research page's words for a fingerprint, whitespace folded. Comments and item tags are left out, so tagging a page owes no pop-up; a
+// tag's `data-guess` is read where a pop-up references it (`refs`).
 fn page_words(text: &str) -> String {
     collapse(&COMMENT.replace_all(&items::strip(text), ""))
 }
@@ -539,7 +536,7 @@ fn digest_owned(parts: &[String]) -> String {
     digest(&parts.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
-// (the form units' fingerprint, the research units' fingerprint).
+// The form check's fingerprint and the research checks' fingerprint.
 //
 // # Errors
 //
@@ -558,7 +555,7 @@ fn fingerprints_in(reads: &mut Reads, m: &Modal) -> Result<(String, String), Fai
     Ok((form, digest_owned(&research)))
 }
 
-// What `modal-depiction` judges: the `Entry:` list, the Depiction tab, the `Drawing:` list and those pages.
+// The fingerprint of what `modal-depiction` judges: the `Entry:` list, the Depiction tab, the `Drawing:` list and those pages.
 //
 // # Errors
 //
@@ -575,7 +572,8 @@ fn depiction_fingerprint_in(reads: &mut Reads, m: &Modal) -> Result<String, Fail
     Ok(digest_owned(&parts))
 }
 
-// The depiction fingerprint as amendment 1 computed it, About in it.
+// The depiction fingerprint by an earlier formula, which read About as well. Answers kept under it still stand where
+// `answers::amendment1_depiction_answered` says so.
 //
 // # Errors
 //
@@ -591,7 +589,8 @@ pub fn amendment1_depiction_fingerprint(root: &Path, m: &Modal) -> Result<String
     Ok(digest_owned(&parts))
 }
 
-// The depiction fingerprint as it was computed before amendment 1.
+// The depiction fingerprint by the first formula, which read the whole prose and not the Entry. Answers kept under it still stand where
+// `answers::legacy_depiction_answered` says so.
 //
 // # Errors
 //
@@ -650,7 +649,7 @@ fn changed_pages(delta: &mut Delta, base: &str) -> Result<HashSet<String>, Fail>
     Ok(kept)
 }
 
-// (slug, occasion, fingerprint) for every unit an About-form modal owes against `base`; `uid` scopes it to one pop-up.
+// The slug, occasion and fingerprint of every unit an About-form modal owes against `base`; a `uid` limits it to one pop-up.
 //
 // # Errors
 //
@@ -708,7 +707,7 @@ fn name_list(files: &[String]) -> String {
         .join(" ")
 }
 
-// The items the base's pop-ups reference, read from their questions' pages at `base` (the pages named as the tree names them now).
+// The items the base's pop-ups reference, read at `base` from their questions' pages, found by the names those pages have now.
 fn tagged_at(
     delta: &mut Delta,
     reads: &mut Reads,
@@ -726,8 +725,8 @@ fn tagged_at(
     })
 }
 
-// The rows `m` owes; `moved_text` whether its words as its reader meets them, or its Entry, moved; `items` the labeled items its
-// drawing pages gained that its Guesses tab does not reference (451 T226).
+// The rows `m` owes. `moved_text` says whether its Entry or its words, as its reader meets them, moved; `items` are the labeled items its
+// drawing pages gained that its Guesses tab does not reference.
 fn owed_row(
     reads: &mut Reads,
     m: &Modal,
@@ -812,9 +811,8 @@ pub fn about_keys(root: &Path) -> Result<HashSet<String>, Fail> {
     Ok(modals_now(root, true)?.into_iter().map(|m| m.key).collect())
 }
 
-// Every modal by uid, sorted, with its class, key, file and the three fingerprints its checks' answers are kept under: what a change
-// to how the modals are enumerated must leave alone (feature 449 T149, `ask:449-phase4-slices` Q5: the move's old-to-new map is measured
-// by it, `specs/449-rust-codebase/t149-modal-map.json`).
+// Every modal by uid, sorted, with its class, key, file and the three fingerprints its checks' answers are kept under: what a change to
+// how the modals are listed must leave alone, or every answer kept is lost.
 //
 // # Errors
 //
@@ -834,7 +832,7 @@ pub fn ids(root: &Path) -> Result<Value, Fail> {
     Ok(Value::Object(out))
 }
 
-// `record modal-owed [--root DIR] [--ids]`: the owed units, one a line (`modal_owed.py`'s own command line); `--ids`, every modal's ids.
+// `record modal-owed [--root DIR] [--ids]`: the owed units, one a line; with `--ids`, every modal's ids as [`ids`] gives them.
 #[must_use]
 pub fn cli(args: &[String]) -> crate::Reply {
     let flags = [

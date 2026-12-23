@@ -1,10 +1,6 @@
-// `l7r-gate open-features` - every feature not yet closed, by state (feature 330; ported from a Python script by
-// feature 449 T118, `ask:449-T83-scope`).
-//
-// The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
-// directory was retired, open work lives in `specs/` only, and this is how anyone finds it. The state rule, the tags and what holds a
-// landing are the guard's `l7r_records::features`, the one copy the guards and the gate's crates call in process; this is the command line
-// over it, the report and the push's `--check`.
+// `l7r-gate open-features`: every feature not yet closed, by state. Open work is held in `specs/` alone, and this is how anyone
+// finds it. The state rule, the tags and what holds a landing are `l7r_records::features`, the one copy that the guards and the
+// gate's crates call in process; this is the command line over it, the report and the push's `--check`.
 //
 // ```text
 // open-features [--root <repo>] [--all]            --all adds the closed features and why each is closed
@@ -18,15 +14,13 @@
 //                                                 `error: <why>` line and the exit is 1
 // ```
 //
-// `--each-state` is new with the port (feature 449 T118): the Python callers that imported the module by path
-// (`close_check.py` until feature 449 T127 asked it in process, `plan_hold.py` and `tick-task.py` until T131 did, `research_claims.py` until T137 did) ask it instead, one process for every directory where the
-// import read each in process. Each directory's state reads the vocabulary two levels above it, as `feature(d)` did, so a broken
-// `.tooling/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
-// instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `l7r_records::features` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
-// with any failure exits 1, its reasons on stderr, so a caller that let the import's raise through fails, and one that caught
-// it per directory (`research_claims.py`, until feature 449 T137) reads the other lines. It records no run in the usage log, as the import recorded none;
-// every other form records the run in the working directory's repository as `usage_log.exited` did (`passed`, or `refused` on a
-// non-zero exit). Argparse's own usage text is not kept (`ask:449-usage-text`); its exit 2 is.
+// `--each-state` answers for many directories in one process. Each state reads the vocabulary of the tree its directory stands in,
+// so that a broken `.tooling/affects.json` fails the directories of its own tree alone. With `--root` that root's vocabulary is
+// read once instead, and a broken one fails the run with nothing printed. Why a directory's state could not be read is also printed
+// on stderr. This form records no run.
+//
+// Every other form that answers records its run in the `usage_log` of the working directory's repository: `passed`, or `refused` on
+// a non-zero exit.
 
 mod report;
 pub mod work_budget_view;
@@ -43,7 +37,7 @@ use l7r_records::features::{
 
 use crate::Reply;
 
-// The name the usage log records a run under (feature 406 T01).
+// The name the usage log records a run under.
 const USAGE_LOG_TOOL: &str = "open-features";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
@@ -54,7 +48,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// The reply the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
+// The reply to an error, in the form of a Python traceback: exit 1, and its message after a `Traceback` line.
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
@@ -63,12 +57,12 @@ fn raised(why: &str) -> Reply {
     )
 }
 
-// The run recorded in the working directory's repository (`usage_log.exited`, its `root` None), by the one writer (feature 449 T129).
+// The run recorded in the usage log of the working directory's repository.
 fn record(cwd: &Path, code: i32) {
     l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
 }
 
-// The command line: what the Python script's `main` answered, its run recorded in `cwd`'s repository where the Python recorded one.
+// The command line, its run recorded in `cwd`'s repository.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let specs = [
@@ -117,7 +111,8 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-// `--holding <dir>`'s lines, the landing's tasks handed in, of the feature `landed` names (451 T479); with none, the directory's own.
+// `--holding <dir>`'s lines. `ticks` are the tasks the landing ticks in the feature `landed`; with no `landed`, in the directory's
+// own.
 fn holding_text(dir: &str, ticks: &str, landed: Option<&str>) -> Result<String, String> {
     let d = py_path(dir);
     let held = match landed {
@@ -128,8 +123,8 @@ fn holding_text(dir: &str, ticks: &str, landed: Option<&str>) -> Result<String, 
 }
 
 // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-// `open-features --holding <dir>` as the landing asks it, in process since feature 449 T121 (`ask:449-T83-scope`: the Rust land calls
-// `open-features` in process): the same reply and the same usage line as the command `land.py` ran, its `L7R_LAND_TICKS` handed in.
+// `open-features --holding <dir>` as the landing asks it in process, the tasks it ticks handed in: the same reply and the same
+// usage line as the command's.
 #[must_use]
 pub fn holding_reply(dir: &str, ticks: &str, cwd: &Path) -> Reply {
     match holding_text(dir, ticks, None) {
@@ -141,8 +136,8 @@ pub fn holding_reply(dir: &str, ticks: &str, cwd: &Path) -> Reply {
     }
 }
 
-// `--each-state`: each directory's state, or an `error:` line where its reading failed, exit 1 when one did; with `root`, that
-// root's vocabulary read once (a broken one fails the run, nothing printed) and none above each directory.
+// `--each-state`: each directory's state, or an `error:` line where its reading failed, exit 1 when one did. With `root`, that
+// root's vocabulary is read once (a broken one fails the run, nothing printed) and none above each directory.
 fn each_state(dirs: &[String], root: Option<&str>) -> Reply {
     if let Some(root) = root {
         if let Err(why) = vocabulary(&py_path(root)) {
@@ -169,7 +164,7 @@ fn each_state(dirs: &[String], root: Option<&str>) -> Reply {
     reply(out, err, code)
 }
 
-// The flags `main` reads; an empty value is an unset one, as the Python's `if args.holding:` read it.
+// The flags [`answer`] reads; an empty value is an unset one.
 struct Flags<'a> {
     all: bool,
     check: bool,
@@ -180,11 +175,12 @@ struct Flags<'a> {
     holding: &'a str,
 }
 
-// `main`, in its order: the holding boxes, the status line, the check, one state, the tag filter, the report.
+// The reply of the first form that is asked, in this order: the holding boxes, the status line, the check, one state, the tag
+// filter, the report.
 fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
     if !f.holding.is_empty() {
         let ticks = std::env::var("L7R_LAND_TICKS").unwrap_or_default();
-        // the push's ticks are the feature make land exports beside them: another feature's task of the same id holds (451 T479)
+        // the ticks are those of the feature `make land` exports beside them, so another feature's task of the same id still holds
         let landed = std::env::var("SPECIFY_FEATURE").unwrap_or_default();
         return Ok(reply(
             holding_text(f.holding, &ticks, Some(&landed))?,
@@ -211,7 +207,7 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
         return Ok(reply(String::new(), msg, code));
     }
     if !f.state.is_empty() {
-        // `state` reads the vocabulary above the directory first, as the Python's `feature(d)` did, and fails where it raised
+        // `state` reads the vocabulary above the directory first, and fails where it is broken
         return Ok(reply(
             format!("{}\n", state(&py_path(f.state))?),
             String::new(),
@@ -262,10 +258,11 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
         .collect()
 }
 
-// What the push's Affects check (`--check`) says of the one feature `f` in the repository at `root`: no spec.md, no **Affects**
-// line or a tag it does not know - none where it passes, it is closed, or the repository has no vocabulary. The one reading
-// `make file-staged` asks too before it files a feature's directory (468 T13), so a filing never puts on `staging` what this
-// check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
+// What the push's `--check` says of the one feature `f` in the repository at `root`: it has no spec.md, no **Affects** line, or a
+// tag that is not known. None where it passes, it is closed, or the repository has no vocabulary.
+//
+// `make file-staged` asks this too before it files a feature's directory, so that a filing never puts on `staging` what the check
+// refuses there.
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
     let owes = l7r_base::tooling_home::path(root, l7r_records::features::AFFECTS).is_file()
@@ -284,8 +281,8 @@ fn problem(f: &Feature) -> String {
     }
 }
 
-// The refusal, with the line to add and the tags it may name - empty when nothing is missing.
-// Each feature's path where it stands, either layout (498 T03).
+// The refusal, with the line to add, the tags it may name and each feature's path in the folder layout it is in; empty when nothing
+// is missing.
 fn check_message(root: &Path, missing: &[&Feature], vocab: &Vocabulary) -> String {
     if missing.is_empty() {
         return String::new();
@@ -306,8 +303,8 @@ fn check_message(root: &Path, missing: &[&Feature], vocab: &Vocabulary) -> Strin
     )
 }
 
-// The open features owed at a tier not yet scripted that are not that tier's placeholder (the GM, 2026-10-10: *"all of the things
-// that are owed when we implement villages should be consolidated into a single spec kit feature"*, and the same for each later tier).
+// The open features owed at a tier not yet scripted that are not that tier's placeholder. Everything owed when a tier is scripted
+// is kept in one feature, its placeholder, so that whoever scripts the tier finds it in one place.
 fn off_placeholder<'a>(vocab: &Vocabulary, listed: &'a [Feature]) -> Vec<&'a Feature> {
     listed
         .iter()
@@ -359,7 +356,7 @@ fn placeholder_message(
     ))
 }
 
-// Python's truth of a JSON value.
+// Whether a JSON value holds anything: null, false, 0 and an empty string, array or object do not.
 fn truthy(v: &serde_json::Value) -> bool {
     use serde_json::Value;
     match v {

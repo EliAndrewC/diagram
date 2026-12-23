@@ -1,7 +1,6 @@
-// RED FIRST (461 T144): a builder's task holds the round arbiter's tooling fix, made in `rust/`. Observed 2026-11-28 (461 T125): the
-// hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` wanted the fix committed, and a builder makes no
-// commit by hand in a pool tree - so the session carried it by hand. The hand-in takes the fix: since 486 T11 its done row rides in
-// the hand-in's commit.
+// A builder's task holds the round arbiter's tooling fix, made in `rust/`. The hand-in's first pass refuses an open fix, `make
+// arbiter-fix-done LANDING=` wants the fix committed, and a builder makes no commit by hand in a pool tree. So the hand-in takes
+// the fix, and its done row rides in the hand-in's commit.
 
 use std::path::Path;
 
@@ -43,7 +42,7 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     );
     handed_out(&fx.root, &tree);
     put(&tree, FIX_TEST, "fn t() {}\n");
-    // with no fix named, today's refusal - which names the builder's form
+    // with no fix named, the first pass's refusal, which names the builder's form
     let held = handed_in(&fx, &tree);
     refused_by_the_first_pass(&fx, &held, "the round arbiter's tooling fix is open");
     has(
@@ -66,8 +65,8 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
         "run make builder-done again with ARBITER_FIX=, NOTE= and TEST=\n",
     );
     assert!(!fx.root.join(PENDING).exists());
-    // named: the hand-in commits the work and the fix's DONE ROW, naming its task, in one commit (486 T11, plan D8) - nothing kept
-    // in the clone's git directory (486 T16: no entry there, so none to supersede)
+    // named: the hand-in commits the work and the fix's done row, naming its task, in one commit, and keeps nothing in the clone's
+    // git directory
     let said = handed_in_with(&fx, &tree, FIX_TEST);
     landed(&said);
     assert!(!fx.root.join(PENDING).exists());
@@ -83,10 +82,9 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     assert!(changed.lines().any(|l| l == FIX_TEST), "{changed}");
 }
 
-// 461 T151's case under 486 T11: the row is written before the first pass and stands across a refusal - in the TREE, uncommitted,
-// never in the clone's git directory, so no other hand-in or landing reads it; the rerun, `ARBITER_FIX=` given or not, is excused
-// by it and commits it with the work. (A tree released uncommitted takes the row with its work: the next handout refuses a dirty
-// tree, `builder_tree`'s `DISCARD=`.)
+// The row is written before the first pass and stands across a refusal, in the tree, uncommitted, and never in the clone's git
+// directory, so no other hand-in or landing reads it. The rerun, here with `ARBITER_FIX=` given again, is excused by it, writes no
+// second row and commits it with the work.
 #[test]
 fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     let (fx, tree) = at_hand_in("hand-in-fix-unended");

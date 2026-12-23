@@ -1,8 +1,7 @@
-// 500 T62: a conversion a paperwork tree closes out is not offered a second time by its own close-out task, and is once the tree goes.
+// A conversion a paperwork tree closes out is not offered a second time by its own close-out task, and is once the tree goes.
 
 use super::*;
 
-// GUARD_EDIT_OK: feature 500 T62 - a close-out under way elsewhere passed over
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
 fn a_close_out_under_way_in_a_paperwork_tree_is_passed_over_till_the_tree_goes() {

@@ -1,6 +1,5 @@
-// The units claims sit on (`l7r/diagram/tools/claims.py`'s `Unit`, `doc_units` and `section_blocks`, and `claims_rust.py` whole, ported
-// by feature 449 T82): a building-map procedure section, and a Rust item read from its doc comments. A `.py` unit, read by the Python's own reader
-// through the runner, left with the engine's Python (feature 449 T158).
+// The units that claims sit on, and how each is read: a section of a building-map procedure document, and an item of a Rust file
+// with the comment above it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -16,12 +15,13 @@ use super::grammar::{claims_of, lstrip, parse_claim, Claim};
 use crate::record::repo::Fail;
 use crate::record::units::re;
 
-// `hashlib.sha256(text.encode()).hexdigest()[:16]`.
+// The form of every fingerprint here: the first 16 hex digits of the text's SHA-256.
 pub fn sha(text: &str) -> String {
     sha256::hex(text.as_bytes())[..16].to_owned()
 }
 
-// A function, method, class, constant or procedure section, with its claims (own or inherited) and its code's core.
+// What a claim sits on, a Rust item or a procedure section, with its claims (its own, or its module's inherited) and the
+// fingerprint of its code or text (`core`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
     pub path: String,
@@ -35,16 +35,16 @@ pub struct Unit {
     pub errors: Vec<String>,
     pub names: Vec<String>,
     pub blocks: Vec<String>,
-    // A Rust unit's constant reads as its core holds them, fingerprinted; empty where it reads none, and for any other unit (feature 449
-    // T166). A check records it on the row, so a changed value owes the claim though the unit's text is unchanged.
+    // The constant values a Rust unit's core holds, fingerprinted; empty where it reads none, and for any other unit. A check
+    // records it on the claim's row, so that a changed value owes the claim though the unit's text is unchanged.
     pub reads: String,
 }
 
-// A unit and its module's errors, as the Python's `all_units` yields them.
+// A unit, and the errors in its file's module claims.
 pub type Pair = (Unit, Vec<String>);
 
 impl Unit {
-    // Its claims fingerprinted by their own line: a procedure section, and a claimed dictionary (feature 385 T83).
+    // Whether each claim here is fingerprinted by its own line alone and not with the text around it, as a procedure section's is.
     pub fn line_keyed(&self) -> bool {
         self.kind == "section" || !self.blocks.is_empty()
     }
@@ -64,8 +64,8 @@ impl Unit {
         self.code_of(&claim.normalized())
     }
 
-    // The code fingerprint `claim` had before it named its items, its class word kept ([`Claim::unanchored`]): a row recorded then
-    // matches it while naming the items is the claim's one edit (feature 451 T204).
+    // The code fingerprint `claim` had before it named its items, its class word kept ([`Claim::unanchored`]). A row recorded in
+    // that form still matches, so that naming a claim's items, and nothing else, owes it no new check.
     pub fn code_unanchored(&self, claim: &Claim) -> String {
         self.code_of(&claim.unanchored())
     }
@@ -106,8 +106,8 @@ fn number(v: &Value, key: &str) -> usize {
         .unwrap_or_default()
 }
 
-// A unit from its JSON form (`tools/claims.unit_json`'s), with its module's errors, its claim lines parsed: the tests' way to write a
-// unit the walk no longer reads, a deleted `.py` one.
+// A unit from its JSON form, with its module's errors: the tests' way to write a unit the walk no longer reads, such as one of a
+// deleted `.py` file.
 #[cfg(test)]
 pub fn from_json(v: &Value) -> Pair {
     let claims = strings(v, "claims")
@@ -133,7 +133,7 @@ pub fn from_json(v: &Value) -> Pair {
     )
 }
 
-// The building-map procedure documents (spec FR-003, plan D9): None takes every section; a list takes those top sections and every heading under them.
+// The building-map procedure documents. None takes every section; a list takes the sections it names and every heading under them.
 pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
     ("docs/guidance/maps/buildings.md", None),
     (
@@ -145,9 +145,9 @@ pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
     ),
 ];
 
-// The file `rel` under `root` as the claims tools read it, or None where it is no file: a procedure document read whole from its head
-// and the parts a split left beside it (484 T36: `docs/guidance/maps/buildings.md` and `building-programs.md` split within the
-// 20,000-byte bar, every key, line number and fingerprint as before), any other file as it stands.
+// The file `rel` under `root` as the claims tools read it, or None where it is no file. A procedure document that is split into
+// parts is read whole, its head and then the parts beside it, so that a split made for its size changes no key, line number or
+// fingerprint. Any other file is read as it stands.
 //
 // # Errors
 //
@@ -163,7 +163,7 @@ pub fn procedure_text(root: &Path, rel: &str) -> Result<Option<String>, Fail> {
     l7r_gate_core::split_doc::whole(head, rel, |p| read_universal(&root.join(p))).map(Some)
 }
 
-// A procedure document whole at the commit `sha` (484 T36), its head and parts each read by `git show`; empty where it is not there.
+// A procedure document whole at the commit `sha`, its head and parts each read by `git show`; empty where it is not there.
 #[must_use]
 pub fn procedure_at(root: &Path, sha: &str, rel: &str) -> String {
     let show = |p: &str| crate::record::repo::git(root, &["show", &format!("{sha}:{p}")]);
@@ -234,7 +234,7 @@ pub fn doc_units(text: &str, path: &str, tops: Option<&[&str]>) -> Vec<Unit> {
     units
 }
 
-// A procedure section's blocks, each with its whitespace folded and its comments out (feature 375, FR-002).
+// A procedure section's blocks (its paragraphs, list items and table rows), each with its whitespace folded and its comments out.
 pub fn section_blocks(body: &str) -> Vec<String> {
     let mut out: Vec<Vec<String>> = Vec::new();
     for raw in COMMENT.replace_all(body, " ").split('\n') {
@@ -268,14 +268,15 @@ static ITEM: LazyLock<Regex> = LazyLock::new(|| {
 static IMPL_FOR: LazyLock<Regex> = LazyLock::new(|| re(r"\bfor\s+([A-Za-z_][A-Za-z0-9_]*)"));
 static IMPL_OF: LazyLock<Regex> =
     LazyLock::new(|| re(r"impl\s*(?:<[^>]*>\s*)?([A-Za-z_][A-Za-z0-9_]*)"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, which a command compiles side by side as it starts ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 7] = [
     &MARKER, &COMMENT, &HEADING, &LIST_ITEM, &ITEM, &IMPL_FOR, &IMPL_OF,
 ];
 
-// `str.splitlines(keepends=True)`.
+// The lines of `text`, each with its line end. A line ends wherever Python's `str.splitlines` ends one, which is at more characters
+// than `\n`.
 pub fn splitlines_keep(text: &str) -> Vec<String> {
-    // sliced at each line end, not built a char at a time: the char pushes were about 9% of the claims walk (462 T560)
+    // sliced at each line end, not built a char at a time: the char pushes were about 9% of the claims walk
     let mut out = Vec::new();
     let mut start = 0;
     let mut chars = text.char_indices().peekable();
@@ -301,7 +302,7 @@ pub fn splitlines_keep(text: &str) -> Vec<String> {
     out
 }
 
-// `str.splitlines()`.
+// [`splitlines_keep`] with the line ends dropped.
 pub fn splitlines(text: &str) -> Vec<String> {
     const ENDS: &str = "\r\n\x0b\x0c\x1c\x1d\x1e\u{85}\u{2028}\u{2029}";
     splitlines_keep(text)
@@ -316,7 +317,8 @@ pub fn splitlines(text: &str) -> Vec<String> {
         .collect()
 }
 
-// Past the item that opens at char `start`: its matching `}`, or the `;` ending a body-less item - strings, chars and comments skipped.
+// The char just past the item that opens at char `start`: past its matching `}`, or past the `;` of an item with no body. Strings,
+// char literals and comments are skipped.
 fn item_end(text: &[char], start: usize) -> usize {
     let len = text.len();
     let (mut at, mut depth, mut nest) = (start, 0i64, 0i64);
@@ -331,9 +333,9 @@ fn item_end(text: &[char], start: usize) -> usize {
             at = find(at + 2, &['*', '/']).map_or(len, |k| k + 2);
             continue;
         }
-        // A raw literal (`r"..."`, `r#"..."#`, `br#"..."#`) ends at a quote followed by its own hashes, and a backslash inside
-        // escapes nothing: read as a plain string, its first inner quote closed it and the unit ran on past the next items,
-        // which then had no key (feature 449 T172, found by T170's claims round).
+        // a raw literal (`r"..."`, `r#"..."#`, `br#"..."#`) ends at a quote followed by its own hashes, and a backslash inside it
+        // escapes nothing. Read as a plain string, its first inner quote would close it, and the unit would run on past the next
+        // items, which would then have no key
         if let Some(close) = raw_literal_end(text, at) {
             at = close;
             continue;
@@ -368,8 +370,8 @@ fn item_end(text: &[char], start: usize) -> usize {
     len
 }
 
-// Past the raw string literal opening at char `at` (`r`, or `br`, then hashes and a quote), or None where none opens there - an
-// `r` ending an identifier (`for"` cannot occur, but `bar#` style tokens must not read as one) opens nothing.
+// The char just past the raw string literal that opens at char `at` (`r` or `br`, then hashes and a quote), or None where none
+// opens there. An `r` that ends an identifier opens nothing.
 fn raw_literal_end(text: &[char], at: usize) -> Option<usize> {
     let ident = |c: char| c.is_alphanumeric() || c == '_';
     if at > 0 && ident(text[at - 1]) {
@@ -413,8 +415,9 @@ fn bracket_balance(line: &str) -> i64 {
     count('[') - count(']')
 }
 
-// The words [`ITEM`] can open with, after its leading whitespace: a line opening with none of them cannot match it, so it is never
-// asked - the pattern was asked of every line between items, blank lines, `use`s and comments, about 12k instructions each (462 T605).
+// The words [`ITEM`] can open with, after its leading whitespace. A line that opens with none of them cannot match it and is not
+// asked, since asking the pattern costs about 12,000 instructions a line and most lines between items are blank lines, `use`s and
+// comments.
 const ITEM_OPENERS: [&str; 13] = [
     "pub", "const", "async", "unsafe", "extern", "fn", "struct", "enum", "trait", "impl", "static",
     "type", "mod",
@@ -431,11 +434,11 @@ fn byte_of(text: &str, at: usize) -> usize {
     text.char_indices().nth(at).map_or(text.len(), |(b, _)| b)
 }
 
-// Each item in `text`, an `impl` block's methods inside it (`claims_rust._items`).
+// Each item in `text`; an `impl` block gives the items inside it.
 pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<Item> {
     let chars: Vec<char> = text.chars().collect();
     let lines = splitlines_keep(text);
-    // each line's first char and first byte, so an item's text is sliced from `text`, not collected a char at a time (462 T605)
+    // each line's first char and first byte, so that an item's text is sliced from `text` and not collected a char at a time
     let (mut offsets, mut bytes) = (vec![0usize], vec![0usize]);
     for line in &lines {
         offsets.push(offsets[offsets.len() - 1] + line.chars().count());
@@ -446,7 +449,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
     let mut k = 0;
     while k < lines.len() {
         let stripped = strip(&lines[k]);
-        // an item's doc is the comment run directly above it (477 T576), which a blank line ends
+        // an item's doc is the comment run directly above it, which a blank line ends
         if let Some(said) = comment_form::text(stripped) {
             doc.push(said.to_owned());
             k += 1;
@@ -531,19 +534,20 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
     out
 }
 
-// A Rust item's core: its comment-free tokens, hashed (the counter-only clear rebuilds a base version's by it, feature 449 T165).
+// A Rust item's core: its tokens, which hold no comment, hashed.
 pub fn rust_core(body: &str) -> String {
     sha(&String::from_utf8_lossy(&tokens(body)))
 }
 
-// A Rust text's tokens (`codeid::rust_tokens`): the claims walk's one door to the tokenizer, so a test counts each body's (462 T560).
+// A Rust text's tokens. The claims walk reaches the tokenizer through here alone, so that a test can count each body's
+// tokenizations.
 pub fn tokens(body: &str) -> Vec<u8> {
     #[cfg(test)]
     TOKENIZED.with(|n| n.set(n.get() + 1));
     crate::codeid::rust_tokens(body.as_bytes())
 }
 
-// A walked `.rs` file's text: the walk's one door to its sources, so a test counts each file's reads (462 T560).
+// A walked `.rs` file's text. The walk reads its sources through here alone, so that a test can count each file's reads.
 pub(super) fn source_text(path: &Path) -> std::io::Result<String> {
     #[cfg(test)]
     SOURCE_READS.with(|n| n.set(n.get() + 1));
@@ -552,15 +556,16 @@ pub(super) fn source_text(path: &Path) -> std::io::Result<String> {
 
 #[cfg(test)]
 thread_local! {
-    // The tokenizations and source reads of this thread, for the counted tests (462 T560).
+    // The tokenizations and source reads of this thread, for the tests that count them.
     pub static TOKENIZED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub static SOURCE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    // The lines [`items`] asked its item pattern of (462 T605).
+    // The lines [`items`] asked its item pattern of.
     pub static ITEM_ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// (the file's errors, its units) for one `.rs` source text: each item's own claims, else its module header's (`comment_form::module_header`), inherited. Each core
-// is the item's tokens alone; [`all_rust_units`] adds the constants it reads (feature 449 T166), and is the one reader outside the tests.
+// (the file's errors, its units) for one `.rs` source text. An item that states no claim of its own inherits its module header's
+// (`comment_form::module_header`). Each core is the item's tokens alone; [`all_rust_units`], which everything outside the tests
+// reads, adds the constants the item reads.
 #[cfg(test)]
 pub fn rust_units(source: &str, path: &str) -> (Vec<String>, Vec<Unit>) {
     let (errors, units) = rust_units_with_bodies(source, path, items(source, 0, "", false));
@@ -606,7 +611,8 @@ fn rust_units_with_bodies(
     (mod_errors, units)
 }
 
-// Every file under `dir` whose name ends `suffix`, in the order Python's `sorted(dir.rglob(...))` gives (component by component); symlinked directories not followed.
+// Every file under `dir` whose name ends in `suffix`, sorted by path component, so that `a/b.rs` comes before `a-x/c.rs`. A
+// symlinked directory is not followed.
 pub fn rglob(dir: &Path, suffix: &str) -> Vec<std::path::PathBuf> {
     fn walk(dir: &Path, suffix: &str, out: &mut Vec<std::path::PathBuf>) {
         let Ok(entries) = std::fs::read_dir(dir) else {
@@ -637,12 +643,12 @@ pub fn rel(path: &Path, root: &Path) -> String {
         .into_owned()
 }
 
-// Whether the claims walk reads a `.rs` file at `inner`, its path under `rust/`: every crate there but `target/`, the parked stages and
-// the tooling crates - the guard, the gate, the browser program (feature 449 T146) and the embedder (T138), which hold no research
-// claims. A crate NEW under `rust/` is walked with no list to join, so the engine's slices (S7-S12) port into crates beside
-// `rust/phases` and their claims are tracked from their first commit (feature 449 T165) - and every unit of it owes a claim from that
-// commit: its own `Research:` line, or a module-level one its units inherit (`- NONE` where the file decides nothing physical), which
-// `make static`'s form check names (`claims coverage --rust`, feature 449 T169). The stale-figure check asks this same test.
+// Whether the claims walk reads a `.rs` file at `inner`, its path under `rust/`: every crate there but `target/`, the parked stages
+// and the tooling crates (the guard, the gate, the browser program and the embedder), which hold no research claims.
+//
+// A new crate is walked with no list to join, so that its claims are tracked from its first commit. From then on every unit of it
+// owes a claim: its own `Research:` line, or a module-level one that its units inherit (`- NONE` where the file decides nothing
+// physical). `make static` names a unit that has none (`claims coverage --rust`). The stale-figure check asks this same test.
 #[must_use]
 pub fn walked(inner: &str) -> bool {
     let parts: Vec<&str> = inner.split('/').collect();
@@ -650,12 +656,13 @@ pub fn walked(inner: &str) -> bool {
         || ["parked", "guard", "gate", "browser", "embed"].contains(&parts[0]))
 }
 
-// Every unit of every `.rs` under `rust/` the walk reads ([`walked`]), with its file's errors. With `reads`, each core holds the value of
-// every crate constant the unit reads ([`super::reads`], feature 449 T166); without, the fingerprint before T166, which only
-// `claims refingerprint` asks for, to carry the rows still at it.
+// Every unit of every `.rs` file under `rust/` that the walk reads ([`walked`]), with its file's errors. With `reads`, each core
+// also holds the value of every crate constant the unit reads ([`super::reads`]). Without it, a core is of the tokens alone: enough
+// for a caller that reads only the claims, and the older form that `claims refingerprint` needs, to carry over the rows still in
+// it.
 pub fn all_rust_units(root: &Path, repo_prefix: &str, reads: bool) -> Result<Vec<Pair>, Fail> {
     let base = root.join("rust");
-    // each file read and parsed once, for its units and its crate's table both (462 T560)
+    // each file read and parsed once, for its units and its crate's table both
     let mut files = Vec::new();
     for p in rglob(&base, ".rs") {
         if !walked(&rel(&p, &base)) {

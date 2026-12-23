@@ -1,5 +1,5 @@
-// THE LANE'S TREE BROUGHT TO `origin/main` (461 T13's `builder-tree lane`, T54's build at the reset) and, before a batch is formed or
-// resumed, the runner compared with the tree's tool (461 T153, [`outrun`]). Out of `run.rs` for its size (461 T153).
+// The lane's tree brought to `origin/main` and its tool built there and, before a batch is formed or resumed, the runner compared
+// with that tool ([`outrun`]).
 
 use std::path::{Path, PathBuf};
 
@@ -12,15 +12,14 @@ use super::Lane;
 // PROCESS: GUESS
 const GATE_POLL_S: f64 = 1.0;
 
-// THE GATE OF A KILLED RUNNER WAITED OUT (464 T82) before the lane's tree is brought: while a live `make done` holds the tree's gate
-// lock (`l7r_gate_tree::lock::holder`, the lock the Makefile's `done` takes), one `gate-wait` line for batch `id`, naming its pid,
-// and the reset put off until it ends. Only the runner gates in the lane's tree, and a hand landing there holds the tree's lock,
-// which a resume waits for first, so such a gate is a runner's that was killed while its child ran on (a plain `kill` of the
-// runner's pid leaves its process group). WHY: batch lane-26 (2026-11-30): the session killed the live runner at 01:27Z mid-way
-// through attempt 2, whose `make land` gate ran on to 01:32Z; the restarted runner reset the tree under it, its own `make land` was
-// refused (`GATE REFUSED: a make done is already running`), the refusal read as a red placed on no change and bisected, and the old
-// gate's lint of a tree moved under it was read as the prefixes' reds. Waited, not killed: the gate ends by itself and no output of
-// it is read; the wait is minutes, the cost of a restart mid-attempt.
+// The gate of a killed runner is waited out before the lane's tree is brought. A plain `kill` of a runner's pid leaves the rest of
+// its process group, so its gate runs on. While a live `make done` holds the tree's gate lock (`l7r_gate_tree::lock::holder`, the
+// lock the Makefile's `done` takes), one `gate-wait` line for batch `id` names its pid, and the reset is put off until it ends.
+// Such a gate can only be a killed runner's: only the runner gates in the lane's tree, and a landing by hand there holds the tree's
+// lock, which a resume waits for first.
+//
+// Were the tree reset under it, that gate would judge a tree that moves, and the lock would refuse the new runner's own `make
+// land`. The gate is waited for and not killed, because it ends by itself within minutes and no output of it is read.
 pub fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     let Some((t, dir)) = lane_tree(l, id, wait_s)? else {
         return Ok(());
@@ -66,8 +65,8 @@ pub fn lane_tree(l: &Lane, id: &str, wait_s: f64) -> Result<Option<(PathBuf, Pat
     Ok(Some((t.tree, dir)))
 }
 
-// The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`), nothing built - once no killed runner's gate holds
-// it ([`gate_left`]).
+// The tree brought to `origin/main` for batch `id` (`builder-tree lane`), nothing built, once no killed runner's gate holds it
+// ([`gate_left`]).
 pub fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     gate_left(l, id, super::gate_lock::GIT_DIR_WAIT_S)?;
     let brought =
@@ -78,14 +77,15 @@ pub fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from(brought.stdout.trim()))
 }
 
-// BEFORE A BATCH IS FORMED OR RESUMED, IS THIS RUNNER STILL ITS TREE'S BUILD (461 T153; `super`'s doc, [`crate::built::tool_moved`])?
-// The tree brought to `origin/main` for batch `id`, its tool built and waited for, and that build compared with the runner's own
-// (`L7R_GATE_BUILD` of [`Lane::env`]); true where they differ, [`Lane::moved`] set - the caller forms and runs nothing, so the
-// batch's rule and its run are the next runner's, the tree's build. Asked once a batch, before its `batch` line or its resumed
-// attempt, never at a later attempt's reset: a halving's state lives in the runner, and a batch is served whole by one build.
+// Whether this runner is no longer its tree's build, asked before a batch is formed or resumed. The tree is brought to
+// `origin/main` for batch `id`, its tool built and waited for, and that build compared with the runner's own (`L7R_GATE_BUILD` of
+// [`Lane::env`]; [`crate::built::tool_moved`]). True where they differ, with [`Lane::moved`] set: the caller forms and runs
+// nothing, so that the batch is the next runner's, which is the tree's build. It is asked once a batch, before its `batch` line or
+// its resumed attempt, and never at a later attempt's reset, because a halving's state lives in the runner and a batch is served
+// whole by one build.
 //
-// `current` is [`current`]'s reading as the step began: true asks nothing - the batch is served by the build that was the tools'
-// ref's tip when its step began, as a batch already running is served by the build it began on while develop moves under it.
+// `current` is [`current`]'s reading as the step began. Where it is true nothing is asked: the batch is served by the build that
+// was the tools' ref's tip when its step began, as a batch already running is served by the build it began on while that ref moves.
 //
 // # Errors
 //
@@ -102,8 +102,8 @@ pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
 // [`moved`]'s call: the tool's compare given the runner's own build id, its move or none.
 type Ask<'a> = dyn Fn(Option<&str>) -> Result<Option<crate::built::Moved>, String> + 'a;
 
-// [`outrun`]'s compare, its call `ask` given the runner's own build id (`L7R_GATE_BUILD` of [`Lane::env`]): its answer kept in
-// [`Lane::moved`], true where the tool moved (491 T15: the compare is the actor's call, tested on its answers).
+// [`outrun`]'s comparison, made by `ask` on the runner's own build id (`L7R_GATE_BUILD` of [`Lane::env`]): its answer is kept in
+// [`Lane::moved`], and true is returned where the tool moved. A test gives its own `ask`.
 fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
     let own = (l.env)(l7r_gate_core::build::ENV);
     let moved = ask(own.as_deref())?;
@@ -112,15 +112,13 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
     Ok(is)
 }
 
-// THE RUNNER IS THE TOOLS' REF'S BUILD AS ITS STEP BEGINS (477 T314): the commit of the runner's build id (`L7R_GATE_BUILD`,
-// built from no uncommitted source) is the tip of the ref the tools follow ([`crate::built::tools_ref`]: `develop` under the staged
-// tiers) - one `rev-parse`, no tree brought and nothing built. Read once, at the step's start, and handed to [`outrun`], which then
-// asks no compare. A runner handed no id reads current, as [`outrun`]'s compare reads it unmoved. WHY: on 2026-12-09 from 15:15Z
-// to 15:53Z the lane runner (pid 1747620, then 3876584) formed no batch with 18 hand-ins waiting: each step spent 2.9 to 6.5
-// minutes before it reached [`outrun`], the correctness tier promoted develop in that time (check-2133 to check-2146), so each
-// compare found the tool moved and the runner started again, its step's reading thrown away - six restarts in a row, until
-// lane-369 formed at 15:56:17Z in a stretch with no promotion. Asked at the step's start, the window is the seconds between a
-// restart and its first step, not a step's minutes.
+// Whether the runner is the tools' ref's build as its step begins: the commit of its build id (`L7R_GATE_BUILD`, built from no
+// uncommitted source) is the tip of the ref the tools follow ([`crate::built::tools_ref`]). It is one `rev-parse`, with no tree
+// brought and nothing built. A runner handed no id reads as current, as [`outrun`]'s comparison reads it as unmoved.
+//
+// It is read once, at the step's start, and handed to [`outrun`]. A step can take minutes before it reaches [`outrun`], and the
+// correctness tier may move `develop` in that time. Compared only there, a runner could find its tool moved at step after step,
+// start again each time and never form a batch.
 #[must_use]
 pub fn current(l: &Lane) -> bool {
     let own = (l.env)(l7r_gate_core::build::ENV);
@@ -147,17 +145,15 @@ fn is_tip(own: Option<&str>, tip: &dyn Fn() -> String) -> bool {
 // The tree brought to `origin/main` for batch `id` ([`reset`]) and its tool built.
 pub fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
     let tree = reset(l, id)?;
-    // THE BUILD AT THE RESET (461 T54): the reset moved the tree's sources; where nothing is carried after it, no `make` of the
-    // batch runs the launcher, and the next start's build (T51) waited out the whole move in a hand-in's foreground - up to 112 s
-    // measured 2026-11-27 (T51's scratch timing). With a carry it is the build `make carry`'s launcher would make; a failure stops
-    // nothing here: the carry's launcher, or the next start, says why. Every reset of a batch builds (461 T15: a red attempt's
-    // rest runs again on the tree reset anew).
+    // The reset moved the tree's sources, so its tool is built here. Where nothing is carried after it, no `make` of the batch runs
+    // the launcher, and the next start would wait out the whole build in a hand-in's foreground. With a carry it is the build that
+    // `make carry`'s launcher would make. A failure stops nothing here: the carry's launcher, or the next start, says why.
     built_at_reset(&tree, &crate::built::prebuild);
     Ok(tree)
 }
 
-// [`bring`]'s build at the reset, its call `prebuild` given (491 T15): the tree's launcher built where it stands, a failure said by
-// no one here.
+// [`bring`]'s build at the reset, made by `prebuild`: the tree's launcher built where it stands. A failure is left to the
+// launcher's next caller to say.
 fn built_at_reset(tree: &Path, prebuild: &dyn Fn(&Path) -> Result<(), String>) {
     let launcher = tree.join("scripts/gates").join(crate::locks::LAUNCHER);
     if launcher.is_file() {

@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-23T11:13:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897691/1/30",
+ "first": "af/afbe854e1172/20261223T111304Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-897691-ndl"
+ ],
+ "notes": [
+  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "af/afbe854e1172/20261223T111304Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897691/1/30"
+}

@@ -168,7 +168,7 @@ pub fn mirror_of(root: &Path) -> std::path::PathBuf {
         .map_or_else(|| root.to_owned(), |layout| layout.main_checkout())
 }
 
-// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
+// `flock` on the lock file at `path`, waited for a second at a time so a hung holder is a refusal rather than a hang: the open file holding it
 // (the lock lasts as long as it does), or none when `timeout` seconds passed first - the guard's `l7r_base::tool::flock_within`, where
 // it moved by feature 449 T145 so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
 //

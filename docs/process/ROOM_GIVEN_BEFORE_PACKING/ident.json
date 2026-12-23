@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "When features will not fit, they are given more room before anything is packed tighter",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a task that spent more than an hour fitting features at a size no research fixes"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "items 6 and 11 of part A of docs/process/approach-checklist.md"
+    },
+    {
+      "kind": "reviewer",
+      "what": "A placement stuck for want of room is given room",
+      "agent": "round-arbiter"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the arbiter records that speak of more room, counted by the search in a run's commands.txt"
+    }
+  ]
+}

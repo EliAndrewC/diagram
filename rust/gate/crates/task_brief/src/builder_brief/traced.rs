@@ -1,20 +1,19 @@
-// A `MAIN` REPAIR'S PLAN STEPS, NAMED IN THE FEATURE ITS REDS TRACE TO (477 T396; r461, 2026-12-12). A lane repair held under
-// `main` - a red alone batch of develop's own commits (465 T03), a taskless ejection (468 T54) - has no feature of its own, and its
-// brief's STOP POINT named `make plan-delta F=main`, which the plan steps refuse ("no single specs/main* directory with a plan.md";
-// `make decide` likewise): r461's builder found T389's commit, wrote fix.md's ticked-task repair section (`### T389 repair r461
-// (...)`, 477 T342) and its Approach block into 477's open plan by hand, and asked `make decide F=477 T=T389` and `make plan-delta
-// F=477`. The brief now names that form: the commits the repair reads - its ejected changes, else the alone batch's `review_only`
-// (the lane's `snapshot/alone.rs`, step 1: develop's own commits the review read) - traced by their subjects' `<feature> T<n>:`
-// (the hand-in's own form), one touching a red unit's crate first and the latest of those; where none traces, how to find it. The
-// hand-in stays the entry's (`T=r<n> F=main`): only the plan steps move.
+// A `main` repair's plan steps, named in the feature its reds trace to. A lane repair held under `main`, for a red batch of develop's
+// own commits or an ejection of no task, has no feature of its own, and the plan steps refuse `F=main`, because no `specs/main*`
+// directory holds a plan. So the brief names the feature and task that the commits the repair reads belong to.
+//
+// Those commits are its ejected changes, else the `review_only` ones of its batch: develop's own commits that the batch's review read.
+// They are traced by a subject that opens `<feature> T<n>:`, the hand-in's own form, taking the latest that touches a red unit's crate,
+// else the latest of all. Where none traces, the brief says how to find the feature. The hand-in stays the entry's (`T=r<n> F=main`);
+// only the plan steps move.
 
 use std::path::Path;
 
 use l7r_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
-// The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in
-// the feature the commit its reds trace to is a task of (the module's doc), or how to find that feature where none traces.
+// The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in the
+// feature the commit its reds trace to is a task of, or how to find that feature where none traces.
 pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     let id = &r.id;
     let Some((key, task)) = traced(r, clone, common) else {
@@ -27,7 +26,7 @@ pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review (`make plan-delta F={key}`)")
 }
 
-// The feature key and task the repair `r`'s commits trace to (the module's doc); none where no subject names one.
+// The feature key and task the repair `r`'s commits trace to, by the rule in this file's opening; none where no subject names one.
 fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
     let commits = if r.changes.is_empty() {
         reviewed(common, &r.batch)

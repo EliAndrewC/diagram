@@ -97,17 +97,18 @@ messages cite, so each decision's card says which number each of its rules had.
 
 The question was whether to split the Python package `l7r.diagram`. That package is deleted, and what its replacement is made of is already
 several crates, so the page answers a question nobody can ask. One sentence of it is alive.
+T45 deleted the file on 2026-12-23; the last column says where each passage now stands.
 
-| lines | passage | kind | new place |
-|---|---|---|---|
-| 1-10 | title, when to read it, and that the GM decided it on 2026-08-27 [mode] | dead: the package is gone | none |
-| 11-21 | the question as it was asked: two packages or one, with estates planned [mode] | dead: the same | none |
-| 22-23 | the decision's one live sense: building maps and settlement maps are one project in one repository | reference: nothing holds it and no result is wrong by it, so it is no decision | `l7r/diagram/CLAUDE.md`, a sentence in place of the row that points here (line 47); "one package" is dropped |
-| 24-41 | the first finding: what the two share, re-checked in October [mode] | dead: it names `compound.py`, `citybudget.py`, `check_village`, `l7r/diagram/labels/` and `pipeline/`, all gone; each `Cargo.toml` states what is shared today | none |
-| 42-46 | the second finding: the documents are split already [mode] | dead: this feature dissolves the documents it names | none |
-| 47-53 | the third finding: a second project would carry this one's process [mode] | dead: building maps are a crate of their own already (`rust/mode_a/`) with no process of their own | none |
-| 54-57 | what a new building type adds: a declaration, a program, checks, a pool folder, reviews | reference | NEW TYPE, which has each of them already: kept once |
-| 58-63 | on from it: every new building type is also a thing a settlement map may draw, and its sheet then follows that map | reference | NEW TYPE, beside step 5 |
-| 64-71 | the prediction: a generator of building plans would be the sign to split [mode] | dead: it has come to pass, `rust/mode_a/src/compound/` | none |
-| 72-79 | how to split the code when that comes, by namespace package | dead: the same | none |
-| 80-84 | the names chosen for the parts [mode] [GM: his words of 2026-12-22, about 10:37, in `request/01-2026-12-22-about-9-49-am-eastern-opening.md`, are for building maps and settlement maps; the renames are T57's and T62's] | dead: overtaken | none |
+| lines | passage | kind | new place | done by T45 |
+|---|---|---|---|---|
+| 1-10 | title, when to read it, and that the GM decided it on 2026-08-27 [mode] | dead: the package is gone | none | deleted, dead |
+| 11-21 | the question as it was asked: two packages or one, with estates planned [mode] | dead: the same | none | deleted, dead |
+| 22-23 | the decision's one live sense: building maps and settlement maps are one project in one repository | reference: nothing holds it and no result is wrong by it, so it is no decision | `l7r/diagram/CLAUDE.md`, a sentence in place of the row that points here (line 47); "one package" is dropped | moved: the opening line of `l7r/diagram/CLAUDE.md`; the row that pointed here is gone |
+| 24-41 | the first finding: what the two share, re-checked in October [mode] | dead: it names `compound.py`, `citybudget.py`, `check_village`, `l7r/diagram/labels/` and `pipeline/`, all gone; each `Cargo.toml` states what is shared today | none | deleted, dead |
+| 42-46 | the second finding: the documents are split already [mode] | dead: this feature dissolves the documents it names | none | deleted, dead |
+| 47-53 | the third finding: a second project would carry this one's process [mode] | dead: building maps are a crate of their own already (`rust/mode_a/`) with no process of their own | none | deleted, dead |
+| 54-57 | what a new building type adds: a declaration, a program, checks, a pool folder, reviews | reference | NEW TYPE, which has each of them already: kept once | in place already: `docs/guidance/maps/buildings/part-8.md`, "Adding a building type", steps 2 to 5, which T65 moves to NEW TYPE |
+| 58-63 | on from it: every new building type is also a thing a settlement map may draw, and its sheet then follows that map | reference | NEW TYPE, beside step 5 | moved: the end of step 5 of the same list, so T65 moves it with the step. "Building count is not the trigger" went with the dead prediction |
+| 64-71 | the prediction: a generator of building plans would be the sign to split [mode] | dead: it has come to pass, `rust/mode_a/src/compound/` | none | deleted, dead |
+| 72-79 | how to split the code when that comes, by namespace package | dead: the same | none | deleted, dead |
+| 80-84 | the names chosen for the parts [mode] [GM: his words of 2026-12-22, about 10:37, in `request/01-2026-12-22-about-9-49-am-eastern-opening.md`, are for building maps and settlement maps; the renames are T57's and T62's] | dead: overtaken | none | deleted, dead |

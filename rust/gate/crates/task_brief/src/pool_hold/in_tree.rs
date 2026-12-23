@@ -1,7 +1,7 @@
-// A TASK HELD WHILE IT HOLDS A TREE (494 T76): a hold passes the task over for a pick and a resume, and stops no builder already at
-// work. 491 T09 was held a minute after its builder took it, and nothing said so or named a command that ends one. So the hold's
-// reply names each tree a task just held still holds, and the command: `make run-stop` where the lane's log shows a run-list builder
-// of it whose end is unread, what that command stops, else the tree's release, its builder the session's own to stop first.
+// A task held while it holds a tree. A hold passes the task over for a pick and a resume, but stops no builder already at work, which
+// the session would not know unless told. So the hold's reply names each tree a task just held still holds, and the command that ends
+// the work there: `make run-stop` where the lane's log shows a run-list builder of it whose end is unread, since that is what the
+// command stops, else the tree's release, its builder the session's own to stop first.
 
 use std::fmt::Write as _;
 

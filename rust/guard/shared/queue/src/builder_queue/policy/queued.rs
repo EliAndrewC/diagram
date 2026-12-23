@@ -1,35 +1,34 @@
-// THE RUN LIST'S TASKS QUEUED FOR A BUILDER (489 T72): how many listed tasks will get a builder as trees free, for the status line's
-// `6 / 6 builders active, 17 queued`. The GM, 2026-12-18: "tasks which are not currently held. So things that the scheduler is
-// prioritizing that will get a builder when one becomes available"; and of a wait: "if something is waiting on another task and that
-// task is held, then I don't want the task to count because that task is itself effectively held. But if we have five tasks where
-// they are all sequential ... all-- but the first one is queued, then I want the others to count as queued as well".
+// THE RUN LIST'S TASKS QUEUED FOR A BUILDER: how many listed tasks will get a builder as trees free, for the status line's `6 / 6
+// builders active, 17 queued`. A task held, or waiting on one that is held, is not counted, since no free builder would get it;
+// in a chain of tasks behind one that is queued, all are.
 //
 // A LISTED TASK IS QUEUED where its box is open, no tree holds it, its work is not handed in, nothing holds it, a builder is what
 // it needs, and each task it waits on clears:
-// - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM question;
-// - NO BUILDER'S WORK: the session's own step (`waits=session`, a tick of other tasks), or a queue line whose brief the sizing refuses;
-// - A WAIT CLEARS where the task waited on is ticked, held by a tree or handed in, or is itself queued by this same rule, so a chain
-//   behind queued work is queued whole and a chain behind a held task, or one off the list, is not. The session's own step clears
-//   by the same rule (494 T48): listed, nothing holding it and its own waits clearing, it needs no builder and holds nothing
-//   behind it. Tasks waiting on one another are none of them queued. A task its hand-in left open clears with its rests, and holds no rest of its own (489 T31).
-//
-// - A FEATURE'S OPEN TOOLING FIX (477 T643) gates its every hand-in, so each of its tasks waits on the task that builds the fix: the
-//   one it is made and pending on, else each open one citing its trigger.
+// - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM
+//   question;
+// - NO BUILDER'S WORK: the session's own step (`waits=session`, a tick of other tasks), or a queue line whose brief the sizing
+//   refuses;
+// - A WAIT CLEARS where the task waited on is ticked, held by a tree or handed in, or is itself queued by this same rule, so a
+//   chain behind queued work is queued whole and a chain behind a held task, or one off the list, is not. The session's own step
+//   clears by the same rule: listed, nothing holding it and its own waits clearing, it needs no builder and holds nothing behind
+//   it. Tasks waiting on one another are none of them queued. A task its hand-in left open clears with its rests, and holds no
+//   rest of its own.
+// - A FEATURE'S OPEN TOOLING FIX can refuse the ticks of its hand-ins, so each of its tasks the fix would refuse waits on the
+//   task that builds the fix: the one it is made and pending on, else each open one citing its trigger.
 //
 // NOT READ AS HOLDS, each ending by itself with no task or GM behind it: a held tree's overlapping paths, a line not yet promoted
-// to `develop`, a wait on a lane batch, the day a line gives after a landing, a `SCHED_OK`'s pass. So the count can stand above what `make builder-next`
-// offers this minute, and it is no pick: the ranking ([`super::ranked`]) stays the one reader a handout asks.
+// to `develop`, a wait on a lane batch, the day a line gives after a landing, a `SCHED_OK`'s pass. So the count can stand above
+// what `make builder-next` offers this minute, and it is no pick: the ranking ([`super::ranked`]) stays the one reader a handout
+// asks.
 //
-// WITH NO RUN LIST STANDING (499 T85; the GM 2026-12-21: "I've stopped seeing the number of queued tasks"): the tasks the scheduling
-// policy's ranking offers a free builder now ([`ready`]) - what `make builder-next` hands out, its waits and the tasks held off as too
-// early ([`super::early`]) passed over by the ranking itself - each task of an entry counted, a lane repair left out (the `lr` and `fu`
-// counts say those). Read through the pool-idle Stop's kept ranking ([`super::kept`]), so a refresh while no input moves ranks nothing.
+// WITH NO RUN LIST STANDING: the tasks the scheduling policy's ranking offers a free builder now ([`ready`]) - what `make
+// builder-next` hands out, its waits and the tasks held off as too early ([`super::early`]) passed over by the ranking itself -
+// each task of an entry counted, a lane repair left out (the status line's `lr` and `fu` counts say those). Read through the
+// pool-idle Stop's kept ranking ([`super::kept`]), so a refresh while no input moves ranks nothing.
 //
-// KEPT CHEAP (a status line refresh every 10 s): no ranking, but the files of the listed features and of those that handed in work (a
-// wait may name any), preloaded in one git call, and the logs the [`l7r_lane::lane_wake::Reading`] parses.
-// GUARD_EDIT_OK: feature 489 T72 - adding an operation, the run list's queued tasks counted for the status line
-// GUARD_EDIT_OK: feature 494 T48 - the session's own step no hold on the tasks behind it
-// GUARD_EDIT_OK: feature 499 T85 - with no run list, the ranking's ready tasks counted where none were
+// KEPT CHEAP (the status line is refreshed every 10 s): with a run list, no ranking, but the files of the listed features and of
+// those that handed in work (a wait may name any), preloaded in one git call, and the logs the [`l7r_lane::lane_wake::Reading`]
+// parses.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

@@ -1,5 +1,4 @@
-// `record site`, `site-stale` and `check` (feature 449 T148): each answer `record_asset.py`'s, `record_build.py`'s and `memo_check.py`'s
-// on the same tree; the pages themselves are pinned in `record/site/tests.rs`.
+// `record site`, its `--check` and `site-stale`; the pages themselves are pinned in `record/site/tests.rs`.
 
 use super::{check, run, stale};
 use crate::fixture::{put, tree};

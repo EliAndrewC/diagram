@@ -1,16 +1,11 @@
-// THE UNCLASSED ENTRIES' GROUND (463 T130; lane-92's tier review, f147): [`ENTRIES`](super::ENTRIES) is migration.md's
-// inventory of 2026-12-01, fixed, so an entry of the clone's git directory made since then (on 2026-12-02: `l7r-spec-cycle/`,
-// `l7r-static-failed/`, `l7r-filing/`) would be left with the clone without a word. The cutover refuses while any entry of the
-// clone's git directory is in no class of the inventory and was written since it ([`INVENTORY`]), naming each, until it is classed
-// here or in `ENTRIES` (a landing) or taken out of the git directory.
+// The cutover is refused while the clone's git directory holds an entry nobody has decided about. [`ENTRIES`](super::ENTRIES) is
+// the fixed inventory of `specs/463-develop-branch-layout/migration.md`, so an entry made after it was taken would be left behind
+// with the clone without a word. Each entry that is in no class of the inventory and was written since ([`INVENTORY`]) is named,
+// until it is classed here or in `ENTRIES`, or taken out of the git directory.
 //
-// THE ROUTE, the algorithmically easier of T130's two (the record is silent on which): a ground, not step 1's two-day and
-// named-by-code rule re-run at the cutover. Every entry standing at the inventory was classed by that rule then, so an entry no class
-// names and unwritten since (its newest file's mtime, or its own, at or before [`INVENTORY`]) is the inventory's dead and left; only
-// what was made or written since asks a class, and a class asks the session's judgment (moved, merged or left), which no rule here
-// can supply - the code grep would say live but not how it is carried. ITS COST: an entry the inventory missed and unwritten since is
-// left unnamed (`stray-l7r-guard-permits.jsonl`, 2026-11-21, read by nothing: dead by step 1's rule too), and a new entry costs a
-// landing at the paused cutover - this task classes the three found on 2026-12-02 so the run-up meets none of them.
+// How an entry is carried (moved, merged or left) is a judgment, which no rule here can make; so this only asks for a class. An
+// entry in no class whose newest file is no later than the inventory was judged dead when that was taken, and is left. The cost
+// is that an entry the inventory itself overlooked is left unnamed if nothing has written it since.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -21,12 +16,13 @@ use l7r_base::layout::PARKED_PENDING;
 use super::super::Ground;
 use super::{entries, MOVED, PRE};
 
-// migration.md's inventory's instant, 2026-12-01T15:10Z ("observed 2026-12-01 about 15:10Z", its method `ls` of each entry).
+// When migration.md's inventory was taken, in Unix seconds.
 pub(crate) const INVENTORY: u64 = 1_796_137_800;
 // [`INVENTORY`] as the ground says it.
 const INVENTORY_SAID: &str = "2026-12-01T15:10Z";
 
-// GIT'S OWN (the inventory's first bucket, stays): the fourteen it lists, and the transient ones a git command in flight writes.
+// Git's own entries, which stay: the fourteen the inventory lists, and others that git may write there, most of them only while a
+// command is in flight.
 const GIT_OWN: &[&str] = &[
     "COMMIT_EDITMSG",
     "FETCH_HEAD",
@@ -57,10 +53,10 @@ const GIT_OWN: &[&str] = &[
     "shallow",
 ];
 
-// LEFT WITH THE CLONE by name: the pool's registry (place 2, rewritten, never moved), the cache (its settled ledger costs, a
-// record, merged into the checkout's by `cutover.rs`'s `settle_in`: the round arbiter, ask:463-t144-land-ledger), the credential (the carry list's),
-// the parked-pending marker the move itself writes, and `l7r-filing/` - classed by 463 T130: `task_add/in_flight.rs`'s marks of a
-// filing in flight, each made by its filing and gone at its end, as a lock is (none stands once the drain is done).
+// What stays with the clone, by name: the pool's registry, since the checkout has its own, into which the move writes the
+// reserved holders; the cache, whose settled ledger costs alone are a record and are merged into the checkout's by `cutover.rs`'s
+// `settle_in`; the credential; the parked-pending marker the move itself writes; and `l7r-filing`, the marks of filings in
+// flight, each gone when its filing ends, as a lock is.
 const LEFT: &[&str] = &[
     builder_pool::FILE,
     "l7r-cache",
@@ -69,10 +65,9 @@ const LEFT: &[&str] = &[
     "l7r-filing",
 ];
 
-// LEFT by form: a lock or pid (its writer makes it anew), the move's own renamed copies, and a `.log` no entry names - the
-// inventory's dead bucket by form, "183 logs ... each of a dated session run" (`t<n>-land.log`, `verify-gate-<epoch>.log`): the
-// first run of this ground on the clone, 2026-12-02, named one such, `t102-done.log`, and a session writes them daily. Its cost: a
-// new `.log` some code reads is left unnamed; every `.log` code names today is in `ENTRIES`, which is asked first.
+// What stays with the clone, by form: a lock or pid, which its writer makes anew; the move's own renamed copies; and a `.log`,
+// since sessions write dated logs there every day and nothing reads them. A `.log` that code does read must be in `ENTRIES`: one
+// missing there would be left behind unnamed.
 const LEFT_SUFFIXES: &[&str] = &[".lock", ".pid", ".log", MOVED, PRE];
 
 // Whether a class of the inventory, or one given since, names `name`.
@@ -118,7 +113,7 @@ pub(crate) fn unclassed(common: &Path) -> Vec<String> {
     out
 }
 
-// THE GROUND: every entry of the clone's git directory `common` classed, or the inventory's dead.
+// The cutover's precondition: every entry of the clone's git directory `common` is classed, or was already dead at the inventory.
 pub(crate) fn ground(common: &Path) -> Ground {
     let names = unclassed(common);
     if names.is_empty() {

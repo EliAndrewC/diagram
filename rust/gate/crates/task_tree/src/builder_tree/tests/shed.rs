@@ -1,6 +1,5 @@
-// 494 T61: THE FREE TREES PAST THE POOL'S COUNT ARE DROPPED BY THE TOOL. On 2026-12-19 at 05:5xZ batch lane-604 stopped at 14.0 GB
-// free with b7, b8 and b9 free and clean and 55 GB of build cache in them, two of them dropped by hand. A release drops them now, each
-// clean, at a commit staging or develop holds, with no process in it; and the drop takes a tree's bare name.
+// The free trees past the pool's count are dropped by a release, since their build caches can fill the disk: each one clean, at a
+// commit staging or develop holds, with no process in it. And the drop takes a tree's bare name.
 
 use std::path::{Path, PathBuf};
 
@@ -135,12 +134,12 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     release(&root, "T08", &e);
     assert_eq!(shed::for_floor(&root, &|_| None), Vec::<PathBuf>::new());
     assert_eq!(names(&root).len(), 8);
-    // a runner's environment names HOME alone (the live one's, 2026-12-19), its cache under it
+    // a runner's environment names HOME alone, its cache under it
     let home = dir.path().to_string_lossy().into_owned();
     let var = |k: &str| (k == "HOME").then(|| home.clone());
     let cached = dir.join(".cache/l7r-cargo-target/b8");
     std::fs::create_dir_all(cached.join("debug")).unwrap();
-    // a count the runner's environment names stands over the default: 9 keeps all eight (500 T23)
+    // a count the runner's environment names stands over the default: 9 keeps all eight
     let nine = |k: &str| match k {
         "HOME" => Some(home.clone()),
         "L7R_BUILDER_POOL" => Some("9".to_owned()),
@@ -148,7 +147,7 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     };
     assert_eq!(shed::for_floor(&root, &nine), Vec::<PathBuf>::new());
     // the count recorded nowhere here and named by no environment but the process's (a builder's own L7R_BUILDER_POOL), so the
-    // pool's own default, 4 builders and 3 spare trees (499 T89), stands
+    // pool's own default, 4 builders and 3 spare trees, stands
     assert_eq!((builder_pool::CAP, builder_pool::SPARE), (4, 3));
     let b8 = dir.join("repo/.worktrees/b8");
     assert_eq!(shed::for_floor(&root, &var), [b8.clone()]);
@@ -158,7 +157,7 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     assert_eq!(shed::for_floor(dir.path(), &var), Vec::<PathBuf>::new());
 }
 
-// `make builder-tree-drop TREE=b9` was refused as "not a pool tree" where `TREE=<path>` passed.
+// The drop takes a tree by its bare name (`TREE=b9`) as it does by its path.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_drop_takes_a_tree_s_bare_name() {
@@ -175,7 +174,7 @@ fn the_drop_takes_a_tree_s_bare_name() {
     assert!(!dir.join("repo/.worktrees/b2").exists() && !e.cache.join("b2").exists());
 }
 
-// 497 T07: a light tree holds no build cache and no place of the count's: past the count it stays, and it pushes no Rust tree past it.
+// A light tree holds no build cache and no place of the count's: past the count it stays, and it pushes no Rust tree past it.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
@@ -201,10 +200,10 @@ fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
     assert!(light.is_dir());
 }
 
-// 499 T89 (the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus three ... two repairs and one
-// fix-up running while all builders were active"): with every builder of the recorded count at work, the three trees two repairs
-// and a fix-up took are released and none is dropped - each builder keeps a warm tree and the spare ones keep their caches, at a
-// release and at the floor; the clone's `tree-spare` set to 0, read at the next ask with no rebuild, drops them as before.
+// The pool keeps three trees more than there are builders, for two repairs and a fix-up that run while every builder is at work.
+// With every builder of the recorded count at work, the three trees those took are released and none is dropped, at a release or at
+// the floor, so that each keeps its warm cache. The clone's `tree-spare` set to 0, read at the next ask with no rebuild, drops
+// them.
 // Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {

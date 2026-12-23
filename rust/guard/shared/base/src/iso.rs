@@ -1,8 +1,6 @@
-// An ISO time as Python's `datetime.fromisoformat(...).timestamp()` reads it (`ask:449-T77-bad-since`: which values parse stays the Python's): a date
-// in any of its forms, any one separator, a time to any precision and a zone in any of its forms; a time with no zone is the machine's local time.
-// Moved here from the gate's `core` by feature 449 T83 (`ask:449-T83-scope`): the review cost, which the guards compute when they log a
-// check's pass, reads its transcript's times with it, and the guard crate cannot reach the gate's (`core` re-exports it, so the gate's
-// callers are unchanged).
+// An ISO time as Python's `datetime.fromisoformat(...).timestamp()` reads it, which decides what parses: a date in any of its
+// forms, any one separator, a time to any precision and a zone in any of its forms. A time with no zone is the machine's local
+// time.
 
 use std::process::Command;
 use std::sync::LazyLock;
@@ -90,7 +88,7 @@ fn separator(b: &[u8]) -> Option<usize> {
     }
 }
 
-// A date of exactly the forms the Python's parser takes, as days since the epoch.
+// A date of exactly the forms Python's parser takes, as days since the epoch.
 fn date_days(d: &str) -> Option<i64> {
     let at = |r: std::ops::Range<usize>| d.get(r).and_then(digits);
     let year = at(0..4)?;
@@ -204,8 +202,8 @@ fn offset_at(moment: i64) -> Option<i64> {
     )
 }
 
-// [`offset_at`]'s answer from its `date` run: none where `date` did not start (its tries spent) - 462 T649: it read as offset 0, so
-// a naive time was taken as UTC, hours off.
+// [`offset_at`]'s answer from its `date` run: none where `date` did not start. An offset of 0 in its place would read a naive
+// time as UTC, hours off.
 fn offset_of(moment: i64, read: std::io::Result<std::process::Output>) -> Option<i64> {
     let text = String::from_utf8_lossy(&read.ok()?.stdout)
         .trim()
@@ -246,9 +244,10 @@ fn local_to_utc(local: i64, offset_at: &dyn Fn(i64) -> Option<i64>) -> Option<i6
 
 const MICROS: i64 = 1_000_000;
 
-// `datetime.fromisoformat(text)` as two numbers: its wall-clock moment in microseconds from the epoch's midnight, and its zone's offset
-// in microseconds, none for a naive time; none at all where the parser refuses it. The review cost subtracts two of these as Python
-// subtracts two datetimes (feature 449 T83): an aware time by its UTC moment, a naive one by its fields, and the two never together.
+// `datetime.fromisoformat(text)` as two numbers: its wall-clock moment in microseconds from the epoch's midnight, and its zone's
+// offset in microseconds, none for a naive time; none at all where the parser refuses it. The two are kept apart so that a caller
+// can subtract two times as Python does: aware ones by their UTC moments, naive ones by their fields, and never one from the
+// other kind.
 #[must_use]
 pub fn moment(text: &str) -> Option<(i64, Option<i64>)> {
     let at = separator(text.as_bytes())?;
@@ -267,8 +266,8 @@ pub fn moment(text: &str) -> Option<(i64, Option<i64>)> {
     Some((day * 86_400 * MICROS + local, zone))
 }
 
-// The epoch seconds of `text`, none when Python's parser or its `.timestamp()` would refuse it, or where a naive time's local offset
-// could not be read (`date` did not start, 462 T649).
+// The epoch seconds of `text`; none where Python's parser or its `.timestamp()` would refuse it, or where a naive time's local
+// offset could not be read.
 #[must_use]
 pub fn parse(text: &str) -> Option<f64> {
     let (moment, zone) = moment(text)?;
@@ -308,7 +307,7 @@ static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A ruling's `utc` (`%Y-%m-%dT%H:%M:%SZ`) as epoch seconds; 0 where it reads as none (`hm_arbiter._epoch`).
+// A UTC time in the one form `%Y-%m-%dT%H:%M:%SZ` as epoch seconds; 0 where it is not one.
 #[must_use]
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 pub fn epoch(utc: &str) -> f64 {
@@ -333,7 +332,7 @@ pub fn epoch(utc: &str) -> f64 {
     secs
 }
 
-// `secs` since the epoch as ISO UTC, `2026-12-02T20:00:00Z`.
+// `secs` since the epoch as ISO UTC, in the form [`epoch`] reads.
 #[must_use]
 pub fn utc(secs: u64) -> String {
     let (y, mo, d, h, mi, s) = crate::log::civil(secs);

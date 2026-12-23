@@ -1,5 +1,5 @@
-// The conditional waiter's conditions (477 T397): each form parsed and read against a repository built here - its common
-// directory the `.git` of a fresh `git init`, its `develop` and `origin/main` refs set by hand, the pool's and lane's logs written.
+// The conditional waiter's conditions: each form parsed and read against a repository built here, its common directory the `.git`
+// of a fresh `git init`, its `develop` and `origin/main` refs set by hand, the pool's and lane's logs written.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -196,8 +196,8 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     assert!(holds(&common, &parse("landed:477 T5").unwrap().unwrap()).is_err());
 }
 
-// 489 T54: an ejected hand-in stays in main's ancestry beside its revert (461 T136, D21), so ancestry alone read a task ejected and
-// not yet repaired as landed; its repair's hand-in landing answers it.
+// An ejected hand-in stays in main's ancestry beside its revert, so by ancestry alone a task ejected and not yet repaired would
+// read as landed; its repair's hand-in landing answers it.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn an_ejected_hand_in_main_holds_has_not_landed_until_its_repair_does() {
@@ -342,8 +342,8 @@ fn the_knobs_default_and_are_overridden() {
     assert_eq!(knobs(), (2, 0));
 }
 
-// 477 T440: every form [`super::FORMS`] names parses as it is printed - `ref:<ref> <commit>` with a ref that holds a slash
-// (`refs/heads/develop`, `origin/main`) and a short or a full sha among them - and a slashed ref holds against its repository.
+// Every form [`super::FORMS`] names parses as it is printed, `ref:<ref> <commit>` with a ref that holds a slash
+// (`refs/heads/develop`, `origin/main`) and a short or a full sha among them, and a slashed ref holds against its repository.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_among_them() {
@@ -379,8 +379,8 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
     }
 }
 
-// 501 T08: the owed list's prompt asks each open item's condition in turn; its `landed:` items read the pool's and the lane's logs
-// once between them while neither file moves, and again once one does.
+// The owed list's prompt asks each open item's condition in turn; its `landed:` items read the pool's and the lane's logs once
+// between them while neither file moves, and again once one does.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn landed_conditions_read_each_log_once_while_it_stands() {
@@ -411,7 +411,7 @@ fn landed_conditions_read_each_log_once_while_it_stands() {
     assert_eq!((parses(&pool_log), parses(&lane_log)), (2, 1));
 }
 
-// 498 T05: a task's line is found in a feature moved to the new layout, open or closed.
+// A task's line is found in a feature of the new layout, open or closed.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_task_line_is_found_on_develop_in_the_new_layout() {

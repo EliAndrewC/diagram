@@ -1,9 +1,7 @@
-// THE SHEET AS REVIEWED, FOUND AGAIN IN GIT HISTORY (451 T214). A verdict written before T199 kept no copy of the sheet its review
-// read, so `make review-fixed` could not show the edit and owed the full round for a nitpick fixed in the notes: the cascade test's
-// round-trip sheet. The verdict's content key is a hash of the drawing and the notes ([`super::super::files_key`]), so the sheet as
-// reviewed is any version of the two that hashes to it: each committed version of either file, and the drawing as it reads now
-// (a generated compound's drawing is never committed, and a notes fix leaves it as it was). On the round-trip sheet, measured
-// 2026-11-24: the drawing as it reads now with the notes at 03cc1514d1 hash to its verdict's `9b7b9464d35cc002`.
+// The sheet as reviewed, found again in git history. Where no copy of the sheet a review read was kept, `make review-fixed` cannot show
+// the edit, and a nitpick fixed in the notes would owe the full round. The verdict's content key is a hash of the drawing and the notes
+// ([`super::super::files_key`]), so the sheet as reviewed is any pair of versions of the two that hashes to it: each committed version of
+// either file, and each file as it reads now (a generated compound's drawing is never committed, and a notes fix leaves it as it was).
 //
 // Research: the sheet as reviewed found in history - NONE: review bookkeeping, no map decision
 
@@ -16,8 +14,8 @@ use super::super::files_key;
 use super::files;
 use crate::record::repo::cat_blobs;
 
-// The versions of the sheet's files git holds, newest first: this many commits back at most (a sheet's notes move a few times a day
-// at the busiest, measured 2026-11-24: the round-trip sheet's 15 commits over seven weeks).
+// How many commits that changed either of the sheet's files are read, newest first. A sheet's notes change a few times a day at the
+// busiest: the sheet this was set by had 15 commits in seven weeks.
 const DEPTH: &str = "200";
 
 // The two `paths`' texts at each commit that changed either, newest first, [`DEPTH`] commits back at most.

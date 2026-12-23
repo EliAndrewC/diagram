@@ -1,17 +1,15 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
-// THE RUN LIST IN THE RANKING (477 T344, [`l7r_lane::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only
-// the tasks it lists, in the GM's order, and every lane repair owed (477 T493: once only a listed task's, or one listed by its id);
-// every other piece of work is passed over, said as off the list ([`confine`]).
-// GUARD_EDIT_OK: feature 477 T493 - the module's account of the lane repairs a run list keeps A listed task is put forward whatever its feature's form or class
-// ([`listed`], read by `unlisted_of`), every other check standing as before - a ruling, a parked stage, a wait, a held tree's
-// paths, a hand-in already made. Its rank is its place in the list, an owed repair first as ever ([`order`]), so the brief's
-// departure test ranks a task off the list, or later in it, below the pick. A listed task ticked or handed in is skipped; when every
-// one is, the run is DONE and its line ([`State::done`]) is what `make builder-next` and the pool-idle Stop say.
-// GUARD_EDIT_OK: feature 477 T344 - adding an operation, the run list's allow-list and order in the ranking
+// THE RUN LIST IN THE RANKING ([`l7r_lane::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only the
+// tasks it lists, in its order, and every lane repair owed; every other piece of work is passed over, said as off the list
+// ([`confine`]). A listed task is put forward whatever its feature's form or class ([`listed`], read by `unlisted_of`), while
+// every other check still applies - a ruling, a parked stage, a wait, a held tree's paths, a hand-in already made. Its rank is
+// its place in the list, an owed repair first ([`order`]), so the brief's departure test ranks a task off the list, or later in
+// it, below the pick. A listed task ticked or handed in is skipped; when every one is, the run is DONE and its line
+// ([`State::done`]) is what `make builder-next` and the pool-idle Stop say.
 
 use std::path::Path;
 
-// GUARD_EDIT_OK: feature 477 T424 - the box's line read whatever its mark, and staging's branch, for mark
+// the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
 use super::super::staging_start::{task_line, STAGING};
 use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
 use l7r_lane::pool_hold::run::Run;
@@ -26,8 +24,7 @@ pub struct State {
 }
 
 impl State {
-    // The line saying the run is done, none while a listed task is left and it runs. It counts
-    // the follow-ups that joined.
+    // The line saying the run is done, none while a listed task is left. It counts the follow-ups that joined.
     #[must_use]
     pub fn done(&self) -> Option<String> {
         let r = &self.run;
@@ -67,18 +64,16 @@ fn standing(g: &Ground) -> Option<Run> {
     l7r_lane::pool_hold::run::read(&super::super::common_of(g.clone))
 }
 
-// The tasks the run lists, `<key> <task>` (a repair's id left out), or with no run standing the priority's (501 T62: ranked first,
-// a task of a feature not put forward was yet dropped): put forward by `unlisted_of` whatever their feature's form.
+// The tasks the run lists, `<key> <task>` (a repair's id left out), or with no run standing the priority's: put forward by
+// `unlisted_of` whatever their feature's form, since a task ranked first is of no use where its feature is not put forward.
 pub(super) fn listed(g: &Ground) -> Vec<String> {
     let mut names = standing(g).map_or_else(|| priority_of(g.clone), |r| r.tasks);
     names.retain(|t| t.contains(' '));
     names
 }
 
-// GUARD_EDIT_OK: feature 477 T493 - every lane repair is the run's: the lane's own work, never confined by the list
-// Is the work `w` the run's: a listed task, or any lane repair (477 T493: 477 T344 kept only a repair listed by its id or of a
-// listed task, and on 2026-12-13 the lane's fix-up r499, its tasks unlisted, waited 4 h with `origin/main` still - passed over
-// here, no run-list pick of the runner's, and no owed repair to the count's pass, 470 T66).
+// Is the work `w` the run's: a listed task, or any lane repair, listed or not. A repair is the lane's own work: passed over here,
+// it would be neither the runner's pick nor an owed repair, and the lane would stand still until someone saw it.
 fn ours(run: &Run, w: &Work) -> bool {
     matches!(w.source, Source::Repair(_))
         || w.tasks
@@ -100,8 +95,8 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
         });
         false
     });
-    // GUARD_EDIT_OK: feature 477 T640 - a slow ranking: each listed feature's tasks read once, from the ranking's reads (2,969 `git
-    // show` and 460 `git cat-file` starts of one `make queue`, 2026-12-17)
+    // each listed feature's tasks are read once, from the ranking's reads: read afresh for each name, a long list starts
+    // thousands of git processes
     let mut features: std::collections::BTreeMap<&str, Listed> = std::collections::BTreeMap::new();
     let left = run
         .tasks
@@ -114,7 +109,7 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
                 return false;
             }
             let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
-            // GUARD_EDIT_OK: feature 477 T424 - a name make pool-run keeps with no box read yet is left; only a ticked one is not
+            // a name with no box on a branch read yet is still left to do; only a ticked one is not
             f.open.iter().any(|t| t == id) || f.mark(g, id) == Mark::Absent
         })
         .cloned()
@@ -122,8 +117,8 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
     Some(State { run, left })
 }
 
-// A feature the run lists, as one ranking reads it (477 T640): read once for all its listed names, where [`mark`] reads each
-// name's feature afresh.
+// A feature the run lists, as one ranking reads it: read once for all its listed names, where [`mark`] reads each name's feature
+// afresh.
 struct Listed {
     // Its open boxes' ids, read in the clone's tree's directory as the ranking reads them; none where the tree lacks it.
     open: Vec<String>,
@@ -166,15 +161,14 @@ impl Listed {
     }
 }
 
-// Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as [`mark`] reads them: `make
-// pool-run` refuses a name with no box at all (a plan review of 477 T344: a typo counted done, and the done line named it
-// finished). A repair's id (`r224`) is the lane's, never a box: always open here.
+// Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as [`mark`] reads them. A ticked
+// box and no box at all both read not open; [`mark`] tells them apart. A repair's id (`r224`) is the lane's, never a box: always
+// open here.
 #[must_use]
 pub fn open(clone: &Path, name: &str) -> bool {
     mark(clone, name) == Mark::Open
 }
 
-// GUARD_EDIT_OK: feature 477 T424 - adding an operation, a listed name's box read open, ticked or absent, a feature only staging holds too
 // What a listed name's box reads ([`mark`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mark {
@@ -182,14 +176,15 @@ pub enum Mark {
     Open,
     // A ticked box, in its feature's tasks or their archive.
     Ticked,
-    // No box: a wrong id or feature, or a line not on the branch read yet (a builder's tree holds it).
+    // No box: a wrong id or feature, or a line not on the branch read yet (a builder's tree holds it). `make pool-run` refuses
+    // such a name, so a mistyped one never counts as done.
     Absent,
 }
 
 // The box of the listed `name` (`477 T424`) under `clone`, read where the ranking reads a feature's tasks
-// ([`crate::builder_queue::facts::spec_text`]: `staging` at `hand-in-base` `staged`), its archive beside it; a feature whose
-// directory the clone's tree lacks is found on `staging` (477 T424: on 2026-12-12 485, filed onto `staging`, was refused by `make
-// pool-run` until the coordinator's tree took it). A repair's id is [`Mark::Open`].
+// ([`crate::builder_queue::facts::spec_text`]: `staging` at `hand-in-base` `staged`), its archive beside it. A feature whose
+// directory the clone's tree lacks is found on `staging`, so one just filed there can be listed before the coordinator's tree
+// takes it. A repair's id is [`Mark::Open`].
 #[must_use]
 pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some((key, id)) = name.split_once(' ') else {
@@ -205,7 +200,6 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     mark_of(line.as_deref())
 }
 
-// GUARD_EDIT_OK: feature 477 T640 - mark's reading of a box's line shared with a ranking's listed features
 // What a box's `line` reads: open, ticked, or no line at all.
 fn mark_of(line: Option<&str>) -> Mark {
     match line.map(str::trim_start) {
@@ -215,10 +209,9 @@ fn mark_of(line: Option<&str>) -> Mark {
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T436 - adding an operation, a feature's open boxes read where mark reads a box, for make prioritize
-// The feature keyed `key` under `clone` as [`mark`] finds it (a feature only `staging` holds too): its open boxes (id and the rest
-// of the line) and its `queue.txt`'s text (empty where it has none), read where the ranking reads them; none where no such feature
-// is.
+// The feature keyed `key` under `clone` as [`mark`] finds it (a feature only `staging` holds too): its open boxes (id and the
+// rest of the line) and its `queue.txt`'s text (empty where it has none), read where the ranking reads them; none where no such
+// feature is.
 #[must_use]
 pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String)> {
     let d = feature_dir(clone, key)?;
@@ -249,15 +242,14 @@ fn place(run: &Run, w: &Work) -> Option<usize> {
         .min()
 }
 
-// GUARD_EDIT_OK: feature 494 T67 - adding an operation, the listed tasks passed over above the pick, each with its reason
 // Why a listed task is passed over where no reading of the ranking names a cause.
 pub const UNSAID: &str =
     "not offered by the ranking: its box is on no branch read yet, or a ruling holds its feature";
 
-// THE LISTED TASKS PASSED OVER ABOVE THE PICK (494 T67): each task left of the run list `r` read that stands before `pick` (the work
-// handed out; where it is none, or a lane repair, the list's first task the ranking offers; where none is offered, the list's end),
-// that the ranking does not offer and no tree holds, by its place in the list (from 1), with why. WHY: on 2026-12-19 07:16Z to
-// 07:30Z the runner filled five trees from places 2, 5, 6 and 53 on while place 1 stood unoffered, and no reader said so.
+// THE LISTED TASKS PASSED OVER ABOVE THE PICK: each task left of the run list `r` read that stands before `pick` (the work handed
+// out; where it is none, or a lane repair, the list's first task the ranking offers; where none is offered, the list's end), that
+// the ranking does not offer and no tree holds, by its place in the list (from 1), with why. Unsaid, trees fill from later places
+// while the list's first task stands unoffered and nobody is told.
 #[must_use]
 pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passed)> {
     let Some(State { run, left }) = &r.run else {
@@ -302,7 +294,7 @@ fn why_of(r: &super::Ranking, name: &str) -> String {
     });
     said.map(|p| p.why.clone())
         .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
-        // GUARD_EDIT_OK: feature 499 T17 - an unlisted task set aside by the sizing rule said with its reason
+        // an unlisted task set aside by the sizing rule is said with its reason
         .or_else(|| {
             r.oversized
                 .iter()
@@ -312,11 +304,9 @@ fn why_of(r: &super::Ranking, name: &str) -> String {
         .unwrap_or_else(|| UNSAID.to_owned())
 }
 
-// GUARD_EDIT_OK: feature 501 T62 - adding an operation, every prioritized task left out of the offers named with its reason
-// THE PRIORITY'S TASKS LEFT OUT (501 T62): each task `make prioritize` ranks with no run standing that the ranking `r` offers no work
-// of, by its place in the priority (from 1), with why - wherever the pick stands, since the priority confines nothing and a task
-// left out of it is seen nowhere else. A ticked one is no longer the priority's ([`unticked`]). WHY: on 2026-12-21 501 T49, place 1,
-// stood left out while lower-ranked tasks were built, and `make builder-next` said its reason only where it named no pick at all.
+// THE PRIORITY'S TASKS LEFT OUT: each task `make prioritize` ranks with no run standing that the ranking `r` offers no work of,
+// by its place in the priority (from 1), with why - wherever the pick stands, since the priority confines nothing and a task left
+// out of it is seen nowhere else while there is a pick. A ticked one is no longer the priority's ([`unticked`]).
 #[must_use]
 pub fn priority_over(r: &super::Ranking) -> Vec<(usize, Passed)> {
     let offered = |t: &str| r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t));
@@ -390,39 +380,35 @@ fn entry_why(b: &super::Board, name: &str) -> Option<String> {
     })
 }
 
-// GUARD_EDIT_OK: feature 477 T419 - adding an operation, the run list's picks the lane's runner takes passed over for the session
 // The `move` the lane's runner logs where its brief of a listed task was refused or its builder did not start (the lane crate's
-// `dispatch::run::REFUSED`, 477 T416): that task is the session's again under that run list ([`runners`]).
+// `dispatch::run::REFUSED`): that task is the session's again under that run list ([`runners`]).
 pub const RUNNER_REFUSED: &str = "run-refused";
 
 // Why the session's offer passes over a run-list pick the lane's runner takes ([`runners`]).
 pub const RUNNER_TAKES: &str = "the lane's runner takes it (run-dispatch=runner), briefing the run list's next task as a tree frees";
 
-// GUARD_EDIT_OK: feature 477 T482 - adding an operation: the run's lane repairs passed over as the runner's too
-// THE RUN LIST'S PICKS THE LANE'S RUNNER TAKES (477 T419): where the run list `run` stands, the `run-dispatch` knob is `runner`
-// (`l7r_lane::tiers::run_dispatches`) and the lane's runner lives (`l7r_lane::lane_wake::runner_lives`), each piece of `work` the
-// runner's sweep would brief itself - a listed task, or a lane repair the run keeps ([`confine`]: of a listed task or listed by
-// its id; 477 T482), whose command is a `make builder-brief`, as the lane crate's `dispatch::run::listed` takes it - is passed
-// over (named by [`runner_name`]), unless that runner logged a [`RUNNER_REFUSED`] move for it under this run
-// list (it gave the task back). The work kept, and each piece passed over by name. Asked by the session's offers alone - `make
-// builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's free tree - never by the runner's own walk
-// (`super::super::runner_walk_in`). WHY: those offers named the pick the runner takes within its 5 s poll, so a session that
-// briefed it in that window gave the task's held tree to a second builder - as `repairs::runner_owned` passes the runner's
-// repairs over (468 T141). Where no runner lives (or the knob is `session`) the session's offer is as before. And the run's
-// lane repairs (477 T482): on 2026-12-13 lane-446's per-task eject repairs r492-r498, ranked "an owed repair first of all", were
-// offered to the session alone, which briefed them as builder subagents of its own, each waking it.
-// GUARD_EDIT_OK: feature 477 T482 - the doc's why for the repairs passed over
+// THE RUN LIST'S PICKS THE LANE'S RUNNER TAKES: where the run list `run` stands, the `run-dispatch` knob is `runner`
+// (`l7r_lane::tiers::run_dispatches`) and the lane's runner lives or is being restarted
+// (`l7r_lane::lane_wake::runner_or_restart`), each piece of `work` the runner's sweep would brief itself - a listed task or a
+// lane repair, whose command is a `make builder-brief`, as the lane crate's `dispatch::run::listed` takes it - is passed over
+// (named by [`runner_name`]), unless that runner logged a [`RUNNER_REFUSED`] move for it under this run list (it gave the task
+// back). The work kept, and each piece passed over by name.
+//
+// Asked for the session alone - its offers (`make builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog's
+// free tree) and the departure test of its own `make builder-brief` - never by the runner's own walk
+// (`super::super::runner_walk_in`). Those offers would else name the pick the runner takes within its few seconds' poll, and a
+// session that briefed it in that window would give the task to a second builder; `repairs::runner_owned` passes the runner's own
+// repairs over for the same reason. Where no runner lives (or the knob is `session`) the session is offered all of the work.
 #[must_use]
 pub fn runners<'a>(
     read: &l7r_lane::lane_wake::Reading,
     run: Option<&State>,
     work: Vec<&'a Ranked>,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
-    // GUARD_EDIT_OK: feature 477 T419 - adding an operation: the session's offers pass over the run list's picks the runner takes
     let common = read.common();
     let Some(run) = run
         .map(|s| &s.run)
-        // GUARD_EDIT_OK: feature 486 T23 - a runner its supervisor restarts takes its picks within the grace
+        // a runner its supervisor restarts takes its picks within the grace
         .filter(|_| {
             l7r_lane::tiers::run_dispatches(common)
                 && l7r_lane::lane_wake::runner_or_restart(common)
@@ -430,7 +416,7 @@ pub fn runners<'a>(
     else {
         return (work, Vec::new());
     };
-    // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ` (GUARD_EDIT_OK: feature 477 T419)
+    // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ`
     let lane = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
     let refused = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let given_back = |name: &str| {
@@ -441,7 +427,7 @@ pub fn runners<'a>(
                 && l["task"] == name
         })
     };
-    // GUARD_EDIT_OK: feature 477 T482 - the run's lane repairs are the runner's too, said and given back by their own name
+    // the run's lane repairs are the runner's too, said and given back by their own name
     let (taken, kept): (Vec<&Ranked>, Vec<&Ranked>) = work.into_iter().partition(|w| {
         let name = runner_name(&w.work);
         let ours = matches!(w.work.source, Source::Repair(_)) || run.place(&name).is_some();
@@ -453,9 +439,8 @@ pub fn runners<'a>(
     )
 }
 
-// GUARD_EDIT_OK: feature 477 T482 - adding an operation, the name the runner briefs and gives back a piece of work by
-// The name the lane's runner briefs the work `w` by, and gives it back by ([`RUNNER_REFUSED`]): a listed task's `477 T416`, a lane
-// repair's `477 T455 (repair r492)` - so a repair's refusal gives back the repair alone, never its task (477 T482).
+// The name the lane's runner briefs the work `w` by, and gives it back by ([`RUNNER_REFUSED`]): a listed task's `477 T416`, a
+// lane repair's `477 T455 (repair r492)` - so a repair's refusal gives back the repair alone, never its task.
 #[must_use]
 pub fn runner_name(w: &Work) -> String {
     match &w.source {
@@ -464,9 +449,8 @@ pub fn runner_name(w: &Work) -> String {
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T419 - adding an operation, the runner's picks as make builder-next says them
-// [`runners`] over the ranking `r`, as `make builder-next` asks it under the git common directory `common`: each piece passed over
-// said as a line (`passed over: <name> - ` [`RUNNER_TAKES`]).
+// [`runners`] over the ranking `r`, under the git common directory `common`: each piece passed over said as a line (`passed over:
+// <name> - ` [`RUNNER_TAKES`]).
 #[must_use]
 pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
@@ -477,17 +461,17 @@ pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked
     (kept, said.collect())
 }
 
-// GUARD_EDIT_OK: feature 477 T436 - adding an operation, the priority with no run standing ranked first after an owed repair
-// The priority set with no run standing over the clone `clone` (`make prioritize`, [`l7r_lane::pool_hold::run::standing_priority`]).
+// The priority set with no run standing over the clone `clone` (`make prioritize`,
+// [`l7r_lane::pool_hold::run::standing_priority`]).
 #[must_use]
 pub fn priority_of(clone: &Path) -> Vec<String> {
     l7r_lane::pool_hold::run::standing_priority(&super::super::common_of(clone))
 }
 
-// THE PRIORITY WITH NO RUN STANDING (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized that's not something
-// our tooling supports, i.e. you need to remember to do something about it?"): each of `ranked` holding a name of `first` ranked
-// after the owed repairs and before all other work, in `first`'s order; every other piece keeps the policy's order behind them.
-// Nothing is passed over: the pool still hands out by policy once the priority is worked.
+// THE PRIORITY WITH NO RUN STANDING: what the GM asks to be done first is ranked first by the tooling, so no session has to
+// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs and before all other work, in `first`'s
+// order; every other piece keeps the policy's order behind them. Nothing is passed over: the pool still hands out by policy once
+// the priority is worked.
 pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
     if first.is_empty() {
         return;
@@ -520,11 +504,10 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
         r.short.clone_from(&r.why);
     }
     ranked.sort_by(|a, b| a.key.cmp(&b.key));
-    // GUARD_EDIT_OK: feature 477 T436 - merge with T419's runners, both operations kept
 }
 
-// THE GM'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the list's
-// order (1 on), work off the list last - and sorted by it.
+// THE RUN LIST'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the
+// list's order (1 on), work off the list last - and sorted by it.
 pub fn order(ranked: &mut [Ranked], run: &Run) {
     for r in ranked.iter_mut() {
         if matches!(r.work.source, Source::Repair(_)) {

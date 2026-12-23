@@ -1,7 +1,6 @@
-// A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, NOT TRIMMED TO JUST UNDER THE BAR (497 T37; the GM, 2026-12-19: "When we have
-// a function which is too long, shouldn't we split it up, rather than make a small edit to put it just barely under the limit?"). The
-// case: 494 T63 took `bundle` (the arbiter crate's `arbiter/bundle.rs`) from 87 lines to 106, and its fix moved one 15-line step out
-// and left it at 91. So a function refused once passes again only at [`LOWER`], as does each function split from it.
+// A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, NOT TRIMMED TO JUST UNDER THE BAR. Moving a few lines out would satisfy the
+// bar and leave the function as hard to read as it was, so a function refused once passes again only at [`LOWER`] lines or fewer, or
+// with a reason stated above it ([`ONE_STEP`]), as does each function split from it.
 //
 // WHERE THE REFUSAL IS REMEMBERED, two places read as one:
 // - the tree's own file ([`FILE`], under its git directory's `rust-checks/`), where each refusal of `rust fn-length` writes the
@@ -21,8 +20,8 @@ use serde_json::{json, Value};
 
 use super::{functions, Fun, BAR};
 
-// The lines a function refused once, and each one split from it, may hold. A GUESS knob: on 2026-12-19, 68 of about 32,000 functions
-// stood at 96 to 100 lines, 91 at 91 to 95 and about 270 at 71 to 80, so no pile-up at the bar sets it.
+// The lines a function refused once, and each one split from it, may hold. A GUESS knob: function lengths do not bunch just under
+// clippy's bar, so the lengths in the tree suggest no value of their own.
 // PROCESS: GUESS
 pub(in crate::rustc) const LOWER: usize = 70;
 

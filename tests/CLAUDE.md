@@ -1,9 +1,6 @@
 # `tests/` - the guard suites, and fixtures the Rust tests read
 
-<!-- the engine's dev loop applies to test work too -->
-@../l7r/diagram/CLAUDE.md
-
-A crate's own tests stand in the crate (`rust/`), not here.
+A crate's own tests stand in the crate (`rust/`), not here. For a red sheet, read `rust/mode_a/CLAUDE.md`.
 
 | path | what it holds |
 |---|---|
@@ -13,7 +10,8 @@ A crate's own tests stand in the crate (`rust/`), not here.
 | `hooks/fixtures/` | recorded commands the guards are replayed against |
 | `fixtures/*-red.svg` | a building or compound sheet that a check must fail, listed in `rust/mode_a/src/audit/registry.rs`; one that no check names fails the pool sweep |
 | `fixtures/rust/fixture/` | the small crate `rust/gate/crates/rustc` is tested on |
-| `tooling/` | fixtures of single gate and guard crates (`fixtures/brief_load`, `_deps_site`) |
+| `fixtures/`, every other entry | no reader is known (searched by name, 2026-12-23): `*.json`, `offmap_lines.txt`, `shrine-synthetic.*`, `modal-triage-343/`, `work-budget/`. Do not build on one |
+| `tooling/` | fixtures of single gate and guard crates (`fixtures/brief_load`, `_deps_site`); `deleted-engine-logs.txt` and `fixtures/archive/` have no known reader |
 | `soak/` | empty: the place for tests that roll more maps than the gate needs |
 
 ## Running it

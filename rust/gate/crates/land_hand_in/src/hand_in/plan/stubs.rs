@@ -1,21 +1,20 @@
-// A FILLED SECTION TAKES ITS STUB'S PLACE AT THE HAND-IN (477 T542). The coordinator's `make task-add` writes a task's box and its
-// unfilled plan stub (`plan::template::stubs`); where the box reached `staging` before the stub (its plan.md left uncommitted beside
-// another change, 462 T626), or the stub after the tree was handed out, the builder wrote its own section in a tree holding no stub,
-// and the hand-in's apply onto the base kept both - `carry/sections.rs` keys a section by its whole heading line, and the stub's
-// `### T<n> (<why: ...>)` is no heading of the builder's. The tick then archived both. On 2026-12-14 about four hand merges took such
-// stubs out (T511, T61, T527 and an archive stub), each under `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+// A filled section takes its stub's place at the hand-in. `make task-add` writes a task's box and its unfilled plan stub
+// (`plan::template::stubs`). Where the box reached `staging` before the stub, or the stub came after the tree was handed out, the
+// builder wrote its own section in a tree holding no stub, and the hand-in's apply onto the base keeps both: `carry/sections.rs`
+// keys a section by its whole heading line, and the stub's `### T<n> (<why: ...>)` is no heading of the builder's. The tick would
+// then archive both.
 //
 // So, after the apply, each of the hand-in's tasks whose unfilled stub stands in its feature's plan (plan.md or a rolled-over part)
-// BESIDE another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section (a build
-// half hands in with its section still to come) is kept, and a section filled in is never touched: the one stub test is
-// `plan::template::stubs`, byte for byte.
+// beside another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section is kept
+// (a build half hands in with its section still to come), and a section filled in is never touched: a block is a stub only where it
+// is the template's, byte for byte.
 //
-// A STUB THE BASE HAS DONE WITH COMES BACK BY NO ROAD (494 T68, [`brought_back`]). `carry/sections.rs` drops from plan.md a stub the
-// base archived and the builder left alone, but a filing in the builder's tree rolls the plan over (`plan_parts::write_room`), which
-// moves the stub into a new `plan/` part: a file the base never held, applied with no conflict and no rule. On 2026-12-19 496 T11's
-// hand-in (7dad9b153a, its tree having filed T33) brought T31's stub back so, in `plan/17-t31.md`, and its tick archived a block of
-// it beside T31's own section. So after the apply every feature whose plan the work changes loses the unfilled stub of each task the
-// base holds closed and holds no open section of (`carry::stale_stubs`, the pulls' own rule, 468 T74), with each part that empties.
+// A stub the base has done with does not come back either ([`brought_back`]). `carry/sections.rs` drops from plan.md a stub the
+// base archived and the builder left alone. But a filing in the builder's tree rolls the plan over (`plan_parts::write_room`),
+// which moves the stub into a new `plan/` part: a file the base never held, applied with no conflict and no rule, whose stub the
+// tick would archive beside the task's own section. So after the apply every feature whose plan the work changes loses the unfilled
+// stub of each task the base holds closed and holds no open section of (`carry::stale_stubs`, the rule the pulls have), with each
+// part that empties.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -102,8 +101,8 @@ pub fn dropped(tree: &Path, dir: &Path, tasks: &[String]) -> Result<String, Stri
     Ok(said)
 }
 
-// The unfilled stubs of tasks the base (`tree`'s HEAD) has closed, dropped from every plan the applied work changes, staged (the
-// module's doc); a line for each file that held one.
+// The unfilled stubs of tasks the base (`tree`'s HEAD) has closed, dropped from every plan the applied work changes, staged; a line
+// for each file that held one.
 pub(super) fn brought_back(tree: &Path) -> Result<String, String> {
     let ask = ["diff", "--cached", "--name-only", "HEAD", "--", "specs"];
     let changed = lines(&super::super::must(tree, &ask)?);
@@ -119,7 +118,10 @@ pub(super) fn brought_back(tree: &Path) -> Result<String, String> {
             let (rc, text) = git(tree, &["show", &format!("HEAD:{dir}{rel}")]).ok()?;
             (rc == 0).then_some(text)
         };
-        let (plan, tasks) = (plan_parts::full_with(&show), held_at(tree, "HEAD", &dir));
+        let (plan, tasks) = (
+            plan_parts::full_at(&show, tree, "HEAD", &dir),
+            held_at(tree, "HEAD", &dir),
+        );
         let at = tree.join(&dir);
         for file in plan_parts::files(&at) {
             let text = std::fs::read_to_string(&file).unwrap_or_default();

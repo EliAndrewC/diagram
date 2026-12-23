@@ -561,8 +561,7 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
 
 #[test]
 fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
-    // feature 463 T046: a tree under `.worktrees`, its `.git` a file - the lock and the ledger are the checkout's, and a sibling
-    // tree's list counts
+    // a tree under `.worktrees`, its `.git` a file: the lock and the ledger are the checkout's, and a sibling tree's list counts
     let mirror = repo("addw");
     commit(&mirror);
     let mirror = std::fs::canonicalize(&mirror).unwrap();

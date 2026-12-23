@@ -1,8 +1,11 @@
-// `make layout-move STEP=cutover` and `make layout-check STEP=cutover` on a world shaped like today's (463 T118, the plan's M2): a
-// mirror with its `origin`, a session clone under its `.clones/` with pool trees, a lane log with rows, done refs and the two
-// branches, a pages clone, step 7's trees made, and a state file under each of step 1's rules, a namesake in the mirror where the
-// rule has one. Every ground of D7 refused, nothing written; FR-007's four places checked after the move; a move stopped part way
-// resumed.
+// `make layout-move STEP=cutover` and `make layout-check STEP=cutover` on a world in the old layout: a mirror (the main checkout)
+// with its `origin`, a session clone under its `.clones/` with pool trees, a lane log with rows, done refs and the two branches,
+// a pages clone, the new trees made, and a state file for each rule the state is carried by, with a namesake in the mirror where
+// the rule has one.
+//
+// Every condition that does not hold refuses the move, nothing written. After a move, the four places that hold work in flight
+// are checked: the lane's log, the registry with its trees, their build caches, and the hand-ins' refs. A move stopped part way
+// is resumed.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -23,8 +26,9 @@ pub(super) fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_
     run(&words(&["layout", verb, step]), at, &env(dir))
 }
 
-// Today's world: the mirror `root` ready for step 7, the clone `<root>/.clones/sess` a commit ahead of it, its pool tree `sess-b1`
-// free and its lane's tree reserved, step 7's trees made from the clone; the lane held, its one batch landed. Returns the clone.
+// The world before the cutover: the mirror `root` ready for the new trees, the clone `<root>/.clones/sess` a commit ahead of it,
+// its pool tree `sess-b1` free and its lane's tree reserved, the new trees made from the clone; the lane held, its one batch
+// landed. Returns the clone.
 pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
     ready(root);
     let clone = root.join(".clones").join("sess");
@@ -87,7 +91,7 @@ pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
     clone
 }
 
-// A state file under each of step 1's rules in the clone's git directory, with the mirror's namesakes.
+// A state file for each rule the state is carried by, in the clone's git directory, with the mirror's namesakes.
 pub(super) fn state(root: &Path, clone: &Path) {
     let (c, m) = (clone.join(".git"), root.join(".git"));
     // append-only, both written: merged (the mirror's file with no last newline, so the merge puts one between)
@@ -96,7 +100,8 @@ pub(super) fn state(root: &Path, clone: &Path) {
     put(&c, "l7r-events/samples/s.jsonl", "{\"s\":1}\n");
     put(&m, "tool-usage.jsonl", "{\"m\":1}\n");
     put(&c, "tool-usage.jsonl", "{\"c\":1}\n");
-    // append-only, the clone's only; state with a namesake; state the clone's only; a tree's own record; T117's pause
+    // append-only, the clone's only; state with a namesake; state the clone's only; a tree's own record; the handout pause's
+    // marker
     put(&c, "builder-pool.log", "{\"event\":\"take\"}\n");
     put(&m, "arbiter-owed.json", "{\"mirror\":true}\n");
     put(&c, "arbiter-owed.json", "{\"clone\":true}\n");
@@ -111,7 +116,7 @@ pub(super) fn state(root: &Path, clone: &Path) {
     before_the_inventory(&c.join("verify-gate-1.log"));
 }
 
-// `path`'s mtime set before migration.md's inventory, so the unclassed ground reads it as the inventory's dead (463 T130).
+// `path`'s mtime set before migration.md's inventory, so that the check for unclassed entries reads it as already dead then.
 pub(super) fn before_the_inventory(path: &Path) {
     let old = std::time::UNIX_EPOCH
         + std::time::Duration::from_secs(super::unclassed::INVENTORY - 86_400);
@@ -123,7 +128,7 @@ pub(super) fn before_the_inventory(path: &Path) {
         .unwrap();
 }
 
-// The pass the settled ledger costs answer though its transcript is gone, and the key both copies hold (463 T144's ruling).
+// The pass that the settled ledger costs answer though its transcript is gone, and the key both copies hold.
 const GONE: &str = "agone#0#perf-audit#9 s";
 const BOTH: &str = "aboth#0#perf-audit#5 s";
 
@@ -148,8 +153,9 @@ fn settled_costs(c: &Path, m: &Path) {
     );
 }
 
-// After the move the cache stays with the clone; the mirror's settled costs hold the clone's pass, its own key kept, the clone's copy left; and the ledger's reading
-// of a pass costed in the clone, its transcript gone, takes a row of those cells as its answer.
+// After the move the cache stays with the clone, but the mirror's settled costs also hold the clone's pass, the mirror's own key
+// kept and the clone's copy left. A pass costed in the clone whose transcript is gone still reads as answered by a ledger row of
+// those cells.
 fn a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(dir: &Path, c: &Path, m: &Path) {
     assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache/x").exists());
     let merged: serde_json::Value = serde_json::from_str(&read(&m.join(SETTLED))).unwrap();
@@ -177,7 +183,8 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
     let (dir, root) = world("cutover-grounds");
     let clone = today(&root, &dir);
     let common = clone.join(".git");
-    // the lane not held, a batch open, the tier's runner alive, a tree held, the clone dirty, a step 7 tree gone, a ref that clashes
+    // the lane not held, a batch open, the tier's runner alive, a tree held, the clone dirty, one of the new trees gone, a ref
+    // that clashes
     lane_hold::remove(&common).unwrap();
     put(
         &common,
@@ -262,8 +269,8 @@ fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
     );
 }
 
-// The cutover's state moved by step 1's rules (the move test's checks of it): merged, moved in beside its namesake, the tree's
-// own record in the coordinator's git directory, and the clone's copy read-only.
+// The cutover's state moved by its rules (the move test's checks of it): merged, moved in beside its namesake, the tree's own
+// record in the coordinator's git directory, and the clone's copy read-only.
 fn the_state_moved_by_its_rules(m: &Path, c: &Path) {
     assert_eq!(
         read(&m.join("l7r-events/e.jsonl")),
@@ -385,12 +392,12 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
             "a `layout` line written on the lane's log",
         ],
     );
-    // place 4: every ref carried at its commit
+    // the refs: every one carried at its commit
     for l in refs.lines() {
         let (name, sha) = l.split_once(' ').unwrap();
         assert_eq!(git(&root, &["rev-parse", name]).trim(), sha, "{name}");
     }
-    // place 1: the lane's log moved first, its bytes equal; the old copy renamed and read-only
+    // the lane's log: moved first, its bytes equal; the old copy renamed and read-only
     let moved = m.join("l7r-lane/lane.jsonl");
     assert!(std::fs::read(&moved).unwrap().starts_with(&lane_before));
     assert_eq!(read(&m.join("l7r-lane/attempts/lane-1-1.log")), "green\n");
@@ -399,7 +406,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     assert_eq!(std::fs::read(&old).unwrap(), lane_before);
     assert!(read_only(&old) && !c.join("l7r-lane").exists());
     the_state_moved_by_its_rules(&m, &c);
-    // not moved: the cache and the dead log; the cache's settled ledger costs merged in (the round arbiter, ask:463-t144-land-ledger)
+    // not moved: the cache and the dead log; but the cache's settled ledger costs are merged in, being a record
     a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(&dir, &c, &m);
     assert!(c.join("verify-gate-1.log").exists() && !m.join("verify-gate-1.log").exists());
     // the coordinator's tree at the clone's HEAD; the pages clone's HEAD kept
@@ -407,11 +414,11 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     assert_eq!(git(&coordinator, &["rev-parse", "HEAD"]), head);
     assert_eq!(git(&root, &["rev-parse", PAGES_REF]), pages_head);
     the_registry_reserves_three_and_the_layout_reads(&root, &m);
-    // place 2 and 3: the clone's pool tree stands and keeps its cache; its registry kept
+    // the registry and the caches: the clone's pool tree stands and keeps its cache; its registry kept
     assert!(root.join(".clones/sess-b1/work.txt").exists());
     assert!(e.cache.join("sess-b1").exists());
     assert_eq!(builder_pool::read_all(&c).len(), 2);
-    // the marker T121 reads, and the `layout` line on the moved log
+    // the marker the park reads, and the `layout` line on the moved log
     let marker: serde_json::Value = serde_json::from_str(&read(&c.join(PARKED_PENDING))).unwrap();
     assert_eq!(
         marker["coordinator"],
@@ -614,8 +621,8 @@ fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
     assert!(named, "{err}");
 }
 
-// 463 T118's tier review (lane-92, f146): a merge whose old copy's name is taken stops before any row is written, and a re-run of
-// a move stopped after its append leaves the rows already there as they stand, so each is counted once (FR-007).
+// A merge whose old copy's name is taken stops before any row is written. A second run after a move that stopped past its append
+// leaves the rows already there as they stand, so each is counted once.
 #[test]
 fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_once_on_a_re_run() {
     let (dir, _root) = world("cutover-merge");
@@ -638,9 +645,9 @@ fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_on
     );
 }
 
-// 463 T130 (lane-92's tier review, f147): an entry of the clone's git directory in no class of the inventory, written since it, is
-// a ground that does not stand, named; one unwritten since the inventory is its dead, left; a lock, git's own and the entries
-// classed since the inventory are not named.
+// An entry of the clone's git directory that is in no class of the inventory and was written since it is named, and holds the
+// move. One not written since is left, as already dead at the inventory; a lock, git's own files and the entries classed since
+// are not named.
 #[test]
 fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inventory_is_named() {
     let (dir, root) = world("cutover-unclassed");
@@ -721,8 +728,8 @@ fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_nam
     assert!(err.contains("not a JSON object"), "{err}");
 }
 
-// 463 T97: every entry the move-in carries goes where [`Layout::home_of`] says for the layout it moves into - a tree's own record
-// into the coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
+// Every entry the move carries goes where [`Layout::home_of`] says for the layout it moves into - a tree's own record into the
+// coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
 #[test]
 fn every_moved_in_entry_s_home_is_home_of_s_answer() {
     let dir = l7r_base::tempdir::TempDir::new("cutover-home");

@@ -1,7 +1,7 @@
-// 499 T10 (the GM 2026-12-20: "I want existing promotions and validations and builders to complete, but no new tasks to start"):
-// under the weekly soft cap's pause the runner's walk names no run-list task for a free tree, but a lane repair the promotion owes
-// is still its pick; under the GM's own pause neither is, and with the pause lifted the repair comes first again, as ever. 499 T40:
-// with the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still holds all.
+// The weekly soft cap's pause lets what is under way finish and starts no new task: the runner's walk names no run-list task for a free
+// tree, but a lane repair the promotion owes is still its pick. Under the GM's own pause neither is, and with the pause lifted the repair
+// comes first again. With the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still
+// holds all.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_lane::pool_hold::{self, Pause};
@@ -15,7 +15,7 @@ fn picked(w: &World) -> Option<(Vec<String>, bool)> {
     picked_on(w, false)
 }
 
-// [`picked`] with the runner's builders on an API key with budget left (`keyed`, 499 T40) or not.
+// [`picked`] with the runner's builders on an API key with budget left (`keyed`) or not.
 fn picked_on(w: &World, keyed: bool) -> Option<(Vec<String>, bool)> {
     match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 0, keyed) {
         Some(Verdict::Idle(i)) => Some((i.pick.tasks, i.pick.repair)),
@@ -53,7 +53,7 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
     };
     pool_hold::pause_as(&w.common, &soft).unwrap();
     assert_eq!(picked(&w), None);
-    // 499 T40: the runner's builders on an API key with budget left, the soft cap's pause holds none of them
+    // the runner's builders on an API key with budget left, the soft cap's pause holds none of them
     assert_eq!(picked_on(&w, true), Some((vec!["T08".to_owned()], false)));
     // a repair the correctness tier filed is still the runner's
     let entry = crate::repairs::Entry {

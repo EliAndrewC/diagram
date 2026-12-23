@@ -1,34 +1,40 @@
-// `l7r-gate builder-tree layout restore cutover` (`make layout-restore STEP=cutover`; feature 463 T119, step 6's unit M2b): STEP
-// 8'S ROLLBACK, the cutover undone after work went on in the new layout - run from the session clone, or from a tree of the main
-// checkout (the clone then read from the cutover's `layout` line on the checkout's lane log).
+// `make layout-restore STEP=cutover` (`l7r-gate builder-tree layout restore cutover`): the cutover undone after work went on in
+// the new layout. It is run from the session clone, or from a tree of the main checkout, which then reads the clone's path from
+// the cutover's `layout` line on the checkout's lane log.
 //
-// THE GROUNDS are D7's mirrored (step 8's rollback): the cutover has run (the checkout's registry names the coordinator's tree, or
-// the clone holds a `<name>.moved-463` entry or the parked-pending marker - a restore stopped part way runs again); the lane held
-// with no batch open and the correctness tier no run in flight, read on the lane's log where it stands; every NEW tree (the
-// checkout's registry) free but the reserved ones; and every ref the checkout moved since a fast-forward of the clone's. While any
-// does not stand it is refused, nothing written, each named (else it waits, as the cutover did). Else, under the pool's lock of
-// both common directories, in this order:
+// It is refused, nothing written and each reason named, unless all of these hold:
 //
-// 1. THE REFS the checkout moved since (under `refs/l7r` and the branches `staging` and `develop`: new, or at another commit than
-//    the clone's) fetched back into the clone by one `git fetch` WITHOUT `+`, each read back equal. A ref the clone holds that the
-//    checkout dropped since is left, said. And THE COORDINATOR'S HEAD, where no carried ref of the checkout reaches it (a commit
-//    its tree made after the cutover and never filed, 463 T128), fetched into the clone as `refs/kept/coordinator/<short sha>`,
-//    read back and said with how to take it: step 4 frees that tree, and without it the commit would stand in no ref of the clone.
-// 2. THE STATE carried back, the lane's log first ([`entries`]): each `<name>.moved-463` of the clone made writable and its files
-//    put back at `<name>` - a moved-in entry (and a tree's own record) as the checkout holds it now, so the rows appended since are
-//    appended (a state file rewritten since is the checkout's newer copy; a file the new layout dropped is dropped), the checkout's
-//    copy removed and its `<name>.pre-463` namesake renamed back; a merged entry's file split where the clone's rows stand in the
-//    checkout's, the rows after them appended to the clone's and the checkout's file cut back to its own rows (a file whose rows
-//    cannot be told apart is left whole in the checkout, said). Rows the clone itself wrote at `<name>` since are kept after them.
-//    Each file checked by rows and SHA-256.
-// 3. THE PAGES CLONE'S REF ([`PAGES_REF`]) deleted from the checkout, where the pages clone stands to hold its commits.
-// 4. THE REGISTRY of the checkout restored to step 7's: the coordinator's, the lane's and the correctness tier's trees freed, so the
-//    resolver reads today's layout again; and THE MARKER removed from the clone.
-// 5. THE RUNNERS restarted in the old trees: the gate binary's `lane start` run in the clone (`make lane-start`'s - under the hold,
-//    the correctness tier's runner alone); where the binary is not known, said.
-// 6. ONE `layout` line on the lane's log where it now stands - the clone's.
+// - the cutover has run: the checkout's registry names the coordinator's tree, or the clone holds a `<name>.moved-463` entry or
+//   the parked-pending marker (so a restore that stopped part way can run again);
+// - the lane is held with no batch open, and the correctness tier has no run in flight;
+// - every new tree in the checkout's registry is free but the reserved ones;
+// - every ref the checkout moved since is a fast-forward of the clone's.
 //
-// A step that fails stops the restore there: what was done is said and on the `layout` line, and a second run takes up the rest.
+// Then, under the pool's lock of both common directories, in this order:
+//
+// 1. The refs. Those under `refs/l7r` and the branches `staging` and `develop` that are new in the checkout, or at another commit
+//    than the clone's, are fetched into the clone by one `git fetch` without `+`, and each is read back equal. A ref the checkout
+//    has dropped since is left in the clone, and said. A commit of the coordinator's tree that no carried ref reaches is kept too
+//    ([`keep_coordinator`]).
+// 2. The state, the lane's log first ([`entries`]). Each `<name>.moved-463` of the clone is made writable and its files put back
+//    at `<name>`; [`file_back`] checks each one by rows and SHA-256.
+//    - An entry that was moved in, or a tree's own record, comes back as the checkout holds it now, with the rows appended since. A
+//      file rewritten since is the checkout's newer copy, and one the new layout dropped is dropped. The checkout's copy is removed
+//      and its `<name>.pre-463` namesake renamed back.
+//    - An entry that was merged is split where the clone's rows stand in the checkout's file: the rows after them are appended to
+//      the clone's, and the checkout's file is cut back to the rows before them. A file whose rows cannot be told apart is left
+//      whole in the checkout, and said.
+//    - Rows the clone itself wrote at `<name>` since the cutover are kept, after the others.
+// 3. The pages clone's ref ([`PAGES_REF`]) is deleted from the checkout, where the pages clone stands to hold its commits.
+// 4. The checkout's registry has the coordinator's, the lane's and the correctness tier's trees freed, so that the layout's
+//    resolver reads the old layout again; and the parked-pending marker is removed from the clone.
+// 5. The runners are restarted in the old trees by the gate binary's `lane start`, run in the clone. The lane is still held, so
+//    only the correctness tier's runner works. Where the binary is not known, that is said.
+//
+// A step that fails stops the restore there. A second run takes up the rest; it is made from the session clone, since the
+// checkout's log no longer names the clone once the lane's log has gone back. Where only the runners' start failed, nothing is
+// left to restore, and `make lane-start` in the clone finishes it. Either way one `layout` line, with what was done, is written
+// on the lane's log where it then stands.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -50,7 +56,7 @@ use super::{
 use crate::reply;
 
 // The restore's world: the clone (its tree and common directory), the checkout's common directory, and the layout the cutover
-// moved the state into - that directory with the coordinator's tree ([`Layout::moving_in`], 463 T97).
+// moved the state into: that directory with the coordinator's tree ([`Layout::moving_in`]).
 struct Back {
     clone: PathBuf,
     common: PathBuf,
@@ -91,7 +97,8 @@ impl Back {
         self.layout.coordinator()
     }
 
-    // Where the move put the entry `name`: [`Layout::home_of`]'s answer, as the cutover's [`super::Cut`] asks it (463 T97).
+    // Where the move put the entry `name`: [`Layout::home_of`]'s answer, which the cutover asks too ([`super::Cut`]), so the two
+    // cannot disagree.
     fn home(&self, name: &str) -> PathBuf {
         self.layout.home_of(name)
     }
@@ -157,7 +164,7 @@ fn since(w: &World, b: &Back) -> Vec<(String, String, Option<String>)> {
         .collect()
 }
 
-// WHAT HOLDS THE RESTORE (the module's doc): each ground that does not stand, with its fix.
+// What holds the restore: each condition of the module's list that does not stand, with its fix.
 fn grounds(w: &World, b: &Back, refs: &[(String, String, Option<String>)]) -> Vec<String> {
     let mut held = Vec::new();
     let dest = builder_pool::read_all(&b.dest);
@@ -350,8 +357,8 @@ fn remove(p: &Path) -> Result<(), String> {
     }
 }
 
-// The entry the move carried to `moved` (the checkout's or the coordinator's), its old copy `old` in the clone, put back at `live`
-// by `rule` (the module's doc, step 2). Its line, or the error.
+// The entry the move carried to `moved` (the checkout's or the coordinator's), its old copy `old` in the clone, put back at
+// `live` by `rule` (the module's step 2). Its line, or the error.
 fn back(old: &Path, live: &Path, moved: &Path, rule: Rule) -> Result<String, String> {
     writable(old)?;
     let mut rels = files(old)?;
@@ -431,11 +438,12 @@ fn carry_refs(
     Ok(())
 }
 
-// Where the restore keeps a commit of the coordinator's tree no carried ref reaches, in the clone (463 T128).
+// Where the restore keeps, in the clone, a commit of the coordinator's tree that no carried ref reaches.
 pub(super) const KEPT: &str = "refs/kept/coordinator";
 
-// The coordinator's tree's HEAD, where no carried ref of the checkout reaches it (a commit it made after the cutover, never filed),
-// fetched into the clone under [`KEPT`]`/<its short sha>` and read back, so freeing the tree loses nothing (463 T128).
+// The coordinator's tree's HEAD, where no carried ref of the checkout reaches it (a commit made there after the cutover and never
+// filed), fetched into the clone under [`KEPT`]`/<its short sha>`, read back, and said with how to take it. The restore frees
+// that tree, and without this the commit would stand in no ref of the clone.
 fn keep_coordinator(w: &World, b: &Back, done: &mut Vec<String>) -> Result<(), String> {
     let reached = |head: &str| {
         let mut args = vec!["for-each-ref", "--count=1", "--contains", head, "refs/l7r"];

@@ -1,6 +1,6 @@
-// The references regenerated at landing, only where a change moved them (483 T32; the GM 2026-12-12 settling T09): the changed
-// paths tell which new-layout idents' `refs.json` to write again - a file under its directory, a file its stored lists name, a file
-// that names it now, a path its own files name - and only those are written, from one scan of the tree for them.
+// The references regenerated at landing, only where a change moved them: the changed paths tell which new-layout idents'
+// `refs.json` to write again - a file under its directory, a file its stored lists name, a file that names it now, a path its own
+// files name - and only those are written, from one scan of the tree for them.
 
 use super::super::{refresh_refs, refresh_work, refs_stand, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
@@ -161,7 +161,7 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
     assert!(!refs(&root, "NEW_RULE").contains("rust/gone.rs"));
 }
 
-// 483 T35: the refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
+// The refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
 // or untracked change would move is held, never written - and one whose references that change leaves alone is written.
 #[test]
 fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
@@ -241,8 +241,8 @@ fn settled(root: &std::path::Path) {
     assert_eq!(regenerate_refs(root, &all), Ok(Vec::new()));
 }
 
-// RED FIRST (495 T50): a new ident's `refs.json` names two others, whose lists were written before that file stood, so each was
-// handed in one line short (495 T46, 0fba7a942a). The lists it names are written again until none moves, by one grep.
+// A new ident's `refs.json` names two others, whose lists were written before that file stood, so each is one line short until
+// written again. The lists it names are written again until none moves, by one grep.
 #[test]
 fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
     let root = a_new_list_naming_two("pi-refresh-settled");
@@ -255,7 +255,7 @@ fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
     settled(&root);
 }
 
-// RED FIRST (495 T50): `make process-refs IDENT=` does the same, saying each other list it wrote.
+// `make process-refs IDENT=` settles the lists it names too, saying each other list it wrote.
 #[test]
 fn make_process_refs_writes_the_lists_its_ident_s_names_too() {
     let root = a_new_list_naming_two("pi-refs-settled");
@@ -290,7 +290,7 @@ fn two_lists_out_of_step_with_each_other_settle() {
     );
 }
 
-// A list moved by one just written is held where the tree's uncommitted change would enter it (483 T35), and returned held.
+// A list moved by one just written is held where the tree's uncommitted change would enter it, and returned held.
 #[test]
 fn a_list_a_written_one_moves_is_held_for_a_draft() {
     let root = a_new_list_naming_two("pi-refresh-settled-held");
@@ -302,13 +302,13 @@ fn a_list_a_written_one_moves_is_held_for_a_draft() {
     assert_eq!(done.written, ["NEW_RULE", "THIRD_RULE"].map(path).to_vec());
     assert_eq!(done.held, vec!["SECOND_RULE"]);
     assert_eq!(refs(&root, "SECOND_RULE"), before);
-    // a hand-in's work takes the draft in its one commit, so the list held is written (486 T10), and the one it moves
+    // a hand-in commits the draft with its work, so the list held above is now written, and so is NEW_RULE's, which it moves
     let want = ["NEW_RULE", "SECOND_RULE"].map(path).to_vec();
     assert_eq!(refresh_work(&root, &changed(&[&draft])), Ok(want));
     settled(&root);
 }
 
-// 495 T45: a change under `specs/` alone that names an ident touches none, so no tree is read; a path there an ident's own files
+// A change under `specs/` alone that names an ident touches none, so no tree is read; a path there an ident's own files
 // name, added, still moves its `names`.
 #[test]
 fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
@@ -338,7 +338,7 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
     assert!(refs(&root, "SECOND_RULE").contains("specs/495-x/request.md"));
 }
 
-// 497 T24: the read alone - a list as its generator writes it stands, one a new file moved does not, and neither is written; an
+// The read alone - a list as its generator writes it stands, one a new file moved does not, and neither is written; an
 // ident with no new-layout directory has none to stand.
 #[test]
 fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
@@ -354,7 +354,7 @@ fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
     assert!(!refs_stand(&root, "NO_RULE"));
 }
 
-// 497 T20: `--refresh-work BASE` writes the lists the tree's change against BASE moves - its untracked files read too - and says each
+// `--refresh-work BASE` writes the lists the tree's change against BASE moves - its untracked files read too - and says each
 // written, so a hand-in can ask it of the tree's own build; a base git cannot read is a refusal, never an empty list.
 #[test]
 fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each() {
@@ -380,9 +380,9 @@ fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each()
     assert_eq!(super::super::cli(&["--refresh-work".to_owned()]).code, 2);
 }
 
-// 501 T75: a hand-in carried onto a moved `staging` writes its lists again only where an ident is touched by its work and by the move,
-// told with no grep: a move of a spec file alone, one naming an ident the work does not touch, and a named path only modified leave them;
-// a file naming the work's own ident, and a path its files name added, do not. Catches a carry skipping a list the move changed.
+// Catches a carry skipping a list the move changed: a hand-in carried onto a moved `staging` writes its lists again only where an
+// ident is touched by its work and by the move, told with no grep. A move of a spec file alone, one naming an ident the work does
+// not touch, and a named path only modified leave them; a file naming the work's own ident, and a path its files name added, do not.
 #[test]
 fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does() {
     let root = repo("pi-refresh-shared");
@@ -410,7 +410,7 @@ fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does(
     assert_eq!(count, 0);
 }
 
-// 501 T75: the one pattern the tree is grepped with finds each ident where one's name begins another's, as a pattern each did.
+// The one pattern the tree is grepped with finds each ident where one's name begins another's, as a pattern for each would.
 #[test]
 fn an_ident_whose_name_begins_another_s_is_found_beside_it() {
     let root = repo("pi-refresh-prefix");

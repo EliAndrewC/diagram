@@ -1,6 +1,6 @@
-// `history_on_change`'s mechanical half (feature 485 T141): `check process-idents --history-gaps <IDENT>`, `make
-// process-history-gaps IDENT=`, lists each `<feature> T<n>` the citing files its `refs.json` lists (their tests too) name and its
-// history.md does not, each with the files naming it and its task line.
+// `history_on_change`'s mechanical half: `check process-idents --history-gaps <IDENT>`, `make process-history-gaps IDENT=`, lists
+// each `<feature> T<n>` the citing files its `refs.json` lists (their tests too) name and its history.md does not, each with the
+// files naming it and its task line.
 
 use super::super::history_gaps::{cut, LINE_SHOWN};
 use super::super::DIR;

@@ -13,7 +13,7 @@ alone:
   `--continue`, `--quit` and `--skip` pass; `git pull` and `git am` are no carry;
 - `other_writes`: write of any file but the kept ones;
 - `git_writes`: git write of a held file, judged by the paths it names;
-- `log_scripts`: a read of the event, pool or lane logs past one pipeline of `ONE_LINE_COMMANDS` commands, a loop or an
+- `log_scripts`: a read of the event, pool or lane logs past one pipeline of `ONE_LINE_COMMANDS` (2, a GUESS) commands, a loop or an
   interpreter;
 - `unbriefed_edits`: an ad-hoc subagent's Edit or Write of a held file with no `BUILDER-BRIEF` line; a defined agent type passes;
 - `scratchpad_reads`: Read of a file in any Claude scratchpad;
@@ -22,8 +22,8 @@ alone:
 
 **Let through:**
 
-- `small_doc_edits`: an Edit of a held `.md`, never a spec or plan nor `replace_all`, of at most `SMALL_LINES` lines and
-  `SMALL_BYTES` bytes a side, no quotation changed or added, not a generated file, a pool map's notes or a test fixture;
+- `small_doc_edits`: an Edit of a held `.md`, never a spec or plan nor `replace_all`, of at most `SMALL_LINES` (6, a GUESS) lines
+  and `SMALL_BYTES` (1,200, a GUESS) bytes a side, no quotation changed or added, not a generated file, a pool map's notes or a test fixture;
 - `git_discards`: a git discard, the committed text put back, of a file `other_writes` holds;
 - `tip_takes`: a `git merge` whose every revision names `staging` or `develop` (bare, `heads/` or `refs/heads/`), a
   fast-forward included: the tree taking a tip, recorded `passed`;
@@ -38,6 +38,7 @@ alone:
 **Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch or
 the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; `archive_merge` has none.
 
-- `edit_permit`: `COORDINATOR_EDIT_OK` in a Bash command opens Edit and Write, `SCRATCH_READ_OK` Read, for `PERMIT_SECONDS`;
+- `edit_permit`: `COORDINATOR_EDIT_OK` in a Bash command opens Edit and Write, `SCRATCH_READ_OK` Read, for `PERMIT_SECONDS`
+  (600, a GUESS);
 - `escapes_separate`: each token opens its own rules alone; a reason under two words is refused; a token on a call no rule
   held is recorded `passed`, not `escaped`.

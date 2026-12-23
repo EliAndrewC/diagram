@@ -28,6 +28,7 @@ And its rules by file:
 | `specs/*/tasks.md` | `union.rs` first; `settled.rs` (ticked or withdrawn on one side), `boxes.rs` (the lines under a box), `once.rs` (a block laid twice), `rolled.rs` (a box moved into a part) |
 | `specs/*/plan.md` | `sections.rs`; `sections/archived.rs`, `sections/known.rs` (two merge bases), `sections/opening.rs` |
 | `specs/*/plan-review.json` | `reviewed.rs` |
+| `specs/*/archive/` (`index.json`, `INDEX.md`, two parts of one number) | `rust/guard/shared/records/src/features/archive/merge.rs`, which `resolve.rs` calls first |
 | the review ledger and other union files | `ledger.rs`, which also moves a part's newest rows on past the size bar |
 | the process reviewer's notes | `notes.rs` |
 | a `.jsonl` file | `records.rs` |

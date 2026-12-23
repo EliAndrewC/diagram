@@ -1,8 +1,6 @@
-// CASE 1, THE HAND-IN WITH ITS TICK (486 T01; spec US3 scenario 1, SC-001): a builder's hand-in puts ONE commit on `staging`
-// holding its work, its box ticked and the tick's archive move. Red on e935ac6d06's code: the hand-in commits the work alone, and
-// the box waits for the promotion's tick on `develop` (477 T198) - the tick written apart from the work it records. Green since
-// 486 T05 (`land`'s `hand_in/own_tick.rs`), with the refusal its tick may give (SC-005) and the ticks after it that meet the box
-// already ticked (plan D11).
+// THE HAND-IN WITH ITS TICK: a builder's hand-in puts ONE commit on `staging` holding its work, its box ticked and the tick's archive move
+// (`hand_in/own_tick.rs` of the hand-in crate), so that the tick is never apart from the work it records. The cases after it are what that
+// commit carries, what refuses it, and what meets it on `staging`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use std::fmt::Write as _;
@@ -26,8 +24,8 @@ fn a_hand_in_puts_its_work_its_ticked_box_and_its_archive_move_on_staging_in_one
     assert!(!w.ticked_at(&tip, "T02"));
 }
 
-// SC-005 (FR-002): a hand-in whose task has no CLEAR plan review - review-tier `builder`, its section filled and never reviewed -
-// is refused by its tick: nothing committed, `staging` where it stood, the work back in the tree uncommitted and its box open.
+// A hand-in whose task has no CLEAR plan review - review-tier `builder`, its section filled and never reviewed - is refused by its tick:
+// nothing committed, `staging` where it stood, the work back in the tree uncommitted and its box open.
 #[test]
 fn a_hand_in_whose_task_has_no_clear_plan_review_is_refused_and_staging_is_unchanged() {
     let w = World::new("flow-hand-in-refused");
@@ -57,8 +55,8 @@ fn a_hand_in_whose_task_has_no_clear_plan_review_is_refused_and_staging_is_uncha
     assert!(open.contains("- [ ] T01 "), "{open}");
 }
 
-// Plan D11: from the hand-in carrying its tick until 486 T06 and T07 land, the promotion's tick and the landing's meet the box
-// already ticked - each passes it over, never refused, no `owed` tick line written, and main lands it ticked once.
+// The promotion and the landing meet the box already ticked: each passes it over, never refused, no `owed` tick line written, and main
+// lands it ticked once.
 #[test]
 fn the_promotion_and_the_landing_pass_over_a_box_the_hand_in_ticked() {
     let w = World::new("flow-hand-in-ticked");
@@ -83,9 +81,8 @@ fn the_promotion_and_the_landing_pass_over_a_box_the_hand_in_ticked() {
     assert_eq!(w.taken_at(&main), Vec::<String>::new());
 }
 
-// 485 T115: a hand-in refused after it regenerated a touched ident's `refs.json` (here by its tick, the plan review not CLEAR) is
-// resumed and commits - the `refs.json` it wrote back to the base's own text held, never the work's change lost. Red before T115:
-// the resume ended NOT VERIFIED on it (485 T65's hand-in, 2026-12-15).
+// A hand-in refused after it regenerated a touched ident's `refs.json` (here by its tick, the plan review not CLEAR) is resumed and
+// commits: the `refs.json` it wrote back to the base's own text is held, and never read as the work's change lost.
 #[test]
 fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
     let w = World::new("flow-hand-in-refs");
@@ -133,8 +130,8 @@ fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
     );
 }
 
-// 495 T50: a hand-in that writes an ident's first `refs.json` hands in the list of each ident that file names whole - here
-// FLOW_RULE, whose own history names NEW_RULE. 495 T46's hand-in (0fba7a942a) left the new file's line out of two such lists.
+// A hand-in that writes an ident's first `refs.json` hands in the list of each ident that file names whole: here FLOW_RULE, whose own
+// history names NEW_RULE. The new file's own line belongs in those lists too.
 #[test]
 fn a_hand_in_writing_a_first_refs_json_hands_in_the_lists_it_names_whole() {
     let w = World::new("flow-hand-in-first-refs");
@@ -158,9 +155,8 @@ fn a_hand_in_writing_a_first_refs_json_hands_in_the_lists_it_names_whole() {
     assert!(refs.contains(line), "{refs}");
 }
 
-// 485 T176: a hand-in whose work removes a `tasks/` part `staging` holds (485's three stale parts) puts the removal on `staging`.
-// Red on the old code: the carry's bare-box restoring read the removed part from the tree and the hand-in stopped on "No such
-// file or directory", its work put back uncommitted.
+// A hand-in whose work removes a `tasks/` part `staging` holds puts the removal on `staging`: the carry, which restores bare boxes from the
+// parts, does not stop on the part that is gone.
 #[test]
 fn a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging() {
     let w = World::new("flow-hand-in-part-removed");
@@ -189,10 +185,53 @@ fn a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging() {
     assert_eq!(listed, "");
 }
 
-// 489 T85: a hand-in whose work first names an ident's rule in a test file - its older tests stating no rule, its `refs.json` as
-// the base held it - is refused, nothing committed; its tests stated, it goes on to `staging`. Red on the old code: 489 T60's
-// hand-in (96aa999967, 2026-12-18) regenerated the `refs.json` after the builder's checks had read it and judged nothing again,
-// so 13 unstated tests stopped every validation batch from lane-588.
+// A task that is a file of its own is handed in as a line's is: its file moved to `tasks/closed/` in the one commit, the lists as they
+// stood, the box read as ticked there and once promoted.
+#[test]
+fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
+    let w = World::new("flow-hand-in-file");
+    let filing = w.root.parent().unwrap().join("filing");
+    let at = filing.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    let lists = format!("{SPEC}/tasks.md");
+    let text = std::fs::read_to_string(filing.join(&lists)).unwrap();
+    let left: String = text
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("- [ ] T01 "))
+        .collect();
+    assert_ne!(left, text);
+    put(&filing, &lists, &left);
+    let (open, closed) = (
+        format!("{SPEC}/tasks/F900.T01.md"),
+        format!("{SPEC}/tasks/closed/F900.T01.md"),
+    );
+    let own = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
+    put(&filing, &open, own);
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "900: T01 a file"]);
+    let was = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&w.root, &["update-ref", STAGING, &was]);
+    git(&w.tree, &["checkout", "-q", "--detach", &was]);
+    assert!(!w.ticked_at(&was, "T01"));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{tip}^")), was);
+    let changed = w.changed(&tip);
+    for path in [WORK, &open, &closed] {
+        assert!(changed.iter().any(|c| c == path), "{path}: {changed:?}");
+    }
+    assert!(!changed.contains(&lists), "{changed:?}");
+    assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, "T02"));
+    assert!(w.promote());
+    assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
+}
+
+// A hand-in whose work first names an ident's rule in a test file - its older tests stating no rule, its `refs.json` as the base held it -
+// is refused, nothing committed; its tests stated, it goes on to `staging`. The hand-in regenerates the `refs.json` after the builder's
+// checks have read it, so without a second look there the unstated tests would first be refused at the batch.
 #[test]
 fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
     let w = World::new("flow-hand-in-idents");
@@ -231,9 +270,8 @@ fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
     assert!(changed.contains(&tests.to_owned()), "{changed:?}");
 }
 
-// 490 T69: a repair spanning features (`T=T01,901:T03 F=900`, as r628's was) hands in: both features' boxes ticked on `staging` in
-// its one commit. Red on the old code: the scratch ref was asked as `refs/l7r/hand-in/900-901:T03`, no valid ref name, and the
-// hand-in stopped with its work put back.
+// A repair spanning features (`T=T01,901:T03 F=900`) hands in: both features' boxes ticked on `staging` in its one commit. A qualified
+// task's `:` may not reach the scratch ref's name, where git refuses it.
 #[test]
 fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     let w = World::new("flow-hand-in-spanning");
@@ -274,8 +312,8 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     assert_eq!(kept, "");
 }
 
-// 494 T61: T01's work handed in, its tree's release drops the free clean trees past the builder count - their build caches held the
-// disk the next gate's floor asks for (batch lane-604, 2026-12-19) - and T01's own tree, within the count, stays warm in the pool.
+// T01's work handed in, its tree's release drops the free clean trees past the builder count, whose build caches hold the disk the next
+// gate's floor asks for; T01's own tree, within the count, stays warm in the pool.
 #[test]
 fn a_hand_in_s_release_drops_the_free_trees_past_the_builder_count() {
     use l7r_base::builder_pool::{self, Tree};
@@ -346,8 +384,7 @@ const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
 const REFUSES: &str =
     "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
 
-// 495 T16: a hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the
-// hand-in's older reader. Red on the old code: 490 T96's tree (2026-12-19), its 10 baseline rows refused by the coordinator's build.
+// A hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the hand-in's older reader.
 #[test]
 fn a_hand_in_that_changes_a_check_is_passed_by_its_own_tree_s_build() {
     let w = with_checks("flow-hand-in-own-check", "#!/bin/sh\nexit 0\n");
@@ -359,8 +396,8 @@ fn a_hand_in_that_changes_a_check_is_passed_by_its_own_tree_s_build() {
     assert!(changed.contains(&CHECK.to_owned()), "{changed:?}");
 }
 
-// 495 T16: ...and refused by it where it refuses, nothing committed, though the hand-in's own reader finds nothing; a hand-in that
-// changes no check never asks that build. Red on the old code: the first was handed in.
+// ...and refused by it where it refuses, nothing committed, though the hand-in's own reader finds nothing; a hand-in that changes no check
+// never asks that build.
 #[test]
 fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
     let w = with_checks("flow-hand-in-own-refusal", REFUSES);
@@ -374,9 +411,8 @@ fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
     handed(&with_checks("flow-hand-in-no-check", REFUSES).hand_in());
 }
 
-// 497 T20: a hand-in whose work changes the lists' writer (a source of the `checks` crate) has its idents' `refs.json` written by
-// its own tree's build, and its commit carries them as that build wrote them - never as the hand-in's older writer would. Seen
-// wrong: 495 T45's hand-in (2026-12-19), 797 lines naming a `specs/` file put back into 19 lists by the coordinator's build.
+// A hand-in whose work changes the lists' writer (a source of the `checks` crate) has its idents' `refs.json` written by its own tree's
+// build, and its commit carries them as that build wrote them: the hand-in's older writer would put back what the work changed.
 #[test]
 fn a_hand_in_that_changes_the_lists_writer_has_them_written_by_its_own_tree_s_build() {
     let refs = "docs/process/FLOW_RULE/refs.json";
@@ -393,9 +429,8 @@ fn a_hand_in_that_changes_the_lists_writer_has_them_written_by_its_own_tree_s_bu
     assert_eq!(held, "{\"by\": \"the own build\"}");
 }
 
-// 501 T75: a hand-in whose work changes the lists' writer and whose swap is lost to a filing asks its tree's tool for the lists once: the
-// carry onto the filing's tip builds and scans nothing again. Seen wrong: 501 T09's (2026-12-22), carried four times in 25 minutes,
-// `staging` moved again under each.
+// A hand-in whose work changes the lists' writer and whose swap is lost to a filing asks its tree's tool for the lists once. Built and
+// scanned again at each carry, it would take so long that `staging` moved again under it.
 #[test]
 fn a_hand_in_whose_swap_a_filing_took_writes_its_lists_once() {
     // the tool, asked for the lists, says so and has a filing move `staging`
@@ -418,8 +453,8 @@ fn a_hand_in_whose_swap_a_filing_took_writes_its_lists_once() {
     assert_eq!(asked, "asked\n");
 }
 
-// 495 T35: a hand-in that changes a check's source in its comments alone asks no build of its own tree, whose tool would refuse it:
-// the checks are the ones the hand-in's own reader holds.
+// A hand-in that changes a check's source in its comments alone asks no build of its own tree, whose tool would refuse it: the checks are
+// the ones the hand-in's own reader holds.
 #[test]
 fn a_hand_in_of_comments_alone_in_a_check_asks_no_build() {
     let w = with_checks("flow-hand-in-comments", REFUSES);
@@ -434,8 +469,8 @@ fn a_hand_in_of_comments_alone_in_a_check_asks_no_build() {
     assert!(changed.contains(&CHECK.to_owned()), "{changed:?}");
 }
 
-// 494 T86: a hand-in that ended logs its task's line of the usage log - unknown where no home is set, the hand-in standing all the
-// same - and one refused, or work only brought onto `staging`, logs none.
+// A hand-in that ended logs its task's line of the usage log - unknown where no home is set, the hand-in standing all the same - and one
+// refused, or work only brought onto `staging`, logs none.
 #[test]
 fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
     let w = World::new("flow-hand-in-usage");
@@ -461,7 +496,7 @@ fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
     }
 }
 
-// 494 T87: the line says what the task went on, read from its builder's transcript under the hand-in's home.
+// The line says what the task went on, read from its builder's transcript under the hand-in's home.
 #[test]
 fn a_hand_in_s_usage_line_says_what_its_task_went_on() {
     let w = World::new("flow-hand-in-usage-parts");
@@ -496,9 +531,9 @@ fn a_hand_in_s_usage_line_says_what_its_task_went_on() {
     assert_eq!(line["minutes"]["unattributed"], 0.0);
 }
 
-// 494 T79 (the 496 T31 shape, 0f8776f15a, 2026-12-19): the task's plan section, CLEAR at review-tier `builder`, says another filed task
-// was built inside it (`Built here: T02 - ...`), and MSG says nothing of it. The one commit ticks both, T02's box saying where it was
-// built and its stub gone, with no session step. Red before T79: T02 stood open after the promotion, until a session's `make tick`.
+// The task's plan section, CLEAR at review-tier `builder`, says another filed task was built inside it (`Built here: T02 - ...`), and MSG
+// says nothing of it. The one commit ticks both, T02's box saying where it was built and its stub gone; otherwise T02 would stand open
+// until a session ticked it by hand.
 #[test]
 fn a_hand_in_ticks_the_task_its_clear_plan_section_names_as_built_here() {
     let w = World::new("flow-hand-in-built-here");
@@ -538,8 +573,8 @@ fn a_hand_in_ticks_the_task_its_clear_plan_section_names_as_built_here() {
     assert!(w.ticked_at(&w.tip(DEVELOP), "T02"));
 }
 
-// 494 T53 (496 T06, 2026-12-18): another git process holds `staging`'s lock as the hand-in moves it. The move waits for the lock, and
-// the one hand-in lands. The lock is let go half a second after the hand-in's own commit stands, past git's default wait of 0.1 s.
+// Another git process holds `staging`'s lock as the hand-in moves it. The move waits for the lock, and the one hand-in lands. The lock is
+// let go half a second after the hand-in's own commit stands, past git's default wait of 0.1 s.
 #[test]
 fn a_hand_in_waits_out_a_lock_another_process_holds_on_staging() {
     let w = World::new("flow-hand-in-lock");
@@ -569,9 +604,8 @@ fn a_hand_in_waits_out_a_lock_another_process_holds_on_staging() {
     assert!(w.ticked_at(&tip, "T01"));
 }
 
-// 494 T54: T01 moves a module into another crate, its paths alone changed, while `staging` deletes it at the old path; the builder
-// keeps the deletion and the resumed hand-in goes onto `staging`. Red on the old code: the resume refused the moved copy as the
-// work's own file dropped (494 T40's hand-in, 2026-12-19).
+// T01 moves a module into another crate, its paths alone changed, while `staging` deletes it at the old path. The builder keeps the
+// deletion and the resumed hand-in goes onto `staging`: the moved copy left out is not read as the work's own file dropped.
 #[test]
 fn a_hand_in_that_moved_a_file_staging_deleted_is_handed_in_without_it() {
     let w = World::new("flow-hand-in-moved-deleted");
@@ -609,9 +643,8 @@ fn a_hand_in_that_moved_a_file_staging_deleted_is_handed_in_without_it() {
     assert_eq!(held, "");
 }
 
-// 494 T68: a task ticked on `staging` while this tree was held comes back by no road - its unfilled stub, which the tree's own
-// roll-over had moved into a new part of the plan, is in neither the open plan nor the archive. Red on d8e8df374a's code: the part
-// came in whole, as 496 T31's did on T11's hand-in (7dad9b153a).
+// A task ticked on `staging` while this tree was held comes back by no road: its unfilled stub, which the tree's own roll-over had moved
+// into a new part of the plan, is in neither the open plan nor the archive. A part is not taken whole because its file is new.
 #[test]
 fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
@@ -658,9 +691,8 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
     assert!(!w.changed(&tip).contains(&part));
 }
 
-// 497 T24: T01 takes the `specs/` entries out of an ident's generated list as `staging` has already, while the list's other lines moved
-// on there; the pick merges it to `staging`'s own text and the hand-in goes on. Red on the old code: NOT VERIFIED on the list (494
-// T84's closing half, 2026-12-19).
+// T01 takes the `specs/` entries out of an ident's generated list as `staging` has already, while the list's other lines moved on there.
+// The pick merges it to `staging`'s own text, and the hand-in goes on instead of reading its change to the list as lost.
 #[test]
 fn a_hand_in_whose_generated_list_staging_has_already_changed_the_same_way_is_handed_in() {
     let w = World::new("flow-hand-in-same-list");
@@ -692,10 +724,9 @@ fn a_hand_in_whose_generated_list_staging_has_already_changed_the_same_way_is_ha
     );
 }
 
-// 495 T60: a conversion's hand-in is asked the scope its close-out asks (`make procedure-close`): a code change outside the decision's
-// comments is refused by name, nothing committed, while its builder can still take it out; the rest - a test's
-// `Asserts` line - goes on to `staging`, its box left open for the close-out. Red on the old code: trials 7 and 8 were each refused
-// after 30 to 45 review agents had run.
+// A conversion's hand-in is asked the scope its close-out asks (`make procedure-close`): a code change outside the decision's comments is
+// refused by name, nothing committed, while its builder can still take it out, and not after the close-out's review agents have run. The
+// rest - a test's `Asserts` line - goes on to `staging`, its box left open for the close-out.
 #[test]
 fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
     let w = World::new("flow-hand-in-scope");
@@ -753,10 +784,9 @@ fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
     assert!(!w.ticked_at(&tip, "T01"));
 }
 
-// CASE: A FLOW TEST'S HAND-IN RUNS ITS WORLD'S TOOLS ALONE, WHATEVER TREE ITS PROCESS NAMES (497 T12). The world's own case run again
-// in a process whose `L7R_GATE_TREE` names a tree whose launcher says it was called, as a test binary run by hand from a gate's shell
-// has it. Red on the old code: the hand-in ran that launcher, which under a real tree builds the tool - and, its test ended, stood on
-// in the deleted world holding a compiler token (three of them, 2026-12-19).
+// A FLOW TEST'S HAND-IN RUNS ITS WORLD'S TOOLS ALONE, WHATEVER TREE ITS PROCESS NAMES. The world's own case is run again in a process whose
+// `L7R_GATE_TREE` names a tree whose launcher says it was called, as a test binary run by hand from a gate's shell has it. Under a real
+// tree that launcher would build the tool, and go on in the deleted world, holding a compiler token, after its test had ended.
 #[test]
 fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     let dir = l7r_base::tempdir::TempDir::new("flow-hand-in-tools");
@@ -776,9 +806,8 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     assert_eq!(asked, "");
 }
 
-// CASE: A DOCS TASK BRIEFED AND NEVER STARTED HANDS IN (494 T73). Its filing checklist stands in place of its plan review, and its
-// brief's line of the pool's log is its start: no brief names `make task-start`. Red on the old code: the hand-in refused it for
-// want of that start (496 T33, 2026-12-19). It writes no start of its own, and the promotion takes it.
+// A DOCS TASK BRIEFED AND NEVER STARTED HANDS IN. Its filing checklist stands in place of its plan review, and its brief's line of the
+// pool's log is its start, since no brief names `make task-start`. It writes no start of its own, and the promotion takes it.
 #[test]
 fn a_docs_task_briefed_and_never_started_hands_in() {
     let w = World::new("flow-hand-in-briefed-docs");
@@ -796,7 +825,7 @@ fn a_docs_task_briefed_and_never_started_hands_in() {
         };
         l7r_gate_land::hand_in_with(&args, &w.tree, &msg)
     };
-    // no brief and no start: refused, as before
+    // no brief and no start: refused
     let said = hand_in();
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     let no_start = "has no `make task-start`";
@@ -817,8 +846,8 @@ fn a_docs_task_briefed_and_never_started_hands_in() {
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
 }
 
-// 494 T81: T02's hand-in keeps its commit on its task branch while T01's runs - T01's, which read that branch at its start, leaves
-// it there. The loss seen 2026-12-19: 495 T23's hand-in deleted `task/494-T49` by name alone, and the next handout redid the work.
+// T02's hand-in keeps its commit on its task branch while T01's runs; T01's, which read that branch at its start, leaves it there. Deleted
+// by name alone, T02's work would be lost and the next handout would do it again.
 #[test]
 fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
     let w = World::new("flow-hand-in-beside");
@@ -841,9 +870,9 @@ fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
     assert_eq!(w.tip(branch), half);
 }
 
-// 499 T07 (497 T90, 2026-12-20): the hand-in stops on a code conflict with the plan review record unmerged beside it, and the
-// builder's round 2 is recorded there (`make plan-verdict`) before the next `make builder-done`. Its CLEAR is what the tick reads,
-// and the other side's entry stands: before T07 the resume merged the index's sides alone and the tick refused T01 as unreviewed.
+// The hand-in stops on a code conflict with the plan review record unmerged beside it, and the builder's round 2 is recorded there (`make
+// plan-verdict`) before the next `make builder-done`. Its CLEAR is what the tick reads, and the other side's entry stands: a resume that
+// merged the index's sides alone would lose the round, and the tick would refuse T01 as unreviewed.
 #[test]
 fn a_review_recorded_while_the_hand_in_s_conflict_stood_is_the_one_its_tick_reads() {
     let w = World::new("flow-hand-in-late-review");
@@ -909,8 +938,8 @@ fn a_review_recorded_while_the_hand_in_s_conflict_stood_is_the_one_its_tick_read
     );
 }
 
-// 501 T73: a hand-in that moves `staging` starts the look that builds its tools into the store, once, at the tip it left: a repair's
-// tree made there finds them. Seen wrong: r682's (2026-12-21), a tip no look took, its tree 12 minutes building `l7r-gate`.
+// A hand-in that moves `staging` starts the look that builds its tools into the store, once, at the tip it left, so that a repair's tree
+// made there finds them instead of building them itself.
 #[test]
 fn a_hand_in_starts_the_shared_build_of_staging_s_new_tip() {
     let w = World::new("flow-hand-in-tools-look");

@@ -1,13 +1,12 @@
-// A FILING PUT OFF THROUGH `make owe` (494 T51; the GM 2026-12-19: "I keep seeing you say you need to wait to file things"): a filing
-// - `make task-add`, `make file-staged`, `make tick` - waits on no check, gate or landing under way, so an owe whose WHAT or NOTE
-// names one is refused with the command to run now. WHY: on 2026-12-19 the coordinator held three task filings from 01:45Z to 02:00Z
-// for a running promotion check (#345, #347, #348), builders' own filings moving `develop` three times under that same check.
+// A filing put off through `make owe`: a filing - `make task-add`, `make file-staged`, `make tick` - waits on no check, gate or
+// landing under way, since it goes onto `staging` beside them, so an owe whose WHAT or NOTE names one is refused with the command
+// to run now.
 //
-// READ BY ITS COMMAND: a filing said in words alone (`file it`) is not read, since most such words in the owed list name a step
-// that truly waits. A name that is the subject of something else (`make task-add's id`) is none. A TICK whose WHEN= is a condition
-// (`landed:`), or a landing said in words, is let through: it is of work that has not landed, the one filing that has an event to
-// wait for. The escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
-// GUARD_EDIT_OK: feature 494 T51 - a filing put off through make owe is refused
+// It is known by its command: a filing said in words alone (`file it`) is not read, since most such words in the owed list name a
+// step that truly waits. A name that is the subject of something else (`make task-add's id`) is none. A tick whose WHEN= is a
+// condition (`landed:`) is let through: it is of work that has not landed, the one filing that has an event to wait for. One
+// whose WHEN= says a landing in words passes this rule too, and `make owe` then refuses it with the condition to write. The
+// escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
 
 use std::sync::LazyLock;
 

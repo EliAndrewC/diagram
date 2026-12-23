@@ -1,5 +1,5 @@
-// The heartbeat's wake (464 T160; against `develop` since 477 T744): the lane's work kept from `develop` past its ceiling wakes the
-// wait once a ceiling; `origin/main` unmoved behind a `develop` ahead of it wakes nothing.
+// The heartbeat's wake: the lane's work kept from `develop` past its ceiling wakes the wait once a period, and `origin/main`
+// unmoved behind a `develop` ahead of it wakes nothing.
 
 use std::cell::Cell;
 
@@ -10,9 +10,9 @@ use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
 use crate::log;
 
-// RED FIRST (464 T160, T158's part 3; 477 T744): `staging` ahead of `develop` untaken past the heartbeat's ceiling - no batch, no
-// hand-in, no runner, so no line above would ever come (lane-43's 12 h) - wakes the wait with one line naming what the lane waits
-// on, written as an `owed` line; a re-armed wait is quiet for the rest of that ceiling and says it again at the next.
+// `staging` ahead of `develop` and untaken past the heartbeat's ceiling, with no batch, no hand-in and no runner, so that no
+// other line would ever come: the wait wakes with one line that names what the lane waits on, written as an `owed` line. A wait
+// started again is quiet for the rest of that period and says it again at the next.
 #[test]
 fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
     let t = TempDir::new("lane-wake-heartbeat");
@@ -82,9 +82,9 @@ fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
     assert!((700..=720).contains(&polls), "{polls}");
 }
 
-// RED FIRST (464 T169, lane-45's f79): a dead runner over an open batch while `staging` stands untaken past its ceiling is said as the
-// death first, after its grace - the heartbeat asked only when nothing is stranded, so the line naming the cause leads and the
-// heartbeat fills the silence after it (the next wait), never a wake ahead of it.
+// A dead runner over an open batch, while `staging` stands untaken past its ceiling, is said first, after its grace. The
+// heartbeat is asked only when nothing is stranded, so the line naming the cause leads and the heartbeat comes only at the next
+// wait.
 #[test]
 fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     let t = TempDir::new("lane-wake-heartbeat-dead");
@@ -164,8 +164,8 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     assert_eq!(heartbeats(), 1);
 }
 
-// Main unmoved past the ceiling with no work on its way to `develop` - `staging` level with it, no batch, no hand-in - is quiet
-// though `develop` stands ahead of main (477 T744: a report line, no wake): nothing is said, and the wait goes on to the next line.
+// Main unmoved past the ceiling, with no work on its way to `develop` (`staging` level with it, no batch, no hand-in), says
+// nothing, though `develop` stands ahead of main: the wait goes on to the next line.
 #[test]
 fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     let t = TempDir::new("lane-wake-heartbeat-idle");
@@ -221,8 +221,8 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     assert_eq!(said, 0);
 }
 
-// 477 T744: the heartbeat stands back while a freeze of the tier is said and standing - a frozen `owed` line with no snapshot of
-// the tier after it - and speaks again once a snapshot follows it, or where no frozen line was ever said.
+// The heartbeat stands back while a freeze of the tier has been said and still stands, which is a frozen `owed` line with no
+// snapshot of the tier after it. It speaks again once a snapshot follows, or where no frozen line was ever said.
 #[test]
 fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
     use serde_json::json;
@@ -239,8 +239,8 @@ fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
     assert!(!super::super::frozen_said(&[frozen, snapshot]));
 }
 
-// 477 T750: under a deliberate stop - a recorded lane hold - `staging` untaken past the ceiling is still written as the
-// heartbeat's line, once a ceiling, but `info`: the lane resting is the hold working, so it wakes no one.
+// Under a recorded lane hold, `staging` untaken past the ceiling is still written as the heartbeat's line, once a period, but as
+// `info`: the lane rests by choice, so it wakes no one.
 #[test]
 fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
     let t = TempDir::new("lane-wake-heartbeat-stopped");

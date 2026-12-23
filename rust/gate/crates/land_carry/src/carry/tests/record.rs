@@ -1,5 +1,5 @@
-// A carry's plan review record merged beside the merged plan (451 T495): the verdict on the text the plan holds is kept, though the
-// clone's git config defines the record's driver - which, given no plan, gives a same-day tie to the incoming side.
+// A carry's plan review record is merged beside the merged plan: the verdict on the text that the plan holds is kept, even where the
+// clone's git config defines the record's driver, which is given no plan and settles a same-day tie for the incoming side.
 
 use serde_json::{json, Value};
 
@@ -16,7 +16,7 @@ fn plan(block: &str) -> String {
     format!("# Plan\n\n{block}")
 }
 
-// A record whose one block entry is a verdict on `block`'s text.
+// A record whose one block entry is a verdict on the text of `block`.
 fn record(block: &str, verdict: &str) -> String {
     let sha = l7r_base::sha256::hex(block.as_bytes());
     let v = json!({"blocks": {KEY: {"sha256": sha, "verdict": verdict, "reviewed": "2026-11-27"}}});
@@ -25,9 +25,8 @@ fn record(block: &str, verdict: &str) -> String {
 
 #[test]
 fn a_carry_keeps_the_verdict_on_the_text_the_merged_plan_holds() {
-    // RED FIRST (451 T495, 2026-11-27): before the pick's driver was failed, this carry is clean and the record holds the builder's
-    // BLOCKED on the stub - the driver here, `cp %B %A`, takes the incoming side, as the real one does a same-day tie - T310's
-    // carry, cec429b447, over the clone's CLEAR on T475's filled Approach
+    // The driver here, `cp %B %A`, takes the incoming side, as the real one does in a same-day tie. This test catches a pick that lets
+    // the driver run: the record would hold the builder's BLOCKED on the stub over the clone's CLEAR on the filled Approach
     let (_dir, root, builder) = trees("carry-record-held");
     git(&root, &["config", "merge.plan-review.driver", "cp %B %A"]);
     commit(
@@ -68,8 +67,8 @@ fn a_carry_keeps_the_verdict_on_the_text_the_merged_plan_holds() {
 
 #[test]
 fn a_plan_both_sides_changed_is_merged_first_and_its_text_decides_the_record() {
-    // the builder adds T6's section after T5's stub as the clone fills it: plan.md stops too, merged by section in the same pass,
-    // each side's verdict on T5's block as that side's plan held it (a blank line before the next heading)
+    // The builder adds T6's section after T5's stub while the clone fills the stub in. plan.md then stops too and is merged by section
+    // in the same pass, with each side's verdict on T5's block as that side's plan held it, a blank line before the next heading
     let (_dir, root, builder) = trees("carry-record-both");
     commit(&root, "the stub", &[(PLAN, &plan(STUB))]);
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
@@ -99,7 +98,7 @@ fn a_plan_both_sides_changed_is_merged_first_and_its_text_decides_the_record() {
     assert_eq!(got["blocks"][KEY]["verdict"], "CLEAR", "{out}");
 }
 
-// A task's unfilled template sections, and a section as its task's builder fills it.
+// A task's unfilled template sections. The function below it gives a section as the task's builder fills it.
 fn stub(task: &str) -> String {
     format!("### {task} (<why: the finding or measurement that files it>)\n\n- **Approach**: <what changes>.\n\n### {task} Approach (checklist part A)\n\n1. **The goal, in the world.** <the place as it should be>\n\n")
 }
@@ -114,9 +113,9 @@ fn verdict(sha: &str, verdict: &str, day: &str) -> Value {
 
 #[test]
 fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
-    // RED FIRST (461 T147; batch 461-16 attempt 1 and T126's hand-in, 2026-11-28): before the commit's own entries were told from
-    // the rest, the record kept the tree's verdicts on T94's unfilled stub - the heading the clone had since renamed as the incoming
-    // side's addition, the Approach on the same-day tie - and T9's, and the first pass refused `(removed) ### T94 ...` twice
+    // Of the commit's side, the record must take only the verdicts that are the commit's own; every other entry is the clone's. This
+    // test catches one that takes in what the tree's review wrote on other tasks' sections: T9's, and T94's unfilled stub, whose
+    // heading the clone has renamed since
     let (_dir, root, builder) = trees("carry-record-own");
     let (stub_head, approach) = (
         "### T94 (<why: the finding or measurement that files it>)",
@@ -134,7 +133,7 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
         ],
     );
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
-    // the tree's review wrote an entry for every block it read, and cleared T7's and T9's sections as they stood
+    // the tree's review wrote an entry for every block it read, and cleared the sections of T7 and T9 as they stood
     let mut theirs = was.clone();
     theirs["blocks"][stub_head] = verdict("t94-stub-head", "CLEAR", "2026-11-28");
     theirs["blocks"][approach] = verdict("t94-stub-approach", "CLEAR", "2026-11-28");
@@ -152,9 +151,8 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
             (REVIEW, &(theirs.to_string() + "\n")),
         ],
     );
-    // the commit is kept for T7 (handed in, on a task branch led by another feature's task, 463 T153) and T101 (a hand-in
-    // standing); another feature's T9 names nothing here. T7's section the commit does not change, so its verdict is the commit's
-    // own only through the branch (review f230: a branch under `refs/l7r/` no reader lists left this case unexercised)
+    // The commit is kept for T7, handed in on a task branch that another feature's task leads, and for T101, whose hand-in stands. The
+    // other feature's T9 names nothing here. The commit does not change T7's section, so only the branch makes that verdict its own.
     for refname in [
         "refs/heads/task/462-T9+451-T7",
         "refs/l7r/hand-in/451-T101",
@@ -162,7 +160,7 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
     ] {
         git(&builder, &["update-ref", refname, "HEAD"]);
     }
-    // the clone meanwhile filled T94 under a new heading, landed it and archived it out of plan.md
+    // meanwhile the clone filled T94 under a new heading, landed it and archived it out of plan.md
     let mut ours = was.clone();
     ours["blocks"]["### T94 (the reader named it)"] = verdict("t94-head", "CLEAR", "2026-11-28");
     ours["blocks"][approach] = verdict("t94-approach", "CLEAR", "2026-11-28");
@@ -192,8 +190,8 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
     );
 }
 
-// 499 T07: an apply stopped on a code conflict leaves the record unmerged, the tree's file showing its merge. The record the rules make
-// once the conflict is resolved, the tree's file then holding what `tree` makes of the text shown.
+// An apply that stopped on a code conflict leaves the record unmerged, with its merge shown in the tree's file. Returns the record that
+// the rules make once the conflict is resolved, the tree's file by then holding what `tree` makes of the text shown.
 fn resumed(tag: &str, tree: &dyn Fn(&str) -> String) -> Value {
     let (_dir, root, builder) = trees(tag);
     commit(
@@ -234,7 +232,7 @@ fn resumed(tag: &str, tree: &dyn Fn(&str) -> String) -> Value {
 
 #[test]
 fn a_verdict_recorded_while_the_record_stood_unmerged_is_kept() {
-    // round 2's CLEAR on the same text and day as the commit's BLOCKED, with the round's own row
+    // a later round's CLEAR on the text that the commit has as BLOCKED, of the same day, with that round's own row
     let got = resumed("carry-record-tree", &|shown| {
         let mut v: Value = serde_json::from_str(shown).unwrap();
         let cleared: Value = serde_json::from_str(&record(FILLED, "CLEAR")).unwrap();

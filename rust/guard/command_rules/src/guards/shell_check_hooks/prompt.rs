@@ -1,17 +1,10 @@
-// A HEREDOC BODY HOLDING `$$(` IS REFUSED AT ONCE (497 T83): a quoted heredoc's body holding `$$(` - a Makefile recipe's `$(`, as
-// an edit script or a test's stand-in Makefile carries it - is refused, naming the Write and Edit tools.
+// A quoted heredoc's body holding `$$(` - a Makefile recipe's `$(`, as an edit script or a test's stand-in Makefile carries it - is
+// refused, naming the Write and Edit tools. Claude Code stops such a command for a permission prompt, even in bypass mode, whenever the
+// command also holds another construct its checker reads closely: a `#` comment, a variable, an `rm`, a `sed -i`. No one answers, and
+// a hook in the user's own settings denies the prompt after 120 s.
 //
-// WHY: Claude Code (2.1.353) stops such a command for a permission prompt even in bypass mode whenever the command also holds
-// another construct its checker reads closely - a `#` comment, a variable, an `rm`, a `sed -i` - and the user-level
-// `prompt-timeout.py` denies an unanswered prompt after 120 s. On 2026-12-19 01:35Z-13:35Z that cost 7 of 60 tasks 120 s and a
-// turn each (`docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md`); from 2026-12-14 to 12-20, 19 of the 40
-// Bash calls denied so held `$$(` in a heredoc body. Reproduced in a bypass session on 2026-12-20: `cat > /dev/null <<'E'` over
-// `a=$$(git rev-parse --show-toplevel)` then `echo x  # a comment` was prompted; the same without the comment, with `$(` for
-// `$$(`, or with `$$x`, ran; with `rm -f <path>`, `sed -i ... <path>` or `S=<path>; echo $S` after it, prompted.
-//
-// The whole form is refused, not only the combinations seen prompted: the checker's list of such constructs is its own and
-// unpublished, and in the transcripts 4 of the 19 held none of the four named. A refusal costs a turn; a prompt 120 s and a turn.
-// GUARD_EDIT_OK: 497 T83 - adding a rule, a heredoc body holding $$( refused before the harness's unanswerable prompt
+// The whole form is refused, not only those combinations: the checker's list of such constructs is its own and unpublished, and it has
+// prompted for commands that held none of the four. A needless refusal costs a turn, a prompt 120 s and a turn.
 
 use std::sync::LazyLock;
 
@@ -25,7 +18,6 @@ static QUOTED_HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// The refusal.
 pub(super) const MESSAGE: &str = "BLOCKED: a heredoc body holding `$$(` makes Claude Code ask permission whenever the command also \
 holds a comment, a variable, an `rm` or a `sed -i`; no one answers, so the call is denied after 120 s. Write the file or the edit \
 script with the Write tool (an edit with the Edit tool), then run it in a command of its own.";

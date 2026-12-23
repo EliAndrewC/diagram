@@ -1,4 +1,4 @@
-// This family's guards, one module each (494 T41).
+// This family's guards, one module each.
 
 pub mod agent_model_hooks;
 pub mod agent_prefix_hooks;

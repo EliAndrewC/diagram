@@ -1,5 +1,4 @@
-// A unit a rolled plan holds twice, kept once (477 T465), over scratch feature directories. `GUARD_EDIT_OK`: 477 T465 its own
-// tests.
+// A unit a rolled plan holds twice, kept once, over scratch feature directories.
 
 use std::path::{Path, PathBuf};
 
@@ -66,7 +65,6 @@ fn a_unit_two_parts_hold_with_the_same_words_is_kept_in_the_first_its_markers_le
         listed(&read(&d, PLAN)),
         ["plan/01-t1-to-t2.md", "plan/03-t2-to-t3.md"]
     );
-    // GUARD_EDIT_OK: 477 T465 its own test, the assert on one line
     let (third, want) = (
         read(&d, "plan/03-t2-to-t3.md"),
         format!("\n\n{MARKER}{}", unit(3, "three")),
@@ -92,7 +90,6 @@ fn a_tail_unit_a_part_holds_is_taken_out_of_the_plan_and_differing_copies_stand(
     assert!(read(&d, PLAN).ends_with(&format!("{END}\n\n{}", unit(2, "two"))));
 }
 
-// GUARD_EDIT_OK: 477 T465 its own test (the plan review's stub-beside-filled case)
 #[test]
 fn an_unfilled_stub_beside_its_filled_copy_is_taken_out_wherever_it_stands() {
     let stub = |n: u32| format!("### T{n} {STUB_TITLE}\n\n- **Approach**: <what changes>\n\n");
@@ -115,7 +112,6 @@ fn an_unfilled_stub_beside_its_filled_copy_is_taken_out_wherever_it_stands() {
     assert_eq!(whole.matches("### T2 (").count(), 1, "{whole}");
     assert!(whole.contains("two, filled"), "{whole}");
     // a stub with no filled copy stands, and the dropped stub's marker stays where it stood
-    // GUARD_EDIT_OK: 477 T465 its own test, the assert on one line
     let (first, want) = (
         read(&d, "plan/01-t1-to-t2.md"),
         format!("{}{MARKER}", unit(1, "one")),

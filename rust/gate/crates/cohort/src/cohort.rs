@@ -1,9 +1,9 @@
-// The landing cohort (feature 386; feature 449 T068, from `cohort_gate.py`): 48 seeds when engine work lands, and a fresh-seed rate.
+// The landing cohort: 48 seeds rolled when engine work lands, and a failure rate over fresh seeds.
 //
-// WHY. The cohort is the hamlet generator's strongest test bed and nothing asked for one: about 30 ten-seed cohorts passed on
-// 2026-10-12/13 and the next 48-seed run failed on seeds 17, 21, 40 and 45 (`specs/386-landing-cohort/`). So the gated push requires a
-// landing record rolled on exactly the engine it lands, refuses a fixed or pinned seed that regressed against main, and prints the fresh
-// block's failure rate, never refusing on it.
+// The cohort is the hamlet generator's strongest test bed, and a smaller one is not enough: dozens of ten-seed cohorts passed where
+// a run of 48 then failed on four seeds. So the gated push requires a landing record rolled on exactly the engine it lands, refuses
+// a fixed or pinned seed that regressed against main, and prints the fresh block's failure rate, never refusing on it. At the port
+// switch's `rust-only` all of this is a note and refuses nothing ([`check`]).
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
@@ -25,37 +25,35 @@ pub mod seeds;
 
 // The name its runs are recorded under in the `usage_log`.
 pub const USAGE_LOG_TOOL: &str = "cohort_gate";
-// What stands where the Rust stage gate's record was rolled: its writer, `make rust-gate`, left with the Python driver (feature 444 T39),
-// so a message names what judges a Rust stage now (feature 449 T225).
+// What a refusal over the Rust stage gate's record says in place of a command to run: nothing writes that record any more, so the
+// message names what judges a Rust stage instead.
 const RUST_NOW: &str = "nothing writes a Rust stage gate record now; a Rust stage is held to its work budget (`make work-budget`) and to `make done`";
 const COMMAND: &str = "make cohort-landing";
-// The landing cohort's size, fixed and fresh alike: the 48 the GM's recommendation names.
+// The landing cohort's size, fixed and fresh alike.
 const SEEDS: usize = 48;
 const REFUSING: [&str; 3] = [" NEWLY FAILING", " WORSENED", " NO BASELINE"];
 
 // The paths whose bytes unchanged mean the same engine at once.
 pub const ENGINE_PATHS: [&str; 2] = ["l7r", "pool"];
 
-// The landing's own list of engine files (`codeid.ENGINE`'s one copy, `codeid.py` deleted by feature 449 T247), `delta::is_engine`'s paths: a live
-// pool `.svg` among them since 449 T218, so a hand-sheet edit `make land` lands is prepared for the GATED push its route now is, and a
-// live pool `.notes.md` since 449 T223 (the pool sweep reads the notes: a hand sheet's typed counts, a hamlet's census block), and the
-// building types' declaration since 449 T231 (every compound is drawn from it).
+// The files the landing counts as engine code, [`is_landing_engine`]'s paths. Not all of them are code. A live pool `.svg` and
+// `.notes.md` are here so that a landing that changes one is prepared for the gated push it goes through; the pool sweep reads the
+// notes. The building types' declaration is here because every compound is drawn from it.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A path the landing counts as engine code: one regex for the counter-only test here and `l7r-gate land`'s engine delta (feature 449
-// T121, where `land.py` loaded `codeid.py` by path for this alone).
+// Whether the landing counts `path` as engine code. The counter-only test here and `l7r-gate land`'s engine delta read the one
+// pattern.
 #[must_use]
 pub fn is_landing_engine(path: &str) -> bool {
     ENGINE.is_match(path).unwrap_or(false)
 }
 
-// A repository and what it has been asked already: `baselines` asks an engine key once per record, and each reference's commit, main's
-// name and each pair's changed files are asked of git once a run (feature 449 T167: a `known` over three records started git 45 times, 13 of
-// them the same few references resolved again, which held the cohort's tests over FR-008's tenth of a second). A run reads the
-// repository and changes nothing in it, so nothing it asked can move under it.
+// A repository, and what git has already said of it. Each commit's engine key, each reference's commit and each pair's changed
+// files is asked of git once a run, because several records name the same few commits and each question is a git process. A run
+// reads the repository and changes nothing in it, so no answer can go stale under it.
 pub struct Repo<'a> {
     pub root: &'a Path,
     keys: RefCell<HashMap<String, String>>,
@@ -65,8 +63,7 @@ pub struct Repo<'a> {
     counters: RefCell<HashMap<(String, String), bool>>,
 }
 
-// Each of `specs` (`<commit>:<path>`) as git holds it, from one `git cat-file --batch` where a `git show` each was two processes a file
-// (feature 449 T167); a spec git cannot name is empty, as `git show`'s output was.
+// Each of `specs` (`<commit>:<path>`) as git holds it, all read from one git process; a spec git cannot name is empty.
 fn blobs(root: &Path, specs: &[String]) -> Vec<Vec<u8>> {
     let input = specs.join("\n") + "\n";
     let out = Command::new("git")
@@ -142,9 +139,8 @@ impl<'a> Repo<'a> {
         key
     }
 
-    // The commits `references` name, each asked of git in one `git cat-file --batch-check` and kept for [`Self::commit_of`] (feature 449
-    // T167, where a `git rev-parse` a reference was a process each): `<id> commit <size>` where the reference names a commit, else
-    // `<reference> missing` or `ambiguous`, kept as naming none, as `git rev-parse -q --verify` answered nothing.
+    // Asks git for the commits `references` name, all in one process, and keeps each for [`Self::commit_of`]. Git answers `<id>
+    // commit <size>` where the reference names a commit, else `<reference> missing` or `ambiguous`, which is kept as naming none.
     fn resolve(&self, references: &[String]) {
         let todo: Vec<&String> = references
             .iter()
@@ -204,8 +200,8 @@ impl<'a> Repo<'a> {
         sha
     }
 
-    // `git diff --name-status --no-renames a b`'s rows, `None` where git cannot compare the two: asked once a pair, and read both for
-    // the same bytes on the engine paths and for the counter-only pairs, where a `git diff --quiet` and this were two processes a pair.
+    // `git diff --name-status --no-renames a b`'s rows, `None` where git cannot compare the two. Asked once a pair, because the
+    // comparison of the engine paths' bytes and the counter-only test both read it.
     fn changed(&self, a: &str, b: &str) -> Option<String> {
         let pair = (a.to_owned(), b.to_owned());
         if let Some(rows) = self.changed.borrow().get(&pair) {
@@ -219,7 +215,7 @@ impl<'a> Repo<'a> {
 
     // The same bytes on the engine paths, or the same engine key.
     fn same_by_key(&self, a: &str, b: &str) -> bool {
-        // no changed file at or under an engine path: `git diff --quiet a b -- l7r pool`'s answer (a name git quotes opens with `"`)
+        // no changed file at or under an engine path (a name git quotes opens with `"`)
         let same = self.changed(a, b).is_some_and(|rows| {
             !rows
                 .lines()
@@ -238,7 +234,7 @@ impl<'a> Repo<'a> {
         !first.is_empty() && first == self.engine_key(Some(b))
     }
 
-    // Do the two commits carry the same engine? Identical bytes answer at once, then the keys, then a counter-only difference (feature 446).
+    // Whether the two commits carry the same engine. Identical bytes answer at once, then the keys, then a counter-only difference.
     pub fn same_key(&self, a: &str, b: &str) -> bool {
         self.same_by_key(a, b) || self.counter_only(a, b)
     }
@@ -273,8 +269,7 @@ impl<'a> Repo<'a> {
         Some(rows.iter().map(|(_, p)| (*p).to_owned()).collect())
     }
 
-    // Answer every commit pair a run will ask, in one process; every version of every file they ask is read from one `git cat-file`
-    // (feature 449 T167, where a `git show` a version was two processes a file).
+    // Answers every commit pair a run will ask, every version of every file read from one git process.
     pub fn prime(&self, asks: &[(String, String)]) {
         let mut open: Vec<((String, String), Vec<String>)> = Vec::new();
         for ask in asks {
@@ -302,19 +297,19 @@ impl<'a> Repo<'a> {
             blobs(self.root, &specs)
         }
         .into_iter();
-        // a pair is counter-only where every engine file it modifies is the same bytes on both sides: a `.py` file equal but for its
-        // `if __debug__:` counter blocks (feature 446) was too, asked of `codeid.py`, until feature 449 T247 deleted it with the last
-        // `.py` file, and every pair has main or HEAD on one side, where no `.py` file is left to be modified
+        // a pair is counter-only where every engine file it modifies is the same bytes on both sides, as after a change of mode
+        // alone. The name promises more: a file whose counter blocks alone changed differs in its bytes, and so is not counter-only
         for (ask, paths) in open {
-            // every version read, so the next pair's start where this one's end
+            // every file's two versions are read, with no stop at the first that differs, so that the next pair starts at its own
             let sides: Vec<bool> = paths.iter().map(|_| read.next() == read.next()).collect();
             let same = sides.iter().all(|one| *one);
             self.counters.borrow_mut().insert(ask, same);
         }
     }
 
-    // Every pair the records can ask, each commit once: against main only where a record can be a baseline, against HEAD only where it
-    // can be the landing record; those the bytes and keys do not already settle. A record no question reaches is not walked.
+    // Asks at once every pair the records can ask and that the bytes and keys do not settle: each commit against main, and against
+    // HEAD only where its record can be the landing record. A record that names no commit, or was rolled over an uncommitted engine
+    // diff, is not asked.
     fn prime_records(&self, recs: &[Value]) {
         let main = self.main_ref();
         let usable: Vec<&Value> = recs
@@ -341,7 +336,8 @@ impl<'a> Repo<'a> {
         self.prime(&asks);
     }
 
-    // Is every engine file that differs a modification whose two versions are counter-only-equal? No engine file differing is not one.
+    // Whether every engine file that differs is a modification with the same bytes on both sides. Where no engine file differs the
+    // answer is no.
     pub fn counter_only(&self, a: &str, b: &str) -> bool {
         let ask = (a.to_owned(), b.to_owned());
         self.prime(std::slice::from_ref(&ask));
@@ -396,7 +392,8 @@ fn fresh(rec: &Value) -> Vec<&Value> {
         .collect()
 }
 
-// 48 fixed seeds from seed 1 at the rolled sizes, no uncommitted engine diff, every seed rolled, and for the landing record its fresh block.
+// Whether a record can stand for a landing: 48 fixed seeds from seed 1 at the rolled sizes, no uncommitted engine diff, every seed
+// rolled, and with `need_fresh` its fresh block.
 fn landing_shaped(rec: &Value, need_fresh: bool) -> bool {
     int(&rec["first_seed"]) == 1
         && rec["households"].is_null()
@@ -443,7 +440,7 @@ fn rate_line(rec: &Value) -> String {
     out + "; a rate, never a refusal - the trend: make cohort-seeds"
 }
 
-// Why the push refuses this engine under the Rust stage gate (feature 444 amendment 5, FR-019), or nothing.
+// Why the push refuses this engine under the Rust stage gate, or nothing.
 fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
     let stages = std::fs::read_dir(repo.root.join("rust/phases/src"))
         .into_iter()
@@ -456,7 +453,7 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
         return None;
     }
     let key = repo.engine_key(None);
-    // the records live in the run records' store since 484 T12, never the tree
+    // the records live in the run records' store, never in the tree
     let mut names: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(
         repo.root,
         l7r_records::records::RUST_GATE,
@@ -500,7 +497,7 @@ fn rust_landing(root: &Path) -> bool {
         .is_empty()
 }
 
-// Feature 386's landing cohort: (refusals, notes).
+// The landing cohort's own answer: (refusals, notes).
 fn cohort_check(repo: &Repo<'_>) -> (Vec<String>, Vec<String>) {
     let recs = records(repo.root);
     repo.prime_records(&recs);
@@ -543,8 +540,9 @@ fn is_rust_gate_refusal(line: &str) -> bool {
     line.starts_with("no Rust stage gate") || line.starts_with("the Rust stage gate")
 }
 
-// (refusals, notes): a landing that changes a Rust stage, or any landing at rust-only, is judged by the Rust stage gate alone (FR-019, FR-023),
-// and at rust-only that gate retired with the Python driver that ran it (feature 444 T39).
+// (refusals, notes). A landing that changes any file under `rust/`, or any landing at the port switch's `rust-only`, is judged by
+// the Rust stage gate alone, so the cohort's refusals become notes. At `rust-only` that gate's refusals become notes too, because
+// nothing writes its record any more.
 fn check(repo: &Repo<'_>) -> (Vec<String>, Vec<String>) {
     let (mut refusals, mut notes) = cohort_check(repo);
     refusals.extend(rust_refusal(repo));

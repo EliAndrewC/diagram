@@ -1,7 +1,7 @@
 # `rust/gate/crates/pages/` - the page sessions' tools
 
 Research pages worked in headless sessions, in order, from a queue of briefs.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

@@ -1,6 +1,5 @@
-// A ticked task whose newest hand-in is ejected is named while its eject's repair reads open; one whose later hand-in stands, an
-// open one, a landed one and one whose repair no longer reads open (answered, superseded or landed) are not; a repair a later eject
-// joined reads open while the joined line found its task ticked (477 T287).
+// A ticked task whose newest hand-in is ejected is named while its ejection's repair reads open. Not named are one with a later
+// hand-in standing, an open one, a landed one, and one whose repair no longer reads open.
 
 use std::collections::BTreeSet;
 
@@ -30,9 +29,9 @@ fn ids(of: &[&str]) -> BTreeSet<String> {
     of.iter().map(|r| (*r).to_owned()).collect()
 }
 
-// 477 T241's shape: ticked at its promotion, its newest hand-in ejected after it; T5's ejected hand-in has a later one standing,
-// T6 is ejected but open, T7 ticked and landed, 464's T82 (a task of another feature's hand-in) ticked and ejected, and T8 a held
-// change's eject, naming no repair.
+// T241 was ticked at its promotion and its newest hand-in ejected after it. T5's ejected hand-in has a later one standing, T6 is
+// ejected but open, T7 is ticked and landed, T82, of another feature, is ticked and ejected, and T8's ejection is a held
+// change's, which names no repair.
 #[test]
 fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     let dir = repo("ticked-ejected");
@@ -77,8 +76,7 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
         "lane: ticked, its newest hand-in ejected (477 T264) - 464:T82 (eeeeeeeeee), 477:T241 (df6d53703e), 477:T8 (ffffffffff): its work is reverted under a standing tick; its repair (make builder-next) or the arbiter's ruling builds it again, else restore the revert\n"
     );
     assert_eq!(line(&all[2..6], &log, &open, &mut texts), "");
-    // 477 T274: 464's T82 cleared once its repair no longer reads open - built, mooted, or closed by the queue's rule 3 or 4 with no
-    // done or moot line (461:T101's r25 and 462:T549's r1, ejected 2026-11-28); T8's eject, naming no repair, stays
+    // T82 is cleared once its repair no longer reads open, by whatever way it closed; T8, whose ejection names no repair, stays
     assert_eq!(
         line(&all, &log, &ids(&["r-df6d"]), &mut texts),
         "lane: ticked, its newest hand-in ejected (477 T264) - 477:T241 (df6d53703e), 477:T8 (ffffffffff): its work is reverted under a standing tick; its repair (make builder-next) or the arbiter's ruling builds it again, else restore the revert\n"
@@ -86,11 +84,10 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     assert_eq!(line(&all[..7], &log, &BTreeSet::new(), &mut texts), "");
 }
 
-// 477 T287 (the tier review of lane-368, f428): the listing reads the queue's own `open` (477 T274), so a repair a later eject
-// JOINED (468 T200, the correctness tier's `joinable`) is listed while its joined `eject` line found its task ticked: the join
-// writes that `ticked` to its line alone, never to the entry, and the queue's rule 4 (LANDED) once closed it on the standing tick
-// (lane-364's f425, 477 T279), dropping both tasks here while the work stayed reverted. A joined line whose `ticked` is empty
-// (its task not yet ticked at the eject) leaves the entry to rule 4, closed once both boxes tick.
+// A repair that a later ejection joined stays open, and both its tasks listed, where that ejection found its task ticked. The
+// join writes `ticked` to its own `eject` line and never to the repair's entry, so a reading of the entry alone would close the
+// repair on the standing tick and drop both tasks while the work stayed reverted. A joined line whose `ticked` is empty (its task
+// was not ticked yet at the ejection) leaves the repair to close once both boxes are ticked.
 #[test]
 fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     let dir = repo("ticked-joined");

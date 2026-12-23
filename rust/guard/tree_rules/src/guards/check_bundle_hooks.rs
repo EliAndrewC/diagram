@@ -1,6 +1,8 @@
-// `check-bundle-hooks` (feature 250; feature 449 T043, T86): a record check reads a BUNDLE, not the repository - reading a file under it attaches every `CLAUDE.md` above that file (about 28,000 tokens a check, research
-// R1). A dispatch of a record check whose prompt names a repository file and no bundle is refused with the `make check-bundle` command for what it names; a bundle's owed-checks line is enforced (feature 311); and each dispatch
-// first waits on its task's decisions (feature 375 FR-003(a)) and is recorded in the check state.
+// `check-bundle-hooks`: a record check reads a BUNDLE, not the repository, since reading a file of the repository attaches every
+// `CLAUDE.md` above that file, about 28,000 tokens a check. A dispatch of a record check whose prompt names a repository file and no
+// bundle is refused with the `make check-bundle` command for what it names; one whose bundle does not owe that check is refused too; and
+// each first waits on its task's decisions. Every Agent dispatch is also put to the check state, which counts the checks it knows and may
+// refuse one.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -54,8 +56,8 @@ static CHECK_BUNDLE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_BUNDLE_OK
 static CHECK_NOT_OWED_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_NOT_OWED_OK="([^"]*)""#));
 static MANIFESTS: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"<>)]*MANIFEST\.md)"#));
 static OWED_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^owed-checks: *(.*)$"));
-// A repository's research path, read whole with its tree's prefix where it has one: a session clone's `/diagram/.clones/<name>/`
-// today, a tree of the develop branch layout's `/diagram/.worktrees/<role>/` (463 T016: the layout resolver's two directories).
+// A repository's research path, read whole with its tree's prefix where it has one: `/diagram/.clones/<name>/` or
+// `/diagram/.worktrees/<role>/`, the two directories the layout resolver knows trees under.
 static REPO_PATHS: LazyLock<Regex> = LazyLock::new(|| {
     let trees = [layout::CLONES, layout::WORKTREES].map(|d| d.replace('.', r"\."));
     re(&format!(
@@ -102,13 +104,12 @@ fn git_root(cwd: &str, here: &Path) -> String {
         .to_owned()
 }
 
-// What a check that names no task is told (449 T258).
+// What a check that names no task is told.
 const NO_TASK: &str = "it names no task it serves - name it in its description (`<feature> T<n>: ...`) or its prompt's first line";
 
-// FR-003(a) DECIDE FIRST: a check waits for ITS OWN task's decisions' verdict (449 T258: the task its words, its builder or its page
-// session's brief name, `own.rs`, asked `l7r-gate plan decided <root> <feature> <task>` - never the clone's one mark, which names
-// whichever task started last; a check naming none is held by the mark and told to name it). The refusal's text and rule, or None;
-// an escape is logged here.
+// DECIDE FIRST: a check waits for ITS OWN task's decisions' verdict. The task is the one its words, its builder or its page session's
+// brief name (`own.rs`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
+// last, so it is asked only where none of these names a task. The refusal, or None; an escape is logged here.
 fn decide_first(
     event: &Event,
     session: &Session,
@@ -133,8 +134,8 @@ fn decide_first(
         let said = ask_gate(here, &gate, args, "");
         (said.code == 1 && !said.out.trim().is_empty()).then(|| said.out.trim().to_owned())
     };
-    // A check NOTHING names a task for is held by the clone's mark and told to name the task it serves: FR-003(a) passes nothing
-    // silently (the MODE 4 review of 449 T258, round 1).
+    // A check nothing names a task for is held by the clone's mark and told to name the task it serves: passing it would let any check
+    // skip this rule by saying nothing.
     let said = match own::own_task(&event.input, Path::new(&root)) {
         Some(own) => own
             .tasks
@@ -150,7 +151,7 @@ fn decide_first(
         .ok()
         .flatten()
         .map_or("its prompt", |m| m.as_str());
-    // Feature 375 FR-003a; its citation and the guard's path left the refusal at 477 T130 (message-check: the code's, not the reader's).
+    // The refusal cites no spec and no file: its reader needs what to do, not where the check is written.
     let line = format!("{atype} on {named}: decide first - {said}");
     fire(
         event,
@@ -335,7 +336,8 @@ fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -
     repository_refusal(event, session, atype, &paths)
 }
 
-// The record check's two gates (decide first, the check's own bundle rule) and its counted dispatch.
+// A record check's two gates, decide first and its bundle, with the check state's own ruling between them: that one reads every dispatch,
+// counts those of the checks it knows, and may refuse one.
 fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answer> {
     if event.tool() != "Agent" {
         return Vec::new();

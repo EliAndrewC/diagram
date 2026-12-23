@@ -1,4 +1,4 @@
-// A filing in flight set aside for a hand-in and put back (468 T36), its marks read and its lock had (lane-74's fix-up r118).
+// A filing in flight set aside for a hand-in and put back, its marks read and its lock had.
 
 use std::path::Path;
 
@@ -10,8 +10,9 @@ fn read(tree: &Path, path: &str) -> String {
     std::fs::read_to_string(tree.join(path)).unwrap_or_default()
 }
 
-// Two live filings, a stale mark and an unreadable one: each live filing's box and section out of the tree while the hand-in runs,
-// named, and put back where a filing puts them when it ends; the stale marks removed; a mark whose text is nowhere left alone.
+// Two live filings and a folded note, two live marks whose text is nowhere, a stale mark and an unreadable one: each live filing's
+// box and section out of the tree while the hand-in runs, named, and put back where a filing puts them when it ends; the stale marks
+// removed; a mark whose text is nowhere left alone.
 #[test]
 fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
     let dir = scratch("task-in-flight");
@@ -48,7 +49,7 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
         "",
     )
     .unwrap();
-    // a folded note (477 T26): out of the tree, named, and put back under its box, wherever the box now stands
+    // a folded note: out of the tree, named, and put back under its box, wherever the box now stands
     let w = tree.join("specs/996-w");
     put(
         &tree,

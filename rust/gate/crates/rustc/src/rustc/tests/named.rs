@@ -1,5 +1,5 @@
-// A crate named by its bare name (461 T264): resolved to its directory when one crate under `rust/` bears it, else refused with
-// the exact `CRATE=` to pass.
+// A crate named by its bare name: resolved to its directory where one crate under `rust/` bears it, else refused with the exact `CRATE=`
+// to pass.
 
 use super::{dispatch, two_crates, world_with};
 

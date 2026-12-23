@@ -1,7 +1,6 @@
-// The conflict-kept form of the staged setting's integrate repairs (feature 464 T03) on a scratch repository: main merged in
-// uncommitted, its conflict left with git's merge in progress and a clean one left staged; a change reverted uncommitted, the record
-// put back as the tip has it and the code's stop left; and the refusals - a tree not clean, a form it does not know, a merge that
-// cannot start.
+// The conflict-kept form of an integrate repair, on a scratch repository. Main is merged in uncommitted: a conflict is left with git's
+// merge in progress, and a clean merge is left staged. A change is reverted uncommitted, with the record put back as the tip has it
+// and the stop in the code left. Refused are a tree that is not clean, an unknown form and a merge that cannot start.
 
 use std::path::Path;
 
@@ -12,7 +11,7 @@ use l7r_gate_land_base::testkit::{repo, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
-// `files` committed on `from`, the tree left there: the commit's sha.
+// Commits `files` on `from`, leaves the tree there and returns the commit's sha.
 fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], subject: &str) -> String {
     git(root, &["checkout", "-q", "--detach", from]);
     for (rel, text) in files {
@@ -52,7 +51,7 @@ fn a_main_conflict_is_merged_uncommitted_and_left_with_its_merge_in_progress() {
         &[("rust/lib.rs", "fn staging_side() {}\n")],
         "staging",
     );
-    // in conflict: the code's file left unmerged, main's new file staged, the merge in progress for the hand-in's commit
+    // in conflict: the code file is left unmerged, main's new file is staged, and the merge is in progress for the hand-in to commit
     let r = cli(&root, "merge", &main);
     assert_eq!(r.code, 3, "{}", r.stderr);
     assert_eq!(r.stdout, "rust/lib.rs\n");
@@ -76,7 +75,7 @@ fn a_main_conflict_is_merged_uncommitted_and_left_with_its_merge_in_progress() {
     );
     assert!(dirty.stderr.contains("is not clean"), "{}", dirty.stderr);
     git(&root, &["merge", "--abort"]);
-    // clean: everything staged, nothing left, still uncommitted
+    // clean: everything is staged and nothing left, still uncommitted
     let r = cli(&root, "merge", &clean);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(r.stdout, "");
@@ -129,7 +128,7 @@ fn a_revert_that_cannot_be_made_is_applied_uncommitted_its_record_put_back_and_i
         r.stderr
     );
     assert_eq!(unmerged(&root), "rust/lib.rs");
-    // the record as the tip has it: the revert covers the code, not the record
+    // the record is as the tip has it, since the revert covers the code and not the record
     assert_eq!(
         std::fs::read_to_string(root.join(TASKS_MD)).unwrap(),
         "the change's record\n"
@@ -164,13 +163,13 @@ fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tre
     };
     let main = commit_on(&root, &base, &[(TASKS_MD, &line("T8"))], "main");
     commit_on(&root, &base, &[(TASKS_MD, &line("T7"))], "staging");
-    // both sides' list lines kept, nothing left unmerged, the merge still uncommitted
+    // both sides' list lines are kept, nothing is left unmerged, and the merge is still uncommitted
     let r = cli(&root, "merge", &main);
     let said = format!("keep: {} merged uncommitted, nothing left unmerged; resolved {TASKS_MD} (both sides' list lines)\n", &main[..10]);
     assert_eq!((r.code, r.stdout.as_str(), r.stderr), (0, "", said));
     assert_eq!(unmerged(&root), "");
     assert_eq!(git(&root, &["rev-parse", "MERGE_HEAD"]), main);
-    // outside any repository: refused, its words
+    // outside any repository the keep is refused, in git's words
     let nowhere = l7r_base::tempdir::TempDir::new("keep-nowhere");
     let r = cli(nowhere.path(), "merge", &main);
     let refused =
@@ -181,7 +180,7 @@ fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tre
 
 #[test]
 fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged() {
-    // RED FIRST (468 T51, r116 for 463 T069, 2026-12-02): the keep knew no `resolve`, so a repair's conflicting change had no door
+    // a repair's ejected change that conflicts is resolved here as far as the rules go
     let (_dir, root) = repo("keep-resolve");
     let base = git(&root, &["rev-parse", "HEAD"]);
     let line = |t: &str| {
@@ -209,7 +208,7 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
         .unwrap();
     assert!(!stopped.status.success());
     assert_eq!(unmerged(&root), format!("rust/lib.rs\n{TASKS_MD}"));
-    // the tasks.md by its rule, staged; the code left unmerged and named, the tree at the tip
+    // the tasks.md is resolved by its rule and staged, the code is left unmerged and named, and the tree stays at the tip
     let r = cli(&root, "resolve", &change);
     assert_eq!(r.code, 3, "{}", r.stderr);
     assert_eq!(r.stdout, "rust/lib.rs\n");
@@ -220,7 +219,7 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
     let both = tasks.contains("T7 - ") && tasks.contains("T8 - ");
     assert!(both, "{tasks}");
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), tip);
-    // the builder resolves the code and adds it: asked again, nothing is left
+    // the builder resolves the code and adds it: asked again, the command finds nothing left
     put(&root, "rust/lib.rs", "fn both() {}\n");
     git(&root, &["add", "rust/lib.rs"]);
     let r = cli(&root, "resolve", &change);
@@ -233,9 +232,9 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
     );
 }
 
-// lane-85's tier review, f134: a pass that resolves a feature's archive index and then stops on a code file has written and staged
-// that index; the next pass asks only what is still unmerged, so the index keeps its merge (never rewritten from stages gone, an
-// empty one) and is reported resolved beside the code left unmerged.
+// A pass that resolves a feature's archive index and then stops on a code file has written and staged that index already. The next pass
+// must ask only what is still unmerged. Asked again, the index would be merged from stages that are gone and written empty. It keeps
+// its merge, and is reported as resolved beside the code left unmerged.
 #[test]
 fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     let (_dir, root) = repo("keep-resolve-archive");
@@ -284,8 +283,8 @@ fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     assert!(kept.contains("\"v\""), "{kept}");
 }
 
-// 468 T51's pairs: a Makefile no rule resolves sets the generated page aside with it, and a plan.md no rule resolves its feature's
-// review record - each rule reads the other - so all four are left unmerged, none asked again alone.
+// A Makefile that no rule resolves sets the generated page aside with it, and such a plan.md its feature's review record, because each
+// of those rules reads the other file. All four are left unmerged, and neither the page nor the record is asked again alone.
 #[test]
 fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     let (_dir, root) = repo("keep-resolve-aside");
@@ -321,8 +320,8 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     assert_eq!(unmerged(&root), all);
 }
 
-// 483 T32's pair: an ident's file no rule resolves sets its generated `refs.json` aside with it, since the refs read their own
-// directory - both left unmerged, the refs never asked again alone.
+// A file of an ident that no rule resolves sets the ident's generated `refs.json` aside with it, because the list is generated from its
+// own directory too. Both are left unmerged, and the list is not asked again alone.
 #[test]
 fn an_ident_s_refs_are_set_aside_with_its_own_file() {
     let (_dir, root) = repo("keep-resolve-refs");
@@ -347,7 +346,7 @@ fn an_ident_s_refs_are_set_aside_with_its_own_file() {
         ("docs/process/NEW_RULE/CLAUDE.md", "A rule.\n"),
         ("docs/process/NEW_RULE/why.md", "Why.\n"),
     ];
-    // a new-layout ident, so its refs pass the first round, which the ident.json stops, and are set aside in the second
+    // The ident has the new layout, so its refs.json passes the first round, which the ident.json stops, and is set aside in the second
     let laid = commit_on(&root, "HEAD", &card, "the card");
     let base = commit(&laid, "0", "the base");
     let change = commit(&base, "1", "the ejected change");

@@ -1,8 +1,10 @@
 # The diagram engine - dev loop
 
+Building maps and settlement maps are one project in one repository.
+
 Working on the engine (the `l7r/diagram/` packages and the pool generators), as opposed to drawing a map with it (that
-is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md` and
-`tests/CLAUDE.md` import it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
+is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
+imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../../CLAUDE.md); this file holds only what is
 specific to the engine. Every command is a `make` target at the repository root, described in
@@ -44,7 +46,6 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/guidance/engine/lessons.md`](../../docs/guidance/engine/lessons.md) | a fix is not working and you are about to try another - the dead ends already walked |
 | [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided, or leave a decision open |
 | [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
-| [`docs/guidance/maps/package-boundary.md`](../../docs/guidance/maps/package-boundary.md) | you wonder whether Mode A and Mode B should be separate packages, or a Mode A `.gen.py` is about to appear |
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/guidance/engine/rust-code.md`](../../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
@@ -107,8 +108,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 - **Deleting a repair step** is measured on a fresh block rolled BEFORE the change, seed by seed
   (`make cohort N=48 SEED=<that block's first seed> FRESH=0 JOBS=3`), bisecting any new failure: the landing cohort's
   fixed seeds passed feature 417 T41's deletion while a fresh seed regressed.
-- **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop (as
-  `tests/test_open_questions.py` does), never a hard-coded figure.
+- **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop, never a hard-coded figure.
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
   with `docs/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
   moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
@@ -137,8 +137,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   draws moving a map"*).
 
 **The gate** ([`docs/guidance/engine/gate.md`](../../docs/guidance/engine/gate.md)) - **a rule about a map is a test of the placer that makes it**
-(feature 166): a seat a placer decides is its unit test; a property of a FINISHED map is a seed test in `tests/gate/` on
-a cached roll, which states what it FOUND before it judges it; placement and its test import the same predicate.
+(feature 166): a seat a placer decides is its unit test; a property of a FINISHED map is a check in
+`rust/phases/src/driver/check.rs`, which `make cohort` runs on every seed; placement and its test import the same predicate.
 
 **Diagnostics** ([`docs/guidance/engine/diagnostics.md`](../../docs/guidance/engine/diagnostics.md)) - ask the ENGINE where a feature fits
 (the Python engine's `s.open_seat(...)`) and the GEN who placed it (its `why_placed`, deleted with it); read derived geometry from the MANIFEST, not by

@@ -1,24 +1,22 @@
-// THE LINE'S FORMAT, A TEMPLATE (499 T44; the GM 2026-12-20: "make it so that kind of formatting can be tweaked by config without any
-// rust changes needed"; 502 T02, the GM 2026-12-22: "it would be nice if things like if statements and math could be done in the ...
-// templating level so that we don't need new tasks in order to experiment with the status line"): the segment's words and order are
-// `docs/settings/status-line.jinja` ([`FILE`]), read from the switch home every tree of the clone reads
-// (`l7r_lane::tiers::clone_of`, as `switches.json` is), the code filling its named fields alone, each a PLAIN VALUE - a number, a
-// flag, a time, a list, or a state's own name, which the template turns into the word a reader sees.
+// The line's words and order are a template, `docs/settings/status-line.jinja` ([`FILE`]), so that they can be changed with no
+// change of the code. Every tree reads the one file in the switch home (`l7r_lane::tiers::clone_of`). The code only fills the
+// named fields, each with a plain value: a number, a flag, a time, a list, or a state's own name, which the template turns into
+// the word a reader sees.
 //
-// THE SYNTAX IS JINJA'S, by the `minijinja` crate: ifs with `else`, comparisons, arithmetic, loops, `set` and macros. Weighed against
-// growing 499 T44's own `{field}` and `[a|b]` syntax (measured 2026-12-22, `rust/Cargo.toml`'s line of it): the crate costs one
-// build a target directory, and a language of our own would cost a parser and an evaluator to keep, in a form only this file has.
+// The syntax is Jinja's, by the `minijinja` crate. A small language of our own would need its parser and evaluator kept, in a
+// form that only this file has.
 //
-// - A LINE THAT OPENS WITH `#` IS A COMMENT ([`source`]), blanked so that an error's line number stays the file's.
-// - THE LAYOUT IS FREE ([`tidy`]): the template stands on as many lines as it reads well on; every run of spaces and line ends
-//   prints as one space, none before `,` `;` or `)` nor after `(`.
-// - EVERY FIELD HAS A VALUE ([`NAMES`]): 0, false, an empty text or an empty list where there is nothing to say, each false in an `if`,
-//   so arithmetic on a field never fails. A NAME THE BUILD DOES NOT HAVE reads as nothing (501 T02: the file is read at `staging`, the
-//   build may be older), the tracked file held to [`NAMES`] by its test and a draft by `make status-line` ([`faults`]).
+// - A line that opens with `#` is a comment ([`source`]). It is blanked and not removed, so that an error names the file's own
+//   line number.
+// - The layout is free ([`tidy`]): the template may stand on as many lines as it reads well on.
+// - Every field has a value ([`NAMES`]): 0, false, an empty text or an empty list where there is nothing to say. Each is false in
+//   an `if`, and arithmetic on a number never fails. A name that the build does not have reads as nothing, because the file may
+//   be newer than the build that reads it. A misspelt name is therefore caught elsewhere: a test checks the tracked file against
+//   [`NAMES`], and `make status-line` checks a draft ([`faults`]).
 //
-// A FILE THAT DOES NOT READ, or fails as it is filled, gives way to THE LAST ONE THAT DID ([`KEPT`], put by each write that read it),
-// and with none of those to [`BUILT_IN`]; the line says so after it ([`line`]). No file at all is the built-in one unsaid, as a test's
-// clone has none.
+// A file that does not read, or that fails as it is filled, gives way to the last one that did ([`KEPT`]), and where there is
+// none to [`BUILT_IN`], with a note after the line that says so. With no file at all the built-in template is used and nothing is
+// said, as in a test's clone.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -27,14 +25,13 @@ use minijinja::{Environment, Template};
 
 pub(super) use minijinja::Value;
 
-// The file, under the switch home, that holds the template. NAMED `.jinja` where 499 T44's was `.txt`: a build from before 502 T02 reads
-// the old name alone, finds none and shows its built-in format unsaid, where the new syntax would have read to it as a fault.
+// The file under the switch home that holds the template.
 pub(super) const FILE: &str = "docs/settings/status-line.jinja";
 
 // The last template that read and filled, in the lane's directory of the git common directory.
 pub(super) const KEPT: &str = "status-line-kept.jinja";
 
-// The built-in template: the line as the GM's words have it (470 T127 to 499 T44).
+// The built-in template, for when no file can be used.
 pub(super) const BUILT_IN: &str = include_str!("format/built_in.jinja");
 
 // The template's name in an error, `(in status-line.jinja:12)`.
@@ -61,24 +58,30 @@ impl Kind {
     }
 }
 
-// The fields a template may name, each filled by `segment.rs`:
-// - `builders` the builders active the count bounds, `doc` the light builders, `fix` the builders outside the count (499 T81: the sum of `lr`, `fu`, `cr`, the lane repairs',
-//   fix-ups' and correctness-tier repairs' builders, each still a field), `max` the builders the system allows, `empty` the held trees with no builder in them (501 T68), `queued` the run list's tasks queued for one;
-// - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with none open; `promoting` its
-//   hand-ins, 0 beside a state where it carries filings alone (497 T89); `promoting_run` its run, 1 the first; `promoting_since` its
-//   H:MM, `promoting_minutes` the minutes since; `promoting_causes` a stuck one's causes, each a `cause`, `repair` and `state`
-//   ([`super::stuck::Held::value`]); and `promotion_queued` the hand-ins on `staging` alone after it, or all of them with none open;
-// - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open (494 T52): the
-//   cause (`ejected change`), its repair and the repair's state (`running`), or `arbiter asked` with no repair;
-// - `promotion_rebuilding` the flag of its runner rebuilding its tools (470 T134), `_since` and `_minutes` its start;
-// - `main_waits` the flag of main's change waiting on a repair (494 T60), `main_waits_repair` and `main_waits_state` that repair
-//   and its state where it is named;
-// - `validating`, `validating_run`, `validating_since`, `validating_minutes` the open batch's likewise, `validating_state` its gate's name
-//   (`gate`, `rechecking`) or end stage's (`pushing`, `splitting`, `ejecting`), empty where neither runs, `validating_also` the steps running
-//   beside it, a list (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
-//   `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict validation stands for (497 T31);
-//   `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree (470 T156).
-pub(super) const NAMES: [(&str, Kind); 40] = [
+// The fields that a template may name, each filled by `segment.rs`:
+//
+// - `builders` the builders at work that the count bounds, `doc` the light builders, `fix` the builders outside the count, the
+//   sum of `lr`, `fu` and `cr` (of lane repairs, of fix-ups, of correctness-tier repairs), `max` the builders the system allows,
+//   `empty` the held trees with no builder in them, `queued` the tasks that wait for a builder;
+// - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
+//   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
+//   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `promoting_causes` a stuck one's causes, each a
+//   `cause`, `repair` and `state` ([`super::stuck::Held::value`]); `promotion_queued` the other hand-ins on `staging` alone,
+//   which with no snapshot open is all of them;
+// - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open: the cause
+//   (`ejected change`), its repair and the repair's state, or `arbiter asked` with no repair;
+// - `promotion_rebuilding` the flag of its runner rebuilding its tools, `_since` and `_minutes` the start of that;
+// - `main_waits` the flag of main's change waiting on a repair, `main_waits_repair` and `main_waits_state` that repair and its
+//   state, where one is named;
+// - `validating`, `validating_run`, `validating_since`, `validating_minutes` the open batch's likewise; `validating_state` the
+//   word of its gate (`gate`, `rechecking`) or its end stage (`pushing`, `splitting`, `ejecting`), empty where neither runs;
+//   `validating_also` the steps that run beside it (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued;
+//   `validation_off` the flag of the switch being off, `validation_held` that of `make lane-hold` and `validation_held_since` its
+//   day and time; `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict that validation waits
+//   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;
+// - `watchdog_down` the H:MM since when the coordinator's watchdog has been down while the lane runs, or `watchdog_stopped` that
+//   of the `make watchdog-stop` that stands.
+pub(super) const NAMES: [(&str, Kind); 43] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -113,12 +116,15 @@ pub(super) const NAMES: [(&str, Kind); 40] = [
     ("validation_queued", Kind::Number),
     ("validation_off", Kind::Flag),
     ("validation_held", Kind::Flag),
+    ("validation_held_since", Kind::Text),
     ("validation_stuck", Kind::Text),
     ("validation_stuck_repair", Kind::Text),
     ("validation_stuck_state", Kind::Text),
     ("validation_rebuilding", Kind::Flag),
     ("validation_rebuilding_since", Kind::Text),
     ("validation_rebuilding_minutes", Kind::Number),
+    ("watchdog_down", Kind::Text),
+    ("watchdog_stopped", Kind::Text),
 ];
 
 // The fields' values, every name of [`NAMES`] in it.
@@ -231,7 +237,8 @@ pub(super) fn line(home: &Path, common: &Path, fields: &Fields) -> (String, Opti
     }
 }
 
-// `text` put at `kept` by a rename, so that no reader meets half of it. One that could not be put leaves the one before.
+// `text` put at `kept` by a rename, so that no reader meets half of it. An error is ignored, because the template kept earlier
+// stays in place.
 fn keep(kept: &Path, text: &str) {
     let draft = kept.with_extension(std::process::id().to_string());
     let _ = std::fs::create_dir_all(kept.parent().unwrap_or(Path::new(".")))

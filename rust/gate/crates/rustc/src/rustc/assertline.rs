@@ -1,18 +1,17 @@
-// The assert lines a format pass makes that no passing test runs (feature 451 T114).
+// The assert lines that a format pass makes and no passing test runs.
 //
 // PROCESS: COVERAGE_FLOOR_FULL
-// WHY: rustfmt (no `rustfmt.toml`: `max_width` 100, `fn_call_width` 60) splits an `assert!` or `assert_eq!` too long for one line
-// into one argument a line, so its message stands on a line of its own - a line that runs only when the assert fails, which the
-// coverage floor names. T108's builder ran lint, tests and cover green, then `make format`, and its landing's cover refused the lines
-// after 274 s (2026-11-21); 70 of the 191 refused lines whose text feature 451's transcripts show were such a message (measured
-// 2026-11-21, T114's plan section). `make format` now names each one it made, with the rewrite, where the format pass writes it.
+// rustfmt splits an `assert!` or `assert_eq!` too long for one line into one argument a line (there is no `rustfmt.toml`, so `max_width`
+// is 100 and `fn_call_width` 60). Its message then stands on a line of its own, which runs only when the assert fails, and the coverage
+// floor names it. A builder's checks measure no coverage, so without this the landing would be the first to refuse the line. So
+// `make format` names each one it made, with the rewrite, where the format pass writes it.
 //
-// WHICH SHAPES (measured 2026-11-21, a fixture crate under `cargo llvm-cov`, toolchain 1.87.0, T114's plan section): a message
-// argument starting on a line no earlier argument reaches is a line no passing test runs - an `assert_eq!`'s or `assert_ne!`'s
-// format string always, an `assert!`'s unless it is a bare `"{}"`, and a format argument that is not a place (`x.len()`; `r.stderr`
-// is a place, and runs). A message sharing a line with the condition runs. Not counted: an item under `#[cfg(feature = ...)]`, which
-// the coverage build compiles out, a file under a `tests/` directory, which the report leaves out, and the `debug_` forms, not
-// measured. A closure no test calls is named on one line or several, so it is no format pass's (the same fixture) and not here.
+// Which shapes, as `cargo llvm-cov` counts them (measured on a fixture crate): a message argument that starts on a line no earlier
+// argument reaches is a line no passing test runs. That holds of an `assert_eq!`'s or `assert_ne!`'s format string always, of an
+// `assert!`'s unless it is a bare `"{}"`, and of a format argument that is not a place (`x.len()`; `r.stderr` is a place, and runs). A
+// message that shares a line with the condition runs. Not counted: an item under `#[cfg(feature = ...)]`, which the coverage build
+// compiles out; a file under a `tests/` directory, which the report leaves out; and the `debug_` forms, which were not measured. A
+// closure that no test calls is named whether it stands on one line or several, so no format pass makes it so, and it is not here.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

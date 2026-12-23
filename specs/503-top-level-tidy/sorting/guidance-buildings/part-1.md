@@ -23,7 +23,7 @@ indexes, `buildings.md` and its parts 1 to 4.
 | 8-8 | when to read `migration-plan.md` | reference | the root `CLAUDE.md`'s table, which has the line; it follows T31's new place |
 | 9-10 | when to read `modals.md`, and what its parts hold | reference | the index `l7r/diagram/interactive/CLAUDE.md`, for MODALS |
 | 11-11 | when to read `modals-particular.md` | reference | the same index, one line with the one above |
-| 12-12 | when to read `package-boundary.md` [mode] | dead: its question is settled (part 3 of this list) | none |
+| 12-12 | when to read `package-boundary.md` [mode] | dead: its question is settled (part 3 of this list) | none; the line deleted by T45 |
 
 ## docs/guidance/maps/buildings.md
 

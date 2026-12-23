@@ -1,14 +1,14 @@
-// A scattered hamlet's rounds (feature 444 T30, from `homesteads/stages.py` `_seat_households_as`, `rank_rounds.py` and
-// `capacity.py`): its front row along the facing chains, each seat turned and pushed off the other ground; then - unless its farms
-// stand in single file round the fields - its ranks behind the row in a brick, the rescue rounds and their cloud, and every free
-// point of the ground nearest the seat first. The offers are `grove_seat.rs`'s.
+// A scattered hamlet's rounds: its front row along the facing chains, each seat turned and pushed off the other ground; then,
+// unless its farms stand in single file round the fields, its ranks behind the row in a brick pattern, the rescue rounds and
+// their cloud, and every free point of the ground, nearest the seat first. The offers are `grove_seat.rs`'s.
 //
-// The front row's dead ends, carried from the Python stage it replaced (settlement-review, Inashiro, 2026-08-17) so they are not
-// tried again: TIGHTENING THE BAND is wrong - dropping the row's `bound * 1.3` allowance to `bound` made Inashiro's house-to-lane
-// median worse (109 to 158 ft) and Mizuguchi's (65 to 93): a row that cannot follow the field outline loses its seats to the cloud,
-// which sits further from the tracks still. A CAP, NOT A LADDER: offering the standoff ladder twice, capped then uncapped, moved no
-// median (the uncapped pass seated the houses the cap refused). And ONE COMPUTED RUNG for the standoff (feature 227 FR-002), never a
-// ladder of them: a rung of one house depth seated nobody on Kuwabata's dike heads and the cluster drifted 112 ft off its field.
+// Three changes to the front row look like improvements and are not:
+// - A tighter band. A row held to `bound` rather than `bound * 1.3` cannot follow the field's outline, and loses its seats to the
+//   cloud, which stands farther from the tracks.
+// - The offers made twice, first with a cap on the standoff and then without one. The second pass only seats the houses the cap
+//   refused.
+// - A ladder of standoffs in place of the one computed. Its first rung, one house depth, can seat nobody, and the cluster then
+//   drifts off its field.
 //
 // Research:
 //     a scattered hamlet's seating - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a front row along the paddy's chords, ranks behind in a brick pattern (off the line only on an alleys hamlet), a rescue cloud, then the exhaustive pass
@@ -53,8 +53,8 @@ impl Seating {
         self.depth.push(Some(0));
     }
 
-    // The bundle of the largest house the roll can take at `at`, unturned where `turn` is 0, no fixtures laid - the box a seat is
-    // pushed and the ranks stepped by (`_bundle_envelope` at the largest house).
+    // The homestead of the largest house the roll can take at `at`, turned by `turn` degrees or, where that is None, as the
+    // bearing there asks, with no fixtures laid: the box a seat is pushed and the ranks are stepped by.
     pub(crate) fn largest(&mut self, gs: &GroveSite, at: Pt, turn: Option<f64>) -> Bundle {
         let site = gs.site;
         let rot = turn.unwrap_or_else(|| {
@@ -87,8 +87,8 @@ impl Seating {
     }
 }
 
-// A scattered hamlet's households seated (`stages._seat_households_as`'s scattered branch): the front row, then - off the single
-// file - the ranks and the rescue, then the exhaustive pass. The seating; fewer seated than wanted where the ground is full.
+// A scattered hamlet's households seated: the front row, then, unless the farms stand in single file, the ranks and the rescue
+// rounds and last the exhaustive pass. Fewer are seated than wanted where the ground is full.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -99,7 +99,8 @@ impl Seating {
 pub fn seat_scattered(gs: &GroveSite) -> Seating {
     let mut st = Seating::default();
     let ax = gs.axes;
-    // the front row: its size from the rolled shape's aspect band; each seat at the largest farmstead's core reach off its chord
+    // The front row's size comes from the rolled shape's aspect band or, in single file, is every household. Each seat stands off
+    // its chord by the reach of the largest farmstead's core: its house, yard and well.
     let g0 = st.largest(gs, (0.0, 0.0), Some(0.0));
     let core_parts: Vec<_> = std::iter::once(g0.house)
         .chain([g0.yard])
@@ -161,7 +162,7 @@ pub fn seat_scattered(gs: &GroveSite) -> Seating {
     st
 }
 
-// The ranks behind the front row and the rescue rounds (`rank_rounds._seat_rank_rounds`).
+// The ranks behind the front row, then the rescue rounds.
 #[expect(
     clippy::too_many_lines,
     reason = "the rounds' one loop, as the seating runs it"
@@ -316,10 +317,9 @@ fn rank_rounds(gs: &GroveSite, st: &mut Seating) {
     }
 }
 
-// The exhaustive pass (`capacity.seat_the_rest`): every free grid point of the ground a third of a pitch apart, nearest the seat first
-// within a pitch's ring and nearer the field breaking ties, offered until every household stands - every point, with no dry spell: a
-// cap of 400 offers in a row seating none (Python's `DRY_SPELL`) ended the pass before the seats that fit and refused the site (the
-// Rust stage gate's seed 650854, 17 of 19 seated where the whole pass seats every one; the Python seated 18).
+// The exhaustive pass: every free point of a grid a third of a pitch apart, nearest the seat first in rings one grid step wide,
+// the nearer the field first within a ring, offered until every household stands. No run of refused offers ends it early: a limit
+// on such a run stops the pass before it reaches seats that fit, and refuses a site that holds every household.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -360,7 +360,6 @@ fn seat_the_rest(gs: &GroveSite, st: &mut Seating) {
             .then(a.3.total_cmp(&b.3))
     });
     let mut left = grid.into_iter();
-    // ...until every household stands
     while let Some((.., q)) = (st.seated.len() < gs.want).then(|| left.next()).flatten() {
         if st
             .seated

@@ -48,3 +48,7 @@ From the same transcript, 2026-12-22, sent at 17:14Z and again, with its last tw
 Minimizing stalls isn't the goal - maximizing productivity is. If we minimize stalls at the cost of slowing things down then that'snot worth it - this is worth keeping in mind now and also for the process reviewer notes.  So let's not start dropping slots if all we're measuring is stalls.  The real measurement, if we want ot consider this option, is before and after throughput.
 
 I agree with not raising the builder count until we have fixes in place we expect to make it work, and then slowly raise it back up with corresponding measurements.
+
+## 2026-12-23: the scheduler starts builders as part of promotion, not validation (RN-247)
+
+Now, as for the automated scheduler doing its starting as part of validation, that sounds like something outdated to me. My guess is that we implemented that back when main, rather than develop, was the branch that things kind of got pulled from for new work. But surely, the automated scheduler should do its starting as part of promotion, not validation, right? And is this something that could be done in the expedited way?

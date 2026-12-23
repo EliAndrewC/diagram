@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "Each check agent runs on the model and effort pinned in its own file, whatever the session runs on",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a new model offered, or a pinned one withdrawn"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the Rust tests of rust/gate/crates/checks/src/checks/documents/agent_models.rs, at the gate"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the table's rows marked a guess, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "why": "the CLAUDE.md rule, the prompt cache setting, the table's own form and the reading of the files, which share a file with the tier checks; a test that asserts a rule of this card names it"
+    }
+  ]
+}

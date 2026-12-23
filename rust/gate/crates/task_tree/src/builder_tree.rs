@@ -1,77 +1,44 @@
-// `l7r-gate builder-tree` (feature 451 T285): THE BUILDER POOL. A builder's worktree comes from a clone's standing pool and nothing
-// else (the GM, 2026-11-26: "we should make it so that whatever tooling we use to create worktrees automatically enforces and
-// performs the correct behavior without the opportunity for this kind of mistake in the future"), so its build cache is warm: a cold
-// tree's first closing checks took 14-30 minutes on 2026-11-26 against about a minute warm (`docs/process/process-decisions.md`, "Two code
-// builders at once"). The registry and why membership is not a name: `l7r_base::builder_pool`.
+// `l7r-gate builder-tree`, the builder pool: a builder's worktree comes from a standing pool and goes back to it with its build cache, so
+// the next builder starts warm. The registry, and why a tree's name does not make it a member: `l7r_base::builder_pool`.
 //
-// - `take <tasks> [feature]` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to the
-//   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<checkout>/.worktrees/b<N>`) up to
-//   the cap (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286:
-//   a fresh tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
-//   2's base (the clone's `hand-in-base` not `clone`, `l7r_lane::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
-//   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
-//   A BATCH'S FIX-UP IS HANDED OUT AT THE BATCH (`take <tasks> <feature> at=<ref>`, 461 T155; `make builder-brief KIND=fixup`
-//   alone asks it): the tree is brought to the commit `<ref>` names - `refs/l7r/batch/<id>`, the batch as the lane carried it -
-//   instead of the clone's HEAD, and builds on NO done commit: the batch's changes stand committed under that ref already, and
-//   their done refs, which wait on the lane, would be applied over them a second time. A ref naming no commit hands nothing out.
-// - THE PRE-WARM (451 T316; the GM, 2026-11-26: "would it make sense to begin compiling immediately within a work tree builder?"):
-//   a warm handout starts, detached, the tree's own `scripts/gates/l7r-gate.sh rust prewarm --since <commit>` - the test builds of
-//   the crates the commits since the tree's cache was LAST WARM moved, built while the builder reads (`rustc/prewarm.rs`: it
-//   starts a crate only while a build slot is spare, and ends when a real run starts in the tree, the crate in flight finished
-//   first, 451 T336). The commit is kept in the tree's own git directory (`prewarm-built`) and advances only as far as a
-//   pre-warm built (470 T08): to the handout's commit where nothing a build reads moved, and to the pre-warm's own commit where
-//   it built everything it was asked - one a real run ended early leaves it, so the next handout counts the crates it left. A
-//   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
-//   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there
-//   (a fix-up's `prewarm-<repair id>.log`, its pool-log line saying `--cover`, 468 T255; its command naming the gate's red crates after
-//   `--cover`, their coverage builds asked first, 468 T254); a pre-warm that cannot start is said
-//   and the handout stands; `L7R_PREWARM=0` starts none.
-//   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`; the memory line it kept under retired by
-//   477 T631), its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build
-//   in flight is done; `L7R_PREWARM_IDLE=0` starts none at a release.
-// - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for this repository's memory and load sampler, which
-//   starts one where none is running, so the samples the builder count is certified from never wait on a session remembering
-//   to start them (the three- and four-at-once batches of 2026-11-26 ran unsampled). What it says is said; nothing it does
-//   fails the handout; `L7R_SAMPLER=0` asks for none.
-// - WHAT HOLDS A FREE TREE: an uncommitted path - modified, deleted or untracked - whose content is not the clone's HEAD's. A
-//   builder never commits and its work is carried to the clone, so a released tree still holds the landed edits; those are in
-//   HEAD and are no work to lose, so the tree is brought to HEAD over them. Anything else - a parked task's work - is pinned to
-//   `refs/l7r/keep/<holder>-parked` and the tree taken over it (470 T28, `pin.rs`); a pin that fails refuses, each path named.
-//   `DISCARD="<reason>"` brings it over them unpinned (`git checkout -f`, `git clean -fd`: ignored files stay), the reason on the
-//   pool's log.
-//   A free tree so held is never passed over for a new cold one: the cold tree is the mistake this tool exists to end.
-// - `release <tasks> [feature]` (`make builder-tree-release`) and `landed <feature> <tasks>` (`make land`, after a landing): the
-//   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it - parked at the shared tools' good
-//   build's commit instead where the tools are on for the clone, so its next make runs that build (461 T216, `park.rs`); a task
-//   holding no tree is a quiet exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree
-//   whose every holding task is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is named with its release at
-//   each handout and left held, never freed under a working builder (468 T172).
-// - `close-out <feature> <task>` and `close-out-free` (`make procedure-hold`, `procedure-free`; 500 T06, `close_out.rs`): the pool tree a
-//   close-out runs in held from its take to its record beside the registry - no handout takes it, no release parks it, no shed drops it.
-// - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
-//   work `origin/main` holds (461 T174).
-// - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
-//   landed on `origin/main` named with its release and left held - a held tree is freed only by its builder's `make builder-done` or
-//   `make builder-tree-release` (468 T168); exit 0 whatever happens.
-// - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`; 463 T117, plan D7): the cutover's handout pause, under
-//   which a take for tasks holding no tree is refused naming the cutover (`pause.rs`).
-// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the one way a pool tree and its cache are removed by hand, but for
-//   the layout migration's rollback (`make layout-restore STEP=trees`). The tool itself drops the free, clean trees past the
-//   pool's count (494 T61, `shed.rs`).
-// - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
-//   own name, its cache as warm as it was.
-// - THE LANE'S TREE (feature 461 T13, plan D1): `.worktrees/land`, the worktree the retired `land-alone.sh` landed in
-//   (`L7R_LANE_TREE` names another: a path, or a name beside the lane's tree), is adopted by the same command, with no task,
-//   under the reserved holder `lane` (`builder_pool::LANE`): never free, so no handout takes it; holding no feature, so no landing frees it; and outside the cap,
-//   which counts builders' trees. The word is reserved: a take, release, landing or adoption naming it is refused. `lane` (the
-//   runner's call at each batch's start, through [`cli`]) brings it to `origin/main` by the retired `land-alone.sh` step 4's rule - `reset
-//   --hard`, `clean -fd`, `checkout --detach`, after a fetch: the tree is the tool's, nobody's work lives there, so whatever it
-//   holds (a stopped carry's conflict among it) goes. With none adopted it is refused with the adoption to run, never made: a new
-//   tree is cold, the price D1 declined.
+// - `take <tasks> <feature>` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to its start
+//   (`start.rs`) and marked held, its path on stdout. With none free, one more is made (`cold.rs`) up to the cap; at the cap, who holds
+//   each. A tree that would start at the clone's HEAD waits while that HEAD holds commits its hand-in's base lacks (`settled.rs`).
+//   A batch's fix-up (`at=<ref>`, which `make builder-brief KIND=fixup` asks) starts at the commit that ref names and builds on no done
+//   commit: the batch's changes stand committed there already, and their done refs would apply them a second time.
+// - The pre-warm: a warm handout starts, detached, the test builds of the crates that moved since the tree's cache was last warm, so
+//   they build while the builder reads. A release does the same for the freed tree while it is idle (`prewarm.rs`).
+// - The sampler: every handout asks for the repository's memory and load sampler, so the samples the builder count rests on never wait
+//   on someone remembering to start it. Nothing it does fails the handout.
+// - What holds a free tree: an uncommitted path - modified, deleted or untracked - whose content is not the start's. A released tree can
+//   still hold edits that have landed since; those are no work to lose, so the tree is brought over them. Anything else is a parked
+//   task's work: it is pinned to a keep ref and the tree taken over it (`pin.rs`). A tree whose pin fails is passed over, its paths
+//   named, and while one stands so no new tree is made: a cold tree is what the pool exists to avoid. `DISCARD="<reason>"` takes the
+//   tree over the work unpinned (ignored files stay), the reason on the pool's log.
+// - `release <tasks> [feature]` (`make builder-tree-release`) and `landed <feature> <tasks>` (after a landing): the tree freed, it and
+//   its build cache left in place, and parked for the next holder (`park.rs`). Tasks holding no tree are a quiet exit 0, and `landed`
+//   exits 0 whatever happens, since a release never fails a landing. A held tree whose tasks are all ticked is named at each handout
+//   and left held: its builder may still be working there.
+// - `close-out <feature> <task>` and `close-out-free` (`make procedure-hold`, `procedure-free`): the tree a close-out runs in, held from
+//   its take to its record (`close_out.rs`).
+// - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose work
+//   `origin/main` holds.
+// - `pushed` (`scripts/sync-with-main.sh done`, after its push): each held tree whose work is on `origin/main` named with its release
+//   and left held (`pushed.rs`).
+// - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`): the cutover's stop on new handouts (`pause.rs`).
+// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the way a pool tree and its cache are removed by hand, but for the layout
+//   migration's rollback (`make layout-restore STEP=trees`). The tool itself drops the free, clean trees past the cap (`shed.rs`).
+// - `adopt <tree> [<tasks> <feature>]` (`make builder-tree-adopt`): a worktree made outside the pool joins it under its own name, its
+//   cache as warm as it was.
+// - The lane's tree, `.worktrees/land` (`L7R_LANE_TREE` names another), is adopted by the same command with no task, under the reserved
+//   holder `lane` (`builder_pool::LANE`): it is never free, so no handout takes it; it holds no feature, so no landing frees it; and it
+//   is outside the cap, which counts builders' trees. `lane`, which the runner calls at each batch's start, brings it to `origin/main`
+//   whatever it holds, since nobody's work lives there. With none adopted that is refused, the adoption named: a tree made there would
+//   be cold.
+// - `check [<commit>]`: the correctness tier's tree (`check.rs`).
 //
-// The pool's log is `<git common dir>/builder-pool.log`, a JSON line an event. Two commands at once take turns on
-// `builder-pool-turn.lock` (`flock`, waited for while its holder lives: 477 T195), held only while the registry is read and written -
-// never over the guard's build.
+// The pool's log is `<git common dir>/builder-pool.log`, a JSON line an event. Two commands at once take turns on the registry
+// (`turn.rs`), and a turn is held only while the registry is read and written, never over the guard's build.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -93,20 +60,20 @@ const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [confli
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_base::names::POOL_LOG;
-// The lane's tree's role, the resolver's word for it (`l7r_base::layout::Layout::role_tree`).
+// The lane's tree's role, as the resolver knows it (`l7r_base::layout::Layout::role_tree`).
 pub(crate) const LAND: &str = "land";
-// `take`'s last word for an integrate repair's handout (461 T95): an apply of its last change that stops in conflict is left in the
-// tree, its paths unmerged, for the builder whose job is that conflict - any other handout's is refused, the tree put back.
+// `take`'s word for an integrate repair's handout and for a brief that is no repair: a done commit's apply that stops in conflict is left
+// in the tree, its paths unmerged, for the builder to resolve. Without it such an apply refuses the handout, the tree put back.
 pub const CONFLICT_KEPT: &str = "conflict-kept";
-// `take`'s last word for a batch's fix-up handout (461 T155), the ref after it: the tree is handed out at that ref's commit and
-// builds on no done commit (the module's doc).
+// `take`'s word for a batch's fix-up handout, the ref after it: the tree is handed out at that ref's commit and builds on no done
+// commit (the module's doc).
 pub const AT: &str = "at=";
-// `take`'s word after `at=` for a staged integrate repair's handout (464 T03): `keep=merge:<main>` or `keep=revert:<change>`, done
-// in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
+// `take`'s word after `at=` for a repair's handout: the merge, the revert or the ejected changes applied in the tree at that ref, a
+// conflict left for the builder (`keep.rs`).
 pub const KEEP: &str = "keep=";
 
-// The clone a command runs in: its git common directory, its layout (`l7r_base::layout`, 463 T063: where each tree of a role is
-// made), the coordinator's tree - `.worktrees/coordinator`, the registry's - and that tree's HEAD.
+// The clone a command runs in: its git common directory, its layout (where each role's tree is made), the coordinator's tree and that
+// tree's HEAD.
 pub struct Pool {
     pub common: PathBuf,
     pub layout: Layout,
@@ -121,8 +88,8 @@ pub fn text(out: &[u8]) -> String {
     String::from_utf8_lossy(out).trim().to_owned()
 }
 
-// Why [`pool`] found none: `cwd` is in no git repository, or git did not start (462 T640: under a shim failing every 300th start,
-// 18 refusals of 8 lane runs read a start that failed as "not in a git repository", observed 2026-12-01).
+// Why [`pool`] found none. A git that did not start is told apart: under load a start can fail, and read as no repository it would send
+// the reader after the wrong fault.
 #[derive(Debug)]
 pub enum NoPool {
     NotARepo,
@@ -146,20 +113,18 @@ impl std::fmt::Display for NoPool {
     }
 }
 
-// A start's error as [`NoPool`]'s.
 impl From<std::io::Error> for NoPool {
     fn from(e: std::io::Error) -> Self {
         NoPool::NoStart(e.to_string())
     }
 }
 
-// `marks::places` started through the retried start (`l7r_base::spawn`): the common directory and the top, or why there are none.
+// The common directory and the top of the tree `cwd` is in, git's start retried (`l7r_base::spawn`), or why there are none.
 pub fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
     let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
     marks::places_of(&at).ok_or(NoPool::NotARepo)
 }
 
-// The pool `cwd` is in: its common directory ([`places`]), its layout, the coordinator's tree and its HEAD.
 pub fn pool(cwd: &Path) -> Result<Pool, NoPool> {
     let (common, top) = places(cwd)?;
     let layout = Layout::from_common(&common);
@@ -174,8 +139,8 @@ pub fn pool(cwd: &Path) -> Result<Pool, NoPool> {
     })
 }
 
-// A line of the pool's log, with the builder count the pool runs at (461 T189: `make task-time`'s cross-blocking row read the knob
-// at report time, so the 2026-11-27 stretch at three builders read 81.6 min at the new default 4 against 16.9 at 3).
+// A line of the pool's log. It carries the builder count the pool runs at, so a later report reads the count of its window and not the
+// knob as it stands when the report is made.
 fn note(p: &Pool, env: &Env, event: &str, tree: &Path, detail: &str) {
     log_line(
         p,
@@ -183,12 +148,10 @@ fn note(p: &Pool, env: &Env, event: &str, tree: &Path, detail: &str) {
     );
 }
 
-// `line` appended to the pool's log.
 pub fn log_line(p: &Pool, line: &serde_json::Value) {
     log_in(&p.common, line);
 }
 
-// `line` appended to the pool's log under the git common directory `common`.
 pub fn log_in(common: &Path, line: &serde_json::Value) {
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
@@ -248,10 +211,9 @@ fn some(paths: &[String]) -> String {
     }
 }
 
-// The new tree's guard binary, built by the tree's own hook wrapper with a limit a cold build fits (451 T286). A print-fresh call
-// waits for another call's build within that limit, then builds (451 T449), so it sets no `L7R_GUARD_COLD_SECS`: that seam would
-// add a second wait of its own before the print-fresh one (two 5 s bounds against a lock held 12 s waited 10.0 s, measured
-// 2026-11-27 with the wrapper's stub cargo; 451 T448).
+// The new tree's guard binary, built before the tree is handed out by the tree's own hook wrapper, with a limit a cold build fits: under
+// load a cold build outlasts the wrapper's own limit, and the tree's first closing checks would fail on it. A print-fresh call waits
+// within that limit for another call's build, then builds, so no `L7R_GUARD_COLD_SECS` is set: it would add a second wait before that one.
 fn build_guard(tree: &Path, secs: &str) -> bool {
     Command::new(tree.join("scripts/hooks/l7r-guard.sh"))
         .env("L7R_GUARD_PRINT_FRESH", "1")
@@ -261,12 +223,11 @@ fn build_guard(tree: &Path, secs: &str) -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
-// Every task holding `tree` has landed in the clone - ticked in its feature's `tasks.md` or archived in `tasks-done.md` - by
-// whatever route (`make land`, `make land-batch`, a tick by hand): a tree so held is named with its release at each handout and
-// left held (468 T172: its builder may still be working, and its hand-in needs the tree). A hold naming no feature is
-// read by nothing here and waits for its release.
+// Every task holding `tree` is ticked in its feature's `tasks.md` or archived in `tasks-done.md`, by whatever route. Such a tree is
+// named with its release at each handout and left held: its builder may still be working, and its hand-in needs the tree. A hold naming
+// no feature never reads as landed.
 fn landed(p: &Pool, tree: &Tree) -> bool {
-    // every directory of its number, in either layout (498 T04)
+    // every directory of its number, in either layout of `specs/`
     let dirs = l7r_records::features::feature_dirs(&p.clone.join("specs"));
     let text: String = dirs
         .iter()
@@ -277,7 +238,7 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
         })
         .flat_map(|d| {
             [
-                // the whole open tasks, a rolled-over part's too (477 T330)
+                // the whole open tasks, a rolled-over part's too
                 l7r_records::features::tasks::open_text(d).unwrap_or_default(),
                 l7r_records::features::tasks::done_text(d).unwrap_or_default(),
             ]
@@ -295,9 +256,9 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
     !tree.free() && !tree.feature.is_empty() && tree.tasks.iter().all(ticked)
 }
 
-// Where a tree keeps the commit it was last handed out at, and its pre-warm's log: its own git directory, as git names it (its
-// start retried, `l7r_base::spawn`). A git that did not start, failed or named no absolute path is the error said, never an empty
-// path (463 T95: the empty path put `prewarm-base`, `prewarm.log` and the message-store wipe in the process's working directory).
+// The tree's own git directory, as git names it, its start retried (`l7r_base::spawn`): where the tree keeps the commit it was last
+// handed out at and its pre-warm's log. A git that did not start, failed or named no absolute path is an error, never an empty path:
+// an empty one would put those files, and the wipe of the message store, in the process's working directory.
 //
 // # Errors
 //
@@ -311,8 +272,8 @@ pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
         ),
     )?;
     let named = PathBuf::from(text(&asked.stdout));
-    // 476 T49: a pool tree stands inside the main checkout (`<checkout>/.worktrees/<role>`), so one whose `.git` file went is
-    // read by git as the checkout - never the tree's own, which a hand-in would stage, commit and reset in
+    // a pool tree stands inside the main checkout, so git reads one whose `.git` file is gone as the checkout itself - which a hand-in
+    // would then stage, commit and reset in
     if asked.status.success() && named.is_absolute() && !tree.join(".git").exists() {
         return Err(format!(
             "{} has no .git of its own - git names {}, the repository above it",
@@ -332,24 +293,23 @@ pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
 }
 
 pub(super) const BASE: &str = "prewarm-base";
-// The commit the tree's build cache is warm for (470 T08), under its own git directory. The pre-warm writes the same name
-// (`rustc/prewarm.rs`'s `BUILT`), the two crates sharing no module; each one's tests pin it.
+// The commit the tree's build cache is warm for, under its own git directory. The pre-warm writes the same name (`rustc/prewarm.rs`'s
+// `BUILT`); the two crates share no module, so each one's tests pin it.
 const BUILT: &str = "prewarm-built";
 // The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
-// The pre-warm's word for the coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it), a fix-up's (468 T229).
+// The pre-warm's word for a fix-up's coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it).
 const PREWARM_COVER: &str = "--cover";
-// The pre-warm's word naming a fix-up's repair entry after `--cover` (`rustc/prewarm.rs`'s `REPAIR`, 468 T276).
+// The pre-warm's word naming a fix-up's repair entry after `--cover` (`rustc/prewarm.rs`'s `REPAIR`).
 const PREWARM_REPAIR: &str = "--repair";
 // What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
 const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolchain.toml"];
 
-// The commit `tree`'s build cache was last warm for, and this handout's commit, `head`, kept as the tree's last handout's (`BASE`,
-// the start of the tree's own work, which `pushed` reads). The warm commit (`BUILT`) advances only as far as a pre-warm built (470
-// T08): `prewarm` moves it to `head` where nothing moved, the pre-warm itself (`rustc/prewarm.rs`) where it built everything it
-// was asked, and nothing else does - a pre-warm a real run ended early once advanced it at the handout, so the next handout no
-// longer counted the crates it left unbuilt. A tree with no warm commit kept is measured, as before T08, from its last handout,
-// else `was`, its HEAD before this handout brought it on; that commit is kept as its warm one from here.
+// The commit `tree`'s build cache was last warm for. This handout's commit, `head`, is kept as the tree's last handout's (`BASE`, the
+// start of the tree's own work, which `pushed` reads). The warm commit (`BUILT`) moves on only as far as a pre-warm built: `prewarm`
+// moves it to `head` where nothing a build reads moved, and the pre-warm itself where it built all it was asked. Moved on here, it
+// would hide the crates a pre-warm ended early left unbuilt from the next handout. A tree with no warm commit kept counts from its last
+// handout, else from `was`, its HEAD before this one.
 fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     // no git directory named: nothing kept or read, the tree's HEAD before this handout its base
     let Ok(dir) = tree_git_dir(tree) else {
@@ -372,8 +332,8 @@ fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     warm
 }
 
-// THE SAMPLER, ASKED FOR (451 T274): this repository's memory and load sampler started where none is running, by the gate's own
-// `measure sampler start` run at this repository's root. What it said, or that it could not be asked; never a failed handout.
+// This repository's memory and load sampler asked for, which starts where none is running. What it said, or that it could not be asked;
+// never a failed handout.
 fn sampler(p: &Pool, env: &Env) -> String {
     let Some((program, args)) = env.sampler.split_first() else {
         return String::new();
@@ -399,8 +359,8 @@ fn builders(trees: &[Tree]) -> usize {
     trees.iter().filter(|t| !t.reserved() && !t.light()).count()
 }
 
-// `tasks` names a reserved holder: a word that, alone, makes a tree [`Tree::reserved`] - the lane's, the correctness tier's or the
-// coordinator's (461 T135, 463 T40). Asked of `Tree` itself so a holder added there is refused here with no second list to drift.
+// `tasks` names a reserved holder: a word that, alone, makes a tree [`Tree::reserved`]. Asked of `Tree` itself, so a holder added there
+// is refused here with no second list to drift.
 fn reserved(tasks: &[String]) -> bool {
     tasks.iter().any(|t| {
         Tree {
@@ -413,8 +373,8 @@ fn reserved(tasks: &[String]) -> bool {
     })
 }
 
-// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the lane's own tree - else the resolver's tree of the role
-// `land` (`.worktrees/land`, 463 T063).
+// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name in the directory the resolver's own `land` tree stands in - else that
+// tree.
 fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     let land = p.layout.role_tree(LAND);
     if env.lane_tree.is_empty() {
@@ -423,9 +383,9 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     land.parent().unwrap_or(&land).join(&env.lane_tree)
 }
 
-// Whether a new tree would pass the builders' cap. 468 T219: the lane's runners' own builders stand outside the cap as outside the
-// count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool. 477 T698: a
-// tree held idle stands outside the cap too, its build cache kept.
+// Whether a new tree would pass the builders' cap. The builders the lane's runners start stand outside it: their trees are not counted,
+// and a runner's brief (`env.lane_agent`) takes a new tree past a full pool, as a close-out's fix round does. A tree held idle, its
+// builder ended, is not counted either.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
     let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
@@ -452,9 +412,8 @@ fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
     refused(notes)
 }
 
-// The tree's store of rendered guard messages emptied, a failure said in `notes` (`take`; split out for clippy's function length).
-// It is its last holder's (451 T486): left, `make guard-messages` named wordings this HEAD does not render (T485's two keys,
-// 2026-11-27); emptied, the next `make hooks-test` here fills it from this HEAD's suites.
+// The tree's store of rendered guard messages emptied, a failure said in `notes`. The store is its last holder's: left, `make
+// guard-messages` would name wordings this start does not render. The next `make hooks-test` here fills it again.
 fn empty_messages(tree: &Path, notes: &mut String) {
     match tree_git_dir(tree) {
         Ok(dir) => {
@@ -466,8 +425,8 @@ fn empty_messages(tree: &Path, notes: &mut String) {
     }
 }
 
-// A parked task's work, `lost`, pinned to a keep ref and the tree taken over it (470 T28): false where it could not be pinned, the
-// tree left held by that work as before and the note saying why.
+// A parked task's work, `lost`, pinned to a keep ref and the tree taken over it: false where it could not be pinned, the tree left as it
+// stood and the note saying why.
 fn pinned_over(
     p: &Pool,
     tree: &Path,
@@ -498,16 +457,14 @@ fn pinned_over(
     }
 }
 
-// What `take`'s words past the feature ask of a handout besides its base: an integrate repair's conflict kept (461 T95).
+// What `take`'s words past the feature ask of a handout besides its base: a done commit's conflict kept.
 #[derive(Clone, Copy, Default)]
 struct How {
     kept: bool,
 }
 
-// What holds a new handout back: the cutover's handout pause (463 T117, D7), then a full process table (463 T108). No memory line
-// since 477 T631 (470 T25's, with its yield to a lane repair, 470 T28, and a measurement's share, 470 T47): a builder held adds
-// 0.10 GiB on the mean and its compiles wait on the build slots' fixed -j (477 T628), while an instant reading bounded nothing
-// (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
+// What holds a new handout back: the cutover's pause, then a full process table. Memory in use holds none back: a held builder adds
+// little of its own, its compiles wait on the build slots, and one instant's reading bounds nothing.
 fn held_back(p: &Pool, env: &Env) -> Option<Reply> {
     pause::refusal(&p.common).or_else(|| pids::refusal(env))
 }
@@ -530,8 +487,7 @@ fn starting(
     Ok(start)
 }
 
-// The refusal at the stepped builder count (470 T66), or for a `light` handout at the light one, the landed trees left held named
-// first.
+// The refusal at the builder count (`count.rs`), or for a `light` handout at the light one, the landed trees left held named first.
 fn counted(
     p: &Pool,
     env: &Env,
@@ -549,8 +505,8 @@ fn counted(
     Some(refusal)
 }
 
-// Whether the take passes over pool entry `t`: held, a tool's, the other set's (`light`, 497 T07), gone from disk (said in `notes`), or free with the runner's launched
-// builder still working there (said, and `busy` set).
+// Whether the take passes over pool entry `t`: held, a tool's, of the other set (`light`), gone from disk, held by a close-out, or free
+// with the runner's launched builder still working there (`busy` set). The last three are said in `notes`.
 fn passed_over(
     p: &Pool,
     (t, light): (&Tree, bool),
@@ -558,7 +514,7 @@ fn passed_over(
     notes: &mut String,
     busy: &mut bool,
 ) -> bool {
-    // 476 T92: a tool's tree - a reserved holder's, or one named for a tools' role though free - is never handed out
+    // a tool's tree - a reserved holder's, or one named for a tool's role though free - is never handed out
     if !t.free() || t.reserved() || t.light() != light {
         return true;
     }
@@ -566,7 +522,6 @@ fn passed_over(
         let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
         return true;
     }
-    // 500 T06: a free tree a close-out holds is passed over
     if let Some(h) = close_out::holding(&p.common, &t.tree) {
         let _ = writeln!(
             notes,
@@ -577,7 +532,6 @@ fn passed_over(
         );
         return true;
     }
-    // 477 T693: a free tree the runner's launched builder still works in is passed over
     if let Some(w) = launched::working(&p.common, &env.proc, &t.tree) {
         notes.push_str(&w);
         *busy = true;
@@ -605,13 +559,13 @@ fn take(
     let mut trees = builder_pool::read_all(&p.common);
     large::set(&p.clone);
     hooks_path::set(&p.clone);
-    // 468 T201: a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
+    // a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
     if let Some(i) = grow::wanted(&trees, tasks, feature, keep) {
         drop(turn);
         let at_keep = (start.sha.as_str(), keep.unwrap_or_default());
         return grow::grow(p, &trees, i, (tasks, feature), at_keep, env);
     }
-    // 477 T554: a tree freed by hand from these tasks with their work still in it is held again, past the gates
+    // a tree freed by hand from these tasks with their work still in it is held again, past the gates below
     if let Some(again) = rehold::rehold(p, &mut trees, tasks, feature, env) {
         return again;
     }
@@ -623,8 +577,7 @@ fn take(
         return refusal;
     }
     let mut notes = landed_held(p, &trees);
-    // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
-    // 497 T07: a light tree where the tasks' tags say they compile nothing, whatever asks: a brief, a repair's, a close-out's
+    // a light tree where the tasks' tags say they compile nothing, whatever asks: a brief, a repair's, a close-out's
     let light = light::Lights::at(&p.clone, &p.common, env.lights).takes(feature, tasks);
     if let Some(refusal) = counted(p, env, &trees, (tasks, feature), light, &notes) {
         return refusal;
@@ -664,7 +617,7 @@ fn take(
             }
         );
         notes.push_str(&save(p, &trees));
-        // 468 T130: a held task taken is its go given, lifted from make pool-hold's hold
+        // taking a task that `make pool-hold` held is its go given, so the hold is lifted
         notes.push_str(&crate::go::go(&p.common, tasks, feature));
         let holder = trees[i].holder();
         drop(turn);
@@ -705,8 +658,8 @@ fn take(
     cold::finished(p, cold, (tasks, feature), (&start, how, keep), env)
 }
 
-// The work a warm handout of `tasks` of `feature` starts with, applied onto `tree`, held for `holder`: a light builder's turned back
-// (497 T09), which holds what the rest would apply; else the tasks' done commits not yet carried, or `keep`'s: what was said.
+// The work a warm handout of `tasks` of `feature` starts with, applied onto `tree`, held for `holder`: a turned-back light builder's,
+// which holds what the rest would apply; else the tasks' done commits not yet carried, or `keep`'s. What was said.
 fn warm_work(
     p: &Pool,
     tree: &Path,
@@ -723,8 +676,8 @@ fn warm_work(
     keep::keep_in(p, tree, holder, keep, env)
 }
 
-// What a warm handout says of its pre-warm: the pre-warm started from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229), its log kept by
-// its repair id (468 T255, `prewarm::kept_by`).
+// What a warm handout says of its pre-warm, started from `base`. A batch's fix-up runs `make crate-checks`, so its pre-warm warms the
+// coverage builds too, its log kept by its repair's id (`prewarm::kept_by`).
 fn warmed(
     p: &Pool,
     tree: &Path,
@@ -732,7 +685,7 @@ fn warmed(
     at: Option<&str>,
     env: &Env,
 ) -> String {
-    // 497 T07: a light tree has no build cache to warm
+    // a light tree has no build cache to warm
     if builder_pool::is_light(tree) {
         return String::new();
     }
@@ -742,8 +695,7 @@ fn warmed(
     prewarm::start(p, tree, (base, based), &prewarm::By::Handout { fixup }, env)
 }
 
-// The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the builder count dropped (494 T61,
-// `shed.rs`).
+// The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the cap dropped (`shed.rs`).
 #[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     let (mut r, idle) = match briefing_turn(p, tasks, feature, env) {
@@ -753,7 +705,7 @@ pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if r.code == 0 {
         r.stdout.push_str(&shed::shed(p, env).0);
     }
-    // 468 T240: each still in the pool warmed while it is idle - after the drop, whose own pre-warm would hold it there
+    // each still in the pool warmed while it is idle - after the drop, which a pre-warm running in the tree would stop
     for tree in idle
         .iter()
         .filter(|t| t.is_dir() && !builder_pool::is_light(t))
@@ -781,7 +733,7 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
         let mut stood = None;
-        // 500 T06: a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked and unwarmed
+        // a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked and unwarmed
         let closing = close_out::holding(&p.common, &t.tree).map(|h| h.holder());
         let (lost, parked) = if gone {
             (Vec::new(), None)
@@ -796,7 +748,7 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
             stood = task_branch::detached(&t.tree);
             park::park(p, &t.tree, env)
         };
-        // 477 T13: a task branch left at its hold's start is no hand-in for the next handout to carry
+        // a task branch left at its hold's start is no hand-in, and left standing the next handout would read it as one
         task_branch::dropped((&p.common, &p.clone), &t.tree, (&held.1, &held.0), stood);
         note(p, env, "release", &t.tree, &was);
         let state = if gone {
@@ -825,7 +777,6 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
     (reply(said, failed, code), idle)
 }
 
-// `l7r-gate builder-tree <args>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     run(args, cwd, &Env::live())
@@ -853,7 +804,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             };
         }
     };
-    // a hold that named no feature would be read by no handout's freeing step and wait on a hand release (the plan review, 2026-11-26)
+    // a hold that names no feature never reads as landed, so no handout would name it for release
     let unnamed = |tasks: &str, feature: &str| !tasks.is_empty() && feature_key(feature).is_empty();
     if (arg(0) == "take" && unnamed(arg(1), arg(2)))
         || (arg(0) == "adopt" && unnamed(arg(2), arg(3)))
@@ -866,10 +817,10 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let at = arg(3).strip_prefix(AT);
             let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
             let how = How {
-                // read past any word before it (470 T85: a measurement's share word, until 477 T631)
+                // read wherever it stands after the feature
                 kept: args.iter().skip(3).any(|w| w == CONFLICT_KEPT),
             };
-            // 477 T491: a repair's take of a tree a plain brief holds hands it out again, or refuses where it carries work
+            // a repair's take of a tree a plain brief holds hands it out again, or refuses where it carries work
             let again = match rehand::stale(&p, &tasks, &feature, at, env) {
                 Ok(said) => said,
                 Err(refusal) => return refusal,
@@ -884,7 +835,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
                     &feature,
                     at,
                 ));
-                // the held trees its queue entry or task line overlaps, said and never refused (451 T408, 470 T30)
+                // the held trees its queue entry or task line overlaps, said and never refused
                 r.stderr.push_str(&crate::overlap::overlapping(
                     &p, &tasks, &feature, env.staged,
                 ));
@@ -892,7 +843,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             }
             r
         }
-        // 477 T554: the hand release, refused while its builder reads as at work there
+        // the hand release, refused while its builder reads as at work there
         ("release", t) if !t.is_empty() => {
             occupied::release(&p, &task_list(t), &feature_key(arg(2)), env)
         }
@@ -907,7 +858,6 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             }
             r
         }
-        // 500 T06: a close-out's tree held from its take to its record
         ("close-out", f) if !f.is_empty() && !arg(2).is_empty() => {
             close_out::hold(&p, &feature_key(f), arg(2), env)
         }
@@ -967,7 +917,7 @@ use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};
 use start::{landed_held, start_of};
 pub use start::{staging_start_waiting, CLOSE_OUT_START};
-// 477 T556: public, so the lane's runner launches a builder into a pool tree under the registry's turn
+// `lock` is public so the lane's runner can launch a builder into a pool tree under the registry's turn
 use turn::briefing_turn;
 pub use turn::{lock, Lock};
 

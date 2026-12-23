@@ -1,4 +1,4 @@
-// The lane law's unit tests (feature 444 T30).
+// The lane law's unit tests.
 //
 // Research:
 //     the law's tests - NONE: fixtures and assertions, deciding nothing about the place

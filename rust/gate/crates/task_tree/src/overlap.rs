@@ -1,5 +1,4 @@
-// The overlap a tree's handout says: the tasks in flight whose paths the new task's own meet. Moved out of `builder_queue.rs` at the
-// 1,000-line bar (494 T67, repair r652).
+// What a handout says of overlap: the tasks in flight whose paths meet those of the task being handed out.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -10,17 +9,14 @@ use l7r_queue::builder_queue::{self as queue, policy, Board, State};
 use crate::builder_tree::Pool;
 use crate::tasks_of::{spec_of, task_line};
 
-// THE OVERLAP AT A HANDOUT (451 T408, the first half of T297's line: "at dispatch, name the overlap"): a tree handed to `tasks` of
-// `feature` - by `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it - says on stderr each task in
-// flight, in any queue of the clone, whose entry the task's own open entry overlaps ([`queue::overlap`], the one rule `make
-// builder-next` passes an entry over by). A notice, never a refusal: the second of the two to land meets the first's edits at its
-// carry. Nothing where the task's paths overlap no held tree's.
+// The notice a tree handed to `tasks` of `feature` prints on stderr: each task in flight, in any queue of the clone, whose paths
+// the task's own overlap ([`queue::overlap`], the rule by which `make builder-next` passes an entry over). It refuses nothing: the
+// second of the two to land meets the first's edits at its carry. Empty where nothing overlaps.
 //
-// WHOSE PATHS (470 T30): `policy::held`'s (470 T27), the ranking's own - the task's open queue entry's, else the paths its box line
-// names ([`policy::held::named_in`], its Rust names read as their crates, r132); a held builder tree's, its entry in flight's,
-// else its tasks' box lines'. Until T30 only queue entries were read, so a task no queue line names - every task of features 467
-// to 474 - briefed by hand beside a held tree on its crate said nothing. `staged` reads the lines as the brief does, at `staging`
-// under `hand-in-base` `staged`.
+// The paths are read as the ranking reads them (`policy::held`), because many tasks are in no queue line. The task's own are its
+// open queue entry's, else those its open box line names ([`policy::held::named_in`], which reads a Rust name as its crate). A held
+// tree's are those of its entry in flight, else of its tasks' open box lines, else its brief's crates. `staged` reads the box lines
+// as `staging` holds them, as the brief does.
 pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: bool) -> String {
     let trees = builder_pool::read(&p.common);
     let all: Vec<(Board, String)> = queue::queues(&p.clone)
@@ -91,7 +87,7 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
                     .find(ours)
                     .map(|(e, _)| e.clone())
             });
-        // ...else its brief's crates where its lines name nothing, as the ranking reads it (470 T35)
+        // else its brief's crates where its lines name nothing, as the ranking reads it
         let (theirs, name) = if let Some(e) = flying {
             (e.clone(), e.name())
         } else {

@@ -1,5 +1,5 @@
-// 494 T52: while a hand-in built on an ejected change holds promotion for that change's repair, the status line and `make lane` name
-// the repair and where it stands. From 02:08Z to 03:02Z 2026-12-19 nothing was promoted and both said a bare `19 queued`.
+// While a hand-in built on an ejected change holds promotion for that change's repair, the status line and `make lane` name the
+// repair and where it stands; a bare count of the queue would not say why nothing is promoted.
 
 use std::path::Path;
 
@@ -74,7 +74,7 @@ fn a_wait_on_a_change_the_arbiter_holds_names_the_arbiter() {
     assert!(said.contains(want), "{said}");
 }
 
-// 497 T61: a red change whose revert could not be made waits for its own repair, and was built on nothing ejected.
+// A red change whose revert could not be made waits for its own repair, and was built on nothing ejected.
 #[test]
 fn a_red_change_that_could_not_be_reverted_is_said_to_wait_for_its_own_repair() {
     let dir = repo("lane-segment-waits-on-top");
@@ -111,7 +111,6 @@ fn a_wait_that_ended_is_named_no_more() {
     assert!(!lane(root).contains("promotion waits"));
 }
 
-// Moved from `segment/tests.rs`, at its 1,000 lines (494 T52).
 #[test]
 fn a_directory_in_no_repository_prints_nothing() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-nowhere");

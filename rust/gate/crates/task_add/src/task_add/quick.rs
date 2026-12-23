@@ -1,15 +1,13 @@
-// `make quick`'s checks over what `make task-add` wrote (feature 451 T19, D16; FR-011): each check line of the `quick:` recipe, read
-// from `make -n quick` so the recipe stays the one list, run as its own process to its own end - the lines side by side - and its
-// failures compared between the run with the line and, on a red, the run without it.
+// `make quick`'s checks over what `make task-add` wrote. Each check line is read from `make -n quick`, so that the recipe stays the one
+// list, and run as its own process to its own end, side by side.
 //
-// WHY (feature 449, 2026-11-19): a task line citing a bare requirement id another feature defines ("FR-023" with no "feature 444")
-// passed `make task-add` and failed `make quick` at the landing. A sequential `make quick` stops at its first red, so a check already
-// red earlier (ruff, say) would hide the line's own failure in a later one (spec-lint): hence each line to its own end. Not
-// `make -i quick`: it would still stamp quick green.
+// A task line that breaks a check is best refused as it is filed and not at the landing. `make quick` itself would not do: it stops at
+// its first red, so a check already red would hide the line's own failure in a later one, and `make -i quick` would still stamp quick
+// green.
 //
-// A FAILURE is a check's exit (`failed (exit N)`) and each non-blank line it prints, its line and column numbers masked ([`mask`]: the
-// box shifts every later finding of the file it writes), compared as a multiset: a failure the with-line run has and the other lacks
-// is the line's, whatever else is red.
+// A FAILURE is a check's exit (`failed (exit N)`) and each non-blank line it prints, its line and column numbers masked ([`mask`]), since
+// the box shifts every later finding of the file it is put in. The failures are compared as a multiset: one that the run with the filing
+// has and the run without it lacks is the filing's, whatever else is red.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -21,25 +19,19 @@ use l7r_gate_core::delta_base;
 
 use crate::re;
 
-// A line of `make -n quick` set aside besides the closing `printf` (D16), by a text of its own line: the stamp, which would mark
-// quick green. Every other line but [`UNREAD`] and a [`RECURSION`] is RUN, so a check added to quick is run here with nothing to
-// update. Not a list of the checks that cannot read what task-add writes: such a list goes stale silently when a check's inputs
-// change (the lead's ruling on T19, 2026-11-20). Measured again 2026-12-10 (477 T359, `date +%s.%N` around `sh -c`, shell `&` and
-// `wait`, load 26 to 37 on 22 cores): the 13 checks side by side took 3.9 to 14.7 s, `check process-idents` the longest of them
-// (11.5 s side by side, 3.5 to 20.1 s alone); the 0.12 s of seven checks on 2026-11-20 no longer holds.
+// The line that would stamp quick green, set aside by a text of its own. Every line of the recipe but this one, the closing `printf`,
+// [`UNREAD`] and a [`RECURSION`] is run, so that a check added to quick is run here with nothing to update. A list of the checks that
+// cannot read what task-add writes would save time but go stale in silence as a check's inputs change.
 const STAMP: &str = "state write green-local";
 
-// A line that runs make itself (477 T359): `make -n` runs a recursive line (`$(MAKE)`) to list its sub-make's lines after it, so the
-// line is no check but the wrapper of checks listed in their own right - quick timed whole into its Phase line (451 T153) is
-// `$(MAKE) _quick` between two clock reads. Run as a check, it ran every check again one after another beside the side-by-side run,
-// wrote the [`STAMP`], ran the [`UNREAD`] check and logged a `quick` Phase line, every filing since 2026-11-22: on 2026-12-10 that
-// line, the phase's 10 to 23 s, was what each `make task-add` waited on.
+// A line that runs make itself. `make -n` runs such a line to list its sub-make's lines after it, so it is no check but the wrapper of
+// checks that are listed in their own right (`quick` is `$(MAKE) _quick`, timed). Run as a check, it would run every check a second time,
+// one after another, and with them the [`STAMP`] and the [`UNREAD`] check.
 static RECURSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;&|]\s*)(?:\S*/)?make\s"));
 
-// The one CHECK set aside, by a text of its own line (477 T237): the building programs page's staleness check reads `types.json` and
-// the programs page, neither of which a filing writes, and under the Makefile's READ UNBUILT a filing runs it on the tree's own
-// `l7r-mode-a` stale or not - a pool tree's built before 484 T13 moved the page read the old path, and every filing there printed
-// its red as make quick's own (484 T04, T05, T55's builders, 2026-12-08). The landing's own `make quick` builds and runs it afresh.
+// The one CHECK set aside, by a text of its own line: the building programs page's staleness check. It reads nothing a filing writes, and
+// a filing runs it on the tree's own `l7r-mode-a`, which may be older than the page and so red for no fault of the tree. The landing's
+// `make quick` builds the tool and runs the check afresh.
 const UNREAD: &str = "mode-a building-programs";
 
 // A location's numbers: `:12`, `:12:3`, `line 12`, `lines 12`.
@@ -48,10 +40,10 @@ static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"(?::[0-9]+)+|\blines? [
 // A recipe line's continuation: the backslash, the newline and the next line's indent.
 static CONTINUED: LazyLock<Regex> = LazyLock::new(|| re(r"[ \t]*\\\n[ \t]*"));
 
-// The make launcher's prefix, shown shorter in a failure's name.
+// The gate launcher's prefix of a check line, which a failure's name shortens.
 const LAUNCHER: &str = "\"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" ";
 
-// One failure: the check's line as shown, what it printed (or its exit), and the two masked as the comparison reads them.
+// One failure: the check's line as [`shown`] gives it, and one line it printed, or its exit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Failure {
     check: String,
@@ -63,13 +55,11 @@ impl Failure {
         format!("{}\0{}", self.check, mask(&self.finding))
     }
 
-    // As a refusal names it.
     pub(super) fn shown(&self) -> String {
         format!("  {}: {}\n", self.check, self.finding)
     }
 }
 
-// A finding with its line and column numbers masked.
 pub(super) fn mask(finding: &str) -> String {
     LOCATION
         .replace_all(finding, |c: &fancy_regex::Captures<'_>| {
@@ -82,11 +72,11 @@ pub(super) fn mask(finding: &str) -> String {
         .into_owned()
 }
 
-// The check lines of `make -n quick` in `root` (a line continued by a backslash read as one), the [`STAMP`], the [`UNREAD`] check, a
-// [`RECURSION`] and the closing `printf` left out; the error when make cannot list them. The parent make's flags are not handed down: `-n` is asked, never inherited.
+// The check lines of `make -n quick` in `root`, a line continued by a backslash read as one; the error when make cannot list them. The
+// parent make's flags are not handed down, since they would change what is listed.
 pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
-    // `TIMED` the bare command (477 T359): `make -n` runs a recursive line for real, so quick's clock reads and Phase writer around
-    // `$(MAKE) _quick` logged a `quick` Phase line for every listing
+    // `TIMED` is given as the bare command: `make -n` runs a recursive line for real, so the timing around `$(MAKE) _quick` would log a
+    // `quick` Phase line for every listing
     let out = Command::new("make")
         .args(["-n", "--no-print-directory", "quick", "TIMED=$(3)"])
         .current_dir(root)
@@ -119,9 +109,9 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// Each line run in `root` by `sh -c`, side by side, to its own end: the failures of those that fail. The checks that read a delta are
-// handed what `staging` lacks as theirs (`delta_base::unchecked`, 511 T09): what stands there was checked as it was handed in or
-// filed, and from the merge base with a main that had stood two days, one filing of three lines cost 489 CPU-seconds.
+// The failures of the lines run in `root`, side by side, each to its own end. A check that reads a delta is told to judge only what
+// `staging` lacks (`delta_base::unchecked`): what stands there was checked as it was handed in or filed, and to judge everything
+// since `main` again would cost a small filing minutes of CPU time.
 pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
     let base = delta_base::unchecked(root).map(|b| (delta_base::VAR, b));
     let started: Vec<_> = lines
@@ -146,13 +136,12 @@ pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
     failures
 }
 
-// A check's line as a failure names it.
 fn shown(line: &str) -> String {
     line.replace(LAUNCHER, "l7r-gate ")
 }
 
-// The run without what was filed, after `with`, the run with it: the lines red in `with` alone, since a check green with the filing
-// has no failure for [`introduced`] to set against another run of it (511 T09).
+// The run without what was filed, after `with`, the run with it. It asks only the lines red in `with`, since a check that was green with
+// the filing has no failure for [`introduced`] to compare.
 pub(super) fn again(root: &Path, lines: &[String], with: &[Failure]) -> Vec<Failure> {
     let red: Vec<String> = lines
         .iter()

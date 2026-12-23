@@ -1,0 +1,2 @@
+# at 7b4152980e
+find legacy-hand-authored-pool -mindepth 2 -maxdepth 2 -type d | cut -d/ -f2 | sort | uniq -c    # 1 capitals, 8 hamlets, 3 provincial-cities, 3 towns, 4 villages

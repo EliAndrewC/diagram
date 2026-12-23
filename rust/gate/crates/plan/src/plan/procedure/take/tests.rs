@@ -1,5 +1,5 @@
-// 485 T76: `make procedure-take` brings `staging`'s tip into the close-out's tree where it lacks the task's hand-in, the tree's
-// uncommitted edit kept, and names a commit carrying the task that `staging` lacks.
+// `make procedure-take` brings `staging`'s tip into the close-out's tree where it lacks the task's hand-in, the tree's uncommitted
+// edit kept, and names a commit carrying the task that `staging` lacks.
 
 use std::path::Path;
 
@@ -24,7 +24,6 @@ fn commit_on(root: &Path, on: &str, file: &str, subject: &str) -> String {
     c
 }
 
-// RED FIRST: the old gate has no procedure-take verb, so the close-out's tree never took the task's commit.
 #[test]
 fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_edits() {
     let root = repo();
@@ -48,14 +47,14 @@ fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_
         "{}",
         said.stdout
     );
-    // 500 T20: an exit-0 line reads as success, never as a refusal the close-out's runner stops on
+    // an exit-0 line reads as success, never as a refusal the close-out's runner would stop on
     assert!(!said.stdout.contains("not taken"), "{}", said.stdout);
     let head = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     assert_eq!(head, handed);
     assert!(!git(&root, &["log", "--format=%H"]).contains(&parked));
     let kept = std::fs::read_to_string(dir.join("request.md")).unwrap();
     assert!(kept.contains("edited"), "{kept}");
-    // again: taken already, said as success (500 T20: `nothing taken` stopped 500 T04's close-out on a take that held)
+    // again: taken already, said as success
     let said = take();
     assert!(
         said.code == 0
@@ -128,8 +127,8 @@ fn procedure_take_says_a_tree_it_cannot_read() {
     );
 }
 
-// 500 T62: a builder's tree closes out only the conversion its own close-out task names, nothing merged into it; while one is held for
-// that task, no other tree starts the same close-out.
+// A builder's tree closes out only the conversion its own close-out task names, nothing merged into it; while one is held for that
+// task, no other tree starts the same close-out.
 #[test]
 fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let root = repo();

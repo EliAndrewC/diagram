@@ -1,5 +1,6 @@
-// THE TOKEN POOL (477 T700, `slot/pool.rs`): a cargo call joins the machine's one pool of compiler tokens through a jobserver fifo
-// of its own, never a fixed -j, so a lone build takes every token and the rustc at once machine-wide are the pool's count.
+// The token pool (`slot/pool.rs`): a cargo call joins the machine's one pool of compiler tokens through a jobserver fifo of its own,
+// never a fixed -j, so that a lone build can grow to every token its run may take while the compilers running at once on the whole
+// machine stay bounded by the pool's tokens.
 
 use std::collections::BTreeMap;
 use std::fs::{File, OpenOptions};
@@ -20,7 +21,7 @@ use crate::rustc::slot::jobs::{self, CARGO as JOBS};
 use crate::rustc::slot::pool::{self, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
 
-// A test's wait's bound (`poll::until`)
+// The longest a test's wait runs (`poll::until`).
 const FIVE_S: Duration = Duration::from_secs(5);
 
 fn args() -> Vec<String> {
@@ -57,8 +58,8 @@ fn held(dir: &Path, count: usize) -> usize {
         .count()
 }
 
-// Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want` - by `poll::until`, every line covered whatever the
-// timing (477 T679).
+// Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want`. It uses `poll::until` so that every line is covered whatever
+// the timing.
 pub(super) fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
     until(FIVE_S, Duration::from_millis(5), || {
         held(dir, count) == want
@@ -100,7 +101,7 @@ fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
     let (root, _) = fixture();
     let home = scratch("pool-lone");
     let dir = home.join(".cache/l7r-build-slots");
-    // a scratch slot directory holds the slot alone (497 T54): the token is the machine's, or a second pool runs beside it
+    // a scratch slot directory holds the slot alone: the token is the machine's, or a second pool would run beside it
     let away = home.join("away");
     let at = away.display().to_string();
     let env_of = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
@@ -362,8 +363,8 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
     assert!(!broken.wanted());
     assert!(broken.want().is_empty());
     let token = pool_at(&dir, 1, 0).take_free().unwrap();
-    // a copy of its descriptor, as a child another test's thread forks holds it until its exec, let go 50 ms on: the token
-    // given back is free only then (the lane's check-3035 red, repair r603)
+    // a copy of its descriptor, held as a child that another test's thread forks holds it until its exec, and let go 50 ms on: the token
+    // given back is free only then
     let copy = token.try_clone().unwrap();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(50));

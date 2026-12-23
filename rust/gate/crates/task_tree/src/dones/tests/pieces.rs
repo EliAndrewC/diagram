@@ -1,6 +1,5 @@
-// The done commits' smaller readers, asked directly (497 T92 r672: the split left them reached only through `task_brief`'s hand-in
-// and brief): the kind a hand-in is read as, the lane's line, the pool log's readings of a hold, a build half's commit kept again,
-// an integrate repair's rest, and a done read that failed.
+// The done commits' smaller readers, asked directly: the kind a hand-in is read as, the lane's line, the pool log's readings of a
+// hold, a build half's commit kept again, a handout's rest, and a done read that failed.
 
 use std::path::Path;
 
@@ -90,8 +89,8 @@ fn a_hold_s_hand_ins_entry_and_kind_are_read_from_the_pool_s_log() {
     );
 }
 
-// 500 T16: catches a hold read as unbriefed where a builder was briefed in it (whatever its brief's detail, or past a grow), where
-// the log shows no start, or where the start names another holder; and one taken and never briefed read as briefed.
+// Catches a hold read as unbriefed where a builder was briefed in it (whatever its brief's detail, or past a grow), where the log
+// shows no start, or where the start names another holder; and one taken and never briefed read as briefed.
 #[test]
 fn a_hold_taken_and_never_briefed_is_read_as_unbriefed() {
     let (_dir, root) = layout_world("pool-log-unbriefed");
@@ -106,7 +105,7 @@ fn a_hold_taken_and_never_briefed_is_read_as_unbriefed() {
         log(&root, &line);
     };
     assert!(!pool_log::unbriefed(&p, b, holder), "no log, no start");
-    // an earlier hold briefed, then the session's take with no brief (light2 under 500 T08, 2026-12-21T04:48Z)
+    // an earlier hold briefed, then the session's take with no brief
     at("take", json!({"detail": "500 T04"}));
     at("brief", json!({"detail": "500 T04", "kind": "fix"}));
     at("release", json!({"detail": "500 T04"}));
@@ -167,8 +166,8 @@ fn lost_half(tag: &str, kind: &str) -> (l7r_base::tempdir::TempDir, std::path::P
 
 const ONE: &str = "refs/heads/task/9001-T01";
 
-// Catches a build half's commit left on no ref (494 T81), a branch that stands moved, or a commit kept that HEAD, a done ref or a
-// closing half already holds.
+// Catches a build half's commit left on no ref, a branch that stands moved, or a commit kept that HEAD, a done ref or a closing
+// half already holds.
 #[test]
 fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
     let t01 = ["T01".to_owned()];
@@ -214,8 +213,8 @@ fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
     assert!(said.contains(&format!("is on no ref and could NOT be put back at {ONE}: this handout starts without its work (494 T81)")), "{said}");
 }
 
-// Catches a hand-in let through while its rest names a change the tree does not hold (461 T193), one refused for a change it holds
-// or for a `specs/` file alone, and a rest that cannot be written said as written.
+// Catches a hand-in let through while its rest names a change the tree does not hold, one refused for a change it holds or for a
+// `specs/` file alone, and a rest that cannot be written said as written.
 #[test]
 fn a_rest_whose_change_the_tree_lacks_refuses_the_hand_in() {
     let (_dir, root) = layout_world("rest-unapplied");
@@ -262,8 +261,8 @@ fn a_listing_whose_done_read_failed_says_why() {
     assert!(!said.contains("no done commit waits"), "{said}");
 }
 
-// 461 T136, plan D21's table: catches a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
-// branch, its commit kept in the ancestry) read as carried - `lane_log::held_and_not_ejected`, asked before "carried".
+// Catches a done commit that HEAD holds by its history but that the lane's log says was ejected (reverted on a shared branch, its
+// commit kept in the ancestry) read as carried: `lane_log::held_and_not_ejected`, asked before "carried".
 #[test]
 fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let done = |name: &str, sha: &str, key: &str| crate::dones::Done {

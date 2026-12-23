@@ -1,9 +1,8 @@
 // PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first
 //
-// `archive-first-hooks` (feature 376 FR-006; ported from the shell of the same name and `lib/hm_archive_first.py`, feature 449 T030): THE FIRST
-// WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH (the GM, 2026-10-10: "search our existing research
-// findings prior to going out and doing new research"). The same URL fetched again by the same actor passes: the actor has seen the
-// archived copy and wants the live page.
+// `archive-first-hooks`: THE FIRST WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH, so
+// what we have is read before the web is asked again. The same URL fetched again by the same actor passes: the actor has been told of
+// the archived copy and wants the live page.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -26,8 +25,8 @@ pub const GUARD: Guard = Guard {
 };
 
 // The archived text's path and its capture date, where the archive holds readable text of `url`.
-// The store's home is the main checkout, the layout resolver's (463 T014): `/diagram` for today's clone or a tree beside it and for a
-// tree `/diagram/.worktrees/<role>` alike; where no `.git` stands above `root`, the `.clones/` cut as before.
+// The store's home is the main checkout, whichever tree `root` is; where no `.git` stands above `root`, a `.clones/` directory holding
+// it is cut off its path.
 pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(String, String)> {
     let mirror = match Layout::of(root) {
         Some(layout) => layout.main_checkout(),
@@ -40,12 +39,11 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         }
         None => root.to_path_buf(),
     };
-    // GUARD_EDIT_OK: feature 496 T17 - adding an operation, the archive found in its new home or its old one
     let store = store.map_or_else(
         || l7r_base::tooling_home::path(&mirror, "source-archive"),
         PathBuf::from,
     );
-    // the archive's own id (`l7r_base::cited_url`, feature 449 T144: this guard had restated it with six entities of `html.unescape`)
+    // the archive's own id, from the function that files a page there: a second reading of a URL here could miss a page that is held
     let uid = url_id(url);
     let row: Value = serde_json::from_str(
         &std::fs::read_to_string(

@@ -1,5 +1,5 @@
-// 500 T62: a conversion's hand-in files its own close-out task, a light builder's, and leaves the conversion open to it; that task's
-// hand-in ticks both in its one commit.
+// A conversion's hand-in files its own close-out task, a light builder's, and leaves the conversion open to it; that task's hand-in
+// ticks both in its one commit.
 
 use l7r_base::builder_pool::{self, Base, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -18,8 +18,8 @@ fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
     closes_out("hand-in-closing", "", "449");
 }
 
-// 500 T62's review: a conversion of a feature at its task cap has its close-out filed in the successor (489 D2, D3), and the one
-// hand-in from there ticks the conversion in its own feature.
+// A conversion of a feature at its task cap has its close-out filed in the successor, and the one hand-in from there ticks the
+// conversion in its own feature.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]

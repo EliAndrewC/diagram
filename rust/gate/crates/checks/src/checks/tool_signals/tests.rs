@@ -96,7 +96,7 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
 
 #[test]
 fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() {
-    // feature 449 T120: `check-tool-signals.py` read the inventory through `tool_yield`, which raised on these
+    // each of these files is one the inventory is read from
     for (rel, text) in [
         (".claude/settings.json", "not json"),
         ("Makefile", ""),
@@ -115,7 +115,7 @@ fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() 
 
 #[test]
 fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
-    // feature 449 T129: `usage_log.py` left, and a check records by `l7r-gate log usage`
+    // a check records by `l7r-gate log usage`, in whatever language calls it
     let r = clean();
     put(
         &r,
@@ -137,7 +137,7 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
         "// usage_log\nconst USAGE_LOG_TOOL: &str = \"fixture\";\n",
     );
     assert_eq!(ask(&r).code, 0);
-    // 489 T99: nor does a file of its `tests/` directory, as check-3196 read `attribute/tests/located.rs`
+    // nor does a file of its `tests/` directory, where a quoted log can name a tool
     put(
         &r,
         "rust/gate/src/x/tests/located.rs",
@@ -148,8 +148,8 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
 
 #[test]
 fn another_programs_tool_flag_is_no_usage_log_call() {
-    // 472 T21: the Makefile's `callgrind:` help names `valgrind --tool=callgrind`, which records nothing; a `--tool` counts only
-    // on a `log usage` line
+    // the Makefile's `callgrind:` help names `valgrind --tool=callgrind`, which records nothing; a bare `--tool` counts only on a line
+    // that names the usage log
     let r = clean();
     put(
         &r,

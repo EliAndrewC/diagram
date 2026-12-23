@@ -15,7 +15,7 @@ has() { # label needle haystack
   case $3 in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted it to hold [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-unset CARGO_BUILD_JOBS CARGO_MAKEFLAGS MAKEFLAGS L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_JOBS L7R_BUILD_JOBS_SMALL L7R_BUILD_SLOT_HELD L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
+unset CARGO_BUILD_JOBS CARGO_MAKEFLAGS MAKEFLAGS L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_JOBS L7R_BUILD_JOBS_SMALL L7R_BUILD_SLOT_HELD L7R_GATE_STALE_OK L7R_GATE_FRESH L7R_GUARD_FRESH L7R_TOOLS_DIR L7R_BUILD_SLOTS L7R_BUILD_SLOTS_SMALL L7R_BUILD_SLOT_CEILING
 
 C="$TMP/tree"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/rust/guard"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
@@ -191,6 +191,19 @@ is "tools refresh: nothing of the three moved: no slot" "mark= small-0:free slot
 is "tools refresh: nothing of the three moved: -j 1, no token" "cargo-jobs=1 token-2=free" "$(grep cargo-jobs "$JOBSLOG" | tail -n 1) $(grep token-2 "$JOBSLOG" | tail -n 1)"
 rm -f "$TMP/tools/target/tool/l7r-rust.d"; again10
 is "tools refresh: one binary with no list: a slot, the critical one" "mark=1 small-0:free slot-0:free slot-1:free critical" "$(last "$CALLS") $(place10)"
+
+# 10b. A DEVELOP THAT MOVED ONLY COMMENTS BUILDS NO TOOL (516 T51; the GM, 2026-12-23): the good build is kept under the new commit too; one
+# changed line of code beside the comment, and it is built
+refresh10() { L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1; }
+moved10() { mkdir -p "$R/rust/gate/src"; printf '%b' "$1" > "$R/rust/gate/src/q.rs"; git -C "$R" add -A; git -C "$R" commit -qm q; }
+moved10 '// one\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"
+moved10 '// two\n\n// words\nfn q() {}\n'; log=$(refresh10)
+is "tools refresh: comments alone moved: no cargo ran" "" "$(cat "$CALLS")"
+has "tools refresh: comments alone moved: said so" "changes no tool past its comments" "$log"
+is "tools refresh: comments alone moved: the good build is the new commit's" "$(git -C "$R" rev-parse HEAD)" "$(cat "$TMP/tools/good/commit")"
+moved10 '// two\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"  # one line of code for another, no comment or blank line moved
+moved10 '// two\nfn q() { r() }\n'; refresh10 > /dev/null
+is "tools refresh: code moved: cargo ran" "yes" "$([ -s "$CALLS" ] && echo yes)"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
 # file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;

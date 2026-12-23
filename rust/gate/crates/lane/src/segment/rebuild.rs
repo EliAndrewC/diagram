@@ -1,16 +1,13 @@
-// A RUNNER REBUILDING ITS TOOLS (470 T134): `rebuilding tools since H:MM`, read from the runner's own `rebuild` line
-// (`runner::tool_moved_said`) while no later `rebuilt` line, nor a `start` or `stop` of a runner (one with a `pid`: its restart on
-// the new build, or its end), of the same stage follows it. The correctness tier's lines (`tier` `check`) are promotion's, the lane
-// runner's (no `tier`) validation's. An arbiter's `stop` of a snapshot or a batch names no pid and ends none. WHY: check-1249's
-// runner rebuilt its tools for 4.5 minutes after it moved develop (2026-12-05, 20:23:55Z-20:28:33Z) while the line read a bare
-// `promotion: 5 waiting`. A runner killed mid-build with no restart still reads rebuilding: the segment never reads liveness
-// (`make lane-wait` says a dead runner).
+// Whether a stage's runner is rebuilding its tools, which can take minutes in which the line would otherwise show no work. The
+// runner writes a `rebuild` line, and the rebuild lasts until a later line of the same stage: `rebuilt`, or a runner's `start`
+// (its restart on the new build) or `stop`. The lines with `tier` `check` are promotion's, those with none validation's. An
+// arbiter's `stop` of a snapshot or a batch names no pid and ends no rebuild. A runner killed during its build and not started
+// again still reads as rebuilding, because this line never asks whether a runner is alive; `make lane-wait` does.
 
 use serde_json::Value;
 
-// While the stage's runner rebuilds (`check`: the correctness tier's, else the lane runner's), from the lane's log read from its
-// end (`lines`, newest first): the rebuild's start, its line's `utc`, where it has one, with
-// that runner's pid; none where it does not.
+// The start of the rebuild that the stage's runner is in (its line's `utc`, where it has one) and that runner's pid; none where
+// it is in none. `check` asks for the correctness tier's runner, else the lane's. `lines` is the lane's log, newest first.
 pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<(Option<String>, u64)> {
     // `rebuil` opens both `rebuild` and `rebuilt`
     let marks = [

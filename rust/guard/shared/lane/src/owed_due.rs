@@ -1,9 +1,7 @@
-// AN OWED ITEM COMES DUE (feature 470 T114; the owed list itself is the escalation guard's `owed.rs`, 461 T143): when an item of
-// `l7r-owed.jsonl` in the git common directory is due ([`due`], 468 T106, T142 - moved here from that module so the lane crate's
-// `make lane-wait` asks the same rule), and the open items due at a moment ([`due_open`]). WHY: on 2026-12-04 owed #158 came due
-// while the coordinator was stopped, and only its next prompt named it - the Stop rule names a due item only at a Stop - so the wait
-// wakes the session when an item comes due ([`due_open`] asked at its start and each poll).
-// GUARD_EDIT_OK: feature 470 T114 - adding an operation, the owed list's due rule shared with make lane-wait
+// An owed item comes due (the owed list itself is the escalation guard's `owed.rs`): when an item of `l7r-owed.jsonl` in the git
+// common directory is due ([`due`]), and the open items due at a moment ([`due_open`]). Here so `make lane-wait`
+// asks the same rule, at its start and each poll: the Stop rule names a due item only at a Stop, so one that comes due while the
+// coordinator is stopped would wait for its next prompt.
 
 use std::path::Path;
 
@@ -15,9 +13,9 @@ use l7r_base::state::field;
 // The owed list's file, in the git common directory.
 pub const FILE: &str = "l7r-owed.jsonl";
 
-// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`, UTC-5).
-// A date-only `when` is his date (468 T142: #140's `2026-12-04` held a Stop at 2026-12-04T04:08:25Z, 23:08 on the 3rd by his clock).
-// Standard time all year: under daylight time an item comes due an hour late, never early.
+// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`,
+// UTC-5). A date-only `when` is his date: read as UTC it would come due the evening before by his clock. Standard time all year:
+// under daylight time an item comes due an hour late, never early.
 const UTC_OFFSET_HOURS: i64 = -5;
 
 // [`UTC_OFFSET_HOURS`], or its knob.
@@ -35,8 +33,8 @@ pub fn stamp(secs: u64) -> String {
 }
 
 // Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-// before `now`'s stamp - a date alone read on the GM's clock ([`utc_offset_hours`], 468 T142), a time as UTC, the clock of every
-// stamp the list writes. A `when` that names an event is never due here - the hook cannot see an event come.
+// before `now`'s stamp - a date alone read on the GM's clock ([`utc_offset_hours`]), a time as UTC, the clock of every stamp the
+// list writes. A `when` that names an event is never due here - the hook cannot see an event come.
 #[must_use]
 pub fn due(row: &Value, now: u64) -> bool {
     let when = field(row, "when").trim().as_bytes();
@@ -88,10 +86,8 @@ fn said(id: usize, r: &Value) -> String {
     format!("#{id} {} (when: {})", field(r, "note"), field(r, "when"))
 }
 
-// GUARD_EDIT_OK: feature 489 T54 - a WHEN= condition that holds is due to the watchdog, as it is to the Stop and the prompt
-// THE CONDITIONAL WAITER'S DUE (477 T397; moved here from the escalation guard's `owed.rs` by 489 T54): an item is due by its date
-// ([`due`]), or where its `when` is a condition (`wait_for::parse`) once that holds - `Some` the evidence, "" for a date. The date
-// is read first, the condition (a git run) only where it has not come.
+// Whether an item is due, a condition read too: by its date ([`due`]), or where its `when` is a condition (`wait_for::parse`) once
+// that holds - `Some` the evidence, "" for a date. The date is read first, the condition (a git run) only where it has not come.
 #[must_use]
 pub fn due_or_held(common: &Path, row: &Value, now: u64) -> Option<String> {
     if due(row, now) {
@@ -101,9 +97,8 @@ pub fn due_or_held(common: &Path, row: &Value, now: u64) -> Option<String> {
 }
 
 // [`due_open`] with the items whose condition holds ([`due_or_held`]), their evidence said: what `make watchdog` wakes an idle
-// session on (489 T54). `make lane-wait`'s own step asks [`due_open`] alone: the wait `make owe` starts wakes the session at the
-// event, and this reading backs it where that wait gave up at its ceiling or died. WHY: the watchdog asked the dates alone, so an
-// item waiting on a landing was never due to it.
+// session on. `make lane-wait`'s own step asks [`due_open`] alone: the wait `make owe` starts wakes the session at the event, and
+// this reading backs it where that wait gave up at its ceiling or died.
 #[must_use]
 pub fn held_open(common: &Path, now: u64) -> Vec<(usize, String)> {
     open(common)
@@ -120,9 +115,9 @@ pub fn held_open(common: &Path, now: u64) -> Vec<(usize, String)> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 477 T385 - adding an operation: the open items' ids, which pool-idle's Stop asks for a wake source
-// The ids (line numbers) of every open item of the owed list under `common`, due or not (477 T385: an item that waits on an event
-// needs the session woken when the event comes); none where the list cannot be read. A line that does not parse keeps its number.
+// The ids (line numbers) of every open item of the owed list under `common`, due or not, for the pool-idle Stop: an item that waits
+// on an event needs the session woken when the event comes. None where the list cannot be read. A line that does not parse keeps
+// its number.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub fn open_ids(common: &Path) -> Vec<usize> {

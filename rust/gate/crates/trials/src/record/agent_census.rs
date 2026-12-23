@@ -1,11 +1,11 @@
-// What each subagent check has cost, read from the session transcripts (feature 251, FR-001; feature 449 T79, from `agent_census.py`).
+// What each type of subagent has cost, read from the session transcripts: the first thing to know when asking whether the checks could
+// cost fewer tokens, on other models, without losing quality.
 //
-// The GM asked on 2026-09-19 whether the subagent checks could cost fewer tokens "without a loss of quality with different levels of models involved",
-// and the first step was to measure which agents the tokens go to. Claude Code writes one transcript per subagent run at
-// `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, with `agent-<id>.meta.json` beside it naming the agent type.
+// Claude Code writes one transcript for each subagent run at `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, with
+// `agent-<id>.meta.json` beside it naming the agent type.
 //
-// The fold over a run's records is `model_trial::fold_usage`, the one implementation (`ask:449-T77-replays`). The dispatch's own `model` field is an
-// OVERRIDE and absent on most runs, so the model a run used is read from the assistant records, never from the meta.
+// A run's records are summed by `model_trial::fold_usage`, so that the census and the model trials count alike. The meta's own `model`
+// field is only an override and is absent on most runs, so the model a run used is read from the assistant's records.
 
 use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,8 @@ use crate::measure::model_trial::{children, fold_usage, named};
 use crate::measure::subagent_cache::commas;
 use crate::Reply;
 
-// Agent types with no file under `.claude/agents/`: a dispatch of one inherits the session's model unless it names one, which the ad-hoc block reports (spec FR-010).
+// Agent types with no file under `.claude/agents/`. A dispatch of one inherits the session's model unless it names one, and how often
+// that happens is what the ad-hoc block reports.
 const BUILTIN: [&str; 7] = [
     "general-purpose",
     "claude",
@@ -31,7 +32,7 @@ const BUILTIN: [&str; 7] = [
 ];
 const USAGE: &str = "usage: l7r-gate record agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
 
-// A Counter in insertion order.
+// How often each name was seen, in the order the names first appeared.
 type Counts = Vec<(String, i64)>;
 
 #[derive(Default)]
@@ -61,7 +62,7 @@ fn tally(counts: &mut Counts, key: &str) {
     }
 }
 
-// `Counter.most_common()`: by count, ties in insertion order.
+// Sorts by count, the highest first, ties in the order they first appeared.
 fn most_common(counts: &mut Counts) {
     counts.sort_by_key(|c| Reverse(c.1));
 }
@@ -74,7 +75,8 @@ fn entry<T>(list: &mut Vec<T>, same: impl Fn(&T) -> bool, make: impl FnOnce() ->
     &mut list[at]
 }
 
-// `(meta, folded usage)` of one subagent transcript; a line that is not JSON is skipped. Split as Python's `splitlines` splits, so a raw U+2028 inside a record costs that record, as it did.
+// One subagent transcript's `(meta, folded usage)`. A line that is not JSON is skipped. Lines are split as Python's `splitlines` splits
+// them, so a record holding a raw U+2028 is cut in two and lost.
 fn read_run(transcript: &Path) -> (Value, Value) {
     let meta = std::fs::read_to_string(transcript.with_extension("").with_extension("meta.json"))
         .ok()
@@ -89,7 +91,8 @@ fn read_run(transcript: &Path) -> (Value, Value) {
     (meta, fold_usage(&records))
 }
 
-// Every subagent transcript of this repository's sessions: the mirror's project and its clones'.
+// Every subagent transcript of this repository's sessions: those of `/diagram` and of the trees under it, whose project folders are named
+// for their paths.
 fn transcripts(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for project in children(root) {
@@ -110,7 +113,8 @@ fn transcripts(root: &Path) -> Vec<PathBuf> {
     found
 }
 
-// `(one row per agent type, one row per ad-hoc type)`, `since` inclusive and `until` exclusive against each run's first timestamp; `until` is what makes a recorded census re-runnable, since the transcripts only grow.
+// `(one row per agent type, one row per ad-hoc type)`. `since` is inclusive and `until` exclusive, against each run's first timestamp.
+// `until` is what lets a recorded census be run again with the same result, since the transcripts only grow.
 fn rows(runs: &[(Value, Value)], since: &str, until: &str) -> (Vec<Row>, Vec<Adhoc>) {
     let (mut table, mut adhoc): (Vec<Row>, Vec<Adhoc>) = (Vec::new(), Vec::new());
     for (meta, usage) in runs {
@@ -166,7 +170,7 @@ fn rows(runs: &[(Value, Value)], since: &str, until: &str) -> (Vec<Row>, Vec<Adh
     (table, adhoc)
 }
 
-// `round(a / b)`: Python's half-to-even, for a count over a positive count.
+// A count over a positive count, rounded half to even.
 fn rounded(a: i64, b: i64) -> i64 {
     let (q, r) = (a / b, a % b);
     q + i64::from(2 * r > b || (2 * r == b && q % 2 == 1))
@@ -272,7 +276,7 @@ fn figures(table: &[Row], adhoc: &[Adhoc], command: &str) -> Map<String, Value> 
     out
 }
 
-// What was asked for: every flag `agent_census.py` took.
+// What was asked for, a field for each flag.
 struct Asked {
     root: String,
     since: String,

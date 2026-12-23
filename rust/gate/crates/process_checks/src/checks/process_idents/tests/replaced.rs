@@ -1,6 +1,6 @@
-// The decision a conversion replaced in its process-format bundle (500 T85): a converted ident's bundle, a first run's and a later
+// The decision a conversion replaced in its process-format bundle: a converted ident's bundle, a first run's and a later
 // one's, holds `decision.md` as it stood before the conversion, the conversion uncommitted or landed with commits since; an ident
-// first written in the new layout has no such section. Each would catch a conversion judged with no sight of the rules it replaced.
+// first written in the new layout has no such section. These tests catch a conversion judged with no sight of the rules it replaced.
 
 use std::path::Path;
 

@@ -1,13 +1,13 @@
-// THE FILING CHECKLIST ASKED AT FILING (489 T89; the GM 2026-12-18: "the checklist at filing replacing the plan review"): a
-// measurement task, and one whose kind is `docs`, is filed with the first three answers of the plan gate's filing checklist
-// (`l7r_gate_plan::plan::checklist`) - `FIGURES=`, `POPULATION=` and `BEFORE=` (`TASK_FIGURES` and so on) - written into its plan
-// section, the last, what is left, its builder's at the hand-in. Any other filing may give them. A `docs` or measurement task that
-// will land code says so in `LANDS_CODE="<what code>"` (recorded) and is reviewed as before. WHY: both measurements whose plan review
-// was BLOCKED had left the sample or the order out of the line they were filed with (489 T82), where asking costs no work redone.
+// THE FILING CHECKLIST ASKED AT FILING, in place of a plan review. A measurement task, and one whose kind is `docs`, is filed with the
+// first three answers of the plan gate's filing checklist (`l7r_gate_plan::plan::checklist`): `FIGURES=`, `POPULATION=` and `BEFORE=`.
+// They are written into its plan section, and the last, what is left, is its builder's to answer at the hand-in. A measurement that
+// leaves its sample or its order out is what a review would block, and asking for them at filing costs no work redone. Any other filing
+// may give them. A `docs` or measurement task that will land code says so in `LANDS_CODE="<what code>"`, recorded, and owes the plan
+// review as any other task does.
 //
-// Asked nothing: a note under another box (`FOLD_INTO=`), a close-out's fix round (`CLOSE_OUT=`, filed by the saved workflow), a
-// procedure whose opening check stands in the review's place, a SECTION= file that carries the checklist, the tier review's carry, and
-// any filing past review-tier `builder`, where a builder writes no section.
+// Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`), which the saved workflow files; a task
+// whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist; the tier review's carry;
+// and any filing past review-tier `builder`, where a builder writes no section.
 
 use std::path::Path;
 
@@ -20,8 +20,7 @@ use super::{one_line, record, strip};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
-// Is `title` one whose filing is asked the checklist: a measurement's, or of kind `docs`, and run by no procedure that stands in the
-// plan review's place?
+// Whether a filing of `title` is asked the checklist.
 fn owes(title: &str, root: &Path) -> bool {
     let docs = l7r_gate_core::change_kind::of(title)
         .and_then(Result::ok)
@@ -35,8 +34,8 @@ fn owes(title: &str, root: &Path) -> bool {
     (docs || measurement(title)) && !replaced()
 }
 
-// The checklist filing `title` writes after its section, `{T}` for the id, "" where it carries none; or the refusal, nothing written.
-// `at` is the tree and the feature's directory, `section` the SECTION= file, a directory where none is given, `need` whether `make task-add` itself files.
+// The checklist written after the section of `title`, `{T}` for the id, "" where it carries none; or the refusal, nothing written.
+// `section` is the SECTION= file, a directory where none is given; `need` is whether `make task-add` itself files.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 pub(super) fn asked(
     (root, d): (&Path, &Path),

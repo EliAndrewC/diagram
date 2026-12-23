@@ -43,6 +43,8 @@ fn repaired(w: &World, r: &str, task: &str) {
     );
 }
 
+// Asserts EJECTED_COMMITS_ONE_REPAIR.later_joins.
+// Asserts EJECTED_COMMITS_ONE_REPAIR.task_by_task.
 #[test]
 fn a_snapshot_ejecting_two_unrelated_changes_files_one_repair_whose_brief_names_both() {
     let w = world("check-joined");

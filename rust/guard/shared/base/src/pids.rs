@@ -1,24 +1,22 @@
-// THE CONTAINER'S PROCESS SLOTS (feature 463 T108): the cgroup's `pids.current` against its `pids.max`, and the command names
-// holding the most tasks. At 2026-12-01 17:24Z the container reached its `pids.max` of 2,048 (`pids.events` max=317): five hook
-// suites failed to fork (EAGAIN) and an unbounded backup push then deadlocked the correctness tier for 77 minutes; nothing
-// recorded the count, so what filled it was unknown. The clone's sampler records both each sample (`pids`, `pid_top`), steps the
-// builder count down past [`DOWN_FRAC`] (the measure crate's `sampler/adjust.rs`), and `make builder-tree` refuses a new tree past
-// [`REFUSE_FRAC`] (the task crate's `builder_tree/pids.rs`). `docs/process/audits/builder-count-auto.md` holds both knobs.
+// The container's process slots: the cgroup's `pids.current` against its `pids.max`, and the command names that hold the most of
+// them. At the limit every fork in the container fails, and whatever is running breaks part way. So the sampler records both with
+// each sample and steps the builder count down past [`DOWN_FRAC`] (`measure_time`'s `sampler/adjust.rs`, in the gate's crates), and
+// `make builder-tree` hands out no new tree past [`REFUSE_FRAC`] (`task_tree`'s `builder_tree/pids.rs`).
+// `docs/process/audits/builder-count-auto.md` holds both settings.
 //
-// A TASK IS A THREAD: `pids.current` counts every thread of the cgroup, so the names are ranked by their threads (`Threads:` of
-// each process's `status`, one where it gives none), their processes beside them.
-// GUARD_EDIT_OK: feature 463 T108 - adding an operation, the process slots the sampler records and the handout reads
+// A slot is held by a thread and not by a process: `pids.current` counts every thread of the cgroup. So the names are ranked by
+// their threads (`Threads:` in each process's `status`, one where it gives none), with their processes beside them.
 
 use std::path::Path;
 
 // PROCESS: GUESS
-// The share of `pids.max` past which the builder count steps down one, at once. GUESS, measured (499 T09,
-// `docs/records/measurements/2026-12-20/499-t09-pids-line/results.md`): at the 2,048 limit, 1,433 - one largest rise between two
-// samples (548 over 44,408 samples, 12-15 to 12-20) still fits under the limit, and no sample of the full load (peak 1,261) passed
-// it; 0.5 (463 T108) stepped 6 -> 5 three times on 12-20 for `bash`/`git` bursts gone in 20 to 40 s.
+// The share of `pids.max` past which the builder count steps down one, at once. GUESS, from measurements
+// (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md`): of a limit of 2,048 it is 1,433 tasks. From
+// there the largest rise seen between two samples, 548, still fits under the limit, and the peak under full load, 1,261, does not reach
+// it. A share of 0.5 stepped the count down for bursts of `bash` and `git` that were gone within a minute.
 pub const DOWN_FRAC: f64 = 0.7;
-// The share of `pids.max` past which a new tree is not handed out. GUESS (463 T108): at the 2,048 limit, 1,536 - one more
-// builder's suite fan-out (about 500 tasks) still fits under the limit before a fork fails.
+// The share of `pids.max` past which a new tree is not handed out. GUESS: of a limit of 2,048 it is 1,536, from where one more
+// builder's suite (about 500 tasks) still fits before a fork fails.
 pub const REFUSE_FRAC: f64 = 0.75;
 // The names a sample keeps. GUESS: enough to name what filled the slots, short enough to keep a sample a line.
 pub const TOP: usize = 5;

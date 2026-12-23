@@ -1,5 +1,5 @@
-// THE NINTH TOKEN (497 T96, `slot/pool.rs`): a short build's first token where every other it may start on is held, and no build's else -
-// never lent, never grown by, left untaken near the memory line, and off by one word.
+// The ninth compiler token (`slot/pool.rs`): a short build may start on it where every other token it could start on is held, and no
+// other build may. It is never lent and never grown by, is left untaken near the memory line, and is turned off by one word.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -36,9 +36,9 @@ fn pool_in(env: &dyn Fn(&str) -> Option<String>, dir: &Path, cg: &Path, critical
     slots.with_pool_limit(env, cg).pool.unwrap()
 }
 
-// Every token of the eight, held - each one still locked elsewhere is waited for, up to 5 s. A child another test thread forks keeps a
-// copy of each descriptor open at its fork, so a lock this test let go (a look's, `comes_to`'s) stays held until that child's exec.
-// WHY: check-3460's run of the crate under load took 6 of the 8 here (r677).
+// Every token of the eight, held; each one still locked elsewhere is waited for, up to 5 s. A child that another test thread forks keeps
+// a copy of each descriptor open at its fork, so a lock this test let go (that of a look, or of `comes_to`) stays held until that
+// child's exec, and under load a single pass over the tokens can come back short.
 fn eight(dir: &Path) -> Vec<File> {
     let all = Pool::of(&none, dir, true).unwrap();
     let mut held = Vec::new();
@@ -131,7 +131,7 @@ fn the_ninth_is_left_near_the_memory_line_at_a_lowered_limit_by_hand_and_at_the_
     drop(held);
 }
 
-// Catches: a token with no number passed over by the waiters' sweep (497 T12)
+// Catches: a token with no number passed over by the waiters' sweep
 #[test]
 fn a_ninth_token_nobody_builds_on_is_found() {
     let (dir, gone) = (scratch("ninth-orphan"), scratch("ninth-gone"));
@@ -151,9 +151,8 @@ fn a_ninth_token_nobody_builds_on_is_found() {
     assert!(found);
 }
 
-// A CRITICAL BUILD'S FIRST BEFORE A SHORT ONE'S (501 T37). Catches: a short build's first taken from the tokens a critical build
-// waiting for its own could start on - on the old rule the short build here took the one common token freed and the critical build
-// found none - and the ninth, which no critical build takes, kept from the short build meanwhile.
+// Catches: a short build's first token taken from those that a critical build waiting for its own could start on, which leaves the
+// critical build none; and the ninth, which no critical build takes, kept from the short build meanwhile.
 #[test]
 fn a_critical_build_waiting_for_its_first_is_handed_the_next_token_freed_before_a_short_build() {
     let (dir, cg) = machine("ninth-critical", 7);

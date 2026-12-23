@@ -1,6 +1,4 @@
-// The pool's hold for the GM's go (468 T130): its words read, set beside what stands, lifted by name or whole, a damaged file
-// holding nothing.
-// GUARD_EDIT_OK: feature 468 T130 - the pool's hold's tests
+// The pool's hold for the GM's go: its words read, set beside what stands, lifted by name or whole, a damaged file holding nothing.
 
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
@@ -20,11 +18,10 @@ fn the_tasks_are_read_with_their_feature() {
     assert!(parse("468 T1ab").is_err());
     assert!(parse("468 T1A").is_err());
     assert!(parse("468").unwrap_err().contains("no task named"));
-    // GUARD_EDIT_OK: feature 468 T163 - a lane repair held by its id
     assert_eq!(parse("r224 468 T1").unwrap(), ["r224", "468 T1"]);
     assert!(parse("r").unwrap_err().contains("r224"));
     assert!(parse("  ").is_err());
-    // 468 T135: a feature before several tasks, and the pair joined by a colon, both read; a bad word's refusal shows the forms
+    // a feature before several tasks, and the pair joined by a colon, both read; a bad word's refusal shows the forms
     assert_eq!(
         parse("463 T032 T033").unwrap(),
         parse("463:T032 463:T033").unwrap()
@@ -111,8 +108,8 @@ fn a_damaged_file_holds_nothing() {
     assert!(lifted.is_empty() || root);
 }
 
-// 468 T140: the pool's pause stands beside the hold and is lifted alone; a task filed under it is held with the pause's reason, and
-// none where no pause stands; a damaged pause is none.
+// The pool's pause stands beside the hold and is lifted alone; a task filed under it is held with the pause's reason, and none
+// where no pause stands; a damaged pause is none.
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
@@ -171,8 +168,8 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
     assert!(pause(&common, "the GM stopped the run", "t").is_err());
 }
 
-// 468 T146: the hold on filing stands beside the pause and the hold and is lifted alone; while it stands a task filed is held as it
-// is filed with its reason, the pool not paused; a pause over it gives the pause's reason; a damaged one is none.
+// The hold on filing stands beside the pause and the hold and is lifted alone; while it stands a task filed is held as it is filed
+// with its reason, the pool not paused; a pause over it gives the pause's reason; a damaged one is none.
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
@@ -245,7 +242,7 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     assert!(hold_filed(&common, "470 T90", "t").is_err());
 }
 
-// GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK the retired rule remembered (468 T163) holds nothing, and the next write drops it
+// An entry carrying a `"state"` is an old `SCHED_OK` pass: it holds nothing, and the next write drops it.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
@@ -266,11 +263,9 @@ fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
     assert!(dropped, "{text}");
 }
 
-// GUARD_EDIT_OK: feature 477 T401 - the soft cap's pause lifting itself
-// RED FIRST (477 T401; the pause of 2026-12-10T00:18:39Z read "the weekly soft cap (60%) is reached" with the cap at 85%): a soft
-// cap's pause stands while its account's cap is at or under the figure it was made at, and stands no more - for every reader - once
-// the cap is raised above it; the lift takes it out of the file and says so once, the tasks held and the hold on filing kept. A
-// pause the GM made with a reason alone never lifts itself, whatever the cap; nor does any with no cap's directory.
+// A soft cap's pause stands while its account's cap is at or under the figure it was made at, and stands no more - for every reader
+// - once the cap is raised above it; the lift takes it out of the file and says so once, the tasks held and the hold on filing
+// kept. A pause made with a reason alone never lifts itself, whatever the cap; nor does any with no cap's directory.
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
@@ -326,7 +321,7 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     pause_as(&common, &other).unwrap();
     assert_eq!(paused_in(&common, Some(&caps)), None);
     assert_eq!(paused_in(&common, None), Some(other));
-    // the GM's own pause never lifts itself
+    // a pause made with a reason alone never lifts itself
     pause(&common, "the GM stopped the run", "t").unwrap();
     cap(99.0);
     assert!(paused_in(&common, Some(&caps)).is_some());
@@ -342,8 +337,8 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
     assert_eq!(paused_in(&common, Some(&caps)), None);
 }
 
-// 477 T401: a session's reading - its account, name and 7-day figure - none where it has no file, no figure, no account or its
-// week has reset; the cap's directory from `USAGE_CAP_DIR`, else the home's; a percentage said as the hook says it.
+// A session's reading - its account, name and 7-day figure - none where it has no file, no figure, no account or its week has
+// reset; the cap's directory from `USAGE_CAP_DIR`, else the home's; a percentage said as the hook says it.
 #[test]
 fn a_session_s_usage_reading_is_read_as_the_hook_reads_it() {
     fn env(k: &'static str, v: &'static str) -> impl Fn(&str) -> Option<String> {

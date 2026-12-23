@@ -1,6 +1,5 @@
-// 500 T62: a process-decision conversion handed in files its own close-out, which the scheduler offers in place of the conversion, for
-// a light tree; run there, its one hand-in ticks both. Before it a coordinator's script started each close-out in a tree of its own,
-// ticked and filed by hand, and the conversion's bare `Leaves open:` had it offered a second time.
+// A process-decision conversion handed in files its own close-out, which the scheduler offers in place of the conversion, for a light tree;
+// run there, its one hand-in ticks both. Without it the conversion, still open by its bare `Leaves open:`, would be offered a second time.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};

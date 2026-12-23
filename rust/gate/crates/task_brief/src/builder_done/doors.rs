@@ -1,7 +1,7 @@
-// WHAT A HAND-IN ASKS OF GIT AND OF THE POOL'S TREES, IN ONE PLACE (491 T35): each read and each act the module needs from outside its
-// own rules is a door [`Found`] holds, git and `task_tree`'s calls in use ([`Doors::live`]) and plain values in the module's tests
-// (`tests/bare.rs`), so a refusal, a ref kept, a `done` line and a reply are each tested with no git started. A door decides
-// nothing: what it answers is read by the module.
+// What a hand-in asks of git and of the pool's trees, in one place: each such read and act is a door [`Found`] holds, while the registry,
+// the logs and the marks are read and written as files. In use the doors are the live calls ([`Doors::live`]); in the module's tests they
+// are plain values, so a refusal, a ref kept, a `done` line and a reply are each tested with no git started. A door decides nothing: what
+// it answers is read by the module.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

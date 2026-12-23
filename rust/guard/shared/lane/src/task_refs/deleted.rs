@@ -1,13 +1,11 @@
-// A HAND-IN REF DELETED ONLY WHERE NOTHING STANDS ON IT AT THE DELETE (497 T25): every sweep of the hand-in refs - a hand-in's spent
-// refs (`builder_done`'s `kept_in`), the lane's landed ones (`run/form.rs`, `run/landed.rs`), a carry's (`carry.rs`), a folded
-// fix-up's park (`folded.rs`) - read them by [`super::read`], which passes over a task branch a worktree stands on, and deleted them
-// later, by `git update-ref -d`, which asks no worktree. A held tree detaches for a moment (`ONTO_STAGING=1` and the hand-in each do),
-// so a read then took its task branch, at a commit of its base with none of its own, for a carried hand-in, and the delete came once
-// the tree stood on it again: on 2026-12-19 about 23:00Z 494 T41's `task/494-T41` went from under b5 at aa4d83658e, and its hand-in
-// died on `git rev-parse HEAD`. So the delete asks again, at once before it: a task branch a worktree stands on NOW, or one naming a
-// task a builder's tree of the pool holds (detached or not), is kept. The release's own drop of its branch (`task_branch::dropped`,
-// read while the hold is still on the entry) is no sweep and does not come here.
-// GUARD_EDIT_OK: 497 T25 - a hand-in ref deleted only where no worktree stands on it and no held tree names it
+// A hand-in ref is deleted only where nothing stands on it at the moment of the delete. Every sweep of the hand-in refs (a
+// hand-in's spent refs, the lane's landed ones, a carry's, a folded fix-up's) reads them by [`super::read`], which passes over a
+// task branch a worktree stands on, and deletes them later, by `git update-ref -d`, which asks no worktree. A held tree detaches
+// for a moment (`ONTO_STAGING=1` and the hand-in each do), so a read then takes its task branch, still at a commit of its base,
+// for a carried hand-in, and the delete would come once the tree stands on it again, leaving that tree with no HEAD. So the
+// delete asks again just before it: a task branch that a worktree stands on now, or one naming a task that a builder's tree of
+// the pool holds (detached or not), is kept. The release's own drop of its branch (`task_branch::dropped`, which reads while the
+// hold is still on the entry) is no sweep and does not come here.
 
 use std::path::Path;
 

@@ -1,6 +1,5 @@
-// `memo_check.py`'s port (feature 449 T148): the arguments as its `parse` read them, the inputs as `record_cache.content_ids` read them,
-// a pass kept and replayed while its key holds and a refusal never kept, the command run as `memo_check.run` ran it, and a run recorded
-// in the usage log; the Python's answers on the same calls are the differential's (`make diff-run`, T148's cases).
+// A check run or its kept pass replayed: the arguments and the inputs read, a pass kept and replayed while its key holds and a refusal
+// never kept, the command run, and a run recorded in the usage log.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -141,7 +140,6 @@ fn the_code_key_follows_the_project_modules_a_file_imports() {
                 .to_string()
         })
         .collect();
-    // the set `record_cache.imported_files` gives on the same tree (HEAD's Python, observed 2026-11-17)
     assert_eq!(
         names,
         [
@@ -226,7 +224,7 @@ fn a_command_runs_as_memo_check_ran_it() {
 #[test]
 fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
     let t = tree();
-    // prose using both of the fixture's terms, which the glossary's check asks of (496 T26)
+    // prose using both of the fixture's terms: the glossary's check refuses a term no page uses
     crate::fixture::put(
         &t,
         "l7r/diagram/interactive/assets/page-text.json",
@@ -248,7 +246,7 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
         preset("record", &t, "p", "2026-11-16").unwrap().stdout,
         "KEPT (20 page(s))\n"
     );
-    // yesterday's pass is not today's: the check's refusals read the date, a row pending seven days (T163)
+    // yesterday's pass is not today's: the check's refusals read the date, since a row is pending for seven days
     assert_eq!(
         preset("record", &t, "p", "2026-11-17").unwrap().stdout,
         pass.stdout

@@ -1,8 +1,7 @@
-// TWO REFUSED CHANGES EJECTED IN ONE ATTEMPT (501 T15; spec US3 scenario 7's flow test; the round arbiter's ruling
-// `ask:lane-634-bar`): the lane's runner over `develop`'s snapshot of three changes, the second's line hidden by the third. The landing is
-// refused on the third alone; without it the push's rows, asked again over the candidate formed anew, name the second, and it goes too
-// before anything else runs. The next attempt lands the first. Red on the old code: the second was met by an attempt of its own, 7.5 to
-// 9.6 minutes past its gate's build on lane-634.
+// TWO REFUSED CHANGES EJECTED IN ONE ATTEMPT: the lane's runner over `develop`'s snapshot of three changes, the second's line hidden by the
+// third. The landing is refused on the third alone; without it the push's rows, asked again over the candidate formed anew, name the
+// second, and it goes too before anything else runs. The next attempt lands the first. Left to an attempt of its own, the second would cost
+// another build of the gate before it was met.
 
 use std::cell::RefCell;
 

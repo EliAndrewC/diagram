@@ -1,10 +1,11 @@
-// A FREE TREE'S PARKED WORK PINNED, THEN TAKEN (470 T28): a free tree holding uncommitted work no commit holds - a task released
-// with its work left in place, parked - no longer refuses the handout. The work is committed whole through a scratch index
-// (`read-tree HEAD`, `add -A`, `write-tree`, `commit-tree` on the tree's HEAD), kept at `refs/l7r/keep/<holder>-parked` (`-2`, `-3`
-// ... where that is taken), its holder the pool log's last `release` of the tree, a `pin` line written; the handout then takes
-// the tree over it. WHY: t271 held 472 T23's parked work on 2026-12-02 and refused every handout, the lane's fix-up r129's among
-// them, until the session pinned it by hand the same way - `git stash create` refused on a newly added file - as
-// `refs/l7r/keep/472-T23-parked`. A pin that does not end with the ref written refuses as before, saying why.
+// A free tree's parked work is pinned, and the tree then taken. A free tree can hold uncommitted work that no commit holds, where
+// a task was released with its work left in place. To refuse the handout would keep the tree from every builder until someone
+// pinned the work by hand.
+//
+// So the work is committed whole through a scratch index (`read-tree HEAD`, `add -A`, `write-tree`, `commit-tree` on the tree's
+// HEAD) and kept at `refs/l7r/keep/<holder>-parked` (`-2`, `-3` ... where that is taken), its holder read from the pool log's
+// last `release` of the tree, and a `pin` line is written; the handout then takes the tree over it. It is not `git stash create`,
+// which can refuse a newly added file. Where the pin does not end with the ref written, the handout is refused, saying why.
 
 use std::path::Path;
 

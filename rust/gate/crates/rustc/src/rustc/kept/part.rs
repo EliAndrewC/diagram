@@ -1,19 +1,14 @@
-// A FILTERED RUN'S OWN GREEN (489 T61). A filtered run (`--only`, 451 T435; each crate of a `test --dependents` run, 477 T326) kept
-// nothing, so the same part of the same code built and ran again every time it was asked. It now keeps its green under the crate's
-// own test key and its filter words (`rust-checks/part-<crate>`), never as the crate's: the same words over unmoved inputs stand
-// before any build is asked, and any other words, a moved input or a fresh run (`L7R_RUST_FRESH`) run.
+// A FILTERED RUN'S OWN GREEN. A filtered run (`--only`; each crate of a `test --dependents` run) keeps its green under the crate's own
+// test key and its filter words (`rust-checks/part-<crate>`), never as the crate's: the same words over unmoved inputs stand before any
+// build is asked, and any other words, a moved input or a fresh run (`L7R_RUST_FRESH`) run. Without it a second `make builder-checks`
+// over an unchanged tree would ask cargo again for every dependent's build and run its filtered tests again.
 //
-// WHY (the cycles of 2026-12-17T21:00Z to 12-18T15:16Z, `builder-cycles.md`'s no-edit pairs read step by step): in a second `make
-// builder-checks` over an unchanged tree the named crates' tests, the dependents' compile and the coverage already stood, and what ran
-// was the dependents' filtered tests - some 28 crates each asking cargo for its build, a wait for a build slot of up to 101 s where
-// nothing compiled, and its reached tests again.
-//
-// A WHOLE RUN LEFT TO THE COVERAGE AFTER IT: `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1` (off by default, 489
-// T69: the whole run is then the crate's only one, and runs), end in `rust cover` over the same crates, which runs every test of a crate whose tests are its unit tests alone ([`unit_tests_only`], 449 T111), so their plain run of it is
-// asked for a quick red before the costlier coverage build. Told [`FLAG`], a crate with any filtered green on this very code
-// (`rust-checks/parted-<crate>`, the crate's test key) leaves its whole run to that coverage run: it compiled and the tests its
-// builder chose passed. No green of the crate is kept here - the clean coverage run keeps it (`Verdict::keep_tests`) - and where a
-// red before it stops the coverage, the checks are red and run again.
+// A WHOLE RUN LEFT TO THE COVERAGE AFTER IT: `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1` (off by default: the
+// whole run is then the crate's only one, and runs), end in `rust cover` over the same crates, which runs every test of a crate whose
+// tests are its unit tests alone ([`unit_tests_only`]), so their plain run of it is asked for a quick red before the costlier coverage
+// build. Told [`FLAG`], a crate with any filtered green on this very code (`rust-checks/parted-<crate>`, the crate's test key) leaves
+// its whole run to that coverage run: it compiled and the tests its builder chose passed. No green of the crate is kept here - the
+// clean coverage run keeps it (`Verdict::keep_tests`) - and where a red before it stops the coverage, the checks are red and run again.
 
 use std::path::Path;
 

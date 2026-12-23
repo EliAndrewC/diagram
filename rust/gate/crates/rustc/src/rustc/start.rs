@@ -1,6 +1,6 @@
 // THE COMMIT A BUILDER'S DELTA IS READ FROM (490 T43, moved from 485 T71): the tree's own start where the pool's registry records one
 // (`comments::own_start`, 485 T69), else develop's merge base with HEAD. `l7r-gate rust base` prints it for `make builder-checks`,
-// which hands it as `L7R_DELTA_BASE` to spec-lint --touched, process-idents --delta, comment-form --delta and file-scale --delta, and
+// which hands it as `L7R_DELTA_BASE` to spec-lint --touched, process-idents --delta and comment-form --delta, and
 // `test --reaching` and `test --dependents` read it here (`dependents::base_of`). WHY: 485 T69 mended the comment-only reading alone;
 // in b3 on 2026-12-15 (HEAD 2334061e9e), taken on staging's tip past develop, the others still read develop's merge base, and a
 // 3-file change read `no file of the delta (155 named)`, other tasks' staged work counted as its own.

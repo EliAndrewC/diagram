@@ -1,8 +1,6 @@
-// 451 T103: what a command builds of shape's patterns. A hook event is a process of its own and a pattern is built on its first use
-// in it, so every Bash start built the strips' patterns whatever the command held: `HEREDOC`, `QUOTED`, `QUOTED_HEREDOC` and
-// `UNQUOTED_HEREDOC` for 9,646 of T93's 9,646 commands, `INTERPRETER_C` for most (measured 2026-11-21, the T103 plan section's item 4).
-// Each command is stripped here as the guards strip it, in a process of its own - this test run again as that process - and its
-// builds counted by `regex::BUILT`.
+// What a command builds of shape's patterns. A hook event is a process of its own and a pattern is built on its first use in it, so
+// one built for a command that cannot match it is paid for at every Bash call. Each command is stripped here as the guards strip
+// it, in a process of its own - this test run again as that process - and its builds counted by `regex::BUILT`.
 
 use std::process::Command;
 

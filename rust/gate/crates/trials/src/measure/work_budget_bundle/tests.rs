@@ -1,5 +1,4 @@
-// The bundles on scratch trees: every refusal of a MODE BUDGET derivation, each reading of a MODE AUDIT, and the failures the
-// Python raised (feature 449 T134; the same shapes its differential ran against `work_budget_bundle.py`, 0 differing).
+// The bundles on scratch trees: every refusal of a MODE BUDGET derivation, each reading of a MODE AUDIT, and the errors of each.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
@@ -48,8 +47,8 @@ pub(super) fn put(root: &Path, rel: &str, data: &[u8]) {
 
 const RUN: &str = r#"{"meta": {}, "rows": [{"seed": 4, "households": 20, "stages": {"hem": {"total": 5, "ops": {"call@fill_out": 2, "write@field_ink": 1, "candidate@Obstacles.blocked": 3, "plain": 1}}, "sink": {"total": 1, "ops": {}}}}, {"seed": 4, "households": 40, "stages": {"hem": {"total": 9, "ops": {"call@fill_out": 4}}, "top": {"total": 1}, "water": {"total": 1, "ops": null}, "field": {"total": 1, "ops": {"call@broken": 1}}}}], "summary": {"stages": {"hem": {"per": {"40": {"ops": 1}}}, "sink": {"per": {}}}}}"#;
 
-// A tree with an engine of each kind: the Python hamlet stages, a seed module whose calls the audit follows, the Rust phases, runs,
-// a budget table, the pool's manifests and a call-chain report newer than every source.
+// A tree with an engine of each kind: the Python hamlet stages, a seed module whose calls the audit follows, the Rust phases, runs, a
+// budget table, the pool's manifests and a call-chain report.
 pub(super) fn tree(root: &Path) {
     let files: &[(&str, &str)] = &[
         ("l7r/__init__.py", ""),
@@ -117,18 +116,16 @@ pub(super) fn tree(root: &Path) {
         .append(true)
         .open(root.join(".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
         .unwrap();
-    // an hour ahead, so a source a test writes after this is still older than the report: stamped `now`, a source written a clock tick
-    // later was newer, and the audit refused with "older than the engine" - 6 of 96 runs of the crate's tests eight at a time (feature
-    // 449 T160, observed 2026-11-17)
+    // no reading depends on the report's time; it is set ahead only so that [`stale`] makes a real change
     report
         .set_modified(SystemTime::now() + Duration::from_secs(3600))
         .unwrap();
     rekey(root);
 }
 
-// The tree a git repository and its run keyed on the code it holds now (feature 449 T259): the audit reads only a run of this code.
+// Makes the tree a git repository, if it is none, and keys its run on the code it holds now: the audit reads only a run of this code.
 pub(super) fn rekey(root: &Path) {
-    // `.git/HEAD`, not `.git`: the perf records written above made `.git/l7r-records/` already (462 T595)
+    // `.git/HEAD` and not `.git`: the call-chain report written into the tree already made `.git/l7r-records/`
     if !root.join(".git/HEAD").exists() {
         let done = std::process::Command::new("git")
             .args(["init", "-q"])
@@ -149,7 +146,7 @@ pub(super) fn rekey(root: &Path) {
     );
 }
 
-// The stale report: the call-chain report older than every source.
+// Makes the call-chain report older than every source, which the audit must not mind.
 fn stale(root: &Path) {
     let report = std::fs::File::options()
         .append(true)
@@ -260,7 +257,7 @@ fn a_sound_derivation_is_bundled_with_its_earlier_verdicts() {
     put(&d, "out/stale.txt", b"x");
     let answers = "\n## Earlier findings\n- verdict-2, finding 1: fixed - x\n- verdict-2, finding 2: disputed - y\n- verdict-2, finding 3: fixed - z\n";
     let raised = budget(&d, &(BASE.to_owned() + answers));
-    // a verdict with no number is Python's ValueError
+    // a verdict file with no number in its name is an error
     assert_eq!(raised.code, 1,);
     std::fs::remove_file(d.join(format!("{PH}/grid.verdict-.txt"))).unwrap();
     let got = budget(&d, &(BASE.to_owned() + answers));
@@ -281,7 +278,7 @@ fn a_sound_derivation_is_bundled_with_its_earlier_verdicts() {
     assert!(std::fs::read_to_string(out.join("MANIFEST.md"))
         .unwrap()
         .starts_with("# work-budget MODE BUDGET - grid\n\nMODE BUDGET: judge"));
-    // a CRLF derivation is read as Python reads text
+    // a derivation with CRLF line ends is bundled with plain ones
     put(&d, &format!("{PH}/grid.verdict-2.txt"), b"");
     let crlf = budget(&d, &BASE.replace('\n', "\r\n"));
     assert_eq!(crlf.code, 0, "{crlf:?}");
@@ -339,17 +336,16 @@ fn a_derivation_holding_todays_code_is_refused() {
     std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(refused("fill_out\n").code, 1);
     put(&d, "pool/hamlets/one/dir.json/x", b"1");
-    // a directory named .json is Python's IsADirectoryError
+    // a directory named `.json` among the manifests is an error
     assert_eq!(refused("").code, 1,);
     std::fs::remove_dir_all(d.join("pool/hamlets/one/dir.json")).unwrap();
     put(&d, "l7r/z.py", b"\xff");
-    // a source that is no UTF-8 is Python's UnicodeDecodeError
+    // so is a source that is not UTF-8
     assert_eq!(refused("").code, 1,);
 }
 
-// Feature 449 T200: a derivation in plain words passes though the code happens to define the same words - T198's `research/` and
-// `write` (a counter's name) were refused - while a name only the code could have taught it, one with an underscore or a
-// capital or a `.`, `::` or `/` path into the code, is still refused.
+// A derivation in plain words passes though the code happens to define the same words (`research/`, or `write`, a counter's name). A name
+// only the code could have taught it - one with an underscore or a capital, or a `.`, `::` or `/` path into the code - is still refused.
 #[test]
 fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
     let d = scratch("wbb-plain-words");
@@ -392,8 +388,8 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
         .contains("today's code's names (2): diagram, record - write"));
 }
 
-// A building-map derivation bundles (feature 449 T201): T198's caption placer, judged SOUND, was refused for its form alone - and a stage of
-// the roll's table cannot take the pool sheets' form to leave its households.
+// A building-map derivation bundles in the pool sheets' form, and a stage of the roll's table cannot take that form to leave its
+// households.
 #[test]
 fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
     let d = scratch("wbb-mode-a");
@@ -452,7 +448,7 @@ fn a_derivation_short_of_its_form_is_refused() {
     put(&d, &format!("{PH}/grid.verdict-1.txt"), b"\xff");
     assert_eq!(budget(&d, BASE).code, 1);
     std::fs::remove_file(d.join(format!("{PH}/grid.verdict-1.txt"))).unwrap();
-    // a Pow is `_arith`'s ValueError
+    // a power is an error, not a problem of the form
     assert_eq!(
         budget(&d, &BASE.replace("10 + 5 = 15", "10 ** 5 = 15")).code,
         1,
@@ -472,7 +468,7 @@ fn a_derivation_short_of_its_form_is_refused() {
         1
     );
     std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
-    // no rubric to copy is Python's FileNotFoundError
+    // no rubric to copy is an error
     assert_eq!(budget(&d, BASE).code, 1,);
 }
 
@@ -487,7 +483,7 @@ fn the_out_directory_is_replaced_and_a_file_there_fails() {
     std::fs::remove_file(d.join("out")).unwrap();
     std::os::unix::fs::symlink(d.join("l7r"), d.join("out")).unwrap();
     assert_eq!(budget(&d, BASE).code, 1);
-    // the default out directory, under the bundles' root (the test build's own, feature 449 T160)
+    // the default out directory, under the bundles' root, which is the test build's own
     put(&d, &format!("{PH}/grid.derivation.md"), BASE.as_bytes());
     let phase = format!("t134-{}", std::process::id());
     let all = [
@@ -552,7 +548,7 @@ fn an_audit_bundles_the_stage_its_counters_and_its_calls() {
         std::fs::read_to_string(out.join("budget.json")).unwrap(),
         "{\n \"per_thing\": 3\n}"
     );
-    // a form's stage is its stage's code, its own counts and budget (feature 449 T226: `waterward.polder` found no `stage_` of its name)
+    // a form's stage is its stage's code, with its own counts and budget: no `stage_` function has the form's name
     let form = run(&d, &["audit", "hem.polder"]);
     assert_eq!(form.code, 0, "{form:?}");
     assert!(std::fs::read_to_string(out.join("MANIFEST.md"))
@@ -636,8 +632,7 @@ fn an_audit_reads_only_a_run_of_the_code_the_tree_holds() {
     assert!(std::fs::read_to_string(d.join("out/counts.json"))
         .unwrap()
         .contains("\"run\": \"20261102T000000Z-b.json\""));
-    // the stage's code moves: no run counted it, so the bundle refuses, naming the newest and the command that counts it (the
-    // waterward.polder audit read UNCOUNTED off a run two days older than its code)
+    // the stage's code moves, so no run counted it: the bundle refuses, naming the newest run and the command that counts the code
     put(
         &d,
         "rust/phases/src/course.rs",
@@ -666,14 +661,14 @@ fn an_audit_reads_only_a_run_of_the_code_the_tree_holds() {
         .as_bytes(),
     );
     assert_eq!(run(&d, &["audit", "hem"]).code, 0);
-    // a run with no key - every run written before T259 - is no run of this code
+    // a run with no key, as the older ones on record are, is no run of this code
     put(
         &d,
         "docs/records/work-budget/20261102T000000Z-b.json",
         RUN.as_bytes(),
     );
     assert_eq!(run(&d, &["audit", "hem"]).code, 2);
-    // a run holding the key that does not read fails, as the newest did before
+    // a run that holds the key and does not parse is an error
     put(
         &d,
         "docs/records/work-budget/20261106T000000Z-rust-d.json",
@@ -693,7 +688,7 @@ fn an_audit_reads_an_old_report_as_history_and_refuses_a_missing_run() {
     let d = scratch("wbb-stale");
     tree(&d);
     stale(&d);
-    // an old report is no refusal: nothing regenerates it (feature 449 T225)
+    // an old report is no refusal, since nothing could regenerate it
     assert_eq!(run(&d, &["audit", "hem"]).code, 0);
     assert!(std::fs::read_to_string(d.join("out/chains.txt"))
         .unwrap()
@@ -732,15 +727,15 @@ fn an_audit_fails_where_the_python_raised() {
 // The newest work-budget record, each malformed one of the tables below written there.
 const RECORD: &str = "docs/records/work-budget/20261109T000000Z-z.json";
 
-// Each (file, text, the audit's exit) on a fresh tree: split in three from one test, the table in two and what follows its own
-// (feature 449 T167, FR-008's tenth of a second: its 23 audits together took about 90 ms, near the bar).
+// Runs the audit on a fresh tree for each (file, text, the audit's exit). The cases stand in several tests because all of them in one
+// come close to the bar on a test's time, a tenth of a second.
 fn audits_answer(tag: &str, table: &[(&str, &str, i32)]) {
     let d = scratch(tag);
     for (rel, text, code) in table {
         let _ = std::fs::remove_dir_all(&*d);
         tree(&d);
-        // each malformed record keyed on the tree's code, so it is the run the audit reads (feature 449 T259); a stage's source
-        // changed, the run keyed again, so the audit reaches the source
+        // a malformed record is keyed on the tree's code, so that it is the run the audit reads; where a stage's source is changed, the
+        // run is keyed again, so that the audit gets as far as the source
         let key = crate::measure::work_budget::code_key(&d).unwrap();
         let text = match (*rel == RECORD, text.strip_prefix('{')) {
             (true, Some(rest)) if rest.starts_with('"') => {
@@ -804,7 +799,7 @@ fn the_old_code_is_the_python_the_stage_reads() {
     let d = scratch("wbb-old");
     tree(&d);
     let got = run(&d, &["--sources", "hem"]);
-    // the modules defining what the stage's counters name, its Rust among them, as `phase_sources.sources` read them
+    // the modules defining what the stage's counters name, its Rust among them
     assert_eq!(
         got.stdout,
         "[\"l7r/diagram/geom.py\", \"rust/phases/src/hem.rs\", \"l7r/diagram/labels/placer.py\"]\n"

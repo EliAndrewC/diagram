@@ -1,12 +1,12 @@
-// The tests' TMPDIR on a tmpfs in namespaces of their own (feature 462 T565, `tmpfs.rs`): the knob, the fallback said once, and a run
-// through the real `unshare` - its TMPDIR a tmpfs, the tests their own uid, a read-only file refusing a write, and the leak pin seeing
-// inside the mount.
+// The tests' `TMPDIR` on a tmpfs in namespaces of their own (`tmpfs.rs`): the knob, the fallback said once, and a run through the real
+// `unshare` - its `TMPDIR` a tmpfs, the tests their own uid, a read-only file refusing a write, and the leak pin seeing inside the
+// mount.
 
 use super::super::run::{leak_checked, run_in, tests_tmp};
 use super::super::tmpfs::{self, Tmpfs};
 use super::*;
 
-// The tmpfs on, through the real `unshare`: this container has unprivileged user namespaces, as T563's probe found.
+// The tmpfs on, through the real `unshare`: this container has unprivileged user namespaces.
 fn real() -> Tmpfs {
     let t = Tmpfs::probed_by("unshare");
     assert!(t.on(), "{:?}", t.probed.get());

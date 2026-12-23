@@ -1,18 +1,17 @@
-// A feature's `request.md` cut into parts (477 T294): where the GM's words run past [`MD_BOUND`], the md-size bar, its dated
-// `## ` sections move, whole and in order, to `request/<nn>-<heading>.md` beside it, each part within the bar, and `request.md`
+// A feature's `request.md` cut into parts: where the GM's words run past [`MD_BOUND`], the md-size bar, its dated `## `
+// sections move, whole and in order, to `request/<nn>-<heading>.md` beside it, each part within the bar, and `request.md`
 // becomes the index - its title, a note opening "Load this file when:", each part with its sections' headings, and the index's
-// end mark, after which the session appends as before. A later run moves what was appended since into the next parts. WHY: 483's
-// request.md reached 20,831 bytes on 2026-12-09 from the GM's pilot review, and `make quick` and every lane gate's push-checks
-// failed md-size on it, with no tool to split it (`make archive-split` cut only plan-done.md and tasks-done.md).
+// end mark, after which the session appends as before. A later run moves what was appended since into the next parts. A request
+// grows with every amendment, and past the bar md-size refuses `make quick` and every lane gate's push-checks.
 //
 // THE GM'S WORDS ARE NEVER CUT: a part holds whole `## ` sections only (a `### ` stays with its section, a `## ` inside a code
-// fence is no section), each byte as it stood; a part opens with one comment line naming it. A single section past the bar stands
-// in a part of its own, over it.
+// fence is no section), each byte as it stood; a part opens with one comment line naming it. A single section past the bar
+// stands in a part of its own, over it.
 //
-// WHO READS IT: [`full`] (and [`full_with`]) gives the whole request as it stood before the split - the index's head, every part's
-// sections in order, then what follows the index's end - for the plan lint's GM-quote rules, the plan review bundle and the round
-// arbiter's bundle; `spec-amend`, `spec-fidelity`, `spec-cycle` and `escalation-check` read the part the index names.
-// GUARD_EDIT_OK: 477 T294 a new operation - the request's split, beside the report's, adding no refusal
+// WHO READS IT: [`full`] (and [`full_with`]) gives the whole request as it stood before the split - the index's head, every
+// part's sections in order, then what follows the index's end - for the plan lint's GM-quote rules, the plan review bundle and
+// the round arbiter's bundle; the agents `spec-amend`, `spec-fidelity-verify`, `spec-cycle` and `escalation-check` read the part the
+// index names.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -199,7 +198,7 @@ pub fn write(d: &Path) -> Result<Vec<String>, String> {
         written.push(path);
     }
     io(&at, std::fs::write(&at, index))?;
-    // staged, so a filing of tracked changes carries the new parts (464 T81's); outside a repository there is nothing to stage
+    // staged, so that a filing of tracked changes carries the new parts; outside a repository there is nothing to stage
     let _ = super::git(d, &["add", "-A", "--", REQUEST, DIR]);
     Ok(written)
 }

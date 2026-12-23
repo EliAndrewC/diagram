@@ -834,7 +834,7 @@ type Spare = (Option<slot::Hold>, Option<std::fs::File>);
 
 // THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's
 // release started can still be at work when a handout starts its own, and the handout's once gave up after a second and started
-// nothing. One `flock -n` a poll, never `flock_within`'s 20 ms loop over a wait as long as a pre-warm lasts.
+// nothing. One `flock -n` a poll, never `flock_within`'s standing `flock` over a wait as long as a pre-warm lasts.
 fn turn(lock: &Path, knobs: &Knobs) -> Option<std::fs::File> {
     let until = Instant::now() + Duration::from_secs_f64(knobs.lock_s.max(0.0));
     loop {

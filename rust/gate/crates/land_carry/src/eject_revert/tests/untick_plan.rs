@@ -1,7 +1,5 @@
-// THE PLAN SECTION TAKEN BACK WITH THE TICK (477 T380): an eject that unticks a task (477 T354) moves the plan section its tick
-// archived back into the open plan, so the repair's re-tick finds its `### T<n> Approach` block there. 2026-12-10: 477 T363 (r450)
-// and T373 (r451) were unticked with their sections left in `archive/plan-done/`, and each re-tick was refused "no `### T<n>
-// Approach` block in plan.md".
+// The plan section taken back with the tick. An eject that unticks a task moves the plan section that its tick archived back into the
+// open plan. Left in the archive, it would have the repair's own tick refused for want of a `### T<n> Approach` block in plan.md.
 
 use super::super::eject;
 use super::{World, NOW, TASKS_MD};
@@ -15,8 +13,8 @@ const T1: &str = "### T1 a\n\nT1's plan.\n\n";
 const T2: &str = "### T2 c\n\nT2's plan.\n\n#### its detail\n\nmore.\n\n### T2 Approach (checklist part A)\n\n1. **x** y\n\n";
 const HEAD: &str = "# Plan\n\n## Decisions\n\nD1 a decision.\n\n";
 
-// The world after a change of T2 and its tick, which took its box to tasks-done.md and its plan section (as `edited` since, an
-// archived section's citation unqualified as 483's e40ff8ae36 did) into the archive's `files`; the change's sha.
+// The world after a change of T2 and its tick, which took its box to tasks-done.md and its plan section to the archive. `files` are the
+// archive's files after the tick, in which the section may have been edited since. Returns the change's sha too.
 fn ticked(tag: &str, files: &[(&str, &str)]) -> (World, String) {
     let w = World::new(
         tag,
@@ -72,8 +70,8 @@ fn a_flat_plan_done_keeps_its_other_sections_and_markers() {
     assert!(plan.ends_with(T2), "{plan}");
 }
 
-// A tick that archived no plan section of the task (its section archived by an earlier tick, or none) moves no section: a task
-// ticked, its section archived, then the change, then a tick of the box alone.
+// A tick that archived no plan section of its task moves none back. Here the task was ticked and its section archived, then came the
+// change, then a tick of the box alone.
 #[test]
 fn a_section_the_tick_did_not_archive_stays_archived() {
     let flat = format!("<!-- plan-archive: archived 2026-12-09 -->\n{T2}");
@@ -100,8 +98,8 @@ fn a_section_the_tick_did_not_archive_stays_archived() {
     assert_eq!(w.at(&revert, PLAN), Some(format!("{HEAD}{T1}")));
 }
 
-// A tick that archived the section where the archive no longer holds it - its index naming a part gone from disk (477 T381's
-// shape), the flat record without it - moves nothing and still unticks the box.
+// The tick archived the section, but the archive no longer holds it: its index names a part that is gone from disk, and the flat
+// record lacks it. Nothing is moved, and the box is still unticked.
 #[test]
 fn a_section_the_archive_no_longer_holds_moves_nothing() {
     let index = "{\n  \"parts\": {\"plan-done.md\": [\"plan-done/001-T2-T2.md\"]},\n  \"tasks\": {\"plan-done.md\": {\"T2\": [\"plan-done/001-T2-T2.md\"]}}\n}\n";

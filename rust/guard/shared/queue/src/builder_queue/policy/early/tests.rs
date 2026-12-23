@@ -1,4 +1,4 @@
-// What an `run-early` move holds off, and till when (499 T73).
+// What a `run-early` move holds off, and till when.
 
 use serde_json::json;
 
@@ -48,7 +48,8 @@ fn a_named_task_holds_it_till_that_task_lands() {
     assert!(held(&both, at("2026-12-23T00:00:00Z"), &|_| true).is_none());
 }
 
-// Naming neither, it is held for the GUESS bound from the move; a move with no task or no time holds nothing.
+// A move that names no time and no task to wait for holds its task for [`EARLY_S`]; a move missing its own task or its own `utc`
+// holds nothing.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn naming_neither_it_is_held_for_the_bound() {

@@ -1,5 +1,5 @@
-// The modal-depiction answers recorded under an earlier fingerprint formula that still answer their pop-up (from `record_owed.py`,
-// feature 449 T87; split from `answers.rs` by T92 to keep it under the file cap).
+// The modal-depiction answers recorded under an earlier formula of the fingerprint that still answer their pop-up. Without this a change of
+// the formula would owe every pop-up its check again, though nothing the check judges had changed.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,7 +14,7 @@ use crate::record::units::re;
 
 static LINE_NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r":\d+$"));
 
-// The pop-up `m` as its file stood when an answer was recorded at `utc`, or None.
+// The pop-up `m` as its file stood when an answer was recorded at `utc`, or None where no commit held it then or its file is no `.md`.
 fn modal_then(root: &Path, m: &Modal, utc: &str) -> Option<Modal> {
     let rel = if LINE_NUMBERED.is_match(&m.origin).unwrap_or(false) {
         m.origin.rsplit_once(':').map_or(m.origin.as_str(), |p| p.0)
@@ -40,7 +40,8 @@ fn modal_then(root: &Path, m: &Modal, utc: &str) -> Option<Modal> {
     modals::choice_modal(rel, &text, true)
 }
 
-// A modal-depiction answer recorded under the fingerprint's old formula still answers the words it read.
+// Whether an answer recorded under the first formula still answers its pop-up: the words it read stand, and the `Entry:` list, which that
+// formula left out, is as it was at the answer.
 //
 // # Errors
 //
@@ -72,7 +73,8 @@ pub fn legacy_depiction_answered(
     Ok(modal_then(root, m, utc).is_some_and(|old| old.entry() == m.entry()))
 }
 
-// A modal-depiction answer recorded under amendment 1's formula still answers its pop-up where what the check judges since amendment 6 is unchanged since the answer.
+// Whether an answer recorded under the second formula, which read About as well, still answers its pop-up: what the check judges today is
+// unchanged since the answer, whatever became of About.
 //
 // # Errors
 //

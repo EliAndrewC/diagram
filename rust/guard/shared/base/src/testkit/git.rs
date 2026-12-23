@@ -1,11 +1,12 @@
-// GIT IN MEMORY FOR A TEST (491 T58): a repository whose commits, refs and index are values this thread holds, its work tree files on
-// disk as the guards read them. A guard's fixture that ran `git init`, `add` and `commit` started a process a command; here the
-// fixture calls [`run`] with the same words, and every `git` the guard then asks through [`crate::tool`] is answered from the values.
-// WHY AT `tool` and not a parameter of each guard: it is the one place the guards read git from, and a test build already reads its
-// thread's own environment there in the same way (`env::VARS`, 451 T32). No normal build holds a line of this.
+// Git in memory for a test: a repository whose commits, refs and index are values this thread holds, its work tree files on disk as the
+// guards read them. A fixture that runs the real `git init`, `add` and `commit` starts a process for each; here the fixture calls
+// [`run`] with the same words, and every `git` the guard then asks through [`crate::tool`] is answered from the values. It stands in at
+// `tool`, not as a parameter of each guard, because most of the guards' git questions pass there; those started through [`crate::spawn`]
+// go to the real git, but for `ls-tree` ([`output`]). A test build reads its thread's own environment in the same way (`env::VARS`). No
+// normal build holds a line of this.
 //
-// A test thread with no such repository asks the real git, as before. `tests/e2e.rs` runs one script of these commands on both and
-// compares each answer; a command or option this does not know panics, so a guard's new question is never answered wrongly.
+// A test thread with no such repository asks the real git. `git/tests/e2e.rs` runs one script of these commands on both and compares
+// each answer. A command or option this does not know panics, so a guard's new question is never answered wrongly.
 
 use std::cell::RefCell;
 use std::ffi::OsStr;
@@ -35,7 +36,7 @@ fn said(out: impl AsRef<str>) -> Said {
     }
 }
 
-// A refusal: git's exit, with nothing said.
+// An answer of the exit `code` alone, with nothing said: a refusal, or at 0 a success.
 fn fails(code: i32) -> Said {
     Said {
         code,
@@ -83,9 +84,9 @@ pub(crate) fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
     })
 }
 
-// What `cmd`, a `git ls-tree` made by hand and started through [`crate::spawn::output`], prints by [`answer`]: the listing the lookup of a
-// feature asks at a revision (498 T05). None where it is any other command - the run list's many questions there (`for-each-ref`,
-// `rev-list`) are still the real git's - or this thread holds no repository.
+// What `cmd`, a `git ls-tree` made by hand and started through [`crate::spawn::output`], prints by [`answer`]: the listing that a
+// feature's lookup asks for at a revision. None where this thread holds no repository, or for any other command: those asked that way
+// (`for-each-ref`, `rev-list`) go to the real git.
 pub(crate) fn output(cmd: &Command) -> Option<Output> {
     if cmd.get_program() != "git" {
         return None;

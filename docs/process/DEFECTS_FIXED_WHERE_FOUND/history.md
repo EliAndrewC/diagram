@@ -1,3 +1,11 @@
+## Another's defect left, or fixed here (2026-08-17, 2026-10-01)
+
+- **Weighed**: a defect with nothing to do with the work at hand left for its own feature, against mending it as part of that work; and an older
+  failing check left alone under another's feature, as one wording then had it.
+- **Taken**: `fixed_here`, whoever caused it. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-17.md`, and had the other wording struck:
+  `specs/503-top-level-tidy/rulings-2026-10-01.md`.
+- **Reopens**: work at hand that did not land for a week because of the defects mended with it.
+
 ## Asked first, or fixed (2026-09-12, 2026-10-04)
 
 - **Weighed**: a session stopping to ask what to do about a bug it met, against fixing it.
@@ -25,6 +33,6 @@
 
 - **Weighed**: the rule left as a passage of `docs/process/feature-work/part-2.md`, against a decision with a question that asks it.
 - **Taken**: a decision (503 request.md, 2026-12-22), with `end_named` added, no question having asked it before.
-- **Reopens**: 503 T43, which brings the rulings of 2026-08-17 and 2026-10-01 on the same choice.
+- **Reopens**: a check that can see a defect noticed and not mentioned.
 - **Measurements**: what the builders' reports say of the defects they left
   - `2026-12-22T22-18-38Z`: of 2,887 reports, 724 name a task filed for something found and left, and 308 name one that was not filed

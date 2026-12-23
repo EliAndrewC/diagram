@@ -1,10 +1,9 @@
-// The faces of the lane web (feature 444 T30): the treads noded where they cross and where an end stands on another tread, the
-// dangling legs pruned, and each bounded face traced round its edges; a face whose mean width (twice its area over its
-// perimeter) is under a needle's is a NEEDLE OF GRASS, the same way drawn twice round nothing (`law/meet.py` `needle_loops`,
-// `web_lines`, `web_faces` and `is_needle`, which polygonize shapely's noded union).
+// The faces of the lane web: the treads noded where they cross and where an end stands on another tread, the dangling legs
+// pruned, and each bounded face traced round its edges; a face whose mean width (twice its area over its perimeter) is under a
+// needle's is a NEEDLE OF GRASS, the same way drawn twice round nothing.
 //
-// A face with a lane loop standing free inside it keeps that loop's ground: the face's mean width is read from its outer ring,
-// which reads a holed face wider than shapely's polygon does, never thinner - so no needle is found here that shapely would not.
+// A face with a lane loop standing free inside it keeps that loop's ground: its mean width is read from its outer ring alone, which
+// reads a holed face wider than it is, never thinner - so such a needle may be missed, and none is found that is not there.
 //
 // Research:
 //     no sliver between the tree's lanes - research/questions/0081-village-lanes.drawing.html: two paths side by side are drawn as one (no needle, `needle_loops`)
@@ -55,8 +54,8 @@ fn key(p: Pt) -> (i64, i64) {
 }
 
 // Each segment's cuts, as fractions along it: its two ends, where another crosses it, and where another's end stands on it. Asked
-// `near`, each segment only of the segments whose boxes meet its own (a crossing, or an end within 1e-6, lies in both boxes);
-// else of every other - the walk of every pair was the stage's superlinear work (the work-budget audit at T30's landing).
+// `near`, each segment is asked only of the segments whose boxes come near its own (a crossing, or an end within 1e-6, lies in
+// both boxes), since a walk of every pair grows with the square of the web; else of every other, the answer a test holds it to.
 #[must_use]
 pub fn cuts_of(segs: &[(Pt, Pt)], near: bool, tests: &mut Counts) -> Vec<Vec<f64>> {
     let mut cuts: Vec<Vec<f64>> = vec![vec![0.0, 1.0]; segs.len()];

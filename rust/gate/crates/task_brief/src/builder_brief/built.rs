@@ -1,31 +1,28 @@
-// A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT (477 T159). On 2026-12-08 at 00:57Z the session briefed 481 T22
-// and T07a 19 s apart, and each builder withdrew its task as already built (657b3cf132, c3d7624a5d), a handout spent on each:
+// A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT is refused, since its builder would only withdraw it and the
+// handout would be wasted. A task can be filed for work that is already done:
 //
-// - T22 asked a review of guard message key ff8983905809d86d, which lane-283's fix-up r342 (beed8e9b3e) had recorded PASS in
-//   `docs/records/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
-//   carried, never held;
-// - T07a, the late note T07's tick kept open as a box of its own (477 T37), named the repair meant to build it - "T07's rebuild
-//   (repair r341)" - whose hand-in 4ef51085d7 had built it an hour before that tick made the box.
+// - a task asks the review of a guard message whose key a fix-up has recorded PASS in `docs/records/guard-messages.tsv`, in a tree
+//   that never held the filing;
+// - a box made of a task's late note names the repair meant to build it - "T<n>'s rebuild (repair r<n>)" - which was handed in
+//   before the box was made.
 //
 // So a brief (no lane repair) reads each task's line for the two forms of evidence the tools can check, and where either stands it
 // is refused before a tree is taken, the withdrawal named: a `repair r<n>` some `done` line of the pool's log answers (its
 // `repair_of`) with a commit `staging`, `develop` or `origin/main` holds, that line not the task's own; and a `key <16 hex>` the
-// guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says the
-// work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway, said
-// on the brief's notes. A DECISION: the check sits at the brief, not in `make builder-next`'s ranking - both cases were briefed by
-// hand, and T07a's id, a letter after its digits, is no task to the queue's reader, so the ranking never saw it.
+// guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says
+// the work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway,
+// said on the brief's notes. The check sits at the brief, which `offered.rs` shares, and not in the queue's ranking, because a task
+// briefed by hand may be none the ranking sees: an id with a letter after its digits is no task to the queue's reader.
 //
-// 477 T600: a repair counts only where the line says it does that repair's work ([`own_repairs`]): on 2026-12-16 477 T586, T599 and
-// 485 T123 were refused on every retry for repairs r554 and r560 they named only as evidence of what went wrong.
-//
-// 501 T22: nor does a repair count that the line's head names as the incident behind it, told two ways:
+// A repair counts only where the line says it does that repair's work ([`own_repairs`]), not where it names one as evidence of what
+// went wrong. Nor does a repair count that the line's head names as the incident behind it, told two ways:
 //
 // - the feature's tasks text did not name it yet in its done commit's own tree ([`named_then`]): the words were written once it was
-//   handed in, so they tell of it (469 T14's r130, 477 T381's r450). The words' time, not the box's: T07a's were a note under T07 at
-//   19:13Z on 2026-12-07, r341 handed in at 19:24Z, its box made at 20:25Z. One read of a commit that never changes, asked last, so
-//   no walk of the history and nothing to keep between the runner's polls;
-// - it took main into `staging` (its done line's detail `main r<n>`), which builds no task: 495 T29, filed at 13:27Z on 2026-12-19
-//   while r643 was still being mended (handed in 13:44Z), so its words' time alone would refuse it. `fix r<n>` still counts there.
+//   handed in, so they tell of it. It is the words' time and not the box's, since a box can be made of a note that stood before the
+//   hand-in. This is one read of a commit that never changes, asked last, so there is no walk of the history and nothing to keep
+//   between the runner's polls;
+// - it took main into `staging` (its done line's detail `main r<n>`), which builds no task: a task filed while that repair is still
+//   being mended would otherwise be refused, its words older than the hand-in. `fix r<n>` still counts there.
 
 use std::path::Path;
 
@@ -57,8 +54,8 @@ fn after<'a>(line: &'a str, lead: &str, is: &dyn Fn(&str) -> bool) -> Vec<&'a st
 }
 
 // The ends of a task line's head ([`head`]): the first of these closes the clause that says what the task does.
-// PROCESS: GUESS - the marks the four 2026-12-16 lines (477 T586, T599, T600, 485 T123) open their evidence with; a head ended
-// otherwise reads longer, its repair still the task's own.
+// PROCESS: GUESS - the marks that open the evidence in the task lines read when this was written; a head ended otherwise reads
+// longer, its repair still the task's own.
 const HEAD_ENDS: [&str; 3] = [": ", " - ", "; "];
 
 // The head of a task's `line`: its text after the box, the id and the leading `[...]` tags, to the first of [`HEAD_ENDS`].
@@ -80,9 +77,9 @@ fn head(line: &str) -> &str {
         .map_or(rest, |at| &rest[..at])
 }
 
-// The repairs `line` says are its own work (477 T600): `repair r<n>` in its [`head`] (T07a's `T07's rebuild (repair r341)`, a plan
-// heading's `T76 repair r554`), or `fix r<n>` anywhere - not a repair its evidence names (477 T586's `integrate repair r554`). Each
-// with whether it is a `fix r<n>`.
+// The repairs `line` says are its own work: `repair r<n>` in its [`head`] (`T07's rebuild (repair r341)`, a plan heading's `T76
+// repair r554`), or `fix r<n>` anywhere - not a `repair r<n>` named after the head, which is evidence. Each with whether it is a
+// `fix r<n>`.
 fn own_repairs(line: &str) -> Vec<(&str, bool)> {
     let named = after(head(line), "repair", &repair_id);
     let fixed = after(line, "fix", &repair_id);
@@ -90,8 +87,8 @@ fn own_repairs(line: &str) -> Vec<(&str, bool)> {
     named.chain(fixed.into_iter().map(|r| (r, true))).collect()
 }
 
-// Whether `text`, a feature's tasks as a repair's done commit holds them, names repair `r` as a line does its own (501 T22); a text
-// that could not be read (empty) is taken to, the refusal standing with `BUILT_OK` its escape.
+// Whether `text`, a feature's tasks as a repair's done commit holds them, names repair `r` as a line does its own; a text that
+// could not be read (empty) is taken to, the refusal standing with `BUILT_OK` its escape.
 fn named_then(text: &str, r: &str) -> bool {
     text.is_empty()
         || ["repair", "fix"]
@@ -128,8 +125,8 @@ const EXTENSIONS: [&str; 16] = [
     "svg", "log", "lock",
 ];
 
-// The words by which a task's line says the repairs it names left it open (477 T333: 477 T306's "left open by the fix-up").
-// PROCESS: GUESS - the two wordings the task line 477 T333 named; a line saying it otherwise is refused, `BUILT_OK` its escape.
+// The words by which a task's line says the repairs it names left it open.
+// PROCESS: GUESS - two wordings seen in task lines; a line saying it otherwise is refused, `BUILT_OK` its escape.
 const LEFT_OPEN: [&str; 2] = ["left open by", "not fixed"];
 
 // The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `l7r-lane/lane.jsonl`), its marks
@@ -163,12 +160,11 @@ struct Reads<'a> {
     reviewed: &'a dyn Fn(&str) -> bool,
 }
 
-// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
-// branch (`pool` the pool's log, `at` what is read of the clone), or a key recorded `PASS`. 477 T333: no repair where the line
-// says what it names left it open ([`LEFT_OPEN`]), nor one whose commit touches (`touched`, its files) none of the files the line
-// names, where it names any - on 2026-12-09 477 T314 named the take-main repair r430 and T306 the fix-up that left its finding open,
-// neither built by it. 501 T22: nor one the feature's tasks did not name as it was handed in ([`named_then`]), nor a taking of main
-// the line does not say it will `fix`.
+// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on
+// a branch (`pool` the pool's log, `at` what is read of the clone), or a key recorded `PASS`. A repair is none where the line says
+// what it names left it open ([`LEFT_OPEN`]); where its commit touches none of the files the line names, if it names any, since it
+// did not build them; where the feature's tasks did not name it as it was handed in ([`named_then`]); or where it took main, unless
+// the line says it will `fix` it.
 fn evidence(
     line: &str,
     key: &str,
@@ -271,9 +267,9 @@ pub fn refusal(
     Some(Err(format!("builder-brief: refused - {key} {task}: {why} - the work may be built already (477 T159: 481 T22 and T07a were each briefed and withdrawn so). Read that evidence first: built, withdraw it, make task-withdraw F={key} T={task} WHY=\"already built - <the commit or record>\"; not built: BUILT_OK=\"<why, two words or more>\"\n")))
 }
 
-// The first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, with that evidence in one clause,
-// in the clone at `clone` whose git common directory is `common`: what [`refusal`] refuses a brief over, and what `make
-// builder-next` and the watchdog pass a pick over by (477 T602, `super::offered`). None where no line names standing evidence.
+// The first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, with that evidence in one
+// clause, in the clone at `clone` whose git common directory is `common`: what [`refusal`] refuses a brief over, and what `make
+// builder-next` and the watchdog pass a pick over by (`super::offered`). None where no line names standing evidence.
 pub fn found<'a>(
     clone: &Path,
     common: &Path,

@@ -1,5 +1,5 @@
-// What a MODE BUDGET derivation must hold, and may not (feature 443 T05, T13; feature 444 T01, T07, FR-014, FR-015; ported by
-// feature 449 T134 from `work_budget_bundle.py`, the refusals and their words unchanged). Each refusal's why stays beside it.
+// What a MODE BUDGET derivation must hold, and may not. The form it must follow is `.tooling/templates/derivation.md`, and the standards
+// behind it are S1 to S11 of `docs/process/work-budget-rubric.md`. A building-map stage's derivation has a form of its own (`sheets.rs`).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -14,8 +14,8 @@ use super::{py_re, read, R};
 mod sheets;
 pub use sheets::{pool_sheets, sheet_budget, SheetBudget};
 
-// What a MODE BUDGET derivation may not hold, each with why (443 plan D10): each would put today's code or its numbers in front
-// of the judge.
+// What a MODE BUDGET derivation may not hold, each with the words of its refusal: anything that would put today's code or its numbers in
+// front of the judge.
 static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
     [
         (
@@ -33,15 +33,15 @@ static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
     ]
 });
 
-// A `## <title>` section to the next one.
+// A `## <title>` section, to the next one.
 fn section(title: &str) -> Regex {
     py_re(&format!(r"(?ms)^## {title}\b(.*?)(?=^## |\Z)"))
 }
 
 pub(super) static CONTRACT: LazyLock<Regex> = LazyLock::new(|| section("Contract"));
-// THE DERIVATION'S FORM (feature 443 T13; the GM 2026-10-28: being careful means the checklist says what careful is) - each a field
-// an error of T05's grid fixture would have been refused at: round 2's "per disc" bound that held only over the run (SCOPE), round
-// 3's incremental update never considered (the ALTERNATIVES) and its "once" term with no bound (WORST CASE)
+// The sections whose fields are checked. Each field is asked because a derivation can go wrong there and still look complete: a bound
+// called "per item" that holds only over the run (the scope), a cheaper algorithm never considered (the alternatives), a "once" term with
+// no bound (the worst case).
 static COUNT: LazyLock<Regex> = LazyLock::new(|| section("The count, factor by factor"));
 static ALTERNATIVES: LazyLock<Regex> = LazyLock::new(|| section("Cheaper algorithms considered"));
 static TOTALS: LazyLock<Regex> = LazyLock::new(|| section("Totals"));
@@ -60,9 +60,9 @@ const STANDARD: [&str; 5] = [
 pub(super) const TEMPLATE: &str = ".tooling/templates/derivation.md";
 
 const TOTAL_SIZES: [i64; 3] = [20, 40, 80];
-// The sizes a derivation's totals may be given at: the standard three, or - for a stage whose form exists only over a BOUNDED n
-// (rubric S6), stated in its Contract's Bounds as `a bounded n: households 10-20` - those of these within it, at least two (the
-// round arbiter's ruling on ask:444-polder-sizes: a polder exists at 10-20 households alone, 0019).
+// The sizes a derivation's totals may be given at. A stage whose form exists only over a bounded range of households (a polder has 10 to
+// 20) says so in its Contract, `a bounded n: households 10-20`, and gives its totals at whichever of these four fall in that range. Where
+// fewer than two do, or no range is stated, the totals are given at the standard three.
 const ANY_SIZES: [i64; 4] = [10, 20, 40, 80];
 
 static BOUNDED: LazyLock<Regex> =
@@ -75,11 +75,11 @@ static NUM: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"^\s*(?:at most\s+|about\s+)?([\d,]+(?:\.\d+)?)\b"));
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| py_re(r"[\d,]+(?:\.\d+)?"));
 
-// The rubric's reference, a few thousand basic operations a house (request.md; a GUESS).
+// The rubric's reference, a few thousand basic operations for each thing placed (a GUESS, worked out for a homestead).
 const REFERENCE_PER_THING: f64 = 4000.0;
 static REASON: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"(?mi)^-\s*reason above the reference:\s*\S"));
-// rubric S9 (the GM 2026-10-29, the notice board's 8,730 operations)
+// rubric S9: the bound that stops the stage's search early
 static PRUNING: LazyLock<Regex> = LazyLock::new(|| py_re(r"(?mi)^-\s*pruning:\s*\S"));
 
 static INDEX: LazyLock<Regex> = LazyLock::new(|| py_re(r"(?m)^-\s*([^:\n]+):\s*(.*)$"));
@@ -126,7 +126,7 @@ fn body(re: &Regex, text: &str) -> String {
     search(re, text).map(|g| g[1].clone()).unwrap_or_default()
 }
 
-// `int(text)` of a run of digits `\d` matched: an ASCII one, else none (a non-ASCII digit Python reads, the divergence T127 met).
+// A run of digits as a number; none for one past an `i64`, and none for the non-ASCII digits that `\d` matches too.
 fn int(text: &str) -> Option<i64> {
     text.parse().ok()
 }
@@ -158,7 +158,7 @@ pub fn sizes(text: &str) -> Vec<i64> {
     }
 }
 
-// A table line's cells, as `ln.strip().strip("|").split("|")` with each cell stripped.
+// A table line's cells, each stripped.
 fn cells(line: &str) -> Vec<String> {
     strip(line)
         .trim_matches('|')
@@ -177,9 +177,9 @@ fn table_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-// Each count row's figure at each size: `N at S` pairs where the value cell gives them, else its one leading number at every
-// size; a row whose value is neither has no figure (and is refused by `total_problems`). Rows in first-seen order, a repeated
-// factor's later figures in its first place, as a Python dict keeps them.
+// Each count row's figure at each size: the `N at S` pairs where the value cell gives them, else its one leading number at every size. A
+// row whose value is neither has an empty figure, which `total_problems` refuses. A factor that is repeated keeps its first place and
+// takes its later figures.
 fn row_values(text: &str) -> Vec<(String, BTreeMap<i64, String>)> {
     let mut out: Vec<(String, BTreeMap<i64, String>)> = Vec::new();
     let count = body(&COUNT, text);
@@ -221,12 +221,12 @@ fn row_values(text: &str) -> Vec<(String, BTreeMap<i64, String>)> {
     out
 }
 
-// An arithmetic expression's value: numbers, `+ - * /` and brackets, as `ast.parse` and `_arith` read it - anything else (a
-// `**`, a `//`, a unary plus, two numbers side by side, a number Python refuses such as `007`) is the failure they raised.
+// An arithmetic expression's value: numbers, `+ - * /`, a unary minus and brackets. Anything else is an error: a `**`, a `//`, a unary
+// plus, two numbers side by side, a number Python refuses such as `007`.
 fn arith(expr: &str) -> R<f64> {
     let toks: Vec<char> = expr.chars().filter(|c| !super::is_py_space(*c)).collect();
     let spaced: Vec<char> = expr.chars().collect();
-    // two numbers side by side (`1 2`) are no expression; the spaces are dropped only after that is ruled out
+    // two numbers side by side (`1 2`) are no expression, and once the spaces are gone they would read as one number, so this comes first
     let mut prev_digit = false;
     let mut gap = false;
     for c in &spaced {
@@ -281,7 +281,7 @@ impl Arith {
         while let Some(op @ ('*' | '/')) = self.peek() {
             self.at += 1;
             if matches!(self.peek(), Some('*' | '/')) {
-                // `**` and `//`: Pow and FloorDiv, which `_arith` refuses
+                // `**` or `//`, neither of them allowed
                 return self.bad();
             }
             let r = self.unary()?;
@@ -300,7 +300,7 @@ impl Arith {
                 Ok(-self.unary()?)
             }
             Some('+') => {
-                // a unary plus parses, but `_arith` takes only `USub`
+                // a unary plus is refused
                 self.at += 1;
                 self.unary()?;
                 self.bad()
@@ -328,9 +328,9 @@ impl Arith {
                     return self.bad();
                 }
                 self.after_atom()?;
-                // a literal Python's tokenizer reads is one Rust's float reader reads
+                // every literal that passed the check above is one Rust's float reader reads
                 let v: f64 = lit.parse().unwrap_or_default();
-                // an integer literal past a float's range is `float(int)`'s OverflowError; a float literal past it is inf, as Python reads it
+                // an integer literal past a float's range is an error, a float literal past it is infinite: Python draws the same line
                 if v.is_infinite() && !lit.contains('.') {
                     return self.bad();
                 }
@@ -339,7 +339,7 @@ impl Arith {
         }
     }
 
-    // An atom followed by `(` is a call, which `_arith` refuses.
+    // An atom followed by `(` is a call, which is refused.
     fn after_atom(&self) -> R<()> {
         if self.peek() == Some('(') {
             return self.bad();
@@ -348,7 +348,7 @@ impl Arith {
     }
 }
 
-// `round(x)`, ties to even, as its exact integer's digits; the failure Python raised for an infinity or a NaN.
+// The nearest whole number, ties to even; an error for an infinity or a NaN.
 fn rounded(x: f64) -> R<f64> {
     if x.is_finite() {
         Ok(x.round_ties_even())
@@ -359,7 +359,7 @@ fn rounded(x: f64) -> R<f64> {
     }
 }
 
-// An integral float's exact digits with thousands commas (`f"{n:,}"` of the int).
+// An integral float's exact digits, with thousands commas.
 fn int_commas(x: f64) -> String {
     let digits = format!("{:.0}", x.abs());
     let grouped = commas_of(&digits);
@@ -382,7 +382,7 @@ pub(super) fn commas_of(digits: &str) -> String {
     out
 }
 
-// `f"{x:,.0f}"` of a finite figure.
+// A finite figure rounded to a whole number, with thousands commas.
 pub(super) fn fixed0(x: f64) -> String {
     let s = format!("{x:.0}");
     match s.strip_prefix('-') {
@@ -391,9 +391,9 @@ pub(super) fn fixed0(x: f64) -> String {
     }
 }
 
-// The `## Totals` section's lines - `- at <size>: <expression> = <value>`, one per size - each evaluated EXACTLY, to the
-// integer (feature 444 T07: a sum written wrong refused before any dispatch), and each holding every count row's figure at that
-// size (a total leaving out a term refused); a row with no figure at a size is refused too, so nothing escapes the expression.
+// The `## Totals` section's lines, `- at <size>: <expression> = <value>`, one for each size. Each is evaluated exactly, to the integer,
+// so that a sum written wrong is refused before an agent is dispatched to find it. Each must also hold every count row's figure at that
+// size, so that no term is left out of the total; a row with no figure at a size is refused too, or it would escape this check.
 fn total_problems(text: &str) -> R<Vec<String>> {
     let sz = sizes(text);
     let Some(sec) = search(&TOTALS, text) else {
@@ -405,7 +405,7 @@ fn total_problems(text: &str) -> R<Vec<String>> {
     };
     let mut found: BTreeMap<i64, (String, String)> = BTreeMap::new();
     for g in finditer(&TOTAL, &sec[1]) {
-        // a size Python's int() reads but past i64 is no size of the four; it is owed nothing
+        // a size past an `i64` is none of the four, so nothing is asked of it
         if let Some(h) = int(&g[1]) {
             found.insert(h, (g[2].clone(), g[3].clone()));
         }
@@ -438,8 +438,7 @@ fn total_problems(text: &str) -> R<Vec<String>> {
                 int_commas(got)
             ));
         }
-        // ...EACH ROW ITS OWN TERM (the round arbiter's note on ask:444-T07-plan-round-3): two rows sharing a figure owe it twice, so the
-        // expression's numbers are counted, and each row takes one of its own
+        // two rows sharing a figure owe it twice, so the expression's numbers are counted and each row uses up one
         let mut tokens: BTreeMap<String, i64> = BTreeMap::new();
         for g in finditer(&FIGURE, expr) {
             *tokens.entry(g[0].replace(',', "")).or_default() += 1;
@@ -463,12 +462,13 @@ fn total_problems(text: &str) -> R<Vec<String>> {
     Ok(out)
 }
 
-// THE REFERENCE ASKS A REASON (feature 444 FR-014, rubric S8; the GM 2026-10-28: "I thought the idea was to REDUCE the number of
-// operations. Why would we be targeting something HIGHER?"): a derivation whose total at 40 over its items at 40 passes the
-// reference's 4,000 a thing names why, `- reason above the reference: <why>`, and the bound that stops its search early or why none
-// can, `- pruning: <why>` (rubric S9: the GM 2026-10-29, "Why do we think it should take 8,730-11,277 operations to place a single
-// notice board?!" - "the stage is one thing" had passed as the reason); under it, nothing is asked. The agent judges the words.
-// It refuses nothing a reason answers - the band is a GUESS worked for the homesteads.
+// What a derivation owes when its cost for each thing (its total at 40 households over its items there) passes the reference. The work
+// budget exists to bring the number of operations down, so a higher target has to say why: `- reason above the reference: <why>` (rubric
+// S8), and `- pruning: <why>`, the bound that stops its search early or why none can (rubric S9). The second is asked by itself because a
+// reason such as "the stage is one thing" says nothing of a search that visits every candidate. Below the reference nothing is asked.
+//
+// Only the presence of the two lines is checked; the agent judges the words. The reference is a guess worked for the homesteads, so
+// passing it is no fault in itself.
 fn reference_problems(text: &str) -> Vec<String> {
     let rows = row_values(text);
     let items = rows
@@ -528,10 +528,10 @@ fn factors(text: &str) -> Vec<String> {
         .collect()
 }
 
-// EVERY INDEX ITS OWN ROW (the round arbiter's tooling fix on ask:444-T02-water-round-6: T07's check held once a derivation, so
-// one cells row passed while each index a rewrite added went unchecked - field round 5, `pond_bank` round 3): a derivation that uses a
-// grid or spatial index lists each in `## Indexes` - its cell size in ft and its densest case from a smallest SIDE in ft, never an
-// area - and counts each in a row of its own, the row's factor naming the index and its cells; and every px figure carries its ft.
+// What is asked of the indexes. A derivation that uses a grid or spatial index lists each one in `## Indexes`, with its cell size in ft
+// and its densest case, bounded from a smallest side in ft and never from an area. It counts the cells of each in a row of its own, whose
+// factor names the index and its cells: one row for all of them would let an index added later go uncounted. Every px figure carries its
+// ft.
 fn index_problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let entries: Vec<(String, String)> = search(&INDEXES, text)
@@ -577,8 +577,8 @@ fn index_problems(text: &str) -> Vec<String> {
     out
 }
 
-// A derivation that uses a grid or spatial index counts the cells it examines (the rubric: an index cell examined is a basic
-// operation; feature 444 T07).
+// A derivation that uses a grid or spatial index counts the cells it examines, since the rubric counts an index cell examined as a basic
+// operation.
 fn cells_problems(text: &str) -> Vec<String> {
     if index_used(text) && !factors(text).iter().any(|r| r.contains("cell")) {
         return vec!["`## The count, factor by factor`: a row counting the index cells examined - the derivation says a grid or spatial index is used".to_owned()];
@@ -586,14 +586,15 @@ fn cells_problems(text: &str) -> Vec<String> {
     vec![]
 }
 
-// Each field of the derivation template a derivation lacks (`TEMPLATE`): the count's table with every column filled and a
-// scope of its three, and a line for each standard cheaper algorithm saying whether it is used and why.
+// Each field of the derivation template (`TEMPLATE`) that a derivation lacks: the contract's lines, the count's table with every column
+// filled and a scope it knows, a line for each standard cheaper algorithm saying whether it is used and why, and what the checks above
+// ask.
 //
 // # Errors
 //
-// Where a total's expression raised (`total_problems`).
+// A total whose expression cannot be evaluated (`total_problems`).
 pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
-    // A BUILDING-MAP STAGE SIZES THE POOL SHEETS (feature 449 T201): its `Sizes:` line opts in; with none, every check below is the hamlet's
+    // A building-map stage opts into the pool sheets' form with its `Sizes:` line; without one, every check below is the hamlet's.
     let (pool, mut out) = match sheets::sizing(text) {
         Ok(pool) => (pool, Vec::new()),
         Err(why) => (None, vec![why]),
@@ -605,8 +606,8 @@ pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
     for g in finditer(&CONTRACT_LINE, &contract) {
         lines.insert(lower(&g[1]), strip(&g[2]).to_owned());
     }
-    // ...THE CONTRACT'S FOUR PARTS (feature 444 T01, the design's checklist box 1): what it reads, what it writes, and what it keeps -
-    // the cohort properties and the research claims, each a rule asked of a candidate before it is placed, so each a check of the count
+    // What the stage keeps is asked beside what it reads and writes: the cohort properties and the research claims are rules asked of a
+    // candidate before it is placed, so each of them is a check the count has to hold.
     for k in ["Reads", "Writes", "Keeps"] {
         if lines
             .get(&lower(k))
@@ -731,13 +732,13 @@ pub(super) fn verdict_files(dir: &Path, stage: &str) -> Vec<std::path::PathBuf> 
         .collect()
 }
 
-// EVERY EARLIER FINDING ANSWERED (the round arbiter's tooling fix on ask:444-T02-field-round-8: a finding left open under one
-// verdict's "Also" came back as the next verdict's headline): each finding of each earlier verdict recorded beside the derivation
-// (`<stage>.verdict-<N>.txt`) has a line in `## Earlier findings`, `- verdict-<N>, finding <K>: fixed - ...` or `disputed - ...`.
+// The earlier findings left unanswered. Each finding of each verdict recorded beside the derivation (`<stage>.verdict-<N>.txt`), the
+// lesser ones in its "Also" note included, needs a line in `## Earlier findings`: `- verdict-<N>, finding <K>: fixed - ...` or
+// `disputed - ...`. A lesser finding left open tends to come back as the next verdict's headline, at the cost of another round.
 //
 // # Errors
 //
-// A verdict file whose name holds no number, or one that does not read: where the Python raised.
+// A verdict file whose name holds no number, or one that does not read.
 pub(super) fn answer_problems(src: &Path, text: &str) -> R<Vec<String>> {
     let name = src.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     let stage = name.strip_suffix(".derivation.md").unwrap_or(name);

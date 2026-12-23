@@ -29,9 +29,12 @@ page's directory, the old heading kept as written.
 
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 
-The GM, on the fourth measured page of feature 250, `docs/gm-rulings.md`, "A question has a size (2026-09-26)". Feature 258 had split the record into one file per QUESTION; nothing
+<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped -->
+<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic -->
+
+The GM, on the fourth measured page of feature 250, `specs/503-top-level-tidy/rulings-2026-09-26.md`, "A question has a size (2026-09-26)". Feature 258 had split the record into one file per QUESTION; nothing
 bounded a question. On that page one question of 23,000 bytes (prose 9,000, notes 14,000) was what doubled the reading
-of the check on it (`specs/250-close-the-record-checks/research.md` R5). The GM, asked for the size, `docs/gm-rulings.md`, "A question has a size (2026-09-26)"
+of the check on it (`specs/250-close-the-record-checks/research.md` R5). The GM, asked for the size, `specs/503-top-level-tidy/rulings-2026-09-26.md`, "A question has a size (2026-09-26)"
 
 **The cap is 20,000 bytes, question file plus notes file.** When it was set the record held 288 questions: median
 6,750, 75th percentile 12,400, 90th 18,200, largest 56,200; 23 were over 20,000 (observed 2026-09-26; method:

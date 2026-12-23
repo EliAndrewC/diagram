@@ -1,7 +1,6 @@
-// THE ENTRY'S PROCEDURE (485 T02, plan D1): `make queue-add` copies its task line's `[procedure: <name>]`
-// (`l7r_records::procedure`) onto the entry as `procedure=<name>`, for `make builder-brief` (485 T03). The line is the task's one
-// record of it (`make task-add PROCEDURE=`), so a `PROCEDURE=` given that differs from the line is refused, as is a bundle whose
-// lines name different procedures.
+// The entry's procedure: `make queue-add` copies its task line's `[procedure: <name>]` onto the entry as `procedure=<name>`, for `make
+// builder-brief`. The line is the task's one record of it (`make task-add PROCEDURE=`), so a `PROCEDURE=` given that differs from the
+// line is refused, as is a bundle whose lines name different procedures.
 
 use l7r_records::procedure::of;
 

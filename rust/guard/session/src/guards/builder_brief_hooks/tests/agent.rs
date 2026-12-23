@@ -1,6 +1,5 @@
-// 470 T107, RED FIRST: a marked builder's dispatch names the builder's own defined agent (`builder_brief::AGENT`, 470 T103), which
-// loads no CLAUDE.md; sent as `general-purpose`, `claude` or no type it loads both (27,859 bytes) and is refused, naming the type.
-// Before it only a note of `make builder-brief` asked for the type, so every refusal below passed.
+// A marked builder's dispatch names the builder's own defined agent (`builder_brief::AGENT`), which loads no root `CLAUDE.md`. Sent as
+// `general-purpose`, `claude` or no type, it would load the `CLAUDE.md` files, and is refused with the type named.
 
 use serde_json::json;
 
@@ -23,7 +22,7 @@ fn a_marked_builder_is_dispatched_as_the_builder_agent() {
         assert_eq!(said, Said::Type(m.clone(), shown.to_owned()), "{kind}");
     }
     assert_eq!(dispatched(&call("builder", &body), &pool()), Said::Pass);
-    // the marker's own refusals come first, and the escape, a check, a mention and an unmarked dispatch are verdict's alone
+    // the marker's own refusals come first; the escape, a check and an unmarked dispatch are judged by `verdict` alone
     let gone = marker("fix", 1, "T334", "/m/.worktrees/b9");
     let stray = format!("{}\nthe task", gone.line());
     let want = Said::Tree(gone.clone(), "not a pool tree".to_owned());

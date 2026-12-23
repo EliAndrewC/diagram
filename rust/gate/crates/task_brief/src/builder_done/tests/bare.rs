@@ -1,7 +1,7 @@
-// A POOL WITH NO GIT (491 T35): the common directory, the coordinator's tree and one builder's tree as plain directories, the
-// registry, the pool's log and the lane's files read and written as in use, and the module's doors (`doors.rs`) answering from
-// [`Says`] - what git would say - with every act they are asked for kept in order ([`World::acts`]). A git word the module does not
-// use today panics, so a new call is given its answer here before it passes.
+// A pool with no git: the common directory, the coordinator's tree and one builder's tree as plain directories, the registry, the
+// pool's log and the lane's files read and written as in use, and the module's doors (`doors.rs`) answering from [`Says`], what git
+// would say, with every act they are asked for kept in order ([`World::acts`]). A git word this world has no answer for panics, so a
+// new call is given its answer here before it passes.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;

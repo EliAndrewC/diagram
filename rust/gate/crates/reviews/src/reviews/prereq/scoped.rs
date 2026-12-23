@@ -1,22 +1,16 @@
-// A NITPICK FIXED ON THE SHEET OWES A ROUND OF ITS EDIT ALONE (feature 451 T199; the GM 2026-11-23, "check whether there are any
-// other gaps like this", the gap audit's item 11, T188's rule reaching building-review; his route, request.md: "make only the
-// smallest possible changes perhaps with some kind of adversarial subagent review process"). A building-review nitpick or wording
-// finding fixed on the sheet moves its content key, so the verdict no longer carries ([`super::carried`]) and a full round was owed.
+// A nitpick fixed on the sheet owes a round of its edit alone. A building-review nitpick or wording finding fixed on the sheet moves its
+// content key, so the verdict no longer carries ([`super::carried`]); a style edit is not a factual one, so in place of a full round it
+// owes a re-review scoped to the change.
 //
 // `make review-fixed UNIT=<unit> FINDING="<ids>"` ([`declare`]) names the nitpicks an edit fixed. It is refused unless each is a
-// `nitpick` of the last PASS or NEEDS-WORK, every other open finding is minor ([`super::stands::MINOR`]) or left by `make
-// review-accept`, and the sheet as that review read it was kept (at the verdict's writing, [`keep`]) and hashes as reviewed. It writes
-// the change-scoped prompt: the edit's runs of lines, before and after, in T189's pairs (`l7r_gate_core::difflib::paired`, the record
-// checks' change section), and the whole sheet named for context. A building-review dispatched on it judges, adversarially, ONLY
-// whether the edit did no more than the named fixes and made nothing wrong; its last act is `make review-verdict ... SCOPE=change`
-// ([`record`]), which writes `scoped` into the verdict record. A clean one - PASS, every finding minor, its gate not red - carries the
-// verdict to the sheet as edited ([`carries`]), so `make verify`'s standing check, the checkpoint and the push's review gate (which
-// asks `reviews prereq answered`) accept it. Anything else, or an error or questionable fix, owes the full round, as before.
-//
-// WHY, measured 2026-11-23 over the 66 building-review rounds the session transcripts hold: of the 12 later rounds after a round left
-// with only nitpick or outside findings, 0 of the 7 attributable were owed by a nitpick fixed on the sheet alone, and 5 of the 12 are
-// unknown (their prompts name no review tree). The rule is the GM's, not a measured saving: a style edit is not a factual one, and a
-// re-review is scoped to the change.
+// `nitpick` of the last PASS or NEEDS-WORK, every other open finding is minor ([`super::stands::MINOR`]) or left by `make review-accept`,
+// and the sheet as that review read it was kept when its verdict was written ([`keep`]) or is found again in git history (`recover.rs`).
+// It writes the change-scoped prompt: the edit's runs of lines, before and after, in pairs as the record checks show a change
+// (`l7r_gate_core::difflib::paired`), and the whole sheet named for context. A building-review dispatched on it judges, adversarially,
+// only whether the edit did no more than the named fixes and made nothing wrong; its last act is `make review-verdict ... SCOPE=change`
+// ([`record`]), which writes `scoped` into the verdict record. A clean round - PASS, every finding minor, its gate not red - carries the
+// verdict to the sheet as edited ([`carries`]), so `make verify`'s standing check, the checkpoint and the push's review gate accept it.
+// Any other outcome, or an error or questionable finding fixed, owes the full round.
 //
 // Research: a nitpick fixed on the sheet owes a scoped round - NONE: review bookkeeping, no map decision
 
@@ -52,7 +46,7 @@ fn scoped_dir(clone: &Path, unit: &str) -> PathBuf {
         .join(unit)
 }
 
-// Keep the unit's sheet, `on` in `folder`, as the review that is writing its verdict read it (the verdict record's last act).
+// Keep the unit's sheet, `on` in `folder`, as the review now writing its verdict read it.
 pub fn keep(clone: &Path, unit: &str, folder: &Path, on: &str) {
     let dir = kept_dir(clone, unit);
     let _ = std::fs::remove_dir_all(&dir);
@@ -80,8 +74,8 @@ pub enum Fixed {
     NotOwed(String),
 }
 
-// The unit `make review-fixed UNIT=` names: a unit's slug as given, a sheet's bare name as its building-review (451 T214: the cascade
-// test's `UNIT=ochiba-roundtrip-test` was read as a unit with no verdict on file, and refused as one owing a full round).
+// The unit `make review-fixed UNIT=` names: a unit's slug as given, a sheet's bare name as its building-review. Taken as a slug, the bare
+// name would be a unit with no verdict on file, refused as one that owes a full round.
 #[must_use]
 pub fn unit_of(name: &str) -> String {
     if super::super::owed::is_unit_slug(name) {
@@ -94,10 +88,9 @@ pub fn unit_of(name: &str) -> String {
 // Declare that the sheet's edit since `name`'s last verdict fixes only the nitpicks `named`: the scoped prompt's path, no round owed
 // where the delta owes the unit none, or the refusal.
 //
-// A unit the delta does not owe - its sheet's edit no occasion (feature 294: a notes edit is none) - owes no round of any kind, as
-// `reviews owed` (`make verify`, `reviews snapshot`) and the push's review gate, which asks only owed units, read it (451 T214: the
-// cascade test's round-trip sheet, whose notes-only fix these owed nothing and `make review-fixed` a full round). An owed unit whose
-// verdict was written before T199 kept its sheet has that sheet found again in git history ([`recover`]).
+// A unit the delta does not owe, its sheet's edit no occasion for a review (an edit of the notes alone is none), owes no round of any
+// kind, as `reviews owed`, `reviews snapshot` and the push's review gate read it too. An owed unit whose reviewed sheet was not kept has
+// that sheet found again in git history (`recover.rs`).
 //
 // # Errors
 // The refusal, naming what owes the full round.
@@ -105,8 +98,7 @@ pub fn declare(clone: &Path, name: &str, named: &[String], by: &Readings) -> Res
     let full = "a full round is owed (`make verify`, then dispatch its prompt)";
     let unit = unit_of(name);
     let unit = unit.as_str();
-    // owed as `reviews owed` reads the delta, never by a snapshot an earlier `make verify` left: the round-trip sheet's, a day old,
-    // read as its sheet, was the cascade test's "not kept" (451 T214)
+    // owed as `reviews owed` reads the delta, never by the snapshot an earlier `make verify` left, which may be of an older delta
     let sheet = unit_sheet(unit, by);
     let owed = (!sheet.is_empty()).then(|| unit_folder_on(clone, unit, || sheet.clone()));
     let Some((folder, on)) = owed.flatten() else {

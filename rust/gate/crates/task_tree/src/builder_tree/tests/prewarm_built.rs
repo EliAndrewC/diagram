@@ -1,6 +1,6 @@
-// A POOL TREE'S PRE-WARM BASE ADVANCES ONLY AS FAR AS ITS PRE-WARM BUILT (470 T08): the commit a handout's pre-warm counts the
-// moved crates from is the one the tree's cache was last warm for (`prewarm-built`), never merely its last handout's
-// (`prewarm-base`, which stays the tree's own work's start for `pushed`).
+// A pool tree's pre-warm base advances only as far as its pre-warm built: a handout's pre-warm counts the moved crates from the
+// commit the tree's cache was last warm for (`prewarm-built`), never merely from its last handout's (`prewarm-base`, which stays
+// the start of the tree's own work, for `pushed`).
 
 use std::path::Path;
 
@@ -43,8 +43,8 @@ fn a_pool_tree_s_pre_warm_base_advances_only_as_far_as_its_pre_warm_built() {
     run(&words(&["release", "T01", "9001"]), &root, &e);
     run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(nth_since(&b1, 1), first);
-    // the stand-in pre-warm never says it finished (a real run in the tree ended it early): the next handout still counts the
-    // crates moved since `first`, not since the second handout's commit (470 T08)
+    // the stand-in pre-warm never says it finished, as when a real run in the tree ended it early: the next handout still counts
+    // the crates moved since `first`, not since the second handout's commit
     commit(&root, "rust/a/src/lib.rs", "// y\n");
     run(&words(&["release", "T02", "9001"]), &root, &e);
     run(&words(&["take", "T03", "9001"]), &root, &e);

@@ -1,11 +1,12 @@
-// THE TESTS STILL RUNNING, BY THEIR FULL NAMES (497 T10, its plan review): libtest names a test's thread after the test, but the
-// kernel cuts the name to 15 bytes (`flow::tests::la`, which begins a dozen of the lane crate's tests), and libtest's per-test times
-// name only the tests that ended - a test that never ends was named in full nowhere. So each process under the run whose program is
-// the run's own or a test binary of cargo's (`deps/`) is asked for its list of tests: that program, read from `/proc/<pid>/exe`, run
-// from the process's own directory with its own words but those that shape its output (`--list --format terse`). A test is still
-// running where a running thread's cut name begins its name and the run's output so far (libtest's pretty lines, which both test paths
-// ask for) has not reported it ended. A test not yet started whose name a running thread's begins is counted too: a run past its bound
-// with tests still queued names them beside the one it waits on. Label: the algorithmically easier route.
+// The tests still running, by their full names. libtest names a test's thread after the test, but the kernel cuts the name to 15
+// characters, which can begin a dozen of a crate's tests; and libtest's per-test times name only the tests that ended. So a test that
+// never ends would be named in full nowhere. Each process under the run whose program is the run's own, or a test binary of cargo's
+// (`deps/`), is therefore asked for its list of tests: that program, read from `/proc/<pid>/exe`, is run from the process's own
+// directory with its own words, less those that shape its output (`--list --format terse`).
+//
+// A test counts as still running where a running thread's cut name begins its name and the run's output so far has not reported it
+// ended. Two kinds may be named that are not running: a test not yet started whose name such a thread's begins, and, in a coverage run,
+// one that has ended, since that run asks for libtest's dots (`-q`) and not the lines that report each test.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
