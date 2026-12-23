@@ -406,6 +406,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T86": {
+   "section_sha256": "0a975d13efb858661d6800e3a341a2dd05394a528c29c49d0c2c8cbb4309082d",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Answer the claims' rows from the checks' program (check claims-rekey), so one program is built, in place of one cargo call for two programs",
+     "class": "within",
+     "why": "The task line asks for one build under one place; removing the second program reaches that and leaves nothing asked undone."
+    },
+    {
+     "id": "D2",
+     "summary": "Where the work changes the checks' program, take the turn just before the swap: build, checks, tick and commit made outside it, the commit then carried onto the standing tip by the lost swap's own path",
+     "class": "within",
+     "why": "The line asks that a hand-in's build cost less waiting; the order of the turn is means the line leaves open, and the plan keeps the checks answered by the work's own build."
+    },
+    {
+     "id": "D3",
+     "summary": "After a move of staging, reuse the program already built unless the move changed its code but for comments (writer_moved)",
+     "class": "within",
+     "why": "The task line's own second demand, in its own terms."
+    },
+    {
+     "id": "D4",
+     "summary": "Comment-only change is known by comparing comment-stripped text; such work, or such a move of staging, builds nothing",
+     "class": "within",
+     "why": "The line says 'but for comments'. For the work itself this is the standing rule of 495 T35, and the program differs only in the line numbers a panic prints."
+    },
+    {
+     "id": "D5",
+     "summary": "The hand-in's builds, the crossed-code compile included, go gate-first for a common token only; the reserve and critical-0 are not touched",
+     "class": "within",
+     "why": "The line asks for precedence over the builders' test builds 'for a common place', which is exactly this."
+    },
+    {
+     "id": "D6",
+     "summary": "A crossed compile with no own build stays inside the turn, now gate-first",
+     "class": "within",
+     "why": "The line is about the hand-in compiling its own tools; a crossed-code compile is not one of them, and it still gains the precedence. Stated openly in the plan."
+    },
+    {
+     "id": "D7",
+     "summary": "A batch's fix-up call sites of own_tools are left as they are, since they take no turn",
+     "class": "within",
+     "why": "The line names a finished builder's hand-in; the shared own_tools path serves the fix-up as well and nothing asked is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "499 T57's gate-first trial matching the name l7r-gate alone is not fixed here but filed as 511 T11, to land before 499 T72",
+     "class": "within",
+     "why": "Another task's trial, not in this line. Widening it here would put every builder's gate build level with the hand-ins', against the precedence this line asks for. It is filed with an order, not dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The after measure (minutes from start to filing, tool builds a hand-in) is taken over a working day after landing",
+     "class": "within",
+     "why": "The task line's own after measure, both quantities kept."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -531,6 +593,18 @@
   },
   "### T68 Approach (checklist part A)": {
    "sha256": "24a6f03367774423f42996d86a51b3f5866818634e84a546bc9e065e1a726e5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "ee9933acc70d614578265268cf176499b0b7b37e86ee2c218b8481eb1ea08fda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "e1617c4e0bccfca56c86cbd48a6abb9c74d605e268c137646b376a1ca29b964a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1367,6 +1441,71 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "It is a real defect against the GM's 'blacklisted across the board' and 'tool enforced', so leaving it is judged, not waved through. T68's ask is the ident, which is delivered whole; the fix is a code change that a tree compiling nothing cannot build or test; and the plan states the gap openly and files it with a landing order, so the GM's rule is deferred to a named task and not excepted. The ruling rests on that task and its order standing: dropping either would be a new narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T86 (a hand-in compiled its tools twice, and at the head of the line)",
+    "### T86 Approach (checklist part A)",
+    "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Answer the claims' rows from the checks' program (check claims-rekey), so one program is built, in place of one cargo call for two programs",
+     "class": "within",
+     "why": "The task line asks for one build under one place; removing the second program reaches that and leaves nothing asked undone."
+    },
+    {
+     "id": "D2",
+     "summary": "Where the work changes the checks' program, take the turn just before the swap: build, checks, tick and commit made outside it, the commit then carried onto the standing tip by the lost swap's own path",
+     "class": "within",
+     "why": "The line asks that a hand-in's build cost less waiting; the order of the turn is means the line leaves open, and the plan keeps the checks answered by the work's own build."
+    },
+    {
+     "id": "D3",
+     "summary": "After a move of staging, reuse the program already built unless the move changed its code but for comments (writer_moved)",
+     "class": "within",
+     "why": "The task line's own second demand, in its own terms."
+    },
+    {
+     "id": "D4",
+     "summary": "Comment-only change is known by comparing comment-stripped text; such work, or such a move of staging, builds nothing",
+     "class": "within",
+     "why": "The line says 'but for comments'. For the work itself this is the standing rule of 495 T35, and the program differs only in the line numbers a panic prints."
+    },
+    {
+     "id": "D5",
+     "summary": "The hand-in's builds, the crossed-code compile included, go gate-first for a common token only; the reserve and critical-0 are not touched",
+     "class": "within",
+     "why": "The line asks for precedence over the builders' test builds 'for a common place', which is exactly this."
+    },
+    {
+     "id": "D6",
+     "summary": "A crossed compile with no own build stays inside the turn, now gate-first",
+     "class": "within",
+     "why": "The line is about the hand-in compiling its own tools; a crossed-code compile is not one of them, and it still gains the precedence. Stated openly in the plan."
+    },
+    {
+     "id": "D7",
+     "summary": "A batch's fix-up call sites of own_tools are left as they are, since they take no turn",
+     "class": "within",
+     "why": "The line names a finished builder's hand-in; the shared own_tools path serves the fix-up as well and nothing asked is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "499 T57's gate-first trial matching the name l7r-gate alone is not fixed here but filed as 511 T11, to land before 499 T72",
+     "class": "within",
+     "why": "Another task's trial, not in this line. Widening it here would put every builder's gate build level with the hand-ins', against the precedence this line asks for. It is filed with an order, not dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The after measure (minutes from start to filing, tool builds a hand-in) is taken over a working day after landing",
+     "class": "within",
+     "why": "The task line's own after measure, both quantities kept."
     }
    ]
   }
