@@ -1,8 +1,8 @@
-// The armory's SITE (feature 449 T303; docs/guidance/maps/building-programs.md knob 4): one choice rolled from the map's seed among the sites a sheet
-// offers - the gate range where the main gate is drawn as one, an end bay of the office hall, or a store of its own - and the sheet
-// drawing its armory where the roll says, its `**Form**:` line naming the form. Where a store of its own stands is the sheet's: no
-// source places one, and a seat rule would forbid what the round arbiter's ruling allows (spec-fidelity MODE 4, 2026-11-22). Where the
-// site is the hall, WHICH end bay is a second roll, west or east (449 T367: 0123 finds the armory's side varied across county offices).
+// The armory's site: one choice rolled from the map's seed among the sites a sheet offers - the gate range where the main gate is drawn as
+// one, an end bay of the office hall, or a store of its own. The sheet draws its armory where the roll says, and its `**Form**:` line names
+// the form (`docs/guidance/maps/building-programs/part-5.md`, garrison emphasis). Where a store of its own stands is left to the sheet,
+// since no source places one. Where the site is the hall, which end bay it takes is a second roll, west or east, since the armory's side
+// varied across county offices (research question 0123).
 //
 // Research:
 //     one choice among the sites a sheet offers - research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html, research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: three attested sites for a seat's arms - Kaibara's store of arms a room of its gate range (0093), Pingyao's armory its great hall's west end bay (0123), and a weapons store a building of its own at Nirayama, late Edo, and one named among Hamamashike's storehouses, finished 1860 (0123) - so a knob rolled from the map's seed (the round arbiter's ask:armory-store-ubame, route (a), 2026-11-22: one choice among the sites, no nested roll that turns one site into another; which end bay a hall site takes is a separate knob of two attested forms, `rolled_end`, 449 T367, spec-fidelity MODE 4 2026-11-23); the gate range is offered only where the main gate is drawn as one, so a one-bay gate's sheet rolls between the hall's bay and a store
@@ -14,7 +14,7 @@ use crate::compound::roll;
 use crate::parse::{ParsedPlan, Rect};
 use crate::py::fixed;
 
-// The roll's key, `<sheet>:armory site` (the docs' formula, as Ubame's and Hayakawa's notes record it, 449 T276).
+// The roll's key, read as `<sheet>:armory site`. The sheets' notes record the roll under the same words.
 pub const KEY: &str = "armory site";
 // The three sites, by the names the sheets' notes roll them under.
 pub const GATE_RANGE: &str = "gate range";
@@ -35,7 +35,7 @@ pub fn stem(path: &str) -> &str {
 }
 
 // The sites a sheet offers, in the roll's order: the gate range first where the main gate is drawn as one, then the hall's bay, then a
-// store of its own - the order that keeps every pool sheet's two-way roll of 449 T276 (measured 2026-11-22).
+// store of its own. The roll picks by place in this list, so another order would move the armory on sheets already drawn.
 //
 // Research:
 //     the sites offered - research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html, research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the one choice among the sites a sheet offers - the gate range (0093) only where the main gate is drawn as one, an end bay of the hall (0123; which end, west or east, its own knob), a store of its own (0123)
@@ -49,7 +49,7 @@ pub fn sites(gate_range: bool) -> Vec<String> {
     all.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// The site the sheet's seed rolls: `random.Random(zlib.crc32(b"<sheet>:armory site")).choice(sites)`.
+// The site the sheet's seed rolls ([`roll::choice`]).
 //
 // Research:
 //     the site rolled - research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html, research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the one choice among the sites a sheet offers, rolled from the map's seed as several attested forms are, one choice among the sites and no nested roll that turns one site into another; the hall's end bay is a separate knob of two attested forms (`rolled_end`, 449 T367)
@@ -60,7 +60,7 @@ pub fn rolled(sheet: &str, gate_range: bool) -> String {
         .unwrap_or_default()
 }
 
-// The end bay's roll key, `<sheet>:armory end bay` (449 T367), read only where the site is the hall.
+// The end bay's roll key, read as `<sheet>:armory end bay`, and only where the site is the hall.
 pub const END_KEY: &str = "armory end bay";
 // The hall's two end bays, by the names the sheets' notes roll them under.
 pub const WEST: &str = "west";
@@ -138,9 +138,9 @@ fn tagged<'p>(plan: &'p ParsedPlan, kind: &str) -> Vec<&'p Rect> {
         .collect()
 }
 
-// The rooms of the gate range, when the main gate is drawn as one: the gatehouse (or armory) structures the gate's passage runs
-// THROUGH - one holding the passage (Hayakawa's range drawn across it), or one standing at each of the posts across the passage's line
-// (Ubame's two rooms, the passage open between them); empty for a one-bay gate, whose gatehouse stands beside it.
+// The rooms of the gate range, when the main gate is drawn as one: the gatehouse (or armory) structures that the gate's passage runs
+// through. Either one of them holds the passage (Hayakawa's range is drawn across it), or a room stands on each side of it at the gate's
+// posts (Ubame's two rooms, the passage open between them). Empty for a one-bay gate, whose gatehouse stands beside it.
 #[must_use]
 pub fn range_rooms(plan: &ParsedPlan) -> Vec<&Rect> {
     let posts = &plan.gate_posts;
@@ -159,7 +159,7 @@ pub fn range_rooms(plan: &ParsedPlan) -> Vec<&Rect> {
     let lo = |f: fn(&Rect) -> f64| posts.iter().map(f).fold(f64::INFINITY, f64::min);
     let hi = |f: fn(&Rect) -> f64| posts.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
     let (x0, x1, y0, y1) = (lo(|r| r.x), hi(Rect::x2), lo(|r| r.y), hi(Rect::y2));
-    // a wall run east-west: a room either side, across the passage's line; north-south, the same turned
+    // in a wall that runs east-west the two rooms stand west and east of the passage; in one that runs north-south, north and south of it
     let across = |r: &&Rect| r.y <= p.1 && p.1 <= r.y2();
     let along = |r: &&Rect| r.x <= p.0 && p.0 <= r.x2();
     let west: Vec<&Rect> = rooms
