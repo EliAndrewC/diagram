@@ -15,11 +15,11 @@ Nails (Q1), and hinges, locks and keys (Q2). Ten new sources, four new questions
 
 | asked | verdict | file |
 |---|---|---|
-| Q1 small nails by the hundred, Japan | ATTESTED: Edo 1784-1857 (three-sun 0.45-0.65 monme, two-sun 0.3-0.4), Tsuyama 1665, six other places 1697-1857; bought by the handful at Kyoto, 3-4 mon each, 1840-1860 | 0492 |
+| Q1 small nails by the hundred, Japan | ATTESTED: Edo 1784-1857 (three-sun 0.45-0.65 monme, two-sun 0.3-0.4), Tsuyama 1665, six other places 1697-1857; bought by the handful at Kyoto, 3-4 mon each, 1840-1861 | 0492 |
 | Q1 large building nails | ATTESTED: Edo "large five-sun" 1.8-2.5 monme a hundred, really about 2.1 sun long | 0492 |
 | Q1 spikes for beams | ATTESTED ONLY FOR one official bill, Edo 1833: a 1-shaku spike 0.5 monme each, 6 and 6.5 sun 0.1; six-sun nails also in 0492's table | 0492 |
-| Q1 by weight (the kan) | ATTESTED ONLY FOR Edo: 12 monme (1784, wholesale), 10 (1833, a bill); Tsuyama 1665 worked here, 7-13 | 0492 |
-| Q1 how much used, Japan | ATTESTED ONLY FOR six jobs: hospital 1831 (24,100, 5.9 percent), farmhouse 1805-06 (2 percent of cash, no count), notice-board stand 1833, water pipes 1857, shrine repairs 1829 and 1840 | 0493 |
+| Q1 by weight (the kan) | ATTESTED ONLY FOR Edo: 12 monme (1784, wholesale), 10 (1833, a bill), 8 for heavy bent nails (1857, a bill); Tsuyama 1665 worked here, 7-13 | 0492 |
+| Q1 how much used, Japan | ATTESTED ONLY FOR six jobs: hospital 1831 (24,100, 5.9 percent), farmhouse 1805-06 (2 percent of cash, no count), notice-board stand 1833, water pipes 1857 (7,545 nails, 39 percent of the carpenters' pay), shrine repairs 1829 and 1840 | 0493 |
 | Q1 nails against pegs and joinery | SILENT | 0493 |
 | Q1 China, by weight | ATTESTED ONLY FOR official rates: Beijing 1736 0.045 tael a jin; Changsha prefecture about 1769 0.025-0.035 | 0499 |
 | Q1 China, by the hundred | ATTESTED ONLY FOR Beijing's ornamental tacks, 1736 | 0499 |
@@ -27,7 +27,7 @@ Nails (Q1), and hinges, locks and keys (Q2). Ten new sources, four new questions
 | Q2 plain lock with key | ATTESTED: Fushimi Inari, Kyoto, 1787-1845, 130-500 mon, one at 1,050; Edo gaol 1867 by size | 0494 |
 | Q2 padlock | ATTESTED: 3 monme 1736, 8.9 monme 1867 | 0494 |
 | Q2 chest lock | ATTESTED ONLY FOR one entry, 143 mon with fittings, 1842, new or mended not settled; nearest, a document box with lock 420 | 0494 |
-| Q2 storehouse lock; folding hinge; a lock called good | SILENT; the gaol's great locks (22.7, 25.3 monme) are heavy, not good | 0494 |
+| Q2 storehouse lock; folding hinge; a lock called good | SILENT; the gaol's cell locks (22.7, 25.3 monme) are a prison's, not good; their size is not given | 0494 |
 | Q2 hinge, latch | ATTESTED ONLY FOR Edo 1842: 40 mon a door, hasp 12; Kyoto 1842 a box's hasp set 180; hinges with a lock 35.8 monme, 1833 | 0494 |
 | Q2 key alone | ATTESTED ONLY FOR the gaol, 3.6 monme; 120 mon for a mending with a new key, 1834 | 0494 |
 | Q2 mending | ATTESTED ONLY FOR the shrine, 1806-1860: 50 to 380 mon | 0494 |
@@ -57,6 +57,7 @@ Town against country: empty for nails and locks (no pair of one year). Locks bet
 
 - The Edo wholesalers' burned ledgers (NDL 2548845 frame 102) are said of the prices of a Kansei sheep year (1799), which the return cannot give; the 1811 prices are NOT said to be rebuilt from cost books. Both files have it wrong.
 - Kyoto's shrine accounts price nails by the piece and the bundle (frames 272-274, 291, 330, 365): the pass had no Kyoto nail.
+- Fushimi's frame 365 is of 1861 (文久元年), not 1860.
 - Sakai 1842, frame 75: the machine's 釘板 is 釘抜, a nail-puller, 217 mon cut to 173: a carpenter's tool, for S2 if wanted.
 - The Tsuyama three-sun nail's 500 monme a hundred does not fit its neighbors; quoted as printed, left out of the prices by weight.
 
@@ -75,7 +76,7 @@ Town against country: empty for nails and locks (no pair of one year). Locks bet
 
 ### Checks
 
-- Every quoted scan line was read by this session on the page image. The prices were also read once by the pass. source-reader: see the line at this section's end.
+- Every quoted scan line was read by this session on the page image. The prices were also read once by the pass. source-reader: done on every cited note of the four questions (0492: 23 notes; 0493: 13; 0494: 30; 0499: 3), its findings applied by hand: the fault it found most often was prose saying more than its source. Not read by it: `kibi-gunsho-2-sakushuki-2`, and three notes or passages added from its findings and read by S1 on the image (`josui-dome-1857-ndl-2587413-2` in 0492, `-3` in 0493, `tenpo-senyo-98-ndl-2589108-3`). Owed to C1: source-applicability on the ten new entries and two changed (33150, 33790), quote-check, record-format, intro-check, translation-check on the four questions.
 - Images, by hash of the archive's copies: rendered from `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg`; the frame is in each note's link and comment. Tsuyama frame 79: archive 8d/8dc8256b81ed; frame 80: cd/cda949bf9047. Hirayama: archive 46/46be6e38b64e is PARTIAL (HTTP 406 to the archiver), the PDF downloads by curl; pages 2-3. Hunan: the PDF of the entry, PDF pp. 35, 38, 48, 152, 163. Oishi: the GM's copy, PDF pp. 41-42. Gao: archive d7/d7234ae5c7ec.
 - NOT-CHECKED by `make quote-verbatim`: every NDL, Hunan and Oishi passage (scans).
 
@@ -86,7 +87,7 @@ IMPLEMENTATION-CHECK LINES:
 - 0494: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'padlock|hinge|lock price' l7r pool (its hits are glossary words, no price)
 
 FOR THE MERGE:
-- `42290-inari-jinja-shiryo-7-ndl.html` (held in `pages8`): add to its addresses frames 117, 120, 130, 151, 163, 165, 173, 207, 212, 238, 256, 273, 275, 291, 293, 296, 305, 314, 318, 325, 329, 330, 352 and 365; to "Used for": "what the shrine paid for nails, locks, keys and mending locks, 1787-1860".
+- `42290-inari-jinja-shiryo-7-ndl.html` (held in `pages8`): add to its addresses frames 117, 120, 130, 151, 163, 165, 173, 207, 212, 238, 256, 273, 275, 291, 293, 296, 305, 314, 318, 325, 329, 330, 352 and 365; to "Used for": "what the shrine paid for nails, locks, keys and mending locks, 1787-1861"; its "of years from 1756 to 1860" becomes "1756 to 1861"; and 136 and 231 to its addresses.
 - `33590-kibi-gunsho-2-sakushuki.html` (held in `pages`): to "Used for": "the fixed charges for nails by size and for a traveling box's metal fittings".
 - `33690-oishi-1966-tenpo13-bukka-kakiage.html` (held in `pages6`, `pages8`): to "Used for": "Edo's nails, hinges and hasps in 1842"; to its limits: "its nail and ironware return (pp. 110-111), made through the headman of one ward (Sakuradaizumicho), does not say whether its old prices are the fifth month's or a shop's".
 - `33770-hunan-wuliao-jiazhi-zeli.html` (held in `pages3`): "Only chapter 1 was read, and only the joint section of Changsha and Shanhua" is no longer so: the nail and wage rows of all its counties are read. To "Used for": "nails by the jin in the counties of Changsha prefecture".
