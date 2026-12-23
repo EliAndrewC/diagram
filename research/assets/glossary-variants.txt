@@ -119,6 +119,7 @@ aragaki	aragaki
 araiba	kawado
 araihari	araihari
 araizeki	araizeki
+arame	arame
 arbutus	arbutus
 archery strip	archery strip
 archery strips	archery strip
@@ -695,6 +696,8 @@ chop	chop
 chops	chop
 chori	chori
 choriboshi	chori
+choshu	Choshu
+choshu domain	Choshu
 chotojiba	chotojiba
 chotsuke	chōtsuke
 choyo	Double Ninth
@@ -891,6 +894,8 @@ crenels	crenel
 crib	cribbing
 cribbing	cribbing
 cribs	cribbing
+croaker	croaker
+croakers	croaker
 crop margin	crop margin
 crop margins	crop margin
 crop-margin	crop margin
@@ -1251,9 +1256,11 @@ eel's-bed plot	eel's bed
 egress	egress
 egune	igune
 egune's	igune
+ei	ei
 ei money	ei money
 ei-sen	ei-sen
 eight trigrams	eight trigrams
+eighty-coin money	eighty-coin money
 eighty-eighth night	eighty-eighth night
 eiji	Eiji silver
 eiji silver	Eiji silver
@@ -1854,6 +1861,7 @@ grass hill	kusayama
 grass hills	kusayama
 grass weir	grass weir
 grass weirs	grass weir
+grass-head	grass-head
 grave good	grave goods
 grave goods	grave goods
 grave island	grave island
@@ -1864,6 +1872,8 @@ great guard	Great Guard
 great hall	great hall
 great halls	great hall
 great oku	ooku
+great set net	set net
+great set nets	set net
 green manure	green manure
 green standard	Green Standard
 green standard army	Green Standard
@@ -2018,6 +2028,10 @@ hari-ma	hari-ma
 harima	Harima
 harpooner	harpooner
 harpooners	harpooner
+harrow	harrow
+harrowed	harrow
+harrowing	harrow
+harrows	harrow
 hasa	hazakake
 hasagi	hazakake
 hashi	hashi
@@ -2097,6 +2111,7 @@ high looms	high loom
 high-loom	high loom
 high-volatile	volatiles
 higo rice	Higo rice
+hijiki	hijiki
 hikae-no-ma	hikae-no-ma
 hikan	hikan
 hikawa	Hikawa
@@ -2249,6 +2264,7 @@ hotoke	hotoke
 hou ji	Hou Ji
 houlongshan	houlongshan
 hour of chen	hour of chen
+hour of the sheep	hour of the sheep
 hour of xu	hour of xu
 hour of you	hour of you
 house chancellery	House Chancellery
@@ -3096,6 +3112,7 @@ lath	lath
 laths	lath
 laurel forest	laurel forest
 laurel forests	laurel forest
+laver	laver
 leaf litter	forest litter
 leaf mulberry	leaf mulberry
 leat	leat
@@ -3205,6 +3222,8 @@ long bar	bar iron
 long cash	long cash
 long chest	long chest
 long chests	long chest
+long line	long line
+long lines	long line
 long willow	long willow
 long-range spotting	spotting
 longan	longan
@@ -3787,6 +3806,7 @@ noshi	noshi
 noshi-board	noshi-buki
 noshi-buki	noshi-buki
 noshi-shingle	noshi-buki
+noto	Noto
 noubi plain	Noubi plain
 nrcs	NRCS
 nrcs-designed	NRCS
@@ -3978,6 +3998,7 @@ pantile	pantile
 pantiles	pantile
 paper ingot	paper ingot
 paper ingots	paper ingot
+paper silver	paper silver
 paper wand	paper wand
 paper wands	paper wand
 parapet	parapet
@@ -4503,11 +4524,14 @@ sally port	sally port
 sally ports	sally port
 sallying	sortie
 sallyport	sally port
+salt beach	salt beach
+salt beaches	salt beach
 salt censor	salt censor
 salt censors	salt censor
 salt convoys	official convoy
 salt road	Salt Road
 salt-advance rice	salt-advance rice
+salt-beach	salt beach
 salvage excavation	salvage excavation
 sampan	sampan
 sampans	sampan
@@ -4692,6 +4716,8 @@ sesame eagle	sesame eagle
 sesame-eagle	sesame eagle
 sess	SES
 sessha	subsidiary shrine
+set net	set net
+set nets	set net
 setchin	kawaya
 setouchi	Setouchi
 setta	setta
@@ -4778,6 +4804,8 @@ shichiri	Shichiri ferry
 shichiri ferry	Shichiri ferry
 shichiya	shichiya
 shide	shide
+shield net	shield net
+shield nets	shield net
 shifting cultivation	shifting cultivation
 shigaraki	Shigaraki
 shigarami	shigarami
@@ -5019,6 +5047,8 @@ sphere	Sphere
 spillway	spillway
 spillways	spillway
 spiraea	Spiraea
+spirit tablet	spirit tablet
+spirit tablets	spirit tablet
 spirit wall	screen wall
 spirit walls	screen wall
 splayed brick walls	splayed walls
@@ -5219,8 +5249,10 @@ suzaku-ōji	Suzaku-oji
 suzhou	Suzhou
 suzhou basket	bare-bones basket
 sward	sward
+swatow	Swatow
 sweep well	well-sweep
 sweep-type well	well-sweep
+sweet laver	laver
 swept collar	swept collar
 swept ground	swept collar
 swi	SWI
@@ -5276,6 +5308,7 @@ take-yabu	take-yabu
 takefu	Takefu
 takeyabu	take-yabu
 tako-beya	tako-beya
+takumi-no-kami	Takumi-no-kami
 tale of the heike	Heike monogatari
 talisman	talisman
 talismans	talisman
@@ -5310,6 +5343,7 @@ tang-song	Tang dynasty
 tangible cultural properties	Tangible Cultural Property
 tangible cultural property	Tangible Cultural Property
 tango	Tango
+tango province	Tango province
 tango-no-kami	Tango-no-kami
 tangpu	tangpu
 tani-ike	valley pond
@@ -5430,6 +5464,7 @@ tezuki	tezuki
 thalweg	thalweg
 thalwegs	thalweg
 thank-money	thank-money
+thanks-money	thank-money
 thatch field	thatch field
 thatch fields	thatch field
 the pool	the pool
@@ -5838,6 +5873,7 @@ wagon inns	wagon inn
 wagon-inn	wagon inn
 waju	waju
 wakadoshiyori	wakadoshiyori
+wakame	wakame
 wakamiya	Wakamiya
 wakamono-gumi	young men's association
 wakan	Japan House

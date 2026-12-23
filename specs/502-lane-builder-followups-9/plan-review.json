@@ -518,6 +518,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "3882a068b89453e8420b9323d588b8dbf6698709e111affe37c1efe5db7c730a",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-holds-own-file",
+     "summary": "The holds of plan sections get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call take the lock only where it touches a held section. One file for the clone is not against 'per tree or per check where sessions share nothing': a hold is checked by calls of every tree, so it is shared."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock is taken only where the changed paths belong to a held section, and also that write-backs keep working. The hold's own bookkeeping has to be written for a write-back to work, so the exception is implied by the line; it happens once per tree and hold, on the small file, so the wait asked to be removed does not return."
+    },
+    {
+     "id": "2-freeze-no-lock",
+     "summary": "The freeze reads the state without a lock, resting on whole-file renames; only an apply-edits or a page's edit reads it.",
+     "class": "within",
+     "why": "Fewer locks, and the freeze keeps its reading of the state."
+    },
+    {
+     "id": "3-launch-return-ask-first",
+     "summary": "A launch, return or TaskStop books under the lock only where a check's row is concerned.",
+     "class": "within",
+     "why": "Takes the lock less often; rows of checks are still booked."
+    },
+    {
+     "id": "4-dispatch-lock-counted",
+     "summary": "A dispatch locks for a counted check alone, and its cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold of the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-leave-state",
+     "summary": "Ended checks over two days old go to checks-ended.jsonl at the next save; KEPT_S is labeled a guess; history readers read both through load_all.",
+     "class": "within",
+     "why": "The line asks that ended records leave the state with their history kept in a log; it sets no age, and no call's start or end reads the state any more, so rows waiting two days do not hold a finished call."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line wants a log nobody parses on a call, and also that rounds keep working. A count over an older window would be wrong without the log's rows, so the literal rule would break the line's own condition. It is confined to a dispatch of a counted check, not a finished Bash, Write or Edit call."
+    },
+    {
+     "id": "6-versions-per-page",
+     "summary": "A page's earlier texts are one file a page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The line's 'per check where sessions share nothing'."
+    },
+    {
+     "id": "other-writers",
+     "summary": "drop_run and record_answer save through the same save_state.",
+     "class": "within",
+     "why": "The other sites of the same cause, covered."
+    },
+    {
+     "id": "landing-carries-hold",
+     "summary": "Holds an earlier build took are carried to the new file at the first call that asks for it and finds none, or at the first save if sooner; once a clone. Replaces the earlier text, by which a review in flight lost its hold.",
+     "class": "within",
+     "why": "Answers round 1's landing-loses-hold: a plan review in flight keeps its hold and its write-back, as 'freezes and write-backs keep working' asks. Pinned by two named tests. The one read of the old state this costs is once a clone."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible earlier: the slow rows are of the landed guard. The plan says it is not measured, names the tool that gives it, and reports the bench as a bench only. The line's After remains owed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -661,6 +738,24 @@
   },
   "### T64 Approach (checklist part A)": {
    "sha256": "c5a5aac52929ee40eccc86e8a05a30b2d3cde6dc169b78f07099ffe29b19bcdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (a finished call waits up to a minute on the check state's lock)": {
+   "sha256": "07b39628e2c7318393a723edb677b4f506609925739699d96fedf983a77fbe96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "bbd2a23dcec20d73ad5ceba0991f60b6a41b141352d4ec18efa4ef21abba69fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "eeac712d653e06cec8c9863d24883eb64ac46dd77fadddce5ea44ad6ed507eee",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1614,6 +1709,170 @@
      "summary": "Done is held by tests of the helper, the word lists, stand-in launchers and each area's NAME and VERBS; one landing; a red exit is recorded and any cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "How the work is shown and ended; no part of the asked work is dropped by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (a finished call waits up to a minute on the check state's lock)",
+    "### T44 Approach (checklist part A)",
+    "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-holds-file",
+     "summary": "The holds get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call lock only where it touches a held section, and that the state be split."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says a call locks only where the paths it changed belong to a held section, and also that write-backs keep working. A write-back needs the held text recorded first, so the exception is implied by the line itself; it is once per tree and hold, not per call."
+    },
+    {
+     "id": "2-freeze-lockless",
+     "summary": "The freeze reads the state with no lock, relying on whole-file rename; only apply-edits or a page's edit reads it at a call's start.",
+     "class": "within",
+     "why": "Removes the wait the task is about and keeps the freeze."
+    },
+    {
+     "id": "3-launch-return",
+     "summary": "A launch, return or TaskStop scans first without the lock and books under it only where a check's row is concerned.",
+     "class": "within",
+     "why": "Fewer locks; the bookings the rounds need are kept."
+    },
+    {
+     "id": "4-dispatch",
+     "summary": "A dispatch locks for a counted check alone, and the cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold on the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-to-log",
+     "summary": "Rows ended over two days ago (KEPT_S, a labeled guess) go to checks-ended.jsonl; the history's readers read both.",
+     "class": "within",
+     "why": "The line asks that records of ended checks leave the state with their history kept in a log. It sets no age."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says a log nobody parses on a call, and also that rounds keep working. Without this read an old window's count would be wrong, so the line itself implies it; it touches a counted check's dispatch, not the ordinary Bash, Write or Edit call the task is about."
+    },
+    {
+     "id": "6-page-texts",
+     "summary": "A page's earlier texts are one file per page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The per-check split the line asks for."
+    },
+    {
+     "id": "split-by-kind",
+     "summary": "The holds and the open rows each stay one file shared by all trees, rather than one per tree or per check.",
+     "class": "within",
+     "why": "The line's per-tree or per-check state is a means, to stop calls waiting on each other. Ordinary calls no longer lock or read the rows' file, and the plan reports eight saving trees at 96 ms at the most, so no wrong outcome is left."
+    },
+    {
+     "id": "landing-loses-hold",
+     "summary": "At the first save after the landing, a plan review in flight loses its hold: an edit of its section is neither refused nor written back until it returns.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line says rounds, freezes and write-backs keep working, and the plan's own constraint 2 says they work as before. No ground for an exception holds: it is not impossible to keep the hold, since the same first save already moves the texts and the ended rows to their new files; nothing in the request implies it; and keeping it does not defeat the purpose. The harm is small and happens once, but that is not a ground. Either carry the old holds into plan-holds.json at the changeover, or land with no plan review in flight and say so in the plan."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A working day's rows from the landed hook cannot exist before it lands. The measure stays owed after the landing; the bench does not replace it."
+    }
+   ],
+   "tasks": [
+    "T44"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (a finished call waits up to a minute on the check state's lock)",
+    "### T44 Approach (checklist part A)",
+    "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-holds-own-file",
+     "summary": "The holds of plan sections get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call take the lock only where it touches a held section. One file for the clone is not against 'per tree or per check where sessions share nothing': a hold is checked by calls of every tree, so it is shared."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock is taken only where the changed paths belong to a held section, and also that write-backs keep working. The hold's own bookkeeping has to be written for a write-back to work, so the exception is implied by the line; it happens once per tree and hold, on the small file, so the wait asked to be removed does not return."
+    },
+    {
+     "id": "2-freeze-no-lock",
+     "summary": "The freeze reads the state without a lock, resting on whole-file renames; only an apply-edits or a page's edit reads it.",
+     "class": "within",
+     "why": "Fewer locks, and the freeze keeps its reading of the state."
+    },
+    {
+     "id": "3-launch-return-ask-first",
+     "summary": "A launch, return or TaskStop books under the lock only where a check's row is concerned.",
+     "class": "within",
+     "why": "Takes the lock less often; rows of checks are still booked."
+    },
+    {
+     "id": "4-dispatch-lock-counted",
+     "summary": "A dispatch locks for a counted check alone, and its cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold of the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-leave-state",
+     "summary": "Ended checks over two days old go to checks-ended.jsonl at the next save; KEPT_S is labeled a guess; history readers read both through load_all.",
+     "class": "within",
+     "why": "The line asks that ended records leave the state with their history kept in a log; it sets no age, and no call's start or end reads the state any more, so rows waiting two days do not hold a finished call."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line wants a log nobody parses on a call, and also that rounds keep working. A count over an older window would be wrong without the log's rows, so the literal rule would break the line's own condition. It is confined to a dispatch of a counted check, not a finished Bash, Write or Edit call."
+    },
+    {
+     "id": "6-versions-per-page",
+     "summary": "A page's earlier texts are one file a page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The line's 'per check where sessions share nothing'."
+    },
+    {
+     "id": "other-writers",
+     "summary": "drop_run and record_answer save through the same save_state.",
+     "class": "within",
+     "why": "The other sites of the same cause, covered."
+    },
+    {
+     "id": "landing-carries-hold",
+     "summary": "Holds an earlier build took are carried to the new file at the first call that asks for it and finds none, or at the first save if sooner; once a clone. Replaces the earlier text, by which a review in flight lost its hold.",
+     "class": "within",
+     "why": "Answers round 1's landing-loses-hold: a plan review in flight keeps its hold and its write-back, as 'freezes and write-backs keep working' asks. Pinned by two named tests. The one read of the old state this costs is once a clone."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible earlier: the slow rows are of the landed guard. The plan says it is not measured, names the tool that gives it, and reports the bench as a bench only. The line's After remains owed."
     }
    ]
   }

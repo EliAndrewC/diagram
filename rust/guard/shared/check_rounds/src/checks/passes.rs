@@ -187,6 +187,8 @@ fn log_pass_found(
     let (wall, tokens) = both.split_once(" | ").unwrap_or((&both, ""));
     let segment = parts.len() - 1;
     let log = git_dir.join(PASS_LOG);
+    // read, then appended to: one call at a time, under the log's own lock (502 T44)
+    let _held = super::locked(&log);
     let mut prior = Vec::new();
     for raw in std::fs::read_to_string(&log)
         .unwrap_or_default()

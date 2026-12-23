@@ -86,10 +86,10 @@ fn dispatches(state: &Value) -> Vec<&Value> {
 // The open checks' state in the git common directory of the tree holding `clone` - the resolver's, read from files alone (463 T067):
 // a worktree's `.git` is a file, so it is never joined onto the tree; with no repository above, no state.
 fn state_of(clone: &Path) -> Value {
-    l7r_base::layout::common_dir(clone)
-        .and_then(|dir| std::fs::read_to_string(dir.join("checks-open.json")).ok())
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}))
+    l7r_base::layout::common_dir(clone).map_or_else(
+        || json!({}),
+        |dir| l7r_check_rounds::checks::store::load_all(&dir.join("checks-open.json")),
+    )
 }
 
 // Write each `<label>=<snapshot>`'s counts into `key`'s value in the measurements file `path`.
