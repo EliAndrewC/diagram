@@ -1,6 +1,6 @@
-// THE GATE'S PROGRAM FOR CHECKS (499 T38, step 2 of the split 499 T31 measured): `l7r-gate-checks`, the checks: `l7r-gate check <name>`. Its verbs
-// ([`VERBS`]) are `scripts/gates/l7r-gate.sh`'s `checks` arm of `gate_program`, which hands each here; `l7r-gate` answers them too,
-// through [`dispatch`]. Each verb's arm is the one `rust/gate/src/lib.rs` held before the split.
+// THE GATE'S PROGRAM FOR CHECKS: `l7r-gate-checks`, which answers `l7r-gate check <name>`. It is a program of its own so that an edit of
+// most other areas' crates does not rebuild it (`rust/gate/programs/common/src/lib.rs` says how). Its verbs ([`VERBS`]) are
+// `scripts/gates/l7r-gate.sh`'s `checks` arm of `gate_program`, which hands each here; `l7r-gate` answers them too, through [`dispatch`].
 
 use l7r_gate_core::Reply;
 use l7r_gate_tree::top;

@@ -1,4 +1,4 @@
-// A Rust source's code alone, for a scan by lines (out of `rustc`'s `kept/readers.rs`, 501 T98).
+// A Rust source's code alone, for a scan by lines.
 
 // `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
 #[must_use]
@@ -46,7 +46,7 @@ pub fn blanked(text: &str) -> String {
                     i
                 }
             }
-            // an escape's closing quote is past its first escaped character, which is itself `'` in `'\''` (477 T260)
+            // an escape's closing quote is past its first escaped character, which is itself `'` in `'\''`
             ('\'', Some('\\')) => (i + 3..chars.len())
                 .find(|j| chars[*j] == '\'')
                 .map_or(chars.len(), |j| j + 1),

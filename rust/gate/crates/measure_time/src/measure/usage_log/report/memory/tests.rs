@@ -1,4 +1,4 @@
-// A task's memory from the samples (501 T12): its holder's peak and mean, and the percentiles over the window's tasks.
+// A task's memory from the samples: its holder's peak and mean, and the percentiles over the window's tasks.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
@@ -24,7 +24,7 @@ fn task(mem: Option<Mem>) -> Task {
 fn a_holder_s_peak_and_mean_are_over_the_samples_that_name_it() {
     let a = json!({"tree_pss": {"501 T12": GIB, "501 T1": 4 * GIB}}).to_string();
     let b = json!({"tree_pss": {"501 T12": 2 * GIB}}).to_string();
-    // a line before 501 T12, one that does not parse and one whose figure is no number: none counted, the last a zero
+    // a line with no `tree_pss`, one that does not parse and one whose figure is no number: the first two not counted, the last a zero
     let lines = [
         a.as_str(),
         "{\"held\": []}",

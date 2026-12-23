@@ -1,5 +1,5 @@
-// 499 T38: a lane step asked through a launcher - its input on stdin, its reply read from stdout; a launcher that answers no reply,
-// or cannot be started, refused with the step named.
+// A lane step asked through a launcher - its input on stdin, its reply read from the file it is given; a launcher that answers no
+// reply, or cannot be started, refused with the step named.
 
 use std::path::Path;
 

@@ -1,8 +1,9 @@
-// `make task-time-turns-and-tokens [SINCE=24h|<N>h|last|<ISO>] [UNTIL=<ISO>]` (494 T84; the GM, 2026-12-19: "what I care about is
-// time, turns, and tokens"): what the tasks done on `develop` in a window took, and what used the week. A sibling of `make task-time`,
-// which stays as it is for time alone. Time first, then tokens, then turns, the order he weighs them in (RN-214).
+// `make task-time-turns-and-tokens [SINCE=24h|<N>h|last|<ISO>] [UNTIL=<ISO>]`: what the tasks done on `develop` in a window took, and
+// what used the week. A sibling of `make task-time`, which reports time alone. Time comes first, then tokens, then turns: the order of
+// how much each matters to the reader of the report.
 //
-// READ FROM THE USAGE LOG ALONE ([`super`]), never a transcript: what the log lacks is named, with the command that fills it in.
+// TIME, TURNS AND TOKENS ARE READ FROM THE USAGE LOG ALONE ([`super`]), never a transcript: what the log lacks is named, with the
+// command that fills it in.
 //
 // A TASK'S FIGURES ARE ITS WHOLE, whenever it was spent: its last line without `after` and the `after` lines that follow. Its minutes
 // are those lines' own, so the time between a hand-in and its close-out is in none. A repair or a fix round that names the task in its
@@ -13,7 +14,7 @@
 // only a line left out held is in no row.
 //
 // EACH TASK'S MEMORY, its tree's peak and mean PSS from the sampler's samples, is the first table's last two columns and a section of
-// its percentiles over the window's tasks ([`memory`], 501 T12).
+// its percentiles over the window's tasks ([`memory`]).
 //
 // THE LAST TABLE IS THE WINDOW'S OWN, by the hour: every token spent in it, a task's or not ([`super::sources`]).
 
@@ -39,8 +40,8 @@ mod memory;
 
 type Row = Map<String, Value>;
 
-// The list prices of a million tokens in dollars: fresh, 5-minute cache write, 1-hour write, cache read, output. Read on 2026-12-19
-// from https://platform.claude.com/docs/en/about-claude/pricing . Haiku 5.5's is that of a prompt up to 100,000 tokens.
+// The list prices of a million tokens in dollars: fresh, 5-minute cache write, 1-hour write, cache read, output. From
+// https://platform.claude.com/docs/en/about-claude/pricing . Haiku 5.5's is that of a prompt up to 100,000 tokens.
 // PROCESS: NONE (a published price, no process decision)
 const PRICES: [(&str, [f64; 5]); 5] = [
     (BASE, [4.0, 5.0, 8.0, 0.2, 20.0]),
@@ -77,13 +78,13 @@ struct Sum {
 enum Known {
     // Nothing: its transcripts were not found.
     None,
-    // Turns and tokens alone, a line from before 494 T87.
+    // Turns and tokens alone: the log's oldest lines hold no `parts`.
     Totals,
     Whole,
 }
 
 // One task, or one repair or fix round: its name, its kind, what it mended, and its sum - and its tree's memory where a sample
-// names its holder, `key` (`<feature> <tasks>`, as a pool tree's holder reads; 501 T12, [`memory`]).
+// names its holder, `key` (`<feature> <tasks>`, as a pool tree's holder reads; [`memory`]).
 #[derive(Debug, Clone)]
 struct Task {
     name: String,
@@ -559,9 +560,9 @@ impl Week {
     }
 }
 
-// THE WEEK'S OWNER (497 T47): each week, known by when it resets, given to the account that logged it most, the first by name on a
-// tie. Before 497 T47 the hook's file of the login's account held another's week too, turn about, logged under the login's name:
-// 2026-12-19T20:00Z to 12-20T02:00Z's column read 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, the 88 Julie's week.
+// THE WEEK'S OWNER: each week, known by when it resets, given to the account that logged it most, the first by name on a tie. The log's
+// oldest lines name the login's account whatever week the usage hook's file held ([`super::weeks`]), so without this one account's
+// column would jump between two accounts' percentages.
 fn owned<'a>(readings: &mut [Reading<'a>]) {
     let mut count: BTreeMap<(&'a str, &'a str), usize> = BTreeMap::new();
     for r in readings.iter().filter(|r| r.resets != super::UNKNOWN) {
