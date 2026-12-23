@@ -29,6 +29,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // How long a transcript must stand still, how old one may be and still count, and the watch's pace.
+// PROCESS: AGENT_STALL_REPORTED.stall_shape
 pub(crate) struct Limits {
     pub stale: u64,
     pub recent: u64,
@@ -71,6 +72,7 @@ pub(crate) fn last_record(path: &Path) -> Option<Value> {
 // the last, up to [`MAX_STEP`] (477 T303: the 470 transcripts a prompt read on the coordinator, 2026-12-09, ended on lines of 2.1
 // KB at the median and 26.6 KB at most, and a fixed 64 KiB step read 30 MB a prompt).
 // GUARD_EDIT_OK: 477 T303 - the same last record read in fewer bytes, no decision changed
+// PROCESS: AGENT_STALL_REPORTED.moved_alone_read
 fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     let mut f = File::open(path).ok()?;
     let mut pos = f.seek(SeekFrom::End(0)).ok()?;
@@ -107,6 +109,7 @@ fn last_type(path: &Path) -> Option<String> {
 
 // One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale` and
 // the file has moved since it was last read ([`kept`]).
+// PROCESS: AGENT_STALL_REPORTED.stall_shape
 fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
@@ -180,6 +183,7 @@ fn stamp(at: SystemTime, len: u64) -> (u64, u64) {
 }
 
 // A stale transcript's last `type`: `old`'s where its time and size are the same, else read from the file; kept in `new` either way.
+// PROCESS: AGENT_STALL_REPORTED.moved_alone_read
 fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path) -> String {
     let same = |(t, n): (u64, u64)| {
         let v = old.get(id)?.as_array()?;
@@ -196,6 +200,8 @@ fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path
 }
 
 // The line for each stalled transcript; with `seen`, each stall once until its transcript moves again.
+// PROCESS: AGENT_STALL_REPORTED.stall_shape
+// PROCESS: AGENT_STALL_REPORTED.ack_ends_it
 fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec<String> {
     let mut out = Vec::new();
     for (id, age, kind) in scan(dir, l.stale, l.recent) {
@@ -227,6 +233,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &Limits::read())
 }
 
+// PROCESS: AGENT_STALL_REPORTED.stall_reported
 pub(crate) fn judge(event: &Event, session: &Session, l: &Limits) -> Vec<Answer> {
     let transcript = field(&event.input, "transcript_path");
     if transcript.is_empty() {
@@ -253,6 +260,7 @@ pub(crate) fn judge(event: &Event, session: &Session, l: &Limits) -> Vec<Answer>
     ))]
 }
 
+// PROCESS: AGENT_STALL_REPORTED.watched_midturn
 fn watch(dir: &Path, l: &Limits) {
     let mut seen = HashSet::new();
     let mut done = 0;
@@ -280,10 +288,12 @@ pub fn cli(args: &[String]) -> Reply {
     let block = |lines: Vec<String>| lines.into_iter().map(|x| x + "\n").collect::<String>();
     match (arg(0), arg(1).is_empty()) {
         ("check", false) => say(block(report(dir, &l, None)), 0),
+        // PROCESS: AGENT_STALL_REPORTED.pending_listed
         ("pending", false) => {
             let waiting = scan(dir, 0, u64::MAX).into_iter().filter(|(_, _, kind)| kind == "user").map(|(id, _, _)| id).collect();
             say(block(waiting), 0)
         }
+        // PROCESS: AGENT_STALL_REPORTED.ack_ends_it
         ("ack", false) if !arg(2).is_empty() => {
             let marks = dir.join("../stall-ack");
             let made = std::fs::create_dir_all(&marks).and_then(|()| File::create(marks.join(arg(2))).map(|_| ()));

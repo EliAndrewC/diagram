@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{hold, marker, running, Running, MARKER};
+use super::{hold, mark, marker, running, Running, MARKER};
 
 #[test]
 fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
@@ -19,6 +19,8 @@ fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
     assert_eq!(marker(&tree), tree.join(".git").join(MARKER));
     assert_eq!(running(&tree, &proc), None);
     {
+        // the launch's mark, which the queue's own hold then finds (501 T97)
+        assert_eq!(mark(&tree, 42, "/r/run-1.log").unwrap(), marker(&tree));
         let _held = hold(&tree, 42, "/r/run-1.log").unwrap();
         assert_eq!(
             std::fs::read_to_string(marker(&tree)).unwrap(),

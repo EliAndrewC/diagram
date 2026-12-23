@@ -29,7 +29,7 @@ pub const LIVE: &str = "pool";
 pub const LEGACY: &str = "legacy-hand-authored-pool";
 // Both trees, the live pool first: the order every consumer meets their maps in.
 pub const TREES: [&str; 2] = [LIVE, LEGACY];
-// The building types declaration, whose objects' `tier`s are the Mode A tiers a hand sheet is drawn in.
+// The building types declaration, whose objects' `tier`s are the building-map tiers a hand sheet is drawn in.
 pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
 
 // The derivation's block for a parse: 64 bytes.
@@ -52,7 +52,7 @@ impl Kind {
         matches!(self, Self::Hamlet | Self::Compound | Self::HandSheet)
     }
 
-    // A Mode A sheet: a generated compound or a hand sheet.
+    // A building sheet: a generated compound or a hand sheet.
     #[must_use]
     pub fn is_sheet(self) -> bool {
         matches!(self, Self::Compound | Self::HandSheet)

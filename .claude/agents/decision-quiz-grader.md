@@ -23,5 +23,5 @@ Write alone: it grades against the key, never against the decision's directory o
    tell` where the reader said so, `confidently wrong` where it answered and the key contradicts it or it misses the key's
    substance. A `why:` line where a grade is not plain.
 3. Write the one file your bundle names, every question under its own id, in its form; then report in one line opening
-   `decision-quiz: ` (the close-out cycle waits on it, 485 T56): each reader's counts of right, cannot tell and confidently
+   `decision-quiz: ` (`make wait-reply FORM=decision-quiz` waits on it, 485 T56): each reader's counts of right, cannot tell and confidently
    wrong, and the path written.

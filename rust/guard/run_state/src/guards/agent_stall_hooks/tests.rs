@@ -39,6 +39,7 @@ fn args(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// Asserts AGENT_STALL_REPORTED.stall_shape.
 #[test]
 fn the_limits_read_the_environment() {
     let l = limits();
@@ -50,6 +51,7 @@ fn the_limits_read_the_environment() {
     assert!(set.stale == 2 && set.ticks == Some(2));
 }
 
+// Asserts AGENT_STALL_REPORTED.stall_shape.
 #[test]
 fn only_a_transcript_ending_on_a_user_record_and_standing_still_is_stalled() {
     let d = dir("shape");
@@ -68,6 +70,8 @@ fn only_a_transcript_ending_on_a_user_record_and_standing_still_is_stalled() {
     assert!(report(Path::new("/no/such/dir"), &limits(), None).is_empty());
 }
 
+// Asserts AGENT_STALL_REPORTED.ack_ends_it.
+// Asserts AGENT_STALL_REPORTED.watched_midturn.
 #[test]
 fn an_acked_stall_is_silent_and_a_watch_says_each_stall_once() {
     let d = dir("once");
@@ -83,6 +87,7 @@ fn an_acked_stall_is_silent_and_a_watch_says_each_stall_once() {
     assert!(report(&d, &limits(), None).is_empty());
 }
 
+// Asserts AGENT_STALL_REPORTED.moved_alone_read.
 #[test]
 fn the_last_record_is_read_whole_from_the_end() {
     let d = dir("last");
@@ -115,6 +120,7 @@ fn the_last_record_is_read_whole_from_the_end() {
         .any(|(id, _, kind)| id == "folder" && kind == "-"));
 }
 
+// Asserts AGENT_STALL_REPORTED.stall_reported.
 #[test]
 fn a_prompt_reports_the_sessions_stalls_and_records_them() {
     let d = dir("prompt");
@@ -138,6 +144,8 @@ fn a_prompt_reports_the_sessions_stalls_and_records_them() {
     assert!(decide(&none, &Session::from_input(&none.input)).is_empty());
 }
 
+// Asserts AGENT_STALL_REPORTED.pending_listed.
+// Asserts AGENT_STALL_REPORTED.watched_midturn.
 #[test]
 fn the_command_line_answers_each_mode() {
     let d = dir("cli");
@@ -161,6 +169,7 @@ fn the_command_line_answers_each_mode() {
 // RED FIRST (477 T303): a short last record is found in a few kilobytes from the end, not a 64 KiB step - the 470 transcripts
 // past `AGENT_STALE_S` of a day's session (their last lines 2.1 KB at the median, 26.6 KB at most, 2026-12-09) were 30 MB read at
 // every prompt.
+// Asserts AGENT_STALL_REPORTED.moved_alone_read.
 #[test]
 fn a_short_last_record_is_read_in_a_few_kilobytes() {
     let d = dir("short");
@@ -174,6 +183,7 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
 
 // 501 T20: a stale transcript's last type is read once and kept while its time and size stand, read again once it moves; a kept
 // record that does not parse reads every transcript.
+// Asserts AGENT_STALL_REPORTED.moved_alone_read.
 #[test]
 fn a_stale_transcript_is_read_again_only_when_it_moves() {
     let d = dir("kept");

@@ -263,6 +263,7 @@ fn get<'v>(v: Option<&'v Value>, key: &str) -> Result<Option<&'v Value>, String>
 // account's weekly soft cap (`usage_cap.py cap`, 90% by default) - or none. BOTH ARE READ FRESH AT EACH CALL (the GM 2026-10-24: "the
 // cap suddenly changes while you're in the middle of working"): the cap from `caps.json` as it stands now, and the reading only while
 // its week lasts - past `seven_day_resets_at` it is last week's figure and decides nothing, as `usage_cap._live_pct` reads it.
+// PROCESS: FEATURE_RUN_UNATTENDED.set_down_held
 fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
     let cap_dir = env("USAGE_CAP_DIR").filter(|d| !d.is_empty()).map_or_else(

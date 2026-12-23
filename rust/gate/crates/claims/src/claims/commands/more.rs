@@ -277,8 +277,8 @@ fn a_triage_with_nothing_to_show_owes_every_claim_in_full() {
     assert!(got
         .stdout
         .starts_with("claims-triage: all 4 claim(s) are cx.owed in full"));
-    assert!(l7r_gate_core::record::bundle::default_root()
-        .join("claims-triage/triage.json")
+    assert!(super::default_out(&root, "claims-triage")
+        .join("triage.json")
         .is_file());
 }
 

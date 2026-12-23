@@ -81,8 +81,7 @@ fn a_use_is_a_name_where_one_may_stand_and_a_binding_is_the_file_s_own() {
 // Words in literals are not the code's, an escaped or raw quote ends none early, a lifetime is no opening quote.
 #[test]
 fn literals_hold_no_names() {
-    let text =
-        r####"fn a<'x>(s: &'x str) { b("c \" d", r#"e " f"#, br"g", '"', '\'', '\\', h) }"####;
+    let text = r##"fn a<'x>(s: &'x str) { b("c \" d", r#"e " f"#, br"g", '"', '\'', '\\', h) }"##;
     let words: Vec<String> = rust(text).words.into_iter().collect();
     assert_eq!(words, ["a", "b", "fn", "h", "s", "str"]);
     // a source cut short is read as it stands

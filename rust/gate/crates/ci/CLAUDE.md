@@ -1,12 +1,12 @@
-# `rust/gate/crates/ci/` - the `ci` crate
+# `rust/gate/crates/ci/` - what a push asks of the gate
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+`l7r-gate ci`, `switches` and `github-token`. Nothing here runs tests remotely; that was deleted.
+Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `ci` | the route and a gated push's conditions, the switches, the push's credential (T064, T73) | core, tree, arbiter |
+| file | look here when |
+|---|---|
+| `ci/gated.rs` | the route (gated or direct) and what a gated push must show |
+| `ci/features.rs` | the feature a gated push names: named, complete, its spec's verdict |
+| `ci/switches.rs` | `make switches`: `claims`, `port` and `research` of `docs/settings/switches.json` |
+| `ci/config.rs` | the push's credential, from the secrets file |
+| `ci/via_make.rs` | the refusal of a command not run through `make` |

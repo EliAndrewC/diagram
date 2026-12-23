@@ -1,4 +1,4 @@
-// PROCESS: `AGENT_MODEL_BY_WORK_KIND`
+// PROCESS: AGENT_MODEL_BY_WORK_KIND
 //
 // `agent-model-hooks` (feature 252; ported from the shell of the same name, feature 449 T041): AN AD-HOC AGENT DISPATCH STATES ITS MODEL, OR IS
 // REFUSED. A dispatch of a type with no file under `.claude/agents/` and no `model` runs on the session's model; feature 251's census found 72 such
@@ -50,15 +50,19 @@ pub const GUARD: Guard = Guard {
 // The rule the refusal states, in one place (tests/hooks/test-agent-model-hooks.sh holds the root `CLAUDE.md` to its two clauses and its line).
 const RULE: &str = include_str!("agent_model_rule.txt");
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused
 // The models an ad-hoc dispatch may NAME: the reading tiers. Anything else named is refused (see the module's WHY).
 pub(crate) const READING: [&str; 2] = ["sonnet", "haiku"];
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types
 // The ad-hoc types whose model-less dispatch runs on the SESSION's model - the only ones the `SESSION_MODEL:` line passes on. MEASURED 2026-11-24
 // on a Fable 5.2 session (feature 451 T217's task line), each probe agent asked to state its own model: `general-purpose`, `Plan` and `claude`
 // with no `model` ran Fable 5.2; `Explore` with no `model` ran Opus 5.5 (its built-in definition's) and with `model: sonnet` ran Sonnet 5.5, so
 // it is not here. Matched exactly, as the harness names them. A type joins this list by the same probe, its date beside it.
 pub(crate) const INHERITS: [&str; 3] = ["general-purpose", "Plan", "claude"];
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type
 // Whether the agent file `file` pins no `model:` (or pins `model: inherit`), so its DEFINED type runs on the session's model: `builder`
 // (470 T103, the checks crate's `SESSION_TIER`). PROBED 2026-12-04 on an Opus 5.5 session (repair r214, review f214): a model-less
 // `builder` Agent dispatch ran `claude-opus-5-5`, and so did the lane's headless `claude -p --agent builder` (no `--model`, the user's
@@ -88,6 +92,7 @@ pub(crate) fn inheriting() -> String {
 // The marker's token (`workflow_hooks` reads the same token in a script's `agent()` call).
 const MARKER: &str = "SESSION_MODEL";
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session
 // The prompt's `SESSION_MODEL: <reason>` line: a line of its own, so a sentence that mentions the token is not the decision.
 static MARKED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
@@ -139,6 +144,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
             session,
         );
     };
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.fork_passes
     if kind == "fork" {
         note(
             "a fork runs on its parent's model; a model on it is ignored",
@@ -149,6 +155,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
     let file = root_of(event, session, tree)
         .join(".claude/agents")
         .join(format!("{kind}.md"));
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type
     if file.is_file() && !session_type(&file) {
         note(&format!("{kind} pins its tier in its file"), "pinned-type");
         return Vec::new();
@@ -156,10 +163,12 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
     if file.is_file() {
         return session_typed(event, session, kind, model);
     }
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet
     if READING.contains(&model) {
         note(&format!("{kind} on {model}"), "model-named");
         return Vec::new();
     }
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types
     if !INHERITS.contains(&kind) {
         // Its own definition may set its model (451 T217): the line, and an omitted model, decide nothing here.
         let (detail, rule) = if !model.is_empty() {
@@ -188,6 +197,9 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
             inheriting()
         ))];
     }
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused
+    // PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused
     let (detail, rule, head) = if model.is_empty() {
         if let Some(why) = session_model(given("prompt")) {
             note(
@@ -221,6 +233,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
     ))]
 }
 
+// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type
 // A dispatch of a defined type whose file pins no model ([`session_type`]): with none named it runs on the session's and passes, no
 // `SESSION_MODEL:` line owed (its file decided); a model named is refused.
 fn session_typed(event: &Event, session: &Session, kind: &str, model: &str) -> Vec<Answer> {

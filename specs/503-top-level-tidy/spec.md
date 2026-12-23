@@ -62,7 +62,7 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 - **SC-002**: `git grep` finds no live code, current document or agent file that sends a reader to a path this feature moved or deleted
   (FR-003).
 - **SC-003**: every passage of the GM's words that stood in a moved or deleted file is found, character for character, in the place the
-  move's record names (FR-003, FR-018).
+  move's record names, a ruling's in `specs/` (FR-003, FR-018).
 - **SC-004**: the 39 untracked legacy renders stand under `/diagram/pool/legacy/`, each with the checksum taken before the move, and
   `l7r-gate pool list` gives the same maps of the same kinds, only the legacy paths differing (FR-009).
 - **SC-005**: `make` has the same targets before and after the split, and builders read fewer bytes of Makefile text. The measure is
@@ -82,6 +82,7 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - No index for the agents (FR-025): the session's advice, which he has neither agreed nor objected to.
 - A ruling or a rule that joins a process decision still to be converted waits for that conversion; nothing else waits (FR-018, FR-020).
 - The `CLAUDE.md` sweep's verdict is not shown to him before it lands (FR-016). He said that of the guidance alone.
+- A ruling's words go into a dated rulings file in this feature's folder (FR-018). That they stand in the specs and in no decision is his.
 - Where no decision covers a switch that stands at its default, its reason, author and date go to a comment beside that default (FR-023).
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
@@ -91,3 +92,7 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
   code; a default setting's reason homeless), applied, with the two asides.
 - 2026-12-22, round 2: CHANGES REQUIRED, 1 item (four switches at their default, not two), applied, with the aside.
 - 2026-12-22, round 3: FAITHFUL.
+- 2026-12-22, the plan's round 1: CHANGES REQUIRED, 8 items (his words out of the decisions; two guides in no task; text that tests hold;
+  indexes in no task; start-now tasks sharing files; when the sweep is done; the priority bullet; `/diagram/l7r` left standing), applied.
+- 2026-12-22, the plan's round 2: CHANGES REQUIRED, 1 item (three statements of which tasks share files), applied.
+- 2026-12-22, the plan's round 3: FAITHFUL.

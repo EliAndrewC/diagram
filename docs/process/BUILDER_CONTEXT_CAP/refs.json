@@ -130,10 +130,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "docs/process/audits/declined-context-cap-600k.md"
     },
     {
@@ -143,6 +139,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "specs/481-guard-process-idents/archive/old-claude-md-guards.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",

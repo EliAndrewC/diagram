@@ -87,7 +87,7 @@ Ask four questions:
    derivation did not price, or a factor that came out larger than its estimate - and judge whether it is reasonable: the
    work the contract owes, counted where it happens, growing no faster than the budget allows. Past twice the budget is OVER.
 2. **Does a counter cover every inner loop (S5)?** Read each loop over a growing set in the modules: is its work counted where
-   it happens, per element, including work done in C or numpy? An inner loop with no counter is a finding.
+   it happens, per element, including work done inside a library call? An inner loop with no counter is a finding.
 3. **Is anything placed and then repaired (S4)?** A thing placed, then moved, dropped or re-seated; a repair pass; a retry after
    a failed placement. The budget for each is zero.
 4. **Is the growth linear (S6)?** An exponent from 20 to 80 households of at most 1.15, or a stated reason (a bounded n). The

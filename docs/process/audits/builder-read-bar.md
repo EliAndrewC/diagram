@@ -1,19 +1,24 @@
 ---
 kind: adopted
-title: the bar over which a builder's whole read of a file is refused
-for: a pool builder's Read with no offset or limit, or a cat whose output reaches the call, of a file over the knob builder-read-bar's bytes is refused before it runs, naming the file's bytes and lines and the ranged read (grep -n, then sed -n) - read from the clone's docs/settings/switches.json by l7r_lane::tiers::read_bar in rust/guard/session/src/guards/builder_confine_hooks/whole.rs (499 T20); set by make tiers SET=builder-read-bar=<bytes> REASON=
-measured: 2026-12-20
-measurement: 499 T16's estimate over 502 builder sessions 2026-12-17 to 12-20 (docs/records/measurements/2026-12-20/499-t16-context-cut/results.md): a whole read refused over 8,000 bytes, half the cut read back, keeps 67 of 97 capped sessions under the 300k cap and saves 6.5% of all tokens spent; at 12,000 bytes, 43 and 4.2%
-first-audit: after a week live, 499 T15's measure.py and T16's estimate.py over the week's builder sessions, counting the part reads that follow each refusal
+title: the bar over which one call's file reads by a builder are refused, all its reads together
+for: a pool builder's call whose reads of files (a Read, whole or by its offset and limit; what each cat, nl, sed, head and tail of a Bash command prints) together pass the knob builder-read-bar's bytes is refused before it runs, naming each file's bytes and the ranged read (grep -n, then sed -n) - read from the clone's docs/settings/switches.json by l7r_lane::tiers::read_bar in rust/guard/session/src/guards/builder_confine_hooks/whole.rs (499 T20 each whole file alone, 501 T84 the call's reads together); set by make tiers SET=builder-read-bar=<bytes> REASON=
+measured: 2026-12-22
+measurement: 499 T16's estimate over 502 builder sessions 2026-12-17 to 12-20 (docs/records/measurements/2026-12-20/499-t16-context-cut/results.md): a whole read refused over 8,000 bytes, half the cut read back, keeps 67 of 97 capped sessions under the 300k cap and saves 6.5% of all tokens spent; at 12,000 bytes, 43 and 4.2%. 501 T80's over 646 sessions 2026-12-19 to 12-22 (docs/records/measurements/2026-12-22/501-t80-context-cap-causes/results.md): one call's reads held to 8,000 bytes takes 72,000 tokens off a capped session's peak at the median, 36,000 with half read back, and 14 or 5 of 54 stops finish under the cap
+first-audit: after a week live, 501 T80's measure.py and analyze.py over the opus-5-6 builder sessions started before the sum landed and those after it (its trial; opus-5-5 ones left out, since that model puts fewer reads in a call), 491's test rewrites apart, counting the reads that follow each refusal and the calls that split one read into several
 command: make guard-log GUARD=builder-confine; make tiers
-falsifier: the capped share of builder sessions not lower than T15's before it, or the part reads after a refusal costing more tokens than the whole reads they replaced
+falsifier: the capped share of opus-5-6 builder sessions not lower after the sum than before it, or the reads after a refusal costing more tokens than the reads they replaced
 threshold: either one over the week (GUESS)
-cost: a refusal and a ranged read where a builder needed the whole file; one stat of each file a whole read names
+cost: a refusal and a ranged read where a builder needed all it asked for; one stat of each file a call reads, and a read of it up to the range's end
 last-audited: never
 cadence-days: 30
 covers: builder-read-bar
 covers: BUILDER_READ_BAR
 ---
+
+One call's reads count together since 501 T84: judged file by file, the bar let through several `cat`s and `sed` ranges in one call,
+84,000 of the 173,000 tokens of reads a session in the 24 capped sessions started 2026-12-21 on, and a range as long as the file.
+Two calls sent together are two calls, each with its own 8,000 bytes: the estimate cuts each result, so a builder that splits a
+read instead of narrowing it saves nothing, which the first audit counts.
 
 The bar's 8,000 bytes is T16's own row, the one its winner names; the half read back is a bound, not a measurement, which the
 first audit replaces. A file the builder's brief orders read whole (its `Read first` and `REPORT` lines) is read whole; a file it names elsewhere is a working read and stays refused: T16's cut (b) shows those reads are

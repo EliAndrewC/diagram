@@ -96,6 +96,9 @@ fn normalized(text: &str) -> String {
 
 // Its text where it stands: `None` when it names no ruling or names a record that exists, else what it said and the pointer
 // that does not resolve, if any.
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes
 fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
     let says = NAMES.find(text).ok().flatten()?.as_str().to_owned();
     if DISCLAIMS.is_match(text).unwrap_or(false) {
@@ -254,6 +257,7 @@ fn base_ids(root: &Path) -> Option<BTreeSet<(String, String)>> {
     )
 }
 
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks
 fn refusals(root: &Path, listed: &[(Value, (String, String))], found: &[Found]) -> String {
     let ids: BTreeSet<(String, String)> = listed.iter().map(|(_, id)| id.clone()).collect();
     let mut out = String::new();

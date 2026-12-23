@@ -155,3 +155,15 @@ pub fn landed(log: &str, since: Option<&str>) -> usize {
     }
     landed.intersection(&ticked).count()
 }
+
+#[cfg(test)]
+mod tests {
+    // A feature's directory alone names no file inside it, so no feature is read from it.
+    #[test]
+    fn a_feature_s_directory_alone_is_no_file_of_it() {
+        let read = |p: &str| super::feature_of(p).map(|(f, tasks)| (f.ends_with("499-x"), tasks));
+        assert_eq!(read("specs/499-x/tasks.md"), Some((true, true)));
+        assert_eq!(read("specs/499-x/plan.md"), Some((true, false)));
+        assert_eq!(read("specs/499-x/"), None);
+    }
+}

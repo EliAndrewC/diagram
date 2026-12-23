@@ -1,15 +1,69 @@
-# ARCHIVE_READ_BEFORE_WEB: history
+## 2026-10-02: the archive is looked in before the internet (309, amendment 1)
 
-Append-only: one dated entry a change.
+- **Weighed**: whether the research procedure, once the project kept a copy of each page it cites, says where a pass starts (309
+  `request.md`, amendment 1; its spec's FR-015 and FR-016).
+- **Taken**: `local_before_web`: the lookup, `make archive-find`, is the first step of a research pass, named in the page-session rules, the
+  research index and the reading agents' contracts. The GM's ruling.
+- **Reopens**: a ruling of the GM's.
+- **Measurements**: none of its own; what sessions then did is in the next entry.
 
-## 2026-12-07
+## 2026-10-02: a fetch of a held page is told of the copy (312 T40)
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**the archive is read before the web** (GM 2026-10-10: *"sea" (line 9). Cited by `rust/guard/src/guards/archive_first_hooks.rs`.
+- **Weighed**: the citation rules that no tool held, each to get one: a mechanical check where one can be made, else a check the record
+  gate owes (312 spec, FR-005).
+- **Taken**: `held_fetch_told`, on the fetch hook, for the rule that the archive is looked in before the web (the inventory's row 34, in
+  `docs/guidance/research/research-doctrine/part-3.md`).
+- **Reopens**: a route by which pages are fetched that the hook does not read.
+- **Measurements**: none of its own.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-10-10: the archive behind a page a script cannot read (376, plan D4)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 34 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-34: cited.
+- **Weighed**: what a script does with a page it cannot read, once the measurement showed that `make quote-verbatim` read no PDF and
+  that the page cache went straight to the web (376 `research.md` R2). What it could not read went to quote-check to fetch: 512 of that
+  agent's 775 fetches of held pages were PDFs.
+- **Taken**: `live_first_in_scripts` and `archive_confirms_only`.
+- **Rejected**: the archive's text kept in the page cache: the cache holds what was fetched (plan D4).
+- **Reopens**: a change that makes a verdict lose ground, a VERBATIM or READABLE lost or a new NOT-ON-PAGE or NOT-READABLE, which plan D5
+  calls a bug.
+- **Measurements**: 376 `research.md` R2, five questions before and after: 41 passages became VERBATIM, 39 from NOT-CHECKED and 2 from
+  UNFETCHABLE. 4 went from NOT-CHECKED to UNFETCHABLE, one PDF now asked for and refused.
 
-| guard | what it does | escape |
-|---|---|---|
-| `archive_first_hooks.rs` | an actor's FIRST `WebFetch` of a page the source archive holds, naming the archived text; the same actor's second fetch passes (feature 376) | the second fetch |
+## 2026-10-10: an agent's own first fetch of a held page (376 T07)
+
+- **Weighed**: the 14 held pages that ad-hoc agents fetched for themselves, which the change to the scripts does not reach (376 plan D6).
+- **Taken**: `held_page_read_first`, with `second_fetch_live` for an actor that needs the live page and `each_actor_first` to tell the actors
+  apart. The GM asked in 376 `request.md` that existing findings be searched before new research.
+- **Reopens**: the trigger of `ident.json`.
+- **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: 946 of agents' 1,213 web fetches
+  were of held pages. Since the guard, a run over the transcripts still kept, 2026-12-22:
+  - `measurements/results/2026-12-22T22-57-16Z/`: 318 refused fetches by 167 actors, 2026-12-13 to 2026-12-22. The same actor fetched 139 of the pages again (44%)
+    and named the archived text in another call for 162 (51%); for 53 it did neither. Of the 280 refusals in the span of the last 50
+    landed tasks, 122 were fetched again (44%); the guard log holds the same 280.
+
+## 2026-10-30: one command for both local searches (447, amendment 3)
+
+- **Weighed**: the search by meaning and the search by text, each of which found sources the other missed (447 `spec.md`, amendment 3).
+- **Taken**: `local_before_web` names one command, `make research-search`, which runs both over the record and the archive and prints
+  each source once; the research-pass contract runs it before any web search (FR-A3-3). `make archive-find` still answers whether one
+  page is held.
+- **Rejected**: weighing the local search against the web's cost: the GM ruled that finding things locally first is good whatever the
+  figures (447 `request.md`, amendment 3).
+- **Reopens**: a kind of source in the record or the archive that the combined search does not read.
+- **Measurements**: none of its own.
+
+## 2026-11-23: a bot-check page is no page (449 T345)
+
+- **Weighed**: a saved page that was the host's challenge, for which `make quote-verbatim` reported every passage of one source
+  NOT-ON-PAGE though the archive's capture held them. The task named two ways: fetch the page again, or prefer the archive's capture
+  to a cached challenge.
+- **Taken**: `live_first_in_scripts` counts a challenge as a page that cannot be read, so the archive's text is read behind it.
+- **Reopens**: a real page taken for a challenge, or a challenge whose words the check does not know.
+- **Measurements**: none of its own.
+
+## 2026-12-07: a row is not a copy (454 T17)
+
+- **Weighed**: the notice given for a scan whose row in the archive said it could not be reached and held no bytes, while a task waited on
+  that scan.
+- **Taken**: `held_fetch_told` counts as held a row that names a capture or a downloaded copy, never one that says unreachable.
+- **Reopens**: another kind of row that holds no copy.
+- **Measurements**: none of its own.

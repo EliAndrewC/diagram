@@ -1,0 +1,29 @@
+A subagent's request has one cache breakpoint a later launch can reach, at the end of its system prompt, which is its agent
+file. The first message, holding the instruction files and the launch prompt, has none inside it. So a block that two launch
+prompts share is written to the cache fresh each time, at 1.25 times the input rate, while the same block in the agent file is
+read back at 0.1 times it.
+
+- **`shared_text_in_agent_file`: the one place that is reused.** Measured 2026-10-17: a defined agent dispatched again within the
+  cache's five minutes wrote about 2,500 to 3,500 tokens fresh, its prompt and the environment block, against 29,191 for an
+  ad-hoc general-purpose agent. Where several agents share one source, `make agent-sync` writes it into their files, so the
+  copies cannot part from it. The rule stops at what is the same for every unit; two units that need the same page name it, and
+  each reads it. No check reads a bundle's text for a repeat, only a launch prompt's.
+- **`repeated_block_refused`: judged at any position, each run by itself.** A shared block is no cheaper at the start of the
+  prompt, so position decides nothing. Every run is judged, since a prompt can repeat a second, shorter block beside its longest.
+  `SHARED` is 2,000 characters, about 500 tokens: a GUESS at where a repeat starts to count beside the roughly 2,500 tokens a
+  dispatch writes regardless (measured 2026-10-17). A run is of whole identical lines, so a block whose every line differs by a
+  word is not seen; no source explains that boundary.
+- **`prompts_compared`: type and model, because the fix is that type's file.** Another type has another system prompt, so the two
+  could share nothing whatever their prompts held. The guard keeps the prompts it passed under the git directory, in
+  `l7r-agent-prompts/`, a file a session. `KEEP`, 30 prompts, and `CAP`, 65,536 characters of each, are GUESSES no measurement
+  sized: a repeat of an older prompt, or past the cut, is not seen. Why the comparison also stops at the session and at the
+  model is unexplained. A store that cannot be read passes the prompt.
+- **`identical_prompt_passes`: the one repeat the cache does reuse.** A first message identical to the last byte is read back
+  whole, so refusing it would save nothing. The cache keeps it five minutes, and the guard passes it at any age; no source weighs
+  that difference. The code falls short of the rule in two ways, both faults: it refuses an identical prompt where another kept
+  prompt of its type and model shares the block, and it takes two prompts for identical when their first `CAP` characters are.
+- **`escape_with_reason`: for a repeat the file cannot take.** The cases met are a seeded measurement run, whose prompts must
+  match, and a builder's printed brief sent again for a fix round. The reason is asked so the guard log shows which dispatches
+  repeat a block by choice; a bare token is refused as if it were absent.
+
+How many agents of a type may be launched by hand, which the same guard file decides, is `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`'s.

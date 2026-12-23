@@ -37,6 +37,7 @@ refused (`rust/guard/session/src/guards/builder_brief_hooks.rs`; a dispatch that
 `BUILDER_BRIEF_OK: <reason>`). Why a command: on 2026-11-26 the session broke the sizing rules below five times with nothing
 refusing (T285, T298, T316, T308, each at the 300k cap; T315 at 308k), and its briefs carried no STOP POINT line.
 
+<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
 What stays here is what a prompt cannot show: why each rule exists, with its incident. The block is under 2,000 characters on
 purpose (`agent-prefix-hooks` refuses a prompt repeating that much of an earlier one), so it points to this file's parts
 (`builder/common.md` and the kind's file) instead of quoting.

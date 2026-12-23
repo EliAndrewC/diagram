@@ -14,6 +14,8 @@ reads = ["tests/fixtures/rust/fixture/", ".cargo/"]
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
+# the manifests and sources as the checks read them and the critical slot's mark, which the lane reads too (501 T98)
+l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }

@@ -132,7 +132,7 @@ const OFF: &str = "L7R_PREWARM";
 const CEILING: &str = "L7R_PREWARM_CEILING";
 // `0` warms the test builds alone (feature 451 T411; GUESS, a knob, on: the passes added 17.3 s to a real handout's pre-warm of
 // three crates, after 3.0 s of test builds, measured 2026-11-27 on `diagram-backlog-t271` - seconds nobody waits on, in a slot
-// taken only while another is spare; `docs/records/measurements/2026-11-27/prewarm-keys/`).
+// taken only while another is spare; `docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/`).
 const LINT: &str = "L7R_PREWARM_LINT";
 // PROCESS: POOL_TREE_PREWARMED
 // THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7

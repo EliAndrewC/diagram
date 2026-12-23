@@ -8,7 +8,7 @@ He says of it: "What I am saying here needs to be the fundamental framing for th
 after his second message, of "one stated number that every proposal is judged against".
 
 <!-- item: RN-005 -->
-The GM's words: `docs/gm-rulings/part-5.md`, "RN-005: His fourth message (2026-11-27): THE FUNDAMENTAL FRAMING - no single metric is the target", from "So you had mentioned that your thinking was that".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-005: His fourth message (2026-11-27): THE FUNDAMENTAL FRAMING - no single metric is the target", from "So you had mentioned that your thinking was that".
 
 ## His fifth message (2026-11-27, the morning after): TOKEN COST is as important as throughput
 
@@ -16,7 +16,7 @@ He asks that it be added to these notes. It extends the fourth message's holisti
 that assessment must weigh, with a breakdown by task, and the tooling it needs belongs to the process reviewer feature.
 
 <!-- item: RN-006 -->
-The GM's words: `docs/gm-rulings/part-5.md`, "RN-006: His fifth message (2026-11-27, the morning after): TOKEN COST is as important as throughput", from "Sure - something I didn't emphasize in my discussion".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-006: His fifth message (2026-11-27, the morning after): TOKEN COST is as important as throughput", from "Sure - something I didn't emphasize in my discussion".
 
 What the session knows today of where token cost is and is not recorded (2026-11-27; a starting point for the feature, not a
 design): `make review-cost` and `docs/records/review-ledger/` record each review pass's tokens in and out (cached and not); a builder's
@@ -27,7 +27,7 @@ many bytes of the plan builders read into context.
 ## His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal
 
 <!-- item: RN-007 -->
-The GM's words: `docs/gm-rulings/part-5.md`, "RN-007: His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal", from "Okay, that sounds good. And then I guess we".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-007: His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal", from "Okay, that sounds good. And then I guess we".
 
 What the session knows today of where these are and are not recorded (2026-11-27; a starting point, not a design): the clone's
 memory and load sampler (451 T274, `make sampler-start` / `make sampler-report`) writes a JSON line every `L7R_SAMPLE_S` seconds to
@@ -39,7 +39,7 @@ cache at 246.8 GB against 100 GB that day, filed as 451 T515); nothing records d
 ## His seventh message (2026-11-27, the afternoon after): every measurement says HOW MUCH WAS GOING ON - compare like with like
 
 <!-- item: RN-008 -->
-The GM's words: `docs/gm-rulings/part-5.md`, "RN-008: His seventh message (2026-11-27, the afternoon after): every measurement says HOW MUCH WAS GOING ON - compare like with like", from "Okay, that sounds great. And yeah, good catch on".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-008: His seventh message (2026-11-27, the afternoon after): every measurement says HOW MUCH WAS GOING ON - compare like with like", from "Okay, that sounds great. And yeah, good catch on".
 
 What the session knows today of where concurrency is and is not recorded (2026-11-27; a starting point, not a design): the pool's
 log (`builder-pool.log` in the git common directory) records every handout and release, so the trees held at any second can be
@@ -51,7 +51,7 @@ concurrency it was measured under, so two windows can be compared without it.
 ## His eighth message (2026-11-27, the afternoon after): METRICS THAT DO NOT MEASURE WHAT THEY SEEM TO - and checklists, proportionate, that are themselves measured
 
 <!-- item: RN-009 -->
-The GM's words: `docs/gm-rulings/part-5.md`, "RN-009: His eighth message (2026-11-27, the afternoon after): METRICS THAT DO NOT MEASURE WHAT THEY SEEM TO - and checklists, proportionate, that are themselves measured", from "Okay, that all makes sense. And I guess thinking".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-009: His eighth message (2026-11-27, the afternoon after): METRICS THAT DO NOT MEASURE WHAT THEY SEEM TO - and checklists, proportionate, that are themselves measured", from "Okay, that all makes sense. And I guess thinking".
 
 What the session knows today that bears on it (2026-11-27; a starting point, not a design): the earlier messages here do not yet
 say the reviewer is checklist based - this is the first that does. The case that prompted it is 451 T522: `make task-time`'s

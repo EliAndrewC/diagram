@@ -7,6 +7,8 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+
 ## When to dispatch this agent
 
 Feature 319 (GM 2026-10-04): *"I want 'How we draw it' things on its own tab ... we probably need guidelines for how the content of
@@ -113,7 +115,7 @@ short paragraph, so a reader who stops after the first paragraph still knows wha
 
 **M3. Length.** The About tab runs about 120 to 500 words; a paragraph rarely past four sentences. A guess bullet is one or
 two sentences. The dialog scrolls past 90% of the window's height, so a modal with more to say says it. (GM 2026-10-09, raising
-the inferred 250, `docs/gm-rulings.md`, "A modal's length is not held to 250 words (2026-10-09)")
+the inferred 250, `specs/503-top-level-tidy/rulings-2026-10-09.md`, "A modal's length is not held to 250 words (2026-10-09)")
 
 ## The tabs
 

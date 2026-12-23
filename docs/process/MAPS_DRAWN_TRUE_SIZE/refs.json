@@ -1,0 +1,136 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "citation": "- **True size** <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.reviewers_ask -->: is anything on the sheet drawn larger or smaller than life? Name each thing"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "5. **Is anything drawn larger or smaller than life?** <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.reviewers_ask --> Read the whole map in feet at"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "citation": "beyond ~2.5x. <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size --> No glyph is inflated for legibility: everything with a real footprint draws at TRUE size"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/building-review.md",
+    ".claude/agents/settlement-review.md",
+    ".claude/agents/size-audit.md",
+    "rust/mode_a/src/compound/emit.rs",
+    "rust/mode_a/src/compound/parts.rs",
+    "rust/mode_a/src/size_table.rs",
+    "rust/mode_a/src/size_table/tests.rs",
+    "rust/phases/src/driver/svg.rs",
+    "rust/phases/src/field.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/criteria.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/criteria.md",
+      "name": ".claude/agents/settlement-review.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/criteria.md",
+      "name": ".claude/agents/size-audit.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-07-21.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-26/part-2.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/history.md",
+      "name": "503 T28"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/ident.json",
+      "name": "rust/mode_a/src/size_table/tests.rs"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/ident.json",
+      "name": "rust/phases/src/driver/svg.rs"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/ident.json",
+      "name": "rust/phases/src/field.rs"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
+      "name": "docs/guidance/maps/buildings/part-2.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
+      "name": "docs/guidance/maps/buildings/part-7.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
+      "name": "l7r/diagram/interactive/assets/modals"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
+      "name": "docs/guidance/maps/buildings/part-2.md"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
+      "name": "rust/mode_a/src/compound/parts.rs"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
+      "name": "rust/phases/src/driver/polder.rs"
+    },
+    {
+      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
+      "name": "rust/phases/src/driver/svg.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.reviewers_ask"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.reviewers_ask"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    },
+    {
+      "file": "rust/mode_a/src/compound/emit.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    },
+    {
+      "file": "rust/mode_a/src/compound/parts.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.location_marker"
+    },
+    {
+      "file": "rust/mode_a/src/size_table.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    },
+    {
+      "file": "rust/mode_a/src/size_table/tests.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    },
+    {
+      "file": "rust/phases/src/driver/svg.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.stroke_floor"
+    },
+    {
+      "file": "rust/phases/src/field.rs",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    }
+  ]
+}

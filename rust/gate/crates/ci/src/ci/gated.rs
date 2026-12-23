@@ -57,6 +57,7 @@ fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
 // condition passes on `EXPEDITE_OK="<reason>"` of two words or more, its line saying so and keeping what it would have refused
 // for - the change's own crates' tests are the caller's to have run, and the full `make done` is owed on main afterwards. A knob
 // of the process reviewer's (his thirtieth message): how often it is used and whether each use was right is its to watch.
+// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused
 fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     match expedite {
         Some(reason) if !c.passed && reason.split_whitespace().count() >= 2 => Condition {

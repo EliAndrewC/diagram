@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Tests for scripts/pages/page-session.sh (feature 475 T04, from 463 T85; built in the new shape by 476 T58): the tree a page's
-# sessions run in, the pages role's worktree read from `l7r-gate.sh layout role-tree pages` (463 T073, plan D8) wherever it is
-# started, refused (exit 2) while that tree is not made, the shape never asked - and the arguments it hands the runner.
+# sessions run in, the one `l7r-gate.sh page-session --take <briefs>` names (501 T97) wherever it is started, refused (exit 2) where none
+# is taken, under a lock that stands until the runner has returned - and the arguments it hands the runner.
 # Run: tests/hooks/test-page-session.sh   (exit 0 = all green)
 #
 # NOTHING HERE STARTS A PAGE SESSION: the script runs from a copy in a scratch repository whose scripts/gates/l7r-gate.sh is a stub -
-# it answers the layout questions as each case says and, asked `page-session`, only logs its arguments. `claude` on PATH is a stub that
+# it answers `page-session --take` as each case says and, asked any other `page-session`, only logs its arguments. `claude` on PATH is a stub that
 # logs a call and fails (the script only asks that it exists), PATH holds no real claude, and HOME is a scratch one.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,23 +24,27 @@ BASEPATH=/usr/bin:/bin
 
 # a fresh world per case in the new shape: a checkout $N holding the script's copy and the resolver stub, its coordinator's tree $R
 # (`$N/.worktrees/coordinator`, a worktree, where the script is started), a brief $B, and $P (`$N/.worktrees/pages`), the pages role's
-# tree the stub names, made a worktree where a case needs it. The stub's answers: `layout role-tree pages` prints $T/role and exits
-# $T/role.rc; `layout shape` exits 9 (the script no longer asks it); `page-session` logs its arguments, one a line, to $T/runner and
-# exits 0. Each layout question is logged to $T/asked with its working directory.
+# tree the stub names, made a worktree where a case needs it. The stub's answers: `page-session --take` prints $T/role and exits
+# $T/role.rc, the question logged to $T/asked with its working directory; any other `page-session` logs its arguments, one a line, to
+# $T/runner and exits 0. Each logs to $T/lock whether the script's lock was held as it ran, and whether the stub was handed it.
 setup() {
-  rm -rf "$T/n" "$T/forbidden" "$T/asked" "$T/runner" "$T/role" "$T/role.rc"
+  rm -rf "$T/n" "$T/lock" "$T/forbidden" "$T/asked" "$T/runner" "$T/role" "$T/role.rc"
   N="$T/n"; R="$N/.worktrees/coordinator" P="$N/.worktrees/pages"; g init -q "$N"
   mkdir -p "$N/scripts/pages" "$N/scripts/gates" "$N/sub"
   cp "$PS" "$N/scripts/pages/page-session.sh"
   cat > "$N/scripts/gates/l7r-gate.sh" <<EOS
 #!/bin/sh
+[ "\$1" = page-session ] || exit 9
+held=free; flock -n "$N/.git/l7r-pages.lock" true || held=held
+[ ! -e /proc/self/fd/9 ] || held="\$held handed-on"
+echo "\$held" >> "$T/lock"
+shift
 case "\$1" in
-  layout)
+  --take)
     echo "\$* pwd=\$(pwd -P)" >> "$T/asked"
-    case "\$2" in role-tree) f=role ;; *) exit 9 ;; esac
-    [ -f "$T/\$f" ] && cat "$T/\$f"
-    exit \$(cat "$T/\$f.rc" 2>/dev/null || echo 1) ;;
-  page-session) shift; : > "$T/runner"; for a in "\$@"; do printf '%s\n' "\$a" >> "$T/runner"; done; exit 0 ;;
+    cat "$T/role" 2>/dev/null
+    exit \$(cat "$T/role.rc" 2>/dev/null || echo 1) ;;
+  *) : > "$T/runner"; for a in "\$@"; do printf '%s\n' "\$a" >> "$T/runner"; done; exit 0 ;;
 esac
 exit 9
 EOS
@@ -60,9 +64,10 @@ runner_is() { [ "$(cat "$T/runner" 2>/dev/null)" = "$(printf '%s\n' "$@")" ]; }
 echo "case 1: the sessions run in the pages role's tree, named like it, from the coordinator's tree"
 setup; pages; role "$P"; run "$B $B2"
 ok "exit 0" '[ "$RC" = 0 ]'
-ok "the resolver was asked layout role-tree pages, in the tree" \
-   'grep -Fx "layout role-tree pages pwd=$(cd "$R" && pwd -P)" "$T/asked" >/dev/null'
-ok "the shape was not asked" '! grep -F "layout shape" "$T/asked" >/dev/null'
+ok "the gate was asked for a tree for these briefs, in the tree" \
+   'grep -Fx -- "--take $B $B2 pwd=$(cd "$R" && pwd -P)" "$T/asked" >/dev/null'
+ok "the lock stood from the choice to the runner's return, handed to neither" '[ "$(cat "$T/lock")" = "$(printf "held\nheld")" ]'
+ok "and went with the script" 'flock -n "$N/.git/l7r-pages.lock" true'
 ok "the runner is handed the pages tree, its name, its transcript directory and the briefs in order" \
    'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$B" "$B2"'
 ok "no claude was run" '[ ! -e "$T/forbidden" ]'
@@ -76,25 +81,19 @@ ok "the runner is handed the name and --model, --effort before the briefs" \
 echo "case 3: started from the pages tree itself - the sessions run there"
 setup; pages; role "$P"; (cd "$P/sub" && PATH="$T/bin:$BASEPATH" bash "$P/scripts/pages/page-session.sh" "$B") >"$T/out" 2>&1; RC=$?
 ok "exit 0" '[ "$RC" = 0 ]'
-ok "the resolver was asked in the pages tree" 'grep -Fx "layout role-tree pages pwd=$(cd "$P" && pwd -P)" "$T/asked" >/dev/null'
+ok "the gate was asked in the pages tree" 'grep -Fx -- "--take $B pwd=$(cd "$P" && pwd -P)" "$T/asked" >/dev/null'
 ok "the runner is handed the pages tree" 'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$B"'
 
-echo "case 4: the pages tree not made - refused, exit 2, no session"
-setup; role "$P"; run "$B"
-ok "exit 2" '[ "$RC" = 2 ]'
-ok "it says the tree is not made, and how to make it" \
-   'grep -F "page-session: the page sessions'"'"' tree $P is not made yet (feature 463 step 7); make it as a worktree of the pages role" "$T/out" >/dev/null'
-ok "the runner was not called" '[ ! -e "$T/runner" ]'
-mkdir -p "$P"; run "$B"
-ok "a directory with no .git is refused the same way" '[ "$RC" = 2 ] && [ ! -e "$T/runner" ] && grep -F "is not made yet" "$T/out" >/dev/null'
+echo "case 4: a second research tree taken - its own name, its own transcripts"
+setup; g -C "$N" worktree add -q --detach "${P}2"; role "${P}2"; run "$B"
+ok "exit 0, the runner handed that tree under its own name" \
+   '[ "$RC" = 0 ] && runner_is "${P}2" pages2 "$HOME/.claude/projects/$(mangled "${P}2")" -- "$B"'
 
-echo "case 5: the resolver fails - refused, exit 2, no session"
-setup; role "" 1; run "$B"
-ok "layout role-tree pages failing: exit 2, named" \
-   '[ "$RC" = 2 ] && grep -F "page-session: l7r-gate layout role-tree pages failed" "$T/out" >/dev/null && [ ! -e "$T/runner" ]'
+echo "case 5: no tree taken - refused, exit 2, no session"
+setup; role "" 2; run "$B"
+ok "the gate refusing: exit 2, said" '[ "$RC" = 2 ] && grep -F "page-session: no tree was taken" "$T/out" >/dev/null && [ ! -e "$T/runner" ]'
 setup; role "" 0; run "$B"
-ok "an empty pages tree with exit 0: exit 2, named" \
-   '[ "$RC" = 2 ] && grep -F "layout role-tree pages failed" "$T/out" >/dev/null && [ ! -e "$T/runner" ]'
+ok "an empty tree with exit 0: the same" '[ "$RC" = 2 ] && grep -F "page-session: no tree was taken" "$T/out" >/dev/null && [ ! -e "$T/runner" ]'
 
 echo "case 6: the arguments refused before any session"
 setup; pages; role "$P"; run ""
@@ -187,6 +186,26 @@ echo "case 13: a brief already in the pages tree - named unchanged, nothing take
 setup; pages; role "$P"; mkdir -p "$P/specs/999-x/briefs"; echo here > "$P/$FB"; g -C "$P" add -A; g -C "$P" commit -qm here; run "$P/$FB"
 ok "exit 0, the runner handed it, no commit added" \
    '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB" && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
+
+echo "case 16: make file-pages files each tree the gate names idle, one failing filing not stopping the next; none idle, nothing filed (501 T97)"
+setup; pages; g -C "$N" worktree add -q --detach "${P}2"
+cat > "$N/scripts/gates/l7r-gate.sh" <<EOS
+#!/bin/sh
+case "\$*" in
+  "page-session --idle") cat "$T/role"; exit \$(cat "$T/role.rc") ;;
+  "land --file-pages") pwd -P >> "$T/runner"; case \$(pwd -P) in */pages) exit 3 ;; esac ;;
+  *) exit 9 ;;
+esac
+EOS
+file_pages() { (cd "$N" && make -s -f "$HERE/../../Makefile" file-pages) > "$T/out" 2>&1; RC=$?; }
+role "$P
+${P}2"; file_pages
+ok "both filed, each in its own tree, and the first's failure kept" '[ "$RC" != 0 ] && [ "$(cat "$T/runner")" = "$P
+${P}2" ]'
+rm -f "$T/runner"; role "${P}2"; file_pages
+ok "the idle one alone, exit 0" '[ "$RC" = 0 ] && [ "$(cat "$T/runner")" = "${P}2" ]'
+rm -f "$T/runner"; role "" 2; file_pages
+ok "none idle: refused, nothing filed" '[ "$RC" = 2 ] && [ ! -e "$T/runner" ]'
 
 echo
 echo "$PASS passed, $FAIL failed"

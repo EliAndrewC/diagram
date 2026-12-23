@@ -183,6 +183,7 @@ fn truthy_text(v: Option<&String>) -> Option<&String> {
     v.filter(|s| !s.is_empty())
 }
 
+// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only
 // The verdict of one passage over the pages read: an archived text confirms a quotation and never sinks one.
 fn best_of(
     target: &str,
@@ -304,6 +305,7 @@ pub fn judge_note(
     out
 }
 
+// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only
 // A citation's readability: READABLE is the live link's verdict, an archived text's confirmation counted only where that link answered.
 fn readability(results: &[Map<String, Value>], states: &[Got], fetched: bool) -> &'static str {
     let flag = |r: &Map<String, Value>, k: &str| r.get(k).is_some_and(l7r_base::pyjson::truthy);

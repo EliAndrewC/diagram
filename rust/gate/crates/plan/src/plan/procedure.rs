@@ -41,16 +41,22 @@ pub(super) struct Replacing {
     pub number: String,
     // each such task and its procedure's name
     pub tasks: BTreeMap<String, String>,
+    // each close-out task among them and the conversion it closes, by its feature and task, whose record is its own (500 T62)
+    pub closes: BTreeMap<String, (String, String)>,
 }
 
 // Each task of `tasks` (feature `number`'s task lines) whose tag names a procedure under `root` that replaces the plan review, with
 // the procedure's name. A tag with no file (one of US3's kinds, its task running the default) or a file the reader refuses replaces
 // nothing here: the task runs the default, its plan review owed as before.
 pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
+    let mut closes = BTreeMap::new();
     let tasks = tasks
         .lines()
         .filter_map(|line| {
             let task = BOX.captures(line).ok().flatten()?[1].to_owned();
+            if let Some(closed) = procedure::close_out::closes(line) {
+                closes.insert(task.clone(), closed);
+            }
             let name = procedure::of(line)?.ok()?;
             let found = procedure::find(root, &name).ok()??;
             (found.replaces == Replaces::PlanReview).then_some((task, name))
@@ -59,6 +65,7 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
     Replacing {
         number: number.to_owned(),
         tasks,
+        closes,
     }
 }
 
@@ -86,9 +93,11 @@ pub(super) fn closed(review: &Value, task: &str) -> bool {
         })
 }
 
-// What a hold says of `task` of feature `number`, its procedure `name` and its close-out unrecorded.
-pub(super) fn owed_reason(number: &str, task: &str, name: &str) -> String {
-    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={task} FORMAT=<verdict file> TRIAGE=<claims-triaged reply>")
+// What a hold says of `task`, one of `found`, its procedure `name` and its close-out unrecorded.
+pub(super) fn owed_reason(found: &Replacing, task: &str, name: &str) -> String {
+    let closes = found.closes.get(task);
+    let (number, closed) = closes.map_or((found.number.as_str(), task), |(f, t)| (f, t));
+    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={number} T={closed} FORMAT=<verdict file> TRIAGE=<claims-triaged reply>")
 }
 
 // The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.
@@ -100,7 +109,7 @@ pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
     if closed(&review, task) {
         return None;
     }
-    Some(owed_reason(&found.number, task, &name))
+    Some(owed_reason(&found, task, &name))
 }
 
 // The tick's ask of a procedure task (485 T80): `(permitted, what to print)`. Its close-out owed and no `escaped` reason, refused on
@@ -160,7 +169,7 @@ pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, 
 
 pub(super) mod apply;
 pub(super) mod close;
-pub use close::{new_ground_run, scope_at_hand_in};
+pub use close::{ident_of, new_ground_run, scope_at_hand_in};
 pub(super) mod take;
 
 #[cfg(test)]

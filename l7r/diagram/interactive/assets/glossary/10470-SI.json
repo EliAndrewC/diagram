@@ -4,5 +4,6 @@
  "variants": [
   "SI",
   "Simpson index"
- ]
+ ],
+ "cased": true
 }

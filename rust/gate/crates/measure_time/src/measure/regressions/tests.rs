@@ -61,6 +61,9 @@ fn ids(lines: &[String]) -> Vec<&str> {
     lines.iter().map(|l| l.split(':').next().unwrap()).collect()
 }
 
+// Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.undertagging_shown.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.nothing_dropped.
 #[test]
 fn the_window_classes_each_filing_and_drops_none() {
     let dir = tempfile_dir();

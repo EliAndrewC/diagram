@@ -1,6 +1,8 @@
 // `l7r-gate reviews agent-sync [--check]` (feature 449 T136, the round arbiter's `ask:449-phase3-remainder`): `scripts/reviews/agent_sync.py`'s
 // port behind `make agent-sync`, and the one writer of the generated part of the three modal checks' agent files.
 //
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
+//
 // WHY the text lives there (feature 383 amendment 6, FR-032, plan D35): an agent file is the agent's system prompt, the first thing in
 // every dispatch, so it is read from the prompt cache by every dispatch of its type after the first; a bundle is read after the
 // prompt, which differs per unit, so every copy of a text in a bundle is written to the cache fresh. The three modal checks' bundles

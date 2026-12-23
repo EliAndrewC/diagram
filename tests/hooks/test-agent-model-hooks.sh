@@ -29,6 +29,10 @@ rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
 
 echo "1. what is refused"
+# Asserts AGENT_MODEL_BY_WORK_KIND.undecided_refused.
+# Asserts AGENT_MODEL_BY_WORK_KIND.other_names_refused.
+# Asserts AGENT_MODEL_BY_WORK_KIND.judging_inherits_session.
+# Asserts AGENT_MODEL_BY_WORK_KIND.line_on_measured_types.
 dispatch '{"subagent_type":"general-purpose","prompt":"read three pages","description":"x"}'
 [ "$(rc)" -eq 2 ] && ok "a general-purpose dispatch with no model is refused" || no "it was allowed" "(rc=$(rc))"
 grep -q 'model: "sonnet"' "$T/err" && grep -q '^ *SESSION_MODEL: <' "$T/err" && ok "...the message names both compliant forms: sonnet named, or the prompt's SESSION_MODEL line" || no "the message does not name both forms"
@@ -65,6 +69,11 @@ dispatch '{"subagent_type":"Explore","prompt":"find the callers","description":"
 grep -q 'SESSION_MODEL: <' "$T/err" && grep -q 'dispatch `general-purpose`' "$T/err" && ok "an unmarked Explore is offered the line only on general-purpose" || no "an unmarked Explore is offered a line that would be refused"
 
 echo "2. what passes"
+# Asserts AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet.
+# Asserts AGENT_MODEL_BY_WORK_KIND.judging_inherits_session.
+# Asserts AGENT_MODEL_BY_WORK_KIND.line_on_measured_types.
+# Asserts AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type.
+# Asserts AGENT_MODEL_BY_WORK_KIND.fork_passes.
 for kind in Plan claude; do
   dispatch '{"subagent_type":"'$kind'","prompt":"451 T217: judge it\nSESSION_MODEL: judges the plan section\n","description":"x"}'
   [ "$(rc)" -eq 0 ] && ok "a marked $kind passes: measured to inherit the session's model (451 T217)" || no "a marked $kind was refused" "(rc=$(rc))"
@@ -103,6 +112,8 @@ out=$(printf 'not json' | ( cd "$FIX" && "$HOOK" pretool 2>/dev/null )); r=$?
 [ "$r" -eq 0 ] && ok "a payload that is not JSON never blocks" || no "a broken payload blocked" "(rc=$r)"
 
 echo "3. the rule is stated once, and the docs say the same"
+# Asserts AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet.
+# Asserts AGENT_MODEL_BY_WORK_KIND.judging_inherits_session.
 ROOT="$(cd "$HERE/../.." && pwd)"
 grep -q 'to read, fetch, translate or extract' "$ROOT/CLAUDE.md" && grep -q 'for anything that judges or builds' "$ROOT/CLAUDE.md" && grep -q 'SESSION_MODEL: <' "$ROOT/CLAUDE.md" && ok "root CLAUDE.md carries the same two clauses, and the line, the message reads from agent_model_rule.txt" || no "CLAUDE.md and the message's rule have drifted apart"
 "$HOOK" bogus >/dev/null 2>&1; [ $? -eq 1 ] && ok "an unknown mode is an error, not a pass" || no "an unknown mode passed"

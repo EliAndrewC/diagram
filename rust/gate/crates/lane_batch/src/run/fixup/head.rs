@@ -83,6 +83,7 @@ pub struct Lint {
 }
 
 // `reds`' red `lint` and `format` lines ([`Lint`]).
+#[must_use]
 pub fn of(reds: &[Red]) -> Lint {
     let mut out = Lint::default();
     for r in reds.iter().filter(|r| !r.lint_crates().is_empty()) {

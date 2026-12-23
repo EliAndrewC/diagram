@@ -63,7 +63,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 
    "servant", "clerk", "apprentice" and "boat" are left out of the terms (this spec's choice: they match much of the record).
 6. **Range and time** (FR-011). Each question of #33 and #39 shows its figures by period - Muromachi or Sengoku where one survives, the
-   1600s, the 1700s, 1800-1868; for China, Ming and Qing by the source's own date - and by class of customer, employer or worker, cheapest
+   seventeenth century, the eighteenth, 1800 to the Restoration; for China, Ming and Qing by the source's own date - and by class of customer, employer or worker, cheapest
    to dearest, and says which of these hold nothing.
 
 ### Edge Cases

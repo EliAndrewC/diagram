@@ -229,6 +229,10 @@ fi
 # began before this script put it in ~/.bashrc (2026-11-28: a fresh container's setup failed first, and every session then said
 # "rust-analyzer wasn't found"); a link on the system PATH finds it either way.
 $SUDO ln -sf "$HOME/.cargo/bin/rust-analyzer" /usr/local/bin/rust-analyzer
+# cargo and rustc too: a session's shell without ~/.cargo/bin found neither, and an agent told so installed apt's 1.93.1 beside the
+# pinned toolchain (2026-12-22)
+$SUDO ln -sf "$HOME/.cargo/bin/cargo" /usr/local/bin/cargo
+$SUDO ln -sf "$HOME/.cargo/bin/rustc" /usr/local/bin/rustc
 if [ ! -x "$HOME/.cargo/bin/cargo-llvm-cov" ]; then
     curl -sSfL https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.6.16/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz \
         | tar xz -C "$HOME/.cargo/bin"

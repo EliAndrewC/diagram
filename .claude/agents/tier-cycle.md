@@ -9,8 +9,11 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-The coordinating session dispatches this agent ONCE, in the background, where the lane's `owed` line (or `make tier-review
-DO=bundle` / `DO=fixed COMMIT=`) names it (feature 464 T84; the GM 2026-11-30: "I'm still seeing a LOT of chatter in this
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->
+<!-- PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop -->
+Only at a `review-tier` past `builder` (`make tiers`), where a batch owes a tier review. The lane's runner starts this agent ONCE,
+headless, at `lane-dispatch` = `runner`; at `session` the coordinating session dispatches it, in the background, where the lane's
+`owed` line (or `make tier-review DO=bundle` / `DO=fixed COMMIT=`) names it (feature 464 T84; the GM 2026-11-30: "I'm still seeing a LOT of chatter in this
 session"): before it, each review was six turns of the session's - the dispatch, its wake, the reply saved, the record, the
 ledger row, the commit. The line gives the prompt whole; paste it as it is:
 
@@ -79,6 +82,7 @@ that command.
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
    `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
    `make task-add` a finding yourself: the record files it, and a second filing doubles it.
+   <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->
 5. **The ledger row.** `cd <TREE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
    DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the

@@ -44,11 +44,13 @@ pub struct Stop<'a> {
 }
 
 impl<'a> Stop<'a> {
+    #[must_use]
     pub fn row(rows: &'a [String], at: &'a str) -> Self {
         let red = false;
         Self { rows, at, red }
     }
 
+    #[must_use]
     pub fn red(rows: &'a [String], at: &'a str) -> Self {
         let red = true;
         Self { rows, at, red }

@@ -1,0 +1,21 @@
+log_opens	2026-11-22T00:00:46
+log_ends	2026-12-22T21:53:07
+log	blocked/no-model	13
+log	blocked/session-type-named	1
+log	permitted/fork-inherits	14
+log	permitted/model-named	360
+log	permitted/pinned-type	8410
+log	permitted/session-model	1580
+log	permitted/session-type	1113
+log	marked_whose_reason_opens_on_reading	3
+log	reading	2026-11-27T12:19:40	general-purpose on the session's model: reads the review file once per dispatch,
+log	reading	2026-12-01T19:04:27	general-purpose on the session's model: reads a quoted assignment whole
+log	reading	2026-12-03T15:27:38	general-purpose on the session's model: reads the lane-dispatch=runner knob's li
+window_tasks_landed	200
+window_opens	2026-12-20T01:36:28
+window_ends	2026-12-22T21:53:07
+window	blocked/no-model	1
+window	permitted/pinned-type	1247
+window	permitted/session-model	32
+window	permitted/session-type	11
+window	marked_whose_reason_opens_on_reading	0

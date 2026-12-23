@@ -116,3 +116,12 @@
 - **Taken**: a directory inside the cache, or a glob of every file of one, refused for `rm` and `mv` alike; an `mv`'s destination
   told from what it moves, so a file moved into a directory above the caches passes.
 - **Reopens**: a directory of a cache that a session rightly removes by hand, or a cache found emptied by another program.
+
+## A session's own copy and its builders': clones or worktrees (2026-11-26, 451 T285)
+
+- **Weighed**: clones for both, worktrees for both, or a clone for a session and pooled worktrees for its builders. A clone and a
+  worktree were made in 3.0 s and 2.2 s, and the build cache of 13 to 14 GB was the same for either.
+- **Taken**: builders in worktrees from the pool (`made_by_pool`), since a warm cache is what counts. The GM agreed:
+  `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`. The session's half was given up on 2026-12-02 (463 T140).
+- **Rejected**: the sessions moved to worktrees too, at that time: a large change to the tooling to save 300 MB and under a second.
+- **Reopens**: a builder's copy that shares no build cache with the pool's.

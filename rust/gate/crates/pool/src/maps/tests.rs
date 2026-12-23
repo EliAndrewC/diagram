@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::{cli, read, run, state_file, Judge, Launch, Launcher, Row, Scope, TIERS};
 use crate::walk::tests::{fixture, put};
 
-// The fixture's table: a hamlet row (reference `a`) and a Mode A row (reference `c`, a generated compound; `h` a hand sheet).
+// The fixture's table: a hamlet row (reference `a`) and a building-map row (reference `c`, a generated compound; `h` a hand sheet).
 const ROWS: &[Row] = &[
     Row {
         name: "hamlets",
@@ -298,7 +298,7 @@ fn the_launcher_runs_the_gate_script() {
     assert!(!l.run(&["no".to_owned()]).0);
 }
 
-// The real table: every row's reference is a live map in one of its folders, and every Mode A tier the building types declare with a
+// The real table: every row's reference is a live map in one of its folders, and every building-map tier the building types declare with a
 // pool folder is some row's - a renamed reference, or a new tier with no row, goes red here.
 #[test]
 fn the_real_table_names_live_maps_and_covers_every_tier() {

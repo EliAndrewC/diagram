@@ -6,7 +6,7 @@ use super::super::super::tests::{commit, compound, hamlet, put, repo, sh};
 use super::super::all_owed;
 use super::*;
 
-// RED FIRST (451 T164): a Mode A binary older than its sources left every compound not current, and the problem said only "not current"
+// RED FIRST (451 T164): a building-map engine binary older than its sources left every compound not current, and the problem said only "not current"
 // - the 449 T289 bundle's genkan units dropped with no word of the engine or of them. Now the line names the engine and the units.
 // Asserts REVIEW_OWED_ON_OCCASION.drawn_first.
 #[test]
