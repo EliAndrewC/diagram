@@ -5,7 +5,8 @@
 //
 // WHOSE: every brief but the runner's own run-list ones, which it briefs again itself (the lane crate's `dispatch::run::resume`): a hand
 // or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. NOT YET where the last
-// brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. NEVER where the builder's report says its
+// brief is under [`GRACE_S`] old with no end recorded since: its builder is being started; nor while the tree's own hand-in or filing
+// still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
 // hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
 //
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
@@ -17,7 +18,7 @@ use std::time::SystemTime;
 use l7r_base::builder_pool::Tree;
 use serde_json::Value;
 
-use super::{at_work, held_idle_in};
+use super::{at_work, held_idle_in, own_work};
 
 // How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`: a
 // guess, resting on two tasks that each needed one fresh builder.
@@ -120,6 +121,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
         .collect();
     let ended: Vec<_> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended);
+    let runs = own_work::runs(proc);
     let log = common.join(l7r_base::names::POOL_LOG);
     let pool = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
@@ -127,7 +129,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let on_hold = l7r_lane::pool_hold::read(common);
     let mut out: Vec<Stopped> = held
         .iter()
-        .filter(|t| !working.contains(t))
+        .filter(|t| !working.contains(t) && own_work::of(t, &runs).is_none())
         .filter_map(|t| {
             let ended = ends.iter().find(|(e, _)| *e == t.tree);
             of(t, &pool, ended.map(|(_, at)| at.clone()), secs)

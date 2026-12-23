@@ -73,9 +73,13 @@ impl World {
     }
 
     fn claude_in(&self, name: &str) {
+        self.process_in(name, "claude\0-p\0");
+    }
+
+    fn process_in(&self, name: &str, argv: &str) {
         let p = self.dir.path().join("proc/42");
         std::fs::create_dir_all(&p).unwrap();
-        std::fs::write(p.join("cmdline"), "claude\0-p\0").unwrap();
+        std::fs::write(p.join("cmdline"), argv).unwrap();
         std::os::unix::fs::symlink(self.tree(name), p.join("cwd")).unwrap();
     }
 
@@ -99,6 +103,16 @@ fn night(tag: &str) -> World {
     w.end("b1", "2026-12-22T01:00:30Z", "2026-12-22T03:18:00Z");
     w.end("b2", "2026-12-22T01:30:30Z", "2026-12-22T03:31:00Z");
     w
+}
+
+// Catches a fresh builder sent into a tree whose hand-in, asked by the builder that ended, is still under way.
+#[test]
+fn a_tree_still_handing_in_is_not_stopped_until_that_ends() {
+    let w = night("hand-in");
+    w.process_in("b1", "make\0builder-done\0T=T35\0");
+    assert_eq!(w.names(), ["491 T36"]);
+    std::fs::remove_dir_all(w.dir.path().join("proc/42")).unwrap();
+    assert_eq!(w.names(), ["491 T35", "491 T36"]);
 }
 
 // Catches a stopped builder's tree left to stand until someone looks.
