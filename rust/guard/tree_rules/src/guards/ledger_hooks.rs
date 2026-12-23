@@ -4,9 +4,11 @@
 // escape.
 //
 // The lint and the cost are `l7r_records::ledger`, called in process, the one implementation the gate's commands build on too. What is
-// owed is asked of the gate by command (`reviews ledger-owed`), since the guard crate cannot depend on the gate's.
+// owed is asked of the gate by command (`reviews ledger-owed`), since the guard crate cannot depend on the gate's. That listing refuses
+// nothing and takes many seconds under load, so a commit waits for it a moment at most and a later one shows its words ([`owed`]).
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use crate::guards::discard_hooks::shlex;
 use l7r_base::escape::{escape_or_refuse, Escape};
@@ -14,7 +16,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_built, ask_git_private};
+use l7r_base::tool::{ask, ask_gate_apart, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_records::ledger::cost::last_cells;
 use l7r_records::ledger::problems;
@@ -32,12 +34,22 @@ const LEDGER: &str = l7r_records::ledger::folder::DIR;
 // A path under the folder, so `docs/records/review-ledger-r0.json` beside it is no match.
 const UNDER: &str = "docs/records/review-ledger/";
 
+// The last words of a listing that was slow, in the git common directory, so that a commit in any tree shows them.
+const KEPT: &str = "ledger-owed.kept";
+// PROCESS: GUESS - a knob: how long those words are the notice and no listing runs. Under load a listing took 6 to 21 s, and an hour
+// is short beside the days a row is owed.
+const KEPT_FOR: Duration = Duration::from_secs(3600);
+// PROCESS: GUESS - a knob: how long a commit waits for a listing. Enough for one on an idle machine, little for whoever waits.
+const WAIT: Duration = Duration::from_secs(1);
+
 // What one decision reads.
 pub(crate) struct Ctx {
     pub here: PathBuf,
     pub tree: PathBuf,
     // Where the agents' transcripts are (`~/.claude/projects`), for a row's cost cells.
     pub projects: PathBuf,
+    // How long the listing of what is owed is waited for.
+    pub wait: Duration,
 }
 
 impl Ctx {
@@ -178,6 +190,32 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
     staged.contains(UNDER)
 }
 
+// What the commit is told is owed: the count, the first row and the command for the rest; empty where it is told nothing.
+//
+// The listing runs in a child that outlives the hook. One that ends in time is shown and leaves nothing kept. For one that does not,
+// the file it will write its words into stands empty meanwhile, so the commits until then start no second one. A stale binary words the
+// notice as well as a fresh one, so none is built for it.
+// PROCESS: GUARD_MESSAGE_TERSE.list_capped
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
+fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
+    let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let kept = common.join(KEPT);
+    let written = std::fs::metadata(&kept).and_then(|m| m.modified());
+    if written.is_ok_and(|t| t.elapsed().is_ok_and(|age| age < KEPT_FOR)) {
+        let words = std::fs::read_to_string(&kept).unwrap_or_default();
+        return words.trim_end().to_owned();
+    }
+    let _ = std::fs::write(&kept, "");
+    let gate = c.gate(&root.to_string_lossy());
+    let path = ledger.to_string_lossy();
+    let args = ["reviews", "ledger-owed", "--ledger", &path, "--brief"];
+    let Some(words) = ask_gate_apart(root, &gate, &args, &kept, c.wait) else {
+        return String::new();
+    };
+    let _ = std::fs::remove_file(&kept);
+    words
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
@@ -189,6 +227,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             here,
             tree,
             projects,
+            // a hook suite's own, since its cases read the words of the listing at the commit itself, whatever the load
+            wait: l7r_base::env::opt("L7R_LEDGER_OWED_WAIT_SECS")
+                .and_then(|s| s.parse().ok())
+                .map_or(WAIT, Duration::from_secs),
         },
     )
 }
@@ -249,29 +291,16 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
     let row = appended(cmd, c);
     let judged = Path::new(&root).join(LEDGER);
-    // where the command appends a row, what is owed is asked of a copy of the ledger with that row at its end, removed when this returns
-    let dir = l7r_base::tempdir::TempDir::new("ledger");
-    let scratch = dir.join("review-ledger.md");
-    let ledger = row.as_ref().map_or(judged.clone(), |r| {
-        let body = l7r_records::ledger::folder::read(&judged).unwrap_or_default();
-        let _ = std::fs::write(&scratch, format!("{body}{r}\n"));
-        scratch.clone()
-    });
-    let path = ledger.to_string_lossy().into_owned();
-    // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
-    // a commit's notice: the count, the first row and the command for the rest. Asked of the binary there is, never a build
-    // (`ask_gate_built`): rebuilding a stale gate would hold the commit for most of a minute, for a notice a stale binary words
-    // just as well; with no binary the notice is left out
-    let owed = ask_gate_built(
-        Path::new(&root),
-        &c.gate(&root),
-        &["reviews", "ledger-owed", "--ledger", &path, "--brief"],
-    )
-    .out;
     let mut out = Vec::new();
-    if !owed.is_empty() {
-        out.push(Answer::Notice(owed));
+    // a command that appends a row is told nothing: the ledger on disk lacks that row still, so its pass would be named as owed. The
+    // next commit is told of any other
+    let told = if row.is_none() {
+        owed(Path::new(&root), &judged, c)
+    } else {
+        String::new()
+    };
+    if !told.is_empty() {
+        out.push(Answer::Notice(told));
     }
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
     if stages_ledger(cmd, &root, row.is_some(), c) {
@@ -300,7 +329,6 @@ A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason>\" in the com
             ))];
         }
     }
-    let _ = std::fs::remove_file(&scratch);
     out
 }
 
