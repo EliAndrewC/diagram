@@ -70,8 +70,8 @@ ok "exit 0" '[ "$RC" = 0 ]'
 
 echo "case 4: make builder-done reads the switch home and the coordinator from the resolver"
 answer 0; staged staged; run "$C" builder-done T=T9 F=999 MSG=subject
-ok "at staged, the coordinator's launcher hands in, STALE_OK" \
-   '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK=1 land --hand-in T9 999" ]'
+ok "at staged, the coordinator's launcher hands in, on develop's shared tools, STALE_OK (511 T76)" \
+   '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 land --hand-in T9 999" ]'
 answer 0; staged origin; run "$C" builder-done T=T9 F=999 MSG=subject
 ok "at origin, the tree's own launcher" '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK= land --hand-in T9 999" ]'
 
