@@ -6,9 +6,9 @@ Load this file when: you are about to start one of 507's page queues (`make page
 |---|---|---|---|
 | A | diagram#36, dues, suits, licenses, fines | `s1-write.md` (with `s1-sources.md`), `c1-check.md` | READY: in any free page tree, whatever the others do |
 | B | diagram#37, repairs and upkeep | `s2-write.md` (with `s2-sources.md`), `c2-check.md` | READY: in any free page tree, whatever the others do |
-| C | diagram#38, services in a town | `s3-write.md`, `c3-check.md` | NOT READY: its second search pass and its briefs are owed |
+| C | diagram#38, services in a town | `s3-write.md` (with `s3-sources.md`), `c3-check.md` | READY; start it LAST of the three: seven sources it needs stand in `pages5`, `pages7`, `pages8` and `pages10` until those queues land, Sakai's list of 1842 the first of them |
 
-All read `shared.md` first. Each queue is expected to run several continuations (A: five or more; B: three or more) before its checks (the ten-key cap); the runner starts them.
+All read `shared.md` first. Each queue is expected to run several continuations (A: five or more; B: three or more; C: four or more) before its checks (the ten-key cap); the runner starts them.
 
 ## Before each launch
 
@@ -38,8 +38,12 @@ All read `shared.md` first. Each queue is expected to run several continuations 
 | B | 507b-2 | #37 Q2, gardens and ponds | owed |
 | B | 507b-3 | #37 Q3, walls, roofs, paint | owed |
 | B | 507b-4 | #37 Q4, a house's yearly upkeep | owed |
+| C | 507c-1 | #38 Q1, physicians, medicine, midwives | owed |
+| C | 507c-2 | #38 Q2, barbers, hairdressers, baths | owed |
+| C | 507c-3 | #38 Q3, masseurs, letter-writers, washing, sewing, menders | owed |
+| C | 507c-4 | #38 Q4, borrowing | owed |
 
-**Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED; the passes wrote alternatives with `|`, which would find almost nothing. The words are both passes', set right: the second pass's four (its KEYs 507a2-1 to 507a2-4; for B 507b2-1 to 507b2-4) are taken into these.
+**Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED; the passes wrote alternatives with `|`, which would find almost nothing. The words are both passes', set right: the second pass's four (its KEYs 507a2-1 to 507a2-4; for B 507b2-1 to 507b2-4; for C 507c2-1 to 507c2-3) are taken into these.
 
 Queue A:
 
@@ -58,4 +62,13 @@ make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507b-1 Q="what a carpentry r
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507b-2 Q="what a gardener earned by the day and what a garden or its pond cost to make and to keep up in a year" Q_JA="植木屋、庭師、庭者、山水河原者の手間賃、作庭、池浚え、庭の維持費はいくらか" Q_ZH="花匠、山子匠、園戶工價，疊石假山，造園、挖池費銀多少" TERMS="植木屋|手間;植木屋|匁;庭師|賃;庭者|給;庭者|築地;植木|虫拂;山水河原者;作庭|貫;庭|入用|匁;泉水|浚;池浚;築山|人足;山子匠;花匠|工食;園戶|月支;园户;假山|工價;假山|工价;造園|兩;gardener|wage;pond|dredg;rockery|cost;garden|upkeep"
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507b-3 Q="what replastering a wall, re-roofing in tile, thatch, bark or shingle, and painting or lacquering woodwork cost, and a plasterer's and roofer's day" Q_JA="左官、壁塗、屋根屋、塗師の手間賃、築地塀、瓦葺、茅葺替、檜皮葺、柿葺、漆塗、丹塗はいくらか" Q_ZH="泥水匠、瓦匠、油漆匠、裱糊匠工價，粉牆、苫蓋草房、瓦房每丈多少" TERMS="左官|匁;左官|坪;壁塗|手間;塀|壱間|匁;築地|修理;葺替|入用;葺替|屋根屋;檜皮代;檜皮|坪;茅葺|人足;萱|葺賃;屋根葺|手間料;張付師;柿葺|坪;瓦葺|坪|匁;塗師|手間;丹塗|匁;漆塗|坪;泥水匠|工;油漆|工價;油漆|工价;裱糊匠;苫|草房;粉牆|工;粉墙|工;plasterer|wage;roofer|wage;thatch|cost;lacquer|cost"
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507b-4 Q="a house's yearly upkeep, how often mats were re-covered and shoji re-papered, and repairs as a share of value or rent" Q_JA="畳表替、障子張替は何年ごとか、繕普請、修復料、普請入用は沽券や店賃の何割か" Q_ZH="房屋歲修、修理銀佔房租多少，裱糊窗紙幾年一次" TERMS="表替|畳;表替|毎年;疊表替;疊刺;畳刺;障子|張替;繕普請;普請入用|地主;普請金|沽券;修復|店賃;修復|毎年|匁;歲修|房租;岁修|房租;修理|房租;糊飾|窗;裱糊|窗纸;會館|修理|銀;裱糊|窗;保固|年;upkeep|rent;repair|rent|share;tatami|renew;shoji|paper"
+```
+
+Queue C:
+
+```
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507c-1 Q="what a physician's visit, a packet or course of medicine and a midwife cost" Q_JA="医者の往診、薬礼、薬代は一服いくらか、取揚婆、産婆の礼" Q_ZH="醫生門診、出診、請封、轎錢、藥金多少，穩婆收生謝銀" TERMS="薬礼;藥禮;薬代|一服;一貼|文;薬|一服|文;往診|匁;医師|謝礼;取揚婆;産婆|礼;請封;轎錢|醫;轿钱|医;輿金|醫;號金;醫金;开箱钱;開箱錢;門診|出診;门诊|出诊;穩婆|錢;稳婆|钱;收生|錢;physician|fee;doctor|fee;midwife|fee;medicine|packet"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507c-2 Q="price of a man's haircut and shave, a woman's hairdresser and a public bath" Q_JA="髪結賃、髪結銭、女髪結、湯銭、風呂銭、留桶、薬湯はいくらか" Q_ZH="剃頭、浴堂、混堂、洗澡每次幾文" TERMS="髪結賃;髪結銭;髮結錢;女髪結;月代|文;湯銭;湯錢;風呂銭;風呂錢;薬湯|文;剃頭|文;剃头|文;剃髮匠;混堂;浴堂;官湯;barber|price;hairdresser|mon;bathhouse|fee;bath|cash"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507c-3 Q="what a masseur, letter-writer, laundress, seamstress and mender of pots, umbrellas or clogs charged the customer" Q_JA="按摩賃、代筆料、洗張、湯熨、仕立代、鋳掛、傘張替、下駄歯入はいくらか" Q_ZH="按摩、代寫書信、縫窮、漿洗、補鍋、修傘工錢多少" TERMS="按摩|文;按摩|代;仕立代;仕立賃;仕立物;仕立屋|匁;洗張;湯熨;洗濯代;代筆|料;鋳掛;鑄掛;傘|張替;歯入;代寫書信;代写书信;縫窮;缝穷;漿洗|錢;補鍋;补锅;修傘;修伞;成衣|工價;masseur|price;sewing|price;laundress|price;tinker|price;umbrella|mend"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=507c-4 Q="interest charged by pawnbrokers, moneylenders, temples and rotating credit groups, and the legal caps" Q_JA="質屋、札差、座頭金、祠堂金、名目金、頼母子、無尽、土倉の利息、利足は月、年いくらか" Q_ZH="當鋪月利、減利、印子錢、營債、京債、合會、搖會、違禁取利" TERMS="質利;質物|利足;質屋|利息;札差|利;座頭金;祠堂金;祠堂銀;祠堂銭;名目金;頼母子|利;無尽|利;土倉|利;文子;當鋪|利;当铺|利;典當|月利;典当|月利;減利;减利;讓利;印子錢;印子钱;營債;营债;京債;京债;扣頭;合會|利;合会|利;搖會;摇会;違禁取利;违禁取利;pawnbroker|interest;pawnshop|interest;moneylender|interest;temple|loan|interest;rotating|credit;usury"
 ```

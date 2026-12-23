@@ -17,4 +17,6 @@ whether they may run.
   review (2026-12-22) corrected both passes on the 1857 gate's bill, the 1751 schedule's classes and the shrine's repair totals: `../briefs/s2-sources.md`.
 - `c-services-1-` to `-5-`: the first pass on diagram#38 (physicians and midwives; barbers and baths; masseurs, sewing and menders;
   borrowing; the searches owed and the leads).
+- `c2-services-1-` to `-4-`: the second pass on diagram#38, on the first one's empty cells (doctors and midwives; barbers, baths and small trades;
+  borrowing; the searches owed and the leads). Its days of work at Sakai use Osaka's wage of 1785: Sakai's own stands in `../briefs/s3-sources.md`.
 - `canon-search.md`: the setting's own lines on the three issues' things, every hit sorted.
