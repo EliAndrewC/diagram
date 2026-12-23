@@ -278,6 +278,33 @@ fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
 }
 
+// Catches a runner that promotes and starts builders for days as the binary it was started from: a hold on validation, under which it goes
+// on, stops no ask of `develop`'s build, which is made apart from the lane's tree.
+#[test]
+fn under_a_hold_at_staged_the_check_runner_still_follows_develop() {
+    let w = world("check-outrun-held");
+    let by = l7r_lane::tiers::By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T12:00:00Z",
+    };
+    let clone = w.common.parent().unwrap();
+    l7r_lane::tiers::set(clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    let hold = l7r_lane::lane_hold::Hold {
+        utc: "2026-12-22T19:24:00Z".to_owned(),
+        reason: "validation held".to_owned(),
+        who: "the tree c".to_owned(),
+        wind_down: false,
+    };
+    l7r_lane::lane_hold::write(&w.common, &hold).unwrap();
+    let mut seen = None;
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert_eq!(
+        seen,
+        Some(git(&w.land, &["rev-parse", "refs/heads/develop"]))
+    );
+}
+
 // An `exec` that fails, as one whose launcher is gone does.
 fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
     std::io::Error::other("no such launcher")

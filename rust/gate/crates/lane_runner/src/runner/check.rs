@@ -12,8 +12,13 @@
 //
 // The loop ([`work`]) turns every [`super::POLL_S`]. A stop request that names this runner ends it, read between snapshots so that
 // the one in flight finishes first. [`super::LANE_IDLE_S`] with no snapshot run, and with no repair builder of its own still
-// running, ends it as `idle`. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
+// running, ends it as `idle`, but never while it starts the pool's builders, whose trees come free at any time. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
 // takes them for the lane runner's.
+//
+// At the `staged` base this runner also starts the pool's builders and reads their ends (`l7r_lane::lane_wake::promotion_dispatches`),
+// on threads beside its loop (`crate::dispatch::run::with_beside`): a check takes from minutes to two hours, and a freed tree must not
+// wait for it. Validation's runner does so elsewhere. It would be the wrong one here, since a hold or validation switched off, which
+// keep work from main alone, would then leave every tree empty.
 //
 // A runner that was killed is started again by its supervisor. Where no supervisor watches, the lane's runner does it ([`revive`]).
 
@@ -427,7 +432,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             env,
         };
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
-        let busy = repair_builders(common);
+        let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);
         ran.map(|r| r || busy)
     };
     let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
@@ -448,7 +453,8 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         step: &mut step,
         moved: &mut asked,
     };
-    let done = work(&mut run);
+    let which = crate::supervised::Which::Check;
+    let done = crate::dispatch::run::with_beside(common, which, poll_s, || work(&mut run));
     // The runner goes on as the build it now has to be, its lock never let go.
     let on = found
         .take()

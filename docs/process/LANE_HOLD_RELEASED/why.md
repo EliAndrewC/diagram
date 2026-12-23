@@ -7,7 +7,9 @@ the one session that can lift it, at the moments it reads, and no more often tha
   landing under the hand landing's gate and refusing its push. So the hold is read at each start, at each runner's coming up and
   at each tick between batches, and asks the stop itself: a stop request names one pid and the next runner drops it. The start is
   asked again after its build, which takes minutes, so a hold placed meanwhile gets no runner. The batch in flight finishes, as a
-  plain stop leaves it; the correctness tier's runner is not the lane's and runs on.
+  plain stop leaves it; the correctness tier's runner is not the lane's and runs on. At the `staged` base it takes up a new build of
+  `develop` under the hold too: that build is made in the tools' store, never in the lane's tree, so it disturbs no landing by hand, and
+  a hold of days would else leave it promoting and starting builders on the tools of the day it began.
 - **`wind_down_parks`: a wind-down wants quiet, which a finished batch does not give.** A batch finishing under a hold goes on
   dispatching builders and compiling the workspace, as it did under a filesystem cutover on 2026-12-17, about 10 minutes after the
   hold. A hold for a landing by hand waits only for the tree, so it still lets the batch finish; under the pool's pause the run is
