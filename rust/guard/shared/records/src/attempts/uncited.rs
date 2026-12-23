@@ -1,7 +1,6 @@
-// The URLs each kept, uncited page names (`research/sources/040-uncited-works`), read once a page and kept in the tree's own git
-// directory. WHY (502 T40): the filter's verdict on a URL read all 1,057 pages, and a fetch's guard asked it once a URL, so on
-// 2026-12-22 a command naming three URLs waited 143.6 s on a busy disk and the day's such waits summed to 116 minutes, while the same
-// pages took 0.05 s to read from memory.
+// The URLs each kept, uncited page names (`research/sources/040-uncited-works`), listed in the tree's own git directory so that
+// a page is read once, and again only when it changes. The fetch guard asks the filter's verdict while it holds a command, and
+// there are over a thousand pages: reading them all at each question can take minutes on a busy disk.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -61,9 +60,9 @@ fn kept(file: &Path, dir: &Path) -> Option<(String, Pages)> {
     Some((held["changed"].as_str()?.to_owned(), pages))
 }
 
-// Every kept, uncited page by name with the URLs it names. Where the directory stands as it was listed, the kept list alone answers -
-// a page rewritten in place, its URL changed, is seen at the directory's next change; else only the pages whose size or time moved are
-// read. A list that cannot be kept is read afresh by the next call.
+// Every kept, uncited page by name, with the URLs it names. Where the directory has not changed since it was listed, the kept
+// list alone answers, so a page rewritten in place is seen only at the directory's next change; otherwise only the pages whose
+// size or time moved are read. A list that cannot be written is no error, since the next call reads the pages afresh.
 //
 // # Errors
 // A page that cannot be read, or is not UTF-8.

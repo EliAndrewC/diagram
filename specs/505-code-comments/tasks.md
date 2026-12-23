@@ -17,27 +17,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T65 of batch-files.tsv
       research: rendering
-- [ ] T67 [kind: docs/tooling] the comments of part of rust/guard/shared/records to the comment standard of spec 505, comments alone: row T67 of batch-files.tsv
-      research: rendering
-- [ ] T69 [kind: docs/tooling] the comments of part of rust/guard/tree_rules to the comment standard of spec 505, comments alone: row T69 of batch-files.tsv
-      research: rendering
-- [ ] T73 [kind: docs/tooling] the comments of part of rust/guard/shared/lane, part of rust/guard/tree_rules to the comment standard of spec 505, comments alone: row T73 of batch-files.tsv
-      research: rendering
-- [ ] T75 [kind: docs/tooling] the comments of part of rust/guard/shared/check_rounds, part of rust/guard/shared/records to the comment standard of spec 505, comments alone: row T75 of batch-files.tsv
-      research: rendering
-- [ ] T76 [kind: docs/tooling] the comments of part of rust/gate/crates/land_carry to the comment standard of spec 505, comments alone: row T76 of batch-files.tsv
-      research: rendering
-- [ ] T77 [kind: docs/tooling] the comments of part of rust/gate/crates/land_carry to the comment standard of spec 505, comments alone: row T77 of batch-files.tsv
-      research: rendering
-- [ ] T79 [kind: docs/tooling] the comments of part of rust/gate/crates/land_hand_in to the comment standard of spec 505, comments alone: row T79 of batch-files.tsv
-      research: rendering
-- [ ] T81 [kind: docs/tooling] the comments of part of rust/gate/crates/lane to the comment standard of spec 505, comments alone: row T81 of batch-files.tsv
-      research: rendering
-- [ ] T82 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_batch to the comment standard of spec 505, comments alone: row T82 of batch-files.tsv
-      research: rendering
-- [ ] T89 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_watch to the comment standard of spec 505, comments alone: row T89 of batch-files.tsv
-      research: rendering
-- [ ] T90 [kind: docs/tooling] the comments of part of rust/gate/crates/lane, part of rust/gate/crates/lane_dispatch, part of rust/gate/crates/lane_watch to the comment standard of spec 505, comments alone: row T90 of batch-files.tsv
-      research: rendering
-- [ ] T99 [kind: docs/tooling] the comments of part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T99 of batch-files.tsv
-      research: rendering

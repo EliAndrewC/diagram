@@ -106,8 +106,16 @@
       "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+      "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "specs/449-rust-codebase/archive/plan-done/001-T001-T033.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-24.md"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -192,6 +200,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "500 T84"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "503 T43"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",

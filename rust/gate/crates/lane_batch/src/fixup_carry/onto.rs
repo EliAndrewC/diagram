@@ -1,9 +1,10 @@
-// THE CARRY ONTO `staging`, ITS DECISIONS APART FROM GIT (491 T17, plan D1): [`put`] reads the fix-up's subject once, then runs the
-// decider [`next`] - what to do on the outcomes so far - and the actor [`act`] - one call: `staging`'s tip, the narrowing, the merge,
-// the resolution of its conflicts, the compile check, the commit or the swap - its result pushed as an [`Outcome`], until a
-// [`Step::End`]. Every rule the carry had stands in the decider, tested on outcomes as given: a hunk `staging` holds left out and
-// named (468 T265, T270), a conflict resolved where its rules reach (468 T174, T119), a tree taken hunk by hunk compiled first (468
-// T126), a lost swap tried again on the tip that stands at most [`TRIES`] times.
+// The carry onto `staging`. Its decisions stand apart from git, so that they can be tested on outcomes given as values: [`put`]
+// reads the fix-up's subject once, then runs the decider [`next`], which says what to do on the outcomes so far, and the actor
+// [`act`], which makes that one call and returns its [`Outcome`], until a [`Step::End`].
+//
+// The carry's rules are the decider's: a hunk that `staging` holds already is left out and named, a conflict is resolved where its
+// rules reach, a tree taken hunk by hunk is compiled before it is committed, and a lost swap is tried again on the new tip, at most
+// [`TRIES`] times.
 
 use std::path::Path;
 
@@ -81,10 +82,10 @@ pub(super) enum Outcome {
     Swapped(Result<Swap, String>),
 }
 
-// The fix-up's `delta` committed on `staging`'s tip and `staging` moved there, the batch `id` ended `how`: the new tip, or why not;
-// with `hunks`, a path in conflict (a tasks.md by its union first, 468 T174) taken hunk by hunk (468 T119's `hunks::take`), the tree
-// so resolved committed only where it compiles ([`scratch::builds`], 468 T126). `between` runs after each commit and before its swap
-// (a test's other hand-in; a no-op in use).
+// The fix-up's `delta` committed on `staging`'s tip and `staging` moved there, batch `id` having ended `how`: the new tip, or why
+// not. With `hunks`, a path in conflict is taken hunk by hunk (`hunks::take`), a tasks.md by its union first, and the tree so made
+// is committed only where it compiles ([`scratch::builds`]). `between` runs after each commit and before its swap: a test's other
+// hand-in, and a no-op in use.
 pub(super) fn put(
     clone: &Path,
     fix: &Ended,
@@ -114,13 +115,13 @@ pub(super) fn heading(fix: &Ended, id: &str, how: &str, subject: &str) -> String
     format!(
         "lane-end: batch {id}'s fix-up {} {} - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
         fix.repair,
-        // 477 T40: the mark a hand-in's listing and the routine moot read the carry by
+        // the mark by which a hand-in's listing and the routine moot know the carry
         l7r_gate_task_base::carried::mark(&fix.commit),
         subject.trim()
     )
 }
 
-// THE DECIDER: the step after the outcomes `done`, each its call's in order.
+// The decider: the step after the outcomes `done`, one for each call, in order.
 pub(super) fn next(carry: &Carry, done: &[Outcome]) -> Step {
     let mut walk = Walk::default();
     done.iter()
@@ -255,7 +256,7 @@ pub(super) fn merged(out: &str) -> (String, Vec<Stop>) {
     (tree, stops)
 }
 
-// THE ACTOR: `call` made in `clone`, its outcome; no decision but its own call's.
+// The actor: makes `call` in `clone` and returns its outcome. It decides nothing.
 fn act(clone: &Path, carry: &Carry, call: Call, between: &dyn Fn()) -> Outcome {
     match call {
         Call::Tip => Outcome::Tip(branches::tip(clone, STAGING)),

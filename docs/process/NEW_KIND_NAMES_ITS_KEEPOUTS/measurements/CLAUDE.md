@@ -1,0 +1,2 @@
+- The files under `rust/` that hold a table of which kinds may overlap: a run's `commands.txt`.
+- The bound: it looks for the older table's names, so one built under other names is missed.

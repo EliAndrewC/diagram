@@ -1,5 +1,8 @@
 # 509-code-comments-2 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T02 [kind: docs/tooling] the comments of rust/gate/crates/pages to the comment standard of spec 505, comments alone: row T02 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -25,6 +28,9 @@
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T11 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T11 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T12 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T12 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T14 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T14 of batch-files.tsv

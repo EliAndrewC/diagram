@@ -1,5 +1,5 @@
-// A LANE WITH NO REPOSITORY, for the unit tests of the run's writers (491 T08, plan D4): a common directory for its log and repairs and a
-// lane's tree holding two features' spec directories, nothing of git in either - an actor's git calls fail there, and a hand-in is a
+// A lane with no repository, for the unit tests of the run's writers: a common directory for its log and repairs, and a lane's tree
+// that holds two features' spec directories. Neither holds anything of git, so an actor's git calls fail there, and a hand-in is a
 // value with a made-up commit.
 
 use std::collections::BTreeMap;
@@ -116,7 +116,7 @@ impl Bare {
     }
 }
 
-// THE FIX-UP'S TEST HELPERS (moved here from `fixup`'s tests, 499 T99, so the snapshot crate's tests read them too)
+// The fix-up's test helpers, which stand here so that the snapshot crate's tests read them too.
 
 fn no_env(_: &str) -> Option<String> {
     None

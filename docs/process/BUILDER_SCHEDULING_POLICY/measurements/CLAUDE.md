@@ -4,3 +4,4 @@
   ended: `escaped/SCHED_OK` a Stop line passing a pick over (`pass_kept`), `blocked/SCHED_OK-no-ground` and
   `blocked/SCHED_OK-repair-unnamed` its holds.
 - `git log main` - the landed tasks, by their tick commits, for the window of the last 50.
+- `2026-12-18/489-t93-fixed-cost/` - what a builder pays for a task whatever its size, and what batching small tasks would save.

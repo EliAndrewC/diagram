@@ -1,96 +1,65 @@
-// THE BATCH RUN (feature 461 T14, plan D5, D6 step 1, D8, D14; data-model.md): the runner's batch step and its resume, plugged into
-// T12's loop ([`super::work`]). A step forms D5's batch ([`crate::batch::form`]) where no batch is open, writes its `batch` line
-// (the changes' full shas, read once, so a later hand-in moves no running batch - D14; a RESUMED batch drops a change a later
-// hand-in superseded, [`resume`], 461 T77), and runs it:
+// The run of a batch. The step that forms or resumes a batch and drives this run is in `rust/gate/crates/lane_snapshot/src/run.rs`;
+// so is the snapshot batch, `develop`'s frozen tip landed whole and not change by change, whose parts read here are
+// [`snapshot_base`]. A batch of changes handed in at `origin` runs as follows:
 //
-// 1. the lane's tree brought to `origin/main` (`builder-tree lane`, T13's call through `builder_tree::cli`), its launcher's
-//    `l7r-gate` built there where stale (T54: so a batch that carries nothing leaves the next start no build), and the changes
-//    `origin/main` already holds dropped (a resumed batch whose set was pushed: data-model.md, "Recovery"), with those whose every
-//    task it ticks, read as landed (`log::landed_on`, 461 T79: never run, so never ejected for a first pass's `already ticked`);
-// 2. each change carried onto the tree, oldest first, by `make carry COMMIT=<sha>` in the tree - the lane carries the batch's OWN
-//    shas, where `make land`'s own carry (`carry_done`) would read the done refs afresh and take a hand-in that moved one after the
-//    batch formed; in the lane's linked tree the carry keeps the done refs (451 T404), and the lane deletes them after the push;
-//    one `carry` line;
-// 3. `make land F=<feature> T="<tasks>" NOTE="<the changes' subjects> - landed by the lane, batch <b>"` there - the gate and the
-//    push are the landing's own (it ticks nothing since 486 T07: a box ticks inside its hand-in); a set of SEVERAL features' changes (461 T101) is still ONE landing, one gate and one push:
-//    `F="<f1> <f2>"`, each task written with its feature, `T="<f1>:<task> <f2>:<task>"` ([`tokens`]), the first feature's spec the
-//    one the landing's Phase lines are filed under and the attribution reads; a first-pass row names a task as `T=` wrote it, so
-//    two features' tasks of one id are told apart - its output the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log` (D6 step 1,
-//    never overwritten: `n` continues from the batch's `run` lines); one `run` line, and one `push` line where it pushed - exit 0,
-//    or any other with every change on `origin/main` once fetched: the landing's exit 3 (pushed, other sessions' edits merged)
-//    reaches the runner as make's 2, as every failed recipe's does;
-// 4. each landed change's done ref deleted where it still names the batch's sha (`update-ref -d <ref> <sha>`: a later hand-in that
-//    moved it keeps its ref), then the `landed` line and ONE `owed` line, the status `make lane-wait` will print (T20).
+// 1. The lane's tree is brought to `origin/main` and its tool built there ([`bring`]). The changes main already holds are dropped,
+//    as when a killed runner's set was already pushed. So are those whose every task main ticks: they are read as landed
+//    (`log::landed_on`), since main has their work from another commit and there is nothing left to run.
+// 2. Each change is carried onto the tree, oldest first, by `make carry COMMIT=<sha>` there, and one `carry` line written
+//    ([`carry`]). The lane carries the batch's own shas, because `make land`'s own carry (`carry_done`) reads the done refs afresh
+//    and would take a hand-in that moved one after the batch formed.
+// 3. `make land F=<feature> T="<tasks>" NOTE="<the changes' subjects> - landed by the lane, batch <b>"` runs there ([`attempt`]);
+//    the gate and the push are the landing's own. A set of several features' changes is still one landing, one gate and one push:
+//    `F="<f1> <f2>"` and `T="<f1>:<task> <f2>:<task>"` ([`tokens`]). The landing's Phase lines are filed under the first feature's
+//    spec, where the attribution reads them. A first-pass row names a task as `T=` wrote it, so two features' tasks of one id are
+//    told apart. The output is the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log`, and is never overwritten, since `n`
+//    goes on from the batch's `run` lines. One `run` line is written, and one `push` line where it pushed: exit 0, or any other
+//    with every change on `origin/main` once fetched, since the landing's exit 3 (pushed, other sessions' edits merged) reaches the
+//    runner as make's 2.
+// 4. The done ref of each landed change is deleted where it still names the batch's sha; a later hand-in that moved it keeps its
+//    ref. Then the `landed` line is written and, but for a hold said once already, one `owed` line. `make lane-wait` wakes the
+//    session on that line only where it asks something of it; a plain landing is told with the next line that does.
 //
-// The environment `make` gets (contracts/lane-cli.md): `SPECIFY_FEATURE` (and its `_DIRECTORY`), `L7R_LANE_BATCH`, and
-// `L7R_LAND_ALONE=1` (the tree is the landing: the variable the checks read a landing's build by, named for the retired
-// `land-alone.sh`) and `SYNC_BACKUP=off`; with the caller's `MSG`, `GUARD`, `T`, `F`, `L7R_GATE_TREE` and make's own `MAKEFLAGS`, `MAKEOVERRIDES`,
-// `MFLAGS` and `MAKELEVEL` removed ([`STRIPPED`]) - a runner a hand-in started inherits `make builder-done`'s, and a variable given
-// on that make's command line reaches a grandchild make through `MAKEFLAGS`. `L7R_FEATURE_DIRECTORY` is removed too (461 T15): the
-// event log's writer files a check's Phase line under that variable's feature before `SPECIFY_FEATURE`'s, so a caller's stale one
-// would file the attempt's lines where the attribution never reads them.
+// `make` gets in its environment the feature's spec (`SPECIFY_FEATURE` and its `_DIRECTORY`), `L7R_LANE_BATCH`, `L7R_LAND_ALONE=1`,
+// by which the checks know a landing's build, and `SYNC_BACKUP=off`, since the clone's commits are backed up when its session
+// stops. What the runner's own caller set for its `make` (`T`, `F`, `MSG`, `MAKEFLAGS` and the like) is taken off it, and only the
+// crates changed since main are linted (`rust/gate/crates/lane_base/src/ask.rs`).
 //
-// EVERY GATE OF THE LANE LINTS ITS OWN CRATES (468 T212; the GM 2026-12-05): `LINT_OWN=origin/main` on every `make` in the tree
-// ([`in_tree`]), so `make static` runs `rust lint --own origin/main` - `make land`'s gate has set it since 462 T609, but the lane's
-// own `make done` (the gate beside a tier review, an alone batch's, a red's re-check) linted the whole workspace: over 13 runs to
-// 2026-12-05 the whole lint's median was 203 s against `--own`'s 44.5 s, on the static group's critical path. A change to the
-// toolchain, `clippy.toml` or `rust/Cargo.toml`'s `[workspace.lints]` is every crate's own input (`l7r_gate_rustc`'s `changed/shift.rs`,
-// which reads the rest of the manifest and `Cargo.lock` for the crates it reaches, 502 T34), so `--own` lints every crate there - the
-// whole lint; a crate's own `[lints]` is its own.
+// How an attempt can end otherwise:
 //
-// A RED ATTEMPT (461 T15, D6 step 2 and "By phase", D7): its output and the gate's Phase lines of its span in the lane's tree are
-// read by [`crate::attribute`]; the `run` line names the red units, an `attribute` line the candidates, and the ejection follows -
-// each change the record places a repair entry of its own (`why` `red`) - written to `l7r-lane/repairs.jsonl` ([`crate::repairs`]) before the change's `eject` line, one `owed` line an entry.
-// The rest runs again as the next attempt on the tree brought to `origin/main` anew; a batch that ejects everything ends with a
-// `landed` line that lands nothing. An ejected change's done ref is kept: its repair's hand-in supersedes it (D7, D14).
+// - Red. Its output and the gate's Phase lines of its span are read by [`crate::attribute`]; the `run` line names the red units and
+//   an `attribute` line the candidates. Each change the record places is ejected: a repair entry of its own (`why` `red`) goes to
+//   `l7r-lane/repairs.jsonl` ([`crate::repairs`]) before its `eject` line, with one `owed` line an entry. The rest run again as the
+//   next attempt, on the tree brought to `origin/main` anew. A batch that ejects everything ends with a `landed` line that lands
+//   nothing. An ejected change keeps its done ref, since its repair's hand-in supersedes it.
+// - Red only in what one pass fixes. Nothing is ejected: the batch waits, open, for its fix-up builder's one commit, which is its
+//   next attempt ([`fixup`]). Every other rule here reads a red without the one-pass reds that a change holds.
+// - Red where the record places nothing. The batch is halved ([`crate::halve`]): the `attribute` line (`how` `none`) names every
+//   change that ran, and each set the halving names runs as an attempt with its own `run` line and, where green, its own push.
+//   Where every red unit names a change and some name several, the line's `how` is `candidates` and the halving runs over those
+//   alone, the other changes riding with its sets until one is green. A runner killed mid-halving resumes what is left as one
+//   attempt, the algorithmically easier route: the halving starts again from its red. A red that names no unit at all is not
+//   halved: the set is filed as `integrate` repairs, one a feature.
+// - Its gate green, its push failed. The landing's own line says so ([`PUSH_FAILED`]), with the set not on `origin/main` once
+//   fetched. No attribution runs, and a `push` line with `"failed": true` follows the `run` line. A batch's first such failure, an
+//   earlier runner's counted, runs the same set again on the new `origin/main`. The second files the set as `integrate` repairs,
+//   one a feature, `why` `push`, and ends the batch, a halving's changes not yet run left `waiting`.
+// - A carry that stops in conflict. The tree is put back where that carry found it, and the change is filed as one `integrate`
+//   repair, `why` `conflict`, `units` the conflicting files, `attempt` the carry's own output (`attempts/<batch>-carry-<sha>.log`),
+//   and ejected. The set's other changes are carried and landed; a set whose every carry conflicts runs no landing. A carry that
+//   fails with no unmerged path, but not on the lane's own tree, ejects its change so too, `why` `carry`. A halving whose set lost
+//   a change so ends, and the rest run as one ([`sets`]).
+// - Refused by a first-pass hold. The changes that the hold names by task leave the set, neither landed nor ejected, a halving
+//   under way ends, and the rest run again. The batch then ends, so that the holding task's own hand-in is not stuck behind it. Its
+//   `landed` line carries the hold, and the step puts the waiters off ([`held`]).
+// - Stopped for what is no change's fault: a carry refused on the lane's own tree ([`CARRY_REFUSED`]), a `make` that cannot start,
+//   a first pass refused on rows that name no change (but see [`unowned`]), or a refusal after a green gate and before the push
+//   ([`BEFORE_PUSH`]; the ledger row's is first run once more, [`again`]). The runner stops with the batch open, rather than run it
+//   again at every poll, and the next `make lane-start` resumes it as a new attempt.
 //
-// A BATCH RED ONLY IN WHAT ONE PASS FIXES EJECTS NOTHING (461 T120, [`fixup`]): it waits, open, for its fix-up builder's one commit
-// on `refs/l7r/batch/<id>`, which is its next attempt; the rules above and below are for every other red, read without the
-// one-pass reds a change holds - a halving ejects no change red only in those, before the batch's fix-up (461 T165, [`fixup`]'s doc).
-//
-// A RED THE RECORD CANNOT PLACE IS HALVED (461 T24, D6 step 3; [`crate::halve`]), in place of phase 2's whole-batch ejection: its
-// `attribute` line (`how` `none`) names every change that ran, and each set the halving names runs as an attempt of its own, its own
-// `run` line; a green one pushes at once (its `push` line), a red one is halved again with no `attribute` line, and a change is
-// ejected `red` after its own one-change red run or `inferred` when left last, each its own repair entry naming the attempt its red
-// rests on. Where every red unit names a change and some several (461 T78, D6 step 2), the `attribute` line (`how` `candidates`)
-// names those, the halving runs over them alone and the batch's other changes ride with each set it runs until one is green.
-// A runner killed mid-halving resumes what is left as one attempt (the easier route: the halving starts again from its
-// red). A halving's set whose push fails twice is the batch's `integrate` entry (T19), its changes not yet run left `waiting`.
-//
-// A GREEN ATTEMPT WHOSE PUSH FAILED (461 T19; plan, Risks, "Two writers of main", D7's table): told by the landing's own line
-// ([`PUSH_FAILED`]) in the attempt's output with the set not on `origin/main` once fetched; no attribution runs, and the `run` line
-// is followed by a `push` line with `"failed": true`. The first such failure of a batch (a resumed batch's earlier ones counted
-// from its `push` lines) runs the same set again on the tree brought to the new `origin/main`; the second files the set as ONE
-// repair entry of kind `integrate`, `why` `push`, before its `eject` lines, and ends the batch with its `landed` line and ONE
-// `owed` line, the entry's - never `stopped`.
-//
-// A CARRY THAT STOPS IN CONFLICT (461 T25, D7's table): the lane's tree put back where that carry found it (the pick aborted, the
-// tree reset to its HEAD before it), the change filed as ONE repair entry of kind `integrate`, `why` `conflict`, `units` the
-// conflicting files, `attempt` the carry's own output (`attempts/<batch>-carry-<sha>.log`), then its `eject` line and one `owed`
-// line, and the set's other changes carried and landed; a set whose every carry conflicts runs no landing. A change's carry that
-// fails with no unmerged path, but not on the lane's own tree, is ejected the same way, `why` `carry`, `units` its stop lines. A
-// halving whose set lost a change so ends, the rest run as one ([`sets`]).
-//
-// THE SEAMS LEFT: a carry refused on the lane's own tree ([`CARRY_REFUSED`]) ends the step with an error after its line, and a `make` that cannot
-// start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review;
-// a split's part on rows naming files is its red instead, 499 T35) after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
-// next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE PUSH ([`BEFORE_PUSH`], after a green gate) stops it the same
-// way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`) - but the ledger row's, the batch's first,
-// is answered by the lane: the same set run again once on the tree brought to `origin/main`, carried anew ([`again`], 461 T117).
-//
-// A FIRST-PASS HOLD IS A WAIT (461 T109): the changes a hold names by task leave the set, neither landed nor ejected, a halving under
-// way ends, and the rest run again; the batch ends, so the holding task's own hand-in is not stuck behind it, its `landed` line
-// carrying the hold and one `owed` line a hold naming the waiters and the row's `make land` commands; the runner goes on, and its
-// step puts the waiters off until `origin/main` moves or their recheck is due ([`held`], 461 T123).
-//
-// UNDER THE STAGED SETTING (464 T01, `l7r_gate_lane_snapshot`'s `run::snapshot`): once no hand-in made at `origin` waits, the step's
-// batch is `develop`'s frozen snapshot, landed from its candidate (origin/main with `develop`'s tip merged in) rather than carried;
-// its resume is the snapshot's. THE STEP ITSELF - a batch formed, a resume, a fix-up's or review's poll - is that crate's `run`
-// (499 T99): this module is the run it drives, and [`snapshot_base`] the snapshot's parts read here.
-//
-// THE TRIPWIRE BY TASK (461 T18, `crate::tripwire`): an ejection that pins a task a second time files no repair - the change held by
-// its `eject` line, the arbiter asked, the batch's `stop` line, the runner stopped ([`trip`]) - and each step first files the repair
-// of every hold whose ruling the clone now records ([`file_ruled`]).
+// An ejection that pins a task a second time files no repair (`crate::tripwire`): the change is held by its `eject` line, the
+// arbiter is asked, the batch's `stop` line is written and the runner stops. Each step first files the repair of every hold whose
+// ruling the clone now records ([`file_ruled`]).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -112,19 +81,18 @@ pub use bring::{bring, outrun};
 pub struct Lane<'a> {
     pub common: &'a Path,
     pub now: &'a dyn Fn() -> f64,
-    // The environment the gate's event log is found by (`L7R_EVENTS_DIR`), as the landing's own `make` inherits it, and the runner's
-    // build's id is read from (`L7R_GATE_BUILD`, 461 T153): the process's in the runner (`work_cli`'s `env`), a test's own (451
-    // T38: no session's export reaches a test).
+    // The environment that the gate's event log is found by (`L7R_EVENTS_DIR`), as the landing's own `make` inherits it, and that
+    // the runner's build id is read from (`L7R_GATE_BUILD`): the process's in the runner (`work_cli`'s `env`), and a test's own, so
+    // that no session's export reaches a test.
     pub env: &'a dyn Fn(&str) -> Option<String>,
-    // Set by a step or a resume that found the tree's tool no longer this runner's build (461 T153, [`outrun`]); the runner's
-    // loop reads it and ends, and the runner replaces itself with the tree's.
+    // Set by a step or a resume that found the tree's tool no longer this runner's build ([`outrun`]). The runner's loop reads it
+    // and ends, and the runner replaces itself with the tree's.
     pub moved: &'a std::cell::RefCell<Option<crate::built::Moved>>,
 }
 
 impl Lane<'_> {
-    // The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_base::layout`): the registry's
-    // coordinator entry (where `specs/`, its rulings and its `origin/main` are read), never the common directory's parent, which
-    // is the main checkout.
+    // The coordinator's tree, as the layout resolver names it (`l7r_base::layout`): where `specs/`, its rulings and its
+    // `origin/main` are read. It is never the common directory's parent, which is the main checkout.
     #[must_use]
     pub fn coordinator_tree(&self) -> PathBuf {
         l7r_base::layout::Layout::from_common(self.common).coordinator()
@@ -155,8 +123,8 @@ pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     )
 }
 
-// The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
-// [`l7r_lane::task_refs::read`]), none where the read failed, as before.
+// The hand-in refs' full names and commits: the done refs and the task branches ([`l7r_lane::task_refs::read`]). None where the
+// read failed.
 #[must_use]
 pub fn done_refs(common: &Path) -> Vec<(String, String)> {
     let mut refs: Vec<(String, String)> = l7r_lane::task_refs::read(common)
@@ -192,10 +160,10 @@ pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
         })
 }
 
-// Whether `origin/main`, fetched, holds every one of `shas` (Recovery's rule): how a landing whose `make` did not end 0 is read -
-// GNU make ends 2 for any recipe that failed, so the landing's own exit 3 (pushed, other sessions' edits merged) arrives as 2.
-// EJECTED BEFORE LANDED (461 T136, plan D21's table): held by the ref and not ejected (`lane_log::less_ejected`, over `log`, the
-// lane's) - under the staged setting an ejected change and its revert both reach main.
+// Whether `origin/main`, fetched, holds every one of `shas`. A landing whose `make` did not end 0 is read by this, because GNU make
+// ends 2 for any recipe that failed, so the landing's own exit 3 (pushed, other sessions' edits merged) arrives as 2. A change that
+// the lane's log reads as ejected does not count as held (`lane_log::less_ejected`, over `log`): its commit can reach main though
+// it has not landed.
 #[must_use]
 pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
@@ -204,21 +172,20 @@ pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     l7r_lane::lane_log::less_ejected(held, log).len() == wanted.len()
 }
 
-// The carry's own line where the lane's tree held unfinished work before it picked anything (`land/carry.rs`'s `carry: refused -
-// nothing carried; <tree> holds unfinished work`): the lane's stop, not the change's (461 T25 Decision 4).
+// The carry's own line for a refusal before it picked anything (`rust/gate/crates/land_carry/src/carry.rs`), as where the lane's
+// tree holds unfinished work: the lane's stop, not the change's.
 pub const CARRY_REFUSED: &str = "carry: refused - nothing carried";
 
-// The landing's own line for a push that failed after a green gate (`land.rs`'s `land: the push failed (exit <rc>) - ...`), read
-// from the attempt's output as the suites' and the first pass's lines are (461 T19).
+// The landing's own line for a push that failed after a green gate (`rust/gate/crates/land_run/src/ticks.rs`), read from the
+// attempt's output.
 pub const PUSH_FAILED: &str = "land: the push failed (exit ";
 
-// The landing's own line for a refusal after a green gate, before the push (`land.rs` the ledger refusal, `land/ticks.rs` the writer
-// refusal), read from the attempt's output as [`PUSH_FAILED`] is (461 T109; the round arbiter's ruling on `ask:lane-T301`). Reworded
-// by 486 T21: a landing ticks nothing since 486 T07, so its old words ([`BEFORE_TICKS`]) said a tick that never came.
+// The landing's own line for a refusal after a green gate and before the push, read from the attempt's output: the ledger row's
+// (`rust/gate/crates/land_run/src/lib.rs`) or a writer's (`ticks.rs` there).
 pub const BEFORE_PUSH: &str = "land: refused before the push - ";
 
-// The same line as a landing built before 486 T21 words it, still read: the runner and the `make land` it runs in the lane's tree
-// are two builds, so a runner started on the new words may meet a landing's old ones (and a resumed batch's attempt the same).
+// An older landing's wording of the same line. It is still read, because the runner and the `make land` it runs in the lane's tree
+// are two builds, and need not be of one age.
 pub const BEFORE_TICKS: &str = "land: refused before the ticks - ";
 
 // Is `line` the landing's refusal before the push, in either wording?
@@ -229,19 +196,19 @@ pub fn before_push(line: &str) -> bool {
 
 // How an attempt ended (step 3).
 pub enum Attempt {
-    // Refused by a first-pass hold (461 T109): the changes held, by their indices in the set, the hold's rows, the `make land`
-    // commands they name, and the attempt file.
+    // Refused by a first-pass hold: the changes held, by their indices in the set, the hold's rows, the `make land` commands they
+    // name, and the attempt file.
     Held {
         waiting: Vec<usize>,
         rows: Vec<String>,
         commands: Vec<String>,
         attempt: String,
     },
-    // Its gate green, refused before the push on the ledger row's refusal, the batch's first (461 T117, [`again`]), or a spec row
-    // `staging` fixed taken onto the candidate (465 T11, [`spec_taken`]): the same set run again on the tree brought anew.
+    // Refused before the push on the ledger row, the batch's first time ([`again`]), or on a spec row that `staging` has fixed, now
+    // taken onto the candidate ([`spec_taken`]): the same set runs again on the tree brought anew.
     Again,
-    // Its `make done` refused by the tree's gate lock while another live gate held it (464 T88, [`gate_lock`]): that gate waited
-    // out, the same set run again - no red, nothing halved or ejected.
+    // Its `make done` refused by the tree's gate lock ([`gate_lock`]) or by the disk floor ([`disk_floor`]), and that gate waited
+    // out or the space freed: the same set runs again. There is no red, and nothing is halved or ejected.
     Waited,
     // Its push went out.
     Pushed,
@@ -250,11 +217,12 @@ pub enum Attempt {
         line: String,
         attempt: String,
     },
-    // Refused by first-pass rows each naming changes of the set (461 T109): the attempt, and each change named with its rows whole.
+    // Refused by first-pass rows that each name changes of the set: the attempt, and each change named with its rows whole.
     Refused(Redden, Vec<(usize, Vec<String>)>),
     // Red, for its ejection.
     Red(Redden),
-    // Refused on files no change holds (468 T11, [`unowned`]): the batch ends, its one `owed` line (none where said already).
+    // Refused on files that no change holds ([`unowned`]): the batch ends, with its one `owed` line (none where it was said
+    // already).
     Unowned(Option<String>),
 }
 
@@ -263,19 +231,19 @@ pub struct Redden {
     pub n: usize,
     pub attempt: String,
     pub units: Vec<String>,
-    // Those of `units` one pass of a fix-up builder fixes (461 T120, `attribute::Red::one_pass`).
+    // Those of `units` that one pass of a fix-up builder fixes (`attribute::Red::one_pass`).
     pub one_pass: Vec<String>,
     pub verdict: Verdict,
-    // The tier review's units of `units` (464 T20, T32: a red review the snapshot gated alone, `snapshot::review`), each with the
-    // index among the set of the change its finding names, where the set holds it; empty outside a red review.
+    // Those of `units` that are a red tier review's, each with the index among the set of the change its finding names, where the
+    // set holds it. Empty but where the snapshot gated a candidate alone after a red review (`snapshot::review`).
     pub review: Vec<(Option<usize>, String)>,
-    // Those of `units` the batch's fix-up's own delta names and no change does, and the first-pass rows naming a file of it (461
-    // T156, T168, `fixup::own`).
+    // Those of `units` that are the batch's fix-up's own (`fixup::own`): a red that names its delta and no change, and a first-pass
+    // row that names a file of it.
     pub own: Vec<String>,
-    // The verdict on the reds no fix-up answers alone (461 T165, `fixup::stray`).
+    // The verdict on the reds that no fix-up answers alone (`fixup::stray`).
     pub stray: Verdict,
-    // Its red `lint` and `format` lines, their crates each once (468 T73, `attribute::Red::lint_crates`): what the lane's lint fix
-    // runs over before it asks the fix-up - and their units, which say whether its head start may be the fix-up whole (468 T93).
+    // Its red `lint` and `format` lines, their crates each once (`attribute::Red::lint_crates`): what the lane's own lint fix runs
+    // over before it asks for the fix-up. Their units say whether that head start may be the whole fix-up.
     pub lint: fixup::head::Lint,
 }
 
@@ -298,7 +266,7 @@ pub mod orphan;
 pub mod park;
 pub mod red;
 pub mod repeat;
-// whether a batch stands stopped at its repeat or its bar, read by the lane runner's supervisor (499 T47)
+// whether a batch stands stopped at its repeat or its bar, which the runner's supervisor reads
 pub use repeat::stopped_before;
 pub mod seam;
 pub mod sets;
@@ -311,6 +279,6 @@ pub use eject::{conflicted, eject, file_groups, file_ruled, integrate, Group, RE
 pub use landed::ended_batch;
 pub use names::{change_of, features, mixed, named, ticked, tokens};
 
-// the run's test lane and hand-ins, for this crate's tests and the snapshot crate's (499 T99)
+// the lane and hand-ins of the run's tests, for this crate's and the snapshot crate's
 #[cfg(any(test, feature = "testkit"))]
 pub mod bare;

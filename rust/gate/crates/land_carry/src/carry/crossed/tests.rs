@@ -1,5 +1,5 @@
-// 477 T147: the two rules on scratch repositories - a checks brief both sides added, taken at its appended side, and a criss-cross
-// merge's file asked again of each real merge base.
+// The two rules on scratch repositories: a checks brief both sides added, taken at its appended side, and a criss-cross merge's file
+// asked again of each real merge base.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use l7r_gate_land_base::testkit::repo;
 const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
 const STUB: &str = "# C8 checks\n";
 
-// `files` committed in `root` on `from`, as `msg`: its sha.
+// `files` committed in `root` on top of `from`, with the message `msg`: the new commit's sha.
 fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], msg: &str) -> String {
     git(root, &["checkout", "-q", "--detach", from]);
     for (rel, text) in files {
@@ -22,7 +22,7 @@ fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], msg: &str) -> Stri
     git(root, &["rev-parse", "HEAD"])
 }
 
-// `theirs` merged onto `ours`, left in progress: its rc unasserted, as a conflict's is not 0.
+// `theirs` merged onto `ours`, left in progress. Its exit code is not asserted, since a conflict's is not 0.
 fn merging(root: &Path, ours: &str, theirs: &str) {
     git(root, &["checkout", "-q", "--detach", ours]);
     let _ = std::process::Command::new("git")
@@ -125,7 +125,7 @@ fn a_criss_cross_is_asked_of_each_real_base_and_taken_only_where_all_agree() {
         .borrow()
         .iter()
         .all(|t| t[1] == "s\n" && t[2] == "p\n"));
-    // the bases disagreeing, or one refusing: not taken
+    // the bases disagreeing, or one refusing: the rule's text is not taken
     let differ = |three: Vec<String>| -> Result<(String, &'static str), String> {
         Ok((three[0].clone(), "rule"))
     };
@@ -155,8 +155,8 @@ fn a_virtual_base_holding_its_bases_conflict_is_told_by_its_marker() {
     assert!(!conflicted("a\nb\n"));
 }
 
-// A criss-cross whose virtual base holds its bases' conflict and whose real bases answer differently stops, never read by the
-// tasks.md rule, which took the marker lines for its own and filed them.
+// A criss-cross whose virtual base holds its bases' conflict and whose real bases answer differently stops, and is never read by the
+// tasks.md rule, which would take the marker lines for its own and file them.
 #[test]
 fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
     use l7r_gate_land_base::testkit::TASKS;

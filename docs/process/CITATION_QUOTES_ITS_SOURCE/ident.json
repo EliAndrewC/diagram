@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "summary": "A citation in the research record quotes the passage it rests on, from a page a reader can open",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a reader finding a quotation that is not on its page, or that does not say what it is cited for"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make quote-verbatim compares each quotation with its page"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each quotation is on its page and bears its claim",
+      "agent": "quote-check"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the review ledger's rows of quote-check, counted by the search in a run's commands.txt"
+    }
+  ]
+}

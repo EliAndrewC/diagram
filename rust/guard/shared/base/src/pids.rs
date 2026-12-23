@@ -10,9 +10,10 @@
 use std::path::Path;
 
 // PROCESS: GUESS
-// The share of `pids.max` past which the builder count steps down one, at once. GUESS, from measurements: of a limit of 2,048 it is
-// 1,433 tasks. From there the largest rise seen between two samples, 548, still fits under the limit, and the peak under full load,
-// 1,261, does not reach it. A share of 0.5 stepped the count down for bursts of `bash` and `git` that were gone within a minute.
+// The share of `pids.max` past which the builder count steps down one, at once. GUESS, from measurements
+// (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md`): of a limit of 2,048 it is 1,433 tasks. From
+// there the largest rise seen between two samples, 548, still fits under the limit, and the peak under full load, 1,261, does not reach
+// it. A share of 0.5 stepped the count down for bursts of `bash` and `git` that were gone within a minute.
 pub const DOWN_FRAC: f64 = 0.7;
 // The share of `pids.max` past which a new tree is not handed out. GUESS: of a limit of 2,048 it is 1,536, from where one more
 // builder's suite (about 500 tasks) still fits before a fork fails.

@@ -1,4 +1,5 @@
-// The ledger's merge by row (461 T149), on its three sides alone; the carry's and the hand-in's runs of it are `carry/tests/union.rs`.
+// The ledger's merge by row, on its three sides alone; the carry's and the hand-in's runs of it are in
+// `rust/gate/crates/land_carry/src/carry/tests/union.rs`.
 
 use super::merged;
 
@@ -14,16 +15,16 @@ fn row(subject: &str, acted: &str, wall: &str) -> String {
 
 #[test]
 fn the_real_pair_merges_to_its_reapplication() {
-    // 461 T101's done commit 8ebe07a70c onto 2388e7c4ba, each side its heading and its rows from the line before the first the
-    // clone added: the re-application 2b28bbcc72's file, the clone's rows and the commit's own two after them
+    // a real commit laid onto a clone that had moved on, each side cut to its heading and its rows from the line before the first the
+    // clone added: the clone's rows, then the commit's own two
     assert_eq!(merged(BASE, OURS, THEIRS).as_deref(), Ok(RESOLVED));
     assert_eq!(RESOLVED.lines().count(), OURS.lines().count() + 2);
 }
 
 #[test]
 fn a_row_the_commit_removed_stays_removed_though_the_clone_appended() {
-    // the doubled rows' cleanup carried: the commit cuts `d` to one copy and adds `z`; the clone, which appended `w` and by a union
-    // merge a third `d`, keeps as many `d` as the commit kept - its first
+    // the commit cuts the doubled `d` to one copy and adds `z`; the clone, which appended `w` and by a union merge a third `d`, keeps as
+    // many `d` as the commit kept, its first
     let got = merged(
         "| a |\n| d |\n| d |\n",
         "| a |\n| d |\n| d |\n| w |\n| d |\n",
@@ -37,7 +38,7 @@ fn a_row_the_commit_removed_stays_removed_though_the_clone_appended() {
 
 #[test]
 fn a_pass_the_clone_gained_is_not_added_again_under_other_words() {
-    // 451 T105's kind: one pass written on each side with another `acted on` cell is that pass, kept once, the clone's
+    // one pass written on each side with another `acted on` cell is one pass, kept once, the clone's
     let base = row("old", "applied", "9 s");
     let ours = format!("{base}{}", row("one", "the landing's", "5 s"));
     let theirs = format!("{base}{}", row("one", "the push's", "5 s"));
@@ -50,8 +51,8 @@ fn a_pass_the_clone_gained_is_not_added_again_under_other_words() {
 
 #[test]
 fn two_passes_of_one_key_are_paired_line_first_and_only_with_what_the_clone_gained() {
-    // two short units of one wave share their check and cost cells (16 such rows in the ledger, 2026-11-28): the commit adds unit
-    // two then unit one, the clone gained unit one - unit one is the clone's, unit two is added, whatever their order
+    // two short units of one wave share their check and cost cells: the commit adds unit two then unit one, the clone gained unit one -
+    // unit one is the clone's, unit two is added, whatever their order
     let base = row("unit zero", "applied", "5 s");
     let ours = format!("{base}{}", row("unit one", "applied", "5 s"));
     let theirs = format!(
@@ -112,7 +113,7 @@ fn drive(files: &[String; 3], path: &str) -> l7r_gate_core::Reply {
     super::driver(&args)
 }
 
-// 65ebf1d46b's shape: both sides appended the same pass in one hunk, beside a row of their own.
+// Both sides appended the same pass in one hunk, beside a row of their own.
 const BOTH: [&str; 3] = [
     "| r0 |\n",
     "| r0 |\n| a | clone |\n| s | both |\n",
@@ -132,7 +133,7 @@ fn the_pulls_driver_keeps_a_row_both_sides_appended_once() {
 
 #[test]
 fn the_pulls_driver_gives_every_other_union_file_gits_union() {
-    // the same three texts under another name: git's union, the shared line twice, as before
+    // the same three texts under another name: git's union, the shared line twice
     let (_dir, files) = sides("t187-other", BOTH);
     let got = drive(&files, "research/not-kept.jsonl");
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
@@ -194,8 +195,8 @@ fn the_pulls_driver_reports_a_ledger_it_cannot_write() {
     );
 }
 
-// 500 T97: a part both sides started has no base - a row both hold is kept once there, the opening once, each side's own rows kept;
-// sides whose openings differ are left to git's union.
+// A part both sides started has no base: a row both hold is kept once there, the opening once, and each side's own rows kept. Sides
+// whose openings differ are left to git's union.
 #[test]
 fn a_part_both_sides_started_keeps_its_opening_and_each_row_once() {
     let head = "# Part 2\n\n| date | check |\n|---|---|\n";

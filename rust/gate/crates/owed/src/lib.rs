@@ -1,8 +1,7 @@
-// What a delta owes the record checks and what answered them (feature 449 T87): `record record-owed`, `modal-owed`,
-// `translation-owed`, `modal-triage`; and the leaves Python reaches through a verb (`edit-route`, `fragments`, `moved-only`,
-// `americanize`).
+// Which record checks a delta owes and what answered them (`record record-owed`, `modal-owed`, `entry-owed`, `translation-owed`,
+// `modal-triage`), with three small verbs (`edit-route`, which a guard calls, `moved-only` and `americanize`).
 
-// The record's tools held here, beside the shared record helpers of the core.
+// This crate's own record modules, under one path with the shared record helpers of the core.
 pub mod record {
     pub use l7r_gate_core::record::*;
     pub mod delta;

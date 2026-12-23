@@ -1,14 +1,14 @@
-// A HAND-IN OF PROCEDURE TASKS (485 T04, plan D5): a hand-in whose every task runs a procedure replacing the plan review puts the
-// section's asks off, as a build half's are ([`super::section_of`]) - it has no section, and its close-out (the process-format runs,
-// the triage) is the session's dispatch after the hand-in, so asking it here would wait on what cannot run yet. The tick, the push and
-// the landing's first pass still hold it until `make procedure-close` records it.
+// A hand-in whose every task runs a procedure that replaces the plan review puts the section's asks off, as a build half's are
+// ([`super::section_of`]). It has no section, and its close-out (the process-format runs, the triage) is the session's dispatch
+// after the hand-in, so asking for it here would wait on what cannot run yet. The tick, the push and the landing's first pass still
+// hold the task until `make procedure-close` records its close-out.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
-// ITS SCOPE IS ASKED HERE (495 T60, [`refused`]): what the close-out holds the task's commit to - a conversion's directory and the
-// comments citing its ident - asked of the work before the hand-in does anything with it, and of what a stop's resume holds. WHY:
-// conversion trials 7 and 8 were each refused over it at the close-out alone, after 30 to 45 review agents had run on a commit that
-// could no longer change. WHY NOT IN THE FIRST PASS: by then the scratch commit holds the file, so a builder that took it out as told
-// was refused again, its change read as dropped (`verified`).
+// The scope of a procedure task's work is asked here ([`refused`]): what the close-out holds the task's commit to - a conversion's
+// directory and the comments citing its ident - is asked of the work before the hand-in does anything with it, and of what a stop's
+// resume holds. Asked at the close-out alone, it would refuse a commit that can no longer change, after dozens of review agents had
+// run on it. It is not in the first pass either: by then the scratch commit holds the file, so a builder that took it out as told
+// would be refused again, its change read as dropped (`verified`).
 
 use std::path::Path;
 

@@ -6,3 +6,4 @@
 - The session transcripts (`~/.claude/projects/`), for the lines the hook says. A hand-in shows a commit's words only where the
   commit fails, so these counts are a floor.
 - `git log origin/develop`'s landed-task subjects: the window of the last 50 landed tasks.
+- `2026-12-16/477-t658-format-reds/` - the lane's reds and fix-up rounds that were formatting alone, 2026-12-09 to 12-16.

@@ -27,7 +27,7 @@ target's time, not one test's.
 
 ## Reading a timing on this box
 
-**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `docs/gm-rulings.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
+**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `specs/503-top-level-tidy/rulings-2026-08-31.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
 The host (an Intel Core Ultra 7 155H, 22 logical CPUs) has P-cores (cpu0-11), E-cores (cpu12-19) and LP-E cores
 (cpu20-21), and the same roll pinned with `taskset` took 15.7 s on a P-core and 32.1 s on an LP-E core - more than
 the clock ratio, so IPC differs too. A batch's wall time is set by its SLOWEST worker. So:
@@ -95,7 +95,7 @@ did, after the count had drifted from 8-9 rolls to 37 in a week (feature 213); t
 
 ### Asking whether two rolls can be one
 
-The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING, `docs/gm-rulings.md`, "Asking whether two test hamlets can be one". Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
+The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING, `specs/503-top-level-tidy/rulings-2026-08-31.md`, "Asking whether two test hamlets can be one". Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
 mergeable. The method:
 
 - **Record what each roll's tests REQUIRE**, not what its spec happens to set, split in two: DECLARED knobs

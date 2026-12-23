@@ -1,9 +1,9 @@
-// THE OPEN PLAN ROLLED OVER AT THE HAND-IN (477 T328): a builder's plan section is appended by hand, so after the work is applied
-// onto the base, the hand-in's feature's plan.md past the md-size bar - the builder's own section, or the sections landed on the
-// base since its tree was handed out - rolls over into its `plan/` parts (`l7r_records`'s `archive::plan_parts`, 477 T238, `make
-// plan-split`'s own step, which stages them) before the first pass, so the commit holds plan.md within the bar. WHY: 477 T238's
-// hand-in split 477's plan.md by hand on `staging`'s text, at 48,580 bytes against its 25,108-byte row (2026-12-09), every lane batch
-// red on it meanwhile (ask:lane-370-stuck-on-rows-naming-no-change).
+// The feature's own files rolled over at the hand-in, before the first pass, so that the commit holds each within the md-size bar.
+// A builder's plan section is appended by hand, and other sections land on the base while its tree is out, so the plan can pass the
+// bar with nobody having written a file too long; on `staging` it would turn every batch of the lane red. Past the bar, plan.md
+// rolls over into its `plan/` parts (`archive::plan_parts` of `l7r_records`, `make plan-split`'s own step, which stages them); the
+// open tasks and the request likewise, each below. The crates' row indexes are sorted into their parts here too, past the bar or
+// not ([`guides_rolled`]).
 
 use std::fmt::Write as _;
 
@@ -12,12 +12,11 @@ use l7r_records::features::archive::{plan_parts, request, tasks_parts, MD_BOUND}
 use super::Hand;
 use crate::guides;
 
-// The roll-over of `hand`'s feature's plan in its tree; what the hand-in says of it, "" where it stood within the bar (or the tree
-// holds no spec directory of the feature).
+// The stubs dropped and each file rolled over in `hand`'s tree; what the hand-in says of it, "" where nothing changed.
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
-    // 494 T68: no stub of a task the base closed meanwhile comes back with the work
+    // no stub of a task the base closed meanwhile comes back with the work
     let back = stubs::brought_back(&hand.tree)?;
-    // 477 T542: a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
+    // a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
     let stubs = match l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature()) {
         Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
         None => String::new(),
@@ -30,9 +29,9 @@ pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
         + &guides_rolled(hand)?)
 }
 
-// THE OPEN TASKS ROLLED OVER AT THE HAND-IN (477 T330), as the plan is: the hand-in's feature's tasks.md past the md-size bar - the
-// boxes the builder filed, or those landed on the base since - rolls over into its `tasks/` parts (`l7r_records`'s
-// `archive::tasks_parts`, which stages them); what the hand-in says of it, "" where it stood within the bar.
+// The open tasks rolled over, as the plan is: the feature's tasks.md past the bar, with the boxes the builder filed or those landed
+// on the base since, into its `tasks/` parts (`archive::tasks_parts`, which stages them); what the hand-in says of it, "" where it
+// stood within the bar.
 fn tasks_rolled(hand: &Hand) -> Result<String, String> {
     let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
         .filter(|d| d.join(tasks_parts::SERIES.file).is_file())
@@ -43,7 +42,7 @@ fn tasks_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    // the directory from the root, either layout (498 T03)
+    // the directory from the root, whichever layout of `specs/` it stands in
     let rel = l7r_records::features::lookup::place_of(&dir).1;
     Ok(format!(
         "hand-in: {rel}/tasks.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into {}\n",
@@ -51,7 +50,7 @@ fn tasks_rolled(hand: &Hand) -> Result<String, String> {
     ))
 }
 
-// The plan's roll-over (477 T328), [`rolled`]'s first half.
+// The plan's roll-over; what the hand-in says of it, "" where it stood within the bar or the tree holds no plan of the feature.
 fn plan_rolled(hand: &Hand) -> Result<String, String> {
     let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
         .filter(|d| d.join(plan_parts::PLAN).is_file())
@@ -62,7 +61,7 @@ fn plan_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    // the directory from the root, either layout (498 T03)
+    // the directory from the root, whichever layout of `specs/` it stands in
     let rel = l7r_records::features::lookup::place_of(&dir).1;
     let mut said = String::new();
     let _ = writeln!(
@@ -73,10 +72,9 @@ fn plan_rolled(hand: &Hand) -> Result<String, String> {
     Ok(said)
 }
 
-// THE REQUEST SPLIT AT THE HAND-IN (477 T411, RN-190), as the plan and the open tasks roll: the hand-in's feature's request.md past the
-// md-size bar - the GM's words a builder quoted in, or those filed on the base since - cut into its `request/` parts by `make
-// request-split`'s own step (`l7r_records`'s `archive::request::write`, 477 T294, which stages them); what the hand-in says of it, ""
-// where it stood within the bar.
+// The request split, as the plan and the open tasks roll: the feature's request.md past the bar, with the GM's words a builder
+// quoted in or those filed on the base since, cut into its `request/` parts by `make request-split`'s own step
+// (`archive::request::write`, which stages them); what the hand-in says of it, "" where it stood within the bar.
 fn request_rolled(hand: &Hand) -> Result<String, String> {
     let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
         .filter(|d| d.join(request::REQUEST).is_file())
@@ -87,7 +85,7 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    // the directory from the root, either layout (498 T03)
+    // the directory from the root, whichever layout of `specs/` it stands in
     let rel = l7r_records::features::lookup::place_of(&dir).1;
     Ok(format!(
         "hand-in: {rel}/request.md was past the {MD_BOUND}-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into {}\n",
@@ -95,10 +93,10 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
     ))
 }
 
-// THE CRATES' ROW INDEXES ROLLED OVER BY TOPIC AT THE HAND-IN (477 T423, RN-190): each `rust/gate/crates/<crate>/CLAUDE.md` or `guide/`
-// part the work changed against the base, its rows moved by topic into the parts its index lists ([`guides::roll`]) and the files
-// written staged; what the hand-in says of each crate, "" where none moved. Run on every hand-in touching an index, within the bar
-// or not, so a row written in the index for a topic a part claims goes there.
+// The crates' row indexes rolled over by topic: for each `rust/gate/crates/<crate>/CLAUDE.md` or `guide/` part the work changed
+// against the base, its rows moved by topic into the parts its index lists ([`guides::roll`]) and the files written staged; what
+// the hand-in says of each crate, "" where none moved. It runs on every hand-in touching an index, within the bar or not, so a row
+// written in the index for a topic a part claims goes there.
 fn guides_rolled(hand: &Hand) -> Result<String, String> {
     let changed = super::must(
         &hand.tree,

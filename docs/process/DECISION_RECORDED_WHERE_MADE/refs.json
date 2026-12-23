@@ -1,0 +1,86 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.same_landing -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
+      "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/research/research-doctrine.md",
+    "docs/process/performance-checklist.md",
+    "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-17.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-26/part-2.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "451 T320"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/CLAUDE.md",
+      "name": "docs/process/process-decisions.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
+      "name": "docs/process/performance-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.declined_recorded"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.same_landing"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
+    }
+  ]
+}

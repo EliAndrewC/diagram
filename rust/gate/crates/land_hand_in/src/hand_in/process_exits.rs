@@ -1,11 +1,11 @@
-// WHICH RULE DOES THIS CHANGE? (483 T19; the GM 2026-12-12, 477 request.md: "is this kind of task something that will automatically
-// do that going forward?"). A hand-in whose work adds or changes an exit, a refusal or a setting a new-layout process decision
-// governs (`check process-idents`' `exits.rs` says which) is refused until the work answers for each decision: its history.md in the
-// same work, naming the task, or the message's line `Rule unchanged: <IDENT> - <why>`. WHY: in the 7 days to 2026-12-21, 53 of the
-// 68 commits touching a refusal line of a file citing such a decision changed no history.md, and nothing asked whether one was owed
-// (method: `git show -U0` of the 689 commits of develop under the tooling, by the refusal's words). A lane's repair and a
-// fix-up are asked of what their own delta changes, an entry of any task their answer; a merge, of what neither parent holds. The
-// lane's own lint fixes (no task, no builder: `lane_pass`) are not asked: a machine fix keeps what the code does.
+// Which rule does this change? A hand-in whose work adds or changes an exit, a refusal or a setting that a new-layout process
+// decision governs (`check process-idents`' `exits.rs` says which) is refused until the work answers for each decision: its
+// history.md in the same work, naming the task, or the message's line `Rule unchanged: <IDENT> - <why>`. Unasked, most changes of a
+// refusal leave the decision's files as they were, and nobody says whether they should.
+//
+// A lane's repair and a fix-up are asked about what their own delta changes, and an entry naming any task answers for them; a
+// merge, about what neither parent holds. The lane's own lint fixes (no task, no builder: `lane_pass`) are not asked: a machine fix
+// keeps what the code does.
 
 use l7r_gate_core::delta_base::with;
 use l7r_gate_process_checks::checks::process_idents::exits_owed;

@@ -1,6 +1,6 @@
-// 479 T11 (spec FR-020, SC-013; plan D17): a change citing a process decision whose `ident.json` names the tier reviewer in a
-// `reviewer` entry carries that decision's criteria into the batch's bundle and the fix-up check's, under a heading of their own;
-// a change citing none bundles nothing new. A citation is written through `cite`, never as a literal, so this file holds none.
+// A change citing a process decision whose `ident.json` names the tier reviewer in a `reviewer` entry carries that decision's
+// criteria into the batch's bundle and the fix-up check's, under a heading of their own; a change citing none bundles nothing
+// new. A citation is written through `cite`, never as a literal, so that this file holds none.
 
 use std::path::Path;
 

@@ -1,5 +1,4 @@
-// The house-style reading of a spec agent's commit (477 T512); the guard over a real repository is `super::super::tests`.
-// GUARD_EDIT_OK: 477 T512 - the spec-commit guard's house-style check, its tests
+// The house-style reading of a spec agent's commit; the guard over a real repository is `super::super::tests`.
 
 use super::{added, hits, prose, refusal, verbatim, Hit};
 use crate::guards::spec_commit_hooks::Commit;
@@ -18,7 +17,7 @@ fn the_gm_s_request_and_its_parts_are_never_read() {
     assert!(!verbatim("specs/488-x/plan.md"));
     assert!(!verbatim("specs/488-x/passes/request.md"));
     assert!(!verbatim("docs/request.md"));
-    // the new layout (498 T05)
+    // the new layout
     assert!(verbatim("specs/open/features/488-x/request.md"));
     assert!(verbatim("specs/closed/features/488-x/request/01-a.md"));
     assert!(!verbatim("specs/488-x/request/a/b.md"));

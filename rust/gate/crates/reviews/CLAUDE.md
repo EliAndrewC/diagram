@@ -3,9 +3,6 @@
 The command line `l7r-gate reviews <verb>` is `rust/gate/programs/reviews/src/reviews.rs`, and `make wait-reply` the
 [`wait_reply`](../wait_reply/CLAUDE.md) crate.
 
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
-
 | open (under `src/reviews/`) | when |
 |---|---|
 | `owed.rs`, `owed/` | a review is owed, or is not: a map or element new to the pool, redrawn code (`redrawn.rs`), a changed placement (`redrawn/placed.rs`), an occasion a feature declares (`declared.rs`), a discharge by the arbiter (`discharged.rs`) |

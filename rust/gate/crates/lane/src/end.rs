@@ -1,31 +1,32 @@
-// `make lane-end BATCH= REASON=` (feature 464 T44): the verb that ENDS AN OPEN BATCH, nothing landed and nothing ejected. Why it
-// exists: a snapshot batch's resume reruns the tip it last froze (`lane_snapshot::run::snapshot::again`), so a red its one fix-up cannot
-// answer - lane-13's duplicate task row from the session's hand carries, 2026-11-29 - stops the runner on every start, and the round
-// arbiter's ruling `ask:lane-13-t25` ("End batch lane-13 and eject nothing") had no command to carry it out.
+// `make lane-end BATCH= REASON=`: the verb that ENDS AN OPEN BATCH, nothing landed and nothing ejected. A snapshot batch's resume reruns
+// the tip it last froze (`lane_snapshot::run::snapshot::again`), so a red that its one fix-up cannot answer, such as a duplicate task row,
+// would stop the runner on every start. This verb carries out the round arbiter's ruling to end such a batch.
 //
-// What it writes is what the runner's own end writes (`crate::lines::landed_line`, shared with `ended_batch`): one `landed` line,
-// `landed` empty, `ejected` the changes the batch's own `eject` lines had already ejected (none on lane-13), its runs and minutes,
-// and an `ended` object (`by`, `reason`, `ruling`); then ONE `owed` line. So every reader of the lane's log reads the batch ended:
-// `state_of` maps `landed` to `Landed`, the batch is no longer `open()` (Recovery resumes nothing), each hand-in it held is neither
-// landed nor ejected nor in an open batch and so reads `waiting` again, and its fix-up's repair entry, open only while the batch
-// awaits its fix-up, closes. The candidate's ref `refs/l7r/batch/<id>` is deleted, as the runner's end deletes it; the done refs
-// are kept - the hand-ins wait. Develop's next snapshot then forms a new batch (`snapshot::step`), with whatever fix has reached
-// develop by then.
+// It writes what the runner's own end writes (`crate::lines::landed_line`, shared with `ended_batch`): one `landed` line, `landed` empty,
+// `ejected` the changes the batch's own `eject` lines had already ejected, its runs and minutes, and an `ended` object (`by`, `reason`,
+// `ruling`); then one `owed` line. So every reader of the lane's log reads the batch as ended. `state_of` maps `landed` to `Landed`, and
+// the batch is no longer `open()`, so the runner resumes nothing. Each hand-in it held is in no open batch, neither landed nor ejected, and
+// so reads `waiting` again. Its fix-up's repair entry, open only while the batch awaits its fix-up, closes. The candidate's ref
+// `refs/l7r/batch/<id>` is deleted, as the runner's end deletes it; the done refs are kept, since the hand-ins wait. Develop's next
+// snapshot then forms a new batch (`snapshot::step`) with whatever fix has reached develop by then.
 //
-// REFUSED, nothing written: without a batch or a reason of two words or more (exit 2); a reason naming no round arbiter's trigger
-// (`ask:<...>`, exit 2) - a batch is ended only on a ruling, never as a session's shortcut past a red; a trigger no
-// `specs/*/arbiter.jsonl` row holds with a ruling, read in the tree the verb runs in and in the coordinator's tree (the clone today), where the arbiter
-// records it uncommitted (exit 1); a ruling whose row does not name the batch (exit 1: the wrong trigger named); a live runner (exit 1: it
-// would resume the batch under the line) - the runner's lock is TAKEN, not probed, and held until both lines are written and the ref
-// deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
+// It is refused, with nothing written:
+// - without a batch or a reason of two words or more (exit 2);
+// - where the reason names no round arbiter's trigger (`ask:<...>`, exit 2): a batch is ended only on a ruling, never as a session's
+//   shortcut past a red;
+// - where no `specs/*/arbiter.jsonl` row holds that trigger with a ruling (exit 1), read in the tree the verb runs in and in the
+//   coordinator's tree, where the arbiter records it uncommitted;
+// - where the ruling's row does not name the batch, so that the wrong trigger was named (exit 1);
+// - while a runner lives, which would resume the batch under the line (exit 1);
+// - where the log has no such batch, or it is not open (exit 1).
 //
-// ITS FIX-UP IS NOT LOST WITH THE REF (464 T69 (4), [`carry`]): one that arrived is carried onto `staging` at `hand-in-base`
-// `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line; one whose carry stopped and was filed as an
-// integrate repair has its own entry answered moot by that filing, its done refs parked (477 T127: lane-280's r331, left beside
-// r333 for a hand `make repair-moot`).
+// ITS FIX-UP IS NOT LOST WITH THE REF (`crate::fixup_carry`). One that arrived is carried onto `staging` where `hand-in-base` is `staged`;
+// one that is not to be carried is kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line. One whose carry onto `staging` stopped
+// is filed as an integrate repair, and that filing answers its own entry moot and parks its done refs, so that no second entry is left for
+// the same commit.
 //
-// ITS FIX-UP'S TREE IS FREED (477 T636, [`fixup_tree`]): the pool tree held for its fix-up's builder released, its uncommitted work
-// kept at `refs/l7r/fixup-ended/<id>` first - lane-551's r573 tree stayed held about 40 minutes until the session freed it by hand.
+// ITS FIX-UP'S TREE IS FREED ([`fixup_tree`]): the pool tree held for its fix-up's builder is released, its uncommitted work kept at
+// `refs/l7r/fixup-ended/<id>` first.
 
 use std::path::Path;
 
@@ -68,8 +69,8 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
             1,
         );
     }
-    // the runner's own lock, held until the lines are written and the ref deleted: a probe let go at once let a runner start in the
-    // gap and resume the batch under the line (464 T44's tier review, f-on-062b8e8d5f)
+    // The runner's own lock is taken, and held until the lines are written and the ref deleted. A probe let go at once would let a runner
+    // start in the gap and resume the batch under the line.
     let Ok(Some(lock)) = flock_within(&locks::lock_path(common), 0.0) else {
         return refuse(
             format!("lane: the lane's runner is alive, and would resume batch {id} - make lane-stop NOW=1 TIER=lane first, then make lane-end again\n"),
@@ -113,9 +114,9 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     line["ended"] = json!({"by": "make lane-end", "reason": reason, "ruling": trigger});
     let utc = l7r_gate_core::record::repo::utc_now();
     log::append(common, &utc, "landed", &line)?;
-    // its fix-up, read at the ref before it goes: carried onto `staging`, or kept and named (464 T69 (4), [`carry`])
+    // its fix-up, read at the ref before it goes: carried onto `staging`, or kept and named
     let mut fix = crate::fixup_carry::carried(common, &b.lines, &b.id, trigger);
-    // the tree held for its fix-up's builder freed, its uncommitted work kept first (477 T636, [`fixup_tree`])
+    // the tree held for its fix-up's builder freed, its uncommitted work kept first
     fix.push_str(&fixup_tree::freed(
         common,
         &b.lines,

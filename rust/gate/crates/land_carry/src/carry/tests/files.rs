@@ -1,6 +1,5 @@
-// The carry's rules for files outside a feature's spec directory (451 T300, part 2): the generated target page regenerated, a
-// prose hunk merged by words, two added blocks kept both, a line-per-record file's records kept - each a stop of 2026-11-26 the
-// session resolved by hand (`docs/records/measurements/2026-11-26/carry-replay/`).
+// The carry's rules for files outside a feature's spec directory: the generated target page is regenerated, a hunk of prose is merged
+// by words, of two added blocks both are kept, and a file of one record a line keeps the records of both sides.
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +17,8 @@ fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
-// Files both trees changed from one base - each `(path, [base, the clone's, the builder's])` - the builder's commit holding a code
-// file too: the clone and the carry's reply.
+// Files that both trees changed from one base, each as `(path, [base, the clone's, the builder's])`, the builder's commit holding a
+// code file too. Returns the clone and the carry's reply.
 fn met(tag: &str, files: &[(&str, [&str; 3])]) -> (TempDir, PathBuf, (i32, String, String)) {
     let (dir, root, builder) = trees(tag);
     let side =
@@ -43,9 +42,8 @@ fn target(name: &str) -> String {
 
 #[test]
 fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
-    // RED FIRST (451 T300, 2026-11-26): before the page's rule this carry exits 2 on `Makefile` and `docs/generated/make-targets.html` -
-    // the stop of T274, T285, T334 and T336's carries. The shape of 022170716b against b1d4a453fe's parent: each tree added a
-    // target's block at one place of the Makefile and regenerated the page from its own
+    // each tree adds a target's block at one place of the Makefile and regenerates the page from its own Makefile. This test catches a
+    // carry that stops on the page. The right page can only be generated, since no merge of the two gives it
     let (ours, theirs) = (target("sampler"), target("builder-brief"));
     let (_dir, root, (code, out, err)) = met(
         "carry-page",
@@ -83,8 +81,8 @@ fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
 
 #[test]
 fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
-    // RED FIRST: the end's check held a non-spec file of the commit to "moved by the carry, or at the commit's content" - a page
-    // regenerated to what the clone already held is neither (the handoff's `missing()` trap)
+    // The end's check must hold a page regenerated to what the clone already held, though the carry did not move it and it is not the
+    // commit's content either
     let (dir, root, builder) = trees("carry-page-ours");
     commit(
         &root,
@@ -113,9 +111,7 @@ fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
 
 #[test]
 fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
-    // RED FIRST: before the word merge this carry exits 2 on all three files. The shapes: `rust/gate/CLAUDE.md`'s `task` row
-    // (022170716b against b1d4a453fe's parent), the Makefile's `builder-tree:` help line and a module's `//!` line (7037420458
-    // against f5007f94d3's parent) - one long line each side added words to
+    // a row of a crate table, a Makefile help line and a comment line, each one long line to which both sides add words
     let row = "| crate | what |\n|---|---|\n| `task` | the task gate: `tick` (`tick.rs`) and `task-add` (`add.rs`) |\n| `land` | the landing |\n";
     let help = "builder-tree:   ## [project] a builder's worktree from the pool: a free tree held by the task   T=<task>\n\t@true\n";
     let doc = "// The pool: a tree is handed out warm and released at the landing.\nfn pool() {}\n";
@@ -160,8 +156,8 @@ fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
 #[test]
 fn lines_one_side_added_beside_a_line_the_other_reworded_are_merged_by_words_and_a_list_takes_both_bullets(
 ) {
-    // RED FIRST: this carry exits 2 on both files. `scripts/container/builder-brief.md` in 022170716b's carry: the clone added a
-    // bullet above the line the builder reworded (ours 3 lines, the base 1, theirs 1); and a list each tree appended a bullet to
+    // the clone adds a bullet above the line the builder reworded, so the sides have 3, 1 and 1 lines; and a list to which each tree
+    // appends a bullet
     let brief = "- Two builders at once.\n- A builder FILES what it found (451 T289; the block's line): `make task-add` allots the\n  id under the feature's lock.\n";
     let sampler = "- The sampler starts with a handout: `make builder-tree` starts it where none runs, and\n  the shell loop is retired (451 T274).\n";
     let ours = brief.replace("- A builder", &format!("{sampler}- A builder"));
@@ -228,9 +224,8 @@ fn words_both_sides_changed_stop_and_nothing_is_resolved() {
 
 #[test]
 fn a_line_per_record_file_keeps_both_sides_appended_records_and_drops_what_either_pruned() {
-    // RED FIRST: this carry exits 2 on both files. `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent: each
-    // tree appended records, one of the clone's the very line the builder appended) and `docs/settings/gm-attribution-baseline.jsonl`
-    // (1bd5b1721d against e3922827ac's parent: each tree pruned its own records of one stretch)
+    // in one file each tree appends records, one of the clone's being the very line the builder appended; in the other each tree prunes
+    // records of its own from one stretch
     let line = |n: u32| format!("{{\"n\": {n}}}\n");
     let of = |ns: &[u32]| ns.iter().map(|n| line(*n)).collect::<String>();
     let (_dir, root, (code, out, err)) = met(
@@ -315,7 +310,7 @@ fn words_are_merged_only_in_prose_and_never_by_choosing() {
         |base: &str, ours: &str, theirs: &str| words::merged(base, ours, theirs, Prose::Markdown);
     assert_eq!(words::tokens("a  b\n c"), ["a", "  ", "b", "\n ", "c"]);
     assert!(words::tokens("").is_empty());
-    // the same change made by both sides is made once, beside one only the builder made
+    // a change made by both sides is made once, beside one that only the builder made
     assert_eq!(
         md("one two three\n", "one 2 three\n", "one 2 three four\n"),
         Ok("one 2 three four\n".to_owned())
@@ -325,7 +320,7 @@ fn words_are_merged_only_in_prose_and_never_by_choosing() {
         md("one |\n", "one ours |\n", "one theirs |\n"),
         Ok("one ours theirs |\n".to_owned())
     );
-    // one side's insertion inside what the other replaced stops; beside it (the words between unchanged), both are made
+    // an insertion of one side inside what the other replaced stops, while one beside it, with the words between unchanged, is made
     let inside = md(
         "one two three four\n",
         "one two 2.5 three four\n",
@@ -341,7 +336,7 @@ fn words_are_merged_only_in_prose_and_never_by_choosing() {
         "one 2 3 four\n",
     );
     assert_eq!(beside, Ok("one 2 2.5 3 four\n".to_owned()));
-    // a Makefile: a comment line and a help line are prose, a recipe's line and a variable's are not, and a help line keeps its target
+    // of a Makefile a comment line and a help line are prose, a recipe's line and a variable's are not, and a help line keeps its target
     let make =
         |base: &str, ours: &str, theirs: &str| words::merged(base, ours, theirs, Prose::Makefile);
     assert_eq!(
@@ -377,7 +372,7 @@ fn words_are_merged_only_in_prose_and_never_by_choosing() {
     assert_eq!(rust, Ok("    // z a b c\n".to_owned()));
 }
 
-// A diff3 merge's text: `plain`, then one conflict of the three sides.
+// The text of a diff3 merge: `plain`, then one conflict of the three sides.
 fn conflict(plain: &str, ours: &str, base: &str, theirs: &str) -> String {
     format!("{plain}<<<<<<< ours\n{ours}||||||| base\n{base}=======\n{theirs}>>>>>>> theirs\n")
 }
@@ -386,7 +381,7 @@ fn conflict(plain: &str, ours: &str, base: &str, theirs: &str) -> String {
 fn added_blocks_are_kept_both_only_where_the_files_kind_says_what_a_block_is() {
     let make =
         |ours: &str, theirs: &str| added::merged(&conflict("", ours, "", theirs), Prose::Makefile);
-    // no blank line where neither side ended with one
+    // no blank line is added where neither side ended with one
     assert_eq!(
         make("a:  ## does a\n\t@true\n", "b:  ## does b\n\t@true\n"),
         Ok((
@@ -431,15 +426,15 @@ fn a_record_changed_in_place_or_added_inside_the_file_stops() {
         stop
     );
     assert_eq!(records::merged("1\n2\n", "0\n1\n2\n", "1\n2\n3\n"), stop);
-    // the last record changed where it stood: no append, and the other side's appended record would stand before it
+    // the last record was changed where it stood, which is no append: the other side's appended record would stand before it
     assert_eq!(records::merged("1\n2\n", "1\n3\n", "1\n2\n4\n"), stop);
     assert_eq!(records::merged("1\n", "", ""), Ok(String::new()));
 }
 
 #[test]
 fn an_ident_s_refs_json_is_regenerated_from_the_merged_tree_never_merged() {
-    // RED FIRST (483 T32): the landing commits a regenerated refs.json on main and `make file-staged` on staging, so a take of main
-    // meets both sides' lists; before this rule the carry stops on it (exit 2), as it did on the generated page (451 T300)
+    // a landing commits a regenerated refs.json on main and `make file-staged` one on staging, so a take of main meets both sides'
+    // lists. This test catches a carry that stops on the list, which its generator can write again
     let (card, why) = (
         "docs/process/HELD_RULE/CLAUDE.md",
         "docs/process/HELD_RULE/why.md",
@@ -472,7 +467,7 @@ fn an_ident_s_refs_json_is_regenerated_from_the_merged_tree_never_merged() {
 
 #[test]
 fn a_refs_json_whose_ident_no_longer_stands_new_stops_naming_it() {
-    // both sides changed the refs.json of a directory that holds no new-layout ident: nothing regenerates it, so the carry stops
+    // the refs.json of a directory that holds no new-layout ident is regenerated by nothing, so the carry stops
     let refs = "docs/process/GONE_RULE/refs.json";
     let (_dir, _root, (code, out, err)) = met(
         "carry-refs-gone",

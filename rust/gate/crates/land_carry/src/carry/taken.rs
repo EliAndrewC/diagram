@@ -1,28 +1,21 @@
-// A change APPLIED AGAIN files no task line the base already holds (464 T134): after the no-commit form's pick ([`super::apply`]),
-// and before the commit form commits (464 T137, [`picked`]),
-// a `specs/*/tasks.md` the applied commit changes loses each task box the pick ADDED (against HEAD) whose id HEAD already holds
-// with the same words - the box ticked or open alike - with the lines under it the pick added beside it, so the id stands once.
+// A change that is applied again files no task line the base already holds. After a pick is laid onto HEAD and before it is
+// committed, each `specs/*/tasks.md` the picked commit changes loses every task box that the pick added and whose id HEAD already
+// holds with the same words, ticked or open. The lines the pick added under such a box go with it, so the id stands once.
 //
-// WHY: an eject's revert keeps `specs/` (`land/eject_revert.rs`), so a repair that re-applies the ejected change meets the task
-// lines it filed already standing; git's text merge of the pick placed the box again where its hunk's context matched - repair
-// r70's re-application of bc9b5655b5 (393e7566a1, a clean pick) filed 464 T126's box a second time after T128 while the first stood
-// (develop's snapshot 8ec3d29d88, lines 26 and 30), caught only by the landing gate's spec-lint. 461 T240's merge driver runs on
-// the pulls of main alone, so no merge rule saw it.
+// Without this, a repair that applies an ejected change again would file its tasks twice. The eject's revert keeps `specs/`
+// (`eject_revert.rs`), so the task lines still stand, and git's text merge of the pick adds a box again wherever the lines around it
+// match. The merge driver for tasks.md runs only on the pulls of main, so no other merge rule sees the second box.
 //
-// A WITHDRAWN BOX STAYS WITHDRAWN (468 T70): a box's words and the same words with `make task-withdraw`'s ` Withdrawn <date>: <why>`
-// appended are one task, and of the two the withdrawal stands - an open copy the pick added beside HEAD's withdrawal is dropped, and
-// HEAD's open box beside a withdrawal the pick added gives way to it, with the lines under it; the task's unfilled plan stub goes too
-// wherever its box ends ticked ([`unstubbed`]). WHY: 470 T35's tree stood at develop and built on 468 T66's diff, which filed T67;
-// its hand-in onto staging, where T67 had been withdrawn, re-added the open box and its 29-line stub, put back by hand.
+// A withdrawn box stays withdrawn. A box's words, and the same words with the ` Withdrawn <date>: <why>` that `make task-withdraw`
+// appends, are one task, and the withdrawal wins on whichever side it stands: an open copy that the pick adds is dropped, and HEAD's
+// open box gives way to a withdrawal that the pick adds. The task's unfilled plan stub goes too wherever its box ends ticked
+// ([`unstubbed`]).
 //
-// A box under an id HEAD holds with OTHER words is another task, not this one again: kept, for spec-lint's duplicate-id check to
-// name (464 T131) - dropping it would lose a task silently. A box the change ticked is no second line: the id's count does not grow.
+// A box whose id HEAD holds with other words is another task. It is kept for spec-lint's duplicate-id check to name, since dropping
+// it would lose a task silently. A box that the change ticks is no second line, because the count of its id does not grow.
 //
-// HEAD's boxes are its tasks.md and its archive (tasks-done.md, its parts) read as one, as spec-lint's taken-id check reads them
-// (`land/taken_ids.rs`; 468 T12). WHY: repair r105's re-hand of 462 T637 re-applied 88a5e4aff0, whose task-add had filed T641, onto
-// a base where a landing had ticked T641 and `make tick` had moved it to tasks-done.md; read from tasks.md alone T641 was not held,
-// so 95972648e6 revived its box open and the correctness tier refused every snapshot ("task id T641 is on two task lines") until
-// 462 T648 removed it.
+// HEAD's boxes are read from its tasks.md and its archive together, as the check for taken ids reads them. Read from tasks.md
+// alone, a task that was ticked and archived since would look absent, and the pick would bring it back open.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -61,7 +54,7 @@ fn added(diff: &str) -> Vec<usize> {
     let mut at = 0;
     for line in diff.lines() {
         if let Some(head) = line.strip_prefix("@@ ") {
-            // `-a[,b] +c[,d] @@`: the new side opens at c
+            // in `-a[,b] +c[,d] @@` the new side opens at c
             at = head
                 .split(' ')
                 .find_map(|w| w.strip_prefix('+'))
@@ -75,9 +68,10 @@ fn added(diff: &str) -> Vec<usize> {
     out
 }
 
-// `merged` without each box at an `added` line whose id `base` holds with its words and that `merged` with `done` (the working
-// tree's archive) holds more often than `base`, with the added lines under it; the ids dropped. `base` is HEAD's tasks.md and its
-// archive as one.
+// Returns `merged` without the boxes the pick filed again, with the ids dropped. A box is dropped where it stands at an `added`
+// line, `base` holds its id with its words, and `merged` with `done` (the working tree's archive) holds the id more often than
+// `base` does. The added lines under it go too. Where the pick added the withdrawal of a box that `base` holds open, that open box
+// goes instead. `base` is HEAD's tasks.md and its archive as one text.
 fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Vec<String>) {
     let all = joined(merged, done);
     let (held, now) = (boxes(base), boxes(&all));
@@ -90,7 +84,7 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
         .collect();
     let lines: Vec<&str> = merged.split_inclusive('\n').collect();
     let fresh = |n: usize| added.contains(&(n + 1));
-    // a withdrawal the apply added of a box the base holds open (468 T70, the other way round): the base's open box goes
+    // where the pick added the withdrawal of a box the base holds open, it is the base's open box that goes
     let mut stale: Vec<(&str, &str)> = Vec::new();
     for (n, line) in lines.iter().enumerate() {
         let Some((id, words)) = task(line).filter(|_| fresh(n) && !line.starts_with("- [ ] "))
@@ -106,7 +100,8 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
         }
     }
     let (mut out, mut ids) = (String::new(), Vec::new());
-    // Some(true): an added box's added lines go with it; Some(false): the base's open box's lines, whichever side git gave them
+    // Some(true): an added box is being dropped, and only added lines go with it. Some(false): the base's open box is, and every
+    // line under it goes, since git may count the lines that both boxes have as either side's.
     let mut dropping: Option<bool> = None;
     for (n, line) in lines.iter().enumerate() {
         let under = line.starts_with([' ', '\t']) && !line.trim().is_empty();
@@ -121,7 +116,7 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
                 ids.push(id.to_owned());
                 continue;
             }
-            // the base holds the id with these words, or withdrawn from them (468 T70): `make task-withdraw` appends to the line
+            // the base holds the id with these words, or withdrawn from them
             let same = |was: &&str| *was == words || withdrawn(was, words);
             let left = extra.get_mut(id).filter(|left| **left > 0 && fresh(n));
             if let Some(left) = left.filter(|_| held[id].iter().any(&same)) {
@@ -138,17 +133,17 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
     (out, ids)
 }
 
-// Are `words` a box's `open` words withdrawn - `make task-withdraw`'s ` Withdrawn <date>: <why>` appended to them?
+// Whether `words` are a box's `open` words withdrawn, with the ` Withdrawn <date>: <why>` of `make task-withdraw` appended.
 fn withdrawn(words: &str, open: &str) -> bool {
     words
         .strip_prefix(open)
         .is_some_and(|rest| rest.starts_with(" Withdrawn "))
 }
 
-// `merged` (the pulls' driver's, [`super::pull_tasks`]) without each open box it holds beside the same task withdrawn, and the lines
-// under that box, where neither side alone held both - the pair is the merge's (468 T72). WHY: [`again`] keeps a withdrawal withdrawn
-// on a carry and a hand-in (468 T70), but the pulls of main run no `again`: a side filing a task open and the other holding it filed
-// and withdrawn were both kept by [`super::keep_both`]. A pair a side already held is that side's own, left for spec-lint to name.
+// Returns `merged`, the text the tasks.md driver makes on a pull of main ([`super::pull_tasks`]), without each open box that stands
+// beside the same task withdrawn, and without the lines under it. A pull never runs [`again`], and [`super::keep_both`] keeps both
+// boxes where one side holds the task open and the other holds it withdrawn. A pair that one side already held by itself is left for
+// spec-lint to name.
 pub(super) fn withdrawn_once(ours: &str, theirs: &str, merged: &str) -> String {
     let pair = |text: &str, id: &str, open: &str| {
         let boxes = boxes(text);
@@ -170,15 +165,15 @@ pub(super) fn withdrawn_once(ours: &str, theirs: &str, merged: &str) -> String {
     out
 }
 
-// Each `specs/*/tasks.md` `sha` changes, in `root`'s working tree, without the boxes the apply filed again (the module's doc),
-// staged; each file so changed with the ids dropped.
+// Drops the boxes that the pick of `sha` filed again (see the top of this file) from each `specs/*/tasks.md` it changes in the
+// working tree of `root`, and stages the result. Returns one line for each file changed, with the ids dropped.
 pub fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
-    // against its first parent: `diff-tree` of a merge alone lists nothing (497 T62)
+    // compared with its first parent, since `diff-tree` of a merge alone lists nothing
     let parent = format!("{sha}^");
     let changed = ["diff-tree", "--name-only", "-r", &parent, sha];
     let names = lines(&git(root, &changed)?.1);
     let mut said = Vec::new();
-    // tasks.md, or a rolled-over part of it (477 T330), each file's own boxes against the base's whole tasks
+    // the path is tasks.md or a part that it was split into, each file's boxes held against all the tasks of the base
     for path in names.iter().filter(|p| super::tasks_md(p)) {
         let dir = &super::feature_dir(path);
         let base = held_at(root, "HEAD", dir);
@@ -220,14 +215,13 @@ pub fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-// `dir`'s plan.md and its rolled-over parts (477 T329) in `root`'s working tree without the unfilled stub of each of `ids` whose box
-// in `boxes` (the tasks and their archive) is ticked, staged; each file so changed with the ids (468 T70). An emptied part is left
-// for the tick's archive to tidy. WHY: a withdrawal removes its task's stub and a
-// tick never leaves one unfilled, so a stub standing beside a closed box is the other side's older copy - 470 T35's hand-in re-added
-// 468 T67's 29-line stub beside staging's withdrawal. A section filled in is a decision, left for the plan review to name.
+// Drops from `dir`'s plan.md, and from the parts it was split into, the unfilled stub of each of `ids` whose box is ticked in
+// `boxes` (the tasks and their archive), and stages the files. Returns one line for each file changed. A withdrawal removes its
+// task's stub and a tick never leaves one unfilled, so a stub beside a closed box is the other side's older copy. A section that was
+// filled in holds decisions, so it is left for the plan review to name. A part left empty is tidied by the tick's archive.
 fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
-    // plan.md and each rolled-over part it lists (477 T329), a stub dropped from the file holding it
+    // a stub is dropped from whichever file holds it, plan.md or one of the parts it lists
     for file in archive::plan_parts::files(&root.join(dir)) {
         let Ok(mut plan) = std::fs::read_to_string(&file) else {
             continue;
@@ -260,7 +254,7 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
     Ok(said)
 }
 
-// `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
+// `dir`'s tasks.md and its archive at `rev` in `root`, read as one text. A file that `rev` lacks reads as empty.
 #[must_use]
 pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
     let read = |rel: &str| {
@@ -269,8 +263,7 @@ pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
             .filter(|(rc, _)| *rc == 0)
             .map(|(_, out)| out)
     };
-    // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    // and its tasks that are files of their own, open and finished (498 T07)
+    // the open tasks with the parts a split tasks.md lists, and the tasks that are files of their own, open and finished
     let home = dir.trim_end_matches('/');
     let home = home.strip_prefix("specs/").unwrap_or(home);
     let files = task_view::of_revision(root, rev, &[home]).concat();
@@ -282,20 +275,20 @@ pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
     joined(&lists, &own)
 }
 
-// Does `boxes` hold `id`'s box ticked - done, or withdrawn?
+// Whether `boxes` holds `id`'s box ticked, as done or as withdrawn.
 fn closed(boxes: &str, id: &str) -> bool {
     ["- [x] ", "- [X] "]
         .iter()
         .any(|b| boxes.lines().any(|l| l.starts_with(&format!("{b}{id} "))))
 }
 
-// A merged plan.md (a pull of main's, [`super::pull_stubs`]) without the unfilled stub of each task a side holds closed in its tasks
-// (with their archive) and holds no section of in its plan.md - the stub stands only because the other side's older copy kept it
-// (468 T74); the ids dropped. `sides` is each merged side's plan.md and tasks. WHY: a withdrawal removes its task's stub and a tick
-// never leaves one unfilled, as [`unstubbed`] holds on a carry and a hand-in (468 T70); a pull merged plan.md as text, so a side
-// that filed a task open kept its stub beside the other side's withdrawal of it. A section a side filled in, or a stub a side holds
-// beside its own closed box, is left - the first for the plan review, the second that side's own. The hand-in asks it of its base
-// alone (494 T68, `hand_in/plan/stubs.rs`'s `brought_back`).
+// Drops from `merged`, the plan.md a pull of main makes ([`super::pull_stubs`]), the unfilled stub of each task that one side holds
+// closed in its tasks and has no section for in its plan.md. Such a stub stands only because the other side's older copy kept it: a
+// withdrawal removes its task's stub, a tick never leaves one unfilled, and a pull merges plan.md as text. Returns the text and the
+// ids dropped. `sides` is each side's plan.md with its tasks and their archive.
+//
+// A section that a side filled in is left for the plan review, and a stub that a side holds beside its own closed box is left as
+// that side's own. The hand-in asks the same of its base alone (`brought_back` in the hand-in crate's `hand_in/plan/stubs.rs`).
 #[must_use]
 pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>) {
     let headed: Vec<&str> = merged
@@ -308,7 +301,7 @@ pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>
         })
         .collect();
     let (mut out, mut ids) = (merged.to_owned(), Vec::new());
-    // a stub dropped once is no section any more: the other side's pass finds nothing of it
+    // a stub already dropped is no longer in `out`, so the other side's pass does not count it again
     for &(plan, tasks) in sides {
         for id in headed.iter().filter(|id| closed(tasks, id)) {
             if let (Ok(None), Ok(Some(left))) = (without_stub(plan, id), without_stub(&out, id)) {
@@ -320,15 +313,16 @@ pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>
     (out, ids)
 }
 
-// THE COMMIT FORM'S CLEAN PICK (464 T137): `sha` picked onto `root`'s HEAD uncommitted, the boxes it filed again dropped
-// ([`again`]), then committed as the pick would have - its message and authorship kept (`commit -C`), no hook run - or nothing
-// committed where nothing is left staged (every change already in HEAD); the files so changed. WHY: `git cherry-pick` commits a
-// clean pick at once, so T134's drop ran in the no-commit form alone and `make carry` of the r70 re-apply filed T126 twice.
-// None where the pick did not apply cleanly, the tree as it was: a conflict is undone (`reset --merge`, the abort's own) for the
-// carry's committed pick to meet it again and leave it standing for `--continue`, as it always has - a `-n` pick writes no
-// `CHERRY_PICK_HEAD` to continue. Label: the algorithmically easier route (one pick more, on a conflict alone).
+// The commit form's clean pick: `sha` is picked onto `root`'s HEAD uncommitted, the boxes it filed again are dropped ([`again`]), and
+// the result is committed with the message and author of `sha`, no hook run. A plain `git cherry-pick` commits a clean pick at once,
+// before the boxes could be dropped. Nothing is committed where nothing is left staged, every change being in HEAD already. Returns
+// a line for each file it corrected.
+//
+// Returns None where the pick did not apply cleanly, with the tree put back as it was. The carry's committed pick then meets the
+// conflict again and leaves it standing for `--continue`, which a `-n` pick cannot offer since it writes no `CHERRY_PICK_HEAD`.
+// Picking twice is the simpler way, and it costs a second pick only on a conflict.
 pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
-    // a test's stand-in for a `-n` pick that failed where the committed pick then applies (464 T155: the carry's `rc == 0` path)
+    // a test stands in here for a `-n` pick that fails where the committed pick then applies
     #[cfg(test)]
     if NOT_PICKED.get() {
         return Ok(None);
@@ -341,7 +335,7 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
         return Ok(None);
     }
     let mut kept = again(root, sha)?;
-    // a bare open box given its lines back before the commit, as beside a conflict (468 T05)
+    // an open box that lost its lines is given them back before the commit, as it is beside a conflict
     kept.extend(super::clean_boxes(root, sha, &[])?);
     if git(root, &["diff", "--cached", "--quiet"])?.0 != 0 {
         let (rc, out) = git(root, &["commit", "-q", "--no-verify", "-C", sha])?;
@@ -355,24 +349,24 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
     Ok(Some(kept))
 }
 
-// A LANE'S PICK OF ITS CHAIN ONTO MAIN FILES NO BOX AGAIN (477 T183): `sha` picked onto `root`'s HEAD uncommitted, the boxes it
-// laid again dropped ([`again`]), then committed as `git cherry-pick --allow-empty --keep-redundant-commits` would - its message and
-// authorship kept (`commit -C`, which the lane's reading of a copy as its change asks), a copy made whatever is left. False where the
-// pick did not apply, its stop left for the caller to abort; the boxes dropped. WHY: lane-324's hold-out picked r369's c980dd224c
-// onto an `origin/main` that held its 484 T27 box after T23, and git's clean merge appended it again after T26 - spec-lint refused
-// the batch three times ("task id T27 is taken") and it was ended by hand (`ask:lane-324-dup-box`). A merge is picked as what it
-// changes against its first parent, its copy one commit (497 T62). A file it adds where a held-out change's renames took its directory
-// away follows that directory ([`follow`], 499 T27: lane-628's copy of 6fe654eb50 laid a crate directory with no `Cargo.toml`).
+// The lane's pick of a chain's commit onto main: `sha` is picked onto `root`'s HEAD uncommitted, the boxes it filed again are
+// dropped ([`again`]), and a copy is committed whatever is left, with the message and author of `sha`, by which the lane reads the
+// copy as its change. git's clean merge would otherwise append a box again that main holds at another place, and spec-lint would
+// refuse the batch for an id on two lines.
+//
+// A merge is picked as what it changes against its first parent, and its copy is one commit. A file it adds to a directory that a
+// held-out change's renames took away follows that directory ([`follow`]). Returns a line for each file corrected or moved, or None
+// where the pick did not apply; its stop is then left for the caller to abort.
 //
 // # Errors
 //
-// git that cannot be run, a file that cannot be written, or the copy's commit refused.
+// git that cannot be run, a file that cannot be written, or a copy whose commit git refuses.
 pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
     // git takes `-m 1` of a commit with one parent as that parent
     if git(root, &["cherry-pick", "-n", "-m", "1", sha])?.0 != 0 {
         return Ok(None);
     }
-    // a file added where a held-out change's renames took its directory away follows it (499 T27, [`follow`])
+    // before the boxes are read, each added file is moved to where its directory went
     let moved = follow::follow(root, sha)?;
     let mut kept = again(root, sha)?;
     kept.extend(moved);
@@ -391,7 +385,7 @@ pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> 
 
 #[cfg(test)]
 thread_local! {
-    // Set by a test: [`picked`] answers None at once, as a `-n` pick that did not apply.
+    // Set by a test, it makes [`picked`] answer None at once, as for a `-n` pick that did not apply.
     pub(super) static NOT_PICKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

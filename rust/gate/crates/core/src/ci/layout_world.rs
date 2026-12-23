@@ -1,6 +1,5 @@
-// The develop branch layout for the lane's test worlds (feature 476 T34, step 11's unit R-T9): a world is in the new shape once
-// its registry names the coordinator's tree, as the resolver reads it (`l7r_base::layout`, [`Shape::Layout`]); with no such
-// entry it is the session clone's old shape, whose answers step 11's R0 deletes.
+// The main checkout's layout for the lane's test worlds: a world has it once its registry names the coordinator's tree, as the
+// resolver reads it (`l7r_base::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
 
 use std::path::{Path, PathBuf};
 
@@ -35,9 +34,8 @@ pub fn coordinator_of(checkout: &Path) -> PathBuf {
 }
 
 // [`coordinator_of`] with the tree made: a linked worktree of `checkout` at its `HEAD`, detached, so it holds what the checkout
-// committed (476 T38, for the tiers' and the switch's worlds, whose knobs are set in that tree); `/.worktrees/` added to the
-// checkout's `info/exclude`, as the repository's own ignore keeps the trees out of its status (476 T53, from 463 T068's
-// `coordinated`, which this replaces).
+// committed, the switches among it; `/.worktrees/` added to the checkout's `info/exclude`, as the repository's own ignore keeps
+// the trees out of its status.
 #[expect(
     clippy::must_use_candidate,
     reason = "a test that only makes the world takes no path from it"
@@ -58,8 +56,8 @@ pub fn coordinator_tree(checkout: &Path) -> PathBuf {
     coordinator_of(checkout)
 }
 
-// A repository of the old shape's session clone at `<dir>/.clones/old` (`git init`, its `.git` a directory of its own), holding the event
-// log `l7r-events/<file>` with `text` and a `task-starts.jsonl`: none stands since 463 step 13, so no reader reaches it (476 T79).
+// A session clone's repository at `<dir>/.clones/old` (`git init`, its `.git` a directory of its own), holding the event log
+// `l7r-events/<file>` with `text` and a `task-starts.jsonl`: it shows that no reader takes up a clone left there.
 #[expect(
     clippy::must_use_candidate,
     reason = "a test that only makes the world takes no path from it"

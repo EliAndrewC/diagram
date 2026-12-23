@@ -1,0 +1,5 @@
+# at 7b4152980e
+Q() { find research/questions -name '[0-9]*.html' ! -name '*.notes.html' ! -name '*.originals.html' "$@" | wc -l; }
+Q                 # 703
+Q -size +20000c   # 36
+Q -size +18000c   # 126

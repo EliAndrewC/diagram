@@ -1,7 +1,7 @@
-// CASE: THE COORDINATOR'S FILING REPLAYED, NEVER MERGED (477 T591; 477 T577's criss-cross stops C5, C7, R1, R3 of 2026-12-15).
-// Two rounds of the coordinator committing in its tree while another writer moves `staging`, each filed by `make file-staged
-// COMMITTED=1`: `staging` takes the coordinator's commits laid on its tip, no merge of the coordinator's, and the coordinator's tree
-// is moved onto the tip it filed, so its HEAD and `staging` share one merge base and a hand merge between them has no virtual base.
+// THE COORDINATOR'S FILING REPLAYED, NEVER MERGED. Two rounds of the coordinator committing in its tree while another writer moves
+// `staging`, each filed by `make file-staged COMMITTED=1`: `staging` takes the coordinator's commits laid on its tip, no merge of the
+// coordinator's, and the coordinator's tree is moved onto the tip it filed, so its HEAD and `staging` share one merge base and a hand merge
+// between them has no virtual base.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -43,10 +43,10 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_and_its_tree_moved_there(
     assert_eq!(bases.lines().count(), 1, "{bases}");
 }
 
-// CASE: A FILING STAGING HOLDS IS NOT REPLAYED AGAIN (477 T619; 2026-12-16's T616 and T617 doubled). The coordinator's tree, off
-// `staging`, files T03 in a commit of its own while `staging` already holds a copy of that box (an earlier filing's), the boxes
-// above it changed since, so git's patch ids differ: the filing replays nothing (`staging` holds every change of its own), T03
-// stands once, no id is taken twice, and the coordinator's tree is moved onto `staging`'s tip.
+// A FILING STAGING HOLDS IS NOT REPLAYED AGAIN. The coordinator's tree, off `staging`, files T03 in a commit of its own while `staging`
+// already holds a copy of that box (an earlier filing's), the boxes above it changed since, so git's patch ids differ: the filing replays
+// nothing (`staging` holds every change of its own), T03 stands once, no id is taken twice, and the coordinator's tree is moved onto
+// `staging`'s tip.
 #[test]
 fn a_task_filing_staging_already_holds_is_skipped_and_the_tree_moved_onto_staging() {
     let w = World::new("flow-filing-held");

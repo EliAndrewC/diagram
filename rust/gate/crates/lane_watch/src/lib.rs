@@ -1,5 +1,4 @@
-// What wakes the session (494 T35, split from `l7r_gate_lane`): `make lane-wait` ([`wake`]) and the coordinator's watchdog
-// ([`watchdog`]).
+// What wakes the coordinating session: `make lane-wait` ([`wake`]) and the coordinator's watchdog ([`watchdog`]).
 
 pub mod wake;
 pub mod watchdog;

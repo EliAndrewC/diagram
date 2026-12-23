@@ -3,7 +3,8 @@
 - **Weighed**: reports as each builder wrote them, a median of 4,415 characters, against a fixed short form.
 - **Taken**: `fields_fixed`, `unused_left_out` and `caps_held`: fourteen reports put into the form came to 55% to 98% of their length with
   nothing used lost (`docs/records/measurements/2026-11-26/report-format/m14r-results.md`). The GM had approved it in advance, if it
-  proved shorter with nothing lost: `specs/503-top-level-tidy/rulings-2026-11-25.md`.
+  proved shorter with nothing lost: `specs/503-top-level-tidy/rulings-2026-11-25.md` and
+  `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`.
 - **Rejected**: the form pasted into every brief, which would cost about half of what it saves.
 - **Reopens**: one report among twenty from which the session lacked something it needed.
 
@@ -24,7 +25,7 @@
 
 - **Weighed**: the format standing with its audit entry alone, against a decision it cites.
 - **Taken**: a decision (503 request.md, 2026-12-22).
-- **Reopens**: 503 T43, which brings the ruling of 2026-11-26 on the same format.
+- **Reopens**: the session given another way to learn what a builder did.
 - **Measurements**: whether the reports keep the form
   - `2026-12-22T22-18-38Z`: of 2,887 reports, median 2,818 bytes, longest 10,530; each older field stands in 2,876 or more,
     `NOT BUILT`, two days old, in 301

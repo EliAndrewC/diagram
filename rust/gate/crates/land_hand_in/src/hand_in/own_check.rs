@@ -1,14 +1,11 @@
-// A CHECK THE WORK ITSELF CHANGES IS ASKED OF THE WORK'S OWN BUILD (495 T16). WHY: at `staged` the hand-in runs on the coordinator's
-// built tool (the Makefile's `L7R_GATE_STALE_OK`, 462 T592), so the checks it asks there - in process, or through the launcher its
-// pins send to that build - judged the work by the reader the work replaces: 490 T96's hand-in (2026-12-19), whose reader finds more
-// test cases, had its 10 corrected baseline rows (515 cases) refused as `admits n, 0 are`, where its tree's own build passed them.
-// So where the work's delta holds a source of a crate that holds the checks ([`HOLD`]), every delta check is asked of the
-// tree's own tools ([`Land::own_tools`], 477 T85), built first where stale. They are five: spec-lint, audit-register, md-size,
-// comment-form and process-idents (`hand_in.rs`'s first pass at `staged`). Elsewhere nothing is built, as before: a tool build's
-// median is 71 s and its ninetieth percentile 359 s (530 builds), and 71 of 1,428 commits since 2026-12-16 held such a source
-// (observed 2026-12-19, method: the `tool-build` phase lines of `l7r-events/`, and `git log` of `staging` by path).
-// A source the same but for its comments asks none (495 T35): the build would answer as the one there does. 496 T23's and 495 T23's
-// hand-ins of 2026-12-19, 21 and 23 such files, built for 224 s and for 145 s and 123 s (two tries).
+// A check the work itself changes is asked of the work's own build. At `staged` the hand-in runs on the coordinator's built tool
+// (the Makefile's `L7R_GATE_STALE_OK`), so a check asked there would judge the work by the very reader the work replaces, and
+// refuse what the new reader passes. So where the work's delta holds a source of a crate that holds the checks ([`HOLD`]), every
+// delta check is asked of the tree's own tools ([`Land::own_tools`]), built first where stale. They are five: spec-lint,
+// audit-register, md-size, comment-form and process-idents (`hand_in.rs`, `pass`). Elsewhere nothing is built, since a build takes
+// minutes and few hand-ins change such a source.
+//
+// A source the same but for its comments asks for none: the build would answer as the one there does.
 
 use std::path::Path;
 
@@ -20,14 +17,14 @@ use super::super::unfinished::git;
 use super::super::Land;
 use super::{wording, Asked};
 
-// The crates that hold the five checks and the lists' writer. A CRATE THEY ONLY LINK ASKS NO BUILD (516 T01; the GM, 2026-12-23: "we
-// *never* recompile or retest our tooling unless there's a strong reason. And certainly not at builder hand-in"): asked for any crate
-// they link, some 23, six hand-ins of 2026-12-23 from 11:07Z to 14:13Z built for 58 min. The work is still tested whole at promotion.
+// The crates that hold the five checks and the lists' writer. A crate they only link asks no build, though a change of it can
+// change their answer: they link some twenty, so most changes of the tooling would have every hand-in wait for a build. That work
+// is still tested whole at the promotion.
 const HOLD: [&str; 2] = ["rust/gate/crates/checks", "rust/gate/crates/process_checks"];
 
-// What marks a hand-in's builds, so each goes ahead of the builders' other builds for a common compiler token (502 T86;
-// `scripts/hooks/lib/build-slot.sh`'s `_build_slot_gate`): it frees a tree, and one at the head of the line holds the others up. Never
-// the tokens or the slot kept for promotion.
+// What marks a hand-in's builds, so that each goes ahead of the builders' other builds for a common compiler token
+// (`scripts/hooks/lib/build-slot.sh`'s `_build_slot_gate`): a hand-in frees a tree, and one at the head of the line holds the
+// others up. It never takes the tokens or the slot kept for the promotion.
 const HAND_IN: &str = "L7R_BUILD_HAND_IN";
 
 // `tree`'s own tools, what they build marked [`HAND_IN`].
@@ -37,10 +34,11 @@ pub fn own(tree: &Path) -> Land {
     own
 }
 
-// THE CHECKS' PROGRAM BUILT ONCE (502 T86): `tool` the program `land`'s launcher built, asked of it where `stands` is false or none is
-// named yet, and every call of `land` after this answered by it. `stands`: nothing the base gained since changes a source it is built
-// from but for comments. The launcher alone cannot tell that - it reads a checked-out source as newer, whatever changed in it - so a
-// move of comments alone built the program again. A build that fails is the error.
+// The checks' program is built once: `tool` is the program `land`'s launcher built, and every call of `land` after this is answered
+// by it. The launcher is asked for it where none is named yet or `stands` is false. `stands` says that nothing the base gained
+// since changes a source of the crates in [`HOLD`] but for comments; a change of a crate they link is passed over, as it is there.
+// The launcher alone cannot tell that: it reads a checked-out source as newer, whatever changed in it, and would build the program
+// again for a move of comments alone. A build that fails is the error.
 pub fn named(land: &Land, tool: &mut String, stands: bool) -> Result<(), String> {
     if !stands || tool.is_empty() {
         tool.clear();
@@ -65,8 +63,8 @@ pub fn named(land: &Land, tool: &mut String, stands: bool) -> Result<(), String>
     Ok(())
 }
 
-// The tree's own tools where the work changes a source the checks are built from; none where the hand-in's answer is the same. A
-// test file counts, as everywhere the closure is read ([`runs_in`]): its name is no proof it is compiled for tests alone.
+// The tree's own tools where the work changes a source of the crates in [`HOLD`] but for its comments; none elsewhere. A test file
+// counts, as everywhere the closure is read ([`runs_in`]): its name is no proof it is compiled for tests alone.
 pub fn tools(asked: &Asked) -> Option<Land> {
     let source = source(asked.tree, wording::changed(asked), asked.base, None)?;
     let own = own(asked.tree);
@@ -74,9 +72,9 @@ pub fn tools(asked: &Asked) -> Option<Land> {
     Some(own)
 }
 
-// THE LISTS' WRITER BY THE SAME RULE (497 T20): the hand-in writes the touched idents' `refs.json` (`generated.rs`) with `checks`'
-// `refresh_since`, so where the work changes a source the checks are built from, the tree's own tools write them, as [`tools`]
-// asks its checks; none elsewhere, nothing built.
+// The lists' writer by the same rule: the hand-in writes the touched idents' `refs.json` (`generated.rs`), so where the work
+// changes a source of the crates in [`HOLD`] the tree's own tools write them, as [`tools`] asks its checks; none elsewhere, nothing
+// built.
 pub fn writer(tree: &Path, base: &str) -> Option<Land> {
     let source = source(tree, wording::against(tree, base), base, None)?;
     let own = own(tree);
@@ -89,8 +87,8 @@ pub fn writer_changed(tree: &Path, paths: &[String], base: &str) -> bool {
     source(tree, paths.to_vec(), base, None).is_some()
 }
 
-// Whether what the base gained from `from` to `to` changes a source of the lists' writer but for its comments (501 T75): where it does
-// not, the lists the work's own build wrote on `from` are the ones it would write on `to`, but for what the lists read.
+// Whether what the base gained from `from` to `to` changes a source of the lists' writer but for its comments. Where it does not,
+// the lists the work's own build wrote on `from` are the ones it would write on `to`, but for what the lists read.
 pub fn writer_moved(tree: &Path, moved: Vec<String>, from: &str, to: &str) -> bool {
     source(tree, moved, from, Some(to)).is_some()
 }
@@ -145,8 +143,8 @@ mod tests {
     use super::super::tests::pool;
     use super::{ask, tools, Asked};
 
-    // The tree's own build is asked for a source of a crate that holds the checks, and for nothing else: not a directory's CLAUDE.md,
-    // a crate they link (516 T01), nor one whose name only begins with theirs.
+    // The tree's own build is asked for a source of a crate that holds the checks, and for nothing else: not a directory's
+    // CLAUDE.md, a crate they link, nor one whose name only begins with theirs.
     #[test]
     fn the_own_build_is_asked_where_the_work_changes_a_crate_that_holds_the_checks() {
         let (_dir, _root, tree) = pool("hand-in-own-check");
@@ -188,9 +186,8 @@ mod tests {
         assert!(tools(&asked).is_some());
     }
 
-    // 495 T35: a comment changes no build, so its hand-in asks none (496 T23's, comments alone, built for 224 s on 2026-12-19): a
-    // linked source the same but for its comments is passed over, and one that also changes code, is new, is gone or is no Rust
-    // file still asks.
+    // A comment changes no build, so its hand-in asks none: a source the same but for its comments is passed over, and one that
+    // also changes code, is new, is gone or is no Rust file still asks.
     #[test]
     fn a_change_of_comments_alone_asks_no_build() {
         let (_dir, _root, tree) = pool("hand-in-own-check-comments");

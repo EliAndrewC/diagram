@@ -27,13 +27,15 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | two sections a reader could confuse | `confusables.json` |
 | the copy of a cited page | its row in `archive/`; the copy itself is in a private repository (`downloads.md`) |
 | the download list | `to-download/`, its `part-NNN.md` files read in order |
-| a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `assets/glossary-variants.txt` maps a word to its term |
+| a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `research/assets/glossary-variants.txt` maps a word to its term |
+| how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js` |
+| the money conversions | `research/assets/money-conversions.json`, copied from gm-assistant by `make money-conversions`; `money-eras-awaiting.json` beside it, the eras it still lacks |
 | the page a reader opens | `site/`, built by `make record`: never committed, never edited |
 
 - `NNNN` is a question's identity, never its order. Find one by `ls research/questions/*-<words>*` or a grep over
   `research/questions/`.
 - Never print whole: a listing of `sources/010-works-cited/`, or `source-attempts.jsonl`, `not-kept.jsonl`, `confusables.json`
-  and `assets/glossary-variants.txt`. Grep them.
+  and `research/assets/glossary-variants.txt`. Grep them.
 - A pointer to a question names its FILE, `research/questions/NNNN-<heading id>[.drawing].html`, and to a section
   `research/contents.json#<section id>`. An older form is refused, the new one named from `moved-303.json`.
 

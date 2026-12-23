@@ -1,6 +1,6 @@
-// RED FIRST (477 T617): the stalls of 2026-12-16 the watchdog could see and did not say - the correctness tier red ~11:00Z to
-// ~13:00Z with nothing ejected and no repair filed, hand-ins waiting past the hour, validation queued with no batch open and
-// origin/main unmoved - each a finding past its bound, once and then hourly, naming the next command.
+// The stalls the watchdog reads from the lane's records - the correctness tier red with nothing ejected and no repair filed, a
+// hand-in waiting past the hour, validation queued with no batch open and its work kept from `develop` - are each a finding past
+// its bound, once and then hourly, naming the next command.
 
 use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_log::HandIn;
@@ -20,7 +20,7 @@ fn run(utc: &str, id: &str, red: &[&str]) -> Value {
         "attempt": format!("/a/{id}.log")})
 }
 
-// The tier's lines of 2026-12-16 10:20Z-12:37Z, cut short: develop moved, check-2896 red, check-2897's repair r570 filed, then
+// Lines of the tier as the lane recorded them, cut short: `develop` moved, check-2896 red, check-2897's repair r570 filed, then
 // check-2898 to check-2900 red and bisected with nothing ejected and nothing filed.
 fn tier() -> Vec<Value> {
     vec![
@@ -117,7 +117,7 @@ fn a_stall_is_said_at_its_bound_then_once_an_hour() {
     assert!(!said(&log, HAND_IN, "k#0"));
 }
 
-// 2026-12-16: the tier red since 11:31:27Z is said at 11:51:27Z, not at 11:50Z, quiet once said, and again at 12:51:27Z.
+// The tier, red since 11:31:27Z, is said at 11:51:27Z and not at 11:50Z, is quiet once said, and is said again at 12:51:27Z.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
@@ -175,9 +175,8 @@ fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
     assert_eq!(found[0].evidence["commit"], "aaaaaaaaaaaa");
 }
 
-// The GM's question: "validation: 13 queued" with nothing happening - queued, no batch open, the work kept from develop past its
-// bound (477 T744; main unmoved before) - wakes
-// with the heartbeat's line and what it waits on.
+// Hand-ins queued with no batch open, and the work kept from `develop` past its bound, wake the session with the heartbeat's line
+// and what the queue waits on.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on() {
@@ -273,8 +272,8 @@ fn the_live_reading_reads_the_tier_s_lines() {
     assert!(!lane.batch_open && lane.memory.is_none());
 }
 
-// The live reading over a clone whose develop stood with a hand-in it lacks waiting and repair r1 open: the hand-in waiting, the
-// stall's line and since read from the heartbeat (477 T744: since the hand-in's arrival), the repair named.
+// The live reading over a clone whose `develop` lacks a waiting hand-in, with repair r1 open: the hand-in waiting, the stall's
+// line and its start read from the heartbeat (the hand-in's arrival), the repair named.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
@@ -299,7 +298,7 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
         "refs/remotes/origin/main",
         "HEAD",
     ]);
-    // 477 T744: the stall is the work kept from develop, here at main
+    // the stall is the work kept from `develop`, which here stands at main
     let _ = git(&[
         "update-ref",
         "--create-reflog",
@@ -335,8 +334,8 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     assert_eq!(lane.repairs, ["r1"]);
 }
 
-// RED FIRST (489 T08): validation switched off, a batch left open is parked, so the queue it would hide is read as having none open;
-// the stall's line names the switch.
+// With validation switched off, a batch left open is parked, so none is read as open and it hides no queue; the stall's line
+// names the switch.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
@@ -378,8 +377,8 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     assert!(!stall.contains("lane-569"), "{stall}");
 }
 
-// 501 T07: on 2026-12-21 check-3479 stood red from 10:51:28Z; check-3480's snapshot, taken at 12:42:54Z, superseded it, yet the
-// watch said check-3479 again at 13:12:42Z. A snapshot of another id settles the red; one of the red's own (its bisect) does not.
+// A snapshot of another id supersedes a red, which then no longer stands. A snapshot of the red's own id, as its bisection takes,
+// does not settle it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_red_a_later_snapshot_superseded_no_longer_stands() {
@@ -404,8 +403,8 @@ fn a_red_a_later_snapshot_superseded_no_longer_stands() {
     assert_eq!(tier_red(&lines).unwrap().id, "check-3480");
 }
 
-// 501 T07: the red of check-3479 at 12:12:04Z and 13:12:42Z on 2026-12-21, its repair task 501 T01 filed and the arbiter's ruling
-// `ask:check-3479-frozen` recorded, is placed and said no more; the queue's line still names it.
+// The red of check-3479, named by an open repair task and by the arbiter's ruling `ask:check-3479-frozen`, is placed and said no
+// more; the queue's line still names it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
@@ -442,8 +441,8 @@ fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
     assert_eq!(lacks(&found[0].line, &[names]), [""; 0]);
 }
 
-// 501 T07: the live reading reads what places a red from the coordinator's tree (here the common directory's parent) while a red
-// stands, and nothing while none does.
+// The live reading reads what places a red from the coordinator's tree (here the common directory's parent) while a red stands,
+// and nothing while none does.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_reads_the_placings_only_while_a_red_stands() {

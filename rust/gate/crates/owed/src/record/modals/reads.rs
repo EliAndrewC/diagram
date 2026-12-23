@@ -1,6 +1,6 @@
-// What one computation's fingerprints read of the record in the tree, each page read and folded once (502 T88): a page many pop-ups
-// cite was listed, read and parsed again for each of them, two thirds of a `make record-owed`'s own processor time. Held by the
-// computation and passed down, as [`super::super::delta::Delta`] is, never kept between computations.
+// What one computation's fingerprints read of the record in the working tree, each page read and folded once: many pop-ups cite the same
+// page, and reading it again for each of them took most of `make record-owed`'s processor time. It is held by the computation and passed
+// down, as [`super::super::delta::Delta`] is, never kept between computations.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ use super::{page_words, refs, Modal};
 // The reads of the tree at `root`.
 pub struct Reads {
     pub root: PathBuf,
-    // the item tags of the questions' pages, which the Guesses references are filled from
+    // The item tags of the questions' pages, from which the Guesses references are filled.
     pub tags: Pages,
     words: HashMap<String, String>,
 }

@@ -1,13 +1,13 @@
-// The one pick (477 T591) asked directly: a conflicted pick that drops the base's task lines resolved by the rules, and a pick whose
-// every change HEAD holds already skipped as empty, each `Done` with no pick left standing.
+// The one pick asked directly: a conflicted pick that drops task lines of the base is resolved by the rules, and a pick whose every
+// change HEAD holds already is skipped as empty. Each is `Done`, with no pick left standing.
 
 use l7r_gate_core::ci::fixtures::git;
 
 use super::super::pick::{pick, Lines, Picked};
 use super::{commit, trees, with_line, TASKS_MD};
 
-// Catches a pick whose conflict is left to a hand where the rules resolve it, whether or not it drops the base's task lines (a
-// dropped-lines pick falls to the committed pick once its copy pick fails).
+// Catches a pick whose conflict is left to a hand where the rules resolve it, whether or not it drops task lines of the base. A pick
+// that drops them falls to the committed pick once its copy pick fails.
 #[test]
 fn a_conflicted_pick_is_resolved_by_the_rules() {
     resolved_by_the_rules("pick-resolved", Lines::Dropped);
@@ -29,7 +29,7 @@ fn resolved_by_the_rules(tag: &str, lines_of: Lines) {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
-// Catches a pick whose every change HEAD holds read as a refusal to start: it is skipped, nothing conflicted and nothing standing.
+// Catches a pick whose every change HEAD holds being read as a refusal to start: it is skipped, with no conflict and nothing standing.
 #[test]
 fn a_pick_head_holds_already_is_skipped() {
     let (_dir, root, builder) = trees("pick-empty");
@@ -49,8 +49,8 @@ fn a_pick_head_holds_already_is_skipped() {
     assert!(!root.join(".git/CHERRY_PICK_HEAD").exists());
 }
 
-// Catches a carry whose conflicted checks brief, both sides adding it and one appending to the other's stub, is left to a hand:
-// the appended side is taken, said by its rule.
+// Catches a carry that leaves a conflicted checks brief to a hand, where both sides added it and one appended to the other's stub: the
+// appended side is taken, and its rule said.
 #[test]
 fn a_carried_checks_brief_both_sides_added_takes_the_appended_side() {
     const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
@@ -69,8 +69,8 @@ fn a_carried_checks_brief_both_sides_added_takes_the_appended_side() {
     );
 }
 
-// Catches a stopped carry that leaves its review record with ours' verdicts alone: the record is written as its rule merges it,
-// both sides' verdicts, and left unmerged beside the stop (468 T06).
+// Catches a stopped carry that leaves only our side's verdicts in its review record: the record is written as its rule merges it, with
+// both sides' verdicts, and left unmerged beside the stop.
 #[test]
 fn a_stopped_carry_writes_its_record_merged_and_leaves_it_unmerged() {
     let (_dir, root, builder) = trees("pick-record-stop");

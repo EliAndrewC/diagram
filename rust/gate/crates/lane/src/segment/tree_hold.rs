@@ -1,17 +1,13 @@
-// A HOLD OF THE LANE'S TREE WITH NO BATCH FORMED (470 T156): validation reads `rebuilding tools since H:MM` while any holder has the
-// lane's tree's lock (`tree_lock`) and no batch is open - the lane runner forming a batch (it brings the tree to its base and builds
-// its tools before its `rebuild` line and its `batch` line, `lane_batch::run`'s `step` and `outrun`), the lane's start resetting and
-// building the tree, or the correctness tier's runner or start building or comparing the tree's tool. H:MM is the lock file's time,
-// written as its holder named itself. WHY: at ~01:30Z 2026-12-06 `make lane` said the tree was held by the lane's runner (pid 10431),
-// forming a batch, its build behind develop's and its restart on the new build owed, while the segment read a bare
-// `validation: 5 waiting` - the runner wrote its `rebuild` line only at 01:33:00Z, so 470 T134's reading of the log named nothing.
+// A hold of the lane's tree while no batch is open, which validation shows as `rebuilding tools since H:MM`. The lane's runner
+// brings the tree to its base and builds its tools before it writes a `rebuild` or `batch` line, and the lane's start and the
+// correctness tier build in that tree too. In that time the log says nothing, and the line would show hand-ins queued with no
+// work on them.
 //
-// READ FROM THE LOCK FILE'S TEXT, never a try of the lock: a holder names itself there as it takes the lock and clears it as it lets
-// go (`tree_lock::Held`'s drop), so a name standing whose `pid` lives (`/proc/<pid>`) is a hold. A try every 15 s from each tree's
-// status line would take the lock from under a runner's own try, putting its batch step off a poll; and `/proc/locks` does not show
-// it - `l7r_base::tool::flock` takes it through a `flock(1)` child that has exited, and the kernel leaves out a lock whose owner's
-// pid it cannot translate (measured 2026-12-06: a lock so taken held, absent from `/proc/locks`). A holder killed before its drop
-// leaves its name, read as no hold once its pid is gone.
+// It is read from the text of the lock file and never by trying the lock. A holder names itself there as it takes the lock and
+// clears the name as it lets go, so a name whose `pid` lives is a hold. A try from every tree's status line, every 15 s, could
+// take the lock from under a runner's own try and put its step off by a poll. Nor does `/proc/locks` show the lock: it is taken
+// through a `flock(1)` child that has exited (`l7r_base::tool::flock`), and the kernel leaves out a lock whose owner's pid it
+// cannot translate. A holder that is killed leaves its name behind, which stops counting once its pid is gone.
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;
@@ -19,16 +15,15 @@ use std::time::{Duration, SystemTime};
 
 use crate::tree_lock;
 
-// A hold younger than this reads as no hold (470 T161): the lane runner takes the tree's lock on every poll
-// (`lane_batch::run`'s `step`, each [`crate::locks::POLL_S`]) before it knows there is a batch to form, lets go at once where there is
-// none, and under the staged setting renames the hold to its snapshot of develop first; the correctness tier's compare does the
-// same. A hold that has stood a whole poll is past such an ordinary step. GUESS knob: an idle step's hold was not measured; one
-// poll is the task line's own figure, and a real rebuild runs minutes, so the line says it at most a poll late.
+// A hold younger than this reads as none. The lane's runner takes the lock on every poll ([`crate::locks::POLL_S`]) before it
+// knows whether there is a batch to form, and lets go at once where there is none; the correctness tier takes it as briefly to
+// compare its tool. A hold as old as a whole poll is past such a step. GUESS knob: how long an idle step holds the lock was not
+// measured, but a real rebuild runs for minutes, so the line says it at most one poll late.
 const ORDINARY_HOLD: Duration = Duration::from_secs(5);
 
-// The lock file's time as a log line's `utc` (`@<seconds>`, which `date -d` reads) where a holder named in it lives under `proc`
-// (`/proc`) and has held it [`ORDINARY_HOLD`] or longer at `now`; none where the file is missing or
-// blank, its name has no `pid <n>`, that pid is gone or the hold is younger (a clock set back reads as young).
+// The lock file's time, which is when its holder last named itself, as `@<seconds>`, a form `date -d` reads. None where the file
+// is missing, names no `pid <n>`, names one that is not alive under `proc` (`/proc`), or is younger than [`ORDINARY_HOLD`] at
+// `now`. After a clock set back it reads as young.
 pub(super) fn since(common: &Path, proc: &Path, now: SystemTime) -> Option<String> {
     let file = tree_lock::path(common);
     let meta = std::fs::metadata(&file).ok()?;

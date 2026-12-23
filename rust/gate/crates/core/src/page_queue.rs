@@ -1,13 +1,13 @@
-// A RUNNING PAGE-SESSION QUEUE'S MARK (477 T154): the page-session runner (`pages`' `runner/work.rs`) writes `page-queue.running`
-// in its tree's own git directory as its queue starts - one line, its pid and its run log - and takes it down as it ends,
-// finished or raised; `l7r-gate land --file-pages` (`land`'s `file_staged/pages.rs`, `make file-pages`) refuses a hand filing of
-// the tree while the mark names a running queue, and lets through the queue's own filing at its end, which the runner tells by
-// [`END_VAR`]. A mark names a running queue only where its pid is a live process whose argv holds its run log (the runner is
-// `page-session --work ... <run log>`): a runner killed outright leaves its mark, and that pid gone, or reused by another
-// process, holds nothing.
+// A RUNNING PAGE-SESSION QUEUE'S MARK. A page-session queue files its tree's pages itself at its end, and a `make file-pages`
+// run by hand under it could move the checkout it works in. So `page-queue.running` stands in the tree's own git directory
+// while the queue runs - one line, its pid and its run log - and is taken down as the queue ends, finished or raised
+// (`rust/gate/crates/pages/src/runner.rs` and `runner/work.rs`). `make file-pages`
+// (`rust/gate/crates/land_filing/src/file_staged/pages.rs`) refuses a hand filing of the tree while the mark names a running
+// queue, and lets through the queue's own filing at its end, which the runner tells by [`END_VAR`].
 //
-// WHY: the runner kept no lock or pid - a run log with `ALL DONE` last was the only sign a queue had ended - so `make
-// file-pages` (477 T147) run by hand under a running session could move its checkout.
+// A mark names a running queue only where its pid is a live process whose argv holds its run log (the runner is `page-session
+// --work ... <run log>`): a runner killed outright leaves its mark, and that pid gone, or reused by another process, holds
+// nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -64,8 +64,8 @@ pub fn hold(tree: &Path, pid: u32, run_log: &str) -> Result<Held, String> {
     mark(tree, pid, run_log).map(Held)
 }
 
-// [`hold`]'s mark alone, left standing, and where it is: the launch writes it for the queue it started (501 T97), whose own `hold`
-// finds it as it would write it and leaves it, so no reader meets it half written.
+// [`hold`]'s mark alone, left standing, and where it is: the launch writes it for the queue it started, whose own `hold` finds
+// it as it would write it and leaves it, so no reader meets it half written.
 //
 // # Errors
 //

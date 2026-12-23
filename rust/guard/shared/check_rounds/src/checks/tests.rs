@@ -57,7 +57,6 @@ fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
     assert_eq!(common_dir(&d), d.join(".git"));
 }
 
-// GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: the layout case built in the develop branch layout alone
 #[test]
 fn the_state_file_and_common_directory_are_found_from_every_tree() {
     // the registry naming the coordinator: every tree, a directory deep in one too, reads the checkout's `.git`

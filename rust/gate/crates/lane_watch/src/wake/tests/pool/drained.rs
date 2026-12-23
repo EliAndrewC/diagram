@@ -1,7 +1,5 @@
-// RED FIRST (468 T275): on 2026-12-06 lane-228, lane-229 and lane-230 landed by 08:55Z, both queues emptied with no builder in
-// flight and no pick, and the coordinator's `make lane-wait` (started 08:20Z) was still waiting at 13:19Z - 4.4 hours with nothing
-// owed, so the session never woke to report or move on. These tests run a drained lane on a scratch repository and the wait's own
-// clock.
+// A lane that drains while the wait runs, on a scratch repository and the wait's own clock. With nothing left there is nothing
+// owed, so without this wake the session would sleep on.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -94,8 +92,8 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
     (wait(&w).unwrap(), sleeps.get())
 }
 
-// The incident: staging ahead of main as the wait starts (work in the lane), then the batch lands and the lane drains - the wait
-// returns at once, the landed line summed up before its one line.
+// `staging` is ahead of main as the wait starts, so there is work in the lane; then the batch lands and the lane drains. The wait
+// returns at once, the landed line summed up before its own line.
 #[test]
 fn a_lane_that_drains_while_the_wait_runs_wakes_it_once() {
     let t = TempDir::new("lane-wake-drained");

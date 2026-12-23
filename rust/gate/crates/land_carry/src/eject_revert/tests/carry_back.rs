@@ -1,6 +1,6 @@
-// A later hand-in reverted with the failing change and carried back: a lost swap carried again on the tip that stands, lost every
-// time given up, a carry the carry refuses said and the tree put back, an apply whose end did not verify read as a conflict (split
-// out of `tests.rs` at the 1,000-line bar, 477 T23).
+// A later hand-in reverted with the failing change and carried back: a lost swap is carried again on the new tip, and given up where it
+// is lost every time; a carry that is refused is said and the tree put back; and an apply whose end did not verify is read as a
+// conflict.
 
 use std::rc::Rc;
 
@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::{eject, Back};
 use super::{parent, reverted, seam, unseam, World, NOW, STAGING};
 
-// The world of a later hand-in reverted with the failing change and carried back clean: the world, the change and the hand-in.
+// The world of a later hand-in that is reverted with the failing change and carried back clean, with the change and the hand-in.
 fn carried_world(tag: &str) -> (Rc<World>, String, String) {
     let w = World::new(tag, &[("docs/notes.md", "The quick brown fox jumps.\n")]);
     let c = w.on_staging(
@@ -35,7 +35,7 @@ fn a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands() {
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     unseam();
     let new = w.staging();
-    // the carried commit stands on the other writer's tip, which stands on the revert
+    // the carried commit stands on the tip that the other writer left, which stands on the revert
     let raced = parent(&w, &new);
     let revert = parent(&w, &raced);
     let back = Back::Carried { old: l, new };
@@ -66,8 +66,8 @@ fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
 
 #[test]
 fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
-    // a file the change added and the hand-in changed stands untracked once the revert removed it: the pick of its carry back
-    // will not start (the hand-in changes only the change's own files, 464 T77)
+    // A file that the change added and the hand-in changed stands untracked once the revert removed it, so the pick that would carry
+    // the hand-in back does not start. The hand-in changes only the change's own files, or it would not be reverted with it.
     let w = Rc::new(World::new(
         "eject-carry-refused",
         &[("docs/notes.md", "The quick brown fox jumps.\n")],
@@ -105,7 +105,7 @@ fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
 
 #[test]
 fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
-    // no `-n` pick in a scratch repository reaches the end that does not verify: its answer handed in
+    // no `-n` pick in a scratch repository reaches an end that does not verify, so its answer is handed in
     use super::super::super::carry::apply::Applied;
     let fails = vec!["docs/l.md is not in the working tree".to_owned()];
     let applied = Applied::NotVerified {

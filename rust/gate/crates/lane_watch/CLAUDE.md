@@ -2,9 +2,6 @@
 
 `make watchdog`, the session's one wake-up, and `make lane-wait`, whose poll it runs. Why the session was woken, or was not, begins here.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
-
 | crate | look here when | builds on |
 |---|---|---|
 | `lane_watch` | a wake missing, repeated or wrong | `Cargo.toml` |

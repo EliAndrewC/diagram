@@ -1,6 +1,6 @@
-// RED FIRST (468 T104; the GM 2026-12-03 asked it prioritized): `make builder-done ... ALREADY_BUILT="<commit or evidence>"` closes a
-// task its builder found already built, from the builder's own tree - the withdrawal written onto `staging`'s tip and `staging` moved
-// to it by the swap, the tree freed, one line printed - and refuses, nothing done, a tree that carries any change.
+// `make builder-done ... ALREADY_BUILT="<commit or evidence>"` closes a task its builder found already built, from the builder's
+// own tree - the withdrawal written onto `staging`'s tip and `staging` moved to it by the swap, the tree freed, one line printed -
+// and refuses, nothing done, a tree that carries any change.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -125,15 +125,15 @@ fn a_tree_that_carries_any_change_is_refused_with_nothing_done() {
 
 #[test]
 fn a_filing_alone_is_refused_with_the_route_for_it_named() {
-    // 477 T20: 476 T56's builder found its repair already built and a task to file; `make task-add` would have left its tree a
-    // change, so the refusal names the route - the filing put back, the task listed for the session to file
+    // a builder that found its task already built may have filed another with `make task-add`, which leaves its tree a change, so
+    // the refusal names the way on: the filing put back, the task listed for the session to file
     let (_dir, root, tree) = world("built-filed");
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
     put(&tree, SPEC, "# Tasks\n\n- [ ] T03 found\n");
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
     refused(&root, &tree, &said, "carries a change", (&was, &head));
     has(&said.stderr, "CANDIDATES as NOT filed");
-    // lane-253 f317: the discard guard refuses the route's checkout over the changed tasks.md without its escape
+    // the discard guard refuses that checkout over the changed tasks.md without its escape, so the command holds it
     has(
         &said.stderr,
         &format!(
@@ -200,8 +200,8 @@ fn last_box(root: &Path) -> String {
     tip(root)
 }
 
-// RED FIRST (468 T143): the feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is TICKED -
-// its report written first - committed onto staging and the tree freed. Old code: refused "would leave 9001-x no open box".
+// The feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is ticked, its report written
+// first, committed onto staging and the tree freed.
 #[test]
 fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     let (_dir, root, tree) = world("built-last");
@@ -323,8 +323,8 @@ fn repair_ran(tree: &Path, moot: &dyn Fn(&str, &str) -> Reply) -> Reply {
     )
 }
 
-// RED FIRST (468 T143): a lane repair found already built is answered MOOT, as `make repair-moot` answers it - no commit, staging
-// unmoved - and its tree freed. Old code: refused "no single specs/main* directory with a tasks.md".
+// A lane repair found already built is answered moot, as `make repair-moot` answers it, with no commit and staging unmoved, and its
+// tree freed. It has no spec directory, so the way a task is withdrawn would refuse it.
 #[test]
 fn an_already_built_repair_is_answered_moot_and_its_tree_freed() {
     let (_dir, root, tree) = repair_world("built-repair");
@@ -398,7 +398,7 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     assert!(held(&root));
 }
 
-// 494 T86: a hand-in that ended 0 writes its tasks' line of the usage log - one found already built too; one refused writes none.
+// A hand-in that ended 0 writes its tasks' line of the usage log, one found already built too; one refused writes none.
 #[test]
 fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     let (_dir, root, tree) = world("built-used");
@@ -429,7 +429,7 @@ fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     assert_eq!(line["tasks"], serde_json::json!(["T01"]));
 }
 
-// A tree a stopped hand-in left at staging's tip (r198): the commits since its start that staging holds are no change of its own.
+// A tree a stopped hand-in left at staging's tip: the commits since its start that staging holds are no change of its own.
 #[test]
 fn commits_since_the_start_that_staging_holds_are_no_change() {
     let (_dir, root, tree) = world("built-at-tip");
@@ -608,8 +608,8 @@ fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
 
 mod moot;
 
-// 494 T53: `staging`'s lock held past the wait puts the tree back at its HEAD, so the next run withdraws the task. Red before: HEAD
-// stood on the withdrawal's commit.
+// `staging`'s lock held past the wait puts the tree back at its HEAD, so the next run withdraws the task; left on the withdrawal's
+// commit, it would not.
 #[test]
 fn a_swap_git_refuses_on_a_held_lock_puts_the_tree_back_at_its_head() {
     let (_dir, root, tree) = world("built-lock");

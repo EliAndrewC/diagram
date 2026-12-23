@@ -1,25 +1,20 @@
-// A feature's finished records cut into parts (451 T537): `plan-done.md` and `tasks-done.md` moved, whole task by whole task, into
-// parts of at most [`MD_BOUND`] bytes under `archive/`, with a machine index (`archive/index.json`: each part, and each task's parts) and a
-// note for a reader (`archive/INDEX.md`, "Load this file when:").
+// A feature's finished records cut into parts: `plan-done.md` and `tasks-done.md` moved, whole task by whole task, into parts
+// of at most [`MD_BOUND`] bytes under `archive/`, with a machine index (`archive/index.json`: each part, and each task's parts)
+// and a note for a reader (`archive/INDEX.md`, "Load this file when:").
 //
-// WHY (the GM 2026-11-27, 462's request.md: future sessions "naively just opening these very large files and then blowing through
-// their own context windows"): 451's plan-done.md stood at 3.6 MB and tasks-done.md at 0.6 MB; a Read, a grep or a tool reading one
-// task's section read the whole file (`make plan-delta` plan-done.md eleven times a call, `make decide` and `make task-add`
-// tasks-done.md five times; T536's record, `docs/records/measurements/2026-11-27/t536-record-readers/results.md`).
+// WHY: a large feature's records grow to megabytes, and a session that opens or greps one whole spends its context on it, as a
+// tool that wants one task's section spends its time.
 //
-// THE CUT (decided here, 451 T537): runs of whole tasks in the record's own order ([`cut`] says why not the ids'), packed under a
-// byte bound. A byte bound,
-// not a fixed id range: ten-id ranges of 451's plan-done.md ran 152 KB at the largest against a 60 KB median, so a range part could
-// still overrun a reader; the largest single task is 33 KB, so every task fits a part. Each part is named for its sequence and its
-// lowest and highest id for a reader's eye; a tool finds a task's parts by the index alone, never by the name (the ranges overlap).
+// THE CUT: runs of whole tasks in the record's own order ([`cut`] says why not the ids'), packed under a byte bound. A fixed
+// range of ids would bound nothing, since a task's text may be a few hundred bytes or tens of thousands. Each part is named for
+// its sequence and its lowest and highest id for a reader's eye; a tool finds a task's parts by the index alone, never by the
+// name, because the ranges overlap.
 //
-// THE LAYOUT IS EITHER: a feature with no `archive/` reads its flat files as before; one with it reads every part in order and then the
-// flat file, which is the tail a tick wrote since the last fold. [`fold`] moves a flat file into new parts: where `archive/` stands (the
-// tick runs it after its archive step), where a flat record stands past [`TRIGGER`] bytes (473 T01, 462 T546: 449's plan-done.md
-// waited at 1.9 MB for a `make archive-split` nobody ran), or forced by `make archive-split`. The trigger landed a push after these
-// readers, not with them, so no split by size meets a mirror's older guard binary that reads the flat files alone (the advisor's
-// ruling on the build half, 2026-11-27). A size-started fold cuts the two records only; the plan review's and the report's cuts stay
-// `make archive-split`'s.
+// THE LAYOUT IS EITHER: a feature with no `archive/` is read from its flat files; one with it is read as every part in order
+// and then the flat file, the tail a tick wrote since the last fold. [`fold`] moves a flat file into new parts: where
+// `archive/` stands (the tick runs it after its archive step), where a flat record stands past [`TRIGGER`] bytes, so that no
+// record waits for someone to run a command, or where `make archive-split` forces it. A fold cuts the two records only: the
+// plan review's cut is `make archive-split`'s, and the report's is [`report`]'s.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -42,30 +37,27 @@ pub const PLAN_DONE: &str = "plan-done.md";
 pub const TASKS_DONE: &str = "tasks-done.md";
 // The records cut into parts.
 pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
-// The plan review record: its closed tasks' entries cut into JSON parts under `archive/plan-review/` by the plan crate's split (462
-// T545), its live entries left flat in the file's own format, so its writers, its merge driver and the gate read it as before.
+// The plan review record: its closed tasks' entries cut into JSON parts under `archive/plan-review/` by the plan crate's split,
+// its live entries left flat in the file's own format, so that its writers, its merge driver and the gate read one file of one
+// form.
 pub const REVIEW: &str = "plan-review.json";
-// A plan review JSON part's most bytes ([`REVIEW`], the plan crate's split), but a single group larger than it, which stands in a
-// part alone. 64 KiB (a GUESS knob, 451 T537): about 16,000 tokens at 4 bytes a token, under the Read tool's cap for one call. The
-// Markdown parts were cut to it too until 477 T201 held them to [`MD_BOUND`].
+// A plan review JSON part's most bytes ([`REVIEW`], cut by the plan crate's split), except that a single group larger than it
+// stands in a part alone. 64 KiB is a guess: about 16,000 tokens at 4 bytes a token, under the Read tool's cap for one call.
 // PROCESS: `PLAN_READ_BY_SECTION`
 pub const BOUND: usize = 65_536;
 
-// A Markdown part's most bytes, its header line counted (477 T201; 484 spec US4 scenario 3): the md-size bar (`l7r-gate check
-// md-size`'s `CAP`, the GM's "Something like 20 KB?" read as 20,000 bytes), which `docs/settings/md-rolling.jsonl` holds every
-// part and flat record to (`rolls` true). WHY: at 64 KiB a part, and 1 MiB a flat record before [`TRIGGER`] folded it, a record
-// stood far past the bar (468's tasks-done.md 606,422 bytes, its plan-done.md 668,458, 2026-12-08).
+// A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
+// `docs/settings/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
 // PROCESS: GUESS
 pub const MD_BOUND: usize = 20_000;
 
-// The bytes a Markdown part keeps for its header line (a GUESS knob, 477 T201): the line is about 120 bytes and the feature's
-// name, so its body is packed under [`MD_BOUND`] less this.
+// The bytes a Markdown part keeps for its header line, so its body is packed under [`MD_BOUND`] less this. The line is about
+// 120 bytes and the feature's name.
 // PROCESS: GUESS
 const HEAD_ROOM: usize = 512;
 
-// A flat record's most bytes before a tick folds it unasked (473 T01, 462 T546): the md-size bar, [`MD_BOUND`] (477 T201; 1 MiB
-// before it, which left 36 flat records past the bar on 2026-12-08, 468's tasks-done.md at 606,422 bytes). A tick appends, then
-// folds, so a flat record stands within the bar after every tick.
+// A flat record's most bytes before a tick folds it unasked: the md-size bar, [`MD_BOUND`]. A tick appends, then folds, so a
+// flat record stands within the bar after every tick.
 pub const TRIGGER: usize = MD_BOUND;
 
 // A heading a plan part may be cut at: a task's section opens at a level-2 or level-3 heading.
@@ -130,8 +122,8 @@ pub fn text(read: Read, record: &str) -> String {
     joined(read, &strings(&index(read)["parts"][record]), record)
 }
 
-// The feature-relative paths of `record`'s parts, in order, as the index names them: what [`text`] reads before the flat file, so a
-// reader of a revision can fetch them in one git call (472 T08).
+// The feature-relative paths of `record`'s parts, in order, as the index names them: what [`text`] reads before the flat file,
+// so that a reader of a revision can fetch them in one git call.
 #[must_use]
 pub fn part_paths(read: Read, record: &str) -> Vec<String> {
     strings(&index(read)["parts"][record])
@@ -152,9 +144,10 @@ pub fn task_text(read: Read, record: &str, task: &str) -> String {
     joined(read, &strings(&index(read)["tasks"][record][task]), record)
 }
 
-// `task`'s plan review entries as one record of the flat file's shape: the parts the index names for it, then the flat (live) record,
-// a later text's entry over an earlier's and the rounds in that order (462 T545). For a reader of a closed task's verdict - a host
-// archived with its `Built here:` line, a late ledger row; the gate and the writers read the flat record alone.
+// `task`'s plan review entries as one record of the flat file's shape: the parts the index names for it, then the flat (live)
+// record, a later text's entry over an earlier's and the rounds in that order. It is for a reader of a closed task's verdict,
+// such as that of an archived task with a `Built here:` line, or a late ledger row; the gate and the writers read the flat
+// record alone.
 #[must_use]
 pub fn review(read: Read, task: &str) -> Value {
     let mut out = json!({"blocks": {}, "tasks": {}, "block_reviews": []});
@@ -266,13 +259,15 @@ fn pieces(record: &str, text: &str) -> (String, Vec<(String, Vec<String>, String
 // A part: its lowest id, its highest, the ids its pieces own, its text.
 pub type Part = (String, String, Vec<String>, String);
 
-// The parts `record`'s flat `text` is cut into, in the record's own order: its pieces taken in RUNS - a piece whose task the run
-// before it owns (a bundle's member's part B after the bundle, a task's Approach after its section) joins that run - and whole runs
-// packed under [`MD_BOUND`] (less [`HEAD_ROOM`]), a run larger than it cut at line breaks into parts of its own ([`lines_within`]),
-// each named for every task of the run. What stood before the first piece opens the first part, before any heading, so it joins no task's section. WHY the record's order and not the ids': a task's section is its headings joined in the
-// order they stand (`plan_text::task_sections`), and a bundle's member's headings stand in its bundle's run and in its own, so a
-// sort by id moved 451 T352's bundle heading after its part B headings and `make plan-section T=T352` printed them in another order
-// (measured on a copy of 451's records, 2026-11-27). Each part is named for the lowest and the highest id it holds.
+// The parts `record`'s flat `text` is cut into, in the record's own order: its pieces taken in RUNS - a piece whose task the
+// run before it owns (a bundle's member's part B after the bundle, a task's Approach after its section) joins that run - and
+// whole runs packed under [`MD_BOUND`] (less [`HEAD_ROOM`]), a run larger than it cut at line breaks into parts of its own
+// ([`lines_within`]), each named for every task of the run. What stood before the first piece opens the first part, before any
+// heading, so it joins no task's section. Each part is named for the lowest and the highest id it holds.
+//
+// The order is the record's and not the ids' because a task's section is its headings joined in the order they stand
+// (`plan_text::task_sections`), and a bundle's member has headings in its bundle's run and in a run of its own: sorted by id,
+// they would be read back in another order.
 fn cut(record: &str, text: &str) -> Vec<Part> {
     let (head, pieces) = pieces(record, text);
     let mut runs: Vec<(Vec<String>, String)> = Vec::new();
@@ -291,9 +286,9 @@ fn cut(record: &str, text: &str) -> Vec<Part> {
     }
     let budget = MD_BOUND - HEAD_ROOM;
     let mut parts: Vec<Part> = Vec::new();
-    // whether the last part takes another run: not one holding a run cut at line breaks (477 T201), so a part of a task larger than
-    // the bound holds that task's text alone, and the merge driver's cut of a twice-ticked task's pieces (465 T05) never meets a
-    // continuation with no heading beside another task's
+    // whether the last part takes another run: not one holding a run cut at line breaks, so that a part of a task larger
+    // than the bound holds that task's text alone. Otherwise the merge driver, cutting out the pieces of a task ticked
+    // twice, could meet a continuation with no heading beside another task's text
     let mut open = false;
     for (ids, body) in runs {
         if body.len() > budget {
@@ -321,8 +316,8 @@ fn cut(record: &str, text: &str) -> Vec<Part> {
     parts
 }
 
-// `body` cut at line breaks into pieces of at most `budget` bytes, in order; a single line longer than it stands alone (the record's
-// longest line, 11,222 bytes on 2026-12-08, is within [`MD_BOUND`]). Each piece ends at a line break where `body` does, so the
+// `body` cut at line breaks into pieces of at most `budget` bytes, in order; a single line longer than that stands alone,
+// though the longest seen in a record was about half the bound. Each piece ends at a line break where `body` does, so the
 // readers' join reproduces it.
 fn lines_within(body: &str, budget: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -335,8 +330,9 @@ fn lines_within(body: &str, budget: usize) -> Vec<String> {
     out
 }
 
-// Fold feature directory `d`'s flat records into new parts where `force` or where `archive/` stands; the parts written, feature-relative. The parts, the index and the note are written before the flat file is removed:
-// a failure between leaves a task in both places, which a reader of the whole sees twice, never in neither.
+// Fold feature directory `d`'s flat records into new parts where `force`, where `archive/` stands or where one is past
+// [`TRIGGER`]; the parts written, feature-relative. The parts, the index and the note are written before the flat file is
+// removed: a failure between leaves a task in both places, which a reader of the whole sees twice, never in neither.
 //
 // # Errors
 // A file that cannot be written or removed.
@@ -362,7 +358,7 @@ pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
     Ok(written)
 }
 
-// Whether a flat record of feature directory `d` stands past [`TRIGGER`] bytes: a first split started by size (473 T01).
+// Whether a flat record of feature directory `d` stands past [`TRIGGER`] bytes: a first split started by size.
 fn over(d: &Path) -> bool {
     RECORDS
         .into_iter()
@@ -382,9 +378,8 @@ fn place(
     let dir = d.join(DIR).join(stem);
     io(&dir, std::fs::create_dir_all(&dir))?;
     let mut parts = strings(&index["parts"][record]);
-    // GUARD_EDIT_OK: 477 T383 fixing the tick's numbering, which reused a taken part number; no guard weakened
-    // numbered after the highest number the index or the disk holds (477 T383): a merge's renumbering and an eject's take-out leave
-    // gaps, so the count of parts fell below it and ten of 477's plan-done numbers stood twice by 2026-12-12
+    // numbered after the highest number the index or the disk holds, not after the count of parts: a merge's renumbering
+    // and an eject's take-out leave gaps, so a count could give a number that is taken
     let on_disk: Vec<String> = std::fs::read_dir(&dir)
         .into_iter()
         .flatten()
@@ -434,11 +429,11 @@ fn write_index(d: &Path, feature: &str, index: &Value) -> Result<(), String> {
     io(&note, std::fs::write(&note, note_text(d, feature, index)))
 }
 
-// GUARD_EDIT_OK: 477 T354 - adding an operation, an eject's untick takes back the part a tick wrote; no guard weakened
-// Task `id` taken out of part `name` of `record` (as the index names it, `tasks-done/001-T2-T2.md`) of feature directory `d`, its
-// text already gone from the part's file: the part dropped from `id`'s list in the index, and a part left holding no task's piece
-// removed - its file, its place in the parts and in every task's list (a task left with none dropped too) - the index and the note
-// written again (477 T354: an eject unticks a task its tick archived). Whether the part was removed.
+// Task `id` taken out of part `name` of `record` (as the index names it, `tasks-done/001-T2-T2.md`) of feature directory `d`,
+// its text already gone from the part's file, as an eject does when it unticks a task its tick archived. The part is dropped
+// from `id`'s list in the index, and a part left holding no task's piece is removed: its file, its place in the parts and in
+// every task's list (a task left with none dropped too). The index and the note are written again. Gives whether the part was
+// removed.
 //
 // # Errors
 // A file that cannot be removed or written.
@@ -470,8 +465,8 @@ pub fn take_out(d: &Path, record: &str, name: &str, id: &str) -> Result<bool, St
     Ok(gone)
 }
 
-// Add the plan review's closed entries as parts of [`REVIEW`] (462 T545): each part (its lowest id, its highest, the ids it holds, its
-// JSON text) written after any existing ones, with the index and the note; the caller rewrites the flat record after them, so a
+// Add the plan review's closed entries as parts of [`REVIEW`]: each part (its lowest id, its highest, the ids it holds, its
+// JSON text) written after any existing ones, with the index and the note. The caller rewrites the flat record after them, so a
 // failure between leaves an entry in both places, never in neither. The parts written, feature-relative.
 //
 // # Errors
@@ -494,13 +489,13 @@ fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
 // The records the archive steps write in a feature directory, feature-relative: the flat tails and the parts' directory.
 pub const WRITTEN: [&str; 3] = [PLAN_DONE, TASKS_DONE, DIR];
 
-// Stage in git what the archive steps wrote in feature directory `d` (464 T81): each of [`WRITTEN`] that stands or is tracked, so
-// new parts, a new index and a first flat tail are added and a folded-away tail's removal is staged. Nothing where `d` is in no
+// Stage in git what the archive steps wrote in feature directory `d`: each of [`WRITTEN`] that stands or is tracked, so new
+// parts, a new index and a first flat tail are added and a folded-away tail's removal is staged. Nothing where `d` is in no
 // repository (git cannot list it).
 //
-// WHY HERE, not in `make file-staged`: the tick wrote 34 new parts on 2026-11-29/30 that a filing of tracked changes never took
-// until named by hand; staging at the writer covers every caller (the tick, `make plan-archive`, `make archive-split`) and every
-// filing route, where teaching one filer the archive's paths covers that filer alone.
+// It is done here, by the writer, because a filing of tracked changes does not take a new part. Staging at the writer covers
+// every caller (the tick, `make plan-archive`, `make archive-split`) and every filing route; teaching one filer the archive's
+// paths would cover that filer alone.
 //
 // # Errors
 // A `git add` that fails (a held index lock).
@@ -541,7 +536,7 @@ pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
 }
 
 fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    // its start retried (462 T647)
+    // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
     l7r_base::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
@@ -559,8 +554,9 @@ fn note_text(d: &Path, feature: &str, index: &Value) -> String {
     )
 }
 
-// The reader's note: what is where, how to find one task, and what not to do - each part's bytes by `size` (its name in the
-// index, `tasks-done/001-T2-T2.md`), so a merge with no working tree (`land`'s fast track, 477 T362) writes it from a tree's blobs.
+// The reader's note: what is where, how to find one task, and what not to do. Each part's bytes are given by `size` (from its
+// name in the index, `tasks-done/001-T2-T2.md`), so that a merge with no working tree (`land`'s fast track) can write the note
+// from a tree's blobs.
 #[must_use]
 pub fn note_with(size: &dyn Fn(&str) -> u64, feature: &str, index: &Value) -> String {
     let number = feature.split('-').next().unwrap_or(feature);
@@ -583,8 +579,8 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
 | record | parts | bytes | first | last |\n|---|---|---|---|---|\n"
     );
-    // GUARD_EDIT_OK: 477 T214 a row a record, not a part - a row a part ran the note past the md-size bar as 477 T201's 20,000-byte
-    // parts tripled a feature's count (461's note 12,714 bytes on 2026-12-08; 2,000 parts a record 219,451 bytes)
+    // one row a record, not one a part: a feature may have thousands of parts, and a row for each would carry the note past
+    // the md-size bar
     for record in RECORDS.into_iter().chain([REVIEW]) {
         let parts = strings(&index["parts"][record]);
         let (Some(first), Some(last)) = (parts.first(), parts.last()) else {

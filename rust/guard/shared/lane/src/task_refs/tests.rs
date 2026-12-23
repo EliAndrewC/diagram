@@ -1,5 +1,4 @@
-// `task_refs`' own tests (463 T148): a branch's name and its inverse, and the one read over both prefixes.
-// GUARD_EDIT_OK: feature 463 T148 - the hand-in refs read in one place (step 9, unit B2a)
+// `task_refs`' own tests: a branch's name and its inverse, and the one read over both prefixes.
 
 use std::path::Path;
 
@@ -31,7 +30,7 @@ fn back(feature: &str, tasks: &[&str]) -> Vec<String> {
     names(&format!("refs/heads/{}", branch_of(feature, tasks)))
 }
 
-// 463 T148: `branch_of` and its inverse round-trip one task, several, another feature's, and a set led by another feature's.
+// `branch_of` and its inverse round-trip one task, several, another feature's, and a set led by another feature's.
 #[test]
 fn branch_of_and_names_round_trip() {
     assert_eq!(branch_of("463", &["T148"]), "task/463-T148");
@@ -73,8 +72,8 @@ fn names_of_a_done_ref_and_of_no_hand_in_ref() {
     );
 }
 
-// 463 T148: `read` on a scratch repository with a done ref and a two-task branch lists three names, each with its ref's full name
-// and commit, in one read; `commits` gives the two commits alone; a ref under neither prefix is not read.
+// `read` on a scratch repository with a done ref and a two-task branch lists three names, each with its ref's full name and
+// commit, in one read; `commits` gives the two commits alone; a ref under neither prefix is not read.
 #[test]
 fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     let tmp = TempDir::new("task-refs-read");
@@ -115,7 +114,7 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     );
 }
 
-// 462 T650's rule: a git that did not start is said, never read as none; a git that ran and failed (no repository) is said too.
+// A git that did not start is said, never read as no hand-in; so is a git that ran and failed (no repository).
 #[test]
 fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     let err = read_of(Err(std::io::Error::other("no git")), Path::new("/x")).unwrap_err();
@@ -127,8 +126,8 @@ fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     assert!(commits(&tmp).is_err());
 }
 
-// 463 T161: a task branch a worktree's HEAD names - a held tree's handout branch at its base, before any hand-in - is passed over,
-// whichever tree asks; detached (the hand-in, T158), it is read again. A done ref is never checked out, so is always read.
+// A task branch a worktree's HEAD names, as a held tree's is before any hand-in, is passed over, whichever tree asks; once the
+// tree is detached, as the hand-in leaves it, the branch is read again. A done ref is never checked out, so is always read.
 #[test]
 fn read_passes_over_a_task_branch_a_worktree_stands_on() {
     let tmp = TempDir::new("task-refs-checked-out");
@@ -158,9 +157,8 @@ fn read_passes_over_a_task_branch_a_worktree_stands_on() {
     assert_eq!(read_names(&clone), ["463-T6", "463-T7", "451-T5"]);
 }
 
-// 489 T06 (plan D10 (b)): a task branch or done ref naming a moved task's old reference reads as the task it moved to, by the
-// map under the repository read (`features::moved`), so the carry, the lane's wake and `builder-done` find the moved task; an
-// unmoved task reads as written.
+// A task branch or done ref naming a moved task's old reference reads as the task it moved to, by the map under the repository
+// read (`features::moved`), so that every reader of the hand-ins finds the moved task; an unmoved task reads as written.
 #[test]
 fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let tmp = TempDir::new("task-refs-moved");
@@ -180,9 +178,9 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     assert_eq!(names, ["489-T7", "477-T6", "489-T7"]);
 }
 
-// 497 T25: the delete asks again at once before it - a task branch a worktree stands on now is kept, and one a builder's tree of the
-// pool holds a task of (by its feature's number, another feature's `489:T80` too) is kept though its tree stands detached; a free
-// branch, a done ref, are deleted only at the commit asked; a repository git cannot read is said, nothing deleted.
+// The delete asks again just before it: a task branch a worktree stands on now is kept, and so is one that names a task a
+// builder's tree of the pool holds (by its feature's number, another feature's `489:T80` too), though that tree stands detached.
+// A free branch and a done ref are deleted only at the commit asked; a repository git cannot read is said, nothing deleted.
 #[test]
 fn delete_keeps_a_task_branch_stood_on_or_held_and_deletes_a_free_one_at_its_commit() {
     use crate::task_refs::delete;

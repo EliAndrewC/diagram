@@ -1,5 +1,5 @@
-// THE EJECTION RECORDED (477 T644's fix-up r588), split from `eject_revert.rs` at the 1,000-line bar: a revert made and moved onto
-// its branch written to the lane's log, its repair filed or its arbiter hold said, and the changes reverted beside it carried back.
+// Records an ejection once its revert has moved the branch: the lane's log, the repair or the arbiter's hold, and the changes
+// reverted beside it carried back.
 
 use std::path::Path;
 
@@ -10,13 +10,13 @@ use super::super::branches;
 use super::untick::Untick;
 use super::{back_to, carried_back, ticked_at, Ejected, Ejection};
 
-// The revert `revert` of `e`'s change, moved onto its branch with `withs` reverted beside it and `undone` its untick, written to
-// the lane's log - its `revert` line, its `eject` line and its repair (or its arbiter hold) - and each of `withs` carried back
-// onto the branch's tip, the tree left detached there.
+// Writes the revert `revert` of `e`'s change to the lane's log, with its `revert` line, its `eject` line and its repair or arbiter
+// hold. `withs` are the changes reverted beside it, each carried back onto the branch's tip, and `undone` is what the untick did. The
+// tree is left detached at the branch's tip.
 //
 // # Errors
 //
-// The log or the repairs' file unwritable, or a change of `withs` that cannot be carried back - each a line saying which.
+// In one line: a log or repairs' file that cannot be written, or a change of `withs` whose carry back is refused.
 pub(super) fn recorded(
     tree: &Path,
     common: &Path,
@@ -32,7 +32,7 @@ pub(super) fn recorded(
         "revert",
         &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
     )?;
-    // the tasks the tip held ticked, unticked here or not: the repair stays open against a tick main may still hold (477 T264)
+    // every task the tip held ticked, unticked by the revert or not: the repair must stay open against a tick main may still hold
     let ticked = ticked_at(tree, &format!("{revert}^1"), e).join(" ");
     let (unticked, reopened) = (undone.tasks.join(" "), undone.reopened);
     if let Some(trigger) = &e.hold {
@@ -81,7 +81,7 @@ pub(super) fn recorded(
         &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked,
                 "unticked": unticked, "reopened": reopened}),
     )?;
-    // a change that stops is laid back by this same repair, after the failing one (497 T87)
+    // a change whose carry back stops is laid back by this same repair, after the failing one
     let under = json!({"repair": repair});
     let mut with = Vec::new();
     for sha in withs {

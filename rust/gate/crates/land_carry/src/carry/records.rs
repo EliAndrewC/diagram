@@ -1,13 +1,10 @@
-// A line-per-record file (`.jsonl`) both sides appended to or pruned (451 T399, built with T300's part 2): the skip log
-// `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent, T298's carry) and the baseline
-// `docs/settings/gm-attribution-baseline.jsonl` (1bd5b1721d against e3922827ac's parent, T250's batch 8), 2 of the 30 conflicted carries of
-// 2026-11-26. From its three whole sides: the base's records neither side removed, in the base's order, then the records the
-// clone appended, then the builder's.
+// A line-per-record file (`.jsonl`) that both sides appended to or pruned, such as `docs/records/claims-triage-skips.jsonl`, merged from
+// its three whole sides: the base's records neither side removed, in the base's order, then the records the clone appended, then the
+// builder's.
 //
-// EACH appended record is kept, an identical line too: the skip log's writer appends one line a skipped triage with its date and
-// no time (`claims/commands.rs`), so two identical lines are two events - the file held 49 such lines on 2026-11-26 - and nothing
-// in the file says otherwise. A side that changed a record in place, or added one anywhere but the end, stops: that is no append
-// and no prune, and where it belongs is a choice.
+// Each appended record is kept, an identical line too: a log's writer may put only the date on a line (the skip log's does), so two
+// identical lines can be two events, and nothing in the file says otherwise. A side that changed a record in place, or added one
+// anywhere but the end, stops: that is no append and no prune, and where it belongs is a choice.
 
 use l7r_gate_core::difflib::{opcodes, Tag};
 
@@ -19,7 +16,8 @@ fn side<'t>(base: &[&str], lines: &[&'t str]) -> Result<(Vec<bool>, Vec<&'t str>
         if tag == Tag::Equal {
             continue;
         }
-        // a replace is a record changed where it stood - the last one too, which an append beside it would move
+        // a replace is a record changed where it stood, which stops even for the last record: read as a removal and an append, it would
+        // move
         if tag == Tag::Replace || j2 < lines.len() && j1 < j2 {
             return Err(
                 "a record changed in place or added inside the file, not appended".to_owned(),

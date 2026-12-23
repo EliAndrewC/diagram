@@ -1,16 +1,17 @@
-// A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE (489 T80): `make builder-checks`' tests, `l7r-gate rust test --reaching --crate
-// <dirs>`. It ran every test of each crate it was given: 4,193 s of changed crates' tests in 18.3 h of builders' trees, of which a
-// selection by reach was modeled to save 1,219 s and to miss none of the 29 real reds whose tests were found
+// A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE: `make builder-checks`' tests, `l7r-gate rust test --reaching --crate <dirs>`.
+// Running every test of each changed crate cost over an hour of test time in a day of builders' checks, and a selection by reach was
+// modeled to save over a quarter of it and to miss none of the 29 real reds whose tests were found
 // (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 //
-// Each named crate runs its tests that reach what the delta since the tree's own start (else develop's merge base) changed (`kept/reach.rs`'s `own`: the
-// selection `test --dependents` makes for the crates built on it, 477 T326, here with the crate's test modules read too) and the
-// tests it declares read the tree (`readers`). A crate none of whose tests is either is compiled, as no other step builds it.
+// Each named crate runs its tests that reach what changed since the tree's own start, or since develop's merge base where the tree has
+// none kept, and the tests it declares read the tree (`readers`). The reach is `kept/reach.rs`'s `own`: the selection `test
+// --dependents` makes for the crates built on a changed one, here with the crate's test modules read too. A crate none of whose tests
+// is either is compiled, as no other step builds it.
 //
 // THE CRATE RUNS WHOLE where the scan of its sources cannot follow the change: a file of it that is no Rust source under `src/` (its
-// manifest, `build.rs`, `tests/`, a data file), a workspace manifest, a file it compiles in - of it, or of a crate it builds from; a
-// declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate here
-// that no rule names; or where every test is picked, so its green is kept as the crate's.
+// manifest, `build.rs`, `tests/`, a data file), a workspace manifest, or a file it compiles in, whether of it or of a crate it builds
+// from; a declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate
+// here that no rule names; or where every test is picked, so that its green is kept as the crate's.
 //
 // WHAT IT MISSES is `kept/reach.rs`'s list - a function passed by name uncalled, one called from a `static`, a trait's function the
 // language calls (`Display::fmt`, `Drop::drop`) - so a green here is no crate's green: the correctness tier runs each changed crate
@@ -28,8 +29,8 @@ use crate::Reply;
 // The flag: a `test` run's alone.
 pub(super) const FLAG: &str = "--reaching";
 
-// The run of the tests a change reaches that `args` ask for - of the crates built on the named ones (`--dependents`) or of the named
-// ones themselves - each `--crate` word resolved first, as any run's is; none for another run, or where a word names no crate, whose
+// The run of the tests a change reaches that `args` ask for: of the crates built on the named ones (`--dependents`), or of the named
+// ones themselves. Each `--crate` word is resolved first, as any run's is. None for another run, or where a word names no crate, whose
 // refusal is the run's own.
 pub(super) fn routed(
     world: &World,
@@ -81,7 +82,7 @@ fn beyond(
     changed::owns(inputs, (root, cmd), manifest, (&rest, shift))
 }
 
-// The changed names and each of `found`'s pick; `Err` why every one runs whole.
+// The changed names and each of `found`'s pick; `Err` says why every one runs whole.
 fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), String> {
     let root: &Path = &world.root;
     let base = base_of(root);

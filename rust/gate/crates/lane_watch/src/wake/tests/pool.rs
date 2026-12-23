@@ -1,6 +1,5 @@
-// THE WAKES OUTSIDE THE LANE'S LOG (470 T114): 2026-12-04 13:24Z to 12-05 00:43Z the tooling run stalled 11 hours, its one `make
-// lane-wait` waking on nothing: lane-163/164/165 landing (informational lines) and owed #158 coming due reached the session only at
-// its next prompt. Run here on a scratch common directory and the wait's own clock.
+// The wakes from outside the lane's log, on a scratch common directory and the wait's own clock. Here it is an owed item come due
+// while the lane writes only lines that owe nothing.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -27,7 +26,8 @@ fn landed(common: &Path, owed: &[serde_json::Value]) {
     std::fs::write(common.join(owed_due::FILE), rows.join("\n") + "\n").unwrap();
 }
 
-// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead and the lane quiet; the lines it returned and the sleeps it took.
+// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead and the lane quiet. The lines it
+// returned and the sleeps it took.
 fn run(common: &Path) -> (Vec<String>, usize) {
     let clock = Cell::new(1000.0);
     let sleeps = Cell::new(0);
@@ -63,8 +63,8 @@ fn item(note: &str, when: &str) -> serde_json::Value {
     json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": when, "state": "open", "reminded": 0})
 }
 
-// RED FIRST, the incident's second wake: owed #158 coming due wakes the wait, with nothing else owed; an item due when the wait
-// started (the session saw it, and the Stop rule names it hourly) and one dated later do not.
+// An owed item coming due wakes the wait, with nothing else owed. An item already due when the wait started does not, since the
+// session has seen it and the Stop rule names it hourly, nor does one dated later.
 #[test]
 fn an_owed_item_coming_due_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-owed-due");
@@ -86,7 +86,8 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
     assert_eq!(lines.len(), 2, "{lines:?}");
 }
 
-// The tier review's f225 of lane-169: the wait's offer reads the coordinator's tree the registry names, not the common directory's parent (the main checkout, whose tasks lag the coordinator's filings).
+// The wait's offer reads the coordinator's tree that the registry names, not the parent of the common directory: that is the main
+// checkout, whose tasks lag the coordinator's filings.
 #[test]
 fn the_wait_reads_the_coordinator_s_tree() {
     use l7r_base::builder_pool::{self, Tree, COORDINATOR};
@@ -106,7 +107,7 @@ fn the_wait_reads_the_coordinator_s_tree() {
     assert_eq!(crate::git::pool_tree(&common), coordinator);
 }
 
-// 468 T184: a pick offered with no builder in flight
+// a pick offered with no builder in flight
 mod offer;
-// 468 T275: a lane drained while the wait runs
+// a lane drained while the wait runs
 mod drained;

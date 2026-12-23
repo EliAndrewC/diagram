@@ -5,21 +5,11 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 The documentation tasks come first; the compiled ones, from T51, are of low priority, behind real fixes (`plan.md`, "Low priority"). Each task's plan section names the requirements it serves.
 
 ## Tasks
-- [ ] T13 [kind: docs/tooling] (waits: T09-T12 land) each finding of the CLAUDE.md readers applied, or answered with evidence beside it
-      research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
-      research: rendering
-- [ ] T36 [kind: docs/tooling] (waits: T35 lands) the six findings of the guidance sorting's last reading applied to its lists by a builder other than its reader, then the session's check of them, as the round arbiter ruled; nothing moves before that
-      research: rendering
-- [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
       research: rendering
-- [ ] T45 [kind: docs/tooling] (waits: T28, T36 land) the map guidance no program names moved the same way
-      research: rendering
 - [ ] T46 [kind: docs/tooling] (waits: T28, T36 land) the research guidance no program names moved the same way
-      research: rendering
-- [ ] T49 [kind: docs/tooling] (waits: T39, T48 land) the measurements of 17 December on moved or deleted the same way
       research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/
       research: rendering
@@ -67,7 +57,7 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T72 [kind: local/tooling] (waits: T20-T22 land) the agents whose occasion is gone deleted with what names them, and the .claude files a documentation tree cannot change corrected - .claude/agents/, rust/gate/crates/checks/src/checks/documents/agent_models.rs
       research: rendering
-- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place, and not before IDLE_SESSION_RUNS_TESTS (entry 1.4) and MEASURED_MAX_BUILDERS (2.12, 2.15) are converted and those entries joined - docs/gm-rulings/, docs/gm-rulings.md
+- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place, and not before IDLE_SESSION_RUNS_TESTS (entry 1.4) and MEASURED_MAX_BUILDERS (2.12, 2.15) are converted and those entries joined, nor before 516 T72, T74, T76, T78, T80, T82 and T84, which join the entries T43 held - docs/gm-rulings/, docs/gm-rulings.md
       research: rendering
 - [ ] T74 [kind: local/tooling] (waits: T44-T46, T65, T66, T80 land) docs/guidance goes, once every line of the sortings says where its passage stands - docs/guidance/
       research: rendering

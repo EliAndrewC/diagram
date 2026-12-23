@@ -1,7 +1,7 @@
 # `rust/gate/crates/trials/` - trials of the review agents, and the work budget's tools
 
 Each is `measure <name>`, dispatched by the `measure` crate, but where the table says otherwise.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

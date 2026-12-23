@@ -1,10 +1,10 @@
-// THE MESSAGE A HAND-IN'S COMMIT WILL CARRY (feature 461 T194). WHY: a hand-in asks its first pass BEFORE it commits - the work stands
-// uncommitted on the hand-in base - so a gate that reads the delta's commit messages (the review gate's `Occasion:` lines, a tweak's
-// declaration: `l7r_gate_reviews`' `owed/declared.rs`) read `base..HEAD`, which is empty there, and never saw the `Occasion:` line in
-// `MSG`. A batch's fix-up has no task section to declare in, so a fix-up edit of drawing or placement code was refused with nothing to
-// answer it but reverting the edit (found by 461 T168). So the hand-in hands its pending message in [`VAR`] to the gates it runs, and
-// that reader takes its lines as the commit will carry them. Only `make builder-done`'s first pass sets it, on its own child
-// processes; a landing's own pass hands it empty, its commits' messages being in its delta already.
+// THE MESSAGE A HAND-IN'S COMMIT WILL CARRY. A hand-in asks its first pass BEFORE it commits - the work stands uncommitted on
+// the hand-in base - so a gate that reads the delta's commit messages (the review gate's `Occasion:` lines, a tweak's
+// declaration: `rust/gate/crates/reviews/src/reviews/owed/declared.rs`) finds no commit there, and would never see the
+// `Occasion:` line in `MSG`. A batch's fix-up has no task section to declare in either, so its edit of drawing or placement
+// code could only be reverted. So the hand-in hands its pending message in [`VAR`] to the gates it runs, and that reader takes
+// its lines as the commit will carry them. Only `make builder-done`'s first pass sets it, on its own child processes; a
+// landing's own pass hands it empty, its commits' messages being in its delta already.
 
 // The variable the hand-in names its pending commit message in (the message's text).
 pub const VAR: &str = "L7R_PENDING_MESSAGE";

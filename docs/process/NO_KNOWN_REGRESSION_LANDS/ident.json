@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "Work that broke something is not done and does not land until the break is mended, taken out or waived",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a break found on main that the session landing it had seen"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 10 of part C of docs/process/approach-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the arbiter's rows that speak of a regression, counted by the search in a run's commands.txt"
+    }
+  ]
+}

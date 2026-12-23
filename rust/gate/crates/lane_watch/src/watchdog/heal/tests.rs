@@ -1,5 +1,6 @@
-// A held tree the watchdog mends itself (477 T547): freed where its run-list builder ended since the hold with its report written
-// and nothing left in it, left to its end's line where that end owed the session and work stands in it, else the orphan finding.
+// What the watchdog does with a held tree whose builder is gone: freed where its run-list builder ended since the hold with its
+// report written and nothing left in it; left to its end's line where that end owed the session and work stands in it; else the
+// orphan finding.
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +27,7 @@ fn mv(utc: &str, fields: &Value) -> Value {
     l
 }
 
-// 477 T531's b1 on 2026-12-14: dispatched 18:36:57Z (before its `since`, the sweep's stamp), ended 18:59:41Z.
+// A run-list builder in `b1`, dispatched at 18:36:57Z, just before the hold's `since`, and ended at 18:59:41Z.
 fn run(owes: bool) -> Vec<Value> {
     let out = "/agents/run-477-T531.log";
     vec![
@@ -156,8 +157,8 @@ fn a_tree_is_clean_where_git_lists_nothing_untracked_files_included() {
     assert!(!clean(&tree));
 }
 
-// r521's b2 (477 T582): taken 2026-12-14T18:32:51Z, its run-list builder dispatched as `main r521 (repair r521)` and ended
-// owing at 18:34:08Z, the repair closed by `make repair-moot` at 20:31:24Z; the tree stayed held until 2026-12-15T16:18:45Z.
+// A tree `b2` held by a repair from 18:32:51Z, whose run-list builder is dispatched as `main r521 (repair r521)` and ends owing,
+// and whose repair is closed by a `moot` line at 20:31:24Z.
 fn b2() -> Tree {
     Tree {
         tree: PathBuf::from("/w/b2"),
@@ -213,7 +214,7 @@ fn a_repair_s_run_builder_ends_under_its_hold_s_holder() {
             true
         ))
     );
-    // its report written at its end, nothing in the tree: freed, as r521's b2 should have been at the first check past the ceiling
+    // its report written at its end and nothing in the tree: freed
     let after = |p: &str| (p == "/r/main-r521.md").then_some(at("2026-12-14T18:34:00Z"));
     let yes = |_: &Path| true;
     assert_eq!(heal((&r521_run(), &[]), &b2(), &yes, &after), Heal::Release);
@@ -242,7 +243,7 @@ fn a_hold_whose_repair_closed_is_freed_clean_whatever_its_end() {
     };
     assert_eq!(repair_of(&pool, &torn), None);
     assert!(!repair_closed(&pool, &torn));
-    // each closure here is called: one never called leaves its line unreached in the cover step (r553)
+    // each closure here is called, since one that never is would leave its line uncovered
     let yes = |_: &Path| true;
     let none = |_: &str| None;
     // an owing run-list end, no report, no closed repair: said, never freed
@@ -317,7 +318,8 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     assert_eq!(r.code, 0);
 }
 
-// 497 T48: a fix-up's stopped merge into `staging`, its builder gone, is no work - the release puts it back; unmarked, it is.
+// A fix-up's stopped merge into `staging`, its builder gone, is no work, since the release puts it back. An unmarked merge is
+// work.
 #[test]
 fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
     use l7r_gate_core::ci::fixtures::{commit, git, repo};

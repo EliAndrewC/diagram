@@ -1,9 +1,6 @@
 # `core` - what every crate of the gate reads
 
-Every crate of the gate builds on it, so an edit here rebuilds them all. Look here before writing a helper.
-
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
+Every crate of the gate but `pool` builds on it, and so does `rust/mode_a/`, so an edit here rebuilds them all. Look here before writing a helper.
 
 | open (under `src/`) | when you need |
 |---|---|

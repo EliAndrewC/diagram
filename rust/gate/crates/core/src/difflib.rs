@@ -1,7 +1,6 @@
-// Python's `difflib.SequenceMatcher(None, a, b, autojunk=False)` over lines (feature 449 T79): the same matching blocks and opcodes, because what a
-// change "replaced" decides what several tools owe. With no junk and no popular lines, a longest match cannot extend, so `find_longest_match`'s two extension
-// loops have nothing to do and are left out. Over any items that hash (feature 449 T145): `quote_verbatim`'s nearest stretch of a page and its
-// differences match characters, and `find_longest_match` and `ratio` are its.
+// Python's `difflib.SequenceMatcher(None, a, b, autojunk=False)` over any items that hash, lines or characters: the same
+// matching blocks and opcodes, because what a change "replaced" decides what several tools owe. With no junk and no popular
+// lines, a longest match cannot extend, so `find_longest_match`'s two extension loops have nothing to do and are left out.
 
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -209,9 +208,9 @@ pub fn unified_diff(
     out
 }
 
-// Each run of lines `b` changed from `a`, as a later review round is handed it (451 T189's pairs): `file`, its text before and after
-// in fenced blocks. `deletes` false leaves out a run `b` only dropped (a split's target, whose source shows the deletion). Shared by
-// the record checks' change section (`bundle::earlier`) and building-review's change-scoped round (`reviews::prereq::scoped`, T199).
+// Each run of lines `b` changed from `a`, as a later review round is handed it
+// (`rust/gate/crates/bundle/src/record/bundle/earlier.rs`): `file`, its text before and after in fenced blocks. `deletes` false
+// leaves out a run `b` only dropped (a split's target, whose source shows the deletion).
 #[must_use]
 pub fn paired(file: &str, a: &[&str], b: &[&str], deletes: bool) -> Vec<String> {
     opcodes(a, b)
@@ -297,7 +296,7 @@ mod tests {
             [(Tag::Insert, 0, 0, 0, 1), (Tag::Equal, 0, 1, 1, 2)]
         );
         assert!(opcodes::<&str>(&[], &[]).is_empty());
-        // over characters, as `quote_verbatim` reads a passage against a page (feature 449 T145)
+        // over characters, as a quotation is matched against its page
         let (a, b): (Vec<char>, Vec<char>) = (
             "the dike".chars().collect(),
             "a dike wide".chars().collect(),

@@ -3,11 +3,7 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
-      research: rendering
 - [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
-      research: rendering
-- [ ] T12 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T12 of batch-files.tsv
       research: rendering
 - [ ] T13 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
       research: rendering
@@ -42,4 +38,18 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T45 [kind: local/map] only when the GM resumes the parked stages: rust/parked/src/homesteads/row_seat.rs one_reach cuts a street only where a run of hard ground starts, so a seat beside the run and one past it are kept as one stretch and the street between them crosses the rest of the run, which its comment says it never does; and rust/parked/src/law/tree_tests.rs asserts 'admits or not admits' of a way hosted on an earlier one, which can never fail
       research: rendering
 - [ ] T46 [bugfix] [kind: local/tooling] make builder-next says a wrong moment for a box's tick: the line 'handed in, owed its promotion ... its box ticked when it reaches develop' in rust/gate/crates/task_brief/src/builder_queue.rs, pinned by builder_queue/tests/owed_tick.rs, though a box ticks inside its hand-in and no promotion ticks anything (rust/guard/shared/queue/src/builder_queue/policy/on_main.rs)
+      research: rendering
+- [ ] T47 [kind: local/tooling] a failed git add inside a repository is dropped in silence where a rolled-over file is staged: rust/guard/shared/records/src/features/archive/request.rs (write) and archive/series.rs (write_room and tidy) discard the result of git add, though only 'no repository' is safe to ignore; archive.rs stage_paths treats the same failure as an error, and new parts left unstaged are missed by a filing of tracked changes
+      research: rendering
+- [ ] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
+      research: rendering
+- [ ] T49 [bugfix] [kind: local/tooling] the discard guard misreads two forms: `git checkout Makefile` (one name with no slash or dot, no `--`) passes as a branch switch though git restores the file, its uncommitted changes lost; and `git restore -S <file>`, the short form of --staged, is judged a discard (rust/guard/tree_rules/src/guards/discard_hooks.rs, targets; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T50 [bugfix] [kind: local/tooling] an unreadable review ledger is refused with 'has a row short of a cell' and an empty list, never saying the file could not be read (rust/guard/tree_rules/src/guards/ledger_hooks.rs, judge; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T51 [bugfix] [kind: local/tooling] possible: a record check refused as not owed or as pointing into the repository has already been counted as a dispatch, since judge calls handle('dispatch') before bundle_verdict; settle whether the row expires (rust/guard/tree_rules/src/guards/check_bundle_hooks.rs; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T52 [kind: local/tooling] verbs and functions of the owed crate that only tests call: record moved-only and record americanize (rust/gate/crates/owed/src/record/leaves.rs), whose callers a search of the tracked files outside specs does not find, and Modal::json and Modal::from_json (record/modals.rs); moved-only also answers names that are not UTF-8 with nothing moved and exit 0 (found by 509 T01)
+      research: rendering
+- [ ] T53 [kind: local/tooling] a new CONVENTION item on a drawing page owes a modal-form look that its agent is told to leave: labeled::LABELS (rust/gate/crates/owed/src/record/modals/labeled.rs) holds CONVENTION, while .claude/agents/modal-form.md line 59 says a CONVENTION is the Depiction tab's (modal-depiction) and to leave it; the page's move owes modal-depiction already (read from the code, found by 509 T01)
       research: rendering

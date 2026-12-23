@@ -176,11 +176,19 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "docs/gm-rulings.md"
+      "name": "specs/449-rust-codebase/archive/plan-done/005-T82-T94.md"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "specs/449-rust-codebase/archive/plan-done/005-T82-T94.md"
+      "name": "specs/503-top-level-tidy/rulings-2026-08-28.md"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-01.md"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-1.md"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -277,6 +285,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "500 T90"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "503 T43"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -617,6 +629,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/b-red-first.log",
       "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/CLAUDE.md",
+      "name": "451 T575"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",

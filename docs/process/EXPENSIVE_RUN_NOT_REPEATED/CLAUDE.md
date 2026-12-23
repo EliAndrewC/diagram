@@ -13,6 +13,8 @@ The rules, held by the measure guard (`rust/guard/run_state/src/guards/measure_h
   tree's last green gate is refused once for that green gate; edits and commits do not lift it. Instead: `make quick` after each fix, one
   `make done` for the batch.
 - `red_rerun_free`: the cadence never holds a gate after a red one, a red preflight included.
+- `every_run_recorded`: held by the gate, not this guard: a `make done` or `make quick` leaves a record in the store of
+  `rust/guard/shared/records/src/records.rs`, so that how often the full gate runs can be asked afterwards. There is no escape.
 - `reasoned_escape`: `MEASURE_OK="<why>" make done`, or `# MEASURE_OK: <why>` at the command's end, passes both refusals: a batch's
   close, a figure a record needs, a before and after pair, a gate owed after a landing merged another session's edits. With no
   reason it is refused.

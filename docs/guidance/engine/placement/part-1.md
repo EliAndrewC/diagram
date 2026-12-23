@@ -61,10 +61,13 @@ bug): `placement_stages.py` decides plate or no-ink card from a record-count del
 | 22 | `stage_notice` | the kosatsuba - **the last map FEATURE**, after even the frame (feature 154, 2026-08-29), on the GM's reasoning that day as the session recorded it: the humans who site a board look at what already stands and then decide. No recorded request or ruling holds his words; the rule is `research/questions/0190-notice-boards-kosatsuba.drawing.html`, "The board is the last thing placed, after the map is cropped to its frame". It reserves no ground and grows into none, so nothing is placed after it for it to displace |
 | 23 | `stage_labels` | **the LABEL PHASE** - every caption on the map, seated against the finished sheet because where a label goes depends on what else is on the map (GM 2026-08-29, `specs/157-label-phase-and-notice-board-caption/request.md`, "The GM's request, verbatim (2026-08-29)"). No feature draws its own caption any more; `label()` queues and `Settlement.place_labels` drains, seating every searched caption by the ONE placer (`l7r/diagram/labels/`, feature 266: the cartographic standard). Draws no ink but text, reserves nothing, and so can only ever be last |
 
+<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses -->
+<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.built_road_first -->
+<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.not_for_speed -->
 **THE HOMESTEADS COME FIRST BECAUSE THAT IS HOW LANES WERE TRODDEN** (the GM, 2026-10-02, declining a
-proposal to lay the lanes first and seat the houses along them for speed), `docs/gm-rulings.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)". It was tried before and made the seating harder, not easier;
+proposal to lay the lanes first and seat the houses along them for speed), `specs/503-top-level-tidy/rulings-2026-10-02.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)". It was tried before and made the seating harder, not easier;
 and even a measured speedup would not justify drawing a village the way villages were not made. A paved road
-is the exception the GM named - planned government projects that people then build around (`docs/gm-rulings.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)") -
+is the exception the GM named - planned government projects that people then build around (`specs/503-top-level-tidy/rulings-2026-10-02.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)") -
 so an Imperial road may come before the settlement that fronts it. The reader's version is at
 `research/questions/0081-village-lanes.drawing.html`; do not propose lanes-first again.
 
@@ -72,6 +75,9 @@ The rule was settled by feature 128 (GM 2026-08-24, `specs/128-all-lanes-derived
 A lane drawn before the houses registers a no-build corridor the placer then
 refuses seats against, whatever the lane represents.
 
+<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_before_next -->
+<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.room_for_all -->
+<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.no_later_pass -->
 **The rules that fall out of the order:**
 
 - **Must not be drawn ON something?** Run AFTER it, or defer to the flush at the crop (the trees' canopy and the yard
@@ -93,7 +99,10 @@ have effects far from the diff.
 
 ## CENTER vs FOOTPRINT: the three ways placement and the checks disagree
 
-The GM, 2026-07-26, after the overlap matrix kept finding things the placer had allowed, `docs/gm-rulings.md`, "CENTER vs FOOTPRINT: the three ways placement and the checks disagree (2026-07-26)". There turned out to be **three**
+<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline -->
+<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.one_outline -->
+
+The GM, 2026-07-26, after the overlap matrix kept finding things the placer had allowed, `specs/503-top-level-tidy/rulings-2026-07-26.md`, "CENTER vs FOOTPRINT: the three ways placement and the checks disagree (2026-07-26)". There turned out to be **three**
 distinct disagreements. Know which you are looking at before you touch anything.
 
 1. **Center-tested keep-outs (UNDER-restrictive -> overlaps).** Fixed by SPLITTING the registry: `hard_polys` (crop,

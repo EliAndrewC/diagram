@@ -1,7 +1,7 @@
-// WHAT A DECISION'S CONVERSION MAY TOUCH OUTSIDE ITS DIRECTORY (490 T72): the files citing `PROCESS: <IDENT>`, those files' tests
-// and the tests stating a rule of it in an `Asserts` line (495 T60), built from a commit when it is asked - `make builder-brief`'s opening check at the tree's base and the close-out's scope at the
-// task's own commits - so no list written at filing stands to go stale (490 T02's and T03's first briefs, 2026-12-18). The records
-// the make targets write are `l7r_records::procedure::conversion_records`'s.
+// WHAT A DECISION'S CONVERSION MAY TOUCH OUTSIDE ITS DIRECTORY: the files citing `PROCESS: <IDENT>`, those files' tests and the
+// tests stating a rule of it in an `Asserts` line. It is built from a commit when it is asked - `make builder-brief`'s opening
+// check at the tree's base, the close-out's scope at the task's own commits - since a list written at filing would go stale.
+// The records the make targets write are `l7r_records::procedure::conversion_records`'s.
 
 use std::path::Path;
 
@@ -22,18 +22,18 @@ pub fn cites(text: &str, ident: &str) -> bool {
         .any(|rest| names(rest, ident))
 }
 
-// What follows `Asserts` on a comment's line opening with it (`// Asserts X_Y.one.`, its marker there or already cut); none for any other
-// line. The one reading of the form, the conversion's scope's ([`asserts`]) and `check process-idents`' `tested_behaviors_stated`'s
-// (495 T80: the check took a bare `X_Y.one`, and the hand-in then refused the test's file as out of scope).
+// What follows `Asserts` on a comment's line opening with it (`// Asserts X_Y.one.`, its marker there or already cut); none for
+// any other line. The one reading of the form, for the conversion's scope ([`asserts`]) and `check process-idents` alike: read
+// two ways, the check would pass a line whose file the hand-in then refuses as out of scope.
 #[must_use]
 pub fn asserted(line: &str) -> Option<&str> {
     line.trim_start_matches(['/', '#', ' '])
         .strip_prefix("Asserts ")
 }
 
-// Whether `text` has a comment line opening `Asserts` that names a rule of `ident` (`// Asserts X_Y.one and Z.two.`), the form a
-// conversion cites a test's rule in. WHY (495 T60, ask:495-T52-close-scope): trial 8 added its rule to such a line of a test no
-// citing file owns, and its close-out refused the file after every review had passed.
+// Whether `text` has a comment line opening `Asserts` that names a rule of `ident` (`// Asserts X_Y.one and Z.two.`), the form
+// a conversion cites a test's rule in. The test it stands in may be one that no citing file owns, so the scope finds it by this
+// line alone.
 #[must_use]
 pub fn asserts(text: &str, ident: &str) -> bool {
     text.lines()

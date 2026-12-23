@@ -1,23 +1,19 @@
-// THE STALLS THE WATCHDOG CAN SEE (477 T617): on 2026-12-16 the correctness tier stood red from about 11:00Z to 13:00Z (check-2899,
-// check-2900, `hooks-changed`) with nothing ejected and no repair filed, 8 to 12 hand-ins waiting, and the session learned of it
-// only when the GM asked: the runners lived, so the quiet wait (477 T446) held the heartbeat's line, and the heartbeat's line itself
-// (464 T160) reaches the session at a prompt, never as a wake. So the watch finds, from the lane's own records, each of:
+// The lane's stalls that the watchdog can see. The lane's own lines tell of them too late or to no one: while the runners live, a
+// quiet wait holds the heartbeat's line back, and it reaches the session only at a prompt. So the watch looks in the lane's
+// records for:
 //
-// - THE TIER RED ([`TIER_RED`]): a `run` of the correctness tier ended red and, since, no `moved` line of the tier (develop took a
-//   snapshot) and no `owed` line of the tier naming a `change` (an eject) or a `repair` (one filed), for [`TIER_RED_S`]; a red a
-//   later snapshot superseded, or one an open task or a recorded ruling of the round arbiter names, is placed and not said
-//   (501 T07, [`placed`]);
-// - A HAND-IN WAITED ([`HAND_IN`]): the oldest hand-in waiting on the lane (`l7r_lane::lane_wake::Reading::waiting`, not on
-//   `develop` - 477 T744: work need only reach it, `origin/main` before) handed in [`HAND_IN_S`] ago or more;
-// - THE QUEUE UNMOVED ([`QUEUED`], the GM 2026-12-16 ~13:1xZ: "will that detect things like 'validation: 13 queued' with nothing
-//   happening?"): hand-ins waiting, no batch open, and the lane's work kept from `develop` [`QUEUED_S`] by the heartbeat's own
-//   reading (`heartbeat::stall_in`; 477 T744, `origin/main` unmoved before) - its line said whole, with what the lane waits on
-//   beside it: the tier red, the open repairs, a handout the memory refused within [`MEMORY_S`].
+// - The tier red ([`TIER_RED`]): a `run` of the correctness tier ended red, and for [`TIER_RED_S`] since then `develop` has taken
+//   no snapshot (a `moved` line), no change has been ejected and no repair filed (an `owed` line naming a `change` or a
+//   `repair`). A red that a later snapshot superseded no longer stands. One that an open task or a recorded ruling of the round
+//   arbiter names is being dealt with, and is not said ([`placed`]).
+// - A hand-in waited ([`HAND_IN`]): the oldest hand-in waiting on the lane and not yet on `develop` was handed in [`HAND_IN_S`]
+//   ago or more.
+// - The queue unmoved ([`QUEUED`]): hand-ins wait, no batch is open, and the lane's work has been kept from `develop` for
+//   [`QUEUED_S`] by the heartbeat's own reading (`heartbeat::stall_in`). That reading's line is said whole, and beside it what
+//   the lane waits on: the tier red, the open repairs, a handout that the memory refused within [`MEMORY_S`].
 //
-// A held tree with no process past ten minutes is `super::orphan`'s finding. Each is said ONCE, THEN HOURLY: keyed by its clock's
-// start and the count of [`AGAIN_S`] since its bound passed ([`period`]), so a wake line of the watchdog's log holding that kind and
-// key keeps it quiet until the next hour ([`said`]). Each line names the next command. The session's idle is asked of them as of
-// every finding (`super::watch`).
+// Each is said once and then hourly. Its key is its clock's start and the number of times [`AGAIN_S`] has passed since its bound
+// ([`period`]), so a wake line of the watchdog's log with that kind and key keeps it quiet until the next hour ([`said`]).
 
 use std::path::Path;
 
@@ -26,41 +22,36 @@ use serde_json::{json, Value};
 
 use super::Finding;
 
-// GUESS knob (`LANE_WATCHDOG_TIER_RED_S`, 477 T617): how long the correctness tier may stand red with nothing ejected and no repair
-// filed. Twenty minutes, as the task line asks: a red snapshot's bisection and eject ran well inside it on 2026-12-16 (check-2897
-// red at 10:57:21Z, its repair r570 filed 11:03:42Z).
+// GUESS knob (`LANE_WATCHDOG_TIER_RED_S`): how long the correctness tier may stand red with nothing ejected and no repair filed.
+// Twenty minutes is meant to outlast the bisection and the eject of an ordinary red snapshot; in the one case looked at, its
+// repair was filed 6 minutes after the red.
 // PROCESS: GUESS
 pub const TIER_RED_S: f64 = 20.0 * 60.0;
-// The knob's variable.
 pub const TIER_RED_KNOB: &str = "LANE_WATCHDOG_TIER_RED_S";
-// GUESS knob (`LANE_WATCHDOG_HAND_IN_S`, 477 T617): how long a hand-in may wait on the lane. An hour, as the task line asks.
+// GUESS knob (`LANE_WATCHDOG_HAND_IN_S`): how long a hand-in may wait on the lane.
 // PROCESS: GUESS
 pub const HAND_IN_S: f64 = 60.0 * 60.0;
-// The knob's variable.
 pub const HAND_IN_KNOB: &str = "LANE_WATCHDOG_HAND_IN_S";
-// GUESS knob (`LANE_WATCHDOG_QUEUED_S`, 477 T617): how long the lane's work may wait to reach `develop` (477 T744; `origin/main`
-// unmoved before) with hand-ins queued and no batch open.
-// Thirty minutes, as the task line asks - half the heartbeat's hour.
+// GUESS knob (`LANE_WATCHDOG_QUEUED_S`): how long the lane's work may wait to reach `develop` with hand-ins queued and no batch
+// open. It is half the heartbeat's hour.
 // PROCESS: GUESS
 pub const QUEUED_S: f64 = 30.0 * 60.0;
-// The knob's variable.
 pub const QUEUED_KNOB: &str = "LANE_WATCHDOG_QUEUED_S";
-// GUESS knob (`LANE_WATCHDOG_AGAIN_S`, 477 T617): the period a standing stall is said again. An hour, as the task line asks.
+// GUESS knob (`LANE_WATCHDOG_AGAIN_S`): the period at which a standing stall is said again.
 // PROCESS: GUESS
 pub const AGAIN_S: f64 = 60.0 * 60.0;
-// The knob's variable.
 pub const AGAIN_KNOB: &str = "LANE_WATCHDOG_AGAIN_S";
-// GUESS: how recent a handout's memory refusal (the pool log's `memory-refused`) must be to be named as what the queue waits on -
-// ten minutes, a few of the run list's minute retries (477 T450).
+// GUESS: how recent a handout's refusal for memory (`memory-refused` in the pool's log) must be to be named as what the queue
+// waits on. The run list tries a handout again every minute, so ten minutes is several tries.
 // PROCESS: GUESS
 pub const MEMORY_S: f64 = 10.0 * 60.0;
 
-// The findings' kinds, in the watchdog's log.
+// The findings' kinds in the watchdog's log.
 pub const TIER_RED: &str = "tier-red";
 pub const HAND_IN: &str = "hand-in-waited";
 pub const QUEUED: &str = "queued-unmoved";
 
-// The bounds, each its knob's or its default.
+// The bounds, each its knob's value or its default.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub tier_red_s: f64,
@@ -90,20 +81,20 @@ impl Bounds {
 pub struct Lane {
     // The correctness tier's lines of the lane's log, in order.
     pub tier: Vec<Value>,
-    // The hand-ins waiting on the lane, not on `develop` (477 T744).
+    // The hand-ins waiting on the lane that `develop` does not hold yet.
     pub waiting: Vec<HandIn>,
     pub batch_open: bool,
-    // The heartbeat's stall at [`Bounds::queued_s`]: its line and its clock's start (seconds).
+    // The heartbeat's stall at [`Bounds::queued_s`]: its line and its clock's start in seconds.
     pub unmoved: Option<(String, f64)>,
     // The open repairs' ids.
     pub repairs: Vec<String>,
-    // What can place the tier's red (501 T07, [`placed::placings`]): read only while a red stands.
+    // The texts that can place the tier's red ([`placed::placings`]), read only while a red stands.
     pub placed: Vec<String>,
-    // A handout the memory refused within [`MEMORY_S`], said in a few words.
+    // A handout that the memory refused within [`MEMORY_S`], in a few words.
     pub memory: Option<String>,
 }
 
-// A red the tier has stood in: since when (seconds), the snapshot and its output.
+// A red the tier stands in: since when (seconds), its snapshot and the attempt file that holds its output.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Red {
     pub since: f64,
@@ -111,8 +102,8 @@ pub struct Red {
     pub attempt: String,
 }
 
-// The tier's red standing at the end of `tier`: the first red `run` since the last `moved`, eject, repair filed or snapshot of
-// another id (501 T07: check-3480, taken at 12:42Z on 2026-12-21, superseded check-3479's red); none where none stands. A line whose
+// The tier's red that stands at the end of `tier`: the first red `run` since the last line that settles one, which is a `moved`,
+// an eject, a repair filed or a snapshot of another id, since that one has superseded it. None where none stands. A red run whose
 // `utc` does not parse is passed over.
 #[must_use]
 pub fn tier_red(tier: &[Value]) -> Option<Red> {
@@ -146,8 +137,8 @@ pub fn tier_red(tier: &[Value]) -> Option<Red> {
     red
 }
 
-// The repeat's count at `now` of a stall whose clock started at `since`: none before `bound` has passed, then 0, and one more each
-// `again` (a period of 0 or less counts none).
+// How many times a stall whose clock started at `since` has come round at `now`: none before `bound` has passed, then 0, and one
+// more each `again`. An `again` of 0 or less never comes round.
 #[must_use]
 pub fn period(since: f64, now: f64, bound: f64, again: f64) -> Option<u64> {
     let past = now - since - bound;
@@ -186,8 +177,8 @@ fn minutes(since: f64, now: f64) -> f64 {
     ((now - since) / 60.0).floor()
 }
 
-// Each stall of `lane` standing at `now` past its bound and not said this period by `log` (the watchdog's log), in the order of
-// the module's doc.
+// Each stall of `lane` that stands at `now` past its bound and that `log`, the watchdog's log, has not said this period, in the
+// order of the module's comment.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> {
@@ -309,8 +300,7 @@ pub fn memory(pool: &[Value], now: f64) -> Option<String> {
         })
 }
 
-// The lane's records under `common` at `now`, the queue's ceiling `queued_s`: the tier's lines, the hand-ins waiting, whether a
-// batch is open, the heartbeat's stall at that ceiling, the open repairs and a recent memory refusal.
+// The lane's records under `common` at `now`, with `queued_s` the bound at which the heartbeat's stall is read.
 #[must_use]
 pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
     use l7r_lane::lane_wake::heartbeat;
@@ -332,7 +322,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
     Lane {
         tier,
         waiting,
-        // 489 T08: a batch parked under validation off hides no queue - the heartbeat's stall names the switch
+        // with validation off an open batch is parked and hides no queue; the heartbeat's line names the switch
         batch_open: !l7r_lane::validation::off(common)
             && r.batches().iter().any(l7r_lane::lane_log::Batch::open),
         unmoved,

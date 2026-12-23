@@ -1,6 +1,6 @@
-// 477 T417, 501 T68: the builders active are the held builders' trees a live builder works in - a `claude` process in the tree, or an
-// event-log line carrying it within `LIVE_S`; a line of its task alone, a stale line, a file not written lately and any other process
-// there count for none, and the tree is named as empty.
+// The builders active are the held builders' trees that a live builder works in: a `claude` process in the tree, or an event-log
+// line carrying it within `LIVE_S`. A line of its task alone, a stale line, a file not written lately and any other process there
+// do not count, and such a tree is named as empty.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
@@ -61,7 +61,7 @@ fn now(root: &Path) -> usize {
     read(root).counted
 }
 
-// 492 T02: a session's in-process builder's process is the session's own, so its lines carry its tree.
+// An in-process builder has the session's own process and none in its tree, so it is known by its lines, which carry its tree.
 #[test]
 fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
     let dir = repo("lane-segment-active-tree");
@@ -75,7 +75,7 @@ fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
     let text = line(root, "b3", 5) + &line(root, "b1", LIVE_S + 60) + &line(root, "b1x", 5);
     events(root, "477-lane.jsonl", &text);
     assert_eq!(now(root), 0);
-    // nor does a recent line of its task, or one naming the tree as its `clone` (501 T68: a stopped builder's own last lines)
+    // nor does a recent line of its task, or one that names the tree as its `clone`: those can be a stopped builder's last lines
     let own = json!({"t": stamp(5), "ev": "Phase", "clone": format!("{}/b1", root.display()), "task": "T1"});
     events(root, "470-x.jsonl", &format!("{own}\n"));
     assert_eq!(now(root), 0);
@@ -89,7 +89,7 @@ fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
     assert_eq!(now(root), 0);
 }
 
-// 501 T68: on 2026-12-22 the line said 6 builders with 3 at work, a stopped builder's tree counted for any process left in it.
+// Only a `claude` process makes a tree active. Another process left in the tree of a stopped builder does not.
 #[test]
 fn a_held_tree_is_active_where_a_live_claude_works_in_it() {
     let dir = repo("lane-segment-active-cwd");
@@ -104,7 +104,7 @@ fn a_held_tree_is_active_where_a_live_claude_works_in_it() {
     assert_eq!(now(root), 1);
 }
 
-// 501 T68: the held trees with no builder are named, but one whose builder is being started.
+// The held trees with no builder are named, but not one whose builder is being started.
 #[test]
 fn a_held_tree_with_no_builder_is_named_once_its_brief_is_past_the_grace() {
     let dir = repo("lane-segment-active-empty");
@@ -136,9 +136,8 @@ fn a_held_tree_with_no_builder_is_named_once_its_brief_is_past_the_grace() {
     );
 }
 
-// 497 T21: on 2026-12-19 at 22:08Z the line read `7 / 6` with six builders alive: b7's builder had ended and its tree still wrote
-// recent lines. 501 T68: a tree whose restart is under review has no builder in it either, so both that and one its review stopped are
-// named, not counted.
+// A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else
+// more builders would be shown than are at work.
 #[test]
 fn a_tree_under_restart_review_or_held_idle_is_named_not_counted() {
     let dir = repo("lane-segment-active-restart");

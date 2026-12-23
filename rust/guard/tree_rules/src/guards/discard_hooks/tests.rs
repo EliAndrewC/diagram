@@ -1,4 +1,4 @@
-// The decider on the suite's shapes, in a real repository (`tests/hooks/test-discard-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes; `tests/hooks/test-discard-hooks.sh` drives the hook itself.
 
 use serde_json::json;
 
@@ -7,7 +7,7 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
+// The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
     assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
@@ -131,7 +131,7 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 451 T170: a `git checkout .` names every modified file of the tree; the refusal names the first few and `git status --short`.
+// A `git checkout .` names every modified file of the tree; the refusal names the first few and `git status --short`.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the_rest() {
@@ -150,7 +150,7 @@ fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the
     assert!(refused(&got, "DISCARD_OK"));
 }
 
-// 451 T295: git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
+// Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     let at = repo("spelled");
@@ -171,8 +171,8 @@ fn git_is_read_however_it_is_spelled() {
     }
 }
 
-// A repository with four worktrees under the new layout's `.worktrees/`: one with a modified file, one with only an untracked file,
-// one with only an ignored build directory, and one clean.
+// A repository with four worktrees under `.worktrees/`: one with a modified file, one with only an untracked file, one with only an
+// ignored build directory, and one clean.
 fn trees(tag: &str) -> l7r_base::tempdir::Held<String> {
     l7r_base::log::quiet();
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
@@ -205,7 +205,7 @@ fn trees(tag: &str) -> l7r_base::tempdir::Held<String> {
     d.hold(at)
 }
 
-// 467 T05: `git worktree remove` (forced or not) deletes a worktree's modified AND untracked files; it was let through unread.
+// `git worktree remove` (forced or not) of a worktree that holds modified or untracked files is refused, both kinds named.
 #[test]
 fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
     let at = trees("block");

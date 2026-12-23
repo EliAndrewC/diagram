@@ -1,0 +1,4 @@
+# at 7b4152980e
+F=rust/gate/crates/checks/src/checks/documents/agent_models.rs
+grep -cE '^    \("[a-z-]+", "(opus|sonnet)"' $F    # 43
+grep -c '^    (".*GUESS' $F                        # 12

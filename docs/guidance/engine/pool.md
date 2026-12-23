@@ -69,7 +69,12 @@ The consequences, so nobody rediscovers them one gate failure at a time:
 
 ## MIGRATION: new rules land in the SCRIPTED path first, and legacy maps inherit them on conversion
 
-GM 2026-08-13, on finding that threshing yards sit in their neighbors' shadow pool-wide, `docs/gm-rulings.md`, "New rules land in the scripted path first (2026-08-13)"
+<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->
+<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->
+<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->
+<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.live_map_not_excused -->
+
+GM 2026-08-13, on finding that threshing yards sit in their neighbors' shadow pool-wide, `specs/503-top-level-tidy/rulings-2026-08-13.md`, "New rules land in the scripted path first (2026-08-13)"
 
 **What this costs, and say it out loud when you use it:** the pool is PERMANENTLY inconsistent until
 conversion, the accepted trade recorded in `docs/guidance/maps/migration-plan.md` section 2, and the gate will not tell you

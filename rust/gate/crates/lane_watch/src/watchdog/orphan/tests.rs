@@ -1,5 +1,5 @@
-// A held tree with no live builder (477 T487): said past the ceiling, once a hold, and only where no process stands in the tree and
-// no running agent's brief names it.
+// A held tree with no live builder: said past the limit, once a hold, and only where no process stands in the tree and no running
+// agent's brief names it.
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +18,8 @@ fn held(tree: &str, since: &str) -> Tree {
     }
 }
 
-// r497's case: b4 held since 13:57Z by 477 T440, its builder gone - said at 14:40Z (past the ten minutes), not at 14:00Z, not
-// while its builder lives, not again once said, and never for a free tree or a hold whose time does not parse.
+// `b4`, held since 13:57Z with its builder gone, is said at 14:40Z, past the ten minutes. It is not said at 14:00Z, nor while its
+// builder lives, nor again once said; and a free tree or a hold whose time does not parse is never said.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -57,7 +57,7 @@ fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     std::fs::create_dir_all(proc.join("13")).unwrap();
     std::os::unix::fs::symlink(tree.join("rust"), proc.join("13/cwd")).unwrap();
     assert!(!builders(&proc, &tree).is_empty());
-    // the tree's own pre-warm is no builder (494 T76)
+    // the tree's own pre-warm is no builder
     std::fs::write(proc.join("13/cmdline"), "l7r-rust\0prewarm\0--since\0abc\0").unwrap();
     assert!(builders(&proc, &tree).is_empty());
     // b10 is not b1
@@ -92,7 +92,7 @@ fn the_holds_said_are_read_from_the_wake_lines() {
         json!({"event": "stop", "found": [{"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b9", "since": "s9"}]}}]}),
     ];
     assert_eq!(said(&lines, 0.0), [("/w/b4".to_owned(), "s1".to_owned())]);
-    // 477 T617: once, then hourly - a wake older than `after` no longer holds its hold said
+    // once, then hourly: a wake older than `after` no longer counts as having said its hold
     let old = [
         json!({"event": "wake", "t": 100.0, "found": [{"kind": "orphan", "evidence": {"trees": [{"tree": "/w/b4", "since": "s1"}]}}]}),
     ];
@@ -100,8 +100,8 @@ fn the_holds_said_are_read_from_the_wake_lines() {
     assert!(said(&old, 100.5).is_empty());
 }
 
-// 501 T34: a hold's report STATE line, read where the report was written since the hold (b4's 501 T01 on 2026-12-21, its hand-in
-// conflicted); an earlier run's report, a report with no STATE line or no report, none.
+// The STATE line of a hold's report is read where the report was written since the hold. An earlier run's report, one with no
+// STATE line, or no report gives none.
 #[test]
 fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
     let t = TempDir::new("orphan-state");

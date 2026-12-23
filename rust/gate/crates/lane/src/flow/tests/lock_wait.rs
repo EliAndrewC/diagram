@@ -1,6 +1,6 @@
-// CASE: A PROMOTION'S RUNNER STANDS ON A LOCK (502 T38): on 2026-12-22 promotion's runner waited 981.9 s for the shared tools' lock and
-// nothing but its `rebuild` line said so. The wait on the lane's log names the lock and its holder, `make lane` prints it while it
-// stands, and the wait's end takes it away.
+// A PROMOTION'S RUNNER STANDS ON A LOCK: the wait on the lane's log names the lock and its holder, `make lane` prints it while it stands,
+// and the wait's end takes it away. Without the line, a runner waiting many minutes on the shared tools' lock looks as if it were doing
+// nothing.
 
 use l7r_gate_lane_base::log;
 use serde_json::json;

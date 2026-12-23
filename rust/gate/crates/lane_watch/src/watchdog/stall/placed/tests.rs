@@ -1,4 +1,4 @@
-// 501 T07: a red an open task or a recorded ruling names is placed - the tasks and rulings of 2026-12-21 that named check-3479.
+// A red that an open task or a recorded ruling names is placed.
 
 use l7r_base::tempdir::TempDir;
 

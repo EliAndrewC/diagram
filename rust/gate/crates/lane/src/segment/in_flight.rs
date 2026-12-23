@@ -1,8 +1,9 @@
-// WHAT A RUNNER STOPPED AT ONCE WOULD LOSE (497 T86): the words `make lane-stop NOW=1` says of each runner where no `TIER=` names the
-// one to end, read from the lane's log as the status line reads it - the open batch or the snapshot, its state, and the minutes
-// of the work in flight. A batch is resumed at the runner's next start, so what it loses is the attempt in flight, counted from the line
-// that began it; a snapshot is cut afresh, so the whole of it is lost, its bisection too, counted from its `snapshot` line. WHY: on 2026-12-20
-// promotion's check-3369 was thrown away after 23 minutes to end validation's batch, by a stop that said nothing of it.
+// What each runner would lose if it were stopped at once. `make lane-stop NOW=1` with no `TIER=` says it, so that nobody throws
+// away one tier's work to end the other's. It is read from the lane's log as the status line reads it.
+//
+// A batch is resumed at the runner's next start, so it loses only the attempt in flight, counted from the line that began it, or
+// from the runner's last start where that is later. A snapshot is cut afresh, so all of it is lost, its bisection too, counted
+// from its `snapshot` line.
 
 use std::path::Path;
 

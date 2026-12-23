@@ -1,8 +1,7 @@
-// AN IDENT'S GENERATED `refs.json` AT THE VERIFIED END (497 T24): no line of `docs/process/<IDENT>/refs.json` is anyone's own words, so
-// the list is held where the tree holds what the pick merges with no conflict, or what its generator writes, though that is HEAD's own
-// text and not the commit's. A list the pick lost is neither, and is refused as before. WHY: 494 T84's closing half (ffdaeede74,
-// 2026-12-19) took the `specs/` entries out of 17 lists as its base had already (495 T45); the pick merged GUARD_MESSAGE_TERSE's to
-// HEAD's own text, whose other lines had moved on, and the end refused it as the commit's change lost.
+// An ident's generated `refs.json` at the verified end: no line of `docs/process/<IDENT>/refs.json` is anyone's own words, so the list
+// is held where the tree holds what the pick merges with no conflict, or what its generator writes. Either may be HEAD's own text and
+// not the commit's, as when the base had already made the commit's change to the list; the commit's change then reads as lost though
+// nothing is. A list the pick did lose is neither, and is refused.
 
 use std::path::Path;
 

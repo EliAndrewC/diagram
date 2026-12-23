@@ -1,4 +1,5 @@
-// THE WINDOW OF APPENDED WAKES (468 T45, `wake::settling`): a fix-up's appended-red wakes written together wake the session once.
+// The window in which wakes for reds appended to a fix-up are held (`wake::settling`): those written together wake the session
+// once.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
@@ -6,9 +7,9 @@ use serde_json::json;
 use super::{nothing, owed, run};
 use crate::log;
 
-// 468 T45: a fix-up's appended-red wake is held until [`super::SETTLE_S`] has passed since it was written, so a second appended
-// wake written inside that window - the gate end's reds and the tier review's reply, 7 to 23 s apart on lane-72, -73, -84 and -85
-// (2026-12-01/02) - is printed with it, ONE wake; a line of any other kind takes them all at once.
+// A wake for appended reds is held until [`super::SETTLE_S`] has passed since it was written, so a second one written inside that
+// window is printed with it as one wake. The two come of one gate's end, its last reds and the tier review's reply. A line of any
+// other kind takes them all at once.
 #[test]
 fn appended_wakes_written_together_wake_the_session_once() {
     let t = TempDir::new("lane-wake-settle");
@@ -52,8 +53,8 @@ fn appended_wakes_written_together_wake_the_session_once() {
     assert_eq!(sleeps, 0);
 }
 
-// 468 T129: a line that owes nothing (`info`) past the mark neither shuts the window nor wakes: the appended wake is still held
-// its window and printed after the informational line's summary.
+// A line that owes nothing (`info`) past the mark neither ends the holding nor wakes: the appended wake is still held for its
+// window, and printed after the summary of that line.
 #[test]
 fn an_informational_line_does_not_shut_the_window() {
     let t = TempDir::new("lane-wake-settle-info");

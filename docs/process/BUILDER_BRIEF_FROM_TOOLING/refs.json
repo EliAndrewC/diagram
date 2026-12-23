@@ -212,10 +212,6 @@
   "names": [
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "docs/records/measurements/2026-12-18/489-t93-fixed-cost"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {

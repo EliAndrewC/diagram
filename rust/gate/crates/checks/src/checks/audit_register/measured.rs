@@ -1,3 +1,4 @@
+// PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named
 // A measurement must not sit without its decision: an option that was measured and declined leaves no code behind, so unless its decision
 // is written down the next session measures it again. A MEASUREMENT is what a delta adds under `docs/records/measurements/<date>/`: a
 // directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`). It is NAMED where
@@ -144,6 +145,7 @@ pub(super) fn refusal(unnamed: &[String]) -> String {
 mod tests {
     use super::{names, unit};
 
+    // Asserts DECISION_RECORDED_WHERE_MADE.measurement_named.
     #[test]
     fn a_measurement_is_its_dated_directory_or_a_loose_file_and_is_named_by_its_whole_path() {
         assert_eq!(

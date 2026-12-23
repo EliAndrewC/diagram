@@ -1,6 +1,6 @@
-// The lane's hold (feature 461 T152) on scratch repositories: the hold recorded with its reason and holder and its line of the log;
-// a hand-in under it queued with one line and no runner, `make lane-start` refused, a runner coming up or between batches ended;
-// `make lane` showing it first; `make lane-wait` calling nothing of it a fault; the release starting the runner where work waits.
+// The lane's hold on scratch repositories: the hold recorded with its reason and holder and its line of the log; a hand-in under it queued
+// with one line and no runner, `make lane-start` refused, a runner coming up or between batches ended; `make lane` showing it first; the
+// release starting the runner where work waits.
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
@@ -194,9 +194,8 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     // a runner that ends inside the wait - here one the test ends, as an idle runner's next tick does
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
     let pid = crate::locks::holder(&common).unwrap();
-    // the kill waits for the hold to stand, then for the hold to have read the runner and its pid: counted from the start, 200 ms
-    // could pass before `hold` reached the runner (its `tree_of` runs git first), and under the full gate's load it did - the hold
-    // read no runner (check-168, 464 T77's repair; a 0 ms kill fails the same way every run)
+    // The kill waits for the hold to stand, then for `hold` to have read the runner and its pid. Counted from the start instead, it could
+    // land before `hold` reached the runner, since `hold`'s `tree_of` runs git first, and `hold` would then read no runner.
     let said = std::thread::scope(|s| {
         s.spawn(|| {
             assert!(crate::locks::within(10.0, || standing(&common).is_some()));
@@ -384,7 +383,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         "WHO" => Some("the coordinator".to_owned()),
         _ => None,
     };
-    // the stand-in answers nothing else: since 461 T130 the verbs read the hand-in base from the clone's record, not from it
+    // the stand-in answers nothing else: the verbs read the hand-in base from the clone's record, not from it
     assert!(env("HAND_IN_BASE").is_none());
     assert_eq!(ask("hold", &none).code, 2);
     assert_eq!(ask("hold", &env).code, 0);
@@ -403,8 +402,8 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         .next()
         .unwrap()
         .starts_with("lane: 0 hand-in(s) on the lane"));
-    // make lane-start through the command line starts the correctness tier's runner alone (461 T184; here it has no branches) and
-    // not the lane's; the release lifts the hold and, nothing waiting, starts no runner
+    // `make lane-start` through the command line starts the correctness tier's runner alone (here it has no branches) and not the lane's;
+    // the release lifts the hold and, nothing waiting, starts no runner
     let alone = ask("start", &none);
     assert_eq!((alone.code, alone.stderr.as_str()), (0, ""));
     assert!(alone.stdout.starts_with("lane: the lane is held ("));
@@ -466,7 +465,8 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
             code: 3,
         }
     };
-    // a hand-in queued under the hold: phase 1's base starts nothing, phase 2's starts the runner, its reply and exit the release's
+    // a hand-in queued under the hold: told that the lane serves no hand-ins, the release starts nothing; told that it does, it starts the
+    // runner, whose reply and exit are the release's
     hand_in(root, &sha);
     placed(&common);
     let quiet = release(&common, false, &start);

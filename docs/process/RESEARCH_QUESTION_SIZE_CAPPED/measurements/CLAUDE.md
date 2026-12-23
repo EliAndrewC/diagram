@@ -1,0 +1,2 @@
+- The question and drawing pages over the cap and those over nine tenths of it, by file size: a run's `commands.txt`.
+- The bound: the check leaves out the item tags in a page, so a file a little over the cap may pass.
