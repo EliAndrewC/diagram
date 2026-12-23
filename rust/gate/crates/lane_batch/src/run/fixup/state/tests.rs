@@ -1,4 +1,4 @@
-// The fix-up as its batch's lines and its ref's reading have it (491 T06, plan D1, D4): no git, no `make`.
+// The fix-up as its batch's lines and its ref's reading have it: no git, no `make`.
 
 use std::cell::Cell;
 

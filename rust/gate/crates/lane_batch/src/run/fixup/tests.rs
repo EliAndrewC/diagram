@@ -1,6 +1,5 @@
-// The fix-up's readings on lines and reds held in memory (491 T06, plan D1, D4): no git and no `make` needed - where an actor runs on a
-// bare directory its git calls fail, and what it then writes is the case. The real-git tests these stand in for are the rows of
-// `specs/491-fast-tests/plan/map-runner-run.tsv`.
+// The fix-up's readings on lines and reds held in memory, with no git and no `make` needed: where an actor runs on a bare directory
+// its git calls fail, and what it then writes is the case.
 
 use std::path::PathBuf;
 
@@ -10,7 +9,7 @@ use super::*;
 
 const ID: &str = "lane-9";
 
-// the fix-up's test helpers, `bare`'s since the snapshot crate's tests read them too (499 T99)
+// the fix-up's test helpers, which stand in `bare` because the snapshot crate's tests read them too
 pub(in crate::run) use crate::run::bare::{
     changes, gap, lane, of, phase, redden, reds, row, strings,
 };
@@ -33,7 +32,7 @@ fn the_owed_line_names_five_reds_and_counts_the_rest() {
     );
 }
 
-// 501 T77: a phase that failed naming no red stands on the attempt's list, and on the fix-up's where one can be asked.
+// A phase that failed naming no red stands on the attempt's list, and on the fix-up's where one can be asked.
 #[test]
 fn a_list_lacking_a_failed_phase_s_reds_says_so_beside_the_reds_it_holds() {
     let output = "GATE FAILED: static hooks-test (every phase ran)\n";
@@ -53,7 +52,7 @@ fn a_list_lacking_a_failed_phase_s_reds_says_so_beside_the_reds_it_holds() {
     assert_eq!(said(&[], &[]), (Vec::new(), Vec::new()));
 }
 
-// 461 T156: a red only in a file the fix-up added is its own; one a change of the batch holds too is that change's.
+// A red only in a file the fix-up added is its own; one a change of the batch holds too is that change's.
 #[test]
 fn a_red_only_in_the_fix_up_s_own_files_is_its_own() {
     let set = changes(&["a.txt", "b.txt"]);
@@ -65,8 +64,8 @@ fn a_red_only_in_the_fix_up_s_own_files_is_its_own() {
     assert!(owned(strings(&["fixed.txt"]), &shared, &set).is_empty());
 }
 
-// 461 T168: a first-pass row naming a file of the fix-up's delta is the fix-up's whether or not a change holds the file too; one
-// naming only a change's file is not.
+// A first-pass row naming a file of the fix-up's delta is the fix-up's whether or not a change holds the file too; one naming only
+// a change's file is not.
 #[test]
 fn a_first_pass_row_over_the_fix_up_s_delta_is_its_own_whoever_else_holds_the_file() {
     let set = changes(&["a.txt", "b.txt"]);
@@ -129,7 +128,7 @@ fn a_drop_writes_one_line_and_a_drop_with_no_commit_none() {
     assert_eq!(lines[0]["code"], 1);
 }
 
-// A ref that cannot be kept owes nothing while the gate runs: the attempt's end asks as before.
+// A ref that cannot be kept owes nothing while the gate runs: the attempt's end asks.
 #[test]
 fn an_early_fix_up_whose_ref_cannot_be_kept_owes_nothing() {
     let t = TempDir::new("lane-fixup-early-none");
