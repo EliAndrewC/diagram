@@ -483,9 +483,11 @@ impl Land {
                 continue;
             }
             let said = format!("{gate}: {}", l7r_gate_cohort::push::heads(&out));
+            // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate
             // ...BUT A CLAIMS REFUSAL NO WAIT CAN CURE IS A STOP NOW (feature 440 T01, the GM 2026-10-27): an owed claim with no check
             // in flight, or an introduced finding, cannot be answered while the gate runs - feature 438's landing ran its whole gate
             // (about 19 min) and then refused on a claim never dispatched
+            // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too
             // ...and at hand-in only an owed claim with a round in flight is the lane's to wait on (D4): said to `deferred` if given,
             // else quiet; any other claims refusal is the builder's
             let (to_defer, why) =

@@ -12,6 +12,7 @@ bar split before the conversion rollout). Every builder reads both.
   for a builder after you go to `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`, which a resume names (497 T22); the final message is STATE, one
   FOR THE SESSION line (or `nothing owed`) and that path. WHY: on 2026-11-30 the 30+ reports of 40-80 lines in chat, re-read on
   every later turn, were the session's largest share of tokens.
+<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
   reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
