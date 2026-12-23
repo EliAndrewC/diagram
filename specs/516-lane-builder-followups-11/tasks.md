@@ -75,3 +75,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [kind: local/tooling] runners_said in rust/guard/shared/queue/src/builder_queue/policy/run.rs is called by its tests alone: make builder-next asks runners through rust/gate/crates/task_brief/src/builder_brief/offered.rs, whose opening comment still names runners_said - remove it and point its two tests in policy/tests/run.rs at runners (505 T64)
       research: rendering
+- [ ] T67 [bugfix] [kind: local/tooling] the ARBITER OWED line and the coordinator's arbiter-bundle BATCH=1 leave out a round on a page a live page session's tree holds, as plan_tree does for a builder's plan review (494 T63); the round is named again once that session ends (2026-12-23: a second arbiter was sent over twelve rounds, six of which pages9 was ruling itself)
+      research: rendering
