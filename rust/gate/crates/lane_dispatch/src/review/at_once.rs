@@ -1,15 +1,16 @@
-// THE COORDINATOR'S FILING ONTO `staging` AT ONCE (477 T542). `make task-add` in the coordinator's tree left its box and plan stub
-// uncommitted, for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections
-// (`land`'s `file_staged/sections.rs`). Beside any other plan.md change the box reached `staging` and the stub stayed behind; the
-// box's builder, briefed off `staging`, wrote its section in a tree holding no stub, and the stub came after it, beside it - about 4
-// hand merges on 2026-12-14 (T511, T61, T527 and an archive stub), each `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+// THE COORDINATOR'S FILING ONTO `staging` AT ONCE. A box and plan stub that `make task-add` leaves uncommitted in the coordinator's tree
+// wait for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections (`land`'s
+// `file_staged/sections.rs`). Beside any other plan.md change the box would reach `staging` and the stub stay behind; the box's
+// builder, briefed off `staging`, would then write its section in a tree holding no stub, and the stub would land beside it later, to
+// be merged by hand.
 //
-// So at `hand-in-base` `staged` a filing kept in the coordinator's tree or a paperwork dispatch's (490 T65) (`task_add::coordinator::at_staged`) commits what it wrote,
-// and only that, on the tree's HEAD - its box, its stub and its archive step's moves, laid onto HEAD's text by the tier review
-// carry's [`super::own::commit`] (477 T132, 484 T62), so another writer's uncommitted edit of the same files stays in the tree - and
-// files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed): the box and its stub
-// reach `staging` together, before any builder is briefed on it, and the builder's section takes the stub's place (`land`'s
-// `hand_in/plan/stubs.rs`). A commit its lines cannot lay, or a filing the door refuses, is said with the command that does it.
+// So at `hand-in-base` `staged` a filing kept in the coordinator's tree or a paperwork dispatch's (`task_add::coordinator::at_staged`)
+// commits what it wrote, and only that, on the tree's HEAD: its box and its stub, or a new task's own file, laid onto HEAD's text by the
+// tier review carry's [`super::own::commit`], so another writer's uncommitted edit of the same files stays in the tree. It then files
+// that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed). The box and its stub reach
+// `staging` together, before any builder is briefed on the box, and the builder's section takes the stub's place (`land`'s
+// `hand_in/plan/stubs.rs`). Where the commit cannot be made, or the filing onto `staging` is refused, the reply names the command that
+// does it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -29,7 +30,7 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let (said, wrote) = l7r_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
     let root = l7r_gate_task_base::place::repo_root(cwd);
     let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
-    // the lane's program, which answers the task program's `lane-step` here, has no `land` (502 T64)
+    // The lane's program, which answers the task program's `lane-step` here, has no `land`, so the program that has it is asked.
     let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
     filed(&root, (said, wrote), staged, &gate)
 }
@@ -48,7 +49,7 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
     for m in wrote.moved {
         own.moved(root, m);
     }
-    // the id the filing names (`task-add: T05 filed in ...`), for its commit's subject
+    // The id the filing names (`task-add: T05 filed in ...`), for its commit's subject.
     let id = said
         .stdout
         .lines()

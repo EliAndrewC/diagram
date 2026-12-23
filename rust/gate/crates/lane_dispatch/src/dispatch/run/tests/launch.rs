@@ -1,9 +1,8 @@
-// RED FIRST (477 T613): a run-list brief that took a pool tree and then started no builder in it held that tree with no process
-// and no report until the watchdog named it - 485 T147 on b1 at 08:25:58Z 2026-12-16 (its launch refused for 477 T586's builder
-// still standing there), the walk passing the task over as in flight. The runner now names the step the dispatch stopped at,
-// tries the launch once more, and frees the tree its brief took (`make builder-tree-release`) with a lane line where it still
-// cannot - never a tree its task held before the brief, nor a resume's, which holds the task's work. No real `claude` is ever
-// started: the program does not exist, and the shell is a stand-in that logs each command and answers the release itself.
+// Would catch a run-list brief that took a pool tree, started no builder in it and left the tree held with no process and no
+// report, the walk passing the task over as in flight. The runner names the step the dispatch stopped at, tries the launch once
+// more, and where it still cannot start frees the tree its brief took (`make builder-tree-release`) with a lane line. It never
+// frees a tree the task held before the brief, nor a resume's, which holds the task's work. No real `claude` is ever started: the
+// program does not exist, and the shell is a stand-in that logs each command and answers the release itself.
 
 use std::path::Path;
 
@@ -237,8 +236,8 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     (made.last().unwrap().clone(), released, take_unread(&common))
 }
 
-// RED FIRST (489 T60): a launch refused because a live builder works the tree under this very hold frees nothing - r621's second
-// dispatch (2026-12-18T15:10:33Z) released b2 under the builder the correctness tier had just started there.
+// A launch refused because a live builder works the tree under this very hold frees nothing: it would release the tree under the
+// builder that the other path had just started there.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_tree_held_by_the_builder_at_work_there_is_kept() {
@@ -254,8 +253,8 @@ fn a_tree_held_by_the_builder_at_work_there_is_kept() {
     );
 }
 
-// 477 T613's own case stands: the live builder was launched before this hold began (485 T147's b1, 477 T586's builder lingering
-// there past its hand-in), so the hold is this brief's alone and is released.
+// Where the live builder was launched before this hold began, it lingers there past its own hand-in, so the hold is this brief's
+// alone and is released.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_tree_an_earlier_hold_s_builder_lingers_in_is_released() {

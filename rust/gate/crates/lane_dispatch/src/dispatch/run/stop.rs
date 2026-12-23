@@ -1,16 +1,22 @@
-// `make run-stop T= F= REASON=` (494 T49): THE SESSION'S STOP OF A RUN-LIST BUILDER. WHY: on 2026-12-19 496 T21 was held and the
-// session, with no command to stop its builder, killed it; the runner read the end as a builder that stopped with no report, and
-// briefed it again in its tree.
+// `make run-stop T= F= REASON=`: THE SESSION'S STOP OF A RUN-LIST BUILDER. A builder that is simply killed reads to the runner as
+// one that stopped with no report, and it briefs the task again in its tree.
 //
-// THE STEPS, under the task's briefing lock (`run_held::turn`), so no resume or release of it runs meanwhile: the task held with the
-// reason (`make pool-hold`'s hold, so no pick or resume offers it); one [`STOPPED`] move, written before the process ends so whoever
-// reads the end reads it as the session's; the builder, every process under it and every process of its in its tree sent TERM, then
-// KILL past [`TERM_S`]; and, all of them gone, the tree freed by `make builder-tree-release` where it holds no change, else kept.
-// The runner's sweep then writes its end, [`end`]: no wake, no resume, and no attempt counted (`super::restart::attempts`).
+// The steps are taken under the task's briefing lock (`run_held::turn`), so that no resume or release of it runs meanwhile:
 //
-// REFUSED, nothing written: no task, no feature or no reason of two words (exit 2); and (exit 1) a session the runner started, no
-// run-list builder of the task whose end is unread, a tree no longer its task's (handed in: its end is the runner's to read), a
-// hand-in under way (cut short, it could leave `staging` half written), or the briefing lock another command's past its wait.
+// - The task is held with the reason (`make pool-hold`'s hold), so that no pick or resume offers it.
+// - One [`STOPPED`] move is written, before the process ends, so that whoever reads the end reads it as the session's.
+// - The builder, every process under it and every process of its in its tree are sent TERM, and KILL past [`TERM_S`].
+// - Once all of them are gone, the tree is freed by `make builder-tree-release` where it holds no change, and kept where it does.
+//
+// The runner's sweep then writes the builder's end ([`end`]), which wakes no one, is not resumed and counts as no attempt
+// (`super::restart::attempts`).
+//
+// Refused, with nothing written:
+//
+// - With exit 2: no task, no feature, or no reason of two words.
+// - With exit 1: a session the runner started, no run-list builder of the task whose end is unread, a tree no longer its task's
+//   (it was handed in, and its end is the runner's to read), a hand-in under way (cut short, it could leave `staging` half
+//   written), or a briefing lock that another command still holds past the wait for it.
 
 use std::path::{Path, PathBuf};
 
@@ -27,7 +33,8 @@ use crate::{log, moves};
 
 // The move a stop logs, keyed by the builder's output file.
 pub const STOPPED: &str = "run-stopped";
-// GUESS knob (`LANE_RUN_STOP_TERM_S`): the seconds from the TERM to the KILL of a builder that ignores it; `claude -p` ends at once on TERM.
+// GUESS knob (`LANE_RUN_STOP_TERM_S`): the seconds from the TERM to the KILL of a builder that ignores it; `claude -p` ends at
+// once on TERM.
 // PROCESS: GUESS
 pub const TERM_S: f64 = 10.0;
 
@@ -37,7 +44,7 @@ fn text<'a>(l: &'a Value, key: &str) -> &'a str {
     l[key].as_str().unwrap_or_default()
 }
 
-// The session's stop of the builder of dispatch `d` in `lines`, if it was stopped.
+// The session's stop of the builder of dispatch `d` in `lines`, where it was stopped.
 #[must_use]
 pub fn of<'a>(lines: &'a [Value], d: &Value) -> Option<&'a Value> {
     lines.iter().find(|l| {
@@ -60,8 +67,7 @@ pub fn end(d: &Value, s: &Value) -> (Value, Value) {
     )
 }
 
-// `make run-stop` in the clone of `common` at `now`, its `T=`, `F=` and `REASON=` read from `env`, `proc` the `/proc` read (the
-// module's doc).
+// `make run-stop` in the clone of `common` at `now`, its `T=`, `F=` and `REASON=` read from `env`; `proc` is the `/proc` read.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str, proc: &Path) -> Reply {
     let var = |k: &str| env(k).unwrap_or_default().trim().to_owned();
@@ -96,11 +102,11 @@ fn dispatch<'a>(lines: &'a [Value], feature: &str, task: &str) -> Option<&'a Val
     })
 }
 
-// The stop carried out, and the line saying what became of the builder and its tree.
+// Carries out the stop; the line saying what became of the builder and its tree.
 //
 // # Errors
 //
-// Why nothing was stopped (the module's doc), or that its processes outlived the KILL, its tree then held.
+// Why nothing was stopped (the module's refusals), or that its processes outlived the KILL, its tree then kept held.
 fn stopped(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -124,7 +130,7 @@ fn stopped(
         .collect();
     let by = (run_held::STOPS, run_held::TURN_WAIT_S);
     let _turn = run_held::turn(common, proc, (feature, &ids), by)?;
-    // read again under the lock: a resume may have ended the one read before it and started the next
+    // read again under the lock: a resume may have ended the dispatch read before it and started the next
     let lines = log::read(common);
     let d = dispatch(&lines, feature, task).ok_or_else(none)?;
     let tree = PathBuf::from(text(d, FIELD));
@@ -153,8 +159,8 @@ fn stopped(
     Ok(format!("lane: the runner's builder of {name} stopped, its task held ({reason}); its tree {} {became}. To offer it again: make pool-hold CLEAR=1 TASKS=\"{lift}\"\n", tree.display()))
 }
 
-// The held tree `tree` of the tasks `ids` of `feature`, no builder left in it, freed where [`clean`]; what became of it. The task's
-// briefing lock is the caller's, so no brief takes the tree between the look and the release.
+// Frees the held tree `tree` of the tasks `ids` of `feature`, no builder left in it, where it is [`clean`]; what became of it.
+// The caller holds the task's briefing lock, so no brief takes the tree between the look and the release.
 pub(super) fn let_go(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -173,15 +179,16 @@ pub(super) fn let_go(
     }
 }
 
-// Whether git lists no change, tracked or new, in `tree`; one git cannot read is never clean.
+// Whether git lists no change, tracked or new, in `tree`. One that git cannot read is not clean, so its work is never freed
+// unseen.
 fn clean(tree: &Path) -> bool {
     let mut c = std::process::Command::new("git");
     c.arg("-C").arg(tree).args(["status", "--porcelain"]);
     l7r_gate_core::spawn::output(&mut c).is_ok_and(|o| o.status.success() && o.stdout.is_empty())
 }
 
-// The builder's processes under `proc`: `pid` and every process under it, and each standing in its tree with its marker in its
-// environment - a check it started that went on without it (489 T68) is under it no more.
+// The builder's processes under `proc`: `pid` and every process under it, and each that stands in its tree with its marker in its
+// environment, since a check it started can go on without it and is then no longer under it.
 pub(super) fn ours(proc: &Path, pid: Option<u32>, (tree, marker): (&Path, &str)) -> Vec<u32> {
     let mut all: Vec<u32> = pid.into_iter().collect();
     all.extend(pid.iter().flat_map(|p| descendants(proc, *p)));
@@ -200,8 +207,8 @@ fn runs(proc: &Path, pid: u32) -> bool {
         .is_some_and(|(_, rest)| !rest.trim_start().starts_with(['Z', 'X']))
 }
 
-// The builder's processes ([`ours`]) sent TERM, then KILL where one still runs `wait` seconds on, and waited for as long again:
-// those that run still, none where all ended.
+// Sends the builder's processes ([`ours`]) TERM, then KILL where one still runs after `wait` seconds, and waits as long again;
+// those still running, none where all ended.
 fn ended(proc: &Path, pid: Option<u32>, at: (&Path, &str), wait: f64) -> Vec<u32> {
     let mut all = ours(proc, pid, at);
     for sig in [SIGTERM, SIGKILL] {
@@ -211,7 +218,7 @@ fn ended(proc: &Path, pid: Option<u32>, at: (&Path, &str), wait: f64) -> Vec<u32
         signal(&targets, sig);
         let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(wait);
         loop {
-            // one it started as it ended is its too
+            // one it started while it was ending is its too
             for p in ours(proc, None, at) {
                 if !all.contains(&p) {
                     all.push(p);

@@ -1,7 +1,6 @@
-// 477 T693: A WITHDRAWAL REAPS ITS BUILDER AT ONCE. 477 T687's run-list builder withdrew its task as already built at 03:45Z on
-// 2026-12-17 (`make builder-done ALREADY_BUILT=`, a `withdrawn` line of the pool's log, its tree freed) and its process (pid
-// 2920611) lived on in b2 until the 04:00:50 reap, the report's 900 s grace, while the runner's handout took b2 four times. Red
-// on the old code: 1 of 1 (2026-12-17) - no reap within the grace. The pid is a stand-in this test started itself (fix.md).
+// A WITHDRAWAL REAPS ITS BUILDER AT ONCE. A withdrawal (`make builder-done ALREADY_BUILT=`, a `withdrawn` line of the pool's log)
+// frees the builder's tree, so a builder left its report's 900 s grace would live on in a tree the runner hands out again. The
+// pid is a stand-in this test started itself.
 
 use std::path::Path;
 
