@@ -24,7 +24,7 @@
 - **Measurements**:
   - `measurements/results/2026-12-22T22-07-03Z/`: the guard's firings on a repeated block over the last 200 landed tasks: 2 refused,
     2 passed on the escape (1%), so the bar stands.
-  - 383 research R20: no `Agent` hook fires for an agent a workflow launches.
+  - 383 research R20, which launches the `Agent` hook sees.
 
 ## A shared block placed first: passed, or refused as any other (2026-10-17, 383 T46)
 
