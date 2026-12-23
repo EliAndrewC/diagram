@@ -1,5 +1,6 @@
-// The one-time import from the GM's file (feature 313 plan D3), and `add`: the draft's entries appended under the next numbers, taken under a host-wide lock that sees
-// every clone (D6). The mirror and the lock are downloads' own: `download-ids.lock` in the mirror's tooling home (`l7r_base::tooling_home`), an `flock` the Python took through `reserve-prefix.py`'s `Lock`.
+// The one-time import from the GM's file, and `add`: the draft's entries appended under the next numbers, taken under a lock that every
+// tree of the checkout shares, so that no two take the same number. The lock and the ledger of numbers given are in the tooling home of
+// the main checkout, which the code calls the mirror (`l7r_base::tooling_home`).
 
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
@@ -69,7 +70,8 @@ fn split_first(text: &str) -> (&str, &str) {
     text.split_once('\n').unwrap_or((text, ""))
 }
 
-// The canonical list from the GM's file and 312's high-risk list (plan D3); entries the GM's 2026-09-13 status table settled are ticked from it (spec FR-004).
+// The canonical list from the GM's file and the high-risk list. The entries that the status table in the GM's file settled are ticked;
+// their numbers were copied from it by hand ([`STATUS_DOWNLOADED`], [`STATUS_NOT_FOUND`]), and the table is not read.
 pub(super) fn import_list(gm_text: &str, high_risk_text: &str) -> String {
     let (gm_title, gm_rest) = split_first(gm_text);
     let (hr_title, hr_rest) = split_first(high_risk_text);
@@ -147,7 +149,7 @@ fn has(pattern: &Regex, body: &str) -> bool {
     pattern.is_match(body).unwrap_or(false)
 }
 
-// The draft's entries as (title, body lines), each checked for its parts (plan D6); refuses naming what is missing.
+// The draft's entries as (title, body lines), each checked for its parts; refuses naming what is missing.
 fn drafts(text: &str, record: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     let mut out = Vec::new();
     for chunk in pieces(text) {
@@ -261,7 +263,7 @@ fn numbers_in(text: &str) -> Vec<u64> {
         .collect()
 }
 
-// The list with `new` appended at its end - the one place a new entry goes (spec FR-008).
+// The list with `new` appended at its end, the one place a new entry goes.
 fn append(canon_text: &str, new: &[Entry]) -> String {
     let added: Vec<String> = new.iter().map(|e| e.lines().join("\n")).collect();
     format!(
@@ -271,8 +273,8 @@ fn append(canon_text: &str, new: &[Entry]) -> String {
     )
 }
 
-// `flock` on the lock file, waited for within a time so a hung holder is a refusal rather than a hang; the lock lasts as long as the open file. The wait
-// and the mirror are `core`'s one copy, which `make claim` takes too (feature 449 T135, FR-003).
+// `flock` on the lock file, waited for no longer than `timeout` seconds, so that a hung holder is a refusal rather than a hang. The lock
+// lasts as long as the open file.
 fn lock(path: &Path, timeout: f64) -> Result<File, String> {
     crate::record::repo::flock_within(path, timeout)?.ok_or_else(|| {
         let shown = path.display();
@@ -280,7 +282,7 @@ fn lock(path: &Path, timeout: f64) -> Result<File, String> {
     })
 }
 
-// `datetime.datetime.now(datetime.UTC).isoformat()`.
+// The time now in UTC, in ISO 8601 with microseconds.
 fn iso_utc() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -292,8 +294,8 @@ fn iso_utc() -> String {
     )
 }
 
-// The highest number any list or the ledger holds: the mirror's list, this tree's, and every tree's under the mirror's `.worktrees/`
-// (feature 463 T046; the old layout's trees no longer read since its step 11, 476 T31).
+// The highest number that any list or the ledger holds: the main checkout's list, this tree's, and that of every tree under the
+// checkout's `.worktrees/`.
 fn highest_held(root: &Path, mirror: &Path, ledger: &Path) -> Result<u64, String> {
     let mut trees = vec![mirror.to_owned(), root.to_owned()];
     trees.extend(
@@ -317,7 +319,7 @@ fn highest_held(root: &Path, mirror: &Path, ledger: &Path) -> Result<u64, String
     Ok(held.into_iter().max().unwrap_or(0))
 }
 
-// Append the draft's entries under the next numbers, taken under the host-wide lock (plan D6); returns the ids.
+// Append the draft's entries under the next numbers, taken under the shared lock; returns the ids.
 pub(super) fn add(ctx: &Ctx, draft: &str) -> Result<Vec<String>, String> {
     let record = ctx.root.join("research");
     let items = drafts(draft, &record)?;

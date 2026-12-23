@@ -19,8 +19,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T28 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief, part of rust/gate/crates/checks to the comment standard of spec 505, comments alone: row T28 of batch-files.tsv
       research: rendering
-- [ ] T29 [kind: docs/tooling] the comments of rust/gate/crates/tree, rust/gate/crates/downloads to the comment standard of spec 505, comments alone: row T29 of batch-files.tsv
-      research: rendering
 - [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add, part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
       research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)

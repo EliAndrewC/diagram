@@ -1,4 +1,4 @@
-// The record's rules on fixture repositories; the hashes against the Python they replaced are `m:t72-state`.
+// The record's rules on fixture repositories.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,8 +25,8 @@ fn put(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// The develop branch layout's coordinator's tree, one commit in (476 T51: the world every gate here runs in, a linked worktree of
-// a main checkout whose registry names it, so its own git directory and the common one differ, as every tree's do).
+// The coordinator's tree of a develop branch layout, one commit in: a linked worktree of a main checkout whose registry names it, so
+// that its own git directory and the common one differ, as every tree's do.
 fn repo(tag: &str) -> (crate::layout_world::Checkout, PathBuf) {
     let dir = crate::layout_world::checkout(&format!("gate-state-{tag}"));
     put(&dir, "pool/a.json", "x = 1\n");
@@ -147,8 +147,8 @@ fn only_a_green_gate_on_exactly_this_content_is_reused() {
     write(&dir, GREEN, "done").unwrap();
     put(&dir, "pool/b.json", "y = 1\n");
     assert!(why(&dir).1.contains("the engine code it tested"));
-    // a record from before the engine key was kept vouches for nothing (the diagram area now holds every engine path, T224, so a
-    // record whose hash stands differs only here)
+    // a record with no engine key vouches for nothing. The diagram area holds every engine path, so a record whose hash still stands can
+    // fail on its engine key only this way
     write(&dir, GREEN, "done").unwrap();
     let file = state_file(&dir);
     let mut kept: serde_json::Value =
@@ -181,10 +181,9 @@ fn the_command_line_answers_and_refuses() {
     assert_eq!(utc(0.0), "1970-01-01T00:00:00Z");
 }
 
-// RED FIRST (feature 461 T84): the ruling of red-gate@2026-11-28T03:47:58Z on 461 T74/T63's landing was filed in 462's
-// `arbiter.jsonl` - the clone's `.tooling/feature.json` - and charged 462 T22 a part B, because the tripwire's row named no
-// feature. It names the landing's feature (`home`, never `feature`: that key scopes which feature's gates a row holds, and a red
-// gate holds the tree's every gate) and its tasks, where the run was told them and the feature's directory is there.
+// A second red gate names the feature of the landing (`home`, never `feature`: that key limits a row to one feature's gates, and a red
+// gate holds every gate) and its tasks, where the run was told them and the feature's directory is there. Without them the ruling
+// would be filed under, and its fix owed by, whichever feature the clone's `.tooling/feature.json` names.
 #[test]
 fn a_second_red_gate_names_the_landing_it_tripped() {
     let (_dir, dir) = repo("red-home");
@@ -204,7 +203,7 @@ fn a_second_red_gate_names_the_landing_it_tripped() {
     assert_eq!(row["tasks"], serde_json::json!(["T74", "T63"]));
     assert_eq!(row["kind"], "red-gate");
     assert!(row.get("feature").is_none());
-    // a feature with no directory, or none told, names nothing: the arbiter resolves it as before
+    // a feature with no directory, or none told, names nothing, and the arbiter finds the feature itself
     std::fs::remove_file(&owed).unwrap();
     let stray = Run {
         feature: "999-gone".to_owned(),
@@ -215,10 +214,9 @@ fn a_second_red_gate_names_the_landing_it_tripped() {
     assert!(!text.contains("home") && !text.contains("tasks"), "{text}");
 }
 
-// THE STAND-DOWN'S REACH (feature 461 T17, plan D6 step 4): the lane's own rule takes a second red only for a run in the lane's
-// tree whose batch is open in `lane.jsonl`, or one the runner holding `lane.lock` started; every other run is stopped as before.
-// The worlds are the develop branch layout's (476 T51): the lane's tree `.worktrees/land` beside the coordinator's, the registry
-// naming both, the lane's log and lock in the common directory.
+// The tripwire stands down only for a run in the lane's tree whose batch is open in `lane.jsonl`, or which the runner holding
+// `lane.lock` started; every other run owes the arbiter. The worlds are the develop branch layout's: the lane's tree `.worktrees/land`
+// beside the coordinator's, the registry naming both, the lane's log and lock in the common directory.
 mod lane {
     use std::path::{Path, PathBuf};
 
@@ -302,7 +300,7 @@ mod lane {
         let (_d, land) = lane_world("lane-again");
         log(&land, &[OPEN, r#"{"event":"stop","batch":"b1"}"#, OPEN]);
         assert!(!owed_after_two_reds(&land, "b1", 0));
-        // 477 T248: a snapshot hold's stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
+        // a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
         let (_d, land) = lane_world("lane-held");
         log(
             &land,
@@ -337,14 +335,14 @@ mod lane {
         assert!(!owed_after_two_reds(&land, "b2", me));
         std::fs::write(&lock, format!("{me}\n")).unwrap();
         assert!(!owed_after_two_reds(&land, "b2", me));
-        // started by the runner but in another tree, the coordinator's: today's rule
+        // started by the runner but in another tree, the coordinator's: not the lane's run
         assert!(owed_after_two_reds(&coordinator, "b2", me));
     }
 }
 
-// THE DEVELOP BRANCH LAYOUT (feature 463 T066, FR-008), from files alone: `<dir>/.git` the common directory; `.worktrees/<role>`
-// each a worktree whose `.git` FILE names its own git directory, whose `commondir` names the common one; the registry naming the
-// coordinator's tree and the lane's. The common directory, canonical, is the answer.
+// The develop branch layout from files alone: `<dir>/.git` the common directory; `.worktrees/<role>` each a worktree whose `.git` FILE
+// names its own git directory, whose `commondir` names the common one; the registry naming the coordinator's tree and the lane's. The
+// answer is the common directory, canonical.
 fn layout_world(dir: &Path) -> PathBuf {
     use l7r_base::builder_pool::{self, Tree, COORDINATOR, LANE};
     let common = dir.join(".git");
@@ -371,10 +369,9 @@ fn layout_world(dir: &Path) -> PathBuf {
     std::fs::canonicalize(common).unwrap()
 }
 
-// Feature 463 T066 (FR-008; T059's T91): in the new layout each tree keeps its OWN record, as `make`'s `--absolute-git-dir` files
-// and the pair guard's `own_git_dir` read it - the coordinator's under `.git/worktrees/coordinator`, never the common directory -
-// but the coordinator's second red gate is owed where every reader of `arbiter-owed.json` looks, the common directory, as the
-// session clone's was - and so is a builder's (463 T93: owed in its own git directory, it was read by nobody).
+// In the develop branch layout each tree keeps its OWN record, where `make`'s `--absolute-git-dir` files are and the pair guard's
+// `own_git_dir` reads it - the coordinator's under `.git/worktrees/coordinator`, never the common directory. But a second red gate, the
+// coordinator's or a builder's, is owed in the common directory, where every reader of `arbiter-owed.json` looks.
 #[test]
 fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_directory() {
     let dir = l7r_base::tempdir::TempDir::new("gate-state-layout");
@@ -400,9 +397,8 @@ fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_dir
     assert!(!common.join("worktrees/b1/arbiter-owed.json").exists());
 }
 
-// Feature 463 T066 (FR-008): the lane's stand-down reads the registry, the lane's log and its lock from the common directory in the
-// new layout too: a run in `.worktrees/land` with its batch open is the lane's; the same run in a builder's tree, or where no
-// repository stands, is not.
+// Whether a run is the lane's is read from the registry, the lane's log and its lock in the common directory: a run in `.worktrees/land`
+// with its batch open is the lane's; the same run in a builder's tree, or where no repository stands, is not.
 #[test]
 fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     let dir = l7r_base::tempdir::TempDir::new("gate-state-layout-lane");
@@ -422,9 +418,9 @@ fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     assert!(!lane_run(&bare, &run));
 }
 
-// Feature 463 T91: step 9's move-in puts the clone's record where the coordinator's tree reads it - the layout resolver's home of a
-// [`TREE_RECORDS`](l7r_base::layout::TREE_RECORDS) record, the coordinator's own git directory - and migration.md's step-9 line
-// for each such record says so, so a doc that sends one into the common directory again is red.
+// The move to the develop branch layout puts the clone's record where the coordinator's tree reads it: the layout resolver's home of a
+// [`TREE_RECORDS`](l7r_base::layout::TREE_RECORDS) record, the coordinator's own git directory. The migration document must say so for
+// each such record, so one that sends a record into the common directory is red.
 #[test]
 fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
     use l7r_base::layout::{Layout, TREE_RECORDS};
@@ -448,11 +444,9 @@ fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_rea
     }
 }
 
-// Feature 463 T93, in the develop branch layout (476 T51 moved it from today's `<clone>-b1`): a builder's tree `.worktrees/b1` (a
-// linked worktree, its own git directory `<checkout>/.git/worktrees/b1`): its second red `make done` is owed in the checkout's
-// common directory, where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make arbiter-bundle`,
-// the landing's `gate-held`) - never in its own git directory, where it was read by nobody and the tripwire never fired. The
-// coordinator's is owed there too.
+// A builder's tree is a linked worktree with a git directory of its own, `<checkout>/.git/worktrees/b1`. Its second red `make done` is
+// owed in the checkout's common directory, where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make
+// arbiter-bundle`, the landing's `gate-held`), never in its own, where nobody would read it. The coordinator's is owed there too.
 #[test]
 fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
     let (_keep, dir) = repo("t93-layout");
@@ -473,7 +467,7 @@ fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
     assert!(common.join("arbiter-owed.json").is_file());
 }
 
-// Feature 463 T93: where no repository stands above the tree, the row is owed in its own `.git` as before (the resolver's None).
+// Where no repository stands above the tree, the row is owed in the tree's own `.git`.
 #[test]
 fn with_no_repository_a_second_red_gate_is_owed_in_the_tree_s_own_git_directory() {
     let dir = l7r_base::tempdir::TempDir::new("gate-state-t93-bare");

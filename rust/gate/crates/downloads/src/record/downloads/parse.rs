@@ -1,5 +1,6 @@
-// The download list's grammar (feature 313 plan D2): an entry is a `### <id>. <title>` heading and the lines up to the next heading; directly under the
-// heading a blank line and the three mark lines, then once marks are recorded a `- Marks recorded <date>` line; the rest is the entry's body.
+// The download list's grammar: an entry is a `### <id>. <title>` heading and the lines up to the next heading. Directly under the
+// heading are a blank line and the three mark lines, then once marks are recorded a `- Marks recorded <date>` line; the rest is the
+// entry's body.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -8,7 +9,7 @@ use fancy_regex::Regex;
 
 use super::compiled;
 
-// `[...]` with Python's `\s`, which also takes the four separators `\x1c`-`\x1f`.
+// A box, ticked or not. The spaces in it may be the separators `\x1c`-`\x1f` too, which `\s` leaves out and [`strip`] takes as space.
 const BOX: &str = r"\[[\s\x1c-\x1f]*([xX]?)[\s\x1c-\x1f]*\]";
 // The states `MARK=<id>=<state>` may name for marks the GM ticked in contradiction.
 pub(super) const RESOLVE_STATES: [&str; 4] = ["downloaded", "partial", "paywalled", "not-found"];
@@ -30,13 +31,13 @@ static MARK3: LazyLock<Regex> =
 pub static RECORDED: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"^- Marks recorded (\d{4}-\d{2}-\d{2})\b.*$"));
 
-// Python's `str.strip()`: what `char::is_whitespace` strips and the four separators it leaves.
+// The text without the space at its ends, the four separators `\x1c`-`\x1f` counted as space, which `char::is_whitespace` does not.
 #[must_use]
 pub fn strip(text: &str) -> &str {
     text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
 }
 
-// Python's `str.split()`.
+// The words of the text, parted by what [`strip`] counts as space.
 #[must_use]
 pub fn words(text: &str) -> Vec<&str> {
     text.split(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
@@ -100,7 +101,7 @@ impl Marks {
         self.downloaded || self.partial || self.paywalled || self.not_found || self.elsewhere
     }
 
-    // Why these marks contradict themselves (spec FR-005), else "".
+    // Why these marks contradict themselves, else "".
     pub(super) fn problem(&self) -> &'static str {
         if self.elsewhere && !(self.downloaded || self.partial) {
             return "found elsewhere is ticked without downloaded or partial - it says where a copy you have came from";
@@ -111,7 +112,8 @@ impl Marks {
         ""
     }
 
-    // These marks with the one state the GM named in place of the ones they ticked (`MARK=`); a copy only had leaves where it came from and the file's name.
+    // These marks with the one state the GM named in place of the ones they ticked (`MARK=`). Where the source came from and the file's
+    // name are kept only for a state that says there is a copy.
     pub(super) fn resolved(&self, state: &str) -> Result<Self, String> {
         if !RESOLVE_STATES.contains(&state) {
             return Err(format!(
@@ -303,7 +305,7 @@ pub fn entries(blocks: &[Block]) -> impl Iterator<Item = &Entry> {
     blocks.iter().filter_map(Block::item)
 }
 
-// A dict of the entries by id: the ids in first-seen order, and each id's block - the last entry of that id, as a later key overwrites in Python.
+// The entries by id: the ids in first-seen order, and the block of each. Where an id stands twice, its last entry is the one given.
 pub(super) fn by_id(blocks: &[Block]) -> (Vec<String>, HashMap<String, usize>) {
     let mut order = Vec::new();
     let mut at = HashMap::new();

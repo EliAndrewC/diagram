@@ -1,11 +1,16 @@
 // PROCESS: `TARGET_TIME_RATCHETED`
 //
-// Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
+// Runtime ratchets: a target that gets slower fails, instead of getting slower quietly. The table is `docs/settings/ratchets.json`, one
+// row for each target. Four properties matter:
 //
-// WHY (GM 2026-08-30, on `make done`'s median going 35 s -> 148 s in three days): "I could have sworn that we had some code in place that
-// detected when we had our unit tests start to take longer." The table is `docs/settings/ratchets.json`, one row per target, each pinned baseline with
-// its written reason. Four properties are load-bearing: the GM's numbers are hard ceilings the mechanism sits under; the baseline is pinned,
-// not rolling; what is compared differs by target and regime; a new target is a row, not a mechanism.
+// - A ceiling stated in the table (`hard_ceiling`) is the bar while the row's baseline is at or below `hard_at_or_below`. Past that the
+//   ceiling is derived from the baseline ([`derive_ceiling`]).
+// - The baseline is pinned, not rolling, and moves only with a written reason.
+// - What is compared, this run or the median of recent green runs, differs by target and by the state of the roll cache.
+// - A new target is a row, not a mechanism.
+//
+// A run at or over a stated ceiling is first corrected for a busy host, where the row allows it (`calibration_s`): a fixed calculation,
+// the loop, is timed on several threads at once and compared with the time it took when the row was pinned ([`slowdown`]).
 
 use std::path::Path;
 use std::time::Instant;
@@ -14,7 +19,7 @@ use serde_json::Value;
 
 use super::reply;
 
-const USAGE_LOG_TOOL: &str = "ratchet"; // the `usage_log` name
+const USAGE_LOG_TOOL: &str = "ratchet"; // the name its runs are recorded under in the usage log (`usage_log`)
 const TABLE: &str = "docs/settings/ratchets.json";
 #[cfg(not(test))]
 const CALIBRATION_N: u64 = 300_000_000;
@@ -61,7 +66,7 @@ pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
     data.get(target).map(row)
 }
 
-// FR-004: the ceiling for a target with no GM-stated number in force, never above the GM's where one is given.
+// The ceiling derived from a baseline, for a target with no stated ceiling in force; never above `hard` where one is given.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
@@ -73,7 +78,8 @@ pub fn derive_ceiling(baseline: i64, hard: Option<i64>) -> i64 {
     hard.map_or(grown, |h| h.min(grown))
 }
 
-// The ceiling in force, and what is compared against it: at or below `hard_at_or_below` the GM's number and the run.
+// The ceiling in force, and what is compared against it: while the baseline is at or below `hard_at_or_below`, the stated ceiling and
+// the run itself.
 #[must_use]
 pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
     if let (Some(ceiling), Some(at)) = (r.hard_ceiling, r.hard_at_or_below) {
@@ -84,7 +90,7 @@ pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
     (derive_ceiling(r.baseline, None), r.compare.clone())
 }
 
-// One roll-cache class's ceiling: an unknown class takes the stricter warm one.
+// The ceiling for one state of the roll cache. An unknown state takes the warm one, which is the stricter.
 #[must_use]
 pub fn ceiling_for_class(r: &Ratchet, cache: Option<&str>) -> (i64, String) {
     match (cache, r.baseline_cold) {
@@ -121,14 +127,15 @@ pub fn best_round(workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> 
         .fold(f64::INFINITY, f64::min)
 }
 
-// How much slower the host runs now than when the loop was pinned; never below 1, so a run is never held to a tighter bar than the GM's.
+// How much slower the host runs the loop now than when its time was pinned; never below 1, so that a run is never held to a tighter bar than
+// the stated one.
 pub fn slowdown(r: &Ratchet, workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> f64 {
     r.calibration_s.map_or(1.0, |pinned| {
         (best_round(workers, rounds, run) / pinned).max(1.0)
     })
 }
 
-// Python's `round`: to the nearest integer, a tie to the even one.
+// To the nearest integer, a tie to the even one.
 #[expect(clippy::cast_possible_truncation, reason = "seconds, far inside i64")]
 #[must_use]
 pub fn round_even(x: f64) -> i64 {
@@ -202,7 +209,8 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
         raw
     };
     if measured >= ceiling {
-        // a class median is printed and does not refuse (`ask:449-T75-gatecost-class`: the Python's make done never reached one, and timings gate nothing new)
+        // a median taken over the runs of one roll-cache state only warns: it is printed and refuses nothing, where a median over all
+        // green runs refuses. A timing that never refused before is not to start
         let refuses = !(mode == "median" && a.cache.is_some());
         return (
             !refuses,
@@ -272,7 +280,7 @@ fn decide(
         class_runs: digits(args, 5),
     };
     let r = find(root, target);
-    // the loop runs only for a run at or over the ceiling: a run under it is judged as it always was, at no cost
+    // the loop runs only for a run at or over the stated ceiling, so that it costs a run under it nothing
     let slow = match (&r, a.seconds) {
         (Some(row), Some(s))
             if row.calibration_s.is_some() && s >= row.hard_ceiling.unwrap_or(i64::MAX) =>
