@@ -5091,6 +5091,7 @@ satoyama	satoyama
 satsuma	Satsuma
 satsuma fillets	fish fillet
 saury	saury
+sawara cypress	sawara cypress
 sawyer	sawyer
 sawyer's	sawyer
 sawyers	sawyer
@@ -6532,6 +6533,8 @@ wakato	wakato
 waki-honjin	waki-honjin
 wakizashi	wakizashi
 waku	waku
+wall plate	wall plate
+wall plates	wall plate
 walled ward	lifang
 walled wards	lifang
 wallow	wallow
@@ -6624,6 +6627,8 @@ way titles	way title
 wayside hall	tsujido
 wayside halls	tsujido
 wazi	wazi
+weather band	weather band
+weather bands	weather band
 weathering	weathering
 weblio	weblio
 weft	weft
