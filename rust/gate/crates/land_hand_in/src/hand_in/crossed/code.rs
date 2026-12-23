@@ -1,6 +1,6 @@
-// WHAT A SOURCE DECLARES AND WHAT IT USES, read by its tokens (501 T42; the caller, `crossed.rs`). Label: the algorithmically easier
-// route - no parser and no types, a declaration its words up to its body, a use an identifier where one may stand - because its answer
-// only picks what is compiled, and `cargo check` judges. What it misses is said in `meet.rs`.
+// What a source declares and what it uses, read by its tokens for `crossed.rs`. A decision, the easier route: no parser and no
+// types, a declaration its words up to its body, a use an identifier where one may stand. That is enough because the answer only
+// picks what is compiled, and `cargo check` judges. What it misses is said in `meet.rs`.
 
 use std::collections::{BTreeMap, BTreeSet};
 

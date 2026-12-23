@@ -1,9 +1,9 @@
-// WHERE TWO CHANGES MEET (501 T42; the caller, `crossed.rs`): `staging`'s since the base the work was built on, and the work's on its
-// tip. They meet where one side took out or altered a declaration - a function's signature, a type's or trait's body, a constant's
-// type, a module, a re-export, a crate's dependency - and a file the other side changed names it more often than it did, in a place
-// that can see it: the same file, the same crate naming its module, or a crate built on its crate and naming that. Both ways round:
-// the hand-in that moves a function another's landed code calls breaks `staging` as surely. A crate whose manifest names a directory
-// that is gone is met too.
+// Where two changes meet, for `crossed.rs`: `staging`'s since the base the work was built on, and the work's on its tip. They meet
+// where one side took out or altered a declaration - a function's signature, a type's or trait's body, a constant's type, a module,
+// a re-export, a crate's dependency - and a file the other side changed names it more often than it did, in a place that can see
+// it: the same file, the same crate naming its module, or a crate built on its crate and naming that. It is asked both ways round,
+// since a hand-in that moves a function breaks `staging` as surely as one that calls a moved one. A crate whose manifest names a
+// directory that is gone is met too.
 //
 // What it misses, left to the correctness tier: a struct's field used by code that never names the struct, a method whose module is
 // not named in a crate built on it, a macro, a name reached only by a glob or a renamed import.

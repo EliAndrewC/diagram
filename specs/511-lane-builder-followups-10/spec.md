@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 516
+
 **Affects**: tooling
 
 **Approved**: overflow of 502 (the GM, 2026-12-18)
@@ -76,3 +78,5 @@ Out: 502's own tasks, which stay in 502; the cap and its refusal (489's).
 - 2026-12-23, the plan of T22 and T23, round 1: CHANGES REQUIRED, 7 items (the memory figure; the fourth wrapper; repairs outside the
   count; a filing silent on priority; page filings against T06; T19's condition; the Input's words of his), applied.
 - 2026-12-23, the plan of T22 and T23, round 2: FAITHFUL.
+- 2026-12-23, the plan of T22 and T23, round 3 (the keys' place, the memory settings, the quotes carried): FAITHFUL.
+- 2026-12-23, the plan of T22 and T23, round 4 (the plan review's two items, T23's clarifications): FAITHFUL; the plan review CLEAR.

@@ -1,18 +1,17 @@
-// A SUPERSEDED BATCH'S FIX-UP HANDED IN (feature 468 T39; lane-72, repair r112, 2026-12-01): the lane's runner ends a batch awaiting
-// its fix-up as superseded once `origin/main` holds every change of it (the lane's `lane_batch/src/run/fixup/stuck.rs`, 464 T158) - its
-// ref deleted, its entry closed - and its fix-up's builder may still be at work in the tree (held for it since 468 T38). The
-// entry's step 1 then refused the hand-in ("that entry is no longer open") and left the work uncommitted in a pool tree, where no
-// hand commit is allowed, so the carry the batch's end names had no commit to carry. Here instead:
+// A superseded batch's fix-up handed in. The lane's runner ends a batch awaiting its fix-up as superseded once `origin/main` holds
+// every change of it (`rust/gate/crates/lane_batch/src/run/fixup/stuck.rs`), its ref deleted and its entry closed, while its
+// fix-up's builder may still be at work in the tree. Refused as an entry no longer open, the work would stay uncommitted in a pool
+// tree, where no hand commit is allowed. Here instead:
 //
-// 1. the batch the entry asked for is read ENDED AS SUPERSEDED - a `landed` line of the lane's log for it whose `ended` `why` is
-//    [`SUPERSEDED`] - else this is no case of it, and the entry's own refusal stands;
-// 2. the tree's own refusals (`Found::unfit`), each said after what happened to the batch;
-// 3. the work staged whole and committed as ONE commit on the tree's HEAD (the batch as carried) - NO first pass: the commit goes
-//    onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own;
-// 4. kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released - but a
-//    fix-up the lane FOLDED into a later batch's (468 T58, `crate::folded`) is then parked off those done refs at
+// 1. The batch the entry asked for is read as ended superseded: a `landed` line of the lane's log for it whose `ended` `why` is
+//    [`SUPERSEDED`]. Else this is no case of it, and the entry's own refusal stands.
+// 2. The tree's own refusals are asked (`Found::unfit`), each said after what happened to the batch.
+// 3. The work is staged whole and committed as one commit on the tree's HEAD, the batch as carried. No first pass is asked: the
+//    commit goes onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own.
+// 4. It is kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released.
+//    But a fix-up the lane folded into a later batch's (`crate::folded`) is then parked off those done refs at
 //    `refs/l7r/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
-//    commit would meet its fix of them in conflict (467 T44, 468 T57, 463 T125, 474 T34).
+//    commit would conflict with its fix of them.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -89,7 +88,7 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     let base = must(tree, &["rev-parse", "HEAD^"])?;
     let began = SystemTime::now();
     let mut kept = f.kept_for_carry(&sha);
-    // 468 T58: folded into a later fix-up, which owes its reds now - parked off the done refs, never left to a carry
+    // folded into a later fix-up, which owes its reds now: parked off the done refs, never left to a carry
     let parked = folded::into(f.common(), id).map(|(r, b)| {
         let moved = folded::park(f.common(), &sha, batch);
         format!(

@@ -42,3 +42,9 @@ From the coordinating session's transcript, 2026-12-21T05:44Z (the GM; `specs/49
 From the same transcript, 2026-12-22, sent at 17:14Z and again, with its last two sentences, at 17:18Z (the GM, of the waiting tools' memory, 502 T26):
 
 > Yikes. 200 megabytes of RAM, uh, in the tooling, which I'm assuming is like per tool or whatever, does sound like kind of a big deal. So yeah, hopefully that one can be like a high priority to fix. Thank you.  I've had the host session pass along some of its findings, which hopefully will be helpful to you in diagnosing and fixing this. Thank you.
+
+## 2026-12-23: throughput is the goal, not fewer stalls (RN-241)
+
+Minimizing stalls isn't the goal - maximizing productivity is. If we minimize stalls at the cost of slowing things down then that'snot worth it - this is worth keeping in mind now and also for the process reviewer notes.  So let's not start dropping slots if all we're measuring is stalls.  The real measurement, if we want ot consider this option, is before and after throughput.
+
+I agree with not raising the builder count until we have fixes in place we expect to make it work, and then slowly raise it back up with corresponding measurements.
