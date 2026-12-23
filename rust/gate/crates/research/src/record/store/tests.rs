@@ -1,5 +1,3 @@
-// The record on disk (feature 449 T144; each expected value `store.py`'s on the same record, 2026-11-16).
-
 use super::{
     entry_level, load, page_html, page_notes, read_fragments, registry_html, shared,
     split_originals, REGISTRY,
@@ -8,7 +6,7 @@ use crate::fixture::{put, record};
 
 const PADDIES_HTML: &str = "<h2 id=\"paddies\"><span class=\"xref\"><a href=\"0001-paddies.drawing.html\">How it's drawn</a> - <a href=\"0003-more-drawn.drawing.html\">How it's drawn</a></span>Paddies <em>wet</em> (researched 2026-08-27, feature 133)</h2>\n<div class=\"confusables\"><p><em>Not to be confused with:</em></p>\n<ul>\n<li><a href=\"0002-coins.html\">Coins</a> - Coins are round&amp; flat!</li>\n</ul></div>\n<!-- tags: subject=farming; setting=countryside; level=detail -->\n<p>Paddies are wet. They hold water.<sup class=\"fn\" data-note=\"k\"></sup> See https://e.org/b).</p>\n<p>Again.<sup class=\"fn\" data-note=\"k\"></sup><sup class=\"fn\" data-note=\"n\"></sup></p>\n";
 
-// What the Python's `page_notes` gives the fixture's first page: the original put back, the passages listed, the absence's words.
+// The notes of the fixture's first page as `page_notes` gives them: the original put back, the passages listed, the absence's words.
 pub const PADDIES_NOTES: [(&str, &str); 2] = [
     ("k", "<a href=\"https://e.org/a\"><code>src-a</code></a><span class=\"sep\"> - </span><span class=\"passages\"><span class=\"pass\">\"one\"</span><span class=\"sep\"> ; </span><span class=\"pass\">\"two\" <span class=\"orig\">original: \u{300c}\u{539f}\u{300d}</span></span></span>"),
     ("n", "<span class=\"sep\">no publicly readable source</span><span class=\"absence-lead\">Our research of publicly-available sources couldn't find anything conclusive:</span><!-- searched 2026-09-28: the archive --> nothing"),
@@ -131,7 +129,7 @@ fn an_inline_original_is_moved_once() {
     assert_eq!(split_originals(&dir, false).unwrap_err().kind, "ValueError");
     std::fs::remove_dir_all(dir.join("questions")).unwrap();
     assert!(split_originals(&dir, false).unwrap().is_empty());
-    // the originals file a directory: read as none, then written, which the file system refuses (Python's `IsADirectoryError`)
+    // the originals file a directory: read as none, then written, which the file system refuses
     let dir = record();
     put(
         &dir,

@@ -1,5 +1,7 @@
 # Tasks - feature 509, the comments in the Rust code, second part
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 ## Tasks
 - [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
       research: rendering
@@ -10,8 +12,6 @@
 - [ ] T04 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
       research: rendering
 - [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
-      research: rendering
-- [ ] T06 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T06 of batch-files.tsv
       research: rendering
 - [ ] T07 [kind: docs/tooling] the comments of part of rust/gate/crates/reviews to the comment standard of spec 505, comments alone: row T07 of batch-files.tsv
       research: rendering
