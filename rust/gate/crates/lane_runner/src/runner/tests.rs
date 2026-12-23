@@ -1,6 +1,5 @@
-// The runner (feature 461 T12) on scratch repositories: a second start a no-op naming the first's pid, the stop at once and after the
-// batch in flight, the idle stop, a killed runner's open batch resumed from the log, the runner's own lines naming no batch, the
-// detached process's command line and its start from a hand-in.
+// The lane's runner on scratch repositories: its lock and its pid, its starts and stops, its idle clock, the batch it takes up from
+// a killed runner, its command line, and its start from a hand-in.
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
@@ -18,8 +17,8 @@ use crate::locks::STOP;
 use crate::log::{self, BatchState};
 use crate::probe::free;
 
-// A stand-in for `l7r-gate`: called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
-// sleeps holding it; `exit 0` where the lock is held already (the runner's own race).
+// A stand-in for `l7r-gate`. Called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
+// sleeps holding it; where the lock is held already it exits 0, as a runner that lost the race does.
 fn fake_exe(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-l7r-gate");
     l7r_gate_core::write_executable(
@@ -37,7 +36,7 @@ fn no_env(_: &str) -> Option<String> {
     None
 }
 
-// The fast knobs: the runner asks only `LANE_IDLE_S` and `LANE_POLL_S`, so every other name is `LANE_POLL_S`'s.
+// Fast knobs: the runner asks only for `LANE_IDLE_S` and `LANE_POLL_S`, so every other name is answered as `LANE_POLL_S`.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the runner's env seam is an Option"
@@ -46,7 +45,7 @@ fn quick(k: &str) -> Option<String> {
     Some(if k == "LANE_IDLE_S" { "0.05" } else { "0.01" }.to_owned())
 }
 
-// A resume that fails: where the loop must resume nothing, `work` ending `Ok` shows it never called this.
+// A resume that fails. In a test where nothing is to be resumed, `work` ending `Ok` shows that this was never called.
 fn refuse_resume(_: &log::Batch, _: &[String]) -> Result<(), String> {
     Err("no tree".to_owned())
 }
@@ -88,7 +87,8 @@ fn a_second_start_is_a_no_op_naming_the_first_s_pid_and_stop_now_ends_it() {
         format!("lane: the runner (pid {pid}) stopped at once (NOW=1)\n")
     );
     assert!(!held(&common));
-    // the stopper writes the runner's `stop` line, and it names no batch: a batch open when it was killed is resumed, not stopped
+    // The stopper writes the runner's `stop` line, and it names no batch, or the batch open at the kill would read as stopped and
+    // never be resumed.
     let lines = log::read(&common).to_vec();
     let last = lines.last().unwrap();
     assert_eq!(last["event"], "stop");
@@ -119,7 +119,7 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
     let exe = fake_exe(dir.path());
     assert_eq!(start(&common, &exe, "setsid", 5.0).code, 0);
     let pid = holder(&common).unwrap();
-    // the stand-in never reads the request, so the stop says it is asked and leaves it to the runner
+    // The stand-in never reads the request, so the stop says that it is asked and leaves it.
     let asked = stop(&common, false, 0.2);
     assert_eq!(asked.code, 0);
     assert!(asked.stdout.contains(&format!("pid {pid}")));
@@ -131,7 +131,7 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
     assert_eq!(stop(&common, true, 5.0).code, 0);
 }
 
-// A stand-in runner with its own `body` after the lock is taken and its pid written.
+// A stand-in runner that takes the lock, writes its pid and then runs `body`.
 fn runner_like(dir: &Path, name: &str, body: &str) -> PathBuf {
     let exe = dir.join(name);
     let head = "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\n";
@@ -146,13 +146,13 @@ fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its
     let deaf = runner_like(dir.path(), "deaf", "trap '' TERM\nexec sleep 30\n");
     assert_eq!(start(&common, &deaf, "setsid", 5.0).code, 0);
     let pid = holder(&common).unwrap();
-    // a request that cannot be written is an error naming the file
+    // A request that cannot be written is an error naming the file.
     std::fs::create_dir_all(stop_path(&common)).unwrap();
     let unwritten = stop(&common, false, 0.2);
     assert_eq!(unwritten.code, 1);
     assert!(unwritten.stderr.contains(STOP));
     std::fs::remove_dir(stop_path(&common)).unwrap();
-    // a stop line that cannot be written is said on stderr; the stop still ends the runner
+    // A `stop` line that cannot be written is said on stderr, and the runner is ended all the same.
     std::fs::create_dir_all(log::path(&common)).unwrap();
     let killed = stop(&common, true, 0.3);
     assert!(killed.stderr.starts_with("lane: "));
@@ -176,8 +176,9 @@ fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its
     );
 }
 
-// 461 T62: a runner holds the lock before it writes its pid, so in that window the file still names the last runner, killed. The
-// window forced: the lock held here with the file naming a dead pid, then a live pid that holds no lock, then this process's own.
+// A runner holds the lock before it writes its pid, and in that window the file still names the last runner, which is dead. The
+// window is forced here: the test holds the lock while the file names a dead pid, then a live pid that holds no lock, then the
+// test's own.
 #[test]
 fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     let dir = repo("lane-holder");
@@ -195,7 +196,7 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     };
     name(&mut lock, dead.id());
     assert_eq!(holder(&common), None);
-    // a stop in the window signals nothing, and says the lock is held
+    // A stop in the window signals nothing and says that the lock is held.
     let stopped = stop(&common, true, 0.2);
     assert_eq!(stopped.code, 0);
     assert!(stopped.stdout.contains("names no live holder"));
@@ -224,7 +225,7 @@ fn the_runner_s_argv_is_its_own_verb_and_the_common_directory() {
     );
 }
 
-// A loop's world: a clock that moves by each sleep, the hand-ins seen at each tick, and what the seams were asked.
+// A loop's world: a clock that each sleep moves, and the hand-ins there at each tick.
 struct Fake {
     clock: Cell<f64>,
     ticks: RefCell<Vec<BTreeSet<String>>>,
@@ -259,7 +260,7 @@ fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
     let f = Fake::new(&[&["a"], &["a"], &["a", "b"], &["a", "b"]]);
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
     let hand_ins = || f.hand_ins();
-    // no batch is open, so nothing is resumed: `refuse_resume` asked would have ended the loop with its error
+    // No batch is open, so nothing is resumed: `refuse_resume`, if called, would end the loop with its error.
     let mut resume = refuse_resume;
     let steps = Cell::new(0);
     let mut step = || {
@@ -280,7 +281,7 @@ fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
         moved: &unmoved,
     };
     assert_eq!(work(&mut run).unwrap(), "idle");
-    // `b` arrived at the third tick (t = 1020), so the idle clock ran from there: stopped at 1050, not 1030
+    // `b` arrived at the third tick (t = 1020), so the idle clock ran from there: the stop is at 1050, not 1030.
     assert!((f.clock.get() - 1050.0).abs() < 1e-9);
     assert_eq!(steps.get(), 6);
     let lines = log::read(dir.path()).to_vec();
@@ -331,7 +332,7 @@ fn a_stop_request_ends_its_own_runner_and_one_left_for_another_is_dropped() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-request");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
-    // a request a runner before this one never read must not end this one at its start
+    // A request that an earlier runner never read must not end this one at its start.
     std::fs::write(stop_path(common), "1").unwrap();
     let f = Fake::new(&[&[]]);
     let now = || f.clock.get();
@@ -387,7 +388,7 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         "eject",
         json!({"batch": "lane-2", "change": "ddddddd4", "repair": "r1", "why": "conflict"}),
     );
-    // the runner was killed here: no `landed`, no `stop` naming the batch
+    // The runner was killed here: no `landed` line, and no `stop` that names the batch.
     let batch = log::batches(&log::read(common).to_vec()).pop().unwrap();
     assert_eq!(batch.state, BatchState::Gating(1));
     let on_main: BTreeSet<String> = ["ccccccc3".to_owned()].into();
@@ -399,9 +400,9 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         Ok(())
     };
     assert_eq!(work_on(common, 11, &f, &mut resume).unwrap(), "idle");
-    // one poll's sleep after the resume, then idle: the resume does not count as a hand-in
+    // One poll's sleep after the resume and then idle: the resume does not count as a hand-in.
     assert!((f.clock.get() - 1001.0).abs() < 1e-9);
-    // `remaining` here is asked of `origin/main` by the production seam; the loop hands the batch's own reading to `resume`
+    // The loop hands the resume what the batch's own lines leave; what `origin/main` holds is asked by the production resume.
     assert_eq!(
         resumed,
         [(
@@ -417,8 +418,8 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         .unwrap();
     assert_eq!(start_line["why"], "resume lane-2");
     assert!(start_line.get("batch").is_none());
-    // the resumed batch is still open (its run is T14's), and a batch closed by a `stop` naming it is never resumed:
-    // `refuse_resume` asked would end this run with its error
+    // The resumed batch is still open, since this resume runs nothing. A batch closed by a `stop` that names it is never resumed:
+    // `refuse_resume`, if called, would end this run with its error.
     put(
         "stop",
         json!({"batch": "lane-2", "pid": 11, "why": "arbiter owed"}),
@@ -427,9 +428,9 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
     assert_eq!(log::read(common).to_vec().pop().unwrap()["pid"], 12);
 }
 
-// 461 T62: the detached runner's real sleep between polls - with a 0.05 s idle a slow first batch step outlasts the idle and the loop
-// ends before it sleeps, so here the idle is a minute and a stop request naming this process ends it once the runner is up and has
-// polled a while.
+// The detached runner's real sleep between polls. With a very short idle a slow first step would outlast it, and the loop would end
+// before it ever slept. So the idle is a minute here, and a stop request naming this process ends the loop once it has polled for a
+// while.
 #[test]
 fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     let dir = repo("lane-work-sleeps");
@@ -437,8 +438,8 @@ fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     let env = |k: &str| Some(if k == "LANE_IDLE_S" { "60" } else { "0.01" }.to_owned());
     let asked = std::thread::scope(|s| {
         s.spawn(|| {
-            // the runner's first line awaited, the sleep before each look, so every line of the wait runs whenever it is reached
-            // at most 3,000 looks of 20 ms, the test's 60 s idle
+            // Waits for the runner's first line, at most the test's 60 s idle (3,000 looks of 20 ms). The sleep comes before each
+            // look, so that every line of the wait runs whatever the timing.
             let _ = (0..3000).find(|_| {
                 std::thread::sleep(std::time::Duration::from_millis(20));
                 !log::read(&common).to_vec().is_empty()
@@ -452,8 +453,8 @@ fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     assert!(!held(&common));
 }
 
-// The loop on `f`'s clock and hand-ins with `resume`, a step that runs no batch, and a second's idle and poll: its closures
-// are shared by every test that calls it, so each is reached by one that sleeps.
+// The loop on `f`'s clock and hand-ins with the given resume, a step that runs no batch, and an idle and a poll of one second. The
+// tests share its closures, so that each closure is reached by at least one test that sleeps.
 fn work_on(common: &Path, pid: u32, f: &Fake, resume: &mut Resume<'_>) -> Result<String, String> {
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
     let hand_ins = || f.hand_ins();
@@ -489,7 +490,7 @@ fn a_resume_that_fails_ends_the_runner_with_its_line() {
         work_on(common, 13, &f, &mut refuse_resume).unwrap_err(),
         "no tree"
     );
-    // ended before the loop's first tick: the clock never slept
+    // It ended before the loop's first tick: the clock never moved.
     assert!((f.clock.get() - 1000.0).abs() < 1e-9);
     assert_eq!(
         log::read(common).to_vec().pop().unwrap()["why"],
@@ -508,7 +509,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     assert!(!held(&common));
     let lines = log::read(&common).to_vec();
     assert_eq!(lines[0]["pid"], std::process::id());
-    // held by another: the runner that lost the race ends at once, writing nothing
+    // The lock is held by another: a runner that lost the race ends at once and writes nothing.
     let lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
@@ -516,12 +517,12 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     assert_eq!((quiet.code, quiet.stdout.as_str()), (0, ""));
     assert_eq!(log::read(&common).to_vec().len(), lines.len());
     drop(lock);
-    // a knob that is no number is refused before anything is held
+    // A knob that is no number is refused before anything is held.
     let bad = |k: &str| (k == "LANE_IDLE_S").then(|| "an hour".to_owned());
     let refused = work_cli(&common, &bad);
     assert_eq!(refused.code, 2);
     assert!(refused.stderr.contains("LANE_IDLE_S"));
-    // no git directory, a lock that cannot be opened, and a log that cannot be written are each an error exit
+    // No git directory, a lock that cannot be opened and a log that cannot be written are each an error exit.
     let out_of_repo = l7r_gate_core::ci::fixtures::scratch("lane-work-norepo");
     let missing = out_of_repo.path().join("missing").join(".git");
     let gone = work_cli(&missing, &env);
@@ -540,7 +541,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
 
 #[test]
 fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does() {
-    // 461 T133's seam, filled by 461 T135: only a hand-in that succeeded at `staged` asks the tier's start
+    // Only a verb that succeeded at the `staged` base asks for the tier's start.
     let dir = repo("lane-hand-in-check");
     let exe = fake_exe(dir.path());
     let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];
@@ -554,7 +555,7 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     assert_eq!(ask(&["T01".to_owned()], done(), true), done());
     let refused = || l7r_gate_core::Reply { code: 2, ..done() };
     assert_eq!(ask(&hand_in, refused(), true), refused());
-    // no tiers' branches in this world: the start says so and starts nothing
+    // This world has no tiers' branches, so the start says so and starts nothing.
     let said = ask(&hand_in, done(), true);
     assert_eq!(said.code, 0, "{said:?}");
     let none = said
@@ -562,15 +563,14 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
         .starts_with("handed in\nlane: the correctness tier has no staging and develop branches");
     assert!(none, "{said:?}");
     assert!(crate::check_lock::holder(&common_of(dir.path())).is_none());
-    // RED FIRST (468 T184): a filing onto `staging` starts the tier as a hand-in does - 2026-12-05 12:40Z, staging ahead of develop
-    // by the session's filings since 10:31Z, and no tier running to promote them
+    // A filing onto `staging` starts the tier as a hand-in does, or its commit would wait there unpromoted.
     let filed = ask(&["--file-staged".to_owned()], done(), true);
     let tier = "handed in\nlane: the correctness tier has no staging";
     assert!(filed.stdout.starts_with(tier), "{filed:?}");
-    // 477 T88: the page-session queue's filing of the pages tree too
+    // So does the page-session queue's filing of the pages tree.
     let pages = ask(&["--file-pages".to_owned()], done(), true);
     assert!(pages.stdout.starts_with(tier), "{pages:?}");
-    // 486 T03: `make tick`'s filing too
+    // And so does `make tick`'s filing.
     let ticked = ask(&["--tick".to_owned()], done(), true);
     assert!(ticked.stdout.starts_with(tier), "{ticked:?}");
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
@@ -589,10 +589,10 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
         stderr: String::new(),
         code: 0,
     };
-    // any other `land` verb (a landing, a carry) starts nothing, whatever the base
+    // Any other `land` verb, such as a landing or a carry, starts nothing, whatever the base.
     let landing = ["T01".to_owned()];
     assert_eq!(on_hand_in(&landing, ok(), true, dir.path(), &exe), ok());
-    // phase 1 (the base the clone's HEAD): the coordinator still lands by hand, so no runner is started
+    // At the `clone` base the coordinator lands by hand, so no runner is started.
     let phase =
         |knob| l7r_lane::lane_wake::serves_hand_ins(&l7r_base::builder_pool::hand_in_base(knob));
     assert_eq!(
@@ -606,26 +606,26 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
         refused()
     );
     assert!(!held(&common));
-    // 461 T22: the knob unset is phase 2's base, so the hand-in starts the runner
+    // With the knob unset the lane serves hand-ins, so the hand-in starts the runner.
     let started = on_hand_in(&hand_in, ok(), phase(None), dir.path(), &exe);
     assert_eq!(started.code, 0);
     let pid = holder(&common).unwrap();
     assert!(started
         .stdout
         .ends_with(&format!("lane: the runner started (pid {pid})\n")));
-    // 461 T130, plan D17's table: staged starts the runner as origin does
+    // `staged` starts the runner as `origin` does.
     let again = on_hand_in(&hand_in, ok(), phase(Some("staged")), dir.path(), &exe);
     assert!(again
         .stdout
         .ends_with(&format!("lane: the runner already runs (pid {pid})\n")));
-    // 497 T48: a fix-up handed in whose merge into staging its builder owes (exit 4) is the batch's already
+    // A fix-up handed in whose merge into `staging` its builder still owes (exit 4) belongs to its batch already.
     let code = l7r_gate_task_tree::builder_tree::stopped_merge::OWED;
     let owed = l7r_gate_core::Reply { code, ..ok() };
     let owed = on_hand_in(&hand_in, owed, true, dir.path(), &exe);
     assert_eq!(owed.code, 4);
     assert!(owed.stdout.contains("lane: the runner already runs"));
     assert_eq!(stop(&common, true, 5.0).code, 0);
-    // outside a repository the hand-in's reply stands, with the lane's error after it
+    // Outside a repository the hand-in's reply stands, with the lane's error after it.
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-norepo");
     let lost = on_hand_in(&hand_in, ok(), true, nowhere.path(), &exe);
     assert_eq!(lost.code, 0);
@@ -653,7 +653,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     )
     .unwrap();
     let env = quick;
-    // the resume runs the batch (T14): with no lane's tree in the pool it fails, the runner stops on it and the batch stays open
+    // The resume runs the batch: with no lane's tree in the pool it fails, the runner stops on it and the batch stays open.
     let worked = work_cli(&common, &env);
     assert_eq!(worked.code, 1);
     assert!(worked.stderr.contains("no lane's tree is in the pool"));
@@ -670,7 +670,7 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     let dir = repo("lane-exe");
     let common = common_of(dir.path());
     let mine = Path::new("/pool/tree/l7r-gate");
-    // no lane's tree in the pool: the caller's binary
+    // No lane's tree in the pool: the caller's binary.
     assert_eq!(super::runner_exe(&common, mine), mine);
     let land = dir.path().join("repo-land");
     let held_by_lane = l7r_base::builder_pool::Tree {
@@ -680,7 +680,7 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
         since: String::new(),
     };
     l7r_base::builder_pool::write(&common, &[held_by_lane]).unwrap();
-    // a lane's tree with no wrapper: still the caller's
+    // A lane's tree without the script: still the caller's.
     assert_eq!(super::runner_exe(&common, mine), mine);
     let script = land.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
@@ -697,7 +697,7 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     for k in ["MSG", "GUARD", "T", "F", "L7R_GATE_TREE", "MAKEFLAGS"] {
         assert!(removed.iter().any(|r| r == k), "{k}");
     }
-    // 502 T28: nor the caller's builder settings, at the start and at the runner's own replacement
+    // Nor does it keep the caller's builder settings, at the start or where the runner replaces itself.
     let replaced = super::exec_command(&["l7r-gate.sh".to_owned(), "lane".to_owned()], 9);
     let settings = [
         "L7R_BUILDERS",
@@ -709,15 +709,14 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
         let dropped = |c: &std::process::Command| c.get_envs().any(|(n, v)| n == k && v.is_none());
         assert!(dropped(&c) && dropped(&replaced), "{k}");
     }
-    // the runner is the tools' build (464 T62): its spawn asks the launcher for it
+    // The spawn asks the launcher for the tools' build.
     let tools = c.get_envs().find(|(k, _)| *k == super::TOOLS);
     assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));
 }
 
-// A copy of the probe's or the runner's descriptor kept past its close - as a child another thread forks holds one until its `exec`
-// (the test binary's other tests spawn `git`, `make` and `sh` all the while) - must not keep the lock: a probe that found no runner,
-// and a runner that ended, each let the lock go themselves (461 T14: 2 red runs in 10 of `make rust-test ONLY="runner"`, load 20-27,
-// at this module's `stop NOW` and `work_cli` tests).
+// A child that another thread forks holds a copy of every descriptor until its own `exec`, and this test binary spawns `git`,
+// `make` and `sh` all the while. Such a copy must not keep the lock past its owner: a probe that found no runner, and a runner that
+// ended, each let the lock go themselves. Closing the file alone would leave the lock held by such a copy.
 #[test]
 fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor() {
     let dir = repo("lane-lock-copies");
@@ -740,8 +739,8 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
     drop(copy);
 }
 
-// 461 T153: the loop asks after the resume and after each step whether either found the tree's tool no longer this runner's
-// build, and ends with that why as its `stop` line; its `start` line carries the commit it was built from.
+// The loop asks after the resume and after each step whether either found the tree's tool moved, and ends with that why as its
+// `stop` line. Its `start` line carries the commit it was built from.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_resume() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-moved");
@@ -774,7 +773,7 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
         built: "abc123",
         moved: &moved,
     };
-    // no batch open: nothing resumed, the first step finds nothing, the second finds the tool moved
+    // No batch is open: nothing is resumed, the first step finds nothing and the second finds the tool moved.
     assert_eq!(work(&mut run).unwrap(), "the tool moved");
     assert_eq!(steps.get(), 2);
     let lines = log::read(common).to_vec();
@@ -783,7 +782,7 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
         lines[1],
         json!({"utc": lines[1]["utc"], "event": "stop", "pid": 21, "why": "the tool moved"})
     );
-    // an open batch whose resume finds it: the loop ends before any step, the batch left open for the next runner
+    // An open batch whose resume finds it: the loop ends before any step, the batch left open for the next runner.
     log::append(
         common,
         "t",
@@ -797,8 +796,8 @@ fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_r
     let lines = log::read(common).to_vec();
     assert_eq!(lines.last().unwrap()["why"], "the tool moved");
     assert!(log::batches(&lines).pop().unwrap().open());
-    // a stop request naming this runner, left while the resume built: the stop is the loop's end, not the move, and the request
-    // is taken - the runner started in its place would have dropped it
+    // A stop request naming this runner, left while the resume built: the loop ends on the stop and not on the move, and takes the
+    // request, which a runner started in its place would have dropped.
     std::fs::write(stop_path(common), "21").unwrap();
     found.set(false);
     assert_eq!(work(&mut run).unwrap(), "make lane-stop");
@@ -825,7 +824,7 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         started(me, Some("aaaaaaaaaaaa1111")),
         started(1, Some("cccccccccccc3333")),
     ];
-    // no runner: nothing said
+    // No runner: nothing is said.
     assert_eq!(
         built_line(&common, &lane, "origin/main", Some("bbbbbbbbbbbb2222")),
         ""
@@ -839,7 +838,7 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         built_line(&common, &lane, "origin/main", Some("bbbbbbbbbbbb2222")),
         format!("lane: the runner (pid {me}) is the build of aaaaaaaaaa; origin/main is at bbbbbbbbbb - where the tool it serves moved with it, the runner starts again on that build before its next batch\n")
     );
-    // the tools from develop (464 T62): the ref they follow is develop's under the staged tiers, origin/main's otherwise
+    // The ref the tools follow is `develop` under the staged tiers and `origin/main` otherwise.
     assert_eq!(
         crate::built::tools_ref(&common),
         ("origin/main", "origin/main")
@@ -855,12 +854,13 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         crate::built::tools_ref(&common),
         ("develop", "refs/heads/develop")
     );
-    // and the line names develop, the ref they follow
+    // The line then names `develop`.
     assert!(
         built_line(&common, &lane, "develop", Some("bbbbbbbbbbbb2222"))
             .contains("; develop is at bbbbbbbbbb - ")
     );
-    // origin/main at its build (a short name of it too), origin/main unknown, or a start line with no build: nothing said
+    // Nothing is said where `origin/main` is at the runner's build (or at a short name of it), where it is unknown, or where the
+    // start line names no build.
     assert_eq!(
         built_line(&common, &lane, "origin/main", Some("aaaaaaaaaaaa1111")),
         ""
@@ -885,9 +885,8 @@ fn a_build_s_id_names_its_commit_or_none() {
     assert_eq!(built_from(""), "");
 }
 
-// 461 T153: a stop asked of a runner after it read its request for the last time before replacing itself names the pid the new
-// image keeps, so the new image's loop finds the request at its start - kept, not dropped as another runner's - and ends on it
-// before any step.
+// A stop asked after the runner's last look for a request, just before it replaces itself, names the pid that the new image keeps.
+// The new image's loop must keep that request at its start, not drop it as another runner's, and end on it before any step.
 #[test]
 fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_step() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-request-at-start");
@@ -899,13 +898,12 @@ fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_
         work_on(common, 31, &f, &mut refuse_resume).unwrap(),
         "make lane-stop"
     );
-    // no poll slept: the request was read at the loop's first turn
+    // No poll was slept: the request was read at the loop's first turn.
     assert!((f.clock.get() - 1000.0).abs() < 1e-9);
     assert!(!stop_path(common).exists());
 }
 
-// 463 T049: the start's `builder-tree lane` runs from the coordinator's tree - in the develop branch layout the registry's entry,
-// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
+// The start runs `builder-tree lane` from the coordinator's tree, never from the main checkout that holds the git common directory.
 #[test]
 fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("runner-layout");
@@ -916,8 +914,8 @@ fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
     assert_ne!(super::home(&common), dir.path());
 }
 
-// 468 T190: a runner pid of 0, 1 or past `i32` sends nothing - the target read through the guard's `arg`, nothing sent (the old
-// group kill sent kill(0), the runner's own group, for 0 and kill(-1), every process, for 1).
+// A runner pid of 0, 1 or past `i32` sends nothing: kill(2) would read them as this process's own group, every process, or a wrong
+// target. The target is only computed here and nothing is sent.
 #[test]
 fn a_group_kill_never_targets_init_or_every_process() {
     for pid in [0_u32, 1, u32::MAX] {

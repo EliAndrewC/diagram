@@ -1,6 +1,6 @@
-// THE CORRECTNESS TIER'S START UNDER THE LANE'S TREE'S LOCK (461 T192, the lane's start's rule, 461 T115): the tier's spawn goes
-// through the lane's tree's launcher, which builds a stale `l7r-gate` before it `exec`s - so its start builds that tool under the
-// tree's lock where it is free, and where another holds the tree (a hand landing) spawns the launcher told to build nothing.
+// The correctness tier's start and the lock of the lane's tree. The tier is spawned through that tree's launcher, which builds a
+// stale `l7r-gate` before it `exec`s. So the start builds that tool itself under the tree's lock where the lock is free, and where
+// another holds the tree it spawns the launcher told to build nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ use super::{holder, stand, start, stop, verified};
 
 const WAIT_S: f64 = 3.0;
 
-// A clone with `staging`, `develop` and `origin/main` at its one commit; its git common directory.
+// A clone with `staging`, `develop` and `origin/main` at its one commit; returns its git common directory.
 fn world(dir: &Path) -> PathBuf {
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
@@ -30,11 +30,12 @@ fn world(dir: &Path) -> PathBuf {
     root.join(".git")
 }
 
-// A stand-in for `scripts/gates/l7r-gate.sh` (its name, so the start's build runs it): with `L7R_GATE_PRINT_FRESH` it "builds"
-// where `<it>.stale` exists - a `prebuilt` line in `<it>.builds`, `locked` where the lane's tree's lock is held as it builds - and
-// prints its path, or fails as cargo does where `<it>.fail` exists; without it, it runs as the tier's runner: the same build where
-// still stale (a `run-built` line), but none under `L7R_GATE_STALE_OK`; with `L7R_GATE_NO_BUILD` where `<it>.missing` exists it
-// exits 1 unbuilt, as the real launcher does with no binary; else it takes the tier's lock and holds it.
+// A stand-in for `scripts/gates/l7r-gate.sh`, under that name so that the start's build runs it. Asked with `L7R_GATE_PRINT_FRESH`,
+// it "builds" where `<it>.stale` exists and prints its path, or fails as cargo does where `<it>.fail` exists. The build is a
+// `prebuilt` line in `<it>.builds`, marked `locked` where the tree's lock is held meanwhile. Without that variable it runs as the
+// tier's runner. It then makes the same build where still stale (a `run-built` line), but none under `L7R_GATE_STALE_OK`; with
+// `L7R_GATE_NO_BUILD`, where `<it>.missing` exists, it exits 1 unbuilt, as the real launcher does with no binary. Else it takes the
+// tier's lock and holds it.
 fn fake_launcher(dir: &Path, common: &Path) -> PathBuf {
     let gates = dir.join("gates");
     std::fs::create_dir_all(&gates).unwrap();
@@ -65,8 +66,8 @@ fn side(exe: &Path, suffix: &str) -> PathBuf {
     exe.with_extension(format!("sh.{suffix}"))
 }
 
-// With the lane's tree free the start builds the stale tool itself, under the tree's lock, and the spawned launcher finds it
-// fresh: no build runs outside the lock.
+// With the lane's tree free the start builds the stale tool itself under the tree's lock, and the spawned launcher finds it fresh,
+// so no build runs outside the lock.
 #[test]
 fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
     let dir = l7r_base::tempdir::TempDir::new("check-start-built");
@@ -88,9 +89,9 @@ fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
         std::fs::read_to_string(side(&exe, "builds")).unwrap(),
         "prebuilt locked\n"
     );
-    // the tree's lock let go after the build
+    // The tree's lock is let go after the build.
     assert!(crate::tree_lock::take(&common, "t").unwrap().is_some());
-    // a build that fails starts nothing, its words kept
+    // A build that fails starts nothing, and its words are kept.
     std::fs::write(side(&exe, "fail"), "").unwrap();
     let failed = start(&common, &exe, "setsid", WAIT_S);
     assert_eq!(failed.code, 1);
@@ -110,9 +111,9 @@ fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
     );
 }
 
-// Under a hand landing's hold of the lane's tree the start builds nothing and spawns the launcher told to build nothing either:
-// the stale tool runs, and the runner's compare rebuilds it once it holds the lock (461 T184). A tree with no tool built starts no
-// runner, and the refusal says why.
+// While a landing by hand holds the lane's tree, the start builds nothing and spawns the launcher told to build nothing either. The
+// stale tool runs, and the runner rebuilds it later under the lock. A tree with no tool built starts no runner, and the refusal
+// says why.
 #[test]
 fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
     let dir = l7r_base::tempdir::TempDir::new("check-start-held");
@@ -142,7 +143,7 @@ fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
     assert!(failed.stderr.ends_with("lane: the lane's tree was held by a hand landing of 461 T192 (pid 1), so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n"), "{}", failed.stderr);
 }
 
-// A tree lock that cannot be opened starts nothing and names it.
+// A tree lock that cannot be opened starts nothing, and the refusal names it.
 #[test]
 fn a_tree_lock_that_cannot_be_opened_starts_no_tier_runner() {
     let dir = l7r_base::tempdir::TempDir::new("check-start-tree-lock-error");
@@ -156,8 +157,8 @@ fn a_tree_lock_that_cannot_be_opened_starts_no_tier_runner() {
     assert!(said.stderr.contains("land-alone.lock"), "{}", said.stderr);
 }
 
-// A git that could not answer is asked again until it does (462 T635): the branches standing once it answers are read as standing,
-// a `not a commit` (exit 1) as missing, and one that never answers within the wait is said, never read as a branch missing.
+// A git that could not answer is asked again until it does. Then a branch that stands is read as standing and a "not a commit"
+// (exit 1) as missing. A git that never answers within the wait is said, and never read as a branch missing.
 #[test]
 fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
     let common = Path::new("/nowhere");
@@ -195,7 +196,7 @@ fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
     );
 }
 
-// A start where git cannot say whether the branches stand starts nothing and says so, exit 1 - not "no branches", exit 0.
+// Where git cannot say whether the branches stand, the start starts nothing and says so with exit 1, not "no branches" with exit 0.
 #[test]
 fn a_start_git_cannot_answer_for_starts_nothing_and_says_why() {
     let dir = l7r_base::tempdir::TempDir::new("check-start-unanswered");
