@@ -36,12 +36,14 @@ readable text is told of here, though the refusal passes it.
 
 `live_first_in_scripts` puts the live page first, the other way round from the guard, because a citation is readable only where its live
 link answers, which the archive cannot show. It covers the three readers the card names, those built on the page cache's one reader
-(`CachedPages`), and no other script; no source gives a reason for stopping there. A copy in the page cache stands for the live page for
-seven days (`MAX_AGE_DAYS`), unless `REFRESH=1` asks for a new fetch. The figure is the page cache's, which has no ident: its plan chose it,
-and no measurement sized it. Its reasons there: nearly all the saving is in the first day, so a longer age buys little, and a week spans a
-feature's write-then-check cycle and bounds how stale a check of a quotation can be. The archive stands behind both for the pages a script
-cannot read. A bot-check page counts as one: it is the host's challenge served in the page's place, so it is never saved, and one saved
-earlier is passed over. A site on the blocked list is not asked for at either place, since such a site is never read, cited or archived.
+(`CachedPages`), and no other script; no source gives a reason for stopping there. A check bundle reading the page cache alone fetches
+nothing: it gives the saved copy, reads the archive only behind a saved bot-check page, and marks any other page NOT-CACHED, for the agent
+to fetch, even one the archive holds. A copy in the page cache stands for the live page for seven days (`MAX_AGE_DAYS`), unless `REFRESH=1`
+asks for a new fetch. The figure is the page cache's, which has no ident: its plan chose it, and no measurement sized it. Its reasons there:
+nearly all the saving is in the first day, so a longer age buys little, and a week spans a feature's write-then-check cycle and bounds how
+stale a check of a quotation can be. But for that bundle, the archive stands behind both for the pages a script cannot read. A bot-check
+page counts as one: it is the host's challenge served in the page's place, so it is never saved, and one saved earlier is passed over. A
+site on the blocked list is not asked for at either place, since such a site is never read, cited or archived.
 
 `archive_confirms_only` stops at confirming because extracting a PDF's text can split words, so a passage missing from it proves nothing.
 Nor does it show that a reader can open the page: a quotation found only in the archive is READABLE when the live link answered, and has
