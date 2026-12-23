@@ -1,6 +1,6 @@
-// A RED ALONE BATCH'S REPAIR (465 T03, lane-48's f83): a batch of develop's own commits with no hand-in (the lane's
-// `snapshot/alone.rs`, 464 T163) files ONE `integrate` entry `why` `review`, `red` or `push` with no `eject` line - nothing is
-// ejected - so rule 1 never offered it and the tip waited, held, for a builder nobody was told to send.
+// A RED ALONE BATCH'S REPAIR: a batch of develop's own commits with no hand-in (the lane's `snapshot/alone.rs`) files ONE
+// `integrate` entry `why` `review`, `red` or `push` with no `eject` line, since nothing is ejected. Rule 1 alone would never offer it,
+// and the tip would wait, held, for a builder nobody was told to send.
 
 use std::path::{Path, PathBuf};
 
@@ -53,7 +53,7 @@ fn entry(id: &str, batch: &str, why: &str, units: &str, attempt: &str) -> String
     )
 }
 
-// RED FIRST (f83): a red gate's entry is offered - held as a `why` `main` entry is, its id its task and `main` its feature - until a
+// A red gate's entry is offered - held as a `why` `main` entry is, its id its task and `main` its feature - until a
 // done line answers it, or `origin/main` holds the snapshot it was formed over (landed by another route).
 #[test]
 fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapshot() {
@@ -109,7 +109,7 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
 }
 
 // A red review's entry reads its findings where the tier review's log holds them, and names no crate; a refused push's reads the
-// push's output. An entry of a batch that did not form alone (T19's push failed twice) is not this rule's: rule 1 keeps it closed
+// push's output. An entry of a batch that did not form alone (its push failed twice) is not this rule's: rule 1 keeps it closed
 // with no `eject` line.
 #[test]
 fn a_red_review_s_and_a_push_s_entries_are_read_as_theirs_and_only_an_alone_batch_s_are_this_rule_s(

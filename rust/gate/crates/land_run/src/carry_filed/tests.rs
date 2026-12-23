@@ -1,5 +1,5 @@
-// 486 T25: the rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each
-// stop said, nothing committed onto the landing's HEAD.
+// The rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each stop
+// said, nothing committed onto the landing's HEAD.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

@@ -1,4 +1,4 @@
-// The title card's choices and their modals, as `choices.py` lists them (feature 449 T149; expected values the Python's).
+// The title card's choices and their modals, as listed for a map.
 
 use serde_json::{json, Map, Value};
 
@@ -77,7 +77,7 @@ fn each_recorded_choice_is_listed_with_its_value_and_its_modal() {
     assert_eq!(modal_key(&entries[2], "5"), "choice:drift");
     assert!(modal_file(&root, &entries[0], "x").ends_with("modals/choice/form--x.md"));
     assert!(modal(&root, &entries[0], "x").unwrap().is_none());
-    // a modal file refused or unreadable fails the card, as the Python's raised
+    // a modal file refused or unreadable fails the card
     put(
         &root,
         "l7r/diagram/interactive/assets/modals/choice/form--x.md",

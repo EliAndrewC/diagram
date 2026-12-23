@@ -1,42 +1,32 @@
-// What was spent beside the critical path (feature 451 T10, plan D7; FR-005): each agent's minutes and tokens under its task, their
-// sum apart from the wall clock, and the rework - refused landings and plan re-rounds.
+// What was spent beside the critical path: each agent's minutes and tokens under its task, their sum apart from the wall clock, and the
+// rework - refused landings and plan re-rounds.
 //
-// WHY. The 2026-11-19 retrospective split the day's wall clock from the agent-minutes spent beside it (the spec's Why); the critical path
-// (`where_time::tables`) books each second once, and the agents ran in parallel with it and with each other, so their minutes are a
-// sum apart, never a share of it.
+// WHY. The critical path (`where_time::tables`) books each second once, and the agents ran in parallel with it and with each other, so
+// their minutes are a sum apart, never a share of it.
 //
-// THE AGENTS are [`Flight`](super::Flight)'s, read once with the waits' spans (T09): the feature's own, their lines from every log. An
-// agent goes to the task its lines name (its launch's brief, D6) where the command books by start, else - by tick - to the mark at its
-// first start, as every gap is. Read by the task its first start fell in, as the walk before this one did, 12 of the window's agents
-// sat under no task and T18's 14 beside a task row of 0 minutes, measured 2026-11-21 (`make where-time F=451
-// SINCE=2026-11-20T04:33:00Z UNTIL=2026-11-21T04:10:44Z` before this task, `/tmp/t10/wt-before.log`).
+// THE AGENTS are [`Flight`](super::Flight)'s, read once with the waits' spans: the feature's own, their lines from every log. An agent
+// goes to the task its lines name (its launch's brief), else to the mark at its first start: the task last started (`make task-start`).
+// Under `--by-tick` it goes to the mark alone, which is then the task whose tick window holds the moment, as every gap does. The mark
+// is the weaker of the two: by it an agent can sit under no task, or under a task it did no work for.
 //
 // THE MINUTES are an agent's spans inside the window ([`clip`]): the agent lines are read from every log whole, so a span is cut to
-// SINCE and UNTIL, and an agent started twice with no stop between - two spans to one stop - counts its seconds once. Uncut, one agent
-// of the window started 18 min before SINCE read 26 min where its window held 9, measured 2026-11-21 (the command over the window above,
-// before and after the clip, `/tmp/t10/wt-after2.log` and `wt-after3.log`).
+// SINCE and UNTIL, and spans that overlap or touch are merged, so that no second counts twice.
 //
 // THE TOKENS are read from each agent's transcript (`<projects>/*/<sid>/subagents/agent-<aid>.jsonl`), each `message.id` once, its rows
-// inside the window - D6's sum, read after the fact - and only where there is none from its last stop's `tok`: the stop's sum was
-// short of the transcript's rows timestamped at or before the stop on 16 of the 17 stops that carried one (by 1,005 output tokens of
-// 6,329 on `a8348bf9fb2e13438`), and 17 of the window's 279 stops carried one, measured 2026-11-21 (`/tmp/t10/scripts/m2.py` over the
-// 451 log and the transcripts, the window above). An agent's advisor calls are counted apart, in their own columns (451 T69): a row
+// inside the window, and only where it has none there from its last stop's `tok`: a stop's sum is of the agent's whole life, so it
+// cannot be cut to the window, and an old stop carries none. An agent's advisor calls are counted apart, in their own columns: a row
 // carrying one sums the builder's own two iterations at its top level, and the advisor's own iteration, `advisor_message` in
-// `usage.iterations`, is in no top level, so the window's agents' advisor tokens were in no column ([`Adv`]); a stop's `adv` stands
-// for them where its transcript has no row, and a stop written before T69 carries none, its agent's advisor tokens uncounted.
+// `usage.iterations`, is in no top level, so it would be in no column ([`Adv`]). A stop's `adv` stands for them where its transcript has
+// no row; an old stop carries none, and its agent's advisor tokens are uncounted.
 //
 // THE REWORK. A refused landing is a landing `end` line whose `landed` is false, never read from its code: a push that went out with a
-// later raise, or exit 3 with its ticks standing, is a landing (D7); a landing of several tasks is one refusal, counted under each. A
-// plan re-round is a later round of one review on one subject ([`rerounds`], feature 451 T11): a `spec-fidelity` dispatch inside the
-// window whose key in the feature report's rounds table (`feature_report::tables::round_key`: its agent and the subject its MANIFEST
-// names) a dispatch before it in the feature's log holds, inside the window or before SINCE - a second round run inside the window is
-// rework done inside it, its first round before SINCE or not (T11's plan review, 2026-11-21) - booked to the task its line names, else
-// the mark. T10 counted a task's every `spec-fidelity` agent
-// after its first - its block-bundle reviews and any other review launched under it - 68 in its window against the table's 23 rounds
-// past the first, about 3x (T10's plan review, 2026-11-21); by the table's key the window reads 23, measured 2026-11-21 (`make where-time
-// F=451 SINCE=2026-11-20T04:33:00Z UNTIL=2026-11-21T04:10:44Z`, T11's plan section). A `spec-fidelity-verify` round is the review hook's
-// routing of a later `spec-fidelity` dispatch, logged under the name dispatched: the 451 log holds no `spec-fidelity-verify` dispatch
-// among its 108 `spec-fidelity` ones, measured 2026-11-21 (its `PreToolUse` Agent lines counted by `agent`).
+// later raise, or exit 3 with its ticks standing, is a landing; a landing of several tasks is one refusal, counted under each. A
+// plan re-round is a later round of one review on one subject ([`rerounds`]): a `spec-fidelity` dispatch inside the window whose key in
+// the feature report's rounds table (`feature_report::tables::round_key`: its agent and the subject its MANIFEST names) a dispatch
+// before it in the feature's log holds, inside the window or before SINCE - a second round run inside the window is rework done inside
+// it, wherever its first round was - booked to the task its line names, else the mark. The key is needed because a task has other
+// `spec-fidelity` agents after its first, such as its block-bundle reviews, and they are no second round. A `spec-fidelity-verify` round
+// is the review hook's routing of a later `spec-fidelity` dispatch, logged under the name dispatched.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -54,8 +44,8 @@ use super::super::super::lean::{
 use super::super::task_at;
 use super::{marked, Agent};
 
-// An agent's tokens (D6's `tok`): fresh input, cache read, cache written, and output - its own model calls', the top level of each
-// call's usage - and apart from them its advisor calls' (451 T69).
+// An agent's tokens: fresh input, cache read, cache written, and output - its own model calls', the top level of each call's usage -
+// and apart from them its advisor calls'.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Tok {
     // Input not read from the cache.
@@ -66,14 +56,13 @@ pub struct Tok {
     pub created: f64,
     // Output.
     pub out: f64,
-    // Its advisor calls' own iterations, none where they were not counted: a stop written before T69 carries no `adv`.
+    // Its advisor calls' own iterations, none where they were not counted: an old stop carries no `adv`.
     pub adv: Option<Adv>,
 }
 
-// An agent's advisor calls' tokens (451 T69): the `advisor_message` iterations of its rows' `usage.iterations`, which no top level
-// holds - an advisor call's row sums the builder's own two iterations, before and after it, at its top level - every input token,
-// cached or not, and output. The 2,722 advisor iterations of the session's subagent transcripts read none from the cache and wrote none
-// to it, measured 2026-11-21 (`/tmp/t69/rows.py`), so the input is one figure.
+// An agent's advisor calls' tokens: the `advisor_message` iterations of its rows' `usage.iterations`, which no top level holds - an
+// advisor call's row sums the builder's own two iterations, before and after it, at its top level. The input is one figure, cached or
+// not, because the advisor's calls neither read the cache nor write to it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Adv {
     // Every input token.
@@ -83,7 +72,7 @@ pub struct Adv {
 }
 
 impl Tok {
-    // A stop's `tok` (`in`, `cached`, `created`, `out`) and its `adv` (the same four, the advisor's, 451 T69), none where `tok` is no
+    // A stop's `tok` (`in`, `cached`, `created`, `out`) and its `adv` (the same four, the advisor's), none where `tok` is no
     // object; its advisor tokens none where `adv` is none.
     #[must_use]
     pub fn of(v: &Value, adv: &Value) -> Option<Self> {
@@ -100,7 +89,7 @@ impl Tok {
         })
     }
 
-    // A transcript row's `message.usage`: its top level, and its `advisor_message` iterations apart (451 T69).
+    // A transcript row's `message.usage`: its top level, and its `advisor_message` iterations apart.
     fn of_usage(u: &Value) -> Self {
         let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         let adv = u
@@ -151,19 +140,18 @@ impl Tok {
     }
 }
 
-// The agents' transcripts' usage rows, each agent's by message id, the first row of an id kept (a message is written once per block:
-// a message id's first row and its last carried the same usage on each of the 305 ids of a builder's transcript, measured 2026-11-27,
-// 451 T512); and a main session's own transcript's rows (`<sid>.jsonl`), each with its time (451 T512).
+// The agents' transcripts' usage rows, each agent's by message id, the first row of an id kept (a message is written once per block,
+// each row with the same usage); and a main session's own transcript's rows (`<sid>.jsonl`), each with its time.
 #[derive(Debug, Default)]
 pub struct Tokens {
     by_aid: HashMap<String, HashMap<String, (Tok, String, f64)>>,
     by_sid: HashMap<String, HashMap<String, Call>>,
 }
 
-// Calls and their tokens by model (451 T532): the model each call's `message.model` names, [`NO_MODEL`] where it names none.
+// Calls and their tokens by model: the model each call's `message.model` names, [`NO_MODEL`] where it names none.
 pub type Models = BTreeMap<String, (usize, Tok)>;
 
-// The model of a call whose row names none (451 T532).
+// The model of a call whose row names none.
 pub const NO_MODEL: &str = "(no model named)";
 
 // `tok`, one call on `model`, added to `m`.
@@ -180,9 +168,8 @@ pub fn add_models(a: &mut Models, b: &Models) {
     }
 }
 
-// One of a main session's model calls (451 T512, T513): its time, its tokens, and each tool call it made - its tool-use id and the
-// tasks its input names itself (`event_log_hooks::session_names`), every row of its message id read, since each content block is a
-// row of its own.
+// One of a main session's model calls: its time, its tokens, and each tool call it made - its tool-use id and the tasks its input names
+// itself (`event_log_hooks::session_names`), every row of its message id read, since each content block is a row of its own.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Call {
     // Its first row's time.
@@ -191,7 +178,7 @@ pub struct Call {
     pub tok: Tok,
     // Its tool calls, in order: (tool-use id, the tasks its input names).
     pub uses: Vec<(String, Vec<String>)>,
-    // The model its first row names (451 T532).
+    // The model its first row names.
     pub model: String,
 }
 
@@ -221,17 +208,16 @@ struct Usage {
     content: Option<Value>,
 }
 
-// A row's `"timestamp":`, its finder built once (472 T10).
+// A row's `"timestamp":`, its finder built once.
 static TIMESTAMP: LazyLock<Key> = LazyLock::new(|| Key::new("timestamp"));
 
 // A transcript's usage rows inside the window, each `message.content` read where `content` (a session's own transcript: its tool
-// calls). Each row is read for those fields alone ([`lean::usage_row`], 462 T571): a subagent's content, its longest part, is
-// scanned and never built.
-// Its lines are those [`marked::lines`] marks [`marked::USAGE`]: every line writing `"usage"` (462 T621).
+// calls). Each row is read for those fields alone ([`lean::usage_row`]): a subagent's content, its longest part, is scanned and never
+// built. Its lines are those [`marked::lines`] marks [`marked::USAGE`]: every line writing `"usage"`.
 fn usage_rows(lines: &[(&str, u8)], (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
     let mut out = Vec::new();
-    // a row's time read raw first (462 T608): a row every `"timestamp":` of which is outside the window, no time or no text is one
-    // the reading below drops, so it is never scanned (`lean::raw`'s doc says why its top-level time is among them)
+    // a row's time read raw first: a row every `"timestamp":` of which is outside the window, no time or no text is one the reading
+    // below drops, so it is never scanned (`lean::raw`'s doc says why its top-level time is among them)
     let outside = |r: Raw<'_>| match r {
         Raw::Text(t) => ts(t).map_or(true, |at| !(lo..=hi).contains(&at)),
         Raw::Other => true,
@@ -270,7 +256,7 @@ impl Tokens {
         self.read_marked(path, &marked::lines(text), window);
     }
 
-    // [`Self::read`] over `text`'s lines as [`marked::lines`] gave them, so a reader of the other words cuts the text once (462 T621).
+    // [`Self::read`] over `text`'s lines as [`marked::lines`] gave them, so a reader of the other words cuts the text once.
     pub fn read_marked(&mut self, path: &Path, lines: &[(&str, u8)], window: (f64, f64)) {
         let name = path
             .file_name()
@@ -298,7 +284,7 @@ impl Tokens {
         }
     }
 
-    // agent id -> its model calls inside the window, each message id once (451 T512).
+    // agent id -> its model calls inside the window, each message id once.
     #[must_use]
     pub fn calls(&self) -> HashMap<String, usize> {
         self.by_aid
@@ -307,7 +293,7 @@ impl Tokens {
             .collect()
     }
 
-    // agent id -> its model calls and their tokens by model (451 T532).
+    // agent id -> its model calls and their tokens by model.
     #[must_use]
     pub fn models(&self) -> HashMap<String, Models> {
         self.by_aid
@@ -322,7 +308,7 @@ impl Tokens {
             .collect()
     }
 
-    // session id -> its own model calls inside the window, in time order (451 T512, T513).
+    // session id -> its own model calls inside the window, in time order.
     #[must_use]
     pub fn session(&self) -> HashMap<String, Vec<Call>> {
         self.by_sid
@@ -336,7 +322,7 @@ impl Tokens {
     }
 
     // agent id -> each of its model calls inside the window, in time order: (its first row's time, its tokens, its model) - so a
-    // warm builder's calls are split among its briefs (471 T14, `task_time::warm`).
+    // warm builder's calls are split among its briefs (`task_time::warm`).
     #[must_use]
     pub fn timed(&self) -> HashMap<String, Vec<(f64, Tok, String)>> {
         self.by_aid
@@ -386,8 +372,8 @@ pub struct Row {
     pub tok: Option<Tok>,
 }
 
-// `agents` cut to the window `(lo, hi)`: each span cut to it, the overlapping ones merged - an agent started twice with no stop between
-// holds two spans to that one stop, its seconds counted once - and an agent with no span inside the window dropped.
+// `agents` cut to the window `(lo, hi)`: each span cut to it, those that overlap or touch merged, so that no second counts twice, and an
+// agent with no span inside the window dropped.
 pub fn clip(agents: &mut Vec<Agent>, (lo, hi): (f64, f64)) {
     for a in agents.iter_mut() {
         let cut = a
@@ -437,9 +423,9 @@ fn task_of(task: &str, t0: f64, starts: &[(f64, String)], named: bool) -> String
 }
 
 // Each plan re-round inside the window, `since` to `until`: a `spec-fidelity` dispatch whose rounds-table key ([`round_key`]) a dispatch
-// before it in `log` holds - the feature's log from its first line, so a round before SINCE is an earlier round (T11's plan review,
-// 2026-11-21) - its time and the task its line names ("" none), in time order. A dispatch is inside the window as `load_all` cuts one:
-// its time's text at or after `since`, at or before `until`.
+// before it in `log` holds - the feature's log from its first line, so a round before SINCE is an earlier round - its time and the task
+// its line names ("" none), in time order. A dispatch is inside the window as `load_all` cuts one: its time's text at or after `since`,
+// at or before `until`.
 //
 // # Errors
 //
@@ -528,8 +514,8 @@ fn count(n: usize, word: &str) -> String {
 }
 
 // The tasks' agents and rework - the refused landings and the plan re-rounds, each re-round's task - (one row a task of `order`, then
-// `all`), each agent under its task where `each` (`make feature-report` leaves that list to `make where-time`, T11), and the line
-// setting their sum beside the critical path's `critical` seconds.
+// `all`), each agent under its task where `each` (`make feature-report` leaves that list to `make where-time`), and the line setting
+// their sum beside the critical path's `critical` seconds.
 #[must_use]
 pub fn render(
     rows: &[Row],
@@ -544,7 +530,7 @@ pub fn render(
             .to_owned(),
         "|---|---|---|---|---|---|---|---|---|---|".to_owned(),
     ];
-    // (in, out) of the rows' own calls, then of their advisor calls (451 T69), each "-" where none was counted
+    // (in, out) of the rows' own calls, then of their advisor calls, each "-" where none was counted
     let toks = |rs: &[&Row]| {
         let t = rs.iter().filter_map(|r| r.tok).reduce(Tok::plus);
         (

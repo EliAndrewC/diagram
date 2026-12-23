@@ -33,8 +33,8 @@ pub(crate) fn worktree(clones: &Path, tree: &Path) -> PathBuf {
     worktree_of(&clones.join("git-clone"), tree)
 }
 
-// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree` (463 T023: the mirror's
-// own, the develop branch layout's one repository).
+// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree`: for the mirror's own
+// worktrees, the develop branch layout having one repository.
 pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
     let clone = clone.to_path_buf();
     if !clone.join(".git").exists() {

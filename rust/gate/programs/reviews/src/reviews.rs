@@ -1,5 +1,5 @@
-// The command line `l7r-gate reviews <verb>`: each verb's arm, out of the `reviews` crate since 501 T93 - it calls the `wait_reply` crate,
-// which is built on that one, and a verb added here rebuilds no crate of the lane.
+// The command line `l7r-gate reviews <verb>`: each verb's arm. It is here and not in the `reviews` crate because it calls the
+// `wait_reply` crate, which is built on that one; and a verb added here rebuilds no crate of the lane.
 
 use std::path::PathBuf;
 
@@ -40,7 +40,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
 }
 
-// The gate's own tree (`L7R_GATE_TREE`, which `l7r-gate.sh` sets; the working directory where unset): where the Python's `__file__` stood.
+// The gate's own tree: `L7R_GATE_TREE`, which `l7r-gate.sh` sets; the working directory where unset.
 fn gate_tree() -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(|| PathBuf::from("."), PathBuf::from)
 }

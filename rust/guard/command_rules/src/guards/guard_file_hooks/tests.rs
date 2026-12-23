@@ -1,4 +1,4 @@
-// The decider over a fixture checkout (`tests/hooks/test-guard-file-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture checkout; the suite (`tests/hooks/test-guard-file-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -27,7 +27,8 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     )
     .ok());
     std::fs::write(d.join("Makefile"), "all:\n").unwrap();
-    // the world stands for a project tree (451 T87: under the temp directory a guard file's name is scratch, held only in one)
+    // `CLONE_MAIN` makes this world a project tree. It lies under the temp directory, where a guard file's name would
+    // otherwise be scratch and not held.
     l7r_base::env::set("CLONE_MAIN", &d);
     keep.hold(d)
 }
@@ -65,7 +66,7 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
         &edit(&p(&d, "docs/settings/switches.json"), "x"),
         "GUARD"
     ));
-    // the work budgets take no permit (`make guard-edit` refuses the file): the refusal names their writer (feature 449 T225)
+    // The work budgets take no permit (`make guard-edit` refuses the file): the refusal names their writer.
     let budget = edit(&p(&d, "docs/settings/work-budget.json"), "x");
     assert!(refused(&budget, "make budget-change PHASE="));
     assert!(!matches!(&budget[..], [Answer::Refuse(t)] if t.contains("make guard-edit FILE=")));
@@ -147,7 +148,7 @@ fn a_read_of_a_guard_is_told_for_free() {
     assert!(
         matches!(&read(&p(&d, "scripts/a-hooks.sh"))[..], [Answer::Notice(t)] if t.contains("This is a GUARD file"))
     );
-    // T227: the shell guards live in scripts/hooks/ since feature 429, and a Read of one was told nothing
+    // A Read of a shell guard's script is told it is a guard file.
     assert!(
         matches!(&read(&p(&d, "scripts/hooks/a-hooks.sh"))[..], [Answer::Notice(t)] if t.contains("This is a GUARD file"))
     );
@@ -269,16 +270,16 @@ fn the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form() {
 
 #[test]
 fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
-    // T229 (ask:449-guard-sources-held): every .rs under rust/guard/src/, the crate manifest and the dispatcher script
+    // Every guard source, the crate manifests and the dispatcher script.
     for held in [
         "/r/rust/guard/src/guards/make_only_hooks.rs",
         "/r/rust/guard/src/shared/tree.rs",
-        // the guard's shared crate (451 T58): its sources, its manifest and its data files
+        // The guards' shared crates: their sources, their manifests and their data files.
         "/r/rust/guard/shared/records/src/tree.rs",
         "/r/rust/guard/shared/Cargo.toml",
         "/r/rust/guard/shared/queue/Cargo.toml",
         "/r/rust/guard/shared/hooks/src/guards/house_style_words.tsv",
-        // the guard crate's families (494 T41)
+        // The guard crate's families.
         "/r/rust/guard/questions/src/guards/wake_calls_hooks.rs",
         "/r/rust/guard/run_state/Cargo.toml",
         "/r/rust/guard/src/main.rs",
@@ -286,7 +287,7 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/src/agent_model_rule.txt",
         "/r/rust/guard/src/guards/house_style_words.tsv",
         "/r/scripts/hooks/l7r-guard.sh",
-        // the hook entries' launcher (451 T169)
+        // The hook entries' launcher.
         "/r/scripts/hooks/l7r-hook",
     ] {
         assert!(super::held(held), "{held} is held");
@@ -310,9 +311,10 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
     }
 }
 
-// 451 T87 (found by T79): a guard file's name in scratch - under `/tmp` or `$TMPDIR`, where `$(mktemp -d)` places a directory - is no
-// guard file, so its edit passes; the same name in a project tree, through a scratch link into one, or in a place nothing marks as
-// scratch (`/Makefile`, the walk's `$UNSET/Makefile`; `~/.claude/settings.json`, which holds the GM's own hooks) is held, as at HEAD.
+// A guard file's name in scratch - under `/tmp` or `$TMPDIR`, where `$(mktemp -d)` places a directory - is no guard
+// file, so its edit passes. The same name in a project tree, through a scratch link into one, or in a place nothing
+// marks as scratch (`/Makefile`, where the walk puts `$UNSET/Makefile`; `~/.claude/settings.json`, which holds the
+// user's own hooks) is held.
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     let d = world("scratch");
@@ -345,7 +347,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     assert!(refused_here);
 }
 
-// 451 T87: `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a
+// `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a
 // project tree under it stays one.
 #[test]
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
@@ -366,10 +368,10 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     assert!(relative);
 }
 
-// 451 T87 (review round 2): a git worktree in scratch whose common git dir is a project repository's is a project tree - its commits
-// reach that repository - so a guard file's name in it is held: the pointer git writes, a relative one read from its own directory,
-// and one whose `commondir` cannot be read, held where it points. A worktree of scratch's own repository, and that repository, stay
-// scratch.
+// A git worktree in scratch whose common git dir is a project repository's is a project tree, since its commits reach
+// that repository, so a guard file's name in it is held: the pointer git writes, a relative one read from its own
+// directory, and one whose `commondir` cannot be read, held where it points. A worktree of scratch's own repository,
+// and that repository, stay scratch.
 #[test]
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     let d = world("worktree");
@@ -406,9 +408,9 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     assert_eq!(got, [true, true, true, true, false, false], "{files:?}");
 }
 
-// 467 T04 (found 2026-11-21, T51's builder): a guard file's name in no repository - a scratch copy, or a place no repository
-// holds - is refused its permit with the reason, and nothing is written: the grant joined git's empty `--absolute-git-dir` onto the
-// store's name, so the permit landed as a stray `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
+// A guard file's name in no repository - a scratch copy, or a place no repository holds - is refused its permit with
+// the reason, and nothing is written: joined onto git's empty answer, the store's name would be a stray
+// `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
     let place = l7r_base::tempdir::TempDir::new("guard-gf-norepo");
@@ -441,10 +443,9 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
     assert!(!s.join("l7r-guard-permits.jsonl").exists());
 }
 
-// 467 T07 (451 T126, found by T87 2026-11-21): a Read of a guard file's name that the scratch rule frees - a copy under `/tmp` or
-// `$TMPDIR` - is told nothing, since its edit passes; the same name in a project tree, through a scratch link into one, or in a
-// scratch worktree of a project repository is still told it is a GUARD file. Measured 2026-11-21: 1,763 of the guard log's 6,553
-// read reminders named a `/tmp` path.
+// A Read of a guard file's name that the scratch rule frees is told nothing, since its edit passes; the same name in a
+// project tree, through a scratch link into one, or in a scratch worktree of a project repository is still told it is a
+// guard file.
 #[test]
 fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     let d = world("read-scratch");
@@ -479,9 +480,8 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     assert_eq!(got, [true; 5], "{kept:?}");
 }
 
-// 477 T307 (found by 477 T290, 2026-12-09): the edit hook held `docs/settings/switches.json` and named `make guard-edit`, which
-// refused it as no guard file - `grantable` and the Read reminder kept a list of their own, still at `dev/switches.json` after 484
-// T13 moved it. All three now read the one list (`named`); the work budgets stay ungranted (their writers are the budget targets).
+// The edit hook, the permit's grant and the Read reminder read the one list (`named`), so a file the hook holds is
+// never refused the permit its refusal names. The work budgets stay ungranted: their writers are the budget targets.
 #[test]
 fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
     for held in [

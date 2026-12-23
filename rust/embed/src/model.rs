@@ -1,9 +1,10 @@
-// ONNX Runtime, as `fastembed`'s `OnnxModel` opened it (feature 449 T138; `fastembed/common/onnx_model.py`, 0.9.1): the CPU provider,
-// `ORT_ENABLE_ALL`, intra- and inter-op threads both the thread count, the model's own inputs fed (`input_ids` always, `attention_mask`
-// and `token_type_ids` - zeros - where it declares them), its first output read and each row's first token taken (`PoolingType.CLS`).
+// ONNX Runtime, opened as `fastembed` opens it (its `fastembed/common/onnx_model.py`): the CPU provider, `ORT_ENABLE_ALL`, intra- and
+// inter-op threads both the thread count, the model's own inputs fed (`input_ids` always, `attention_mask` and `token_type_ids` - zeros -
+// where it declares them), its first output read and each row's first token taken (`PoolingType.CLS`).
 //
-// The one part of the crate only the real model and runtime reach: `#[cfg(not(test))]`, its lines run by the kept end-to-end case in
-// `tests/hooks/test-l7r-gate.3.sh` (the T146 pattern), the unit tests feeding [`crate::serve`] a stand-in [`crate::Network`].
+// The one part of the crate only the real model and runtime reach, so it is left out of the test build (`#[cfg(not(test))]`): the
+// end-to-end case in `tests/hooks/test-l7r-gate.3.sh` runs its lines, and the unit tests feed [`crate::serve`] a stand-in
+// [`crate::Network`].
 
 #[cfg(not(test))]
 use crate::{paths, Network, Options};
@@ -32,10 +33,9 @@ pub fn open(o: &Options) -> Result<Box<dyn Network>, String> {
             o.runtime.display()
         ));
     }
-    // NO TELEMETRY (found by feature 449 T138): Microsoft's Linux build of ONNX Runtime 1.31 carries the 1DS telemetry client - its
-    // collector `mobile.events.data.microsoft.com` and a session file `$TMPDIR/.ses` named in the library's strings - on by default (the
-    // Python wheel the same), where the `ort` crate's docs say only Windows builds send it. The runtime's own switch and the C API's
-    // both turn it off, set before the environment is made.
+    // NO TELEMETRY: Microsoft's Linux build of ONNX Runtime 1.31 carries a telemetry client that is on by default (the library's strings
+    // name its collector, `mobile.events.data.microsoft.com`, and its session file, `$TMPDIR/.ses`), though the `ort` crate's docs say only
+    // Windows builds send any. The runtime's own switch and the C API's both turn it off, set before the environment is made.
     std::env::set_var("ORT_DISABLE_TELEMETRY", "1");
     ort::init_from(o.runtime.to_string_lossy())
         .with_telemetry(false)

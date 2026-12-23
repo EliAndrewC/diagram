@@ -1,5 +1,5 @@
-// The variants rule on a fixture (497 T29): a main checkout with one builder's tree `b1`, its Cargo.lock, and a `debug/` profile
-// built within the hour holding more units of one crate than the rule keeps.
+// The variants rule on a fixture: a main checkout with one builder's tree `b1`, its Cargo.lock, and a `debug/` profile built within
+// the hour holding more units of one crate than the rule keeps.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -133,7 +133,7 @@ fn past_the_budget_the_oldest_written_live_unit_goes_whole_and_only_for_the_shor
 }
 
 // A kind is the fingerprint's: five units each of a crate's library, build-script compile and build-script run are three kinds of four
-// in a coverage directory (473 T04), and its incremental directories one; `debug/` keeps sixteen of each.
+// in a coverage directory, and its incremental directories one; `debug/` keeps sixteen of each.
 // Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {

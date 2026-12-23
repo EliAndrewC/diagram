@@ -70,8 +70,10 @@ The tool build now takes a wide slot (461 T207) and was the largest holder, 247.
 
 **Waiters are not served in arrival order.** Each looks every half second, and a tree that lets a slot go takes one again the
 instant its next compile starts, so under sustained load one waiter can wait long, to the ceiling at worst, with no holder hung.
-Not measured; the re-measurement's `slot-wait` lines by tree are what would show it (one tree's waits far above the others'),
-and a queue (a waiter's ticket file, lowest first) is the fix that was not built.
+Measured by
+502 T47 over the two days to 2026-12-23 13:00Z (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
+trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. A queue (a waiter's
+ticket file, lowest first) is the fix not built, filed as 511 T81; it moves waiting between builders and takes none off the total.
 
 **What a step's span holds.** A coverage build's slot is taken before its phase's clock starts. A lint's, a test build's and a
 test run's phase lines span their wait, and the readers take the `slot-wait` line out first (`PHASE_COLUMNS`' order), so

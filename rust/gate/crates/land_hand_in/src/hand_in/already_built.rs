@@ -1,37 +1,28 @@
-// A TASK ITS BUILDER FOUND ALREADY BUILT (468 T104; the GM 2026-12-03 asked it prioritized): `make builder-done T= F=
-// ALREADY_BUILT="<commit or evidence>"`, from the builder's own tree, closes the task as the session did by hand with three
-// commands - `make builder-tree-release`, `make task-withdraw` (refused while the tree was held, 451 T366) and `make file-staged`.
-// On 2026-12-03 3 of the first 9 verification tasks (474 T20, 475 T07, 475 T08), and 7+ handouts on 12-02, ended that way.
+// A task its builder found already built: `make builder-done T= F= ALREADY_BUILT="<commit or evidence>"`, from the builder's own
+// tree, closes the task in one command. Without it the session would release the tree, withdraw the task (refused while the tree is
+// held) and file the withdrawal onto `staging` by hand.
 //
-// 1. REFUSED, NOTHING DONE: no evidence; a tree that carries any change - a path `git status` names, or a commit since the start
-//    the registry records for it (a carry by hand) - since that is work to hand in, not a withdrawal; a hand-in base off `staging`
-//    (the knob `hand-in-base` at `origin` or `clone`, or a build half, which stays off `staging`), naming the three commands by
-//    hand: a DECISION - the case the task names is the staged setting's, and the others hand in to a lane this does not feed.
-// 2. The tree detached at `staging`'s tip (the task's line is read there: a brief reads it from `staging` while the tree stands
-//    at `develop`, 464 T144) and the withdrawal written as `make task-withdraw` writes it, WHY `already built - <evidence>`, every
-//    refusal of its standing but the hold and the start that are this tree's own (`task_withdraw::in_own_tree`); a refusal puts
-//    the tree back at its HEAD.
-// 3. Committed there - its subject `withdrawn as already built: <feature> <tasks> (<evidence>)`, never the `<feature> T<n>:` head
-//    a task's own code carries - and `staging` moved to it by the swap (`branches::advance`), as a hand-in's commit moves it; a
+// 1. Refused, nothing done: no evidence; a tree that carries any change of its own, since that is work to hand in and not a
+//    withdrawal ([`carried`]); a hand-in base off `staging` (the knob `hand-in-base` at `origin` or `clone`, or a build half), the
+//    commands to run by hand named. That last one is a decision: at the other settings a hand-in goes to a lane this does not feed.
+// 2. The tree is detached at `staging`'s tip, where the task's line is read, and the withdrawal written as `make task-withdraw`
+//    writes it, its reason `already built - <evidence>`. Every refusal of a withdrawal stands but the hold and the start that are
+//    this tree's own (`task_withdraw::in_own_tree`). A refusal puts the tree back at its HEAD.
+// 3. It is committed there and `staging` moved to it by the swap (`branches::advance`), as a hand-in's commit moves it. Its subject
+//    is `withdrawn as already built: <feature> <tasks> (<evidence>)`, never the `<feature> T<n>:` head a task's own code carries. A
 //    lost swap writes the withdrawal again on the tip that stands, at most [`HAND_IN_TRIES`] times, then stops with nothing done.
-//    No first pass: a withdrawal changes only the feature's tasks.md and plan.md, as `make file-staged`'s filings do.
-// 4. `Found::withdrawn`: a `withdrawn` line on the pool's log and NO done ref (the lane has nothing of it to land), the tree
-//    released, its starts ended, ONE line printed.
+//    No first pass is asked: a withdrawal changes only the feature's tasks.md and plan.md.
+// 4. `Found::withdrawn`: a `withdrawn` line on the pool's log and no done ref, since the lane has nothing of it to land; the tree
+//    released, its starts ended, one line printed.
 //
-// TWO CASES A WITHDRAWAL CANNOT CLOSE, closed here as the session closed them by hand (468 T143; on 2026-12-03 464 T178 and 474 T51
-// were ticked by hand with a feature report, and repairs r198 and r199 mooted by hand with `make repair-moot`):
-// - THE FEATURE'S LAST OPEN BOXES (`task_withdraw::last_boxes`), which a withdrawal refuses because the last tick runs the closing
-//   check: in step 2 the feature report written (`make feature-report F= WRITE=1`'s, [`report`]) and each task TICKED as `make tick`
-//   ticks it, its note `already built - <evidence>` - the closing check asked at the last - then committed and swapped as step 3,
-//   its subject `ticked as already built: ...`; a refusal puts the tree back at its HEAD, what it wrote cleaned away.
-// - A LANE REPAIR (the tree briefed with `REPAIR=`, `Found::repair`), which has no tasks.md to withdraw from: answered moot as
-//   `make repair-moot R= REASON="already built - <evidence>"` answers it (the lane's verb, reached through [`Close::moot`]), no
-//   commit and no base asked, then `Found::mooted` frees the tree; the moot's refusal (its change not on main nor staging) is said,
-//   nothing done, the tree still held. Its tasks are then ticked onto `staging` where every change of the moot is on origin/main
-//   (468 T169, [`moot::moot_ticked`]).
-//
-// A tree's CHANGE (step 1) is a commit since its start that `staging` does not hold: a repair builder whose hand-in stopped on a
-// conflict and took staging's side whole stands at staging's tip, and r198's 11 commits of staging were read as its change.
+// Two cases a withdrawal cannot close are closed here:
+// - The feature's last open boxes (`task_withdraw::last_boxes`), which a withdrawal refuses because the last tick runs the closing
+//   check. In step 2 the feature report is written ([`report`]) and each task ticked as `make tick` ticks it, its note `already
+//   built - <evidence>`, then committed and swapped as in step 3 with the subject `ticked as already built: ...`.
+// - A lane repair (the tree briefed with `REPAIR=`, `Found::repair`), which has no tasks.md to withdraw from. It is answered moot
+//   as `make repair-moot` answers it (the lane's verb, reached through [`Close::moot`]), and `Found::mooted` frees the tree. A
+//   refused moot (its change on neither main nor staging, say) is said, nothing done, the tree still held. Its tasks are then
+//   ticked onto `staging` where every change of the moot is on origin/main ([`moot::moot_ticked`]).
 
 use std::path::Path;
 
@@ -49,7 +40,7 @@ use super::{followed, git, git_dir, must, said};
 mod moot;
 use moot::moot_ticked;
 
-// What closes the two cases a withdrawal cannot (468 T143, the module's doc): the process's own in [`super::cli`], a test's stand-ins.
+// What closes the two cases a withdrawal cannot (the module's doc): the process's own in [`super::cli_held`], a test's stand-ins.
 pub(in super::super) struct Close<'a> {
     // A repair answered moot: `(repair, reason)`, `make repair-moot`'s reply.
     pub moot: &'a dyn Fn(&str, &str) -> Reply,
@@ -57,8 +48,7 @@ pub(in super::super) struct Close<'a> {
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
 
-// `make feature-report F=<feature> WRITE=1` run in process over `tree` (468 T148 moved it to [`crate::closing_report`], which
-// the landing shares).
+// The writer of the feature report, which the hand-in's own tick shares.
 pub use crate::closing_report::write as report;
 
 // `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
@@ -100,8 +90,8 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     let (tasks, feature) = (f.tasks().join(","), f.feature());
     f.sweep();
     if let Some((change, filed)) = carried(f, tree)? {
-        // 477 T20: a filing alone (`make task-add`'s spec files) is no work to hand in - 476 T56's builder, its repair found already
-        // built, listed its finding in its report's CANDIDATES for the session to file, the route named here
+        // a filing alone (`make task-add`'s spec files) is no work to hand in, so its builder is told to put it back and leave the
+        // filing to the session through its report
         let t = tree.display();
         let route = if filed {
             format!(" - a filing alone is not handed in here: put it back (`DISCARD_OK=\"a filing put back for the session\" git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`, the escape the discard guard asks of a checkout over a changed file), list the task in your report's CANDIDATES as NOT filed for the session to file, and run this again; work of your own,")
@@ -111,7 +101,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT closes a task whose tree carries no change, and {t} carries a change: {change}{route} - hand the work in instead: make builder-done T={tasks} F={feature} MSG=\"<subject>\"\n"), 2));
     }
     let why = format!("already built - {evidence}");
-    // 468 T143: a lane repair, answered moot - no tasks.md, so no base asked of the moot itself; 468 T169: its tasks then ticked
+    // a lane repair is answered moot, which asks no base; its tasks are then ticked
     if let Some(repair) = f.repair() {
         let r = (close.moot)(&repair, &why);
         if r.code != 0 {
@@ -140,7 +130,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(f, base), tree.display()), 2));
     }
     let write = |tree: &Path| {
-        // the task's line is read at staging's tip, so whether it is the feature's last box is asked there (468 T143)
+        // the task's line is read at staging's tip, so whether it is the feature's last box is asked there
         let last = last_boxes(tree, feature, f.tasks());
         if last {
             ticked(tree, feature, f.tasks(), &why, close, true)?;
@@ -169,7 +159,7 @@ enum Onto {
     Moved(String, String),
     // The write refused, the tree back at its HEAD.
     Refused(String),
-    // Nothing to write at the tip that stands (468 T169: every task already ticked), the tree back at its HEAD.
+    // Nothing to write at the tip that stands (every task already ticked), the tree back at its HEAD.
     Nothing,
     // The swap lost every time, the tree back at its HEAD.
     Lost,
@@ -186,9 +176,9 @@ fn lost() -> Reply {
 // written, or the refusal.
 type Write<'a> = dyn Fn(&Path) -> Result<Option<(String, String)>, String> + 'a;
 
-// STEPS 2 AND 3 (the module's doc): the tree of `f` detached at `staging`'s tip, `write` asked there (the commit's message and what
-// the reply says of the move, or none where it has nothing to write), committed and `staging` swapped to it; a lost swap writes
-// again on the tip that stands, at most [`HAND_IN_TRIES`] times. Anything but a move puts the tree back at its HEAD.
+// Steps 2 and 3 (the module's doc): the tree of `f` detached at `staging`'s tip, `write` asked there, its writes committed and
+// `staging` swapped to them. A lost swap writes again on the tip that stands, at most [`HAND_IN_TRIES`] times. Anything but a move
+// puts the tree back at its HEAD.
 fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
     let tree = f.tree();
     let head = must(tree, &["rev-parse", "HEAD"])?;
@@ -224,7 +214,7 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
         match branches::advance(tree, STAGING, &sha, &tip) {
             Ok(Swap::Moved) => return Ok(Onto::Moved(sha, moved)),
             Ok(Swap::Lost(_)) => {}
-            // a lock held past the wait (494 T53)
+            // git's lock on the ref held past the wait
             Err(why) => {
                 back(tree, &head)?;
                 return Err(format!(
@@ -246,8 +236,8 @@ fn subject(message: String, last: bool) -> String {
     }
 }
 
-// THE FEATURE'S LAST BOXES TICKED (468 T143): where they are its `last` boxes, its report written into `tree`; then each of `tasks`
-// ticked as `make tick` ticks it with the note `why`, the closing check asked at the last; the first refusal said.
+// Each of `tasks` ticked in `tree` as `make tick` ticks it, with the note `why`; where they are the feature's `last` boxes, its
+// report is written first, since the last tick asks the closing check. The first refusal is said.
 fn ticked(
     tree: &Path,
     feature: &str,
@@ -296,9 +286,9 @@ fn back(tree: &Path, head: &str) -> Result<(), String> {
     Ok(())
 }
 
-// The change `tree` carries, said, and whether it is a filing alone (every path under `specs/`, 477 T20), or none: the paths
-// `git status` names, or the commits since the start the registry records that `staging` does not hold (468 T143: a tree a stopped
-// hand-in left at staging's tip carries none of its own).
+// The change `tree` carries, said, and whether it is a filing alone (every path under `specs/`), or none: the paths `git status`
+// names, or the commits since the start the registry records. A commit `staging` holds is not counted: a tree a stopped hand-in
+// left at staging's tip carries nothing of its own.
 fn carried(f: &Found, tree: &Path) -> Result<Option<(String, bool)>, String> {
     let (_, status) = git(tree, &["status", "--porcelain", "-uall"])?;
     let paths: Vec<&str> = status.lines().filter_map(|l| l.get(3..)).collect();

@@ -1,24 +1,22 @@
-// A PAPERWORK DISPATCH'S OWN TREE (477 T656; the GM 2026-12-16 ~18:4xZ: "shouldn't the orchestrator's work be able to always move
-// forward immediately if what we're doing is just, like, filing stuff ... Is this a procedural change that we should make?"):
-// `make paperwork-tree FOR=<dispatch>` (`l7r-gate paperwork-tree make <dispatch>`) makes `<main checkout>/.worktrees/paperwork-<dispatch>`,
-// a worktree detached at `staging`'s tip, for ONE paperwork dispatch - a spec-cycle, a spec-amend, the close-out workflow, a
-// verdict-apply - whose brief names it as its TREE; the dispatch commits there and files with `make file-staged` from there (the
-// land crate's `file_staged.rs` admits a tree this module marks), and `make paperwork-tree-drop FOR=<dispatch>` removes it when the
-// dispatch has reported. WHY: those dispatches ran in the coordinator's own tree by design, so the session kept out of it while they
-// committed - on 2026-12-16 a git lock collision and commits lost to a tree move - and its filings, the GM's words and reviewer
-// notes waited.
+// A PAPERWORK DISPATCH'S OWN TREE. An agent that only writes documents - a spec-cycle, a spec-amend, the close-out workflow, a
+// verdict-apply - gets a worktree to commit in, so that the coordinator's tree is never shared. In a shared tree the two collide on git's
+// lock and can lose commits when the tree moves, or the session has to hold back its own filings until the dispatch is done.
 //
-// - NO BUILD CACHE (the task line: "no cargo target, seconds to make"): no pre-warm, no pool registry entry; the gate's launcher
-//   (`scripts/gates/l7r-gate.sh`) runs the coordinator's tree's own build in a marked tree, never a build of its own (a cold
-//   `l7r-gate` build is minutes).
-// - THE MARK (`MARK` in the tree's own git directory, `.git/worktrees/<id>/`): `{"dispatch": ..., "since": ...}`, written here and
-//   nowhere else, so a tree is paperwork by the tool's word and never by its name - a hand worktree named `paperwork-x` files
-//   nothing. It goes with the tree's own git directory when the tree is removed.
-// - Refused, nothing made: outside the develop branch layout (no `.worktrees/` home), with no `staging`, for a dispatch name that is
-//   not one path segment of letters, digits, `-`, `_` or `.`, or where the tree stands already.
-// - The drop is refused while the tree holds work `staging` lacks - an uncommitted change, a commit `staging` lacks by content
-//   ([`crate::lacked`]), or a held filing's kept ref (`refs/worktree/l7r-file-staged-kept`, which goes with the tree) - naming
-//   `make file-staged` there; `REASON="<two words or more>"` drops it anyway, the reason said.
+// `make paperwork-tree FOR=<dispatch>` makes `<main checkout>/.worktrees/paperwork-<dispatch>`, detached at `staging`'s tip, for that one
+// dispatch, whose brief names it as its TREE. The dispatch commits there and files with `make file-staged` from there, which admits a
+// tree that carries this module's mark. `make paperwork-tree-drop FOR=<dispatch>` removes it once the dispatch has reported.
+//
+// - NO BUILD CACHE, so that a tree is made in seconds: no pre-warm and no entry in the pool's registry. In a marked tree the gate's
+//   launcher (`scripts/gates/l7r-gate.sh`) runs the coordinator's tree's build, since a cold build of its own would take minutes; where
+//   that build is missing, the tree builds its own.
+// - THE MARK is a file, [`MARK`], in the tree's own git directory: `{"dispatch": ..., "since": ...}`. Only this module writes it, so a
+//   tree is paperwork by the tool's word and never by its name, and a worktree made by hand as `paperwork-x` files nothing. It goes when
+//   the tree is removed.
+// - Making is refused, and nothing made, outside the develop branch layout (no `.worktrees/` home), with no `staging`, for a dispatch
+//   name that is not one path segment of letters, digits, `-`, `_` or `.`, or where the tree stands already.
+// - The drop is refused while the tree holds work that `staging` lacks: an uncommitted change, a commit that `staging` lacks by content
+//   ([`crate::lacked`]), or a held filing's kept ref, which would go with the tree. The refusal names `make file-staged`; `REASON="<two
+//   words or more>"` drops the tree anyway and is printed.
 // PROCESS: GUESS - the tree's name, `paperwork-<dispatch>`: unresearched, the pool's own `b<n>` naming read for a role's tree.
 
 use std::path::{Path, PathBuf};
@@ -68,8 +66,8 @@ pub fn of(tree: &Path) -> Option<Paperwork> {
     })
 }
 
-// A held filing's place beside `staging`'s tip (the land crate's `file_staged/kept_ref.rs`, 477 T355): a ref of the tree's own, which
-// goes with it.
+// The ref at which a held filing keeps its place beside `staging`'s tip (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`). It
+// is the worktree's own and goes with it.
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
 const USAGE: &str =

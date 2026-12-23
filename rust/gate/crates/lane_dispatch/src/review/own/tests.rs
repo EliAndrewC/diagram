@@ -1,6 +1,5 @@
-// The carry's filings (468 T117), red first: what it wrote committed alone on the tree's HEAD, another writer's uncommitted edit
-// of the same tasks.md left in the tree; one that does not lay on HEAD said; and a finding a task line already carries named, never
-// filed again (lane-125's f180: 468 T114, then repair r178's T116).
+// The carry's filings: what it wrote committed alone on the tree's HEAD, another writer's uncommitted edit of the same tasks.md left
+// in the tree; one that does not lay on HEAD said; and a finding a task line already carries named, never filed again.
 
 use std::path::Path;
 
@@ -10,7 +9,7 @@ use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 const TASKS: &str = "- [ ] T01 a\n- [ ] T02 b\n- [ ] GM review\n";
 
-// A fix-up check of lane-125 leaving f2 open `stops: no`, recorded in `common`: its reply's file.
+// A fix-up check leaving f2 open `stops: no`, recorded in `common`: its reply's file.
 fn checked(common: &Path) -> std::path::PathBuf {
     let changes = [Change {
         commit: "aaa111".to_owned(),
@@ -27,7 +26,8 @@ fn checked(common: &Path) -> std::path::PathBuf {
     check
 }
 
-// A tree holding feature 461's tasks.md and plan.md, committed (461, not 468: 477 T02 files 468's findings into 477).
+// A tree holding feature 461's tasks.md and plan.md, committed. Not feature 468's, whose findings are filed into another feature
+// (`follow_ups.rs`).
 fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "specs/461-x/tasks.md", TASKS);
@@ -235,10 +235,9 @@ fn each_git_step_that_fails_is_said_never_committed() {
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), now);
 }
 
-// 468 T139, RED FIRST: lane-143 (2026-12-03 15:15Z) - the session's own uncommitted task box sat just before where the carry put its
-// own (tasks.md), and its own section ended the plan the carry appended to, so `git merge-file` called the carry's insertion a
-// conflict with the session's and the carry committed nothing, `DO=fixed` exiting 1. An insertion is laid onto HEAD beside the line
-// it was inserted before (or at HEAD's end), the session's lines staying in the tree, uncommitted.
+// The session's own uncommitted task box sits just before where the carry puts its own in tasks.md, and its own section ends the plan
+// the carry appends to. `git merge-file` alone calls the carry's insertion a conflict with the session's there. An insertion is laid
+// onto HEAD beside the line it was inserted before (or at HEAD's end), the session's lines staying in the tree, uncommitted.
 #[test]
 fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alone() {
     let common = scratch("carry-own-beside-common");
@@ -281,10 +280,8 @@ fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alon
     assert!(ok && !left.contains("+## T09"), "{left}");
 }
 
-// 477 T132, RED FIRST: lane-281's record (d2eb2b8d64, 2026-12-07) committed a running spec-cycle's edits of 481's plan.md and
-// tasks.md - D12's line rewritten, a history line added, T19's box taken out - made while the carry filed, after it read the files:
-// it committed the files' whole change since that read. Only the carry's own lines are committed; the other writer's, made mid-carry
-// (here inside the filing, beside the carry's box), stay in the tree, uncommitted.
+// Only the carry's own lines are committed. Another writer's edits made while it files, after it read the files (here inside the filing,
+// beside the carry's box: a line rewritten, one added, a box taken out), stay in the tree, uncommitted.
 #[test]
 fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     let common = scratch("carry-own-midway-common");
@@ -317,8 +314,8 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     assert!(ok && left.contains("+- a history line") && !ours, "{left}");
 }
 
-// 477 T211, RED FIRST: the tier review's carry committed 033bea7298 on the clone's HEAD while a `make file-staged` ran there, and the
-// next filing left it on no ref. The carry's commit waits on the tree's commit lock a filing holds.
+// The carry's commit waits on the tree's commit lock, which a filing holds: made on the clone's HEAD while a `make file-staged` ran
+// there, it would be left on no ref by the next filing.
 #[test]
 fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     let common = scratch("carry-own-locked-common");
@@ -346,10 +343,9 @@ fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     held.join().unwrap();
 }
 
-// 484 T62, RED FIRST (lane-345's tier review, finding f417 on 4aa1b11cb5): a filing's first step archives the finished text (484
-// T59) - a ticked box out of tasks.md into tasks-done.md, a flat record folded away - and the carry committed only the box and
-// section, leaving those moves uncommitted in the coordinator's tree. Each move is committed with the filing; another writer's
-// edit of the same tasks.md stays in the tree, uncommitted.
+// Records a filing changed whole (here as an archive step would: a ticked box out of tasks.md into tasks-done.md, a flat record folded
+// away) are committed with it, or they would stay uncommitted in the coordinator's tree; another writer's edit of the same tasks.md
+// stays in the tree, uncommitted.
 #[test]
 fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     let common = scratch("carry-own-archived-common");
@@ -427,7 +423,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
 }
 
-// 484 T62: a move that does not lay on HEAD's text, or one outside the tree's top, commits nothing and says so.
+// A move that does not lay on HEAD's text, or one outside the tree's top, commits nothing and says so.
 #[test]
 fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
     let dir = tree("carry-own-move-clash");
@@ -456,10 +452,8 @@ fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
 }
 
-// 484 T64, RED FIRST (lane-348's tier review, finding f418 on 2691f3d889): a filing REFUSED after its archive step ran (484 T59)
-// still moved a ticked box out of tasks.md into tasks-done.md; the carry took the moves from a kept filing alone, so the refusal's
-// stayed uncommitted in the coordinator's tree, and no later filing could name them (its records before and after match). The
-// refusal's moves are committed, the finding still said NOT filed, red.
+// A filing REFUSED after it had changed records whole (here a ticked box out of tasks.md into tasks-done.md): no later filing names
+// those records again, so they are committed, the finding still said NOT filed, red.
 #[test]
 fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
     let common = scratch("carry-own-refused-common");
@@ -521,7 +515,7 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
     assert!(ok, "{subject}");
 }
 
-// 484 T64 (f418): a `task-add` reply naming no id is a refusal, its words and what its archive step moved kept for the commit.
+// A `task-add` reply naming no id is a refusal, its words and the records it had changed kept for the commit.
 #[test]
 fn a_reply_naming_no_id_is_a_refusal_keeping_its_archive_moves() {
     let refused = l7r_gate_core::Reply {

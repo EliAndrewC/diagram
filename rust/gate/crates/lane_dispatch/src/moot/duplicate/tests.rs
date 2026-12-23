@@ -1,4 +1,4 @@
-// 468 T141 on lane-147's shape: r197 (check-958), r198 (lane-147) and r199 (check-959), one failing test filed three times.
+// One failing test filed twice as a red merge, by the correctness tier and by the lane's batch, beside an entry that is no red merge.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
 use l7r_lane::lane_log::{lines_of, mooted};

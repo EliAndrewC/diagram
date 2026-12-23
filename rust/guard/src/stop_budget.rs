@@ -1,13 +1,12 @@
-// THE STOP'S GUARDS TOGETHER UNDER THE ONE-SECOND BUDGET (477 T648; the GM, 2026-12-16, 477 request.md "the Stop hooks under one
-// second"): every guard that decides a `Stop`, run as the hook runs them - a process of its own, so each pattern's first build and
-// each read from nothing is paid as a turn end pays it - over a coordinator's world in small: a transcript of some 20 MB whose GM
-// message is at its start (the backward readers walk all of it), a cron pending (wakeup-hooks reads what the transcript gained), and
-// a clone with a kept question, an open batch on its lane and a starter of its watchdog alive. The run - ONE process a Stop, every
-// guard in it, as `l7r-hook Stop` runs them - is held whole under `timing::STOP_BUDGET_SECS`: its CPU seconds and its seconds spent
-// not computing (a sleep, a lock, a child process) together, so a wait fails it as a heavy read does (the plan review of
-// 2026-12-16: a CPU bar alone let the 10 s watchdog wait through, and two bars of a second each let two seconds through). Both
-// figures are said on a red. The user-level hooks' share of the budget is theirs to hold (477 T673).
-// GUARD_EDIT_OK: 477 T648 - adding an operation: the Stop's guards held to the one-second budget by a test
+// The Stop's guards together under the one-second budget: every guard that decides a `Stop`, run as the hook runs them, in one process
+// of their own, so that each pattern's first build and each read from nothing is paid as a turn end pays it. They run over a
+// coordinator's world in small: a transcript of some 11 MB whose GM message is at its start (the backward readers walk all of it), a
+// cron pending (wakeup-hooks reads what the transcript gained), and a clone with a kept question, an open batch on its lane and a
+// starter of its watchdog alive.
+//
+// The run is held under `timing::STOP_BUDGET_SECS` by its CPU seconds and its seconds spent not computing (a sleep, a lock, a child
+// process) together, so that a wait fails it as a heavy read does: a bar on the CPU alone would let a sleeping guard through, and a bar
+// on each would let twice the budget through. Both figures are said on a red. The user-level hooks' share of the budget is not held here.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -116,9 +115,8 @@ fn spawn(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
 }
 
 // The Stop's guards together, a process of their own, after a first Stop of the same session (what wakeup-hooks keeps of the
-// transcript is a turn end's normal state), take under the budget's seconds, computing and waiting together. Off the plain run
-// (477 T711): on a loaded machine its debug build measured 4.656 s (3.000 CPU, 1.656 waiting) where live Stops took 0.46 s
-// median the same night, and that red froze every promotion; run it by `-- --include-ignored stop_budget`.
+// transcript is a turn end's normal state), take under the budget's seconds, computing and waiting together. It is ignored in the plain
+// run because a debug build on a loaded machine takes several times what a live Stop does, and a red there stops every promotion.
 #[test]
 #[ignore = "477 T711: a load-sensitive time bar, kept off the tier's path"]
 fn the_stop_s_guards_together_take_under_the_budget() {

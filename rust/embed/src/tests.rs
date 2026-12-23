@@ -1,4 +1,4 @@
-// The command line (feature 449 T138).
+// The command line.
 
 use std::path::Path;
 

@@ -1,13 +1,13 @@
-// THE CARRIED BATCH'S DECIDER (feature 491 T08; plan D1, D6): which set of a batch runs next and what each attempt's end means, as
-// [`super::super::seam`]'s loop over the changes' indices in hand-in order. The order is `run_batch`'s as it stood inline,
-// unchanged: each set brought, what `origin/main` already holds dropped, the rest carried and landed; a red the record cannot place
-// halved ([`crate::halve`], 461 T24), its ejections made on the way; the batch ended once no change is left.
+// The carried batch's decider: which set of the batch runs next and what each attempt's end means, as a loop of
+// [`super::super::seam`] over the changes' indices in hand-in order. Each set is brought, what `origin/main` already holds is
+// dropped, and the rest is carried and landed. A red that the record cannot place is halved ([`crate::halve`]), the halving's
+// ejections made on the way. The batch ends once no change is left.
 
 use super::super::seam::Action;
 use crate::halve::{Halving, Next, Why, LANE_RETRY};
 
-// THE DESCRIPTION: how many changes the batch has, its fix-up still awaited, and the runs and failed pushes its lines already hold (a
-// resumed batch's earlier runner's: 461 T19's second failed push is the second whichever runner ran the first).
+// How many changes the batch has, whether its fix-up is still awaited, and the runs and failed pushes that its lines already hold.
+// Those count an earlier runner's too: a second failed push is the second whichever runner made the first.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Desc {
     pub changes: usize,
@@ -25,7 +25,7 @@ pub enum Do {
         why: Why,
         at: usize,
     },
-    // the tree brought to `origin/main`, and which of the set it holds read
+    // the tree brought to `origin/main`, and which of the set main already holds read
     Bring(Vec<usize>),
     Carry(Vec<usize>),
     Land {
@@ -51,16 +51,17 @@ pub enum Outcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Came {
     Pushed,
-    // the same set again: a ledger row's refusal, a gate's holder waited out, a suite that passed alone, a fix-up's own red
+    // the same set runs again: after a ledger row's refusal, a gate's holder waited out, a suite that passed alone, a fix-up's own
+    // red
     Again,
     PushFailed,
     // these left waiting on a hold
     Held(Vec<usize>),
-    // a placed red's changes ejected; a halving is never under way
+    // a placed red's changes ejected, with no halving under way
     Out(Vec<usize>),
     // the changes first-pass rows name ejected, which ends a halving
     Refused(Vec<usize>),
-    // the halving under way told its set was green or red
+    // the halving under way is told that its set was green or red
     Record(bool),
     Halve {
         named: Vec<usize>,
@@ -97,7 +98,8 @@ struct Book {
 }
 
 impl Book {
-    // The next set: the halving's (its ejections made on the way), else every change left; none once all are landed or ejected.
+    // The next set: the halving's, with its ejections made on the way, or else every change left. The end where all are landed,
+    // ejected or waiting.
     fn ask(&mut self) -> Action<Do, Fin> {
         match self.halving.as_mut().map(Halving::advance) {
             Some(Next::Run(set)) => return self.bring(set),
@@ -142,9 +144,9 @@ impl Book {
         }
     }
 
-    // What `origin/main` holds of the set is landed, read so ONCE: a halving asks again for a change read landed beside a red sibling
-    // (repair r11 of 461 T77/T79). A halving's set wholly landed before its run is told so (461 T79), or the halving answers the same
-    // set again forever (repair r5: batch 461-4's coverage run hung 4 h 32 min on it).
+    // What `origin/main` holds of the set is landed, and is counted so once: a halving can ask again for a change already read as
+    // landed beside a red sibling. A halving's set that is wholly landed before its run is told to the halving, which would
+    // otherwise answer the same set again forever.
     fn on_main(&mut self, held: &[usize]) -> Action<Do, Fin> {
         let (landed, set) = (&self.landed, &self.set);
         let fresh = |i: &&usize| held.contains(i) && !landed.contains(i);
@@ -161,9 +163,9 @@ impl Book {
         self.ask()
     }
 
-    // A set some of whose carries stopped (461 T25): those not carried leave the batch, ejected by the carry, and a halving under way
-    // ends - the set it asked for no longer runs as asked, and a result recorded for the survivors would be read as the whole set's -
-    // so the rest run as one, a red of theirs read afresh (the easier route).
+    // Some carries of the set may have stopped. The changes not carried leave the batch, ejected by the carry, and a halving under
+    // way ends: the set it asked for no longer runs as asked, and a result recorded for the survivors would be read as the whole
+    // set's. The rest run as one and a red of theirs is read afresh, the algorithmically easier route.
     fn carried(&mut self, on: &[usize]) -> Action<Do, Fin> {
         if on.len() < self.set.len() {
             let gone = |i: &&usize| !on.contains(i);
@@ -198,17 +200,18 @@ impl Book {
                 self.record(true);
             }
             Came::Again => {}
-            // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
-            // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
-            // the set is one `integrate` repair and the batch ends, a halving's changes not yet run left `waiting` for the next batch
+            // the push failed after a green gate, most often because main moved under it. The first time the same set runs again
+            // on the tree brought to the new `origin/main`; a halving asks for the same set again, its result not recorded. The
+            // second time the set is one `integrate` repair and the batch ends, with a halving's changes not yet run left waiting
+            // for the next batch
             Came::PushFailed => {
                 self.push_failures += 1;
                 if self.push_failures >= 2 {
                     return Action::Do(Do::Integrate(self.set.clone()));
                 }
             }
-            // the held leave the batch, neither landed nor ejected (461 T109), so they read `waiting` once it ends; a halving ends, as
-            // at a conflict
+            // the held changes leave the batch, neither landed nor ejected, so they read `waiting` once it ends; a halving ends,
+            // as at a conflict
             Came::Held(waited) => {
                 self.out(waited);
                 self.waited.extend(waited);
@@ -231,8 +234,8 @@ impl Book {
     }
 }
 
-// THE DECIDER: the next call after `outs`, or the run's end. Every red ejects a change, narrows a halving or - once on one content of
-// the tree - runs its set again (`flaky`, 461 T125), so the loop ends.
+// The next call after `outs`, or the run's end. The loop ends because every red ejects a change, narrows a halving, ends the batch
+// or runs its set again, and the last happens once on one content of the tree (`flaky`) and once for the batch's one fix-up.
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     if d.waiting {
         return Action::End(Fin::Waiting);

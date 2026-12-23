@@ -1,5 +1,5 @@
-// 497 T66: the builder briefed again is told of the handoff the one before it left under its session's id, and is not sent to hand in
-// what that one left open. Seen on 2026-12-20: 494 T74's second builder was told neither (the output below is the first's, cut short).
+// The builder briefed again is told of the handoff the one before it left under its session's id, and is not sent to hand in what
+// that one left open. The output below is a real builder's, cut short.
 
 use std::path::PathBuf;
 

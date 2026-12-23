@@ -1,5 +1,5 @@
-// The builders' queue (feature 451 T313, T395, T297): a line read or refused by its number, each state computed, the overlap by path
-// prefix and crate, a bundle, `alone` both ways, `waits=session`, the next entry and the idle rule. The clone-read cases from the
+// The builders' queue: a line read or refused by its number, each state computed, the overlap by path prefix and crate, a bundle,
+// `alone` both ways, `waits=session`, the next entry and the idle rule. The clone-read cases from the
 // idle rule across queues on are in `tests/reads.rs`; a wait on a task handed in but not landed, in `tests/unlanded.rs`.
 
 use std::path::{Path, PathBuf};
@@ -30,7 +30,7 @@ fn facts_of(
     Facts {
         key: "451".to_owned(),
         ticked: set(ticked),
-        promoted: set(ticked), // off `staged` a wait reads the one record (486 T04)
+        promoted: set(ticked), // off `staged` a wait reads the one record
         held,
         dones: dones.iter().map(|(t, n)| ((*t).to_owned(), *n)).collect(),
         uncarried: set(uncarried),
@@ -108,7 +108,7 @@ fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
-    // 485 T02: the procedure its task's line names, copied by make queue-add
+    // the procedure its task's line names, copied by make queue-add
     let line =
         "T7 fix crates=- files=docs/a.md procedure=process-decision-conversion waits=T1 note=x";
     let q = parse(line).unwrap();
@@ -177,9 +177,8 @@ fn a_malformed_line_is_an_error_naming_the_line() {
     assert!(two.contains("line 1: ") && two.contains("line 3: "));
 }
 
-// A TASK THE COORDINATING SESSION RUNS ITSELF (470 T72; 463 T139's pause and drain and T140's cutover, plan D7: every pool tree
-// free): `waits=session` holds it whatever lands - never READY to `make builder-next`, its wait named as the session's - and is
-// written back as read.
+// A TASK THE COORDINATING SESSION RUNS ITSELF, such as one that needs every pool tree free: `waits=session` holds it whatever lands -
+// never READY to `make builder-next`, its wait named as the session's - and is written back as read.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_session_entry_waits_on_the_session_whatever_lands() {
@@ -264,8 +263,8 @@ fn a_task_just_done_and_the_two_halves_of_one_task_are_never_ready_too_soon() {
             &State::Waiting("T1's earlier entry, line 1".to_owned())
         )
     );
-    // the build half done, its commit not carried: built, and the closing half READY - its handout builds on that commit (461 T09,
-    // T48), so its own task's carry no longer holds it
+    // the build half done, its commit not carried: built, and the closing half READY - its handout builds on that commit, so the wait for
+    // its own task's carry does not hold it
     let s = states(&q, &facts_of(&[], Vec::new(), &[("T1", 1)], &["T1"]));
     assert_eq!(
         (&s[0], &s[1]),
@@ -417,7 +416,7 @@ fn the_facts_are_read_from_the_clone() {
             .collect()
     );
     assert_eq!(f.uncarried, set(&["T6"]));
-    // 463 T149: a task branch's tasks are uncarried as a done ref's are, another feature's left out
+    // a task branch's tasks are uncarried as a done ref's are, another feature's left out
     git(
         &clone,
         &["update-ref", "refs/heads/task/451-T10+T11+9-T12", "HEAD"],
@@ -441,7 +440,7 @@ fn the_facts_are_read_from_the_clone() {
     let bad = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap_err();
     let named = bad.contains("specs/451-x/queue.txt line 1: 2 field(s) found");
     assert!(named, "{bad}");
-    // 451 T537: the archive split into parts, its box is still ticked
+    // the archive split into parts, its box is still ticked
     l7r_records::features::archive::fold(&clone.join("specs/451-x"), true).unwrap();
     assert!(!clone.join("specs/451-x/tasks-done.md").exists());
     let split = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
@@ -458,7 +457,7 @@ fn the_builder_count_is_a_knob() {
     l7r_base::env::unset("L7R_BUILDERS");
 }
 
-// 461 T161: the count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
+// The count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
 // tree of the clone, and the environment's knob is still over it.
 #[test]
 fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
@@ -489,8 +488,7 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     l7r_base::env::set("L7R_BUILDERS", "2");
     assert_eq!(builders(Some(t.path())), 2);
     l7r_base::env::unset("L7R_BUILDERS");
-    // GUARD_EDIT_OK: feature 461 T231 - a count the clone's living sampler stepped to lowers the queue's count, never the pool's
-    // cap, and never raises it
+    // a count the clone's living sampler stepped to lowers the queue's count, never the pool's cap, and never raises it
     let common = t.path().join(".git");
     let pid = std::process::id();
     let start = l7r_lane::builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
@@ -538,8 +536,8 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
         },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles.clone()));
-    // another feature's file of the same name that is no builders' queue (a page session's, as features 269 and 280 hold) does
-    // not hide this one: the readable queue's entry is still reached
+    // another feature's file of the same name that is no builders' queue (a page session's) does not hide this one: the readable queue's
+    // entry is still reached
     put(
         &clone.join("specs/269-pages/queue.txt"),
         "/c/briefs/h1-write.md then:/c/briefs/h1-checks.sh\n",
@@ -552,8 +550,8 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
 }
 
-// 461 T48: a closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
-// `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
+// A closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
+// `make builder-next`, `make builder-done`'s next dispatch and the idle rule all offer it before the carry.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
@@ -597,8 +595,8 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     let full = POOL.replace("\"tasks\": []", "\"tasks\": [\"T9\"]");
     let (_d, clone) = world("idle-full", "T3 fix files=a\n", &full);
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-    // every builder's tree held and a tools' role tree free on disk (476 T92: 463 step 7 named `review` free in the registry, and
-    // the Stop said `.worktrees/review is free` each turn): no tree is free
+    // every builder's tree held and a tools' role tree free on disk: no tree is free, since a role tree is no builder's though the registry
+    // names it free
     let roles = full.replace(
         "]}",
         r#", {"tree": "<C>/.worktrees/review", "feature": "", "tasks": [], "since": ""}]}"#,
@@ -629,8 +627,8 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     assert!(why.starts_with("Unread(\"specs/269-pages/queue.txt line 1: "));
 }
 
-// FR-013 (the GM 2026-11-20) under SC-006: among the READY entries that overlap nothing in flight, an open performance task's
-// entry (its `[perf]` tag, or the checklist `PERF=1` writes into plan.md) is offered first, the queue's order within each class.
+// Among the READY entries that overlap nothing in flight, an open performance task's entry (its `[perf]` tag, or the checklist `PERF=1`
+// writes into plan.md) is offered first, the queue's order within each class.
 #[test]
 fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
     let queue = "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\n";
@@ -689,10 +687,10 @@ mod lapse;
 mod lined;
 mod reads;
 mod scale;
-mod unlanded; // 489 T04
+mod unlanded;
 
-// 461 T161: the settled count is the builder-count knob's default and the pool's cap (held here since 494 T40: the knob's crate and
-// the pool's stand below the queue's).
+// The settled count is the builder-count knob's default and the pool's cap. Held here, since the knob's crate and the pool's both stand
+// below the queue's.
 #[test]
 fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
     let knob = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_COUNT).unwrap();

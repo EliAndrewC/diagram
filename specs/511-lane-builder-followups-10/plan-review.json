@@ -48,6 +48,72 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T26 a filing's `check process-idents` reads what a filing can turn red": {
+   "sha256": "a08697ad814d4e82a06acec971fa48328da10150b0a1a4f8488302134c2d8494",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "40c39d6a8cc37169755aa35a915be1b0a09d9bf445ca30f1ba7167f18c3d5402",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "db9a2b3679802d94e9441e424e10e70419f1c8792ddbd2dc4fbcad547d5fca47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (a page session's `pkill -P $(pgrep -f '...' || echo 1)` stopped the whole container on 2026-12-23)": {
+   "sha256": "e7e3db55af206485a0c1b93edb46bac6532a540e6e147c3919b220639e1c7667",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "3bc14516e4282905da8d97a958d07dfa117cbfafe254eef54ed47adc023a37a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T22 a task on the priority list goes ahead at every wait": {
+   "sha256": "bc9aabec66ddf7e95fe532eab66ab3abc630f4b1c36b0fd72a5fc2891b1e5647",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "dc833577c646d32a1dc4dac9480dfef6fe9723c194006720de8c40580aeff081",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T23 the scheduler's own order is the only way a builder starts": {
+   "sha256": "314c13ddbbdad1c62db287ff8365c6f88d3380a1bd72962ad2965dba1c3f9172",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "5c5f45cddcba1a7198e0d236817b4b43b0c757b9dd7f85df88a13f29d37f69d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T11 (<why: the finding or measurement that files it>)": {
+   "sha256": "eb43e5b139b49aedef02abe4a230303beccbe796af7a3050f04aa5d7af843b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "106022b79b5e3b2cf2bdfabff98474d96d695b9d0d20a01524c520479d529f6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -362,6 +428,501 @@
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 Approach (checklist part A)",
+    "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)",
+    "### T26 a filing's `check process-idents` reads what a filing can turn red"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T37 (a page session's `pkill -P $(pgrep -f '...' || echo 1)` stopped the whole container on 2026-12-23)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "refused-forms",
+     "summary": "Refuse a kill whose target can be 1 or -1 and a pkill whose -P, -g or -s value can be, in the builder-pool guard, before it runs",
+     "class": "within",
+     "why": "Covers every form in the task line's Refused list; -g and -s go beyond the list in the same direction."
+    },
+    {
+     "id": "how-target-is-read",
+     "summary": "Read the target as written, through echo/printf in a substitution, ${p:-1}, and names assigned, exported or looped over in the same command",
+     "class": "within",
+     "why": "The line names the echoed fallback; the other routes serve its 'can become 1 or -1'."
+    },
+    {
+     "id": "limit-sh-c",
+     "summary": "Strings handed to sh -c are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's opening clause has no such limit, so this narrows it. But its Refused list names direct forms, all still refused, the outage's included; neither the GM's request nor the spec asks for nested shells; and the plan cites this as the standing accepted limit of all the guards, not a carve-out made for this one. The guide it cites was not opened (bundle-only review)."
+    },
+    {
+     "id": "limit-pipe",
+     "summary": "What a pipe feeds xargs or read is not read",
+     "class": "within",
+     "why": "The line refuses a fallback that echoes 1 or -1 'inside a kill's arguments'; a value arriving on a pipe is not inside them."
+    },
+    {
+     "id": "passes-pid-hup-mention",
+     "summary": "Pass a pid the command found or started, kill -1 <pid> (HUP), and a mention",
+     "class": "within",
+     "why": "The line passes a plain kill of a started pid, and its safe form kills a found one; in kill -1 <pid> the -1 is a signal, not a target; a mention kills nothing."
+    },
+    {
+     "id": "passes-probe-list",
+     "summary": "Pass a probe (-0) and a list (-l), even where the operand is 1",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally a kill -0 1 has target 1, but neither form sends a signal, so neither can stop the container; refusing them would be a check refusing good work, which the project's rules call a defect."
+    },
+    {
+     "id": "no-escape",
+     "summary": "No escape token; LANE_KILL_OK does not let one through",
+     "class": "within",
+     "why": "The line gives no exception, and none is added."
+    },
+    {
+     "id": "safe-form-pattern",
+     "summary": "Print the safe form with <pattern> in place of '...'",
+     "class": "within",
+     "why": "Same command as the line's; only the placeholder changes, so that the printed line cannot match nearly every process."
+    },
+    {
+     "id": "new-ident",
+     "summary": "Record the decision under a new ident, CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "Bookkeeping; it narrows nothing asked."
+    },
+    {
+     "id": "tests",
+     "summary": "Tests judge command strings only, send no signal, and show no run on the old code",
+     "class": "within",
+     "why": "Neither the request, the spec nor the line asks for a live kill or a run on the old code."
+    },
+    {
+     "id": "kills-by-name-T71",
+     "summary": "pkill sleep, killall sleep and a kill of the keep-alive's own pid are left to T71, ordered before T38",
+     "class": "within",
+     "why": "The line covers targets that can become 1 or -1; these are other targets. The gap is stated and filed as the next work, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 (<why: the finding or measurement that files it>)",
+    "### T11 Approach (checklist part A)",
+    "### T22 Approach (checklist part A)",
+    "### T22 a task on the priority list goes ahead at every wait",
+    "### T23 Approach (checklist part A)",
+    "### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With T23 every start is the ranking's next pick, so nothing startable is passed. An empty place would not get the blocked task worked any sooner, and builder-next names it with why."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names of the list go ahead at the compile places and the hand-in line, not all of the list",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list holds over 100 names and there are 6 builders: read literally, nearly every tree would be in the class and the order would be as if there were none, which defeats the request's purpose. The ranking and the start at staging still serve the whole list."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "A tree whose locked ticket still waits in the hand-in line counts nothing; one in its turn counts",
+     "class": "within",
+     "why": "Part (1) as filed: the one in its turn is working, not only waiting."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once; a listed task's tree starts at staging's tip instead",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's words are the session's; their purpose, and the GM's, is that the task gets worked without waiting. Starting at staging removes the wait itself, where a promotion could fail as 502 T44's did."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "A prioritized hand-in takes the next turn through first/; a page filing waits up to 10 minutes for it",
+     "class": "within",
+     "why": "Carries part (3); the cost falls on other work, for the prioritized task alone."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark is reused, first token only, still behind critical builds and promotion's kept places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Most measured waits were on builds already running, which no precedence moves, and the rest are served by this mark. Promotion is a prioritized task's own last wait, so going ahead of it would delay what is to go live."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tool cannot read the origin of words it is not given. The filer must still answer, and the silent case (502 T26's line) is refused."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "Where the quoted GM's words call the task a priority, PRIORITY=last is accepted with no reason, putting it at the end of a list of over 100 names",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's complaint is work he called crucial being said to be prioritized and then not worked. Last of over 100 is behind them all in the ranking and outside the first 8, so it goes ahead at neither the compile places nor the line; the plan's own 'costs little' is argued only for a quote that uses the word of something else, but the option is open to every quote. Should be: where the quoted words match, the place is first, or last only with a stated reason that the word is said of something else, printed with the place."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note under another box (FOLD_INTO=) is asked nothing about priority",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason given is only that rank.rs asks it nothing, which is consistency with existing code. A GM's ask called critical can be folded under a box that is not on the list, and it gets no place and no refusal: the same loss as 502 T26. Should be: a fold is asked the same question, and its answer places the box it is folded into."
+    },
+    {
+     "id": "T22-4-machine",
+     "summary": "A close-out's fix round and the lane's own carry are asked nothing about priority",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither is filed from the GM's words, so the rule (a task filed from his words that call it a priority) does not reach them."
+    },
+    {
+     "id": "T22-retire",
+     "summary": "The six stopgap scripts are retired once the tool is live, their outputs saved first; after T23 and before T81",
+     "class": "within",
+     "why": "Removes the side ways the GM asked to have eliminated."
+    },
+    {
+     "id": "T23-1-counts",
+     "summary": "The three count variables are read nowhere; builders-light becomes a recorded setting, default 2, recorded at 9",
+     "class": "within",
+     "why": "Part (4): the count comes from the record alone. 9 is the launcher's figure, stated openly as such."
+    },
+    {
+     "id": "T23-2-escape",
+     "summary": "SCHED_OK stays: a hand start may still pass the ranking's pick, once, naming both tasks and why the pick cannot run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pick can be unable to run for a cause the tool does not read, and with no escape every task behind it would stop too. It serves one start, moves nothing up, and refuses the standing texts that made 132 of the 135 departures."
+    },
+    {
+     "id": "T23-2-own",
+     "summary": "The runner's own generated ground is not asked whether it was used",
+     "class": "within",
+     "why": "It is the ranking's own walk, made afresh for each pick, not a second order."
+    },
+    {
+     "id": "T23-3-up",
+     "summary": "Both refusals end by naming make prioritize",
+     "class": "within",
+     "why": "Part (5) as filed."
+    },
+    {
+     "id": "T23-4-park",
+     "summary": "A plain hold parks validation only; a runner lives under it and dispatches; a wind-down refuses every start",
+     "class": "within",
+     "why": "Part (1); a wind-down is an order to start nothing."
+    },
+    {
+     "id": "T23-4-hand",
+     "summary": "A hand landing's own hold does not start the runner again, so nothing is dispatched while it stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It ends with its landing, nothing is started past the first pick meanwhile, and the held validation that needed a stand-in launcher is the plain hold, which is covered."
+    },
+    {
+     "id": "T23-4-norunlist",
+     "summary": "With no run list the runner takes the ranking's first pick; a refusal hands nothing back to the session",
+     "class": "within",
+     "why": "This is the only-way rule itself; handing back would reopen the session's own order."
+    },
+    {
+     "id": "T23-4-launcher",
+     "summary": "The launcher's other duties move: light trees' limited programs, the brief on built tools, the lock; skip.txt's wanted names go to make pool-hold",
+     "class": "within",
+     "why": "Needed for part (1), that no stand-in launcher remains; a private skip file becomes the recorded hold."
+    },
+    {
+     "id": "T23-4-keys",
+     "summary": "The runner reads the keys where they stand and starts no builder when a named account's file is missing",
+     "class": "within",
+     "why": "Needed to retire the launcher; does not touch the order."
+    },
+    {
+     "id": "T23-exc-a-room",
+     "summary": "Exception (a), first reading: no runner start, prioritized or a repair, within 2.5 GiB of the memory limit",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A start into a full container ends in killed builders. The refusal is for every start alike, so nothing goes past the first pick, which is asked again at the next poll."
+    },
+    {
+     "id": "T23-exc-a-stall",
+     "summary": "Exception (a), second reading: no runner start while full memory stalls stand over 10% in the last minute, even with room",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It too applies to every start alike, so it changes when a start is made, never which task is first. It is a recorded setting, judged by tasks finished."
+    },
+    {
+     "id": "T23-exc-b",
+     "summary": "Exception (b): an owed repair or fix-up starts outside the count of 6",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words: 'I am glad that that is a thing' (2026-12-18) and '5 + 3doc + 1fix / 6 builders' (2026-12-21), where fix joins CR, LR and FU."
+    },
+    {
+     "id": "T23-exc-b-order",
+     "summary": "A repair refused on memory is briefed before any new pick once there is room",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the count: it was owed and would have started before that pick but for the memory, it takes none of the 6 places, and a lane repair is what lets prioritized work land."
+    },
+    {
+     "id": "T23-exc-c",
+     "summary": "Exception (c): a hand make builder-brief of the ranking's own pick stays allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can start only the task the ranking puts next, so it is not another order."
+    },
+    {
+     "id": "T11-stub",
+     "summary": "T11's two blocks are the unfilled template",
+     "class": "within",
+     "why": "They decide nothing, so nothing is narrowed and nothing is approved; the filled text will have another digest and owe its own review."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 (<why: the finding or measurement that files it>)",
+    "### T11 Approach (checklist part A)",
+    "### T22 Approach (checklist part A)",
+    "### T22 a task on the priority list goes ahead at every wait",
+    "### T23 Approach (checklist part A)",
+    "### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A task that cannot start cannot use the place; the next place it can use is its own, and builder-next names why it waits."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names go ahead at the compile places and the hand-in line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list holds over 100 names; a class everyone is in puts nobody first, which defeats the request's purpose. The whole list still ranks who gets a builder."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "A tree whose hand-in only waits in line counts against no place",
+     "class": "within",
+     "why": "Frees the place for the prioritized task."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once; a listed task's tree starts at staging's tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The wait the promotion caused is removed: the task is offered and startable from its filing."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "A prioritized hand-in takes the next turn; a page filing waits for it up to 10 minutes, a specs-only filing does not",
+     "class": "within",
+     "why": "Puts the prioritized hand-in at the front; the cost falls on the others."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark, first token only, behind critical builds and promotion's kept places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the plan's own dated measurement most waits were on builds already running, which no precedence moves; the rest are served by the standing mark."
+    },
+    {
+     "id": "T22-4-ask",
+     "summary": "Every filing must answer first, last with a reason, or no",
+     "class": "within",
+     "why": "502 T26's line did not name the GM, so asking only of quoting lines would miss the case; it enforces what was asked."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The tool cannot read words that are not on the line; the filer must still answer, and the output says no place was given."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "last is taken only with a reason, that the word is said of something else, and the output repeats it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's finding is met: his words calling a task a priority give first, and last is no longer silent. A quote such as 'not a priority' put first would itself misorder the list."
+    },
+    {
+     "id": "T22-4-last-always",
+     "summary": "Open item 1: last needs its reason, quoted words or not",
+     "class": "within",
+     "why": "Stricter on the filer only; it closes the silent last on an unquoting line such as 502 T26's."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note folded under another box is asked too, and its answer places that box",
+     "class": "within",
+     "why": "Round 1's finding is met: the GM's priority reaches the box that carries the work."
+    },
+    {
+     "id": "T22-4-fold-never-down",
+     "summary": "Open item 2: a fold's answer never moves its box down the list",
+     "class": "within",
+     "why": "A later note says nothing against the place the box was given; lowering it would be a hidden way to demote prioritized work."
+    },
+    {
+     "id": "T22-4-machine",
+     "summary": "A close-out's fix round and the lane's own carry are asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither is filed from the GM's words, so the rule has nothing to act on."
+    },
+    {
+     "id": "T23-1",
+     "summary": "Counts are read from the record alone; the documents' builders get a recorded count, 9",
+     "class": "within",
+     "why": "Removes the environment door."
+    },
+    {
+     "id": "T23-2-escape",
+     "summary": "SCHED_OK stays for one hand start, naming both tasks and why the pick cannot run; a used text is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It serves only a pick that cannot run, and the standing text that made it a second queue is refused. make prioritize stays the one way up."
+    },
+    {
+     "id": "T23-4-park",
+     "summary": "A plain hold parks validation and the runner goes on dispatching",
+     "class": "within",
+     "why": "Removes the need for a private launcher."
+    },
+    {
+     "id": "T23-4-hand",
+     "summary": "A hand landing's own hold does not start the runner again",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Nothing is dispatched, so nothing passes the prioritized task, and it ends with the landing."
+    },
+    {
+     "id": "T23-4-refused",
+     "summary": "With no run list a refused pick, a prioritized one too, is passed over for a minute or until the heads move while the next pick is taken",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground as T22-1a: a refused brief cannot start then, and holding the place would idle a builder on a task that may stay refused. It is tried again first within a minute, said to the session after ten, and a memory refusal, the common transient one, is no refused pick and lets nothing past."
+    },
+    {
+     "id": "T23-exc-a-room",
+     "summary": "Exception (a): no runner start within 2.5 GiB of the memory limit",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It stops every runner start alike, so the order holds and the prioritized task is first when there is room; a recorded setting judged by tasks finished."
+    },
+    {
+     "id": "T23-exc-a-stall",
+     "summary": "Exception (a): no runner start over 10% full memory stall in the last minute",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Nothing passes the prioritized task while it stands; asked again each poll, and a recorded setting judged by tasks finished."
+    },
+    {
+     "id": "T23-exc-a-hand",
+     "summary": "A hand brief is not tested for memory",
+     "class": "within",
+     "why": "It is still held to the ranking and the recorded count; no order is bypassed."
+    },
+    {
+     "id": "T23-exc-b",
+     "summary": "Exception (b): an owed repair starts outside the count of 6",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words: glad that repair builders do not count, and the form '5 + 3doc + 1fix / 6 builders'."
+    },
+    {
+     "id": "T23-exc-b-order",
+     "summary": "A repair refused on memory is briefed before any new pick; a fix-up of an open batch only while validation is on",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It takes no counted place, and it mends what every landing, the prioritized one included, goes through. A parked batch needs no fix-up."
+    },
+    {
+     "id": "T23-exc-c",
+     "summary": "Exception (c): a hand brief of the ranking's own pick stays allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is the same order; no task passes another."
+    },
+    {
+     "id": "T23-keys",
+     "summary": "Keys are read where they stand; no keys file means no start",
+     "class": "within",
+     "why": "Carries the launcher's account over with no silent fallback."
+    },
+    {
+     "id": "T11-stub",
+     "summary": "T11's two blocks are the unfilled template",
+     "class": "within",
+     "why": "They decide nothing, so there is nothing to rule on; T11's plan is unwritten and is owed a review when it is written."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -417,6 +978,126 @@
      "summary": "The live after-figure is taken a day after landing, under T60, and stands as NOT MEASURED until then.",
      "class": "within",
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "3abfa872e8a84c61a56e1b87302b394d1e06ee101bef3370684dc89fcbb8564c",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "5a94761c450e6066b1def341b4b78f385d48e311bfaa6bd60023e00574270ec6",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "refused-forms",
+     "summary": "Refuse a kill whose target can be 1 or -1 and a pkill whose -P, -g or -s value can be, in the builder-pool guard, before it runs",
+     "class": "within",
+     "why": "Covers every form in the task line's Refused list; -g and -s go beyond the list in the same direction."
+    },
+    {
+     "id": "how-target-is-read",
+     "summary": "Read the target as written, through echo/printf in a substitution, ${p:-1}, and names assigned, exported or looped over in the same command",
+     "class": "within",
+     "why": "The line names the echoed fallback; the other routes serve its 'can become 1 or -1'."
+    },
+    {
+     "id": "limit-sh-c",
+     "summary": "Strings handed to sh -c are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's opening clause has no such limit, so this narrows it. But its Refused list names direct forms, all still refused, the outage's included; neither the GM's request nor the spec asks for nested shells; and the plan cites this as the standing accepted limit of all the guards, not a carve-out made for this one. The guide it cites was not opened (bundle-only review)."
+    },
+    {
+     "id": "limit-pipe",
+     "summary": "What a pipe feeds xargs or read is not read",
+     "class": "within",
+     "why": "The line refuses a fallback that echoes 1 or -1 'inside a kill's arguments'; a value arriving on a pipe is not inside them."
+    },
+    {
+     "id": "passes-pid-hup-mention",
+     "summary": "Pass a pid the command found or started, kill -1 <pid> (HUP), and a mention",
+     "class": "within",
+     "why": "The line passes a plain kill of a started pid, and its safe form kills a found one; in kill -1 <pid> the -1 is a signal, not a target; a mention kills nothing."
+    },
+    {
+     "id": "passes-probe-list",
+     "summary": "Pass a probe (-0) and a list (-l), even where the operand is 1",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally a kill -0 1 has target 1, but neither form sends a signal, so neither can stop the container; refusing them would be a check refusing good work, which the project's rules call a defect."
+    },
+    {
+     "id": "no-escape",
+     "summary": "No escape token; LANE_KILL_OK does not let one through",
+     "class": "within",
+     "why": "The line gives no exception, and none is added."
+    },
+    {
+     "id": "safe-form-pattern",
+     "summary": "Print the safe form with <pattern> in place of '...'",
+     "class": "within",
+     "why": "Same command as the line's; only the placeholder changes, so that the printed line cannot match nearly every process."
+    },
+    {
+     "id": "new-ident",
+     "summary": "Record the decision under a new ident, CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "Bookkeeping; it narrows nothing asked."
+    },
+    {
+     "id": "tests",
+     "summary": "Tests judge command strings only, send no signal, and show no run on the old code",
+     "class": "within",
+     "why": "Neither the request, the spec nor the line asks for a live kill or a run on the old code."
+    },
+    {
+     "id": "kills-by-name-T71",
+     "summary": "pkill sleep, killall sleep and a kill of the keep-alive's own pid are left to T71, ordered before T38",
+     "class": "within",
+     "why": "The line covers targets that can become 1 or -1; these are other targets. The gap is stated and filed as the next work, not dropped."
     }
    ],
    "verdict": "CLEAR"

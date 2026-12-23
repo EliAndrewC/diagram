@@ -1,40 +1,30 @@
-// THE TEXT THE COMMIT PATTERN READS (451 T531): the command with each heredoc body blanked whose reader is KNOWN not to run it, every
-// other body kept, so a `git commit` only in a body that runs is still held as a commit, failing closed (451 T530's
-// `a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held`). WHY: T530 held a commit that was only a heredoc's TEXT - a note `cat`
-// writes to a file, a commit's `-F -` message - while a gate ran and the tree had moved, a false refusal; round 2 of its plan review
-// ruled a strip of every body but a shell's unbounded, since a body is run by a shell reading it, a pipe, a substitution, a wrapper,
-// an interpreter or a script a later segment runs.
+// The text the commit pattern reads: the command with each heredoc body blanked whose reader is known not to run it, so
+// that a commit's words in a note `cat` writes, or in a commit's own `-F -` message, are not held as a commit. Every
+// other body is kept, and a commit in it is held: a body can be run by a shell reading it, a pipe, a substitution, a
+// wrapper, an interpreter or a script a later segment runs, and no list of those would ever be complete. So the method
+// is a closed list of what is known to be safe, and outside it the whole command is read as it is, failing closed:
 //
-// THE METHOD, a closed allowlist, anything outside it kept as at HEAD (the whole command unstripped):
-// - every heredoc parses as bash reads one: `<<`, `<<-`, a word delimiter bare, quoted or `\`-escaped, the body to the first line
-//   that is the delimiter exactly (tabs stripped for `<<-`); a `<<` the parse cannot read, or a second opener on one line, strips
-//   nothing;
-// - each opener stands outside quotes: the text before it, bodies removed, holds an even count of each quote and no backslash;
-// - the command less its bodies and terminators holds no substitution (`$(`, a backtick, `<(`, `>(`) and no variable (`$` then a
-//   name or `{`), and every segment of it (cut at `;`, `&`, `|`, a newline, a parenthesis or a brace) opens with a command of
-//   [`QUIET`] - none of which runs a file or its input - git only with a read or commit subcommand ([`GIT_SUBS`]) and no `-c` or
-//   `--config`: so no later segment runs what a `cat` wrote, by its name, a glob, a variable or an implicit file; `make`, which runs
-//   the repository's recipes, is quiet only beside a `cat` whose file is DATA ([`DATA`], never a program a recipe runs, as a `.rs`
-//   under `make rust-test` or a script is) and named nowhere else in the command; a `>&` redirect is no separator;
-// - a body is blanked only where its reader is `cat` alone, its output one plain file (no `$`, glob, `&`, `/dev/`, `/proc/`, `.git`
-//   or `hooks`), or a `git commit` reading its message from `-F -` or `--file=-`; neither fed from nor into a pipe; and an unquoted
-//   delimiter's body holds no `$(` or backtick, which the shell runs as it expands the body.
-// - (467 T25) before all of it, a variable the command surely holds as a literal ([`literals`]: `S=/tmp/x; cat > $S/f`) is read
-//   as that literal outside the bodies, so the rules above judge the path it names; a segment that only assigns such variables is
-//   quiet. Any other variable stays one, and the command is held.
+// - Every heredoc parses as bash reads one: `<<` or `<<-`, a word delimiter bare, quoted or `\`-escaped, the body up to
+//   the first line that is the delimiter exactly (tabs stripped for `<<-`). A `<<` the parse cannot read, or a second
+//   opener on one line, strips nothing.
+// - Each opener stands outside quotes: the text before it, bodies removed, holds an even count of each quote and no
+//   backslash.
+// - The command less its bodies and terminators holds no substitution (`$(`, a backtick, `<(`, `>(`) and no variable
+//   (`$` then a letter, `_` or `{`; `$?` is none), and each segment of it (cut at `;`, `&`, `|`, a newline, a
+//   parenthesis or a brace) opens with a command of [`QUIET`], none of which runs a file or its input. Git is quiet
+//   only with a subcommand of [`GIT_SUBS`] and no `-c` or `--config`. So no later segment runs what a `cat` wrote.
+// - `make` runs the repository's recipes, so it is quiet only beside a `cat` whose file is [`DATA`], never a program a
+//   recipe could run, and is named nowhere else in the command.
+// - A body is blanked only where its reader is `cat` alone, its output one plain file (no `$`, glob, `&`, `/dev/`,
+//   `/proc/`, `.git` or `hooks`), or a `git commit` reading its message from `-F -` or `--file=-`; the reader stands in
+//   no pipe; and where the delimiter is unquoted the body holds no `$(` or backtick, which the shell would run as it
+//   expands the body.
+// - Before all of this, a variable the command surely holds as a literal ([`literals`]: `S=/tmp/x; cat > $S/f`) is read
+//   as that literal outside the bodies, and a segment that only assigns variables, to values that run nothing, is
+//   quiet.
 //
-// Re-measured 2026-12-02 (467 T25) over the `-diagram*` transcripts of the last twelve days, 5,136 unique commands holding `<<`
-// and a commit match: 18 held whose only commit was in a body and whose `cat` wrote to a variable's path. Each is now read through
-// its variable; 2 are freed (with `cut` and `rm` added to [`QUIET`], neither running a file it is handed) and 16 stay held for
-// what else they run - `python3` on the file written or another, `chmod`, `sed`, `export`, a `for` loop, `df`, `git clone` - 14
-// freed before, 16 after, none whose body runs.
-//
-// Measured 2026-11-27 over the `-diagram*` transcripts of the last four days (`t531-scan.py`, each unique Bash command holding
-// `<<`, and `t531-rule.py`, this method in Python over them): 23,311 commands, 153 whose only commit match was in a body; the
-// method frees 4 (a `cat` note or plan append, then `make` or nothing) and holds 149 - every `python3 -` body (about 80), and each
-// `cat` whose command also runs an interpreter (`python3 -c` reading the file it wrote, about 30), names a variable (`cat > $S/f`,
-// 18) or a program `make` runs (`cat >> tests.rs` then `make rust-test`). Those are held as at HEAD: telling a Python program that
-// only reads the file from one that runs it is the unbounded class round 2 ruled out.
+// A Python body, or a `cat` whose command also runs an interpreter, stays held even where the program only reads the
+// file: telling that apart from one that runs it would need a list that is never complete.
 
 // The commands a segment may open with: none runs a file it is handed, its input, or a program its options name.
 const QUIET: [&str; 14] = [
@@ -42,7 +32,7 @@ const QUIET: [&str; 14] = [
     "cut", "rm",
 ];
 
-// The extensions of a file no recipe runs: records, notes and data (a GUESS knob, from the measured shapes' targets).
+// The extensions of a file no recipe runs: records, notes and data. A GUESS, taken from the files real commands wrote.
 const DATA: [&str; 8] = [
     ".md", ".json", ".jsonl", ".txt", ".tsv", ".csv", ".html", ".log",
 ];
@@ -309,7 +299,7 @@ fn cat_to_file<'a>(words: &[&'a str]) -> Option<&'a str> {
     .then_some(target)
 }
 
-// Whether a word assigns a shell variable a value that runs nothing, its name one [`plain`] admits (467 T25).
+// Whether a word assigns a shell variable a value that runs nothing, its name one [`plain`] admits.
 fn assigns(word: &str) -> bool {
     word.split_once('=')
         .is_some_and(|(name, value)| plain(name) && !value.contains(['$', '`', '~', '(', ')']))
@@ -443,11 +433,12 @@ fn segments(text: &str) -> Vec<Seg> {
     segs
 }
 
-// The variables `text` (a command less its bodies) surely holds as a literal from where it assigns them on: each assigned once,
-// in a segment of assignments alone outside any parenthesis or brace that runs whenever what follows it does (opening the command
-// or after `;` or a newline, and not into a pipe or the background), to a value of plain characters (a variable known before it
-// read as its value), its name [`plain`], read nowhere before and named as a word nowhere else (`for S`, `read S`, a second
-// `S=`). Anything else stays a variable, which the method holds (fail closed, 451 T530).
+// The variables `text` (a command less its bodies) surely holds as a literal from where it assigns them on. Each is
+// assigned once, in a segment of assignments alone, outside any parenthesis or brace, that runs whenever what follows
+// it does: it opens the command or follows `;` or a newline, and goes neither into a pipe nor to the background. Its
+// value is plain characters (a variable known before it read as its value), its name [`plain`], read nowhere before and
+// named as a word nowhere else (`for S`, `read S`, a second `S=`). Anything else stays a variable, and the command is
+// held.
 fn literals(text: &str) -> Vec<(String, String)> {
     let mut known: Vec<(String, String)> = Vec::new();
     if text.contains("$(") || text.contains('`') {

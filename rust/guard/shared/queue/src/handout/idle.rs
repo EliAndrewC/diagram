@@ -1,27 +1,19 @@
-// A HELD TREE WITH NO LIVE BUILDER AND A RECORDED WAIT COUNTS NOTHING (477 T698): a builders' tree a task still holds - its
-// finished or unfinished work kept there - whose run-list builder the lane's runner logged ended ([`ENDED`], at or after the hold's
-// `since`, its dispatch ([`DISPATCHED`]) naming the hold's holder and the tree), with no brief of that tree since that end (the
-// pool's log's `brief` line, which every `make builder-brief` writes, the runner's resume and a hand brief alike) and no builder
-// the runner's launch record names alive in it (`lane_wake::launched::working`), is HELD IDLE: the handout's count and cap, `make
-// builder-next`'s "in flight" and the pool-idle Stop's count pass it over, and the tree, its work and its build cache stay as they
-// are. Its task's next brief writes a `brief` line, and from then the tree counts again. WHY: on 2026-12-17 ~05:0xZ b5 held 477
-// T633's work waiting on T695 and counted 5 of 5 while 4 built, so T695, first on the run list, was refused "5 builders' trees are
-// held"; at 13:36Z b2 held T656's finished work waiting on T726 the same way, and the count was raised by hand to 5 for 4 at work
-// (the GM: "Is the scheduler not assigning new tasks as they free up?!"). DECISION (477 T698): the recorded wait is the runner's
-// `run-ended` of the hold's own builder; a session's hand-dispatched builder, which the runner never sees, has its end recorded at
-// its stop instead ([`hand`], 501 T09).
-// GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees the handout's count and the pool-idle Stop pass over
+// A HELD TREE WHOSE BUILDER ENDED COUNTS NOTHING. A task can go on holding its tree with no builder in it, its work kept there while it
+// waits on another task. Were such a tree counted, the builder count would be full with fewer builders at work, and the next task on the
+// run list refused a tree. So it is HELD IDLE: the handout's count and cap, `make builder-next`'s "in flight" and the status line pass it
+// over, and the tree, its work and its build cache stay as they are. A tree is held idle where all of these hold:
+// - its builder's end is recorded since the hold began. For a run-list builder that is the lane's runner's move ([`ENDED`], at or after
+//   the hold's `since`, its dispatch ([`DISPATCHED`]) naming the hold's holder and the tree); for any other, the session's own or a
+//   headless one briefed by hand or for a repair, the end recorded at its stop ([`hand`]);
+// - no brief of the tree was made since: the `brief` line of the pool's log, which every `make builder-brief` writes, the runner's resume
+//   and a hand brief alike. So the task's next brief makes its tree count again;
+// - no builder is alive in it, by the runner's launch record (`lane_wake::launched::working`) or by a live `claude` in the tree.
 //
-// A RESTART UNDER REVIEW KEEPS ITS PLACE (497 T21): an end whose restart the runner is reviewing (489 T98: its review asked, no
-// verdict yet) is no recorded wait ([`restarting`]); the place stays its task's until the review's verdict is STOP or SPLIT. A
-// CONTINUE or an override, briefed or not yet (a brief's `brief` line counts the tree besides), keeps it too, and so do a
-// verdict of NONE and a brief again that did not start: after either the runner resumes nothing by itself and wakes the session,
-// whose `make restart-override` alone briefs it again in the tree (`lane_dispatch`'s `restart.rs`: `read`, `owed_briefs`), so a
-// place filled meanwhile would make a builder past the count. WHY: on 2026-12-19 at
-// 22:08:07Z 497 T07's builder ended a fourth time and its review began, b7 held; at 22:08:38Z the runner briefed 495 T31 into the
-// place b7's idle hold left, six builders alive and the status line at `7 / 6`, and T07's resume on CONTINUE made seven.
-// DECISION (497 T21, unmeasured): the restart's own moves decide, the last of them standing.
-// GUARD_EDIT_OK: feature 497 T21 - a tree whose restart is under review counts as held, so no task takes its place
+// A RESTART UNDER REVIEW KEEPS ITS PLACE: an end whose restart the runner is having reviewed is no idle hold ([`restarting`]), until the
+// review's verdict is STOP or SPLIT. Given away meanwhile, the place would be filled, and the resume on CONTINUE would make a builder
+// past the count. A CONTINUE or an override keeps it too, briefed or not yet, and so do a verdict of NONE and a brief again that did not
+// start: after either the runner resumes nothing by itself and wakes the session, whose `make restart-override` alone briefs the task
+// again in the tree (the lane's `dispatch/run/restart.rs`).
 
 use std::path::Path;
 
@@ -29,9 +21,8 @@ use serde_json::Value;
 
 use l7r_base::builder_pool::Tree;
 
-// GUARD_EDIT_OK: feature 501 T09 - adding an operation: a hand-dispatched builder's end, recorded at its stop
 pub mod hand;
-// GUARD_EDIT_OK: feature 501 T68 - adding operations: a builder at work in a tree, and the stopped tasks briefed again first
+
 pub mod at_work;
 pub mod stopped;
 
@@ -78,7 +69,7 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
     let is = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
-    // a repair's dispatch names `<holder> (repair <id>)` (477 T582)
+    // a repair's dispatch names `<holder> (repair <id>)`
     let named = |d: &Value| {
         d["task"].as_str().is_some_and(|x| {
             x == holder
@@ -96,7 +87,6 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
         .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned(), &e["agent_log"])))
         .filter(|(when, ..)| *when >= since)
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
-    // 497 T21: a restart under review keeps its place
     if restarting(lane, end.2) {
         return None;
     }
@@ -106,8 +96,8 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
     (!briefed).then_some(end.1)
 }
 
-// Whether the builder last briefed into the hold `t` is the run list's, by the lane's log `lane` and the pool's `pool`: its own end, which its
-// stop records as any headless builder's (501 T68), is then the runner's to read ([`ended`]), a restart under review keeping its place.
+// Whether the builder last briefed into the hold `t` is the run list's, by the lane's log `lane` and the pool's `pool`. Its stop records
+// an end as any headless builder's does, but that end is the runner's to read ([`ended`]), or a restart under review would lose its place.
 fn by_run_list(lane: &[Value], pool: &[Value], t: &Tree) -> bool {
     let tree = t.tree.display().to_string();
     let briefed = |l: &&Value| l["event"] == "brief" && l["tree"] == tree.as_str();
@@ -118,9 +108,9 @@ fn by_run_list(lane: &[Value], pool: &[Value], t: &Tree) -> bool {
     !theirs && lane.iter().any(|l| sent(l) && since(l))
 }
 
-// The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time;
-// `proc` (`/proc`) read for a builder the runner's launch record names alive, or a live `claude` in the tree (501 T68: a
-// headless builder whose background check wakes it after a stop). `lane` and `pool` are those logs' lines.
+// The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time.
+// `proc` (`/proc`) is read for a builder the runner's launch record names alive, and for a live `claude` in the tree: a headless
+// builder's background check can wake it after a stop. `lane` and `pool` are those logs' lines.
 #[must_use]
 pub fn held_idle<'a>(
     common: &Path,
@@ -144,7 +134,8 @@ pub fn held_idle<'a>(
 }
 
 // [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::lines_with`): the lane's
-// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and hand-dispatched builders' ends - a Stop's `lane_wake::Reading` keeps neither.
+// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and builders' ends. The
+// `lane_wake::Reading` a caller may hold keeps neither.
 #[must_use]
 pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
     if trees.iter().all(Tree::free) {

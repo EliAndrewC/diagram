@@ -1,11 +1,11 @@
-// 470 T19: a wait ends when its task is on origin/main, not at its hand-in (split from `tests.rs` at the 1,000-line bar).
+// A wait ends when its task's work is in the tree a builder would start from (origin/main, `develop` or `staging`, by the settings), not
+// at its hand-in.
 
 use super::*;
 use l7r_base::names::POOL_LOG;
 
-// 470 T19: a `waits=` on a task handed in but not landed keeps the line WAITING, naming the done commit, until that commit is on
-// origin/main - not merely once its done ref is gone (the carry onto `staging`). Found 2026-12-01: `make builder-next` offered
-// 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
+// A `waits=` on a task handed in but not landed keeps the line WAITING, naming the done commit, until that commit is on
+// origin/main - not merely once its done ref is gone (the carry onto `staging`): its repair may still be waiting in the lane.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -36,7 +36,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     .unwrap()
     .trim()
     .to_owned();
-    // handed in and carried (no done ref): the old rule read the wait as met
+    // handed in and carried: it has no done ref, and that alone does not meet the wait
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
@@ -68,7 +68,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     .trim()
     .to_owned();
     let again = done.replace(&change, &repair);
-    // a done line carrying no commit names none (lane-74's fix-up r118)
+    // a done line carrying no commit names none
     let bare = "{\"event\":\"done\",\"detail\":\"451 T3\"}\n";
     put(&common.join(POOL_LOG), &(done.clone() + bare + &again));
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
@@ -92,7 +92,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
 }
 
-// A box an ejected change filed whose line also says `waits=` on that task names the task once (lane-74's fix-up r118).
+// A box an ejected change filed whose line also says `waits=` on that task names the task once.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -108,9 +108,9 @@ fn a_filed_box_that_also_waits_on_its_ejected_task_names_it_once() {
     assert_eq!(states(&[e], &f), [State::Waiting("T3".to_owned())]);
 }
 
-// 470 T37: a `waits=` task is its own feature's, and one that feature has no box for waits, saying so - never read as another
-// feature's task of the same number. Found 2026-12-02: 472 T23's `waits=T27` meant 472's own T27, never filed, and T23 was resumed
-// once 470 T27 landed. A done line's `<feature>:<task>` is read by its own feature: `451 451:T3,470:T27` ends 451's T3, not a T27.
+// A `waits=` task is its own feature's, and one that feature has no box for waits, saying so - never read as another
+// feature's task of the same number, whose landing would end the wait. A done line's `<feature>:<task>` is read by its own feature:
+// `451 451:T3,470:T27` ends 451's T3, not a T27.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -138,11 +138,10 @@ fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each
     assert_eq!(b.facts.unboxed, ["T27".to_owned()].into());
 }
 
-// 477 T22: at `hand-in-base` `staged` a `waits=` task landed and archived - its box moved, ticked, from `tasks.md` to
+// At `hand-in-base` `staged` a `waits=` task landed and archived - its box moved, ticked, from `tasks.md` to
 // `tasks-done.md` by `make land` on `staging` - is met while the clone's own files still lag `staging`: the queue reads both files
 // as `staging` holds them, never `staging`'s `tasks.md` beside the clone's `tasks-done.md`, and says "no box" only where neither
-// holds one. Found 2026-12-06 (476 shakedown): `make queue F=476` read T60 "waiting on T12 (no box of 476's ...)" with T12 ticked in
-// `staging`'s tasks-done.md, the coordinator's tree not yet fast-forwarded.
+// holds one.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -165,7 +164,7 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
     );
     git(&clone, &["commit", "-q", "-am", "T12 ticked (make land)"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    // promoted: develop holds the tick too, where a wait reads it (486 T04)
+    // promoted: develop holds the tick too, where a wait reads it
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
     // the clone's tree lags staging
     git(&clone, &["checkout", "-q", "HEAD~1", "--", "specs"]);
@@ -192,11 +191,9 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
     assert_eq!(reads.done(&spec), first);
 }
 
-// 477 T61: a `waits=` on a task handed in is met once its done commit is in the tree a builder starts from - at `start-base`
-// `develop`, `develop`'s tip, which alone decides it (494 T83) - not only once it reaches
-// origin/main. Found 2026-12-07 ~05:00Z: `make builder-next` held 479 T03 and T04 (waits=T02), "T02's done commit 84b1a1e7f6 not
-// yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 - at `staging`'s tip,
-// T03's line naming T02 (develop first held it at dcb720b4e5, 05:00:13Z): that case is [`a_wait_a_staging_start_holds_is_met`].
+// A `waits=` on a task handed in is met once its done commit is in the tree a builder starts from - at `start-base` `develop`, that is
+// `develop`'s tip, which alone decides it - not only once it reaches origin/main, or `make builder-next` would hold a task whose brief
+// is handed out. A tree that starts at `staging`'s tip is [`a_wait_a_staging_start_holds_is_met`].
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -229,7 +226,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     put(&common.join(POOL_LOG), &done);
     let trees = l7r_base::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
-    // start-base origin (the default): a tree starts at origin/main, which lacks it - waiting, as 470 T19 has it
+    // start-base origin (the default): a tree starts at origin/main, which lacks it - waiting
     let b = board(&clone, &common, &dir, &trees).unwrap();
     let short = &change[..10];
     let why = format!("T3 (its done commit {short} not yet on origin/main)");
@@ -254,18 +251,16 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     let b = board(&clone, &common, &dir, &trees).unwrap();
     let why = format!("T3 (its done commit {short} not yet on develop)");
     assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
-    // on origin/main alone: waiting still, the tree standing at develop's tip with nothing of main in it (494 T83)
+    // on origin/main alone: waiting still, the tree standing at develop's tip with nothing of main in it
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let b = board(&clone, &common, &dir, &trees).unwrap();
     let why = format!("T3 (its done commit {short} not yet on develop)");
     assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
 }
 
-// 477 T61's redo (lane-259 f329): at `start-base` `develop` an entry whose handout starts at `staging`'s tip (its line names the
+// At `start-base` `develop` an entry whose handout starts at `staging`'s tip (its line names the
 // waited-on task, whose done commit `staging` holds and `develop` lacks: [`staging_start::staging_start`]) meets its wait on
-// `staging`, the test `make builder-brief` applies; another entry waiting on the same commit, whose tree starts at `develop`, still
-// waits (470 T19). The case found: 479 T03 ("after T02") handed out b3 at `staging`'s tip holding T02's 84b1a1e7f6, while
-// `make builder-next` still held it.
+// `staging`, the test `make builder-brief` applies.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -307,7 +302,7 @@ fn a_wait_a_staging_start_holds_is_met() {
     assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
     assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
     // start-base develop: T8 starts at staging's tip, which holds it, its line naming T3 - met; T10's line names none, but its
-    // entry waits on T3, so it starts there too (477 T167: 484 T11, "after (a)", started at develop without T10) - met
+    // entry waits on T3, so it starts there too - met
     put(
         &clone.join("docs/settings/switches.json"),
         "{\"start-base\": {\"state\": \"develop\"}}\n",
@@ -333,10 +328,9 @@ fn a_wait_a_staging_start_holds_is_met() {
     assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
 }
 
-// 486 T04 (plan D6; spec US1 scenario 6, FR-006, SC-006): at `hand-in-base` `staged` a `waits=` reads its task's box on `develop`,
-// its tasks and archive, not `staging`'s: a task handed in - its box ticked on `staging` - but not promoted leaves the line
-// waiting, named so, and the task's own line is not offered again (`staging`'s box ticked); once the promotion brings the tick to
-// `develop`, archived there, the wait is met.
+// At `hand-in-base` `staged` a `waits=` reads its task's box on `develop`, its tasks and archive, not `staging`'s: a task
+// handed in - its box ticked on `staging` - but not promoted leaves the line waiting, named so, and the task's own line is not offered
+// again (`staging`'s box ticked); once the promotion brings the tick to `develop`, archived there, the wait is met.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -390,7 +384,7 @@ fn a_wait_on_a_task_ticked_on_staging_is_met_once_develop_holds_its_tick() {
     assert_eq!(b.states[0], State::Landed, "{:?}", b.states);
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
     assert!(b.facts.promoted.contains("T3"), "{:?}", b.facts.promoted);
-    // a queue line with no waits= still waits on its task line's `after T3` (477 T526), read on develop
+    // a queue line with no waits= still waits on its task line's `after T3`, read on develop
     put(&spec.join("queue.txt"), "T8 fix files=c\n");
     let b = board(&clone, &common, &spec, &trees).unwrap();
     assert!(b.facts.promoted.contains("T3"), "{:?}", b.facts.promoted);

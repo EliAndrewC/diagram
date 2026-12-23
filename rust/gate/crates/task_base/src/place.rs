@@ -1,5 +1,5 @@
-// The repository root and a feature's directory, as the tick, the filings, the lane and the landing find them, and the two types the
-// task gate's verbs share (497 T92: out of `tick.rs`, so a reader of these does not build on the tick).
+// The repository root and a feature's directory, as the tick, the filings, the lane and the landing find them, and the two types that the
+// task gate's commands share.
 
 use std::path::{Path, PathBuf};
 
@@ -11,8 +11,7 @@ pub type Raise<T> = Result<T, String>;
 // What an ask reads of its environment: the process's, or a test's own.
 pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 
-// The repository root: git's answer, or the nearest ancestor holding `specs/` (`tick-task.repo_root`; the land's copy since T121, one
-// copy again here).
+// The repository root: git's answer, or the nearest ancestor holding `specs/`, or `start` itself.
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
     let out = l7r_gate_core::spawn::output(
@@ -31,9 +30,8 @@ pub fn repo_root(start: &Path) -> PathBuf {
     }
 }
 
-// The spec root for an empty feature (as the Python's `root / "specs" / ""` read it, which a lane batch naming no feature still takes),
-// else the directory named `feature` or the ONE feature it names by number - in either layout, through the one lookup (498 T04) - None
-// when neither, or several (`tick-task.spec_dir`).
+// The directory of a feature: the one named `feature`, or the only one it names by number, in either layout of `specs/`; None where there
+// is none, or several. An empty name gives `specs/` itself, for a lane batch that names no feature.
 #[must_use]
 pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
     if feature.is_empty() {

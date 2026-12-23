@@ -1,11 +1,13 @@
-// THE CLEAN SCRATCH WORKTREE (451 T158, its plan review of 2026-11-22: naming one at a landing is an instruction, not the cleanup).
-// A scratch worktree - a registered worktree of a clone or the mirror outside the clones directory, not the mirror, and in the
-// develop branch layout not under the main checkout's `.worktrees/` (463 T023), nor a tree the pool's registry names (463 T143) - goes in the
-// day's sweep and at a landing once (a) nothing in its tree or its administrative directory changed in the scratch threshold
-// (`SCRATCH_SWEEP_TMP_HOURS`), (b) no live process holds a path under it, (c) a ref holds its HEAD (`git for-each-ref --contains`:
-// its branch, or a commit already on one), so no commit is lost, and (d) `git worktree remove` without `--force` takes it - git
-// itself refusing one with a modified or untracked file. A worktree failing any of them stays, named by `make land` as before:
-// it may hold a builder's uncommitted probe, and which task made it is recorded nowhere.
+// The clean scratch worktree, removed by the sweep and not only listed by `make land` for someone to remove. A scratch worktree is a
+// registered worktree of a clone or the mirror outside the clones directory, not the mirror, not under the main checkout's
+// `.worktrees/` in the develop branch layout, and no tree the pool's registry names. It goes in the day's sweep and at a landing once
+// - (a) nothing in its tree or its administrative directory changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`);
+// - (b) no live process holds a path under it;
+// - (c) a ref holds its HEAD (`git for-each-ref --contains`: its branch, or a commit already on one), so no commit is lost;
+// - (d) `git worktree remove` without `--force` takes it, git itself refusing one with a modified or untracked file.
+//
+// A worktree failing any of them stays, named by `make land`: it may hold a builder's uncommitted probe, and which task made it is
+// recorded nowhere.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -16,8 +18,8 @@ use l7r_base::layout::{Layout, Shape, WORKTREES};
 
 use super::{idle, worktrees, Config, Worktree};
 
-// Where the develop branch layout's own trees stand (463 T023, FR-008): `<main checkout>/.worktrees`, the layout resolver's word on
-// the mirror, where its registry names the coordinator's tree; None in today's shape, whose own trees are the clones directory's.
+// Where the develop branch layout's own trees stand: `<main checkout>/.worktrees`, where the layout resolver finds that layout at the
+// mirror; None in the older layout, whose own trees stand under the clones directory.
 pub(crate) fn layout_trees(c: &Config) -> Option<PathBuf> {
     Layout::of(&c.mirror)
         .filter(|l| l.shape() == Shape::Layout)
@@ -25,10 +27,9 @@ pub(crate) fn layout_trees(c: &Config) -> Option<PathBuf> {
 }
 
 // A scratch worktree: outside the clones directory, not the mirror, in the develop branch layout not one of the main checkout's own
-// trees under `.worktrees/` (a builder's, the lane's, the coordinator's: the pool's, never scratch), and in either shape no tree its
-// repository's pool registry names (463 T143: step 7 registers the new layout's trees FREE before the cutover writes the coordinator's
-// hold, so the shape is still today's - on 2026-12-02 the land gate's notice named all eleven as idle scratch with a
-// `worktree remove --force` for each). The floor's notice (`disk.rs`) asks the same.
+// trees under `.worktrees/` (a builder's, the lane's, the coordinator's), and in either shape no tree its repository's pool registry
+// names. The registry is asked in both because it can name the new layout's trees before the resolver reads the shape as changed;
+// without that, every pool tree would be named as idle scratch to remove. The floor's notice (`disk.rs`) asks the same.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(crate) fn scratch(c: &Config, own: Option<&Path>, w: &Worktree) -> bool {
     !w.tree.starts_with(&c.clones)

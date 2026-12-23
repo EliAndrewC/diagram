@@ -1,0 +1,71 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.no_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.one_target"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "rust/guard/guide/03-guards.md",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
+    "tests/hooks/test-builder-pool-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/history.md",
+      "name": "511 T37"
+    },
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs"
+    },
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/ident.json",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "CONTAINER_KILL_REFUSED.no_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "CONTAINER_KILL_REFUSED.one_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.no_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.one_target"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    }
+  ]
+}

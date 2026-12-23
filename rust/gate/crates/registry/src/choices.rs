@@ -1,8 +1,9 @@
-// The title card's choices (`interactive/choices.py`, feature 319 plan D10, FR-009; ported by feature 449 T149 under
-// `ask:449-phase4-slices` Q1): what was chosen for this settlement, each value a modal. The GM, 2026-10-03, on Inashiro: the
-// per-settlement differences belong on the title card, where each choice opens its own modal, so every feature modal can be the same on
-// every map. `assets/choices.json` is the table; a value's modal is `assets/modals/choice/<key>--<value>.md` (a degree along a continuum,
-// marked `degree`, one file `<key>.md`), read by the same parser as a feature modal and keyed `choice:<key>=<value>` (or `choice:<key>`).
+// The title card's choices: what was chosen for this settlement, each value opening a modal of its own. What differs between settlements is
+// told on the title card so that a feature's modal can be the same on every map.
+//
+// `assets/choices.json` is the table. A value's modal is `assets/modals/choice/<key>--<value>.md`, read by the same parser as a feature's
+// and keyed `choice:<key>=<value>`. A choice marked `degree`, a point along a continuum, has one modal for all its values: the file
+// `<key>.md`, keyed `choice:<key>`.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +24,7 @@ fn read_table(tree: &Path) -> Result<Value> {
     serde_json::from_str(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
-// Per-settlement rolls that are not choices of form, each with why (the plan review of D10).
+// What is rolled for each settlement and is no choice of form, each with why.
 //
 // # Errors
 // The table unreadable or not JSON.
@@ -104,7 +105,8 @@ fn recorded<'m>(entry: &Value, meta: &'m Map<String, Value>) -> Option<&'m Value
 }
 
 // This map's choices, in card order: each recorded choice's name, its value's label and its modal's key ("" while the modal is not
-// written). A recorded value the table does not know is listed by its raw value, so a gap shows.
+// written). A recorded value the table does not know is listed by its raw value, so a gap shows; a `degree` choice's is listed as
+// `<value> degrees`.
 //
 // # Errors
 // The table or a modal unreadable or refused.

@@ -1,14 +1,12 @@
-// THE RUN LIST RUNNING DRY (489 T73): where the standing run list (`make pool-run`) has fewer tasks the runner could start than
-// trees free under the builder count, one `owed` line a list says so, with how many open tasks only the GM's hold (`make
-// pool-hold`) keeps from a free tree, so he can lift some before he leaves; lifting a hold stays his. WHY: from 2026-12-17 21:00Z
-// to 12-18 15:05Z 2,700 of 3,727 free tree-minutes stood with every listed task started or done, and 250 more while the list's one
-// task was held for him, with 94 to 135 held tasks overlapping no held tree - and the runner said only that a list had landed
-// (`docs/records/measurements/2026-12-18/slot-queuing/results.md`).
+// THE RUN LIST RUNNING DRY: where the standing run list (`make pool-run`) has fewer tasks the runner could start than there are
+// trees free under the builder count, one `owed` line for each list says so. Without it, free trees stand empty for hours with
+// nobody told that the list has nothing left for them. The line also says how many open tasks could take a free tree but for the
+// GM's hold (`make pool-hold`). Only he lifts a hold, so the line wakes the session at once, while he may still be there to ask.
 //
-// READ AFTER THE SWEEP'S BRIEFS (`super::handouts`), so a tree free then is one the list had nothing for. A STARTABLE task is one
-// the ranking offers with a builder's brief: one that waits, overlaps a held tree or is held is none, and a lane repair counts, as
-// it fills a tree. A task in its brief's back-off counts too, so a refusal that clears by itself calls no list dry. A light task
-// and a light tree are left out: neither fills, nor is, a Rust tree standing free. The line WAKES: after the GM leaves it is late.
+// It is read after the sweep's briefs (`super::handouts`), so a tree still free then is one the list had nothing for. A startable
+// task is one the ranking offers with a builder's brief. One that waits, overlaps a held tree or is held does not count; a lane
+// repair does, since it fills a tree. So does a task held back after a refused brief, or a refusal that clears by itself would
+// make the list look dry. A light task and a light tree are left out, since neither has to do with a Rust tree standing free.
 
 use std::path::Path;
 
@@ -22,8 +20,8 @@ use crate::{log, moves};
 pub const DRY: &str = "run-dry";
 
 // The line of the standing list running dry and its move, at `now` with a light count of `lights`; the lines written. None once
-// either is said of this list - dry, or landed - nor under the pause as it holds the runner (`keyed`: `crate::offer::runner_pause`,
-// 499 T40), nor with no tree free under the count.
+// the list has been said to be dry or landed, none under a pause that holds the runner (`keyed`: `crate::offer::runner_pause`),
+// and none with no tree free under the count.
 #[must_use]
 pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> {
     let Some(run) = l7r_lane::pool_hold::run::read(common) else {
@@ -66,8 +64,8 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
     super::said(common, now, &owed, &mv)
 }
 
-// The Rust trees free on disk that the builder count `builders` still lets be taken, over the pool `read` reads: the runners' own
-// builders and the trees held idle are outside the count, as the handout counts them (`held_at`).
+// The Rust trees free on disk that the builder count `builders` still lets be taken, over the pool `read` reads. The runner's own
+// repair builders and the trees held idle are outside the count, as the handout counts them (`held_at`).
 pub(super) fn room(read: &l7r_lane::lane_wake::Reading, builders: usize) -> usize {
     let trees = l7r_base::builder_pool::read(read.common());
     let free = trees

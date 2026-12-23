@@ -1,5 +1,5 @@
-// Several workers (`--jobs`, feature 449 T173): the same report, kept results, lines and errors as one worker gives, each worker in a
-// world of its own, the workers clamped to the owed sides, and a count of zero or a non-number refused.
+// Several workers (`--jobs`): the same report, kept results, lines and errors as one worker gives, each worker in a world of its own, the
+// workers no more than the owed sides, and a count of zero or a non-number refused.
 
 use std::path::Path;
 
@@ -10,8 +10,8 @@ use crate::cases::load;
 use crate::runner::{execute, Opts};
 
 // A case that writes its world's path outside the world (the kept result reads `<WORLD>`, so only this shows which world ran it), then
-// sleeps on its new side `ms` - longer the earlier the case, so the sides finish in another order than they start - and says hello, all
-// in one `sh` (a program a side costs about 2 ms of FR-008's tenth of a second).
+// sleeps on its new side `ms` - longer the earlier the case, so that the sides finish in another order than they start - and says hello,
+// all in one `sh`, since each program started would add milliseconds to every side.
 fn timed(name: &str, ms: u32) -> Value {
     let note = format!(
         "echo \"$DIFF_RUN_WORLD\" > \"$ROOTDIR/seen/{name}-$DIFF_RUN_SIDE\"; [ \"$DIFF_RUN_SIDE\" = old ] || [ {ms} = 0 ] || sleep 0.0{ms:02}; exec \"$@\""

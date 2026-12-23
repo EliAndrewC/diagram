@@ -56,11 +56,11 @@ fn world() -> (TempDir, Config) {
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     std::fs::write(c.proc.join("1/comm"), "bash\n").unwrap();
     let k = c.cargo.clone();
-    // the clone's, live; a dead tree's, idle a day; a dead tree's, an hour old (kept: under the threshold)
+    // the clone's, live; a dead tree's, idle a day; a dead tree's, an hour old (taken too: a dead one waits for no age)
     put(&k, &k.join("live-clone/debug/x"), 30);
     put(&k, &k.join("t42-scratch/debug/deps/liba-1.rlib"), 24);
     put(&k, &k.join("fresh/debug/x"), 1);
-    // each dead tree's dep-info names a tree that is gone (a build directory with none cannot be proven dead, 451 T158)
+    // each dead tree's dep-info names a tree that is gone (a build directory with none cannot be proven dead)
     for (name, h) in [("t42-scratch", 24), ("fresh", 1)] {
         dead(&k, name, h);
     }
@@ -102,7 +102,7 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
         "REFUSED: 1.2 GB free on the build cache's disk, below the 15.0 GB floor",
         "live-clone  (a live tree's",
         "t42-scratch  (no live tree's: removed whole once proven dead; idle 24.0 h)",
-        // the fresh dead one too, with no idle wait (451 T245)
+        // the fresh dead one too, with no idle wait
         "make cache-clean frees 0.0 GB now (2 entries idle 12 h or more",
         "scratch worktree ",
         "worktree remove --force ",
@@ -112,7 +112,7 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
     }
     // the clone's own landing worktree is not a scratch tree
     assert!(!e.contains("live-clone-land (of"), "{e}");
-    // a build running: the cleanup waits, and the refusal says so
+    // a build running: the rest of the cleanup waits, and the refusal says so
     std::fs::create_dir_all(c.proc.join("77")).unwrap();
     std::fs::write(c.proc.join("77/comm"), "rustc\n").unwrap();
     let busy = floor(&c, Some(1), now());
@@ -135,7 +135,7 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     // another sweep holds the lock
     std::fs::create_dir_all(&c.state).unwrap();
     let held = File::create(c.state.join("lock")).unwrap();
-    // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
+    // waited for under a ceiling, never tried against a clock (`disk/low/tests.rs`)
     assert!(flock(&held, "-w60"));
     c.lock_wait = 0.0;
     let busy = cache(&c, now(), false);
@@ -147,10 +147,10 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     let ran = cache(&c, now(), false);
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     assert!(ran.stdout.contains("removed ") && removed(&c, "t42-scratch"));
-    // the fresh dead target goes too, with no idle wait (451 T245: a removed worktree's build directory with it); the live one stays
+    // the fresh dead target goes too, with no idle wait: a removed worktree's build directory goes with it; the live one stays
     assert!(!removed(&c, "live-clone") && removed(&c, "fresh"));
-    // and while a build runs elsewhere too (473 T03: no later run can reuse a removed tree's cache, and the share that waited for no
-    // build waited on 28 of 30 samples - `wt` and `wt64`, 3.3 GB, stood 14 hours on 2026-12-01); the rest of the share still waits
+    // and while a build runs elsewhere too, since no later run can reuse a removed tree's cache and on a busy machine some build nearly
+    // always runs; the rest of the share still waits
     dead(&c.cargo, "fresh", 0);
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
@@ -231,7 +231,7 @@ fn df_reads_a_directory_s_free_space_and_nothing_of_a_missing_one() {
 #[test]
 fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
     let (_base, mut c) = world();
-    // within the budget a live tree's profile is kept; past it (451 T245), its idle profile goes, never the build directory whole
+    // within the budget a live tree's profile is kept; past it, its idle profile goes, never the build directory whole
     assert!(!cache(&c, now(), true).stdout.contains("cargo/live-clone/"));
     c.budget = 0;
     let dry = cache(&c, now(), true);
@@ -242,7 +242,7 @@ fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
         dry.stdout
     );
     assert!(dry.stdout.contains("an idle tree's profile"));
-    // a build begun after the plan holds the removal of a cache entry (451 T245), not of another
+    // a build begun after the plan holds the removal of a cache entry, not of another
     std::fs::create_dir_all(c.proc.join("5")).unwrap();
     std::fs::write(c.proc.join("5/comm"), "rustc\n").unwrap();
     let item = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::Item {
@@ -280,8 +280,8 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     )
     .unwrap();
     let s = starts.display().to_string();
-    // the git directory is the one holding task-starts.jsonl (451 T246): the landed task's scratch and handoff scratch go, its note,
-    // a log and the shared number's stay
+    // the git directory is the one holding task-starts.jsonl: the landed task's scratch and handoff scratch go, its note, a log and
+    // the shared number's stay
     for f in [
         "t158/tree/a.rs",
         "t158-land.log",
@@ -291,13 +291,13 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     ] {
         put(&base, &base.join(f), 0);
     }
-    // a clean scratch worktree idle past the scratch threshold: removed at the landing, not only named (451 T158's plan review)
+    // a clean scratch worktree idle past the scratch threshold: removed at the landing, not only named
     let tree = crate::guards::scratch_sweep_hooks::sweep::fixture::clean(
         &c.clones,
         &base.join("wt/t7/clean"),
         9,
     );
-    // ...and its build directory with it, fresh (451 T245), while another tree's of a live name stays
+    // ...and its build directory with it, fresh, while another tree's of a live name stays
     dead(&c.cargo, "clean", 0);
     std::fs::write(
         c.cargo.join("clean/debug/x.d"),
@@ -336,7 +336,7 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     assert!(blind.stdout.is_empty() && c.tmp.join("t161").exists());
 }
 
-// Write `path` (and its parents up to `top`) built `m` hours ago, the file last read `a` hours ago (451 T515).
+// Write `path` (and its parents up to `top`) built `m` hours ago, the file last read `a` hours ago.
 fn put_times(top: &Path, path: &Path, m: u64, a: u64) {
     put(top, path, m);
     let at = |h: u64| now() - Duration::from_secs(h * HOUR);
@@ -351,8 +351,8 @@ fn put_times(top: &Path, path: &Path, m: u64, a: u64) {
         .unwrap();
 }
 
-// A pool tree's `debug/` profile (451 T515): units of every age, kept by the age rule (494 T97), and two incremental directories of
-// `foo`, one stale; the profile last built an hour ago.
+// A pool tree's `debug/` profile: units of every age, none of which the age rule takes, and two incremental directories of `foo`, one
+// stale; the profile last built an hour ago.
 fn stale_profile(c: &Config) -> PathBuf {
     let p = c.cargo.join("pool-tree/debug");
     let k = &c.cargo;
@@ -413,7 +413,8 @@ fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit
 fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     let (base, c) = world();
     let p = stale_profile(&c);
-    // a cargo builds another tree: the prune still runs (451 T515), the cache's other shares wait
+    // a cargo builds another tree: the prune still runs, as the dead directories and the loose files do; the idle profiles and
+    // the variants wait
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
     let elsewhere = base.join("elsewhere");
@@ -450,7 +451,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     std::fs::create_dir_all(&c.tmp).unwrap();
     c.root = base.join("root");
     c.keep = "sess".to_owned();
-    // 451 T517: the landing session's scratchpad, under whichever slug holds it
+    // the landing session's scratchpad, under whichever slug holds it
     let pad = c.root.join("-diagram/sess/scratchpad");
     for f in [
         "t158/world/a.rs",
@@ -462,8 +463,8 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         "t163-open/x",
         "t158-held.log",
         "m14/A/x",
-        // 473 T05: an entry that names its feature too (`make builder-brief`'s `451-t160-`) is the landing's whatever another
-        // feature holds of its number; another feature's, or another number's, stays
+        // an entry that names its feature too (`make builder-brief`'s `451-t160-`) is the landing's whatever another feature holds of
+        // its number; another feature's, or another number's, stays
         "451-t160-named.log",
         "451-t163/x",
         "451-t158-b.txt",
@@ -551,7 +552,7 @@ fn register(repo: &Path, id: &str, tree: &Path) {
     std::fs::write(admin.join("gitdir"), format!("{}/.git\n", tree.display())).unwrap();
 }
 
-// The develop branch layout's switch (463 T024, FR-008): the mirror's registry names the coordinator's tree.
+// The develop branch layout's switch: the mirror's registry names the coordinator's tree.
 fn coordinator_at(mirror: &Path, tree: &Path) {
     l7r_base::builder_pool::write(
         &mirror.join(".git"),
@@ -565,9 +566,9 @@ fn coordinator_at(mirror: &Path, tree: &Path) {
     .unwrap();
 }
 
-// 463 T024 (FR-008, after T023's `sweep/trees.rs`): in the develop branch layout the main checkout's own trees under `.worktrees/`
-// (the coordinator's, a builder's) are the pool's, never named as scratch at the floor; a worktree of the mirror elsewhere still is.
-// In today's shape (no coordinator's entry) `.worktrees/` is no clones directory, so its trees are named as before.
+// In the develop branch layout the main checkout's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's,
+// never named as scratch at the floor; a worktree of the mirror elsewhere still is. With no coordinator's entry `.worktrees/` is no
+// clones directory, so its trees are named.
 #[test]
 fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees() {
     let (base, c) = world();
@@ -593,9 +594,9 @@ fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_
     }
 }
 
-// 463 T143: step 7 (`make layout-move STEP=trees`) registers the new layout's trees in the mirror's registry FREE - no coordinator's
-// hold, so the shape is still today's - and the notice named all eleven as idle scratch with a `worktree remove --force` for each
-// (lane-110-2's attempt log, 2026-12-02). A tree the registry names is the pool's, never scratch; an unregistered one still is.
+// A tree the registry names is the pool's, never scratch, even while it is free and the registry names no coordinator's tree, which is
+// what marks the develop branch layout. Were it named, the notice would offer a `worktree remove --force` for a pool tree. An
+// unregistered tree is still scratch.
 #[test]
 fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
     let (base, c) = world();

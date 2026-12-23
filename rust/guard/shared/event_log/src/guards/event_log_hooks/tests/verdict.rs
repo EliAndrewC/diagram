@@ -1,5 +1,5 @@
-// A returned agent's reply read for its verdict (`verdict_of`): the lead's word, a counted reply's findings, a failing
-// `VERDICT:` line (477 T93) and a failing unit (477 T98); moved out of `tests.rs` for file-scale by 477 T98.
+// A returned agent's reply read for its verdict (`verdict_of`): the lead's word, a counted reply's findings, a failing `VERDICT:` line
+// and a failing unit.
 
 use super::super::verdict_of;
 
@@ -22,8 +22,8 @@ fn a_reply_is_read_for_its_verdict() {
     }
 }
 
-// 477 T93: a message-check reply's `VERDICT: FAIL` was read as the `FIDELITY: PASS` before it, and a reply judging several units
-// took its first unit's line - six 2026-12-06 rows would have been written PASS where the agent failed the message.
+// A message-check reply says `FIDELITY: PASS` before its `VERDICT: FAIL`, and a reply judging several units opens with its first unit's
+// line: read by the first word, either would be written PASS where the agent failed the message.
 #[test]
 fn a_failing_verdict_line_is_read_over_any_pass_before_it() {
     for (text, want) in [
@@ -48,10 +48,9 @@ fn a_failing_verdict_line_is_read_over_any_pass_before_it() {
     }
 }
 
-// 477 T98: a message-check reply with no `VERDICT:` line was read by its first verdict word or its first line's numbers - 11 units'
-// `BREVITY: FAIL` under a lead's `FIDELITY: PASS` read PASS, a quoted `BLOCKED:` refusal over 14 passing units read BLOCKED, and
-// 13 passing key lines read `findings` from the "13" in the first line (replies a53523e2f6efc2e7d, a4beff929301454d7,
-// a86b8c8350a9b5e20, cut to their unit lines). Any unit's FAIL reads FAIL, whatever line comes first.
+// A message-check reply can have no `VERDICT:` line. Read by its first verdict word or its first line's numbers, a unit's `BREVITY:
+// FAIL` under a lead's `FIDELITY: PASS` is taken for PASS, a quoted `BLOCKED:` refusal over passing units for BLOCKED, and passing units
+// counted in the first line for findings. Any unit's FAIL reads FAIL, whatever line comes first.
 #[test]
 fn a_reply_with_any_failing_unit_reads_fail() {
     for (text, want) in [

@@ -1,4 +1,4 @@
-// 489 T06: make's task arguments read through the task map at each command's places, and left alone where none moved.
+// Make's task arguments read through the task map at each command's places, and left alone where none moved.
 
 use super::resolved;
 use l7r_base::tempdir::TempDir;
@@ -43,7 +43,7 @@ fn each_command_s_feature_and_tasks_are_read_where_the_task_moved() {
         got(&["plan", "decide", "477", "T241"]),
         want(&["plan", "decide", "489", "T7"])
     );
-    // 489 T27: the plan review's record of one task (`make plan-verdict`'s `record-task`)
+    // the plan review's record of one task (`make plan-verdict`'s `record-task`)
     assert_eq!(
         got(&[
             "plan",

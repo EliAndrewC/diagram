@@ -1,5 +1,5 @@
-// The fix-up's ask on descriptions built from real reds held in memory (491 T06, plan D1, D4): each Phase line and output read by the
-// landing's own reader, so what a red is and where it is placed is checked with what the step decides of it.
+// The fix-up's ask on descriptions built from real reds held in memory: each Phase line and output is read by the landing's own
+// reader, so what a red is and where it is placed is checked with what the step decides of it.
 
 use l7r_base::tempdir::TempDir;
 
@@ -49,7 +49,7 @@ fn early(free: bool, started: bool) -> Early {
     }
 }
 
-// A wording the gate names owed its review (464 T142), as batch lane-42's were.
+// The gate's line for a guard message whose review is owed or failed, `why` saying which.
 fn message(why: &str) -> String {
     format!("GUARD MESSAGE {why}: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n")
 }
@@ -81,8 +81,8 @@ fn a_red_in_both_kinds_goes_on_placed_on_the_other_kind_s_change_alone() {
     ends(&d, Fin::On(placed(&[(1, &["lib/two test"])])));
 }
 
-// 461 T165 (a): the other kind's candidates alone, the change red only in its gap riding - and 477 T642's paced test, whose red this
-// is: read at the gate's end, with no fix-up owed while it ran.
+// Mixed reds on several changes: the other kind's candidates alone, the change red only in its gap riding. The gap is read at the
+// gate's end, with no fix-up owed while it ran.
 #[test]
 fn a_mixed_red_on_several_changes_goes_on_over_the_other_kind_s_candidates_alone() {
     let events = [phase("test", "lib/two")];
@@ -92,7 +92,7 @@ fn a_mixed_red_on_several_changes_goes_on_over_the_other_kind_s_candidates_alone
     ends(&d, Fin::On(Verdict::Candidates(vec![1, 2])));
 }
 
-// (b) and (e): a red of another kind, or a one-pass one, on no change beside a placed gap: unplaced, every change halved.
+// A red of another kind, or a one-pass one, on no change beside a placed gap: unplaced, every change halved.
 #[test]
 fn a_red_on_no_change_beside_a_placed_one_pass_red_is_read_alone_and_unplaced() {
     let test = desc(
@@ -110,7 +110,7 @@ fn a_red_on_no_change_beside_a_placed_one_pass_red_is_read_alone_and_unplaced() 
     ends(&lint, Fin::On(Verdict::Unplaced));
 }
 
-// (c): a lint on several changes beside a failing test on one: that one placed directly, no halving.
+// A lint on several changes beside a failing test on one: that one placed directly, no halving.
 #[test]
 fn another_kind_s_red_on_one_change_beside_a_lint_on_several_is_placed_on_that_one() {
     let events = [phase("test", "lib/one"), phase("lint", "lib/two")];
@@ -142,8 +142,8 @@ fn a_halving_a_spent_fix_up_and_a_red_one_pass_fixes_nothing_of_go_on_unchanged(
     ends(&test, Fin::On(placed(&[(0, &["lib/two test"])])));
 }
 
-// 464 T142: an owed wording is the fix-up's on no change and on one; with the fix-up spent the one no change carries stops the runner
-// (but not inside a halving), the one a change carries is its ejection's.
+// A guard message whose review is owed goes to the fix-up, whether a change of the set carries it or none does. With the fix-up
+// spent, one that no change carries stops the runner (but not inside a halving), and one that a change carries ejects that change.
 #[test]
 fn an_owed_guard_message_asks_the_fix_up_wherever_it_is_placed_and_stops_the_runner_once_it_is_spent(
 ) {
@@ -172,7 +172,7 @@ fn an_owed_guard_message_asks_the_fix_up_wherever_it_is_placed_and_stops_the_run
     ends(&spent, Fin::On(placed(&[(0, &[UNIT])])));
 }
 
-// A wording its review failed is no one pass's: placed on the change that carries its guard's source.
+// A guard message that failed its review is not for the fix-up: it is placed on the change that carries its guard's source.
 #[test]
 fn a_guard_message_its_review_failed_is_its_change_s_red() {
     let d = desc(&[], &message("FAILED ITS REVIEW"), &[GUARD, "b.txt"]);
@@ -203,7 +203,7 @@ fn a_ref_that_cannot_be_kept_goes_on_by_the_rules_before_the_fix_up() {
     assert_eq!(on, Action::End(Fin::On(d.verdict.clone())));
 }
 
-// 468 T18, T87, T93, T227: the fix-up owed while the gate ran answers the attempt whatever it shows.
+// The fix-up owed while the gate ran answers the attempt whatever it shows.
 #[test]
 fn an_early_fix_up_answers_the_attempt_and_its_builder_is_briefed_told_or_left_at_work() {
     let d = Desc {
@@ -229,7 +229,7 @@ fn an_early_fix_up_answers_the_attempt_and_its_builder_is_briefed_told_or_left_a
     assert_eq!(said(&at_work, ""), Action::End(Fin::Wait));
 }
 
-// 462 T627: a refusal is the fix-up's where its every unnamed row and every other red is one pass's and the fix-up is not spent.
+// A refusal is the fix-up's where its every unnamed row and every other red is one pass's and the fix-up is not spent.
 #[test]
 fn a_first_pass_refusal_is_the_fix_up_s_where_one_pass_fixes_all_of_it() {
     let one = strings(&["first-pass a", "x lint"]);
@@ -295,7 +295,7 @@ fn the_step_narrows_the_verdict_asks_nothing_where_no_ref_is_kept_and_stops_on_a
     );
 }
 
-// 468 T87, T93: an early fix-up the runner holds is briefed at its gate's end, its early line written again as ended.
+// An early fix-up the runner holds is briefed at its gate's end, its early line written again as ended.
 #[test]
 fn an_early_fix_up_the_runner_holds_starts_its_builder_at_its_gate_s_end() {
     let d = dispatching("lane-fixup-step-brief", "#!/bin/sh\necho started\n");

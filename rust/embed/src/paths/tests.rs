@@ -1,4 +1,4 @@
-// Where the model and the runtime are (feature 449 T138).
+// Where the model and the runtime are.
 
 use std::path::PathBuf;
 
@@ -36,7 +36,7 @@ fn the_model_is_the_snapshot_refs_main_names() {
     let base = dir.path().join("models--Xenova--bge-m3");
     let why = snapshot(dir.path(), REPO).unwrap_err();
     assert!(why.contains("is not in"));
-    // the mirror's cache in the tooling home (496 T34)
+    // the refusal names the mirror's own cache
     assert!(why.contains("host's mirror `.tooling/model-cache/`, or name"));
     std::fs::create_dir_all(base.join("refs")).unwrap();
     std::fs::write(base.join("refs/main"), "abc").unwrap();

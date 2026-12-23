@@ -1,16 +1,16 @@
-// THE CARRIES AND THE KNOWN DRIFTS A LANDING RECORDS ARE FILED ONTO `staging` (486 T25; plan D7, spec FR-008: a landing writes no
-// tracked file onto main). The first pass and the claims wait still run `claims carry` and `claims known` in the landing's tree, which
-// write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box); what they
-// wrote is then read off - each row of a written record its HEAD lacks - the tree put back to its HEAD for those files, and the rows
-// written again by the same writers (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box
-// takes the next id of `staging`'s tasks.md, never the landing's. That one commit goes under `staging` by `make file-staged`'s own
-// steps (`file_staged::file_rows`, as `pool_filed.rs` and `rows_filed.rs` file), reaching main with the next batch. The claims gate
-// the landing re-runs reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so the wait does not re-meet its
-// own `carry:` or `known:` refusal. Where there is no `staging`, or the filing stops, the rows are put back all the same and said:
-// the gate then refuses as it would on an unfiled carry.
+// The carried claims findings and the known drifts a landing records are filed onto `staging`, because a landing writes no
+// tracked file onto main. The first pass and the claims wait run `claims carry` and `claims known` in the landing's tree, which
+// write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box). Each row
+// HEAD lacks is then read off, those files are put back as HEAD holds them, and the rows are written again by the same writers
+// (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box takes the next id of
+// `staging`'s tasks.md and not of the landing's. That commit goes onto `staging` by the filing's own steps
+// (`file_staged::file_rows`) and reaches main with the next batch.
 //
-// At a hand-in the rows stay in the tree uncommitted, and its own commit takes them with the work (461 T06, D4): `land.rs`'s
-// `record_commit`, which committed them onto the landing's HEAD otherwise, is gone.
+// The claims gate, which the landing asks again, reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so
+// the wait does not meet its own `carry:` or `known:` refusal again. Where there is no `staging`, or the filing stops, the rows
+// are put back all the same and said, and the gate refuses as it would on an unfiled carry.
+//
+// At a hand-in the rows stay in the tree uncommitted, and its own commit takes them with the work.
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;

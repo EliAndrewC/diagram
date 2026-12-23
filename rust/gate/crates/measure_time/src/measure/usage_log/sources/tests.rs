@@ -1,4 +1,4 @@
-// An hour's tokens by source, on fixture transcripts (494 T84).
+// An hour's tokens by source, on fixture transcripts.
 
 use std::path::Path;
 

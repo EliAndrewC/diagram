@@ -1,25 +1,16 @@
-// Similarity and its order (feature 449 T138), the two places the Python's numpy did the work and the Rust cannot repeat it bit for bit.
+// Similarity and its order.
 //
-// THE PRODUCT: numpy multiplied the half-precision vectors, read as float32, by the question in float32 through `OpenBLAS`, whose kernel
-// and thread count set the last bits of each similarity (HEAD itself: `OPENBLAS_NUM_THREADS=1` or another core type changed the bits of
-// all 47 recorded queries' similarities and no query's `find` or meaning order; observed 2026-11-16, method: `scratchpad/t138/headrun.py`
-// under each setting). Here: float32 products summed in eight lanes, then the lanes - not `OpenBLAS`'s order, the same kind of float32
-// sum.
+// Exact ties are common, because the archive holds many passages more than once: in a capture's `text.txt` and its `served.txt`, or in two
+// captures of one page. [`order`] keeps ties in the rows' order, so that the same search always prints the same copy;
+// [`crate::index::find`], which merges the hits of several shards, then orders ties by path, descending.
 //
-// THE ORDER: numpy's default `argsort` (`np.argsort(-sims)`), whose order among EXACT ties is that of the sort numpy dispatches for the
-// CPU. A passage stored twice - a capture's `text.txt` and `served.txt`, a page captured twice - is one similarity where its copies were
-// embedded alike: of 2,437 such groups among the recorded queries' 600 nearest, 2,373 had bit-equal similarities in HEAD's own
-// arithmetic, and 64 did not - their copies, it is inferred, embedded in different batches (observed 2026-11-16, method: `scratchpad/t138/tiesims.py`).
-// HEAD with `NPY_DISABLE_CPU_FEATURES=X86_V3` changed the tied passages `research-search` shows on 27 of the 47 recorded queries, never a
-// source's order (observed 2026-11-16, method: `scratchpad/t138/headrun.py`). Here: ties in the index's own order (shard, then row), a
-// stable sort, as the round arbiter ruled (`ask:449-T138-ties`, written into FR-002): among exactly tied hits whose fingerprints and
-// vectors are identical the copy at the lowest index position prints, which copy is not bound; and at an all-hits depth (`find` at a
-// negative K) hits whose HEAD similarities differ by under 1e-7 may change order, the set of hits and every printed similarity bound.
+// Copies embedded in different batches can differ in the last bits, and then they are no tie. The last bits also depend on the order in
+// which [`sims`] adds: eight lanes, then the lanes.
 
 use crate::npz::half_to_f32;
 use std::sync::LazyLock;
 
-// Every half-precision bit pattern's float (the `astype(np.float32)` of a stored vector).
+// Every half-precision bit pattern's float, so that a stored vector is read by lookup.
 static HALF: LazyLock<Vec<f32>> = LazyLock::new(|| (0..=u16::MAX).map(half_to_f32).collect());
 
 // The similarity of each `dim`-long row of `vecs` (half-precision bits) with `q`.
@@ -47,11 +38,11 @@ pub fn sims(vecs: &[u16], dim: usize, q: &[f32]) -> Vec<f32> {
         .collect()
 }
 
-// The rows by similarity, the nearest first (`np.argsort(-sims)`), ties in the rows' order.
+// The rows by similarity, the nearest first, ties in the rows' order.
 #[must_use]
 pub fn order(sims: &[f32]) -> Vec<usize> {
     let mut idx: Vec<usize> = (0..sims.len()).collect();
-    // `partial_cmp`, not `total_cmp`: numpy holds -0.0 and 0.0 equal
+    // `partial_cmp`, not `total_cmp`: -0.0 and 0.0 are a tie
     idx.sort_by(|&a, &b| {
         sims[b]
             .partial_cmp(&sims[a])

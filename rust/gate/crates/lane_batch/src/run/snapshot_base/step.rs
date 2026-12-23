@@ -1,16 +1,19 @@
-// THE REVIEW STEP'S SEAM (feature 491 T04; plan D1, D6, `plan/m1-runner-run.md`'s "The seam"): what an attempt of the snapshot batch
-// asks of its tier review ([`super::ask`]'s doc), as [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider [`next`], the
-// actor [`super::act`]. The order is the run's own, unchanged:
+// What an attempt of the snapshot batch asks of its tier review, as a loop of [`crate::run::seam`]: the reader's [`Desc`] and the
+// decider [`next`]. The actor, and the account of the review itself, are in
+// `rust/gate/crates/lane_snapshot/src/run/snapshot/review.rs`. The cases:
 //
-// 1. a red review whose fix-up arrived, that commit's check not recorded (464 T28): the check owed, the gate run beside it (464 T66);
-// 2. an owed review: its line written, the gate run beside it; a line said before writes nothing and gates nothing again;
-// 3. a green review: the landing, on the green gate beside it where one stands (468 T215), or that gate's red read;
-// 4. a red review with the fix-up spent (468 T157): a finding no ejection takes out of the candidate ends the batch, the gate beside
-//    the check dropped; else the findings on changes of the set gated and placed; none, the landing;
-// 5. a red review: its findings but those on a change the batch ejected (464 T32), gated with the candidate; none, the landing.
+// 1. A red review whose fix-up arrived, that commit's check not recorded: the check is owed, and the gate runs beside it.
+// 2. An owed review: its line is written and the gate runs beside it. A line said before writes nothing and gates nothing again.
+// 3. A green review: the landing, on the green gate beside the review where one stands; where that gate was red, its red is read.
+// 4. A red review with the fix-up spent: a finding that no ejection takes out of the candidate ends the batch, and the gate beside
+//    the check is dropped. Otherwise the findings on changes of the set are gated with the candidate and placed; with none, the
+//    landing.
+// 5. A red review with the fix-up not spent: its findings, but those on a change the batch ejected, are gated with the candidate;
+//    with none, the landing.
 //
-// The readings of the lane's log beside it are decided here too: whether a held batch still waits for its reply ([`waiting`]), the
-// units a reply adds to a fix-up owed beside it ([`reply`]), and the gate beside the review an attempt may read ([`standing`]).
+// Three readings of the lane's log are decided here too: whether a held batch still waits for its reply ([`waiting`]), the units
+// that a reply adds to a fix-up owed beside it ([`reply`]), and the gate beside the review that an attempt may read
+// ([`standing`]).
 
 use l7r_gate_reviews::reviews::tier_review::{self, Class, State};
 use l7r_lane::lane_log;
@@ -23,7 +26,8 @@ use crate::run::seam::Action;
 // Open findings, by id.
 pub type Found = Vec<(String, Class)>;
 
-// An open finding and where its commit stands: a change of the set, one the batch ejected, one the candidate holds.
+// An open finding and where its commit stands: whether it is a change of the set, one the batch ejected, or one the candidate
+// holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Open {
     pub id: String,
@@ -33,7 +37,8 @@ pub struct Open {
     pub held: bool,
 }
 
-// The fix-up's commit: whether its check is recorded (or it was voided), and whether an `owed` line asks that check already.
+// The fix-up's commit: whether its check is recorded (or the commit was voided), and whether an `owed` line asks for that check
+// already.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Arrived {
     pub commit: String,
@@ -48,11 +53,11 @@ pub struct Beside {
     pub red: bool,
 }
 
-// THE DESCRIPTION the reader reads before the step.
+// What the reader reads before the step.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Desc {
     pub state: State,
-    // an `owed` line asks the review already
+    // whether an `owed` line asks for the review already
     pub said: bool,
     pub fix: Option<Arrived>,
     pub spent: bool,
@@ -63,7 +68,7 @@ pub struct Desc {
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Do {
-    // the review's bundle and `owed` line, or this fix-up commit's check's
+    // the review's bundle and `owed` line, or those of this fix-up commit's check
     Say(Option<String>),
     // the gate run beside what was just said
     Beside(Option<String>),
@@ -84,15 +89,15 @@ pub enum Outcome {
 pub enum Fin {
     // the batch held open
     Owed,
-    // `make land`, on this green gate beside the review
+    // `make land`, on the green gate of this number beside the review, where one stands
     Land(Option<u64>),
     // the candidate gated alone, read with this review
     Gate(State),
-    // the batch ends, these findings its repair
+    // the batch ends, with these findings its repair
     Spent(Found),
 }
 
-// THE DECIDER: the next call after `outs`, or the step's end (the module's doc, 1 to 5).
+// The next call after `outs`, or the step's end, by the cases of the file's opening comment.
 #[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     match outs.last() {
@@ -114,7 +119,7 @@ fn first(d: &Desc) -> Action<Do, Fin> {
     }
 }
 
-// The review (`of` none) or a fix-up's check asked once: said before, the batch is held as it is.
+// The review (`of` none) or a fix-up's check, asked for once: where it was asked before, the batch is held as it is.
 fn owe(said: bool, of: Option<String>) -> Action<Do, Fin> {
     if said {
         Action::End(Fin::Owed)
@@ -134,7 +139,8 @@ fn stuck(open: &[Open]) -> Found {
     those(open, |o| !o.change && !o.ejected && o.held)
 }
 
-// The findings that hold the attempt: with the fix-up spent those on a change of the set, before it all but an ejected change's.
+// The findings that hold the attempt: with the fix-up spent, those on a change of the set; before that, all but an ejected
+// change's.
 fn red(d: &Desc) -> Fin {
     let standing = those(&d.open, |o| if d.spent { o.change } else { !o.ejected });
     if standing.is_empty() {
@@ -144,7 +150,8 @@ fn red(d: &Desc) -> Fin {
     }
 }
 
-// The landing, unless the gate beside the review was red: that red read, no landing run, which would gate the same tree again.
+// The landing, unless the gate beside the review was red. That red is then read and nothing lands, since a landing would gate the
+// same tree again.
 fn land(d: &Desc) -> Fin {
     match &d.beside {
         Some(b) if b.red => Fin::Gate(State::Green),
@@ -160,7 +167,7 @@ pub fn commit_of(findings: &[Value], id: &str, fid: &str) -> Option<String> {
     line["commit"].as_str().map(str::to_owned)
 }
 
-// Whether batch `id` already has its `owed` line for the review (`fixup` none) or for the fix-up `fixup`'s check.
+// Whether batch `id` already has its `owed` line for the review (`fixup` none) or for the check of the fix-up `fixup`.
 #[must_use]
 pub fn said(lane: &[Value], id: &str, fixup: Option<&str>) -> bool {
     lane.iter().any(|x| {
@@ -171,9 +178,9 @@ pub fn said(lane: &[Value], id: &str, fixup: Option<&str>) -> bool {
     })
 }
 
-// The gate beside the review that attempt `n` of batch `id` may read: the batch's last `beside` line, where it is of attempt `n` (no
-// `run` line has read it), over the tree the attempt gates (its `head` the candidate's now - a gate over a tree since moved is
-// never read: SC-008's "exactly what lands") and not dropped.
+// The gate beside the review that attempt `n` of batch `id` may read: the batch's last `beside` line, where it is of attempt `n`
+// (so no `run` line has read it), was not dropped, and gated the tree the attempt gates (its `head` the candidate's now). A gate
+// over a tree that has since moved is never read, since it did not judge exactly what lands.
 #[must_use]
 pub fn standing<'a>(lane: &'a [Value], id: &str, n: usize, head: &str) -> Option<&'a Value> {
     let mut beside = lane.iter().rev();
@@ -181,13 +188,13 @@ pub fn standing<'a>(lane: &'a [Value], id: &str, n: usize, head: &str) -> Option
     (last["n"] == n && last["dropped"] != true && last["head"] == head).then_some(last)
 }
 
-// The batch's last `owed` line holding a review: the review's own, or a fix-up check's (its [`FIXUP`]).
+// The batch's last `owed` line that names a review: the review's own, or a fix-up check's (its [`FIXUP`]).
 fn asked(b: &Batch) -> Option<&Value> {
     let mut lines = b.lines.iter().rev();
     lines.find(|x| x["event"] == "owed" && x[FIELD].is_string())
 }
 
-// Whether the open batch `b` waits for its review's reply ([`super::waits`]'s doc), read from the `findings` log.
+// Whether the open batch `b` waits for its review's reply, as [`super::waits`] says, read from the `findings` log.
 #[must_use]
 pub fn waiting(b: &Batch, findings: &[Value]) -> bool {
     let owed = || tier_review::state(findings, &b.id) == State::Owed;
@@ -202,7 +209,8 @@ pub fn waiting(b: &Batch, findings: &[Value]) -> bool {
     }
 }
 
-// The reply's units for a fix-up owed beside the review ([`super::reply_units`]'s doc), from the `findings` log and the `lane`'s.
+// The units a red reply adds to a fix-up owed beside the review, as [`super::reply_units`] says, from the `findings` log and the
+// `lane`'s.
 #[must_use]
 pub fn reply(b: &Batch, findings: &[Value], lane: &[Value]) -> Vec<String> {
     let own = asked(b).is_some_and(|x| x[FIXUP].is_null());

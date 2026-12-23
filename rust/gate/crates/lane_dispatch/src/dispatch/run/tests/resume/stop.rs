@@ -1,6 +1,6 @@
-// `make run-stop` (494 T49): the runner's builder of a task ended with every process of its, its task held, its tree freed only where
-// clean, and its end read as the session's stop; and each refusal, nothing written. The whole path is the lane's flow test
-// (`lane/src/flow/tests/run_stop.rs`), red on the old code.
+// `make run-stop`: the runner's builder of a task is ended with every process of its, its task held, its tree freed only where
+// clean, and its end read as the session's stop; each refusal writes nothing. The whole path is in the lane's flow test
+// (`rust/gate/crates/lane/src/flow/tests/run_stop.rs`).
 
 use std::os::unix::process::CommandExt as _;
 use std::process::{Child, Command};
@@ -207,7 +207,7 @@ fn a_stop_waits_for_a_resume_under_way_and_ends_the_builder_it_started() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let s = moves_named(&h.common, STOPPED);
     assert_eq!(s[0]["agent_log"], "/a/2.log");
-    // 494 T78: the stop names itself in the lock it takes
+    // the stop names itself in the lock it takes
     let stamp = std::fs::read_to_string(briefing_path(&h.common, "477", "T16")).unwrap();
     assert_eq!(stamp, format!("{} make run-stop", std::process::id()));
 }

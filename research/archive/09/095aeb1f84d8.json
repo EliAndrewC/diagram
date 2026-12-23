@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T04:26:37+00:00",
+ "final_url": "https://web.archive.org/web/20240912014436id_/https://mie-u.repo.nii.ac.jp/record/1909/files/fubito19_5.pdf",
+ "first": "09/095aeb1f84d8/20261223T042634Z",
+ "gm_copies": [],
+ "keys": [
+  "wada-1962-kii-gyoson"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "09/095aeb1f84d8/20261223T042634Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "862902acca33aad65b363ea8b91956497070a2f955c53669058f3abddb15b175",
+ "url": "https://mie-u.repo.nii.ac.jp/record/1909/files/fubito19_5.pdf"
+}

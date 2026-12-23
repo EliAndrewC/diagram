@@ -1,7 +1,6 @@
-// 477 T542, RED FIRST: a coordinator's kept filing at `staged` - its box and plan stub - committed alone on the tree's HEAD, beside
-// another writer's uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Old
-// code: `make task-add` left both uncommitted, and a later `make file-staged` committed tasks.md but left the plan.md holding a
-// draft, so the stub reached `staging` after its builder's section, beside it.
+// A coordinator's kept filing at `staged`, its box and plan stub, is committed alone on the tree's HEAD, beside another writer's
+// uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Filed later, the
+// box would reach `staging` first and its stub only after its builder's section, beside it.
 
 use std::path::{Path, PathBuf};
 
@@ -99,7 +98,7 @@ fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() 
     );
 }
 
-// 498 T06: a task's own file, no line of it on HEAD yet, is committed whole and alone.
+// A task's own file, no line of it on HEAD yet, is committed whole and alone.
 #[test]
 fn a_task_s_own_file_is_committed_alone_and_filed_at_once() {
     let (dir, _, gate) = world("at-once-own-file", 0);
@@ -187,8 +186,7 @@ fn the_entry_answers_a_refused_filing_as_it_stands() {
     assert_eq!(said.code, 2, "{}", said.stdout);
 }
 
-// A filing whose only write is its archive step's move (484 T62), its reply naming no id: the moved record committed alone, its
-// subject "a task".
+// A filing whose only write is a record changed whole, its reply naming no id: the record is committed alone, its subject "a task".
 #[test]
 fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     let (dir, _, gate) = world("at-once-moved", 0);
@@ -218,9 +216,8 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     );
 }
 
-// 477 T575, RED FIRST: a filing whose roll-over (`Series::write_room`) staged plan.md before the stub went in - T569, T59 and T574
-// on 2026-12-15 - leaves the index at the commit it made, not at the rolled text without the stub, which held the next
-// `make file-staged` as unfinished work in the clone until `git restore --staged`.
+// Where a step of the filing staged plan.md before the stub went in (here a roll-over, `write_room`), the index is left at the commit
+// the filing made. Left at the rolled text without the stub, it would hold the next `make file-staged` as unfinished work.
 #[test]
 fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     let dir = repo("at-once-rolled");
@@ -288,7 +285,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");
 }
 
-// 490 T65: a paperwork dispatch's filing is committed and filed the same, its subject naming the tree it came from
+// A paperwork dispatch's filing is committed and filed the same, its subject naming the tree it came from.
 #[test]
 fn a_paperwork_tree_s_filing_names_its_tree() {
     let (dir, wrote, gate) = world("at-once-paperwork", 0);

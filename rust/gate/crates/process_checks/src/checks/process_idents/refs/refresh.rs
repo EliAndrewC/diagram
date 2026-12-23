@@ -107,15 +107,7 @@ pub(in super::super) fn shared(
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     // each such path and each directory it stands in, as `names` tells a path
-    let mut paths = BTreeSet::new();
-    for file in placed {
-        let mut at = file.as_str();
-        paths.insert(at.to_owned());
-        while let Some((dir, _)) = at.rsplit_once('/') {
-            paths.insert(dir.to_owned());
-            at = dir;
-        }
-    }
+    let paths = paths_of(placed);
     // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
         .iter()
@@ -138,6 +130,13 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
                 || names_one(root, name, &paths)
         })
         .collect()
+}
+
+// Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory one stands in: the fourth way
+// alone, for a change no other way reaches (511 T26).
+pub(in super::super) fn placed_named(root: &Path, placed: &[String]) -> bool {
+    let paths = paths_of(placed);
+    !placed.is_empty() && idents(root).iter().any(|n| names_one(root, n, &paths))
 }
 
 // Whether `name`'s own files name one of `paths`.

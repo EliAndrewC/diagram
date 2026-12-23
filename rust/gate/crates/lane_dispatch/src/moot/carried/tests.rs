@@ -1,5 +1,5 @@
-// `make repair-moot BY=` (477 T166) on r359's shape: a change handed in, ejected and reverted, the round arbiter's continue asking
-// its route of the change, and a later hand-in carrying that route out, on `staging` (or main). Every refusal writes nothing.
+// `make repair-moot BY=` on a change handed in, ejected and reverted, the round arbiter's `continue` asking another route of the
+// change, and a later hand-in carrying that route out, on `staging` (or main). Every refusal writes nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -32,8 +32,8 @@ fn line(l: &Value) -> String {
     l.to_string() + "\n"
 }
 
-// The change handed in as 484 T09 and reverted; the arbiter's repair r359 of it; 477 T165 re-applying it, handed in at `handed`,
-// standing on `staging` alone. `done_of_change`: whether the pool's log holds the change's own done line.
+// The change handed in and reverted; the arbiter's repair of it; a later hand-in re-applying it, handed in at `handed` and standing
+// on `staging` alone. `done_of_change`: whether the pool's log holds the change's own done line.
 fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -171,7 +171,7 @@ fn a_hand_in_not_found_once_the_change_itself_and_one_before_the_eject_are_refus
         1,
         "is r359's ejected change itself",
     );
-    // a second hand-in line of the same commit (a resume's) leaves BY= naming two
+    // A second hand-in line of the same commit (a resume's) leaves `BY=` naming two.
     w.add("builder-pool.log", &json!({"utc": NOW, "event": "done", "handed_in": true, "detail": "477 T165", "commit": w.by}));
     w.refused("r359", REASON, &w.by, 1, "2 hand-in done lines");
     let early = world("moot-by-early", "2026-12-08T06:40:00Z", false);

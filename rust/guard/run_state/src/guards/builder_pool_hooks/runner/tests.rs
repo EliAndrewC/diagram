@@ -1,5 +1,5 @@
-// A kill of a live lane runner refused, on a `/proc` of three processes: the lane's runner (pid 100), the correctness tier's (200)
-// and a `make land` gate (300).
+// A kill of a live lane runner refused, on a `/proc` of four processes: the lane's runner (pid 100), the correctness tier's (200),
+// a `make land` gate (300) and a `lane wait` (400), which is no runner.
 
 use std::path::Path;
 
@@ -57,6 +57,19 @@ fn a_kill_of_either_runner_is_refused() {
     }
 }
 
+// The lane's runner by its area's own program, `l7r-gate-lane` (501 T45), read as no runner before; `pkill lane` reaches that one's name.
+#[test]
+fn a_kill_of_a_runner_by_the_lane_s_own_program_is_refused() {
+    let p = proc("area");
+    std::fs::create_dir_all(p.join("500")).unwrap();
+    let argv = "/x/l7r-gate-lane\0lane\0--work\0/c/.git\0";
+    std::fs::write(p.join("500/cmdline"), argv).unwrap();
+    std::fs::write(p.join("500/comm"), "l7r-gate-lane\n").unwrap();
+    for cmd in ["kill 500", "killall l7r-gate-lane", "pkill lane"] {
+        assert_eq!(ask(cmd, &p).as_deref(), Some(KILL), "{cmd}");
+    }
+}
+
 #[test]
 fn a_kill_of_anything_else_or_a_mention_passes() {
     let p = proc("passed");
@@ -92,8 +105,8 @@ fn add(dir: &Path, pid: &str, parent: &str, argv: &str, comm: &str) {
     std::fs::write(at.join("stat"), format!("{pid} ({comm}) S {parent} 1 1 0")).unwrap();
 }
 
-// 501 T77: lane-648's hooks-test, its recipe's shell two processes under the runner (500, 501), beside a headless agent the runner
-// started (600) and the agent's own job (601), and another session's job (700).
+// A gate and its recipe's shell under the runner (500, 501), beside a headless agent the runner started (600) and the agent's own
+// job (601), and another session's job (700).
 #[test]
 fn a_pattern_reaching_the_lane_s_gate_is_refused_and_one_held_or_missing_it_passes() {
     let p = proc("gate");
@@ -136,8 +149,8 @@ fn a_kill_s_operands_are_its_pids() {
     assert!(pids(&w(&["-l"])).is_empty());
 }
 
-// The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason and
-// refused without one, a kill of nothing a runner passed on to the tree rules.
+// The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason
+// and refused without one, and a kill that reaches no runner passed on to the tree rules.
 #[test]
 fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;

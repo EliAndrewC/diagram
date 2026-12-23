@@ -1,5 +1,5 @@
-// The decider against a temporary tree with its run log and a fake gate wrapper; the verdicts against today's are the
-// suite's (`tests/hooks/test-measure-hooks.sh`, replayed through the shim).
+// The guard against a temporary tree with its run log and a stand-in gate wrapper; `tests/hooks/test-measure-hooks.sh` runs the
+// binary.
 
 use std::path::{Path, PathBuf};
 
@@ -160,9 +160,8 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     assert!(run(&bash("make -n done", &root), &s).is_empty());
 }
 
-// 467 T03: the gate is a `make done` the command RUNS (`l7r_base::make::invoked`), not the words: of the sessions' transcripts to
-// 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
-// `make --no-print-directory done` in a worktree was not.
+// The gate is a `make done` the command runs (`l7r_base::make::invoked`), not the words: a comment naming it and `make
+// done-precheck` are none, and `make --no-print-directory done` is one.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 #[test]
 fn the_gate_is_a_make_done_the_command_runs() {
@@ -238,10 +237,9 @@ fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
     assert!(run(&bash("make done", &late.tree), &late).is_empty());
 }
 
-// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a file. Its last
-// full gate is read from the ONE store under the common directory (`/diagram/.git/l7r-records`, `records::store` by the layout
-// resolver), and its red preflight from its OWN git directory (`/diagram/.git/worktrees/coordinator`), where the Makefile's
-// `git rev-parse --absolute-git-dir` writes it - so the main checkout's red marker does not let the coordinator's gate through.
+// In the develop branch layout the coordinator's tree is a worktree, its `.git` a file. Its last full gate is read from the one
+// store under the common directory, and its red preflight from its own git directory, where the Makefile's `git rev-parse
+// --absolute-git-dir` writes it, so the main checkout's red marker does not let the coordinator's gate through.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free.
 #[test]
@@ -290,7 +288,7 @@ fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 #[test]
 fn a_command_with_no_rule_is_not_a_measurement() {
-    // `make perf` and `make test-full` left the Makefile (feature 449 T213, T223): the guard neither reminds nor counts them (T225)
+    // a target the Makefile does not have is neither reminded of nor counted
     let (root, s) = tree("perf");
     assert!(run(&bash("make perf", &root), &s).is_empty());
     assert!(run(&bash("make test-full", &root), &s).is_empty());
@@ -351,8 +349,8 @@ fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
     );
 }
 
-// 451 T500: the median is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
-// no shebang and no exec bit still answers.
+// The median is asked of the launcher by `bash`, not through its `#!/usr/bin/env bash`, whose `env` costs a few milliseconds a
+// call, so a launcher with no shebang and no exec bit still answers.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 #[test]
 fn the_median_is_asked_of_the_launcher_by_bash_not_its_shebang() {

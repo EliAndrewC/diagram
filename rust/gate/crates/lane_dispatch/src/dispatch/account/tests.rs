@@ -1,6 +1,6 @@
-// The builders' account (499 T26): the login at the knob's default; a key account's key and workspace header given and the login's
-// token taken out; a key past its budget less the margin passed over for the next; every key past it, or the account named
-// missing a variable, a refused start naming its fix; and no key ever in a refusal or a `Debug`.
+// The builders' account: the login at the knob's default; a key account's key and workspace header given and the login's token
+// taken out; a key past its budget less the margin passed over for the next; every key past it, or the account named missing a
+// variable, a refused start naming its fix; and no key ever in a refusal or a `Debug`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

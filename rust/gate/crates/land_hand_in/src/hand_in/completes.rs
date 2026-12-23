@@ -1,24 +1,22 @@
-// A MEASUREMENT HANDS IN NAMING WHAT IT COMPLETES (464 T69 (3); the GM 2026-11-29: "Are your process mistakes still things you need
-// to remember not to do ... If not that should be a task"). A hand-in's tasks are ticked by its landing, and `make builder-done`'s
-// `T=` must name every task the tree holds - so on 2026-11-29 461 T83 (its after-window NOT LIKE, the count not yet owed) and 461
-// T148 (its verdict ARISEN, its build owed) were ticked by the landing of measurements that completed neither, and T148's build was
-// filed by hand afterwards (461 T206) so its tick lost nothing.
+// A measurement's hand-in names what it completes. A hand-in's tasks are ticked with it, and `make builder-done`'s `T=` must name
+// every task the tree holds, so without this a task whose record only found that something must be built would be ticked with that
+// work unbuilt.
 //
-// So a measurement's commit message accounts for EVERY task of the hand-in, one of two ways: on a `Completes:` line (the record
-// finishes it: `Completes: T92`), or on a `Leaves open:` line naming it and the OPEN task its rest was filed as with `make task-add`
+// So the commit message accounts for every task of the hand-in, one of two ways: on a `Completes:` line where the record finishes
+// it (`Completes: T92`), or on a `Leaves open:` line naming it and the open task its rest was filed as with `make task-add`
 // (`Leaves open: T148 -> T206`), which carries the work the tick would otherwise lose. A task on neither line, or a `Leaves open:`
-// line naming no task of tasks.md still open beside it, refuses the hand-in, nothing committed. A decision: the account is asked of
-// the message, not by moving which tasks the landing ticks - the pool holds a tree for the whole `T=` and every landing ticks a done
-// line's tasks, so a declared rest filed as its own task is the algorithmically easier route that loses no work. The truth of a
-// `Completes:` is the tier review's to judge (it reads the record), never this check's.
+// line naming no open task beside it, refuses the hand-in, nothing committed.
+//
+// A decision: the account is asked of the message, and which tasks a tree holds stays as it is. A rest filed as its own task is the
+// easier route, and it loses no work. Whether a `Completes:` is true is the tier review's to judge, since that reads the record.
 
 use super::Asked;
-// the one reading of the two lines (477 T27): `make builder-next`'s owed tick reads it too, so the two never disagree
 use l7r_base::names::own;
+// the one reading of the two lines, which `make builder-next`'s owed tick uses too, so that the two never disagree
 pub use l7r_queue::builder_queue::policy::completes::ticked;
 use l7r_queue::builder_queue::policy::completes::{ids, owned, Task, COMPLETES, LEAVES};
 
-// The first task id `message` says work was filed as (`filed as T32-T39`, `Filed as 484 T39`, any case), or none (477 T217).
+// The first task id `message` says work was filed as (`filed as T32-T39`, `Filed as 484 T39`, any case), or none.
 fn filed_as(message: &str) -> Option<String> {
     let low = message.to_ascii_lowercase();
     low.match_indices("filed as ").find_map(|(at, said)| {
@@ -34,11 +32,10 @@ fn filed_as(message: &str) -> Option<String> {
     })
 }
 
-// Why a measurement's `message`, or another kind's that says work was filed as a task (477 T217: 484 T05's fix said its rest
-// was `filed as T32-T39` and was taken as completing T05), does not account for each of `tasks`, `open` saying whether a task id
-// is open in its own feature's tasks.md; none where every task is accounted for, or for another kind saying nothing filed. Each id is
-// read with its own feature (`feature`'s where bare, 477 T275): `Completes: T5` accounts for a `462 T5,464:T5` hand-in's 462 T5
-// alone, as the landing's tick ([`ticked`]) reads it.
+// Why `message` does not account for each of `tasks`; none where it does. It is asked of a measurement, and of another kind only
+// where its message says work was filed as a task, since a fix whose rest was filed elsewhere may not have completed its own.
+// `open` says whether a task id is open in its own feature's tasks.md. Each id is read with its own feature (`feature`'s where
+// bare), as the tick ([`ticked`]) reads it: `Completes: T5` accounts for the 462 T5 of a `462 T5,464:T5` hand-in alone.
 pub(super) fn refusal_of(
     kind: &str,
     feature: &str,
@@ -89,8 +86,8 @@ pub(super) fn refusal_of(
     })
 }
 
-// [`refusal_of`] over the hand-in `asked`, each task's openness read from its own feature's tasks.md in its tree, each read once.
-// Why its own (499 T49): read from the hand-in's alone, 497 T51's rest filed in its successor as 499 T46 was refused.
+// [`refusal_of`] over the hand-in `asked`. Each task's openness is read from its own feature's tasks.md in its tree, since a task's
+// rest may be filed in another feature, and each file is read once.
 pub fn refusal(asked: &Asked) -> Option<String> {
     let read = std::cell::RefCell::new(std::collections::BTreeMap::<String, String>::new());
     let open = |(f, t): &Task| {
