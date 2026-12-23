@@ -1,22 +1,19 @@
-// `make repair-moot R=<id> REASON=` on a round arbiter's repair CITED BY A COMMIT (477 T653, the arbiter's ask:r576-moot-after-apply):
-// an arbiter's repair whose ruling asks work of the change, which [`super::moot`] refuses as one "no commit on main answers", closed
-// where a commit on `staging` or `origin/main` since its filing NAMES THE REPAIR and CITES A RULING it answers.
+// `make repair-moot R=<id> REASON=` on a round arbiter's repair CITED BY A COMMIT: a repair whose ruling asks work of the change, which
+// [`super::moot`] otherwise refuses, closed where a commit on `staging` or `origin/main` since its filing names the repair and cites a
+// ruling that answers it.
 //
-// WHY: r576 (477 T620's re-land, ruled `continue: Put T620's change back ... and in the same change ...`) was built but could not
-// hand in (477 T653's other half); the session applied its work onto `staging` on the arbiter's ruling ask:r576-land-from-ref, the
-// commit f4f28d1ef5 saying so ("... (repair r576: ...) - applied from refs/l7r/hand-in/477-T620 by the round arbiter's rulings
-// ask:r576-land-from-ref and ask:r576-apply-plan-conflict"). `make repair-moot R=r576` still refused it, the correctness tier frozen
-// on it from 16:19Z to 18:05Z on 2026-12-16, until a further ruling ruled it moot (`RULING=`, `ruled.rs`).
+// It exists because the session may apply a repair's work onto `staging` itself, on the arbiter's word, when the builder's tree cannot
+// hand it in. The commit then says so in its message, and nothing else does: without this the repair stays open and the correctness
+// tier waits on it until the arbiter is asked once more.
 //
-// WHAT IT ASKS (a DECISION, a word test and not a reading, as `ruled.rs`'s is): a commit of `origin/main`, then of `staging`, newer
-// than the repair's filing (`git log --since`), whose message
-// 1. names the repair as a whole word (`r576`, never inside `r5760`; `end.rs`'s `names_batch`), and
-// 2. cites an `ask:<trigger>` whose row in a `specs/*/arbiter.jsonl` - of the coordinator's tree, where the arbiter records - holds a
-//    `continue` or `accept` ruling (`ruled.rs`'s `CLOSES`): a commit citing a process fault, a trigger no row records or one not
-//    yet ruled answers nothing.
-// The ruling the commit cites need not be the repair's own `attempt`: r576's was ask:lane-477-T620, and the commit answered it
-// under later rulings that routed its work. The moot line is [`super::moot`]'s, `on_main` empty, `cited_by` the commit, `on` the
-// branch it stands on and `ruling` the trigger.
+// WHAT IT ASKS is a test of words and not a reading, as `ruled.rs`'s is: a commit of `origin/main`, then of `staging`, newer than the
+// repair's filing (`git log --since`), whose message
+// 1. names the repair as a whole word (`r576`, never inside `r5760`; [`names_batch`]), and
+// 2. cites an `ask:<trigger>` whose row in a `specs/*/arbiter.jsonl` of the coordinator's tree, where the arbiter records, holds a
+//    `continue` or `accept` ruling ([`CLOSES`]). A commit citing a process fault, a trigger no row records or one not yet ruled
+//    answers nothing.
+// The ruling cited need not be the one the repair was filed on, since a later ruling may route its work. The moot line is
+// [`super::moot`]'s, with `on_main` empty, `cited_by` the commit, `on` the branch it stands on and `ruling` the trigger.
 
 use std::path::Path;
 
@@ -48,7 +45,7 @@ fn triggers(message: &str) -> Vec<String> {
         .collect()
 }
 
-// The first commit of `origin/main`, then `staging`, since `filed` naming `r` and citing a closing ruling (the module's doc).
+// The newest commit of `origin/main`, else of `staging`, since `filed` that names `r` and cites a closing ruling.
 pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
     let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
     let roots = roots(common, &coordinator);
@@ -79,7 +76,7 @@ pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
     None
 }
 
-// The repair `r` answered moot on `reason` at `now` by the commit `c` cites, its moot line written: the verb's reply.
+// The repair `r` answered moot on `reason` at `now` by the commit and the ruling in `c`, its moot line written: the verb's reply.
 pub(super) fn moot(common: &Path, r: &Repair, c: &Cited, reason: &str, now: &str) -> Reply {
     let tasks = handed(common, r);
     let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": r.id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [], "cited_by": c.sha, "on": c.on, "ruling": c.trigger, "handed": tasks});

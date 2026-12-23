@@ -1,11 +1,10 @@
-// THE SHARED TOOLS LOOKED AT AS A BRANCH MOVES (464 T71, 501 T73): `bash <clone>/scripts/hooks/lib/tool-source.sh check <clone>`, its
-// `tools_check` - the build of `staging`'s new tip into the tool store and the kept builds, and the refresh of `develop`'s, each started
-// detached where it is owed, nothing off the staged tiers.
+// The shared tools looked at as a branch moves: `bash <clone>/scripts/hooks/lib/tool-source.sh check <clone>`, its `tools_check`, which
+// starts, detached and where it is owed, the build of `staging`'s new tip into the tool store and the kept builds and the refresh of
+// `develop`'s; it does nothing off the staged tiers.
 //
-// WHY: started by the next gate call alone, a look came late or not at all. r682's tree (2026-12-21) stood at a tip `staging` moved to at
-// 07:56:47Z; no look ran until 08:08, that one took a later tip, and the tree built its own `l7r-gate` for 12 minutes
-// (`docs/records/measurements/2026-12-22/501-t73-staging-tip-tools/results.md`). `staging`'s one mover, [`super::branches::advance`],
-// starts it here; the correctness tier does for `develop` (`lane_tier`'s `snapshot::tools`).
+// Were the look started by the next gate call alone, it would come late or not at all, and a tree standing at the new tip would build
+// its own `l7r-gate` for minutes. `staging`'s one mover, [`super::branches::advance`], starts it here; the correctness tier does for
+// `develop` (`tools` in `rust/gate/crates/lane_tier/src/snapshot.rs`).
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -18,8 +17,8 @@ const SCRIPT: &str = "scripts/hooks/lib/tool-source.sh";
 pub const STAND_IN: &str = "tools-look-stand-in";
 
 // The look started in the clone of `common`, waited on only for the script's own return (it detaches the builds). A script missing or
-// failing is no stop: the next gate call starts the look. The clone's own copy of the script, never a tier's tree's, which the next
-// snapshot checks out under a running bash. "The clone" is the layout resolver's switch home (463 T068), the tree whose
+// failing stops nothing, since the next gate call starts the look. The script is the clone's own copy, never a tier's tree's, which the
+// next snapshot would check out under a running bash. "The clone" is the layout resolver's switch home, the tree whose
 // `docs/settings/switches.json` `tools_check` reads, never the main checkout.
 pub fn check(common: &Path) {
     let clone = &l7r_base::layout::Layout::from_common(common).switch_home();

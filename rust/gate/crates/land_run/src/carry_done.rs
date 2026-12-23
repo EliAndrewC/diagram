@@ -1,30 +1,24 @@
-// THE LANDING CARRIES ITS TASKS' DONE COMMITS FIRST (feature 451 T397 part (c)). WHY: since 451 T394 a builder's work is one commit
-// `make builder-done` keeps at `refs/l7r/done/<feature>-<task>`, and the session carried each with `make carry COMMIT=` before `make
-// land` - a hand step for every task of a batch, each its own round trip while the next landing waited, and a landing whose carry was
-// forgotten landed its tick without its code (451 T270's, which 451 T294's named-file refusal catches only where the carry ADDS a file
-// its words name; 451 T447).
+// The landing carries its tasks' done commits before its first pass and its gate. A builder's work is one commit that `make
+// builder-done` keeps under a ref; were carrying it a step by hand before `make land`, each task of a batch would cost a round
+// trip, and a forgotten one would land its task without its code.
 //
-// So `make land F= T="<tasks>"` carries, before anything else asks the tree, the done commits of the tasks it lands that the landing
-// tree's HEAD does not hold (`l7r_gate_task_tree::dones::to_carry`: by the author's time and subject a cherry-pick keeps), each
-// once, oldest first, through `make carry COMMIT=`'s own code ([`super::carry::cli`], its conflict rules and its verified end - which
-// deletes the done ref where it runs in the clone). Any carry that does not end verified stops the landing with nothing landed and
-// nothing ticked, naming the commit and the hand command; the carries before it stay carried, in HEAD and verified, and are named.
-// A task with no done ref carries nothing and writes no `carry` phase line.
+// What is carried is each done commit of the landing's tasks that HEAD does not hold (`l7r_gate_task_tree::dones::to_carry`:
+// known by the author's time and subject, which a cherry-pick keeps), once each, oldest first, through `make carry COMMIT=`'s own
+// code ([`super::carry::cli`]: its conflict rules and its verified end, which deletes the done ref where it runs in the clone). A
+// carry that does not end verified stops the landing, naming the commit and the command to run by hand; the carries before it
+// stay in HEAD, verified, and are named. A task with no done ref carries nothing and writes no `carry` phase line.
 //
-// THE ORDER HOLDS BY WHERE IT IS CALLED ([`super::Land::land`]): after the unfinished-work refusal (a pick standing is finished by
-// hand first - the carry would refuse it anyway) and BEFORE the first pass and the gate (and, until 461 T30 retired it, the land-alone choice, whose
-// worktree was checked out at the clone's HEAD and needed the carried commits, 451 T404). Before the gate, because a write to the clone
-// while its gate runs voids the gate ("tree moved"); before the first pass, so its refusals - each task's tick check, 451 T294's named
-// files - read the carried HEAD, every one of them asking git afresh (nothing of HEAD is read or cached before this step).
+// The place of the call ([`super::Land::land_groups`]) matters. It comes after the refusal of a cherry-pick still standing, which
+// must be finished by hand first. It comes before the first pass, so that pass's refusals read the carried HEAD, and before the
+// gate, since a write to the clone while its gate runs voids the gate ("tree moved").
 //
-// A LANE BATCH CARRIES ONLY WHAT ITS BATCH LINE NAMED (461 T52, plan D14): under `L7R_LANE_BATCH` the done refs are still read live,
-// but a commit is carried only where the batch's `batch` line in `l7r-lane/lane.jsonl` (the git common directory) names its sha,
-// in full or shortened; the rest - a task's ref a later hand-in moved after the batch formed - are left, their refs kept, for a later
-// batch, and said. WHY: the lane carries the batch's shas itself before `make land` (its `lane_batch/src/run.rs`), so the live read carried
-// the moved ref's NEW sha on top - a hand-in landed inside a batch that never named it, unbounded on a resumed batch. The line is
-// read here, not through the lane crate, which builds on this one's neighbor `task` (as the `tree` crate's T17 reads it). A batch no
-// line names, or one a `landed` line ended (the variable exported by hand, or no log), is no lane batch: the landing carries as
-// before.
+// A lane batch carries only what its batch line named. The lane carries the batch's commits itself before `make land`, but the
+// done refs are read live here, and a later hand-in may have moved a task's ref since the batch formed: carried too, it would
+// land inside a batch that never named it. So under `L7R_LANE_BATCH` a commit is carried only where the batch's `batch` line in
+// `l7r-lane/lane.jsonl` (in the git common directory) names its sha, in full or shortened; the others keep their refs for a later
+// batch, and are said. The line is read here, not through the lane crate, which builds on this one's neighbor `task`. A batch
+// that no line names, or one a `landed` line ended (the variable exported by hand, or no log), is no lane batch, and everything
+// waiting is carried.
 
 use std::path::Path;
 
@@ -87,9 +81,9 @@ impl Land {
     }
 }
 
-// The changes the last `batch` line of `batch` in `l7r-lane/lane.jsonl` names, None where `batch` is empty, no line names it or a
-// `landed` line of it follows (a batch done is no lane batch: a by-hand run naming it carries as before; a `stop` ends no batch, which
-// the lane resumes); a line that does not parse is skipped, as the lane skips it.
+// The changes the last `batch` line of `batch` in `l7r-lane/lane.jsonl` names. None where `batch` is empty, where no line names
+// it, or where a `landed` line of it follows: a batch that landed is over, and a by-hand run naming it carries everything. A
+// `stop` ends no batch, which the lane resumes. A line that does not parse is skipped, as the lane skips it.
 fn batch_named(root: &Path, batch: &str) -> Option<Vec<String>> {
     batch_line(root, batch).map(|l| {
         l["changes"]
@@ -103,8 +97,8 @@ fn batch_named(root: &Path, batch: &str) -> Option<Vec<String>> {
     })
 }
 
-// The last `batch` line of `batch` in `l7r-lane/lane.jsonl`, on the terms of [`batch_named`]: its `changes`, and a snapshot
-// batch's `snapshot` (477 T187, `snapshot_box`).
+// The last `batch` line of `batch` in `l7r-lane/lane.jsonl`, on the terms of [`batch_named`]: it holds the batch's `changes` and,
+// for a snapshot batch, its `snapshot` (read by `snapshot_box`).
 pub(super) fn batch_line(root: &Path, batch: &str) -> Option<serde_json::Value> {
     if batch.is_empty() {
         return None;

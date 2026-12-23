@@ -1,4 +1,4 @@
-// The brief missed at a gate's end, made from the log alone (491 T07, plan D4): a scratch clone, no `git` and no gate.
+// The brief missed at a gate's end, made from the log alone: a scratch clone, no `git` and no gate.
 
 use serde_json::json;
 
@@ -21,7 +21,7 @@ fn batch(l: &Lane, lines: &[(&str, Value)]) -> Batch {
     }
 }
 
-// lane-123's r173: its early line, its every `owed` line deferred.
+// A fix-up of repair `r` whose brief was put off: its early line, its every `owed` line deferred.
 fn early(r: &str) -> Vec<(&'static str, Value)> {
     let asked = json!({"batch": "lane-9", "n": 1, "repair": r, "early": true, "attempt": AT, "ref": "refs/l7r/batch/lane-9", FOLDED: "; folded"});
     let owed =

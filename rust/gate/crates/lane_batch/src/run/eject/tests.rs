@@ -1,5 +1,5 @@
-// The tripwire's hold and its ruling over a lane with no repository, the round arbiter's ask a closure (491 T08, plan D4; 461 T18): no
-// git, no `make` - the ask's own words are `ask/tests.rs`'s.
+// The tripwire's hold and its ruling over a lane with no repository, the round arbiter's ask a closure: no git, no `make`. The
+// ask's own words are tested in `ask/tests.rs`.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -28,7 +28,7 @@ fn asker(asked: &Asked) -> impl Fn(&str, &str, &str, &str) -> String + '_ {
     }
 }
 
-// `h` ejected red in batch `id`, handed in first.
+// Each of `hs` handed in, then ejected red in batch `id`.
 fn out(b: &Bare, asked: &Asked, id: &str, hs: &[HandIn]) -> Result<Vec<String>, String> {
     for h in hs {
         b.handed_in(h, &[]);
@@ -137,7 +137,7 @@ fn a_task_pinned_twice_files_no_second_repair_and_its_ruling_s_repair_is_filed_o
     assert_eq!(b.entries().len(), 3);
 }
 
-// 461 T101: a batch whose held changes are of two features asks once for each, under its own spec, and stops once.
+// A batch whose held changes are of two features asks once for each, under its own spec, and stops once.
 #[test]
 fn second_pins_of_two_features_ask_the_arbiter_under_each_and_stop_the_batch_once() {
     let b = bare("lane-eject-trip-mixed");
@@ -157,7 +157,7 @@ fn second_pins_of_two_features_ask_the_arbiter_under_each_and_stop_the_batch_onc
     assert_eq!(b.entries().len(), 2);
 }
 
-// A refusal pins nothing (461 T109): met again, its task has a second repair and no ask.
+// A refusal pins nothing: met again, its task has a second repair and no ask.
 #[test]
 fn a_refusal_met_again_is_a_second_repair_never_a_trip() {
     let b = bare("lane-eject-refusal");

@@ -1,4 +1,4 @@
-// The carried batch's red on descriptions built from real reds held in memory (491 T06, plan D1, D4): no git, no `make`.
+// The carried batch's red, on descriptions built from real reds held in memory: no git, no `make`.
 
 use super::super::fixup::tests::{changes, gap, phase, redden, reds, strings};
 use super::*;
@@ -39,7 +39,7 @@ fn a_green_re_run_a_dropped_fix_up_and_a_fix_up_asked_eject_nothing() {
     }
 }
 
-// The fix-up spent and the gap red again: each change it is placed on ejected.
+// The fix-up is spent and the gap red again: each change it is placed on is ejected.
 #[test]
 fn a_placed_red_ejects_each_change_it_is_placed_on() {
     let text = gap("a.txt") + &gap("b.txt");
@@ -73,8 +73,8 @@ fn candidates_are_halved_with_the_others_riding_and_a_red_on_no_change_over_ever
     assert_eq!(end, halve(&[0, 1], &[], "none"));
 }
 
-// 461 T165 (d): inside a halving a set red only in one-pass reds placed on its changes reads green before the batch's fix-up, red
-// once it is spent; any other red reads red.
+// Inside a halving, a set red only in one-pass reds placed on its changes reads green before the batch's fix-up and red once that
+// is spent. Any other red reads red.
 #[test]
 fn a_halving_reads_a_set_red_only_in_its_own_one_pass_reds_green_until_the_fix_up_is_spent() {
     let halving = Desc {
@@ -96,8 +96,8 @@ fn a_halving_reads_a_set_red_only_in_its_own_one_pass_reds_green_until_the_fix_u
     assert_eq!(next(&halving, &[elsewhere]), record(false));
 }
 
-// 499 T48: a red that names no unit is never halved: one repair over the set that ran, the batch ended - inside a halving too, whose
-// halves would be red in no unit again down to one change; a placed red is ejected as before.
+// A red that names no unit is never halved: the set that ran is filed whole, and the batch ends. That holds inside a halving too,
+// whose halves would be red in no unit again, down to one change. A placed red is ejected.
 #[test]
 fn a_red_in_no_unit_is_one_repair_never_halved() {
     let out = redden(&reds(&[], ""), &changes(&["a.txt", "b.txt"]));

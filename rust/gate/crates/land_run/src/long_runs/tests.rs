@@ -28,8 +28,8 @@ fn rust_engine(tag: &str) -> super::super::tests::Fx {
     fx
 }
 
-// The work-budget review (feature 449 T167: the four second passes in one
-// test ran over FR-008's tenth of a second); it counts for itself (T224), so its refusal stops the landing and nothing is run for it.
+// The work-budget review's refusal stops the landing, and nothing is run for it, since the review does its own counting. Apart
+// from the other second passes because together in one test they run over the time a test may take.
 #[test]
 fn the_work_budget_review_s_refusal_stops_the_landing() {
     let fx = rust_engine("long-budget");
@@ -54,7 +54,7 @@ fn the_work_budget_review_s_refusal_stops_the_landing() {
         "0",
     );
     assert_eq!(fx.land.long_runs(), Ok(0));
-    // 477 T697: a review skipped while the map work is off says its line, the switch named
+    // a review skipped while the map work is off says its line, the switch named
     fx.answer(
         "make --no-print-directory work-budget-review ROUTE=GATED",
         "out",
@@ -109,7 +109,7 @@ fn the_gates_the_stamp_names_run_and_the_cohort_beside_make_done() {
     assert_eq!(fx.land.long_runs(), Ok(1));
     let (out, err) = fx.said();
     assert!(out.contains("land: make cohort-landing JOBS=8 beside the gate (8000 MB free"));
-    // the gate line names the gate alone: no coverage runs beside it since feature 449 FR-001b (461 T04)
+    // the gate line names the gate alone: no coverage runs beside it
     assert!(out.contains("land: the green-gate stamp does not cover this content - make done\n"));
     assert!(
         out.contains("land: the green-gate stamp does not cover this content - make hooks-test\n")
@@ -119,8 +119,8 @@ fn the_gates_the_stamp_names_run_and_the_cohort_beside_make_done() {
     assert!(err.contains("the green-gate stamp still refuses"));
 }
 
-// The cohort beside the gate refusing, and a red gate stopping it, apart from the passing run above (feature 449 T167: the three
-// second passes in one test ran over FR-008's tenth of a second).
+// The cohort beside the gate refusing, and a red gate stopping it, apart from the passing run above because the three second
+// passes in one test run over the time a test may take.
 #[test]
 fn a_refusing_cohort_or_a_red_gate_beside_it_stops_the_landing() {
     let fx = named("long-named-red");
@@ -150,9 +150,8 @@ fn a_refusing_cohort_or_a_red_gate_beside_it_stops_the_landing() {
 
 #[test]
 fn a_green_gate_s_regenerated_maps_are_filed_onto_staging_and_its_records_stay_in_the_store() {
-    // the gate writes its run and cohort records to the run records' store, outside the tree (462 T595): nothing of them is
-    // committed and nothing is left untracked
-    // ...and its regenerated maps go onto staging, never the landing's HEAD (486 T10, plan D7: `pool_filed.rs`)
+    // the gate writes its run and cohort records to the run records' store, outside the tree: nothing of them is committed and
+    // nothing is left untracked. Its regenerated maps go onto staging, never the landing's HEAD (`pool_filed.rs`)
     let fx = fx("long-records");
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
     fx.answer(&stamp(), "rcs", "1\n0\n");
@@ -217,9 +216,9 @@ fn a_gate_or_cohort_that_cannot_start_is_a_raise() {
     stop_cohort(Some(&mut done));
 }
 
-// A member of the cohort's group the first TERM missed is ended once the cohort is waited on (477 T239): dash blocks every signal
-// across its fork, so a TERM that lands there is pending on the shell alone and the forked `sleep` runs on in the group (check-2037's
-// `sleep 20`; 1 in 120,000 group TERMs measured). The stand-in starts its member after the TERM, from its trap, as the race leaves one.
+// A member of the cohort's group the first TERM missed is ended once the cohort is waited on: dash blocks every signal across its
+// fork, so a TERM that lands there reaches the shell alone and the forked `sleep` runs on in the group. The race itself is too
+// rare to wait for, so the stand-in starts its member after the TERM, from its trap, which leaves one as the race does.
 #[test]
 fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     use std::os::unix::process::CommandExt;
@@ -268,7 +267,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     assert!(ended);
 }
 
-// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out (477 T241, repair r413).
+// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out.
 #[test]
 fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     use std::os::unix::process::CommandExt;
@@ -289,7 +288,7 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
             .ok()
             .filter(|t| t.ends_with('\n'))
     };
-    // one poll a step, no branch left for a first read that finds the note (r423: the loop's fall-through went unreached)
+    // one poll a step, written with no branch for a first read that finds the note, which no run would reach
     let text = (0..400).find_map(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         read()

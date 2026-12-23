@@ -1,5 +1,5 @@
-// The runner's supervisor (486 T12, plan D9, US4): its judgment of a child's exit, its restart line, its cap and the wait's one
-// wake past it, and SC-007 - a runner killed with no session and no hand-in started again within `restart-s`.
+// The runner's supervisor: how it judges a child's exit, its `restart` line, its cap and the one wake past it, and a killed runner
+// started again with no session and no hand-in to do it.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -68,7 +68,7 @@ fn a_stop_by_design_a_hold_or_another_runner_ends_the_supervisor() {
 
 #[test]
 fn a_death_with_work_waiting_is_restarted_and_with_none_ends_it() {
-    // killed: its start the last line of its own, a batch's stop after it not the runner's
+    // Killed: its start is the last line of its own, since a batch's `stop` after it is not the runner's.
     let killed = [
         line("start", &json!({"pid": 7})),
         line("stop", &json!({"batch": "lane-1", "why": "arbiter"})),
@@ -83,7 +83,7 @@ fn a_death_with_work_waiting_is_restarted_and_with_none_ends_it() {
         judge(&killed, false, None, None),
         Verdict::End("it was killed (no stop line), with no work waiting".to_owned())
     );
-    // a stop on an error is no stop by design (US4 scenario 1)
+    // A stop on an error is no stop by design.
     let errored = [
         line("start", &json!({"pid": 7})),
         line("stop", &json!({"pid": 7, "why": "error: carry refused"})),
@@ -92,15 +92,15 @@ fn a_death_with_work_waiting_is_restarted_and_with_none_ends_it() {
         judge(&errored, false, None, Some("w".to_owned())),
         Verdict::Restart("it stopped on error: carry refused, with work waiting (w)".to_owned())
     );
-    // no line at all: never seen to start
+    // No line at all: the runner was never seen to start.
     assert!(matches!(
         judge(&[], false, None, Some("w".to_owned())),
         Verdict::Restart(_)
     ));
 }
 
-// A supervisor run over seams: each child "runs" by `child(n)` (its lines put on the log) and exits; the clock moves by each
-// sleep. Its result, the children run and the sleeps.
+// Runs a supervisor on a made-up world: each child "runs" by `child(n)`, which writes its lines to the log, and exits, and each
+// sleep moves the clock. It returns the supervisor's result, how many children ran and the sleeps.
 fn drive(
     common: &Path,
     which: Which,
@@ -148,7 +148,7 @@ fn drive(
 fn sc_007_a_killed_runner_is_started_again_after_the_grace_with_one_restart_line() {
     let dir = repo("supervise-restart");
     let common = dir.path().join(".git");
-    // the first child is killed (a start, no stop); the second idles out
+    // The first child is killed (a start and no stop); the second idles out.
     let child = |pid: u32| {
         put(
             &common,
@@ -162,7 +162,7 @@ fn sc_007_a_killed_runner_is_started_again_after_the_grace_with_one_restart_line
     let (done, runs, slept) = drive(&common, Which::Lane, 3, &child, true);
     assert_eq!(done.unwrap(), "it stopped by design (idle)");
     assert_eq!(runs, 2);
-    // started again one grace after the death, within restart-s (300 s)
+    // It was started again one grace after the death, well within `restart-s` (300 s).
     assert_eq!(slept, [30.0, 30.0]);
     assert!(slept[0] + crate::locks::START_WAIT_S < 300.0);
     let restarts = events(&common, RESTART);
@@ -203,11 +203,11 @@ fn past_restart_max_within_the_window_it_gives_up_once_and_the_wait_says_it_once
         .as_str()
         .unwrap()
         .starts_with("lane: the correctness tier's runner (pid 104) died again"));
-    // what the wait reads of it (`wake::gave_up`, its own crate's test) and the line it owes once
+    // What the wait reads of the line, and the `owed` line it then writes once.
     assert_eq!(gave[0]["supervisor"], "check");
     let owed = json!({"why": GAVE_UP, "gave_up": gave[0]["utc"], "runner": "check"});
     put(&common, "owed", &owed);
-    // the tier's revive (470 T39) restarts no runner its supervisor gave up on
+    // The lane runner's own restart of the tier (`revive`) leaves a runner that its supervisor gave up on.
     assert_eq!(crate::runner::check::revive::killed(&common), None);
 }
 
@@ -259,7 +259,7 @@ fn a_child_that_cannot_be_spawned_ends_the_supervisor_with_its_error() {
         work: &work,
     });
     assert_eq!(done.unwrap_err(), "no launcher");
-    // the seams a spawn that failed first never reaches: as the test gave them
+    // A first spawn that failed never reaches these closures, so they are called here by hand.
     assert!(take_lock() && !hold() && other().is_none() && work().is_none());
     sleep(now());
 }
@@ -352,7 +352,7 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
         &json!({"batch": "lane-1", "changes": ["abc"]}),
     );
     assert_eq!(lane_work(&common), Some("batch lane-1 open".to_owned()));
-    // stopped at its bar (499 T36), the open batch is the session's, no work a restart takes (499 T47)
+    // Stopped at its bar on red attempts, the open batch is the session's, and no work for a restarted runner.
     put(
         &common,
         "owed",
@@ -361,8 +361,8 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     assert_eq!(lane_work(&common), None);
 }
 
-// A stand-in runner for the supervisor's real child: it takes the lane's lock, writes its pid and a `start` line, and - the
-// first time - sleeps to be killed; the second time it writes an `idle` stop and exits.
+// A stand-in runner for the supervisor's real child. It takes the lane's lock and writes its pid and a `start` line. The first time
+// it then sleeps, to be killed; the second time it writes an `idle` stop and exits.
 fn fake_runner(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-runner.sh");
     l7r_gate_core::write_executable(
@@ -411,7 +411,7 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
             "lane: the lane's runner's supervisor ended (it stopped by design (idle))\n"
         )
     );
-    // restarted well within restart-s, its one restart line naming the pid killed
+    // It was restarted within `restart-s`, and its one `restart` line names the pid that was killed.
     assert!(killed.elapsed() < Duration::from_secs(300));
     let restarts = events(&common, RESTART);
     assert_eq!(restarts.len(), 1);
@@ -420,8 +420,8 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
     assert!(!held(&common, Which::Lane));
 }
 
-// `f` asked every 20 ms until it answers, for 10 s at most: its last answer.
-// (`poll::until`: every line covered whatever the timing, 477 T679)
+// Asks `f` every 20 ms until it answers, for at most 10 s: its last answer. It waits through `poll::until` so that every line here
+// runs whatever the timing.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
     let mut got = None;
     let _ = l7r_base::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
@@ -472,8 +472,8 @@ fn now_s_end_terms_the_supervisor_holding_its_lock_and_none_is_a_no_op() {
     assert!(!status.success());
 }
 
-// US4's edge case 4: the runner restarted over the open batch its killed predecessor left resumes it - the real loop
-// (`runner::work`) as the second child, its Recovery seam recording what it was handed, the work read by the real `lane_work`.
+// A restarted runner resumes the open batch that its killed predecessor left. The second child is the real loop (`runner::work`),
+// whose resume records what it was handed, and the waiting work is read by the real `lane_work`.
 #[test]
 fn a_restarted_lane_runner_s_recovery_resumes_the_open_batch_its_killed_one_left() {
     let dir = repo("supervise-recover");
@@ -491,7 +491,7 @@ fn a_restarted_lane_runner_s_recovery_resumes_the_open_batch_its_killed_one_left
         n.set(n.get() + 1);
         let pid = 100 + n.get();
         if n.get() == 1 {
-            // killed mid-batch: its start the last line of its own
+            // Killed in the middle of a batch: its start is the last line of its own.
             put(&common, "start", &json!({"pid": pid}));
             return Ok(pid);
         }
@@ -565,7 +565,7 @@ fn make_lane_shows_each_supervisor_and_its_last_restart_or_gave_up_line() {
         RESTART,
         &json!({"supervisor": "lane", "died": 7, "why": "it was killed", "n": 1, "outcome": "restarted"}),
     );
-    // each line's time, written by the log as it was put, read back so the lines compare whole
+    // Each line's time is written by the log, so it is read back for the lines to compare whole.
     let at = |event: &str| {
         events(&common, event)[0]["utc"]
             .as_str()
@@ -605,8 +605,8 @@ fn make_lane_shows_each_supervisor_and_its_last_restart_or_gave_up_line() {
     );
 }
 
-// The plan review of 2026-12-14: a RESTART that cannot be spawned is no end - judged again after the grace, tried again with its
-// own `restart` line naming the spawn's error, counted toward the cap, and past it the one `gave-up` line.
+// A restart that cannot be spawned does not end the supervisor. The death is judged again after the grace and tried again, each
+// time with a `restart` line that names the spawn's error and counts toward the cap, and past the cap comes the one `gave-up` line.
 #[test]
 fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() {
     let dir = repo("supervise-respawn");
@@ -653,8 +653,8 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
     assert_eq!(gave[0]["why"], spawn);
 }
 
-// Fix-up r527: the lane's work is a hand-in waiting or `develop` ahead of `origin/main` too, and the tier's a change on `staging`
-// not promoted to `develop`.
+// A hand-in waiting or `develop` ahead of `origin/main` is work for the lane's runner too, and a change on `staging` not promoted
+// to `develop` is work for the tier's.
 #[test]
 fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
     use l7r_gate_core::ci::fixtures::git;
@@ -671,7 +671,7 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
     );
     git(dir.path(), &["update-ref", "refs/heads/develop", &base]);
     git(dir.path(), &["update-ref", "refs/heads/staging", &base]);
-    // develop at origin/main and staging at develop: nothing waits
+    // `develop` is at `origin/main` and `staging` at `develop`: nothing waits.
     assert_eq!(lane_work(&common), None);
     assert_eq!(check_work(&common), None);
     git(
@@ -695,15 +695,15 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
         check_work(&common),
         Some("1 change(s) on staging not promoted".to_owned())
     );
-    // a hand-in waiting on the lane, by its done ref and its pool line
+    // A hand-in waits on the lane, told by its done ref and its line in the pool's log.
     git(dir.path(), &["update-ref", "refs/l7r/done/486-T12", &two]);
     let done = json!({"event": "done", "handed_in": true, "detail": "486 T12", "commit": two, "utc": "2026-12-14T04:00:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     assert_eq!(lane_work(&common), Some("1 hand-in(s) waiting".to_owned()));
 }
 
-// Fix-up r527: a supervisor whose lock another holds as it starts runs its child all the same; and the tier's supervisor, its
-// child gone with no work on `staging`, ends.
+// A supervisor whose lock another holds as it starts runs its child all the same. And the tier's supervisor ends when its child is
+// gone with no work on `staging`.
 #[test]
 fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");
@@ -718,7 +718,8 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
         &none,
     );
     assert_eq!(r.code, 1);
-    // let go by `flock -u`, not the drop alone (461 T14's reason)
+    // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked may still hold a copy of the
+    // descriptor.
     assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     let exe = dir.path().join("gone.sh");

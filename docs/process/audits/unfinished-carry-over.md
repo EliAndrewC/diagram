@@ -16,9 +16,9 @@ covers: landing refusal land/unfinished.rs #3
 covers: landing refusal land/unfinished.rs #4
 ---
 
-451 T292. `rust/gate/crates/land_base/src/unfinished.rs` is the one copy of the check (its header holds T270's landing - history: a
-dirty session clone was then sent to land alone, which landed HEAD without the uncommitted work, retired by 461 T30 - and why the
-refusal comes first and apart: the first pass's own commits would conclude a stopped pick); `l7r-gate land --unfinished <tree>` asks it for `scripts/sync-with-main.sh`'s
+451 T292. `rust/gate/crates/land_base/src/unfinished.rs` is the one copy of the check (its header holds why the refusal comes first
+and apart: a commit on the landing's way would conclude a stopped pick). T270's landing went through because a dirty session clone was
+then sent to land alone, which landed HEAD without the uncommitted work; that route was retired by 461 T30; `l7r-gate land --unfinished <tree>` asks it for `scripts/sync-with-main.sh`'s
 push and `scripts/land-tooling.sh`. `carry.rs` is `make carry`.
 
 Chosen (this builder, 2026-11-26): no escape - each refusal prints the command that finishes the work, and nothing a landing does

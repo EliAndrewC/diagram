@@ -1,4 +1,5 @@
-// The decider over a repository held in memory, its files on disk; `e2e.rs` the ones that need the real git (`tests/hooks/test-conflict-marker-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a repository held in memory, with its files on disk. `e2e.rs` holds the cases that need the real git, and
+// `tests/hooks/test-conflict-marker-hooks.sh` tests the hook as a session runs it.
 
 use serde_json::json;
 
@@ -20,7 +21,7 @@ fn triple() -> String {
     )
 }
 
-// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
+// The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
     assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
@@ -116,7 +117,7 @@ fn git_is_asked_what_would_be_staged() {
         "still carries a merge conflict"
     ));
     assert!(refused(&run("cd sub; git -C .. add -A", &at), "a.md"));
-    // git by its path or behind a `\\` is git; a name only ending in git is not (451 T295)
+    // git by its path or behind a `\\` is git; a name that only ends in git is not
     assert!(refused(&run("/usr/bin/git add -A", &at), "a.md"));
     assert!(refused(&run("command \\git add -A", &at), "a.md"));
     assert!(run("/tmp/mygit add -A", &at).is_empty());
@@ -195,8 +196,8 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
-// and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
+// A resolution by hand that deleted the closer but left the opener and the middle is still a conflict, as is an opener and a
+// closer with the middle gone. A lone marker is prose.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn a_half_removed_conflict_is_still_one() {
@@ -210,8 +211,8 @@ fn a_half_removed_conflict_is_still_one() {
     assert!(!has_conflict(&format!("{close} x\n{mid}\n{open} y\n")));
 }
 
-// 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
-// and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
+// A commit is judged by what its index holds: a conflict staged and then mended in the work tree alone is refused, by `-m` as by
+// the `--no-edit` that ends a merge.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commit_reads_the_index() {
@@ -232,8 +233,8 @@ fn a_commit_reads_the_index() {
     assert!(refused(&run("git commit -am x", at), "a.md"));
 }
 
-// 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
-// `x` as a pathspec, so the commit's index went unread.
+// A cluster of short flags that ends in `m` or `F` takes the next word as its message or file. Were the `x` of `-am x` read as a
+// path, the commit's index would go unread.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_clusters_message_is_not_a_path() {
@@ -245,8 +246,8 @@ fn a_clusters_message_is_not_a_path() {
     assert_eq!(asked(&words("-a a.md")).paths, ["a.md"]);
 }
 
-// 490 T94: the spellings that staged a conflict unseen - a later line, `git stage`, an option before the verb, a subshell, a string
-// a shell runs - and an add from a subdirectory, whose paths git names from the repository's top.
+// The other spellings that stage a conflict - on a later line, `git stage`, an option before the verb, a subshell, a string a
+// shell runs - and an add from a subdirectory, whose paths git names from the repository's top.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn every_spelling_of_an_add_is_read() {
@@ -297,8 +298,8 @@ fn every_spelling_of_an_add_is_read() {
     assert!(refused(&run(heredoc, at), "a.md"));
 }
 
-// 490 T94: what stages nothing of the conflict still passes - a heredoc's text no shell runs, a quoted command, a clean path by
-// each new spelling, a `cd` kept after a line's end - and strings nested past the reader's depth end it.
+// What stages nothing of the conflict passes: a heredoc's text that no shell runs, a quoted command, a clean path by each
+// spelling, a `cd` that holds past a line's end. Strings nested past the reader's depth end the reading.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
@@ -328,8 +329,8 @@ fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
     assert!(stopped.is_empty(), "{stopped:#?}");
 }
 
-// 490 T93: the files are read before the command runs, so a command that resolves a file and then adds it was refused with the
-// resolution not run (188 of 193 refusals). Its add passes where nothing in the command commits: the commit reads the staged copy.
+// The files are read before the command runs, so an add of a file that the same command resolves passes, where nothing in the
+// command commits. The next commit reads the staged copy, whatever the resolution did.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn an_add_of_a_file_the_command_resolves_passes() {
@@ -352,8 +353,8 @@ fn an_add_of_a_file_the_command_resolves_passes() {
     assert!(stopped.is_empty(), "{stopped:#?}");
 }
 
-// 490 T93: what is still refused - a commit in the same command, by any verb that makes one, a write of another file, a read,
-// and an append, which leaves the markers standing.
+// What is still refused: a commit in the same command, by any verb that makes one, a write of another file, a read, and an
+// append, which leaves the markers standing.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn an_add_the_command_does_not_resolve_or_also_commits_is_refused() {
@@ -375,7 +376,7 @@ fn an_add_the_command_does_not_resolve_or_also_commits_is_refused() {
     assert!(passed.is_empty(), "{passed:#?}");
 }
 
-// 490 T93: an add passed on a resolution that failed is caught at the commit, a `--continue` among them, which commits the index.
+// An add passed on a resolution that failed is caught at the commit, and at a `--continue`, which commits the index too.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_continue_reads_the_index_as_a_commit_does() {
@@ -395,8 +396,8 @@ fn a_continue_reads_the_index_as_a_commit_does() {
     assert!(run("git merge --continue", at).is_empty());
 }
 
-// 490 T93: an option's value read as a path a commit names (`-C HEAD`) left the commit's staged copies unread, which an add passed on
-// a failed resolution is caught by.
+// An option's value is no path the commit names. Were the `HEAD` of `-C HEAD` read as one, the commit's staged copies would go
+// unread, and they are what catches an add passed on a failed resolution.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commits_option_value_is_not_a_path() {
@@ -429,7 +430,7 @@ fn misjudged<'a>(cmds: &[&'a str], at: &str, refuse: bool) -> Vec<&'a str> {
     cmds.iter().filter(wrong).copied().collect()
 }
 
-// 495 T19: a Markdown, HTML, C or SQL file declares itself in its own comment form, the comment's closer no word of the reason.
+// A Markdown, HTML, C or SQL file declares itself in its own comment form, and the comment's closer is no word of the reason.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.file_declares.
 #[test]
 fn a_file_declares_itself_in_its_own_comment_form() {
@@ -449,8 +450,8 @@ fn a_file_declares_itself_in_its_own_comment_form() {
     assert_eq!(wrong, [""; 0]);
 }
 
-// 495 T19 (a): an `a` in an attached message, or past a `--`, is no `-a`, so the staged copies are read; a path spelled as the message
-// is a path all the same.
+// An `a` in an attached message, or past a `--`, is no `-a`, so the staged copies are read. A path spelled like the message is a
+// path all the same.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn only_a_commits_own_a_flag_restages_the_tree() {
@@ -480,8 +481,7 @@ fn only_a_commits_own_a_flag_restages_the_tree() {
     assert_eq!(misjudged(&passed, at, false), [""; 0]);
 }
 
-// 495 T19 (b): each assignment is in force from where it stands to the next of its name, a subshell's ending with it, and a name is
-// read whole.
+// Each assignment holds from where it stands to the next of its name, and a subshell's ends with it. A name is read whole.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn assignments_are_followed_as_a_shell_follows_them() {
@@ -509,7 +509,7 @@ fn assignments_are_followed_as_a_shell_follows_them() {
     assert_eq!(misjudged(&passed, at, false), [""; 0]);
 }
 
-// 495 T19 (c): a change made after the add resolves nothing the add staged; one between two adds of the file does.
+// A change made after the add resolves nothing that the add staged. One between two adds of the file does.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn a_change_after_the_add_is_no_resolution() {
@@ -533,8 +533,8 @@ fn a_change_after_the_add_is_no_resolution() {
     assert_eq!(misjudged(&passed, at, false), [""; 0]);
 }
 
-// 495 T19 (d): a file an earlier add of the same command stages again is judged by the copy on disk that add takes, not its old staged
-// one; an add of another file, or after the commit, mends nothing.
+// A file that an earlier add of the same command stages again is judged by the copy on disk, which that add takes, and not by its
+// old staged one. An add of another file, or one after the commit, mends nothing.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_file_added_again_before_the_commit_is_judged_by_its_new_copy() {
@@ -560,7 +560,7 @@ fn a_file_added_again_before_the_commit_is_judged_by_its_new_copy() {
     assert_eq!(misjudged(&passed, at, true), [""; 0]);
 }
 
-// 495 T19 (e): a commit naming paths takes those alone, `-i` the other staged files too, and a dry run stages and commits nothing.
+// A commit naming paths takes those alone, `-i` the other staged files too, and a dry run stages and commits nothing.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn only_what_the_command_takes_is_read() {
@@ -588,7 +588,7 @@ fn only_what_the_command_takes_is_read() {
     assert_eq!(misjudged(&refused, at, true), [""; 0]);
 }
 
-// 495 T19 (f): the refusal gives each reason its own floor, the command's being the escape rule's.
+// The refusal states the least each reason may be, which for the one in the command is the escape rule's.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn the_refusal_states_each_reasons_floor() {

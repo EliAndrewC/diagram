@@ -1,16 +1,18 @@
-// THE OLD VARIANTS, PAST THE BUDGET ALONE (497 T29). Cargo keeps one variant of a crate for each path and flag set it was ever built
-// with, so a live tree's profile gathers them. A crate kind's units past its newest few went once unwritten for 12 h; the cache's disk
-// is `noatime`, so a library every build reads is unwritten too, and one in use could go (494 T97 found the same of `prune.rs`). What
-// no build of a tree can use is `dead.rs`'s to prove and to take, first; a unit it leaves may be in use, whatever its age.
+// The old variants, past the budget alone. Cargo keeps one variant of a crate for each path and flag set it was ever built with, so a
+// live tree's profile gathers them. None goes for its age by itself: the cache's disk is `noatime`, so a library every build reads
+// looks as old as one nobody uses. What no build of a tree can use is `dead.rs`'s to prove and to take, first; a unit it leaves may be
+// in use, whatever its age.
 //
-// THE RULE: within the budget, and with the disk not short of its free share, nothing goes here. Past either (`cargo::Budget`'s `need`), once the dead
-// builds, the prune and the idle profiles (`evict.rs`) are counted and leave it short, the units and incremental directories past their
-// kind's newest `KEPT` (`KEPT_COVER` in a coverage directory) go, the oldest written first, until the shortfall is met. The idle
-// profiles go first because no one has built in them for half a day, where these stand in profiles built today. A unit goes whole - its
-// fingerprint first, then its `build/` directory and `deps/` files of that hash - since cargo builds it again once any part is gone.
+// The rule: within the budget, and with the disk not short of its free share, nothing goes here. Past either (`cargo::Budget`'s
+// `need`), once the dead builds, the prune and the idle profiles (`evict.rs`) are counted and leave it short, the units and
+// incremental directories past their kind's newest `KEPT` (`KEPT_COVER` in a coverage directory) go, the oldest written first, until
+// the shortfall is met. The idle profiles go first because no one has built in them for half a day, where these may stand in profiles
+// built today. A unit goes whole - its fingerprint first, then its `build/` directory and `deps/` files of that hash - since cargo
+// builds it again once any part is gone.
 //
-// A UNIT'S KIND is its fingerprint's (473 T04: grouped by name alone, a crate's library, build-script compile and build-script run
-// shared a group, and keep 3 took a live `serde_json` run); an incremental directory names no unit, so a crate's are one group.
+// A unit's kind is its fingerprint's, not its crate's name alone: by the name, a crate's library, build-script compile and
+// build-script run would share a group, and the newest few could leave out one in use. An incremental directory names no unit, so a
+// crate's are one group.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -21,15 +23,13 @@ use super::{bytes, children, newest, Config};
 // Why a live variant goes: the guard log's word on each.
 pub(super) const WHY: &str =
     "the cache past its budget or the disk short, the dead builds not enough: a live build past its crate kind's newest, oldest written first";
-// The newest variants of a crate's kind a profile always keeps. Sixteen (451 T158; four before it): one landing's gate (12:10-12:16,
-// 2026-11-22) touched 13 `l7r_mode_a` variants in the landing target's `debug/incremental` (its lib, its binary, its test builds, each
-// built and linted; method: the store's entries with an mtime in the window, counted by name less hash).
+// The newest variants of a crate's kind a profile always keeps: above the 13 that one landing's gate was seen to touch of a single
+// crate (its library, its binary and its test builds, each built and linted).
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
 const KEPT: usize = 16;
-// The same in a coverage directory (a `cover-<family>` on its path, 473 T04), which builds one feature set a family (462 T325): keep 4
-// freed 11.5 GB of the 27 `cover-*` directories and lost no time - the same 27 units compiled after a one-line edit as at 16
-// (`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md`). They use at most 2 entries of a group in a day,
-// where the landing tree's `debug/` used 6 `lib-l7r_shared` units within half an hour (both observed 2026-12-01).
+// The same in a coverage directory (a `cover-<family>` on its path), which builds one feature set a family and so touches far fewer
+// variants: keeping 4 lost no build time when measured
+// (`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md`).
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
 const KEPT_COVER: usize = 4;
 

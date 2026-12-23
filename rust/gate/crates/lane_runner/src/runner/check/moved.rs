@@ -1,27 +1,28 @@
-// THE CORRECTNESS TIER'S RUNNER IS THE BUILD OF THE LANE'S TREE (461 T184; the lane runner's rule, 461 T153, `runner.rs`'s doc):
-// the tier's runner is spawned through the lane's tree's launcher, and a landing that changes the lane's own code moves that tree
-// and rebuilds its tool while the runner goes on as the binary before it. WHY: the runner started 2026-11-29T03:06Z ran that build
-// for two hours - 461 T137's ejection, T180's tripwire and T182's hook-suite selection, all on main by 05:15Z, never ran in it, and
-// check-20 to check-22 went red with nothing ejected until it was stopped and started by hand at ~05:20Z.
+// The correctness tier's runner has to be the build that the lane's tree now gives. It is spawned through that tree's launcher, and
+// a landing that changes the lane's own code leaves it running as the old binary, blind to every rule landed since. So before each
+// step ([`outrun`]) it compares its build with the tree's tool, as the lane's runner does ([`crate::built::tool_moved_said`]).
+// Where they differ it writes a `stop` line that says so and replaces itself by `exec(3)` with the tree's launcher ([`exec_live`]).
+// Its pid, process group and lock stay the same, the lock's descriptor handed down (`runner::LOCK_FD`).
 //
-// So before each step ([`outrun`]) the runner compares its build's id (`L7R_GATE_BUILD`) with the lane tree's tool, through the
-// lane runner's own comparison ([`crate::built::tool_moved`]: the launcher run to build where stale, waited for, the ids compared,
-// between its `rebuild` and `rebuilt` lines, 470 T134, [`crate::built::tool_moved_said`]); where they differ it writes its `stop`
-// line saying so and replaces itself, `exec(3)`, with the tree's launcher as the tier's runner ([`exec_live`]), its pid, process group and lock kept - the lock's descriptor handed down (`runner::LOCK_FD`).
+// The comparison can start a build in the lane's tree, so it is made only where it costs the lane nothing and reads landed code:
 //
-// It asks only where it costs nothing to the lane and reads landed code: never while the lane's tree is held (`tree_lock`: a batch
-// or a start writing it - the tree then holds carried, unlanded code - the ask put off to the next poll), never under a standing
-// hold (a hand landing writes the tree), never where origin/main does not hold the tree's HEAD (an open batch's carry, its lock let
-// go while the batch waits for its review or its fix-up: the ask put off, the HEAD not marked seen; lane-22's review, f31), and
-// once a HEAD of the tree: the launcher rewrites the id only when it rebuilds, which a
-// move of the tree's HEAD comes before. A build that FAILS leaves the runner on its own build (the lane's runner, which serves
-// the tree, refuses its batch and says why): this tier writes neither main nor the lane's tree, so its snapshots go on.
+// - not while another holds the tree's lock: a batch or a start is writing the tree. It is put off to the next poll;
+// - not under a standing hold: a landing by hand writes the tree;
+// - not where `origin/main` lacks the tree's HEAD: that is an open batch's carry, unlanded code, whose batch let the lock go while
+//   it waits for its review or its fix-up. It is put off, and the HEAD is not marked as seen;
+// - once for each HEAD, since the tool's id changes only with a rebuild, and a rebuild follows a move of the HEAD.
+//
+// Where the tools come from `develop` the comparison follows the tip of `develop` instead, and the rule about `origin/main` falls
+// away.
+//
+// A build that fails leaves this runner on its own build, and its snapshots go on, since it writes neither main nor the lane's
+// tree. The lane's runner, which serves that tree, refuses its batch then and says why.
 
 use std::path::{Path, PathBuf};
 
 use crate::built::{tool_moved_said, Moved};
 
-// The lane's tree, the pool's lane entry: the tree whose launcher spawned this runner (`runner::runner_exe`).
+// The lane's tree, whose launcher spawned this runner.
 pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
     l7r_base::builder_pool::read_all(common)
         .into_iter()
@@ -29,8 +30,8 @@ pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
         .map(|t| t.tree)
 }
 
-// BEFORE A STEP, IS THIS RUNNER STILL THE LANE TREE'S BUILD (the module's doc)? `own` is its build's id, `seen` the tree's HEAD
-// it last asked at (set here once asked). `Some` where the tree's tool moved.
+// Whether the tree's tool is no longer this runner's build: `Some` where it moved. `own` is this build's id, and `seen` the commit
+// last asked at, set here once asked.
 pub(super) fn outrun(
     common: &Path,
     tree: Option<&Path>,
@@ -38,8 +39,8 @@ pub(super) fn outrun(
     seen: &mut Option<String>,
 ) -> Option<Moved> {
     let tree = tree?;
-    // THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, which moves with develop and
-    // never with the lane's tree - so it is asked once a tip of develop, and no landed-code check applies (the build is not the tree's)
+    // Under the staged tiers the runner is develop's build of the tools, which moves with `develop` and never with the lane's tree.
+    // So it is asked once for each tip of `develop`, and what the tree has checked out does not matter.
     let develop = l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
     let head = crate::git::git(
         tree,
@@ -62,7 +63,7 @@ pub(super) fn outrun(
         std::process::id()
     );
     let _held = crate::tree_lock::take(common, &who).ok().flatten()?;
-    // a HEAD origin/main does not hold is unlanded code (an open batch's carry, its lock let go): put off, not marked seen
+    // A HEAD that origin/main does not hold is unlanded code: put off, and not marked as seen.
     if !develop {
         crate::git::git(
             tree,
@@ -80,14 +81,14 @@ pub(super) fn outrun(
         .flatten()
 }
 
-// This process replaced by the tier's runner of `launcher` (`check::argv`'s words), the lock's descriptor `fd` handed down: it
-// returns only where that failed.
+// Replaces this process with the tier's runner as `launcher` runs it, handing down the lock's descriptor `fd`. It returns only
+// where the `exec` failed.
 pub(super) fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
     crate::runner::exec_words(&super::argv(launcher, common), fd)
 }
 
-// The runner replaced by the tier's runner of `launcher` through `exec`, the lock's descriptor left open across it and named to
-// the new image; an `exec` that fails is a second `stop` line saying so, the lock let go, and the runner's end (exit 1).
+// Goes on as the tier's runner of `launcher` through `exec`, the lock's descriptor left open across it. Where the `exec` fails a
+// second `stop` line says so, the lock is let go and the runner ends with exit 1.
 pub(super) fn go_on(
     common: &Path,
     pid: u32,

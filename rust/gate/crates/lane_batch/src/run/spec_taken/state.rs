@@ -1,5 +1,5 @@
-// WHAT A TAKING TAKES (feature 491 T05; plan D1, the decider's half of [`super`]): the parts the rows name, and which of them the
-// candidate takes from `staging`, as pure functions over what the reader read.
+// What a taking takes: the parts the rows name, and which of them the candidate takes from `staging`, as pure functions over what
+// [`super`]'s reader read.
 
 // A part the rows name: whether the candidate holds it, whether `staging` does, and whether both hold it alike.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -10,7 +10,8 @@ pub struct Part {
     pub alike: bool,
 }
 
-// THE DESCRIPTION: the batch's ref and the tree's HEAD, `staging`'s tip ("" where there is none), whether it holds the frozen tip.
+// What the reader read: the commits at the batch's ref (`at`) and at the tree's HEAD, `staging`'s tip (empty where there is none),
+// and whether that tip holds the frozen one.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Desc {
     pub at: String,
@@ -43,9 +44,9 @@ pub fn parts(rows: &[String]) -> Option<Vec<String>> {
     Some(out)
 }
 
-// The taking over `d`, or none (one of no path: nothing differs, the tree reset all the same): the candidate alone, never a bisection's prefix (its tree stands at a cut of the chain, not at the
-// batch's ref), from a `staging` holding the frozen tip - the parts the candidate holds and `staging` dropped or rewrote, never one
-// `staging` added (465 T16, f89).
+// The taking over `d`; none where the tree does not stand at the batch's ref, as a bisection's prefix does not, or `staging` does
+// not hold the frozen tip. It takes the parts that the candidate holds and `staging` dropped or rewrote, never one that `staging`
+// added. A taking of no path means that nothing differs; the actor resets the tree all the same.
 pub fn taking(d: &Desc) -> Option<Taking> {
     let own = !d.at.is_empty() && d.at == d.head && d.holds;
     let wanted = |p: &&Part| p.here && !p.alike;

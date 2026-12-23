@@ -1,21 +1,24 @@
-// A REVIEWER, NOT A COUNT, ENDS A TASK'S RESTARTS (489 T98, the GM 2026-12-18: "instead of having you as the orchestrator do that,
-// could it have some kind of, like, sub-agent check, like an adversarial sub-agent review kind of thing that checks and sees
-// whether or not it should continue or not?"; of the session's proposal, which looks "for evidence of progress, not for reasons to
-// stop", with no arbiter and no fixed maximum: "please implement that as you have suggested"). The runner's first
-// [`super::RESUMES`] re-briefs of a run-list task stay its own (`super::resume`); each stop past them dispatches a fresh read-only
-// agent, [`AGENT`] (`.claude/agents/restart-review.md`), on a bundle of every attempt ([`bundle`]) before any further restart.
-// WHY: on 2026-12-18 494 T35 stopped at the count with its work built and a short list left, and waited on the session.
+// A REVIEWER, NOT A COUNT, ENDS A TASK'S RESTARTS: a task can stop at a fixed count with its work built and a short list left, so
+// what decides is evidence of progress. The runner's first [`super::RESUMES`] re-briefs of a run-list task are its own
+// (`super::resume`). Each stop past them dispatches a fresh read-only agent, [`AGENT`] (`.claude/agents/restart-review.md`), on a
+// bundle of every attempt ([`bundle`]) before any further restart, and there is no fixed maximum.
 //
-// THE STEPS, each a `move` line of the lane's log: [`ASKED`], the reviewer started on its bundle ([`review`]); [`VERDICT`], its
-// reply read once it ended ([`read`]) - `CONTINUE`, `SPLIT`, `STOP`, or `NONE` where it did not start, or ended with no reply in
-// its form; [`OVERRIDE`], the session's word over a verdict with its reason (`over.rs`, `make restart-override`); [`BRIEFED`], what
-// a CONTINUE or an override came to ([`grants`]). A CONTINUE is briefed again in its tree, the notes on its RESUME line; anything
-// else leaves the tree held and wakes the session with the reasons - a review that fails never restarts. Every step is read from
-// the log, so a runner killed between two of them takes the next up where it stands.
+// Each step is a `move` line of the lane's log:
 //
-// LABELS: [`REVIEW_S`] and [`QUIET_S`] are GUESS knobs; that a reply of two different verdicts, of none of the words, or of no
-// reason counts as NONE is a DECISION (unmeasured): a restart rests on evidence said, and NONE costs one wake. The list set again
-// while a review ran is the session's, as it is for any end (`super::resume`); an override is carried out under whatever list stands.
+// - [`ASKED`]: the reviewer started on its bundle ([`review`]).
+// - [`VERDICT`]: its reply read once it ended ([`read`]): `CONTINUE`, `SPLIT`, `STOP`, or `NONE` where it did not start or ended
+//   with no reply in its form.
+// - [`OVERRIDE`]: the session's word over a verdict, with its reason (`over.rs`, `make restart-override`).
+// - [`BRIEFED`]: what a CONTINUE or an override came to ([`grants`]).
+//
+// A CONTINUE is briefed again in its tree, with the review's notes on its RESUME line. Anything else leaves the tree held and
+// wakes the session with the reasons, so a review that fails never restarts a task. Every step is read from the log, so a runner
+// started after one was killed between two of them goes on from where it stood.
+//
+// A reply counts as NONE where it gives two different verdicts, none of the words, or no reason. That is a decision no
+// measurement backs: a restart has to rest on evidence that was stated, and a NONE costs one wake. Where the run list was set
+// again while a review ran, its CONTINUE is not carried out and the session is told, as at any end (`super::resume`); an override
+// is carried out under whatever list stands.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -32,8 +35,8 @@ pub mod over;
 
 // The reviewer's agent type.
 pub const AGENT: &str = "restart-review";
-// The move a review started logs. It, the three below and the verdicts are the queue crate's names, which its held-idle read
-// shares (497 T21).
+// The move a review started logs. Its name, the three below and the verdicts come from the queue crate, which reads them too when
+// it looks for trees held idle.
 pub const ASKED: &str = l7r_queue::handout::idle::REVIEW;
 // The move its verdict logs, once a stop.
 pub const VERDICT: &str = l7r_queue::handout::idle::VERDICT;
@@ -41,19 +44,19 @@ pub const VERDICT: &str = l7r_queue::handout::idle::VERDICT;
 pub const OVERRIDE: &str = l7r_queue::handout::idle::OVERRIDE;
 // The move a CONTINUE or an override logs once carried out, or found impossible.
 pub const BRIEFED: &str = l7r_queue::handout::idle::BRIEFED;
-// The verdicts a reviewer gives, and the one written where it gave none.
+// The verdicts a reviewer gives, and `NONE`, which is written where it gave none.
 pub const CONTINUE: &str = l7r_queue::handout::idle::CONTINUE;
 pub const SPLIT: &str = l7r_queue::handout::idle::SPLIT;
 pub const STOP: &str = l7r_queue::handout::idle::STOP;
 pub const NONE: &str = "NONE";
 // The bundles' directory, in the lane's.
 pub const DIR: &str = "restarts";
-// GUESS knob (`LANE_RESTART_REVIEW_S`): the seconds a reviewer may run before the runner ends it, its stop then the session's: half
-// an hour, several times what reading a handful of reports and one diff should take.
+// GUESS knob (`LANE_RESTART_REVIEW_S`): the seconds a reviewer may run before the runner ends it and leaves the stop to the
+// session. Half an hour is several times what reading a handful of reports and one diff should take.
 // PROCESS: GUESS
 pub const REVIEW_S: f64 = 1800.0;
-// GUESS knob: the seconds after its final message a reviewer still alive is ended (a Stop hook's waiter holds it, 477 T12): its
-// reply is all its work, so nothing is waited for but the write.
+// GUESS knob: the seconds a reviewer may live on after its final message before it is ended (a Stop hook's waiter can hold it).
+// Its reply is all its work, so nothing is waited for but the write.
 // PROCESS: GUESS
 pub const QUIET_S: f64 = 10.0;
 
@@ -83,8 +86,9 @@ pub(super) fn feature_ids(name: &str) -> (&str, &str) {
     )
 }
 
-// Every builder of `d`'s task up to `d`, oldest first: the dispatches of its name under its run list, and, where the first of them
-// resumed one of an earlier list (an override's), that one's too - but one the session stopped (494 T49), which is no stop of its own.
+// Every builder of `d`'s task, oldest first: the dispatches of its name under its run list and, where the first of them resumed a
+// builder of an earlier list (an override's), those of that list too. One that the session stopped is left out, since that is no
+// stop of the builder's own.
 #[must_use]
 pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     let under = |run: &Value| -> Vec<&'a Value> {
@@ -106,8 +110,8 @@ pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     all
 }
 
-// THE REVIEW ASKED (the module's doc) of the stop of dispatch `d`, its task's attempts so far in `lines`: its bundle written and
-// `program` started on it, one [`ASKED`] move; else a [`VERDICT`] of [`NONE`] and why, which the end's waking line says.
+// Asks the review of the stop of dispatch `d`, its task's attempts so far in `lines`: writes the bundle, starts `program` on it
+// and logs one [`ASKED`] move. Where that fails it logs a [`VERDICT`] of [`NONE`] and why, which the end's waking line says.
 #[must_use]
 pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resume::Again {
     let tries = attempts(lines, d);
@@ -159,7 +163,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
     }
 }
 
-// The command overruling the verdict move `v`: its task by its repair's id where it serves one, else its ids.
+// The command that overrules the verdict move `v`. It names the task by its repair's id where it serves one, else by its ids.
 fn hand(v: &Value) -> String {
     let name = text(v, "task");
     let (feature, ids) = feature_ids(&name);
@@ -240,7 +244,7 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     };
     let opening = format!("{feature}-");
     let mut texts = String::new();
-    // either layout (498 T03)
+    // in either layout of `specs/`
     for spec in l7r_gate_core::spec_dir::all(tree) {
         let ours = l7r_gate_core::spec_dir::name(&spec).starts_with(&opening);
         if ours {
@@ -266,8 +270,9 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     }
 }
 
-// Attempt `i` of `n`, dispatch `d`, as the bundle says it: its times, its ending by the runner where it was, and its report (the
-// last one's where its builder wrote it, an earlier one's where its restart moved it) or, with none, its final message.
+// Attempt `i` of `n`, dispatch `d`, as the bundle says it: its times, why the runner ended it where it did, and its report, or
+// its final message where it left none. The last attempt's report is where its builder wrote it; an earlier one's is where the
+// restart after it moved it.
 fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> String {
     let out = text(d, "agent_log");
     let of = |m: &str| {
@@ -283,7 +288,7 @@ fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> St
     if i < n {
         path = resume::aside_of(&path, i);
     }
-    // a report from before this builder's start is another's (477 T543)
+    // a report written before this builder started is another's of the same name
     let own = reap::written(&path.to_string_lossy())
         .is_some_and(|w| super::not_before(w, super::started_at(d)));
     let said = if own {
@@ -303,8 +308,8 @@ fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> St
     )
 }
 
-// The verdict a reviewer's reply gives and the words beside it, on one line; none where its `VERDICT:` lines are none, differ or
-// name no verdict, or it gives no words.
+// The verdict a reviewer's reply gives and the words beside it, on one line. None where it has no `VERDICT:` line, where those
+// lines differ or name no verdict, or where it gives no other words.
 #[must_use]
 pub fn verdict_of(reply: &str) -> Option<(&'static str, String)> {
     let bare = |l: &str| {
@@ -339,14 +344,14 @@ fn open(lines: &[Value]) -> Vec<&Value> {
         .collect()
 }
 
-// Whether a reviewer still lives (`proc`, the `/proc` read): the runner's idle clock holds while one does.
+// Whether a reviewer still lives (`proc` is the `/proc` read): the runner does not count as idle while one does.
 #[must_use]
 pub fn in_flight(lines: &[Value], proc: &Path) -> bool {
     open(lines).into_iter().any(|a| super::lives(proc, a))
 }
 
-// THE SWEEP (the module's doc) at `at`, run before the ended builders are read: each reviewer past its bound ended, each ended
-// one's verdict read, then each CONTINUE and override not yet carried out; the lines written.
+// The sweep at `at`, run before the ended builders are read: each reviewer past its bound is ended, each ended one's verdict
+// read, and then each CONTINUE and override still owed carried out. The lines written are returned.
 #[must_use]
 pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     let mut made = read(at, proc);
@@ -354,8 +359,9 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     made
 }
 
-// Each review asked whose reviewer ended: its verdict read from its output, one [`VERDICT`] move, and, but for a CONTINUE, the
-// `owed` line that wakes the session before it. One still alive past its final message, or past [`REVIEW_S`], is ended first.
+// Reads the verdict of each review asked whose reviewer has ended and logs one [`VERDICT`] move. For any verdict but CONTINUE, an
+// `owed` line that wakes the session is written first. A reviewer still alive past its final message, or past [`REVIEW_S`], is
+// ended before its reply is read.
 fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     let lines = log::read(at.common);
     let clock = l7r_base::iso::parse(at.now).unwrap_or(0.0);
@@ -391,7 +397,8 @@ fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
             let none = "the restart reviewer ended with no verdict in its form";
             (NONE, none.to_owned())
         });
-        // the asked move's own fields, never its `utc`, which would stand for this line's (the writer takes a field over its own)
+        // the asked move's fields but never its `utc`: the log writer takes a given field over its own, so the line would carry
+        // the time of the asking
         let mut mv = json!({"move": VERDICT, "verdict": verdict, "why": why});
         for k in ["task", "run", "of", "n", "tree", "bundle", "agent_log"] {
             mv[k] = a[k].clone();
@@ -417,7 +424,7 @@ fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     made
 }
 
-// The CONTINUE verdicts and the overrides of `lines` not carried out: no line after one says what it came to, nor resumes the
+// The CONTINUE verdicts and the overrides of `lines` still to be carried out: no later line says what one came to, or resumes the
 // builder it speaks of.
 fn owed_briefs(lines: &[Value]) -> Vec<&Value> {
     let grant = |l: &Value| is(l, OVERRIDE) || (is(l, VERDICT) && l["verdict"] == CONTINUE);
@@ -433,8 +440,8 @@ fn owed_briefs(lines: &[Value]) -> Vec<&Value> {
         .collect()
 }
 
-// Each CONTINUE and override owed ([`owed_briefs`]) carried out: its task briefed again in its held tree on the review's words, or
-// the session woken with why not; one [`BRIEFED`] move each.
+// Carries out each CONTINUE and override owed ([`owed_briefs`]): its task is briefed again in its held tree on the review's
+// words, or the session is woken and told why not. One [`BRIEFED`] move each.
 fn grants(at: At<'_>) -> Vec<Value> {
     let lines = log::read(at.common);
     let Some(program) = crate::dispatch::program(at.env, cfg!(test)) else {
@@ -469,12 +476,12 @@ fn grants(at: At<'_>) -> Vec<Value> {
     made
 }
 
-// The brief again of the builder the grant `g` speaks of: the resume's number.
+// Briefs again the builder the grant `g` speaks of; the resume's number.
 //
 // # Errors
 //
-// Why none was made: the run list gone or (a CONTINUE) set again since, its tree no longer its task's or briefed by hand since the
-// builder's end, or the brief's own refusal.
+// Why none was made: the lane's log holds no dispatch of it, the run list is gone or (for a CONTINUE) was set again since, its
+// tree is no longer its task's or was briefed by hand since the builder's end, or the brief itself was refused.
 fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usize, String> {
     let d = lines
         .iter()

@@ -1,7 +1,5 @@
-// 451 T193: A BUILDER WAITING ON A WATCH THAT NEVER FIRES IS SEEN AND WOKEN (the GM 2026-11-23: "I don't see any work happening").
-// Today's shape: 451 T184's builder (`a676c53072fd7258b`) ended its turn at 20:27:39Z waiting on its Monitor `bx5gtybg3`; the watch
-// ended at 20:39 and the Stop's `background_tasks` stopped naming it, but its notice reached the builder's transcript only after the
-// coordinator's message at 21:35, and the idle check stayed silent under 451's hold ("451 starts no new task").
+// A builder that waits on a watch that never fires is seen and woken. Its Monitor has ended and the Stop's `background_tasks` no
+// longer names it, but no notice reached the builder, and a hold on the feature silences the open-task block.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -60,9 +58,9 @@ fn meta(tr: &Path, id: &str, description: &str) {
     .unwrap();
 }
 
-// Today's shape, red before T193: a held feature, the Stop's list empty after the watch ended, the builder's last word an interim
-// notice and its transcript silent past the bound - the idle check names it, with its last line and the wake command, through the
-// hold; said once while unchanged.
+// A held feature, the Stop's list empty after the watch ended, the builder's last word an interim notice and its transcript
+// silent past the bound: the idle check names the builder, with its last line and the wake command, through the hold, and says it
+// once while unchanged.
 #[test]
 fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     let (_dir, c, tr) = world("stalled", "no");
@@ -252,8 +250,8 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// A stand-in process table: the writers each look sees, in turn (the last repeated), and the dead-producer waiters. Its clock is a
-// stand-in too (451 T339): a wait asked of it is noted and passes at once, the time it tells moved on by that much.
+// A stand-in process table: the writers each look sees, in turn (the last repeated), and the waiters on a dead producer. Its
+// clock is a stand-in too: a wait asked of it is noted and passes at once, and the time it tells moves on by that much.
 pub(super) struct Table {
     looks: Vec<Option<HashMap<String, Vec<u32>>>>,
     seen: Cell<usize>,
@@ -345,7 +343,7 @@ fn running(mut t: Table, cmds: &[(u32, &str)]) -> Table {
     t
 }
 
-// T184's watch `bx5gtybg3` as the harness ran it: a Monitor, listed as a `shell` (451's event log, 2026-11-23), its command line.
+// A Monitor's watch, which the harness lists as a `shell`, and the command line it runs it by.
 const WATCH: &str = "until grep -q '^ALL DONE' /c/.git/page-session.log; do sleep 60; done";
 const WATCH_LINE: &str = "/bin/bash -c eval 'until grep -q '\"'\"'^ALL DONE'\"'\"' /c/.git/page-session.log; do sleep 60; done' < /dev/null";
 
@@ -358,12 +356,13 @@ fn waiting_builder(tr: &Path, ago: u64) {
     age(tr, "a676", ago);
 }
 
-// Today's shape, red before the re-read (MODE 4 D12, the gap audit's item 2): the Stop listed the builder's watch - T184's
-// `bx5gtybg3`, a Monitor the harness lists as a `shell`, its stream a pipe - alive then; it ended while the idle check waited, and no
-// Stop came after. The list read at the Stop said the builder had live work, so it was never named (HEAD's reading, the opening
-// assertion); read again after the wait - no process writes its file, none runs its command - the watch has ended, and the builder
-// is named. While its command still runs, or a shell still writes its file, it is live; a command too short to tell, or a table that
-// cannot be read, keeps the entry; an entry typed `monitor` is read the same way.
+// The Stop listed the builder's watch - a Monitor, which the harness lists as a `shell` and whose stream is a pipe - and it ended
+// while the idle check waited, with no Stop after. By the list as the Stop gave it the builder has live work and is never named.
+// Read again after the wait, no process writes the watch's file and none runs its command, so it has ended and the builder is
+// named.
+//
+// While its command still runs, or a shell still writes its file, the watch is live. A command too short to tell, or a table that
+// cannot be read, keeps the entry. An entry typed `monitor` is read the same way.
 #[test]
 fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop() {
     let (_dir, c, tr) = world("stall-reread", "no");
@@ -375,15 +374,15 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
                "background_tasks": tasks})
     };
     let watch = json!([{"id": "bx5", "type": "shell", "command": WATCH}]);
-    // the list as the Stop gave it: the watch reads live to the end of the wait, so the builder is never named - only, since 451
-    // T201, the watch handed on to the next check
+    // the list as the Stop gave it: the watch reads as live to the end of the wait, so the builder is not named and is only
+    // handed on to the next check
     let kept = idle_check(&input(watch.clone())).expect("handed on");
     assert!(
         kept.starts_with("IDLE CHECK: ") && !kept.contains("STALLED"),
         "the list as the Stop gave it: {kept}"
     );
     let blind = Table::of(vec![None], Vec::new());
-    // the watch still live: the builder is not named, the watch handed on (451 T201)
+    // the watch still live: the builder is not named as stalled, and is handed on
     let kept = |said: Option<String>, why: &str| {
         let said = said.unwrap_or_default();
         assert!(
@@ -422,10 +421,10 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
 }
 
 // While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
-// `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes - so a watch that ends after the first look, or a builder that goes
-// quiet as the session's last Stop is written, is named with no Stop after; a turn of the session's own during the wait silences it,
-// and past the budget a run still going is handed on (451 T201). The seconds are a stand-in clock's (451 T339, [`Table`]): each
-// wait is read as asked, and none is waited.
+// `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes. So a watch that ends after the first look, or a builder that goes
+// quiet as the session's last Stop is written, is named with no Stop after. A turn of the session's own during the wait silences
+// it, and past the budget a run still going is handed on. The seconds are those of a stand-in clock ([`Table`]): each wait is
+// read as asked, and none is waited.
 #[test]
 fn the_idle_check_looks_again_until_its_budget() {
     let secs = |waits: &[u64]| -> Vec<Duration> {
@@ -444,9 +443,9 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert!(text.contains("a676"), "{text}");
     assert_eq!(ends.seen.get(), 3, "three looks");
     assert_eq!(*ends.waits.borrow(), secs(&[1, 1]), "a recheck apart");
-    // the budget spent with the watch still going: a look each recheck while the next still ends within the budget - at 0, 1, 2 and
-    // 3 s of 3 - then the check hands the watch on (451 T201) - one short wake, its Stop arming the next check - each time, never
-    // said once only, since each wake is a check of its own
+    // the budget is spent with the watch still going: a look each recheck while the next still ends within the budget, so at 0,
+    // 1, 2 and 3 s of 3. Then the check hands the watch on by one short wake, whose Stop arms the next check. It says so each
+    // time and not once only, since each wake is a check of its own
     l7r_base::env::set("L7R_IDLE_WAIT_SECS", "3");
     for _ in 0..2 {
         let goes_on = table(&[&[("bx5", 40)]], &[]);
@@ -522,9 +521,9 @@ fn the_idle_check_looks_again_until_its_budget() {
     }
 }
 
-// The gap audit's item 1: a page session's runner that dies never writes `ALL DONE`, so the wait it printed spins for good. A listed
-// shell whose writer waits on a dead producer is named, with the file and the stop command, once - and is no live work, so the
-// builder it held reads as stalled beside it. A dead-producer waiter that is not this session's listed shell is not named.
+// A page session's runner that dies never writes `ALL DONE`, so the wait for that line spins for good. A listed shell whose
+// writer waits on a dead producer is named once, with the file and the stop command. It is no live work, so the builder it held
+// reads as stalled beside it. A waiter on a dead producer that is not a listed shell of this session is not named.
 #[test]
 fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     let (_dir, c, tr) = world("stall-waiter", "no");
@@ -561,8 +560,8 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// MODE 4 D10b (FR-006): a builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that
-// and no `SendMessage`.
+// A builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that and gives no
+// `SendMessage`.
 #[test]
 fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     // Asserts BUILDER_CONTEXT_CAP.idle_shared.
@@ -594,7 +593,7 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// Both waits sit under the Idle hook entry's timeout, with a minute for the reads (451 T193): the harness kills a hook past it.
+// Both waits fit in the timeout of the Idle hook entry, with a minute for the reads: the harness kills a hook that runs past it.
 #[test]
 fn the_hook_timeout_holds_both_waits() {
     let settings = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/settings.json");
@@ -616,18 +615,15 @@ fn the_hook_timeout_holds_both_waits() {
         timeout >= super::super::idle::IDLE_SECS + super::super::idle::WAIT_SECS + 60,
         "raise the Idle entry's timeout in .claude/settings.json to IDLE_SECS + WAIT_SECS + 60 s ({timeout} s)"
     );
-    // 451 T201: the wait covers a Monitor's own cap (its launch's `timeoutMs`, 1,800,000) and the bound after it, so a builder whose
-    // watch runs its full 30 minutes and ends unheard is named within one check; and the timeout stays within what Claude Code was
-    // measured to honor for an asyncRewake hook (MEASURED_TIMEOUT_SECS)
+    // the timeout stays within what Claude Code was measured to honor for an `asyncRewake` hook
     assert!(
         timeout <= MEASURED_TIMEOUT_SECS,
         "the Idle entry's timeout ({timeout} s) past the asyncRewake timeout measured honored"
     );
 }
 
-// THE STATUS PROBE (MODE 4 D11, the task line: "the coordinator's status of a builder comes from that probe, never from its last
-// message"): the list the session's last Stop gave, kept by the idle check, re-read now - each builder of an open task working or
-// stalled, and each dead-producer waiter; no list kept yet, or no clone, says so.
+// The status probe reads the list that the session's last Stop gave, kept by the idle check, again now: it says each builder of
+// an open task working or stalled, and names each waiter on a dead producer. With no list kept yet, or no clone, it says so.
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
     let (dir, c, tr) = world("stall-status", "no");
@@ -672,8 +668,8 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         "{busy}"
     );
     l7r_base::env::unset("SET_DOWN_ROOT");
-    // no clone: the session's mirror and sessions directory its own, never this host's `/diagram` registry or `~/.claude/sessions`
-    // (468 T88: under the develop layout a cwd-`/` session resolved the coordinator's tree)
+    // no clone: the session's mirror and sessions directory are the test's own, never this host's registry of trees or
+    // `~/.claude/sessions`, by which a session whose `cwd` is `/` would resolve to the coordinator's tree
     let bare = dir.join("bare");
     std::fs::create_dir_all(&bare).unwrap();
     l7r_base::env::set("CLONE_MAIN", &bare);
@@ -705,14 +701,13 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// The longest `timeout` Claude Code was measured to honor for an `asyncRewake` hook, in seconds (451 T201, 2026-11-23, Claude Code
-// 2.1.330, `/tmp/t201m/`: a nested session's Stop hooks sleeping past their timeouts; `plan.md` T201 has each run). The docs name no
-// cap ("Claude Code still enforces `timeout` on a hook you run with `asyncRewake`", hooks reference, read 2026-11-23), and the binary
-// sets a background hook's limit to `timeout * 1000` with no clamp; the Idle entry's `timeout` is held under this measured figure.
+// The longest `timeout` that Claude Code was measured to honor for an `asyncRewake` hook, in seconds, by a nested session's Stop
+// hooks that slept past their timeouts. Its documentation names no cap, and its program sets the limit with no clamp, so this is
+// only what was tried; the `timeout` of the Idle entry is held under it.
 const MEASURED_TIMEOUT_SECS: u64 = 2_900;
 
-// 451 T201: the idle check's wait covers a Monitor's own cap (its launch's `timeoutMs`, 1,800,000) and the bound after it, so a
-// builder whose watch runs its full 30 minutes and ends unheard is named within one check (red at T193's 600 s, as a test, 2026-11-23)
+// The idle check's wait covers a Monitor's own cap (its launch's `timeoutMs`, 1,800,000) and the bound after it, so that a
+// builder whose watch runs to that cap and ends unheard is named within one check.
 const _: () = assert!(
     super::super::idle::WAIT_SECS >= 1_800 + STALL_SECS,
     "WAIT_SECS covers a Monitor's 1,800 s and the bound"
@@ -732,18 +727,16 @@ fn named_in(tr: &Path, c: &Path) -> Vec<String> {
     .collect()
 }
 
-// 451 T201, the coordinator's live false positives (2026-11-23): the landed T193 rule named 451 T51's builder - at its cap on
-// 2026-11-22, its line `(waits: T138 lands)`, T138 still open - and 449 T158's - done 2026-11-22 07:33, its task started 06:12 and
-// 449 set down at 2026-11-23T10:34:24Z since - because both tasks were open. A builder is named only while its task is IN PROGRESS:
-// started (a `task-starts.jsonl` row, or the active mark) since its last landing, not waiting on an open task, not held by name, and
-// its feature not set down since that start. T184's shape - started 19:22, after 451's 11:06 set-down, under 451's new-work hold -
-// is still named (the hold holds new tasks, never a started one).
+// A builder is named only while its task is in progress: started (a `task-starts.jsonl` row, or the active mark) since its last
+// landing, not waiting on an open task, not held by name, and its feature not set down since that start. An open task alone is
+// not enough, for a builder that ended rightly would then be named. A hold on new work does not count: it holds new tasks, never
+// a started one.
 #[test]
 fn only_a_builder_of_a_task_in_progress_now_is_named() {
     let (_dir, c, tr) = world("in-progress", "no");
     waiting_builder(&tr, 2_500);
     assert_eq!(named_in(&tr, &c), ["a676"], "started, nothing holds it");
-    // T51's shape: its line waits on an open task's landing
+    // its line waits on an open task's landing
     let tasks = c.join("specs/385-x/tasks.md");
     std::fs::write(
         &tasks,
@@ -752,7 +745,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     .unwrap();
     assert!(named_in(&tr, &c).is_empty(), "T51's shape: it waits on T03");
     std::fs::write(&tasks, super::TASKS).unwrap();
-    // 449 T158's shape: its feature set down after the task's start (T02 started 2026-10-18T23:00:00Z)
+    // its feature set down after the task's start (T02 started 2026-10-18T23:00:00Z)
     let downs = common(&c).join("set-downs.jsonl");
     std::fs::write(
         &downs,
@@ -763,7 +756,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
         named_in(&tr, &c).is_empty(),
         "T158's shape: set down since its start"
     );
-    // T184's shape: a set-down BEFORE the start holds nothing, nor a new-work hold
+    // a set-down before the start holds nothing, nor does a hold on new work
     std::fs::write(
         &downs,
         "{\"feature\": \"385-x\", \"why\": \"a page session's\", \"utc\": \"2026-10-18T22:30:00Z\"}\n{\"feature\": \"449-y\", \"utc\": \"2026-10-20T00:00:00Z\"}\n",

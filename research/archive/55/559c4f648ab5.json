@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T09:45:08+00:00",
+ "final_url": "https://api.parliament.uk/historic-hansard/commons/1821/mar/19/bank-cash-payments-bill",
+ "first": "55/559c4f648ab5/20261223T094505Z",
+ "gm_copies": [],
+ "keys": [
+  "hansard-1821-bank-cash-payments"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "55/559c4f648ab5/20261223T094505Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "3cca18ad2aa0de0b63264b30a12206dd78c0cc24dc50d4d8017072f7da2a4bce",
+ "url": "https://api.parliament.uk/historic-hansard/commons/1821/mar/19/bank-cash-payments-bill"
+}

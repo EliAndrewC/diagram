@@ -1,5 +1,5 @@
-// The runner's own hand-in source (461 T53, the coordinator's coverage addition): `on_lane` over a real git common directory - the
-// pool log's `handed_in` line, the done ref naming its commit - and a hand-in whose ref is gone off the lane.
+// Where the runner reads its hand-ins: `on_lane` over a real git common directory, a hand-in counted while a ref keeps its commit
+// and off the lane once that ref is gone.
 
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use serde_json::json;
@@ -29,7 +29,7 @@ fn a_handed_in_line_whose_done_ref_names_its_commit_is_on_the_runner_s_lane() {
     assert_eq!(on_lane(&common).into_iter().collect::<Vec<_>>(), [sha]);
 }
 
-// RED FIRST (463 T155, step 9's unit B2h): a hand-in kept on its handout's task branch (D5), no done ref beside it, is on the lane.
+// A hand-in kept by its task branch alone, with no done ref beside it, is on the lane.
 #[test]
 fn a_handed_in_line_whose_task_branch_names_its_commit_is_on_the_runner_s_lane() {
     let dir = scratch("lane-runner-on-lane-branch");

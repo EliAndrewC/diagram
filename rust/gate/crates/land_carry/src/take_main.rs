@@ -1,34 +1,34 @@
-// MAIN TAKEN INTO `staging` (feature 461 T131, plan D18; `l7r-gate land --take-main`, run in a tool-owned tree): two things reach
-// main without passing `staging` - the coordinator's filings and the landing's own commits (the ticks, a fix-up, a tooling
-// landing) - and a builder fills a plan stub the coordinator filed, so both must be under `staging` before its hand-in.
+// Takes main into `staging` (`l7r-gate land --take-main`, run in a tool-owned tree). Two things reach main without passing `staging`:
+// the coordinator's filings and the landing's own commits (the ticks, a fix-up, a tooling landing). A builder fills a plan stub that
+// the coordinator filed, so both must be under `staging` before its hand-in.
 //
-// In a tree that is clean, where `origin/main` (as last fetched: the callers, the lane's and the correctness tier's loops, fetch, this does not)
-// holds commits `staging` lacks: the tree is detached at `staging`'s tip, `origin/main` merged there, the merge committed and
-// `staging` moved to it by the swap ([`branches::advance`]); a lost swap is done again on the tip that stands, at most [`TAKE_TRIES`]
-// times. The tree is left detached at the tip `staging` holds. One `take-main` line on the lane's log (`main`, `to`).
+// In a clean tree, where `origin/main` holds commits `staging` lacks, the tree is detached at `staging`'s tip, `origin/main` is merged
+// there and committed, and `staging` is moved to the merge by the swap ([`branches::advance`]). A lost swap is done again on the tip
+// that stands, at most [`TAKE_TRIES`] times. The tree is left detached at the tip `staging` holds, and one `take-main` line goes on the
+// lane's log (`main`, `to`). `origin/main` is read as last fetched: the loops that call this, the lane's and the correctness tier's, do
+// the fetch.
 //
-// THE CARRY'S RULES UNDER A MERGE (D18's "To confirm", each proved on a scratch repository by this module's tests):
-// - [`carry::resolve_all`] resolves from the index's three stages, which a merge has as a pick does; the sha it is given is the
-//   merged commit, `origin/main`'s tip. Every rule but the review record's carries over unchanged.
-// - the union files: the merge runs with git's `union` driver failing (`carry::ledger::NO_UNION`), as a pick does, so
-//   the review ledger's month files (`docs/records/review-ledger/`) are merged by their rows - a deliberate deviation from D18's "the ledgers git's union", written before
-//   461 T149 measured union writing a row both sides hold twice; main's landing and a hand-in's tree write the same rows.
-// - the review record (`specs/*/plan-review.json`) has ITS OWN FORM here ([`records`]): the registered driver runs where the
-//   clone's config defines it (D18), and a record still unmerged is merged in process by the record's plain three-way merge
-//   beside the merged plan.md. The carry's form is a pick's - it reads the commit's parent to tell the carried commit's own
-//   entries from the rest (461 T147), and a merged tip's parent says nothing of the entries main gained before its tip.
-// - the verified end: [`carry::missing`] holds under a merge - it names a file of main's tip the merge dropped (red first: a
-//   merge made by `-s ours`) and nothing after a true merge. It reads the tip's own files only, so the merge's end asks more,
-//   its own form ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
-//   `origin/main` an ancestor of it.
+// How the carry's rules, written for a pick, hold under a merge:
 //
-// MAIN'S COPIES OF `staging`'S OWN CHANGES are taken by steps, `staging`'s side of them kept ([`copies`], 489 T84).
+// - [`carry::resolve_all`] resolves from the index's three stages, which a merge has as a pick does. The sha it is given is the merged
+//   commit, `origin/main`'s tip.
+// - Git's own `union` driver is made to fail (`carry::ledger::NO_UNION`), as in a pick, because it writes a row that both sides hold
+//   twice. The review ledger's month files (`docs/records/review-ledger/`) are merged by their rows.
+// - The review record (`specs/*/plan-review.json`) has its own form here ([`records`]). The registered driver runs where the clone's
+//   config defines it, and a record still unmerged is merged in process, three ways, beside the merged plan.md. The carry's form reads
+//   the commit's parent to tell the carried commit's own entries from the rest, and the parent of a merged tip says nothing of the
+//   entries main gained before it.
+// - [`carry::missing`] names a file of main's tip that the merge dropped, but it reads that tip's own files only. So the end of a merge
+//   asks more ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
+//   `origin/main` an ancestor of the merge.
 //
-// A MERGE THE RULES CANNOT FINISH is aborted - the tree back at `staging`'s tip, `staging` unmoved - and filed as ONE `integrate`
-// repair entry, `why` `main`: its `batch` is `main-<origin/main's sha>` and its `ejected` empty, so the writer's filed-once rule
-// (`l7r_lane::lane_log::write::file`) keeps one entry a tip of main however many of their steps meet the conflict, and
-// the `take-main` line that names it (`main`, `conflict`, `repair`) is written with the entry, once. Its `units` are the files
-// with why each stops, its `attempt` one line saying what was merged into what.
+// Main's copies of `staging`'s own changes are taken by steps, `staging`'s side of them kept ([`copies`]).
+//
+// A merge the rules cannot finish is aborted, the tree back at `staging`'s tip and `staging` unmoved, and filed as one `integrate`
+// repair whose `why` is `main`. Its `batch` is `main-<origin/main's sha>` and its `ejected` is empty, so the writer's rule of filing
+// once (`l7r_lane::lane_log::write::file`) keeps one entry for a tip of main however many takings meet the conflict. Its `units` are
+// the files, each with why it stops, and its `attempt` is one line saying what was merged into what. The `take-main` line that names
+// the repair (`main`, `conflict`, `repair`) is written once, with the entry.
 
 use std::path::Path;
 
@@ -41,8 +41,9 @@ use super::carry::{self, Form, ONE_SIDE};
 use super::unfinished::{git, git_dir, lines, refusals};
 use crate::common_dir;
 
-// A lost swap is done again this many times before the taking gives up (a GUESS knob, `docs/process/audits/take-main-tries.md`: a swap is lost only to a hand-in or a
-// tier's move made during one merge, seconds; three in a row is a writer in a loop, which a fourth try would not outlast).
+// How many times the taking merges and tries its swap before it gives up. A GUESS knob (`docs/process/audits/take-main-tries.md`): a
+// swap is lost only to a hand-in or a tier's move made during one merge, which takes seconds, so three lost in a row mean a writer in a
+// loop, which a fourth try would not outlast.
 pub const TAKE_TRIES: usize = 3;
 
 // One merge's end: the merge commit and what was resolved, or the files that stop.
@@ -67,8 +68,8 @@ pub enum Took {
     },
 }
 
-// The review records among `unmerged`, each merged in process by the record's plain three-way merge beside its feature's plan.md
-// as the tree now holds it (the rest already resolved), written and staged - or the paths that stop, with why.
+// The review records among `unmerged`, each merged in process, three ways, beside its feature's plan.md as the tree now holds it, the
+// other conflicts being resolved already; then written and staged. Or the paths that stop, with why.
 fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<String>>, String> {
     let scratch = git_dir(tree)?.join("l7r-take-main");
     std::fs::create_dir_all(&scratch).map_err(super::io)?;
@@ -90,7 +91,7 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
         let plan = path
             .strip_suffix(carry::RECORD)
             .filter(|dir| tree.join(format!("{dir}plan.md")).is_file())
-            // the whole plan, its rolled-over parts too (477 T329)
+            // the whole plan, the parts rolled over to other files included
             .map(|dir| l7r_records::features::archive::plan_parts::full(&tree.join(dir)));
         if l7r_gate_plan::plan::merge_files(&files[0], &files[1], &files[2], plan.as_deref()).code
             != 0
@@ -110,7 +111,7 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
     })
 }
 
-// The stopped merge's conflicts resolved, all of them - each file with its rule - or the files that stop, each with why.
+// Resolves every conflict of the stopped merge and gives each file with its rule; or the files that stop, each with why.
 pub fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String>>, String> {
     let unmerged = lines(&git(tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     if unmerged.is_empty() {
@@ -132,18 +133,17 @@ pub fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String
     Ok(Ok(kept))
 }
 
-// What a merge takes and where, as its verified end's failure names them (464 T71): the merged side (`origin/main`) and the branch
-// whose tip it merges onto. The clone's filing merged its HEAD by the same rules until 477 T591 replayed it instead.
+// What a merge takes and where, as the failure of its verified end names them.
 #[derive(Clone, Copy)]
 pub struct Sides<'a> {
     // The merged commit's name: [`MAIN`].
     pub taken: &'a str,
-    // The branch the merge is onto: `staging`, or `develop` for a builder's own base.
+    // The branch the merge is onto: `staging`, or `develop` where no branch is moved ([`base`]).
     pub onto: &'a str,
 }
 
-// THE MERGE'S END, verified, never assumed (the module's doc): what does not hold, none where all does. `kept` what the rules
-// resolved, none where main's tip is a copy of a commit the branch holds (489 T84): its files are then not asked for.
+// What does not hold at the merge's end; none where all does. `kept` is what the rules resolved. It is none where main's tip is a copy
+// of a commit the branch holds: that commit's files are then not asked for.
 fn verified(
     tree: &Path,
     main: &str,
@@ -179,8 +179,8 @@ fn verified(
     Ok(every)
 }
 
-// One merge of `main` onto `old` - `staging`'s tip, or for a builder's own base `develop`'s ([`base`]), `into` naming which - in
-// `tree`: the merge commit and what was resolved, or the files that stop (the merge aborted, the tree at `old`).
+// Merges `main` onto `old` in `tree`: the merge commit and what was resolved, or the files that stop, the merge then aborted and the
+// tree at `old`. `old` is `staging`'s tip, or the commit [`base`] is given; `into` is the branch the messages name.
 fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, String> {
     let subject = format!(
         "take main: {MAIN} {} merged into {into} {}",
@@ -199,9 +199,8 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
     )
 }
 
-// [`merge`] with its commit's subject and its [`Sides`] given (the clone's filing onto `staging` called it too, until 477 T591
-// replayed the clone's commits in place of a merge, `file_staged/replay.rs`). Where main holds copies of `onto`'s own changes it is
-// taken by their steps ([`copies`], 489 T84), else by the one merge; either way one commit, its parents `old` and `main`.
+// [`merge`] with its commit's subject and its [`Sides`] given. Where main holds copies of `onto`'s own changes it is taken by their
+// steps ([`copies`]), else by one merge. Either way the end is one commit whose parents are `old` and `main`.
 pub fn merge_as(
     tree: &Path,
     main: &str,
@@ -237,11 +236,11 @@ pub fn merge_as(
         }
         detached(tree, &copies::joined(tree, &at, [old, main], subject)?)?;
     }
-    // a copy at main's tip is held by its twin, whose lines `onto` may have changed since: its files are not asked for again
+    // a copy at main's tip is held by its twin, whose lines `onto` may have changed since, so its files are not asked for again
     let tip_is_a_copy = steps.last().is_some_and(|s| s.copies > 0);
     let every = verified(tree, main, old, (!tip_is_a_copy).then_some(&kept), sides)?;
     if !every.is_empty() {
-        // back at `old`, never on the merge (477 T114, f350): left there, a later run would take the unverified merge
+        // back at `old`, never on the merge: left there, a later run would take the unverified merge
         git(tree, &["checkout", "-q", "--detach", old])?;
         let Sides { taken, onto, .. } = sides;
         return Err(format!(
@@ -269,11 +268,11 @@ fn detached(tree: &Path, at: &str) -> Result<(), String> {
     Ok(())
 }
 
-// Git's one merge of `theirs` onto `old`, its stops resolved by the carry's rules: the merge commit, the tree left on it, and what
-// was resolved - or the files that stop, the merge aborted and the tree at `old`.
+// Git's one merge of `theirs` onto `old`, its stops resolved by the carry's rules: the merge commit, the tree left on it, and what was
+// resolved; or the files that stop, the merge aborted and the tree at `old`.
 fn one(tree: &Path, theirs: &str, old: &str, subject: &str) -> Result<Merged, String> {
     detached(tree, old)?;
-    // never a fast-forward: what staging takes is a commit whose first parent is the tip it replaces (D16's table)
+    // never a fast-forward: what staging takes is a commit whose first parent is the tip it replaces
     let (rc, _) = git(
         tree,
         &[
@@ -318,7 +317,7 @@ fn one(tree: &Path, theirs: &str, old: &str, subject: &str) -> Result<Merged, St
     Ok(Ok((to, kept)))
 }
 
-// The conflict filed: ONE entry a tip of main, and the log's line with it (the module's doc).
+// Files the conflict, one entry for a tip of main, and writes the log's line with it.
 fn filed(
     common: &Path,
     now: &str,
@@ -405,12 +404,13 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
     ))
 }
 
-// `origin/main` taken into `staging` in the clean tool-owned tree `tree`, at `now` (the module's doc).
+// Takes `origin/main` into `staging` in the clean tool-owned tree `tree`, at `now`.
 //
 // # Errors
 //
 // A tree that is not clean, `staging` or `origin/main` missing, a merge whose end did not verify, the swap lost [`TAKE_TRIES`] times,
-// or the log or the repairs' file unwritable - each a line saying which, `staging` unmoved.
+// or the log or the repairs' file unwritable: each a line saying which. `staging` is unmoved, except where the log could not be written
+// after the swap.
 pub fn take_main(tree: &Path, now: &str) -> Result<Took, String> {
     take(tree, now, &|| {})
 }

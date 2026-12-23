@@ -1,4 +1,4 @@
-// Question bundles, notes and the parts a bundle cuts, on the testkit's record through the stub runner.
+// Question bundles, notes and the parts a bundle cuts, on the testkit's record, the helpers answered by the stand-in below.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -9,9 +9,9 @@ use super::*;
 use crate::record::bundle::tests::{args, scratch, state};
 use crate::record::testkit::{edit_everything, put};
 
-// The helpers as the runner stub answered them (`core`'s `RUNNER`'s `run` verb), in this process.
+// The stand-in for the helpers: a fixed answer for each, or the one a test writes to `stub-answer.json`.
 pub(crate) fn stub_run(name: &str, args: &[String], root: &Path) -> Result<(i32, String), String> {
-    // a test's own answer for every helper (or one named), as a test rewrote the runner stub to give
+    // a test's own answer, for every helper or for the one it names
     if let Ok(said) = std::fs::read_to_string(root.join("stub-answer.json")) {
         let said: serde_json::Value = serde_json::from_str(&said).unwrap();
         if let Some(e) = said["error"].as_str() {
@@ -155,8 +155,8 @@ fn a_registry_entry_and_a_fresh_directory() {
     .is_err());
 }
 
-// A question's bundle and its quote-check bundles. What was one test of a bundle's every part is three on scratch records of their
-// own - its eight bundles together were twice FR-008's tenth of a second (feature 449 T167); the name kept on the first.
+// A question's bundle and its quote-check bundles. The bundles of this file are spread over many tests, each on a scratch record of its
+// own, because a test may take a tenth of a second at most and a few bundles together take longer.
 #[test]
 fn a_question_bundle_end_to_end() {
     let root = scratch("bundle-check-q");
@@ -220,7 +220,7 @@ fn a_quote_check_bundle_scoped_to_its_notes() {
     );
 }
 
-// The bundles of the record-style, translation and record-format checks, each with its own prepass file.
+// The bundles of the record-style and translation checks, each with the file its check reads.
 #[test]
 fn a_question_bundle_for_each_style_check() {
     let root = scratch("bundle-check-q-style");
@@ -241,7 +241,7 @@ fn a_question_bundle_for_the_format_check() {
     style_bundles(&root, &[("record-format", "glossary-variants.txt")]);
 }
 
-// Each check's bundle of question 0094 escaped, with the style guide given as an extra file: each its own prepass file.
+// Each check's bundle of question 0094 escaped, with the style guide given as an extra file: each holds the file named with it.
 fn style_bundles(root: &Path, checks: &[(&str, &str)]) {
     let out = root.join("out");
     let o = out.to_string_lossy().into_owned();
@@ -323,8 +323,7 @@ fn the_refusals_of_a_question_bundle() {
     assert_eq!(bundle(&root, &["--bogus"]).code, 2);
 }
 
-// An entry-drift bundle not owed, or of a kind that is not there, is refused: apart from the refusals above, on a scratch record of
-// its own - the two sets together were near FR-008's tenth of a second (feature 449 T167).
+// An entry-drift bundle not owed, or of a kind that is not there, is refused.
 #[test]
 fn an_entry_drift_bundle_not_owed_or_of_no_kind_is_refused() {
     let root = scratch("bundle-check-refused-drift");
@@ -362,8 +361,7 @@ fn an_entry_drift_bundle_not_owed_or_of_no_kind_is_refused() {
     assert!(none.stderr.contains("no modal class 'Nope'") && none.code == 2);
 }
 
-// An out directory that is not a bundle, and the notes printed. Apart from the refusals above and the helpers' failures below, each on
-// a scratch record of its own: the three together were past FR-008's tenth of a second (feature 449 T167).
+// An out directory that is not a bundle is refused, and the notes are printed.
 #[test]
 fn a_busy_out_directory_is_refused_and_the_notes_are_printed() {
     let root = scratch("bundle-check-busy");
@@ -393,7 +391,7 @@ fn a_busy_out_directory_is_refused_and_the_notes_are_printed() {
     );
 }
 
-// A helper that says no or dies fails the bundle with its words, and a note quoting no original owes no translated pair.
+// A helper that says no fails the bundle with its words.
 #[test]
 fn a_helper_that_fails_fails_the_bundle() {
     let root = scratch("bundle-check-helpers");
@@ -421,8 +419,7 @@ fn a_helper_that_fails_fails_the_bundle() {
     }
 }
 
-// A helper that dies fails the bundle, and a note quoting no original owes no translated pair: apart from the helpers saying no above,
-// on a scratch record of its own - the five bundles together were past FR-008's tenth of a second (feature 449 T167).
+// A helper that dies fails the bundle, and a note quoting no original owes no translated pair.
 #[test]
 fn a_helper_that_dies_fails_the_bundle_and_a_note_with_no_original_owes_no_pair() {
     let root = scratch("bundle-check-helpers-die");
@@ -453,7 +450,7 @@ fn a_helper_that_dies_fails_the_bundle_and_a_note_with_no_original_owes_no_pair(
         "research/questions/0094-trade.notes.html",
         "<li data-note=\"q\">\"x\"</li>",
     );
-    // the translated pairs read in process (feature 449 T145): a note quoting no original owes no pair, and the bundle is built
+    // a note quoting no original owes no pair, and the bundle is built
     assert_eq!(
         bundle(
             &root,
@@ -535,7 +532,7 @@ fn earlier_rounds_ride_a_bundle() {
     assert!(std::fs::read_to_string(root.join("out/MANIFEST.md"))
         .unwrap()
         .contains("## Earlier rounds (feature 393)"));
-    // its last round kept no snapshot: the scope is said under the title (451 T249)
+    // its last round kept no snapshot, so the scope is said under the title
     let top = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
     assert!(top.lines().nth(2).unwrap_or("").starts_with("**Scope: the whole unit (451 T249).** No snapshot was kept of what the last round of record-format on q:0094 was bundled"), "{top}");
 }
@@ -581,8 +578,7 @@ fn notes_citing_key_a(root: &Path) {
     put(root, "research/questions/0094-trade.notes.html", "<li data-note=\"k\"><a href=\"x\"><code>key-a</code></a> again <a href=\"y\"><code>key-a</code></a></li><li data-note=\"j\"><a href=\"z\"><code>key-a</code></a></li>");
 }
 
-// A question that is not there, a batch of notes, and the kind rows of an entry-drift: what was one test of a question bundle's rare
-// paths is three, each on a scratch record of its own - its bundles together were past FR-008's tenth of a second (feature 449 T167).
+// A question that is not there, a batch of notes, and the kind rows of an entry-drift.
 #[test]
 fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
     let root = scratch("bundle-check-rare-batch");
@@ -679,9 +675,8 @@ fn a_quote_check_bundle_whose_quote_helper_fails() {
     );
 }
 
-// A tree behind `develop` on a file it bundles is refused, the bundle not left (477 T550: on 2026-12-14 two 0359 bundles were built
-// before the coordinator's tree took 480 T10's edits, and their checks judged stale text); `develop` ahead elsewhere, or the tree
-// holding `develop`'s words already, bundles.
+// A tree behind `develop` on a file it bundles is refused and the bundle not left; `develop` ahead elsewhere, or the tree holding
+// `develop`'s words already, bundles.
 #[test]
 fn a_tree_behind_develop_on_a_bundled_file_is_refused() {
     use crate::record::testkit::{commit, git, PAGE};

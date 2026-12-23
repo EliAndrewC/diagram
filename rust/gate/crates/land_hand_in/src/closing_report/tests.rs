@@ -1,5 +1,5 @@
-// 468 T148: the feature report a closing tick asks, written only where the tasks are the feature's
-// last open boxes and no report.md stands; a writer's refusal said.
+// The feature report a closing tick asks for is written only where the tasks are the feature's last open boxes and no report.md
+// stands; a writer's refusal is said.
 
 use std::cell::Cell;
 use std::path::Path;

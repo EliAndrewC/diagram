@@ -1,4 +1,4 @@
-// The one comment form asked of what a change wrote, its fix and the workspace's sweep (477 T576).
+// The one comment form asked of what a change wrote, its fix and the sweep of the whole workspace.
 
 use super::super::tests::{based, commit, put, repo};
 use super::{cli, rewritten, swept};

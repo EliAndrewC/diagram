@@ -1,4 +1,4 @@
-// What a batch's fix-up fixed, and a red only in it, on a bare directory's log (491 T11; 468 T119).
+// What a batch's fix-up fixed, and a red only in it, on a bare directory's log.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
@@ -38,7 +38,7 @@ fn the_units_asked_less_those_red_again_are_fixed_and_a_dropped_fix_up_fixed_non
     assert!(units(&l, ID).is_empty());
 }
 
-// Lane-125's shape: a set red only in what the fix-up fixed blames no change; any other unit beside it is read as before.
+// A set red only in what the fix-up fixed blames no change; any other unit beside it is read as any red.
 #[test]
 fn a_red_only_in_what_the_fix_up_fixed_blames_no_change() {
     let dir = arrived("lane-fixed-unblamed", &[]);

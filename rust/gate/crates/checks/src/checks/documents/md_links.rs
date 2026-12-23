@@ -1,11 +1,8 @@
-// Each relative link of a `.md` file under `docs/` or `pool/` resolves from the file's own directory (feature 484 T24, widening 481
-// T11's check of `docs/process/guards/`, plan D24, to every guidance page and pool note).
+// Each relative link of a `.md` file under `docs/` or `pool/` resolves from the file's own directory.
 //
-// 481 T01 split `docs/guards.md` into `docs/process/guards/NN-*.md` with its lines unchanged, so each of its 89 relative links,
-// written for `docs/`, resolved one level off; 481 T11 checked that directory alone. 484 T13's move of the guidance pages into
-// `docs/guidance/` then found six more dead links outside it (2026-12-08, this check's first run: two in `docs/guidance/maps/buildings.md`
-// to the deleted Python `compound_kinds/`, two `history.md` links one `../` short, two pool notes to the deleted `pack_audit/`). A
-// standing directory resolves: D24's fallback for a deleted file's target may point at the nearest directory of its old path.
+// A page that is moved, or split into a directory of its own, keeps its links as they were written, and each then points one level off; a
+// deleted file leaves dead the links to it. A link to a directory resolves where the directory stands, so a link to a deleted file may be
+// pointed at the nearest directory of its old path.
 
 use std::path::Path;
 

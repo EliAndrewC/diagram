@@ -1,12 +1,15 @@
-// `make restart-override T= F= REASON=` AND `make restart-reviews` (489 T98): the session's word over a restart review's verdict, and
-// the count of both. A verdict of SPLIT, STOP or NONE leaves the task's tree held and wakes the session; where the session judges
-// it should go on, the override records its reason as a [`OVERRIDE`] move, and the lane's runner briefs the task again at its next
-// sweep (`super::grants`) - the session starts no builder itself. The reason is kept so the count says how often the reviewer was
-// overruled, and why.
+// `make restart-override T= F= REASON=` AND `make restart-reviews`: the session's word over a restart review's verdict, and the
+// count of both. A verdict of SPLIT, STOP or NONE leaves the task's tree held and wakes the session. Where the session judges
+// that the task should go on, the override records its reason as an [`OVERRIDE`] move, and the lane's runner briefs the task
+// again at its next sweep (`super::grants`); the session starts no builder itself. The reason is kept so that the count shows how
+// often the reviewer was overruled, and why.
 //
-// REFUSED, nothing written: no task, no feature or no reason of two words (exit 2); and (exit 1) a session the runner started (no
-// builder overrules a review of its own task), no review of the task, its review still running, a restart the runner is about to
-// carry out, the task restarted since, its tree no longer its own, or no run list the runner would serve.
+// Refused, with nothing written:
+//
+// - With exit 2: no task, no feature, or no reason of two words.
+// - With exit 1: a session the runner started (no builder overrules a review of its own task), no review of the task, a review
+//   still running, a restart the runner is about to carry out, a task restarted since, a tree no longer its own, or no run list
+//   the runner would serve.
 
 use std::path::Path;
 
@@ -31,7 +34,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// `make restart-override` in the clone of `common` at `now`, its `T=`, `F=` and `REASON=` read from `env` (the module's doc).
+// `make restart-override` in the clone of `common` at `now`, its `T=`, `F=` and `REASON=` read from `env`.
 #[must_use]
 pub fn overrule(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
     let var = |k: &str| env(k).unwrap_or_default().trim().to_owned();
@@ -48,11 +51,11 @@ pub fn overrule(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     }
 }
 
-// The override recorded, and the line saying so.
+// Records the override; the line saying so.
 //
 // # Errors
 //
-// Why none is recorded (the module's doc).
+// Why none is recorded: one of the refusals of the module's comment, or a log that cannot be written.
 fn overruled(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,

@@ -44,7 +44,8 @@ fn a_re_export_declares_each_leaf_and_a_private_use_none() {
     );
 }
 
-// What a change of a body, a comment or a value alone leaves, and what a changed signature, a removal and a re-export come to.
+// A change of a body, a comment or a value alone loses no declaration, nor does a removal exported again; a changed signature and a
+// plain removal do.
 #[test]
 fn a_declaration_is_lost_where_it_is_gone_or_altered_and_not_exported_again() {
     let old =

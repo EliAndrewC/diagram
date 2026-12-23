@@ -1,5 +1,5 @@
-// The decider over a fixture clone, the status line read in process (feature 449 T118); `tests/hooks/test-set-down-hooks.sh` replays
-// the guard through the shim.
+// The decider over a fixture clone, the spec's status line read in this process. `tests/hooks/test-set-down-hooks.sh` tests the
+// hook as a session runs it.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,6 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_queue::builder_queue::readings::{policy_departure, OpenTask};
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
-// T03 started too (451 T88): with no task left never started, work running lets the turn end whatever the builder count
 const START: &str = "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-18T23:00:00Z\"}\n";
 
 // The git common directory of the coordinator's tree `c` that [`world`] builds: its checkout's `.git`.
@@ -20,13 +19,13 @@ fn common(c: &Path) -> PathBuf {
     c.parent().unwrap().parent().unwrap().join(".git")
 }
 
-// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the fixture built in the develop branch layout
-// The develop branch layout with a started feature and an empty transcript (476 T07): the checkout `m` (a real repository, one
-// empty commit), the coordinator's tree `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its
-// feature's specs there and its task starts in the checkout's `.git` ([`common`]); `closed` gives its spec a status line that closes it.
+// A started feature and an empty transcript, in the layout with a coordinator's tree: the checkout `m` (a real repository, one
+// empty commit) and the coordinator's tree `m/.worktrees/coordinator`, linked to it, named in the registry and answered as `c`.
+// The feature's specs are in that tree and its task starts in the checkout's `.git` ([`common`]). `closed` gives its spec a
+// status line that closes it.
 fn world(tag: &str, closed: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     l7r_base::log::quiet();
-    // the idle check looks again for up to `WAIT_SECS` while a builder may yet stall (451 T193): a test that means it to says so
+    // the idle check looks again for up to `WAIT_SECS` while a builder may yet stall; a test that means it to says so
     l7r_base::env::set("L7R_IDLE_WAIT_SECS", "0");
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
     let (keep, d) = {
@@ -84,7 +83,7 @@ fn world(tag: &str, closed: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathB
     (keep, c, d.join("tr.jsonl"))
 }
 
-// What the session is told: the idle check's block (451 T183; a free slot is named by nothing while a builder runs, T183's MODE 4).
+// What the session is told: the idle check's block.
 fn said(c: &Path, tr: &Path) -> Option<String> {
     verdict(c, &tr.to_string_lossy(), false).unwrap()
 }
@@ -127,9 +126,9 @@ fn work_still_running_lets_the_turn_end_until_it_reports_back() {
     assert!(said(&c, &tr).is_some());
 }
 
-// 451 T65: the shapes as Claude Code writes them, read 2026-11-21 from a session's transcript (`c6fd72d1-...jsonl`, grep -o): a notice
-// JSON-escaped in a user line, an interim one saying the agent "is waiting on its own background work"; a SendMessage resume's
-// `resumedAgentId` in its `toolUseResult`, unescaped there and escaped in the text the model reads.
+// The shapes as Claude Code writes them in a session's transcript: a notice JSON-escaped in a user line, an interim one saying
+// that the agent "is waiting on its own background work", and the `resumedAgentId` of a SendMessage resume, unescaped in its
+// `toolUseResult` and escaped in the text the model reads.
 const WAITING: &str = r#"Agent \"build it\" is waiting on its own background work"#;
 const FINISHED: &str = r#"Agent \"build it\" finished"#;
 
@@ -175,8 +174,7 @@ fn a_resumed_agent_runs_until_its_next_final_notice_and_a_replay_ends_nothing() 
     assert!(said(&c, &tr).is_some());
     append(&tr, &resume("a1"));
     assert_eq!(said(&c, &tr), None, "a SendMessage resume is a launch");
-    // a request blob re-emits the history: its copy of the old notice is no notice (no task-id of 6,636 in 12 transcripts is
-    // named in a blob alone, measured 2026-11-21)
+    // a request blob repeats the history: its copy of the old notice is no notice
     append(
         &tr,
         &notice("a1", FINISHED).replacen(r#"{"type":"user""#, r#"{"type":"api-request-blob""#, 1),
@@ -216,7 +214,7 @@ fn an_interim_notice_ends_nothing_while_the_agent_s_own_work_runs_or_has_woken_i
     );
     assert_eq!(said(&c, &tr), None, "still writing its answer");
     own(&tr, "a2", &end_turn("a2"));
-    // its work ended and its turn ended with nothing since: it will not notify again (8 of 58 such agents never did, 2026-11-21)
+    // its work ended and its turn ended with nothing since: it may never notify again
     assert!(said(&c, &tr).is_some(), "stale");
     own(
         &tr,
@@ -237,7 +235,7 @@ fn an_interim_agent_with_no_transcript_of_its_own_is_not_running() {
     assert!(said(&c, &tr).is_some());
 }
 
-// One agent asked by the same reading (451 T85, `finished_run_hooks`' reader): launched, interim with its own work running, ended.
+// One agent asked by the same reading, as `finished_run_hooks` asks it: launched, interim with its own work running, ended.
 // Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn one_agent_is_asked_by_the_same_reading() {
@@ -268,7 +266,7 @@ fn a_line_s_notices_are_read_in_their_order_each_by_its_own_summary() {
     own(&tr, "a4", r#"{"toolUseResult":{"backgroundTaskId":"b9"}}"#);
     let interim = notice("a4", WAITING);
     let last = notice("a4", FINISHED);
-    // one record holding an interim notice and the final one after it, as a delivered batch does (line 42866 of the session above)
+    // one record that holds an interim notice and the final one after it, as a delivered batch does
     append(&tr, &format!("{interim} {last}"));
     assert!(said(&c, &tr).is_some());
     append(&tr, &format!("{last} {interim}"));
@@ -340,8 +338,8 @@ fn no_feature_begun_or_only_the_gms_box_passes() {
     assert_eq!(open_boxes(TASKS).len(), 2);
 }
 
-// 451 T359: a start undone by `make task-unstart` is no start - with one left the feature is still begun, with none it is not, and
-// the turn ends unasked.
+// A start undone by `make task-unstart` is no start. With one left the feature is still begun; with none it is not, and the turn
+// ends unasked.
 #[test]
 fn a_feature_whose_every_start_was_undone_is_not_begun() {
     let (_dir, c, tr) = world("unstarted", "no");
@@ -425,7 +423,8 @@ fn open(feature: &str, id: &str, title: &str) -> OpenTask {
     }
 }
 
-// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
+// The scheduling policy's class pick ([`policy_pick`]) for the clone `c`, as an open task. `prefer` is the feature the turn
+// worked.
 fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
     policy_pick(&common(c), prefer).unwrap().map(|p| OpenTask {
         feature: p.feature,
@@ -446,7 +445,7 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
     let named = text.contains("[perf] the faster gate: make task-start F=385 T=T03)");
     assert!(named, "{text}");
     assert!(!text.contains("T02 the next thing"), "{text}");
-    // PERF=1's checklist marks T02, the first in the list
+    // the performance checklist that `PERF=1` writes marks T02, the first in the list
     std::fs::write(
         c.join("specs/385-x/plan.md"),
         "### T02 Performance checklist (prompts)\n",
@@ -475,8 +474,8 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         next(&c, "385-x"),
         Some(open("386-y", "T04", "[perf] split the suite"))
     );
-    // a feature a ruling holds offers none (451 T183), preferred or not: the policy ranks the work a free builder could take, and a hold
-    // holds new work (461 T94's reading; its own start is held by its plan hold first)
+    // a feature that a ruling holds offers none, preferred or not: the policy ranks the work a free builder could take, and a
+    // hold holds new work
     let hold = r#"{"trigger": "ask:set-down-386-talk", "ruling": "continue", "what": "386 starts no new task.", "utc": "2026-11-23T14:42:15Z"}"#;
     std::fs::write(c.join("specs/386-y/arbiter.jsonl"), format!("{hold}\n")).unwrap();
     assert_eq!(next(&c, "385-x"), None);
@@ -533,8 +532,8 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     assert_eq!(next(&c, "999-gone"), None);
 }
 
-// 461 T104 (its plan review, round 1): a log, a tasks.md or a plan.md the walk of the active features cannot read is an error the
-// pick says - never a pick passed over in silence - and the Stop names it beside the feature's own next box.
+// A log, a tasks.md or a plan.md that the walk of the active features cannot read is an error that the pick says and never passes
+// over in silence, and the Stop names it beside the feature's own next box.
 #[test]
 fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let (_dir, c, tr) = world("perf-error", "no");
@@ -583,10 +582,10 @@ fn landed(tasks: &str, t1: &str, ok: bool) -> String {
     )
 }
 
-// 451 T102: A WAIT THE HOOK READS. A task line's `(waits: <when>)` right after its tags holds it from being named next until its wait
-// is met - a full day after the latest landing of the tasks it names (T11 landed twice, T12's line names it by `task` alone, T13
-// landed before the log carried end lines, a refused landing counts for nothing), or a landing - and so does an open task's line saying
-// it `lands before` it; a clause the line only quotes in its prose is no wait. (The free slot read it too until T183's MODE 4, D10.)
+// A task line's `(waits: <when>)` right after its tags holds the task from being named next until the wait is met: a landing, or
+// a full day after the latest landing of the tasks it names. Here T11 and T12 each landed once, T12's line naming it by `task`
+// alone, the time of T13's landing cannot be read, and a refused landing counts for nothing. An open task's line saying that it
+// `lands before` another holds that one too. A clause that a line only quotes in its prose is no wait.
 #[test]
 fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     let (_dir, c, tr) = world("roll-waits", "no");
@@ -628,7 +627,7 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
 
-// 451 T102: with nothing running, the set-down refusal names the first task that can start - and says none can where every one waits.
+// With nothing running, the refusal names the first task that can start, and says that none can where every one waits.
 #[test]
 fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
@@ -651,8 +650,8 @@ fn nothing_running_names_the_first_task_that_can_start() {
     assert!(none, "{text}");
 }
 
-// 449 T244: a parked stage's task is never named as the next; with only those open, the refusal names the GM's
-// ruling and the set-down that takes it - until a row resumes the stage.
+// A parked stage's task is never named as the next. With only those open, the refusal names the GM's ruling and the set-down that
+// takes it, until a row resumes the stage.
 #[test]
 fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling() {
     let (_dir, c, tr) = world("parked", "no");
@@ -686,16 +685,16 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     assert!(text.contains("start the next (T03 "), "{text}");
 }
 
-// 449 T268: a foreground Agent call's result, as Claude Code writes it (read 2026-11-22 from T197 G2's check session's transcript,
-// `e4a31b0e-...jsonl`, grep -o): its `toolUseResult` opening `"status":"completed"`, the agent's `agentId` after its prompt.
+// The result of a foreground Agent call, as Claude Code writes it: its `toolUseResult` opens `"status":"completed"`, with the
+// agent's `agentId` after its prompt.
 fn foreground(id: &str) -> String {
     format!(
         r#"{{"type":"user","message":{{"role":"user","content":[{{"tool_use_id":"toolu_1","type":"tool_result","content":[{{"type":"text","text":"done"}},{{"type":"text","text":"agentId: {id} (use SendMessage with to: '{id}' to continue this agent)"}}]}}]}},"toolUseResult":{{"status":"completed","prompt":"Check question 0221 from the bundle at /tmp/l7r-check/q/MANIFEST.md.","agentId":"{id}","content":[{{"type":"text","text":"done"}}],"totalDurationMs":1}}}}"#
     )
 }
 
-// 449 T268: A FOREGROUND RESULT IS AN END. The page session's foreground checks were read as launches no notice ever ended, so the turn
-// was refused while nothing ran; a background launch still runs until its notice.
+// A foreground agent's result is its end: read as a launch, it would run for good, since no notice follows it. A background
+// launch runs until its notice.
 #[test]
 fn a_foreground_agent_s_result_is_its_end_and_a_background_launch_still_runs() {
     let (_dir, c, tr) = world("foreground", "no");
@@ -713,9 +712,8 @@ fn a_foreground_agent_s_result_is_its_end_and_a_background_launch_still_runs() {
     assert!(again.is_some(), "{again:?}");
 }
 
-// 449 T268 (the session's note, 2026-11-22): A BUNDLE'S BUILDER IS ONE, FOR ALL ITS TASKS. Its description names its tasks before its
-// colon, or none (`<n> record bundle: ...`) and its prompt's first line names them; an agent whose brief names no task there is no
-// builder.
+// The builder of a bundle is one, for all its tasks. Its description names them before its colon, or names none (`<n> record
+// bundle: ...`) and the first line of its prompt does. An agent whose brief names no task in either place is no builder.
 #[test]
 fn a_bundle_s_builder_is_read_once_for_all_its_tasks() {
     let (_dir, _c, tr) = world("roll-bundle", "no");
@@ -755,8 +753,8 @@ mod live;
 mod repeats;
 mod stalls;
 
-// 461 T104 (US6, FR-011): the Stop's start-the-next asks the scheduling policy's one reader - a process bugfix (`[bugfix]`) is named
-// first as performance work is, with its start command.
+// The refusal's next task comes from the one reader of the scheduling policy: a process bugfix (`[bugfix]`) is named first, as
+// performance work is, with its start command.
 #[test]
 fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     let (_dir, c, tr) = world("sched-bugfix", "no");

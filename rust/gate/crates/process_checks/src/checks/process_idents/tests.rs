@@ -523,6 +523,7 @@ mod replaced;
 mod review;
 mod rewrite;
 mod rules;
+mod specs_alone;
 mod speed;
 mod summary;
 mod tested;

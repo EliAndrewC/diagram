@@ -1,5 +1,5 @@
-// The root's helpers, a scratch tree's removal, a filing's lost ids and the fixtures' own registry and hook, each by this crate's
-// tests (497 T92 r672: the split left them reached only from the crates above).
+// The root's helpers, a scratch tree's removal, a filing's lost ids and the fixtures' own registry and hook, tested here so that this
+// crate's own tests reach them and not only those of the crates above.
 
 use std::path::Path;
 

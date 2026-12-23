@@ -1,5 +1,5 @@
-// 486 T09: the rows owed at landing for a landing's hand-ins made before T09 filed onto `staging` by the filing's own route, never main;
-// a later hand-in's refused.
+// The rows owed at landing for hand-ins that wrote none, filed onto `staging` by the filing's own route, never main; the rows of a
+// hand-in that carries the mark left to the check, which refuses them.
 
 use std::path::{Path, PathBuf};
 
@@ -21,7 +21,7 @@ const TRACED_ROW: &str =
 const FEATURE_ROW: &str = "| 2026-12-14 | impl-drift | Check the claims of 449-x | IN-STEP |";
 const LEDGER: &str = "docs/records/review-ledger/2026-12.md";
 
-// T1 handed in before T09, T2 after it.
+// T1 handed in without the mark, T2 with it.
 fn tasks() -> Vec<String> {
     vec!["T1".to_owned(), "T2".to_owned()]
 }
@@ -62,8 +62,8 @@ fn marked(fx: &Fx) -> String {
     made
 }
 
-// A fixture with `staging` at its HEAD, T1 handed in at HEAD (no mark) and T2 after T09, the ledger's check owing a row and
-// the two writes appending their rows.
+// A fixture with `staging` at its HEAD, T1 handed in at HEAD (no mark) and T2 with the mark, the ledger's check owing a row and the
+// two writes appending their rows.
 fn owing(tag: &str) -> Fx {
     let fx = fx(tag);
     let later = marked(&fx);
@@ -113,7 +113,8 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
         1
     );
     has(&fx.said().0, "rows owed for 449-x T1, handed in before their hand-ins wrote rows, filed onto staging by the filing's own route");
-    // both writes asked of the scratch tree's ledger for the earlier task alone - T2, handed in after T09, is no part of them
+    // both writes asked of the scratch tree's ledger for the earlier task alone - T2, whose hand-in has the mark, is no part of
+    // them
     let asked = asked(&fx);
     has(
         &asked,
@@ -150,7 +151,7 @@ fn nothing_is_written_without_staging_at_a_hand_in_or_for_no_earlier_hand_in() {
     *fx.answers.ledger.borrow_mut() = String::new();
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
     assert!(!asked(&fx).contains("--write"), "{}", asked(&fx));
-    // past the cutoff: T2 handed in after T09, T3 in no hand-in, T4's commit gone - the check refuses, not even asked here
+    // no earlier hand-in: T2's has the mark, T3 is in no hand-in, T4's commit is gone - the check refuses, not even asked here
     let fx = owing("rows-filed-later");
     let gone = "0123456789abcdef0123456789abcdef01234567";
     let later = marked(&fx);
@@ -160,7 +161,7 @@ fn nothing_is_written_without_staging_at_a_hand_in_or_for_no_earlier_hand_in() {
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &ids), Ok(()));
     assert_eq!(tip(&fx.root, super::STAGING), was);
     assert!(fx.answers.asked.borrow().is_empty(), "{}", asked(&fx));
-    // a task handed in again after T09 is read by its newest hand-in
+    // a task handed in again, with the mark, is read by its newest hand-in
     let fx = owing("rows-filed-again");
     let (head, later) = (tip(&fx.root, "HEAD"), marked(&fx));
     handed_in(&fx, &[("T1", &head), ("T1", &later)]);
@@ -222,7 +223,7 @@ fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
 
 #[test]
 fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
-    // a task id put on a second task line under the rows' commit: the filing's own task-id stop (464 T131)
+    // a task id put on a second task line under the rows' commit: the filing's own task-id stop
     let fx = owing("rows-filed-stopped");
     let scratch = fx.root.join(".git/l7r-rows-filed");
     let once = std::cell::Cell::new(true);

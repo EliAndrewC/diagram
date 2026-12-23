@@ -188,10 +188,9 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
     git(tree, &["rev-parse", "HEAD"])
 }
 
-// 464 T133's case: the lane's tick on main archived 461 T240 and T193 as tasks-done parts 093 and 094 while the coordinator's tick of
-// T92 on staging made its own 093 - the parts' files apart, the index and the note both conflicting - so origin/main would not
-// merge onto develop and no tree was handed out (2026-11-30; the session's hand resolution 2901fef6cb renumbered T92's part 095).
-// Here at parts 003 and 004 against 003: main's numbers kept, develop's part renumbered after them, both indexes in one.
+// Main's ticks archive T240 and T193 as parts 003 and 004 of tasks-done while `develop`'s tick of T92 makes its own 003. The parts'
+// files are apart, but the index and the note both conflict, which would keep main from being merged onto `develop`'s tip. Main's
+// numbers are kept, `develop`'s part is renumbered after them, and both sides' parts stand in one index.
 #[test]
 fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered() {
     let (_dir, root, tree) = world("base-archive");
@@ -231,7 +230,7 @@ fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part
         serde_json::json!(["tasks-done/003-T240-T240.md"])
     );
     let note = std::fs::read_to_string(tree.join(FEATURE).join("archive/INDEX.md")).unwrap();
-    // the note's row a record (477 T214): its part count, bytes, first and last part - the renumbered part its last
+    // the note has one row for a record: its part count, bytes, first and last part, the renumbered part its last
     let row = note
         .lines()
         .find(|l| l.starts_with("| tasks-done.md | 5 | "))

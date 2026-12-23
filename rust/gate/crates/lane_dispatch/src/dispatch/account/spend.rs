@@ -1,28 +1,27 @@
-// A KEY ACCOUNT'S MONTH-TO-DATE SPEND (499 T26, the stopgap `~/.local/bin/l7r-key-spend` brought in, which matched the Console on
-// 2026-12-20): each builder launch the runner recorded on that account this month (`l7r_lane::lane_wake::launched`, its `account`
-// field, `super::super::alone::start`) is matched to its session's transcript - the first `<projects>/<tree, / and . made ->/*.jsonl`
-// whose first timestamp is at or after the launch and within [`WITHIN_S`] of it - and the transcript's assistant turns priced by
-// their usage at [`PRICES`], each message once. Beyond the stopgap, the session's own sub-agents' transcripts
-// (`<session>/subagents/*.jsonl`: a builder's plan review, its message-check) are counted too, billed to the same key: a DELIBERATE
-// DEVIATION from the stopgap, which counted the session alone.
+// A key account's month-to-date spend. Each builder launch the runner recorded on that account this month
+// (`l7r_lane::lane_wake::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
+// transcript: the first in the tree's directory under `projects` whose first timestamp is at or after the launch and within
+// [`WITHIN_S`] of it. The transcript's assistant turns are priced by their usage at [`PRICES`], each message once. The
+// transcripts of the session's sub-agents (`<session>/subagents/*.jsonl`: a builder's plan review, its message-check) are counted
+// too, since they are billed to the same key.
 //
-// Each transcript's dollars are kept in [`CACHE`] by its bytes and read again only once it has grown: a month's launches would
-// otherwise read every transcript again at every dispatch.
+// Each transcript's dollars are kept in [`CACHE`] with its size and counted again only once that changes; otherwise every
+// dispatch would read all of the month's transcripts again.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-// Dollars a million tokens - input, output, cache read, cache write - by model; a model not named is priced as the first. From
-// the claude-api skill, cached 2026-11-03 (the stopgap's table).
+// Dollars a million tokens - input, output, cache read, cache write - by model; a model not named is priced as the first. The
+// prices are as of 2026-11-03, from the claude-api skill.
 // PROCESS: NONE
 pub const PRICES: [(&str, [f64; 4]); 3] = [
     ("claude-opus-5-5", [4.0, 20.0, 0.20, 5.0]),
     ("claude-sonnet-5-5", [2.0, 10.0, 0.10, 2.5]),
     ("claude-haiku-5-5", [0.10, 0.50, 0.01, 0.125]),
 ];
-// The longest a launch's session takes to write its first line: the stopgap's ten minutes, a GUESS.
+// The longest a launch's session takes to write its first line.
 // PROCESS: GUESS
 pub const WITHIN_S: f64 = 600.0;
 // The dollars already counted, by transcript, in the lane's agents' directory.
@@ -76,7 +75,7 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
     usd
 }
 
-// The session transcript of a launch into `tree` at `utc` under `projects` (the module's doc); none found.
+// The session transcript of a launch into `tree` at `utc` under `projects` (see the module's comment); none where none is found.
 #[must_use]
 pub fn transcript(projects: &Path, tree: &str, utc: &str) -> Option<PathBuf> {
     let dir = projects.join(tree.replace(['/', '.'], "-"));

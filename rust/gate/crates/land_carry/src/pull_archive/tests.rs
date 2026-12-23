@@ -1,5 +1,5 @@
-// `land --merge-archive` (464 T133) on 464 T133's case stopped by git's own merge, as a pull of main stops: finished and committed;
-// a second conflict left; no merge stopped refused.
+// `land --merge-archive` on two sides that numbered their archive parts alike, stopped by git's own merge as a pull of main stops:
+// finished and committed; a second conflict left; refused where no merge is stopped.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -133,8 +133,8 @@ fn a_merge_whose_commit_fails_is_refused_with_the_commit_named() {
         .contains("the merge's commit failed: no commit here"));
 }
 
-// 465 T13's case through the door the pulls, land-tooling's merge of main and the lane run: a feature with no archive yet, the
-// stopped side's tick of T09 and main's of T04 in both flat done files - the merge finished and committed, main's entries first.
+// A feature with no archive yet, the stopped side's tick of T09 and main's of T04 in both flat done files, through the door that the
+// pulls, land-tooling's merge of main and the lane use: the merge is finished and committed, main's entries first.
 #[test]
 fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     let (_dir, root) = repo("merge-done-files");
@@ -193,10 +193,9 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     assert!(!root.join(d).join("archive").exists());
 }
 
-// 477 T145's case (the pages tree's 8eaf4441ba merging main's c54c4fc6a8, 2026-12-07): main archived T139 (its marker where its
-// section stood) and dropped T140's stub, while the stopped side kept both open and filed T141's stub after them - plan.md
-// conflicted, and the merge was left to a hand (e7efe9c132). Finished by the carry's section rule: main's marker kept, the two
-// sections it removed gone, the stopped side's new T141 kept.
+// Main archived T139, its marker where its section stood, and dropped T140's stub, while the stopped side kept both open and filed
+// T141's stub after them, so plan.md conflicts. The carry's section rule finishes the merge: main's marker kept, the two sections it
+// removed gone, the stopped side's new T141 kept.
 #[test]
 fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section() {
     let (_dir, root) = repo("merge-plan-archived");
@@ -307,7 +306,7 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
     );
 }
 
-// A section the stopped side archived at its tick and main edited (477 T501): archived, main's words carried into its part.
+// A section the stopped side archived at its tick and main edited: archived, with main's words carried into its part.
 #[test]
 fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words() {
     let (_dir, root) = repo("merge-plan-archived-edited");

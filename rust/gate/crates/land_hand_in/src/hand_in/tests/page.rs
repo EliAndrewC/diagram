@@ -1,6 +1,6 @@
-// 474 T39: a hand-in whose delta changes the Makefile commits `docs/generated/make-targets.html` regenerated beside it, so no landing carries
-// a Makefile without its reference page (2026-12-02, twice main's `make quick` red until a session ran `make docs`); a delta that
-// leaves the Makefile alone leaves the page alone, a stale one included.
+// A hand-in whose delta changes the Makefile commits `docs/generated/make-targets.html` regenerated beside it, so that no landing
+// carries a Makefile without its reference page, which would turn main's `make quick` red. A delta that leaves the Makefile alone
+// leaves the page alone, even a stale one.
 
 use super::super::run;
 use super::{clear, commit, done, handed, landed, pool, CLONE};

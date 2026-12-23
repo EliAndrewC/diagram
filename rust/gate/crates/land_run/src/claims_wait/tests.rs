@@ -1,4 +1,4 @@
-// The claims wait: what waiting cannot cure, the carries filed while it waits, the gate's own lint committed, the wait's bound.
+// The claims wait: what waiting cannot cure, the carries filed while it waits, the wait's bound.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -28,7 +28,7 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     );
     assert_eq!(claims_cure("owed (impl-drift) y\n", &flight), "");
     assert_eq!(claims_cure("carry: x\n", &[]), "");
-    // a claim on a deleted unit no port carried waits for nothing (feature 449 T166)
+    // a claim on a deleted unit no port carried waits for nothing
     let unported = claims_cure(
         "unported: k - its unit is deleted\nowed (new): y\n",
         &flight,
@@ -42,7 +42,7 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     assert!(!claims_route("introduced: x", "said", &[]).0);
     assert!(claims_stop_line(&claims_cure("introduced: x", &[])).contains("waiting cannot cure it"));
     assert!(claims_stop_line("claims-gate.sh: x").contains("did not finish in 20 min"));
-    // both stops open with the words the lane reads as no change's red (477 T239)
+    // both stops open with the words by which the lane faults no change of its batch
     assert!(claims_stop_line(&unported).starts_with(super::super::CLAIMS_STOPPED));
     assert!(claims_stop_line("claims-gate.sh: x").starts_with(super::super::CLAIMS_STOPPED));
 }
@@ -85,7 +85,7 @@ fn a_refusal_no_wait_can_cure_ends_the_wait_at_once() {
 #[test]
 fn the_wait_runs_out_naming_what_still_stands() {
     let mut fx = fx("wait-out");
-    // a clock that moves only when the wait sleeps (feature 449 T160): the wait runs out after its rounds, never by a busy host's time
+    // a clock that moves only when the wait sleeps: the wait runs out after its rounds, never by a busy host's time
     fx.land.clock = std::rc::Rc::new(Stepped(std::cell::Cell::new(std::time::Instant::now())));
     fx.land.claims_poll = fx.land.claims_wait / 2;
     let gate = tool("gates/claims-gate.sh");
@@ -100,13 +100,12 @@ fn the_wait_runs_out_naming_what_still_stands() {
         .contains("land: waiting for the claims round before the push - claims-gate.sh: owed"));
 }
 
-// The wait running out on a dirty tree, apart from the refusing gate above (feature 449 T167: the two waits in one test ran over
-// FR-008's tenth of a second); the fixture's clock moves only when the wait sleeps.
+// The wait running out on a dirty tree, apart from the refusing gate above because the two in one test run over the time a test
+// may take. The fixture's clock moves only when the wait sleeps.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_passing_gate_over_a_dirty_tree_waits_on_the_tree() {
     let fx = fx("wait-dirty");
-    // a passing gate over a dirty tree waits on the tree
     put(&fx.root, "loose.txt", "x");
     let why = fx.land.wait_for_claims(&ticks(), &[]).unwrap();
     assert_eq!(why, "uncommitted changes: ?? loose.txt");

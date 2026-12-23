@@ -1,23 +1,20 @@
-// The stall watchdog's one pass (`lib/stall_watchdog.py`, ported in T016): every live session judged from outside it.
+// The stall watchdog's one pass: every live session judged from outside it.
 //
-// WHAT IS A STALL (spec 295 FR-005a, plan D5). All of: silent an hour or more (the newest write to its transcript or any of its
-// subagents'); not waiting on the GM (registry status `waiting`, or a pending `AskUserQuestion`); unfinished work in its clone
-// (uncommitted changes, commits not on main, or a live make - the mirror is never a workspace and never counts); and not one of a
-// page-session queue's own sessions while that queue is in its usage-limit retry wait, which holds only while the queue's runner lives
-// and its retry line is younger than the wait it states (plan review round 1 found three stale retry lines that must exempt nothing);
-// nor the session that waits on its clone's landing lane by design (feature 461 T12: [`lane_works`] - the runner's exact argv live,
-// and a `l7r-gate lane wait` in the clone that the session itself started).
+// WHAT IS A STALL. All of: silent an hour or more (the newest write to its transcript or any of its subagents'); not waiting on the GM
+// (registry status `waiting`, or a pending `AskUserQuestion`); unfinished work in its clone (uncommitted changes, commits not on main,
+// or a live make - the mirror is never a workspace and never counts); not one of a page-session queue's own sessions while that queue
+// is in its usage-limit retry wait, which holds only while the queue's runner lives and its retry line is younger than the wait it
+// states, since a dead queue leaves its last retry line behind; and not the session that waits on its clone's landing lane by design
+// ([`lane_works`]).
 //
-// WHAT IT DOES (the GM, 2026-09-30: "Tab title + bell"; "Nudge if prompt empty"; plan D6). The stalled session's tab is retitled and
-// the bell rung, once per stall; in the session's OWN pane, when the input line is empty, one nudge is typed, once per stall. A
-// session with no pane of its own is marked on its host's tab and never nudged: the GM approved typing into a stalled session's own
-// pane only. Its log line carries the command that resumes it.
+// WHAT IT DOES. The stalled session's tab is retitled at each pass and the bell rung, once per stall; in the session's OWN pane, when
+// the input line is empty, one nudge is typed, once per stall. A session with no pane of its own is marked on its host's tab and never
+// nudged: the watchdog may type into a stalled session's own pane only. Its log line carries the command that resumes it.
 //
-// A MAKE THAT RUNS TOO LONG IS TOLD TO ITS SESSION (the GM, 2026-11-09: "I thought we had tooling to prevent a stuck command from
-// blocking us from doing work for that amount of time"). A stall is a SILENT session; a session that answers the GM while its
-// background `make static` spins is not silent, and a spinning check ran four hours and ten minutes that way. So each pass also
-// looks for a `make` running in the session's clone past [`LONG_RUN`], whatever the session is doing, and says so once per make:
-// the tab and the bell, and, in its own pane with the input line empty, one nudge. It reports and kills nothing: only the session
+// A MAKE THAT RUNS TOO LONG IS TOLD TO ITS SESSION. A stall is a SILENT session, and a session that answers the GM while its background
+// `make static` spins is not silent, so a stuck check can run for hours unseen. So each pass also looks for a `make` running in the
+// session's clone past [`LONG_RUN`], whatever the session is doing, and says so once per make: the tab, the bell and, in its own pane,
+// one nudge. Where its own input line is not empty, all of it waits for a later pass. It reports and kills nothing: only the session
 // knows whether the run is meant to be long.
 
 use std::path::{Path, PathBuf};
@@ -28,6 +25,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use l7r_base::log::civil;
+use l7r_base::names::is_gate;
 use l7r_base::tool::{ask_within, Said};
 
 pub(crate) mod leaked;
@@ -40,8 +38,8 @@ static RETRY: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// CONVENTION, a knob (`STALL_LONG_RUN`): a gate run took at most 1,300 s in 1,051 of the 1,052 recorded in the run log (`dev/run-log/` then, the run records' store since 462 T595) for
-// October and November 2026; the one over it, 27,900 s, is an outlier. Thirty minutes is past every one of those.
+// CONVENTION, a knob (`STALL_LONG_RUN`): thirty minutes, well past the 1,300 s within which 1,051 of 1,052 recorded gate runs ended;
+// the one over it, 27,900 s, is an outlier.
 const LONG_RUN: f64 = 1800.0;
 
 // Every path and the tmux binary, from the environment when set, so a suite drives a pass against fixtures.
@@ -55,7 +53,7 @@ pub(crate) struct Paths {
     pub tmux: Vec<String>,
     pub stall_after: f64,
     pub long_run: f64,
-    // 477 T753: past it a process under a session's shell or the tests' scratch directory is named ([`leaked`]).
+    // Past it a process under a session's shell or the tests' scratch directory is named ([`leaked`]).
     pub leak_age: f64,
     pub dry: bool,
 }
@@ -136,7 +134,7 @@ fn has_ext(p: &Path, ext: &str) -> bool {
     p.extension().is_some_and(|x| x == ext)
 }
 
-// The modification time as `CPython`'s `st_mtime` reads it, so a stall recorded before the port is still the same stall.
+// The modification time in seconds since the epoch, with its fraction.
 fn mtime(p: &Path) -> Option<f64> {
     let d = std::fs::metadata(p)
         .ok()?
@@ -212,7 +210,7 @@ pub(crate) fn asking_gm(transcript: &Path) -> bool {
     false
 }
 
-// `git -C <clone> args`, bounded as the Python was.
+// `git -C <clone> args`, given up after 30 seconds.
 fn git(clone: &str, args: &[&str]) -> Said {
     let all: Vec<&str> = ["-C", clone]
         .into_iter()
@@ -244,8 +242,8 @@ pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
     clone
 }
 
-// What is unfinished in the clone, in words, or nothing. LANDED is asked of the mirror, which fast-forwards from GitHub main: a
-// clone's own `origin/main` is only as fresh as its last fetch (a dry run on 2026-09-30 read a landed clone as 147 commits behind).
+// What is unfinished in the clone, in words, or nothing. Whether its commits are on main is asked of the mirror, which fast-forwards
+// from GitHub main: a clone's own `origin/main` is only as fresh as its last fetch.
 pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     let mut what = Vec::new();
     if !git(clone, &["status", "--porcelain"]).out.is_empty() {
@@ -310,33 +308,32 @@ pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool
 }
 
 // Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<dir>/l7r-gate
-// page-session --work <root> <name> <extra> <queue> <log>` (feature 449 T137: the runner is the gate binary's `page-session` since
-// `page_session_runner.py` was ported, and it starts itself again by that argv), never a process that merely names the log.
+// page-session --work <root> <name> <extra> <queue> <log>`, never a process that merely names the log.
 pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
     // `/proc/<pid>/cmdline` ends each argument with a NUL, so its split ends with an empty one
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, work, _, _, _, _, at]
-        if exe.rsplit('/').next() == Some("l7r-gate") && verb == "page-session" && work == "--work" && at == log)
+        if is_gate(exe) && verb == "page-session" && work == "--work" && at == log)
 }
 
 // Is `argv` the landing lane's runner of the git common directory `common`? Exactly its own command line, `<dir>/l7r-gate lane
-// --work <common>` (feature 461 T12, the gate's `lane` crate, `runner::argv`), never a process that merely names the directory.
+// --work <common>` (the gate's `lane` crate, `runner::argv`), never a process that merely names the directory.
 pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, work, at]
-        if exe.rsplit('/').next() == Some("l7r-gate") && verb == "lane" && work == "--work" && real(Path::new(at)) == real(common))
+        if is_gate(exe) && verb == "lane" && work == "--work" && real(Path::new(at)) == real(common))
 }
 
-// Is `argv` the landing lane's wake-up, exactly `<dir>/l7r-gate lane wait` (feature 461 T20's command, D9)?
+// Is `argv` the landing lane's wake-up, exactly `<dir>/l7r-gate lane wait`?
 #[must_use]
 pub fn waits_on_lane(argv: &[String]) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
-    matches!(argv, [exe, verb, wait] if exe.rsplit('/').next() == Some("l7r-gate") && verb == "lane" && wait == "wait")
+    matches!(argv, [exe, verb, wait] if is_gate(exe) && verb == "lane" && wait == "wait")
 }
 
 // Is `argv` (a make's, its trailing NUL's empty word kept or not) `make lane-wait` - its one target `lane-wait`, past its flags and
-// `VAR=` words, a valued flag's value too (feature 461 T21, T47)? It stands for the wait from its start, while `l7r-gate.sh` may still be building the binary
-// that runs `l7r-gate lane wait` (461 T54: 2 to 112 s).
+// `VAR=` words, a valued flag's value too? It stands for the wait from its start, while `l7r-gate.sh` may still be building the
+// binary that runs `l7r-gate lane wait`, which can take minutes.
 #[must_use]
 pub fn lane_wait_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
@@ -345,21 +342,18 @@ pub fn lane_wait_make(argv: &[String]) -> bool {
     exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["lane-wait"]
 }
 
-// GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator's make watchdog read as lane-wait is
-// Is `argv` `make watchdog` - its one target `watchdog` (477 T398), read as [`lane_wait_make`] reads its target?
+// Is `argv` `make watchdog` - its one target `watchdog`, read as [`lane_wait_make`] reads its target?
 #[must_use]
 pub fn watchdog_make(argv: &[String]) -> bool {
-    // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the make watchdog's one target read as lane-wait's
     let Some((exe, rest)) = argv.split_first() else {
         return false;
     };
     exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["watchdog"]
 }
 
-// GUARD_EDIT_OK: feature 477 T397 - fixing a guard that would fire on correct work: the conditional waiter runs long by design
-// Is `argv` the conditional waiter (477 T397) - a make whose one target is `wait-for`, or `owe` (which waits where its `WHEN=` is a
-// condition and returns at once where not)? It runs until its condition holds, up to its ceiling (`wait_for::CEILING_S`), by design,
-// as `make lane-wait` does, so a long one is no stall to tell.
+// Is `argv` the conditional waiter - a make whose one target is `wait-for`, or `owe` (which waits where its `WHEN=` is a condition and
+// returns at once where not)? It runs until its condition holds, up to its ceiling (`L7R_WAIT_FOR_CEILING_S`), by design, as `make
+// lane-wait` does, so a long one is no stall to tell.
 pub(crate) fn waiter_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
         return false;
@@ -368,11 +362,10 @@ pub(crate) fn waiter_make(argv: &[String]) -> bool {
 }
 
 // A make's targets from its arguments (`argv` past the binary): each word that is no flag, no `VAR=` assignment and no valued flag's
-// value, in any order (`make -C <clone> -s lane-wait`, `make -s -C <clone> lane-wait`). 470 T29: the finished-run line took the first
-// word past the flags, so the coordinator's `make -C <clone> -s lane-wait` was named `make <clone>` (2026-12-02, pid 2370469).
+// value, in any order (`make -C <clone> -s lane-wait`, `make -s -C <clone> lane-wait`), so a flag's value is never taken for a target.
 #[must_use]
 pub fn make_targets(rest: &[String]) -> Vec<&str> {
-    // a flag that takes the next word as its value (`make -C <clone> lane-wait`, the Stop rule's command), its long forms too
+    // a flag that takes the next word as its value (`make -C <clone> lane-wait`), its long forms too
     let valued = [
         "-C",
         "-f",
@@ -397,17 +390,17 @@ pub fn make_targets(rest: &[String]) -> Vec<&str> {
         .collect()
 }
 
-// Does the session whose process is `session` wait on `clone`'s landing lane by design (461 T12, narrowed at its plan review)?
-// D9: the coordinator ends its turn on a backgrounded `make lane-wait` while a batch runs, so its silence is not a stall. Both hold:
-// the clone's runner lives (its exact argv, [`runs_lane`]); and a `l7r-gate lane wait` THIS session started (a descendant of its
-// registry pid, [`descends`]) runs with its working directory in the clone - T20's command, so before T20 this exempts no one, and
-// another session of the clone, whose process the wait does not descend from, is judged as before. It ends with the wait or the runner.
+// Does the session whose process is `session` wait on `clone`'s landing lane by design? The coordinator ends its turn on a
+// backgrounded `make lane-wait` while a batch runs, so its silence is not a stall. Both hold: the clone's runner lives (its exact argv,
+// [`runs_lane`]); and a `l7r-gate lane wait` THIS session started (a descendant of its registry pid, [`descends`]) runs with its
+// working directory in the clone. Another session of the clone, whose process the wait does not descend from, is judged as any other.
+// The exemption ends with the wait or the runner.
 pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     let Some(session) = session else {
         return false;
     };
-    // the clone's git common directory, the layout resolver's word (463 T024, FR-008): `<clone>/.git` today; in the develop branch
-    // layout the coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
+    // the clone's git common directory, the layout resolver's word: `<clone>/.git` in a plain clone; in the develop branch layout the
+    // coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
     let common = l7r_base::layout::common_dir(Path::new(clone))
         .unwrap_or_else(|| Path::new(clone).join(".git"));
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
@@ -465,21 +458,19 @@ fn pane(entry: &Value) -> String {
         .to_owned()
 }
 
-// GUARD_EDIT_OK: feature 477 T509 - fixing a guard that fires on correct work: a headless session's inherited pane read as its own
-// Is `entry` a session driven by a program, not a terminal (`claude -p`, the SDK: its `entrypoint` `sdk-cli`)? Its `tmux` names
-// the pane it was started from, never one of its own (477 T509): session 59455a97, a builder the lane's runner started in b1,
-// carried `0:@0.%0`, the GM's own pane, which every pass from 22:32Z 2026-12-13 retitled `STALLED 4h38m - b1-db`.
+// Is `entry` a session driven by a program, not a terminal (`claude -p`, the SDK: its `entrypoint` `sdk-cli`)? Its `tmux` names the
+// pane it was started from, never one of its own, so marking or typing there would reach whoever works in that pane.
 fn headless(entry: &Value) -> bool {
     text(entry, "entrypoint").starts_with("sdk")
 }
 
-// The pane the stall lands on, and whether it is the session's OWN (plan D6, spec FR-005c). A headless session's [`headless`]
-// `tmux` is no pane of its own and no host's: it is read by the host rules below alone, and none holding, logged only.
+// The pane the stall lands on, and whether it is the session's OWN. A headless session's `tmux` ([`headless`]) is no pane of its own
+// and no host's: such a session is placed by the host rules below alone, and where none holds its stall is only logged.
 pub(crate) fn host_pane(p: &Paths, entry: &Value, regs: &[Value], clone: &str) -> (String, bool) {
     if !text(entry, "tmux").is_empty() && !headless(entry) {
         return (pane(entry), true);
     }
-    // GUARD_EDIT_OK: feature 477 T509 - a headless session's inherited pane is no host's either
+    // a headless session's inherited pane is no host's either
     let with_pane = |r: &&Value| !text(r, "tmux").is_empty() && !headless(r);
     let disp = dispatcher_of(p, entry.get("pid"));
     let job = text(entry, "jobId");
@@ -714,9 +705,8 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
     })
 }
 
-// GUARD_EDIT_OK: feature 477 T398 - the long-run warning's doc names the make watchdog it passes over
-// The oldest `make` in the clone that has run past the limit; a `make lane-wait` always passed over (461 T47, 468 T137), and a
-// `make watchdog` (477 T398), which runs until it finds the session idle over work.
+// The oldest `make` in the clone that has run past the limit. A `make lane-wait`, a `make watchdog` and the conditional waiter (`make
+// wait-for`, `make owe` on a condition) are passed over: each runs until it has something to say, long by design.
 fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;
     let boot: u64 = stat
@@ -729,13 +719,11 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
         .iter()
         .filter_map(|d| make_in(d, clone, boot, now))
         .filter(|r| r.seconds >= whole(p.long_run))
-        // GUARD_EDIT_OK: feature 477 T398 - the coordinator's make watchdog passed over as lane-wait is: it runs until it finds work
-        // GUARD_EDIT_OK: feature 477 T397 - and the conditional waiter (make wait-for, make owe on a condition), long by design
         .filter(|r| !lane_wait_make(&r.argv) && !watchdog_make(&r.argv) && !waiter_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
 
-// Tell the session once about this make, or wait for its input line to be empty; the log line when told.
+// Tell the session about this make, once, holding back while its own input line is not empty; the log line when told.
 fn warn_long(
     p: &Paths,
     entry: &Value,
@@ -777,11 +765,10 @@ fn long_run_line(p: &Paths, entry: &Value, regs: &[Value], now: f64) -> Option<S
     if clone.is_empty() {
         return None;
     }
-    // THE COORDINATOR'S `make lane-wait` RUNS UNTIL THE LANE OWES IT AN ACTION, BY DESIGN (461 T47, D9; 468 T129), so it is always
-    // passed over: each wake costs 540k-966k tokens (D9). 461 T47 passed it over only while the lane's runner lived; since 468 T129
-    // the wait outlives an idle lane between batches and reports a dead runner over an open batch itself, so the runner's absence
-    // made the warning fire on a healthy wait (468 T137: pid 2653527 told at 44m and 1h09m on 2026-12-03). Only that make: another
-    // long make beside it is told.
+    // The coordinator's `make lane-wait` runs until the lane owes it an action, so it is always passed over, the lane's runner alive
+    // or not: it outlives an idle lane between batches and reports a dead runner over an open batch itself. Telling the session of a
+    // healthy wait would wake it for nothing, at hundreds of thousands of tokens a wake. Only that make: another long one beside it
+    // is told.
     let run = long_run(p, &clone, now)?;
     if p.dry {
         return Some(format!(
@@ -798,8 +785,7 @@ fn long_run_line(p: &Paths, entry: &Value, regs: &[Value], now: f64) -> Option<S
 pub(crate) fn run_pass(p: &Paths, now: f64) -> Vec<String> {
     let _ = std::fs::create_dir_all(&p.state);
     let regs = live_sessions(p);
-    // GUARD_EDIT_OK: feature 477 T753 - adding an operation: a process left behind is named once, killed by nothing
-    // A process left behind under a session's shell or the tests' scratch directory, named once (477 T753).
+    // a process left behind under a session's shell or the tests' scratch directory, named once and never killed
     let mut said = leaked::leak_lines(p, &regs, now);
     for entry in &regs {
         said.extend(long_run_line(p, entry, &regs, now));

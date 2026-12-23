@@ -1,7 +1,6 @@
-// AN IDENT'S `untested_by_design` LIST CHANGED ON BOTH SIDES (495 T29 (3)): lane-610's fix-up r642 added one entry for a new test file
-// on main while `staging` had taken out its neighbors, so taking main stopped on TASK_TICK_BRANCH's `ident.json` and `refs.json`,
-// `develop` did not take main from 13:19Z on 2026-12-19 and no tree was handed out until a repair (r643, ff7261ef17) merged it by
-// hand. The list is merged by whole entry, the rest of the file as text, and the ident's `refs.json` written again.
+// An ident's `untested_by_design` list changed on both sides: main added one entry for a new test file while `staging` took out its
+// neighbors. A conflict in the ident's `ident.json` and `refs.json` would keep main from being taken until a repair merged it by hand.
+// So the list is merged by whole entry, the rest of the file as text, and the ident's `refs.json` is written again.
 
 use super::{git, take_main, write, World, NOW};
 use crate::take_main::Took;
@@ -56,7 +55,7 @@ fn taken(tag: &str, base: &str, ours: &str, theirs: &str) -> (World, String) {
 
 #[test]
 fn an_entry_main_added_among_entries_staging_took_out_is_kept_and_files_no_repair() {
-    // RED FIRST: stopped as a file whose one rule - one side's added lines holding the other's - does not hold, repair r1 filed
+    // neither side's added lines hold the other's, so only the rule for this list settles the file
     let base = json("s", &["a.rs", "b.rs", "c.rs", "d.rs"]);
     let (_w, text) = taken(
         "take-main-untested",

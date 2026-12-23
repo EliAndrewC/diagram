@@ -1,11 +1,7 @@
-// THE AUDIT REGISTER'S DELTA CHECK AT A HAND-IN ONTO `staging` (474 T40). WHY: at `staged` the hand-in asks no first pass (462 T592),
-// and the push table's `audit-register` row runs only where a landing pushes through `make land`; the correctness tier's direct
-// route (`lane`'s `snapshot/direct.rs`, a `[blocking]` hand-in) fast-forwards main over `develop` with no push table at all. So nine
-// mechanisms - 470 T06's and 467 T32's guards, 474 T01's `RANGE_MAX`, 470 T18's `HUNG_S`, 470 T38's `MEM_LINE_DOWN_S` and
-// `RESERVE_BYTES`, 468 T69's `RACE_TRIES`, 467 T18's `GLOB_LIMIT`, lane-72 fix-up r112's `REPAIRS_LOCK_S` - reached main with no
-// entry and no `AUDIT_ENTRY_OK` (observed 2026-12-02, method: `make audits`' BACKFILL at develop 98cf1527c7, each commit's route read
-// from `l7r-lane/lane.jsonl`'s `direct` lines). The check takes seconds and judges only the work against the base it was applied onto
-// (`L7R_DELTA_BASE`, 461 T37), so it is asked here, beside spec-lint (462 T629), where the builder who added the mechanism answers it.
+// The audit register's delta check at a hand-in onto `staging`. The hand-in asks no first pass there, and work can reach main by a
+// route that asks no push table (the correctness tier's direct route, `rust/gate/crates/lane_tier/src/snapshot/direct.rs`), so
+// without this a new mechanism lands with no entry in the register. The check takes seconds and judges only the work against the
+// base it was applied onto (`L7R_DELTA_BASE`), and the builder who added the mechanism is here to write its entry.
 
 use l7r_gate_core::delta_base::VAR as DELTA_BASE;
 

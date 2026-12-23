@@ -1,8 +1,6 @@
-// RED FIRST (485 T115): the hand-in writes each touched ident's `refs.json` into the tree before its first pass (486 T10,
-// `generated.rs`), but recorded none of them in its resolved list. A first pass that refused left them written; the resume's end
-// (`verified`) then read a `refs.json` the work changed, written back to the base's own text, as the work's change lost - 485 T65's
-// hand-in on 2026-12-15, NOT VERIFIED on `docs/process/GATE_PREFLIGHT_FIRST/refs.json` and `NO_POLLING/refs.json`, a hand put-back
-// and an extra rerun.
+// The hand-in writes each touched ident's `refs.json` into the tree before its first pass (`generated.rs`) and records them in its
+// resolved list. Without the record, a first pass that refused would leave them written, and the resume's end (`verified`) would read a
+// `refs.json` that the work changed, now back at the base's text, as the work's change lost.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

@@ -1,7 +1,7 @@
-// 461 T164: a hand-in whose carry conflicts in the Makefile leaves the conflict's markers in it, and make cannot parse a Makefile
-// that holds them (`Makefile:N: *** missing separator.  Stop.`), so neither `make builder-done` nor `make guard-edit` runs there -
-// T130's builder (2026-11-28) resumed by calling the gate script itself. Every re-run the hand-in prints is the script's own form
-// wherever the tree's Makefile holds markers, with make guard-edit's own form beside it; the make form everywhere else.
+// A hand-in whose carry conflicts in the Makefile leaves the conflict's markers in it, and make cannot parse such a Makefile
+// (`Makefile:N: *** missing separator. Stop.`), so neither `make builder-done` nor `make guard-edit` runs there. Wherever the tree's
+// Makefile holds markers, every re-run the hand-in prints is therefore the script's own form, with `make guard-edit`'s beside it;
+// everywhere else it is the make form.
 
 use super::super::run;
 use super::{commit, handed_out, has, landed, nothing_done, pool, put, CLONE};

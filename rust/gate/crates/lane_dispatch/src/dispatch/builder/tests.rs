@@ -1,5 +1,5 @@
-// The runner's fix-up builder (468 T87): nothing briefed or started at the knob's default; at `runner` the brief's command run,
-// its marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
+// The runner's fix-up builder: nothing briefed or started at the knob's default; at `runner` the brief's command run, its
+// marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
 // gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
 
 use std::os::unix::process::CommandExt as _;
@@ -63,7 +63,7 @@ fn block_of(tree: &Path) -> String {
 
 #[test]
 fn the_command_is_a_headless_builder_agent_and_the_prompt_the_block_then_the_task() {
-    // 470 T103: on the builder's defined agent, which omits the root CLAUDE.md
+    // on the builder's defined agent, which omits the root CLAUDE.md
     assert_eq!(
         command("claude"),
         [
@@ -109,7 +109,7 @@ fn the_brief_gives_its_block_and_tree_and_none_where_refused_or_unmarked() {
     );
     let gone = |k: &str| (k == SHELL).then(|| "/no/such/shell".to_owned());
     assert_eq!(brief(&common, &gone, &block_of(&tree), "lane-9"), None);
-    // 468 T153: the brief runs with the runner's marker, so make builder-brief reads it as the runner's own
+    // the brief runs with the runner's marker, so make builder-brief reads it as the runner's own
     let marked = format!(
         "[ \"$L7R_LANE_AGENT\" = lane-9 ] || exit 2; {}",
         block_of(&tree)
@@ -170,13 +170,13 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
         .status();
     assert!(ended_for(&log::read(&common).to_vec(), "lane-9", "r7"));
     assert!(!ended_for(&log::read(&common).to_vec(), "lane-9", "r8"));
-    // a refused brief: the line unmoved, the session's, and the repair no longer held (f169)
+    // a refused brief: the line unmoved, the session's, and the repair no longer held
     let refused = owe(&common, &env, ("lane-9", "r8"), "exit 1", "lane: r8").unwrap();
     assert_eq!(refused, None);
     assert_eq!(take_unread(&common), ["lane: r8"]);
     assert!(!deferred(&common, ("lane-9", "r8")));
-    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree and why (f168), r7's builder gone
-    // first, so the tree is no live builder's (477 T556)
+    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree and why; r7's builder is gone first,
+    // so that no live builder works the tree
     let proc = Path::new("/proc");
     let pid = u64::from(built.sent.pid);
     assert!(within(|| !l7r_lane::lane_wake::agent::lives(
@@ -223,7 +223,7 @@ fn a_wake_is_held_for_the_gate_s_end_only_at_runner_and_before_the_builder_start
     assert!(!deferred(&common, ("lane-9", "r7")));
 }
 
-// f169: a deferred line keeps its repair held; any line not deferred - the gate's end written, whatever its outcome - frees it.
+// A deferred line keeps its repair held; any line not deferred - the gate's end written, whatever its outcome - frees it.
 #[test]
 fn only_a_line_not_deferred_ends_the_hold() {
     let (t, common, _) = repo("t87-ended");
@@ -265,7 +265,7 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     );
     // the ref not yet made reads as nothing arrived
     assert_eq!(stranded(&common, &proc).len(), 1);
-    // 468 T261: the fix-up ceiling's line of its builder at work owes nothing and hides it not; red before, nothing stranded
+    // the fix-up ceiling's line of its builder at work owes nothing, so the builder's own line is still found behind it
     at(
         "2026-12-03T10:20:00Z",
         "owed",
@@ -308,8 +308,8 @@ fn a_batch_with_no_fixup_line_has_nothing_arrived_read_as_false() {
     assert!(!super::nothing_arrived(&common, &[], "lane-9"));
 }
 
-// 468 T92: an appended red's line rides the runner's builder's own only where the repair's last `owed` line is that builder's (moved,
-// its tree); it then is the line [`stranded`] finds once the builder ends with nothing handed in.
+// An appended red's line rides the runner's builder's own only where the repair's last `owed` line is that builder's (moved, its
+// tree); it then is the line [`stranded`] finds once the builder ends with nothing handed in.
 #[test]
 fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     let (t, common, base) = repo("t92-ride");
@@ -365,9 +365,8 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     assert!(owed["line"].as_str().unwrap().ends_with("- appended"));
 }
 
-// 468 T91 (the GM 2026-12-03: "why can't the tooling spawn an agent to do it without filing a task?"): the headless builder's list
-// of what to mend is the owed line, then each review finding the batch has open - its id, class, change and text, which the
-// block's RED line names by id alone - so it fixes them in its one commit; an answered finding, another batch's, none.
+// The headless builder's list of what to mend is the owed line, then each review finding the batch has open, with its id, class,
+// change and text, since the block's RED line names it by id alone. An answered finding, or another batch's, is not on it.
 #[test]
 fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
     let (_t, common, _) = repo("t91-mend");
@@ -404,9 +403,9 @@ fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
 }
 
-// 468 T100 (f171), T228: reds appended after the runner's builder started restart it where it has ended, and leave it at work
-// where it lives - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
-// batch's ref holds its hand-in, or a `builder-done` runs under it.
+// Reds appended after the runner's builder started restart it where it has ended, and leave it at work where it lives. They ride
+// its line where the knob is the session's, the batch's ref holds its hand-in or a `builder-done` runs under it; where no builder
+// of the runner's owns the line, it is the session's (unowned).
 #[test]
 fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_its_hand_in() {
     let (t, common, base) = repo("t100-appended");
@@ -433,7 +432,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     assert_eq!(appended(&common, &proc, key), Appended::Restart);
     // alive, a shell and its make under it, another batch's process beside
     let marker = "L7R_LANE_AGENT=lane-9 HOME=/h";
-    // the builder's own command line is its prompt, whose block names the hand-in (f177): never read as one under way
+    // a command line that carries the prompt, whose block names the hand-in, is never read as a hand-in under way
     let asked = prompt(
         "STOP POINT (fix-up)\nHAND IN last: `make builder-done T=r7 F=468`",
         key,
@@ -451,7 +450,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
     std::fs::write(proc.join("7000"), "a file, not a process").unwrap();
-    // at work, no hand-in under it: never stopped, its hand-in names the reds (468 T228)
+    // at work, no hand-in under it: never stopped, its hand-in names the reds
     assert_eq!(appended(&common, &proc, key), Appended::AtWork);
     // its hand-in under way: never cut
     fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
@@ -502,9 +501,8 @@ fn a_stop_ends_the_builder_s_group() {
     assert!(!status.success());
 }
 
-// 468 T188: [`stop`] starts no process, so a container at its process limit still stops the builder - the group's member that
-// is not its leader ended too, and a pid no `i32` holds sends nothing. Red before: the `kill` program it started could not start
-// (absent from the PATH, as at `pids.max`), and the builder at work ran on.
+// [`stop`] starts no process, since at the container's process limit none can start: the group's member that is not its leader is
+// ended too, and a pid no `i32` holds sends nothing.
 #[test]
 fn a_stop_starts_no_process_and_ends_the_group_s_members() {
     let mut leader = Command::new("sleep")
@@ -523,10 +521,9 @@ fn a_stop_starts_no_process_and_ends_the_group_s_members() {
     assert!(!member.wait().unwrap().success());
 }
 
-// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
-// which shouldn't even be its own task"): lane-125's f183 (468 T113, a doc line put above the wrong function), folded by its
-// fix-up check's carry, is in the next fix-up's list to mend - another batch's - with its text; that builder started, it is
-// handed to that batch and so in no later batch's list, a restart of that same fix-up's list still naming it.
+// A trivial finding folded by one batch's fix-up check is in the list to mend of the next fix-up, another batch's, with its text.
+// Once that builder has started, the finding is handed to that batch and so in no later batch's list, while the list of a restart
+// of that same fix-up still names it.
 #[test]
 fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone() {
     use l7r_gate_reviews::reviews::tier_review::{self, fold, Change};
@@ -574,7 +571,7 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
 
 #[test]
 fn the_builder_launch_carries_the_prompt_cache_s_flags() {
-    // 470 T109: the trim on every launch; the user CLAUDE.md moved only where it exists
+    // the skills and connectors dropped on every launch; the user CLAUDE.md touched only where it exists
     let (t, common, _) = repo("t109-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let tree = t.path().join("pool-t5");
@@ -599,7 +596,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
-    // r610: r7's stub gone before r8 is sent into the same tree, else the launch is refused as a double (477 T556)
+    // r7's stub gone before r8 is sent into the same tree, else the launch is refused as a second builder there
     let pid = u64::from(built.sent.pid);
     assert!(within(|| !l7r_lane::lane_wake::agent::lives(
         Path::new("/proc"),
@@ -617,7 +614,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     // no user CLAUDE.md under this HOME: nothing to move, so no append and no exclude
     let moved = has("--append-system-prompt-file") || has("--settings");
     assert!(!moved, "{argv:?}");
-    // 470 T115: a user CLAUDE.md under HOME is excluded and NOT appended - the builder's defined agent makes the move moot
+    // a user CLAUDE.md under HOME is excluded and not appended, so it never reaches the builder
     let user = home.join(".claude/CLAUDE.md");
     std::fs::create_dir_all(user.parent().unwrap()).unwrap();
     std::fs::write(&user, "x\n").unwrap();
@@ -645,7 +642,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
 
 #[test]
 fn a_test_s_builder_dispatch_names_its_program_or_briefs_and_starts_none() {
-    // 468 T158: no real `claude` started, nor the brief's command run for it
+    // no real `claude` started, nor the brief's command run for it
     let (t, common, _) = repo("t158-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let tree = t.path().join("pool-t5");
@@ -657,8 +654,8 @@ fn a_test_s_builder_dispatch_names_its_program_or_briefs_and_starts_none() {
     assert!(!marker.exists());
 }
 
-// 468 T190: no pid list makes the stop's kill(2) reach init, every process or the runner's own group - the targets read through
-// the guard's `arg`, nothing sent (the old stop sent [-1, 1, 4242] for [1, 4242]).
+// No pid list makes the stop's kill(2) reach init, every process or the runner's own group: the targets are read through the
+// guard's `arg`, and nothing is sent.
 #[test]
 fn a_stop_never_targets_init_every_process_or_its_own_group() {
     let sent = |pids: &[u32]| -> Vec<i32> {
@@ -674,7 +671,7 @@ fn a_stop_never_targets_init_every_process_or_its_own_group() {
     assert!(sent(&[]).is_empty());
 }
 
-// 477 T586: a fix-up's prompt carries a bounded part of each long item, as the tier's repair carries its line.
+// A fix-up's prompt carries a bounded part of each long item, as the tier's repair carries its line.
 #[test]
 fn a_long_mend_item_is_carried_cut() {
     let long = "lane: batch lane-9 red ".repeat(20_000);
@@ -689,9 +686,9 @@ fn a_long_mend_item_is_carried_cut() {
     assert!(p.ends_with("- a minor finding\n"), "{p}");
 }
 
-// 477 T751 (`lane_batch/src/run/park.rs`, `wound.rs`): a wind-down starts no fix-up builder, even at `runner` - the brief is not run, and
-// the line, unmoved, says so; once the hold is lifted the runner's sweep briefs it on its line as it stood, once, and only while
-// its batch is open.
+// A wind-down starts no fix-up builder, even at `runner`: the brief is not run, and the line, unmoved, says so. Once the hold is
+// lifted the runner's sweep briefs it on its line as it stood, once, and only while its batch is open
+// (`lane_batch/src/run/park.rs`, `wound.rs`).
 #[test]
 fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs_it() {
     let (t, common, _) = repo("t751-owe");
@@ -750,7 +747,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
         .status();
 }
 
-// 477 T486: the builder of a fix-up the runner started reads as running while its process carries the batch's marker.
+// The builder of a fix-up the runner started reads as running while its process carries the batch's marker.
 #[test]
 fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
     let (t, common, base) = repo("t486-running");
@@ -771,7 +768,7 @@ fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
     assert!(super::running(&common, &proc));
 }
 
-// 499 T26: an account that refuses the start - a key account with no secrets file - briefs nothing, so no tree is taken.
+// An account that refuses the start - a key account with no secrets file - briefs nothing, so no tree is taken.
 #[test]
 fn a_refused_account_briefs_nothing_and_starts_none() {
     let (t, common, _) = repo("t26-send-account");

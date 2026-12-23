@@ -1,20 +1,19 @@
-// ONE WRITER'S CHANGE LAID ONTO ANOTHER'S TEXT (468 T139; lane-143 and lane-144, 2026-12-03): the headless tier-cycle runs in the
-// coordinator's tree while the session holds uncommitted lines there. Two steps lay a change of one writer onto a text the other
-// moved: the carry's own filings onto HEAD (`lane`'s `review/own.rs`, 468 T117) and the session's uncommitted edits onto the
-// `staging` tip a filing moved the clone to (`file_staged.rs`'s `filed_aside`). Both took `git merge-file` alone, which calls two
-// insertions at one place a conflict - the session's task box and the carry's, each put before the GM's line or at the file's end
-// - so the carry committed nothing (lane-143, `DO=fixed` exit 1) and the clone stayed behind `staging` (lane-144).
+// One writer's change laid onto another's text. The headless tier-cycle commits its filings in the coordinator's tree while the session
+// holds uncommitted lines there, so two steps lay a change of one writer onto a text the other moved: the carry's own filings onto
+// HEAD (`rust/gate/crates/lane_dispatch/src/review/own.rs`), and the session's uncommitted edits onto the tip a filing moved the clone
+// to (`rust/gate/crates/land_filing/src/file_staged/carried.rs`). `git merge-file` alone is not enough: it calls two insertions at one
+// place a conflict, and both writers file their task boxes at one place, before the same line or at the file's end.
 //
-// So a three-way merge first; where it conflicts and the change only INSERTS lines, each run of inserted lines is put before the
-// line it was inserted before (found once in the other text) or at its end. Anything else - a line rewritten or removed, an anchor
-// found twice or not at all, a text with no final newline to append after - does not lay, and the caller leaves things as they
-// stand and says so.
+// So a three-way merge comes first. Where it conflicts and the change only inserts lines, each run of inserted lines is put before the
+// line it was inserted before (found once in the other text) or at the end. Anything else does not lay: a line rewritten or removed, an
+// anchor found twice or not at all, a text with no final newline to append after. The caller then leaves things as they stand and says
+// so.
 
 use std::path::Path;
 use std::process::Command;
 
-// `onto` with `base` -> `changed` laid on it (the module's doc): None where neither the merge nor the insertions lay it; `scratch`
-// the directory its three sides are written to for `git merge-file`.
+// `onto` with `base` -> `changed` laid on it; None where neither the merge nor the insertions lay it. `scratch` is the directory its
+// three sides are written to for `git merge-file`.
 //
 // # Errors
 //
@@ -46,9 +45,9 @@ pub fn lay(
     Ok(inserted(onto, base, changed))
 }
 
-// `onto` with the lines `changed` inserts into `base` put beside the line each run was inserted before, or at its end, less the lines
-// `onto` already holds ([`fresh`]); None where
-// `changed` does more than insert, an anchor is not found exactly once, or `onto` has no final newline to append after.
+// `onto` with the lines `changed` inserts into `base` put before the line each run was inserted before, or at its end, less the lines
+// `onto` already holds ([`fresh`]). None where `changed` does more than insert, an anchor is not found exactly once, or `onto` has no
+// final newline to append after.
 fn inserted(onto: &str, base: &str, changed: &str) -> Option<String> {
     let base: Vec<&str> = base.split_inclusive('\n').collect();
     // each run of inserted lines with the index in `base` of the line it stands before (`base.len()` for the end)
@@ -83,13 +82,11 @@ fn inserted(onto: &str, base: &str, changed: &str) -> Option<String> {
     Some(out.concat())
 }
 
-// `run` without the lines `onto` already holds (468 T267; lane-217's 470 T138 and lane-225's 470 T168, 2026-12-05 and -06: the
-// session committed the carry's first box before the carry committed both, and the box stood twice): a task's line - its box or
-// its plan heading, [`names_task`] - new to `base` and found once in `onto` is already laid, with the run's lines beside it that
-// stand beside it there in the same order - after it any line, before it only blank lines (a plan stub's separators; 468 T271,
-// lane-226's f295: the session committed the carry's SECOND box first, and the line above that box in `onto` - the box before's
-// `research` line - matched the first box's own, which was dropped). Only a task's line seeds it: a blank line or a table's rule
-// found once is no filing.
+// `run` without the lines `onto` already holds: the session may have committed one of the carry's boxes before the carry commits them
+// all, and that box would then stand twice. A task's line - its box or its plan heading, [`names_task`] - that is new to `base` and
+// found once in `onto` is already laid, and with it the run's lines that stand beside it there in the same order. After it that is any
+// line; before it only blank lines (a plan stub's separators), since the line above it in `onto` may be the last line of another box
+// and match one of this run's own. Only a task's line starts such a match: a blank line or a table's rule found once is no filing.
 fn fresh<'a>(run: &[&'a str], onto: &[&str], base: &[&str]) -> Vec<&'a str> {
     let mut keep = vec![true; run.len()];
     for s in 0..run.len() {

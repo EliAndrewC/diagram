@@ -1,5 +1,5 @@
 {
- "captured": "2026-11-26T05:10:44+00:00",
+ "captured": "2026-12-23T08:59:05+00:00",
  "final_url": "https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md",
  "first": "b8/b8fdbcdbdae2/20261002T183226Z",
  "gm_copies": [],
@@ -21,13 +21,15 @@
   "l7r-estates-toward-capital",
   "l7r-money",
   "l7r-bounties",
-  "l7r-lineages"
+  "l7r-lineages",
+  "l7r-food-purity",
+  "l7r-princes-fishery"
  ],
  "notes": [],
  "outcome": "archived",
- "path": "b8/b8fdbcdbdae2/20261126T051038Z",
+ "path": "b8/b8fdbcdbdae2/20261223T085900Z",
  "reason": "",
  "revision": "",
- "sha256": "68f1b9ca335cb695858df8477af00ba4cb138a03d3b6d71bc1c63c1c68259281",
+ "sha256": "fcdbdc013f4e0ed2ea80fb400333b92041e84e1ada8d8c3f8829beb0a6cfba37",
  "url": "https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md"
 }

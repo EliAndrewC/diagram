@@ -1,4 +1,4 @@
-// The runner's pause at the weekly soft cap (499 T10): the newest live reading read, the pause written at the cap once a run list,
+// The runner's pause at the weekly soft cap: the newest live reading is read, the pause is written at the cap once a run list,
 // account and cap, said with an INFO line, and lifted once the cap is raised above the figure.
 
 use std::path::Path;
@@ -85,7 +85,7 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     assert!(at_cap(&common, &|_| None, now).is_empty());
 }
 
-// Would catch a pause the hold's file refused said as written: nothing is said where the write fails.
+// Would catch a pause being said that its file could not hold.
 #[test]
 fn a_pause_that_cannot_be_written_is_not_said() {
     let (t, common) = repo("soft-cap-unwritten");
@@ -105,9 +105,9 @@ fn a_pause_that_cannot_be_written_is_not_said() {
     assert!(moves_named(&common, PAUSED).is_empty());
 }
 
-// Would catch the soft cap's pause holding builders that run on an API key (499 T40, the GM 2026-12-20, of builders on API keys
-// while Julie's weekly subscription usage stood at 95%): on a key with budget left no pause is written at the cap, and one standing
-// passes; at `inherit`, or with the key spent, the pause is written as before.
+// Would catch the soft cap's pause holding builders that run on an API key, whose spending the login's cap does not count. On a
+// key with budget left no pause is written at the cap, and one standing is passed; at `inherit`, or with the key spent, the pause
+// is written.
 #[test]
 fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     use l7r_lane::tiers::{set, BUILDER_ACCOUNT};

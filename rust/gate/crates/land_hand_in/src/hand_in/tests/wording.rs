@@ -1,8 +1,7 @@
-// RED FIRST (483 T49): at `staged` a task whose plan section declares `**Wording only.**` is asked the tick's wording check at its
-// hand-in - the tree's changed paths read in place of the commits since its `make task-start` - so a change in what runs, or no
-// `make task-start` for the tick to read its commits from, refuses it with nothing committed. Before T49 only the lane's tick asked
-// it: 483 T47's hand-in (6db4007da4, five history entries under `docs/process/`) went onto `staging` and was ejected at lane-427 as
-// repair r466, the tick saying it had no `make task-start`.
+// At `staged` a task whose plan section declares `**Wording only.**` is asked the tick's wording check at its hand-in, with the tree's
+// changed paths in place of the commits since its start. A change in what runs, or no start (`make task-start`'s, or a brief's) for the
+// tick to read its commits from, refuses it with nothing committed; otherwise only the lane's tick would refuse it, once the work is on
+// `staging`.
 
 use std::path::Path;
 
@@ -84,7 +83,7 @@ fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_re
     landed(&at(&fx, &tree));
 }
 
-// 489 T89: a task whose filing checklist stands in place of its plan review, its tree changing code.
+// A task whose filing checklist stands in place of its plan review, its tree changing code.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn at_staged_a_filing_checklist_beside_code_is_refused_and_one_beside_a_document_lands() {

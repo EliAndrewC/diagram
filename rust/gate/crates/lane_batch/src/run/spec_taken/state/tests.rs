@@ -1,4 +1,4 @@
-// What a taking takes, on descriptions held in memory (491 T05, plan D1, D4): no git, no `make`.
+// What a taking takes, on descriptions held in memory: no git, no `make`.
 
 use super::*;
 use crate::run::fixup::tests::strings;
@@ -6,7 +6,7 @@ use crate::run::fixup::tests::strings;
 const PART: &str = "specs/461-x/archive/refuse.md";
 const TASKS: &str = "specs/461-x/tasks.md";
 
-// `name` held by the candidate, `there` on `staging` or not, rewritten there where it is.
+// A part `name` that the candidate holds. `there` says whether `staging` holds it too, and if so it is rewritten there.
 fn part(name: &str, there: bool) -> Part {
     Part {
         name: name.to_owned(),
@@ -35,7 +35,7 @@ fn a_part_staging_dropped_is_removed_and_one_it_rewrote_checked_out() {
     assert_eq!(t.gone, [PART]);
 }
 
-// lane-53's finding f89: a part `staging` added (the candidate holds none) and one it has not fixed are never taken.
+// A part that `staging` added, which the candidate does not hold, and one that it has not fixed are never taken.
 #[test]
 fn a_part_staging_added_or_has_not_fixed_is_never_taken() {
     let added = Part {
