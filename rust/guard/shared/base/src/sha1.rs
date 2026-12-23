@@ -1,5 +1,5 @@
-// SHA-1 (FIPS 180-4), for the digests the event log keeps of an edit's strings (`event_log.py`'s `digest`, its first 12 hex
-// digits) - a few lines here rather than a crate, as `sha256` is.
+// SHA-1 (FIPS 180-4), for the ids git gives its blobs and the short digests that the guards and the gate keep of a text: a few
+// lines here rather than a crate, as `sha256` is.
 
 use std::fmt::Write as _;
 

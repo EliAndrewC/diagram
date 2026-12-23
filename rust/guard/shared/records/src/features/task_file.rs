@@ -1,11 +1,10 @@
-// GUARD_EDIT_OK: feature 498 T06 - a new operation: the one reading of a task's own file (FR-002 to FR-004), no guard rule changes
-// A TASK'S FILE (498 T06; spec FR-001 to FR-004, plan D1): the one reading of `S123.md`, a standalone task, and of `F498.T06.md`, a
-// feature's, for every tool that reads either.
+// A TASK'S FILE: the one reading of `S123.md`, a standalone task, and of `F498.T06.md`, a feature's, for every tool that reads
+// either.
 //
 //     ---
 //     id: F498.T06
 //     title: the task's file
-//     type: <none until the types of work are settled, 495 T43>
+//     type: <none until the task is labeled with one>
 //     waits-on: F498.T04, S118
 //     touches: rust/guard/shared/records
 //     ---
@@ -23,9 +22,9 @@ use super::lookup::{is_feature_id, is_task_id, same_number, task_file, At, Featu
 
 // The line that opens the header, and the one that ends it.
 pub const FENCE: &str = "---";
-// The most lines a header has between its two [`FENCE`] lines (FR-004's "some max amount"): a file with no ending line is told by it,
-// where its whole text would else be read as fields.
-// PROCESS: GUESS - a knob: some three times the fields a filing can write today (2026-12-21).
+// The most lines a header has between its two [`FENCE`] lines: a file with no ending line is told by it, where its whole text would
+// else be read as fields.
+// PROCESS: GUESS - a knob: some three times the fields a filing can write.
 pub const HEADER_LINES: usize = 40;
 
 const ID: &str = "id";
@@ -33,11 +32,11 @@ const TITLE: &str = "title";
 const TYPE: &str = "type";
 const WAITS_ON: &str = "waits-on";
 const TOUCHES: &str = "touches";
-// The fields every tool may read (FR-002).
+// The fields every tool may read.
 pub const KNOWN: [&str; 5] = [ID, TITLE, TYPE, WAITS_ON, TOUCHES];
 
-// A task as its file has it. `work_type` is its `type`, none until it is labeled; `waits_on` names tasks and features, each in one of
-// FR-002's forms; `others` is every other field, in the file's order; `text` is what follows the header.
+// A task as its file has it. `work_type` is its `type`, none until it is labeled; `waits_on` names tasks (`S118`, `F123.T118`) and
+// features (`F123`); `others` is every other field, in the file's order; `text` is what follows the header.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskFile {
     pub id: String,
@@ -103,7 +102,7 @@ fn value(fields: &[(&str, &str)], key: &str, faults: &mut Vec<String>) -> Option
 // The task the file named `name` (`S123.md`) holds in `text`.
 //
 // # Errors
-// Every fault that makes it malformed (FR-004).
+// Every fault that makes it malformed.
 pub fn read(name: &str, text: &str) -> Result<TaskFile, Vec<String>> {
     let (fields, rest) = split(text)?;
     let mut faults = Vec::new();
@@ -309,7 +308,8 @@ pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
     found
 }
 
-// The ids of [`listed`]'s files by their names alone, none of them read: what a filing takes the next id past.
+// The ids of [`listed`]'s files by their names alone, none of them read, a file whose name is no id of this folder's left out: what
+// a filing takes the next id past.
 //
 // # Errors
 // The revision that cannot be read.

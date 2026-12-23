@@ -93,5 +93,5 @@ is written and sent first and the work goes on beside its review (`scripts/conta
 BUILD; the closing half's file likewise). Nothing stood against it: the reviewer reads the section and never the code, so code
 written meanwhile reopens nothing; only a decision changed in the section owes that block another review. The review stays in the
 builder when validation is on again: 13% of 631 passes were BLOCKED, three quarters of those followed changing source or filing a
-task (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+task (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
 **Reopens** if second reviews of a changed section cost more than the early verdicts save: 516 T28 compares both.

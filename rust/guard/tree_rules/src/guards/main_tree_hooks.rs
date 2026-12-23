@@ -1,13 +1,8 @@
 // PROCESS: `SESSION_WRITES_IN_OWN_TREE`
 //
-// `main-tree-hooks` (features 169, 204; ported from the shell of the same name, feature 449 T010): A WRITE THAT WOULD LAND
-// IN THE MIRROR IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS REFUSED. The verdict is `l7r_tree_walk::tree::judge`; the
-// clone is resolved only when a write would land in main. `MAIN_TREE_OK` with a reason stands it aside. The history behind the
-// verdict's shape stands in the shell's comments, kept in git history.
-//
-// Plan T010's decisions: (a) `hm_tree.py` is `l7r_tree_walk::tree`; (b) the clone comes from the session's facts; (c) the mirror from the
-// layout resolver's main checkout (463 T011; it was the work tree's top cut at `/.clones/`); (d) the messages name this file.
-// GUARD_EDIT_OK: feature 463 T011 - fixing a guard that would fire on correct work: the mirror taken from the layout resolver
+// `main-tree-hooks`: A WRITE THAT WOULD LAND IN THE MAIN CHECKOUT, THE MIRROR, IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS
+// REFUSED. The verdict is `l7r_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. `MAIN_TREE_OK`
+// with a reason stands the guard aside.
 
 use std::path::{Path, PathBuf};
 
@@ -27,9 +22,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The mirror for a hook standing in `cwd`: the main checkout the layout resolver names (463 T011, FR-008) - today the common
-// directory's parent cut at `/.clones/`, in the develop branch layout `/diagram` itself. Never the tree's own top cut at
-// `/.clones/`: a tree under `/diagram/.worktrees/` (its `.git` a file) would be taken for the mirror.
+// The mirror for a hook standing in `cwd`: the main checkout the layout resolver names. Never the tree's own top cut at `/.clones/`: a
+// tree under `/diagram/.worktrees/` (its `.git` a file) would be taken for the mirror.
 fn mirror(cwd: &Path) -> Option<PathBuf> {
     Layout::of(cwd).map(|l| l.main_checkout())
 }

@@ -1,5 +1,4 @@
 // `deleted`'s own tests: what its git asks say where the repository cannot answer them.
-// GUARD_EDIT_OK: 497 T25 - the delete's two unreached lines tested (repair r679)
 
 use std::path::Path;
 

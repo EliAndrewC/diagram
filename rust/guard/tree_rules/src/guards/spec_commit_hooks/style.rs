@@ -1,12 +1,10 @@
-// `style` (477 T512): A SPEC AGENT'S COMMIT CARRIES NO BRITISH SPELLING OF ITS OWN PROSE. On 2026-12-13 a spec cycle committed 488's
-// research passes, copied whole into `specs/488-.../passes/` by a shell command the house-style hook corrects nothing of, with three
-// British spellings in the pass notes' own words; `make quick`'s delta check failed lane-467's preflight on them, and its bisection
-// ended on another task, landing nothing (33ed389713, 27f42b8f4c corrected them by hand). So a `spec-amend` or `spec-cycle` commit
-// whose paths are its own (`super::judge`) is read once more: each line it adds (`git diff -U0` against `HEAD`, the index for a commit
-// with no pathspec and no `-a`) is searched for the house-style table's words, and a word outside a quotation is refused, named with
-// its house form. Only a quotation keeps another's spelling - the spans `house_style_hooks::british_outside_quotes` holds, those of
-// the delta check - and the GM's own `request.md` (and its parts) is never read. `SPEC_COMMIT_OK="<reason>"` escapes, as for the paths.
-// GUARD_EDIT_OK: 477 T512 - the spec-commit guard's house-style check
+// `style`: a spec agent's commit carries no British spelling of its own prose. The house-style hook corrects an agent's edits and
+// not the files a shell command copies, so a British spelling can reach a spec that way, and `make quick`'s delta check would
+// then fail a whole batch on it. So a `spec-amend` or `spec-cycle` commit whose paths are its own (`super::judge`) is read once
+// more: each line it adds (`git diff -U0` against `HEAD`, the index for a commit with no pathspec and no `-a`) is searched for
+// the house-style table's words, and a word outside a quotation is refused, named with its house form. Only a quotation keeps
+// another's spelling, by the spans that `house_style_hooks::british_outside_quotes` holds, which are the delta check's; and the
+// GM's own `request.md` (and its parts) is never read. `SPEC_COMMIT_OK="<reason>"` escapes, as for the paths.
 
 use std::path::Path;
 
@@ -18,7 +16,7 @@ use super::{pathspecs, short_flag, Commit};
 // A finding: the path, its line, the word as written and its house form.
 pub(crate) type Hit = (String, usize, String, String);
 
-// The GM's own writing, never corrected: a feature's `request.md` and a split request's parts (477 T294).
+// The GM's own writing, never corrected: a feature's `request.md` and a split request's parts.
 fn verbatim(path: &str) -> bool {
     let Some((_, file)) = l7r_records::features::spec_dir::feature_of(path) else {
         return false;

@@ -1,6 +1,6 @@
-// The lane's two branches (feature 461 T132, plan D16): `staging` and `develop` are refs of the clone that only the tools move -
-// forward, by `git update-ref <ref> <new> <old>` inside `l7r-gate` - and that no tree ever checks out. A HAND command, typed in a
-// Bash tool call, that writes, deletes, renames, pushes or checks out either is refused here. Read per simple command
+// The lane's two branches: `staging` and `develop` are refs of the clone that only the tools move - forward, by
+// `git update-ref <ref> <new> <old>` inside `l7r-gate` - and that no tree ever checks out. A HAND command, typed in a Bash tool call,
+// that writes, deletes, renames, pushes or checks out either is refused here. Read per simple command
 // (`l7r_tree_walk::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
 // naming `git branch -D develop` - is no invocation. The tools' own `git update-ref` runs inside `l7r-gate`, never through this hook.
 
@@ -109,7 +109,7 @@ fn judged(words: &[&str], cmd: &str) -> Option<(Move, &'static str)> {
     let args = &words[at + 1..];
     match sub {
         "branch" => branch_move(args).map(|b| (Move::Write, b)),
-        // 464 T52: `--stdin` names its refs in its input - a pipe's or a heredoc's text - so the whole command is read for them
+        // `--stdin` names its refs in its input - a pipe's or a heredoc's text - so the whole command is read for them
         "update-ref" | "symbolic-ref" => args
             .iter()
             .find_map(|a| branch(a))
@@ -217,7 +217,7 @@ pub fn refusal(hit: &Hit) -> String {
         ),
     };
     let shown: String = hit.command.chars().take(200).collect();
-    // 464 T128: the first refusal a session meets for staging names the filing's route, as the descent check's does
+    // the first refusal a session meets for staging names the filing's route, as the descent check's does
     let filing = super::descent::filing(b);
     format!(
         "BLOCKED (no-branch): `{shown}` {did} `{b}`. staging and develop are tool-owned:\n\

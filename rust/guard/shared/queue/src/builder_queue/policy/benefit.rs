@@ -1,14 +1,10 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
-// A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
-// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): a field on the
-// task's line, [`FORM`], which [`super::rank`] orders `[perf]` work by, the larger first, an unestimated task after every estimated
-// one. `make task-add` asks a performance task for it (`BENEFIT=`, the task crate's `task_add`), and writes it after the line's
-// leading tags ([`tagged`]).
+// A PERFORMANCE TASK'S EXPECTED BENEFIT: a field on the task's line, [`FORM`], by which [`super::rank`] orders `[perf]` work, the
+// larger first and an unestimated task after every estimated one. `make task-add` asks a performance task for it (`BENEFIT=`, the
+// task crate's `task_add`), and writes it after the line's leading tags ([`tagged`]).
 //
-// WHY: on 2026-11-29/30 four builder slots went to claims-walk passes and two to task-time instruction cuts, each under a minute a
-// run, while lane stalls that cost 30-60 min each (464 T82, T59) waited - the class put every performance task level, and the
-// feature's name and the boxes' order decided among them.
-// GUARD_EDIT_OK: feature 461 T220 - a new operation, the benefit field the scheduling policy ranks performance work by
+// Without it every performance task ranks level, and the features' names and the boxes' order decide among them: a cut of under a
+// minute a day can then be handed out before a fix for lane stalls that cost half an hour each.
 
 // The field's opening, as written on a task's line.
 pub const OPEN: &str = "[benefit: ";
@@ -16,15 +12,15 @@ pub const OPEN: &str = "[benefit: ";
 pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] - <n> a number, <source> the record of a measured figure (a docs/records/measurements/ path, a task) or GUESS";
 // The value an unknown benefit is written with (`BENEFIT_OK=`'s filing): the field present, read as unestimated.
 pub const UNKNOWN: &str = "unknown, GUESS";
-// Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day` (GUESS, a knob: unmeasured; a turn of
-// the coordinating session is a notice read and a few calls). Changing it reorders only turns-estimated work against minutes.
+// Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day`. A GUESS, a knob: a turn of the
+// coordinating session is a notice read and a few calls. Changing it reorders only work estimated in turns against work estimated
+// in minutes.
 pub const MINUTES_PER_TURN: f64 = 1.0;
 
-// GUARD_EDIT_OK: feature 461 T248 - the line under which a perf estimate ranks after the bugfix class
-// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX (461 T248), in minutes a day: a `[perf]` task whose estimate is
-// under it ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. GUESS, a
-// knob (`docs/process/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
-// that refused every landing; the open estimates that day were 0.5 and 0.2 min/day, and a stalled landing costs 30-60 min.
+// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX, in minutes a day: a `[perf]` task whose estimate is under it
+// ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. A GUESS, a knob
+// (`docs/process/audits/perf-over-bugfix-line.md`), set well above the cuts of under a minute a day it is meant to hold back and
+// well under the 30 to 60 minutes a stalled landing costs.
 pub const PERF_OVER_BUGFIX_MIN: f64 = 5.0;
 
 // Is `benefit` (a [`Benefit::milli`] value) under [`PERF_OVER_BUGFIX_MIN`]?

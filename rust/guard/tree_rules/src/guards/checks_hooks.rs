@@ -1,8 +1,9 @@
-// `checks-hooks` (feature 375 FR-003(b)(c); feature 449 T048, T86): each check's launch and return, recorded in the state the freeze and the round rule read, and a held plan section written back. It never refuses but the
-// write-back: `after` on a `PostToolUse` or `PostToolUseFailure` of a Bash, Write or Edit call (451 T78: a command that exits non-zero
-// fires the second alone), `launched` on a `PostToolUse` of an Agent or a `TaskStop`, `returned` on a `SubagentStop`. A foreground call
-// moved to the background at its timeout or a subagent's 180 s cap has its one `PostToolUse` at the move and none at its end (measured
-// 2026-11-21, 451 T78), so the write-back sees what it changed by the move alone.
+// `checks-hooks`: each check's launch and return, recorded in the state the freeze and the round rule read, and a held plan section written
+// back. It refuses only a call that changed held text, once that text is written back. It calls `handle` in three modes: `after` on a
+// `PostToolUse` or `PostToolUseFailure` of a Bash, Write or Edit call (a command that exits non-zero fires the second alone), `launched` on
+// a `PostToolUse` of an Agent or a `TaskStop`, `returned` on a `SubagentStop`. A foreground call moved to the background, at its timeout or
+// a subagent's 180 s cap, has its one `PostToolUse` at the move and none at its end, so the write-back sees only what the call had changed
+// by the move.
 
 use serde_json::Value;
 
@@ -21,9 +22,9 @@ pub const GUARD: Guard = Guard {
 
 const AFTER_TOOLS: [&str; 4] = ["Bash", "Write", "Edit", "MultiEdit"];
 
-// Whether the clone's plan holds keep a text (`checks::store::HOLDS`): read at the call's `cwd`, or where it names none at `handle`'s (451 T123: a test
-// build's no tree, so no test's call reads a live clone's state). Streamed to the key, not read whole: this runs on every Bash call
-// (451 T508, `checks::scan`).
+// Whether the clone's plan holds keep a text (`checks::store::holds_path`), read at the call's `cwd`, or, where it names none, at
+// the process's own directory. In a test build that is the tree the test names in `PWD`, or none, so no test's call reads a live clone's
+// state. The file is streamed to the key, not read whole, because this runs on every Bash call.
 fn state_holds_snaps(input: &Value) -> bool {
     checks::state_path(&handle::cwd_of(input))
         .is_some_and(|p| checks::scan::snaps(&checks::store::holds_path(&p)))
@@ -45,8 +46,8 @@ fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
             vec![Answer::Refuse(handle::blocked_text(&msg))]
         };
     }
-    // a failed Agent or TaskStop call launched and stopped nothing: booked as a launch, it set a pending hold running with no agent
-    // to return it, held for half an hour (451 T78, measured red on the suite's fixture)
+    // a failed Agent or TaskStop call launched and stopped nothing: booked as a launch, it would set a pending hold running with no
+    // agent to return it, and the text would stay frozen until the hold timed out
     if event.name == "PostToolUseFailure" {
         return Vec::new();
     }

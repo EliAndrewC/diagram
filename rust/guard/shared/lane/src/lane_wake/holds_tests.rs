@@ -1,6 +1,5 @@
-// What the lane holds for its coordinator (feature 461 T21, D9's Stop rule): an open batch, read as the lane crate's `state_of`
-// reads it, and a waiting hand-in while the runner lives - a landed, ejected or superseded one, and phase 1's hand-ins with no
-// runner, holding nothing.
+// What the lane holds for its coordinator: an open batch, read as `lane_log::state_of` reads it, and a waiting hand-in - a
+// landed, ejected or superseded one holding nothing, nor one on the base `clone` with no runner.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,18 +19,16 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(lane_dir(common).join(LANE_LOG), text).unwrap();
 }
 
-// The record at `tree` says the hand-in base (461 T130: the knob is the coordinator's tree's `docs/settings/switches.json`, never the
-// environment).
+// The record at `tree` says the hand-in base: the knob is the coordinator's tree's `docs/settings/switches.json`, never the
+// environment.
 fn knob(tree: &Path, base: &str) {
     std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
     let record = json!({"hand-in-base": {"state": base}});
     std::fs::write(tree.join(crate::switches::FILE), record.to_string()).unwrap();
 }
 
-// GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the worlds built in the develop branch layout
-// A checkout of the develop branch layout at `t` (463 D2; 476 T08, step 11's unit R-G6): its git common directory, whose
-// registry names the coordinator's tree under `.worktrees/` - the tree whose record says the hand-in base. Returns the common
-// directory and that tree.
+// A checkout of the develop branch layout at `t`: its git common directory, whose registry names the coordinator's tree under
+// `.worktrees/` - the tree whose record says the hand-in base. Returns the common directory and that tree.
 fn checkout(t: &TempDir) -> (PathBuf, PathBuf) {
     let common = t.path().join(".git");
     let coordinator = t.path().join(".worktrees/coordinator");
@@ -96,7 +93,7 @@ fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
 
 #[test]
 fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
-    // phase 1's base, named (461 T64: unset is phase 2's)
+    // the base `clone`, named, since an unset one serves hand-ins
     let t = TempDir::new("lane-holds-hand-in");
     let shas = repo(&t, &["one", "two"]);
     let (common, coordinator) = checkout(&t);
@@ -104,7 +101,7 @@ fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
-    // phase 1: no runner, the hand-in landed by hand - nothing held
+    // no runner, the hand-in landed by hand - nothing held
     assert_eq!(holds(&common), None);
     let lock = std::fs::File::create(lane_dir(&common).join(RUNNER_LOCK)).unwrap();
     assert!(flock(&lock, "-x"));
@@ -148,8 +145,8 @@ fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     assert!(flock(&lock, "-u"));
 }
 
-// 461 T64: from phase 2's base every hand-in starts the runner, so a waiting hand-in no runner serves - its start failed, perhaps
-// before the lane wrote any line - holds the stop, which keeps armed the wait that says the death (461 T56); phase 1's is quiet.
+// On a base that serves hand-ins every hand-in starts the runner, so a waiting hand-in no runner serves - its start failed, perhaps
+// before the lane wrote any line - holds the stop, which keeps armed the wait that says the death; on `clone` it holds nothing.
 #[test]
 fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() {
     let t = TempDir::new("lane-holds-origin");
@@ -160,7 +157,7 @@ fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() 
     assert_eq!(holds_at(&common, true), None);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
-    // no entry in the coordinator's record is origin, and the environment says nothing any more (461 T130)
+    // no entry in the coordinator's record is origin, and the environment says nothing
     l7r_base::env::set("HAND_IN_BASE", "clone");
     assert_eq!(holds(&common), Some(want.clone()));
     for serves in ["origin", "staged"] {
@@ -188,7 +185,7 @@ fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() 
     assert_eq!(holds_at(&common, true), None);
 }
 
-// Plan D17's table: the lane serves hand-ins at `origin` and at `staged`; `clone` and a refused value start nothing.
+// The lane serves hand-ins at `origin` and at `staged`; `clone` and a refused value start nothing.
 #[test]
 fn the_lane_serves_hand_ins_at_origin_and_staged_alone() {
     assert!(serves_hand_ins(&Ok(Base::Origin)));
@@ -197,7 +194,7 @@ fn the_lane_serves_hand_ins_at_origin_and_staged_alone() {
     assert!(!serves_hand_ins(&Err("soon".to_owned())));
 }
 
-// A `knob` line (461 T130, data-model.md's row) is no batch's and no hand-in's: inside an open batch it changes nothing held.
+// A `knob` line is no batch's and no hand-in's: inside an open batch it changes nothing held.
 #[test]
 fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     let t = TempDir::new("lane-holds-knob");
@@ -211,9 +208,9 @@ fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     assert_eq!(holds(&common), None);
 }
 
-// 463 T008: in the develop branch layout the hand-in base is the coordinator's tree's record (D2's switch home, the registry's
-// `coordinator` entry), not the common directory's parent's: a hand-in no runner serves holds the stop where the coordinator's
-// record serves hand-ins, whatever the checkout's own record says.
+// In the develop branch layout the hand-in base is the coordinator's tree's record (the registry's `coordinator` entry), not the
+// common directory's parent's: a hand-in no runner serves holds the stop where the coordinator's record serves hand-ins, whatever
+// the checkout's own record says.
 #[test]
 fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
     let t = TempDir::new("lane-holds-layout");
@@ -221,7 +218,7 @@ fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
     let (common, coordinator) = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
-    // the checkout's own record says phase 1, the coordinator's serves hand-ins: the coordinator's is read
+    // the checkout's own record says `clone`, the coordinator's serves hand-ins: the coordinator's is read
     knob(t.path(), "clone");
     knob(&coordinator, "staged");
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
@@ -231,9 +228,8 @@ fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
     assert_eq!(holds(&common), None);
 }
 
-// RED FIRST (468 T129): a hand-in `origin/main` already holds by ancestry - landed by a develop snapshot while its done ref stands
-// (461 T169's c464a1de97, on main since 2026-11-29, held the coordinator's Stop on 2026-12-03) - waits on nothing, so it holds no
-// Stop; one main does not hold still does.
+// A hand-in `origin/main` already holds by ancestry - landed by a develop snapshot while its done ref stands - waits on nothing, so
+// it holds no Stop; one main does not hold still does.
 #[test]
 fn a_hand_in_origin_main_already_holds_holds_nothing() {
     let t = TempDir::new("lane-holds-on-main");
@@ -256,8 +252,8 @@ fn a_hand_in_origin_main_already_holds_holds_nothing() {
     assert_eq!(holds_at(&common, true), None);
 }
 
-// RED FIRST (463 T149, step 9's unit B2b): a hand-in kept on its handout's task branch (D5) waits as one under a done ref does -
-// the branch read by `task_refs`, here a two-task branch with no done ref beside it.
+// A hand-in kept on its handout's task branch waits as one under a done ref does - the branch read by `task_refs`, here a two-task
+// branch with no done ref beside it.
 #[test]
 fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
     let t = TempDir::new("lane-holds-branch");
@@ -277,8 +273,8 @@ fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
     assert_eq!(holds_at(&common, true), Some(want));
 }
 
-// RED FIRST (489 T08): validation switched off, an open batch is parked - no hold - and a hand-in waits only until `develop` holds
-// it, main not moving no stall; its line names the switch.
+// Validation switched off, an open batch is parked - no hold - and a hand-in waits only until `develop` holds it, main not moving
+// no stall; its line names the switch.
 #[test]
 fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     let t = TempDir::new("lane-holds-validation");
@@ -313,7 +309,7 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     assert_eq!(holds_at(&common, true), None);
 }
 
-// 486 T23: in phase 1 a waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
+// On the base `clone` a waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
 // (`l7r-lane/supervise-lane.lock`) held, the runner's free - as while the runner lives: the restart serves it within the grace.
 #[test]
 fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {

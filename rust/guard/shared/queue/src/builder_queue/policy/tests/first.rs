@@ -1,9 +1,8 @@
-// 491 T01 (plan D12; the GM 2026-12-16: "making our tests faster is going to yield such enormous speed up on all of our ability to
-// iterate on everything, that that should be our primary focus at the moment"): the feature form `<key> first` - every task of the
-// feature ranks after the showstoppers (an owed lane repair, [detection], [blocking]) and ahead of class perf, class bugfix and
-// every other feature's form, its own tasks in class perf's order (benefit, the larger first, an unestimated one last), whatever
-// PERF_OVER_BUGFIX_MIN says. Before it no record line could: `491 all` ranked after every other feature's [perf] and [bugfix] task.
-// The measurement class (477 T649) ranks between them: a measurement stands above the form (`tests/measurement.rs`).
+// The feature form `<key> first`: every task of the feature ranks after the showstoppers (an owed lane repair, [detection],
+// [blocking]) and ahead of class perf, class bugfix and every other feature's form, its own tasks in class perf's order (benefit,
+// the larger first, an unestimated one last), whatever PERF_OVER_BUGFIX_MIN says. No other record line can put a feature there:
+// `491 all` ranks after every other feature's [perf] and [bugfix] task. The measurement class ranks right after the form
+// (`tests/measurement.rs`).
 
 use super::*;
 
@@ -21,9 +20,9 @@ fn record() -> Policy {
     .unwrap()
 }
 
-// The task line's case: 491's task of 1 min/day (under the 5 min/day line) ranks above another feature's 50 min/day [perf] task
-// and its [bugfix] task, an `all` feature's task and 491's own plain task too, and below a [blocking] task, a [detection] task and
-// an owed repair; within 491, its larger benefit first and its unestimated task last.
+// 491's task of 1 min/day (under the 5 min/day line) ranks above another feature's 50 min/day [perf] task and its [bugfix] task,
+// an `all` feature's task and 491's own plain task too, and below a [blocking] task, a [detection] task and an owed repair;
+// within 491, its larger benefit first and its unestimated task last.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
 fn a_first_feature_s_small_task_ranks_above_larger_perf_and_bugfix_below_the_showstoppers() {

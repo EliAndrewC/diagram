@@ -1,6 +1,5 @@
-// The carried commit's own entries alone are its side's (461 T147): the two refusals of 2026-11-28 in small, with their real keys -
-// T101's done commit carried by the lane (8ebe07a70c onto 5a9b463df7, batch 461-16) and T126's hand-in (7d2dff5b3f onto 9e9c7051ff),
-// each bringing its tree's review of T94's unfilled stub over a main that had filled, landed and archived T94.
+// The carried commit's own entries alone are its side's: a tree's commit for T101 brings its review of T94's unfilled stub over a main
+// that has filled T94, or has landed and archived it too.
 
 use serde_json::{json, Value};
 
@@ -68,7 +67,7 @@ fn records() -> (Value, Value, Value) {
     (summary(), ours, theirs)
 }
 
-// The three records merged, beside the merged plan alone (the rule before 461 T147) or as a carry that knows `beside`.
+// The three records merged, beside the merged plan alone or as a carry that knows `beside`.
 fn merge(records: &(Value, Value, Value), plan: Option<&str>, beside: Option<&Carried>) -> Value {
     let (b, o, t) = records;
     merge_beside(&b.to_string(), &o.to_string(), &t.to_string(), plan, beside).unwrap()
@@ -85,7 +84,7 @@ fn carried(records: &(Value, Value, Value), merged: &str, tasks: &[String]) -> V
     merge(records, None, Some(&beside))
 }
 
-// What both real cases must come to: main's T94 entries whole, no entry for the stub heading main renamed, the commit's own kept.
+// What both cases must come to: main's T94 entries whole, no entry for the stub heading main renamed, the commit's own kept.
 fn holds_mains_side(got: &Value, ours: &Value, theirs: &Value) {
     assert!(got["blocks"].get(STUB_HEAD).is_none(), "{got}");
     assert_eq!(got["blocks"][APPROACH], ours["blocks"][APPROACH]);
@@ -100,8 +99,8 @@ fn holds_mains_side(got: &Value, ours: &Value, theirs: &Value) {
 
 #[test]
 fn a_lanes_carry_keeps_mains_entries_for_a_stub_main_filled_and_archived() {
-    // RED FIRST (2026-11-28, batch 461-16 attempt 1): beside the merged plan alone, the stub heading's entry is kept as the incoming
-    // side's addition and the Approach's goes to it on the same-day tie - the two `(removed)` blocks the first pass refused
+    // beside the merged plan alone, the stub heading's entry is kept as the incoming side's addition and the Approach's goes to it on the
+    // same-day tie: the two `(removed)` blocks a landing's first pass refuses
     let all = records();
     let merged = main_plan(true);
     let old = merge(&all, Some(&merged), None);
@@ -113,7 +112,7 @@ fn a_lanes_carry_keeps_mains_entries_for_a_stub_main_filled_and_archived() {
 
 #[test]
 fn a_hand_in_keeps_mains_entries_for_a_stub_main_filled_and_renamed() {
-    // RED FIRST (2026-11-28, 461 T126's hand-in): the same two entries, the merged plan holding T94 filled under its new heading
+    // the same two entries, the merged plan holding T94 filled under its new heading
     let all = records();
     let merged = main_plan(false);
     let old = merge(&all, Some(&merged), None);

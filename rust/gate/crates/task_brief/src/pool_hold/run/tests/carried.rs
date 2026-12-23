@@ -1,8 +1,7 @@
-// 477 T477, red first: a run-list task the lane's runner was refused (a `run-refused` move under the standing list) and left off
-// the next list was never briefed again - 477 T450, refused at 07:42:51Z for memory under the list of 04:52:52Z, was in none of the
-// lists set at 09:02:53Z or 10:51:24Z, and nothing said so. Now a list set over one carries each of the standing list's refused
-// tasks still open onto its end, said; one ticked since, one refused under another list, or one the new list names stays as it is,
-// and a list set again without a carried task drops it (its refusal was under the list before).
+// A run-list task whose brief the lane's runner was refused (a `run-refused` move under the standing list), then left off the next
+// list, would never be briefed again. So a list set over one carries each of the standing list's refused tasks still open onto its
+// end, said. One ticked since, one refused under another list, or one the new list names is not carried, and a list set again without a
+// carried task drops it (its refusal was under the list before).
 
 use std::fmt::Write as _;
 

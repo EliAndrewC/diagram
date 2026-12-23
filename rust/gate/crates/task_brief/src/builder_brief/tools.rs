@@ -1,8 +1,6 @@
-// A MEASUREMENT BRIEF'S TOOLS LINE (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing reusable
-// metrics-gathering scripts, even if those scripts are rarely used"): the measure subcommands a measurement starts from, and the
-// earlier records' scripts whose names share a word with the task's line, so a repeat analysis is run or promoted, not rewritten.
-// WHY: 249 scripts were saved under `docs/records/measurements/` that month and none was reused as a tool; 461 T31's builder made 78 calls,
-// 37 reads and 28 inline snippets, re-deriving what `make task-time` computes.
+// A measurement brief's TOOLS line: the measure subcommands a measurement starts from, and the earlier records' scripts whose names
+// share a word with the task's line, so that a repeat analysis is run or promoted and not written again. The scripts saved under
+// `docs/records/measurements/` are many, and a builder who is not pointed at one derives anew what it already computes.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -10,9 +8,8 @@ use std::path::Path;
 // The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
 pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make census SECONDS=` (run_in_background), `make sampler-report`, `make tier-counts`, `make where-time F=`";
 
-// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path.
-// Three until 474 T31 folded the decision entry's place into the STOP POINT (+78 characters): the block then ran past 2,000 with
-// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under docs/records/measurements/, counted 2026-12-02).
+// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path;
+// three ran past it with paths of 80 characters, about as long as the longest are.
 pub const MOST: usize = 2;
 
 // Words too common in task lines and record names to tie a script to a question.

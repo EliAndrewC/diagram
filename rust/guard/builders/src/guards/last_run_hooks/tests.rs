@@ -1,4 +1,4 @@
-// `last-run-hooks` (489 T86) on a real linked pool tree, its rewritten command run by a real shell with a counting Makefile.
+// `last-run-hooks` on a real linked pool tree, its rewritten command run by a real shell with a counting Makefile.
 
 use serde_json::{json, Value};
 
@@ -55,7 +55,7 @@ fn left(w: &World, cmd: &str) -> String {
 }
 
 // The knobs of the check these tests run in, which a tree's own call has none of: every name `last-run.sh` takes for one, so no
-// way these tests are started (`make rust-test` exports an empty `L7R_RUST_FRESH`, 497 r658) reads as a knob of theirs.
+// way these tests are started (`make rust-test` exports an empty `L7R_RUST_FRESH`) reads as a knob of theirs.
 fn knobs() -> Vec<String> {
     const KINDS: [&str; 4] = ["BUILDER_", "L7R_RUST_", "L7R_TESTS_", "L7R_GATE_"];
     let names = std::env::vars_os().filter_map(|(name, _)| name.into_string().ok());
@@ -96,9 +96,10 @@ fn the_guard_takes_a_bash_call_before_and_after() {
     assert!(sh.contains(&format!("GOALS=' {} '", SLOW.join(" "))));
 }
 
-// 500 T20's builder, 2026-12-21 07:50-07:58Z: a child session (`claude -p --agent builder` another session started, no `agent_id`,
-// no lane marker) had no stand-in put on its PATH, so four `timeout 170 make builder-checks` asks were each cut whole. Its brief in
-// its own session transcript's first prompt, the call is rewritten as a subagent's; with neither marker it is the main session's.
+// A builder that is a child session (`claude -p --agent builder` another session started) carries no `agent_id` and no lane marker;
+// taken for the main session, it would get no stand-in and lose each check its call cut. Its brief is the first prompt of its own
+// transcript, and its call is rewritten as a subagent's is. The same call from a hook in no child session is the main session's and is
+// left alone.
 #[test]
 fn a_child_session_builder_s_check_is_given_the_stand_in() {
     let w = built("last-run-child");
@@ -126,7 +127,7 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
     assert!(shim, "{got}");
 }
 
-// 489 T05's builder, 2026-12-18 00:31Z: the first filter hid the red, and the whole run was asked again to see it.
+// A first filter that hides the red must not cost a second whole run to see it.
 #[test]
 fn a_second_grep_reads_the_first_run_s_output_and_the_session_is_told_once() {
     let w = built("last-run-grep");
@@ -173,7 +174,7 @@ fn a_run_cut_or_whose_tree_moved_is_not_kept() {
     assert_eq!(shell(&w, CHECK).1, 4);
 }
 
-// The plan review's four (2026-12-18): the check's own format, a revision, a flag and two checks in one call.
+// A check that rewrites the code itself, as its format does, is kept for the code it left; one with an edit after that rewrite is not.
 #[test]
 fn a_run_its_own_format_moved_is_kept_for_the_code_it_left() {
     let w = built("last-run-format");
@@ -217,7 +218,7 @@ fn a_revision_a_flag_and_two_checks_are_answered_too() {
     assert!(dry.0.contains("echo one") && dry.1 == shell(&w, "make -n rust-test").1);
 }
 
-// 494 T63's third builder, 2026-12-19: the second's green asked again with its crates in another order ran whole, for 130 minutes.
+// A green asked again with its crates in another order, or one named twice, must not run whole again.
 #[test]
 fn the_same_crates_in_another_order_or_named_twice_are_the_same_check() {
     let w = built("last-run-order");
@@ -236,7 +237,7 @@ fn the_same_crates_in_another_order_or_named_twice_are_the_same_check() {
 }
 
 // A builder the runner starts carries the launcher's own names for its binary, which each `l7r-gate.sh` call sets anew: they differ from
-// one builder of a task to the next, and the check does not (497 T38).
+// one builder of a task to the next, and the check does not.
 #[test]
 fn the_launcher_s_own_variables_are_no_part_of_the_check() {
     let w = built("last-run-launcher");
@@ -324,8 +325,8 @@ fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_st
     assert!(asked.any(|t| t.contains(&away)), "{away}");
 }
 
-// Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own (494 T95). Each took
-// out itself alone, so the run's make was the other, which followed the run it was in.
+// Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own. A stand-in that took
+// out itself alone would find the other as its make, and follow the run it is in.
 #[test]
 fn another_tree_s_stand_in_on_the_path_is_no_make() {
     let w = built("last-run-two");

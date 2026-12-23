@@ -1,22 +1,17 @@
-// A KNOWN DEFECT, DEFERRED (feature 461 T229): the promise rule's neighbor on the coordinating session's Stop. A final message that
-// puts off a known open defect of the lane or the tools - `should be fixed soon`, `until <task> lands`, `is still open`, `left to
-// the queue` - on a line naming an open task of [`FEATURES`] is held until that task is ranked `[blocking]` (461 T228's class,
-// above every other, its hand-in landed by the direct route), is briefed (a pool tree holds it), or a line of the final message
-// STARTS `DEFER_OK: <why it is not blocking>`, two words or more, recorded. WHY (the GM 2026-11-30: "why did you need me to remind
-// you about the escalation/bypass as an option for things you know are crucial and causing issues and need to land on an emergency
-// basis? Does that reflect a needed hook or subagent check or something which is currently missing?"): that day the session wrote
-// of 464 T58 (`make lane-stop` stopping the wrong runner) `T58 should be fixed soon` and waited for the queue.
+// A KNOWN DEFECT, DEFERRED: the promise rule's neighbor on the coordinating session's Stop. A defect of the lane or the tools costs
+// every session until it is mended, so a crucial one is escalated and not left to wait its turn in the queue. A final message that
+// puts off a known open one - `should be fixed soon`, `until <task> lands`, `is still open`, `left to the queue` - on a line naming an
+// open task of [`FEATURES`] is held until that task is ranked `[blocking]` (above every other, its hand-in landed by the direct
+// route), is briefed (a pool tree holds it), or a line of the final message STARTS `DEFER_OK: <why it is not blocking>`, two words or
+// more, recorded.
 //
 // Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked - a defect put off is put off where the turn
 // ends. A bare `T<n>` is looked up in each feature of [`FEATURES`]: either one open, unranked and unbriefed holds the Stop. The
 // boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
 //
-// BUILT IS NOT DEFERRED (461 T241): a task whose hand-in commit (its last, the pool log's `done` line, as
-// [`on_main`] reads it), done ref or task branch (463 T150) is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
-// briefed one does. Found 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
-// their ticks, and each was held as a deferred open defect. Read once a Stop, and only where a deferring line names an open task.
-// GUARD_EDIT_OK: feature 461 T229 - the deferred-defect Stop rule beside the promise rule
-// GUARD_EDIT_OK: feature 463 T150 - a task branch read where a done ref is (step 9, unit B2c)
+// BUILT IS NOT DEFERRED: a task whose hand-in commit (its last, the pool log's `done` line, as [`on_main`] reads it) is on origin/main,
+// staging or develop, or whose done ref or task branch is on origin/main or staging, is built and waits only on its tick or its
+// landing, and passes as a briefed one does. Read once a Stop, and only where a deferring line names an open task.
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
@@ -32,12 +27,12 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
 use l7r_queue::builder_queue::policy::{self, on_main};
 
-// CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs (461 the landing lane, 464
-// the three branches' tiers), as the task line names them.
+// CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs: 461 is the landing lane, 464 the
+// checks a change passes on its way through `staging`, `develop` and `main`.
 pub(crate) const FEATURES: [&str; 2] = ["461", "464"];
 
-// What puts a defect off. Fitted to the words of 2026-11-30 and the task line's own; `is open` alone is left out (a task is open
-// while it is built), as is `until the gate finishes` (a wait on work in hand, which the lane-wait rules hold).
+// What puts a defect off. `is open` alone is left out (a task is open while it is built), as is `until the gate finishes` (a wait on
+// work in hand, which the lane-wait rules hold).
 static DEFERS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:\d{3}\s+)?T\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
@@ -59,8 +54,7 @@ fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-// GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
+// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place; "" where none.
 fn open_of(path: &Path) -> String {
     path.parent()
         .and_then(|d| l7r_records::features::tasks::open_text(d).ok())
@@ -96,11 +90,11 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
-// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
-// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch
-// (`refs/heads/task/<feature>-T<n>[+...]`, 463 T150) origin/main or staging holds.
+// THE TASKS OF [`FEATURES`] ALREADY BUILT, as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on origin/main,
+// staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch (`refs/heads/task/<feature>-T<n>[+...]`)
+// origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
-    // the pool's log in the git common directory the resolver reads, in either layout (463 T017); none outside a repository
+    // the pool's log in the git common directory the resolver reads, in either layout; none outside a repository
     let common = l7r_base::layout::common_dir(clone);
     let open_of = |k: &str| {
         FEATURES
@@ -113,8 +107,8 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .flat_map(|c| on_main::read(clone, c, &open_of))
         .map(|o| o.name())
         .collect();
-    // each hand-in ref, a done ref or a task branch (463 T150, by `task_refs::read`), as its tasks' features, ids and commit; a
-    // ref unread is none, as before
+    // each hand-in ref, a done ref or a task branch (by `task_refs::read`), as its tasks' features, ids and commit; refs that cannot be
+    // read count as none
     let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     let done = refs
         .iter()
@@ -133,7 +127,7 @@ fn built(clone: &Path) -> BTreeSet<String> {
 
 // The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
 fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
-    // the registry in the git common directory the resolver reads, in either layout (463 T017)
+    // the registry in the git common directory the resolver reads, in either layout
     let trees = l7r_base::layout::common_dir(clone)
         .map(|c| l7r_base::builder_pool::read(&c))
         .unwrap_or_default();
@@ -163,7 +157,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
             {
                 continue;
             }
-            // the file its box stands in: a rolled-over part where one holds it (477 T330)
+            // the file its box stands in: a rolled-over part where one holds it
             let path = path.parent().map_or(path.clone(), |d| {
                 l7r_records::features::archive::tasks_parts::holding(d, &id)
             });
@@ -231,7 +225,7 @@ pub(crate) fn rule(
         .iter()
         .map(|o| {
             let (f, id) = o.named.split_once(' ').unwrap_or_default();
-            // GUARD_EDIT_OK: feature 461 T236 - the rank named as make task-tag, never a hand edit of the box
+            // the rank is named as make task-tag, never as a hand edit of the box
             format!("  {}: rank it - make task-tag F={f} T={id} TAG=blocking (its box in {}) - or brief it: make builder-brief T={id} F={f} KIND=fix", o.named, o.file)
         })
         .collect();

@@ -1,4 +1,4 @@
-// The open plan's roll-over (477 T238) over scratch feature directories. `GUARD_EDIT_OK`: 477 T238 the roll-over's own tests.
+// The open plan's roll-over over scratch feature directories.
 
 use std::fmt::Write as _;
 
@@ -160,7 +160,7 @@ fn a_fenced_heading_cuts_nothing_and_the_helpers_read_what_is_no_part_as_it_stan
     assert!(!tidy(&t.join("absent")).unwrap());
 }
 
-// 477 T328: a writer about to append `adding` bytes rolls a plan within the bar over where the append would carry it past, and
+// A writer about to append `adding` bytes rolls a plan within the bar over where the append would carry it past, and
 // leaves one with room for it standing.
 #[test]
 fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
@@ -176,7 +176,7 @@ fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
     assert_eq!(full(&d), text);
 }
 
-// 477 T329: a part is `specs/<feature>/plan/<name>.md`, by any path to it; plan.md, another directory's `plan/` or a part's
+// A part is `specs/<feature>/plan/<name>.md`, by any path to it; plan.md, another directory's `plan/` or a part's
 // non-Markdown file is none.
 #[test]
 fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
@@ -193,7 +193,7 @@ fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
     }
 }
 
-// 477 T331: an offset of the whole plan is placed by its own file and line - plan.md's head, a part below its opening line,
+// An offset of the whole plan is placed by its own file and line - plan.md's head, a part below its opening line,
 // plan.md's lines after the list's end - and a plan not split places nothing (the whole plan is plan.md); a listed part that
 // cannot be read holds nothing.
 #[test]
@@ -216,9 +216,9 @@ fn an_offset_of_the_whole_plan_is_placed_by_its_file_and_line() {
     assert_eq!(place_with(&plain, 0), None);
 }
 
-// 477 T384: a plan shaped as 483's stood on 2026-12-11 - its head about 4,200 bytes, its `## Decisions` 14 decisions of about 1,190
-// bytes (16,609 in 483's), one part listed and one open section after the list's end, T18's stub of about 2,450 - so its head
-// alone is past the bar and no open section is left to move.
+// A plan whose head alone is past the bar: about 4,200 bytes of summary and a `## Decisions` of 14 decisions of about 1,190
+// bytes, with one part listed and one open section, an unfilled stub, after the list's end, so that no open section is left to
+// move.
 fn heavy() -> String {
     let mut t = format!(
         "# Implementation Plan: 999\n\n## Summary\n\n{}\n\n## Decisions\n\nThe plan's choices, in order.\n\n",
@@ -348,8 +348,8 @@ fn a_decision_is_a_bold_paragraph_or_a_heading_led_by_its_id_in_the_decisions_se
     assert_eq!(cut, vec!["### D2", "### D3"]);
 }
 
-// The head's decisions' parts leave no line behind a decision taken out (lane-411's r458: `HEAD.left` was reached by no test):
-// only a blank part is emptied, never one holding a task section's leftover archive comment.
+// The head's decisions' parts leave no line behind a decision taken out: only a blank part is emptied, never one holding a task
+// section's leftover archive comment.
 #[test]
 fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
     assert!(!(HEAD.left)("<!-- plan-archive: T1 -->"));
@@ -357,9 +357,8 @@ fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
     assert!((SERIES.left)("<!-- plan-archive: T1 -->"));
 }
 
-// RED FIRST (477 T521): a section appended by hand to a part (r514's repair took 477's `plan/65-t487-to-t491.md` to 21,922 bytes,
-// 2026-12-14) carries the part past the bar; the roll-over moves its newest sections whole into a new part listed right after it,
-// so every part stands within the bar and the plan reads back byte for byte.
+// A section appended by hand to a part carries the part past the bar; the roll-over moves its newest sections whole into a new
+// part listed right after it, so every part stands within the bar and the plan reads back byte for byte.
 #[test]
 fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_after_it() {
     let (_t, d) = scratch("part-past", &plan(16, 2_400));

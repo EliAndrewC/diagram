@@ -36,14 +36,13 @@ fn each_event_keeps_its_book() {
         &json!({"cwd": root, "tool_name": "Bash", "tool_use_id": "b", "tool_input": {}})
     )
     .is_empty());
-    // no cwd: a test build reads the tree its test names, none here (451 T123)
+    // no cwd: a test build reads the tree its test names, none here
     assert!(run("PostToolUse", &json!({"tool_name": "Bash"})).is_empty());
 }
 
-// A call with no cwd reads the tree its test names and no other (451 T123): the guard's tests ran in the landing worktree, whose
-// `.git` file leads to the clone's check state, and their no-cwd `PostToolUse` found a live review's hold there and a snapshot under
-// no id, wrote it back and failed the landing (2026-11-21, T80's). The tree named, the call is written back there; none named, the
-// call reads no state, and the scratch state stands as it was.
+// A call with no cwd reads the tree its test names and no other. The `.git` file of the tree the tests run in leads to the live check
+// state: a no-cwd call that read it could find a real review's hold there and write its text back, failing whatever run the tests are part
+// of. The tree named, the call is written back there; none named, the call reads no state, and the scratch state stands as it was.
 #[test]
 fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     let root = clone_at("no-cwd");
@@ -65,8 +64,8 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     assert!(plan.contains("before"), "{plan}");
 }
 
-// A state that is not UTF-8 holds no snapshot, as the whole-string read found (451 T508): a stream that skipped the check let
-// `handle` run on it, and its empty reading was written over the file's bytes.
+// A state that is not UTF-8 holds no snapshot: a stream that skipped the check would let `handle` run on it, and its empty reading
+// would be written over the file's bytes.
 #[test]
 fn a_state_that_is_not_utf8_is_left_as_it_is() {
     let root = clone_at("not-utf8");
@@ -106,9 +105,9 @@ fn a_write_back_is_refused_on_the_post_call() {
         .contains("before"));
 }
 
-// A call that changes held text and then fails is written back too (451 T78): a Bash command that exits non-zero fires
-// `PostToolUseFailure`, not `PostToolUse` (measured 2026-11-21), and the guard took only the second, so the hook's own event filter
-// is what this drives. A failed Agent or `TaskStop` call launched and stopped nothing: its hold keeps its state.
+// A call that changes held text and then fails is written back too: a Bash command that exits non-zero fires `PostToolUseFailure`, not
+// `PostToolUse`, so the hook's own event filter is what this drives. A failed Agent or `TaskStop` call launched and stopped nothing: its
+// hold keeps its state.
 #[test]
 fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     let root = clone_at("failure");
@@ -159,8 +158,8 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     assert_eq!(holds["plan_holds"]["r"]["aid"], "ag");
 }
 
-// The hold through both guards (451 T387): record-edit's `PreToolUse` keeps the held text once, a Bash call's later start and end
-// save nothing, and checks-hooks' `PostToolUse` still finds the kept text through its prefilter and writes a change back.
+// The hold through both guards: record-edit's `PreToolUse` keeps the held text once, a Bash call's later start and end save nothing,
+// and checks-hooks' `PostToolUse` still finds the kept text through its prefilter and writes a change back.
 #[test]
 fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     use std::os::unix::fs::MetadataExt;

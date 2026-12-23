@@ -21,7 +21,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 
 - [ ] T91 [kind: local/tooling] make builder-checks never runs the tests that declare they read a file the delta changed in a crate CRATE= does not name: 489 T61 changed the Makefile's crate-checks recipe, its builder checked rustc and lane, and rust/gate/crates/task's crate_checks test (Cargo.toml reads = [Makefile], its one reader named) reached staging red and ejected the commit at check-3146 (r626); 'test --dependents' (rust/gate/crates/rustc/src/rustc/dependents.rs, kept/reach.rs) selects by Rust names alone - run the declared readers (kept/readers.rs) of each changed path in every crate too
       research: rendering
-- [ ] T94 [kind: speed/tooling] make plan-delta bundles a section whose make decide review is still running, so a builder dispatches both at once: 3 of the 32 repeat plan reviews (477 T476, 477 T730, 489 T19), 0.64 M tokens and 481 s (489 T90, docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md); have make plan-delta (rust/gate/crates/plan/src/plan.rs) name the review in flight and write no second bundle of the same text
+- [ ] T94 [kind: speed/tooling] make plan-delta bundles a section whose make decide review is still running, so a builder dispatches both at once: 3 of the 32 repeat plan reviews (477 T476, 477 T730, 489 T19), 0.64 M tokens and 481 s (489 T90, docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/results.md); have make plan-delta (rust/gate/crates/plan/src/plan.rs) name the review in flight and write no second bundle of the same text
       research: rendering
 - [ ] GM review (make gm-reviewed F=489) [lands-open]
       research: rendering

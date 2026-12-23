@@ -1,18 +1,17 @@
-// A SETTINGS RECORD MISSING FROM A TREE OF THIS PROJECT (feature 477 T174, T176): one build reads another tree's records - the hook's
-// gate reads the coordinator's step-back switch, the lane's runner its switch record (`Layout::switch_home`) - and each reads a path
-// its own sources fixed. When the tree's layout moves a record past the build's (484 T13 moved `dev/` to `docs/settings/`), the build
-// finds no file and read it as never set: the hook refused every dispatch with "the feature's hour is up" while the step-back stood
-// suspended (T174), and the runner batched staged hand-ins as `origin` ones with no word (T176, lane-321 onward, 2026-12-08).
+// A settings record that is missing from a tree of this project. One build reads another tree's records: the hook's gate reads the
+// switch that suspends the coordinator's step-back, the lane's runner its switch record (`Layout::switch_home`). Each reads a path
+// that its own sources fix, so where a tree's layout has moved a record, a build made before the move finds no file. Read as never
+// set, that is a wrong answer with nothing said: the step-back, which refuses dispatches once a feature's hour is up, goes on
+// refusing though it was suspended, and the runner works from the wrong hand-in base.
 //
-// Every tree of this project tracks its records, so a record missing from one is never "unset": its layout moved it past the
-// build reading it, or it was deleted. [`missing`] says which file, where, and from which build, for each reader to refuse with or
-// lead its answer with. A tree of this project is one holding [`PROJECT_MARK`], the manifest these tools are built from; a test's
+// Every tree of this project tracks its records, so a record missing from one is never "unset": its layout moved it past the build
+// reading it, or it was deleted. [`missing`] says which file, where, and from which build, for each reader to refuse with or lead
+// its answer with. A tree of this project is one holding [`PROJECT_MARK`], the manifest these tools are built from; a test's
 // scratch world holds none, and a record missing there still reads as unset.
 //
-// One fix for both tasks: the one fact either lacked was that the file was gone, not off. The step-back, before it says so, asks
-// the judged tree's own build where one is already built (review f388, `reviews checkpoint`'s `own_build_suspends`), never building
-// one in a dispatch hook; the runner is one process for every tree, and says the cause alone.
-// GUARD_EDIT_OK: feature 477 T174 - a new operation, the missing-record check the tiers' reading and the step-back's share
+// Before the step-back refuses because its switch is missing, it asks the judged tree's own build where one is already built
+// (`own_build_suspends` in the gate's `reviews/checkpoint.rs`); it never builds one in a dispatch hook. The runner is one process
+// for every tree, and says the cause alone.
 
 use std::path::Path;
 

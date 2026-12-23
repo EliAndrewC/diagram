@@ -1,5 +1,5 @@
-// 485 T132: `make procedure-apply`, the verdict-apply kind's opening check - the process-format verdict it applies and the
-// ident's files, read before the apply step's first edit.
+// `make procedure-apply`, the verdict-apply kind's opening check - the process-format verdict it applies and the ident's files, read
+// before the apply step's first edit.
 
 use std::path::Path;
 
@@ -24,7 +24,7 @@ const TWO: &str = "BUNDLE: /x/run/NO_POLLING-bundle.md\nprocess-format: NO_POLLI
 reasons_sourced: BROKEN\nAT: docs/process/NO_POLLING/why.md, \"- **`waiter`**\"\nWORDS: \"no source says\"\nWHY: w\nFIX: cut\n\
 tested_behaviors_stated: BROKEN\nAT: rust/guard/src/x/tests.rs, `a_test`\nWHY: w\nFIX: say it in the card\n";
 
-// RED FIRST: the gate has no procedure-apply verb, so a format fix round was briefed as a whole builder's task.
+// The verb opens a format fix round for the apply step, which would otherwise be briefed as a whole builder's task.
 #[test]
 fn procedure_apply_opens_on_a_verdict_with_broken_findings_and_names_the_ident_s_files() {
     let root = repo();
@@ -101,9 +101,8 @@ fn procedure_apply_refuses_an_ident_not_in_the_new_layout_and_a_bad_call() {
     assert!(says(&said, 2, &[usage]), "{}", said.stdout);
 }
 
-// RED FIRST (495 T34): trial 6's format run 1 asked a rule's citation in `review-gate.sh`, outside the directory, so the apply step
-// set it aside and one comment line took a builder's round of 13.64 min and 1,142,036 tokens. The opening check names the file a
-// finding's FIX cites a rule in, the one line the step may add there.
+// The opening check names the file a finding's FIX cites a rule in, the one line the step may add there: set aside, one comment line
+// outside the directory would take a builder's round.
 #[test]
 fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     let root = repo();
@@ -144,7 +143,7 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
         said.stdout
     };
     let may = "may add one `PROCESS: NO_POLLING.<rule>` comment line in ";
-    // trial 6's own words: the file by its name alone
+    // the file by its name alone
     let out =
         said_of("Name it on the card, cite it where review-gate.sh handles `REVIEW_GATE_OK`.");
     let one = format!("{may}scripts/gates/review-gate.sh)");
@@ -153,7 +152,7 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     let out = said_of("cite it at `rust/a/src/one.rs`.\nREAD: rust/a/src/one.rs:12, scripts/gates/review-gate.sh:40");
     let both = format!("{may}rust/a/src/one.rs, scripts/gates/review-gate.sh)");
     assert!(out.contains(&both), "{out}");
-    // 495 T66: a script with no extension, known by its `#!` line, is named by its path: its bare name is a plain word (`make`)
+    // a script with no extension, known by its `#!` line, is named by its path: its bare name is a plain word (`make`)
     let out =
         said_of("cite it in git-hooks/pre-commit by make procedure-apply, not in docs/LICENSE.");
     let hook = format!("{may}scripts/git-hooks/pre-commit)");

@@ -1,7 +1,6 @@
-// THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES (497 T71 (4), T70's fault): a roll-over or fold that removes a file takes its
-// row out of the md-size baseline with it. WHY: 102d68ff39 folded 476's plan-done.md and tasks-done.md into parts and left their two
-// rows, and `l7r-gate check md-size` refuses a row naming no file in every change that touches a .md: 497 T54's hand-in, then every
-// filing, until the rows were taken out by hand (2026-12-20).
+// THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES: a roll-over or fold that removes a file takes its row out of the md-size
+// baseline with it, because `l7r-gate check md-size` refuses a row that names no file in every change that touches a .md, so one
+// row left behind would refuse every filing until it was taken out by hand.
 
 use std::path::Path;
 
@@ -9,7 +8,7 @@ use serde_json::Value;
 
 use super::io;
 
-// One row `{"file","bytes"}` a .md over the size bar when the check armed (484 T08).
+// One row `{"file","bytes"}` for each .md file that may stand over the size bar, at the size it had when the check was armed.
 pub const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
 
 // Is `line`, a row of the baseline, the row of a file `of` answers for?
@@ -18,8 +17,8 @@ pub fn names(line: &str, of: &dyn Fn(&str) -> bool) -> bool {
     serde_json::from_str::<Value>(line).is_ok_and(|row| row["file"].as_str().is_some_and(of))
 }
 
-// `path` removed, and its row taken out of its own tree's baseline, which is then staged as the archive's other writes are (464 T81);
-// a tree with no baseline, and a file with no row, leave it as it stands.
+// `path` removed, and its row taken out of its own tree's baseline, which is then staged as the archive's other writes are; a tree
+// with no baseline, and a file with no row, leave it as it stands.
 //
 // # Errors
 // A file that cannot be removed, or a baseline that cannot be written.
@@ -52,8 +51,8 @@ mod tests {
 
     use super::{remove, BASELINE};
 
-    // 497 T71 (4): the removed file's row goes and every other line stays byte for byte, a line that is no row too; a file with no
-    // row, a tree with no baseline and a file in no repository change nothing but the file.
+    // The removed file's row goes and every other line stays byte for byte, a line that is no row too; a file with no row, a tree
+    // with no baseline and a file in no repository change nothing but the file.
     #[test]
     fn a_removed_file_s_row_goes_with_it_and_no_other_line_does() {
         let dir = TempDir::new("size-row");

@@ -1,8 +1,7 @@
-// 477 T424, red first: a re-set of the run list (the GM 2026-12-12) named the list's own entries and was refused six times, each id
-// dropped by hand - a follow-up joined from a builder's tree, its line on no branch yet; a task in flight; a task ticked since - and
-// the run list could not take a task filed onto `staging` in a feature the coordinator's tree had not taken yet. Now a re-set keeps
-// a name the standing run lists or a builder's tree holds, drops a ticked one quietly with its open lane repair listed in its place,
-// reads a feature only `staging` holds, and still refuses a name that is none of these.
+// A run list set again names its own entries, and some have no open box by then: a follow-up joined from a builder's tree, its line on
+// no branch yet; a task in flight; a task ticked since. A list set again keeps a name the standing run lists or a builder's tree holds,
+// drops a ticked one with its open lane repair listed in its place, reads a feature only `staging` holds (a task filed there before the
+// coordinator's tree took it), and still refuses a name that is none of these.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -20,7 +19,7 @@ fn words(tasks: &str, follow: &str) -> Words {
     }
 }
 
-// The open lane repair `r7` of the ticked `9001 T09`, its eject finding the task ticked (as r474 of 477 T407 did, 2026-12-12).
+// The open lane repair `r7` of the ticked `9001 T09`, whose eject finds the task ticked.
 fn repair_of_t09(common: &std::path::Path) {
     put(common, "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-12T20:00:00Z\", \"repair\": \"r7\", \"feature\": \"9001-x\", \"tasks\": [\"T09\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"refusal\", \"units\": [], \"attempt\": \"/a.log\", \"ticked\": \"T09\"}\n");
     put(common, "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-12T20:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r7\", \"why\": \"refusal\"}\n");
@@ -91,7 +90,7 @@ fn a_re_set_keeps_joined_and_in_flight_names_and_drops_ticked_ones() {
         "{}",
         set.stdout
     );
-    // a name none of these is refused as before
+    // a name that is none of these is refused
     let bad = run(&root, &words("9001 T02 9001 T999", ""), "u");
     let said = format!("{}{}", bad.stdout, bad.stderr);
     assert!(

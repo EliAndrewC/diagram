@@ -156,6 +156,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/builder-brief-command.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviewer-notes/part-16.md",
@@ -212,10 +213,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "name": "docs/settings/builder-policy.txt"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -824,6 +821,1918 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",
       "name": "461 T248"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/landed.py",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md",
+      "name": "461 T225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md",
+      "name": "489 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md",
+      "name": "494 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T251"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T264"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T275"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T300"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T324"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T436"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T441"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T500"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T510"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T625"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T626"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T646"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T654"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T718"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "477 T720"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "485 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "485 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "485 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "485 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "486 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "486 T421"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "489 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tables.md",
+      "name": "489 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T355"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T370"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T372"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T379"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T380"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T381"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T383"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T386"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T388"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T389"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T390"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T391"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T393"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T394"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T395"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T396"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T400"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T401"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T402"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T403"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T408"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T409"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T410"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T411"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T413"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T414"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T415"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T416"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T417"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T419"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T420"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T421"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T423"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T424"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T425"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T426"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T427"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T428"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T431"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T433"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T435"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T436"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T440"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T441"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T443"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T444"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T445"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T446"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T450"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T452"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T453"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T455"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T457"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T459"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T461"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T462"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T463"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T464"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T465"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T466"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T467"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T468"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T469"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T472"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T476"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T477"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T479"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T480"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T481"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T482"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T484"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T485"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T487"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T488"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T489"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T491"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T493"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T496"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T500"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T501"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T502"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T507"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T508"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T509"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T510"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T511"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T512"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T513"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T518"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T519"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T521"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T522"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T526"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T527"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T530"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T532"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T533"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T534"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T537"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T538"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T539"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T542"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T543"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T546"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T549"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T550"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T551"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T554"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T556"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T558"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T559"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T560"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T561"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T562"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T565"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T566"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T569"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T570"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T573"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T574"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T575"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T577"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T578"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T579"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T580"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T581"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T582"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T586"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T587"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T588"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T591"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T594"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T597"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T598"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T599"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T600"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T601"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T602"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T604"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T610"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T611"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T613"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T614"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T615"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T616"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T617"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T619"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T620"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T621"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T622"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T623"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T624"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T625"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T626"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T627"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T629"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T630"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T636"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T637"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T640"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T643"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T644"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T646"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T648"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T649"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T652"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T653"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T654"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T655"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T658"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T664"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T665"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T672"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T676"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T677"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T678"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T679"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T680"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T684"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T689"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T691"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T693"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T694"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T695"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T697"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T698"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T703"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T707"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T711"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T716"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T717"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T718"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T720"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T726"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T730"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T733"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T735"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T740"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T744"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T746"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T750"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T753"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "477 T755"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "480 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "480 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "480 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T30"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T39"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T50"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "483 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T17"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T53"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T75"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T102"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T106"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T111"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T113"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T115"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T116"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T117"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T118"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T119"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T120"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T121"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T122"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T124"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T125"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T126"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T128"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T129"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T130"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T131"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T132"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T133"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T135"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T136"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T137"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T138"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T139"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T141"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T142"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T143"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T147"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T150"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T152"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T154"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T156"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T157"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T158"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T163"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T165"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T166"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T169"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T170"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T174"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "485 T176"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T17"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "486 T421"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "487 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T27"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T53"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "489 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "490 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "491 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "491 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "491 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "494 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
+      "name": "494 T39"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/results/2026-12-16T11-51-37Z/commands.txt",

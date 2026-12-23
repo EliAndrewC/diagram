@@ -1,5 +1,5 @@
-// A task waiting on its feature's open tooling fix: passed over where the fix would refuse its tick (477 T643), offered where the
-// fix is being worked and the ruling is about another task (494 T75).
+// A task waiting on its feature's open tooling fix: passed over where the fix would refuse its tick, offered where the fix is
+// being worked and the ruling is about another task.
 
 use std::path::Path;
 
@@ -19,11 +19,10 @@ fn git(clone: &Path, args: &[&str]) {
     assert!(ran.status.success(), "{args:?}");
 }
 
-// GUARD_EDIT_OK: feature 477 T643 - a task whose hand-in its feature's open tooling fix would refuse is passed over
-// 477 T643: a task of a feature whose round-arbiter tooling fix is open on origin/main is passed over, said with the fix - its
-// hand-in's tick would be refused for it - while the task whose line cites the fix's trigger builds it and is offered; once a
-// hand-in settles the fix on `staging`, where a handout is applied, the rest is offered again. WHY: on 2026-12-16 477's builders
-// held the trees on tasks whose hand-ins ask:lane-551-dead-attempt refused, its own task 477 T625 given none.
+// A task of a feature whose round-arbiter tooling fix is open on origin/main is passed over, said with the fix - its hand-in's
+// tick would be refused for it - while the task whose line cites the fix's trigger builds it and is offered; once a hand-in
+// settles the fix on `staging`, where a handout is applied, the rest is offered again. Else builders hold the trees on tasks they
+// cannot hand in, and the task that would free them gets none.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() {
@@ -75,9 +74,8 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
     assert!(all.contains(&"9102 T1".to_owned()), "{all:?}");
 }
 
-// GUARD_EDIT_OK: feature 494 T75 - a task its feature's open tooling fix no longer refuses, the fix being worked, is offered
-// 494 T75: where a builder works the fix's task, or it is prioritized, the fix refuses the ruling's own task alone, so the queue
-// offers the feature's others. WHY: on 2026-12-19 490 T94 waited about 50 minutes on the fix of a ruling on 490 T92.
+// Where a builder works the fix's task, or it is prioritized, the fix refuses the ruling's own task alone, so the queue offers
+// the feature's others, which have no part in the ruling.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {

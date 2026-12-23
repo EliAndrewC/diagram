@@ -48,6 +48,15 @@
 # what the shared tools are built from, from the tree's root: `l7r-gate.sh`'s SOURCES and GUARD_SRC for `l7r-gate`, the widest of the three
 TOOLS_SOURCES=(rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
+# A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
+# same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
+# of comment tidying each batch had every tree and the shared refresh build all the tools again, three at once for 17 to 20 minutes. What it
+# cannot tell: a line of a string literal that itself opens with `//` reads as a comment, so a change of that alone waits for the next one.
+# PROCESS: NONE
+# (the blank pattern asks for ONE character at least: git reads a line with its newline, and `^[[:space:]]*$` matches the nothing past it,
+# so it passed every change of every line)
+TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
+
 . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
 
 # tools_at <home>: TOOLS, the tools' directory
@@ -237,7 +246,7 @@ tools_tip_owed() {
 tools_unedited() {
   local tree=$1 sha=$2
   shift 2
-  git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
+  git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
 }
 
 # tools_develop_owed: true where develop's tip (TOOLS_WANT, `tools_check` first) has no kept build, has not failed to make one and was not cut
@@ -360,29 +369,76 @@ tools_same_kept() {
 # empty, and return 1, where none is (461 T213: a pool tree's own tool builds were 43.8% of the machine's compiler looks, T207's
 # census of 2026-11-29, though most trees edit no tool source). The tools must be on for the tree's clone (`tools_check` first).
 # THE PRICE: the compare is `git diff --quiet <sha> -- <paths>` and `git ls-files -o` over the same paths, about 32 ms in a pool tree
-# (15-18 and 15-17 ms, 1,560 tracked files, 2026-11-29), paid only where the tree's own build is stale - where it would else build;
+# (15-18 and 15-17 ms, 1,560 tracked files, 2026-11-29), paid only where the tree's own build is stale - where it would else build - and
+# only for a kept build `tools_may` names;
 # a match is kept in <stamp> (the sha), so a later call pays one `find -newer` of the paths (about 11 ms) while nothing moved.
 tools_same() {
-  local tree=$1 name=$2 stamp=$3 d sha tried=
+  local tree=$1 name=$2 stamp=$3 sha
   shift 3
   tools_same_kept "$name" "$stamp" "$@" && return 0
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
-  # the good build first, then the kept ones newest first: the newest of builds alike in these sources answers
-  while IFS= read -r d; do
-    d=${d%/}; [ -x "$d/$name" ] || continue
-    tools_first "$d/commit"; sha=$TOOLS_LINE
-    [ -n "$sha" ] && [ -d "$TOOLS/good.$sha" ] || continue
-    case " $tried " in *" $sha "*) continue ;; esac; tried="$tried $sha"
-    # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
-    mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
-    if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
-      && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
+  # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
+  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+  # no commit holds an untracked file, so with one no build is looked at
+  if [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
+    # the good build first, then the kept ones newest first: the newest of builds alike in these sources answers
+    tools_may "$tree" "$name" "$TOOLS/good" "$(git -C "$tree" diff --name-only --no-renames HEAD -- "$@" 2>/dev/null)" "$@"
+    for sha in "${TOOLS_MAY[@]}"; do
+      git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null || continue
       printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
-    fi
-  done < <(printf '%s\n' "$TOOLS/good"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+    done
+    # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in comments alone (516 T51)
+    tools_first "$TOOLS/good/commit"
+    for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null || continue
+      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+    done
+  fi
   rm -f "$stamp.new" "$stamp"
   return 1
+}
+
+# tools_may <tree> <name> <first> <edited> <path>...: TOOLS_MAY, the commits of the kept builds of <name> that may hold the tree's <path>s,
+# the build at <first> before the rest, newest made first. <edited> is the files under them that differ from HEAD, one a line. Each
+# commit's object id of each <path> is read in ONE git process and held against HEAD's, or, for a <path> with an edited file, that file's
+# id against the file's own. It only leaves out builds that differ; the caller's `git diff` still decides on each one named.
+# WHY (516 T26): one `git diff` was run for each kept build. In a tree none of 49 matched, one `make decide` ran 196 of them, 20 s on the
+# busy machine, before it read a line of the plan (`docs/process/audits/build-slot/part-7.md`).
+tools_may() {
+  local tree=$1 name=$2 first=$3 edited=$'\n'$4$'\n' d sha p f n i j ask=() want=() ids=() shas=() tried=" "
+  shift 4
+  TOOLS_MAY=()
+  while IFS= read -r d; do
+    tools_first "${d%/}/commit"; sha=$TOOLS_LINE
+    [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] || continue
+    case $tried in *" $sha "*) continue ;; esac
+    tried+="$sha "; shas+=("$sha")
+  done < <(printf '%s\n' "$first"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+  [ "${#shas[@]}" -gt 0 ] || return 0
+  for p in "$@"; do
+    p=${p#"$tree"/} f=
+    case $edited in
+      *$'\n'"$p"$'\n'*) f=$p ;;
+      *$'\n'"$p/"*) f=${edited#*$'\n'"$p/"}; f=$p/${f%%$'\n'*} ;;
+    esac
+    ask+=("${f:-$p}")
+    if [ -z "$f" ]; then want+=("")
+    elif [ -e "$tree/$f" ]; then want+=("$(git -C "$tree" hash-object -- "$f" 2>/dev/null)")
+    else want+=(missing); fi
+  done
+  n=${#ask[@]}
+  mapfile -t ids < <(for sha in HEAD "${shas[@]}"; do printf "$sha:%s\n" "${ask[@]}"; done | git -C "$tree" cat-file --batch-check='%(objectname)' 2>/dev/null)
+  # an answer cut short tells nothing: every build is named
+  [ "${#ids[@]}" -eq $(((${#shas[@]} + 1) * n)) ] || { TOOLS_MAY=("${shas[@]}"); return 0; }
+  for i in "${!ids[@]}"; do case ${ids[i]} in *" missing") ids[i]=missing ;; esac; done
+  for ((j = 0; j < n; j++)); do [ -n "${want[j]}" ] || want[j]=${ids[j]}; done
+  for i in "${!shas[@]}"; do
+    for ((j = 0; j < n; j++)); do [ "${ids[(i + 1) * n + j]}" = "${want[j]}" ] || continue 2; done
+    TOOLS_MAY+=("${shas[i]}")
+  done
+  return 0
 }
 
 # tools_builder_tree <tree>: true where <tree> stands on a `task/` branch, as a handout leaves a builder's; the check, lane, review and
@@ -402,11 +458,11 @@ tools_beside_kept() {
   TOOLS_BIN=$TOOLS/good.$sha/$name
 }
 
-# tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the develop commit a BUILDER'S
+# tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the commit a BUILDER'S
 # tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
 # 2026-12-19). Its <own path>s - for l7r-rust the rustc, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
 # the workspace's files, the program's own flags and versions - are HEAD's,
-# uncommitted and untracked files included; HEAD is a commit of develop; and a kept build's commit holds HEAD's <own path>s and
+# uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
 # (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE ALONE, read from its `task/` branch:
 # the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. l7r-rust's
@@ -417,36 +473,39 @@ tools_beside_kept() {
 # skipped, develop having moved on first, and 10 (1,171 s, 857 s) began 64 to 1,272 s before HEAD's own was made
 # (`docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`). Within the ruling's bound, the own crate judged by
 # its own code: the builder's edits of the built-on crates already differ from every kept build, so an older commit's differ only by
-# develop's own moves between it and HEAD. Never a newer develop's, whose moves HEAD lacks, and never staging's.
-# WHY IT FOUND NONE (499 T84): TOOLS_BESIDE_WHY names the ask that failed - `no task branch`, `HEAD off develop`, `stamp unwritable`,
+# develop's own moves between it and HEAD. Never a newer one's, whose moves HEAD lacks.
+# STAGING'S COMMITS COUNT TOO (516 T26): builders' trees are handed out at staging's tip, which develop does not hold, so none of them
+# passed the ask for a commit of develop, and `make decide` in a tree that had edited nothing stood in line to build the gate. HEAD holds
+# the kept build's commit either way, and the command's own crates are still judged by their own code.
+# WHY IT FOUND NONE (499 T84): TOOLS_BESIDE_WHY names the ask that failed - `no task branch`, `HEAD off develop and staging`, `stamp unwritable`,
 # `own paths edited` (HEAD's <own path>s edited, uncommitted or untracked) or `no kept build held HEAD's paths` (none of the kept
 # builds standing, pinned or not, holds them: one pruned or never kept) - and the launcher puts it on the build's Phase line as
 # `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
 # though the build log held a kept build of their HEAD among the newest 8, and no log said which of these asks had failed.
 tools_beside() {
-  local tree=$1 name=$2 stamp=$3 own=() d sha head kept=()
+  local tree=$1 name=$2 stamp=$3 own=() sha head
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
   TOOLS_BIN= TOOLS_OLDER= TOOLS_BESIDE_WHY="no task branch"
   tools_builder_tree "$tree" || return 1
-  TOOLS_BESIDE_WHY="HEAD off develop"
-  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null || return 1
+  TOOLS_BESIDE_WHY="HEAD off develop and staging"
+  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
+    || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/staging 2>/dev/null; } || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   TOOLS_BESIDE_WHY="stamp unwritable"
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
   TOOLS_BESIDE_WHY="own paths edited"
   if tools_unedited "$tree" HEAD "${own[@]}"; then
     TOOLS_BESIDE_WHY="no kept build held HEAD's paths"
-    while IFS= read -r d; do
-      tools_first "${d%/}/commit"; sha=$TOOLS_LINE
-      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] || continue
-      kept+=("$sha")
+    tools_may "$tree" "$name" "$TOOLS/good.$head" "" "${own[@]}" "$@"
+    for sha in "${TOOLS_MAY[@]}"; do
       git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" "$@" 2>/dev/null && { tools_beside_take "$sha" "$head"; return 0; }
-    done < <(printf '%s\n' "$TOOLS/good.$head"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
-    for sha in "${kept[@]}"; do
+    done
+    tools_may "$tree" "$name" "$TOOLS/good.$head" "" "${own[@]}"
+    for sha in "${TOOLS_MAY[@]}"; do
       [ "$sha" != "$head" ] && git -C "$tree" merge-base --is-ancestor "$sha" HEAD 2>/dev/null \
-        && git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
+        && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
       TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
     done
   fi
@@ -623,7 +682,7 @@ tools_same_at() {
   [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
-  if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
+  if git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null \
     && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
     [ -e "$stamp.new" ] && printf '%s\n' "$sha" "$@" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
     return 0
@@ -695,7 +754,7 @@ tools_older() {
   for w in staging develop; do
     tools_ref "$tree" "$w"; [ -n "$TOOLS_REF" ] || continue
     tips+=("^$TOOLS_REF")
-    git -C "$tree" diff --quiet "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
     TOOLS_MAKING=
     if [ "$w" = develop ]; then tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
     elif [ -r "$TOOLS/staging/at" ]; then
@@ -715,7 +774,7 @@ tools_older() {
   calls="(\" |LAND_RUN\\) |^)$key([ :\"]|\$)"
   [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
   if [ "$key" = --file-staged ]; then
-    git -C "$tree" diff --quiet "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
       rust/gate/crates/process_checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs 2>/dev/null || return 1
   fi
   TOOLS_BIN=$TOOLS/good.$sha/$name

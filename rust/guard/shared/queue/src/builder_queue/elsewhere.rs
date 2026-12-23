@@ -1,12 +1,10 @@
-// GUARD_EDIT_OK: feature 489 T04 - a new operation: a qualified wait read through the task map (plan D6)
-// A QUALIFIED WAIT (489 T04; plan D6, spec FR-005): `waits=` takes `<feature>:T<n>` beside the bare `T<n>`. The move tool
-// (`make task-move`, 489 T05) qualifies each bare reference in a moved queue entry, so a bare id never reads as the successor's own
-// task of that number. A qualified wait is resolved through the task map (`l7r_records::features::moved`), so one on a task moved since -
-// once or twice - reaches where the task is now: one that resolves to the line's own feature is read as its bare id, every rule of
-// a bare wait then judging it ([`resolved`]); one of another feature is met as that feature's own line would read it (494 T48) -
-// its box ticked, on `develop` at `hand-in-base` `staged` (486 T04, [`super::facts::promoted`]), or its done commit in the tree the
-// handout starts from (470 T19, 477 T61, [`super::facts::unlanded`]) - and otherwise waits, naming why ([`all`]).
-// GUARD_EDIT_OK: feature 494 T48 - a qualified wait met by the bare wait's rule, its done commit read beside its box
+// A QUALIFIED WAIT: `waits=` takes `<feature>:T<n>` beside the bare `T<n>`. The move tool (`make task-move`) qualifies each bare
+// reference in a moved queue entry, so a bare id never reads as the successor's own task of that number. A qualified wait is resolved
+// through the task map (`l7r_records::features::moved`), so one on a task moved since - once or twice - reaches where the task is now.
+// One that resolves to the line's own feature is read as its bare id, every rule of a bare wait then judging it ([`resolved`]). One
+// of another feature is met as that feature's own line would read it - its box ticked, on `develop` where hand-ins go to `staging`
+// ([`super::facts::promoted`]), or its done commit in the tree the handout starts from ([`super::facts::unlanded`]) - and otherwise
+// waits, naming why ([`all`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

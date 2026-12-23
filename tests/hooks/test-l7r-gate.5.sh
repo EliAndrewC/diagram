@@ -192,6 +192,19 @@ is "tools refresh: nothing of the three moved: -j 1, no token" "cargo-jobs=1 tok
 rm -f "$TMP/tools/target/tool/l7r-rust.d"; again10
 is "tools refresh: one binary with no list: a slot, the critical one" "mark=1 small-0:free slot-0:free slot-1:free critical" "$(last "$CALLS") $(place10)"
 
+# 10b. A DEVELOP THAT MOVED ONLY COMMENTS BUILDS NO TOOL (516 T51; the GM, 2026-12-23): the good build is kept under the new commit too; one
+# changed line of code beside the comment, and it is built
+refresh10() { L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1; }
+moved10() { mkdir -p "$R/rust/gate/src"; printf '%b' "$1" > "$R/rust/gate/src/q.rs"; git -C "$R" add -A; git -C "$R" commit -qm q; }
+moved10 '// one\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"
+moved10 '// two\n\n// words\nfn q() {}\n'; log=$(refresh10)
+is "tools refresh: comments alone moved: no cargo ran" "" "$(cat "$CALLS")"
+has "tools refresh: comments alone moved: said so" "changes no tool past its comments" "$log"
+is "tools refresh: comments alone moved: the good build is the new commit's" "$(git -C "$R" rev-parse HEAD)" "$(cat "$TMP/tools/good/commit")"
+moved10 '// two\nfn q() {}\n'; refresh10 > /dev/null; : > "$CALLS"  # one line of code for another, no comment or blank line moved
+moved10 '// two\nfn q() { r() }\n'; refresh10 > /dev/null
+is "tools refresh: code moved: cargo ran" "yes" "$([ -s "$CALLS" ] && echo yes)"
+
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
 # file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;
 # L7R_TOOLS_HOME stands in for the passwd home here, so no real cargo runs

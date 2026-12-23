@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T11:13:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897691/1/44",
+ "first": "aa/aad99669d8bd/20261223T111324Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-897691-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "aa/aad99669d8bd/20261223T111324Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897691/1/44"
+}

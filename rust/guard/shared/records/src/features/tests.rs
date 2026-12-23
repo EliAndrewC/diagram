@@ -1,5 +1,4 @@
-// The state rule, the tags and the holding box over scratch feature directories (feature 449 T118); `scratchpad/t83s2/` compares the
-// command with the Python it replaced.
+// The state rule, the tags and the holding box over scratch feature directories.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +8,7 @@ use super::*;
 use l7r_base::tempdir::TempDir;
 use l7r_base::tool::ask;
 
-// Where the vocabulary stands in a tree since 496 T18.
+// Where the vocabulary stands in a tree.
 const VOCAB_AT: &str = ".tooling/affects.json";
 
 fn put(root: &Path, rel: &str, text: &str) {
@@ -144,9 +143,8 @@ fn an_owed_at_line_names_a_stage_or_nothing() {
     assert_eq!(owed_at("nothing\n"), "");
 }
 
-// 477 T04: a landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the
-// GM to review and reads closed - on 2026-12-06 431, 450 and 453 had no gm-review.jsonl and 385 and 413 every row reviewed, and all
-// five sat under IN PROGRESS. An unreviewed row keeps it `done - GM review pending`.
+// A landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the GM to
+// review and reads closed, or it would stand under IN PROGRESS for good. An unreviewed row keeps it `done - GM review pending`.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed() {
     let (_d, at) = repo("gm-box");
@@ -166,9 +164,9 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
         "tasks.md",
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431) [lands-open]\n",
     );
-    // no gm-review.jsonl at all (431, 450, 453)
+    // no gm-review.jsonl at all
     assert_eq!(pending(&d), want());
-    // every row reviewed (385's 108, 413's 2)
+    // every row reviewed
     put(&d, "gm-review.jsonl", "{\"row\": 1, \"reviewed\": 1}\n\n");
     assert_eq!(pending(&d), want());
     // the ticked tasks archived, the GM's box left in tasks.md
@@ -215,9 +213,9 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
     Ok(text.lines().map(str::to_owned).collect())
 }
 
-// 477 T07 (amended by the coordinator 2026-12-06): a feature whose one open box is the GM review reads closed only when its close
-// check passes too - 385 and 413 read closed under T04 while `l7r-gate close-check` named 3 and 23 owed implementation-check entries,
-// so a push touching either was refused. One that owes reads in progress, its why naming what it owes.
+// A feature whose one open box is the GM review reads closed only when its close check passes too: read closed while it still owed
+// implementation-check entries, a feature would have every push touching it refused. One that owes reads in progress, its why
+// naming what it owes.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);
@@ -233,7 +231,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         "tasks.md",
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385) [lands-open]\n",
     );
-    // the check passes: closed, as T04 read it
+    // the check passes: closed
     assert_eq!(
         read(&d),
         said("closed", "every task ticked; no GM row to review")
@@ -242,7 +240,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
     let entry =
         "385-x owes its implementation check (feature 378): 0123 changed, no claim cites it\n";
     put(&d, "close-owed", entry);
-    // the check handed in is the one asked for by name (477 T10)
+    // the check handed in is the one asked for by name
     let handed = close_check().expect("a check was handed in");
     assert_eq!(handed(&d), Ok(vec![entry.trim_end().to_owned()]));
     assert_eq!(
@@ -439,12 +437,12 @@ fn commit_all(at: &Path, message: &str) {
     );
 }
 
-// A landing of several features tells each feature's ready ruling by the feature's own name (461 T101).
+// A landing of several features tells each feature's ready ruling by the feature's own name.
 #[test]
 fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
-    // 461 T101: a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as
-    // `<feature>:<task>` - its hold is exempt, whatever the ticks; another feature's token, or a bare id, exempts nothing
+    // a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as `<feature>:<task>` - its hold
+    // is exempt, whatever the ticks; another feature's token, or a bare id, exempts nothing
     let (_d, at) = repo("holding-told");
     let d = at.join("specs/007-x");
     std::fs::create_dir_all(&d).unwrap();
@@ -463,9 +461,8 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     l7r_base::env::unset("SPECIFY_FEATURE");
 }
 
-// RED FIRST (feature 451 T254, its plan review's round 2): this tree's STARTED task holds its push whatever the delta carries, another
-// worktree's only by the files of its the push carries, and a landing that ticks a task, or rules its tasks ready (451 T101), is not
-// held by it.
+// This tree's STARTED task holds its push whatever the delta carries, another worktree's holds it only where the push carries a
+// file that task edited, and a landing that ticks a task, or rules its tasks ready, is not held by it.
 #[test]
 fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
@@ -481,8 +478,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    // THIS TREE'S started task holds its push though the delta holds none of its files (feature 405 T32's D4, kept by 451 T254's
-    // plan review, round 2)
+    // THIS TREE'S started task holds its push though the delta holds none of its files
     mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
     assert_eq!(active_task(&d).unwrap(), "T7701");
     let own = ["T7701 the open one  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7701"];
@@ -499,11 +495,11 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert!(holding(&d).unwrap().is_empty());
     l7r_base::env::unset("SPECIFY_FEATURE");
     l7r_base::env::unset("L7R_LAND_TICKS");
-    // 451 T101: a landing of another task is held by it, unless the landing ruled every task it ticks ready beside it
+    // a landing of another task is held by it, unless the landing ruled every task it ticks ready beside it
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
     l7r_base::env::set("L7R_LAND_READY", "T7703");
-    // 451 T432: the ruling exempts the LANDED feature's hold alone (`SPECIFY_FEATURE`, which make land exports beside it): another
-    // feature's ready landing, or one naming no feature, is held by this one's started task
+    // the ruling exempts the LANDED feature's hold alone (`SPECIFY_FEATURE`, which make land exports beside it): another feature's
+    // ready landing, or one naming no feature, is held by this one's started task
     l7r_base::env::set("SPECIFY_FEATURE", "008-y");
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
     l7r_base::env::unset("SPECIFY_FEATURE");
@@ -553,8 +549,8 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
         holding(&d).unwrap(),
         ["T7707 the other tree's  <- started (make task-start), its edit of b.rs in this push: hand it in with make builder-done F=7 T=T7707"]
     );
-    // 451 T437: once that worktree is removed its mark holds nothing - nor once its path is a plain directory again, a tree of
-    // this repository no more
+    // once that worktree is removed its mark holds nothing - nor once its path is a plain directory again, a tree of this
+    // repository no more
     git(
         &at,
         &["worktree", "remove", "--force", &other.to_string_lossy()],
@@ -583,8 +579,8 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert!(holding(&n).unwrap()[0].ends_with("F=draft-y T=T7706"));
 }
 
-// RED FIRST (451 T479): a landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside
-// `L7R_LAND_TICKS`), so feature 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
+// A landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside `L7R_LAND_TICKS`), so feature
+// 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
 #[test]
 fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
     // Asserts LANDING_TAKES_FINISHED_WORK.landing_own_tasks.
@@ -636,7 +632,7 @@ fn every_feature_directory_is_read_in_name_order() {
 
 #[test]
 fn a_broken_vocabulary_above_the_directory_fails_its_state() {
-    // the Python's `feature(d)` read `vocabulary(d.parent.parent)` first and raised on a broken one (feature 449 T118 D7, FR-002)
+    // `state` reads the vocabulary first and fails on a broken one
     let (_d, at) = repo("state-vocab");
     let d = at.join("specs/9-x");
     put(&d, "tasks.md", "- [x] T9001 a\n");
@@ -646,8 +642,8 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     assert_eq!(state_given_vocabulary(&d).unwrap(), "closed");
 }
 
-// 451 T254's edges of the hold: a feature outside any repository holds nothing, another tree's started task holds nothing where git
-// cannot say what the push carries (no `origin/main`), and the starts file's rows name trees the edit lines are read against.
+// The edges of the hold: a feature outside any repository holds nothing, another tree's started task holds nothing where git cannot
+// say what the push carries (no `origin/main`), and the starts file's rows name trees the edit lines are read against.
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let outside = TempDir::new("guard-features-no-repo");
@@ -657,7 +653,7 @@ fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let d = at.join("specs/7-x");
     put(&at, "specs/7-x/tasks.md", "- [ ] T1 x\n");
     let other = at.join("other");
-    // a worktree that still stands (451 T437: a mark of a tree gone holds nothing before the delta is asked)
+    // a worktree that still stands: a mark of a tree gone would hold nothing before the delta is asked
     let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
     git(
         &at,
@@ -698,8 +694,8 @@ fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     assert!(holding(&d).unwrap().is_empty());
 }
 
-// 451 T359: the box of a withdrawn task is a ticked one carrying ` Withdrawn YYYY-MM-DD: ` - at any indent, either case of the
-// tick - and nothing else is: an open box, the word with no date, a date that is no date, or a line cut short of its why.
+// The box of a withdrawn task is a ticked one carrying ` Withdrawn YYYY-MM-DD: ` - at any indent, either case of the tick - and
+// nothing else is: an open box, the word with no date, a date that is no date, or a line cut short of its why.
 #[test]
 fn a_withdrawn_box_is_ticked_and_dated() {
     for yes in [
@@ -722,7 +718,7 @@ fn a_withdrawn_box_is_ticked_and_dated() {
     }
 }
 
-// 489 D3: the `**Successors**:` line's features, in order; none without the line.
+// The `**Successors**:` line's features, in order; none without the line.
 #[test]
 fn a_spec_s_successors_are_read_from_its_line() {
     let spec = "# X\n\n**Status**: Open\n**Successors**: 489, 490 and 512\n";
@@ -731,7 +727,7 @@ fn a_spec_s_successors_are_read_from_its_line() {
     assert_eq!(TASK_CAP, 100);
 }
 
-// 470 T153: a status line's closing word, over text already read.
+// A status line's closing word, over text already read.
 #[test]
 fn a_spec_s_text_closes_by_its_status_line_s_first_word() {
     let spec = |status: &str| format!("# A feature\n\n**Status**: {status}\n");

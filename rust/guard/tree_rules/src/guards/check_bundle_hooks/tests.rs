@@ -11,7 +11,7 @@ use l7r_base::testkit::{launcher, says};
 use l7r_base::tool::Said;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The tree's gate launcher, stood in for (491 T58): `answers` is given the words it is run with.
+// The tree's gate launcher, stood in for: `answers` is given the words it is run with.
 fn gate(tree: &Path, answers: impl Fn(&[&str]) -> Said + 'static) {
     launcher(&tree.join("scripts/gates/l7r-gate.sh"), answers);
 }
@@ -35,13 +35,13 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-// The develop branch layout (463 T009, `testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
+// The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
 // checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
 // writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
 pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
     new_layout(name, true).map(|checkout| {
         let tree = checkout.join(".worktrees/coordinator");
-        // each answered from memory (491 T58), so the guard's question of the tree's top starts no process
+        // each answered from memory, so the guard's question of the tree's top starts no process
         for at in [&checkout, &tree] {
             assert!(run(&at.to_string_lossy(), &["init", "-q"]).ok());
         }
@@ -276,8 +276,8 @@ fn decide_first_and_the_dispatch_counter_run_first() {
     assert!(v.is_null());
 }
 
-// 449 T258: DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by
-// its task, and its form with none (the mark's) names T2, as the real gate's did for each of T197 G1's checks.
+// DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by its task, and
+// its form with none (the mark's) names T2, as the real gate does while T2 is the task started last.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     l7r_base::log::quiet();
@@ -315,8 +315,7 @@ fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     assert!(mark, "{none:?}");
 }
 
-// A repository path is read whole in the develop branch layout (463 T016, plan D2): a tree's `/diagram/.worktrees/<role>/` and the main
-// checkout's own.
+// A repository path is read whole in the develop branch layout: a tree's `/diagram/.worktrees/<role>/` and the main checkout's own.
 #[test]
 fn a_repository_path_is_read_whole_in_the_layout() {
     let found = |text: &str| -> Vec<String> {

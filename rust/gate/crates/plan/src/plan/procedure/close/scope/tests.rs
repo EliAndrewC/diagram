@@ -1,5 +1,5 @@
-// 485 T04 (plan D6): the close-out holds the task's hand-in diff to the opening check's scope - the ident's directory and the
-// make targets' records by path, any other file only where declared or citing and changing comment lines alone.
+// The close-out holds the task's hand-in diff to the opening check's scope: the ident's directory and the make targets' records by
+// path, any other file only where declared or citing and changing comment lines alone.
 
 use std::fmt::Write as _;
 
@@ -94,8 +94,8 @@ fn the_scope_by_path_comment_lines_and_citation() {
     assert!(check("stray\n").is_empty());
 }
 
-// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_records::procedure::conversion_records`), and
-// another feature's records stay out.
+// The close-out takes by path the one list the opening check reads (`l7r_records::procedure::conversion_records`), and another
+// feature's records stay out.
 #[test]
 fn the_records_in_scope_by_path_are_the_shared_list() {
     let scope = Scope {
@@ -111,9 +111,9 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
     }
 }
 
-// 485 T15: what `make task-add` writes beyond tasks.md and plan.md - its roll-over's `plan/` and `tasks/` parts (477 T328, T330)
-// and its archive step's flat tails and `archive/` parts (484 T59) - is a make target's write, in scope by its path; a part of
-// another feature, or a file beside the parts' directories, is not.
+// What `make task-add` writes beyond tasks.md and plan.md, its roll-over's `plan/` and `tasks/` parts and its archive step's flat
+// tails and `archive/` parts, is a make target's write, in scope by its path. A part of another feature, or a file beside the
+// parts' directories, is not.
 #[test]
 fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
     let scope = Scope {
@@ -140,8 +140,8 @@ fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
     }
 }
 
-// 485 T120: the feature's `arbiter.jsonl`, where `make arbiter-ruled` records the close-out's own asks, is a make target's write,
-// in scope by its path without a ruling (485 T66's close-out); another feature's is not.
+// The feature's `arbiter.jsonl`, where `make arbiter-ruled` records the close-out's own asks, is a make target's write, in scope by
+// its path without a ruling; another feature's is not.
 #[test]
 fn the_feature_s_arbiter_rulings_are_in_scope_by_path() {
     let scope = Scope {
@@ -207,9 +207,9 @@ fn the_hand_in_diff_read_from_its_refs() {
     assert!(refusals(&bare, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
 }
 
-// 485 T21: a carry settles the hand-in's ref away (483 T59, 7237f27e26), so the close-out reads the commits that carry the task -
-// each whose subject opens `<number> <task>` - its queue entry's line (`make queue-add`'s write) in scope by path; another task's
-// commit (`375 T060`) is not read.
+// A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens
+// `<number> <task>`; its queue entry's line (`make queue-add`'s write) is in scope by path. Another task's commit (`375 T060`) is
+// not read.
 #[test]
 fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let root = repo();
@@ -266,9 +266,8 @@ fn a_subject_carries_its_own_task_alone() {
     assert!(!carries("x 483 T59", "483", "T59"));
 }
 
-// 490 T56: a session's commit ABOUT a task - its subject the task's possessive (72a9aae008, a8ab051d59, 2026-12-18) or its filing -
-// is no commit of the task's, so the review-ledger rows it writes refuse no close-out; the task's own commit, the same file in it,
-// is still refused.
+// A session's commit about a task, its subject the task's possessive or its filing, is no commit of the task's, so the
+// review-ledger rows it writes refuse no close-out; the task's own commit with the same file in it is still refused.
 #[test]
 fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     let about = [
@@ -314,11 +313,10 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     assert!(ok, "{got:?}");
 }
 
-// 485 T29 (ask:t24-procedure-close's tooling fix (a)): a hand-in ref is read for the task's own commits, from where it left the
-// integration branches (`staging`, `develop`, `origin/main`), never its tip against its first parent - 485 T24's task branch stood
-// at its handout's base, a `take main` merge (a1a61ea2a2), whose diff from its first parent is main's whole merge (lane-486's
-// r530 `rust/gate/crates/land/**`), refused as T24's. A merge on the branch is no commit of the task, and the hand-in on top of it
-// is read alone.
+// A hand-in ref is read for the task's own commits, from where it left the integration branches (`staging`, `develop`,
+// `origin/main`), never its tip against its first parent: a task branch can stand at a merge that took the main line in, whose diff
+// from its first parent is other tasks' work. A merge on the branch is no commit of the task, and the hand-in on top of it is read
+// alone.
 #[test]
 fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     let root = repo();
@@ -329,7 +327,7 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["branch", "develop"]);
-    // another lane's code reaches origin/main, and the handout's base takes it in as a merge
+    // another task's code reaches origin/main, and the handout's base takes it in as a merge
     git(&root, &["checkout", "-qb", "other"]);
     std::fs::write(root.join("rust/land.rs"), "fn other_lane() {}\n").unwrap();
     git(&root, &["add", "-A"]);
@@ -352,7 +350,7 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
 }
 
-// 485 T29: a hand-in ref whose own commits git cannot walk (a parent's object gone) is said, never read as none.
+// A hand-in ref whose own commits git cannot walk (a parent's object gone) is said, never read as none.
 #[test]
 fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     let root = repo();
@@ -374,10 +372,9 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     assert!(ok, "{got:?}");
 }
 
-// 485 T51, T87 (ask:t64-procedure-close's tooling fix, first kind): a conversion's new citation forces the citation baseline's row
-// of that setting out (check process-idents refuses a cited setting still listed, its fix `--prune`), so a baseline change made of
-// row removals alone, each row's file citing the ident at the commit, is the conversion's own; a row of a file not citing it, or a
-// row added, is still refused (485 T47, T67 and T64 each cost an arbiter ask for it).
+// A conversion's new citation forces the citation baseline's row of that setting out (`check process-idents` refuses a cited
+// setting still listed, its fix `--prune`), so a baseline change made of row removals alone, each row's file citing the ident at
+// the commit, is the conversion's own. A row of a file not citing it, or a row added, is refused.
 #[test]
 fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
     let root = repo();
@@ -423,10 +420,9 @@ fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
     }
 }
 
-// RED FIRST (495 T21, ask:t92-baseline-row-of-a-moved-file's tooling fix): a removed row naming a file gone at the commit (494 T40
-// moved the conflict-marker guard to another crate) is the prune's where a setting of its name and initializer stands cited under
-// the ident in another file there; one whose moved setting cites another ident is refused, though its file cites the ident
-// elsewhere, as is a changed initializer.
+// A removed row naming a file gone at the commit is the prune's where a setting of its name and initializer stands cited under the
+// ident in another file there. One whose moved setting cites another ident is refused, though its file cites the ident elsewhere,
+// as is a changed initializer.
 #[test]
 fn a_pruned_row_of_a_moved_file_is_read_where_its_setting_stands_now() {
     let baseline = "docs/settings/process-citation-baseline.jsonl";
@@ -505,10 +501,9 @@ fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
     }
 }
 
-// 485 T89 (ask:t64-procedure-close's tooling fix, second kind): a conversion that moves citations between idents moves another
-// ident's `refs.json`, which the hand-in regenerates (`make process-refs`'s write); that file is in scope where its bytes at the
-// commit are what the regeneration writes there, read in a clean checkout of the commit. A hand edit is refused, the checkout
-// removed either way.
+// A conversion that moves citations between idents moves another ident's `refs.json`, which the hand-in regenerates as `make
+// process-refs` writes it. That file is in scope where its bytes at the commit are what the regeneration writes there, read in a
+// clean checkout of the commit. A hand edit is refused, the checkout removed either way.
 #[test]
 fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
     use std::os::unix::fs::PermissionsExt as _;
@@ -536,7 +531,7 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
         &root,
         &["commit", "-qm", "375 T06: X_Y converted", "--", refs],
     );
-    // what a command built in the checkout, under its name in the build cache, goes with it (494 T70)
+    // what a command built in the checkout, under its name in the build cache, goes with it
     let aside = format!(
         "/l7r-close-refs-{}/scripts/gates/l7r-gate.sh",
         std::process::id()
@@ -559,9 +554,9 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
     assert_eq!(git(&root, &["worktree", "list"]).lines().count(), 1);
 }
 
-// RED FIRST (495 T50, ask:495-T46-close-scope): a conversion handed in another ident's `refs.json` lacking the line of a `refs.json`
-// written after it, and a later commit regenerated it; the close-out judges it at the task's commit. It is in scope once a later
-// commit's copy holds the line; a hand edit - a line added, one of another file missing, one the commit took out - is not.
+// A conversion can hand in another ident's `refs.json` that lacks the line of a `refs.json` written after it, a later commit
+// regenerating the list, while the close-out judges it at the task's commit. It is in scope once a later commit's copy holds the
+// line; a hand edit - a line added, one of another file missing, one the commit took out - is not.
 #[test]
 fn a_list_short_of_a_refs_line_a_later_commit_regenerated_is_in_scope() {
     use std::os::unix::fs::PermissionsExt as _;
@@ -620,8 +615,8 @@ fn a_list_short_of_a_refs_line_a_later_commit_regenerated_is_in_scope() {
     assert_eq!(git(&root, &["worktree", "list"]).lines().count(), 1);
 }
 
-// 485 T51: a binary change of the baseline is no prune; a blank removed line is passed over; another ident's refs.json with no
-// regeneration asked is refused, the task's own in scope by path.
+// A binary change of the baseline is no prune; a blank removed line is passed over; another ident's refs.json with no regeneration
+// asked is refused, the task's own in scope by path.
 #[test]
 fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
     // these paths read no file: one reader for them all, asked once here so its line is reached
@@ -654,9 +649,9 @@ fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
     assert!(got.len() == 1 && got[0].contains("IDENT=Z"), "{got:?}");
 }
 
-// RED FIRST, 490 T72: the queue entry no longer lists a conversion's citing files and their tests, so the close-out builds them from
-// the commit and its parent: a comment naming a rule in a citing file's test (485 T169) and a citation taken out (485 T155) are the
-// conversion's; a code line in either, or a comment in a file of neither, is refused as before.
+// The queue entry does not list a conversion's citing files and their tests, so the close-out builds them from the commit and its
+// parent. A comment naming a rule in a citing file's test and a citation taken out are the conversion's; a code line in either, or
+// a comment in a file of neither, is refused.
 #[test]
 fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() {
     let root = repo();
@@ -687,9 +682,9 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
     assert!(code && far, "{got:?}");
 }
 
-// RED FIRST, 495 T60 (ask:495-T52-close-scope): a test that states the decision's rule in an `Asserts` line alone - no `PROCESS:` line,
-// no citing file's test - is the conversion's where its comments alone change, the line added or taken out; a code line beside it, or
-// another decision's `Asserts` line, is refused. Trial 8 (7b101b4415) was refused over one such line after every review had passed.
+// A test that states the decision's rule in an `Asserts` line alone, with no `PROCESS:` line and no citing file it tests, is the
+// conversion's where its comments alone change, the line added or taken out. A code line beside it, or another decision's `Asserts`
+// line, is refused.
 #[test]
 fn a_test_citing_the_ident_in_an_asserts_line_is_in_scope_by_its_comments_alone() {
     let root = repo();
@@ -721,7 +716,7 @@ fn a_test_citing_the_ident_in_an_asserts_line_is_in_scope_by_its_comments_alone(
     assert!(ok, "{got:?}");
 }
 
-// A ledger row as the tools write it, about task `task` (4721a9cbe7's, 489 T86's plan review).
+// A ledger row as the tools write it, about task `task`.
 fn ledger_row(task: &str) -> String {
     format!("| 2026-12-18 | spec-fidelity | MODE 4: PLAN REVIEW - task {task} | BLOCKED | BLOCKED, recorded | judgment | - | applied or filed as the plan-verdict record (make plan-verdict) records | 176 s | 147k in (101k cached) / 6.6k out |")
 }
@@ -737,10 +732,9 @@ fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str)]) {
     git(root, &["commit", "-qm", message]);
 }
 
-// RED FIRST, 490 T79 (ask:490-T02-close-scope, ask:490-T03-close-scope): a session's commit whose subject opens with the task - no
-// hand-in ref, no hand-in's mark - is about the task where it changes specs or reviewer notes: d0fb1774fd (T02's queue entry and
-// note RN-209), 9ec6c6c5f7 (490 T03's and 489 T76's entries). What else it changes is read as before, and so is the same change
-// in a hand-in, by its mark or by its ref.
+// A session's commit whose subject opens with the task, with no hand-in ref and no hand-in's mark, is about the task where it
+// changes specs or reviewer notes. What else it changes is read as a hand-in's is, and so is the same change in a hand-in, known by
+// its mark or by its ref.
 #[test]
 fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     let root = repo();
@@ -792,8 +786,8 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     }
 }
 
-// RED FIRST, 490 T79 (ask:490-T03-close-scope): the rows a hand-in writes into the review ledger (486 T09: 4721a9cbe7's, 489 T86's
-// row) are the tools' writes, a new month file's opening with them; a row reworded, removed or short of a cell, or prose, is not.
+// The rows a hand-in writes into the review ledger, another task's too, are the tools' writes, as is a new month file's opening
+// with them; a row reworded, removed or short of a cell, or prose, is not.
 #[test]
 fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     let root = repo();
@@ -839,8 +833,7 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     assert!(ok, "{got:?}");
 }
 
-// RED FIRST (495 T66): a script with no extension is read by its `#!` line. WHY: 495 T62's hand-in was refused for comment lines
-// alone in `scripts/git-hooks/pre-commit`.
+// A script with no extension is read by its `#!` line, so that comment lines alone in a git hook pass as such.
 #[test]
 fn a_script_with_no_extension_takes_comment_lines_by_its_first_line() {
     let files = [

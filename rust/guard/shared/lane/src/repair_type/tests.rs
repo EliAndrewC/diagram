@@ -121,7 +121,7 @@ fn a_red_or_a_merge_s_red_is_read_from_the_gate_s_output() {
     for why in ["red", "main", WHY_DEVELOP, WHY_HAND_INS, WHY_ON_TOP] {
         assert_eq!(on_main(why, &["x"]).read(), gate, "{why}");
     }
-    // 499 T48: a carried batch's red that names no unit, held under its own feature, no units
+    // a carried batch's red that names no unit, held under its own feature, no units
     assert_eq!(repair(INTEGRATE, WHY_UNNAMED, &[]).read(), gate);
 }
 

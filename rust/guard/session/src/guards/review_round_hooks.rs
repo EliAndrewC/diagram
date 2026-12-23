@@ -1,10 +1,13 @@
 // PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`
 //
-// `review-round-hooks` (feature 249; features 251, 253, 266, 295, 379; ported from the shell of the same name and `lib/hm_review_round.py`, feature 449 T045): A SPEC-FIDELITY ROUND AFTER THE FIRST READS
-// THE DIFF, BY THE TOOLING'S HAND (the GM, 2026-09-14: "I want this all to be automatic"). On a later round of a spec review the prompt is rewritten: the round, the previous verdict verbatim, the diff of the
-// feature directory since the last dispatch, then the session's own prompt, and the dispatch is routed to `spec-fidelity-verify`. A MODE 4 plan review and a MODE 1 exception check pass. The old value of
-// something changed is looked for before a round is spent; past the round caps the round arbiter rules. `REVIEW_ROUND_OK`, `STALE_TERMS_OK` and `ARBITER_OK`, each with a reason, are the escapes.
-// A prompt naming `REQUEST_AT=<sha>` (a spec-cycle's starting commit, 477 T389) gets a diff without `request.md` and its parts.
+// `review-round-hooks`: A SPEC-FIDELITY ROUND AFTER THE FIRST READS THE DIFF, AND THE TOOLING SEES TO IT. On a later round of a
+// spec review the prompt is rewritten: the round, the previous verdict verbatim, the diff of the feature directory since the last
+// dispatch, then the session's own prompt. The dispatch is routed to `spec-fidelity-verify`. A MODE 4 plan review is held only to
+// its round cap, and a MODE 1 exception check passes.
+//
+// The old value of something changed is looked for before a round is spent on it; past the round caps the round arbiter rules.
+// `REVIEW_ROUND_OK`, `STALE_TERMS_OK` and `ARBITER_OK`, each with a reason, are the escapes. A prompt that names
+// `REQUEST_AT=<sha>` (a spec-cycle's starting commit) gets a diff without `request.md` and its parts.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -32,11 +35,11 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// A spec review's rounds before the round arbiter rules (feature 379 amendment 2; the five is the GM's 2026-09-12 ruling).
+// How many rounds one pass of a spec review may take before the round arbiter rules.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const SPEC_ROUND_CAP: u64 = 5;
-// A plan review's rounds on one task before the round arbiter rules: CLAUDE.md's tripwire, "a check's third round on one subject".
-// The rounds are counted by `count::rounds_in` (467 T15: a task section's own rounds count through a CLEAR).
+// How many rounds a plan review may take on one task before the round arbiter rules: a third round on one subject trips it.
+// `count::rounds_in` counts them, a task section's own rounds through a CLEAR.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const PLAN_ROUND_CAP: u64 = 2;
 const ARBITER_TOKEN: &str = "ARBITER_OK";
@@ -46,7 +49,7 @@ const AGENT: &str = "spec-fidelity";
 const TWIN: &str = "spec-fidelity-verify";
 const VERDICTS: [&str; 3] = ["CHANGES REQUIRED", "FAITHFUL", "NOT-REVIEWABLE"];
 const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
-// CONVENTION: the largest file a snapshot holds, as `hm_review_round.py` held it.
+// The largest file a snapshot holds: a CONVENTION.
 const SNAP_MAX_BYTES: u64 = 2_000_000;
 
 fn re(pattern: &str) -> Regex {
@@ -64,7 +67,8 @@ static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
     ]
     .concat())
 });
-// A spec-cycle's ask frozen at its starting commit (477 T389; RN-187, the GM 2026-12-12): the round's diff leaves the request out.
+// The commit at which a spec-cycle froze the request it works from. Words added to the request since are the next amendment's, so
+// the round's diff leaves the request out.
 // PROCESS: GUESS
 static REQUEST_AT: LazyLock<Regex> = LazyLock::new(|| re(r"\bREQUEST_AT=([0-9a-f]{7,40})\b"));
 static SPEC_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bMODE\s*[23]\b"));
@@ -78,11 +82,11 @@ static REWRITTEN: LazyLock<Regex> =
     LazyLock::new(|| re(r"^MODE 3 \(VERIFY\) - round \d+ of feature (\d{3}-[a-z0-9][a-z0-9-]*)"));
 static STATED: LazyLock<Regex> =
     LazyLock::new(|| re(r"[Vv]erdict\W{0,6}(CHANGES REQUIRED|FAITHFUL|NOT-REVIEWABLE)"));
-// The subject `make decide`'s section dispatch names (`plan::bundle::task_prompt`): "feature <NNN-slug>, task <T>" (451 T240).
+// The subject that the section dispatch of `make decide` names (`plan::bundle::task_prompt`): "feature <NNN-slug>, task <T>".
 static SECTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bfeature (\d{3}-[a-z0-9][a-z0-9-]*), task (T\d+[a-z]?)\b"));
-// The subject `make plan-delta`'s dispatch names (`plan::bundle::delta_prompt`): "of feature <NNN-slug>'s plan", its tasks in its
-// bundle's directory, `plan-<NNN-slug>-blocks-<T05-T07>-<8 hex>` (451 T240's MODE 4).
+// The subject that the dispatch of `make plan-delta` names (`plan::bundle::delta_prompt`): "of feature <NNN-slug>'s plan", its
+// tasks in the name of its bundle's directory, `plan-<NNN-slug>-blocks-<T05-T07>-<8 hex>`.
 static DELTA: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\bof feature (\d{3}-[a-z0-9][a-z0-9-]*)'s plan\b(?s:.*?)-blocks-((?:T\d+[a-z]?-)*T\d+[a-z]?)-[0-9a-f]{8}/",
@@ -106,7 +110,8 @@ fn arbiter_trip(root: &Path, trigger: &str, unit: &str, detail: &str) -> String 
     checks::arbiter::refusal(&[trigger.to_owned()], None)
 }
 
-// `spec`, `plan` or `exception`, read with precedence: a MODE 2/3 marker wins, then the dispatch's own MODE line, then the contract's heading forms.
+// `spec`, `plan` or `exception`, by precedence: a MODE 2 or 3 marker wins, then the dispatch's own MODE line, then the forms of
+// the contract's headings.
 pub(crate) fn classify_mode(prompt: &str) -> &'static str {
     if hit(&SPEC_MODE, prompt) {
         return "spec";
@@ -137,7 +142,8 @@ fn feature_of(prompt: &str) -> String {
     group_of(&FEATURE, prompt).unwrap_or_default()
 }
 
-// The feature a review's dispatch prompt REVIEWS: a rewritten round names it first; a first round's prompt names it as its first `specs/` path.
+// The feature that a review's dispatch prompt REVIEWS: a rewritten round names it first, and a first round's prompt names it as
+// its first `specs/` path.
 fn reviewed_feature(prompt: &str) -> String {
     group_of(&REWRITTEN, prompt.trim_start()).unwrap_or_else(|| feature_of(prompt))
 }
@@ -155,7 +161,8 @@ fn text_of(content: Option<&Value>) -> String {
     }
 }
 
-// The verdict a reviewer's final message carries: an explicit "Verdict: <word>" line, else the last of the three words.
+// The verdict in a reviewer's final message: that of an explicit "Verdict: <word>" line, else the last of the three words to
+// appear.
 pub(crate) fn verdict_of(text: &str) -> String {
     if let Some(word) = group_of(&STATED, text) {
         return word;
@@ -170,9 +177,9 @@ pub(crate) fn verdict_of(text: &str) -> String {
     best.0.to_owned()
 }
 
-// Whether a subagent transcript may hold a review's verdict: its `.meta.json` names `spec-fidelity` or its twin, or it has none to
-// read. A spec-cycle's transcript names the feature and is the newest while it waits on a round, so its own reply ("FAITHFUL at round
-// 3") was read as the previous verdict (477 T431: 485's plan round 2, 2026-12-12, returned unreviewed).
+// Whether a subagent transcript may hold a review's verdict: its `.meta.json` names `spec-fidelity` or its twin, or there is none
+// to read. A spec-cycle's transcript names the feature too and is the newest while the cycle waits on a round, so without this
+// its own reply ("FAITHFUL at round 3") would be read as the previous verdict.
 fn is_reviewer(path: &Path) -> bool {
     let meta: Value = std::fs::read(path.with_extension("meta.json"))
         .ok()
@@ -182,7 +189,7 @@ fn is_reviewer(path: &Path) -> bool {
     kind.is_empty() || [AGENT, TWIN].contains(&kind)
 }
 
-// A subagent transcript's lines, newest first in the caller's order; only a reviewer's, and only what can be read.
+// The reviewers' transcripts beside the session's own, newest first; one that cannot be read is left out.
 fn subagent_files(transcript: &str) -> Vec<PathBuf> {
     let Some(stem) = transcript.strip_suffix(".jsonl") else {
         return Vec::new();
@@ -204,7 +211,7 @@ fn subagent_files(transcript: &str) -> Vec<PathBuf> {
     files.into_iter().map(|(_, p)| p).collect()
 }
 
-// (verdict text, verdict word) from the newest subagent transcript that reviewed this feature.
+// The text and the word of the verdict in the newest subagent transcript that reviewed this feature.
 fn previous_verdict(transcript: &str, feature: &str) -> (String, String) {
     for file in subagent_files(transcript) {
         let bytes = std::fs::read(file).unwrap_or_default();
@@ -238,7 +245,8 @@ fn previous_verdict(transcript: &str, feature: &str) -> (String, String) {
     (String::new(), String::new())
 }
 
-// The Review history section's last entry, or "" - the fallback when no transcript answers; a dated spec part's first (477 T581).
+// The Review history's last entry, or "": the fallback when no transcript answers. A dated spec part's comes before that of
+// `spec.md`.
 fn review_history(spec_md: &Path) -> String {
     closed::last_entry(spec_md)
 }
@@ -289,7 +297,8 @@ fn take_snapshot(feature_dir: &Path, snap: &Path) {
     }
 }
 
-// A file's lines with their endings, as Python reads it in text mode: invalid UTF-8 replaced, every line ending made `\n`.
+// A file's text with invalid UTF-8 replaced and every line ending made `\n`, so that a line ending alone is no change in the
+// diff.
 fn text_lines(path: &Path) -> String {
     let bytes = std::fs::read(path).unwrap_or_default();
     String::from_utf8_lossy(&bytes)
@@ -297,12 +306,12 @@ fn text_lines(path: &Path) -> String {
         .replace('\r', "\n")
 }
 
-// The GM's request files of a feature directory: `request.md` and its `request/` parts (477 T294).
+// Whether `rel` is one of the GM's request files in a feature directory: `request.md` or a part under `request/`.
 fn is_request(rel: &Path) -> bool {
     rel == Path::new("request.md") || rel.starts_with("request")
 }
 
-// The unified diff of the feature directory against its snapshot (T045 decision (c)); `frozen`, without the request's files.
+// The unified diff of the feature directory against its snapshot; with `frozen`, without the request's files.
 fn diff_since(snap: &Path, feature_dir: &Path, frozen: bool) -> String {
     let mut names: Vec<PathBuf> = snap_files(snap);
     names.extend(snap_files(feature_dir));
@@ -377,9 +386,8 @@ fn no_reason(token: &str) -> String {
 
 #[must_use]
 pub fn stale_refusal(feature: &str, rendered: &str) -> String {
-    // 451 T170, message-check's cut: why the check runs before a round - a later spec-fidelity round costs nearly what a first
-    // reading does, and the commonest thing it finds is text left saying the old thing (feature 253, the GM 2026-09-19) - is the
-    // code's; a dispatch sent again re-runs the search, and a long list names `make stale-terms` for the rest.
+    // The check runs before a round because a later round costs nearly what a first reading does, and what it most often finds is
+    // text left saying the old thing. The message leaves that reason out, since its reader has only to act.
     format!(
         "\n\u{1b}[1mBLOCKED: specs/{feature} still carries the OLD value of something this change moved - look before a review round is spent on it.\u{1b}[0m\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand>\" in the prompt.\n"
     )
@@ -414,10 +422,9 @@ fn write_pass(state: &Path, pass_no: u64) {
     let _ = std::fs::write(state.join("pass"), format!("{pass_no}\n"));
 }
 
-// A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES (477 T566): the snapshot, the round and the pass are written once the call has
-// passed every guard, never at this guard's decision. WHY: on 2026-12-15 483's amendment, ruled one more round by the arbiter,
-// had round 6 written and its snapshot retaken on a dispatch `agent-prefix-hooks` then refused - no reviewer ran, and the next
-// try was held as round 7, owing a second ruling.
+// A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES: the snapshot, the round and the pass are written once the call has passed every
+// guard, never at this guard's decision. Written here, they would count a round that no reviewer ran whenever another guard
+// refused the dispatch, and the next try would be held as one round later than it is.
 fn kept(feature_dir: &Path, state: &Path, round_no: u64, pass_no: Option<u64>) -> Answer {
     Answer::OnPass(OnPass {
         apply: commit,
@@ -425,7 +432,7 @@ fn kept(feature_dir: &Path, state: &Path, round_no: u64, pass_no: Option<u64>) -
     })
 }
 
-// [`kept`]'s write, applied by the protocol's merge.
+// [`kept`]'s write, applied when the protocol merges the guards' answers.
 fn commit(with: &Value) {
     let path = |key: &str| PathBuf::from(field(with, key));
     let state = path("state");
@@ -440,7 +447,7 @@ fn spec_cap_prefix(feature: &str, pass_no: u64) -> String {
     format!("round:spec-fidelity|{feature}#{pass_no}@")
 }
 
-// Why a spec review's round waits for the round arbiter, or "". Each `continue` on this pass lifts its cap by one round.
+// Why a spec review's round waits for the round arbiter, or "". Each `continue` ruled on this pass lifts its cap by one round.
 fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> String {
     if round_no <= SPEC_ROUND_CAP {
         return String::new();
@@ -460,10 +467,9 @@ fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> 
     format!("BLOCKED: round {round_no} of specs/{feature}'s spec review - past the five-round cap the round arbiter rules, not the GM. Nothing was dispatched and no round was counted.\n{refusal}")
 }
 
-// The section a task-section dispatch names, when its feature is in this clone (451 T240): the round is that section's, whatever
-// the active task names - a coordinating session dispatches a builder's review, and the mark follows `.tooling/feature.json`.
-// A block review's dispatch names its feature and the tasks whose blocks it holds the same way (the spec-fidelity review of T240:
-// a third `make plan-delta` round under another active feature went unheld, the active task counted in its place).
+// The feature directory and the tasks that a dispatch's prompt names, where one of the trees here holds the feature. The round is
+// then theirs, whatever the active task is: a coordinating session dispatches builders' reviews, while the active task follows
+// its own `.tooling/feature.json`. A section dispatch names one task; a block review's names those whose blocks it holds.
 fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(PathBuf, Vec<String>)> {
     let (feature, tasks) = if let Some(c) = SECTION.captures(prompt).ok()? {
         (c[1].to_owned(), vec![c[2].to_owned()])
@@ -474,8 +480,9 @@ fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(Path
             c[2].split('-').map(str::to_owned).collect(),
         )
     };
-    // the tree the review's bundle was built from first (494 T64: a subagent builder's `cwd` is the coordinator's tree, so `main r637`'s
-    // first review was counted as T40's round 3), then the dispatching tree's (477 T601): a repair section stands there uncommitted
+    // A repair section stands uncommitted in its builder's tree, and read from any other tree its first review would be counted
+    // among its task's settled rounds. So the tree that the review's bundle was built from comes first, since a subagent
+    // builder's `cwd` is the coordinator's tree; then the dispatching tree, then the clone.
     let built = checks::planhold::dispatched_tree(prompt);
     let dir = [built.as_deref(), here, Some(root)]
         .into_iter()
@@ -485,9 +492,8 @@ fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(Path
     Some((dir, tasks))
 }
 
-// The work tree a dispatch comes from: the nearest directory holding a `.git` above its `cwd`, or none (477 T601: the session's clone
-// resolves to the coordinator's tree, whose plan lacks a builder's uncommitted repair section, so `main r560`'s first review was
-// counted as 485 T76's round 3).
+// The work tree a dispatch comes from: the nearest directory at or above its `cwd` that holds a `.git`, or none. The session's
+// clone will not do for it, since that resolves to the coordinator's tree, whose plan lacks a builder's uncommitted sections.
 fn dispatching_tree(input: &Value) -> Option<PathBuf> {
     let real = std::fs::canonicalize(field(input, "cwd")).ok()?;
     real.ancestors()
@@ -495,14 +501,14 @@ fn dispatching_tree(input: &Value) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// Why the next plan round of a task the dispatch names, else of the active task, waits for the round arbiter, or "": the first
-// named task past its cap.
+// Why the next plan round of a task that the dispatch names, else of the active task, waits for the round arbiter, or "": that of
+// the first task past its cap.
 fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -> String {
     let (dir, tasks) = named_subject(root, here, prompt).unwrap_or_else(|| {
         let (dir, task) = active_task(root, ctx);
         (dir, vec![task])
     });
-    // the file read once a dispatch, and only where a task is named (451 T497: once a task, about 18 ms each on the 4.7 MB file)
+    // The file is large, so it is read once a dispatch, not once a task, and only where a task is named.
     let named: Vec<&String> = tasks.iter().filter(|t| !t.is_empty()).collect();
     if named.is_empty() {
         return String::new();
@@ -515,11 +521,11 @@ fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -
         .unwrap_or_default()
 }
 
-// The active task as the plan gate names it, `(dir, task)`, the task empty where it names none.
+// The active feature's directory and task as the plan gate names them: the task empty where it names none, and both where its
+// answer cannot be used.
 fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
-    // the active feature's directory and task, `[dir, task]` from the plan gate (`l7r-gate plan door active-task`), asked directly: an
-    // inline python3 snippet only ran that command and read its JSON, starting Python on each spec-fidelity dispatch (feature 449 T141);
-    // a failed run, unreadable JSON, a null directory or an empty task hold nothing, as the snippet's did
+    // The gate answers `[dir, task]`. A failed run, unreadable JSON or a null in the pair names no task, and an empty task holds
+    // nothing either.
     let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
     let said = ask_gate(
         root,
@@ -538,7 +544,7 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
     (PathBuf::from(dir), task.to_owned())
 }
 
-// Why `task`'s next plan round in `d`, its review file read as `doc`, waits for the round arbiter, or "".
+// Why `task`'s next plan round in the feature directory `d`, its review file read as `doc`, waits for the round arbiter, or "".
 fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> String {
     let round_no = rounds_in(doc, task, count::repair_of(d, task).as_deref()) + 1;
     if round_no <= PLAN_ROUND_CAP {
@@ -554,8 +560,8 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
         return String::new();
     }
     let trigger = format!("{prefix}{round_no}");
-    // GUARD_EDIT_OK: 477 T684 - a round the arbiter already ruled owes no ruling: held as owed, it deadlocked, the arbiter's own
-    // dispatch refused "already ruled" (477 T648's round 3 under an accept, 2026-12-17)
+    // A round that the arbiter has already ruled on owes no ruling. Held as owed it could never be cleared, since the arbiter's
+    // own dispatch is refused as already ruled.
     if checks::arbiter::ruled(root, &trigger) {
         return String::new();
     }
@@ -565,7 +571,7 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
         &format!("spec-fidelity|plan:{name}#{task}"),
         &format!("round {round_no} of {task}'s plan review"),
     );
-    // 451 T240's message-check: the tripwire's rule is the refusal's next line, so this one names the round alone
+    // The rule itself is the refusal's next line, so this one names the round alone.
     format!("BLOCKED: round {round_no} of {task}'s plan review. Nothing was dispatched.\n{refusal}")
 }
 
@@ -622,8 +628,8 @@ fn first_chars(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-// A later round's stale-terms check: the note a `STALE_TOKEN` with its reason leaves, or the refusal (a token with no reason,
-// or the stale candidates the gate names in the feature directory since the snapshot).
+// A later round's check for stale terms: the note that a `STALE_TOKEN` with its reason leaves, or the refusal - a token with no
+// reason, or the stale candidates that the gate names in the feature directory since the snapshot.
 fn stale_check(
     prompt: &str,
     feature: &str,
@@ -645,7 +651,7 @@ fn stale_check(
     }
     let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // the first few candidates and the command for the rest (451 T170: 25 reached a session at 10,345 characters)
+    // The gate shows the first few candidates and this command for the rest; the whole list can run to thousands of characters.
     let rest = format!(
         "make stale-terms F={}",
         feature.split('-').next().unwrap_or(feature)
@@ -840,7 +846,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         return Some(outcome("permitted", "no-feature", detail));
     };
     let feature_dir = l7r_records::features::spec_dir::dir(root, &feature);
-    // the feature's rounds, so a linked worktree of the clone keeps them in the common git dir (451 T441)
+    // The rounds are the feature's, so a linked worktree of the clone keeps them in the common git directory.
     let state = rounds_home(root).join("review-round").join(&feature);
     let snap = state.join("snapshot");
     if !snap.is_dir() {
@@ -868,10 +874,9 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     ))
 }
 
-// The git common directory a feature's rounds are kept in (451 T441), the layout resolver's (463 T022, D2): the clone's `.git` for
-// the clone and each tree beside it today, the main checkout's `/diagram/.git` for every `.worktrees/<role>` tree in the develop
-// branch layout - a tree's `.git` there is a FILE, followed by the resolver, never joined onto. A root with no `.git` of its own is
-// not walked up from: its rounds stay under `<root>/.git`, as before the switch.
+// The git directory that a feature's rounds are kept in: the common directory that the layout resolver names, which is one for
+// every work tree of a checkout. A linked tree's `.git` is a FILE, which the resolver follows and no path can be joined onto. A
+// root with no `.git` of its own is not walked up from: its rounds stay under `<root>/.git`.
 fn rounds_home(root: &Path) -> PathBuf {
     root.join(".git")
         .exists()

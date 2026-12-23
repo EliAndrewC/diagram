@@ -1,17 +1,16 @@
-// A plan's digests (451 T474): each block's and each task section's, and the stamp of the code that computes them.
+// A plan's digests: each block's and each task section's, and the stamp of the code that computes them.
 //
-// WHY A FILE OF ITS OWN: the digest index on disk (`history/index.rs`, 451 T465) keeps every version's digests for every process
-// after, so a parser that digests otherwise must never answer from an index another parser wrote. The index is stamped with the
-// hash of the code that computes a digest (`stamp`): this file and the files `SOURCES` names, compiled in, and the Unicode tables
-// std's `char` methods read - as the views cache is keyed by its code (451 T434, `rustc/kept/code.rs`). Kept apart from
-// `sections.rs`, whose other functions reach the plan template, so the set is closed: the test
-// `the_digests_reach_nothing_outside_their_hashed_sources` holds every file `SOURCES` names to reaching only std, `fancy_regex`
-// (its version and its own dependencies' pinned by `Cargo.lock`, hashed) and the other files it names.
+// They are a file of their own because the digest index on disk (`history/index.rs`) keeps every version's digests for every later
+// process, so a parser that digests otherwise must never answer from an index another parser wrote. The index is stamped with the
+// hash of the code that computes a digest ([`stamp`]): this file and the files [`SOURCES`] names, compiled in, and the version of
+// the Unicode tables std's `char` methods read. `sections.rs` could not be hashed so, since its other functions reach the plan
+// template. The test `the_digests_reach_nothing_outside_their_hashed_sources` keeps the set closed: it holds every file `SOURCES`
+// names to reaching only std, `fancy_regex` (its version and its dependencies' pinned by `Cargo.lock`, hashed) and the other files
+// it names.
 //
-// WHY NOT THE BINARY'S BUILD ID: the index lives in the common git directory, which the clone and every pool tree share, and each
-// tree's `l7r-gate` binary differs from the next; keyed by the binary, every rebuild and every switch between trees would drop
-// and rewrite the others' index (a re-index about 5 s, measured 2026-11-27, 477 versions), as the whole-binary key of the views
-// cache read all 1,504 Rust files again after every rebuild (451 T434). Keyed by this code, only an edit of it does.
+// The stamp is not the binary's build id, because the index lives in the common git directory, which the clone and every pool tree
+// share, and each tree's `l7r-gate` binary differs from the next: every rebuild and every switch between trees would drop the
+// others' index and spend seconds on writing it again. Stamped by this code, only an edit of it does.
 
 use std::sync::LazyLock;
 
@@ -43,7 +42,7 @@ pub(crate) const SOURCES: [(&str, &str); 5] = [
     ),
 ];
 
-// The hash of the code that computes a digest (`SOURCES`) and of the Unicode version its `char` methods read: an index stamped
+// The hash of the code that computes a digest ([`SOURCES`]) and of the Unicode version its `char` methods read: an index stamped
 // with another was written by another parser.
 pub(crate) fn stamp() -> String {
     static STAMP: LazyLock<String> = LazyLock::new(|| stamp_of(&SOURCES, char::UNICODE_VERSION));
@@ -59,7 +58,8 @@ pub(crate) fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> Strin
     sha256::hex(&all)
 }
 
-// The line `make plan-archive` leaves where finished sections were (FR-044): out of every digest, so it owes no review.
+// The line `make plan-archive` leaves where finished sections were: left out of every block's digest, so that archiving a section
+// owes its neighbor no review.
 static ARCHIVE_LINE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?m)^<!-- plan-archive: [^\n]*? -->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))

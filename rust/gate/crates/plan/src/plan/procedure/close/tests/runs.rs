@@ -1,11 +1,10 @@
-// Which bundles are process-format runs, and what a later one's finding is new ground to (split from `tests.rs` at the 1,000-line
-// bar, 500 T62).
+// Which bundles are process-format runs, and what a later run's finding is new ground to.
 
 use super::*;
 
-// RED FIRST (490 T68): a later run's bundle holds a changed file in its diff alone, its whole text kept beside it as
-// `<IDENT>.files.json`, so text round 1's fix wrote and run 2 judged is text an earlier run saw, not new ground
-// (`third_run_classed`); read from the bundle's `### <file>` section alone it was in none.
+// A later run's bundle holds a changed file only as a diff, its whole text kept beside it as `<IDENT>.files.json`. So text that a
+// fix wrote after the first run and the second run judged is text an earlier run saw, not new ground (`third_run_classed`); the
+// bundle's `### <file>` section alone would not show it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn text_a_later_run_saw_in_its_diff_alone_is_no_new_ground() {
@@ -27,9 +26,8 @@ fn text_a_later_run_saw_in_its_diff_alone_is_no_new_ground() {
     assert!(of("Round 2 wrote this."));
 }
 
-// RED FIRST (495 T21): `make process-format-bundle` run with no IDENTS wrote 30 bundles, and the one no agent was sent on hid 490
-// T92's third verdict as the newest. A bundle no verdict names and no agent was sent on is no run: it is neither the newest nor an
-// earlier one that makes a second run a third.
+// A bundle no verdict names and no agent was sent on is no run: it is neither the newest, where it would hide the real last
+// verdict, nor an earlier one that makes a second run a third.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_bundle_no_agent_was_sent_on_is_no_run() {
@@ -62,8 +60,8 @@ fn a_bundle_no_agent_was_sent_on_is_no_run() {
     assert!(sole(&got, "is not the verdict on X_Y's newest"), "{got:?}");
 }
 
-// The other evidence of a run (495 T21): a process-format agent sent on the bundle, its verdict not yet saved - in a session's own
-// `subagents` or a workflow's; an agent of another type whose prompt names the bundle (a runner, a measurer) is none.
+// The other evidence of a run: a process-format agent sent on the bundle, its verdict not yet saved, in a session's own `subagents`
+// or a workflow's. An agent of another type whose prompt names the bundle (a runner, a measurer) is none.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_bundle_a_process_format_agent_was_sent_on_is_a_run() {
@@ -100,9 +98,8 @@ fn a_bundle_a_process_format_agent_was_sent_on_is_a_run() {
     assert_eq!(runs.last().unwrap(), "20261203T000000Z");
 }
 
-// RED FIRST (495 T22): a close-out's closing run follows a run that passed, so its findings on text written since are fixed with no
-// further run though it is the ident's second; one on text the passed run saw is the arbiter's, and a second run after findings
-// is run again.
+// A close-out's closing run follows a run that passed, so its findings on text written since are fixed with no further run though
+// it is the ident's second. One on text the passed run saw is the arbiter's, and a second run after findings is run again.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_run_after_a_passed_one_ends_on_new_ground() {

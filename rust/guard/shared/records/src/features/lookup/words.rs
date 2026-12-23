@@ -1,4 +1,4 @@
-// The forms a reference to a feature or a task takes, read from their own letters with no look at the disk (498 T02).
+// The forms a reference to a feature or a task takes, read from their own letters with no look at the disk.
 
 use std::path::Path;
 
@@ -23,8 +23,8 @@ impl<'a> Unit<'a> {
     }
 }
 
-// A path as it reads: what it belongs to, that thing's own path (a feature's directory, a standalone task's file), the file inside the
-// feature ("" for the directory itself and for a standalone task), and the folder, none in today's layout.
+// A path as it reads: what it belongs to, that thing's own path (a feature's directory, a standalone task's file), the file inside
+// the feature ("" for the directory itself and for a standalone task), and the folder, none in the flat layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PathRead<'a> {
     pub unit: Unit<'a>,
@@ -66,7 +66,7 @@ pub(in crate::features) fn is_standalone(word: &str) -> bool {
     word.strip_prefix('S').is_some_and(digits)
 }
 
-// Whether `word` is a task's id in the form a task's header writes (498 FR-002): `S118`, or `F123.T118` of a feature's.
+// Whether `word` is a task's id in the form a task's header writes: `S118`, or `F123.T118` of a feature's.
 #[must_use]
 pub fn is_task_id(word: &str) -> bool {
     is_standalone(word) || (!is_md(word) && task_file(word).is_some())

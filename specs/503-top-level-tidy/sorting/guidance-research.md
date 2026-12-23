@@ -9,7 +9,7 @@ T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md)
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
 - **Twelve passages are at odds with a later ruling, or stale**: A1 to A12, below.
 - **Five passages of the GM's words stand in no request, rulings file or `docs/gm-rulings`**: "His words", below.
-- **Nine of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, four are converted.
+- **Eight of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, five are converted.
 
 **How to read a line.** `lines` are the source file's, first to last with no gap; a line two passages share is in both. A decision's line names
 the decision and, after the dot, a proposed name for the rule. `why.md`, `history.md` or `enforcement` after a name: that part of the decision
@@ -75,6 +75,7 @@ stand with the five labels because the choice is one: what is written down when 
 | `ARCHIVE_READ_BEFORE_WEB` | search the web each time | a page is paid for twice, or read through a summary | `archive_first_hooks.rs`; `make source-pages` refuses a second read with no reason |
 | `MAPS_FOLLOW_RESEARCH_UNASKED` | ask the GM before a map is moved, or where the record is silent | the map stays wrong until he answers | `escalation-check`, tests 4 and 5 |
 | `DEFECT_IS_WRONG_OUTCOME` | mend the code for each mismatch | work that is right is sent back | item 12 of `docs/process/approach-checklist.md`; `impl-drift`, which names a fix and its effect |
+| `AGENT_MODEL_BY_WORK_KIND` | a default model | reading paid at the dearest rate, or judging done by the cheapest | `agent_model_hooks.rs`; it has the rule, so nothing joins |
 
 ### Standing, still to be converted: what joins one waits
 
@@ -87,7 +88,6 @@ stand with the five labels because the choice is one: what is written down when 
 | `RESEARCH_POINTER_NAMES_FRAGMENT` | point at the built page | the pointer names nothing in the repository | `l7r-gate check research-pointers` and `entry-headings` |
 | `RESEARCH_WAITS_ON_SWITCH` | always search | searches run while the GM has put them off | `research_switch_hooks.rs` |
 | `MODAL_ENTRY_DRIFT_CHECKED` | trust sessions to remember | a pop-up says what its page no longer does | `l7r-gate record entry-owed`; `scripts/gates/entry-gate.sh`; `entry-drift` |
-| `AGENT_MODEL_BY_WORK_KIND` | a default model | reading paid at the dearest rate, or judging done by the cheapest | `agent_model_hooks.rs`; it has the rule, so nothing joins |
 | `HOST_REPO_NO_GIT_WRITES` | allow a commit there | the GM's repository changed under him | `repo_safety_hooks.rs`; it has the rule, so nothing joins |
 
 ## What names each file

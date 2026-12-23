@@ -1,13 +1,12 @@
 // PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
-// `source-block-hooks` (NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
-// between the SOURCE markers is the GM's original prose. An Edit or a Write whose result does not keep every block the file already had, byte for
-// byte, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
+// `source-block-hooks`: THE GM'S OWN WRITING IS NOT EDITABLE. Text between the SOURCE markers is the GM's original prose. An Edit or a
+// Write whose result does not keep every block the file already had, byte for byte, is refused, judged against the file on disk.
+// `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
 //
-// 496 T27: an Edit was judged by its anchor lying whole inside a block, so one that began outside and ran into it passed; the Edit is
-// now made on the file's text in memory and the blocks compared. No shell write was read (`sed -i` passed): a Bash command that may
-// change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an append or a git
-// discard) is refused, whatever it means to change, since its result is not known before it runs. Not seen: a file named by a
-// substitution or by `xargs`, and what a `make` target or a script file writes.
+// An Edit is made on the file's text in memory and the blocks compared, since one whose anchor begins outside a block can run into it. A
+// Bash command that may change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an
+// append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. Not seen: a file named
+// by a substitution or by `xargs`, and what a `make` target or a script file writes.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -34,8 +33,7 @@ pub const GUARD: Guard = Guard {
 pub const TOKEN: &str = "SOURCE_EDIT_OK";
 
 // An opening stands at its line's start: one further along is the marker named in prose or a code span (`CLAUDE.md`, the builder's
-// rules) or in a source's string, read as a block to its file's end before 496 T27 (every block in the repository opened so,
-// 2026-12-18).
+// rules) or in a source's string, and would be read as a block to the file's end.
 static OPENING: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -53,10 +51,10 @@ fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
         .map(|m| (m.start(), m.end()))
 }
 
-// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
-// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
-// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
-// no closing and no opening after it is read the same way (479 T19): as no block, the GM's words in it could be edited.
+// The file's SOURCE blocks, in order. A block is an opening to its next closing. An opening met by another opening before any closing was
+// left open: its block is the opening line and the run of quoted (`>`) lines after it, blank lines between them included, since read to
+// the next closing it would take in the session's own text and the next block. An opening with no closing and no opening after it is
+// read the same way: were it no block, the GM's words in it could be edited.
 pub(crate) fn blocks(disk: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut at = 0;

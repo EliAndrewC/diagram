@@ -50,7 +50,7 @@ fn every_text_of_the_pieces_is_made_shortest_first() {
     assert_eq!(texts_of(&["a"], 0), [""]);
 }
 
-// 463 T018: the layout's trees are linked worktrees of the one main checkout, the coordinator's registered.
+// The layout's trees are linked worktrees of the one main checkout, the coordinator's registered.
 #[test]
 fn the_layout_s_trees_stand_under_the_main_checkout() {
     let d = dir("testkit-layout");
