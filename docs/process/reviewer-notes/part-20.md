@@ -88,3 +88,10 @@ The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: h
 A builder's compiles are two numbers: how often it asked ("compile everything that is not compiled"), and how many compiler runs those requests made. Beside them stand the crates rebuilt and the crates its change called for. Many requests are the builder's way of working; many runs a request are our tooling's.
 **What stood on 2026-12-23**: 516 T19 asked 5 times and that made 32 runs; 516 T03 5 and 28, of which 21 came from one request. Each run waited for a compiler place again. No tool of ours printed either count beside the task, or crates against crates expected; the table was put together by hand.
 **The reviewer's look**: whether the standing table gives both numbers; which tasks ask far more often than others of their size, and why; whether runs a request is falling toward one; whether crates rebuilt stay near those expected, which is what splitting the crates was for.
+
+<!-- item: RN-251 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: a crate is split by who uses its parts, not by its lines (RN-251)", from "So crate zero is currently used by crates one through 20.".
+
+A crate is worth splitting where its parts have different users: halves used by separate crates, or a few items only a few crates use. That holds even for a small crate. Where the same crates use everything in it, a split saves little, and its size in lines is no reason for one.
+**What stood on 2026-12-23**: 519 T23 looked at three crates (`base`, `lane`, `queue`), mostly by whole module, and found little to gain. Who uses which item had not been asked of the other crates.
+**The reviewer's look**: whether a proposed split names the separate groups of users, or only a line count; whether edits fall in the part some crates do not use, without which nothing is saved; whether a crate in the middle still ties the groups together; whether builds after a split got shorter as predicted.
