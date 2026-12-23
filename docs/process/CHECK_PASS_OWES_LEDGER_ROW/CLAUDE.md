@@ -11,7 +11,7 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 - `commit_told`: a commit is told how many passes have no row, with the first; never refused for it.
 - `push_refuses`: a push is refused until each pass has its row: `LEDGER_ROWS_OK="<reason>"` in the push's environment, for passes
   that must land without theirs. A landing's first pass and a hand-in ask the same, with no escape.
-- `own_tasks_only`: a pass serving another open task is left to that task; a lane batch or a hand-in is refused on its own tasks'
-  passes alone, the rest left to the session's own push.
+- `own_tasks_only`: a landing, a lane batch and a hand-in are each refused on their own tasks' passes, where the row can be
+  written. No pass is let off by it: `push_refuses` holds a push until each has its row.
 - `staging_row_counts`: a landing or a lane batch also takes a row standing on `staging`.
 - `state_read_chunk`: the Bash hooks read the check state 64 KiB at a time (`CHUNK`, a GUESS).

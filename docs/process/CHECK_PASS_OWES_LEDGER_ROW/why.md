@@ -44,8 +44,8 @@ ledger as committed, and takes the same escape. Why a landing's first pass and a
 is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
 its page session's brief, or the pool tree it was dispatched from; one tied to no open task refuses the session's push as before.
 The lane and a hand-in are known by the pool's registry.
-The code falls short here: every push is now the lane's, so the session's own push, to which its passes are left, hardly comes and
-nothing refuses them.
+The split says which stop asks for a pass and lets none off. The code falls short of that twice: a push leaves another open task's
+pass unasked, which no ruling allows, and every push is now the lane's, so the session's own passes are refused nowhere.
 
 `staging_row_counts` exists because a landing writes no row onto main: its rows ride in the hand-in's commit or are filed onto
 `staging`, and reach main with the next batch. A row there is in the record already. A push naming no landing reads its own tree's

@@ -51,7 +51,8 @@
 - **Weighed**: a page session's pass, whose brief named its task by a session step and not by its id, so 19 passes of one open task
   refused another's landing (477 T95).
 - **Taken**: `own_tasks_only`, a pass owed by the landing of the task it ran for, read the same way by the refusals, the writes and the
-  listing (451 T231).
+  listing (451 T231). No ruling allows a push to let such a pass by, so `push_refuses` stands as decided (371 FR-004), the code's
+  difference filed in 502 T71.
 - **Rejected**: `LEDGER_ROWS_OK` as the route, which the landing's first pass does not take (451 T157).
 - **Reopens**: a landing is refused on a pass of a task it does not land.
 
@@ -128,8 +129,8 @@
 
 ## 2026-12-22: the card states the decision where the code does less (502 T70)
 
-- **Weighed**: three places where the code does less than the decision: the session's own passes refused nowhere, a log line that is no
-  JSON ending the logging, and judging agents newer than `CHECKS` left out of it.
+- **Weighed**: four places where the code does less than the decision: the session's own passes refused nowhere, another open task's
+  pass left unasked at a push, a log line that is no JSON ending the logging, and judging agents newer than `CHECKS` left out of it.
 - **Taken**: `push_refuses`, `own_tasks_only` and `return_logged` stand as decided, the code's faults filed as 502 T71,
   502 T72 and 502 T73.
-- **Reopens**: one of the three is answered by a ruling and not by code.
+- **Reopens**: one of the four is answered by a ruling and not by code.
