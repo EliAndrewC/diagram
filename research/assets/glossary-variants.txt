@@ -1519,6 +1519,9 @@ fillet	fillet
 fillets	fillet
 finance commissioner	finance commissioner
 finance commissioners	finance commissioner
+fine gold	fine metal
+fine metal	fine metal
+fine silver	fine metal
 fineness	fineness
 finenesses	fineness
 fines	fines
@@ -5236,6 +5239,9 @@ sparse rafters	sparse rafters
 spate	spate
 special historic site	Special Historic Site
 special historic sites	Special Historic Site
+specie	specie
+specie payment	specie
+specie payments	specie
 species richness	species richness
 sperm oil	sperm whale
 sperm whale	sperm whale

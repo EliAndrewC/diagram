@@ -23699,5 +23699,21 @@
    "extrapolated",
    "extrapolate"
   ]
+ },
+ "fine metal": {
+  "def": "The pure silver or gold in a coin, not counting the cheaper metal mixed with it. An English shilling of the 1820s weighed 5.66 grams and held 5.23 grams of fine silver.",
+  "variants": [
+   "fine metal",
+   "fine silver",
+   "fine gold"
+  ]
+ },
+ "specie": {
+  "def": "Money in metal, as against paper. A bank makes specie payments when it gives gold in exchange for its notes; the Bank of England stopped doing so in 1797.",
+  "variants": [
+   "specie",
+   "specie payment",
+   "specie payments"
+  ]
  }
 }
