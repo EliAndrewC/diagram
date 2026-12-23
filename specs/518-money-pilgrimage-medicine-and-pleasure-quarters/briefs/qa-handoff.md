@@ -76,7 +76,7 @@ Q2, `research/questions/0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-pai
 | toyama-archives-2011-tabi | 4586d1004037 | 10, 11, 16 |
 | nishigai-2010-dochu-nikki | 292dd6a6830d | 2, 3, 5-11, 16 |
 | shinomura-2011-dochu-techo | 15f8a5d54d95 holds NO PDF: the site answered the archive HTTP 406, so its row is a refusal page of 558 bytes. Images: `im/shi/` in session S1's scratchpad | 1, 2, 8, 9, 10 |
-| kojima-2004-tabi-to-shohi | 7564481ebd40 | 2, 5, 6, 7, 19, 20 |
+| kojima-2004-tabi-to-shohi | 7564481ebd40 | 2, 5, 6, 7, 11, 19, 20 |
 | tanigama-2015-kyushu-ise | 0b2b18f4db2b | 13, 14, 16 |
 | tanigama-2012-hoko-kyori | f90e356d2297 | 2, 3, 4 |
 | imes-2012-sankin-kotai | its own row | 6 |
@@ -119,3 +119,11 @@ CHECKS RUN BY S1 (source-reader, 2026-12-23):
 - Ten sources read (tanigama 2010, 2012 and 2015, toyama, nishigai, shinomura, kojima, globalization-research, ebina, zhang-dai): 48 notes, every figure of money found on its page. What the readers called CONTRADICTED or unsupported was corrected in one pass, the passages behind the larger changes read again on the page images: the ranges of 1855 (days, inns, sandals, ferries), the reach of the 24 mon of 1563, the inn's gifts of 1855, "poor" said of Sen'emon, the two ryo totals of the opening, the ship left out of the Karatsu priest's road.
 - Left as they are: Zhang Dai's chapter number and the 0.12 tael of its registry entry are on no cited page (source-applicability to rule); "Komagi" in the 1855 book is probably Komagino, by the Kobotoke barrier, unproven.
 - Lead: the 1768 party's diary may give its costs, 『鶴ヶ島町史 近世資料編Ⅳ』 (1985), pp. 607-612; no public copy was looked for. It would answer the month-long journey of 0532.
+- The museum's catalog, the novel and Smith (three notes of 0532, one of 0531) were read from bundles by question, since bundles by key also held notes of 0367, 0393 and 0408, past their round cap or closed. Smith's loans were short and repeated, not three years long; the novel's donkey is not "long-eared"; the half year the travelers of 1564 lodged free is now on the page.
+- develop was merged into this tree on 2026-12-23, because `make check-bundle` refused bundles without it.
+
+STILL OWED:
+
+- source-reader on notes written or added after the readings: `kojima-2004-tabi-to-shohi-4`, `-5` and `nishigai-2010-dochu-nikki-10` (0531), `kojima-2004-tabi-to-shohi` and `nishigai-2010-dochu-nikki-4` (0532). S1 read each passage on its page image; no second reader has judged the notes.
+- quote-check, translation-check, record-format and intro-check on both questions; source-applicability on the ten new entries and `imes-2012-sankin-kotai`.
+- The archive searches KEY=518a-1 and KEY=518a-2, and an archive copy of Shinomura's PDF.
