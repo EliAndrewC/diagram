@@ -619,6 +619,10 @@
       "name": "rust/browser"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/CLAUDE.md",
+      "name": "451 T575"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",
       "name": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs"
     },

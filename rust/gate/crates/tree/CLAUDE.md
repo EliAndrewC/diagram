@@ -1,7 +1,7 @@
 # `rust/gate/crates/tree/` - the gate's view of a tree
 
 What changed, what is already green, and who holds the gate.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

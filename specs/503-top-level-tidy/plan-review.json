@@ -158,9 +158,9 @@
    "declared": "spec-fidelity"
   },
   "### T13 (the findings applied)": {
-   "sha256": "37a2044770a9b5b00ea059ce9ad9f4afea8283a0d0dff5e4b1d435a49d7e2c48",
+   "sha256": "2e8c8462ca1d335632d3cdcb60ab0824ebc5ed3b4f1fd1e36cfecb9b80f094fb",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T14 (the last reader)": {
@@ -172,7 +172,7 @@
   "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)": {
    "sha256": "148106cf9aaad4e94d432d3cd4144a36c47521b02a24d885cc545a79f35b0ccd",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T09 Filing checklist (in place of the plan review)": {
@@ -2546,6 +2546,71 @@
      "why": "Sequencing and procedure only; no part of the request is given up by it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)",
+    "### T13 (the findings applied)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach 3/4: each reading is a task, its builder the reader",
+     "summary": "No standing agent; a builder that wrote none of the text reads it, and one that did hands the task back",
+     "class": "within",
+     "why": "The GM asked for an adversarial check in the initial sweep and left the standing check to the process reviewer; the reader is still someone who did not write the text"
+    },
+    {
+     "id": "Approach 2/5: order and rounds",
+     "summary": "Root file first and alone; sweeps on staging before they are judged; two rounds, then the arbiter; done only on T14's clean verdict",
+     "class": "within",
+     "why": "The GM wanted documentation work to reach staging quickly and named no order or round count for the check; the sweep still counts as done only on a clean verdict or a ruling"
+    },
+    {
+     "id": "T13: a line under each finding",
+     "summary": "Each finding is marked applied or answered with evidence, the reader's own words kept; the guidance readings' lines are T35's",
+     "class": "within",
+     "why": "Every finding is accounted for, and the guidance findings have a named owner"
+    },
+    {
+     "id": "T13: crates-a-1 3 not applied here",
+     "summary": "T84 had already done it",
+     "class": "within",
+     "why": "The finding's outcome is reached; only who did it differs"
+    },
+    {
+     "id": "T13: documents-1 8 widened to its class",
+     "summary": "Every dated measurement folder missing from an index gets a line; l7r/diagram/CLAUDE.md no longer names tests that are gone",
+     "class": "within",
+     "why": "Makes the CLAUDE.md files accurate, which is the sweep's purpose"
+    },
+    {
+     "id": "T13: land and task tables cut",
+     "summary": "The tables are cut and their make targets kept in rust/gate/CLAUDE.md",
+     "class": "within",
+     "why": "The GM asked that these files not be very large; the targets stay findable"
+    },
+    {
+     "id": "T13: flow test's index a file of its own",
+     "summary": "Indexed by step in a separate file",
+     "class": "within",
+     "why": "An index saying where to look, kept out of the loaded context, is what he described"
+    },
+    {
+     "id": "T13: claims-file conflicts keep both sides",
+     "summary": "The written advice is to keep both sides' entries, make claims-owed then naming a row that no longer matches",
+     "class": "within",
+     "why": "Documents what the code does; removes nothing asked for"
+    },
+    {
+     "id": "T13: unread fixtures marked, not deleted",
+     "summary": "Part of documents-1 2 is left: fixtures nothing reads are marked so in tests/CLAUDE.md, their deletion handed to the session because it needs a build and task-add refused the filing at the cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2988,6 +3053,69 @@
      "summary": "Order and exits: T47, T48, T49 in turn, one landing each; a failed task is recorded and set down, a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Sequencing and procedure only; no part of the request is given up by it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "94e8793361c0ad876b756bb7f22b0d91c58012cec6a95175e2981ae2c0a723ee",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach 3/4: each reading is a task, its builder the reader",
+     "summary": "No standing agent; a builder that wrote none of the text reads it, and one that did hands the task back",
+     "class": "within",
+     "why": "The GM asked for an adversarial check in the initial sweep and left the standing check to the process reviewer; the reader is still someone who did not write the text"
+    },
+    {
+     "id": "Approach 2/5: order and rounds",
+     "summary": "Root file first and alone; sweeps on staging before they are judged; two rounds, then the arbiter; done only on T14's clean verdict",
+     "class": "within",
+     "why": "The GM wanted documentation work to reach staging quickly and named no order or round count for the check; the sweep still counts as done only on a clean verdict or a ruling"
+    },
+    {
+     "id": "T13: a line under each finding",
+     "summary": "Each finding is marked applied or answered with evidence, the reader's own words kept; the guidance readings' lines are T35's",
+     "class": "within",
+     "why": "Every finding is accounted for, and the guidance findings have a named owner"
+    },
+    {
+     "id": "T13: crates-a-1 3 not applied here",
+     "summary": "T84 had already done it",
+     "class": "within",
+     "why": "The finding's outcome is reached; only who did it differs"
+    },
+    {
+     "id": "T13: documents-1 8 widened to its class",
+     "summary": "Every dated measurement folder missing from an index gets a line; l7r/diagram/CLAUDE.md no longer names tests that are gone",
+     "class": "within",
+     "why": "Makes the CLAUDE.md files accurate, which is the sweep's purpose"
+    },
+    {
+     "id": "T13: land and task tables cut",
+     "summary": "The tables are cut and their make targets kept in rust/gate/CLAUDE.md",
+     "class": "within",
+     "why": "The GM asked that these files not be very large; the targets stay findable"
+    },
+    {
+     "id": "T13: flow test's index a file of its own",
+     "summary": "Indexed by step in a separate file",
+     "class": "within",
+     "why": "An index saying where to look, kept out of the loaded context, is what he described"
+    },
+    {
+     "id": "T13: claims-file conflicts keep both sides",
+     "summary": "The written advice is to keep both sides' entries, make claims-owed then naming a row that no longer matches",
+     "class": "within",
+     "why": "Documents what the code does; removes nothing asked for"
+    },
+    {
+     "id": "T13: unread fixtures marked, not deleted",
+     "summary": "Part of documents-1 2 is left: fixtures nothing reads are marked so in tests/CLAUDE.md, their deletion handed to the session because it needs a build and task-add refused the filing at the cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
     }
    ],
    "verdict": "CLEAR"

@@ -22,7 +22,7 @@ Answer each in writing in the task's plan section. One line each is enough where
 3. **Where each comes from - checked, not remembered.** For each constraint: **R** (research: name the question file its
    `Research:` claim cites), **G** (a GM ruling: quote and date it), or **O** (ours: an implementation detail or a
    convenience). Find it - grep the claim, `git log -S` the number - before answering. An **O** constraint is a knob to move,
-   never a target to defend (CLAUDE.md, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
+   never a target to defend (`docs/guidance/research/research-doctrine/part-4.md`, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
    audit #1, four cases). **A claim that cites a page is not R by that alone**: a `GUESS` (searched, the record silent), an
    `UNRESEARCHED` and a `CONVENTION` value is **O** - a goal, free to move when it makes placement easier or the map read
    better - and so is a number no claim states. `make tunables UNDER=<the files the task touches>` lists the first three,

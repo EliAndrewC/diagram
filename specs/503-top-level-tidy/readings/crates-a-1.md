@@ -30,6 +30,8 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
      rightly.
    - Put right by: that path. The head comments of `land/src/lane_door.rs` and `task/src/lane_door.rs`, and
      `rust/gate/programs/common/src/lane_ask.rs`, name the old path too, in comments: to be put right with it.
+   - **T13**, applied in `land/CLAUDE.md`. The three comments name the right path already, seen by a search for `lane_steps.rs` over
+     `rust/`.
 
 2. **The eight lane files: "What each crate builds on is in `rust/gate/CLAUDE.md`".** (Untrue, and the rest of its paragraph a repeat.)
    - Opened: `rust/gate/CLAUDE.md`, line 13: "What a crate builds on is in its `Cargo.toml`." It lists no crate's dependencies, so the pointer
@@ -40,6 +42,8 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
      have it. The `builds on` column, empty but for `Cargo.toml`, is not free to cut: `land_filing/src/guides.rs` finds the table by its whole
      header line (`TABLE`).
    - Outside this reading: a search finds the sentence in 23 more crates' files (T12's area).
+   - **T13**, applied: the paragraph cut from the eight; three keep its last sentence, that a module of `run/`, `dispatch/` or
+     `run/snapshot/` is listed below the table. The table's header stands, as the finding asks.
 
 3. **`lane_batch`, `lane_dispatch`, `lane_snapshot`: each sends a new row to a `guide/` part that is a task history.** (A manual, and two
    rules that disagree.)
@@ -52,6 +56,8 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
      one that opens the part reads up to 18 KB for what the file's own head comment says.
    - Put right by: the "goes in the part below" sentence cut and the parts table's row reworded to "older accounts, by module"; the parts
      themselves, once each row is shown to stand in its module's comment, removed.
+   - **T13**, done before this task, by T84 (b855894983): the parts are deleted, each row first held against its module's comment, and the
+     sentence that sent a new row there is gone.
 
 4. **`lane`: the flow test is "a file a case named for its step"; most of its files are not, and nothing says which to extend.** (Untrue, and a
    folder that needs an index.)
@@ -64,11 +70,14 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
    - Put right by: a short `lane/src/flow/CLAUDE.md`, the cases grouped by step (hand-in, filing, promotion, landing, ejection, tick, the run
      list, the status line) and one line saying the scratch repository they share is made in `flow/tests.rs`; the row in `lane/CLAUDE.md`
      pointing there.
+   - **T13**, applied: `lane/src/flow/CLAUDE.md`, every case by step, with the run list and the status line's builder count; the row in
+     `lane/CLAUDE.md` points there.
 
 5. **`lane_base`: "It starts, gates and lands nothing".** (Untrue as to "starts".)
    - Opened: `lane_base/src/ask.rs`. `ask_in` runs `make arbiter-ask` in the lane's tree, and `in_tree` builds the `make` command
      `lane_batch` runs its attempts by. The file's own row for `ask.rs` says so: "a `make` run for the lane".
    - Put right by: the clause cut, leaving "It names no other lane crate", which its `Cargo.toml` bears out.
+   - **T13**, applied: the clause cut.
 
 6. **`lane_batch`: where a fix-up is taken hunk by hunk is not said.** (Missing.)
    - The sentence: "what the run reads of a snapshot batch: `snapshot_base.rs`".
@@ -78,6 +87,7 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
    - What it costs: a session asking why a fix-up was dropped reads the "a fix-up" bullet, which names nine files and not this one.
    - Put right by: "`snapshot_base/hunks.rs` a fix-up laid on a changed set, hunk by hunk" in the fix-up bullet; and beside `snapshot_base.rs`,
      `onto.rs` (a tip brought onto main) and `step.rs` (the tier review's steps).
+   - **T13**, applied: `hunks.rs` in the fix-up bullet, `onto.rs` and `step.rs` beside `snapshot_base.rs`.
 
 7. **`land_carry`: the table of rules by file lacks a feature's archive.** (Missing.)
    - Opened: `carry/resolve.rs`, whose first act on a stopped pick is `l7r_records::features::archive::merge::resolve`, for a conflict in
@@ -85,6 +95,7 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
    - What it costs: two branches that each archived a task conflict there, and a session with that stop finds no row for it. The one line that
      says "archive" is `pull_archive.rs`'s, which serves only git's own merges of main, as its head comment says.
    - Put right by: a row, `specs/*/archive/` and that path.
+   - **T13**, applied: a row for `specs/*/archive/`.
 
 8. **`task_add`: "A filing writes its box and its plan section and nothing else."** (Untrue.)
    - Opened: `task_add/src/task_add.rs` and `task_add/procedure.rs`. A filing also joins the run list or is held from it (`hold_filed_as`,
@@ -92,12 +103,15 @@ sweep commits' subject lines and file lists were seen in `git log`, and their di
    - What it costs: a session asking why a filed task is, or is not, being built is told the filing has no part in it.
    - Put right by: what the paragraph is for: "A filing archives nothing and cuts no file into parts: the filing onto `staging` does, in
      `land_filing`"; and `hold_filed_as` named beside `parents.rs`.
+   - **T13**, applied. `hold_filed_as` is named with its file, `rust/guard/shared/lane/src/pool_hold.rs`.
 
 9. **`land` and `task`: the table of the five crates beside each repeats `rust/gate/CLAUDE.md`.** (A repeat.)
    - Opened: `rust/gate/CLAUDE.md`, lines 41 to 46 and 53 to 58: a row for each of the same ten crates, in nearly the same words. A folder's
      `CLAUDE.md` is attached to a read of any file beneath it, so a session in either crate has both.
    - Put right by: the table cut to one line, "the five crates beside it are in `rust/gate/CLAUDE.md`", with what a row here has and that one
      lacks (the make targets of `task_brief`, `task_tree` and `task_tick`) moved there.
+   - **T13**, applied: both tables cut; the make targets of `task_brief`, `task_tree` and `task_tick`, and of `land_filing`, moved to
+     `rust/gate/CLAUDE.md`.
 
 ## Likely changes, tried
 
