@@ -769,9 +769,9 @@ set-down:       ## [project] set a feature's work down, so a turn may end with t
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" set-down "$(F)"
 
 found-list:     ## [project] a feature's open findings (found.jsonl), numbered - what is not yet filed as a task or settled (405 T29)   F=405
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found list --feature "$$(ls -d specs/$(F)-* | head -1)"
+	@d=$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find "$(F)") && "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found list --feature "$$d"
 found-close:    ## [project] close found.jsonl rows: FILED as a task, or SETTLED with a reason (405 T29)   F=405 ROWS=3,7 TASK=T61 | WHY="..."
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found close --feature "$$(ls -d specs/$(F)-* | head -1)" --rows "$(ROWS)" $(if $(TASK),--task "$(TASK)",) $(if $(WHY),--why "$$WHY",)
+	@d=$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find "$(F)") && "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found close --feature "$$d" --rows "$(ROWS)" $(if $(TASK),--task "$(TASK)",) $(if $(WHY),--why "$$WHY",)
 
 task-add: export TASK_TITLE = $(TITLE)
 task-add: export TASK_BENEFIT = $(BENEFIT)
@@ -867,7 +867,7 @@ arbiter-fix-done:  ## [project] the round arbiter's tooling fix is MADE: what wa
 
 use-feature:  ## [project] make F this tree's active feature for the hooks (.tooling/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
+	@cd "$$(git rev-parse --show-toplevel)" && d=$$(scripts/gates/l7r-gate.sh find "$(F)") || exit 2; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d##*/}"
 
 step-back:  ## [project] the feature's hourly checkpoint: open it and build the round arbiter's step-back bundle (feature 383)   [TRIGGER=hour:<f>@<n> TRANSCRIPT=<jsonl> SINCE=<ISO> UNTIL=<ISO>: replay an hour]
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi
@@ -1077,6 +1077,9 @@ builder-next:   ## [project] the next task to hand a pool tree, the scheduling p
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-next "$(or $(F),$(SPECIFY_FEATURE))"
 lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11); and, where they differ, the commit the running runner was built from beside origin/main's - a runner whose tree's tool moved starts again on that build before its next batch (461 T153)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane status
+
+status-line:    ## [project] the line a draft of the status line's format would give now (502 T02), nothing changed, each error named with exit 1: a misspelt field, or a fault in a state the lane is not in now; with no DRAFT the format in force, docs/settings/status-line.jinja in the coordinator's tree, which the coordinating session edits directly   [DRAFT=<file>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane segment --draft $(if $(DRAFT),"$(DRAFT)",)
 
 lane-start:     ## [project] start the landing lane's runner, detached (l7r-gate lane --work, a session and process group of its own), one a repository by its flock on l7r-lane/lane.lock in the git common directory - a second start says the first's pid; it resumes the log's last open batch, and ends after LANE_IDLE_S (3600, a GUESS knob) with no hand-in; every hand-in starts it from phase 2's base (HAND_IN_BASE=origin) (feature 461 T12); and beside it the correctness tier's runner (l7r-gate lane --work --tier check, its lock l7r-lane/check.lock), where make tiers-init's staging and develop stand - each poll main taken into staging in its tree .worktrees/check, staging's tip frozen as a snapshot, check-tier-checks run there, develop moved to it on green, one owed line on red (461 T135); TIER=lane (validation's runner) or TIER=check (promotion's) starts that one alone (497 T86)   [TIER=lane|check] [LANE_IDLE_S=<seconds>] [LANE_POLL_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane start $(if $(TIER),--tier "$(TIER)",)

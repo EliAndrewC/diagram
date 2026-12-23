@@ -76,6 +76,8 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
 pub(super) struct Transcripts<'a> {
     root: &'a Path,
     index: Option<BTreeMap<String, (f64, PathBuf)>>,
+    // each check-wave agent's transcript, listed on the first ask for one ([`Transcripts::wave`])
+    waves: Option<BTreeMap<String, PathBuf>>,
     // where the costing found each agent's transcript; none where it found none
     known: HashMap<String, Option<PathBuf>>,
     // A PLAN REVIEW'S QUOTED VERDICT IS KEPT WITH ITS COST (477 T336): whether its reply quotes the recorded verdict (`rows`'
@@ -97,6 +99,7 @@ impl<'a> Transcripts<'a> {
         Self {
             root,
             index: None,
+            waves: None,
             known: HashMap::new(),
             said: HashMap::new(),
             keys: HashMap::new(),
@@ -167,6 +170,56 @@ impl<'a> Transcripts<'a> {
         });
         index.get(agent).map(|(_, p)| p.clone())
     }
+
+    // A check-wave unit's transcript (451 T151): a Workflow agent's sits under `<session>/subagents/workflows/<run>/`, one level below
+    // where [`Transcripts::find`] looks (measured 2026-11-22: the session's 35 owed impl-drift units, every one under
+    // `workflows/wf_*/`); the last by path where two runs hold one id. The costing still looks only where `find` looks, so a wave pass
+    // keeps its logged cells and the wave rows already written still answer their passes.
+    //
+    // ONE LISTING A RUN (502 T83): each ask listed every session's runs again, and every owed pass asked - 693 on 2026-12-22.
+    pub(super) fn wave(&mut self, agent: &str) -> Option<PathBuf> {
+        let root = self.root;
+        self.waves
+            .get_or_insert_with(|| waves(root))
+            .get(agent)
+            .cloned()
+    }
+
+    // An agent's transcript wherever it is kept, a wave unit's before a hand-dispatched one's.
+    pub(super) fn any(&mut self, agent: &str) -> Option<PathBuf> {
+        if agent.is_empty() {
+            return None;
+        }
+        self.wave(agent).or_else(|| self.find(agent))
+    }
+}
+
+// The paths in `dir`, none where it is no directory.
+fn paths(dir: &Path) -> impl Iterator<Item = PathBuf> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+}
+
+// Every `*/*/subagents/workflows/*/agent-<id>.jsonl` under `root` by its agent, the last by path where two runs hold one id.
+fn waves(root: &Path) -> BTreeMap<String, PathBuf> {
+    let mut found: Vec<PathBuf> = paths(root)
+        .flat_map(|project| paths(&project))
+        .flat_map(|session| paths(&session.join("subagents").join("workflows")))
+        .flat_map(|run| paths(&run))
+        .collect();
+    found.sort();
+    let agent = |p: &Path| {
+        let name = p.file_name()?.to_string_lossy();
+        let id = name.strip_prefix("agent-")?.strip_suffix(".jsonl")?;
+        Some(id.to_owned())
+    };
+    found
+        .into_iter()
+        .filter_map(|p| Some((agent(&p)?, p)))
+        .collect()
 }
 
 // The kept costs, `{}` where the file is missing, unreadable, not JSON or not an object.

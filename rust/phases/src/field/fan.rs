@@ -1,4 +1,4 @@
-// The fan's envelope (feature 444 T16): the comb field's outline before the comb is cut, its fork at the upslope head and its
+// The fan's envelope: the comb field's outline before the comb is cut, its fork at the upslope head and its
 // drain at the downslope foot, narrowing toward the drain, its area the settlement's paddy.
 //
 // Research:
@@ -12,22 +12,21 @@ use crate::pyrand::knob_rng;
 //     a point - NONE: a point in feet
 pub type Pt = (f64, f64);
 
-// How much wider the fan is at its head than on the mean, and narrower at its foot (a GUESS: the record says the fan narrows
-// toward its drain, not by how much - a knob's middle, held here until the knob is rolled).
+// How much wider the fan is at its head than on the mean, and narrower at its foot.
 //
 // Research:
 //     the fan's taper - GUESS: the record silent on how much, 0005 says a fan narrows toward its drain, not how much; a fifth either way of its mean breadth
 pub const TAPER: f64 = 0.2;
 
-// How far a flank wanders off its line, as a share of the half-breadth, in each of its two waves (a GUESS: the record gives no
-// figure; enough that no flank reads as a ruled line, the GM's 2026-08-26 complaint of a brook "exactly east to west").
+// How far a flank wanders off its line, as a share of the half-breadth, in each of its two waves: enough that no flank reads as a
+// ruled line.
 //
 // Research:
 //     the flank's wander - GUESS: the record silent; 4% and 2% of the half-breadth, waves of the fan's whole length and its half
 pub const WAVES: [(f64, f64); 2] = [(0.04, 1.0), (0.02, 2.0)];
 
-// The spacing of the envelope's points along its edge: one a water-index cell (a CONVENTION of the drawing - an edge drawn
-// gently wavering needs a point no oftener than the cell it is filed in).
+// The spacing of the envelope's points along its edge: an edge drawn gently wavering needs a point no oftener than the water-index
+// cell it is filed in.
 //
 // Research:
 //     the edge's point spacing - CONVENTION: one point a 64 ft index cell

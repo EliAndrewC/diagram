@@ -71,6 +71,8 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
     assert_eq!(bash("ls"), Some("pretool-bash"));
     assert_eq!(edit("/r/notes.md"), None);
     assert_eq!(edit("/r/specs/449-x/plan.md"), Some("pretool"));
+    let moved = "/r/specs/open/features/449-x/plan.md"; // 498 T05
+    assert_eq!(edit(moved), Some("pretool"));
 }
 
 #[test]

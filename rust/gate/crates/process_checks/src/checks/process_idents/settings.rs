@@ -35,7 +35,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::{cite, DIR};
-use crate::checks::{git_text, git_z};
+use crate::checks::git_text;
 
 // The list of settings standing uncited when T06 landed (D13).
 pub const BASELINE: &str = super::checklist::BASELINE;
@@ -438,19 +438,8 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
 // Every setting at `root`, in file order: the tooling crates' Rust, the root Makefile and every file under `scripts/`, tracked or
 // untracked and not ignored.
 pub(super) fn read(root: &Path) -> Vec<Setting> {
-    let mut args = vec![
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-    ];
-    args.extend(RUST);
-    args.extend([MAKEFILE, SCRIPTS]);
-    let mut paths = git_z(root, &args).unwrap_or_default();
-    paths.sort();
-    paths.dedup();
+    let specs = [RUST[0], RUST[1], MAKEFILE, SCRIPTS];
+    let paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
     let mut out = Vec::new();
     for path in paths {
         let Ok(text) = std::fs::read_to_string(root.join(&path)) else {
@@ -515,8 +504,7 @@ fn row(s: &Setting) -> String {
 // The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions`
 // reads).
 fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim().to_owned();
     let spec = format!("{base}:{BASELINE}");
     if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {

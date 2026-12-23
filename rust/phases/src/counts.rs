@@ -1,22 +1,20 @@
-// The derivation's counts, shared by every rebuilt phase (feature 444 FR-012, T19 D9; T16 D6).
+// The counted operations behind the work budgets (`make work-budget`), shared by every phase.
 //
 // Research:
 //     the counts - NONE: the work-budget's own bookkeeping
 
 use std::collections::HashMap;
 
-// The derivation's count, kept by `<kind>@<function>` as the Python counters keep theirs - `candidate@roll_plan` for a draw here,
-// `write@_rust_rolls` for a field Python writes back (D9) - compiled out of a build
-// without the `counters` feature (FR-012).
+// Counts kept by `<kind>@<what is counted>`: `candidate@roll_plan` for a choice `roll_plan` weighs. Compiled out of a build without
+// the `counters` feature, so that an ordinary roll does not pay for them.
 //
 // Research:
 //     the counts - NONE: the work-budget's own bookkeeping
 #[derive(Debug, Default)]
 pub struct Counts(pub HashMap<String, u64>);
 
-// Add `n` to the counter `key` of a stage's map - compiled out of a build without the `counters` feature, as `Counts::add` is
-// (FR-012; the GM 2026-11-07: "We should probably run with counters compiled out by default"). The seat's, the sink's, the hem's
-// and the driver's counts went into their maps in every build before, a key allocated a count.
+// Add `n` to the counter `key` of a stage's map - compiled out of a build without the `counters` feature, as `Counts::add` is,
+// since each call allocates its key.
 pub fn tally(counts: &mut HashMap<String, u64>, key: &str, n: u64) {
     #[cfg(feature = "counters")]
     if n > 0 {
@@ -35,8 +33,8 @@ pub fn merge<'a>(
     for (k, n) in from {
         *into.entry(k.clone()).or_insert(0) += n;
     }
-    // ...the iterator drained all the same (every map empty without them, nothing to add): its stage's closures run as they do in
-    // the counting build, so a coverage run reaches the code that names each stage's counts
+    // the iterator is drained all the same (without the counters every map is empty, so nothing is lost): its stage's closures run
+    // as they do in the counting build, so a coverage run reaches the code that names each stage's counts
     #[cfg(not(feature = "counters"))]
     let _ = (into, from.into_iter().count());
 }

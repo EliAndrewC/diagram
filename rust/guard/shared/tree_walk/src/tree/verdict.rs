@@ -1,5 +1,5 @@
-// The verdict on one hook input (`judge`), the rewrite into the clone it re-judges, and the words the session is told
-// (`context_line`, `explain`) - the main-tree guard's half of the walk, split from `tree.rs` (451 T42, its file-scale bar).
+// The verdict on one hook input (`judge`), the rewrite into the clone, which it judges again, and the words the session is told
+// (`context_line`, `explain`): the main-tree guard's half of the walk.
 
 use std::path::Path;
 
@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 
 use super::{join, re, relpath, walk_judged, Target, Walk, FUNCTION_DEF, TREE_DIRS};
 
-// Every command-position `cd <main>[/sub]` of the original text made `cd <clone>[/sub]` (`_rewrite_cds`); a `cd` into a trees'
-// directory under the mirror (`TREE_DIRS`, either shape's, 463 T005) is left as written.
+// Every command-position `cd <main>[/sub]` of the original text made `cd <clone>[/sub]`; a `cd` into a directory of trees under the
+// mirror (`TREE_DIRS`) is left as written.
 fn rewrite_cds(cmd: &str, main: &str, clone: &str) -> String {
     let trees = TREE_DIRS.map(fancy_regex::escape).join("|");
     let pat = re(&format!(
@@ -26,7 +26,7 @@ fn rewrite_cds(cmd: &str, main: &str, clone: &str) -> String {
     .into_owned()
 }
 
-// The verdict on one hook input (`judge`): its kind, reason and cause, the walk's context, and a rewrite's command.
+// The verdict on one hook input: its kind, reason and cause, the walk's context, and a rewrite's command.
 #[derive(Debug, Clone)]
 pub struct Verdict {
     pub verdict: &'static str,
@@ -40,7 +40,7 @@ pub struct Verdict {
 }
 
 impl Verdict {
-    // The verdict as the Python's JSON, its `hook` left out (`log-context`).
+    // The verdict as JSON, for the guard's log.
     #[must_use]
     pub fn context(&self) -> Value {
         let targets: Vec<Value> = self
@@ -64,12 +64,12 @@ impl Verdict {
     }
 }
 
-// Whether a re-judged walk's target still writes in main: a `python3 -c` read (how "read", 451 T31) is no write.
+// Whether a target of the rewritten command still writes in main: a `python3 -c` program that only reads (how "read") is no write.
 fn lands_in_main(t: &Target) -> bool {
     t.class == "main" && t.how != "read"
 }
 
-// The verdict for one hook input; `resolved` says the caller already tried to find the clone (`judge`).
+// The verdict for one hook input; `resolved` says the caller already tried to find the clone.
 #[must_use]
 pub fn judge(
     input: &Value,
@@ -146,7 +146,7 @@ pub fn judge(
         w2 = walk_judged(&new, start, main, home);
     }
     if w2.targets.iter().any(lands_in_main) {
-        return out("refuse", "shape", cause); // re-judged and still lands in main: never emit that
+        return out("refuse", "shape", cause); // the rewrite still lands in main: never return it
     }
     v.prepended = Some(prepended);
     v.command = Some(new);
@@ -154,7 +154,7 @@ pub fn judge(
     v
 }
 
-// What the session is told of a rewrite into its clone (`_context_line`).
+// What the session is told of a rewrite into its clone.
 #[must_use]
 pub fn context_line(v: &Verdict, main: &str) -> String {
     let clone = v.clone.as_deref().unwrap_or("");
@@ -177,7 +177,7 @@ clone (CLAUDE.md, 'Worktrees'). Rewritten rather than refused: a refusal costs a
     )
 }
 
-// The refusal text, naming the actual cause (`explain`).
+// The refusal text, naming the actual cause.
 #[must_use]
 pub fn explain(v: &Verdict, main: &str) -> String {
     let clone = v.clone.as_deref().unwrap_or("<your clone under .clones/>");

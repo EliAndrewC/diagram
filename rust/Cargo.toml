@@ -82,6 +82,12 @@ image = { version = "=0.25.9", default-features = false, features = ["png", "jpe
 # the lock as `image`'s, at this version, so naming it builds nothing new.
 tiff = { version = "=0.10.3", default-features = false }
 
+# THE STATUS LINE'S TEMPLATE (502 T02): its format file does ifs, comparisons and arithmetic in Jinja, read by this crate rather than by a
+# syntax of our own. Measured 2026-12-22 at load 80 in a scratch crate: 35 s wall and 30 s of processor at opt-level 0, once a target
+# directory (67 s and 148 s at 2, so 0 below); a render's own time is not measured. It has no dependencies with these features. PINNED:
+# its error texts are asserted by the segment's tests.
+minijinja = { version = "=3.1.0", default-features = false, features = ["builtins", "macros", "std_collections"] }
+
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 # THE COVERAGE BUILD'S CFG IS EXPECTED (feature 449 T116): `cargo llvm-cov` builds with `--cfg=coverage`, and a whole-tree test leaves that
 # build by it
@@ -130,6 +136,10 @@ debug = 0
 [profile.dev.package."*"]
 opt-level = 2
 
+# the status line's template alone runs in it, once a refresh (502 T02, its line above)
+[profile.dev.package.minijinja]
+opt-level = 0
+
 [profile.dev.package.l7r_phases]
 opt-level = 2
 
@@ -168,3 +178,6 @@ opt-level = 2
 [profile.tool]
 inherits = "release"
 incremental = true
+
+[profile.tool.package.minijinja]
+opt-level = 0

@@ -1,0 +1,128 @@
+# THE STATUS LINE'S FORMAT (499 T44, 502 T02; the GM 2026-12-22: "it would be nice if things like if statements and math could be done in
+# the ... templating level so that we don't need new tasks in order to experiment with the status line"): a Jinja template whose named
+# fields `l7r-gate lane segment` fills with plain values. EVERY WORD A READER SEES IS IN THIS FILE. The coordinating session edits it
+# directly; it shows at the line's next write, up to two redraws (30 s).
+#
+#   make status-line DRAFT=<file>   prints the line a draft would give now, changing nothing, and names each error in it: a
+#                                   misspelt field, or a fault in a state the lane is not in now (no DRAFT: this file)
+#
+# A file that does not read gives way to the last one that did, and the line says so after it.
+#
+#   {{ queued }}                                a field printed; {{ max - builders }} arithmetic (+ - * // %)
+#   {% if queued > 20 %}...{% elif doc %}...{% else %}...{% endif %}   == != < > <= >=, and, or, not
+#   {% if promoting_state == "stuck" %}         a state tested by its name
+#   {% set free = max - builders %}             a name of your own; {% macro %} one with arguments; {% for c in list %}
+#
+# A line that opens with `#` is a comment. The layout is free: any run of spaces and line ends prints as one space, none before
+# `,` `;` or `)` nor after `(`. A field with nothing to say is 0, false or empty, each false in an `if`.
+#
+# The fields:
+#   builders, doc, fix          the builders active the count bounds; the light builders; those outside the count (499 T81: the
+#   lr, fu, cr                  sum of these three - the lane-repair, fix-up and correctness-repair builders, each still a field)
+#   max, queued                 the builders the system allows; the tasks queued for one: the run list's, or with none the ranking's ready tasks (499 T85)
+#   empty                       the held trees with no builder in them, a list, its builder stopped or gone (501 T68)
+#   promoting_state             an open snapshot's state, empty with none open: the names in `promotion_words` below
+#   promoting, promoting_run    its hand-ins, 0 where it carries filings alone; its run, 1 the first
+#   promoting_since, promoting_minutes   its start as H:MM; the whole minutes since
+#   promoting_causes            a stuck one's causes, a list, each a `cause`, `repair` and `state`
+#   promotion_queued            the hand-ins on staging alone after the snapshot, or all of them with none open
+#   promotion_stuck, promotion_stuck_repair, promotion_stuck_state   what holds promotion with none open, its repair (`r634`), if any, and
+#                               the state of that
+#   promotion_rebuilding, promotion_rebuilding_since, promotion_rebuilding_minutes   its runner rebuilding its tools (a flag), and since when
+#   main_waits, main_waits_repair, main_waits_state   main's change waiting (a flag) on a repair
+#   validating                  an open batch's changes
+#   validating_state, validating_also   its gate's or end stage's name, empty where neither runs; the steps beside it, a list
+#   validating_run, validating_since, validating_minutes   as promotion's
+#   validation_queued           the hand-ins queued for validation
+#   validation_off, validation_held   flags: the switch off; make lane-hold
+#   validation_stuck, validation_stuck_repair, validation_stuck_state   the main conflict validation stands for
+#   validation_rebuilding, validation_rebuilding_since, validation_rebuilding_minutes   its runner rebuilding (or the lane's tree held)
+#
+# A field the running build does not yet name reads as nothing (this file is read at staging, the build may be older: 501 T02).
+
+# THE WORDS OF EACH STATE, the code's name for it on the left; one with no line here prints as its name.
+# Promotion runs the tests, so it reads testing (the GM, 2026-12-22); a run after the first `retest #2` (the GM, 2026-12-21).
+{% set promotion_words = {
+  "checking": "testing",
+  "finding bad commit": "finding bad commit",
+  "rechecking": "retesting",
+  "stuck": "stuck",
+  "stopped": "stopped",
+} %}
+{% set validation_words = {
+  "gate": "gate",
+  "rechecking": "rechecking",
+  "pushing": "pushing",
+  "splitting": "splitting",
+  "ejecting": "ejecting",
+  "review": "review",
+  "fix-up": "fix-up",
+  "fix-up check": "fix-up check",
+} %}
+# what a stage is stuck on, then where the repair of it stands
+{% set stuck_words = {
+  "main merge red": "main merge red",
+  "main conflict": "main conflict",
+  "develop red": "develop red",
+  "hand-ins red": "hand-ins red",
+  "revert failed": "revert failed",
+  "revert too wide, fix on top": "revert too wide, fix on top",
+  "task ID clash": "task ID clash",
+  "can't eject": "can't eject",
+  "ejected change": "ejected change",
+  "queued": "queued",
+  "running": "running",
+  "handed in": "handed in",
+  "ended, coordinator alerted": "ended, coordinator alerted",
+  "coordinator alerted": "coordinator alerted",
+  "arbiter asked": "arbiter asked",
+} %}
+
+{% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
+{% macro cause(what, repair, state) %}
+  {{ stuck_words[what] or what }}{% if state %}: {{ repair }} {{ stuck_words[state] or state }}{% endif %}
+{% endmacro %}
+
+# THE LINE: the builders
+{{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if fix %} + {{ fix }}fix{% endif %} / {{ max }} builders
+{% if empty %}(empty: {{ empty | join(", ") }}){% endif %}
+{% if queued %}, {{ queued }} queued{% endif %}
+·
+# promotion
+{% if promoting_state %}
+  {{ promoting or "filings" }} promoting{{ since(promoting_since) }}
+  ({% if promoting_run > 1 and promoting_state != "stuck" %}retest #{{ promoting_run }}
+  {% else %}{{ promotion_words[promoting_state] or promoting_state }}{% endif %}
+  {% for c in promoting_causes %}{{ " - " if loop.first else "; " }}{{ cause(c.cause, c.repair, c.state) }}{% endfor %}
+  {% if promotion_rebuilding %}; rebuilding tools{{ since(promotion_rebuilding_since) }}{% endif %})
+  {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
+{% else %}
+  {% if promotion_queued %}promotion: {{ promotion_queued }} queued{% else %}promotion queue empty{% endif %}
+  {% if promotion_stuck %}(stuck - {{ cause(promotion_stuck, promotion_stuck_repair, promotion_stuck_state) }}){% endif %}
+  {% if promotion_rebuilding %}(rebuilding tools{{ since(promotion_rebuilding_since) }}){% endif %}
+{% endif %}
+{% if main_waits %}
+  · main change waiting on
+  {% if main_waits_repair %}{{ main_waits_repair }} ({{ stuck_words[main_waits_state] or main_waits_state }})
+  {% else %}its conflict's repair{% endif %}
+{% endif %}
+·
+# validation
+{% if validating %}
+  {{ validating }} validating{{ since(validating_since) }}
+  ({% if validating_state %}
+    {% if validating_run > 1 %}recheck #{{ validating_run }}{% else %}{{ validation_words[validating_state] or validating_state }}{% endif %}
+  {% endif %}
+  {% for step in validating_also %}{{ " + " if validating_state or not loop.first }}{{ validation_words[step] or step }}{% endfor %}
+  {% if validation_stuck %}; stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}{% endif %}
+  {% if validation_rebuilding %}; rebuilding tools{{ since(validation_rebuilding_since) }}{% endif %})
+  {% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+{% elif validation_off %}
+  validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+{% else %}
+  {% if validation_held %}validation held{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+  {% elif validation_queued %}validation: {{ validation_queued }} queued
+  {% else %}validation queue empty{% endif %}
+  {% if validation_stuck %}(stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
+  {% if validation_rebuilding %}(rebuilding tools{{ since(validation_rebuilding_since) }}){% endif %}
+{% endif %}

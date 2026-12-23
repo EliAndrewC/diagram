@@ -145,6 +145,17 @@ fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_tas
     assert!(!served(own, home, "470", &["T07"]));
     assert!(!served("specs/451-x/plan.md", home, "470", &["T06"]));
     assert!(!served(own, home, "999", &["T06"]));
+    // moved to the new layout (498 T05): served by the path it stands at, another feature's still not
+    let open = home.join("specs/open/features");
+    std::fs::create_dir_all(&open).unwrap();
+    for f in ["470-x", "451-x"] {
+        std::fs::rename(home.join("specs").join(f), open.join(f)).unwrap();
+    }
+    let own = "specs/open/features/470-x/plan.md";
+    assert!(served(own, home, "470", &["T06"]));
+    assert!(!served(own, home, "470", &["T07"]));
+    let other = "specs/open/features/451-x/plan.md";
+    assert!(!served(other, home, "470", &["T06"]));
 }
 
 // 477 T139: 481 T17's `grep -n "^### D20\|^- \*\*D20\|D20\b.*:" plan.md` passed as a headings-only grep, its pattern opening `^#`
@@ -181,6 +192,16 @@ fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
         ("cat specs/*/plan.md", "specs/*/plan.md"),
         ("sed -n 1,9p specs/481-x/plan*", "specs/481-x/plan*"),
         ("grep -rn x specs/481-x/", "specs/481-x/**"),
+        // the new layout (498 T05): a feature's directory, its archive, and a folder of features as the spec root is
+        (
+            "grep -rn x specs/open/features/481-x/",
+            "specs/open/features/481-x/**",
+        ),
+        (
+            "grep -rn x specs/closed/features/481-x/archive/plan-done",
+            "specs/closed/features/481-x/archive/plan-done/*",
+        ),
+        ("grep -rn x specs/open/features", "specs/*/**"),
         ("grep -rn x specs/481-x/*", "specs/481-x/*/**"),
         ("grep -Rn x /c/specs/481-x", "/c/specs/481-x/**"),
         ("grep --recursive -n x specs", "specs/*/**"),

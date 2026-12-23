@@ -103,14 +103,11 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     for moved in moved_only(root, base, &names) {
         added.remove(&moved);
     }
-    for name in git_text(root, &["ls-files", "--others", "--exclude-standard"])
-        .split('\n')
-        .filter(|n| !n.trim().is_empty())
-    {
-        let p = root.join(name);
+    for name in l7r_base::untracked::under(root, &[]) {
+        let p = root.join(&name);
         if p.is_file() && p.metadata().is_ok_and(|m| m.len() < 2_000_000) {
             let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
-            added.entry(name.to_owned()).or_default().extend(
+            added.entry(name).or_default().extend(
                 body.split('\n')
                     .enumerate()
                     .map(|(i, t)| (i + 1, t.to_owned())),
@@ -172,11 +169,11 @@ fn words() -> Regex {
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn findings(root: &Path) -> Vec<String> {
     let words = words();
-    let base_text = git_text(root, &["merge-base", "HEAD", "origin/main"]);
-    let base = if base_text.trim().is_empty() {
+    let base_text = l7r_gate_core::delta_base::of(root);
+    let base = if base_text.is_empty() {
         "HEAD"
     } else {
-        base_text.trim()
+        &base_text
     };
     let (added, removed) = delta_lines(root, base);
     let mut out = Vec::new();

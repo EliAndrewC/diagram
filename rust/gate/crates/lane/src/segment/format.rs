@@ -1,320 +1,352 @@
-// THE LINE'S FORMAT (499 T44; the GM 2026-12-20: "make it so that kind of formatting can be tweaked by config without any rust
-// changes needed, i.e. the data is interpolated into a formatting string with some checks for length for the conditional stuff"):
-// the segment's words and order are a format string in `docs/settings/status-line.txt` ([`FILE`]), read from the switch home every
-// tree of the clone reads (`l7r_lane::tiers::clone_of`, as `switches.json` is), the code filling its named fields alone - counts,
-// times, repairs and the states the runners write, never a phrase's own words.
+// THE LINE'S FORMAT, A TEMPLATE (499 T44; the GM 2026-12-20: "make it so that kind of formatting can be tweaked by config without any
+// rust changes needed"; 502 T02, the GM 2026-12-22: "it would be nice if things like if statements and math could be done in the ...
+// templating level so that we don't need new tasks in order to experiment with the status line"): the segment's words and order are
+// `docs/settings/status-line.jinja` ([`FILE`]), read from the switch home every tree of the clone reads
+// (`l7r_lane::tiers::clone_of`, as `switches.json` is), the code filling its named fields alone, each a PLAIN VALUE - a number, a
+// flag, a time, a list, or a state's own name, which the template turns into the word a reader sees.
 //
-// - `{name}` is a field ([`NAMES`]), its value the code's, or nothing where the code has none; `{?name}` tests a field and prints
-//   nothing - a flag field (`validation_held`, [`YES`]) is read so;
-// - `[...]` is a conditional part: shown only where every field written or tested directly in it has a value of one character or
-//   more (its own `[...]` parts decide for themselves), so `[ + {doc}doc]` says nothing with no light builder; a part with no field
-//   of its own is refused, as it could never be hidden;
-// - `[a|b|c]` are alternatives: the first whose own fields all have values is shown, the last shown where none is - so the last
-//   alone may have no field (`[promotion: {promotion_queued} queued|promotion queue empty]`); a `|` outside any part is text;
-// - every other character is the line's own, `#` lines and blank lines in the file are comments.
+// THE SYNTAX IS JINJA'S, by the `minijinja` crate: ifs with `else`, comparisons, arithmetic, loops, `set` and macros. Weighed against
+// growing 499 T44's own `{field}` and `[a|b]` syntax (measured 2026-12-22, `rust/Cargo.toml`'s line of it): the crate costs one
+// build a target directory, and a language of our own would cost a parser and an evaluator to keep, in a form only this file has.
 //
-// A count a phrase would never say as `0` (the queued, the light builders, the marked builders) has no value at 0; the builders and
-// the slots always have one. A FORMAT THAT DOES NOT READ (an unclosed `{` or `[`, a stray `}` or `]`, a part with no
-// field, two format lines) falls back to [`DEFAULT`] and says so after the line ([`read`]); no file at all is the default unsaid, as
-// a test's clone has none. A field this build does not name is no format fault there but a field with no value (501 T02: the file
-// is read at `staging`, the build may be older), the tracked file held to [`NAMES`] by its test.
+// - A LINE THAT OPENS WITH `#` IS A COMMENT ([`source`]), blanked so that an error's line number stays the file's.
+// - THE LAYOUT IS FREE ([`tidy`]): the template stands on as many lines as it reads well on; every run of spaces and line ends
+//   prints as one space, none before `,` `;` or `)` nor after `(`.
+// - EVERY FIELD HAS A VALUE ([`NAMES`]): 0, false, an empty text or an empty list where there is nothing to say, each false in an `if`,
+//   so arithmetic on a field never fails. A NAME THE BUILD DOES NOT HAVE reads as nothing (501 T02: the file is read at `staging`, the
+//   build may be older), the tracked file held to [`NAMES`] by its test and a draft by `make status-line` ([`faults`]).
+//
+// A FILE THAT DOES NOT READ, or fails as it is filled, gives way to THE LAST ONE THAT DID ([`KEPT`], put by each write that read it),
+// and with none of those to [`BUILT_IN`]; the line says so after it ([`line`]). No file at all is the built-in one unsaid, as a test's
+// clone has none.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-// The file, under the switch home, that holds the format.
-pub(super) const FILE: &str = "docs/settings/status-line.txt";
+use minijinja::{Environment, Template};
 
-// The built-in format: the line as the GM's words have it (470 T127 to 499 T44), `docs/settings/status-line.txt` as first written.
-pub(super) const DEFAULT: &str = "{builders}[ + {doc}doc][ + {fix}fix] / {max} builders[ (empty: {empty})][, {queued} queued] · \
-     [{promoting} promoting[ since {promoting_since}] ({promoting_state}[ run #{promoting_run}][ - {promoting_causes}]\
-     [{?promotion_rebuilding}; rebuilding tools[ since {promotion_rebuilding_since}]])[, {promotion_queued} queued]\
-     |[promotion: {promotion_queued} queued|promotion queue empty]\
-     [ (stuck - {promotion_stuck}[: [{promotion_stuck_repair} ]{promotion_stuck_state}])]\
-     [{?promotion_rebuilding} (rebuilding tools[ since {promotion_rebuilding_since}])]]\
-     [{?main_waits} · main change waiting on [{main_waits_repair} ({main_waits_state})|its conflict's repair]] · \
-     [{validating} validating[ since {validating_since}] \
-     ([{validating_state}[ run #{validating_run}][ + {validating_also}]|{validating_also}]\
-     [; stuck - {validation_stuck}[: [{validation_stuck_repair} ]{validation_stuck_state}]]\
-     [{?validation_rebuilding}; rebuilding tools[ since {validation_rebuilding_since}]])[, {validation_queued} queued]\
-     |{?validation_off}validation off[, {validation_queued} queued]\
-     |[{?validation_held}validation held[, {validation_queued} queued]|validation: {validation_queued} queued|validation queue empty]\
-     [ (stuck - {validation_stuck}[: [{validation_stuck_repair} ]{validation_stuck_state}])]\
-     [{?validation_rebuilding} (rebuilding tools[ since {validation_rebuilding_since}])]]";
+pub(super) use minijinja::Value;
 
-// The value of a flag field, which a format tests (`{?name}`) and never prints.
-pub(super) const YES: &str = "yes";
+// The file, under the switch home, that holds the template. NAMED `.jinja` where 499 T44's was `.txt`: a build from before 502 T02 reads
+// the old name alone, finds none and shows its built-in format unsaid, where the new syntax would have read to it as a fault.
+pub(super) const FILE: &str = "docs/settings/status-line.jinja";
 
-// The fields a format may name, each filled by `segment.rs` - counts, times, repairs and their states, the states the runners
-// write, and flags ([`YES`]):
+// The last template that read and filled, in the lane's directory of the git common directory.
+pub(super) const KEPT: &str = "status-line-kept.jinja";
+
+// The built-in template: the line as the GM's words have it (470 T127 to 499 T44).
+pub(super) const BUILT_IN: &str = include_str!("format/built_in.jinja");
+
+// The template's name in an error, `(in status-line.jinja:12)`.
+const NAME: &str = "status-line.jinja";
+
+// What a field holds, and so what it reads as with nothing to say: 0, false, an empty text, an empty list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Kind {
+    Number,
+    Flag,
+    Text,
+    List,
+}
+
+impl Kind {
+    // The value with nothing to say.
+    fn empty(self) -> Value {
+        match self {
+            Self::Number => Value::from(0),
+            Self::Flag => Value::from(false),
+            Self::Text => Value::from(""),
+            Self::List => Value::from(Vec::<Value>::new()),
+        }
+    }
+}
+
+// The fields a template may name, each filled by `segment.rs`:
 // - `builders` the builders active the count bounds, `doc` the light builders, `fix` the builders outside the count (499 T81: the sum of `lr`, `fu`, `cr`, the lane repairs',
 //   fix-ups' and correctness-tier repairs' builders, each still a field), `max` the builders the system allows, `empty` the held trees with no builder in them (501 T68), `queued` the run list's tasks queued for one;
-// - `promoting` the open snapshot's hand-ins, `promoting_since` its H:MM, `promoting_state` its state (`checking`, `rechecking`,
-//   `stuck`), `promoting_run` its run past the first, `promoting_causes` a stuck one's causes, a list joined by `; `, each its
-//   cause and repair state (`develop red: r2 queued`) - these only while a snapshot is open - and `promotion_queued` the
-//   hand-ins on `staging` alone after it, or all of them with none open (497 T89: `promoting` too counts hand-ins, `filings` where
-//   the snapshot carries none);
+// - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with none open; `promoting` its
+//   hand-ins, 0 beside a state where it carries filings alone (497 T89); `promoting_run` its run, 1 the first; `promoting_since` its
+//   H:MM, `promoting_minutes` the minutes since; `promoting_causes` a stuck one's causes, each a `cause`, `repair` and `state`
+//   ([`super::stuck::Held::value`]); and `promotion_queued` the hand-ins on `staging` alone after it, or all of them with none open;
 // - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open (494 T52): the
 //   cause (`ejected change`), its repair and the repair's state (`running`), or `arbiter asked` with no repair;
-// - `promotion_rebuilding` the flag of its runner rebuilding its tools (470 T134), `promotion_rebuilding_since` the rebuild's H:MM;
+// - `promotion_rebuilding` the flag of its runner rebuilding its tools (470 T134), `_since` and `_minutes` its start;
 // - `main_waits` the flag of main's change waiting on a repair (494 T60), `main_waits_repair` and `main_waits_state` that repair
 //   and its state where it is named;
-// - `validating`, `validating_since`, `validating_state` the open batch's likewise - its gate's word (`gate`, `rechecking`) or end
-//   stage's (`pushing`) - `validating_run` that word's run past the first, `validating_also` the steps running beside it, a list
-//   joined by ` + ` (`review + fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
+// - `validating`, `validating_run`, `validating_since`, `validating_minutes` the open batch's likewise, `validating_state` its gate's name
+//   (`gate`, `rechecking`) or end stage's (`pushing`, `splitting`, `ejecting`), empty where neither runs, `validating_also` the steps running
+//   beside it, a list (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
 //   `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict validation stands for (497 T31);
-//   `validation_rebuilding`, `validation_rebuilding_since` its runner's rebuild, or a hold of the lane's tree (470 T156).
-pub(super) const NAMES: [&str; 36] = [
-    "builders",
-    "doc",
-    "fix",
-    "lr",
-    "fu",
-    "cr",
-    "max",
-    "empty",
-    "queued",
-    "promoting",
-    "promoting_since",
-    "promoting_state",
-    "promoting_run",
-    "promoting_causes",
-    "promotion_queued",
-    "promotion_stuck",
-    "promotion_stuck_repair",
-    "promotion_stuck_state",
-    "promotion_rebuilding",
-    "promotion_rebuilding_since",
-    "main_waits",
-    "main_waits_repair",
-    "main_waits_state",
-    "validating",
-    "validating_since",
-    "validating_state",
-    "validating_run",
-    "validating_also",
-    "validation_queued",
-    "validation_off",
-    "validation_held",
-    "validation_stuck",
-    "validation_stuck_repair",
-    "validation_stuck_state",
-    "validation_rebuilding",
-    "validation_rebuilding_since",
+//   `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree (470 T156).
+pub(super) const NAMES: [(&str, Kind); 40] = [
+    ("builders", Kind::Number),
+    ("doc", Kind::Number),
+    ("fix", Kind::Number),
+    ("lr", Kind::Number),
+    ("fu", Kind::Number),
+    ("cr", Kind::Number),
+    ("max", Kind::Number),
+    ("empty", Kind::List),
+    ("queued", Kind::Number),
+    ("promoting", Kind::Number),
+    ("promoting_since", Kind::Text),
+    ("promoting_minutes", Kind::Number),
+    ("promoting_state", Kind::Text),
+    ("promoting_run", Kind::Number),
+    ("promoting_causes", Kind::List),
+    ("promotion_queued", Kind::Number),
+    ("promotion_stuck", Kind::Text),
+    ("promotion_stuck_repair", Kind::Text),
+    ("promotion_stuck_state", Kind::Text),
+    ("promotion_rebuilding", Kind::Flag),
+    ("promotion_rebuilding_since", Kind::Text),
+    ("promotion_rebuilding_minutes", Kind::Number),
+    ("main_waits", Kind::Flag),
+    ("main_waits_repair", Kind::Text),
+    ("main_waits_state", Kind::Text),
+    ("validating", Kind::Number),
+    ("validating_since", Kind::Text),
+    ("validating_minutes", Kind::Number),
+    ("validating_state", Kind::Text),
+    ("validating_run", Kind::Number),
+    ("validating_also", Kind::List),
+    ("validation_queued", Kind::Number),
+    ("validation_off", Kind::Flag),
+    ("validation_held", Kind::Flag),
+    ("validation_stuck", Kind::Text),
+    ("validation_stuck_repair", Kind::Text),
+    ("validation_stuck_state", Kind::Text),
+    ("validation_rebuilding", Kind::Flag),
+    ("validation_rebuilding_since", Kind::Text),
+    ("validation_rebuilding_minutes", Kind::Number),
 ];
 
-// The fields' values, a field with none absent.
-#[derive(Debug, Default)]
-pub(super) struct Fields(BTreeMap<&'static str, String>);
+// The fields' values, every name of [`NAMES`] in it.
+#[derive(Debug, Clone)]
+pub(super) struct Fields(BTreeMap<&'static str, Value>);
+
+impl Default for Fields {
+    fn default() -> Self {
+        Self(NAMES.into_iter().map(|(n, k)| (n, k.empty())).collect())
+    }
+}
 
 impl Fields {
     // `name` set to `value`.
-    pub(super) fn set(&mut self, name: &'static str, value: &impl ToString) {
-        self.0.insert(name, value.to_string());
+    pub(super) fn set(&mut self, name: &'static str, value: impl Into<Value>) {
+        self.0.insert(name, value.into());
     }
 
-    // `name` set to count `n`, none at 0.
+    // `name` set to the count `n`.
     pub(super) fn count(&mut self, name: &'static str, n: usize) {
-        if n > 0 {
-            self.set(name, &n);
-        }
+        self.set(name, n);
     }
 
-    // `name` set to `value` where there is one.
-    pub(super) fn maybe(&mut self, name: &'static str, value: Option<String>) {
-        if let Some(v) = value {
-            self.0.insert(name, v);
-        }
-    }
-
-    fn get(&self, name: &str) -> &str {
-        self.0.get(name).map_or("", String::as_str)
+    // The fields as the template reads them.
+    fn context(&self) -> Value {
+        Value::from_pairs(self.0.iter().map(|(n, v)| (*n, v.clone())))
     }
 }
 
-// A format read: its text, a field, a field tested (`{?name}`), or a conditional part's alternatives, in order.
-#[derive(Debug, PartialEq, Eq)]
-pub(super) enum Node {
-    Text(String),
-    Field(String),
-    Test(String),
-    Part(Vec<Vec<Node>>),
-}
-
-// `format` read into its nodes, or why it does not read: every field one of [`NAMES`].
-pub(super) fn parse(format: &str) -> Result<Vec<Node>, String> {
-    parse_as(format, false)
-}
-
-// `format` read into its nodes, or why it does not read; a field this build does not name read, where `unknown_ok`, as one with no
-// value ([`read`]).
-fn parse_as(format: &str, unknown_ok: bool) -> Result<Vec<Node>, String> {
-    // the open parts' alternatives, innermost last, under the line's own (one alternative, where `|` is text)
-    let mut stack: Vec<Vec<Vec<Node>>> = vec![vec![Vec::new()]];
-    let mut chars = format.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '{' => {
-                let mut name = String::new();
-                let mut closed = false;
-                for c in chars.by_ref() {
-                    if c == '}' {
-                        closed = true;
-                        break;
-                    }
-                    name.push(c);
-                }
-                push(&mut stack, field(&name, closed, unknown_ok)?);
-            }
-            '}' => return Err("a `}` with no `{` before it".to_owned()),
-            '[' => stack.push(vec![Vec::new()]),
-            ']' => close(&mut stack)?,
-            '|' if stack.len() > 1 => {
-                own_field(&stack)?;
-                if let Some(top) = stack.last_mut() {
-                    top.push(Vec::new());
-                }
-            }
-            c => text(&mut stack, c),
-        }
-    }
-    match stack.pop() {
-        Some(mut line) if stack.is_empty() => Ok(line.pop().unwrap_or_default()),
-        _ => Err("a `[` with no `]` after it".to_owned()),
-    }
-}
-
-// The field `name` reads, or why not: one of [`NAMES`] (any name where `unknown_ok`), `closed` by its `}`; tested where it opens
-// with `?`.
-fn field(name: &str, closed: bool, unknown_ok: bool) -> Result<Node, String> {
-    if name.contains('{') || !closed {
-        return Err(format!("`{{{name}` is never closed by a `}}`"));
-    }
-    let tested = name.strip_prefix('?');
-    let bare = tested.unwrap_or(name);
-    if unknown_ok || NAMES.contains(&bare) {
-        let bare = bare.to_owned();
-        Ok(if tested.is_some() {
-            Node::Test(bare)
+// The template of the file's `text`: each `#` line blanked, so that the lines keep their numbers.
+fn source(text: &str) -> String {
+    let own = |l| {
+        if str::starts_with(l, '#') {
+            ""
         } else {
-            Node::Field(bare)
-        })
-    } else {
-        Err(format!(
-            "no field `{{{name}}}` (the fields: {})",
-            NAMES.join(", ")
-        ))
-    }
-}
-
-// The open alternative of the innermost part.
-fn open(stack: &mut [Vec<Vec<Node>>]) -> Option<&mut Vec<Node>> {
-    stack.last_mut().and_then(|alts| alts.last_mut())
-}
-
-fn push(stack: &mut [Vec<Vec<Node>>], node: Node) {
-    if let Some(alt) = open(stack) {
-        alt.push(node);
-    }
-}
-
-// `c` added to the open alternative's text.
-fn text(stack: &mut [Vec<Vec<Node>>], c: char) {
-    match open(stack).and_then(|alt| alt.last_mut()) {
-        Some(Node::Text(t)) => t.push(c),
-        _ => push(stack, Node::Text(c.to_string())),
-    }
-}
-
-// Why the open alternative cannot be ended by a `|`: it has no field of its own, so the ones after it could never be reached.
-fn own_field(stack: &[Vec<Vec<Node>>]) -> Result<(), String> {
-    let alt = stack.last().and_then(|alts| alts.last());
-    if alt.is_some_and(|a| {
-        a.iter()
-            .any(|n| matches!(n, Node::Field(_) | Node::Test(_)))
-    }) {
-        Ok(())
-    } else {
-        Err("a `[...]` part or a `|` alternative before another with no field of its own, which could never be hidden".to_owned())
-    }
-}
-
-// The innermost open part closed into the one around it, or why not: none open, or one that could never be hidden - its only
-// alternative, or one before the last, with no field of its own.
-fn close(stack: &mut Vec<Vec<Vec<Node>>>) -> Result<(), String> {
-    if stack.len() < 2 {
-        return Err("a `]` with no `[` before it".to_owned());
-    }
-    if stack.last().is_some_and(|alts| alts.len() == 1) {
-        own_field(stack)?;
-    }
-    let part = stack.pop().unwrap_or_default();
-    push(stack, Node::Part(part));
-    Ok(())
-}
-
-// Whether every field written directly in `nodes` has a value in `fields`.
-fn filled(nodes: &[Node], fields: &Fields) -> bool {
-    nodes.iter().all(|n| match n {
-        Node::Field(name) | Node::Test(name) => !fields.get(name).is_empty(),
-        _ => true,
-    })
-}
-
-// `nodes` with `fields` filled in, each part shown as its first alternative whose own fields all have values, else its last where
-// it has more than one, else nothing.
-pub(super) fn render(nodes: &[Node], fields: &Fields) -> String {
-    let mut out = String::new();
-    for n in nodes {
-        match n {
-            Node::Text(t) => out.push_str(t),
-            Node::Field(name) => out.push_str(fields.get(name)),
-            Node::Test(_) => {}
-            Node::Part(alts) => {
-                let shown = alts
-                    .iter()
-                    .find(|a| filled(a, fields))
-                    .or_else(|| alts.last().filter(|_| alts.len() > 1));
-                if let Some(a) = shown {
-                    out.push_str(&render(a, fields));
-                }
-            }
+            l
         }
+    };
+    text.lines().map(own).collect::<Vec<_>>().join("\n")
+}
+
+// What `read` answers of `text` as a template, or why it does not read.
+fn compiled<T>(
+    text: &str,
+    read: impl FnOnce(&Environment<'_>, &Template<'_, '_>) -> T,
+) -> Result<T, String> {
+    let source = source(text);
+    let env = Environment::new();
+    let template = env
+        .template_from_named_str(NAME, &source)
+        .map_err(|e| e.to_string())?;
+    Ok(read(&env, &template))
+}
+
+// `template` filled with `fields` as the one line it prints, or why not: it fails, or prints nothing.
+fn filled(template: &Template<'_, '_>, fields: &Fields) -> Result<String, String> {
+    let said = template
+        .render(fields.context())
+        .map_err(|e| e.to_string())?;
+    let line = tidy(&said);
+    if line.is_empty() {
+        return Err("it prints nothing".to_owned());
+    }
+    Ok(line)
+}
+
+// `text` as a template filled with `fields`, or why it does not read or fill.
+pub(super) fn fill(text: &str, fields: &Fields) -> Result<String, String> {
+    compiled(text, |_, t| filled(t, fields))?
+}
+
+// `said` as one line: each run of spaces and line ends one space, none before a `,`, `;` or `)` nor after a `(`.
+fn tidy(said: &str) -> String {
+    let mut out = String::new();
+    for word in said.split_whitespace() {
+        if !(out.is_empty() || out.ends_with('(') || word.starts_with([',', ';', ')'])) {
+            out.push(' ');
+        }
+        out.push_str(word);
     }
     out
 }
 
-// The format's lines in `text`, the file's: the one line not blank and no `#` comment, or why it does not read.
-fn format_line(text: &str) -> Result<&str, String> {
-    let mut lines = text
-        .lines()
-        .map(str::trim_end)
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'));
-    match (lines.next(), lines.next()) {
-        (Some(l), None) => Ok(l),
-        (None, _) => Err("no format line".to_owned()),
-        (Some(_), Some(_)) => Err("two format lines".to_owned()),
-    }
-}
-
-// The format under the switch home `home`: its nodes, and the note that says the built-in one stands in for a file that does not
-// read; the built-in format unsaid where there is no file. A field this build does not name reads as one with no value (501 T02):
-// the file is the switch home's, at `staging`, and the build may be older, so a field added with its code is hidden until the build
-// has it, never the whole line set aside; a misspelt one is `the_tracked_format_reads`' red.
-pub(super) fn read(home: &Path) -> (Vec<Node>, Option<String>) {
-    let built_in = || parse(DEFAULT).unwrap_or_default();
+// The line of `fields` by the switch home `home`'s template, and the note that says another stands in for a file that does not read:
+// the last that did, kept under `common`, or the built-in one; the built-in one unsaid where there is no file.
+pub(super) fn line(home: &Path, common: &Path, fields: &Fields) -> (String, Option<String>) {
+    let built_in = || fill(BUILT_IN, fields).unwrap_or_default();
     let Ok(text) = std::fs::read_to_string(home.join(FILE)) else {
         return (built_in(), None);
     };
-    match format_line(&text).and_then(|l| parse_as(l, true)) {
-        Ok(nodes) => (nodes, None),
-        Err(why) => (
-            built_in(),
-            Some(format!(
-                "{FILE} does not read ({why}): the built-in format used"
-            )),
-        ),
+    let kept = common.join(crate::log::DIR).join(KEPT);
+    let before = std::fs::read_to_string(&kept).ok();
+    match fill(&text, fields) {
+        Ok(line) => {
+            if before.as_ref() != Some(&text) {
+                keep(&kept, &text);
+            }
+            (line, None)
+        }
+        Err(why) => {
+            let last = before.and_then(|t| fill(&t, fields).ok());
+            let stands = if last.is_some() {
+                "the last one that did is used"
+            } else {
+                "the built-in one is used"
+            };
+            let note = format!("{FILE} does not read ({why}): {stands}");
+            (last.unwrap_or_else(built_in), Some(note))
+        }
     }
+}
+
+// `text` put at `kept` by a rename, so that no reader meets half of it. One that could not be put leaves the one before.
+fn keep(kept: &Path, text: &str) {
+    let draft = kept.with_extension(std::process::id().to_string());
+    let _ = std::fs::create_dir_all(kept.parent().unwrap_or(Path::new(".")))
+        .and_then(|()| std::fs::write(&draft, text))
+        .and_then(|()| std::fs::rename(&draft, kept));
+}
+
+// The names a state's field takes, for [`samples`]: each value the code gives it.
+pub(super) const STATES: [(&str, &[&str]); 5] = [
+    (
+        "promoting_state",
+        &[
+            "checking",
+            "finding bad commit",
+            "rechecking",
+            "stuck",
+            "stopped",
+        ],
+    ),
+    (
+        "validating_state",
+        &["gate", "rechecking", "pushing", "splitting", "ejecting"],
+    ),
+    (
+        "promotion_stuck_state",
+        &[
+            "queued",
+            "running",
+            "handed in",
+            "ended, coordinator alerted",
+            "arbiter asked",
+        ],
+    ),
+    ("main_waits_state", REPAIR),
+    ("validation_stuck_state", REPAIR),
+];
+
+// A repair's states.
+const REPAIR: &[&str] = &[
+    "queued",
+    "running",
+    "handed in",
+    "ended, coordinator alerted",
+];
+
+// Lines a template may be asked to fill, each with its name in an error: no field set, every field set, each field alone, every field
+// but each, and each state's value - so an error inside an `if` is met before the lane reaches that state.
+fn samples() -> Vec<(String, Fields)> {
+    let bare = Fields::default();
+    let mut full = Fields::default();
+    let cause = Value::from_pairs([
+        ("cause", "develop red"),
+        ("repair", "r2"),
+        ("state", "running"),
+    ]);
+    for (name, kind) in NAMES {
+        match kind {
+            Kind::Number => full.set(name, 2),
+            Kind::Flag => full.set(name, true),
+            Kind::Text => full.set(name, "3:24"),
+            Kind::List if name == "promoting_causes" => full.set(name, vec![cause.clone(); 2]),
+            Kind::List => full.set(name, vec!["b1", "b2"]),
+        }
+    }
+    let mut out = Vec::new();
+    for (name, kind) in NAMES {
+        let (mut alone, mut without) = (bare.clone(), full.clone());
+        alone.set(name, full.0[name].clone());
+        without.set(name, kind.empty());
+        out.push((format!("with `{name}` alone"), alone));
+        out.push((format!("with every field but `{name}`"), without));
+    }
+    for (name, values) in STATES {
+        for value in values {
+            for on in [&bare, &full] {
+                let mut f = on.clone();
+                f.set(name, *value);
+                out.push((format!("with `{name}` \"{value}\""), f));
+            }
+        }
+    }
+    out.push(("with every field".to_owned(), full));
+    out.push(("with no field".to_owned(), bare));
+    out
+}
+
+// What is wrong with `text` as a template, nothing where it is good: why it does not read, each name no field has, and each error a
+// line of [`samples`] meets, said once.
+pub(super) fn faults(text: &str) -> Vec<String> {
+    let found = compiled(text, |env, template| {
+        let given: Vec<&str> = env.globals().map(|(n, _)| n).collect();
+        let mut names: Vec<String> = template
+            .undeclared_variables(false)
+            .into_iter()
+            .filter(|n| !given.contains(&n.as_str()) && !NAMES.iter().any(|(k, _)| k == n))
+            .collect();
+        names.sort();
+        let fields = NAMES.map(|(n, _)| n).join(", ");
+        let mut out: Vec<String> = names
+            .into_iter()
+            .map(|n| format!("no field `{n}` (the fields: {fields})"))
+            .collect();
+        let mut met: Vec<String> = Vec::new();
+        for (with, f) in samples() {
+            let Err(why) = filled(template, &f) else {
+                continue;
+            };
+            if !met.contains(&why) {
+                out.push(format!("{why}, {with}"));
+                met.push(why);
+            }
+        }
+        out
+    });
+    found.unwrap_or_else(|why| vec![why])
 }
 
 #[cfg(test)]

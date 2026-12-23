@@ -28,6 +28,7 @@ use std::process::{Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use l7r_base::names::LANE_DIR;
+use l7r_gate_core::program::{answering, is_gate, LAND};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_log::write;
 use serde_json::{json, Map, Value};
@@ -213,19 +214,21 @@ pub fn after_swap_with(
     Some(at)
 }
 
-// `setsid <this binary> backup-push <branch>` in `root`, its streams null, not waited for.
+// `setsid <the gate's land program> backup-push <branch>` in `root`, its streams null, not waited for.
 fn start_child(root: &Path, branch: &str) {
-    start_from(&std::env::current_exe().unwrap_or_default(), root, branch);
+    let exe = std::env::current_exe().unwrap_or_default();
+    start_from(&exe, &answering(&exe, LAND), root, branch);
 }
 
-// [`start_child`] with the binary `exe` - started only where it is `l7r-gate`, so a test binary that swaps a ref starts nothing -
-// in [`lasting`]'s tree.
-fn start_from(exe: &Path, root: &Path, branch: &str) -> bool {
-    if exe.file_name().is_none_or(|n| n != "l7r-gate") {
+// [`start_child`] for a process running as `exe` - started only where that is the gate or an area's program of it, so a test binary
+// that swaps a ref starts nothing, and as `gate`, the program that has `backup-push` (502 T64: only `l7r-gate` started one, so a
+// swap the land, task or lane program made pushed nothing) - in [`lasting`]'s tree.
+fn start_from(exe: &Path, gate: &Path, root: &Path, branch: &str) -> bool {
+    if !is_gate(exe) {
         return false;
     }
     Command::new("setsid")
-        .arg(exe)
+        .arg(gate)
         .args(["backup-push", branch])
         .current_dir(lasting(root))
         .stdin(Stdio::null())

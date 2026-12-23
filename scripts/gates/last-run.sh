@@ -66,15 +66,50 @@ aside() {
   while IFS= read -r d; do [ -z "$d" ] || { BESIDE+=("$d"); CODE+=(":(exclude)$d"); }; done <<< "$1"
 }
 
-# What the tree the directory stands in holds under the paths given, as one hash; nothing, red, where any part cannot be read.
+# The files git neither tracks nor ignores in the tree the directory stands in, a line each, sorted, from its top; red where git cannot
+# say. From `git status` of the whole tree, which reads the index's untracked cache, and not `git ls-files --others`, which opened
+# every directory each time: this script's five scans held a check 112 to 215 s each before it began, on a busy disk (502 T21,
+# 2026-12-22; the Rust callers' reader is `l7r_base::untracked`). `status` names a directory with no tracked file once, so those alone are listed.
+untracked() (
+  set -o pipefail
+  top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
+  found=$(git --no-optional-locks status --porcelain -z --no-renames --untracked-files=normal | tr '\0' '\n' | sed -n 's/^?? //p') || exit 1
+  mapfile -t dirs < <(sed -n 's,.*/$,./&,p' <<< "$found")
+  {
+    sed '/^$/d; /\/$/d' <<< "$found"
+    [ ${#dirs[@]} -eq 0 ] || git ls-files -z --others --exclude-standard -- "${dirs[@]}" | tr '\0' '\n' || exit 1
+  } | LC_ALL=C sort
+)
+# The lines on stdin git's path words $@ take, as git reads them: a path and what stands under it, `:(glob)` with its `**/` and `*`,
+# and either with `exclude`. Only the forms BESIDE, CODE and [apart] write.
+among() {
+  local w re took='' left=''
+  for w in "$@"; do
+    re=${w#:(*)}
+    re=${re//./\\.}
+    case $w in
+      .) re=. ;;
+      :\(*glob*) re=${re//\*\*\//@} re=${re//\*/[^/]*} && re="^${re//@/(.*/)?}\$" ;;
+      *) re="^$re(/|\$)" ;;
+    esac
+    case $w in :\(exclude*) left="$left${left:+|}$re" ;; *) took="$took${took:+|}$re" ;; esac
+  done
+  awk -v took="$took" -v left="$left" '$0 ~ took && (left == "" || $0 !~ left)'
+}
+
+# What the tree the directory stands in holds under the paths given, as one hash, $1 its untracked files ([untracked]); nothing, red,
+# where any part cannot be read.
 hashed() (
   # each step's failure ends it (`set -e` is off in a command an `||` follows)
   set -o pipefail
   top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
+  new=$1
+  shift
   {
     git rev-parse HEAD || exit 1
     git diff HEAD --binary --no-ext-diff --no-textconv -- "$@" || exit 1
-    git -c core.quotePath=false ls-files --others --exclude-standard -- "$@" | { grep -vE '^([^r]|r[^u]|ru[^s]|rus[^t]|rust[^/]).*\.log$' || true; } | while IFS= read -r f; do
+    among "$@" <<< "$new" | { grep -vE '^([^r]|r[^u]|ru[^s]|rus[^t]|rust[^/]).*\.log$' || true; } | while IFS= read -r f; do
+      [ -n "$f" ] || continue
       h=$(git hash-object -- "$f") || exit 1
       printf '%s %s\n' "$f" "$h"
     done || exit 1
@@ -82,8 +117,8 @@ hashed() (
 )
 # The code, as one hash, its settings with it; and the files beside it.
 state() {
-  local all settings
-  all=$(hashed "${CODE[@]}") && settings=$(hashed docs/settings) && printf '%s\n' "$all$settings" | sha256sum | cut -c1-32
+  local all settings new
+  new=$(untracked) && all=$(hashed "$new" "${CODE[@]}") && settings=$(hashed "$new" docs/settings) && printf '%s\n' "$all$settings" | sha256sum | cut -c1-32
 }
 # The commit the checks read the tree's change from, HEAD's merge base with develop and with the revision $1 where one is named, a line
 # each; nothing for a revision the repository has not, red where git cannot say.
@@ -95,8 +130,8 @@ bases() {
   done
 }
 beside() {
-  local files from
-  files=$(hashed "${BESIDE[@]}") && from=$(bases "${1:-}") && printf '%s\n' "$files" "$from" | sha256sum | cut -c1-32
+  local files from new
+  new=$(untracked) && files=$(hashed "$new" "${BESIDE[@]}") && from=$(bases "${1:-}") && printf '%s\n' "$files" "$from" | sha256sum | cut -c1-32
 }
 # The last kept check since $1, its words on one line, tabs between: the goals, the exit, when it ended, whether what it read `stands`,
 # what stands `beside` the code alone moved or the code `moved` - a crate the check did not read too, since nothing checked that edit -, its
@@ -168,7 +203,7 @@ dir=$(git -C "$at" rev-parse --absolute-git-dir 2>/dev/null) || exec make "$@"
 # leaves all of rust/ code. It reads the crates named and what they build from; builder-checks the crates built on them and what those
 # build from too, which it compiles and tests. A directory holding a crate it reads stays.
 apart() {
-  ( cd "$(git -C "$at" rev-parse --show-toplevel)" && git ls-files --cached --others --exclude-standard -- 'rust/*Cargo.toml' | sort -u | while IFS= read -r m; do [ ! -f "$m" ] || printf '%s\n' "$m"; done |
+  ( cd "$(git -C "$at" rev-parse --show-toplevel)" && { git ls-files -- 'rust/*Cargo.toml'; untracked | grep -E '^rust/.*Cargo\.toml$'; } | sort -u | while IFS= read -r m; do [ ! -f "$m" ] || printf '%s\n' "$m"; done |
     xargs -r awk -v named="$crates" -v up="$([[ " $goals " == *' builder-checks '* ]] && echo 1)" '
       function at(dir, rel,   n, i, out, part, top) {
         n = split(dir "/" rel, part, "/"); top = 0

@@ -29,7 +29,7 @@ use l7r_lane::lane_log::ref_name;
 
 use super::super::branches::short;
 use super::super::unfinished::git_dir;
-use super::{io, must, rerun, said, staged, stepped, Hand, Land, FILES};
+use super::{io, must, own_check, rerun, said, staged, stepped, Hand, FILES};
 
 mod code;
 mod meet;
@@ -59,7 +59,7 @@ fn refusal(f: &Found, from: &str, tip: &str) -> Result<Option<String>, String> {
         .map(|m| format!("{} ({})", m.dir, m.why))
         .collect();
     let why = why.join("; ");
-    let own = Land::own_tools(tree);
+    let own = own_check::own(tree);
     own.warn(&format!("hand-in: staging's change since {} and this work's meet, so what they meet in is compiled on its tip first (501 T42): {why}", short(from)));
     let script = tree.join(CHECK).to_string_lossy().into_owned();
     let cmd = [&[script.as_str()][..], &names].concat();

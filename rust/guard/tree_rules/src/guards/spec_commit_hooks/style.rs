@@ -18,18 +18,21 @@ use super::{pathspecs, short_flag, Commit};
 // A finding: the path, its line, the word as written and its house form.
 pub(crate) type Hit = (String, usize, String, String);
 
-// The GM's own writing, never corrected: `specs/<feature>/request.md` and a split request's parts (477 T294).
+// The GM's own writing, never corrected: a feature's `request.md` and a split request's parts (477 T294).
 fn verbatim(path: &str) -> bool {
-    let mut parts = path.split('/');
-    parts.next() == Some("specs")
-        && parts.next().is_some()
-        && match (parts.next(), parts.next(), parts.next()) {
-            (Some("request.md"), None, _) => true,
-            (Some("request"), Some(part), None) => Path::new(part)
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("md")),
-            _ => false,
+    let Some((_, file)) = l7r_records::features::spec_dir::feature_of(path) else {
+        return false;
+    };
+    match file.split_once('/') {
+        None => file == "request.md",
+        Some((dir, part)) => {
+            dir == "request"
+                && !part.contains('/')
+                && Path::new(part)
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("md"))
         }
+    }
 }
 
 fn prose(path: &str) -> bool {

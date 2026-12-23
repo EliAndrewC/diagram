@@ -57,6 +57,7 @@
   "named_by": [
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/format-check-kept.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "docs/records/review-ledger/2026-12-46.md",
@@ -84,10 +85,6 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "docs/process/audits/format-check-kept.md"
-    },
-    {
-      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
-      "name": "docs/records/measurements/2026-12-16/477-t658-format-reds/record.md"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
@@ -132,6 +129,18 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
+      "name": "docs/process/audits/format-check-kept.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
+      "name": "477 T658"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",

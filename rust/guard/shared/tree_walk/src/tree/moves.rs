@@ -1,5 +1,5 @@
-// Which of an `mv`'s operands is where it puts what it moves (490 T82): the walk writes every operand alike, and a guard that keeps
-// a directory from being moved away (`builder_pool_hooks`) must not read the directory a file is moved into as one.
+// Which of an `mv`'s operands is where it puts what it moves: the walk writes every operand alike, and a guard that keeps a directory
+// from being moved away (`builder_pool_hooks`) must not take the directory a file is moved into for one.
 
 use super::tool_paths;
 

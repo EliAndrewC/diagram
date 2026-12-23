@@ -109,3 +109,19 @@ fn the_launcher_hands_each_verb_to_its_program() {
     all.dedup();
     assert_eq!(all.len(), n, "a verb in two programs");
 }
+
+// 502 T64: a program that asks another area's verb names the area (`l7r_gate_core::program`): each name is that program's, and the
+// verbs asked through it are its own.
+#[test]
+fn each_area_asked_of_another_program_answers_the_verbs_asked() {
+    use l7r_gate_core::program::{LAND, MEASURE};
+    assert_eq!(l7r_gate_program_land::NAME, format!("l7r-gate-{LAND}"));
+    assert_eq!(
+        l7r_gate_program_measure::NAME,
+        format!("l7r-gate-{MEASURE}")
+    );
+    for verb in ["land", "backup-push"] {
+        assert!(l7r_gate_program_land::VERBS.contains(&verb), "{verb}");
+    }
+    assert!(l7r_gate_program_measure::VERBS.contains(&"measure"));
+}

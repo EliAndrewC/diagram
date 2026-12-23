@@ -282,6 +282,14 @@ fn the_readers_remaining_branches() {
         ["a", "-b"]
     );
     assert_eq!(super::dir_named("/nonexistent-r118", "999"), "specs/999-*/");
+    // a feature named where it stands, and a path read by its feature, in the new layout (498 T05)
+    let d = l7r_base::tempdir::TempDir::new("spec-commit-moved");
+    std::fs::create_dir_all(d.join("specs/open/features/999-x")).unwrap();
+    let at = d.to_string_lossy().into_owned();
+    assert_eq!(super::dir_named(&at, "999"), "specs/open/features/999-x/");
+    let path = "specs/open/features/999-x/plan/01-a.md";
+    assert_eq!(super::spec_dir(path), Some("999-x"));
+    assert_eq!(super::spec_dir("specs/task-map.tsv"), None);
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": "git commit -m x"}}),

@@ -10,6 +10,9 @@
 // that was killed holds no lock, so its ticket stops nobody. A number below a standing ticket is never given again, so a waiter's
 // open tickets are always those that came before it.
 //
+// ONE THAT BUILDS ITS OWN TOOLS takes its ticket only once they are built and its work is a commit, and reads the tip again in its turn
+// (502 T86, `hand_in.rs`' `Hand::wait`): a compile, and the wait for its place, stands in nobody's way.
+//
 // THE TURN SAVES WORK, IT GUARDS NOTHING: `staging` still moves by the swap alone (`branches::advance`). So a hand-in that waited
 // [`TURN_WAIT_S`], or whose ticket could not be made, says so and goes on without a turn, at worst losing a swap as before.
 

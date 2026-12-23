@@ -271,6 +271,7 @@ key	verdict	chars	guard	kind	by	over	head
 83dd9ab5e964c715	PASS	1108	context-cap-hooks	refuse	a9e25ab6b4c6e7378		BLOCKED: this builder's context is N tokens, past the cap of N:
 841aaf40600ada1c	BASELINE	586	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 843b85117e9bb145	PASS	434	no-poll-hooks	notice	ad-hoc sonnet message-check a47c24f9aada2922f (round 2), 2026-11-23		A PROOF-OF-LIFE check was added to the loop:
+849306d6e2fb0426	PASS	757	coordinator-hooks	refuse	a73d5b9d019c491f4		BLOCKED: .gitignore - the coordinating session writes only a feature's tasks.md, request.md
 84a4efed618a0092	PASS	988	context-cap-hooks	refuse	a9e25ab6b4c6e7378		BLOCKED: this builder's context is N tokens, past the cap of N:
 84eeb245cba5bb33	PASS	417	last-run-hooks	notice	message-check a4c31d7946cd192cf		last-run: not run again - nothing changed since the last run of
 8503b574080b8435	PASS	682	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
@@ -282,7 +283,6 @@ key	verdict	chars	guard	kind	by	over	head
 86c46dca9d725511	PASS	539	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
 86e790018bda63ed	BASELINE	268	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - `make switches` cannot
 87b4b16fac2e6518	BASELINE	124	blocked-fetch-hooks	notice	unreviewed - stood before 451 T170		archive: a copy of https:/<path> is archived - read it with
-88e50c87812ec769	PASS	822	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: .gitignore - the coordinating session writes only a feature's tasks.md, request.md
 8a5a3fd425ba8f54	PASS	144	escalation-hooks	notice	a69ec4127820996d5		OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>
 8b13cace90b4e733	PASS	363	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a git commit or add of a change the gate
 8b45406467efa749	PASS	406	source-block-hooks	refuse	message-check aa66f27e83ffaf0f3		BLOCKED: a Write that would change or drop N SOURCE block(s) in
@@ -343,7 +343,6 @@ a42fc44e26d0ee36	PASS	638	finished-run-hooks	refuse	message-check a020dd8baee539
 a4979a18bae19276	PASS	614	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a spec or plan is drafted by an agent,
 a4e71aa2ab3bee5b	PASS	115	coordinator-hooks	notice	ac6b6809f1e7408f7		A small doc edit, the session's own: file it onto staging with
 a524f50e9bcbba0d	BASELINE	603	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is the old code of `field`, and N-x TN rebuilds
-a6c744c6c02c1710	PASS	820	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: Makefile - the coordinating session writes only a feature's tasks.md, request.md
 a7197b8d8b96acb1	PASS	734	guard-file-hooks	refuse	aa87698eb5fb332b9		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is
 a753b71ce70644c9	PASS	718	main-tree-hooks	notice	af2a3c05966af4e2f		This command cd'd into <path> - the MIRROR, main's tree, never a
 a7739d55896d29be	PASS	996	context-cap-hooks	refuse	a9e25ab6b4c6e7378		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -399,6 +398,7 @@ bab208a705eb23c9	BASELINE	120	finished-run-hooks	notice	unreviewed - stood befor
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 bcac26256b29dfad	PASS	811	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a co-author trailer addressed to 'duplicate@anthropic.com'. The co-author address is <noreply@anthropic.com>.
+be05414bb629907a	PASS	755	coordinator-hooks	refuse	a73d5b9d019c491f4		BLOCKED: Makefile - the coordinating session writes only a feature's tasks.md, request.md
 bec909c39f0408a1	BASELINE	622	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 bf0b09dc207d4e69	BASELINE	649	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo job is put in the background
 bf5cd7dc8b244c07	PASS	450	builder-stop-hooks	block	message-check a91ac500286d36459		builder-stop: N-x TN: its plan section carries no current CLEAR verdict -

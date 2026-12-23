@@ -1,7 +1,7 @@
-// The one-time relayout (`archive_ops.relayout`, feature 309; ported by feature 449 T147 with the rest of its file, the command kept
-// as the Python had it): the first ~1,700 captures were filed `<key>/<id>/`, `notes/<id>/` and `<key>/gm-copy/<name>`; the GM asked for
-// a layout that stays browsable past 5,000 (2026-10-02), so they move to `<id[:2]>/<id>/` and `gm-copies/<name>` (git renames), and the
-// manifest's rows to `research/archive/<id[:2]>/<id>.json`. On today's archive it finds nothing to move.
+// Moves an archive from its first layout to the present one. The first filed captures by key, as `<key>/<id>/` and `notes/<id>/`, and the
+// GM's copies as `<key>/gm-copy/<name>`. The present one, `<id[:2]>/<id>/` and `gm-copies/<name>`, keeps every folder small enough to
+// browse. The manifest's rows move with them, from `research/archive/<id>.json` to `research/archive/<id[:2]>/<id>.json`. An archive
+// in the present layout has nothing to move.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ use crate::manifest::{
 use crate::store::Archive;
 use crate::{Error, Result};
 
-// `os.path.dirname` and `os.path.basename`.
+// A path split at its last slash, into its directory and its name.
 pub(crate) fn split_last(p: &str) -> (&str, &str) {
     match p.rfind('/') {
         Some(i) => {
@@ -34,7 +34,7 @@ pub(crate) fn split_last(p: &str) -> (&str, &str) {
     }
 }
 
-// `renames[old] = new` (`replace`) or `renames.setdefault(old, new)`, in the dict's order.
+// Adds a rename; for a path that has one already, `replace` says whether the new one takes its place.
 fn rename(renames: &mut Vec<(String, String)>, old: String, new: String, replace: bool) {
     match renames.iter_mut().find(|(o, _)| *o == old) {
         Some((_, n)) if replace => *n = new,
@@ -43,7 +43,7 @@ fn rename(renames: &mut Vec<(String, String)>, old: String, new: String, replace
     }
 }
 
-// The flat rows: `research/archive/[0-9a-f]*.json`, sorted.
+// The rows still in the first layout, directly under `research/archive/`, sorted.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the glob's `*.json` matched the name's case exactly, as this does"
@@ -64,7 +64,6 @@ fn flat_rows(root: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// Every directory under `dir`, deepest first.
 fn dirs_deepest_first(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut todo = vec![dir.to_path_buf()];
@@ -84,7 +83,8 @@ fn empty(d: &Path) -> bool {
     std::fs::read_dir(d).is_ok_and(|mut r| r.next().is_none())
 }
 
-// The renames made: a directory under its new name as one `git mv`, or its children moved into a new one.
+// Makes the renames in git. A directory that keeps its own name, or a GM's copy, is one `git mv`; a directory whose name changes has its
+// children moved one by one into the new one.
 fn apply_renames(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     for (old, new) in renames {
         if !store.dir.join(old).exists() || old == new {
@@ -116,7 +116,7 @@ fn apply_renames(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     Ok(())
 }
 
-// The old top-level folders the renames emptied, removed deepest first.
+// Removes every empty directory under the top folders that the renames took from, the deepest first.
 fn sweep(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     let mut tops: Vec<&str> = renames
         .iter()
@@ -140,7 +140,7 @@ fn sweep(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     Ok(())
 }
 
-// Move the first captures to the sharded layout (git renames), and the manifest's rows with them. Returns the rows moved.
+// Moves the captures, the GM's copies and the manifest's rows to the present layout, and pushes. Returns the rows moved.
 //
 // # Errors
 // The lock, the table, a row, a git step; a failed push (`RuntimeError`), after the table is written.

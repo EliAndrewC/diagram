@@ -1,4 +1,4 @@
-// The working copy (feature 449 T146), on a local bare remote: each write and its commit, the lock, the push.
+// The working copy, with a local bare repository for its remote: each write and its commit, the lock, and the push.
 
 use std::path::Path;
 
@@ -25,12 +25,13 @@ fn the_pat_goes_as_a_header_and_the_token_is_the_gates() {
     );
     let w = World::new("store-token");
     let gate = w.dir.path().join("gate.sh");
-    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160)
+    // not written by this process: a script it wrote itself can fail to run with "Text file busy", while a child that another test's thread
+    // forked still holds it open
     l7r_gate_core::write_executable(
         &gate,
         "#!/bin/sh\necho \"  secret-$1 in $(basename \"$PWD\")  \"\n",
     );
-    // the gate's `github-token`, run in the mirror, its words stripped; none where the gate cannot run
+    // the gate is run in the main checkout and its output stripped; the token is empty where the gate cannot run
     assert_eq!(
         token_from(&gate, &w.dir.path().join("m")),
         "secret-github-token in m"
@@ -73,8 +74,7 @@ fn a_capture_lands_once_in_its_own_directory_and_the_counter_counts_it() {
     assert!(git(&w.remote, &["log", "--format=%s"]).starts_with("third"));
 }
 
-// A file once, a folder once, each committed with its bytes counted: apart from the captures above, whose commits and push it never
-// read, on a world of its own - the two together were past FR-008's tenth of a second (feature 449 T167).
+// Apart from the test above, on a world of its own: the two together would take longer than the tenth of a second a test may.
 #[test]
 fn the_gms_copy_lands_once_and_its_bytes_are_counted() {
     let w = World::new("store-copy");
@@ -126,9 +126,8 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
     );
 }
 
-// An empty remote: the clone is put on `main`, and a push with nothing committed is no failure. What was one test of the store's
-// clone, its push and its lock is one of each, every part on a scratch directory of its own - the four clones and the lock's wait
-// together were twice FR-008's tenth of a second (feature 449 T167).
+// Each clone here has a test of its own, and the wait for the lock is in another: together they would take longer than the tenth of a
+// second a test may.
 #[test]
 fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
     let w = l7r_base::tempdir::TempDir::new("archive-store-empty");
@@ -162,7 +161,6 @@ fn a_remote_that_is_not_there_is_not_cloned() {
     );
 }
 
-// A push to a remote that is gone, the lock held and waited for, a git that fails.
 #[test]
 fn a_push_that_fails_says_why_and_the_lock_waits() {
     let w = World::new("store-push");
@@ -177,7 +175,7 @@ fn a_push_that_fails_says_why_and_the_lock_waits() {
     let why = store.push().unwrap();
     assert!(why.contains("does not appear to be a git repository") || why.starts_with("fatal"));
     let held = store.locked(1.0).unwrap();
-    // a hundredth of a second waited out where a tenth was, the whole of FR-008's bar (feature 449 T167)
+    // a short wait, because a test may take a tenth of a second in all
     let err = store.locked(0.01).unwrap_err();
     assert_eq!(
         (err.kind, err.message.ends_with("within 0.01s")),
@@ -215,8 +213,7 @@ fn a_git_that_will_not_run_or_fails_silently() {
     std::fs::remove_dir_all(&store.dir).unwrap();
     assert_eq!(store.ensure().unwrap_err().kind, "OSError");
     let quiet = w.dir.path().join("quiet-git");
-    // written by a child process, so no test thread's fork holds it open for writing when it runs (ETXTBSY, `Text file busy`, met
-    // at a landing's gate 2026-11-28)
+    // not written by this process, for the reason given at the gate's script above
     l7r_gate_core::write_executable(
         &quiet,
         "#!/bin/sh\nfor a in \"$@\"; do [ \"$a\" = push ] && exit 3; done\nexit 0\n",
@@ -245,7 +242,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
         store.copy_in("blocker/x/f", &w.gm).unwrap_err().kind,
         "OSError"
     );
-    // a file name with a folder the capture does not make; the counter's file a folder
+    // a file in a folder that the capture does not make, and a folder where the counter's file should be
     assert_eq!(
         store
             .put("ok/T", &[("sub/f".to_owned(), vec![])], "m")
@@ -261,7 +258,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
             .kind,
         "OSError"
     );
-    // a folder the copy cannot read, and one it cannot write into
+    // a folder that the copy cannot read, and one that it cannot write into
     std::fs::create_dir_all(w.gm.join("locked/inner")).unwrap();
     chmod(&w.gm.join("locked"), "000");
     assert_eq!(
@@ -292,9 +289,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
     assert_eq!(gone.ensure().unwrap_err().kind, "OSError");
 }
 
-// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver: a tree under `<m>/.worktrees/` (its `.git` a FILE)
-// stands in `<m>`, where the old derivation answered the tree itself, and so does `<m>` itself. The old shape's cases, a clone
-// under `<m>/.clones/`, went with that shape (476 T26).
+// The main checkout is found from a tree under its `.worktrees/`, whose `.git` is a file, and from the main checkout itself.
 #[test]
 fn the_mirror_is_the_main_checkout() {
     let held = l7r_base::tempdir::TempDir::new("archive-mirror-of");

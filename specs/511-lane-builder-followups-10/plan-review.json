@@ -1,0 +1,225 @@
+{
+ "feature": "511-lane-builder-followups-10",
+ "blocks": {
+  "### T16 (502 T66's format round 1: `handed_in_passes`, on BUILDER_STOPS_READY_TO_LAND's card, changes the old rule with no ruling)": {
+   "sha256": "e1f569bb9399bc5507e3e94939ae7850f1ca9c15b41cfab61ffc449077cf01fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "9895dd0248168f5b5bd573d137dddeb27564969ee692e4d8ce891bac498a8982",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 a filing is judged from what `staging` lacks, once": {
+   "sha256": "ba446d06c9ff0f7861b261e1a5acb73338f52602db56a54b0658e67a0e899421",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "afe001becfa7024a273c09ad4857e313c74cb71e5c5c8d77e1f9b7d3af46486e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "7e85b30bbdb63576cf116829c7c9231a1ce54e2e4219fe74abc1492fc2fe1922",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T16 (502 T66's format round 1: `handed_in_passes`, on BUILDER_STOPS_READY_TO_LAND's card, changes the old rule with no ruling)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-a",
+     "summary": "handed_in_passes comes off the card and not_ready_held stands as decided",
+     "class": "within",
+     "why": "This is the old_rules_kept finding the task line names: an unruled widening is removed and the decided rule restored. Nothing asked for is narrowed."
+    },
+    {
+     "id": "T16-b",
+     "summary": "why.md says how the code tells an open task and where it passes more than was decided; history.md's 497 T03 entry is restated and an entry of this task's added",
+     "class": "within",
+     "why": "It discloses the gap between rule and code instead of presenting the code's pass as a rule; it grants no exception."
+    },
+    {
+     "id": "T16-c",
+     "summary": "The two citations in builder_stop_hooks.rs and the Asserts line in tests.rs are repointed to not_ready_held, comments only",
+     "class": "within",
+     "why": "It follows from removing the rule id; no behavior changes."
+    },
+    {
+     "id": "T16-d",
+     "summary": "The guard's two over-wide passes (a task its hand-in left open; background_held past the cap for any agent) are not fixed here but filed as T20, to land before T14",
+     "class": "within",
+     "why": "The task line asks for the card finding alone, and FR-001 has each task worked as its own line says. The code defect is named with its visible effect, given its own task in this feature and ordered before T14, so it is neither dropped nor excused; FR-003 keeps 511 open until T20 is ticked or withdrawn."
+    },
+    {
+     "id": "T16-e",
+     "summary": "Two stale rows (ASK_LIMIT, WAIT_S) are pruned from process-citation-baseline.jsonl",
+     "class": "within",
+     "why": "The rows name paths the conversion left; dropping them removes stale allowances and turns the task's own check green, exempting nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T09 Approach (checklist part A)",
+    "### T09 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)",
+    "### T09 a filing is judged from what `staging` lacks, once"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 base",
+     "summary": "a filing's checks are handed HEAD's merge base with staging in L7R_DELTA_BASE; none named where there is no staging",
+     "class": "within",
+     "why": "The line asks that the checks read the delta alone; this is that delta."
+    },
+    {
+     "id": "D2 delta_base::of",
+     "summary": "one place says a check's base; the sites left on their own form are listed with their reasons",
+     "class": "within",
+     "why": "Makes the named base reach the checks that ignored it. The sites left read a named base already, are the engine's, or (spec_lint's touched) need main's own findings to do their job."
+    },
+    {
+     "id": "D3 red checks only",
+     "summary": "the second run, without the filing, asks only the checks that were red",
+     "class": "within",
+     "why": "Removes repeated work; FR-011 of 451 still holds, since a green check has no failure to attribute."
+    },
+    {
+     "id": "D4 glossary and process-idents history",
+     "summary": "glossary makes one pass over the record; process-idents skips main's task history when a base is named",
+     "class": "within",
+     "why": "Both are whole-record or history reads a filing does not need; the owed lines are still read by validation and make process-owed."
+    },
+    {
+     "id": "D5 validation unchanged",
+     "summary": "validation, quick by hand and make process-owed keep main's base; a British spelling handed in is refused at validation, not at the next task's filing",
+     "class": "within",
+     "why": "Nothing asked is dropped; the refusal still happens."
+    },
+    {
+     "id": "D6 process-idents left to T26",
+     "summary": "the largest check left (8.3 CPU-seconds and a 3.4 grep) is not reduced further here; filed as T26, before T07",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for the delta alone where the filing's own files settle it; the plan says it is not yet known which of this check's judgments they settle, and the rest is filed and ordered, not dropped."
+    },
+    {
+     "id": "D7 T27",
+     "summary": "the close-out workflow and verdict-apply agent run three checks with no base; filed as T27",
+     "class": "within",
+     "why": "Neither is part of a filing, which is all the line covers."
+    },
+    {
+     "id": "D8 the lost swap",
+     "summary": "the plan says nothing of the line's second half: checks and git commands that run again at each lost swap, and keeping their answer over a swap that touched none of their files",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 has T09 worked as its own line says, and the line asks for this in terms. The plan neither builds it, nor says a lost swap reruns nothing, nor files it. The 'twice' it fixes is the red re-run, a different cause, and the traced filing shows land --file-staged and the checkout once each, so it holds no evidence on a lost swap. Cure: say what a lost swap runs again and fix it, or state with evidence that it reruns nothing, or file it as an ordered task with a reason."
+    },
+    {
+     "id": "D9 the scratch checkout",
+     "summary": "the filing onto staging's scratch checkout, 29.5 of the 489 CPU-seconds, 'stands as it was', and the after figure leaves that step out",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line names land --file-staged and what it runs, and its git commands that read the whole tree; this is one (git reset --hard, the trace's fourth largest). The plan gives no reason and files no task, unlike T26 and T27. It is about as large as everything the after trace still counts (30), so a coordinator's filing costs about twice the stated after figure, against a goal of a few CPU-seconds. Cure: fix it, or file it as an ordered task with a reason; and give the after figure for a filing that includes this step, as the line's 'the same trace' asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T09 Approach (checklist part A)",
+    "### T09 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)",
+    "### T09 a filing is judged from what `staging` lacks, once"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 the base is staging's",
+     "summary": "a filing's checks read their delta from HEAD's merge base with staging, handed in L7R_DELTA_BASE; none named where there is no staging",
+     "class": "within",
+     "why": "the line asks that the checks read the delta alone; FR-011 of 451 still holds, since the filing's own lines are in that delta"
+    },
+    {
+     "id": "D2 one place says a base, some sites left on their own form",
+     "summary": "house-style-delta, question-size and the other fallback sites call delta_base::of; spec_lint's touched, the claims carry, gm_review, owed.rs, entry.rs and the engine's two keep their own form",
+     "class": "within",
+     "why": "the sites left already read a named base, or need main's own findings, or are no part of a filing; the line asks for no more"
+    },
+    {
+     "id": "D3 the second run asks the red checks alone",
+     "summary": "a green check is not run again without the filing",
+     "class": "within",
+     "why": "removes repeated work the line names and compares every failure there is"
+    },
+    {
+     "id": "D4 the glossary in one pass",
+     "summary": "record check glossary still reads the whole record, once in place of once a variant",
+     "class": "within",
+     "why": "whether a term is used anywhere is not settled by the filing's own files; 86.8 CPU-seconds becomes 4.4"
+    },
+    {
+     "id": "D5 process-idents skips owed lines when a base is named",
+     "summary": "main's task history is not read for lines a filing never prints",
+     "class": "within",
+     "why": "removes a read whose answer is not used; validation names no base and keeps it"
+    },
+    {
+     "id": "D6 process-idents left to T26",
+     "summary": "the largest check left, 8 to 10 CPU-seconds and its greps, is not reduced further here; filed as T26, before T07",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since round 1: the rest stays owed under an ordered task, and the figure is stated"
+    },
+    {
+     "id": "D7 validation keeps its whole look, a British spelling handed in is refused there",
+     "summary": "validation names no base; a finding from an earlier hand-in no longer stops the next task's filing",
+     "class": "within",
+     "why": "FR-011 of 451 asks a filing to refuse what the new line introduces, and that still is refused"
+    },
+    {
+     "id": "D8 the lost swap",
+     "summary": "the plan reports that no check of make quick and no checkout runs again at a lost swap; the judgments made against the new tip are asked again and no answer is kept over a swap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the second half of the line is now looked for and answered: what it meant to save is not re-run at all. What is re-run is judged against the tip itself, which a swap changes by definition, so an answer kept over it could pass a task id the new tip holds. The coordinator's trace, read again, shows one checkout and the program at 1.1 CPU-seconds, so the purpose, a filing of a few CPU-seconds, loses nothing"
+    },
+    {
+     "id": "D9 the scratch checkout left to T29",
+     "summary": "the filing onto staging still checks out the whole tree, 29.5 CPU-seconds and 2.2 to remove it; filed as T29, before T26, and counted in the after figure, about 64 in place of 489",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "round 1 refused it because it stood as it was with nothing owed and the after figure left it out. Both are answered: the work is owed under its own task, ordered ahead of T26 and T07, and the plan states about 64, not 30. It is put off for a stated reason (which files the filing's judgments read of that tree), not dropped; it stands as D6 does. The goal of a few CPU-seconds is met only when T29 lands"
+    },
+    {
+     "id": "D10 the workflow and agent file left to T27",
+     "summary": "three checks run with no base by the close-out workflow and the verdict-apply agent; filed as T27, before T26",
+     "class": "within",
+     "why": "neither is part of a make task-add, which is what the line asks about"
+    },
+    {
+     "id": "D11 the after figure is a sum",
+     "summary": "the whole filing's after cost is this tree's traced 31 CPU-seconds added to the coordinator's traced 32.8 for the step onto staging, as this tree cannot trace that step",
+     "class": "within",
+     "why": "the line asks for the CPU-seconds and clock after by the same trace; both parts come from that script and the plan says it is a sum and why"
+    }
+   ]
+  }
+ ]
+}

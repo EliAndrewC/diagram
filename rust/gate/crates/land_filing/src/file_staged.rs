@@ -326,24 +326,11 @@ fn committed(
         }
     }
     // a report's new files - report.md the first time, its report/ parts - are untracked, so the list above never names them (462 T630)
-    let new = git(
-        tree,
-        &[
-            "ls-files",
-            "--others",
-            "--exclude-standard",
-            "-z",
-            "--",
-            "specs",
-            l7r_records::ledger::folder::DIR,
-        ],
-    )?
-    .1;
+    let new = l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?;
     // and a review ledger month file a write started (484 T04)
     mine.extend(
-        new.split('\0')
-            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p))
-            .map(str::to_owned),
+        new.into_iter()
+            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p)),
     );
     mine.sort();
     // a plan.md it commits past the md-size bar rolled over into its parts, which go into the commit (477 T328)

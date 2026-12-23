@@ -583,3 +583,24 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     std::fs::remove_file(git.join(l7r_base::builder_pool::FILE)).unwrap();
     assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
 }
+
+// 498 T05: a number open in a feature of the new layout holds as one in today's does, and its feature is read, never held as unreadable.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
+#[test]
+fn an_open_number_of_a_moved_feature_holds() {
+    let base = TempDir::new("guard-sweep-open-moved");
+    let git = base.join("clone/.git");
+    std::fs::create_dir_all(&git).unwrap();
+    let homes = base.join("clone/specs/open/features");
+    for (dir, text) in [
+        ("417-seeds", "- [ ] T163 open\n- [x] T164 done\n"),
+        ("451-time", "- [ ] T170 ours\n"),
+    ] {
+        std::fs::create_dir_all(homes.join(dir)).unwrap();
+        std::fs::write(homes.join(dir).join("tasks.md"), text).unwrap();
+    }
+    let starts = git.join("task-starts.jsonl");
+    let start = r#"{"feature": "417-seeds", "task": "T164", "utc": "2000-01-01T00:00:00Z"}"#;
+    std::fs::write(&starts, start).unwrap();
+    assert_eq!(open_elsewhere(&starts, "451", &[163, 164, 170]), [163]);
+}

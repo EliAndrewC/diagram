@@ -39,7 +39,7 @@
 //   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
 //   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
 //   the review ledger's month files (`docs/records/review-ledger/`, 484 T04), and the session's own records (483 T64: a feature's
-//   `queue.txt`, a conversion's citation-trials figures) - or its git directory is refused,
+//   `queue.txt`, a conversion's citation-trials figures) and the status line's format (502 T02) - or its git directory is refused,
 //   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
 //   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
@@ -99,7 +99,7 @@ const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
 // The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
 // merge 464 T130, a stale done ref 461 T254. The numbers stay here, not in the message (461 T265: message-check BREVITY).
 const HAND_FIXES: &str =
-    "A tooling gap's hand fix is its task's: a tasks.md or archive merge, a sync merge, a stale done ref.";
+    "Automated, so never fixed by hand: a tasks.md or archive merge, a sync merge, a stale done ref.";
 
 // Which rule holds a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -131,7 +131,12 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
-    let rule = match parts.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+    let rel = parts.join("/");
+    // matched by its place in its feature, in either layout (498 T05), and named as it stands
+    let rule = match l7r_records::features::spec_dir::as_today(&rel)
+        .split('/')
+        .collect::<Vec<_>>()[..]
+    {
         ["specs", _, "spec.md" | "plan.md"] => Rule::Spec,
         // a rolled-over part of the plan, held as plan.md is (477 T329)
         // GUARD_EDIT_OK: 477 T329 fix-up r441 - clippy's extension lint, the same lower-case `.md` asked by the path's extension
@@ -141,7 +146,7 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         ["rust" | "scripts", _, ..] => Rule::Code,
         _ => return None,
     };
-    Some((rule, parts.join("/")))
+    Some((rule, rel))
 }
 
 // Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
@@ -256,7 +261,8 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
         .ok()?
         .to_string_lossy()
         .into_owned();
-    let parts: Vec<&str> = inside.split('/').filter(|p| !p.is_empty()).collect();
+    let today = l7r_records::features::spec_dir::as_today(&inside);
+    let parts: Vec<&str> = today.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
         // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is (477 T561)
@@ -268,7 +274,7 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
         if parts.is_empty() {
             ".".to_owned()
         } else {
-            parts.join("/")
+            inside
         },
     ))
 }
@@ -591,10 +597,9 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         }
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md, request.md and queue.txt, \
-             the reviewer notes (docs/process/reviewer-notes.md), their coverage ledger \
-             (docs/process/coverage.jsonl), its rulings (docs/process/coverage-rulings.jsonl), the review ledger's month files \
-             (docs/records/review-ledger/), a conversion's citation-trials figures and a small Edit of a .md doc; any other \
-             file goes to a builder.\n\
+             docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, \
+             docs/records/review-ledger/, docs/settings/status-line.jinja, a conversion's citation-trials figures and a small \
+             Edit of a .md doc; any other file goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

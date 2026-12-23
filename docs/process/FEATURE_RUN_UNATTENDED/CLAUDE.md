@@ -10,8 +10,8 @@ A feature started is worked to its landing without stopping to ask
 **Refused**:
 
 - `set_down_held`: `make set-down` while the week's usage is under the weekly soft cap and the round arbiter has given no ruling on
-  setting the feature down since its last task was started. Instead: go on, or `make arbiter-ask`. Only parked stages being left
-  passes it.
+  setting the feature down since its last task was started. Instead: go on, or `make arbiter-ask`. It passes where
+  only parked stages are left or the week's figure cannot be read; an armed goal's cap stands in the soft cap's place.
 
 **Escape**, for `set_down_held` alone: `SET_DOWN_OK="<reason>"` on `make set-down`, two words or more, logged, for a stop the cap or
 the GM asks for.

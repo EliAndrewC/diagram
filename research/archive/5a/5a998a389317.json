@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:59:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588419/R0000047/full/2400,/0/default.jpg",
+ "first": "5a/5a998a389317/20261222T185943Z",
+ "gm_copies": [],
+ "keys": [
+  "shichu-torishimari-ruishu-hitoyado-3-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "5a/5a998a389317/20261222T185943Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "9e02dcd1f5773a7e40fdab19305fc813c20874831a1ae92c6e02f8950f07f273",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588419/R0000047/full/2400,/0/default.jpg"
+}

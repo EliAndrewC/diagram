@@ -1,5 +1,5 @@
-// The polder stage's work (feature 444 T16 D8), apart from its door so the Rust driver asks it too (T42): the block, its dike,
-// outfall, resting plots, pocket pond and drawn states, and on a dike-pond block its conversion - the records out.
+// The polder stage's work, for the driver: the block, its dike, outfall, resting plots, pocket pond and drawn states, and on a
+// dike-pond block its conversion.
 //
 // Research:
 //     the polder's seam - NONE: the records out; each placement is claimed at the Rust that makes it
@@ -28,8 +28,8 @@ pub struct PolderStage {
     pub counts: Counts,
 }
 
-// A rice polder's pocket pond: the comb's own roll over the block's low plots of four ring points, a resting plot never its
-// host, and no pond where none is left (0008; 449 T429) - the host plot's index, the pond's middle and radii.
+// A rice polder's pocket pond: the comb's own roll over the block's low plots of four ring points, a resting plot never its host,
+// and no pond where none is left - the host plot's index, the pond's middle and radii.
 //
 // Research:
 //     the pond's host - NONE: the polder's plots as the comb's basins; the roll and its rules are `features::pocket_pond`'s
@@ -65,8 +65,8 @@ fn rice_pond(
         .map(|(k, q)| (hosts[k].0, q.x, q.y, q.rx, q.ry))
 }
 
-// The polder's plots drawn apart (`states::polder_states`), each low plot wet and the rest green on a dike-pond block, whose
-// parcels `_dikeponds` draws.
+// The polder's plots drawn apart (`states::polder_states`). On a dike-pond block nothing is rolled: each low plot is wet and the
+// rest green, which shows only on the parcels left in rice, the others being covered by their banks and ponds.
 //
 // Research:
 //     the polder's plots drawn apart - NONE: the rolls are `states::polder_states`'s; a dike-pond block's states set here draw nothing, every parcel of it converted and drawn by its ponds (`field_stage._dikeponds`)
@@ -90,8 +90,8 @@ fn polder_drawn(
     out
 }
 
-// The polder (T16 D8): the households' paddy as a rice polder or a dike-pond block - its block, dike, outfall, resting plots and,
-// on a dike-pond, its conversion.
+// The polder: the households' paddy as a rice polder or a dike-pond block - its block, dike, outfall, resting plots and, on a
+// dike-pond, its conversion.
 //
 // Research:
 //     a rice polder's pocket pond - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a polder may have a pond on a low plot, a little over half the time; the dike-pond ground has none - the comb's own roll (`features::pocket_pond`) over the block's low plots of four ring points, a resting plot never its host, and no pond where no such plot is left (`rice_pond`)
@@ -154,7 +154,7 @@ pub fn polder_stage(
         let rings: Vec<Vec<Pt>> = p.plots.iter().map(|x| x.ring.clone()).collect();
         let at = super::landuse::inset(&rings, share);
         let (parcels, mut crops) = super::landuse::convert(&rings, seed, at, leftover, fry, crop);
-        // no bush in a creek's water (0018; 449 T420): a creek may graze a bank's foot where the mosaic pinches a gap
+        // no bush in a creek's water: a creek may graze a bank's foot where the mosaic pinches a gap
         let channels: Vec<(&[Pt], f64)> = p
             .ditches
             .iter()
@@ -217,8 +217,8 @@ mod tests {
 
     #[test]
     fn a_rice_polder_whose_low_plots_are_all_merged_pairs_draws_no_pond() {
-        // 449 T429: seed 183 at ten households laid every last-row plot a merged pair, and the pond fell to a top-row plot
-        // (0008: "Our maps sink each pond wholly inside one low plot"; a low plot of any other shape passed over)
+        // every last-row plot can be laid as a merged pair, and then no pond is drawn, rather than one on a top-row plot ("Our maps
+        // sink each pond wholly inside one low plot"; a low plot of any other shape is passed over)
         let plots = vec![
             plot(0, 0, false, false),
             plot(0, 1, false, false),

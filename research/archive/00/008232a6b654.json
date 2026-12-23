@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:01:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1068279/R0000125/full/2400,/0/default.jpg",
+ "first": "00/008232a6b654/20261222T190116Z",
+ "gm_copies": [],
+ "keys": [
+  "eki-suijo-kotsu-ndl-1068279"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "00/008232a6b654/20261222T190116Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "0da0f42f68e896be2f0a3210c2c6e37ba759cd0235bc1462b0b13e48132e480d",
+ "url": "https://dl.ndl.go.jp/api/iiif/1068279/R0000125/full/2400,/0/default.jpg"
+}

@@ -49,7 +49,8 @@ const PAIRS: [(char, char); 4] = [
 
 // Why the clone's `.md` file `rel` is no doc a small edit may change, by its path and head; None where it may be.
 fn held(rel: &str, clone: &Path) -> Option<&'static str> {
-    let parts: Vec<&str> = rel.split('/').collect();
+    let today = l7r_records::features::spec_dir::as_today(rel);
+    let parts: Vec<&str> = today.split('/').collect();
     let name = parts.last().copied().unwrap_or_default();
     let generated = rel.starts_with("docs/generated/")
         || matches!(parts[..], ["specs", _, "archive", ..])

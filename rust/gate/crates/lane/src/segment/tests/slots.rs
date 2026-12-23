@@ -118,10 +118,10 @@ pub(super) fn stamp_now() -> String {
 
 // The head alone as the built-in format says it (499 T44): `slots`' fields rendered, the line cut at its first part.
 fn slots(active: &super::super::active::Active, n: usize, queued: usize) -> String {
-    use super::super::format::{parse, render, Fields, DEFAULT};
+    use super::super::format::{fill, Fields, BUILT_IN};
     let mut f = Fields::default();
     super::super::slots(&mut f, active, n, queued);
-    let line = render(&parse(DEFAULT).unwrap(), &f);
+    let line = fill(BUILT_IN, &f).unwrap();
     line.split_once(super::super::SEP).unwrap().0.to_owned()
 }
 

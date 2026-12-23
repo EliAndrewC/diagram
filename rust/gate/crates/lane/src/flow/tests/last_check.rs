@@ -65,21 +65,18 @@ fn briefed_after(w: &World, last: &str) -> String {
         let mut c = Command::new("bash");
         c.arg(&own).args(["builder-checks", crates]);
         c.current_dir(&w.tree).env("MAKEFILES", &rules);
-        for name in [
-            "MAKEFLAGS",
-            "MAKELEVEL",
-            "GIT_DIR",
-            "GIT_WORK_TREE",
-            "CRATE",
-            "ONLY",
-            "RUST_OWN",
-            "L7R_GATE_KEPT_SAID",
-            // the batch gate's own, read as knobs of the check (lane-626)
-            "L7R_GATE_FEATURE",
-            "L7R_GATE_TASKS",
-            "L7R_RUST_FRESH",
-        ] {
+        for name in ["MAKEFLAGS", "MAKELEVEL", "GIT_DIR", "GIT_WORK_TREE"] {
             c.env_remove(name);
+        }
+        // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some (lane-626), and a builder the
+        // lane's runner started inherits its `L7R_GATE_STALE_OK`, which the check's words then led with (502 T51, T56, T64)
+        for (name, _) in std::env::vars_os() {
+            let n = name.to_string_lossy();
+            let one = ["CRATE", "ONLY", "RUST_OWN", "DEFER_FORM_OK"].contains(&&*n);
+            let of = ["BUILDER_", "L7R_RUST_", "L7R_TESTS_", "L7R_GATE_"];
+            if one || of.iter().any(|p| n.starts_with(p)) {
+                c.env_remove(&name);
+            }
         }
         assert!(c.status().unwrap().success());
     }
