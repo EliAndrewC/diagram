@@ -652,6 +652,7 @@ chodaigamae	nando-gamae
 chogin	chogin
 chome	chome
 chongning	Chongning
+chongqing	Chongqing
 chongsheng hall	Chongsheng shrine
 chongsheng halls	Chongsheng shrine
 chongsheng shrine	Chongsheng shrine
@@ -5916,6 +5917,7 @@ years of the ox	year of the ox
 yen	yen
 yi dynasty	Joseon
 yi network	shukuba
+yichang	Yichang
 yiyou	sexagenary year
 yizhan	shukuba
 yizhong	yizhong

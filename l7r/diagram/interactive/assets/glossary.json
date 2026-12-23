@@ -20233,7 +20233,7 @@
   ]
  },
  "Nanyang": {
-  "def": "The \"Southern Ocean\": the Chinese name for the seas and lands of Southeast Asia, where ocean junks from Fujian traded.",
+  "def": "The \"Southern Ocean\": the Chinese name for the seas and lands of Southeast Asia, where ocean junks from Fujian traded. Of a place in Henan, it is a prefecture and its city in north China's interior.",
   "variants": [
    "Nanyang"
   ]
@@ -21995,7 +21995,7 @@
   ]
  },
  "rice courier": {
-  "def": "The name an Osaka courier house gave the ordinary run it opened through western Japan in 1806, ten times a month. Despite the name, it is read here as carrying letters.",
+  "def": "A kind of courier business named for rice. One founded at Osaka in 1806 sent an ordinary run through western Japan ten times a month, and its fares are read here as fares for letters.",
   "variants": [
    "rice courier",
    "rice couriers"
@@ -22011,6 +22011,18 @@
   "def": "An old book on Edo's licensed quarter, whose additions list boat fares to Asakusa.",
   "variants": [
    "Ihon dobo goen"
+  ]
+ },
+ "Chongqing": {
+  "def": "A walled hill city on a peninsula of the upper Yangzi, in Sichuan in Qing times; a river port from which boats, porters and chairs were hired.",
+  "variants": [
+   "Chongqing"
+  ]
+ },
+ "Yichang": {
+  "def": "A river port on the Yangzi in Hubei, just below the gorges, between Chongqing upstream and Hankou downstream.",
+  "variants": [
+   "Yichang"
   ]
  }
 }
