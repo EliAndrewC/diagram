@@ -1,22 +1,23 @@
-// THE FREE TREES PAST THE POOL'S COUNT ARE DROPPED BY THE TOOL (494 T61): on 2026-12-19 at 05:5xZ batch lane-604 stopped at the disk
-// floor (14.0 GB free of the 15 `L7R_DISK_FLOOR_GB` asks) with b7, b8 and b9 free and clean, 55 GB of build cache in them, and `make
-// cache-clean` able to free nothing because a build always runs; the session dropped b8 and b9 by hand and 43 GB were free.
+// The free trees past the pool's count are dropped by the tool. Their build caches are large, and the cache's own sweep cannot be
+// counted on to free them, since `make cache-clean` can free nothing while a build runs: a batch could stop at the disk floor
+// (`L7R_DISK_FLOOR_GB`) with tens of gigabytes held by trees nobody uses.
 //
-// WHEN: as a tree comes free ([`super::release`]: a hand-in's, a landing's or a hand release), and before a lane or tier runner stops
-// at the floor ([`for_floor`], the lane_batch crate's `run/disk_floor.rs`), which then asks the floor again.
+// This runs as a tree comes free ([`super::release`]: a hand-in's, a landing's or a hand release), and before a lane or tier
+// runner stops at the floor ([`for_floor`], from the lane_batch crate's `run/disk_floor.rs`), which then asks the floor again.
 //
-// WHAT: each tree past the pool's cap - past the first `env.cap` builders' trees on disk in the registry's order, held or free, the
-// cap the count `make builders-set` records plus its `tree-spare` trees (499 T89), `L7R_BUILDER_POOL` over both, as the cache's
-// budget keeps trees by position (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526): a handout takes the first free tree in that order
-// - that is free, not a tool's, and CLEAN: no uncommitted or untracked path, its HEAD a commit `staging` or `develop` holds, no
-// process standing in it or its build cache and no builder the runner launched there alive. The longest idle goes first. The count
-// is the recorded one, never the sampler's stepped one: a step down is minutes long, a dropped tree cold for 14 to 30 (2026-11-26).
+// It drops each tree past the pool's cap, the longest idle first. Past the cap means past the first `env.cap` builders' trees on
+// disk in the registry's order, held or free, since a handout takes the first free tree in that order; the build cache's budget
+// keeps trees by the same position (`scratch_sweep_hooks/sweep/evict.rs`). The tree must be free, not a tool's, and clean: no
+// uncommitted or untracked path, its HEAD a commit that `staging` or `develop` holds, no process standing in it or in its build
+// cache, and no builder that the runner launched there alive.
 //
-// THE SPARE TREES (499 T89): the cap stands `tree-spare` (3) trees past the builder count, so the trees a repair's or fix-up's builder
-// takes (468 T219) while every builder is at work stay warm; at a cap of the count alone such a tree was dropped at its first release
-// and made cold the next time one was needed (b4, four times on 2026-12-21). A tree released by its own builder has that builder's
-// shell standing in it, so it goes at the next release or at the floor, never under its builder. A repair's re-handout (`rehand.rs`)
-// frees and takes in one step and drops nothing.
+// The cap is the count `make builders-set` records plus `tree-spare` more, or `L7R_BUILDER_POOL` in place of both. It is the
+// recorded count, never the one the sampler steps down for some minutes, since a tree dropped then would be cold for 14 to 30.
+// The spare trees are those that a repair's or a fix-up's builder takes while every other builder is at work: at a cap of the
+// count alone each would be dropped at its first release and made again, cold, the next time one was needed.
+//
+// A tree released by its own builder still has that builder's shell standing in it, so it goes at the next release or at the
+// floor, never under its builder. A repair's second handout (`rehand.rs`) frees and takes in one step, and drops nothing.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -41,11 +42,11 @@ fn clean(tree: &Path) -> bool {
 fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
     let mut out: Vec<Tree> = trees
         .iter()
-        // 497 T07: a light tree holds no build cache and no place of the count's, so it stays
+        // a light tree has no build cache and no place in the count, so it stays
         .filter(|t| !t.reserved() && !t.light() && t.tree.is_dir())
         .skip(env.cap)
         .filter(|t| t.free() && clean(&t.tree))
-        // 500 T06: a tree a close-out holds stays
+        // a tree held for a close-out stays
         .filter(|t| super::close_out::holding(&p.common, &t.tree).is_none())
         .filter(|t| {
             !cwd_in(&env.proc, &t.tree)
@@ -90,10 +91,10 @@ pub(super) fn shed(p: &Pool, env: &Env) -> (String, Vec<PathBuf>) {
     (said, gone)
 }
 
-// The runner's ask at the disk floor: [`shed`] in the pool of the coordinator's tree `at`, the trees gone. The build cache's root and
-// the count's `L7R_BUILDER_POOL` are read from the runner's environment `var` alone, and where that names no cache nothing is dropped:
-// a cache is named for its tree, so a fixture's `b9` must never reach the machine's, and a builder's own `L7R_BUILDER_POOL` never
-// moves a fixture's count (500 T23: 9 in 500 T16's builder kept the fixture's `b5`).
+// The runner's ask at the disk floor: [`shed`] in the pool of the coordinator's tree `at`, the trees gone. The build cache's root
+// and `L7R_BUILDER_POOL` are read from the runner's environment `var` alone, and where that names no cache nothing is dropped. A
+// cache is named for its tree, so a test fixture's `b9` must never reach the machine's own; nor may the `L7R_BUILDER_POOL` of the
+// builder that runs a test move the fixture's count.
 #[must_use]
 pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty());

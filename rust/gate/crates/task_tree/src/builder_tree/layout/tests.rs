@@ -1,6 +1,7 @@
-// `make layout-check` on a scratch world (463 T115, step 6's unit M1a): a checkout and its bare `origin`, the checkout the resolver's
-// main checkout (no `.clones/` above it). Each precondition of step 7 is shown standing or not with its fix, every action the move
-// would take is listed, FR-007's four places are shown as they stand, and nothing is written (D6).
+// `make layout-check` on a scratch world: a checkout and its bare `origin`, the checkout being the main one (no `.clones/` above
+// it). Each precondition of making the new trees is shown standing or not, with its fix; every action the move would take is
+// listed; the four places that hold work in flight (the lane's log, the pool's trees, their build caches, the hand-ins'
+// refs) are shown as they are; and nothing is written.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -29,7 +30,8 @@ pub(super) fn files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// `root`'s `main` made ready for step 7 and pushed: S1's `.gitignore` line, H3 ticked, the record's line for every tree.
+// `root`'s `main` made ready for the new trees and pushed: the `.gitignore` lines, the task that made the cache sweep keep these
+// trees ticked, and the record's line for every tree.
 pub(super) fn ready(root: &Path) {
     put(root, ".gitignore", ".clones/\n.worktrees/\n");
     put(
@@ -174,7 +176,8 @@ fn the_four_places_are_shown_as_they_stand() {
     let r = run(&words(&["layout", "check"]), &root, &e);
     let short = &tip.trim()[..10];
     let (sum, mark, attempt, lane) = (&sum[..16], &mark[..16], &attempt[..16], lane.display());
-    // the table's files in its order, `attempts/` file by file, a missing one `absent`, a file the table does not name left out
+    // the lane's log: the files of `LANE_FILES` in its order, `attempts/` file by file, a missing one `absent`, a file it does
+    // not name left out
     let log = format!(
         "1 the lane's log, {lane}:\n    lane.jsonl 3 rows sha256 {sum}\n    repairs.jsonl 0 rows\n    findings.jsonl absent\n    attempts/ 2 files\n    attempts/lane-1.beside-1.log 2 rows sha256 {attempt}\n    attempts/lane-2.beside-1.log 0 rows\n    read-mark 1 rows sha256 {mark}\n    backup-push.json absent\n"
     );
@@ -249,7 +252,7 @@ fn a_record_line_states_d4_only_with_the_word_cold_its_minutes_and_its_disk() {
         "- `.worktrees/b1`: cold builds 1.1 min, cache 16 GB"
     ));
     assert!(stated("`.worktrees/b1` cold: 2 minutes and 3.5GiB"));
-    // the reviewer's case (lane-78 f126): minutes alone, no disk figure
+    // one of the three missing each time: the disk figure, the minutes, the word cold
     assert!(!stated("- `.worktrees/b1`: cold builds 1.1 min"));
     assert!(!stated("- `.worktrees/b1`: cold, cache 16 GB"));
     assert!(!stated("- `.worktrees/b1`: builds 1.1 min, cache 16 GB"));
@@ -284,7 +287,7 @@ fn a_record_line_with_no_disk_figure_holds_the_step() {
 fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_only_read() {
     let (dir, root) = world("layout-check-clone");
     ready(&root);
-    // today's shape: the session clone under the mirror's `.clones/`, its own common dir; the mirror is the main checkout
+    // the old layout: the session clone under the mirror's `.clones/`, its own common dir; the mirror is the main checkout
     let clone = root.join(".clones").join("sess");
     let at = clone.to_string_lossy();
     git(&root, &["clone", "-q", &root.to_string_lossy(), &at]);
@@ -319,7 +322,7 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
         "{}",
         r.stdout
     );
-    // read-only: neither registry is written (a coordinator entry in either flips the resolver, 463 T122)
+    // read-only: neither registry is written (a coordinator entry in either would switch the tools to the new layout)
     assert_eq!(files(&dir), before);
     assert!(!root.join(".git/builder-pool.json").exists());
     assert!(!clone.join(".git/builder-pool.json").exists());
@@ -334,7 +337,7 @@ fn a_path_that_cannot_be_resolved_is_kept_as_given() {
 #[test]
 fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_beside_the_clone_s()
 {
-    // 463 T138: after step 7 the new trees are in the checkout's registry, not the clone's - both are listed, each with its caches
+    // once made, the new trees are in the checkout's registry, not the clone's: both are listed, each with its caches
     let (dir, root) = world("layout-check-two-registries");
     ready(&root);
     let clone = root.join(".clones").join("sess");
@@ -387,7 +390,7 @@ fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_b
     has(&r.stdout, &[&trees, &caches]);
 }
 
-// The feature's record and ticks are read where it stands on `origin/main`, the new layout too (498 T04).
+// The feature's record and ticks are read where the feature stands on `origin/main`, a closed feature's folder too.
 #[test]
 fn the_feature_moved_to_the_new_layout_is_read_there() {
     let (dir, root) = world("layout-check-moved");
