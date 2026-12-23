@@ -1,7 +1,7 @@
-// 451 T97: what a command builds of the walk's patterns. A hook event is a process of its own and a pattern is built on its first
-// use in it, so every Bash call paid the walk's first builds - 3.2-8.6 ms a first walk against 9-57 us a second (T93, measured
-// 2026-11-21), 10 patterns reached by every command of T93's 9,646 (T97, measured 2026-11-21). Each command is walked here in a
-// process of its own, this test run again as that process, and its builds counted by `regex::BUILT`.
+// What a command builds of the walk's patterns. A hook event is a process of its own and a pattern is built on its first use in
+// it, so every Bash call pays for the patterns its walk reaches, and a first walk that builds them costs far more than the walk
+// itself. Each command is walked here in a process of its own, this test run again as that process, and its builds are counted by
+// `regex::BUILT`.
 
 use std::process::Command;
 
@@ -10,8 +10,8 @@ use super::{input, judge, walk_judged};
 // The variable naming the command a child run walks.
 const CHILD: &str = "L7R_TREE_BUILDS_OF";
 
-// Each command and the patterns it builds, walked as the event log's `bash_writes` walks it and as main-tree judges it: none for a
-// command with no `=`, quote, redirection, heredoc or Python, the one redirection pattern for `>`.
+// Each command and how many patterns it builds, read by the judged walk and then judged as main-tree judges it: none for a
+// command with no `=`, quote, redirection, heredoc or Python, and the one redirection pattern for `>`.
 const BUILDS: [(&str, usize); 5] = [
     ("ls -la docs", 0),
     ("cd /diagram/.worktrees/mine && git status --short", 0),
@@ -56,9 +56,8 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
     }
 }
 
-// The plain read of a quoted body answers as the pattern it replaced (`PLAIN_QUOTE_BODY`, built here) on every character to U+3100
-// (every `White_Space` one among them), U+180E (`White_Space` before Unicode 6.3), U+200B and U+FEFF, alone and inside a word, and on
-// the empty body.
+// The plain read of a quoted body answers as the pattern built here does, on every character to U+3100 (every `White_Space` one
+// among them), U+180E (`White_Space` before Unicode 6.3), U+200B and U+FEFF, alone and inside a word, and on the empty body.
 #[test]
 fn a_plain_quote_body_is_read_as_its_pattern_read_it() {
     let pattern = l7r_base::regex::build(r"^[^\s;|&()<>`\n]*$").unwrap();

@@ -1,7 +1,6 @@
-// 451 T409: a make runs where its own directory options put it, as GNU make 4.4.1 reads them (measured 2026-11-26 on a scratch
-// Makefile echoing `$(CURDIR)`, `t409-make` in the builders' scratchpad): `-C D`, `-CD`, `--directory=D`, `--directory D` and an
-// unambiguous prefix of it (`--di=D`), each relative to the one before (`-C a -C b` is `a/b`), an absolute one starting afresh,
-// anywhere among the goals (`x -C a`), inside a cluster (`-sC a`, `-sCa`), and none past `--`.
+// A make runs where its own directory options put it, as GNU make 4.4.1 reads them: `-C D`, `-CD`, `--directory=D`, `--directory
+// D` and an unambiguous prefix of it (`--di=D`). Each is relative to the one before (`-C a -C b` is `a/b`), and an absolute one
+// starts afresh. They are read anywhere among the goals (`x -C a`) and inside a cluster (`-sC a`, `-sCa`), but not past `--`.
 
 use super::super::{judge, walk};
 use super::{input, mirror};
@@ -33,7 +32,7 @@ fn a_make_runs_where_its_own_directory_options_say() {
         "make --no-print-directory - -C sub x",
         "make -C a/.. -C sub x",
         "make -C \"sub\" x",
-        // 467 T39: behind `flock <lock>` and `time -f FMT` (155 of the sessions' makes ran behind `flock $S/heavy.lock`)
+        // behind `flock <lock>` and `time -f FMT`, as makes are often run
         "flock /tmp/heavy.lock make -C sub x",
         "flock -w 10 /tmp/x make -C sub x",
         "time -f %e make -C sub x",
@@ -68,7 +67,7 @@ fn a_make_runs_where_its_own_directory_options_say() {
         at("make -C /abs x", None),
         (Some("/abs".to_owned()), "named")
     );
-    // a directory the walk cannot read is judged by what it knows, as git's `-C` is (451 T79's one rule)
+    // a directory the walk cannot read is judged by what the walk knows of it, as git's `-C` is
     let unread = walk("make -C $(cat /tmp/d) tick", Some(&clone), &main, home);
     assert_eq!(
         (unread.targets[0].path.clone(), unread.targets[0].class),

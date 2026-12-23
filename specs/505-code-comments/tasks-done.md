@@ -33,6 +33,9 @@
 - [x] T11 [kind: docs/tooling] the comments of rust/phases (all but its driver) made to follow the comment standard of spec 505, comments alone: row T11 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T13 [kind: docs/tooling] the comments of rust/guard/shared/tree_walk to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T14 [kind: docs/tooling] the comments of part of rust/gate/crates/land_filing to the comment standard of spec 505, comments alone: row T14 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

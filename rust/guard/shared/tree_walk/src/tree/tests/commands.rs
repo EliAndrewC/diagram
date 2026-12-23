@@ -1,4 +1,5 @@
-// 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
+// `commands` gives every simple command a command runs, as the walk splits it. The context cap's wrap-up band asks about each
+// one.
 
 use crate::tree::{command_head, commands, fed, fed_by, steps, Step};
 use l7r_base::spelled::program_of;
@@ -48,7 +49,7 @@ fn a_redirect_is_marked_apart_from_its_programs_own_write() {
             .map(|t| (t.path, t.redirect))
             .collect()
     };
-    // 451 T427: `make`'s write where it stands is no redirect; its `> f` is
+    // `make`'s write where it stands is no redirect; its `> f` is
     assert_eq!(
         marks("make decide > a.rs 2>&1; git -C /t/y commit -m x >> /tmp/l"),
         [
@@ -76,8 +77,8 @@ fn at(paths: &[&str]) -> Vec<Option<String>> {
 
 #[test]
 fn a_redirect_spelled_with_an_ampersand_writes_its_file_unless_an_fd_follows() {
-    // 451 T433: `>& FILE` and `>&FILE` send both streams to FILE, as `&>` does; `>&2.log` is a file, its word no fd (measured
-    // 2026-11-27 under bash: `echo w >&2.log` made `2.log`, `echo z >& 2` made nothing)
+    // `>& FILE` and `>&FILE` send both streams to FILE, as `&>` does; in bash `>&2.log` writes a file `2.log`, its word being no
+    // fd, where `>& 2` makes none
     assert_eq!(
         redirected("tail -n 0 x >& rust/a.rs"),
         at(&["/t/rust/a.rs"])
@@ -99,7 +100,7 @@ fn a_redirect_spelled_with_an_ampersand_writes_its_file_unless_an_fd_follows() {
             (Some("/t/f7".to_owned()), "echo u &>> f7".to_owned())
         ]
     );
-    // an fd, a closed or moved fd (`>&-x` closes it, `x` an argument: measured the same way), and /dev/null are no file written
+    // an fd, a closed or moved fd (`>&-x` closes it, `x` an argument) and /dev/null are no file written
     for cmd in [
         "echo z >&2",
         "echo z >& 2",
@@ -121,8 +122,8 @@ fn a_redirect_spelled_with_an_ampersand_writes_its_file_unless_an_fd_follows() {
 
 #[test]
 fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
-    // 451 T436: bash opens a builtin's redirects before it runs, `$PWD` expanded there too (measured 2026-11-27: `cd b > out1`
-    // and `cd b > $PWD/out2` standing in `a` each made `a/...`, nothing in `b`)
+    // bash opens a builtin's redirects before it runs, and expands `$PWD` there too: standing in `a`, `cd b > out1` and `cd b >
+    // $PWD/out2` each write in `a`, nothing in `b`
     assert_eq!(redirected("cd /u > out1"), at(&["/t/out1"]));
     assert_eq!(
         redirected("cd /u > $PWD/out2 && echo x > y"),
@@ -146,7 +147,7 @@ fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
     );
 }
 
-// 464 T132: `fed` pairs each command with the one a pipe feeds it straight from, and no other.
+// `fed` pairs each command with the one a pipe feeds it straight from, and with no other.
 #[test]
 fn a_command_is_paired_with_the_command_piped_straight_into_it() {
     let feeders = |cmd: &str| -> Vec<Option<String>> {
@@ -168,8 +169,8 @@ fn a_command_is_paired_with_the_command_piped_straight_into_it() {
     assert_eq!(fed("ls").len(), commands("ls").len());
 }
 
-// 477 T549: `fed_by` gives each command every command whose output its pipe carries - a group's whole output, a subshell's or a
-// brace group's, and the group's own redirects carried on; `fed` itself still pairs no command with a group's output.
+// `fed_by` gives each command every command whose output its pipe carries: a group's whole output, a subshell's or a brace
+// group's, with the group's own redirects carried on. `fed` itself pairs no command with a group's output.
 #[test]
 fn a_pipe_carries_a_groups_whole_output() {
     let from = |cmd: &str| -> Vec<Vec<usize>> { fed_by(cmd).into_iter().map(|(_, f)| f).collect() };
@@ -188,7 +189,7 @@ fn a_pipe_carries_a_groups_whole_output() {
     assert_eq!(fed("{ a; } | c")[1].1, None);
 }
 
-// 490 T94: the steps a shell takes - quotes kept, a subshell's opening and closing told, the heredoc a command's stdin holds with it.
+// The steps a shell takes: quotes kept, a subshell's opening and closing told, and the heredoc on a command's stdin held with it.
 #[test]
 fn a_command_is_read_as_the_steps_a_shell_takes() {
     let run = |text: &str, fed: Option<&str>| Step::Run {
