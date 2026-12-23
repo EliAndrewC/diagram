@@ -113,12 +113,15 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
    record answers is not the GM's.
 3. **Does the GM's answer change what ships?** If the work lands the same either way, it is a line in
    a notes file, not a question. "Worth knowing" is not an escalation.
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.question_cut -->
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.application_settled -->
 4. **Is it asking whether a research finding APPLIES to a case, a form or a map?** ("Is a dispersed
    hamlet's track ending among its farms the 'open country' the page means?") That is the record's to
    answer - read the pages, run a research pass, and the reviewers and the round arbiter rule on it -
    never the GM's. The GM, 2026-10-25: *"You're basically asking me whether our research findings apply
    to a certain type of map, and my answer is that that is the kind of question that our processes are
    supposed to answer."* CUT, and name the pass or page that answers it.
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier -->
 5. **Is the record silent on a choice between two ways to build it?** (Which of two placements, which
    of two values, which order.) Then the session takes a knob rolled per settlement, or the
    algorithmically easier route, and says which - never the GM. The GM, 2026-10-25: *"if our research

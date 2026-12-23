@@ -27,6 +27,8 @@ rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
 
 echo "1. a repeated block is refused wherever it sits"
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused.
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 dispatch s1 modal-form "Judge the byre's pop-up.
 $SHARED"
 [ "$(rc)" -eq 0 ] && ok "the first dispatch passes (nothing earlier to share with)" || no "the first was refused" "(rc=$(rc))"
@@ -41,6 +43,9 @@ Judge the well's pop-up."
 [ "$(rc)" -eq 2 ] && ok "the same block FIRST is refused too - a launch prompt has no cache breakpoint" || no "a block placed first was allowed" "(rc=$(rc))"
 
 echo "2. what passes"
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes.
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.prompts_compared.
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason.
 dispatch s1 modal-form "Judge the byre's pop-up.
 $SHARED"
 [ "$(rc)" -eq 0 ] && ok "a prompt identical to an earlier one as a whole passes (the cache reuses that)" || no "an identical prompt was refused" "(rc=$(rc))"
@@ -61,6 +66,7 @@ $SHARED"
 [ "$(rc)" -eq 2 ] && ok "a bare escape with no reason does not" || no "a bare escape passed" "(rc=$(rc))"
 
 echo "3. every repeated run is judged, not the longest alone"
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused.
 B=$(for i in $(seq 0 59); do echo "Block B line $i: the standing rules every dispatch of this check carries along."; done)
 C=$(for i in $(seq 0 34); do echo "Block C line $i: a second shared context, after the unit this time."; done)
 dispatch s3 record-format "$C

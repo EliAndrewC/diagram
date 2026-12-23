@@ -10,19 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T04 [kind: docs/map] Pass b's follow-up archive batches (KEY=488-arms-work and 488-arms-words), alone, after queue 1 lands - into passes/b-arms-4-archive-followup.md (D1)
-      research: rendering
-      verify: `passes/b-arms-4-archive-followup.md` lists each batch read under both KEYs and what bears; no other embed run beside it
-- [ ] T05 [kind: docs/map] S2+C2, queue 2: swords and armor, diagram#30 Q1-Q4 (D4, D7-D9; FR-001 to FR-008) - briefs/s2-write.md and briefs/c2-check.md, then the queue in the pages tree
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes
-- [ ] T06 [kind: docs/map] 0276: the Tsuyama register's 1665 day wages (its p. 125) where the page image bears NDL's OCR, or left with the reason - S2b and C2b in queue 2, under make research-claim Q=0276 (D5)
-      research: rendering
-      verify: `make record-owed` names no unit of 0276; S2b's handoff says what changed in 0276 or why nothing did
-- [ ] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
-      research: rendering
-      verify: the reply is on diagram#30
 - [ ] GM review (make gm-reviewed F=488) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

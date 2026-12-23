@@ -87,6 +87,9 @@ impl World {
 // task tied to its commit when the reply is recorded - filed under its change's feature (468's and 470's into 477, 477 T02) and
 // deferred to that task - so it holds nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
 // batch's red, fix-in-place.
+// Asserts EDGE_FINDING_CARRIED_AS_TASK.edge_carried.
+// Asserts EDGE_FINDING_CARRIED_AS_TASK.others_in_place.
+// Asserts EDGE_FINDING_CARRIED_AS_TASK.prose_held_back.
 #[test]
 fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_the_batch() {
     let w = World::new("lane-review-carry");
@@ -124,6 +127,8 @@ fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_
 
 // An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed under the lane's home
 // feature; a filing refused leaves its finding red, said with its `make task-add`.
+// Asserts EDGE_FINDING_CARRIED_AS_TASK.edge_carried.
+// Asserts EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red.
 #[test]
 fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     let w = World::new("lane-review-carry-edge");

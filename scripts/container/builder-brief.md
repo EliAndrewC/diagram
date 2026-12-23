@@ -17,6 +17,8 @@ instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 
 This file is the session's: the command, sizing, the builder's end, the queue, the carry, the pool, re-scoping. A rule moved to a
 part is not repeated here; a rule the session must also hold is pointed to.
 
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->
 THE STANDING PART OF A BRIEF IS MADE BY A COMMAND, not pasted from this file (feature 451 T334; the GM 2026-11-26: "is this also
 part of our checklist-based process for kicking off and managing builders? ... I just want to make sure that we're putting the
 instructions in the right place"):
@@ -37,6 +39,7 @@ refused (`rust/guard/session/src/guards/builder_brief_hooks.rs`; a dispatch that
 `BUILDER_BRIEF_OK: <reason>`). Why a command: on 2026-11-26 the session broke the sizing rules below five times with nothing
 refusing (T285, T298, T316, T308, each at the 300k cap; T315 at 308k), and its briefs carried no STOP POINT line.
 
+<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
 What stays here is what a prompt cannot show: why each rule exists, with its incident. The block is under 2,000 characters on
 purpose (`agent-prefix-hooks` refuses a prompt repeating that much of an earlier one), so it points to this file's parts
 (`builder/common.md` and the kind's file) instead of quoting.
@@ -47,6 +50,9 @@ chosen by hand, `fixup` (461 T155), briefed only by the command the lane's `owed
 (451 T237) and the review tier (461 T171) are `builder/common.md`'s; past the 300k cap a builder's wrap-up band lets it write
 the handoff file its brief names, so a brief names its handoff file by its full path.
 
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->
 SIZING, before you write the brief (the GM 2026-11-25, pre-approving the talk's item 12; `docs/process/process-decisions.md`, "The
 builders' context cap stays at 300k, builders stay, and briefs are sized"; audited as `docs/process/audits/builder-brief-sizing.md`):
 

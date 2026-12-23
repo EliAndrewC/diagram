@@ -13,9 +13,8 @@
 // the GM-review box (as `claims-carry` places its boxes), else at the end, with its research line. THE SECTION, given, is a file whose
 // text has `{T}` for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end; none given, the
 // template stub goes there at review-tier `builder` alone, and past it no section at all (484 T56: `check md-size`). The title is
-// `TASK_TITLE`. BEFORE ANY OF IT the tick's archive step runs ([`crate::tick::archived`], 484 T59): the finished plan sections
-// and ticked boxes moved out, so a tasks.md or plan.md `check md-size` holds at its baseline row has their room for the new text;
-// where nothing finished is left the refusal stands, the ratchet's (FR-009). NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
+// `TASK_TITLE`. THE BOX AND THE SECTION ARE ALL IT WRITES (477 T588): the finished sections and ticked boxes are archived, and a
+// file past the size bar rolled over, by the writer onto `staging` after its merge ("ONE WRITER" below). NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
 // task filed mid-feature needs neither.
 //
 // MAKE QUICK OVER WHAT IT WROTE (feature 451 T19, D16; FR-011): the box and section written, quick's checks run over them
@@ -119,7 +118,7 @@ pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env)
 
 // [`cli`], and what the filing wrote ([`wrote::Wrote`]): each file and the exact text a filing it KEPT put into it (its box, its
 // section), none where it kept nothing - what a caller committing only its own lines takes out of the file to find them (477 T132:
-// the tier review's carry) - and each record its archive step changed, its text before and after, kept or refused (484 T62).
+// the tier review's carry). Its list of records an archive step changed (484 T62) is empty since 477 T588: a filing archives nothing.
 #[must_use]
 pub fn cli_kind_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     // 477 T542: `make task-add`'s own filing (its kind asked), what it wrote kept for the coordinator's commit of it alone

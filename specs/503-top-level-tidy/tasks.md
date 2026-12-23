@@ -13,13 +13,9 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
-      research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
-      research: rendering
-- [ ] T42 [kind: docs/tooling] (waits: T25, T26, T28 land) the rulings of parts 1 and 2 applied in their decisions and documents, the words whole in the dated rulings files; one task filed for each decision still to be converted
       research: rendering
 - [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
@@ -29,13 +25,9 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T46 [kind: docs/tooling] (waits: T28, T36 land) the research guidance no program names moved the same way
       research: rendering
-- [ ] T47 [kind: docs/tooling] (waits: T37 lands) the November measurements moved to their decisions or deleted, those a documentation tree can take
-      research: rendering
 - [ ] T48 [kind: docs/tooling] (waits: T38, T47 land) the measurements of 1 to 16 December moved or deleted the same way
       research: rendering
 - [ ] T49 [kind: docs/tooling] (waits: T39, T48 land) the measurements of 17 December on moved or deleted the same way
-      research: rendering
-- [ ] T50 [kind: docs/tooling] (waits: T40 lands) the one-time records that only documents name deleted, their mentions changed first
       research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/
       research: rendering
@@ -83,7 +75,7 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T72 [kind: local/tooling] (waits: T20-T22 land) the agents whose occasion is gone deleted with what names them, and the .claude files a documentation tree cannot change corrected - .claude/agents/, rust/gate/crates/checks/src/checks/documents/agent_models.rs
       research: rendering
-- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place - docs/gm-rulings/, docs/gm-rulings.md
+- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place, and not before IDLE_SESSION_RUNS_TESTS (entry 1.4) and MEASURED_MAX_BUILDERS (2.12, 2.15) are converted and those entries joined - docs/gm-rulings/, docs/gm-rulings.md
       research: rendering
 - [ ] T74 [kind: local/tooling] (waits: T44-T46, T65, T66, T80 land) docs/guidance goes, once every line of the sortings says where its passage stands - docs/guidance/
       research: rendering
@@ -93,17 +85,11 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80, T86 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
       research: rendering
-- [ ] T86 [kind: docs/tooling] (waits: T78 lands) the guide/ parts of five gate crates (rust/gate/crates/{rustc,process_checks,lane_batch,lane_dispatch,lane_snapshot}/guide/*.md, 6 files, 74,926 bytes) each row held against its module's own opening comment: what the comment lacks written into it, the part and its listing in the crate's CLAUDE.md then deleted, or kept with a reason (T07 found the CLAUDE.md rows beside them nearly all said again in the code)
-      research: rendering
 - [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
-      research: rendering
-- [ ] T84 [kind: docs/tooling] the six guide/ parts of the gate crates' CLAUDE.md files (lane_batch, lane_dispatch, lane_snapshot, process_checks, rustc's two; 74,926 bytes) cut to what is there and when to open it, an account its module's comment lacks moved into that comment: found by T05, their rows are a task's history each, as the CLAUDE.md rows T05 cut were
       research: rendering
 - [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
       research: rendering
 - [ ] T85 [kind: local/tooling] the landing's refusal names the lane tree's path as it is: rust/gate/crates/land_run/src/route.rs says make builder-tree-adopt TREE=<clone>-land, the tree is <checkout>/.worktrees/land; its test route/tests.rs line 81 and the path in the comments of route.rs, lane_base/src/tree_lock.rs and shared/base/src/builder_pool.rs with it
-      research: rendering
-- [ ] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it)
       research: rendering
 - [ ] T88 [bugfix] [kind: local/tooling] a requirement kept in a part of a split spec (specs/503-top-level-tidy/spec/) is read as undefined: the plan-review bundle says NOT FOUND for it and spec-lint refuses a task line that cites it, both reading spec.md alone - rust/gate/crates/plan/src/plan/bundle.rs, rust/gate/crates/plan/src/plan/bundle/cited.rs, the spec-lint check
       research: rendering

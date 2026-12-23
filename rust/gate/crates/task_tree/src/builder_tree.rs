@@ -55,8 +55,9 @@
 //   `make builder-tree-release` (468 T168); exit 0 whatever happens.
 // - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`; 463 T117, plan D7): the cutover's handout pause, under
 //   which a take for tasks holding no tree is refused naming the cutover (`pause.rs`).
-// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed but for
-//   the layout migration's rollback (`make layout-restore STEP=trees`).
+// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the one way a pool tree and its cache are removed by hand, but for
+//   the layout migration's rollback (`make layout-restore STEP=trees`). The tool itself drops the free, clean trees past the
+//   pool's count (494 T61, `shed.rs`).
 // - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
 //   own name, its cache as warm as it was.
 // - THE LANE'S TREE (feature 461 T13, plan D1): `.worktrees/land`, the worktree the retired `land-alone.sh` landed in

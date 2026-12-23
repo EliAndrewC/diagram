@@ -274,7 +274,9 @@ pub(super) fn reader(
     let to = fresh(out, reader.word());
     let mut copied = Vec::new();
     copy(dir, dir, &to.join("ident"), ident, reader, &mut copied)?;
-    // 485 T45: each file named, so no reader takes a file it never opened (ident.json's triggers) for one the bundle lacks
+    // 485 T45: each file named, so no reader takes a file it never opened for one the bundle lacks. The case: in the
+    // 2026-12-15T10-31-11Z rerun of COORDINATOR_KEPT_AWAKE a reader opened CLAUDE.md, why.md and history.md alone and answered Q10
+    // "cannot tell", taking ident.json (its reopen triggers), which its bundle held, for missing
     copied.sort();
     let files = copied.iter().fold(String::new(), |mut all, f| {
         all.push_str("- ident/");

@@ -12,6 +12,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 export GUARD_LOG_DIR="$TMP/guard-log"
 D="$TMP/sess/subagents"; mkdir -p "$D"
 rec() { printf '{"type":"%s","message":{"role":"%s","content":"x"}}\n' "$1" "$1"; }
+# --- 1 to 4. what a check of the directory reports
 # 1. stalled: last record `user`, mtime 10 min old
 { rec assistant; rec user; } > "$D/agent-stall1.jsonl"; touch -d '-600 seconds' "$D/agent-stall1.jsonl"
 # 2. finished: last record `assistant`, mtime 10 min old
@@ -19,6 +20,8 @@ rec() { printf '{"type":"%s","message":{"role":"%s","content":"x"}}\n' "$1" "$1"
 # 3. alive: last record `user` but fresh
 { rec assistant; rec user; } > "$D/agent-live1.jsonl"
 # 4. ancient: last record `user`, 3 days old - ignored
+# Asserts AGENT_STALL_REPORTED.stall_shape.
+# Asserts AGENT_STALL_REPORTED.stall_reported.
 { rec assistant; rec user; } > "$D/agent-old1.jsonl"; touch -d '-3 days' "$D/agent-old1.jsonl"
 out=$("$HOOK" check "$D")
 grep -q "STALLED stall1" <<<"$out" && ok || bad "the stalled agent is reported"
@@ -26,25 +29,33 @@ grep -q "done1" <<<"$out" && bad "a finished agent is not reported" || ok
 grep -q "live1" <<<"$out" && bad "a fresh agent is not reported" || ok
 grep -q "old1" <<<"$out" && bad "an ancient transcript is ignored" || ok
 grep -q "TaskStop" <<<"$out" && ok || bad "the report says what to do"
-# 5. prompt mode reads transcript_path from the hook JSON and derives the subagents dir
+# --- 5. prompt mode reads transcript_path from the hook JSON and derives the subagents dir
+# Asserts AGENT_STALL_REPORTED.stall_reported.
 out=$(printf '{"transcript_path":"%s/sess.jsonl","session_id":"sess"}' "$TMP" | "$HOOK" prompt)
 grep -q "STALLED stall1" <<<"$out" && ok || bad "prompt mode finds the session's subagents dir"
-# 6. prompt mode is silent with no stalls
+# --- 6. prompt mode is silent with no stalls
+# Asserts AGENT_STALL_REPORTED.stall_reported.
 rm "$D/agent-stall1.jsonl"; out=$(printf '{"transcript_path":"%s/sess.jsonl"}' "$TMP" | "$HOOK" prompt)
 [ -z "$out" ] && ok || bad "prompt mode is silent when nothing is stalled"
-# 7. prompt mode with no transcript_path exits 0 silently
+# --- 7. prompt mode with no transcript_path exits 0 silently
+# Asserts AGENT_STALL_REPORTED.stall_reported.
 out=$(printf '{}' | "$HOOK" prompt); rc=$?; [ $rc -eq 0 ] && [ -z "$out" ] && ok || bad "no transcript_path: silent, rc 0"
-# 8. the stale threshold is honored
+# --- 8. the stale threshold is honored
+# Asserts AGENT_STALL_REPORTED.stall_shape.
 { rec assistant; rec user; } > "$D/agent-stall2.jsonl"; touch -d '-100 seconds' "$D/agent-stall2.jsonl"
 out=$("$HOOK" check "$D"); grep -q stall2 <<<"$out" && bad "100 s is under the 300 s threshold" || ok
 out=$(AGENT_STALE_S=60 "$HOOK" check "$D"); grep -q stall2 <<<"$out" && ok || bad "AGENT_STALE_S lowers the threshold"
-# 9. watch mode reports once, then goes quiet (two ticks)
+# --- 9. watch mode reports once, then goes quiet (two ticks)
+# Asserts AGENT_STALL_REPORTED.watched_midturn.
 out=$(AGENT_STALE_S=60 AGENT_TICK_S=0.2 timeout 1 "$HOOK" watch "$D"); n=$(grep -c "STALLED stall2" <<<"$out")
 [ "$n" -eq 1 ] && ok || bad "watch reports a stall exactly once (got $n)"
-# 10. an acknowledged stall is never reported again
+# --- 10. an acknowledged stall is never reported again
+# Asserts AGENT_STALL_REPORTED.ack_ends_it.
 "$HOOK" ack "$D" stall2; out=$(AGENT_STALE_S=60 "$HOOK" check "$D"); grep -q stall2 <<<"$out" && bad "an acked stall is silent" || ok
-# 11. GUARD_EDIT_OK: hook timeout 2026-10-03 - a session with hundreds of subagents is scanned inside the
+# --- 11. GUARD_EDIT_OK: hook timeout 2026-10-03 - a session with hundreds of subagents is scanned inside the
 # UserPromptSubmit hook's 15 s timeout (a per-transcript python3 took 24 s on 567 and the check was discarded)
+# Asserts AGENT_STALL_REPORTED.stall_shape.
+# Asserts AGENT_STALL_REPORTED.pending_listed.
 B="$TMP/big/subagents"; mkdir -p "$B"
 for i in $(seq 1 600); do { rec assistant; rec user; } > "$B/agent-b$i.jsonl"; done; touch -d '-600 seconds' "$B"/agent-b*.jsonl
 s=$(date +%s%N); out=$("$HOOK" check "$B"); ms=$(( ($(date +%s%N) - s) / 1000000 ))

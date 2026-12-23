@@ -46,7 +46,7 @@
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
 
 - **Weighed**: raising the cap to 600k, or dropping builders for the session's own hands, against keeping 300k
-  (`docs/process/process-decisions/part-3.md`, decided 2026-11-25 on the GM's pre-approval in `docs/gm-rulings.md`).
+  (`docs/process/process-decisions/part-3.md`, decided 2026-11-25 on the GM's pre-approval in `specs/503-top-level-tidy/rulings-2026-11-25.md`).
 - **Taken**: 300k: over 634 builder transcripts the time was a wash from 300k to 800k and the tokens favored the handoff (`cap`).
 - **Rejected**: 600k: it buys little time and costs tokens, a handoff's tokens 33% fewer at 300k and 62% fewer at 800k
   (`docs/process/audits/declined-context-cap-600k.md`).

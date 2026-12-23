@@ -1,0 +1,4 @@
+# at 480797ef48
+git grep -h -E "^- \[[ x]\] " -- 'specs/*/tasks*.md' 'specs/*/archive/tasks-done/*.md' | wc -l                 # 9998
+git grep -h -o "\[bugfix\]" -- 'specs/*tasks*' | wc -l                                                        # 717
+git grep -h -o "\[regresses: [^]]*\]" -- 'specs/*tasks*' | wc -l                                               # 2

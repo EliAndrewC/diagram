@@ -88,6 +88,8 @@ fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
     builder_pool::read(&common_of(root))
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_brief_is_sized_before_any_tree_is_taken() {
     let (dir, root) = world("brief-sizing");
@@ -228,6 +230,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
 // the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
 const HAND_IN: &str = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]
 fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
@@ -423,6 +426,7 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
     assert!(said.stderr.starts_with("usage: make builder-brief"));
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.bundle_whole.
 #[test]
 fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     let (dir, root) = world("brief-bundle");

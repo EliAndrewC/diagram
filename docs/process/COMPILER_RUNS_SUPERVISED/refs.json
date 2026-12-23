@@ -276,6 +276,58 @@
       "name": "451 T455"
     },
     {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/failures.txt",
+      "name": "451 T445"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/hangs.py",
+      "name": "451 T364"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/hangs.py",
+      "name": "451 T445"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
+      "name": "451 T364"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
+      "name": "451 T445"
+    },
+    {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/makeruns.sh",
       "name": "rust/gate/crates/land"
     },

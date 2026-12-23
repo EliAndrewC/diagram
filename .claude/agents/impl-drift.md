@@ -73,6 +73,8 @@ for THIS unit exactly as if it were written on it.
   range, a form fixed where the question attests several, a form drawn that the question does not attest, an order or placement
   the question contradicts, a DEVIATION the drawing page does not record. Name the code (a line or expression) and the finding
   (quote a short phrase of the question) that disagree.
+  <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
+  <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.claim_restated -->
   **Every DRIFTED note names its FIX and its EFFECT** (`docs/process/feature-work/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM"): `fix: claim` (restate the
   claim's wording) or `fix: code`, and `effect:` - what a reader of the map would see differently, or which research finding is
   contradicted, or which check or tool answers wrongly. A DEFECT is a wrong outcome - a map that reads wrong, a finding

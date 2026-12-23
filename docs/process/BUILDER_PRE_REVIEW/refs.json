@@ -59,11 +59,15 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/CLAUDE.md",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
+    "docs/process/NEW_TASKS_COUNTED_BY_KIND/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/audits/review-tier.md",
     "docs/process/claims-blocks.json",
+    "docs/process/reviewer-notes/part-8.md",
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh",
     "docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
     "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
@@ -77,6 +81,7 @@
     "rust/gate/crates/measure_session/CLAUDE.md",
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
+    "rust/gate/crates/reviews/src/reviews/tier_review.rs",
     "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/tiers.rs",
@@ -211,6 +216,322 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements.jsonl",
       "name": "485 T158"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T125"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T126"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T143"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T153"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "461 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "462 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "462 T562"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "462 T573"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-1.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "451 T537"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "461 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "462 T278"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "462 T543"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-2.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "specs/461-landing-lane/request.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "461 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "461 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "461 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "461 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "462 T278"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "462 T321"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "462 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "462 T562"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "461 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "461 T125"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "462 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-4.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "451 T286"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "461 T126"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "461 T143"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "462 T568"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "462 T573"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-5.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "rust/gate/crates/arbiter/src/arbiter/fixes.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "461 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "461 T153"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "461 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
+      "name": "specs/462-efficiency-backlog/request.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
+      "name": "462 T549"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
+      "name": "484 T05"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/results/2026-12-16T10-27-50Z/figures.txt",

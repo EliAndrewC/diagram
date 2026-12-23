@@ -4,12 +4,7 @@ A batch carried, gated, its red placed, fixed up and landed. Forming one, and al
 `../lane_snapshot/CLAUDE.md`.
 
 What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there. A row on `run/` goes in the part below.
-
-| part | its rows |
-|---|---|
-| this file | every other row |
-| [`guide/01-run-rows.md`](guide/01-run-rows.md) | the changes made to the `run` modules (`run.rs`, `run/`), a task a row |
+line, and its account goes there. A module of `run/` is named in the list below the table instead.
 
 | crate | look here when | builds on |
 |---|---|---|

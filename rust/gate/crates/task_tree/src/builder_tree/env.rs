@@ -26,7 +26,8 @@ pub struct Env {
     pub lights: usize,
     // The time, as the registry writes it.
     pub now: String,
-    // The tenths of a second a command waits its turn on the registry before taking a dead holder's.
+    // The tenths of a second a command waits its turn on the registry before it says so on stderr; it then waits on until the holder
+    // lets go, and takes no holder's turn (477 T195, `turn.rs`).
     pub lock_tries: u32,
     // `DISCARD`: the reason a free tree's uncommitted work may go.
     pub discard: String,

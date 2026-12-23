@@ -128,6 +128,7 @@ done
 # GUARD_EDIT_OK: feature 385 T53 (the round arbiter's fix on hour:385-approach-checklist@19) - OWED LEDGER ROWS ARE REFUSED FIRST: the
 # push refused them only after about 35 s of checks, three times in one hour. Asked of the ledger as committed - what lands - and
 # waived by LEDGER_ROWS_OK, as the push's own check is
+# PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
 if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   committed=$(mktemp)
   # the month files as committed, joined (484 T04)

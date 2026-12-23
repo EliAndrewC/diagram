@@ -10,10 +10,10 @@ filled in.
   line is best left to the task the dispatch serves, which other guards read there. The reason goes to the guard log, where
   `make guard-log GUARD=agent-model` lists it. Its floor of two words and eight characters is the one every guard's escape is held to; the
   refusal's own `<what it judges or builds ...>` pasted back is no reason. The guard cannot tell a true reason from a false one.
-- `undecided_refused`: passed, an undecided dispatch would let reading work drift onto the session's model by omission. An omitted type is
-  `general-purpose`, and an empty `model` is none. It stops at types with a file, since the file decides for those. The file is looked for
-  in the session's own tree (the coordinating session's; else the tree the call stands in), so a type whose file has not reached that tree
-  is still ad hoc.
+- `undecided_refused`: the guard cannot tell from the dispatch whether an omitted `model` was meant, so the caller says which. An omitted
+  type is `general-purpose`, and an empty `model` is none. It stops at types with a file, since the file decides for those. The file is
+  looked for in the session's own tree (the coordinating session's; else the tree the call stands in), so a type whose file has not
+  reached that tree is still ad hoc.
 - `other_names_refused`: a name equal to the session's model today stops following it at the next switch. The allowed names are a list, so
   an alias the harness adds later is refused until someone decides its tier. Its cost: no ad-hoc dispatch can be held to a judging model
   other than the session's; a defined agent's file can.
@@ -26,12 +26,14 @@ filled in.
   files, so the guard does not judge it. A file that pins none was written so to follow the session (`builder`, and the decision quiz's
   writer and grader), and a name on the dispatch would override it. The guard reads the file's frontmatter and no list of names, the file
   being what the harness reads. A file with no frontmatter is read as pinned; no source explains that boundary.
-- `fork_passes`: a fork runs on its parent's model and the harness ignores a `model` on it, so a refusal would ask for a field that
-  changes nothing. It is recorded so that what forks spend of the session's model can be counted.
+- `fork_passes`: a fork runs on its parent's model and the harness ignores a `model` on it. It is recorded so that what forks spend of the
+  session's model can be counted.
 - `scripts_held_alike`: no Agent hook fires for an agent a script starts, so the Workflow guard asks the same. A model computed at run time
-  cannot be read and is refused as another name is. The line may stand in the call's prompt or in a comment inside the call, since a
-  prompt held in a variable cannot be read. A call with no `agentType` starts the default workflow subagent, which is not `general-purpose` and
-  which nobody probed: the harness's reference says it inherits, but a document is not the measurement the list asks for. To judge or
-  build, name `agentType: "general-purpose"` with no `model` and the line. The rule stops at ad-hoc calls and the `builder` type: which
-  scripts may start any other defined agent, and the `GP_OK` reason an untyped call owes, are the Workflow guard's other rules,
+  cannot be read and is refused as another name is. The model is read from the call's options only, so a `model` written in the prompt or a
+  comment names none. The line may stand in the call's prompt or in a comment inside the call, since a prompt held in a variable cannot be
+  read. The line is read after an escaped line break too, its reason ending at the next escape. A call with no `agentType` starts the
+  default workflow subagent, which is not `general-purpose` and which nobody probed. To judge or build, name `agentType: "general-purpose"`
+  with no `model` and the line. `builder` is covered because a script's builder sent as an ad-hoc type loads the root `CLAUDE.md`, which
+  one sent as `builder` does not. The rule covers ad-hoc calls and the `builder` type, and no other defined type:
+  which scripts may start any other defined agent, and the `GP_OK` reason an untyped call owes, are the Workflow guard's other rules,
   `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`'s ground.

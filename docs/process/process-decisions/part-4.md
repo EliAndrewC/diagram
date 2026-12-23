@@ -21,7 +21,7 @@ arrangement is covered too, as far as the measurements support it - and for thre
 wall hour (three and four together, against 2.02 at two), on work not comparable to code tasks, with memory unsampled. It
 stands on that, with its own falsifier below. Items 2-5 and 7 (a landing,
 a claims round, a page session or a plan review beside the next build) were run this way through the night and are covered
-by the same default; none has a measurement of its own. The GM, 2026-11-25, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)" (items 1-5 and
+by the same default; none has a measurement of its own. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (items 1-5 and
 7 as pre-approved: the standard count is the largest that the 1-4 test shows still shortens total time with peak memory under
 a margin).
 

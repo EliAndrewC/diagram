@@ -14,6 +14,7 @@ use l7r_lane::builder_brief::live::{live, session_dir, LIVE_SECS};
 use crate::builder_tree::Env;
 
 // The note a brief of `key`'s `tasks` carries, empty where no live builder of the session holds their tree, or the refusal.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 pub fn holder(key: &str, tasks: &[String], common: &Path, env: &Env) -> Result<String, String> {
     if env.lane_agent {
         return Ok(String::new());

@@ -55,6 +55,8 @@ fn brief(kind: &str, body: &str) -> String {
     )
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn only_a_builder_s_dispatch_is_judged() {
     let named = format!("Build 451 T334 in the pool worktree {T271} (work only there).");
@@ -96,6 +98,8 @@ fn only_a_builder_s_dispatch_is_judged() {
     );
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_brief_written_by_hand_into_the_coordinator_s_tree_is_held_to_the_marker() {
     // 451 T353: a brief with the block's STOP POINT line and no marker, naming the coordinator's tree or no tree at all
@@ -130,6 +134,7 @@ fn a_builder_s_brief_written_by_hand_into_the_coordinator_s_tree_is_held_to_the_
     );
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 #[test]
 fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
     assert_eq!(said(&brief("build-half", "Build it.")), Said::Pass);
@@ -180,6 +185,7 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
     );
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing.
 #[test]
 fn a_measurement_brief_that_orders_an_edit_is_refused_narrowly() {
     for (body, line) in [
@@ -209,6 +215,7 @@ fn a_measurement_brief_that_orders_an_edit_is_refused_narrowly() {
     assert_eq!(said(&brief("measurement", &long)), Said::Edits(m, shown));
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn the_escape_is_a_line_of_its_own_with_a_reason() {
     let named = format!("Read the log under {T271} and report.");
@@ -247,6 +254,9 @@ fn the_escape_is_a_line_of_its_own_with_a_reason() {
     assert_eq!(said("BUILDER_BRIEF_OK: a reader of one log"), Said::Pass);
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing.
 #[test]
 fn each_refusal_prints_the_command_that_makes_the_brief() {
     assert_eq!(refusal(&Said::Pass), None);
@@ -301,6 +311,8 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
 // with no marker is held; the old prefilter read only a prompt naming `.clones/`, so it passed unread. Through the hook the
 // escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 #[test]
 fn the_new_layout_s_pool_trees_are_read_and_held() {
     l7r_base::log::quiet();
@@ -352,6 +364,7 @@ mod resume;
 
 // RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
 // tree's HEAD there, and its hand-in met T240's changes as its own. Such a line is refused for every kind.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
 #[test]
 fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     for kind in ["fix", "measurement", "build-half", "closing-half"] {
@@ -439,6 +452,7 @@ fn build_on_misreads() {
 // RED FIRST (477 T598): main r560's brief (2026-12-16 ~04:0xZ) was refused as asking to build on another task's commit for its
 // own integrate-repair line, which `make builder-brief` writes (the task crate's `builder_brief/repair_lines.rs`): where the tree
 // stands is said, not asked. Each integrate form passes, in a fix's block and a fix-up's.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
 #[test]
 fn an_integrate_repair_s_own_line_passes() {
     let main = "4f2a9c81d03b7e65a0c1f2d3e4b5a6978c0d1e2f";
@@ -463,6 +477,7 @@ fn an_integrate_repair_s_own_line_passes() {
 // RED FIRST (477 T611; 485 T126, 2026-12-16 ~08:44Z): a marker borne out by the pool, but its tree is one the lane's runner
 // launched a builder into that still lives (its launch record, its pid, its marker in its environment) - refused, naming that
 // builder; once it is gone, passed. The builder is this test's own child, its group killed by the test.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     use std::os::unix::process::CommandExt as _;

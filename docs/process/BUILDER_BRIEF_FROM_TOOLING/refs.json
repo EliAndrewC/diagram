@@ -1,0 +1,1968 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/builder.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.no_build_on"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "citation": "// PROCESS: `BUILDER_BRIEF_FROM_TOOLING`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/flags.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/builder.md",
+    "Makefile",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/feature-work/part-4.md",
+    "docs/process/process-decisions/part-7.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "rust/gate/crates/measure_session/src/measure/hook_output.rs",
+    "rust/gate/crates/task_base/src/run_held.rs",
+    "rust/gate/crates/task_base/src/run_held/held_tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/tests/resume.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
+    "rust/guard/session/src/guards/workflow_hooks.rs",
+    "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+    "rust/guard/shared/lane/src/builder_brief.rs",
+    "rust/guard/shared/queue/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/flags.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
+    "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
+    "scripts/container/builder-brief.md",
+    "tests/hooks/test-builder-brief-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "docs/records/measurements/2026-12-01/470-t10-brief-sizing-week"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "docs/records/measurements/2026-12-18/489-t93-fixed-cost"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "451 T353"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "451 T360"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "451 T431"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "461 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "461 T162"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "461 T200"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "462 T588"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "468 T241"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "468 T242"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "470 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "470 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "470 T107"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "470 T116"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T386"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T484"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T489"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T598"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "477 T611"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "485 T126"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "489 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "501 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_base/src/run_held.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_base/src/run_held/held_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/arbiter.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/featureless.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/owed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/taskless.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/traced.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/session/src/guards/builder_brief_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/lane/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/bugfix_rank.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/layout.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/single.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/unqueued.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/gm.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/halves.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lane.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lapse.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lined.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/reads.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "tests/hooks/test-builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "tests/hooks/test-workflow-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
+      "name": "docs/records/measurements/2026-11-25/talk-measures"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
+      "name": "docs/records/measurements/2026-11-26/test-run-split"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "449 T417"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "449 T439"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T254"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T256"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T258"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T259"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T261"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T262"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T263"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T267"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T270"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T271"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T272"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T281"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T289"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T301"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T303"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T309"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.tsv",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay2.py",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-results.md",
+      "name": "tests/hooks/builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-results.md",
+      "name": "tests/hooks/test-builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-results.md",
+      "name": "449 T417"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-results.md",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-results.md",
+      "name": "451 T354"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-measure.py",
+      "name": "451 T353"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-replay.py",
+      "name": "451 T353"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T158"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T197"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T203"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T216"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T234"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T235"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T236"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T237"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T238"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T239"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T240"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T241"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T242"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T243"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T244"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T248"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T249"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T250"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T251"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T252"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T253"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T260"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T261"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T263"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T264"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T265"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T271"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T273"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T274"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T289"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T303"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T312"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T317"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T328"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T330"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T341"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T342"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T351"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T358"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T377"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T415"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T418"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T419"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T420"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T423"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T424"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T426"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T427"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T429"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T430"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T431"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T432"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T433"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T434"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "449 T435"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T17"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T39"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T50"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T53"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T64"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T96"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T99"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T100"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T101"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T102"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T103"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T105"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T106"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T108"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T110"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T111"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T112"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T113"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T114"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T115"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T118"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T123"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T129"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T141"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T142"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T147"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T153"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T154"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T155"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T156"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T157"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T158"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T160"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T164"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T165"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T167"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T168"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T169"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T170"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T171"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T174"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T175"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T176"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T177"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T179"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T180"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T183"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T184"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T185"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T187"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T188"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T191"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T192"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T193"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T194"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T195"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T196"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T198"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T201"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T204"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T207"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T209"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T210"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T214"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T215"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T216"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T217"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T218"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T219"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T223"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T224"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T225"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T226"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T230"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T236"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T237"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T238"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T240"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T241"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T243"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T244"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T252"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T253"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
+      "name": "451 T259"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/results/2026-12-22T23-06-08Z/commands.txt",
+      "name": "502 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+      "name": "scripts/container/builder"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/builder.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held/held_tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.no_build_on"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.no_build_on"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/resume.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/flags.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.no_build_on"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "tests/hooks/test-builder-brief-hooks.sh",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    }
+  ]
+}

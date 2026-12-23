@@ -1,0 +1,3 @@
+count.sh <git common dir>/l7r-lane/attempts > counts.tsv
+minutes.sh <git common dir>/l7r-lane > minutes.tsv
+stops.txt: a row a log holding the owed stop - the log, its gate-step lines, its "refused before anything ran" lines, the time of its last write

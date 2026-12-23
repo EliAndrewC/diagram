@@ -1,0 +1,3 @@
+# at 480797ef48
+grep -o "fix: claim" docs/generated/claims-index.json | wc -l    # 15
+grep -o "fix: code" docs/generated/claims-index.json | wc -l     # 0

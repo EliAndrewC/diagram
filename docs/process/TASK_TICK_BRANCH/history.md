@@ -2,9 +2,9 @@
 
 - **Weighed**: the box ticked by the develop-to-main batch's landing (`land/ticks.rs`), as it was, against ticked when the work
   reaches `develop`, from the GM's question of 2026-12-08 on finding a task ticked only once it landed on `main` (477
-  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"; `docs/gm-rulings/part-2.md`, "A task's box ticks
-  when it reaches develop (2026-12-08)"). A search of every `docs/process/*/decision.md` for "tick" that day found idents on
-  what a tick checks, none on which branch it happens on, so no decision was reversed.
+  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"). A search of every
+  `docs/process/*/decision.md` for "tick" that day found idents on what a tick checks, none on which branch it happens on, so no
+  decision was reversed.
 - **Taken**: `develop`, the GM's interim ruling, pending the process review he named, for the reason why.md's
   `done_on_develop` gives; 477 T198's mechanism ticked each promoted hand-in's tasks on `develop` in a commit of the
   promotion's own (`snapshot/promoted.rs`).
