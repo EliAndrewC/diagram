@@ -109,3 +109,34 @@ I think, based on my observations, is that you will see a problem that is, in fa
 > the old one and vice versa. So, I think that with that in mind, we should hand this idea off to the process reviewer and make sure
 > that the process reviewer notes encompass it so that it can implement this kind of thing in the future. But not only do we not want
 > to spend the time on it now, I don't think that the project is in a state where it makes sense to do it now. Sound good?
+
+## 2026-12-23: small fixes must be quick enough to make, and small representative tasks test that (RN-245)
+
+> So for those 14 tasks, I would like you to hold all of them, and I would like you to list them. Actually, no, let, let's not hold
+> them. Let's capture them exactly and then send them to the process reviewer, because I agree that we don't want to do these right
+> now, because as you say, they will take a builder's time. However, I think that if there are fixes that are small and should be easy
+> to make, and we are choosing not to make them because the overhead of making any fix is so big and time-intensive and painful that
+> we find that we are just skipping making fixes for one-line changes that we should easily be able to fix, then that implies
+> something is deeply broken about our processes. Which, to be clear, is true today. Like, we know that our processes are broken, and
+> that's what we're working on. But I do not believe that the correct thing is to say, "Oh, let's just leave things broken because
+> it's too painful to fix small things." Like, that cannot be the solution. That's terrible. That's basically just saying that our
+> processes are damaged beyond repair and will only get worse over time because fixing things is too annoying for us to ever bother
+> doing it. So, like, I actually want all of these things to be fixed, but I think that a good job for the process reviewer is to say,
+> "Hey, this is a good set of r- of representative tasks that should be really easy," right? Like, most of these, we should be able to
+> fix the one word that's missing from a help message, and that should just be so quick and easy that we just do it, and then the
+> builder that does it is only running for, like, a few seconds or whatever. And then within, I don't know, 10 seconds or something,
+> or certainly less than a minute, let's say. Like, less than a minute at the absolute most, and even that seems kind of ex-
+> excessive. It is done, and then it's queued into promotion, and then it gets promoted with the rest, right? And then it's very cheap
+> in terms of tokens, in terms of CPU, in terms of everything that happens. And, like, if we can get our system to that point, then
+> that's a good sign. And honestly, that is the kind of task that we might want to kind of make, where as a test of our system, we
+> might have certain types of small representative tasks that are things like change a word in a help message or update a label in a
+> report, et cetera. And if those things take a long time or are otherwise expensive in some way, in time turns, tokens, RAM, CPU,
+> disk writes, whatever, then we should use that as a sign that something is broken about our procedures, and then we should fix that.
+> And that will be a core job of the process reviewer. So for now, yeah, let's drop them. But I want them captured so that the process
+> reviewer will fix them later, all of them, all 14 of them. Well, I'm sorry, actually, not all 14 of them. I guess only the 12 that
+> that we actually want. The already fixed one and the no longer needed one actually should be closed. But the, the other 12 should
+> all be fixed later. But instead of keeping them as open tasks, we should record them for the process reviewer, or maybe we just hold
+> them or put them somewhere that they will not kind of show up as open. I, I don't know. I don't really care how we do that. But as
+> long as they are captured as things that not only must be fixed eventually, but must be fixed in a way that demonstrates that we do
+> not need to shy away from fixing these kinds of small tasks. Does that make sense? Can you pass along my message to the process
+> reviewer notes along with any required context? Thank you.
