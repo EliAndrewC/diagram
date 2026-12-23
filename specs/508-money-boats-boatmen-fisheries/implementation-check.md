@@ -1,0 +1,4 @@
+- 0399: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing boat|rowboat|skiff' l7r pool
+- 0400: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'river boat|river barge|ferry boat|takasebune' l7r pool (glossary terms, the tax barge's and the altar's pop-ups, one magistracy's notes: none decides a price)
+- 0401: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sailcloth|fishing net|\boars?\b|anchor' l7r pool ("anchor" in its other senses, and glossary terms: none decides a price)
+- 0402: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'shipwright|boatyard' l7r pool (the boatmen's altar and a glossary term: neither decides a price)
