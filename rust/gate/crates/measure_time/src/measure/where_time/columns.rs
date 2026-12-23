@@ -1,34 +1,29 @@
-// `make where-time`'s columns (feature 451 T08, plan D2, D4, D7; FR-005): every Bash run of a window booked by its `make` target
-// through the guard's one category table, its compile split from the `Phase` lines it holds, its end read where the session learned it.
+// `make where-time`'s columns: every Bash run of a window booked by its `make` target through the guard's one category table, its
+// phases split from the `Phase` lines it holds, its end read where the session learned it. A run is booked by its target and not by
+// the category the event log wrote with it, so that a past log follows the table as it is now.
 //
-// WHY. The tables booked a tool call by the `cat` the event log froze when it was written, so a past log could never be re-booked, and
-// 846 of a day's 1,323 minutes went to "waiting on work" with every test column near zero: the tests ran in the builders, between the
-// main session's turns (measured 2026-11-21, method: `make where-time F=451 SINCE=2026-11-20T04:33:00Z` before this task). So THE RUNS
-// TABLE books each Bash call of every session and agent - foreground from its `PreToolUse` to its `PostToolUse`, background from its
-// launch to its end - under the task its line names, by [`line_bucket`]. Runs overlap (several builders at once), so its minutes are
-// machine minutes beside the wall clock, never part of it: the critical path (the main session's own, `where_time::tables`) is apart.
+// The runs table books each Bash call of every session and agent, foreground from its `PreToolUse` to its `PostToolUse`, background
+// from its launch to its end, under the task its line names, by [`line_bucket`]. It is needed because the tests run in the
+// builders, between the main session's turns, where the critical path (`where_time::tables`) shows only a wait. Runs overlap, so
+// its minutes are machine minutes beside the wall clock, never part of it.
 //
-// A BACKGROUND RUN ENDS at the main transcript's `queue-operation` `enqueue` row naming its `<tool-use-id>` - when its notice was queued,
-// seconds after the run ended - never at the `BgEnd` line's `t`, which is when the notice reached the session, minutes late while the
-// session is mid-turn: one enqueued 11:44:08, delivered 11:47:41 (T04's plan review, 2026-11-20). No enqueue row: the `BgEnd`'s `t`; no
-// `BgEnd`: the `TaskStop` call that stopped it ([`stopped`]); none: the first stop line listing the session's background tasks that leaves it out ([`dropped`], 471 T21); none of these: open to the window's end (data-model's edge case: never zero). A subagent's background run ends at its transcript's
-// `queued_command` attachment, T09's.
+// A background run ends when its notice was queued, seconds after the run ended: the main transcript's `queue-operation` `enqueue`
+// row naming its `<tool-use-id>`. The `BgEnd` line's own time is when the notice reached the session, which can be minutes later in
+// the middle of a turn, so it is only the next choice. After it come a subagent's `queued_command` attachment, the `TaskStop` call
+// that stopped the run ([`stopped`]), and the first stop line listing the session's background tasks that leaves it out
+// ([`dropped`]). With none of these the run is open to the window's end, never zero.
 //
-// COMPILE (D4) is the union of the `build` and `cover-build` phase spans a run holds; the rest of the run stays its own bucket. D4 says
-// "inside the Bash call or background span that holds them", data-model's row "inside a tests run": a `make land` or `make done`
-// compiles too, and its compile is compile, so every run splits (a deliberate reading of the two, the land and gate columns keeping
-// the rest of their runs). A phase is tied to the run of its session whose span holds it and whose target is the phase's `make` - or,
-// a deviation from D4, whose task is the phase's `task`: a phase's `make` names the outermost make it saw, and of the window's 984
-// compile phases 567 (60.9 min) matched no holding run's target, 170 once the task also ties (measured 2026-11-21, method:
-// `/tmp/t08/loose.py` and `loose2.py` over the 451 log since 2026-11-20T04:33Z, each phase against the Bash spans of its session).
-// Among several, the one of its target, then of its task, then the one started last (D4: a builder waiting on the run lock holds a
-// span another builder's phases fall inside). A phase tied to none is counted, never dropped.
+// Compile is the union of the `build`, `cover-build` and `tool-build` phase spans a run holds, less the build-slot waits inside
+// them, whatever the run: a `make land` compiles too. The rest of the run stays its own bucket. A phase is tied to the run of its
+// session whose span holds it and whose target is the phase's `make`, or whose task is the phase's `task`, because a phase's `make`
+// names the outermost make it saw and often matches no run's target. Among several, the one of its target, then of its task, then
+// the one started last: a builder waiting on the run lock holds a span that another builder's phases fall inside. A phase tied to
+// none is counted as loose, but for those that `ran::tie` books, lists or leaves out, as its comments say.
 //
-// A LANDING is booked land however it is launched: a call running several targets (its line's `makes`) is booked by the first of them in
-// [`PRECEDENCE`], and a phase ties to a run that runs its `make` at all - the day's 19 landings were launched `make claims-owed ...; make
-// ledger-owed; make land`, so by their first target they were review, and the runs table showed land 4.2 min and gate 0.0 against 27.4
-// min of their own `gate` phases (T08's final check, 2026-11-21). A landing's `gate` and `cohort` phases (`src: land`; never its `end`,
-// the whole landing) are split out as gate, less the compile inside them, the way compile is.
+// A landing is booked land however it is launched: a call running several targets (its line's `makes`) is booked by the first of
+// them in [`PRECEDENCE`], and a phase ties to a run that runs its `make` at all. Landings are often launched behind review targets
+// (`make claims-owed ...; make land`), and by their first target they would be review. A landing's `gate` and `cohort` phases
+// (never its `end`, the whole landing) are split out as gate, less every category before it in [`PHASE_COLUMNS`].
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -47,12 +42,12 @@ use super::super::feature_report::tables::OLD_FEATURE_STEP;
 use super::super::lean;
 use super::task_at;
 
-// The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it (451 T153).
+// The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it.
 pub const RUN_COLUMNS: [&str; 11] = [
     "tests",
     "compile",
-    // a wait on a build slot is split out of its run as compile is (feature 451 T284); until 451 T426 it had no column here, so its
-    // seconds were in no column and missing from the table's minutes
+    // a wait on a build slot is split out of its run as compile is, so it needs a column here for its seconds to count in the
+    // minutes
     SLOT_WAIT,
     "hook suites",
     "map generation",
@@ -83,7 +78,7 @@ pub fn cat_bucket(cat: &str) -> &'static str {
     }
 }
 
-// A line's make target, a goal-less make (`l7r_base::make::invoked`'s `.DEFAULT_GOAL`, since T15) read as the Makefile's default goal.
+// A line's make target, a make with no goal (`l7r_base::make::invoked`'s `.DEFAULT_GOAL`) read as the Makefile's default goal.
 #[must_use]
 pub fn target<'a>(make: &'a str, goal: &'a str) -> &'a str {
     if make == DEFAULT_GOAL && !goal.is_empty() {
@@ -93,8 +88,8 @@ pub fn target<'a>(make: &'a str, goal: &'a str) -> &'a str {
     }
 }
 
-// Which bucket a call running several targets is booked by, first first: a landing launched `make claims-owed ...; make ledger-owed; make
-// land` is a landing, and a `make decide ... && make quick` is its tests.
+// Which bucket a call running several targets is booked by, in order of precedence: a landing launched `make claims-owed ...; make
+// ledger-owed; make land` is a landing, and a `make decide ... && make quick` is its tests.
 pub const PRECEDENCE: [&str; 7] = [
     "land",
     "gate",
@@ -105,7 +100,7 @@ pub const PRECEDENCE: [&str; 7] = [
     "other",
 ];
 
-// A line's make targets: its `makes` (every target, since T14) when it runs several, else its `make`; each [`target`]ed.
+// A line's make targets: its `makes` when it runs several, else its `make`; each [`target`]ed.
 fn targets_of(e: &Event, goal: &str) -> Vec<String> {
     let all: Vec<String> = match get(e, "makes") {
         Value::Array(list) => list
@@ -121,9 +116,7 @@ fn targets_of(e: &Event, goal: &str) -> Vec<String> {
         .collect()
 }
 
-// The bucket of a tool line (D2): its make targets through the guard's table, the first in [`PRECEDENCE`], so a past log re-books and a
-// landing launched behind a review target is a landing (the T08 final check: the day's 19 landings, so launched, were booked review);
-// else its frozen `cat`.
+// The bucket of a tool line: its make targets through the guard's table, the first in [`PRECEDENCE`]; else the `cat` the log wrote.
 #[must_use]
 pub fn line_bucket(e: &Event, goal: &str) -> &'static str {
     let buckets: Vec<&str> = targets_of(e, goal).iter().map(|m| bucket_of(m)).collect();
@@ -167,8 +160,7 @@ pub fn default_goal(makefile: &str) -> String {
 
 // A main transcript's `queue-operation` `enqueue` rows naming a `<tool-use-id>` into `out`: tool-use id -> when it queued its run's
 // notice, the first kept. A row that is no JSON, or names no time, is skipped: a transcript the session is still writing can end on
-// half a row. Read in [`read_subagents`]' one pass over the transcripts (462 T544), its map [`Subagents::enqueued`].
-// Its lines are those [`marked::lines`] marks [`marked::ENQUEUE`]: every line writing `"enqueue"` (462 T621).
+// half a row. `lines` are those [`marked::lines`] marks; the rows wanted are marked [`marked::ENQUEUE`].
 fn enqueue_rows(lines: &[(&str, u8)], out: &mut HashMap<String, f64>) {
     for line in marked::of(lines, marked::ENQUEUE) {
         let Ok(Value::Object(row)) = serde_json::from_str::<Value>(line) else {
@@ -190,10 +182,8 @@ fn enqueue_rows(lines: &[(&str, u8)], out: &mut HashMap<String, f64>) {
 }
 
 // `TaskStop` call id -> the background task it stopped, from each session's transcript and its subagents'
-// (`<projects>/*/<sid>.jsonl`, `<projects>/*/<sid>/subagents/*.jsonl`): a stopped run sends no notice, so without it a run a builder
-// stopped was booked open to the window's end - ten such on 2026-11-20 booked 6,070 machine minutes "other" (measured 2026-11-21,
-// method: this reader over `make where-time F=451 SINCE=2026-11-20T04:33:00Z`, each open run's bg id found in a `TaskStop` input).
-// `KillShell` is the tool's earlier name.
+// (`<projects>/*/<sid>.jsonl`, `<projects>/*/<sid>/subagents/*.jsonl`). A stopped run sends no notice, so without this it would be
+// booked open to the window's end. `KillShell` is another name of the tool.
 #[must_use]
 pub fn stopped(sids: &[String], projects: &Path) -> HashMap<String, String> {
     read_subagents(sids, projects, (f64::MIN, f64::MAX)).stopped
@@ -201,15 +191,14 @@ pub fn stopped(sids: &[String], projects: &Path) -> HashMap<String, String> {
 
 #[cfg(test)]
 thread_local! {
-    // Each transcript's reads in this thread, a test's count of what the readers re-read (462 T544).
+    // Each transcript's reads in this thread, a test's count of what the readers re-read.
     pub static READS: std::cell::RefCell<HashMap<std::path::PathBuf, usize>> = std::cell::RefCell::default();
 }
 
-// THE SLACK BEFORE THE WINDOW (462 T544): a transcript last written more than this before the window's start holds nothing a report
-// of the window reads - its usage rows are before the window, and a run of the window (its start at or after the window's) has its
-// `Bash` call, its notice and any `TaskStop` of it written at or after its start, the call seconds before the start's hook line. So it
-// is not read: on 2026-11-28 `make task-time` for 2026-11-27 02:00Z-14:29Z read 7,138 transcripts, 4,460 of them (2.57 GB of 4.59 GB)
-// last written before its read-back. GUESS, a knob: an hour is far past the seconds the reasoning needs.
+// The slack before the window, seconds. A transcript last written more than this before the window's start is not read, since those
+// are often most of the gigabytes there are and hold nothing a report of the window reads: its usage rows are before the window,
+// and a run of the window has its `Bash` call, its notice and any `TaskStop` of it written at or after its start, the call seconds
+// before the start's hook line. GUESS, a knob: an hour is far past those seconds.
 const SLACK_S: f64 = 3600.0;
 
 // Whether `path` was last written before `lo` less [`SLACK_S`]; never for an unbounded window or a time the file system cannot give.
@@ -238,29 +227,27 @@ pub struct Subagents {
     pub stopped: HashMap<String, String>,
     // tool-use id -> when a subagent's background run's notice was queued.
     pub queued: HashMap<String, f64>,
-    // agent id -> its tokens inside the window (T10, `spent::tokens`).
+    // agent id -> its tokens inside the window (`spent::tokens`).
     pub tokens: HashMap<String, spent::Tok>,
-    // agent id -> its model calls inside the window, each message id once (451 T512).
+    // agent id -> its model calls inside the window, each message id once.
     pub calls: HashMap<String, usize>,
-    // session id -> its own model calls inside the window, each its time, tokens and tool calls, in time order (451 T512, T513).
+    // session id -> its own model calls inside the window, each its time, tokens and tool calls, in time order.
     pub session: HashMap<String, Vec<spent::Call>>,
-    // agent id -> its model calls and their tokens by model (451 T532).
+    // agent id -> its model calls and their tokens by model.
     pub models: HashMap<String, spent::Models>,
-    // agent id -> each model call's time, tokens and model, in time order (471 T14).
+    // agent id -> each model call's time, tokens and model, in time order.
     pub timed: HashMap<String, Vec<(f64, spent::Tok, String)>>,
-    // tool-use id -> a Bash call's command, the session's and its subagents': the program a call running no make target is listed by
-    // (451 T243, the task time breakdown - the event log keeps no command).
+    // tool-use id -> a Bash call's command, the session's and its subagents': a call running no make target is listed by its
+    // program, and the event log keeps no command.
     pub commands: HashMap<String, String>,
 }
 
-// [`stopped`]'s map, and tool-use id -> when a SUBAGENT's background run's notice was queued (feature 451 T09, plan D3): the
-// `queued_command` attachment of its transcript (`<projects>/*/<sid>/subagents/*.jsonl`) naming its `<tool-use-id>`, the first kept.
-// A subagent has no prompt line and its session's transcript no enqueue row for it, so without this a builder's background run was
-// open to the window's end. The attachment's time is the run's end: it fell within 30 ms of the run's output file's last write on
-// each of eight runs, measured 2026-11-21 (the session's subagent transcripts against `/tmp/claude-1000/.../tasks/*.output` mtimes).
-// One pass reads both, since the subagent transcripts are the most of what the command reads (1,311 for the main session), and with
-// them each agent's tokens inside `window` ([`spent::tokens`], T10), and each main transcript's enqueue rows ([`enqueue_rows`]), so
-// each transcript is read once a report; one last written before `window` is not read at all ([`SLACK_S`], 462 T544).
+// Everything the reports read of the transcripts, in one pass, so that each is read once a report; one last written before `window`
+// is not read at all ([`SLACK_S`]).
+//
+// A subagent's background run is ended by `queued`: the `queued_command` attachment of its transcript naming its `<tool-use-id>`,
+// the first kept. A subagent has no prompt line and its session's transcript no enqueue row for it, so without this a builder's
+// background run would be open to the window's end. The attachment's time was measured to be within 30 ms of the run's end.
 #[must_use]
 pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> Subagents {
     let (mut out, mut queued, mut commands) = (HashMap::new(), HashMap::new(), HashMap::new());
@@ -273,7 +260,7 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
             let mut files = vec![dir.join(format!("{sid}.jsonl"))];
             files.extend(names(&subs).into_iter().map(|n| subs.join(n)));
             for (i, path) in files.into_iter().enumerate() {
-                // a transcript last written before the window is not read, its agent or session still named with no calls (T544)
+                // a transcript last written before the window is not read, its agent or session still named with no calls
                 if before(&path, window.0) {
                     tokens.read(&path, "", window);
                     continue;
@@ -281,14 +268,14 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
                 let Some(text) = read_transcript(&path) else {
                     continue;
                 };
-                // each line holding a word read for, found in one pass and cut once (462 T621)
+                // each line holding a word read for, found in one pass and cut once
                 let lines = marked::lines(&text);
                 tokens.read_marked(&path, &lines, window);
                 if i == 0 {
                     enqueue_rows(&lines, &mut enqueued);
                 }
                 for line in marked::of(&lines, marked::TOOL) {
-                    // read for these fields alone (462 T571): a tool result's text is scanned, never built
+                    // read for these fields alone, because a tool result's text is long: it is scanned, never built
                     let Some(row) = lean::tool_row(line) else {
                         continue;
                     };
@@ -336,7 +323,7 @@ pub struct Run {
     pub id: String,
     // Its start: the `PreToolUse` line's time.
     pub t0: f64,
-    // Its end: its `PostToolUse`, or a background run's enqueue row, `BgEnd`, or the window's end.
+    // Its end: its `PostToolUse`, or a background run's end as the opening comment finds it, else the window's end.
     pub t1: f64,
     // Its session.
     pub sid: String,
@@ -356,7 +343,7 @@ pub struct Run {
     pub open: bool,
     // The phases it holds, by category ([`Split`]).
     pub split: Split,
-    // Whether it failed (471 T17): a foreground run's end a `PostToolUseFailure`, a background run's `BgEnd` a non-zero `exit`.
+    // Whether it failed: a foreground run's end a `PostToolUseFailure`, a background run's `BgEnd` a non-zero `exit`.
     pub failed: bool,
     // The tree a `make carry` carried into, its directory's name, read from its own `overlap` line's `clone` ([`carry_trees`]);
     // empty for any other run, and for a carry that wrote none (refused before it carried).
@@ -370,30 +357,28 @@ impl Run {
         overlap(self.split.spans("compile"), self.t0, self.t1)
     }
 
-    // Its seconds in a landing's gate, its compile apart.
+    // Its seconds in a landing's gate, less every category before it in [`PHASE_COLUMNS`].
     #[must_use]
     pub fn gate_s(&self) -> f64 {
         overlap(self.split.spans("gate"), self.t0, self.t1)
     }
 }
 
-// The time a compiling cargo call waited for one of the machine's build slots (feature 451 T284): a category of its own, so `make
-// task-time` shows what the slot costs beside the compile it spreads out.
+// The time a compiling cargo call waited for one of the machine's build slots: a category of its own, so that `make task-time`
+// shows what the slot costs beside the compile it spreads out.
 pub const SLOT_WAIT: &str = "waiting on a build slot";
 
-// THE UNMARKED SCRATCH HOLDS the record names (feature 451 T426): before the writer marked a wait on a scratch slot directory, its
-// lines read like a real one. 451 T420's record (`docs/records/measurements/2026-11-27/slot-waits/results.md`) names the one known run - T355's
-// `lint-wait.sh`, in the pool tree `diagram-backlog-t270`, 01:48:50 to 02:01:30Z on 2026-11-27 - whose four waits (221.9 s) are the
-// only `slot-wait` lines of that tree and span. (the tree's name, the first and last start, UTC)
+// The scratch holds whose lines carry no `scratch` mark, and so read like real waits: (the tree's name, the first and last start,
+// UTC). The one known is a measurement's own scripted hold, whose four waits are the only `slot-wait` lines of that tree and span.
 const KNOWN_SCRATCH: [(&str, &str, &str); 1] = [(
     "diagram-backlog-t270",
     "2026-11-27T01:48:50Z",
     "2026-11-27T02:01:30Z",
 )];
 
-// A `slot-wait` line that a measurement's own scripted hold wrote (feature 451 T426): marked `"scratch": true` by the writer
-// (`rustc/slot.rs`), or one of [`KNOWN_SCRATCH`]. Such a wait is booked to no category: neither waiting nor the compile whose span
-// holds it, so its seconds are its run's own; the runs table's note and the task time breakdown's footnote count it.
+// A `slot-wait` line that a measurement's own scripted hold wrote: marked `"scratch": true` by the writer (`rustc/slot.rs`), or one
+// of [`KNOWN_SCRATCH`]. Such a wait is booked to no category, neither waiting nor the compile whose span holds it, so its seconds
+// are its run's own; the runs table's note and the task time breakdown's footnote count it.
 #[must_use]
 pub fn scratch_wait(p: &Event) -> bool {
     if !(is(p, "src", "rust") && is(p, "step", "slot-wait")) {
@@ -413,14 +398,10 @@ pub fn scratch_wait(p: &Event) -> bool {
 // The spans of a run's scratch waits, which [`Split::of`] takes out before every category.
 const SCRATCH: &str = "a measurement's scratch slot hold";
 
-// THE CATEGORIES A PHASE IS BOOKED TO (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes,
-// especially for compiling, running tests, and generating maps"), first first: a second two phases hold goes to the first - compile
-// before all (D4: a hook suite or a map run that compiles is compiling), the hook suites and map generation before the tests that hold
-// them (`make done`'s hooks-test), and a landing's gate last, less all of them (T08's rule).
-//
-// A WAIT ON A BUILD SLOT is before compile (feature 451 T284, `rustc/slot.rs`): a cargo call that waited for one of the machine's
-// slots writes its wait as a `slot-wait` line, and the step it was part of (a lint, a test build) spans it, so the wait is taken out
-// first and the step's own category holds only what ran.
+// The categories a phase is booked to, in order of precedence: a second that two phases hold goes to the earlier one. A wait on a
+// build slot is before all, because the step it was part of (a lint, a test build) spans it and is to hold only what ran. Compile
+// is next, since a hook suite or a map run that compiles is compiling; then the hook suites and map generation, before the tests
+// that hold them; and a landing's gate after all of those.
 pub const PHASE_COLUMNS: [&str; 8] = [
     SLOT_WAIT,
     "compile",
@@ -433,16 +414,13 @@ pub const PHASE_COLUMNS: [&str; 8] = [
 ];
 
 // A `Phase` line's category, or None for a step that holds others and is booked by its run (a landing's `end`, `make done`'s
-// `static` or `hooks-test`, a lint): the checks' `build` and `cover-build` and a launcher's `tool-build` compile (D4, 461 T207) and their `test` and `cover-run` tests; a
-// hook suite (`src: hooks`); a map's `generate`, `render`, `page` and `cached` (`src: map`), a cohort, the gate's seeds and its
-// reference map (each rolls maps); `make quick`, `make preflight` and the gate's `counters-inert` and preflight tests; a landing's
-// `gate` and `cohort` gate; `make record` docs; a page session's write docs and its check review.
+// `static` or `hooks-test`, a lint). A cohort, the gate's seeds and its reference map are map generation, because each rolls maps.
 #[must_use]
 pub fn category(p: &Event) -> Option<&'static str> {
     let (src, step) = (or_s(p, "src"), or_s(p, "step"));
     Some(match (src.as_str(), step.as_str()) {
         ("rust", "slot-wait") => SLOT_WAIT,
-        // a launcher's `tool-build` (feature 461 T207, `scripts/hooks/lib/build-slot.sh`): the tool a make runs, built on its path
+        // a launcher's `tool-build` (`scripts/hooks/lib/build-slot.sh`): the tool a make runs, built on its path
         (_, "build" | "cover-build") | ("rust", "tool-build") => "compile",
         ("rust", "test" | "cover-run")
         | ("quick" | "preflight", _)
@@ -452,9 +430,9 @@ pub fn category(p: &Event) -> Option<&'static str> {
         ("land", "gate" | "cohort") => "gate",
         ("record", _) | ("page-session", "write") => "docs",
         ("page-session", _) => "review",
-        // A POOL TREE'S PRE-WARM IS NO CALL'S COMPILE (feature 451 T316, `rustc/prewarm.rs`): its step is `prewarm`, never `build`, so
-        // a pre-warm whose span falls inside a builder's own call is not booked to that call. `make task-time` books its seconds to a
-        // category of their own under the tree's holder (471 T05, `task_time::book::window::span_minutes`).
+        // a pool tree's pre-warm (`rustc/prewarm.rs`) is no call's compile: its step is `prewarm`, never `build`, so that one whose
+        // span falls inside a builder's own call is not booked to that call. `make task-time` books its seconds to a category of
+        // their own (`task_time::book::window::span_minutes`)
         _ => return None,
     })
 }
@@ -466,10 +444,10 @@ pub type Parts = Vec<(&'static str, Vec<(f64, f64)>)>;
 // one's and in order.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Split {
-    // (category, its spans), first first.
+    // (category, its spans), in [`PHASE_COLUMNS`]' order.
     pub parts: Parts,
-    // Its counted lines ([`ran::kind`]: every compile, unit-test run, coverage run and link heal), a `make task-time` count and listing
-    // beside its minutes (451 T512, T522).
+    // Its counted lines ([`ran::kind`]: every compile, unit-test run, coverage run and link heal), a `make task-time` count and
+    // listing beside its minutes.
     pub ran: Vec<Ran>,
 }
 
@@ -477,7 +455,7 @@ impl Split {
     // Each category's phases, each made disjoint from those of every category before it.
     #[must_use]
     pub fn of(held: &[(&'static str, Vec<(f64, f64)>)]) -> Self {
-        // a scratch wait (feature 451 T426) is taken out first and booked to none: its seconds stay the run's own
+        // a scratch wait is taken out first and booked to none: its seconds stay the run's own
         let mut taken = union(
             held.iter()
                 .filter(|(c, _)| *c == SCRATCH)
@@ -529,23 +507,24 @@ impl Split {
 pub struct Runs {
     // Every run, in start order.
     pub runs: Vec<Run>,
-    // `PreToolUse` Bash lines with no `PostToolUse`: refused by a guard before they ran, so no run.
+    // `PreToolUse` Bash lines with no `PostToolUse`: refused by a guard before they ran, or still running when the logs were read;
+    // booked as no run.
     pub refused: usize,
     // Phases tied to no run, and their seconds.
     pub loose: (usize, f64),
-    // The page sessions' phases (task, category, seconds): a detached runner's, held by no Bash run by construction, so booked under
-    // their task directly (451 T153), never counted loose.
+    // The page sessions' phases (task, category, seconds): a detached runner's, which no Bash run can hold, so they are booked
+    // under their task directly and never counted loose.
     pub detached: Vec<(String, &'static str, f64)>,
-    // The scratch waits' spans ([`scratch_wait`], feature 451 T426), every one read, the reports counting their window's.
+    // The scratch waits' spans ([`scratch_wait`]), every one read, the reports counting their window's.
     pub scratch: Vec<(f64, f64)>,
-    // The pool trees' pre-warm builds ([`ran::PREWARM`], 451 T522): held by no run, each counted under its line's own task.
+    // The pool trees' pre-warm builds ([`ran::PREWARM`]): held by no run, each counted under its line's own task.
     pub prewarm: Vec<Ran>,
-    // Every `slot-wait` line's span, whoever wrote it (472 T35): the total `make task-time`'s footnote reconciles its booked waits to.
+    // Every `slot-wait` line's span, whoever wrote it: the total that `make task-time`'s footnote reconciles its booked waits to.
     pub waits: Vec<(f64, f64)>,
-    // The `slot-wait` lines' spans tied to no run and to no task, among [`Runs::loose`] (472 T35).
+    // The `slot-wait` lines' spans tied to no run and to no task, among [`Runs::loose`].
     pub loose_waits: Vec<(f64, f64)>,
-    // What no run holds of a `slot-wait` line tied to no one run, under its tree's task at its time (494 T89, [`ran::spread`]):
-    // ((feature, task), its span). Its other seconds are its runs' own.
+    // What no run holds of a `slot-wait` line tied to no one run, under its tree's task at its time ([`ran::spread`]): ((feature,
+    // task), its span). Its other seconds are its runs' own.
     pub placed: Vec<((String, String), (f64, f64))>,
 }
 
@@ -584,11 +563,11 @@ pub(crate) fn union(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 }
 
 // Every Bash run of `stream` (each session's and agent's) started by the window's end, its end found and clipped there, and the
-// compile phases of `aside` (`load_all`'s set-aside lines) tied to it.
+// phases of `aside` (`load_all`'s set-aside lines) tied to it.
 //
 // # Errors
 //
-// A line's time, or a `Phase` line's `t0`/`t1`, the reader cannot read.
+// A line's time, or a `Phase` line's `t0`/`t1`, that cannot be read.
 pub fn runs(
     stream: &[Event],
     aside: &[Event],
@@ -620,7 +599,7 @@ pub fn runs(
             stops.entry(task.as_str()).or_insert(t_of(e)?);
         }
     }
-    // session -> its `Stop` and `SubagentStop` lines that list its background tasks, in time order: when, and the ids they name (471 T21)
+    // session -> its `Stop` and `SubagentStop` lines that list its background tasks, in time order: when, and the ids they name
     let mut lists: HashMap<String, Vec<(f64, Vec<&str>)>> = HashMap::new();
     for e in stream
         .iter()
@@ -694,13 +673,13 @@ pub fn runs(
     Ok(out)
 }
 
-// Each `make carry` run's tree (471 T17): the `clone` of the `overlap` `carry` line its session wrote inside its span, by its
-// directory's name. `make task-time` reads a carry beside a gate in flight as held behind it only where this tree is the gate's
+// Each `make carry` run's tree: the `clone` of the `overlap` `carry` line its session wrote inside its span, by its directory's
+// name. `make task-time` reads a carry beside a gate in flight as held behind it only where this tree is the gate's
 // (`task_time::book::gates`): a lane run's gate holds the lane's tree, never the clone a session carries into.
 //
 // # Errors
 //
-// A carry line's `t0` or `t1` the reader cannot read.
+// A carry line's `t0` or `t1` that cannot be read.
 fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
     for p in aside
         .iter()
@@ -728,11 +707,9 @@ fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
 }
 
 // When background run `bg_id` of session `sid`, its launch returned at `launched`, is known gone: the first of its session's stop
-// lines listing the background tasks, at or after `launched`, that leaves it out (471 T21). WHY: a shell that died with no notice has
-// no enqueue row, `BgEnd`, `queued_command` or `TaskStop`, so it was booked open to the window's end; 471 T07 dropped it from
-// `make task-progress`'s listing at such a line (`task_time::progress::scene::Scene::shell_in_flight`), and the
-// booking now ends it there too. Counted from the launch's `PostToolUse`, not its `PreToolUse`: the task id exists only once the
-// call returns, so a list written between the two cannot name it.
+// lines listing the background tasks, at or after `launched`, that leaves it out. It is the only sign of a shell that died with no
+// notice. Counted from the launch's `PostToolUse`, not its `PreToolUse`: the task id exists only once the call returns, so a list
+// written between the two cannot name it.
 fn dropped(
     lists: &HashMap<String, Vec<(f64, Vec<&str>)>>,
     sid: &str,
@@ -872,8 +849,8 @@ pub fn render(runs: &Runs, order: &[String]) -> String {
     text
 }
 
-// The note on the scratch waits from `from` on (feature 451 T426), as a clause to append: how many and their minutes, and where
-// they went; nothing where there were none, so a report with none reads as it did.
+// The note on the scratch waits from `from` on, as a clause to append: how many and their minutes, and where they went; nothing
+// where there were none.
 #[must_use]
 pub fn scratch_note(spans: &[(f64, f64)], from: f64) -> String {
     let inside: Vec<&(f64, f64)> = spans.iter().filter(|(a, _)| *a >= from).collect();

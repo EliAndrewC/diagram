@@ -1,5 +1,5 @@
-// The process slots step the builder count down (463 T108): past `l7r_base::pids::DOWN_FRAC` of `pids.max` at once, and an up
-// held until they have stayed under it for `PIDS_UP_S`.
+// The process slots step the builder count down: past `l7r_base::pids::DOWN_FRAC` of `pids.max` at once, and an up held until they
+// have stayed under it for `PIDS_UP_S`.
 
 use serde_json::{json, Value};
 

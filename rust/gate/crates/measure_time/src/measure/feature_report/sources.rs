@@ -1,5 +1,5 @@
-// What the report reads beside the events (`feature_report.py`'s git and run-log readers, feature 449 T119): the feature's commits, its
-// diff's hand-written lines, its gate runs, its spec rounds and plan reviews, its tasks' starts and ticks.
+// What the report reads beside the events: the feature's commits, its diff's hand-written lines, its gate runs, its spec rounds and
+// plan reviews, its tasks' starts and ticks.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -21,9 +21,9 @@ static SPEC_ROUND_FIDELITY: LazyLock<Regex> = LazyLock::new(|| {
 static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[[xX]\] (T\d+[a-z]?)\b"));
 static DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[xX]\]"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ xX]\]"));
-// What a session does not write by hand, and the specs' own bookkeeping, are not "the feature's own diff" (FR-009's cascade ratio):
-// measured on 372's waves 106-111, 4,252 lines of `docs/generated/claims-index.json` and 5,057 of a regenerated `ranking.md` would have made 96
-// dispatches look like 0.02 a line (`GENERATED`).
+// Files that no session writes by hand, and the specs' own bookkeeping. They are left out of the feature's diff because the report
+// divides the check dispatches by its lines: a few regenerated files of thousands of lines would make 96 dispatches look like 0.02
+// a line.
 static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^pool/.*\.notes\.md$",
@@ -33,18 +33,18 @@ static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
 // A commit: (sha, UTC time, subject).
 pub type Commit = (String, String, String);
 
-// Inside [since, until] as the report bounds a UTC time: `since[:19]` and `until[:19] + "Z"`.
+// Whether a UTC time is inside [since, until], both bounds cut to the second and either one empty for none.
 fn inside(t: &str, since: &str, until: &str) -> bool {
     (since.is_empty() || t >= head(since, 19))
         && (until.is_empty() || t <= format!("{}Z", head(until, 19)).as_str())
 }
 
-// (sha, UTC time, subject) of every commit whose message names the feature (`Feature 375`, `375 T04`, `375: ...`), in [since, until]
-// (`commits`). The colon form is the research clone's: missing it read 343's 69 dispatches over 1 changed line.
+// (sha, UTC time, subject) of every commit in [since, until] whose message names the feature (`Feature 375`, `375 T04`, `375:
+// ...`). The colon form is the research clone's: without it a feature worked there seems to have changed almost nothing.
 //
 // # Errors
 //
-// A git line the Python could not unpack, or a time it could not read.
+// A line of git's output that is not in the three parts asked for, or a time that cannot be read.
 pub fn commits(
     root: &Path,
     feature: &str,
@@ -70,11 +70,11 @@ pub fn commits(
     Ok(out)
 }
 
-// Lines added and removed by the feature's commits in hand-written files outside `specs/` (`diff_lines`).
+// Lines added and removed by the feature's commits in hand-written files outside `specs/`.
 //
 // # Errors
 //
-// A git run the Python could not read.
+// A git run that could not be read.
 pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
     let mut total = 0;
     for sha in shas {
@@ -93,7 +93,7 @@ pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
     Ok(total)
 }
 
-// Every `*.json` under the run records' `run-log/` (`l7r_records::records`), a symlinked directory not walked (`rglob`).
+// Every `*.json` under the run records' `run-log/`; a symlinked directory is not walked.
 fn json_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for name in super::super::events::names(dir) {
         let p = dir.join(&name);
@@ -125,8 +125,7 @@ fn runs(
     );
     let mut out = Vec::new();
     for p in files {
-        // an unreadable file, one that is not UTF-8 or not JSON is skipped (`except (OSError, ValueError)`); one that is JSON but no
-        // object is the Python's `AttributeError`
+        // a file that cannot be read, or is not UTF-8 or not JSON, is skipped; one that is JSON but no object is an error
         let Ok(text) = read_text(&p) else { continue };
         let Ok(d) = serde_json::from_str::<Value>(&text) else {
             continue;
@@ -147,11 +146,7 @@ fn runs(
     Ok(out)
 }
 
-// (UTC, green|red) of the feature's gate runs in order (`gate_sequence`).
-//
-// # Errors
-//
-// A run record that is JSON but no object.
+// (UTC, green|red) of the feature's gate runs in order.
 #[expect(clippy::implicit_hasher, reason = "the report's own set of shas")]
 pub fn gate_sequence(
     root: &Path,
@@ -171,11 +166,7 @@ pub fn gate_sequence(
     Ok(out)
 }
 
-// Gate runs at one of the feature's commits, inside its window, by result (`gates`).
-//
-// # Errors
-//
-// A run record that is JSON but no object.
+// Gate runs at one of the feature's commits, inside its window, by result.
 #[expect(clippy::implicit_hasher, reason = "the report's own set of shas")]
 pub fn gates(
     root: &Path,
@@ -198,7 +189,7 @@ pub fn gates(
     Ok(out)
 }
 
-// The spec's Review history, by verdict (`spec_rounds`).
+// The spec's Review history, by verdict.
 #[must_use]
 pub fn spec_rounds(text: &str) -> Tally<String> {
     let mut out = Tally::default();
@@ -216,14 +207,14 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
     out
 }
 
-// How many recorded plan reviews were BLOCKED - every version of `plan-review.json` the feature's commits wrote (`plan_blocks`).
+// How many recorded plan reviews were BLOCKED, over every version of `plan-review.json` the feature's commits wrote.
 //
 // # Errors
 //
-// A git run the Python could not read.
+// A git run that could not be read.
 #[expect(clippy::implicit_hasher, reason = "the report's own set of shas")]
 pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usize, Raised> {
-    // wherever it stood, in either layout (498 T04)
+    // wherever it stood, in either layout
     let files: Vec<String> = super::super::events::homes(root, name)
         .iter()
         .map(|h| format!("{h}/plan-review.json"))
@@ -249,15 +240,11 @@ fn blocked_at(root: &Path, sha: &str, files: &[String]) -> Result<bool, Raised> 
     Ok(false)
 }
 
-// (ticked, boxes) of `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature 449 T142), or in its parts where the
-// feature is split (451 T537: read flat, a split feature's report counted only the tail a tick wrote since) (`tasks_done`).
-//
-// # Errors
-//
-// A `tasks.md` or `tasks-done.md` that cannot be read as UTF-8.
+// (ticked, boxes) of `tasks.md` and of the ticked tasks archived in `tasks-done.md`, or in its parts where the feature is split: a
+// split feature's `tasks-done.md` read alone holds only its latest ticks.
 pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     super::super::events::text_if_file(&d.join("tasks.md"))?;
-    // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
+    // the open tasks, with the parts of a `tasks.md` that was split
     let text = l7r_records::features::tasks::joined(
         &l7r_records::features::archive::tasks_parts::full(d),
         &l7r_records::features::tasks::done_text(d)?,
@@ -268,11 +255,11 @@ pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     ))
 }
 
-// Each task's first `make task-start`, as epoch seconds, in the order first seen (`task_starts`).
+// Each task's first `make task-start`, as epoch seconds, in the order first seen.
 //
 // # Errors
 //
-// A starts file that cannot be read, a row that is no object, or one with no time the Python could read.
+// A starts file that cannot be read, a row that is no object, or one whose time cannot be read.
 pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised> {
     let common = git(
         root,
@@ -284,7 +271,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         return Ok(out);
     }
     let path = Path::new(common).join("task-starts.jsonl");
-    // a start and its `make task-unstart` read as no start (451 T359)
+    // a start that `make task-unstart` took back is no start
     let text =
         l7r_records::features::marks::live_starts(&super::super::events::text_if_file(&path)?);
     for raw in py_lines(&text) {
@@ -309,15 +296,15 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
     Ok(out)
 }
 
-// When each task was ticked: the first commit adding its `- [x] Txx` line to the feature's tasks.md, or to tasks-done.md where the tick
-// archived it in the same write (feature 449 T142; a task ticked before the archive keeps its tick in tasks.md, the earlier commit)
-// (`task_ticks`).
+// When each task was ticked: the first commit adding its `- [x] Txx` line, to the feature's `tasks.md`, or to `tasks-done.md` or
+// one of its parts where the tick archived the task in the same write. A task ticked in `tasks.md` and archived later keeps the
+// time of its tick, the earlier commit.
 //
 // # Errors
 //
-// A git run the Python could not read.
+// A git run that could not be read.
 pub fn task_ticks(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised> {
-    // wherever it stood, in either layout (498 T04); a split feature's tick folds the task into a new part in the same write (451 T537)
+    // wherever it stood, in either layout; a split feature's tick archives the task into a new part in the same write
     let mut paths = vec!["--".to_owned()];
     for home in super::super::events::homes(root, name) {
         paths.extend(
