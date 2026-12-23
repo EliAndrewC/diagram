@@ -109,8 +109,8 @@
   {% else %}its conflict's repair{% endif %}
 {% endif %}
 ·
-# validation; UNTIL 511 T19's build is the shared one, a batch open over a day is one a hold parked: this build names no hold over it
-{% if validating and validating_minutes < 1440 %}
+# validation
+{% if validating %}
   {{ validating }} validating{{ since(validating_since) }}
   ({% if validating_state %}
     {% if validating_run > 1 %}recheck #{{ validating_run }}{% else %}{{ validation_words[validating_state] or validating_state }}{% endif %}
@@ -119,10 +119,10 @@
   {% if validation_stuck %}; stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}{% endif %}
   {% if validation_rebuilding %}; rebuilding tools{{ since(validation_rebuilding_since) }}{% endif %})
   {% if validation_queued %}, {{ validation_queued }} queued{% endif %}
-{% elif validation_off or validating %}
-  validation off{% if validation_queued + validating %}, {{ validation_queued + validating }} queued{% endif %}
+{% elif validation_off %}
+  validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
 {% else %}
-  {% if validation_held %}validation off{{ since(validation_held_since) }}{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+  {% if validation_held %}validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
   {% elif validation_queued %}validation: {{ validation_queued }} queued
   {% else %}validation queue empty{% endif %}
   {% if validation_stuck %}(stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
