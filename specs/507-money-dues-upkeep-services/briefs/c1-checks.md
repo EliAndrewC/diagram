@@ -12,3 +12,8 @@ FOR THE MERGE: (1) 0403's opening gains `What a ferry cost is in <a href="0386-w
 FOR T07: none
 FOR T08: none
 STILL OWED: archive searches KEY=507a-1 to 507a-5 (HOLD still ON at the end of this session), so every SILENT or NOT ATTESTED verdict of the queue is PROVISIONAL; `make page-check` for the new glossary terms; the word "hobiki" in 0406 is not defined; what the "seven-tenths savings" of 0431 was seven tenths of is not known; TOOL: `make translation-owed` prints only the first piece of an original stored in several, so a translation-check cannot see the rest; REFUSED: the one source-reader the arbiter ruled on 0404#sun-2023-edo-shussonin-3 (ask:507a-readers-after-quotes) was refused by the round cap, round:source-reader|q:0404@3, and the unit was answered on p. 29 as that ruling allows.
+
+## The merge (2026-12-23)
+
+- Done of FOR THE MERGE: (1), 0403's pointer to 0386; (6) for `mo` alone. No link still goes to the anchors of (4). Open: (2), (3), (5), and `thank-money`'s variants. Both keys of (2) and (3) now stand in the tree.
+- Day counts that divided a price in one silver, or one cash, by a wage in another (the fault of 508 T10), found by reading every day count of the eleven pages against 0250 and 0287, and corrected on six: 0403 (the Eitai bridge of 1726, about 1/36 of a day for 1/60; Takasaki's of 1868, 1/16), 0405 (the sake tax of 1698, 2,500 days for 1,570), 0406 (the fines of the 1740s, 48, 80 and 159 for 52, 87 and 174; Owari's of 1640, 12½, 6 and 4; Takaido, 1748 and 1861), 0415 (the brewer's share of 1864, 5,800 or 1,200 for 5,300 or 1,800), 0431 (Sakai 1722, 130 to 155 for 64 to 89; the Aji River 1730, 17 and 2; Sunpu 1867, 65 for 47), 0432 (1727, 8 and 2 for 5 and 1; its money mark's era put right).
