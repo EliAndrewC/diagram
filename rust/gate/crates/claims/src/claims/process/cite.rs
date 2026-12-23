@@ -14,8 +14,6 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::record::repo::git;
-
 // Where a citation is read (plan job 2 of T05).
 pub const CITED: [&str; 6] = [
     "rust/gate",
@@ -158,22 +156,8 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
 // Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
-    let mut args = vec![
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-    ];
-    args.extend(CITED);
-    let mut paths: Vec<String> = git(root, &args)
-        .split('\0')
-        .filter(|p| !p.is_empty() && form(p).is_some())
-        .map(str::to_owned)
-        .collect();
-    paths.sort();
-    paths.dedup();
+    let mut paths = l7r_base::untracked::with_tracked(root, &CITED).unwrap_or_default();
+    paths.retain(|p| form(p).is_some());
     paths
 }
 

@@ -19,16 +19,8 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-comment-form";
 type Added = BTreeMap<String, Option<BTreeSet<usize>>>;
 
 fn added(root: &Path) -> Added {
-    let merge = || {
-        Some(
-            git_text(root, &["merge-base", "HEAD", "origin/main"])
-                .trim()
-                .to_owned(),
-        )
+    let base = Some(l7r_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
-    };
-    let base = l7r_gate_core::delta_base::named(root)
-        .or_else(merge)
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut out: Added = BTreeMap::new();
     let mut path = String::new();
@@ -68,19 +60,7 @@ fn added(root: &Path) -> Added {
             }
         }
     }
-    for name in git_z(
-        root,
-        &[
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard",
-            "--",
-            "*.rs",
-        ],
-    )
-    .unwrap_or_default()
-    {
+    for name in l7r_base::untracked::under(root, &["*.rs"]) {
         out.insert(name, None);
     }
     out

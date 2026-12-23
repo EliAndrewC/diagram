@@ -61,9 +61,7 @@ fn size(path: &Path) -> usize {
 }
 
 fn merge_base(root: &Path) -> String {
-    git_text(root, &["merge-base", "HEAD", "origin/main"])
-        .trim()
-        .to_owned()
+    l7r_gate_core::delta_base::of(root)
 }
 
 #[cfg(test)]
@@ -73,12 +71,9 @@ fn changed(root: &Path) -> Vec<String> {
 
 fn changed_from(root: &Path, base: &str) -> Vec<String> {
     let against = if base.is_empty() { "HEAD" } else { base };
-    let mut names = git_text(root, &["diff", "--name-only", against, "--", RECORD]);
-    names += &git_text(
-        root,
-        &["ls-files", "--others", "--exclude-standard", "--", RECORD],
-    );
-    let all: Vec<String> = names.split_whitespace().map(str::to_owned).collect();
+    let names = git_text(root, &["diff", "--name-only", against, "--", RECORD]);
+    let mut all: Vec<String> = names.split_whitespace().map(str::to_owned).collect();
+    all.extend(l7r_base::untracked::under(root, &[RECORD]));
     let moved = moved_only(root, base, &all);
     let wanted: BTreeSet<String> = all
         .iter()

@@ -147,6 +147,9 @@ fn the_gms_own_words_are_only_reported() {
     // the word it names in a code span (451 T174): the record keeps the text, and the push's house-style delta check refused it bare
     let named = format!("`{WORD}` [the GM own words");
     assert!(matches!(report(&edit(path, WORD)), Report::Refused(t) if t.contains(&named)));
+    // ...and in the new layout (498 T05)
+    let moved = report(&edit("specs/open/features/100-x/request.md", WORD));
+    assert!(matches!(moved, Report::Refused(t) if t.contains(&named)));
     // ...and a dash, named in words, bare
     let dash = report(&edit(path, "a \u{2014} b"));
     assert!(

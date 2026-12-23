@@ -188,6 +188,21 @@ fn a_staged_move_is_nothing_this_change_wrote_and_no_base_reads_the_worktree() {
     assert_eq!(findings(&none).len(), 1);
 }
 
+// Work already checked is no part of the delta where a base is named (511 T09); with none named, all that main lacks is.
+#[test]
+fn a_named_base_leaves_out_what_was_committed_below_it() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    let dir = base("named");
+    put(&dir, "handed-in.md", "a fresh centre here\n");
+    commit(&dir);
+    assert_eq!(findings(&dir).len(), 1);
+    let at = || l7r_gate_core::delta_base::with("HEAD", || findings(&dir));
+    assert_eq!(at(), Vec::<String>::new());
+    put(&dir, "mine.md", "a new behaviour here\n");
+    let mine = "mine.md:1: 'behaviour' - CLAUDE.md: American spellings, project-wide";
+    assert_eq!(at(), [mine]);
+}
+
 #[test]
 fn a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end() {
     // feature 449 T151: a 157 KB one-line JSON hung the scan (fancy_regex's error at its step limit, repeated without advancing); on a

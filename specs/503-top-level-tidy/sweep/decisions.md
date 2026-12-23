@@ -1,7 +1,7 @@
 # The sweep of the process decisions' cards (T03)
 
 Read 2026-12-22 at develop's tip bf1d88801c. The tree holds 32 cards (`docs/process/<IDENT>/CLAUDE.md`) and 28 `measurements/CLAUDE.md`.
-T03 finished the 13 below; T81 finished the other 19.
+T03 finished the 13 below; T81 finished the other 19; 11 written since are below.
 
 ## What was opened for all 32
 
@@ -79,6 +79,28 @@ Each was read at the code named, 2026-12-22; what was read less deeply is said.
   `untick.rs`' header, `facts.rs`, `refusal.rs` (`on_main`). True.
 
 The indexes of the cards called true were read, none compared with its scripts.
+
+## Cards written after the sweep: 11, read 2026-12-23
+
+T42 and T28 wrote these once the 32 above were listed, so neither T81 nor T75 reads them. Each rule was read at the site that cites it,
+and each index beside its run's `commands.txt`, no run repeated.
+
+- `FEATURE_RUN_UNATTENDED` - `set_down.rs`, the Makefile's `set-down`, `feature-work/part-1.md`. CORRECTED: `set_down_held` said parked stages
+  alone pass it; an unreadable or ended week's figure does too, and an armed goal's cap stands in the soft cap's place.
+- `GM_ATTRIBUTION_NAMES_HIS_WORDS` - `gm_attributions.rs`, `_quick`, `cohort/src/push.rs`. CORRECTED: a part of a split `request.md` is taken as
+  a record. That a split dated file is not is the check's fault, T91.
+- `EXPEDITE_BYPASSES_FULL_GATE` - `gated.rs`. True; the three rules no check holds have no code to open.
+- `EDGE_FINDING_CARRIED_AS_TASK` - `carry.rs` (`record`, `uncarry`), `tier_review.rs` (`CARRIED`, `Finding`), the lane's findings log. True.
+- `HOOK_AND_GUARD_BRANCH` - `l7r-guard.sh` lines 20-90. True.
+- `NEW_TASKS_COUNTED_BY_KIND` - `regressions.rs` to `signal`. True; `kinds_apart` is a rule of conduct.
+- `BUILDER_REPORT_FIXED_FORMAT` - `builder-report-format.md`. True.
+- `DEFECTS_FIXED_WHERE_FOUND`, `DEFECT_IS_WRONG_OUTCOME` - `feature-work/part-2.md`, the approach checklist's items, `impl-drift.md`. True.
+- `MAPS_FOLLOW_RESEARCH_UNASKED` - `escalation-check.md` tests 4 and 5, `research-doctrine.md` from line 149. True.
+- `MAPS_DRAWN_TRUE_SIZE` - each cited site, code and reviewers. True; `size-audit.md` names the bales as allowed, which the
+  card does not: T28 left that question open.
+
+`PLAN_REVIEWED_BEFORE_TICK` gained `start_not_held` since: true to `feature-work/part-4.md`. The eight cards 502's conversions wrote since
+(T57, T58, T59, T61, T63, T66, T70, T76) are judged by their own close-outs and were not read here.
 
 ## Filed
 

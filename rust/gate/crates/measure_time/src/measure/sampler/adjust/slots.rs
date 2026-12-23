@@ -1,10 +1,10 @@
-// THE BUILD-SLOT WAITS THE BUILDER COUNT READS (461 T244): the pool trees' `slot-wait` `Phase` lines, as `make sampler-report`'s
-// slot-wait column counts them (`report/beside.rs`: not a `scratch` hold, from a builder's pool tree - neither the clone's, the
-// lane's nor the correctness tier's), read as the event logs grow. A wait's line is written when the wait ends, so a wait still
+// The build-slot waits that the builder count reads: the pool trees' `slot-wait` `Phase` lines, as `make sampler-report`'s
+// slot-wait column counts them (`report/beside.rs`: not a `scratch` hold, and from a builder's pool tree, not the clone's, the
+// lane's or the correctness tier's), read as the event logs grow. A wait's line is written when the wait ends, so a wait still
 // going is counted once it is over.
 //
-// The logs are about 150 MB (`<git common dir>/l7r-events/*.jsonl`, the samples' folder not descended), so they are never read
-// whole: the first scan takes each log's end, and each later scan reads only the whole lines written since, a log first seen
+// The logs (`<git common dir>/l7r-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes, so they are never
+// read whole: the first scan takes each log's end, and each later scan reads only the whole lines written since, a log first seen
 // then from its start. A log grown shorter (rewritten) is read again from its start.
 
 use std::collections::{BTreeSet, HashMap};

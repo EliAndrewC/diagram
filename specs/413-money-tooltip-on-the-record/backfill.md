@@ -34,21 +34,9 @@ money-candidates` reads every part.
 - `backfill/11-0344.md`
 - `backfill/12-0344-to-0360.md`
 - `backfill/13-0361-to-0416.md`
+- `backfill/14-0383-to-0381.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
-- 0375-what-did-armor-cost.notes | * | feature 488: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline prices
-- 0376-what-did-a-second-hand-or-pawned-sword-or-armor-fetch | * | feature 488: an undated trading loss, no price of a good; the prose marks the prices of a known era
-- 0376-what-did-a-second-hand-or-pawned-sword-or-armor-fetch.notes | * | feature 488: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline prices
-- 0377-what-did-street-food-cost | * | feature 488: the opening's figures restated from the bullets, the earlier steps of the 1842 returns beside the marked last one, the undated 1780s anecdote and memoir, the weight price of raw tubers and this project's arithmetic; each headline price of a known era is marked
-- 0377-what-did-street-food-cost.notes | * | feature 488: every amount is a source's own figure quoted in translation or named from its table, or this project's arithmetic in a session comment; the prose marks the headline prices
-- 0378-what-did-a-food-stall-keeper-earn | * | feature 488: a modern estimate, the undated 1780s anecdote, the rent restated by this project's arithmetic and the Qing case records' cash and taels of five provinces, each with its place and date in the sentence; the headline takings, rent and wages are marked
-- 0378-what-did-a-food-stall-keeper-earn.notes | * | feature 488: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
-- 0379-what-did-fruit-cost-in-town-and-who-sold-it | * | feature 488: the pear restated from its marked bullet, a comic novel's 38 mon, and Shanghai's peach of the undated 1600s in fractions of a tael; the headline pear and wages are marked
-- 0379-what-did-fruit-cost-in-town-and-who-sold-it.notes | * | feature 488: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment
-- 0380-how-many-servants-lived-in-the-masters-house-and-how-many-came-in | * | feature 504: counts and shares of servants, no price
-- 0380-how-many-servants-lived-in-the-masters-house-and-how-many-came-in.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
-- 0381-what-was-a-servant-who-lived-out-paid | * | feature 504: the canon's koku quoted in the intro, Konoike's allowance and the clerk's fund in monme (rules of about 1732 and 1719, no payment on record), board money and meals in monme and mon, the pawnbroker's ryo restated from 0363, day wages restated from 0250, 0275 and 0362, Fuzhou's dollars restated from 0361, taels and wen of farm contracts
-- 0381-what-was-a-servant-who-lived-out-paid.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0382-how-were-servants-hired-by-the-day-or-the-season-through-a-broker | * | feature 504: the canon's 12.5 sen quoted in the intro, the undated gate sheets' monme and ryo, the undated bearers' rates, retaining fees, the 1730 ceiling, brokers' fees and tickets, day wages restated from 0250 and 0275; the headline day, month and year rates of 1842 are marked
 - 0382-how-were-servants-hired-by-the-day-or-the-season-through-a-broker.notes | * | feature 504: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0395-what-did-a-river-boatman-earn | * | feature 508: the voyage results and losses of 1802, the day and season sums that are this project's arithmetic, the 1,000 cash for repairs and the day wages restated from 0250 and 0275, each with its place and date in the sentence; the crew's pay, the two shares, the extra of 1847, the trackers' 0.1 tael and the lighter's 3,000 cash are marked; of the Mogami papers of 1791 to 1860, the gold and copper parts of a pay repeated in the prose, the loan of 1860 and the sums in days are unmarked, the headline pays, the shore hire and the boat's cost marked

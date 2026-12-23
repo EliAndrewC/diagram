@@ -1,15 +1,13 @@
-// THE HOST'S IO REPORTED, NOT DECIDING (470 T119): at 2026-12-05 02:26Z the sampler held the count at 2 on "host io full avg300
-// over 5% for 10 min (13.6% now)", and 470 T118 measured that the line predicts no slower builder and that a step-down does not
-// lower it - the io is this container's own lane gate and tier (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`). With the
-// tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; the process slots and a
-// busy container still step the count down (memory none since 477 T631).
+// The host's io reported, not deciding. Measured, a high reading predicted no slower builder and a step down did not lower it: the
+// io is mostly this container's own lane gate and tier. With the tiers' knob `host-io-report-only` on, the host's io steps nothing
+// down and holds nothing up; the process slots and a busy container still step the count down.
 
 use serde_json::json;
 
 use super::super::{decide_rule, Adjuster, Deciding, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S};
 use l7r_lane::builder_auto;
 
-// A row with every reading calm but the host's io full avg300, 13.6 (02:26Z's), no pool tree held.
+// A row with every reading calm but the host's io full avg300, 13.6, no pool tree held.
 fn row() -> serde_json::Value {
     json!({"held": [], "host": {"io_full": [0.0, 0.0, 13.6]}, "others": [],
         "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}})
@@ -47,11 +45,11 @@ fn run(common: &std::path::Path) -> Option<String> {
 
 #[test]
 fn with_the_knob_on_the_host_io_steps_nothing_down() {
-    // RED FIRST (the old rule): the host's io held over 5% for 10 min steps 5 to 4, the knob unread
+    // with the knob unread, the host's io held over 5% for 10 min would step 5 to 4
     let (_dir, common) = world("adjust-host-report-only-on", Some("on"));
     assert_eq!(run(&common), None);
     assert!(builder_auto::record(&common).is_none());
-    // the rule before the knob, off or no entry: the host's io still steps it down
+    // the knob off or no entry: the host's io steps it down
     for knob in [Some("off"), None] {
         let (_dir, common) = world("adjust-host-report-only-off", knob);
         let said = run(&common).unwrap();
@@ -64,7 +62,7 @@ fn with_the_knob_on_the_host_io_steps_nothing_down() {
     }
 }
 
-// A sample every reading calls calm but the host's io, over its down line (02:26Z's 13.6).
+// A sample every reading calls calm but the host's io, over its down line.
 fn hot(at: u64) -> Seen {
     Seen {
         at,
@@ -131,7 +129,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!(up.why, "a host-io step given back (470 T62): host io full avg300 only reported, host-io-report-only on (13.6% now), no step-down reading held (1 owed)");
-    // the process slots and a busy container still step it down (memory none since 477 T631)
+    // the process slots and a busy container still step it down
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1500, 2048)),
         ..hot(at)

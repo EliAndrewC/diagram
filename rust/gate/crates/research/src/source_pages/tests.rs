@@ -103,6 +103,8 @@ fn cache(d: &Path, root: &Path) -> CachedPages {
     )
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn each_page_is_saved_and_listed_and_a_second_save_adds() {
     let (d, root) = world("research-source-pages");

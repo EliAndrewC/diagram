@@ -12,10 +12,8 @@ use l7r_base::layout::own_git_dir;
 // The feature directory a clone path `rel` (as `held_edit` names it) is the archive of or lies in: `specs/<feature>/archive`
 // itself (477 T562: a git write naming the directory writes every part under it) or `specs/<feature>/archive/<...>`.
 fn feature_of(rel: &str) -> Option<&str> {
-    match rel.split('/').collect::<Vec<_>>()[..] {
-        ["specs", dir, "archive", ..] => Some(dir),
-        _ => None,
-    }
+    let (dir, file) = l7r_records::features::spec_dir::feature_of(rel)?;
+    (file.split('/').next() == Some("archive")).then_some(dir)
 }
 
 // The refusal of a write of `rel` while `clone` is merging, or None where `rel` is no archive file or no merge is in progress.

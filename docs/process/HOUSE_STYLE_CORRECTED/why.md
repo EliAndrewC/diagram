@@ -1,9 +1,9 @@
 The house style's two mechanical rules, hyphens only and American spellings, each map a wrong form to exactly one right one,
 so the hook makes the change itself: a refusal would cost the session a model round trip to type what the hook already knows
 (`corrected_not_refused`). The other house-style rules (what "people" means, they/their for an office-holder) need judgment
-and no regex decides them, so this decision stops at these two. The word table, `house_style_words.tsv`, is read by the hook
-and by the delta check alike, so the two never disagree on a word (`american_spellings`, `delta_fails_quick`); it is a file
-of its own because this hook would correct a copy of the British words typed into its source.
+and no regex decides them, so this decision stops at these two. The word table, `house_style_words.tsv`, is a file
+of its own because the hook and the delta check both read it, so the two never disagree on a word (`american_spellings`,
+`delta_fails_quick`).
 
 An edit still holding a hit after the correction is refused (`corrected_not_refused`): the correction left a word it could
 not place, and a person has to look. No rule here has an escape token: text that must keep another's spelling goes in a

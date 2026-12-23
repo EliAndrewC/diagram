@@ -1,0 +1,170 @@
+// THE FILES GIT NEITHER TRACKS NOR IGNORES, FROM ONE READER (502 T21): every check, guard and hand-in that asks which files are new
+// asks here, not `git ls-files --others`.
+//
+// WHY `git status` AND NOT `git ls-files --others`: `ls-files` opens every directory of the tree, one after another, each time it is
+// asked. `status` reads the index's untracked cache (`core.untrackedCache`, set on the clone since 462 T594) and opens only the
+// directories that changed since; the tracked files it looks at besides, it looks at many at once, and the `git diff` most callers
+// ask beside it needs them too. Each first in turn on trees not read lately, on a busy disk: `ls-files` 26 to 91 s, `status` 1 to 11 s
+// (observed 2026-12-22, method: `/usr/bin/time` on 11 of the clone's trees; `docs/records/measurements/2026-12-22/502-t21-untracked-scan/`).
+//
+// `status` uses that cache only where it is asked of the whole tree, with no path, and names a directory holding no tracked file
+// once (`--untracked-files=normal`). So it is always asked so here, the paths a caller needs picked from its answer, and each
+// directory it names listed by one `ls-files` of those directories alone.
+//
+// ONE SCAN A PROCESS, WHERE IT WRITES NOTHING: inside [`held`] a tree is scanned once and answered from memory after. Outside it
+// every ask scans, since a hand-in or a filing adds files between two of its asks. An answer is never kept past its process.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use crate::tool::ask;
+
+// Each tree's scan while held (`None`: git could not say).
+type Scans = HashMap<PathBuf, Option<Vec<String>>>;
+
+thread_local! {
+    static HELD: RefCell<Option<Scans>> = const { RefCell::new(None) };
+    // The scans this thread made, for the tests of every crate that asks here.
+    // PROCESS: NONE - a test-only counter, no process decision lies behind it.
+    static SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+// Ends the outermost hold, a panic's unwinding included.
+struct Release;
+
+impl Drop for Release {
+    fn drop(&mut self) {
+        HELD.with(|h| *h.borrow_mut() = None);
+    }
+}
+
+// `f`'s value, each tree scanned once during it; inside a hold, `f` joins it. Hold only a call that adds and removes no file.
+pub fn held<T>(f: impl FnOnce() -> T) -> T {
+    let _release = begin();
+    f()
+}
+
+// The outermost hold begun, and its release; none inside a hold. Not generic, as `held::begin`.
+fn begin() -> Option<Release> {
+    if HELD.with(|h| h.borrow().is_some()) {
+        return None;
+    }
+    HELD.with(|h| *h.borrow_mut() = Some(Scans::new()));
+    Some(Release)
+}
+
+// This thread's scans since the last call; the count is cleared. For tests.
+#[must_use]
+pub fn scans() -> usize {
+    SCANS.with(|n| n.replace(0))
+}
+
+// `git -C <root> <args>`'s NUL-separated output, or None where git refused.
+fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
+    let at = root.to_string_lossy();
+    let said = ask(Path::new("."), "git", &[&["-C", &*at], args].concat(), "");
+    said.ok().then(|| {
+        said.out
+            .split('\0')
+            .filter(|p| !p.is_empty())
+            .map(str::to_owned)
+            .collect()
+    })
+}
+
+// The untracked files `paths` hold, one by one; all of `root`'s with none named.
+fn listed(root: &Path, paths: &[&str]) -> Option<Vec<String>> {
+    let scan = ["ls-files", "-z", "--others", "--exclude-standard", "--"];
+    git_z(root, &[&scan, paths].concat())
+}
+
+fn scan(root: &Path) -> Option<Vec<String>> {
+    SCANS.with(|n| n.set(n.get() + 1));
+    // `status` names paths from the tree's top wherever it is asked, so below the top `ls-files` answers, as each caller's own did
+    if !root.join(".git").exists() {
+        return listed(root, &[]);
+    }
+    let status = [
+        "status",
+        "--porcelain",
+        "-z",
+        "--no-renames",
+        "--untracked-files=normal",
+    ];
+    let said = git_z(root, &status)?;
+    let new = said.iter().filter_map(|row| row.strip_prefix("?? "));
+    let (dirs, mut files): (Vec<String>, Vec<String>) =
+        new.map(str::to_owned).partition(|p| p.ends_with('/'));
+    if !dirs.is_empty() {
+        // `./` first, so a name opening with git's `:` is a path still
+        let dirs: Vec<String> = dirs.iter().map(|d| format!("./{d}")).collect();
+        let dirs: Vec<&str> = dirs.iter().map(String::as_str).collect();
+        files.extend(listed(root, &dirs)?);
+    }
+    files.sort();
+    files.dedup();
+    Some(files)
+}
+
+// Every file of the tree whose top is `root` that git neither tracks nor ignores, sorted, by its path from there; None where git
+// cannot say (no repository).
+#[must_use]
+pub fn files(root: &Path) -> Option<Vec<String>> {
+    let kept = HELD.with(|h| h.borrow().as_ref().and_then(|s| s.get(root).cloned()));
+    kept.unwrap_or_else(|| {
+        let found = scan(root);
+        HELD.with(|h| {
+            if let Some(scans) = h.borrow_mut().as_mut() {
+                scans.insert(root.to_owned(), found.clone());
+            }
+        });
+        found
+    })
+}
+
+// Whether `path` is one git would take for one of `specs`: a file or directory by its name, or a name with one `*`, which stands for
+// anything, a `/` too (`*.rs`). None named takes every path.
+fn taken(specs: &[&str], path: &str) -> bool {
+    specs.is_empty()
+        || specs.iter().any(|spec| match spec.split_once('*') {
+            Some((head, tail)) => {
+                path.len() >= head.len() + tail.len()
+                    && path.starts_with(head)
+                    && path.ends_with(tail)
+            }
+            None => path
+                .strip_prefix(spec.trim_end_matches('/'))
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/')),
+        })
+}
+
+// [`files`] under `specs` ([`taken`]); none where git cannot say.
+#[must_use]
+pub fn under(root: &Path, specs: &[&str]) -> Vec<String> {
+    let mut found = files(root).unwrap_or_default();
+    found.retain(|p| taken(specs, p));
+    found
+}
+
+// [`files`] a line each, as `git ls-files --others` prints them, for a caller that adds them to a diff's names.
+#[must_use]
+pub fn lines(root: &Path) -> String {
+    let found = files(root).unwrap_or_default();
+    found.iter().map(|p| format!("{p}\n")).collect()
+}
+
+// Every file under `specs` ([`taken`]), tracked, which the index names with no look at the disk, or untracked: sorted, each once; None
+// where git cannot say.
+#[must_use]
+pub fn with_tracked(root: &Path, specs: &[&str]) -> Option<Vec<String>> {
+    let tracked = ["ls-files", "-z", "--cached", "--"];
+    let mut found = git_z(root, &[&tracked, specs].concat())?;
+    found.extend(files(root)?.into_iter().filter(|p| taken(specs, p)));
+    found.sort();
+    found.dedup();
+    Some(found)
+}
+
+#[cfg(test)]
+mod tests;

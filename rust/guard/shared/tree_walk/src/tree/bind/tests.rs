@@ -1,4 +1,4 @@
-// The bind scan's own readers, each branch on a text written here (lane-74's fix-up r118: the walk's tests reached none of these).
+// The bind scan's own readers, each branch on a text written here, for the cases the walk's tests do not reach.
 
 use super::{flat, stands, substitution};
 
@@ -26,8 +26,8 @@ fn a_stretch_is_flat_until_something_may_assign() {
     assert!(flat_at("{ E=x; } y"));
 }
 
-// 467 T41's element reader: a `do`, `then` or `else` that ends a longer word (`undo`) opens no command, so the match it starts is
-// tried again a character on, and finds nothing there; one that stands alone does.
+// A `do`, `then` or `else` that ends a longer word (`undo`) opens no command, so the match it starts is tried again a character on,
+// and finds nothing there; one that stands alone does.
 #[test]
 fn an_element_after_a_word_ending_in_do_is_no_assignment() {
     assert!(super::elements("echo undo D[0]=/x").is_empty());

@@ -1,5 +1,4 @@
-// The comb field, rebuilt (feature 444 T16): its area, its single-field cap, and how many fields a settlement draws. Written from
-// `specs/444-work-budget-program/phases/field_greenfield.derivation.md` and T16's Decisions alone; the old field code unread.
+// The comb field's area, its single-field cap, and how many fields a settlement draws.
 //
 // Research:
 //     the field's area - research/questions/0017-how-much-farmland-a-settlement-works-and-in-what-tracts.drawing.html: roughly a quarter of an acre of paddy for each inhabitant, at a household of about five - 1.3 acres a household, gross
@@ -39,7 +38,7 @@ pub fn paddy_sq_ft(households: u32) -> f64 {
     f64::from(households) * ACRES_PER_HOUSEHOLD * SQ_FT_PER_ACRE
 }
 
-// The settlement's single-field cap in square feet: uniform in `CAP_HA`, drawn from the seed's `field_cap` stream (T16 D2).
+// The settlement's single-field cap in square feet: uniform in `CAP_HA`, drawn from the seed's `field_cap` stream.
 //
 // Research:
 //     the single-field cap - research/questions/0017-how-much-farmland-a-settlement-works-and-in-what-tracts.drawing.html: a knob between about 45 and 60 ha
@@ -50,7 +49,7 @@ pub fn cap_sq_ft(seed: i64) -> f64 {
     (CAP_HA.0 + u * (CAP_HA.1 - CAP_HA.0)) * SQ_FT_PER_HA
 }
 
-// How many fields the paddy is drawn as: one, or as many as keep each at most the cap, the paddy shared evenly (T16 D2).
+// How many fields the paddy is drawn as: one, or as many as keep each at most the cap, the paddy shared evenly.
 //
 // Research:
 //     several fields past the cap - research/questions/0017-how-much-farmland-a-settlement-works-and-in-what-tracts.html: a settlement with more farmland had several tracts

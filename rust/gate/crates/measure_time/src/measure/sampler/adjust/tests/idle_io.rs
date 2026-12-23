@@ -1,12 +1,11 @@
-// AN IDLE CONTAINER'S IO WAIT REPORTED, NOT DECIDING (470 T144): on 2026-12-05 the sampler stepped the count down at 22:04:36Z
-// on dc6e13224c48 (io full avg60 7.0%, 0.11 cores) and at 22:36:06Z on 442119b53894 (io full avg60 3.4%, 0.02 cores) while the
-// GM says no other container was active. Another container is busy on its CPU alone; its io wait is only reported.
+// An idle container's io wait is reported, not deciding: a container using 0.02 to 0.11 cores can show an io full avg60 of 3 to 7%,
+// which is the host's io and not its own. Another container is busy on its CPU alone.
 
 use serde_json::json;
 
 use super::super::{decide, seen, Seen};
 
-// The others of the sampler's row at `utc`, 2026-12-05 (`mem-samples.jsonl`), each `(id, io full, cores)`.
+// The others of a sampler's row, each `(id, io full, cores)`.
 fn row(others: &[(&str, [f64; 3], f64)]) -> serde_json::Value {
     let others: Vec<_> = others
         .iter()
@@ -15,7 +14,7 @@ fn row(others: &[(&str, [f64; 3], f64)]) -> serde_json::Value {
     json!({"host": {"io_full": [1.0, 1.0, 1.0]}, "others": others})
 }
 
-// 22:04:36Z's row as the step read it.
+// A real row of idle containers, the highest io full avg60 7.0% at 0.11 cores.
 fn at_2204() -> serde_json::Value {
     row(&[
         ("278e6f894816", [0.0, 0.0, 0.0], 0.02),
@@ -24,7 +23,7 @@ fn at_2204() -> serde_json::Value {
     ])
 }
 
-// 22:36:06Z's row as the step read it.
+// A real row of idle containers, the highest io full avg60 3.4% at 0.02 cores.
 fn at_2236() -> serde_json::Value {
     row(&[
         ("278e6f894816", [0.0, 0.0, 0.0], 0.026),

@@ -172,7 +172,7 @@ fn dispatches_rounds_and_tripwires_are_counted() {
         tool_cat(&evs(&[json!({"tool": "Agent"})])[0]),
         "dispatching: other tool"
     );
-    // a row written before the rename (496 T22) is the category the writer writes now
+    // a row under the category's other name is read as the name the event log writes
     for cat in ["spec-kit step", "feature step"] {
         let row = evs(&[json!({"tool": "Skill", "cat": cat})]);
         assert_eq!(tool_cat(&row[0]), "feature step", "{cat}");

@@ -60,6 +60,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T05 (the third group of callers that build or parse a spec path, plan T01 1b: they read today's layout alone)": {
+   "sha256": "67f5bbaa693cd2c5f91a73999ae03b587dd0cc2c64cdcf5cf5a33e08bb864706",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "e6002b16f7cd9fb13fb5f56287d6a31d59b99e382886d75879a470e71dd0dd80",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -713,6 +725,214 @@
      "why": "Other crates than T06's; as the plan states, it gives no wrong answer until a feature stands in open/features/, and both tasks land before that"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T05 (the third group of callers that build or parse a spec path, plan T01 1b: they read today's layout alone)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "spec_dir moves to l7r_records::features and core re-exports it",
+     "class": "within",
+     "why": "Where the one lookup's helper stands; FR-006 asks for one lookup and does not say which crate."
+    },
+    {
+     "id": "D2",
+     "summary": "A feature's file at a revision is asked at all three places in one git cat-file --batch",
+     "class": "within",
+     "why": "This is the lookup itself, in the records crate, reading both layouts as FR-006 asks."
+    },
+    {
+     "id": "D3",
+     "summary": "The reading at a revision finds a feature by its exact directory name, never by its number",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 has a feature found by number. Where two features share a number, the number cannot tell them apart, and reading by it would join two features' tasks, defeating the purpose of finding the right feature. The name carries the number, is no path, and is the same in every layout (FR-008 keeps the descriptions)."
+    },
+    {
+     "id": "D4",
+     "summary": ".gitattributes names a feature's files by file name alone, the parts by specs/**/tasks/[0-9]*.md",
+     "class": "within",
+     "why": "Git reads the file, so no lookup can be asked; the rules hold in either layout and name no feature."
+    },
+    {
+     "id": "D5",
+     "summary": "found-list, found-close and use-feature stop on a number two features share, naming both",
+     "class": "within",
+     "why": "A number that names two features finds neither; stopping and naming both drops nothing asked for, where the first was taken silently before."
+    },
+    {
+     "id": "D6",
+     "summary": "review-gate.sh and sync-with-main.sh refuse the push where the gate cannot say which features it changes",
+     "class": "within",
+     "why": "Keeps the push's checks whole; it lets nothing through that was held before."
+    },
+    {
+     "id": "D7",
+     "summary": "A pointer kept from before its feature moved is read where the feature stands now",
+     "class": "within",
+     "why": "FR-006's old path taken by the lookup."
+    },
+    {
+     "id": "D8",
+     "summary": "take-tip.sh keeps its own pattern of the two layouts, and T09's check must let it stand",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006: every tool finds features through one lookup. SC-003 and SC-004 except only the sparse-checkout pattern in this script, which names no feature; the plan describes a Python match on a merge's paths and does not say it is that pattern. The impossibility claimed is not shown: telling a feature from a path is reading text and needs no checkout, this same section gives shell callers `l7r-gate find --paths` and has a reader for revisions not checked out, and Python can run a command. It also widens what FR-007's check lets stand, which the spec does not grant."
+    },
+    {
+     "id": "D9",
+     "summary": "No moved-layout test case of their own for doc.rs held, set_aside.rs and light.rs",
+     "class": "within",
+     "why": "The callers are changed and the helper they use is tested in both layouts; no requirement asks for a case per caller."
+    },
+    {
+     "id": "D10",
+     "summary": "Three places outside the task line with the same cause are changed too (command_rules, event_log, upkeep)",
+     "class": "within",
+     "why": "FR-006 says every tool; this carries it further, not less."
+    },
+    {
+     "id": "D11",
+     "summary": "Eight guard messages that name specs/<name> are left to T21, before T09",
+     "class": "within",
+     "why": "Filed in this feature and ordered before the check and the move, so nothing asked for is dropped and no reader is misdirected meanwhile."
+    },
+    {
+     "id": "D12",
+     "summary": "Four lines go on reading the spec root whole (band/plan.rs, static_runs_hooks/order.rs, overflow.rs, repairs/staged.rs)",
+     "class": "within",
+     "why": "As the plan describes them they read the root whole and look for no one feature by a layout, so FR-006's finding is not engaged."
+    },
+    {
+     "id": "D13",
+     "summary": "Two lines of policy/kept.rs read the spec root themselves, one for each layout (item 9, not listed as a decision)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A line for each layout is a caller that carries its own knowledge of the layouts outside the one lookup (FR-006), and SC-003 allows no such tool beyond the lookup, tests, task-map.tsv and the sparse-checkout pattern. The plan gives no reason, so the presumption against an exception stands."
+    },
+    {
+     "id": "D14",
+     "summary": "test-makefile-layout.sh's stub is fixed here",
+     "class": "within",
+     "why": "A broken test found on the way and fixed; it takes nothing from what was asked."
+    }
+   ],
+   "tasks": [
+    "T05"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T05 (the third group of callers that build or parse a spec path, plan T01 1b: they read today's layout alone)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "spec_dir moves to l7r_records and core re-exports it",
+     "class": "within",
+     "why": "Where the one helper lives; FR-006's one lookup is kept."
+    },
+    {
+     "id": "D2",
+     "summary": "A feature's file at a revision is asked at all three places in one git cat-file --batch",
+     "class": "within",
+     "why": "Reads both layouts as FR-006 asks, inside the lookup's own crate; the batching is a means."
+    },
+    {
+     "id": "D3",
+     "summary": "The reading at a revision finds a feature by its exact directory name, never by its number",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 finds by number, but a number two features share (196) names no single feature, so the literal rule would join two features' texts and defeat its purpose of finding the right one. The directory name does not change when a feature moves from open to closed, so the reading still finds it wherever it stands."
+    },
+    {
+     "id": "D4",
+     "summary": ".gitattributes names a feature's files by file name alone, and the parts by specs/**/tasks/[0-9]*.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The parts' line matches SC-004's pattern search (specs/*) and does not go through the lookup. Git reads .gitattributes as static patterns and can run no lookup, so FR-006 is physically impossible here; the line names no feature and neither layout, and holds before the move, after it and after a close, which is what the request is for."
+    },
+    {
+     "id": "D5",
+     "summary": "found-list, found-close and use-feature stop on a number two features share, naming both",
+     "class": "within",
+     "why": "A number that names two features has no one answer; saying so replaces a silent wrong pick. Item 2 now declares the change."
+    },
+    {
+     "id": "D6",
+     "summary": "review-gate.sh and sync-with-main.sh refuse the push where the gate cannot say which features it changes",
+     "class": "within",
+     "why": "Keeps the review and open-task rules in force once they depend on the lookup; nothing asked for is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "A pointer kept from before its feature moved is read where the feature stands now",
+     "class": "within",
+     "why": "FR-006: an old path is taken to the feature it names."
+    },
+    {
+     "id": "D8",
+     "summary": "take-tip.sh asks the tree's gate (find --paths) which paths are a feature's, builds its sparse-checkout pattern from the lookup's directories, and moves nothing if the gate does not answer",
+     "class": "within",
+     "why": "Replaces the pattern of its own that round 1 refused; it now goes through the one lookup, and the sparse-checkout pattern is the exception SC-004 itself names."
+    },
+    {
+     "id": "D9",
+     "summary": "policy/kept.rs's walk and task_index.rs's listing take the folders from the lookup's list",
+     "class": "within",
+     "why": "Replaces the two lines of kept.rs that round 1 refused, one for each layout."
+    },
+    {
+     "id": "D10",
+     "summary": "No moved-layout case of their own for doc.rs held, repairs/set_aside.rs and light.rs's text",
+     "class": "within",
+     "why": "A choice of test placement: the helper they hand a name to is driven in both layouts. The callers themselves are still changed."
+    },
+    {
+     "id": "D11",
+     "summary": "Three places outside the task line with the same cause are changed too",
+     "class": "within",
+     "why": "FR-006 says every tool; this widens the task and narrows nothing."
+    },
+    {
+     "id": "D12",
+     "summary": "A caller that looks for a feature's path in a text builds on lookup::PATTERN",
+     "class": "within",
+     "why": "One lookup, no caller writing out either layout."
+    },
+    {
+     "id": "D13",
+     "summary": "Five lines found by item 9's grep stay: four test for specs/ itself or hand the root to the lookup's listing, one is a refusal's words about a feature that stands nowhere",
+     "class": "within",
+     "why": "As described, none looks for a feature but through the lookup, which is what FR-006 and SC-003 ask."
+    },
+    {
+     "id": "D14",
+     "summary": "Eleven regular expressions in the gate's crates that write out both layouts are left to T22, before T09",
+     "class": "within",
+     "why": "Outside this group; they read both layouts, so nothing breaks at the move, and the work is filed ahead of the check that needs it."
+    },
+    {
+     "id": "D15",
+     "summary": "Eight guard messages naming specs/<name> are left to T21, before T09",
+     "class": "within",
+     "why": "Work placed in a filed task ahead of T09, not dropped."
+    },
+    {
+     "id": "D16",
+     "summary": "test-makefile-layout.sh's stub is fixed here",
+     "class": "within",
+     "why": "Repairs a suite this task relies on; narrows nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -798,6 +1018,112 @@
      "summary": "The tree-root fault is fixed in the filing's crate; the same fault in plan, checks and queue is left to T19 and T05, before T12",
      "class": "within",
      "why": "Other crates than T06's; as the plan states, it gives no wrong answer until a feature stands in open/features/, and both tasks land before that"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T05": {
+   "section_sha256": "9189568e1d4397f0609a5f0b643ba9d302877cf0faec9b6c5a3aa5e4187b0f48",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "spec_dir moves to l7r_records and core re-exports it",
+     "class": "within",
+     "why": "Where the one helper lives; FR-006's one lookup is kept."
+    },
+    {
+     "id": "D2",
+     "summary": "A feature's file at a revision is asked at all three places in one git cat-file --batch",
+     "class": "within",
+     "why": "Reads both layouts as FR-006 asks, inside the lookup's own crate; the batching is a means."
+    },
+    {
+     "id": "D3",
+     "summary": "The reading at a revision finds a feature by its exact directory name, never by its number",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 finds by number, but a number two features share (196) names no single feature, so the literal rule would join two features' texts and defeat its purpose of finding the right one. The directory name does not change when a feature moves from open to closed, so the reading still finds it wherever it stands."
+    },
+    {
+     "id": "D4",
+     "summary": ".gitattributes names a feature's files by file name alone, and the parts by specs/**/tasks/[0-9]*.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The parts' line matches SC-004's pattern search (specs/*) and does not go through the lookup. Git reads .gitattributes as static patterns and can run no lookup, so FR-006 is physically impossible here; the line names no feature and neither layout, and holds before the move, after it and after a close, which is what the request is for."
+    },
+    {
+     "id": "D5",
+     "summary": "found-list, found-close and use-feature stop on a number two features share, naming both",
+     "class": "within",
+     "why": "A number that names two features has no one answer; saying so replaces a silent wrong pick. Item 2 now declares the change."
+    },
+    {
+     "id": "D6",
+     "summary": "review-gate.sh and sync-with-main.sh refuse the push where the gate cannot say which features it changes",
+     "class": "within",
+     "why": "Keeps the review and open-task rules in force once they depend on the lookup; nothing asked for is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "A pointer kept from before its feature moved is read where the feature stands now",
+     "class": "within",
+     "why": "FR-006: an old path is taken to the feature it names."
+    },
+    {
+     "id": "D8",
+     "summary": "take-tip.sh asks the tree's gate (find --paths) which paths are a feature's, builds its sparse-checkout pattern from the lookup's directories, and moves nothing if the gate does not answer",
+     "class": "within",
+     "why": "Replaces the pattern of its own that round 1 refused; it now goes through the one lookup, and the sparse-checkout pattern is the exception SC-004 itself names."
+    },
+    {
+     "id": "D9",
+     "summary": "policy/kept.rs's walk and task_index.rs's listing take the folders from the lookup's list",
+     "class": "within",
+     "why": "Replaces the two lines of kept.rs that round 1 refused, one for each layout."
+    },
+    {
+     "id": "D10",
+     "summary": "No moved-layout case of their own for doc.rs held, repairs/set_aside.rs and light.rs's text",
+     "class": "within",
+     "why": "A choice of test placement: the helper they hand a name to is driven in both layouts. The callers themselves are still changed."
+    },
+    {
+     "id": "D11",
+     "summary": "Three places outside the task line with the same cause are changed too",
+     "class": "within",
+     "why": "FR-006 says every tool; this widens the task and narrows nothing."
+    },
+    {
+     "id": "D12",
+     "summary": "A caller that looks for a feature's path in a text builds on lookup::PATTERN",
+     "class": "within",
+     "why": "One lookup, no caller writing out either layout."
+    },
+    {
+     "id": "D13",
+     "summary": "Five lines found by item 9's grep stay: four test for specs/ itself or hand the root to the lookup's listing, one is a refusal's words about a feature that stands nowhere",
+     "class": "within",
+     "why": "As described, none looks for a feature but through the lookup, which is what FR-006 and SC-003 ask."
+    },
+    {
+     "id": "D14",
+     "summary": "Eleven regular expressions in the gate's crates that write out both layouts are left to T22, before T09",
+     "class": "within",
+     "why": "Outside this group; they read both layouts, so nothing breaks at the move, and the work is filed ahead of the check that needs it."
+    },
+    {
+     "id": "D15",
+     "summary": "Eight guard messages naming specs/<name> are left to T21, before T09",
+     "class": "within",
+     "why": "Work placed in a filed task ahead of T09, not dropped."
+    },
+    {
+     "id": "D16",
+     "summary": "test-makefile-layout.sh's stub is fixed here",
+     "class": "within",
+     "why": "Repairs a suite this task relies on; narrows nothing."
     }
    ],
    "verdict": "CLEAR"

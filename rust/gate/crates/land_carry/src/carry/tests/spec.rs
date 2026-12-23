@@ -280,12 +280,12 @@ fn sections_merged_takes_each_side_s_change_and_stops_on_a_choice() {
         (
             base.clone() + "### T1 (task 1's title)\n",
             base.clone(),
-            "the clone's side holds the heading `### T1 (task 1's title)` twice",
+            "the clone's side holds the heading `### T1 (task 1's title)` twice, over different texts",
         ),
         (
             base.clone(),
             base.clone() + "### T1 (task 1's title)\n",
-            "the builder's side holds the heading `### T1 (task 1's title)` twice",
+            "the builder's side holds the heading `### T1 (task 1's title)` twice, over different texts",
         ),
         // a stub both sides filled, each under its own heading
         (
@@ -298,7 +298,7 @@ fn sections_merged_takes_each_side_s_change_and_stops_on_a_choice() {
     }
     assert_eq!(
         stop(&(base.clone() + "### T1 (task 1's title)\n"), &base, &base),
-        "the carried commit's parent holds the heading `### T1 (task 1's title)` twice"
+        "the carried commit's parent holds the heading `### T1 (task 1's title)` twice, over different texts"
     );
 }
 

@@ -344,8 +344,7 @@ fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usiz
 // The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`,
 // 461 T37).
 fn base(root: &Path) -> String {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim();
     if base.is_empty() {
         "HEAD".to_owned()
@@ -461,7 +460,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {
-            Some(r) => delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir()),
+            Some(r) => l7r_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir())),
             None => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT\n"),
         },
         Some("--range") => match (args.get(1), args.get(2)) {

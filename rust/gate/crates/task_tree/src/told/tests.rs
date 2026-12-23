@@ -89,6 +89,7 @@ show origin/main:specs/9001-x/arbiter.jsonl
 ls-tree --name-only refs/heads/staging specs/
 ls-tree -z --full-tree origin/main specs/
 ls-tree -z --full-tree refs/heads/staging specs/
+ls-tree -z --full-tree origin/main specs/ specs/9001-x/ specs/closed/features/
 ls-tree @ specs/
 blame --line-porcelain -- specs/9001-x/queue.txt
 blame --line-porcelain -- specs/9001-x/tasks.md

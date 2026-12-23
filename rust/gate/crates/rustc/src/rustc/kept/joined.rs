@@ -14,11 +14,18 @@
 // (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still asked its own `cargo check`
 // after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
 //
+// A PROMOTION'S TEST BUILDS TOO (502 T51): a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or
+// a fix-up promotion waits for) took and gave back its compile place once a crate. In the day to 2026-12-22 21:55Z the tier's 89 runs
+// waited 4,143 s for places, 3,346 of them at a build past its family's first
+// (`docs/records/measurements/2026-12-22/502-t51-tier-joined/results.md`). A builder's plain `rust-test` over several crates is left
+// as it was: its crates told alone take the short lane, which a joined build would lose; a critical run has no lane to lose.
+//
 // A FAMILY, NOT EVERY CRATE: the guard's dev-dependencies turn on features of the shared crates (`test-env`) that one call would give
 // the gate's crates too, and cargo would compile them again for each crate's own ask (`cover.rs`'s `JOINED` says the same).
 //
 // A RED JOINED BUILD says nothing of its own: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
-// names itself, as the coverage's does.
+// names itself, as the coverage's does. The lane reads it so too: its red `build` line, naming several crates, is no red unit
+// (`lane_base`'s `attribute.rs`, 502 T51).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -39,6 +46,11 @@ fn words_of(cmd: &str) -> Vec<&'static str> {
     } else {
         binary_args("test")
     }
+}
+
+// Whether a run of `cmd` joins its builds: the dependents' compiles, their tests, and any `test` on the critical path.
+pub(in crate::rustc) fn joins(world: &World, cmd: &str) -> bool {
+    cmd == "check" || !world.each.is_empty() || (cmd == "test" && world.critical.count > 0)
 }
 
 // The test builds (`cmd` `test`) or the compiles (`check`) `found` owes, joined a family; a family with one to build is left to that

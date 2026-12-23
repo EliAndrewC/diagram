@@ -15,7 +15,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::cite::{self, Citation, CITED};
-use crate::checks::{git_text, git_z};
+use crate::checks::git_text;
 
 // The baseline of what stood uncited when its rule landed (plan D13), its checklist rows T07's.
 pub(super) const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
@@ -65,8 +65,7 @@ fn rows(text: &str) -> BTreeSet<String> {
 
 // The merge base's checklist rows, where the base has a baseline; at a hand-in, the base it names (461 T37).
 fn base_rows(root: &Path) -> Option<BTreeSet<String>> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     let spec = format!("{}:{BASELINE}", base.trim());
     if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
         return None;
@@ -76,24 +75,9 @@ fn base_rows(root: &Path) -> Option<BTreeSet<String>> {
 
 // Every checklist at `root` judged: each problem pushed onto `problems`.
 pub(super) fn judge(root: &Path, problems: &mut Vec<String>) -> Checklists {
-    let mut paths = git_z(
-        root,
-        &[
-            "ls-files",
-            "-z",
-            "--cached",
-            "--others",
-            "--exclude-standard",
-            "--",
-            "docs",
-            ".tooling",
-            ":(glob)**/self-assessment.md",
-        ],
-    )
-    .unwrap_or_default();
+    let specs = ["docs", ".tooling", "*self-assessment.md"];
+    let mut paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
     paths.retain(|p| is_checklist(p) && !root.join(p).is_symlink());
-    paths.sort();
-    paths.dedup();
     let listed = rows(&std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default());
     let mut out = Checklists {
         cited: Vec::new(),

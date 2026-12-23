@@ -96,6 +96,8 @@ fn logged(d: &Path) -> Vec<Value> {
         .collect()
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn a_blocked_domain_is_refused_at_every_route() {
     let (d, at) = world("block", "");
@@ -127,6 +129,7 @@ fn a_blocked_domain_is_refused_at_every_route() {
     assert!(logged(&d).is_empty());
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 #[test]
 fn what_is_not_a_fetch_of_a_blocked_domain_passes() {
     let (d, at) = world("pass", "");
@@ -141,6 +144,8 @@ fn what_is_not_a_fetch_of_a_blocked_domain_passes() {
     assert!(run(&d, &bare).is_empty());
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn a_fetch_is_recorded_and_its_earlier_attempts_come_back() {
     let before = r#"{"url": "a.org/1", "raw": "https://a.org/1", "key": "", "question": "0012", "sought": "the dike", "outcome": "not-found", "date": "2026-10-01", "feature": "312", "route": "webfetch"}"#;
@@ -170,6 +175,7 @@ fn a_fetch_is_recorded_and_its_earlier_attempts_come_back() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
 #[test]
 fn what_the_guard_does_not_record() {
     let (d, at) = world("norec", "");

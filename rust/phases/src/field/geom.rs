@@ -1,4 +1,4 @@
-// The plane geometry the comb is built with (feature 444 T16): distances, a point inside a ring, and the angle at a corner.
+// The plane geometry the comb is built with: distances, a point inside a ring, and the angle at a corner.
 //
 // Research:
 //     geometry - NONE: plane geometry

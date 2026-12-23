@@ -2,8 +2,8 @@
 // the lane appends each later red to the one repair entry in place (468 T20, `repairs::amend`) - so the red crates named after
 // `--cover` at the handout were that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared went
 // red within a minute; r277 named lane while rust/gate/crates/measure and rust/guard did
-// (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads the entry again as it
-// goes, and a crate red since has its coverage build asked next.
+// (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads
+// the entry again as it goes, and a crate red since has its coverage build asked next.
 
 use std::path::Path;
 

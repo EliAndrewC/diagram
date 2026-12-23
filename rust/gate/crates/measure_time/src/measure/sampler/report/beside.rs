@@ -1,16 +1,16 @@
-// WHAT THE CLONE'S LOGS SAY BESIDE THE SAMPLES (461 T163), so the builder-count question is answered by one command where 461
-// T35 needed a script of its own (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-analyze.py`):
+// What the clone's logs say beside the samples, so that one command answers how many builders fit:
 //
-// - each BRIEF's kind, by its holder (the pool's log, `<git common dir>/builder-pool.log`, its `brief` lines: `detail`, `kind`),
-//   so a sample's held trees are split into code builders and measurements - a measurement's tree compiles nothing of its own;
-// - each HAND-IN (the pool's log, its `done` lines), at its time;
-// - each SLOT WAIT of a pool tree (`Phase` lines whose `step` is `slot-wait`, not a `scratch` wait, from a tree the pool's log
-//   briefed - so neither the clone's nor the lane's own waits), its start and its seconds. Only the event logs written since a day
-//   before the window's first sample are read (`<git common dir>/l7r-events/*.jsonl`; the samples' folder is not descended), and
-//   of them only the lines holding `"slot-wait"` are parsed: the logs are about 150 MB, the waits a few thousand lines;
-// - each WORK span of a pool tree (471 T09): a `Phase` line of a briefed tree whose step is a build, test, lint or cover one
-//   ([`WORK`]), so a sample is keyed by the trees at work over it as well as the trees held - a held tree's builder may be reading;
-//   of the lines, only those writing `"step":"` and a work step are parsed.
+// - Each brief's kind, by its holder (the pool's log, `<git common dir>/builder-pool.log`, its `brief` lines: `detail`, `kind`), so
+//   that a sample's held trees are split into code builders and measurements, whose trees compile nothing of their own.
+// - Each hand-in (the pool's log, its `done` lines), at its time.
+// - Each slot wait of a pool tree, its start and its seconds: the `Phase` lines whose `step` is `slot-wait`, not a `scratch` wait,
+//   from a tree the pool's log briefed, so neither the clone's nor the lane's own waits.
+// - Each work span of a pool tree: a `Phase` line of a briefed tree whose step is a build, test, lint or cover one ([`WORK`]), so
+//   that a sample can be keyed by the trees at work over it as well as by the trees held.
+//
+// The event logs (`<git common dir>/l7r-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes and the
+// lines wanted are a few thousand. So only the logs written since a day before the window's first sample are read, and of them only
+// the lines that hold `"slot-wait"`, or `"step":"` and a work step, are parsed.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -27,14 +27,14 @@ pub struct Beside {
     pub dones: Vec<f64>,
     // Each pool tree's slot wait: its start and its seconds.
     pub waits: Vec<(f64, f64)>,
-    // Each pool tree's WORK span (471 T09): a `Phase` line whose step is [`WORK`]'s - its start, its end and its tree, by start.
+    // Each pool tree's work span, a `Phase` line whose step is [`WORK`]'s: its start, its end and its tree, by start.
     pub work: Vec<(f64, f64, String)>,
     // The longest work span's seconds, so a sample's spans are searched from its time less it.
     longest: f64,
 }
 
-// The steps a tree is AT WORK in (471 T09's line: "a build, test, lint or cover span"): `cover-build` and `cover-run` by the prefix.
-// Left out: `tool-build` (the gate's own tools, built once a machine), the slot steps (a wait is no work), `format` and `prewarm`.
+// The steps a tree is at work in; `cover-build` and `cover-run` count by their prefix. Left out: `tool-build` (the gate's own
+// tools, built once a machine), the slot steps (a wait is no work), `format` and `prewarm`.
 pub const WORK: [&str; 4] = ["build", "test", "lint", "cover"];
 
 // Whether `step` is a work step ([`WORK`]).
@@ -53,8 +53,8 @@ impl Beside {
             .map(|(_, _, k)| k.as_str())
     }
 
-    // The pool trees at work at `at`: those with a [`WORK`] span over it. None where no work span was read at all - a log the
-    // event logs say nothing beside, such as a hand loop's of 2026-11-26.
+    // The pool trees at work at `at`: those with a [`WORK`] span over it. None where no work span was read at all, as for a log
+    // older than the event logs.
     #[must_use]
     pub fn at_work(&self, at: f64) -> Option<u64> {
         if self.work.is_empty() {
@@ -153,8 +153,8 @@ pub fn read(common: &Path, from: f64) -> Beside {
     out
 }
 
-// Whether a raw line may be a work `Phase` line: it writes `"step":"` and a [`WORK`] step after it - the cheap test before a
-// parse, as `"slot-wait"` is for a wait (the logs are about 230 MB, 2026-12-02, `du`).
+// Whether a raw line may be a work `Phase` line: it writes `"step":"` and a [`WORK`] step after it. The cheap test before a parse,
+// as `"slot-wait"` is for a wait.
 fn work_line(line: &[u8]) -> bool {
     const KEY: &[u8] = b"\"step\":\"";
     line.windows(KEY.len())

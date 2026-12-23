@@ -1,5 +1,4 @@
-// The water frame: the map's plan rolled before anything is placed (feature 444 T19), written from
-// `specs/444-work-budget-program/phases/water_frame_greenfield.derivation.md` alone.
+// The water frame: the land's fall and the plan's knobs, rolled before anything is placed.
 //
 // Research:
 //     fall and drainage declared first - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: the bearing and the fall rolled before any feature is placed
@@ -9,16 +8,15 @@ use std::collections::HashMap;
 
 use crate::pyrand::knob_rng;
 
-// One knob of the plan as Python gathered it: its name, how many forms its table holds, whether the spec pins it, and the
+// One knob of the plan as the driver hands it in: its name, how many forms its table holds, whether the spec pins it, and the
 // branch it applies on.
 //
 // Research:
 //     the knob's tuple - NONE: plumbing, the shape Python hands a knob in
 pub type KnobIn = (String, u32, bool, String);
 
-// The derivation's count, kept by `<kind>@<function>` as the Python counters keep theirs - `candidate@roll_plan` for a draw here,
-// `write@_rust_rolls` for a field Python writes back (D9) - compiled out of a build
-// without the `counters` feature (FR-012).
+// Counts kept by `<kind>@<what is counted>`: `candidate@roll_plan` for a choice weighed, `write@_rust_rolls` for a value written to
+// the plan. Compiled out of a build without the `counters` feature, so that an ordinary roll does not pay for them.
 //
 // Research:
 //     the counts - NONE: the work-budget's own bookkeeping
@@ -62,10 +60,10 @@ fn quarter_deg(windward: &str) -> f64 {
     }
 }
 
-// THE FALLS THAT BACK THE WIND (feature 444 T19; the round arbiter's ruling on ask:444-T19-outside-charges): the bearings - the
-// eight compass points, or the four cardinals a polder's survey grid is laid to - from the wind's own quarter clockwise round to
-// its opposite, both ends in, so the settlement's high side is its windward side and its back is to the wind. A table read once,
-// in place of a test of each fall (measured 2026-10-30: the same admitted set as `plan.fall_backs_the_wind` on every quarter).
+// The falls that back the wind: of the eight compass points, or the four cardinals a polder's survey grid is laid to, those running
+// away from the wind or square across it, both square ends in, so the settlement's high side is its windward side. The wind's
+// compass bearing, read as a map bearing (clockwise from east), is the first of the two square falls, so the falls admitted are the
+// half turn clockwise from it.
 //
 // Research:
 //     high side and windward side as one - DEVIATION research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the high windward margin, which the page calls one
@@ -83,9 +81,9 @@ pub fn admitted(windward: &str, cardinal: bool) -> Vec<f64> {
         .collect()
 }
 
-// Whether a knob on `branch` applies to a map of settlement form `form`: the derivation's knob row - `all`, the nucleated
-// form's own, every form but nucleated (the farm's grove), the dispersed farm's, every form but dispersed (the lane web), a row's, or `off` (Python found its branch
-// absent: no brook, a fixed row on flood ground).
+// Whether a knob on `branch` applies to a map of settlement form `form`: `all`, the nucleated form's own, every form but nucleated
+// (the farm's grove), the dispersed farm's, every form but dispersed (the lane web), a row's, or `off` (a brook's knob on a polder,
+// which draws no brook).
 //
 // Research:
 //     a knob's branch - NONE: plumbing, the derivation's knob row read against the form; the rule each branch keeps is at the
@@ -102,12 +100,12 @@ fn applies(branch: &str, form: &str) -> bool {
     }
 }
 
-// The plan's rolls, as the derivation counts them: the fall from `n_falls` admitted bearings (unless pinned), and for each
-// knob in order - the settlement form first, named by `forms` - its allowed forms read, one rolled or the pin taken, and
-// written (3); a knob with one form left read and written (2); a knob off its branch written alone (1). Returns the fall's
-// index (`None` where pinned), each knob's index (`None` where pinned or off its branch), and the counts. Each draw is even over
-// the knob's table, so a table's weights are its repeated entries (the settlement form's is nucleated 5, dispersed 3, linear 2 of
-// ten); a pinned form arrives as its table's one entry, so `forms.first()` is the pin and gates the knobs after it.
+// The plan's rolls: the fall from the admitted bearings `falls` (unless pinned), and for each knob in order - the settlement form
+// first, named by `forms` - one allowed form rolled or the pin taken. Returns the fall (`None` where pinned), each knob's index
+// (`None` where pinned or off its branch), and the counts: past a fixed 3 writes and 6 candidates a roll, 3 candidates for a knob
+// rolled or pinned, 2 writes for one with a single form left, 1 write for one off its branch. Each draw is even over the knob's
+// table, so a table's weights are its repeated entries (the settlement form's is nucleated 5, dispersed 3, linear 2 of ten); a
+// pinned form arrives as its table's one entry, so `forms.first()` is the pin and gates the knobs after it.
 //
 // Research:
 //     the fall rolled first - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: the fall rolled before any knob and any feature; the drainage bearing is `plan_site`'s, declared or taken from the fall

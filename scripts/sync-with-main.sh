@@ -119,7 +119,7 @@ settings_missing() {
 # The stale binary runs (L7R_GATE_STALE_OK, as the plan-review driver above); where it cannot (no binary, or one older than the verb),
 # git's own union writes the file, as before.
 UNION_BY_ROW='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
-# A FEATURE'S TASKS.MD BY THE CARRY'S RULES ON THE SAME PULLS (461 T240): `.gitattributes` names every `specs/*/tasks.md` the `tasks`
+# A FEATURE'S TASKS.MD BY THE CARRY'S RULES ON THE SAME PULLS (461 T240): `.gitattributes` names every `tasks.md` the `tasks`
 # driver, defined here alone, so a tick's archived boxes and the clone's newly filed ones at the same end merge (2026-11-30's sync-in
 # stopped on 464's tasks.md, main's tick 5918d55993 against the clone's filing fc0eedd15d, its other files left staged); a hunk the
 # rules do not settle, or no binary, falls to git's own merge, a conflict as before. Any other merge names no such driver: text.
@@ -299,7 +299,7 @@ sync_in() { # [--hook]
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
   if [ -n "$staged" ]; then
     echo "sync-with-main: the staged tiers: the coordinator's tree takes develop, never GitHub main (promotion's integrate brings main)"
-  elif owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
+  elif owed=$(built_only "$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
     [ -n "$owed" ]; then
     echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
     # through built_only (477 T188): the take's archive merge asks `layout common` and `land --merge-archive`, and its tasks driver
@@ -384,7 +384,16 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 496 T20 - removing an operation: the pointer's old path, which nothing writes any more
   f="$ROOT/.tooling/feature.json"
   pointer=$("$ROOT/scripts/gates/l7r-gate.sh" json-field "$f" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
-  for f in $(printf '%s\n' "$ours" | grep -oE '^specs/[^/]+' | sort -u) "$pointer"; do
+  # GUARD_EDIT_OK: 498 T05 - the features asked of the one lookup, in either layout: a pointer kept from before its feature moved is
+  # read where it stands now, and a gate that cannot name the delta's features refuses, as the loop below fails closed
+  [ -z "$pointer" ] || pointer=$("$ROOT/scripts/gates/l7r-gate.sh" find --root "$ROOT" "$pointer" 2>/dev/null </dev/null || printf '%s' "$pointer")
+  local touched=""
+  if grep -q '^specs/' <<< "$ours"; then
+    # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
+    touched=$("$ROOT/scripts/gates/l7r-gate.sh" find --paths <<< "$ours") || { printf 'sync-with-main: l7r-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
+    touched=$(awk -F'\t' '$3 != "" {print $2}' <<< "$touched" | sort -u)
+  fi
+  for f in $touched "$pointer"; do
     # feature 330 (FR-002, GUARD_EDIT_OK; plan review round 4): ANY open box still makes a feature in progress - indented,
     # unread or otherwise, as before - unless its spec's status line CLOSES it (Done, Superseded by, Withdrawn: the
     # words `l7r-gate open-features` states once, Rust since feature 449 T118). The exemption fails closed: an error or no answer

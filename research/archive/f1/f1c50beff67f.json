@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:15:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1908808/R0000098/full/2400,/0/default.jpg",
+ "first": "f1/f1c50beff67f/20261222T211515Z",
+ "gm_copies": [],
+ "keys": [
+  "toji-monjo-2-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "f1/f1c50beff67f/20261222T211515Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "3e71fc4d67369d0d4883e6ebbbd04c3bcfe61515ea47bf642640208482a576e0",
+ "url": "https://dl.ndl.go.jp/api/iiif/1908808/R0000098/full/2400,/0/default.jpg"
+}

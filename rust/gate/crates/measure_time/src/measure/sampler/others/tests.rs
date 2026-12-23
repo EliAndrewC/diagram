@@ -1,5 +1,5 @@
-// The host's reading on fixture output, its call on stand-in programs (a hang killed at its timeout), and the pressure files of
-// a fixture host and cgroup (461 T230).
+// The host's reading on fixture output, its call on stand-in programs (a hang killed at its timeout), and the pressure files of a
+// fixture host and cgroup.
 
 use std::time::{Duration, Instant};
 
@@ -8,7 +8,7 @@ use serde_json::json;
 use super::{add, avgs, call, parse, psi, Last};
 use crate::measure::sampler::tests::{put, words};
 
-// The host's reading of 2026-11-30 about 06:35Z, cut to three scopes: two others and this container (8.9 GB).
+// A real reading of the host, cut to three scopes: two others and this container (8.9 GB).
 const READING: &str = "scope 576a49cc4b8af1682d24b6caa172e1cb3c501a7f779152fadceff9d6d192c4fd
 mem 249643008
 io some avg10=3.90 avg60=1.65 avg300=1.78 total=117551526
@@ -164,8 +164,8 @@ fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
 }
 
-// The host's reading of 2026-11-30 about 15:10Z (461 T256), cut to two scopes: this container, whose `memory.current` of 9.84 GB
-// was 7.65 GB of file cache (anon 1.10 + kernel 1.08), and character-sheet; then the containers' slice and its 10 GiB cap.
+// A real reading of the host, cut to two scopes: this container, whose `memory.current` of 9.84 GB was 7.65 GB of file cache (anon
+// 1.10 + kernel 1.08), and one other; then the containers' slice and its 10 GiB cap.
 const STAT_READING: &str = "scope d0f463e1a7234a02ac34c72514c2d5f750891533e2a0f63e6d74f59c282b5c02
 mem 9844670464
 stat anon 1102364672
@@ -237,7 +237,7 @@ fn each_other_s_process_memory_is_anon_and_kernel_and_the_shared_cap_s_use_is_it
 
 #[test]
 fn the_host_s_command_reads_every_scope_s_memory_stat_and_their_slice_once() {
-    // the command run by sh over a fixture tree laid out as the host's (2026-11-30): two container scopes and a conmon one under
+    // the command run by sh over a fixture tree laid out as the host's is: two container scopes and a conmon one under
     // user-1001.slice/user@1001.service/claude.slice/claude-containers.slice
     let dir = l7r_base::tempdir::TempDir::new("others-script");
     let slice = dir.join("user-1001.slice/user@1001.service/claude.slice/claude-containers.slice");

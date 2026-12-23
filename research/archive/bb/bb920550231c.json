@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:49:45+00:00",
+ "final_url": "https://web.archive.org/web/20240917214155id_/https://repository.dl.itc.u-tokyo.ac.jp/record/26827/files/ioc168005.pdf",
+ "first": "bb/bb920550231c/20261222T194942Z",
+ "gm_copies": [],
+ "keys": [
+  "xiong-2015-qimen-household"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "bb/bb920550231c/20261222T194942Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "b33cac77cc649948053a3780f818893540d7d22e04c6de454e6b956286608929",
+ "url": "https://repository.dl.itc.u-tokyo.ac.jp/record/26827/files/ioc168005.pdf"
+}

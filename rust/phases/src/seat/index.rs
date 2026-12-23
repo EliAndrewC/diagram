@@ -1,5 +1,5 @@
-// The seat's indexes (feature 444 T27, the derivation's Indexes): a ring's edges filed by horizontal strip, so a point is tested
-// against the edges of its own strip; and a grid of cells, each holding the items whose boxes cover it.
+// The seat's indexes: a ring's edges filed by horizontal strip, so a point is tested against the edges of its own strip; and a grid
+// of cells, each holding the items whose boxes cover it.
 //
 // Research:
 //     the indexes - NONE: plane geometry and its indexes

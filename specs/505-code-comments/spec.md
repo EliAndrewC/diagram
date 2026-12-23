@@ -8,9 +8,11 @@
 
 **Affects**: tooling
 
+**Successors**: 509
+
 **Approved**: the GM, 2026-12-22, "And yes, please file this as its own feature, starting with that trial."
 
-**Input**: `request.md`, whole: his two messages of 2026-12-22 (about 11:30 and 11:42 AM Eastern), dictated by voice, and the
+**Input**: `request.md`, whole: his two messages of 2026-12-22 (about 11:30 and 11:42 AM Eastern) and the
 session's own summary of the sample and the draft standard he was shown between them; and his go-ahead of about 2:35 PM. What is his is quoted here; a choice of ours is
 marked CHOICE.
 

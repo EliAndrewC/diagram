@@ -122,18 +122,7 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
             out.push((first, None));
         }
     }
-    let new = git_z(
-        root,
-        &[
-            "ls-files",
-            "--others",
-            "--exclude-standard",
-            "-z",
-            "--",
-            "*.md",
-        ],
-    )
-    .unwrap_or_default();
+    let new = l7r_base::untracked::under(root, &["*.md"]);
     out.extend(new.into_iter().map(|n| (n, None)));
     out.retain(|(n, _)| root.join(n).is_file());
     out
@@ -325,13 +314,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         }
         at += 2;
     }
-    let base = base.unwrap_or_else(|| {
-        l7r_gate_core::delta_base::named(root).unwrap_or_else(|| {
-            git_text(root, &["merge-base", "HEAD", "origin/main"])
-                .trim()
-                .to_owned()
-        })
-    });
+    let base = base.unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
     let mut err = String::new();
     let listed = baseline(
         &std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default(),

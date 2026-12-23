@@ -1,5 +1,5 @@
-// The seat's dry way out of the frame (feature 444 T27 D3): straight runs off the canvas first, and where none is clear, a
-// walk of the way-out grid's cells aimed at the nearest edge, each cell asked of the walls and the water as it is reached.
+// The seat's dry way out of the frame: straight runs off the canvas first, and where none is clear, a walk of the way-out grid's
+// cells aimed at the nearest edge, each cell asked of the walls and the water as it is reached.
 //
 // Research:
 //     the way out - NONE: the seat's machinery; each rule's claim is at the unit that keeps it

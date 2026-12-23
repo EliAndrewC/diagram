@@ -20,6 +20,7 @@ mod alone_units;
 mod assertline;
 mod borrow;
 mod caller;
+mod caller_counts;
 mod ceiling;
 mod changed;
 mod comments;

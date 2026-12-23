@@ -173,3 +173,32 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
         .collect();
     assert_eq!(ran, ["ruffed"]);
 }
+
+// THE CHECKS OF A FILING READ WHAT `staging` LACKS (511 T09), and the run without the filing asks the red ones alone: each check notes
+// the base it was handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
+#[test]
+fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_ones() {
+    let (_dir, root) = quick_repo("task-add-quick-base");
+    let git = |args: &[&str]| l7r_gate_core::record::repo::git(&root, args);
+    let note = |to: &str| format!("\t@echo \"$${{L7R_DELTA_BASE-unset}}\" >> {to}");
+    let make = format!("quick:\n{}\n{}; false\n", note("green"), note("red"));
+    l7r_gate_core::ci::fixtures::put(&root, "Makefile", &make);
+    let lines = super::lines(&root).unwrap();
+    let ran = || {
+        let with = super::run(&root, &lines);
+        assert_eq!(super::again(&root, &lines, &with), with);
+        ["green", "red"].map(|f| {
+            let said = std::fs::read_to_string(root.join(f)).unwrap();
+            std::fs::remove_file(root.join(f)).unwrap();
+            said
+        })
+    };
+    git(&["update-ref", "-d", "refs/heads/staging"]);
+    let unset = l7r_gate_core::delta_base::VAR;
+    assert!(std::env::var(unset).is_err(), "{unset} stands in the run");
+    assert_eq!(ran(), ["unset\n", "unset\nunset\n"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    let base = base.trim();
+    assert_eq!(ran(), [format!("{base}\n"), format!("{base}\n{base}\n")]);
+}
