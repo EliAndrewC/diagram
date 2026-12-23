@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 521, diviners, go-betweens and brokers (diagram#62 Q1, diagram#62 Q2, diagram#62 Q3 and diagram#62 Q4). Session S1: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages6`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#62, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`; your handoff is `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/qa-handoff.md`.
 
