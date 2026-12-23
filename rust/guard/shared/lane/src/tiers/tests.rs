@@ -17,6 +17,7 @@ use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
 // the pool's spare trees
+use super::{step_up_builders, STEP_UP_BUILDERS};
 use super::{tree_spare_at, TREE_SPARE};
 // the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
@@ -98,6 +99,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "session",
             "off",
             "off",
+            // step-up-builders
+            "0",
             "done-ref",
             "2",
             "10",
@@ -222,7 +225,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builders-light, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees, coordinator-foreground-s");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builders-light, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, step-up-builders, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees, coordinator-foreground-s");
 }
 
 #[test]
@@ -311,7 +314,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
-    assert_eq!(lines.len(), 61);
+    assert_eq!(lines.len(), 63);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -490,6 +493,17 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
     write(t.path(), &json!({TREE_SPARE: {"state": "x"}}).to_string());
     assert_eq!(tree_spare_at(t.path()), None);
     assert_eq!(tree_spare_at(TempDir::new("tiers-spare-none").path()), None);
+}
+
+// The size of the sampler's step up is a knob of the record, 0 (all the way) by default and where the record does not read.
+#[test]
+fn the_size_of_a_step_up_is_a_knob_of_the_record() {
+    let (t, common) = recorded("tiers-step-up", &json!({}));
+    assert_eq!(step_up_builders(&common), 0);
+    set(t.path(), STEP_UP_BUILDERS, "2", BY).unwrap();
+    assert_eq!(step_up_builders(&common), 2);
+    write(t.path(), "{");
+    assert_eq!(step_up_builders(&common), 0);
 }
 
 // The light builders' count is a knob of the record - 2 by default, the pool's own `LIGHT`, 0 taken - read from any tree of

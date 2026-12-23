@@ -84,6 +84,10 @@ pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 // Whether the host's io full only reports, stepping no builder down and holding none up: [`host_io_report_only`].
 pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
+// GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
+// The most builders one step up of the sampler adds, 0 for all the way: [`step_up_builders`].
+pub const STEP_UP_BUILDERS: &str = "step-up-builders";
+
 // Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
 pub const HAND_IN_REF: &str = "hand-in-ref";
 
@@ -160,7 +164,7 @@ pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
 pub const FOREGROUND_S: u64 = 5;
 
 // The record's knobs.
-pub const KNOBS: [Knob; 30] = [
+pub const KNOBS: [Knob; 31] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -265,6 +269,14 @@ pub const KNOBS: [Knob; 30] = [
         takes: Takes::Words(&["off", "on"]),
         default: "off",
         sets: "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
+    },
+    // 0, since a climb of one builder a gap left places empty for most of an hour after the cause had gone.
+    // PROCESS: GUESS
+    Knob {
+        name: STEP_UP_BUILDERS,
+        takes: Takes::Whole,
+        default: "0",
+        sets: "the most builders one step up of the sampler adds once what stepped the count down has cleared: 0 goes at once to the recorded count less the steps whose cause still stands, any other number adds at most that many a step, with the gap between steps; a step down is always one",
     },
     Knob {
         name: HAND_IN_REF,
@@ -713,6 +725,13 @@ pub fn slot_wait_report_only(common: &Path) -> bool {
 #[must_use]
 pub fn host_io_report_only(common: &Path) -> bool {
     value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
+}
+
+// The most builders one step up adds ([`STEP_UP_BUILDERS`]) in the clone whose git common directory is `common`; a record that does
+// not read is 0, the default: all the way.
+#[must_use]
+pub fn step_up_builders(common: &Path) -> usize {
+    count(common, STEP_UP_BUILDERS, 0)
 }
 
 // A seconds knob's value; a value that is no whole number reads 0.

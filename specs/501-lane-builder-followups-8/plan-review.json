@@ -516,6 +516,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T67 (the GM's hand override of 2026-12-21: the sampler climbed one builder a gap after the cause had gone)": {
+   "sha256": "8afdb9c9b1429bef01410137bffad74a966cc9330700a72a6850bfacfcdbb234",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "a4bcf9cdaa1394eb1bd86eaf0fd59df7ca6022ecebd9a5f11daf7199d2f30cbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5d79f3bb9cbc6d578b762b27e41501487e67b0a64155df507512f5ee8e8180ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4038,6 +4056,65 @@
      "why": "No run on the tip means no evidence to close on."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T67 (the GM's hand override of 2026-12-21: the sampler climbed one builder a gap after the cause had gone)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "climb-to-ceiling-less-owed",
+     "summary": "The count goes in one step to the ceiling less the steps still owed to a reason not calm, each reason cleared on its own window",
+     "class": "within",
+     "why": "The task line asks for the count to go straight to the ceiling once the readings that caused the step-down are clear; steps whose own cause still stands are not cleared, so keeping them down is that condition applied per reason."
+    },
+    {
+     "id": "raised-ceiling",
+     "summary": "Room under a raised ceiling is taken in the same one climb, when all is calm or a reason owed has cleared",
+     "class": "within",
+     "why": "Covers the part of the 2026-12-22 climb that was a raised ceiling and no step owed. The wait while a reason still stands and none has cleared is outside the task's case of a cleared cause."
+    },
+    {
+     "id": "step-up-builders-knob",
+     "summary": "The climb's size is the knob step-up-builders, default 0 meaning all of it; above 0 bounds one climb, a gap between climbs",
+     "class": "within",
+     "why": "The task line asks for the climb's size as a setting; the default is the whole climb asked for, and a setting changed without a task is the GM's ruling of 2026-12-21 (RN-222)."
+    },
+    {
+     "id": "memory-window",
+     "summary": "A lifted memory cap is given back only after the limit has been whole for MEM_UP_S, where it was given back at the first sample",
+     "class": "within",
+     "why": "The task line says the readings must be clear for the quiet window; this is that window for memory, and the climb after it is the whole way."
+    },
+    {
+     "id": "lowered-limit-one-step",
+     "summary": "While the limit is lowered one step stands, the count going to the ceiling less one once use has stayed within the margin for the window",
+     "class": "within",
+     "why": "A limit still lowered is a cause not yet cleared, so the task's condition for the full ceiling is not met; the rest of the steps are given back at once."
+    },
+    {
+     "id": "climb-waits-gap-after-down",
+     "summary": "A climb needs the step gap passed since the last move as well as a calm window",
+     "class": "within",
+     "why": "The existing gap, kept once and not once per builder; the fault asked about is one builder a gap. Neither the GM's request nor the spec asks for the gap to go."
+    },
+    {
+     "id": "down-immediate-after-climb",
+     "summary": "The gap holds a step down only after a step down, so a down reading right after a climb steps down at once; host and slot readings keep their own holds; downs stay one at a time",
+     "class": "within",
+     "why": "The task line asks for a fresh step-down still immediate; this removes the wait after a climb and leaves the readings' own holds as they are."
+    },
+    {
+     "id": "thresholds-left-to-499-T83",
+     "summary": "QUIET_S, STEP_GAP_S, HOST_UP_S and their kin stay constants, left to 499 T83's open box",
+     "class": "within",
+     "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4954,6 +5031,62 @@
      "summary": "A hold until a time is refused without a REASON=",
      "class": "within",
      "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "80d16dcf8cd8e497011ea1d2cf48c5eb7f6b77a8d252a80e27cdbb0858561f74",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "climb-to-ceiling-less-owed",
+     "summary": "The count goes in one step to the ceiling less the steps still owed to a reason not calm, each reason cleared on its own window",
+     "class": "within",
+     "why": "The task line asks for the count to go straight to the ceiling once the readings that caused the step-down are clear; steps whose own cause still stands are not cleared, so keeping them down is that condition applied per reason."
+    },
+    {
+     "id": "raised-ceiling",
+     "summary": "Room under a raised ceiling is taken in the same one climb, when all is calm or a reason owed has cleared",
+     "class": "within",
+     "why": "Covers the part of the 2026-12-22 climb that was a raised ceiling and no step owed. The wait while a reason still stands and none has cleared is outside the task's case of a cleared cause."
+    },
+    {
+     "id": "step-up-builders-knob",
+     "summary": "The climb's size is the knob step-up-builders, default 0 meaning all of it; above 0 bounds one climb, a gap between climbs",
+     "class": "within",
+     "why": "The task line asks for the climb's size as a setting; the default is the whole climb asked for, and a setting changed without a task is the GM's ruling of 2026-12-21 (RN-222)."
+    },
+    {
+     "id": "memory-window",
+     "summary": "A lifted memory cap is given back only after the limit has been whole for MEM_UP_S, where it was given back at the first sample",
+     "class": "within",
+     "why": "The task line says the readings must be clear for the quiet window; this is that window for memory, and the climb after it is the whole way."
+    },
+    {
+     "id": "lowered-limit-one-step",
+     "summary": "While the limit is lowered one step stands, the count going to the ceiling less one once use has stayed within the margin for the window",
+     "class": "within",
+     "why": "A limit still lowered is a cause not yet cleared, so the task's condition for the full ceiling is not met; the rest of the steps are given back at once."
+    },
+    {
+     "id": "climb-waits-gap-after-down",
+     "summary": "A climb needs the step gap passed since the last move as well as a calm window",
+     "class": "within",
+     "why": "The existing gap, kept once and not once per builder; the fault asked about is one builder a gap. Neither the GM's request nor the spec asks for the gap to go."
+    },
+    {
+     "id": "down-immediate-after-climb",
+     "summary": "The gap holds a step down only after a step down, so a down reading right after a climb steps down at once; host and slot readings keep their own holds; downs stay one at a time",
+     "class": "within",
+     "why": "The task line asks for a fresh step-down still immediate; this removes the wait after a climb and leaves the readings' own holds as they are."
+    },
+    {
+     "id": "thresholds-left-to-499-T83",
+     "summary": "QUIET_S, STEP_GAP_S, HOST_UP_S and their kin stay constants, left to 499 T83's open box",
+     "class": "within",
+     "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
     }
    ],
    "verdict": "CLEAR"

@@ -1,6 +1,6 @@
 // The builder count as the sampler steps it, so that other work on the host does not wait for someone to lower the count by hand. The
 // clone's sampler (`rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`, which says when) steps the count of builders at once down
-// and back up by one, and writes the stepped count to `<git common dir>/l7r-builders-auto.json` (`{"count", "ceiling", "utc", "why",
+// by one and back up, and writes the stepped count to `<git common dir>/l7r-builders-auto.json` (`{"count", "ceiling", "utc", "why",
 // "figures"}` among its fields). Every reader of the count to keep filled (`l7r_queue::builder_queue::builders`: `make builder-next`, the
 // Stop guard for an idle pool, the handout's line) takes the recorded count (`make builders-set`) lowered to it, never raised past it,
 // and no environment variable is over either.

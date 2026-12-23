@@ -1,11 +1,13 @@
 // A memory step is given back. All may never be calm at once (build-slot waits seldom stay under their line for long, and a sampler
 // that re-runs itself every few minutes loses a history it holds in memory), so a step given back only then can hold the count at
-// the floor for hours while memory has room. At the whole limit no memory reading steps the count, so a memory step a record still
-// owes is given back at once.
+// the floor for hours while memory has room. A memory step a record still owes is given back once the limit has been whole for its
+// window, whatever the other readings say.
 
 use serde_json::json;
 
-use super::super::{decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, SLOT_LINE};
+use super::super::{
+    decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
+};
 use l7r_lane::builder_auto;
 
 // The span these records' rows cover.
@@ -30,14 +32,14 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
 }
 
 #[test]
-fn a_memory_step_is_given_back_at_once_whatever_the_all_calm_up_says() {
-    let h = hist(10_000, 30, roomy);
+fn a_memory_step_is_given_back_on_its_own_window_whatever_the_all_calm_up_says() {
+    let h = hist(10_000, MEM_UP_S, roomy);
     // the all-calm up never holds here, so with nothing owed the count stays at the floor
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     // one memory step owed: given back, and owed no more
     let up = decide_owed(&h, 2, 4, None, 10, Owed::of(Reason::Mem, 1)).unwrap();
-    assert_eq!((up.to, up.owed), (3, Owed::default()));
-    assert_eq!(up.why, "a memory step given back (477 T631, 489 T76: the memory limit is not lowered), no step-down reading held (1 owed)");
+    assert_eq!((up.to, up.owed), (4, Owed::default()));
+    assert_eq!(up.why, "a memory step given back: the memory limit whole for 10 min, no step-down reading held (1 owed)");
     // never past the ceiling, never within the gap
     assert_eq!(
         decide_owed(&h, 4, 4, None, 10, Owed::of(Reason::Mem, 1)),
@@ -100,13 +102,13 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     }
     let said = said.unwrap();
     assert!(
-        said.contains("builders 2 -> 3 (ceiling 4): a memory step given back"),
+        said.contains("builders 2 -> 4 (ceiling 4): a memory step given back"),
         "{said}"
     );
     let rec = builder_auto::record(&common).unwrap();
     assert_eq!(
         (rec["count"].as_u64(), rec["mem_owed"].as_u64()),
-        (Some(3), Some(0))
+        (Some(4), Some(0))
     );
 }
 
@@ -130,7 +132,7 @@ fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
         let _ = a.after(&common, &mut row, at, 4, 10);
     }
     let rec = builder_auto::record(&common).unwrap();
-    assert_eq!(rec["count"].as_u64(), Some(3));
+    assert_eq!(rec["count"].as_u64(), Some(4));
 }
 
 #[test]

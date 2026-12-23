@@ -95,7 +95,7 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
 
 const SLOT_ONLY_REPORTED: Deciding = Deciding {
     slot: false,
-    host: true,
+    ..Deciding::ALL
 };
 
 #[test]
@@ -138,7 +138,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         SLOT_ONLY_REPORTED,
     )
     .unwrap();
-    assert_eq!(up.why, "a build-slot step given back (470 T62): build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
+    assert_eq!(up.why, "a build-slot step given back: build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
     // the process slots and the host's io still step it down
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1500, 2048)),

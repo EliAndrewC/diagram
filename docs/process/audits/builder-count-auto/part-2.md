@@ -38,7 +38,7 @@ The reserve below stays for the tier's revive alone (the lane crate's `lane_runn
 **A lowered memory limit steps it again (489 T76, 2026-12-18).** T631's ruling stands at the 10 GiB every count was measured under.
 Under a lower limit (the GM's words: `specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
 to time") the count steps down one at once, with no gap waited, and one more each `STEP_GAP_S` while the slice's memory in use is
-over the limit less `HEADROOM_MIB` (3 GiB); the first comes back once the limit is whole, a further one once use has stayed under that
+over the limit less `HEADROOM_MIB` (3 GiB); the first comes back once the limit has been whole for `MEM_UP_S` (501 T67; at once before), a further one once use has stayed under that
 margin for `MEM_UP_S` (600 s). The limit is the lower of the container's `memory.max` and the slice's. The larger lever is the
 compiles: `mem_limit.rs` cuts the wide slots to one under 8.91 GiB (two lane builds peaked at 5.91, 489 T57) and the tokens to those
 477 T621's fit leaves under the margin (4 at 8 GiB). Not measured: work under a lowered limit; every figure is carried over from
@@ -62,3 +62,10 @@ than `START_ROOM_MIB` (2,560) stands free under the container's limit, the file 
 of 2026-12-22 and 12-23: at 26% stalled with 8.5 GB in use the machine did almost no work, and a start grew by up to 0.9 GiB. A task
 refused is tried again after a wait that grows to `BACK_MAX_S` (600 s) at most, its first `FREE_TRIES` (3) at the plain interval. What
 would change them: starts refused (`run-no-room` in the lane's log) while memory in use stands under 7 GB, or memguard acting after one.
+
+**A step up goes the whole way (501 T67, 2026-12-23).** Once what stepped the count down has cleared for its window, the count goes in
+one step to the recorded one, less the steps whose own reason still stands; the tiers' knob `step-up-builders` (0, all the way, a
+GUESS) holds one step up to at most that many. A step down stays one, and waits for no gap after a step up, since the climb may have
+been too large. WHY: on 2026-12-22 UTC the count went from 3 to 8 one builder a gap, 03:08:43Z to 03:59:25Z in the lane's log, the
+memory cap lifted and the recorded count raised from 4 to 8 meanwhile, until the GM had it overridden by hand. Read: the lane log's
+`builders-auto` lines, `from` and `to`.
