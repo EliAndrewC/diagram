@@ -4,10 +4,10 @@
 // (`l7r_lane::tiers::read_bar`, the knob `builder-read-bar`, 8,000 bytes) the call is refused before it runs, naming each file's
 // bytes read and its own size, and the ranged read that replaces it: `grep -n` for the place, then `sed -n '<a>,<b>p'`.
 //
-// WHY: 499 T16's estimate (`docs/records/measurements/2026-12-20/499-t16-context-cut/results.md`) set the bar on one whole file.
-// 501 T80 (`docs/records/measurements/2026-12-22/501-t80-context-cap-causes/results.md`) found what it let through: in the 24
-// sessions past the cap that started 2026-12-21 on, 84,000 of 173,000 tokens of reads a session came in results over 8 kB made of
-// several reads in one call, and a `sed` range as long as the file passed too. At 8 kB a call, estimated: 72,000 tokens off a
+// WHY: 499 T16's estimate (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md`) set the bar on one
+// whole file. 501 T80 (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md`) found what it let
+// through: in the 24 sessions past the cap that started 2026-12-21 on, 84,000 of 173,000 tokens of reads a session came in results over 8
+// kB made of several reads in one call, and a `sed` range as long as the file passed too. At 8 kB a call, estimated: 72,000 tokens off a
 // capped session's peak at the median, 36,000 with half read back.
 //
 // NOT COUNTED: a file the brief orders read whole (its `Read first` rules, its REPORT line's format; a file it names elsewhere is

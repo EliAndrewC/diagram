@@ -125,8 +125,8 @@ fn briefed_measurement(r: &Ranking, key: &str, task: &String) -> bool {
 //
 // ONE TASK A HANDOUT: the pick is never joined with other small tasks. Replayed over 406 one-task builders, a bundle of small
 // related tasks saved little of their time and cost more tokens than it saved, half the bundles passing the context cap
-// (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md`). A brief of several tasks (`T=a,b`) and a hand-in's
-// `ALSO=` stand.
+// (`docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md`). A brief of several
+// tasks (`T=a,b`) and a hand-in's `ALSO=` stand.
 #[must_use]
 pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<&'a Ranked>) {
     let unlisted = |w: &&&Ranked| matches!(w.work.source, Source::Unlisted(_));
