@@ -1,11 +1,10 @@
-// How long the model takes per turn, against the context it reads (feature 375 amendment 7, FR-034, `research.md` R5; feature 449 T120,
-// from `turn_time.py`, under `ask:449-T83-scope`). A timing gathered in support of the task time breakdown (`make task-time`, 451 T243).
+// How long the model takes per turn, against the context it reads (`l7r-gate measure turn-time`): a timing beside the task time
+// breakdown of `make task-time`.
 //
 // A TURN is an assistant reply that follows a tool result: its time is from the tool result to the reply. Each turn's context is the
 // input tokens it read (cached, cache-written and fresh) and its output tokens are what it wrote. A least-squares fit of time on context
 // and output says how much of the model time the context's size explains. The step-back bundle's model time is the sum of these turns
-// (`stepback_bundle.rs`); `l7r-gate measure turn-time` is the Python's own command, kept so no command vanishes unannounced (T119's
-// precedent).
+// (`stepback_bundle.rs`).
 
 use std::path::Path;
 
@@ -21,14 +20,14 @@ use crate::Reply;
 // (context tokens, seconds, output tokens).
 pub type Turn = (i128, f64, i128);
 
-// A gap at or past this is no turn (`turns`' `ceiling`).
+// A gap this long or longer is no turn, in seconds.
 const CEILING: f64 = 1200.0;
 
-// `_ts(value)`: a time that is no text is the Python's `AttributeError` (`.replace` on it).
+// The time of a transcript's timestamp, in seconds since the epoch.
 //
 // # Errors
 //
-// The value is no text, or no time `fromisoformat` reads.
+// The value is no text, or no ISO time.
 pub fn ts_of(value: &Value) -> Result<f64, Raised> {
     match value {
         Value::String(t) => ts(t),
@@ -36,7 +35,7 @@ pub fn ts_of(value: &Value) -> Result<f64, Raised> {
     }
 }
 
-// `(value or {})` read as a mapping: a truthy value that is no object is the Python's `AttributeError` on `.get`.
+// A value read as a mapping: none where it is missing or falsy as Python has it (empty, 0, false, null).
 //
 // # Errors
 //
@@ -51,7 +50,7 @@ pub fn or_map(value: Option<&Value>) -> Result<Option<&Map<String, Value>>, Rais
     }
 }
 
-// `int(value or 0)`.
+// A token count as Python's `int(value or 0)` reads it.
 fn py_int_or_zero(value: Option<&Value>) -> Result<i128, Raised> {
     match value {
         Some(v) if truthy(v) => match v {
@@ -83,8 +82,7 @@ fn py_int_or_zero(value: Option<&Value>) -> Result<i128, Raised> {
 //
 // # Errors
 //
-// A record that is no object, a time that is not one, a message or usage that is no object, or a token count `int()` refuses: the
-// Python's raise.
+// A record that is no object, a time that is not one, a message or usage that is no object, or a token count that is no number.
 pub fn turns(records: &[Value]) -> Result<Vec<Turn>, Raised> {
     let mut prev: Option<f64> = None;
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -153,8 +151,8 @@ fn as_f(n: i128) -> f64 {
     n as f64
 }
 
-// `seconds = a + b * (context / 100k) + c * (output / 1k)`, least squares by the normal equations, Gauss-Jordan with partial pivoting
-// in the Python's order of operations, so each coefficient is its float.
+// `seconds = a + b * (context / 100k) + c * (output / 1k)`, least squares by the normal equations, solved by Gauss-Jordan elimination
+// with partial pivoting; each coefficient is rounded to 2 places.
 #[must_use]
 pub fn fit(points: &[Turn]) -> [f64; 3] {
     let rows: Vec<[f64; 4]> = points
@@ -170,7 +168,7 @@ pub fn fit(points: &[Turn]) -> [f64; 3] {
         rhs[i] = rows.iter().fold(0.0, |s, r| s + r[i] * r[3]);
     }
     for col in 0..3 {
-        // `max(range(col, n), key=...)`: the FIRST row of the largest magnitude
+        // the FIRST row of the largest magnitude
         let mut piv = col;
         for i in col + 1..3 {
             if ata[i][col].abs() > ata[piv][col].abs() {
@@ -200,7 +198,7 @@ pub fn fit(points: &[Turn]) -> [f64; 3] {
     })
 }
 
-// `statistics.median`.
+// The median, as Python's `statistics.median` takes it.
 fn median(mut values: Vec<f64>) -> f64 {
     values.sort_by(|a, b| cmp_f(*a, *b));
     let n = values.len();
@@ -216,7 +214,7 @@ fn median(mut values: Vec<f64>) -> f64 {
     }
 }
 
-// The summary `turn_time.summary` printed: its keys in the Python's order.
+// The summary printed and recorded.
 #[must_use]
 pub fn summary(points: &[Turn]) -> Value {
     let [a, b, c] = fit(points);
@@ -276,7 +274,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-// `main` after its arguments: the summary's text, or a refusal (exit 2).
+// The summary's text, or a refusal (exit 2); an error is what the command fails on (exit 1).
 fn run(transcript: &Path, record: &str, key: &str) -> Result<Result<String, String>, Raised> {
     let text = read_text(transcript)?;
     let lines: Vec<Value> = splitlines(&text)

@@ -1,4 +1,4 @@
-// The picture's paste and encode at their edges (feature 449 T150); the page lockstep holds every picture's pixels to the Python's.
+// The picture's paste and encode at their edges.
 //
 // Research: the picture encode's tests - NONE: fixtures and assertions, deciding nothing about a building
 

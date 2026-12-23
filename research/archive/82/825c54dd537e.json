@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T03:55:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2540588/R0000045/full/2400,/0/default.jpg",
+ "first": "82/825c54dd537e/20261223T035529Z",
+ "gm_copies": [],
+ "keys": [
+  "kamosha-kiroku-68-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "82/825c54dd537e/20261223T035529Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "b088e05f4915b5fc6756066064b651289f42ac4113aa3c8903bb0eca422e7a0c",
+ "url": "https://dl.ndl.go.jp/api/iiif/2540588/R0000045/full/2400,/0/default.jpg"
+}

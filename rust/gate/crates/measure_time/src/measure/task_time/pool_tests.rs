@@ -1,7 +1,7 @@
-// Two builders at once in two pool trees, through the command (feature 451 T391, T393): one session, a builder for T1 in `pool-a`
-// (handed out for the bundle `T1,T3`) and one for T2 in `pool-b`, each inside its own `make builder-checks` at the same moment;
-// `pool-a`'s build line carries T9, the task of that tree's last `make task-start`, as every pool tree's line did before 451 T332.
-// `pool-b` was MADE for T2 (a `make` row, no `take`). The session then carries both trees and lands the three.
+// Two builders at once in two pool trees, through the command: one session, a builder for T1 in `pool-a` (handed out for the
+// bundle `T1,T3`) and one for T2 in `pool-b`, each inside its own `make builder-checks` at the same moment. `pool-a`'s build
+// line carries T9, the task of that tree's last `make task-start`, as an older pool tree's line can. `pool-b` was MADE for T2
+// (a `make` row, no `take`). The session then carries both trees and lands the three.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -155,7 +155,7 @@ fn section<'a>(out: &'a str, task: &str) -> &'a str {
     &rest[..rest.find("\n## ").unwrap()]
 }
 
-// T391: the 40 s build is T1's - its tree's holder's - where its line's stale task tied it to the run begun last, T2's.
+// The 40 s build is T1's, its tree's holder's, though its line's stale task would tie it to the run begun last, T2's.
 #[test]
 fn a_pool_tree_s_build_is_its_holder_s_whatever_task_its_line_names() {
     let out = report("task-time-pool-retask");
@@ -164,15 +164,15 @@ fn a_pool_tree_s_build_is_its_holder_s_whatever_task_its_line_names() {
     assert!(one.contains("| tests | 1.0 | "), "{one}");
     assert!(!two.contains("| compile |"), "{two}");
     assert!(two.contains("| tests | 1.5 | "), "{two}");
-    // only the attribution moves: the window's compile is the same 40 s, its share of the tasks' side alone (451 T510: the carries
-    // and the landing out of the denominator)
+    // the window's compile is the same 40 s whatever the attribution, its share the tasks' side's alone (the carries and the
+    // landing are out of the total)
     let window = "| compile | 0.7 | 10.8% | 0.7 | 10.8% |";
     assert!(out.contains(window), "{out}");
     assert!(out.contains("0 phases tied to no run"), "{out}");
 }
 
-// T393: the carry of a tree held for the bundle `T1,T3` is each member's, and its run is the first's - never a task `T1,T3`'s.
-// And a tree made for its task (T274's, 2026-11-26) is held from its making: its carry is found.
+// The carry of a tree held for the bundle `T1,T3` is each member's, and its run is the first's, never a task `T1,T3`'s. A tree
+// made for its task is held from its making, so its carry is found.
 #[test]
 fn a_bundle_s_carry_is_each_of_its_tasks() {
     let out = report("task-time-pool-bundle");
@@ -188,8 +188,8 @@ fn a_bundle_s_carry_is_each_of_its_tasks() {
     assert!(!out.contains("T1,T3"), "{out}");
 }
 
-// 472 T30: T3 refused past the memory line at 10:00:30 and again at 10:01:00, handed out at 10:02:00 - 1.5 blocking minutes of
-// its own, in a category of its own, where the report booked it nowhere.
+// T3 is refused past the memory line at 10:00:30 and again at 10:01:00, and handed out at 10:02:00: 1.5 blocking minutes of its
+// own, in a category of its own.
 #[test]
 fn a_handout_held_past_the_memory_line_is_its_task_s_blocking() {
     let row = |t: &str, event: &str| json!({"utc": at(t), "event": event, "tree": "/x/pool-c", "detail": "451 T3"});

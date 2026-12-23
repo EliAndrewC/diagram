@@ -120,3 +120,62 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-23 -->
+### T14 (the task line's finding: promotion's check stood on one compile place while an ordinary build held three it had borrowed)
+
+- **Approach**: the critical path's two places, `token-0` and `token-1`, are lent to no ordinary build (`KEPT` in
+  `rust/gate/crates/rustc/src/rustc/slot/policy.rs`, read by `Pool::grown` in `slot/pool.rs`, and the same in `_build_slot_grown`,
+  `scripts/hooks/lib/build-slot.sh`). A critical build still grows by them. The policy's word `one` keeps back `token-0` alone, `all` neither.
+  Chosen by a replay of 2026-12-21T11:00Z to 12-23T11:00Z, run 2026-12-23 (`docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`).
+- **Which of the task's two designs**: the second, an ordinary build borrows no more than two of the reserved places, its limit held over all
+  ordinary builds together, since two builds at two each borrow all four.
+  - Read as two a build, it moved the critical waits by -56 to +35 minutes a day, measured 2026-12-23 (`replay.py`).
+  - The first, taking a place back as a compiler ends, is what 497 T91 already does (`token-want-more`), and it was live during the wait
+    named. Cargo returns a byte only when no crate is ready, so there is nothing to take.
+- **The cause**: a build that borrowed a place holds it until its cargo has no crate ready, and the pool lent every kept place, so
+  nothing was left for a critical build that began later. The input was one `make decide`; the class is any ordinary build of many crates.
+- **Every site with that cause**: a place is lent in two functions alone, `Pool::grown` (every `l7r-rust` cargo) and `_build_slot_grown`
+  (every launcher's), observed 2026-12-23, method: `git grep` of `token-want-critical` and `grown`. Both are changed and tested.
+- **The finding under this rule**: a critical build that begins beside any number of borrowers starts at once and grows to a second place at
+  once, and a second critical build finds a place unless the first has grown onto both. No ordinary build can hold either. Past
+  two, a critical build's growth still waits for the common and the lane's places, asked for ahead of every ordinary build (497 T91).
+- **The price**: ordinary builds take 23 to 55% longer from asked to done on the busy day and 5 to 22% on the other, measured 2026-12-23 (`replay.py`).
+  Keeping back one place costs them less and was declined: a critical build could still stand on it alone, the task's own finding.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the two places kept back | the words `one` and `all`; `rustc::tests::borrow` and `tests/hooks/test-l7r-gate.5.sh` section 22 | n/a, no map code | none | the word `places` |
+
+### T14 Approach (checklist part A)
+
+1. **The goal, in the world.** A promotion's build starts at once and has two compilers, whatever builders are compiling.
+2. **The constraints.** Eight compilers at once stands; a holder's death frees its places; the shell and the Rust pool follow one rule.
+3. **Where each comes from.** G: the count and the shared pool (the GM 2026-12-17, 2026-12-19, quoted in `slot/pool.rs`). O: the waits, by `waits.py`.
+4. **Do they describe the world here?** Yes: promotion waited 10,284 s over 2026-12-22T11:00Z to 12-23T11:00Z, measured 2026-12-23 (`waits.py`).
+5. **The order.** The replay, then the rule in both pools with its tests, then the audit entry.
+6. **The exits.** Green: the first tier's checks and the shell suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: four rules replayed at three widths over two days, every row kept in `out.txt`.
+8. **The budget.** One landing.
+9. **Done, measured.** Here: a critical build takes its first place and grows to its second beside a build that has borrowed all it may, and two critical builds start there (the tests). Live: T60, a day after.
+10. **Before moving a constant.** No count, reserve or share moves; `KEPT` is new, a GUESS label with its replay named.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The finding: promotion compiled on one place while ordinary builds held every other.
+
+**Found and left?** none
+
+**Performance work?** yes: the checks' and the landings' waits; the answers are below.
+
+**Decided by a measurement?** The critical path's two never lent, adopted; at most two a build, and one never lent, declined: `docs/process/audits/build-slot/part-6.md`,
+"The critical path's two places are not lent (511 T14)", naming `docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`.
+
+### T14 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** Waiting for a compile place: 10,284 s of the 46,437 s promotion's builds took in a day, measured 2026-12-23 (`waits.py`).
+2. **Removes work, or only moves it?** Moves it: the wait goes from the one build promotion stands on to the ordinary builds.
+3. **What do you expect it to save, and why?** In the replay critical builds finish 130 to 282 minutes sooner in sum on the busy day and 13 to
+   91 on the other, and ordinary builds take 1,293 to 2,566 longer on the busy day, measured 2026-12-23 (`replay.py`). No forecast: the replay's waits are not the observed ones.
+4. **How does the work grow with the settlement?** n/a, no map code.
+5. **What did the before and after show, and under what conditions?** Before: 10,284 s of waits, measured 2026-12-23 (`waits.py`). After: NOT MEASURED, T60.
+6. **Did any map move, and does it still keep the research?** No map code.
+7. **What was decided, and where is it recorded?** Adopted: the audit entry above.
+

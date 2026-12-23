@@ -1,15 +1,14 @@
-// THE TREES HELD AGAINST THE BUILDER COUNT, REPLAYED FROM THE POOL'S LOG (470 T67, promoting 470 T66's
-// `docs/records/measurements/2026-12-02/470-t66-held-vs-count/replay.py` as the hand-in's 461 T211 notice asked): `make pool-count`.
+// `make pool-count`: the builder trees held against the builder count, replayed from the pool's log.
 //
 // The pool's log (`<git common dir>/builder-pool.log`) carries each `take`, `release`, `done` and `brief` line, and each line's
 // `builders` is the count the handout read. Over a window this says:
-// - each take against that count - how many found the builders' trees already held at it or past it, by the class of its brief
-//   (a repair or fix-up, a measurement, a `SCHED_OK` departure, ordinary, or no brief), and by the count read;
+// - each take against that count: how many found the builders' trees already held at it or past it, by the class of the take's brief (a
+//   repair or fix-up, a measurement, a `SCHED_OK` departure, ordinary, or no brief), and by the count read;
 // - how long a tree stayed held past its holder's hand-in (`done` to `release`);
-// - the trees held, time-weighted, by the count in force (the last line's `builders`), actual and under the rule 470 T66 adopted
-//   ("a new tree only under the count, a lane repair or fix-up excepted"), replayed as a discrete-event run: a take past the count
-//   waits, its hold the same length, until a tree frees under the count; a repair or fix-up never waits. The waits are an upper
-//   bound: a hold keeps its recorded length, though fewer builders wait less on build slots.
+// - the trees held, time-weighted, by the count in force (the last line's `builders`): as they were, and under the rule that a new tree
+//   is taken only under the count, a lane repair or fix-up excepted. The rule is replayed event by event: a take past the count waits
+//   until a release brings the trees held under the count, and its hold then lasts as long as it did. The waits are an upper bound,
+//   since with fewer builders at work a hold would wait less on build slots and end sooner.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -23,11 +22,11 @@ use serde_json::Value;
 use super::{median, reply};
 use crate::Reply;
 
-// The window when none is given: the two days before `--until` (470 T66 read two).
+// The window when none is given: the two days before `--until`.
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
-// How far before the window the rule's replay starts its holds, so the trees held as the window opens are in it (`replay.py`'s day).
+// How far before the window the rule's replay starts its holds, so that the trees held as the window opens are in it.
 const LEAD_SECS: f64 = 86_400.0;
-// The count a replayed handout reads where no line has given one yet (`replay.py`'s `or 99`: no bound).
+// The count a replayed handout reads where no line has given one yet, or the line gave 0: more than any pool, so no bound.
 const NO_COUNT: u64 = 99;
 
 const USAGE: &str =
@@ -152,7 +151,8 @@ fn weighted(
         .collect()
 }
 
-// The holds under the rule (the module's note): the holds as replayed, each deferred take's wait, and the takes never started.
+// The holds under the rule (the file's opening comment): the holds as replayed, each deferred take's wait, and the count of takes never
+// started.
 fn under_rule(mut hs: Vec<Hold>, counts: &[(f64, u64)]) -> (Vec<(f64, f64)>, Vec<f64>, usize) {
     hs.sort_by(|a, b| {
         a.start

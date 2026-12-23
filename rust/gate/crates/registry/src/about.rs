@@ -1,17 +1,10 @@
-// What a kind's modal says, read from its Markdown file (feature 449 T149, `ask:449-phase4-slices` Q5): `classes/_base.py`'s machinery
-// ported - the [`FeatureClass`] the page reads, the About form's parser ([`parse_explanation`]) and its refusals ([`about_feature`]), the
-// sibling texts installed both ways, the not-highlighted rulings - and the two registries built as `classes/__init__.py` and
-// `compound_kinds/__init__.py` build `CLASSES` and `COMPOUND_CLASSES`.
+// What a kind's modal says, read from its Markdown file, `assets/modals/<hamlet|sheet>/<slug of the key>.md`: the [`FeatureClass`] the page
+// reads, the parser of the file's tags ([`parse_explanation`]) and what the About form refuses ([`about_feature`]), the sibling texts
+// installed both ways, the rulings on what is not highlighted, and the two registries' classes ([`classes`], [`compound_classes`]).
 //
-// THE PROSE IS THE FILE (feature 319, plan D12, the GM 2026-10-03): `assets/modals/<hamlet|sheet>/<slug of the key>.md`, read here as
-// Python's text mode reads it. Feature 319 had already moved every kind's text out of its class docstring, so Q5's move of the prose
-// "verbatim, byte for byte, to one Markdown file per class and compound kind" was complete before this port: the files stay where they
-// are, beside the Python registry that still reads them and now the Rust one (`kinds.rs`), and no modal's id or fingerprint changes
-// (`specs/449-rust-codebase/t149-modal-map.json`, measured). A kind with no file would fall back to its docstring in the Python, and none
-// has one, so here a missing file is the Python's refusal of a kind with no text.
-//
-// Every refusal is the Python's `ValueError` (or `KeyError`, its message the exception's `args[0]`, as the research crate's are), its words byte for byte: the Python raised them at import, so a broken file
-// failed every reader loudly; here [`classes`] and [`compound_classes`] return the first one, in the registry's order.
+// A registry loads whole or not at all: the first modal file that is missing or refused, in the registry's order, is returned as the error,
+// so a broken file fails every reader and cannot go unnoticed. An error's kind is the name of a Python exception (`ValueError`,
+// `KeyError`), as in the `research` crate.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -23,18 +16,19 @@ use l7r_gate_research::{Error, Result};
 use serde_json::{json, Value};
 
 use crate::conditions;
+use crate::items::Pages;
 use crate::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
-// Where the modal files are, from the tree's root (`_base.MODALS_DIR`).
+// Where the modal files are, from the tree's root.
 pub const MODALS: &str = "l7r/diagram/interactive/assets/modals";
 
 // The pseudo-class of ink ruled out of highlighting.
 pub const NOT_HIGHLIGHTED: &str = "-";
 
-// The reserved pseudo-class of the title placard (feature 156).
+// The reserved pseudo-class of the title placard.
 pub const PLACE: &str = "place";
 
-// The prose tags, then the data tags (feature 207).
+// The prose tags, then the data tags.
 pub const TAGS: [&str; 9] = [
     "About",
     "Guesses",
@@ -50,8 +44,8 @@ pub const TAGS: [&str; 9] = [
 // The data tags: what is not a modal's explanation prose.
 pub const DATA_TAGS: [&str; 6] = ["Name", "Covers", "Sources", "Entry", "Drawing", "Form"];
 
-// The retired tags (feature 319), still recognized so a file carrying one is refused by name - never read as part of the paragraph
-// above it. Don't drop them from the pattern: an unrecognized `Why:` line would silently join the About text.
+// Tags no longer in use, still recognized so that a file carrying one is refused by name. Dropped from the pattern, a `Why:` line would
+// silently join the About text above it.
 const RETIRED: [&str; 5] = ["What", "Why", "Note", "Caveat", "Label"];
 
 // The required data tags; `Form:` and `Drawing:` are optional.
@@ -69,15 +63,15 @@ static TAG_LINE: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-// THE OLDER MAPS ARE NEVER MENTIONED (the GM, 2026-10-04, `docs/guidance/maps/modals.md` M21): older, earlier, legacy, frozen or hand-drawn MAPS, and
-// the frozen or legacy POOL; a sheet's "hand-drawn plans" are building plans, which stay.
+// A modal may not name the maps made before the scripted ones (`docs/guidance/maps/modals.md`, M21): older, earlier, legacy, frozen or
+// hand-drawn maps, or the pool so named. A sheet's "hand-drawn plans" are building plans, which it may name.
 static OLDER_MAPS: LazyLock<Regex> = LazyLock::new(|| {
     py(
         r"(?i)\b(?:older|earlier|legacy|frozen|hand[- ](?:drawn|authored|made))\b(?:[ -]\w+){0,2}[ -](?:maps?|pool)\b",
     )
 });
 
-// One highlightable kind of thing on the map, and what its modal says (`_base.FeatureClass`).
+// One highlightable kind of thing on the map, and what its modal says.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FeatureClass {
     pub key: String,
@@ -95,7 +89,6 @@ pub struct FeatureClass {
 }
 
 impl FeatureClass {
-    // The fields as `dataclasses.asdict` lists them.
     #[must_use]
     pub fn json(&self) -> Value {
         let siblings: serde_json::Map<String, Value> = self
@@ -111,7 +104,7 @@ impl FeatureClass {
     }
 }
 
-// The CSS token for a class key: every character outside `[a-z0-9-]` a hyphen (feature 262).
+// The CSS token for a class key: the key lowercased, every character outside `[a-z0-9-]` made a hyphen.
 #[must_use]
 pub fn slug(key: &str) -> String {
     key.to_lowercase()
@@ -126,13 +119,13 @@ pub fn slug(key: &str) -> String {
         .collect()
 }
 
-// A kind's modal file, repository-relative (`_base.modal_path`).
+// A kind's modal file, from the tree's root.
 #[must_use]
 pub fn modal_rel(registry: &Registry, key: &str) -> String {
     format!("{MODALS}/{}/{}.md", registry.dir, slug(key))
 }
 
-// `str.expandtabs()`: a tab to the next multiple of eight, the column counted from the last line end.
+// Each tab made spaces up to the next multiple of eight, the column counted from the last line end.
 fn expandtabs(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut column = 0;
@@ -156,12 +149,11 @@ fn expandtabs(text: &str) -> String {
     out
 }
 
-// The tagged sections of a modal's text, in the order first met (`parse_explanation`): each tag at the start of a line, each value
-// running to the next tag, wrapped lines joined with one space; `inspect.cleandoc` first, whose only effect on stripped lines is
-// its tab expansion.
+// The tagged sections of a modal's text, in the order first met: each tag stands at the start of a line, and its value runs to the next
+// tag. A tag met twice keeps its later value.
 //
 // # Errors
-// No text, a line before the first tag, or no `About:` - the Python's `ValueError`, naming the class.
+// No text, a line before the first tag, or no `About:`, each naming the class.
 pub fn parse_explanation(doc: Option<&str>, name: &str) -> Result<Vec<(String, String)>> {
     let Some(doc) = doc.filter(|d| !strip(d).is_empty()) else {
         return Err(value_error(format!(
@@ -220,7 +212,7 @@ fn value_error(message: String) -> Error {
     Error::new("ValueError", message)
 }
 
-// A parsed tag's value, "" where the text has none (`parts.get(tag, "")`).
+// A parsed tag's value, "" where the text has none.
 #[must_use]
 pub fn get<'a>(parts: &'a [(String, String)], tag: &str) -> &'a str {
     parts
@@ -287,11 +279,11 @@ pub fn guess_bullets(text: &str) -> Vec<String> {
         .collect()
 }
 
-// A kind's [`FeatureClass`] from its parsed text (`_about_feature`), refusing what the About form does not take.
+// A kind's [`FeatureClass`] from its parsed text, refusing what the About form does not take.
 //
 // # Errors
 // A required tag missing, a retired tag, an unknown `Form:`, a drawing page under `Entry:`, the older maps named, a guess that is not a
-// bullet, or a malformed knob condition - each the Python's `ValueError`, naming the kind.
+// bullet, or a malformed knob condition, each naming the kind.
 pub fn about_feature(name: &str, key: &str, parts: &[(String, String)]) -> Result<FeatureClass> {
     for tag in ABOUT_DATA_TAGS {
         if get(parts, tag).is_empty() {
@@ -375,8 +367,7 @@ pub fn about_feature(name: &str, key: &str, parts: &[(String, String)]) -> Resul
     })
 }
 
-// A kind's modal text: its file as Python's text mode reads it, or None where it has none (and the Python fell back to a docstring no
-// kind carries).
+// A kind's modal text, or None where it has no file.
 //
 // # Errors
 // A file that cannot be read as UTF-8.
@@ -390,19 +381,30 @@ pub fn modal_text(tree: &Path, registry: &Registry, key: &str) -> Result<Option<
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
 
-// One kind's [`FeatureClass`] (`Kind.feature()`).
+// One kind's [`FeatureClass`], its Guesses references filled in.
 //
 // # Errors
 // What [`parse_explanation`] and [`about_feature`] refuse, an unreadable file, or a Guesses reference no tag answers (`items`).
 pub fn feature(tree: &Path, registry: &Registry, class: &str, key: &str) -> Result<FeatureClass> {
+    feature_in(&mut Pages::default(), tree, registry, (class, key))
+}
+
+// [`feature`], on the question pages one registry's build reads for all its kinds.
+fn feature_in(
+    pages: &mut Pages,
+    tree: &Path,
+    registry: &Registry,
+    (class, key): (&str, &str),
+) -> Result<FeatureClass> {
     let text = modal_text(tree, registry, key)?;
-    crate::items::resolve(
+    crate::items::resolve_in(
+        pages,
         tree,
         about_feature(class, key, &parse_explanation(text.as_deref(), class)?)?,
     )
 }
 
-// The registry by key, each sibling pair's text installed both ways (`install_siblings`); a pair naming no kind is the Python's `KeyError`.
+// The classes by key, each sibling pair's text installed on both of its classes. A key met twice keeps its first place and its later class.
 //
 // # Errors
 // A pair naming a key the registry does not hold.
@@ -435,7 +437,7 @@ pub fn install_siblings(
     Ok(by_key)
 }
 
-// `d[key] = value`: a key already there keeps its place.
+// Sets `key`'s value; a key already there keeps its place.
 fn set(map: &mut Vec<(String, String)>, key: &str, value: &str) {
     match map.iter_mut().find(|(k, _)| k == key) {
         Some(slot) => value.clone_into(&mut slot.1),
@@ -443,7 +445,8 @@ fn set(map: &mut Vec<(String, String)>, key: &str, value: &str) {
     }
 }
 
-// The hamlet sibling pairs, from `assets/siblings.json` (`classes/siblings.py`): a text beginning `@` names a shared passage.
+// The hamlet sibling pairs, from `assets/siblings.json`. A text beginning `@` names a shared passage, so that several pairs can use one
+// text.
 //
 // # Errors
 // The file unreadable or not JSON, or a pair naming a shared passage the file does not hold (`KeyError`).
@@ -481,15 +484,17 @@ fn build(
     registry: &Registry,
     pairs: &[((String, String), String)],
 ) -> Result<Vec<FeatureClass>> {
+    // one `Pages` for the whole registry: each kind on its own would list and read its references' pages again
+    let mut pages = Pages::default();
     let defs = registry
         .kinds()
         .into_iter()
-        .map(|(_, k)| feature(tree, registry, k.class, k.key))
+        .map(|(_, k)| feature_in(&mut pages, tree, registry, (k.class, k.key)))
         .collect::<Result<Vec<_>>>()?;
     install_siblings(defs, pairs)
 }
 
-// Every feature class of the hamlet vocabulary, in the spec's FR-007 order (`CLASSES`).
+// Every feature class of the hamlet vocabulary, in its registry's order.
 //
 // # Errors
 // The first kind whose file is missing or refused, or a sibling pair that does not resolve.
@@ -497,7 +502,7 @@ pub fn classes(tree: &Path) -> Result<Vec<FeatureClass>> {
     build(tree, &HAMLET_REGISTRY, &sibling_pairs(tree)?)
 }
 
-// Every building-map kind, in its families' order (`COMPOUND_CLASSES`); its sibling pairs are none.
+// Every building-map kind, in its families' order. These kinds have no sibling pairs.
 //
 // # Errors
 // The first kind whose file is missing or refused.

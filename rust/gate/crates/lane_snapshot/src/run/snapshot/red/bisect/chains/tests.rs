@@ -1,5 +1,5 @@
-// The repair chains (499 T35): read from the lane's lines and the repair entries over a chain held in memory, and the commits that mend
-// a repair found by `git blame`'s answers as git wrote them (491 T18: no git run).
+// The repair chains, read from the lane's lines and the repair entries over a chain held in memory, and the commits that mend a
+// repair, found in `git blame`'s answers as git wrote them. No git runs.
 
 use serde_json::json;
 
@@ -31,8 +31,8 @@ fn chain_at(first: usize, repair: usize, last: usize) -> Chain {
     }
 }
 
-// lane-628's shape: [x, E (the change r9 ejected), R (its revert), r (r9's hand-in), y, m (mends r), z] is one chain from E to m; a
-// repair whose entry and revert are off the chain and which nothing mends is a chain of one place, which cuts nothing.
+// The places [x, E (the change r9 ejected), R (its revert), r (r9's hand-in), y, m (mends r), z] make one chain from E to m. A
+// repair whose entry and revert are off the chain, and which nothing mends, is a chain of one place, which cuts nothing.
 #[test]
 fn a_repair_is_one_chain_with_its_ejected_change_its_revert_and_the_commits_that_mend_it() {
     let mut repair = hand_in("495", &["T77"], "r");
@@ -99,9 +99,9 @@ fn a_porcelain_blame_names_the_commits_of_its_header_lines() {
     assert_eq!(blamed(&text), [a.as_str(), b.as_str()]);
 }
 
-// git 2.53.0's answers in a scratch repository of the case below (2026-12-21), its shas hex letters repeated (a blame's header names a
-// full sha): the repair `c` wrote `stub a` and `stub b` into plan.md after `b` wrote `one`; `d` touched other.md, `a` only added a
-// line, and `e` took `stub b` out, blamed on `c` in its parent.
+// The answers git 2.53.0 gave in a scratch repository of the case below, its shas replaced by hex letters repeated (a blame's
+// header names a full sha): the repair `c` wrote `stub a` and `stub b` into plan.md after `b` wrote `one`; `d` touched other.md,
+// `a` only added a line, and `e` took `stub b` out, blamed on `c` in its parent.
 fn answers(args: &[&str]) -> String {
     let (c, e) = (sha("c"), sha("e"));
     let at = |x: &str| args.iter().any(|a| a.starts_with(&sha(x)));
@@ -115,8 +115,8 @@ fn answers(args: &[&str]) -> String {
     }
 }
 
-// The repair writes two lines; a commit that rewrites one of them mends it, one that only adds a line or touches another file does
-// not, nor a merge; a repair that touched nothing is mended by nothing (the real-git test before 491 T18, on git's answers).
+// The repair writes two lines. A commit that rewrites one of them mends it; one that only adds a line or touches another file does
+// not, nor does a merge. A repair that touched nothing is mended by nothing.
 #[test]
 fn a_later_commit_mends_a_repair_where_it_rewrites_a_line_the_repair_wrote() {
     let chain: Vec<Point> = ["b", "c", "d", "a", "e", "e"]

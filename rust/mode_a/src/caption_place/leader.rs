@@ -1,7 +1,7 @@
-// Where a leader line runs (feature 449 T202; research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html):
-// from the caption's block to the nearest drawn point of what it names - a disc's curve, a stroke's edge, an outline's ink - ending on
-// the ink as it is drawn, never in a dashed line's gap, a closed outline taken before a stroke and the wider stroke before the thinner
-// where two stand exactly as near.
+// Where a leader line runs (research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html): from the caption's
+// block to the nearest drawn point of what it names - a disc's curve, a stroke's edge, an outline's ink - ending on the ink as it is
+// drawn, never in a dashed line's gap, a closed outline taken before a stroke and the wider stroke before the thinner where two stand
+// exactly as near.
 //
 // Research: the leader's end - research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html: a leader ends at the nearest drawn point of its feature's own parts, on the ink as drawn, never in a dash's gap
 
@@ -15,7 +15,7 @@ use super::Shape;
 use crate::labels::hand_sheet::Cap;
 use crate::work_counts::count;
 
-// The least number of points a turned or unequal disc's curve is sampled at.
+// The least number of points an ellipse's curve is sampled at; a circle's nearest point is found exactly.
 //
 // Research: a disc's samples - NONE: at least 16 points, and as many as keep each chord within 0.05 px of the curve (the reader's sag), a drawing tolerance
 pub const DISC_MIN_SAMPLES: usize = 16;
@@ -179,8 +179,8 @@ fn stroke_end(quad: &[Pt; 4], s: &Shape) -> (f64, Pt, Pt, Slide) {
         }
         Some((_, g0, g1)) => {
             let near = |g: f64| dist(p, at_length(&s.poly, g));
-            // a gap's start is a dash's end only with the line before it, and its end only with the line after it: a gap end at or
-            // past the line's own end is bare paper (449 T402); a line of one gap, no ink, keeps its own nearest point
+            // a gap's start is a dash's end only with the line before it, and its end only with the line after it: a gap end at or past
+            // the line's own end is bare paper; a line of one gap, no ink, keeps its own nearest point
             at = [(g0, g0 > 1e-9), (g1, g1 < walked - 1e-9)]
                 .into_iter()
                 .filter_map(|(g, ink)| ink.then_some(g))
@@ -292,8 +292,8 @@ pub fn leader(c: Pt, wh: (f64, f64, f64), shapes: &[Shape], parts: &[usize]) -> 
 }
 
 // The leader from a block (`c`, `w` x `h` at `deg`) to the nearest drawn point of its feature's parts: `(start on the block, end on the
-// ink, its slide)`, or `None` where the parts draw nothing; the slide where it ends at a shared span's middle, of a closed outline or a
-// stroke (a dashed stroke's held to the dash it ends on; an end moved off a dash's gap slides nowhere).
+// ink, its slide)`, or `None` where no part has points enough to be a line or an outline; the slide where it ends at a shared span's
+// middle, of a closed outline or a stroke (a dashed stroke's held to the dash it ends on; an end moved off a dash's gap slides nowhere).
 //
 // Research:
 //     the nearest drawn point - research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html: it ends at the nearest drawn point, not a box that may hold bare ground
@@ -406,8 +406,8 @@ mod tests {
         assert!(on_dash, "{end:?}");
     }
 
-    // 0330 (449 T402): a dashed line whose last or first stretch is a gap has no ink at its own end there, so a leader to it ends on
-    // the gap's inner end, the last (or first) dash's end - never on the line's end in bare paper.
+    // 0330: a dashed line whose last or first stretch is a gap has no ink at its own end there, so a leader to it ends on the gap's inner
+    // end, the last (or first) dash's end - never on the line's end in bare paper.
     #[test]
     fn a_leader_to_a_line_ending_in_a_gap_ends_on_the_last_dash() {
         // dashes of 4 and gaps of 4 from x = 0 on a line 38 long: its last stretch, 36..38, is a gap, so the block past its end is led
@@ -496,7 +496,7 @@ mod tests {
         bent.dash = vec![3.0, 1.0];
         let (_, end) = leader((20.0, 8.0), (4.0, 2.0, 0.0), &[far, bent.clone()], &[0, 1]).unwrap();
         assert!((end.0 - 10.5).abs() < 0.1, "{end:?}");
-        // touching a dash (16..19); the line's own end, at 20, is in its last gap (19..20), bare paper (449 T402)
+        // touching a dash (16..19); the line's own end, at 20, is in its last gap (19..20), bare paper
         let (start, end) = leader((10.0, 10.0), (4.0, 4.0, 0.0), &[bent.clone()], &[0]).unwrap();
         assert_eq!(start, end, "touching: no length");
         assert_eq!(super::at_length(&bent.poly, 100.0), (10.0, 10.0));
@@ -505,9 +505,9 @@ mod tests {
         assert!((end.0 - 10.5).abs() < 0.1);
     }
 
-    // Where the block and the outline's nearest edge share a span, every point of it equally near, the leader ends at the span's middle
-    // (449 T384: from the span's end it ran along the next building's edge); a stroke's too, and a block wider than the edge's span
-    // meets the whole edge, its middle taken.
+    // Where the block and the outline's nearest edge share a span, every point of it equally near, the leader ends at the span's middle:
+    // from the span's end it could run along the next building's edge and read as its wall. A block wider than the edge shares the whole
+    // edge, so its middle is taken. A stroke's shared span is met at its middle too.
     #[test]
     fn a_shared_span_is_met_at_its_middle() {
         let privy = outline(

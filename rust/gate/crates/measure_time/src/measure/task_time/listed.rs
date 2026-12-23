@@ -1,7 +1,5 @@
-// THE RUNS BEHIND A LANDED TASK'S COUNTS, listed under its tables (feature 451 T522 (c); the GM 2026-11-27, on T417's row: "these
-// numbers make me a little concerned about whether they actually reflect what is really happening"): each counted line - when, the
-// tree it ran in, its make target, its step, its crates, its seconds and what it was counted as - so a count can be checked by eye.
-// Printed always, in start order, under the task's own tables: a flag would leave the figure it explains unexplained by default.
+// The runs behind a landed task's counts, listed in start order under its tables, so that a count can be checked by eye against
+// the lines it was made from. They are always printed: behind a flag, the figure would by default go unexplained.
 
 use std::fmt::Write as _;
 
@@ -10,7 +8,6 @@ use super::super::where_time::columns::ran::{Kind, Ran, NOOP_BELOW_S};
 use super::book::{Key, Ledger};
 use super::iso_of;
 
-// What a line was counted as.
 fn counted(r: &Ran) -> String {
     match r.kind {
         Kind::UnitTest => "unit-test run".to_owned(),

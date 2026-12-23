@@ -130,8 +130,8 @@ fn a_check_with_no_hours_acts_at_no_rate() {
     assert_eq!(check(&t, "q")["acted on per hour"], 0.0);
 }
 
-// 461 T166: a pass written twice - its row repeated, every cell but `acted on` the same (two writers in two trees, 451 T105's kind)
-// - is one pass; a second FINDING of one pass (another finding cell) stays a row of its own.
+// A pass written twice, its row repeated with every cell but `acted on` the same (two writers in two trees), is one pass; a second
+// finding of one pass (another finding cell) stays a row of its own.
 #[test]
 fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
     let row = |finding: &str, acted: &str| {
@@ -156,9 +156,8 @@ fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
     );
 }
 
-// 489 T88: of 830 spec-fidelity passes since 2026-12-08 815 read as a finding acted on, the 657 CLEAR ones written with class
-// `judgment` among them. A CLEAR row written from its reply is no finding, a BLOCKED one is, and a finding a session recorded by
-// hand on a CLEAR pass (its own `acted on` words) stands.
+// The ledger holds clean passes' rows, written from the agent's reply, whose class is `judgment` like a finding's: read by class alone,
+// they would count as findings acted on. Such a row is no finding; a BLOCKED one is, and a finding that a session recorded by hand on a CLEAR pass (its own `acted on` words) stands.
 #[test]
 fn a_clear_pass_written_from_its_reply_is_no_finding() {
     let row = |verdict: &str, acted: &str, wall: u32| {

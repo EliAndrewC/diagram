@@ -1,11 +1,10 @@
-// The window in two parts, and a task's wait on a landing (feature 451 T510; the GM 2026-11-27: "the denominators should just be
-// totally separate except to the degree that things in one category actually are blocking things in the other category").
+// The window in two parts, the tasks' and the landings', each with its own totals, and a task's wait on a landing.
 //
 // The fixture: a builder for T2 in tree `pb` runs from 00:11 to 05:00 beside a landing of T1 (02:00 to 04:00, its gate 02:10 to
-// 03:50) the session waits on. Tree `pa` was freed at 01:00 by T1's build half and handed to T1's closing half only at 04:30, after
-// the landing; the session's handout for it at 02:30 was refused (T1's done commit not yet carried). Tree `pc` stood free from
-// 00:30 to 01:30 with no landing running, and from 03:00 on with no handout after it - counted to the window's end, so 03:00 to
-// 04:00 of the landing (461 T33). The session waits on the GM 05:10 to 05:20.
+// 03:50) the session waits on. Tree `pa` was freed at 01:00 by T1's build half and handed to T1's closing half only at 04:30,
+// after the landing; the session's handout for it at 02:30 was refused (T1's done commit not yet carried). Tree `pc` stood free
+// from 00:30 to 01:30 with no landing running, and from 03:00 on with no handout after it, which counts to the window's end: so
+// 03:00 to 04:00 of the landing. The session waits on the GM 05:10 to 05:20.
 
 use std::fmt::Write as _;
 
@@ -219,7 +218,7 @@ fn shares(out: &str, heading: &str, n: usize) -> f64 {
 }
 
 // The window's table in two parts, each with its own totals: no percentage of one part is of the other's total, the GM's row
-// stays apart as it was, and the tasks' side carries the minutes a task waited on a landing.
+// stays apart, and the tasks' side carries the minutes a task waited on a landing.
 #[test]
 fn the_window_s_table_is_in_two_parts_each_its_own_denominator() {
     let out = report("task-time-cross-parts");
@@ -232,10 +231,10 @@ fn the_window_s_table_is_in_two_parts_each_its_own_denominator() {
             &format!("{landings}\n\n| category | minutes | % of the landings' | blocking | % of the landings' |"),
             "| the tasks' side, working (all but waiting on the GM or the soft cap) | ",
             "| the landings' side, working | ",
-            // the cross-blocking row: 02:00 to 04:30, a tree free while a landing ran and the refused handout, counted once a second -
-            // two trees, pa and pc, 03:00 to 04:00 (461 T33)
+            // the cross-blocking row: from 02:00 to 04:30 the larger count in each second, of the free trees during the landing
+            // and the refused handout: one for 02:00 to 03:00 and 04:00 to 04:30, two (pa and pc free) for 03:00 to 04:00
             "| a task waited on a landing (cross-blocking, at 4 unlogged builder places) | - | | 3.5 | ",
-            // the GM's row as before: of the whole
+            // the GM's row, of the whole
             "| the GM | 0.0 | 0.0% | 0.2 | ",
         ],
     );
@@ -260,11 +259,11 @@ fn a_task_s_wait_on_a_landing_names_each_source() {
         &[
             "A task waited on a landing (cross-blocking): 3.5 min, in the tasks' side's blocking.",
             // pa free 01:00 to 04:30, the landing 02:00 to 04:00: 2.0; pc free from 03:00 with no handout after, counted to the
-            // window's end (461 T33): 03:00 to 04:00 of the landing, 1.0; its 00:30 to 01:30 span had no landing
+            // window's end: 03:00 to 04:00 of the landing, 1.0; its 00:30 to 01:30 span had no landing
             "a free pool tree not handed out while a landing ran: 3.0 min",
             // the refused handout at 02:30, to T1's next handout at 04:30
             "a handout refused while its task's done commit was not carried: 2.0 min (1 refused)",
-            // no soft-cap window in the fixture (471 T20)
+            // no soft-cap window in the fixture
             "inside a soft-cap window (a main session's soft cap's stop to its raise - the cap held the handouts, not the landing; 471 \
              T20): 0.0 min.",
             "Not in the records:",
@@ -272,8 +271,8 @@ fn a_task_s_wait_on_a_landing_names_each_source() {
     );
 }
 
-// The figure read in process for `make tier-counts`' pieces (464 T14): the window's figure as the report prints it, and two pieces
-// that cut it summing to it, each second counted once.
+// The figure read in process for the pieces of `make tier-counts`: the window's figure as the report prints it, and two pieces
+// that cut the window summing to it, each second counted once.
 #[test]
 fn the_figure_is_read_in_process_for_each_piece() {
     let dir = fixture("task-time-cross-waited");
@@ -289,9 +288,9 @@ fn the_figure_is_read_in_process_for_each_piece() {
     assert!(super::waited(&root, &[], 48.0, &dirs).unwrap().is_empty());
 }
 
-// 471 T20: the seconds inside a soft-cap window (471 T15, `book/capped.rs`) are cut out of both sources - the cap held the handouts,
-// not the landing. The session's stop at 03:00 (cap 70) to its raise at 03:30 (cap 80): pa and pc free 03:00 to 03:30 during the
-// landing, 1.0 min of tree-minutes, and the refused handout's 0.5 min there, are cut; the 3.5 min figure reads 2.5.
+// The seconds inside a soft-cap window (`book/capped.rs`) are cut out of both sources: the cap held the handouts, not the
+// landing. From the session's stop at 03:00 (cap 70) to its raise at 03:30 (cap 80), pa and pc free during the landing, 1.0 min
+// of tree-minutes, and the refused handout's 0.5 min are cut, so the 3.5 min figure reads 2.5.
 #[test]
 fn the_seconds_inside_a_soft_cap_window_are_cut_out_of_both_sources() {
     let cap = |t: &str, step: &str, n: u32| json!({"t": at(t), "sid": "s", "ev": "Phase", "src": "soft-cap", "step": step, "t0": at(t), "t1": at(t), "cap": n, "account": "u1"});

@@ -1,4 +1,4 @@
-// `make building-programs`'s port: the table, the blocks, the command line and the command (feature 449 T168).
+// `make building-programs`: the table, the blocks, the command line and the command.
 //
 // Research:
 //     the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building
@@ -181,7 +181,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
     let given = other.to_string_lossy().into_owned();
     let r = main(&args(&["--path", &given]), tree);
     assert_eq!((r.code, r.stderr), (1, format!("building-programs: no `<!-- types.json:<tier> -->` block in {given} for: shrine, manor\n")));
-    // what the Python did not catch: its traceback's last line
+    // a page that cannot be read: the error's one line
     let r = main(&args(&["--path", "/nonexistent/t168.md"]), tree);
     assert_eq!(
         (r.code, r.stderr.as_str()),
@@ -206,7 +206,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
         ),
         (1, true)
     );
-    // a stale page it may read and not write: Python's `open(path, "w")` refusal
+    // a stale page it may read and not write
     std::fs::write(&page, stale).unwrap();
     std::fs::set_permissions(&page, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = main(&args(&[]), tree);
@@ -229,7 +229,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
     );
 }
 
-// 484 T36: a page split into a head and parts is rendered whole - its blocks found in the parts - and checked whole.
+// A page split into a head and parts is rendered whole, its blocks found in the parts, and checked whole.
 #[test]
 fn a_split_page_is_rendered_and_checked_whole() {
     let dir = kinds_tree("mode-a-split");

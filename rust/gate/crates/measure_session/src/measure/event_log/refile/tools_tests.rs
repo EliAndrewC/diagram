@@ -1,6 +1,6 @@
-// The re-file's TOOLS OWNER rule (feature 470 T81): the develop tools refresh's `tool-build` line named `l7r-tools`, and the
-// `slot-wait` its own Phase call wrote beside it, moved from the mirror clone's fallback feature to 464 T62 - the shapes of
-// 2026-12-02: 358's 95 lines, 471's 109, 474's 34, written after 451 T56's writer, which the fallback rule leaves.
+// The re-file's TOOLS OWNER rule: the develop tools refresh's `tool-build` line named `l7r-tools`, and the `slot-wait` written beside it,
+// are moved from the mirror clone's fallback feature to the refresh's owner. The lines carry no task, so no rule that goes by a line's
+// task can move them.
 
 use std::path::Path;
 
@@ -126,7 +126,7 @@ fn elsewhere_log() -> String {
             "mirror",
             "",
         ),
-        // kept: a refresh filed by an owner the knob named (470 T74's `--task`)
+        // kept: a refresh filed by an owner the knob named (`--task`)
         phase(
             "tool-build",
             "2026-12-01T18:00:01.500Z",
@@ -156,7 +156,7 @@ fn home_log() -> String {
             "mirror",
             "",
         ),
-        // kept: already filed by 470 T74's writer
+        // kept: already filed with its owner's task
         phase(
             "tool-build",
             "2026-12-02T20:00:00.000Z",

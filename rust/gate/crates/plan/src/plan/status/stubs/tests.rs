@@ -1,4 +1,4 @@
-// A stub's leaving after a CLEAR owes no review (489 T90); a written block's does.
+// A stub's leaving after a CLEAR owes no review; a written block's does.
 
 use std::collections::BTreeSet;
 
@@ -38,8 +38,8 @@ fn owed(review: &Value, plan: &str, done: &str) -> Vec<String> {
     block_status(review, plan, &BTreeSet::new(), None, done).0
 }
 
-// RED FIRST: the shapes of the 5 reviews asked again for a stub alone - the first heading's stub left beside the written one (477 T547,
-// 489 T03), a second Approach heading (477 T443, 485 T122) - and the stub above its written copy, whose key the copy takes.
+// The shapes a leftover stub stands in: the first heading's stub beside the written one, a second Approach heading, and the stub above its
+// written copy, whose key the copy takes.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_stub_removed_beside_its_task_s_written_section_owes_no_review() {
@@ -99,8 +99,8 @@ fn a_removal_that_may_take_a_decision_is_owed_still() {
     assert_eq!(owed(&both, &now, ""), ["(removed) ### T05, T06 (bundle)"]);
 }
 
-// RED FIRST: after a whole review's CLEAR and after `make decide`'s, `make plan-delta` and the task's own tick answer alike (477 T388),
-// the stub's text read from the plan's history.
+// After a whole review's CLEAR and after `make decide`'s, `make plan-delta` and the task's own tick answer alike, the stub's text read from
+// the plan's history.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn plan_delta_and_the_tick_owe_nothing_for_a_removed_stub() {

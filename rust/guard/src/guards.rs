@@ -1,6 +1,5 @@
-// The guards by name, in the crates that hold them (494 T41, 501 T46, 501 T94): seven family crates beside this one, and three of the shared
-// crates (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold five guards between them. `lib::guards`
-// runs them in their fixed order (plan D2).
+// The guards by name, from the crates that hold them: seven family crates beside this one, and three of the shared crates
+// (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold five guards between them. `lib::guards` puts them in their fixed order.
 
 #[cfg(test)]
 mod case_tables;

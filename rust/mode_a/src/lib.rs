@@ -1,28 +1,20 @@
-// The engine of the building and compound maps (feature 449 T168, the first piece of the engine port's step 1 under `ask:449-engine-order`): the building types
-// ([`types`], `l7r/diagram/buildings/types.py`) and `make building-programs` ([`programs`], `tools/building_programs.py`, deleted); and
-// (T170, the second piece) `make notes-census` ([`census`], `tools/notes_census.py`, deleted) with what it reads of a sheet - the reader
-// ([`sheet`], `interactive/sheet.py`'s), the tagged marks ([`tagged`], `pack_audit/tagged.py`) and the audit's parse ([`parse`],
-// `pack_audit/parse.py`); and (T174, the third piece) `make
-// size-table` ([`size_table`], `scripts/reviews/size_table.py`, deleted) with what it reads - the sized marks ([`size_marks`],
-// `pack_audit/size_marks.py`), the grid measures whole ([`grids`], `pack_audit/grids.py`), the start tags ([`hand_sheet`],
-// `labels/hand_sheet.py`'s `start_tags`) and an XML reading ([`etree`], `ET.fromstring`'s); and (T175, the fourth piece's libraries)
-// the rest of the audit - its checks, registry and report ([`audit`], `pack_audit/`) and what they read of the compound engine
-// ([`compound`]); and (T175, the fourth piece's wiring) `make pack-audit`
-// ([`audit::report::main`], `pack_audit/__main__.py`, deleted); and (T150, step 2's libraries) the page writer the six sheets' pages are
-// written by - [`page`] (`interactive/page.py` and `extents.py`), [`raster`] (`raster.py`, the `resvg` crate in process, the picture's JPEG
-// encoded in process), [`place`], [`notes`], [`tags`], [`dwellings`] and the sheet's page half ([`sheet::page`]); and (T150, step 2's wiring) the six
-// pool generators' pages written by `sheet-page` ([`sheet::page::cli`], their Python deleted), with the reviewer's two picture measures
-// `picture-diff` and `page-lit` ([`diagnostics`], `tools/picture_diff.py` and `page_lit.py`, deleted) and the files the page read
-// listed for the generation cache ([`reads`]); and (T151, step 3a) the hand sheet's reader ([`labels`], `l7r/diagram/labels/`'s; its
-// placer rebuilt from its derivation by T202, [`caption_place`]) and the country shrine drawn whole by `hand-sheet` ([`sheet::hand`]), its generator a call to it.
+// The engine of the building and compound maps, behind the one command `l7r-mode-a` ([`cli_in`]):
 //
-// Each piece's Python was kept for its Python importers, held to the port by a lockstep test, until nothing imported it: `types.py`,
-// the audit (`pack_audit/`) and `sheet.py`'s reader were deleted with their locksteps by T212 (`specs/449-rust-codebase/engine-plan.md`:
-// lockstep tests retire with their Python), and the crate's own tests and the pool sweep ([`pool_sweep`]) hold it since.
+// - the building types ([`types`]) and `make building-programs` ([`programs`]);
+// - what reads a sheet: its tokens ([`sheet`]), its XML tree ([`etree`]), its start tags ([`hand_sheet`]), its tagged marks ([`tagged`]),
+//   its sized marks ([`size_marks`]) and the audit's parse ([`parse`]);
+// - the tools over a sheet: `make notes-census` ([`census`]), `make size-table` ([`size_table`]), and `make pack-audit` with its checks,
+//   registry and report ([`audit`]) and its grid measures ([`grids`]);
+// - the page writer: [`page`], [`raster`] (the picture drawn and encoded in process), [`place`], [`notes`], [`tags`], [`dwellings`] and
+//   the sheet's own half ([`sheet::page`]), with the files a page read listed for the generation cache ([`reads`]);
+// - the drawing of a sheet: a hand-drawn one ([`sheet::hand`]), read by [`labels`], a compound from its spec ([`compound`]), and the
+//   captions of both seated by [`caption_place`];
+// - the reviewer's two picture measures ([`diagnostics`]);
+// - one sheet through its tier's checks ([`sweep`]), and every pool sheet through them as a test ([`pool_sweep`]).
 //
-// WHY ITS OWN CRATE AND BINARY: the engine pulls `geo` (since T175, the audit's garden sun) and will pull `resvg` (the plan's steps 2-3), and a gate or guard build that compiled
-// them would put minutes in front of every hook and check edit; so `l7r-mode-a` is built alone by `scripts/gates/l7r-gate.sh mode-a`,
-// as the browser and the embedder are, and nothing of the gate depends on it.
+// It is a crate and a binary of its own because it pulls `geo` (for the audit's garden sun) and `resvg`, and a gate or guard build that
+// compiled those would put minutes in front of every hook and check edit. So `scripts/gates/l7r-gate.sh mode-a` builds it alone, as the
+// browser is built, and nothing of the gate depends on it.
 //
 // Research:
 //     the building-map engine's command - NONE: dispatch to its tools, deciding nothing about a building
@@ -64,18 +56,14 @@ pub mod work_counts;
 
 const USAGE: &str = "usage: l7r-mode-a building-programs [--check] [--path PATH] | notes-census <manifest.json> [...] | sheet-counts <svg> | stale-sheet-counts <notes> <svg> | stale-counts <notes> <manifest.json> | size-table <plan> [--json JSON] | pack-audit <compound.svg> [...] | sweep <map>... | sheet-page <map.svg> [--with-raster | --no-raster] [--stdin] | hand-sheet <map.svg> [--placed OUT] | compound <map.compound.json> | sheet-render <map.svg> <out.png> | picture-diff a b [--page PAGE] [--svg SVG] [--threshold N] | page-lit <page.html> <key> [--vector] [--out OUT] | --version\n";
 
-// The command: `building-programs [--check] [--path PATH]`, `notes-census <manifest.json> [...]` (`make notes-census`), the notes
-// census's two checks and a sheet's counts as commands (the differential's doors onto what the retired pytest sweep once asked in
-// process, feature 449 T170), `size-table <plan> [--json JSON]` (`make size-table`, T174), or `--version` (the differential's cheap build
-// probe), or `pack-audit <compound.svg> [...]` (`make pack-audit`, T175: the report of each sheet, its usage line the Python's own words, a
-// usage `ask:449-usage-text` binds).
+// [`cli_in`] with nothing on its standard input.
 #[must_use]
 pub fn cli(args: &[String], tree: &Path) -> Reply {
     cli_in(args, tree, &mut std::io::empty())
 }
 
-// [`cli`] with the process's standard input, which `sheet-page --stdin` reads (feature 449 T150: a sheet's text with its captions
-// placed, handed by its generator).
+// The command: the first word names the tool ([`USAGE`]) and the rest are the tool's own. `input` is the process's standard input, from
+// which `sheet-page --stdin` reads the sheet's text in place of the file's.
 #[must_use]
 pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Reply {
     let rest = args.get(1..).unwrap_or_default();
@@ -84,13 +72,13 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
             sheet::page::cli::main(rest, tree, &raster::Host::current(), input)
         }
         (Some("hand-sheet"), _) => sheet::hand::main(rest, tree, &raster::Host::current()),
-        // a hand sheet's picture with its captions placed, to look at (`make sheet-render`; the Python's deleted by feature 449 T152)
+        // a hand sheet's picture with its captions placed, to look at (`make sheet-render`)
         (Some("sheet-render"), 2) => door(|| {
             let text = caption_place::placed(&read(&rest[0])?)?;
             labels::hand_sheet::render(&text, Path::new(&rest[1]))?;
             Ok(String::new())
         }),
-        // a generated compound sheet drawn whole from its spec (feature 449 T152)
+        // a generated compound sheet drawn whole from its spec
         (Some("compound"), _) => compound::cli::main(rest, tree, &raster::Host::current()),
         (Some("picture-diff"), _) => {
             diagnostics::picture_diff::main(rest, &raster::Host::current())
@@ -102,7 +90,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
         (Some("notes-census"), _) => census::main(rest),
         (Some("size-table"), _) => size_table::cli::main(rest),
         (Some("pack-audit"), _) => audit::report::main(rest, tree),
-        // one pool sheet through its tier's checks, `make maps`' reference step for building maps (feature 449 T252)
+        // one pool sheet through its tier's checks, `make maps`' reference step for building maps
         (Some("sweep"), _) => sweep::main(rest, tree),
         (Some("sheet-counts"), 1) => door(|| {
             let counts = census::sheet_counts(&read(&rest[0])?)?;
@@ -124,10 +112,9 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
                 .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))?;
             Ok(lines(&census::stale_counts(&notes(&rest[0])?, &m)?))
         }),
-        // the placer's counted work per caption, in the counting build alone (feature 449 T198)
+        // the placer's counted work per caption, in the counting build alone; on a generated compound sheet (a `.compound.json`) too, its
+        // program composed first and its captions seated as `compound` seats them, so the placer's budget is counted on every sheet it seats
         #[cfg(feature = "counters")]
-        // and on a generated compound sheet (a `.compound.json`), its program composed first and its captions seated as `compound` seats
-        // them, so the placer's budget is counted on all six of its sheets (feature 449 T224)
         (Some("caption-counts"), 1) => door(|| {
             let sheet = if rest[0].ends_with(compound::cli::SUFFIX) {
                 let (program, bands) = compound::cli::load(tree, &rest[0])?;
@@ -137,7 +124,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
             };
             labels::hand_sheet::counted::report(&sheet)
         }),
-        // the compound generator's counted work on one program, in the counting build alone (feature 449 T152)
+        // the compound generator's counted work on one program, in the counting build alone
         #[cfg(feature = "counters")]
         (Some("compound-counts"), 1) => door(|| compound::cli::counts(tree, &rest[0])),
         (Some("--version"), _) => {
@@ -147,7 +134,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
     }
 }
 
-// A door's reply: its lines, or the uncaught exception's traceback line and exit 1, as the Python driver it is compared with.
+// The reply of a tool with no driver of its own: its lines, or its error as [`py::uncaught`] words it and exit 1.
 fn door(f: impl FnOnce() -> Result<String, Error>) -> Reply {
     match f() {
         Ok(out) => reply(out, "", 0),
@@ -155,7 +142,6 @@ fn door(f: impl FnOnce() -> Result<String, Error>) -> Reply {
     }
 }
 
-// One line each.
 fn lines(found: &[String]) -> String {
     found.iter().fold(String::new(), |mut out, l| {
         let _ = writeln!(out, "{l}");
@@ -163,12 +149,11 @@ fn lines(found: &[String]) -> String {
     })
 }
 
-// `open(path, encoding="utf-8").read()`.
 fn read(path: &str) -> Result<String, Error> {
     l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| py::os_error(&e, path))
 }
 
-// A sheet's notes as the sweep read them: the file's text, or nothing where there is no file.
+// A sheet's notes: the file's text, or nothing where there is no file.
 fn notes(path: &str) -> Result<String, Error> {
     if Path::new(path).is_file() {
         read(path)
@@ -192,8 +177,7 @@ mod tests {
     #[test]
     fn the_command_names_its_tools() {
         let tree = std::path::Path::new("/nonexistent");
-        // (feature 449 T150) the page and the two picture measures: each arm reached, each refusing a bare call as its own usage does
-        // (T151) and the hand sheet driver
+        // each arm reached, each refusing a bare call with its own usage
         for tool in [
             "sheet-page",
             "picture-diff",
@@ -216,7 +200,7 @@ mod tests {
         assert_eq!(r.code, 2);
     }
 
-    // `sheet-render`: a hand sheet's picture with its captions placed (feature 449 T152, `make sheet-render`), and its refusal.
+    // `sheet-render`: a hand sheet's picture with its captions placed (`make sheet-render`), and its refusal.
     #[test]
     fn a_hand_sheet_renders_with_its_captions_placed() {
         let dir = l7r_base::tempdir::TempDir::new("mode-a-sheet-render");
@@ -288,7 +272,7 @@ mod tests {
         );
         assert_eq!(run(&["sheet-counts"]).code, 2);
         assert_eq!(run(&["notes-census"]).code, 2);
-        // the audit's arm (feature 449 T175): its own usage line, not the command's, so a missing arm reads red here
+        // the audit's own usage line, not the command's, so a missing arm reads red here
         let r = run(&["pack-audit"]);
         assert_eq!(
             (r.code, r.stderr.as_str()),

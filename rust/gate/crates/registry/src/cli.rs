@@ -1,7 +1,5 @@
-// `l7r-gate registry <verb>` (feature 449 T149): `dump`, the library's reading of a tree - both registries, the rulings, the knobs, the
-// choices table, and for each map's recorded knobs what its page would show - which the slice's differential compares with the Python's
-// reading of the same tree (`ask:449-phase4-slices` Q1: a slice's Rust is held to the Python it mirrors on the real inputs); and
-// `silent`, `make audit`'s list of the declared silences, which the Makefile asked of the Python in one line.
+// `l7r-gate registry <verb>`: `dump`, this crate's whole reading of a tree as JSON - both registries, the rulings, the knobs, the choices
+// table, and for each map given, what its page would show; and `silent`, the list of the declared silences that `make audit` prints.
 
 use std::path::Path;
 
@@ -20,7 +18,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// A result as the dump writes it: the value, or `{"error": "<kind>: <message>"}` where the Python raised.
+// A result as the dump writes it: the value, or `{"error": "<kind>: <message>"}`, so that one refusal does not hide the rest.
 fn or_error(result: Result<Value>) -> Value {
     result.unwrap_or_else(|e| json!({"error": format!("{}: {}", e.kind, e.message)}))
 }
@@ -29,7 +27,7 @@ fn listed(defs: &[FeatureClass]) -> Value {
     Value::Array(defs.iter().map(FeatureClass::json).collect())
 }
 
-// What `page.explanations` shows of one class on a map with these knobs: the conditions checked, then each tab's items shown.
+// What one class's modal shows on a map with these knobs: the conditions checked, then each tab's items shown.
 fn shown(tree: &Path, fc: &FeatureClass, meta: &Map<String, Value>) -> Result<Value> {
     let mut conds: Vec<Option<conditions::Cond>> = Vec::new();
     for item in fc.about.iter().chain(&fc.depiction).chain(&fc.guesses) {

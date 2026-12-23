@@ -1,5 +1,4 @@
-// A page as the index read and cut it (feature 449 T138, `semantic_index.py`'s `strip_html`, `passages`, `fingerprint` and `preview`).
-// Offsets are Python's: characters (code points), not bytes, so a span stored by the Python indexes the same text here.
+// A page as the index reads and cuts it. Offsets count characters (code points), not bytes, as the spans stored in the index do.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -15,10 +14,10 @@ static COMMENT: LazyLock<Regex> = LazyLock::new(|| {
 static TAG: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r"<[^>]+>").unwrap_or_else(|e| unreachable!("{e}")));
 
-// `path.read_text(encoding="utf-8", errors="replace")`: bad bytes as U+FFFD, `\r\n` and a lone `\r` read as `\n` (universal newlines).
+// A file's text: bad bytes as U+FFFD, `\r\n` and a lone `\r` as `\n`.
 //
 // # Errors
-// The file cannot be read (a folder named `*.txt` among them, as the Python's `read_text` raised).
+// The file cannot be read, a folder named `*.txt` among them.
 pub fn read_lossy(path: &Path) -> Result<String> {
     let bytes = std::fs::read(path).map_err(|e| Error(format!("{e}: '{}'", path.display())))?;
     Ok(String::from_utf8_lossy(&bytes)
@@ -26,7 +25,7 @@ pub fn read_lossy(path: &Path) -> Result<String> {
         .replace('\r', "\n"))
 }
 
-// `re.sub(r"\s+", " ", text)`: each run of Python's whitespace one space, the ends kept.
+// Each run of whitespace made one space, at the ends too.
 #[must_use]
 pub fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -45,7 +44,7 @@ pub fn squeeze(text: &str) -> String {
     out
 }
 
-// A record page's visible text: comments and tags dropped, entities read, whitespace collapsed (`strip_html`).
+// A record page's visible text: comments and tags dropped, entities read, whitespace collapsed.
 #[must_use]
 pub fn strip_html(text: &str) -> String {
     let text = COMMENT.replace_all(text, " ");
@@ -54,8 +53,8 @@ pub fn strip_html(text: &str) -> String {
     l7r_base::py_text::strip(&squeeze(&text)).to_owned()
 }
 
-// The (start, end) of each passage of `text` (its characters): cut at the last space before `size` characters, or at `size` where a run
-// has none (Japanese and Chinese), so every passage is at most `size` long and together they cover the text.
+// The (start, end) of each passage of `text`: each at most `size` characters, cut at the last space in its second half, or at `size` where
+// that half has none (Japanese and Chinese). Together they cover the text but for whitespace.
 #[must_use]
 pub fn passages(text: &[char], size: usize) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
@@ -81,7 +80,7 @@ pub fn passages(text: &[char], size: usize) -> Vec<(usize, usize)> {
     out
 }
 
-// A passage's key: the model and its text (`fingerprint`), so a changed passage or a new model is embedded again.
+// A passage's key, a hash of the model and its text, so that a changed passage or a new model is embedded again.
 #[must_use]
 pub fn fingerprint(text: &str) -> String {
     let mut h = l7r_base::sha1::hex(format!("{MODEL}\n{text}").as_bytes());
@@ -89,7 +88,7 @@ pub fn fingerprint(text: &str) -> String {
     h
 }
 
-// `text[start:end]` of `chars`, as Python slices a string.
+// The characters of `chars` from `start` to `end`: a negative offset counts from the end, and one past the end stops there.
 #[must_use]
 pub fn slice(chars: &[char], start: i64, end: i64) -> String {
     let n = i64::try_from(chars.len()).unwrap_or(i64::MAX);
@@ -101,7 +100,7 @@ pub fn slice(chars: &[char], start: i64, end: i64) -> String {
     chars[s..e].iter().collect()
 }
 
-// `s[:width]` in characters.
+// `s` cut to `width` characters.
 #[must_use]
 pub fn first(s: &str, width: usize) -> String {
     s.chars().take(width).collect()

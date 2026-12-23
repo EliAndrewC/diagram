@@ -1,23 +1,27 @@
-// `make coordinator-handover` (feature 470 T59): THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. Built for a restart past the knob
-// `handover-at`, held by the pool-idle Stop; that restart half is retired (477 T269, `docs/process/audits/coordinator-handover.md`:
-// the GM chose autocompact, so the session never `/clear`s), and the session or the GM runs it when a record that outlives a
-// compaction's summary is wanted. It writes, under `<git common dir>/l7r-handover/<utc>.md`:
+// `make coordinator-handover`: THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. A compaction's summary can lose a state or the GM's
+// words, so the session or the GM runs this when a record that outlives the summary is wanted. It writes, under `<git common
+// dir>/l7r-handover/<utc>.md`:
 //
 // - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
-// - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
-//   session's scratchpad whose marker line names that task), and the pool (`make builder-trees`);
+// - the builders in flight (`make task-progress`) and the pool (`make builder-trees`);
 // - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
-// - the GM's own messages to the session since its last handover (`l7r_base::transcript::gm_messages`), his standing directions
-//   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
-//   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
-//   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
-//   `/clear`), newest last under the same bounds; where a session's own last handover is followed by another session's, its own
-//   transcript is read from that line's `utc` on, the words before it already in that line's `gm` (review f209).
+// - each held pool tree's task with its brief's file, the newest brief in the session's scratchpad whose marker line names that task;
+// - the GM's own messages (`l7r_base::transcript::gm_messages`), newest last: his standing directions as he gave them, since a reader
+//   needs his words and not a summary of them.
 //
-// Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
-// never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
-// The session is found from the Stop rule's note (`l7r_lane::handover::seen`; `--transcript` and `--session` over it). Each
-// handover is a line of `log.jsonl` - its time, session, context and file - from which the next one reads the GM's messages since.
+// Each state's section is the make target's own output, so there is one reading of each state and never a second. A section is cut at
+// [`SECTION_LINES`] lines, the GM's messages at the last [`GM_MESSAGES`].
+//
+// WHICH MESSAGES. Each handover is a line of `log.jsonl`: its time, session, context, file, transcript and the GM's messages it kept
+// (`gm`). The next one takes, in order:
+// - the `gm` of the last line, whichever session wrote it, so that a direction outlives a change of session;
+// - where that line is another session's, the words that session's transcript holds from the line's time on, which no handover has yet;
+// - the session's own transcript, from its own last handover on, or from the start where it has none. Where another session's handover
+//   followed its own, and its own line names its transcript, that one has carried its words up to then, so the reading starts at that
+//   later time.
+//
+// The session and its transcript are found from the note the coordinating session's Stop hook leaves (`l7r_lane::handover::seen`);
+// `--transcript` and `--session` override it.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -39,10 +43,10 @@ pub const SECTIONS: [(&str, &str); 7] = [
     ("The knobs", "tiers"),
 ];
 
-// A section's lines at most (a GUESS: the largest of these on 2026-12-02 was under it).
+// A section's lines at most: a guess, above the longest section seen when it was set.
 pub const SECTION_LINES: usize = 150;
 
-// The GM's last messages kept (a GUESS).
+// The GM's last messages kept: a guess.
 pub const GM_MESSAGES: usize = 30;
 
 // One message's characters at most.
@@ -119,9 +123,9 @@ fn write(ask: &Ask, now: u64) -> Reply {
     let since = own
         .and_then(|i| log[i]["utc"].as_str().map(str::to_owned))
         .unwrap_or_default();
-    // review f209: the line after the session's own last handover is another session's, which read this transcript up to its
-    // own `utc` (470 T89) and passed those words on in its `gm` - so the session's own read starts there, never twice (A, B, A);
-    // review f210: only where the session's own line names this transcript, as `carried` reads it - a line from before T89 has none
+    // where the line after the session's own last handover is another session's, that one read this transcript up to its own `utc` and
+    // passed the words on in its `gm`, so the session's own read starts there and no word comes twice. This holds only where the
+    // session's own line names this transcript, as `carried` reads it; a line without one was not read by the handover after it
     let from = own
         .filter(|&i| log[i]["transcript"].as_str() == Some(transcript.as_str()))
         .and_then(|i| log.get(i + 1))
@@ -180,10 +184,10 @@ compaction's summary lost a state or the GM's words - each section below is its 
     )
 }
 
-// The GM's messages the previous handover carries forward (review f200: his standing directions reach past one generation; the
-// last log line is any session's, since a fresh session after `/clear` has a new id): its line's `gm`, oldest first, then - where
-// that line is another session's - its transcript from the line's `utc` on (470 T89, review f202: the words given to it after its
-// handover was written and before `/clear`, which no handover held). A line with no `transcript` (one written before T89) adds none.
+// The GM's messages the previous handover carries forward, so that his standing directions reach past one generation. The last log line
+// is any session's, since a session after `/clear` has a new id. They are its line's `gm`, oldest first, then, where that line is another
+// session's, the words of its transcript from the line's `utc` on: what he said between that handover and `/clear`, which no handover
+// holds. A line that names no `transcript` adds none.
 fn carried(common: &Path, session: &str) -> Vec<String> {
     let Some(last) = handover::log(common).pop() else {
         return Vec::new();

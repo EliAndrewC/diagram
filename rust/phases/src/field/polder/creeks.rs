@@ -1,6 +1,6 @@
-// A dike-pond block's creeks and the lattice every polder channel reads (feature 449 T420): the creek's width, each column's
-// sides and the middle of the corridor between two columns, the narrowest corridor, and the mosaic's drift eased until every
-// corridor holds its creek. The channels themselves are `super::ditches` and `super::row_ditches`.
+// A dike-pond block's creeks and the lattice every polder channel reads: the creek's width, each column's sides and the middle of the
+// corridor between two columns, the narrowest corridor, and the mosaic's drift eased until every corridor holds its creek and every
+// parcel its bank. The channels themselves are `super::ditches` and `super::row_ditches`.
 //
 // Research:
 //     the creeks' module - NONE: the units below carry each decision's claim
@@ -16,7 +16,7 @@ use crate::pyrand::knob_rng;
 // Research:
 //     the creek's width - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#creek-width-between-ponds: a canal between ponds drawn about 6 to 8 ft wide, no page giving a channel between ponds a width before modern times
 pub const CREEK_FT: (f64, f64) = (6.0, 8.0);
-// The steps a mosaic's drift is eased in, each this share of its full strength (`eased`).
+// How many equal steps a mosaic's drift is eased in, from its full strength toward none (`eased`).
 //
 // Research:
 //     the easing's steps - GUESS research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html#pinched-mosaic-eased: a mosaic that would pinch a creek is bent less, the bend eased a twentieth at a time until every corridor holds its creek - twenty steps, a twentieth of the full strength each, fine enough that an eased block keeps nearly all its drift (the worst of 51 rolled mosaics, 2026-11-24, feature 449 T420, needed its corridors about a fifth straighter)
@@ -82,7 +82,7 @@ pub(super) fn eased(
         if least < w {
             return None;
         }
-        // and every parcel holds its bank (449 T430): the plots laid at this share and each asked once
+        // and every parcel holds its bank: the plots laid at this share and each asked once
         let laid = if ease < 1.0 { lay(ease) } else { whole.clone() };
         tests += laid.len() as u64;
         banks(&laid).then_some(laid)

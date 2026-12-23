@@ -1,4 +1,4 @@
-// A labeled task section's own decisions in the plan review's bundle (451 T438).
+// A labeled task section's own decisions in the plan review's bundle.
 
 use std::path::Path;
 
@@ -17,9 +17,8 @@ fn read(dir: &Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap()
 }
 
-// A bare D<n> in a task section that writes its own decisions `T<n>-D<k>` is that section's, not the spec's (451 T438, found by the
-// round-2 plan reviewer of 451 T369, 2026-11-27: T369's section, labeled T369-D1 to D4, wrote "(D1)" and "(D3)" bare, and its
-// bundle carried the spec's D1 and D3). The spec's own decisions are still carried where the section names them as the spec's.
+// A bare D<n> in a task section that writes its own decisions `T<n>-D<k>` is that section's, not the spec's. The spec's own decisions are
+// still carried where the section names them as the spec's.
 #[test]
 fn a_bare_decision_in_a_labeled_task_section_is_the_section_s_own() {
     let root = repo();
@@ -86,7 +85,7 @@ fn a_bare_decision_in_a_labeled_task_section_is_the_section_s_own() {
     assert!(!read(m.parent().unwrap(), "spec-cited.md").contains("SPEC ONE"));
 }
 
-// The section's own possessives in a labeled section are the section's, as its bare ids are (451 T438, T438-D3).
+// The section's own possessives in a labeled section are the section's, as its bare ids are.
 #[test]
 fn a_labeled_section_s_own_possessives_are_taken_out() {
     let owners = ["T369".to_owned()];
@@ -98,9 +97,8 @@ fn a_labeled_section_s_own_possessives_are_taken_out() {
     assert_eq!(ids_in(&n.bare), ["D5"]);
 }
 
-// Another task's possessive decision in a labeled section is that task's own, `T295-D3`, not the spec's D3 (451 T467: 451 T306's
-// section, labeled T306-D1 to D3, wrote "T295's D3 limit", and its bundle carried the spec's D3), read from that task's section or
-// named NOT FOUND, never dropped (461 T68); an unlabeled section's `T31's D3` is read so too, never as the spec's.
+// Another task's possessive decision in a labeled section is that task's own, `T295-D3`, not the spec's D3, read from that task's section
+// or named NOT FOUND, never dropped; an unlabeled section's `T31's D3` is read so too, never as the spec's.
 #[test]
 fn another_task_s_possessive_decision_in_a_labeled_section_is_that_task_s() {
     let root = repo();

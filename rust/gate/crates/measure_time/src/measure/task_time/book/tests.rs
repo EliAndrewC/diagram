@@ -119,7 +119,7 @@ pub fn booked(
     booked_to(stream, aside, commands, pages, (&at("00:00"), &at("06:50")))
 }
 
-// The day booked to `until`.
+// The day booked over `window`, its two ends as [`at`] gives them.
 pub(super) fn booked_to(
     stream: &[Event],
     aside: &[Event],
@@ -190,9 +190,9 @@ pub fn by_cat(l: &Ledger) -> HashMap<String, (f64, f64, f64)> {
     out
 }
 
-// A cargo call that waited for a build slot (feature 451 T284) wrote its wait as a `slot-wait` phase: `make static`'s lint waited
-// from 00:35, and its test build, booked from 00:40, got the slot at 00:45. The wait is a category of its own, taken out ahead of the
-// compile whose span holds its last five seconds, and blocking as the run it was part of.
+// A cargo call that waited for a build slot writes its wait as a `slot-wait` phase. `make static`'s lint waited from 00:35, and
+// its test build, booked from 00:40, got the slot at 00:45. The wait is a category of its own, taken out ahead of the compile
+// whose span holds its last five seconds, and blocking as the run it was part of.
 #[test]
 fn a_wait_on_a_build_slot_is_booked_under_its_own_name_ahead_of_the_compile() {
     let (stream, mut aside, commands) = day();
@@ -297,7 +297,7 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
             .unwrap()
             .total_cmp(&ts(b["t"].as_str().unwrap()).unwrap())
     });
-    // its brief names no task: waited on, blocking nothing (451 T243)
+    // its brief names no task: waited on, blocking nothing
     let free = booked(&mon, &aside, &commands, &[page.clone()]);
     assert_eq!(by_cat(&free)[PAGES], (320.0, 0.0, 0.0));
     assert_eq!(free.free[PAGES], 255.0);
@@ -404,7 +404,7 @@ fn the_kinds_and_the_runs_are_named() {
             ("record builds and docs", "make record"),
         ),
         ("land", &["land"][..], ("landing", "make land")),
-        // generating maps is its own category (the GM's list), whatever bucket the guard's table gives the target
+        // generating maps is a category of its own, whatever bucket the guard's table gives the target
         ("tests", &["hamlet"][..], (MAPS, "make hamlet")),
         ("gate", &["cohort"][..], (MAPS, "make cohort")),
         // a check the table leaves unbooked that runs tests books to them
@@ -413,7 +413,7 @@ fn the_kinds_and_the_runs_are_named() {
             &["crate-checks"][..],
             ("tests", "make crate-checks"),
         ),
-        // 471 T19: the first tier in a compound run ranks as tests, ahead of docs and review, behind gate and land
+        // the first tier in a compound run ranks as tests, ahead of docs and review, behind gate and land
         (
             "docs",
             &["docs", "builder-checks"][..],
@@ -466,7 +466,7 @@ fn the_edges_of_a_day_are_booked() {
         line(
             &json!({"t": at("00:06"), "sid": "s", "ev": "SubagentStart", "aid": "B", "agent": "general-purpose"}),
         ),
-        // the builder's last line: it never stops, so its span ends here, at its last own call (451 T243)
+        // the builder's last line: it never stops, so its span ends here, at its last own call
         pre("00:07", "Read", "rb", "B", &none),
         post("00:08", "Read", "rb", "B", &none),
         // the session's own background wait on the page queue

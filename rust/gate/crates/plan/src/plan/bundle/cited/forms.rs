@@ -1,7 +1,6 @@
-// The citations a block writes in no FR, SC or D id (461 T69: 461 T65's bundle carried none of them): a task's numbered decision,
-// `T16's Decision 3`, and an entry of another of the feature's files, `data-model.md, "A repair entry"` or `data-model.md's repair
-// entry`. Measured 2026-11-27 over every `specs/*/plan.md` and `plan-done.md`: 10 task decisions so named (all 461's), 6 quoted entries
-// of `data-model.md` and 5 of its `<word> entry`; `request.md`'s 29 quotes are the GM's words, which the bundle's `request.md` carries.
+// The citations a block writes in no FR, SC or D id: a task's numbered decision, `T16's Decision 3`, and an entry of another of the
+// feature's files, `data-model.md, "A repair entry"` or `data-model.md's repair entry`. A quote of `request.md` is no such entry: it is the
+// GM's words, which the bundle's own `request.md` carries.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -46,7 +45,7 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
             }
         }
         for c in FILE_ENTRY.captures_iter(body).map_while(Result::ok) {
-            // a template's placeholder, `"<words>"`, names no entry (461 T71)
+            // A template's placeholder, `"<words>"`, names no entry.
             if &c[1] == "request.md" || c.get(2).is_some_and(|m| m.as_str().starts_with('<')) {
                 continue;
             }
@@ -61,7 +60,7 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
 // number is never read).
 fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     let rid = format!("{task}'s Decision {k}");
-    // a moved task's list read where it stands now (489 T27)
+    // A moved task's list is read where it stands now.
     let moved = moved_to(spec_dir, no, task);
     let (no, task) = moved
         .as_ref()

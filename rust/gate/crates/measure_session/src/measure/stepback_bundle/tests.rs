@@ -79,8 +79,8 @@ fn the_dispatches_and_the_sessions() {
         ]
     );
     assert_eq!(sessions_of(&e, t(0), t(60)).unwrap(), ["s1", "s2"]);
-    // a line no hook wrote is no session's event (feature 451 T05): a gate tool's `Phase` line and a background run's `BgEnd` add no
-    // session, nor count toward one
+    // a line that marks no hook event (`events::ASIDE`), a `Phase` span or a background run's `BgEnd`, adds no session, nor counts
+    // toward one
     let aside = rows(&[
         json!({"t": at(4), "sid": "s2"}),
         json!({"t": at(5), "sid": "s1"}),
@@ -163,7 +163,7 @@ fn the_transcripts_of_the_sessions() {
         (read.len(), missing.as_slice()),
         (2, ["gone".to_owned()].as_slice())
     );
-    // a record with no time sorts first, as the Python's key of 0.0 put it
+    // a record with no time sorts first, its time taken as 0
     assert_eq!(records[0]["_sid"], "s2");
     assert!(!records[0].contains_key("timestamp") && records.len() == 6);
     let (alone, read, _) = records_of(&[], Some(&projects.join("p1/s1.jsonl")), &projects).unwrap();
@@ -454,8 +454,8 @@ fn the_command_line() {
     .unwrap();
 }
 
-// The clone's sessions are counted from every feature's log as each line is read (497 T18), the busiest first as `sessions_of`
-// ranks them; a log directory's absence falls back to this feature's events, and a time no reader takes is raised.
+// The clone's sessions are counted from every feature's log as each line is read, the busiest first as `sessions_of` ranks them. With
+// no log directory this feature's events are counted instead, and a time that cannot be read is an error.
 #[test]
 fn the_clone_s_sessions_are_counted_as_read() {
     let dir = crate::checks::scratch("sb-clone-sessions");
@@ -488,8 +488,8 @@ fn the_clone_s_sessions_are_counted_as_read() {
     assert!(clone_sessions(Some(g), &[], t(0), t(60)).is_err());
 }
 
-// A window on a day the host's nightly tidy packed reads its archive (483 T66), and only the archives of the window's days; an entry
-// still in the directory is read there.
+// A window on a day that the host's nightly tidy packed reads its archive, and only the archives of the window's days; an entry still
+// in the directory is read there.
 #[test]
 fn the_refusals_of_a_packed_day_are_read_from_its_archive() {
     let r = crate::checks::scratch("sb-refusals-archive");

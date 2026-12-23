@@ -1,10 +1,8 @@
-// The round arbiter's rulings a plan review's blocks cite, each one's ruling, why, what and tooling fix (feature 449 T169, 451 T177): the
-// bundle's `rulings.md`.
+// The round arbiter's rulings a plan review's blocks cite, each one's ruling, why, what and tooling fix: the bundle's `rulings.md`.
 //
-// WHY: a plan block decides under a ruling it names (`ask:449-engine-order`), and the bundle carried only the rulings the spec's own
-// text quotes, so plan reviews kept saying a ruling the block named was not in the bundle - T168's first review came back
-// NOT-REVIEWABLE partly for it (`specs/449-rust-codebase/plan-done.md`, `### T168 (`). The reviewer reads the bundle and nothing in the
-// repository, so each cited ruling's own record - when it was ruled, its ruling, why and what, verbatim - rides in it.
+// A plan block decides under a ruling it names (`ask:449-engine-order`), and the reviewer reads the bundle and nothing in the repository,
+// so without the ruling's own record the block could not be reviewed. Each cited ruling's record - when it was ruled, its ruling, why, what
+// and tooling fix, verbatim - rides in it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -15,19 +13,17 @@ use serde_json::{Map, Value};
 
 use super::super::sections::re;
 
-// The fields a ruling's record carries into the bundle, in this order: when it was ruled, the ruling, its why and its what - the brief's
-// "its why and what, verbatim" (feature 449 T169). The question asked and the rest stay in the log: on T168's bundle `asked` alone was
-// 12.6 KB of the 33.6 KB the records' fields took (observed 2026-11-17, method: the bytes of each field's lines in `rulings.md`).
-// Its tooling fix rides too (451 T177): a block that makes a tool a ruling ordered decides under that field, and MODE 4's first round
-// on T177, its bundle carrying no `tooling_fix`, ruled the tool unordered (observed 2026-11-23, method: that bundle's `rulings.md`
-// beside `arbiter.jsonl`). The `fix` field, the tooling fix's state (`open`), stays in the log.
+// The fields a ruling's record carries into the bundle, in this order: when it was ruled, the ruling, its why, its what and its tooling
+// fix. The question asked and the rest stay in the log: `asked` alone can take over a third of a record's bytes. The tooling fix rides
+// because a block that makes a tool a ruling ordered decides under that field, and a reviewer without it would rule the tool unordered. The
+// `fix` field, the tooling fix's state (`open`), stays in the log.
 const FIELDS: [&str; 5] = ["utc", "ruling", "why", "what", "tooling_fix"];
 
 // A ruling's key as the plans cite it - `ask:` and its name (`ask:449-engine-order`, `ask:set-down-449-efficiency-round-2`), a trailing
-// `'s` or punctuation left out - or a sibling cited in short form after one: `` `ask:449-T182-room-sizes`, `-room-layout`, `-room-scope` `` - the short form
-// a backticked `-name` that replaces as many of the last full key's trailing segments as it has. WHY: T182's section cited three of its
-// four rulings so, the bundle carried only the full one, and its review came back BLOCKED on a narrowing the missing ruling settled
-// (observed 2026-11-18, method: the review's reply and its bundle's `rulings.md`).
+// `'s` or punctuation left out - or a sibling cited in short form after one, as `-room-layout` and `-room-scope` after
+// `ask:449-T182-room-sizes`. The short form is a backticked `-name` that replaces as many of the last full key's trailing segments as it
+// has. Read as full keys alone, the siblings' rulings would be missing from the bundle, and a review could block on what one of them
+// settled.
 static ASK_OR_SIBLING: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?<![\w:-])(ask:[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)|`-([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)`",
@@ -98,7 +94,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     if keys.is_empty() {
         return format!("{head}(none - the blocks cite no `ask:` ruling)\n");
     }
-    // the tree the feature stands in, in either layout (498 T04)
+    // The tree the feature stands in, in either specs layout.
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
     let name = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     let own = spec_dir.join("arbiter.jsonl");
@@ -115,7 +111,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
             (!got.is_empty()).then(|| (n.clone(), got))
         })
     };
-    // the other features' logs (1.5 MB together, 2026-11-17) read only when the feature's own holds no record of a cited key
+    // The other features' logs, large together, are read only when the feature's own holds no record of a cited key.
     if keys.iter().any(|k| hits(&logs, k).is_none()) {
         let mut others: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
             .into_iter()

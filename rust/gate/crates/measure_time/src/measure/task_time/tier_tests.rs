@@ -1,8 +1,8 @@
-// A two-tier afternoon (feature 451 T298), through the command: one session, its mark on T1 throughout. A builder for T1 runs the
-// first tier in a pool tree; the session carries it (the carry's line under another task's stale mark), runs `make quick`, lands the
-// batch T1 T2 - a red gate in the background it waits on alone, a repair, a green re-run in the foreground - then works on under
-// the mark it never moved, and starts a second landing that is still in flight at the window's end. A memory sampler, a wait loop
-// it launched in the background, runs from 00:12 to the end.
+// A two-tier afternoon, through the command: one session, its mark on T1 throughout. A builder for T1 runs the first tier in a pool tree;
+// the session carries it (the carry's line under another task's stale mark), runs `make quick`, lands the batch T1 T2 - a red gate in the
+// background it waits on alone, a repair, a green re-run in the foreground - then works on under the mark it never moved, and starts a
+// second landing that is still in flight at the window's end. A memory sampler, a wait loop it launched in the background, runs from
+// 00:12 to the end.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -72,7 +72,7 @@ fn lines() -> Vec<Value> {
             &json!({"aid": "B1", "agent": "general-purpose", "named": 1}),
         ),
     ]);
-    // the memory sampler: a wait loop in the background, under the mark alone, named by every stop line after it (its session's list, 471 T21)
+    // the memory sampler: a wait loop in the background, under the mark alone, named by every stop line after it (its session's list)
     all.extend(bash("00:12", "00:13", "w1", &json!({"bg_id": "xs"})));
     all.push(line(
         "00:15",
@@ -292,7 +292,7 @@ fn has(out: &str, wants: &[&str]) {
     }
 }
 
-// JOB 1: the report opens with the window's one table and a line a landed task, before any task's own tables.
+// The report opens with the window's table and a line a landed task, before any task's own tables.
 #[test]
 fn the_report_opens_with_the_window_s_table_and_a_line_a_landed_task() {
     let (d, root) = world("task-time-top");
@@ -323,8 +323,7 @@ fn the_report_opens_with_the_window_s_table_and_a_line_a_landed_task() {
     has(&out, &["Waiting on the GM: 0.0 min blocking"]);
 }
 
-// JOB 2: a batch landing is booked to no task - one line a batch, its blocking on its own line, each task's table ending at its
-// carry.
+// A batch landing is booked to no task: one line a batch, its blocking on its own line, each task's table ending at its carry.
 #[test]
 fn a_batch_landing_is_booked_to_the_second_tier_and_to_no_task() {
     let (d, root) = world("task-time-tier");
@@ -354,9 +353,8 @@ fn a_batch_landing_is_booked_to_the_second_tier_and_to_no_task() {
     assert!(!out.contains("T9"), "{out}");
 }
 
-// A gate the session waits on beside another task's leftover background wait loop is the gate's blocking, never a wait loop's: on
-// 2026-11-26 the T304 builder's measuring loop (17:49 to past 19:08, its brief `Blocks: none`) stood in the session's `inflight`
-// through the T309 T289 batch's two gate runs, ended after both, and so took the batch's 12.1 min of waiting as `wait loops`.
+// A gate the session waits on beside another task's leftover background wait loop is the gate's blocking, never a wait loop's. The loop
+// stands in the session's `inflight` through the whole gate and ends after it, so a booking by what ends last would give it the wait.
 #[test]
 fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
     // a builder of another task's background loop, started before the first landing and ended after it
@@ -402,8 +400,7 @@ fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
     );
 }
 
-// JOB 3: the booking faults - the session's detached command and its own check are no task's, and the pool's and the first tier's
-// targets are named.
+// The session's detached command and its own check are no task's, and the pool's and the first tier's targets are named.
 #[test]
 fn the_session_s_own_runs_are_no_task_s_and_the_pool_s_targets_are_named() {
     let (d, root) = world("task-time-faults");
@@ -440,7 +437,7 @@ fn the_session_s_own_runs_are_no_task_s_and_the_pool_s_targets_are_named() {
     has(&out, &["- wait loops (held open, no work) "]);
 }
 
-// JOB 4: `SINCE=last` runs from the last report's end and moves the marker; a plain `SINCE=` does not.
+// `SINCE=last` runs from the last report's end and moves the marker; a plain `SINCE=` does not.
 #[test]
 fn since_last_reads_the_last_report_s_end_and_writes_this_one_s() {
     let (d, root) = world("task-time-asked");
@@ -497,9 +494,8 @@ fn since_last_reads_the_last_report_s_end_and_writes_this_one_s() {
     );
 }
 
-// A carry is its holder's at the run's START (451 T346): a landing's release and the next handout retake the tree in the carry's
-// last second (2026-11-26: the carry from diagram-backlog-t271 that ended 19:40:54Z, T301's, read as T308's), and a tree nobody
-// held before the run began is no task's carry.
+// A carry is its holder's at the run's START: a landing's release and the next handout can retake the tree in the carry's last second,
+// and a tree nobody held before the run began is no task's carry.
 #[test]
 fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
     use super::super::where_time::columns::{Run, Runs, Split};
@@ -551,11 +547,10 @@ fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
     );
 }
 
-// A carry is the task of the hand-in it carried (471 T11): since 451 T394 a tree is handed to the next task at `make builder-done`,
-// before its carry, so a `FROM=` carry read by the holder at its start was the NEXT task's, and a `COMMIT=` carry with no `FROM`
-// was no carry. Here T1's done commit is carried from its tree after T8 took it, T5's by its commit alone, T7's by its done ref,
-// T3 and T4's by their task branch (463 T154);
-// a done row after the run's start is not read (T9's tree keeps its holder), and a commit no done row names is no carry.
+// A carry is the task of the hand-in it carried: a tree can be handed to the next task before its carry, so the holder at the run's start
+// may be the NEXT task's, and a `COMMIT=` carry may name no tree at all. Here T1's done commit is carried from its tree after T8 took it,
+// T5's by its commit alone, T7's by its done ref, T3 and T4's by their task branch; a done row after the run's start is not read (T9's
+// tree keeps its holder), and a commit no done row names is no carry.
 #[test]
 fn a_carry_is_the_task_whose_done_row_it_names() {
     use super::super::where_time::columns::{Run, Runs, Split};
@@ -627,9 +622,8 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
     assert_eq!(got, want.map(|(a, b)| (a.to_owned(), b.to_owned())));
 }
 
-// The session stopped waiting on the GM inside a batch's span is the GM's row, never the batch's blocking (451 T403): over
-// 2026-11-26T17:00Z to 2026-11-27T01:00Z the second tier booked 27.6 of its 146.9 blocking minutes so, its turns ended on a question
-// to the GM between a task's carry and its landing. Here the session stops after its `make quick` and the GM answers 8 s later.
+// The session stopped waiting on the GM inside a batch's span is the GM's row, never the batch's blocking. Here the session stops after
+// its `make quick` and the GM answers 8 s later.
 #[test]
 fn the_session_waiting_on_the_gm_inside_a_batch_is_the_gm_s_row() {
     let more = [
@@ -655,8 +649,8 @@ fn the_session_waiting_on_the_gm_inside_a_batch_is_the_gm_s_row() {
     );
 }
 
-// 461 T100: the lane's detached runner's lines - its tree `.worktrees/land`, inside a `run` line's span of the lane log - are booked
-// on the landings' side, a lane batch no landing line names on a row of its own, and tied to no session's run.
+// The lane's detached runner's lines - its tree `.worktrees/land`, inside a `run` line's span of the lane log - are booked on the
+// landings' side, a lane batch no landing line names on a row of its own, and tied to no session's run.
 #[test]
 fn the_lane_s_batch_runs_are_booked_on_the_landings_side() {
     let more = [phase(

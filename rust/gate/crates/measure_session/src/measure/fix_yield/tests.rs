@@ -44,9 +44,8 @@ fn commit(r: &Path, stream: &mut String, message: &str) {
 }
 
 // The fixture repository with its history: a base, a fix to `util.sh` naming hour 2, a landing of `lint.py` naming it, a records-only
-// commit naming hour 3. The five commits are made by one `git fast-import` (feature 449 T167: three git calls a commit made each test
-// that read the history pay about 25 ms of FR-008's tenth of a second); each is the commit `git add -A && git commit` made, on the
-// files on disk then, at the same date.
+// commit naming hour 3. All are made by one `git fast-import`, since three git calls a commit made every test that reads the history
+// slow; each is the commit `git add -A && git commit` would make of the files on disk then, at the same date.
 pub fn history(r: &Path) -> String {
     repo(r);
     let init = Command::new("git")
@@ -131,8 +130,7 @@ fn a_fix_takes_its_settling_and_its_commits() {
     assert_eq!(two[0], fix);
     let tools = tools_of_fix(&r, &fx[0]).unwrap();
     assert!(tools.contains(&("guard".to_owned(), "foo".to_owned())));
-    // the rest share one reading of the tree's inventory, as a report's fixes do (feature 449 T167: a reading a fix made the test
-    // 116 ms against FR-008's tenth of a second)
+    // the rest share one reading of the tree's inventory, as a report's fixes do: a reading each made the test slow
     let mut slot = (None, None);
     let three = tools_of_fix_in(&r, &fx[1], &mut slot).unwrap();
     assert!(three.contains(&("target".to_owned(), "lint".to_owned())));
@@ -172,8 +170,7 @@ fn the_report_reads_each_fix() {
     assert!(text.contains("| hour:9-x@3 | 2026-01-02 | 2.5 |"));
 }
 
-// Read again 300 days on (split from the test above, feature 449 T167: its three reports took 219 ms against FR-008's tenth of a
-// second).
+// Read again 300 days on. Apart from the test above so that each stays quick: a report takes tens of milliseconds.
 #[test]
 fn a_fix_read_later_is_doing_something_or_has_no_outcome_record() {
     let r = crate::checks::scratch("fy-report-later");
@@ -191,7 +188,7 @@ fn a_fix_read_later_is_doing_something_or_has_no_outcome_record() {
     assert!(later.contains("| odd^.(x) | 2026-01-02 | - | no outcome record (no tool found in its settling commit) | - |"));
 }
 
-// A feature with no fix ruled, and one whose settling time cannot be read (split as above).
+// A feature with no fix ruled, and one whose settling time cannot be read.
 #[test]
 fn a_report_with_no_fix_ruled_or_a_bad_settling_time() {
     let r = crate::checks::scratch("fy-report-none");
@@ -301,7 +298,7 @@ fn the_command_line() {
     assert_eq!(ask(&["012", "--root", &root]).code, 1);
 }
 
-// A feature moved to the new layout is found there by its number (498 T04).
+// A feature moved to the new layout is found there by its number.
 #[test]
 fn a_moved_feature_is_found_by_its_number() {
     let r = crate::checks::scratch("fy-cli-moved");

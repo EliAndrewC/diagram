@@ -15,6 +15,10 @@
 // kept. A last line with no `\n` yet (a writer mid-line) is parsed into that reading alone and never kept, so its whole line is
 // read once it ends. A rewrite that keeps the inode, grows the file and leaves both runs of 64 bytes alike is read as an append
 // (`kept`'s `TAIL` GUESS).
+//
+// GIVEN UP FOR A LONG WAIT (502 T26, [`release`]): the kept rows are most of a runner's memory, so one that waits minutes on a check
+// with nothing reading the logs meanwhile drops them, and its next reading parses the files whole once.
+// GUARD_EDIT_OK: feature 502 T26 - adding an operation, the kept rows dropped before a runner's long wait
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -118,6 +122,14 @@ pub fn on() -> bool {
     return ON.load(Ordering::Relaxed);
     #[cfg(test)]
     ON.with(|on| on.load(Ordering::Relaxed))
+}
+
+// The rows kept of the logs under `common` dropped, for a wait of minutes no reader of them runs beside: the next reading parses its
+// file whole. A log some reader still holds stays kept, since dropping it here frees nothing and would cost a second copy.
+pub fn release(common: &Path) {
+    KEPT.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .retain(|file, k| !file.starts_with(common) || Arc::strong_count(&k.rows) > 1);
 }
 
 // The logs kept: the lane's and the pool's, each written only by appending (`lane_log::write::append`; the task crate's

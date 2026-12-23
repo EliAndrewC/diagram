@@ -209,7 +209,7 @@ fn the_limits_on_how_far_a_helper_reaches_hold_over_the_real_tree() {
     // a floor: a derivation that stopped following the graph would make these small, which is the failure that passes a broken suite
     assert!(reach("guardlog.sh") + 3 >= guards.len());
     let deps = t.deps_for("sync-with-main.sh");
-    // feature 449 T129: `hm_shape.py` and `hm_escape.py` are gone; the escape read is the gate's, by `l7r-gate.sh`
+    // the suite held to all of scripts/ holds the gate's launcher and the guards' log library
     assert!(names(&deps, "l7r-gate.sh") && names(&deps, "guardlog.sh"));
 }
 
@@ -242,8 +242,8 @@ fn a_tree_that_is_not_there_indexes_nothing() {
 
 #[test]
 fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() {
-    // 464 T74: its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so an edit of
-    // test-a-hooks.sh moved its key and left it unrun at the correctness tier (test-land-tooling.sh, test-state-sync.sh, 2026-11-29)
+    // its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so an edit of another
+    // suite must not move its key and leave it unrun at the correctness tier
     let root = tree("held");
     put(
         &root,
@@ -274,8 +274,8 @@ fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() 
 
 #[test]
 fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
-    // 464 T74: a check label of test-l7r-gate.1.sh wrote `scripts/*.py`, which `globs_tree` reads as a glob, so every shell edit moved
-    // the l7r-gate suite's key; the shards read the launcher, its libraries and their own fixtures
+    // the shards read the launcher, its libraries and their own fixtures; `scripts/*.py` written in one, even in a check's label, would
+    // read as a glob of the whole directory (`globs_tree`), and every shell edit would move the suite's key
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let t = Tree::at(&root);
     for k in 1..=6 {
@@ -286,7 +286,7 @@ fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
 
 #[test]
 fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
-    // 464 T74: the correctness tier selects a suite whose key's shell sources changed
+    // the correctness tier selects a suite whose key's shell sources changed
     let root = tree("paths");
     put(
         &root,
@@ -315,8 +315,8 @@ fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
 
 #[test]
 fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
-    // 464 T79: test-sync-with-main.sh copies `$HERE/../../.tooling/affects.json` into a fixture, outside the index, so an edit of it
-    // left the suite fresh at its key and unrun (the suite reads git, so no trace holds it either)
+    // test-sync-with-main.sh copies `$HERE/../../.tooling/affects.json` into a fixture: outside the index, it must still move the key, or
+    // an edit of it leaves the suite unrun (the suite reads git, so no trace holds it either)
     let root = tree("real-reads");
     put(
         &root,
@@ -353,8 +353,8 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
 
 #[test]
 fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
-    // 464 T79: its suite copies scripts/ whole, and the gate it runs there reads scripts/tool-registry.json; the index holds only
-    // scripts' .sh, .py and .txt files, so an edit of the registry or of the extensionless hook launcher moved no key
+    // its suite copies scripts/ whole, and the gate it runs there reads scripts/tool-registry.json; the index holds only scripts' .sh,
+    // .py and .txt files, so the registry and the extensionless hook launcher must be held besides
     let root = tree("held-all");
     put(&root, "scripts/tool-registry.json", "{}\n");
     put(&root, "scripts/hooks/l7r-hook", "#!/bin/sh\n");
@@ -374,7 +374,7 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
 
 #[test]
 fn over_the_real_tree_the_held_suite_holds_what_it_copies_from_outside_the_index() {
-    // 464 T79: the real suite's reads of the tree outside the index - .tooling/affects.json, and scripts/' other files
+    // the real suite's reads of the tree outside the index: .tooling/affects.json, and scripts/' other files
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let held = Tree::at(&root).deps_for("sync-with-main.sh");
     for p in [

@@ -1,6 +1,5 @@
-// 494 T62: the close-out workflow's filings on a dry run - the code faults of one source file filed as one task, and a filing refused
-// because its feature is at the task cap or Closed made again in the successor the refusal names. 490 T92's close-out (2026-12-19)
-// stopped at its second of five faults of one file, 490 holding 99 tasks.
+// The close-out workflow's filings on a dry run: the code faults of one source file are filed as one task, and a filing refused because
+// its feature is at the task cap or Closed is made again in the successor the refusal names, so that no fault is left unfiled.
 
 use serde_json::{json, Value};
 
@@ -9,7 +8,7 @@ use super::{ends, labels, prompt_of, scene_run, stopped_on, BRIEF, FILE};
 
 const HOOKS: &str = "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs";
 
-// 490 T92's five faults, their notes as process-drift gave them, shortened
+// Five faults of one source file, their notes as process-drift words them, shortened.
 const FIVE: [(&str, &str); 5] = [
     ("(file)", "the refusal text never names the in-file line; fix: code; effect: a builder who follows the message commits the fixture"),
     ("each_git", "pieces are not split on a newline; fix: code; effect: a wrong write passes: `git add -A` on the line after a cd"),
@@ -47,7 +46,7 @@ fn has(text: &str, words: &str) {
     assert!(text.contains(words), "{words}: {text}");
 }
 
-// RED FIRST (494 T62): one file's five faults are one task, each a numbered item, DETECTION=1 since three let a wrong write through
+// One file's five faults are one task, each a numbered item, with DETECTION=1 since some let a wrong write through.
 #[test]
 fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let (result, calls) = drift_run(&json!([five()]), &json!({}));
@@ -91,7 +90,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     has(&second, "KIND=local/tooling BLOCKING=0 TITLE=");
 }
 
-// RED FIRST (494 T62): refused at the cap, or as Closed, the filing is made again in the successor named, and every later one there
+// Refused at the cap, or as Closed, the filing is made again in the successor named, and every later one is made there.
 #[test]
 fn a_filing_refused_at_the_cap_goes_to_the_successor() {
     let first = drifted(&[("a.rs::f#X", SAFE), ("b.rs::g#X", SAFE)]);
@@ -147,7 +146,7 @@ fn a_filing_no_successor_takes_stops_at_its_step() {
     assert_eq!(filings(&calls).len(), 1);
 }
 
-// RED FIRST (494 T62, item 3): a resume told a fault is filed already (490 T92's first, its T99) files the others alone and names it
+// A resume told that a fault is filed already files only the others and names it.
 #[test]
 fn a_resume_files_only_the_faults_not_filed_before_it() {
     let args = json!({"filed": [format!("485 T99 {HOOKS}::(file)#X")]});
@@ -169,8 +168,8 @@ fn a_resume_files_only_the_faults_not_filed_before_it() {
     assert!(ok && calls.is_empty(), "{result}");
 }
 
-// RED FIRST (494 T62, item 2): a fix round refused at the cap is filed, briefed, handed in and taken in the successor, its CLOSE_OUT=
-// naming the procedure task with its feature
+// A fix round refused at the cap is filed, briefed, handed in and taken in the successor, its CLOSE_OUT= naming the procedure task with
+// its feature.
 #[test]
 fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
     let owed = "PLAN REVIEW OWED\nMSG: m\nDISPATCH:\nspec-fidelity MODE 4";
@@ -207,7 +206,7 @@ fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
     stopped_on(&result, &takes);
 }
 
-// the builder sent what is left of the text files a fault of the code where the close-out files its own
+// The builder given the text fixes that are left is told to file any code fault it finds in the feature where the close-out files its own.
 #[test]
 fn a_text_round_s_builder_is_told_where_a_fault_is_filed() {
     let found = drifted(&[("a.rs::f#X", SAFE), ("b.rs::g#X", "MISLABELED - y")]);

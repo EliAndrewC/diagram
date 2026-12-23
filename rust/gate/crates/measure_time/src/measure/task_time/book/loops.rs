@@ -1,15 +1,11 @@
-// WHOSE ARE THE WAIT-LOOP BLOCKING MINUTES (471 T03, from 451 T328). On 2026-11-26, over 17:00Z to 18:58:30Z, `wait loops (held
-// open, no work)` was 25.6 of the window's 128.7 blocking minutes, its largest category; T298 had found 12.1 min of the like inside
-// one batch to be another task's leftover: the T304 builder's measuring loop, 17:49Z to past 19:08Z, named in the coordinating
-// session's Stop `inflight` and taken as what the session's wait was on because it ended last (`each_task`), a run with no clue
-// blocking its waiter's task ([`super::tier::Blocks::Waiter`]). T298 fixed it for a batch's landing run alone.
+// Whose the blocking minutes of a wait loop are. A builder's wait loop - a run of the wait category whose `by` is an agent that
+// no review kind claims - blocks nothing once its builder has reported. A leftover shell can run on for an hour, and since a
+// session's wait is booked to the work in flight that ends last, it would take the minutes of waits it had no part in. So from
+// the builder's last stop on, the loop is no candidate of any wait, and the wait is booked to what else was in flight, or named
+// as nothing in flight. Before the stop it is the builder's own wait and blocks its waiter's task, or its clue's.
 //
-// THE RULE: a BUILDER's wait loop (a run of the wait category whose `by` is an agent no review kind claims) blocks nothing once its
-// builder has reported - from that builder's last stop on, the piece is no candidate of any wait, so the wait it sat in is booked
-// to what else was in flight, or named as nothing in flight. Before the stop it is the builder's own wait and blocks as before (its
-// waiter's task, or its clue). Each wait-loop run that blocked a task, or would have, is LISTED ([`Loop`]): its starter, its span,
-// its builder's last stop, the seconds it blocked each task and the seconds it sat past that stop, blocking nothing - so the
-// report says which loops a task was truly held by and which were a builder's leftover shell.
+// Each wait-loop run that blocked a task, or would have, is listed ([`Loop`]), so the report says which loops truly held a task
+// and which were a builder's leftover shell.
 
 use std::fmt::Write as _;
 
@@ -25,9 +21,9 @@ pub struct Loop {
     pub span: (f64, f64),
     // Its builder's last stop, where a builder started it.
     pub reported: Option<f64>,
-    // The seconds it blocked each task, in the order first booked: the waits a task was truly held by.
+    // The seconds it blocked each task, in the order first booked.
     pub blocked: Vec<(Key, f64)>,
-    // The seconds it was in flight in a wait after its builder had reported, blocking nothing: a leftover shell.
+    // The seconds it was in flight during a wait after its builder had reported, blocking nothing.
     pub leftover: f64,
 }
 
@@ -64,7 +60,7 @@ impl Ix<'_> {
         })
     }
 
-    // `secs` of the wait-loop run `i` booked blocking `to` (none: a wait held by it that blocked no task, not listed).
+    // Notes `secs` of the wait-loop run `i` as blocking `to`. A wait that blocked no task (`to` none) is not listed.
     pub(super) fn note_blocked(&self, l: &mut Ledger, i: usize, to: Option<&Key>, secs: f64) {
         let Some(k) = to else {
             return;
@@ -76,7 +72,7 @@ impl Ix<'_> {
         }
     }
 
-    // `secs` of the wait-loop run `i` in flight in a wait after its builder reported, blocking nothing.
+    // Notes `secs` of the wait-loop run `i` in flight during a wait after its builder reported, blocking nothing.
     pub(super) fn note_leftover(&self, l: &mut Ledger, i: usize, secs: f64) {
         self.loop_row(l, i).leftover += secs;
     }

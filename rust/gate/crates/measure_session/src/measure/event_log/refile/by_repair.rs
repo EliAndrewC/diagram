@@ -1,26 +1,19 @@
-// The re-file's BY THE LANE'S REPAIR rule (feature 471 T23): a line of a lane repair's work moved to the log of the feature its
-// entry in `l7r-lane/repairs.jsonl` (the git common directory's; the lane's `repairs.rs` its one writer) names.
+// The re-file's BY THE LANE'S REPAIR rule: a line of a lane repair's work moved to the log of the feature the repair's entry names. The
+// entries are `l7r-lane/repairs.jsonl` in the git common directory, written by the lane alone.
 //
-// WHY. Neither the writer nor the rules before read a repair entry: a repair builder's brief names its entry and a bare task
-// (`Repair r56: T605's sha256 reds`), which names no feature, so the writer filed its lines by feature.json's fallback under
-// whichever feature the clone last started, its task the bare id; and a hand-in of a repair books its own `Phase` lines to the
-// entry's id. Run DRY on 2026-12-02 over the mirror's 53 logs, 1,181 lines were left unplaced, among them 464's T605 128, T203 126,
-// T241 49, T621 34 and 474's T069 132 (the briefs of r56, r73, r74 and r111) and ~110 booked to repair ids (r87, r93, r104, r106,
-// r107, r123, r145, r170) (method: `make events-refile DRY=1`, each left task's lines joined to their agent's meta description).
+// WHY. The writer reads no repair entry. A repair builder's brief names its entry and a bare task (`Repair r56: T605's sha256 reds`) but
+// no feature, so the writer filed its lines under whichever feature the clone last started; and a repair's hand-in books its own `Phase`
+// lines to the entry's id. So the rule holds whenever the line was written.
 //
-// THE RULE. A line's repair is its own task where that is an id `r<n>`, else the entry its dispatch's brief names (`Repair r<n>`,
-// any case). Where the entry is filed and its feature has a spec directory here, the line belongs to that feature: its task stays
-// where it is one of the entry's tasks, else becomes the entry's first, else - an entry naming no task, as the taking of main files
-// (`land/take_main.rs`) - stays as written. A line already in its entry's feature's log stays (idempotent), and a line carrying its
-// own `T=` of its log's feature is left to the rules after, as the pool's hold leaves it. It holds whenever the line was written: the
-// writer files by no repair.
+// THE RULE. A line's repair is its own task where that is an id `r<n>`, else the entry its dispatch's brief names (`Repair r<n>`, `Fix-up
+// r<n>`, in capitals or not). Where the entry is filed and its feature has a spec directory here, the line belongs to that feature. It
+// keeps its task where that is one of the entry's tasks or the entry names none, and else takes the entry's first. This rule leaves a
+// line already in that feature's log to the rules after, and one booked there to the repair's id is not counted as left ([`home`]). The
+// rule is not asked about a line that carries its own `T=` of its log's feature.
 //
-// THE TAKING OF MAIN'S OWNER (471 T25). The taking of main files its entry with no feature (`why` `main`), so 53 lines booked to
-// r104, r106, r145 and r170 were left (DRY on the mirror's logs, 2026-12-03); they go to [`OWNER`], 464 T03, the task that built the
-// staged setting's integrate repairs `why` `main` and their handout, as the tools refresh's lines go to 464 T62 (`by_tools.rs`). Any
-// other entry naming no feature places nothing, its lines left and counted. A fix-up's brief names its repair too (`Fix-up r154 for
-// lane-104`), read as `Repair r<n>` is. A line booked to a repair's id already in its entry's feature's log is home ([`home`]): kept
-// as written and not counted left.
+// THE TAKING OF MAIN. When the lane takes `main` in and it does not merge cleanly, the entry it files names no feature (its `why` is
+// `main`). Those lines go to [`OWNER`], the task that built these repairs, so that their time is booked somewhere. Any other entry that
+// names no feature places nothing, and its lines are left and counted.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -34,9 +27,9 @@ use crate::measure::task_time::held;
 // One repair entry: its feature's spec directory name (empty where it names none), its tasks as filed and its `why`.
 pub(super) type Entry = (String, Vec<String>, String);
 
-// The owner of the taking of main's repairs (471 T25): 464 T03, the staged setting's integrate repairs `why` `main`.
+// The feature and task that the lines of the taking of main's repairs go to.
 pub(super) const OWNER: (&str, &str) = ("464", "T03");
-// The `why` of the taking of main's entries (`land/take_main.rs`).
+// The `why` of the taking of main's entries (`rust/gate/crates/land_carry/src/take_main.rs`).
 const MAIN: &str = "main";
 
 // The entries of the git common directory over `root` (its `.git` where none is found), by id; none where no file is.

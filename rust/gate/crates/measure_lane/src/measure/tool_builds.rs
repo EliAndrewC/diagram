@@ -1,17 +1,15 @@
-// THE BUILDER TREES' TOOL BUILDS OF A WINDOW, ROWS D AND E, THE KEPT-BUILD RUNS AND WHY EACH LEFTOVER BUILT (499 T79, promoting
-// 497 T17's `docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/` `count.py`, `classify.py` and `kept.py`, and its
-// hand reading of the tools' build log; 489 T62's reading before it): `make tool-builds [FROM=] [TO=] [TSV=]`.
-//
-// WHY: 489 T62's builder tool-build reading was done by hand, then by 497 T17 as three scripts over copies of the logs; 499 T66's
-// falsifier reads it again. One command reads the live logs the same way.
+// `make tool-builds [FROM=] [TO=] [TSV=]`: the builder trees' tool builds of a window, and why those that a kept build could have spared
+// were built all the same. The launcher (`scripts/gates/l7r-gate.sh`) keeps the builds it makes of `develop` and `staging`, and a
+// builder's tree whose edits do not touch a command's own crates can run a kept one in place of compiling its own. It can do so for the
+// gate under a paperwork make (`count.rs`'s `PAPER`), whose builds are ROW D here, and for `l7r-rust`, whose builds are ROW E.
 //
 // - The builds (`count.rs`): each builder tree's `tool-build` `Phase` line starting in the window and its slot wait, by binary and
 //   make.
-// - Rows D and E (`classify.rs`): each paperwork-make gate build (D) and `l7r-rust` build (E) classed by its task's edited crates
-//   and its tree's HEAD on develop.
+// - Rows D and E (`classify.rs`): each classed by its task's edited crates and its tree's HEAD on develop.
 // - Why each "only a crate it builds on edited" build still built (`leftover.rs`): the tools' build log's kept builds against its
 //   HEAD's tool sources.
 // - The kept-build runs (`kept.rs`): the launcher's line in the builders' transcripts.
+//
 // `--tsv <file>` writes one row per D and E build, its leftover class beside.
 
 use std::fmt::Write as _;
@@ -33,7 +31,7 @@ use classify::{History, Row, LEFT};
 use leftover::Trees;
 
 const USAGE: &str = "usage: l7r-gate measure tool-builds --common <git common dir> [--from ISO] [--to ISO] [--projects <dir>] [--build-log <file>] [--tsv <file>]\n";
-// The window when no `--from` is given: the day before `--to` (497 T17's).
+// The window when no `--from` is given: the day before `--to`.
 const DAY: f64 = 86_400.0;
 // The task commits are read from this long before the window: a task's commits may precede its builds.
 // PROCESS: NONE (a reach of the measurement, no process decision)
@@ -88,8 +86,8 @@ fn leftovers<'a>(
         .collect()
 }
 
-// One row per D and E build, its leftover class beside (`-` for none), and last why the launcher ran no kept build (499 T84, `-` for a
-// line that does not say).
+// One row per D and E build, its leftover class beside (`-` for none), and last why the launcher ran no kept build (`-` for a line that
+// does not say).
 #[must_use]
 pub fn tsv(rows: &[Row], left: &[(&Row, &'static str, Option<f64>)]) -> String {
     let mut out = "kind\twhy\tleftover\tt0\ttree\tmake\tfeature\ttask\tbuild_s\tslot_wait_s\tcode\thead\ton_develop\ttask_crates\tkept_why\n".to_owned();

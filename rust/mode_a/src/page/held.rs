@@ -1,17 +1,13 @@
-// THE PAGE WRITER HELD TO THE PYTHON IT REPLACED (feature 449 T150, the engine port's step 2). Part A held the port to `interactive/page.py`,
-// `raster.py`, `place.py`, `notes.py`, `extents.py`, `tags.py`, `sheet.py`'s page half and `dwellings.py` by running both on the same cases
-// in one lockstep; part B wired the six pool generators to the port and deleted that Python, so its half of the lockstep went with it.
-// What stays:
+// The page writer held to the answers of the Python it replaced. The cases ([`cases::cases`]) are each a function's name and arguments,
+// and [`call`] runs them.
 //
-// - the cases ([`cases::cases`], part A's, each a function's name and arguments) and the port's half of each ([`call`]);
-// - for every case whose inputs are written in the case itself - the merge, the hit copies, the wrap, the census, the notes, the raster's
-//   documents and tiles, the reader's pieces - the Python's own answer, captured from HEAD's Python before it was deleted
-//   (`python.json`: commit 4596e7032, 2026-11-18; the cases dumped from [`all_cases`] and run through part A's Python half, its
-//   `page_cases`, in a worktree at that commit) and held here exactly, a float by its `repr`;
-// - for every case that reads the live tree (the modal files, the glossary, `place.json`, the pool's and the legacy pool's manifests), its
-//   outcome alone - succeeds, or refuses where it was written to - in the crate's one end-to-end test: a wording edit to a modal must not
-//   turn a test red with no Python left to say what the page should hold. Those cases were last held to the Python's answers byte for
-//   byte by part A's lockstep (2026-11-18: 6 pages, 374 cases, 46 refusals, 13 pictures, none over `picture_diff`'s threshold).
+// - A case whose inputs are written in the case itself (the merge, the hit copies, the wrap, the census, the notes, the raster's documents
+//   and tiles, the reader's pieces) is held exactly to the answer recorded in `python.json`, a float by its `repr`. Those are the answers
+//   of the Python this code replaced, but for the few that the file's `_comment` says were corrected by hand; it also names the commit
+//   they were captured from.
+// - A case that reads the live tree (the modal files, the glossary, `place.json`, the pool's and the legacy pool's manifests) is held to
+//   its outcome alone, that it succeeds or refuses as it was written to, in the crate's one end-to-end test: a wording edit to a modal
+//   must not turn a test red with nothing left to say what the page should hold.
 //
 // Research: the page writer's held cases - NONE: the port's answers compared with the Python's, deciding nothing about a building
 
@@ -54,7 +50,7 @@ pub fn real() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-// Every case, built as part A's lockstep built it.
+// Every case, over the two vocabularies.
 #[must_use]
 pub fn all_cases(w: &call::World) -> Vec<Value> {
     cases::cases(
@@ -64,7 +60,7 @@ pub fn all_cases(w: &call::World) -> Vec<Value> {
     )
 }
 
-// One case's answer in the Python's `tried` shape: `{"ok": value}` or `{"err": the traceback's last line}`.
+// One case's answer in the shape `python.json` holds: `{"ok": value}` or `{"err": the last line of a Python traceback}`.
 #[must_use]
 pub fn answer(w: &call::World, case: &Value) -> Value {
     match w.call(case) {
@@ -120,10 +116,10 @@ pub struct Outcomes {
     pub refusals: usize,
 }
 
-// The crate's one end-to-end test's share (feature 449 T150): every case that reads the live tree run on it, each succeeding or refusing
-// as it was written to, and each pool sheet's page written with its picture and id map drawn and its census clean - the Python's own
-// standing demand of a generator's page. On the sheet's own text, handed in beside its path (which names the page and finds its notes):
-// a hand sheet's as tracked, a generated exception's as composed, so no sheet is read from a disk that may not hold it (451 T159).
+// The crate's one end-to-end test's share: every case that reads the live tree run on it, each succeeding or refusing as it was written
+// to, and each pool sheet's page written with its picture and id map drawn and its census clean. A sheet's text is handed in beside its
+// path (which names the page and finds its notes), a hand sheet's as tracked and a generated one's as composed, so no sheet is read from a
+// disk that may not hold it.
 #[must_use]
 pub fn outcomes(sheets: &[(&Path, &str)]) -> Outcomes {
     let w = world(&real());

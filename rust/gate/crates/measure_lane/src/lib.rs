@@ -1,6 +1,5 @@
-// What the lane, the builder pool and their builds did over a window (494 T35, split from `l7r_gate_measure` by its module graph):
-// the compiler census, the correctness snapshots' changes, the fix-ups' runs, the pool's held and idle trees, the build slots'
-// holders and the tiers' counts. `l7r_gate_measure` re-exports each module under its old path and keeps the command line.
+// What the lane, the builder pool and their builds did over a window, such as the compiler census, the fix-ups' runs and the build slots'
+// holders, and what splitting a crate buys. `l7r_gate_measure` re-exports the modules and holds their command line.
 
 pub mod measure;
 

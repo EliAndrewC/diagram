@@ -1,5 +1,5 @@
-// 495 T22: the close-out's closing format run - the text it wrote after its last process-format run (a drift fix, the entry naming the
-// filed faults) judged once before the record.
+// The close-out's closing format run: the text it wrote after its last process-format run (a drift fix, the entry naming the filed
+// faults) is judged once before the record.
 
 use serde_json::{json, Value};
 
@@ -49,8 +49,8 @@ fn at(calls: &[Value], label: &str) -> usize {
     found.unwrap()
 }
 
-// RED FIRST: 5 of the 12 findings of the check 494 T61 owed on trial 4's decision stood in text its close-out wrote after its last
-// format run (490 T92's figures, section 6)
+// Text a close-out writes after its last format run would otherwise be recorded with no format check, and much of what such a check finds
+// stands there.
 #[test]
 fn the_text_written_after_the_last_format_run_is_judged_once_before_the_record() {
     let none = json!({});
@@ -152,8 +152,9 @@ fn a_closing_run_after_the_third_follows_its_new_ground() {
     assert!(ran.contains(follows), "{ran}");
 }
 
-// A resume given its format owes the run as any close-out does, against the last run's verdict on disk - the session's fixes of a third
-// run's ruling are read though its drift step wrote nothing - but for the closing run's own ruling, which binds with no second run
+// A resume given its format owes the run as any close-out does, against the last run's verdict on disk, so that the session's fixes after
+// a third run's ruling are read even where the drift step wrote nothing. The exception is the closing run's own ruling, which binds with
+// no second run.
 #[test]
 fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
     let none = json!({});

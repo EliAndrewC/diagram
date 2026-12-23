@@ -29,7 +29,7 @@ fn each_call_names_the_files_it_reads() {
         t("Bash", json!({"command": "make plan-section T=T1"})),
         [PLAN_SECTION]
     );
-    // a reader's every file once, in order; a file named with no reader, or a quoted one
+    // each file a reader names, once and in order, a quoted one and a redirect's too; a file named with no reader is not read
     assert_eq!(
         t(
             "Bash",

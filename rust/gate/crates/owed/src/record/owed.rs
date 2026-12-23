@@ -220,11 +220,13 @@ fn entry_drift_owed(delta: &mut Delta) -> Result<bool, Fail> {
     if base.is_empty() {
         return Ok(false);
     }
-    let names = delta.changed(&base, None, &ENTRY_READS)? + &delta.others(&ENTRY_READS);
-    Ok(!delta.root().join(modals::MODALS).is_dir() || names.lines().any(|n| !n.trim().is_empty()))
+    let moved =
+        !delta.touched(&base, &ENTRY_READS)?.is_empty() || !delta.others(&ENTRY_READS).is_empty();
+    Ok(moved || !delta.root().join(modals::MODALS).is_dir())
 }
 
-fn entry_units(root: &Path, now: &Record) -> Result<Vec<Unit>, Fail> {
+fn entry_units(delta: &mut Delta, now: &Record) -> Result<Vec<Unit>, Fail> {
+    let root = &delta.root().to_path_buf();
     if !root.join(modals::MODALS).is_dir() {
         return Err(format!(
             "ImportError: no engine here - {} holds no {} (the import the Python made of it failed)",
@@ -232,13 +234,13 @@ fn entry_units(root: &Path, now: &Record) -> Result<Vec<Unit>, Fail> {
             modals::MODALS
         ));
     }
-    entry_units_of(root, now, entry_lines(root)?)
+    entry_units_of(root, now, entry_lines(delta)?)
 }
 
 // The entry-drift report's lines, in process (feature 449 T149).
 #[cfg(not(any(test, feature = "testkit")))]
-fn entry_lines(root: &Path) -> Result<Vec<String>, Fail> {
-    super::entry::owed(root).map(|(_, lines)| lines)
+fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
+    super::entry::owed_in(delta)
 }
 
 // The tests' seam, as the stub of `entry_owed.py` was before the port (this crate's tests, and those of the crates above it through the
@@ -246,11 +248,11 @@ fn entry_lines(root: &Path) -> Result<Vec<String>, Fail> {
 // `entry-lines.json`, or asks for the real report with `entry-real`; else none. The report itself is `entry.rs`'s, tested there on a
 // tree holding every kind.
 #[cfg(any(test, feature = "testkit"))]
-fn entry_lines(root: &Path) -> Result<Vec<String>, Fail> {
-    if root.join("entry-real").exists() {
-        return super::entry::owed(root).map(|(_, lines)| lines);
+fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
+    if delta.root().join("entry-real").exists() {
+        return super::entry::owed_in(delta);
     }
-    match std::fs::read_to_string(root.join("entry-lines.json")) {
+    match std::fs::read_to_string(delta.root().join("entry-lines.json")) {
         Ok(text) => serde_json::from_str(&text).map_err(|e| e.to_string()),
         Err(_) => Ok(Vec::new()),
     }
@@ -369,7 +371,7 @@ pub fn units_in(
             out.extend(translation_units(delta, now)?);
         }
         if let (true, Some(now)) = (entry, now.as_ref()) {
-            out.extend(entry_units(delta.root(), now)?);
+            out.extend(entry_units(delta, now)?);
         }
         if has("modal") {
             out.extend(modals::owed_in(delta, &base, uid)?.into_iter().map(
@@ -706,7 +708,8 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
             .collect()
     };
     let named = touched_of(&delta.store())?;
-    let now = read_at(root, between.map(|p| p.1), None)?;
+    // what a line's command reads of the record is its notes' citations: no write-up is read for it (502 T88: every one was)
+    let now = read_at_in(delta, between.map(|p| p.1), Some(&HashSet::new()))?;
     let text = at_develop::said(&elsewhere, report(&rows, &now, &done, &named));
     if between.is_none() {
         let batches: serde_json::Map<String, Value> = modal_batches(&rows, &done, &named)

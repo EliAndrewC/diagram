@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:47:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549908/R0000011/full/2400,/0/default.jpg",
+ "first": "e4/e47cde7a3249/20261223T064659Z",
+ "gm_copies": [],
+ "keys": [
+  "ofuregaki-shusei-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e4/e47cde7a3249/20261223T064659Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "33cc9d0cdfc5642e325e9d343df0e5e5e9d711e7ec42f6a5995a13754d2288a6",
+ "url": "https://dl.ndl.go.jp/api/iiif/2549908/R0000011/full/2400,/0/default.jpg"
+}

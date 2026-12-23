@@ -62,8 +62,8 @@ repair builds.
 Adopted 2026-12-19 (the GM 2026-12-17: "Can we reserve a builder slot for the promotion queue?"): the refresh of develop's tools takes
 `critical-<i>` first, then a wide slot, beside the reserved tokens it had since 477 T689. Promotion and validation both stand until it ends,
 so a wait of its is a wait of theirs. It says so itself, by `build_slot_take`'s `critical` argument (`tool-source.sh`'s `tools_refresh`),
-and not by `L7R_BUILD_CRITICAL`, which a detached process would hand on. Staging's kept build passes no such word: nothing waits on it but a
-tree standing there. Where a run that carries the mark waits for it in the foreground, that run's own mark serves it, as before.
+and not by `L7R_BUILD_CRITICAL`, which a detached process would hand on. Staging's kept build passes no such word of its
+own; while a run that carries the mark waits for it, it builds on that run's mark (502 T67, [part-6.md](part-6.md)).
 WHY: over the 480 refreshes that took a slot from 2026-12-17T18:18Z to 2026-12-19T19:28Z, 322 waited for it, 463.9 minutes in all against
 177.0 compiling (observed 2026-12-19, method: `holds.jsonl`'s `l7r-tools` marks joined to feature 464's `slot-wait` and `tool-build` Phase
 lines within 3 s); the two longest were 1,210 s and 834 s on 2026-12-19, lengthened by three leaked compiler tokens.

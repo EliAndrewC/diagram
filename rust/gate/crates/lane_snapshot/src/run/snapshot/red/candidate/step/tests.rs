@@ -1,5 +1,5 @@
-// The candidate formed again at a cut, decided on each call's outcome as given (491 T18, plan D1): no git. The candidate formed in a
-// repository - `pick_copy` laying no box twice, a revert alone with its record put back - is `red::tests::e2e`'s.
+// The candidate formed again at a cut, decided on each call's outcome as given: no git. The candidate formed in a repository, with
+// `pick_copy` laying no box twice and a revert alone with its record put back, is `red::tests::e2e`'s.
 
 use super::*;
 use crate::run::bare::sha;
@@ -43,7 +43,7 @@ fn copy(c: &str) -> Do {
     Do::Copy(sha(c))
 }
 
-// 464 T10: a cut that cannot be checked out is the batch's error, nothing else asked.
+// A cut that cannot be checked out is the batch's error, nothing else asked.
 #[test]
 fn a_cut_that_cannot_be_checked_out_is_an_error() {
     let (calls, end) = walk(&desc(vec![line("e", "r", true)], false), &[Do::Cut]);
@@ -76,8 +76,8 @@ fn a_line_s_commits_are_picked_and_the_ref_moved() {
     assert_eq!(calls, [Do::Cut, Do::Move, Do::HoldAgain]);
 }
 
-// THE CUT'S CANDIDATE TAKES AN EJECTION AGAIN BY REVERTING IT ALONE (the real-git test before 491 T18): a pick that stops puts the
-// tree back where the line found it, the rest not picked, and reverts the change alone; a line with nothing to pick does too.
+// The cut's candidate takes an ejection again by reverting it alone: a pick that stops puts the tree back where the line found it,
+// the rest not picked, and reverts the change alone; a line with nothing to pick does too.
 #[test]
 fn a_pick_that_stops_reverts_the_change_alone() {
     let (calls, end) = walk(&desc(vec![line("e", "rs", true)], false), &[copy("r")]);

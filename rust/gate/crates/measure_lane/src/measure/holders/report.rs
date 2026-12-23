@@ -1,5 +1,5 @@
-// What `measure holders` prints (470 T50): the three readings of each kind's memory, the regression, the high samples, and a
-// burst's samples with every span live at each (`--at`).
+// What `measure holders` prints: the three readings of each kind's memory, the regression, the high samples, and a burst's samples with
+// every span live at each (`--at`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -10,9 +10,9 @@ use super::{Row, Span};
 const SHORTEST_S: f64 = 20.0;
 // A holder's BASE is the lowest sample in this many seconds before it starts.
 const BASE_S: f64 = 30.0;
-// The `shared.used` lines the high samples are counted past, in GiB (memguard's kill point is about 9.3, 470 T40).
+// The `shared.used` lines the high samples are counted past, in GiB; the last is about memguard's kill point.
 const EDGES: [f64; 4] = [8.0, 8.6, 9.0, 9.3];
-// The highest samples with no coverage build live listed.
+// How many of the highest samples with no coverage build live are listed.
 const HIGHEST: usize = 8;
 
 // The spans sorted by start, searched by the longest one's length, so every span live at a time or overlapping another is found.
@@ -50,7 +50,8 @@ impl<'a> Index<'a> {
     }
 }
 
-// A clone's name as the tables print it: past `diagram-backlog`, `clone` for the clone itself.
+// A clone's name as the tables print it: what follows `diagram-backlog` in its path, or `clone` for the clone itself; a path without it
+// whole, and `?` where the line names none.
 fn tree(h: &Span) -> &str {
     let c = if h.clone.is_empty() { "?" } else { &h.clone };
     Some(c.rsplit("diagram-backlog").next().unwrap_or(c))
@@ -142,14 +143,14 @@ fn reading(spans: &[Span], rows: &[Row], i: usize) -> Option<Reading> {
 // A reading's name and the class of span beside it that keeps a span out of it.
 type Rule = (&'static str, fn(&Span) -> bool);
 
-// The three readings, each a span counted only where no span beside it is of the class named.
+// The three readings: ALONE counts a span only where no other span overlaps it, NO-WIDE only where no wide slot's does, ANY always.
 const READS: [Rule; 3] = [
     ("ALONE", |_| true),
     ("NO-WIDE", |o| o.slot == "wide"),
     ("ANY", |_| false),
 ];
 
-// Values counted in the order first seen (a `Counter`'s order; the kinds' tables keep it for their ties).
+// Values counted, in the order first seen; the kinds' tables keep that order for their ties.
 fn counted<'a>(items: impl Iterator<Item = &'a str>) -> Vec<(&'a str, usize)> {
     let mut out: Vec<(&str, usize)> = Vec::new();
     for x in items {
@@ -190,7 +191,7 @@ fn table(
         let mut inc: Vec<f64> = v.iter().map(|r| r.added).collect();
         inc.sort_by(f64::total_cmp);
         let q = |p: usize| inc[(p * inc.len() / 10).min(inc.len() - 1)];
-        // the largest by what it added, a tie by the top, the rustc, the seconds and the stamp (the script's tuple order)
+        // the largest by what it added, a tie by the top, the rustc, the seconds and the stamp
         let key = |r: &Reading| (r.added, r.top, r.rustc, r.secs, r.when.clone());
         let w = v
             .iter()
@@ -231,7 +232,7 @@ pub(super) fn report(spans: &[Span], rows: &[Row], (from, to): (&str, &str)) -> 
     let mut slots = BTreeMap::new();
     for &(k, _) in &kinds {
         let mut by_slot = counted(long.iter().filter(|h| h.kind == k).map(|h| h.slot));
-        // most first (`Counter.most_common`), ties in the order first seen
+        // most first, ties in the order first seen
         by_slot.sort_by(|a, b| b.1.cmp(&a.1));
         let line: Vec<String> = by_slot.iter().map(|(s, n)| format!("{s} {n}")).collect();
         slots.insert(k, line.join(" "));

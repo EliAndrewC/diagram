@@ -1,4 +1,4 @@
-// A pop-up's Guesses filled from the record's item tags (feature 451 T187).
+// A modal's Guesses filled from the record's item tags.
 
 use std::path::Path;
 
@@ -66,7 +66,7 @@ fn a_reference_no_tag_answers_is_refused_with_its_fix() {
     assert!(said.contains("shrine: the Guesses bullet {0218#tree} names no item: tag it"),);
 }
 
-// A reference to a GUESS tag with no `data-guess` is refused with its fix (451 T192): the tag's bullet is owed from its first reference.
+// A reference to a GUESS tag with no `data-guess` is refused with its fix: the tag's bullet is owed from its first reference.
 #[test]
 fn a_reference_to_a_guess_tag_with_no_bullet_is_refused_with_its_fix() {
     let root = scratch("registry-items-bare");
@@ -111,8 +111,8 @@ fn an_about_that_states_a_tagged_guess_as_a_fact_is_named() {
     assert!(restated(&root, &tree, &mut Pages::default()).is_empty());
 }
 
-// THE LABEL CHECK over the real tree: every modal's Guesses reference names a tagged item, every tagged page's tags are sound, and no
-// About states a tagged guess as a fact (feature 451 T187; each failure carries its fix).
+// The label check over the real tree: every modal's Guesses reference names a tagged item, every tagged page's tags are sound, and no About
+// states a tagged guess as a fact. Each failure carries its fix.
 #[test]
 fn the_record_s_tags_and_every_pop_up_agree() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -152,8 +152,8 @@ fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
         .collect()
 }
 
-// 451 T200: an item moved to another question's page is found there while exactly one other question tags its id; two make the
-// reference ambiguous, refused naming both.
+// An item moved to another question's page is found there while exactly one other question tags its id; two make the reference ambiguous,
+// refused naming both.
 #[test]
 fn a_moved_item_is_found_on_the_one_other_question_that_tags_it() {
     let root = scratch("registry-items-moved");
@@ -184,8 +184,8 @@ fn a_moved_item_is_found_on_the_one_other_question_that_tags_it() {
     assert!(ambiguous);
 }
 
-// 451 T200: every page a reference read is told to the building maps' generation cache (`take_read`), so a relabel there regenerates a
-// cached sheet; a moved item's new page too.
+// The pages that settle a reference are told to the building maps' generation cache (`take_read`), a moved item's new page too, so that a
+// cached sheet is drawn again after a relabel there.
 #[test]
 fn the_pages_a_reference_reads_are_told_to_the_cache() {
     let root = scratch("registry-items-read");
@@ -210,9 +210,8 @@ fn the_pages_a_reference_reads_are_told_to_the_cache() {
     )));
 }
 
-// An UNRESEARCHED item is a guess to the pop-up's reader (feature 451 T236, the GM 2026-11-25: "make a best guess about what to
-// render, and then note it as being something that is unresearched"): its bullet shows, owed its data-guess, and an About stating
-// it as a fact is named.
+// An UNRESEARCHED item is a guess to the modal's reader: its bullet shows, its `data-guess` is owed, and an About stating it as a fact is
+// named.
 #[test]
 fn an_unresearched_item_shows_on_guesses_and_is_never_stated_as_a_fact() {
     let root = scratch("registry-items-unresearched");
@@ -244,4 +243,24 @@ fn an_unresearched_item_shows_on_guesses_and_is_never_stated_as_a_fact() {
         "{}",
         e.message
     );
+}
+
+// One `Pages` lists the record and reads each question's pages once, however many kinds use it: it still says what it read first after
+// the page changed. The pages tagging an id are named in order.
+#[test]
+fn one_caller_s_pages_are_listed_and_read_once() {
+    let root = scratch("registry-items-once");
+    put(&root, PAGE, &page("GUESS", "a GUESS"));
+    let later = format!("{}/0300-later.html", super::QUESTIONS);
+    let mut pages = Pages::default();
+    let first = pages.of(&root, "0218").to_vec();
+    assert!(!first.is_empty());
+    put(&root, PAGE, "<p>Nothing tagged.</p>");
+    put(&root, &later, &page("GUESS", "a GUESS"));
+    assert_eq!(pages.of(&root, "0218"), first);
+    assert!(pages.files(&root, "0300").is_empty());
+    let mut fresh = Pages::default();
+    assert!(fresh.of(&root, "0218").is_empty());
+    assert_eq!(fresh.tagging(&root, "tree"), [root.join(&later)]);
+    assert!(fresh.tagging(&root, "nowhere").is_empty());
 }

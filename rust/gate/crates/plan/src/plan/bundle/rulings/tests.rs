@@ -1,4 +1,4 @@
-// A plan review's bundle carries every ruling its blocks cite (feature 449 T169).
+// A plan review's bundle carries every ruling its blocks cite.
 
 use super::{cited, rulings};
 use crate::checks::scratch;

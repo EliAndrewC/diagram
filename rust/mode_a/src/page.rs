@@ -1,10 +1,9 @@
-// The HTML target: wrap each classed string, take the ink census, assemble and write the page (`interactive/page.py`, feature 134; ported
-// by feature 449 T150, the engine port's step 2, the Python deleted by its part B, held by `page/held.rs`).
+// The HTML target: wrap each classed string, take the ink census, assemble and write the page.
 //
 // The page is the map inlined as SVG with every classed string wrapped in its class group ([`hits::wrap`]), the page's CSS and script
-// inlined (a plain `file://` open, no network - spec FR-001), and the explanations of the classes PRESENT embedded as JSON. Nothing here
-// touches the SVG or the PNG (FR-010). The census ([`ink_census`]) counts drawn elements per class and lists the ones that carry NO class
-// - ink nobody has ruled on; a `"-"` tag is a RULING, counted under its own key.
+// inlined so that a plain `file://` open needs no network, and the explanations of the classes present embedded as JSON. Nothing here
+// touches the map's own SVG or PNG. The census ([`ink_census`]) counts drawn elements per class and lists the ones that carry no class at
+// all, ink nobody has ruled on; a `"-"` tag is a ruling, counted under its own key.
 //
 // Research:
 //     page plumbing - NONE: wrapping, the ink census, merging, hit geometry and assembly
@@ -46,7 +45,7 @@ pub const UNCLASSED_CAP: usize = 20;
 // The repository's interactive assets, where the page's CSS, script and fixed phrases are read from.
 pub const ASSETS: &str = "l7r/diagram/interactive/assets";
 
-// (class, text) for every separately-classed piece of one string - a `Split` once, under its fill class (`page._pieces`).
+// (class, text) for every separately-classed piece of one string - a `Split` once, under its fill class.
 fn pieces<'a>(s: &'a str, tag: &'a ClsTag) -> Vec<(Option<&'a str>, &'a str)> {
     match tag {
         ClsTag::Unruled => vec![(None, s)],
@@ -59,9 +58,9 @@ fn pieces<'a>(s: &'a str, tag: &'a ClsTag) -> Vec<(Option<&'a str>, &'a str)> {
     }
 }
 
-// `<name> <the piece's first 80 characters>` (`page._snippet`).
+// `<name> <the piece's first 80 characters>`.
 fn snippet(piece: &str) -> String {
-    // "?" where the piece names no ink element, as the Python's; never on a piece the census counted, which holds one
+    // "?" where the piece names no ink element; never so for a piece the census counted, which holds one
     let mut name = "?".to_owned();
     if let Some(c) = INK.captures(piece).ok().flatten() {
         c[1].clone_into(&mut name);
@@ -69,8 +68,8 @@ fn snippet(piece: &str) -> String {
     format!("<{name}> {}", piece.chars().take(80).collect::<String>())
 }
 
-// Drawn elements per class, in order of first count, and the ones with no class (capped, with a final "... and N more") (`page.ink_census`).
-// A merged class counts its tile paths since feature 222, a measure of spread rather than density.
+// Drawn elements per class, in order of first count, and the ones with no class (capped, with a final "... and N more"). A merged class
+// counts its tile paths, a measure of spread rather than density.
 #[must_use]
 pub fn ink_census(strings: &[String], tags: &[ClsTag]) -> (Vec<(String, i64)>, Vec<String>) {
     let mut counts: Vec<(String, i64)> = Vec::new();
@@ -104,7 +103,7 @@ pub fn ink_census(strings: &[String], tags: &[ClsTag]) -> (Vec<(String, i64)>, V
     (counts, unclassed)
 }
 
-// Class keys tagged that the registry has no entry for, sorted (`page.unregistered_classes`): a typo, or a class not named yet.
+// Class keys tagged that the registry has no entry for, sorted: a typo, or a class not named yet.
 #[must_use]
 pub fn unregistered_classes(counts: &[(String, i64)], registry: &[FeatureClass]) -> Vec<String> {
     let mut out: Vec<String> = counts
@@ -116,7 +115,7 @@ pub fn unregistered_classes(counts: &[(String, i64)], registry: &[FeatureClass])
     out
 }
 
-// Every class a tag names, but the ruling (`page.present_classes`).
+// Every class a tag names, but for `"-"`, which rules that a thing is not highlighted.
 #[must_use]
 pub fn present_classes(tags: &[ClsTag]) -> BTreeSet<String> {
     let mut keys = BTreeSet::new();
@@ -144,7 +143,7 @@ pub fn present_classes(tags: &[ClsTag]) -> BTreeSet<String> {
 // `assets/<name>`'s text.
 //
 // # Errors
-// The file unreadable, as Python's `open`.
+// The file unreadable.
 pub fn asset(tree: &Path, name: &str) -> Result<String, Error> {
     let path = tree.join(ASSETS).join(name);
     crate::reads::note(&path);
@@ -152,8 +151,8 @@ pub fn asset(tree: &Path, name: &str) -> Result<String, Error> {
         .map_err(|e| crate::py::os_error(&e, &path.to_string_lossy()))
 }
 
-// The BROAD kinds, over which the cursor stays the normal arrow (GM 2026-09-26: *"very large things don't need to turn the mouse into a
-// pointer"*), read from `page-text.json`.
+// The broad kinds, over which the cursor stays the normal arrow, because a very large thing does not need a pointer to show it can be
+// clicked; read from `page-text.json`.
 //
 // # Errors
 // The file unreadable or not JSON.
@@ -166,12 +165,12 @@ pub fn plain_cursor(tree: &Path) -> Result<Vec<String>, Error> {
         .map(|v| v.iter().map(l7r_base::pyjson::py_str).collect())
 }
 
-// `notes.features.get(key, "")`.
+// This map's own sentence on a class, empty where its notes give none.
 fn on_this_map(notes: &MapNotes, key: &str) -> String {
     get(&notes.features, key).unwrap_or_default().to_owned()
 }
 
-// The `meta` value of `key` as `str(meta.get(key) or "")`.
+// The `meta` value of `key` as text, empty where it is absent or a value Python counts false.
 #[must_use]
 pub fn meta_str(meta: &Map<String, Value>, key: &str) -> String {
     meta.get(key)

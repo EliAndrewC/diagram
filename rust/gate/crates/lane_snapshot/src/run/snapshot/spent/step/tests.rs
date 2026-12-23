@@ -1,11 +1,11 @@
-// The spent end's decisions on descriptions held in memory (491 T04, plan D1, D4): no git, no `make`.
+// The spent end's decisions on descriptions held in memory: no git, no `make`.
 
 use super::super::EVENT;
 use super::*;
 use crate::run::seam::drive;
 use serde_json::json;
 
-// Lane-169's end (468 T157): f2 stopping on the fix-up's own commit.
+// A spent end: f2 stopping on the fix-up's own commit.
 fn spent() -> Desc {
     let f2 = Finding {
         id: "f2".to_owned(),
@@ -66,8 +66,8 @@ fn where_the_runner_dispatches_the_repair_s_builder_is_owed_and_the_end_says_how
     }
 }
 
-// 477 T29: a kept carry the end filed as a repair of its own is named as that repair's, never picked a second time; one not filed
-// is taken first, as before.
+// A kept carry that was filed as a repair of its own is named as that repair's, never picked a second time; one not filed is taken
+// first.
 #[test]
 fn a_filed_carry_is_named_never_taken_twice() {
     let kept = "refs/l7r/fixup-ended/lane-1";

@@ -30,6 +30,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T14 (the task line's finding: promotion's check stood on one compile place while an ordinary build held three it had borrowed)": {
+   "sha256": "e29fb060a000406f1af8ddeee0b19dfe99bd2afce788503bcaeeb0117593e4ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "6cce1d7659724ad256c0505c0f6b5560230e09b37f0ef97b051e4f5ab0c9d7a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "bd6c7533ddc5711341f1f643c3265a4c2d405d708b2d049a05db52d4bc4b0520",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -220,6 +238,188 @@
      "why": "the line asks for the CPU-seconds and clock after by the same trace; both parts come from that script and the plan says it is a sum and why"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T14 (the task line's finding: promotion's check stood on one compile place while an ordinary build held three it had borrowed)",
+    "### T14 Approach (checklist part A)",
+    "### T14 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Neither design the task line names is built (taking places back as compilers end; at most two kept places a build); a share of the kept places is withheld from all ordinary builds together instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On the plan's stated facts, the first is already live and has nothing to take, since cargo returns a byte only when no crate is ready; the second moved critical waits by -56 to +35 minutes a day, so applying it literally would not serve the line's purpose. This covers replacing the two designs, not how much the replacement withholds (D2, D3)."
+    },
+    {
+     "id": "D2",
+     "summary": "Only one of the four kept places is withheld, so a critical build is sure of one place and its further places still wait for a borrower to end; withholding two is declined.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line asks that a critical build short of a place gets back the places lent to others. Its finding, in the plan's words, is that promotion compiled on one place while ordinary builds held every other. Under this rule ordinary builds may still hold three kept places and every other place while promotion has token-0 alone, so that state stays permitted; the goal is restated as 'starts at once' and 'Found and left?' says none. The ground given is minutes cost to ordinary builds, not impossibility: withholding two is possible and saves critical builds up to 60 more minutes on the busy day, as much as the line's whole claimed benefit of 60 min/day."
+    },
+    {
+     "id": "D3",
+     "summary": "A second critical build beside the first still waits for a borrower to end.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Judged apart from D2 because this build may lack even a first place. The line speaks of any critical build short of a place, and the plan's own goal is that a promotion's build starts at once whatever builders are compiling. The plan gives no reason for this case; the wait is on ordinary borrowers, not on the limit of eight."
+    },
+    {
+     "id": "D4",
+     "summary": "The choice is measured by a replay of two recorded days, not on fresh builds.",
+     "class": "within",
+     "why": "The line leaves the measuring to the builder; the replayed window contains the night it names."
+    },
+    {
+     "id": "D5",
+     "summary": "The same rule in the Rust pool and the shell pool.",
+     "class": "within",
+     "why": "Covers both functions that lend a place."
+    },
+    {
+     "id": "D6",
+     "summary": "The policy word `all` lends the place again.",
+     "class": "within",
+     "why": "An off switch; the default is the new rule."
+    },
+    {
+     "id": "D7",
+     "summary": "Ordinary builds take longer as a result.",
+     "class": "within",
+     "why": "The line's own direction: critical builds come before borrowers."
+    },
+    {
+     "id": "D8",
+     "summary": "The after figure is left to T60, a day after landing.",
+     "class": "within",
+     "why": "The line asks for promotion's waits a day by the same script, which can only be read after landing."
+    }
+   ],
+   "tasks": [
+    "T14"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T14 (the task line's finding: promotion's check stood on one compile place while an ordinary build held three it had borrowed)",
+    "### T14 Approach (checklist part A)",
+    "### T14 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The task's second design is built (no more than two reserved places borrowed), its limit held over all ordinary builds together rather than per build.",
+     "class": "within",
+     "why": "The task line offers this design and leaves the choice to a measurement. Holding the limit over all builds is stricter for borrowers than the line's wording, so every ordinary build still borrows at most two, and it closes the case where two builds borrow all four."
+    },
+    {
+     "id": "D2",
+     "summary": "The first design, taking places back as compilers end, is declined.",
+     "class": "within",
+     "why": "The line says 'or' and leaves the choice to the builder's measurement; the plan gives its reason (497 T91 already does it and it was live during the wait named)."
+    },
+    {
+     "id": "D3",
+     "summary": "token-0 and token-1 are withheld; a critical build's growth past two still waits for the common and the lane's places, asked for ahead of ordinary builds.",
+     "class": "within",
+     "why": "This replaces round 1's D2 (one place withheld). Two of four kept free is exactly what the line's second design leaves a critical build, and the one-place stand it reports can no longer be caused by borrowers."
+    },
+    {
+     "id": "D4",
+     "summary": "A second critical build finds a place unless the first has grown onto both withheld places.",
+     "class": "within",
+     "why": "This replaces round 1's D3. The remaining wait on the withheld places is for another critical build, not for a borrower, and the line's own design keeps no more than two free."
+    },
+    {
+     "id": "D5",
+     "summary": "The choice is measured by a replay of two recorded days rather than on live builds.",
+     "class": "within",
+     "why": "The line leaves the measuring to the builder; the replayed days include the night and both waits the line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The cost to ordinary builds is accepted, and the cheaper one-place rule declined.",
+     "class": "within",
+     "why": "It puts critical work ahead of ordinary work, as the task asks; nothing asked for is given up."
+    },
+    {
+     "id": "D7",
+     "summary": "The policy words 'one' and 'all' restore the weaker lending rules.",
+     "class": "within",
+     "why": "Switches for turning the step off; the default is the rule asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "The live after-figure is taken a day after landing, under T60, and stands as NOT MEASURED until then.",
+     "class": "within",
+     "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T14": {
+   "section_sha256": "a0882b2ad960ada08310a1f5b492d78729bb0e2c41e3a9e9affaf1ece2bee818",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The task's second design is built (no more than two reserved places borrowed), its limit held over all ordinary builds together rather than per build.",
+     "class": "within",
+     "why": "The task line offers this design and leaves the choice to a measurement. Holding the limit over all builds is stricter for borrowers than the line's wording, so every ordinary build still borrows at most two, and it closes the case where two builds borrow all four."
+    },
+    {
+     "id": "D2",
+     "summary": "The first design, taking places back as compilers end, is declined.",
+     "class": "within",
+     "why": "The line says 'or' and leaves the choice to the builder's measurement; the plan gives its reason (497 T91 already does it and it was live during the wait named)."
+    },
+    {
+     "id": "D3",
+     "summary": "token-0 and token-1 are withheld; a critical build's growth past two still waits for the common and the lane's places, asked for ahead of ordinary builds.",
+     "class": "within",
+     "why": "This replaces round 1's D2 (one place withheld). Two of four kept free is exactly what the line's second design leaves a critical build, and the one-place stand it reports can no longer be caused by borrowers."
+    },
+    {
+     "id": "D4",
+     "summary": "A second critical build finds a place unless the first has grown onto both withheld places.",
+     "class": "within",
+     "why": "This replaces round 1's D3. The remaining wait on the withheld places is for another critical build, not for a borrower, and the line's own design keeps no more than two free."
+    },
+    {
+     "id": "D5",
+     "summary": "The choice is measured by a replay of two recorded days rather than on live builds.",
+     "class": "within",
+     "why": "The line leaves the measuring to the builder; the replayed days include the night and both waits the line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The cost to ordinary builds is accepted, and the cheaper one-place rule declined.",
+     "class": "within",
+     "why": "It puts critical work ahead of ordinary work, as the task asks; nothing asked for is given up."
+    },
+    {
+     "id": "D7",
+     "summary": "The policy words 'one' and 'all' restore the weaker lending rules.",
+     "class": "within",
+     "why": "Switches for turning the step off; the default is the rule asked for."
+    },
+    {
+     "id": "D8",
+     "summary": "The live after-figure is taken a day after landing, under T60, and stands as NOT MEASURED until then.",
+     "class": "within",
+     "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

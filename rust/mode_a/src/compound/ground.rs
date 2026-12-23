@@ -1,7 +1,7 @@
-// The open ground, per court (derivation T208, "The algorithm"): one sweep over the buildings' x-edges, each slab's free y-intervals,
-// neighboring slabs' intervals joined - so every large free region can be asked whether it lies on a named ground (no unnamed void,
-// 0116) and a walk over the free ground can reach the granary's and the stables' doors from a gate (the cart route). A failure refuses
-// the program; nothing is moved.
+// The open ground of each court, asked two questions: whether a large free region at its center lies on no named ground (an unnamed
+// void, 0116), and whether a cart can reach the granary's and the stables' doors from a gate. Each question has its own obstacles and
+// so its own sweep over their x-edges: each slab between two edges gives its free y-intervals, and neighboring slabs' intervals are
+// joined. A failure refuses the program; nothing is moved.
 //
 // Research: the open ground - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: every rule claimed where it is asked
 
@@ -32,19 +32,18 @@ pub const PERIMETER_FT: f64 = 25.0;
 //
 // Research: cart lane - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html#wide-cart-lane: about 6 ft where carts use it
 pub const CART_FT: f64 = 6.0;
-// The buildings whose doors a cart reaches, the granary and the stables (`cart_route`), and whose door on an end along its row opens on
-// a cart's lane (`layout::CART_LANE`).
+// The buildings whose doors a cart reaches, the granary and the stables (`cart_route`). Where such a building takes a tub, a door on an
+// end along its row opens on a cart's lane (`layout::CART_LANE`).
 //
 // Research:
 //     the granary among the cart's kinds - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a compound that ships or receives bulk goods keeps a cart lane, so the granary's doors get a cart route and a held lane
 //     the stables among the cart's kinds - GUESS: the stables get a cart route and a held lane too (feature 417 T36 pass P4: no source could speak to it)
 pub const CART_KINDS: [&str; 2] = ["granary", "stables"];
 
-// The free rectangles of one court and their adjacency.
+// The free rectangles of one court.
 pub struct Ground {
-    // The free rectangles.
     pub rects: Vec<Bx>,
-    // Each rectangle's neighbors.
+    // For each rectangle, the indexes of the neighbors that share at least [`CART_FT`] of edge with it.
     pub next: Vec<Vec<usize>>,
 }
 
@@ -195,12 +194,11 @@ pub fn court_box(p: &Program, c: Court) -> Bx {
     }
 }
 
-// Every large free region of each court away from its walls lies on a named ground, and the cart route runs from the gates to the granary's and the stables'
-// doors.
-//
+// Every large free region of each court away from its walls lies on a named ground, and a cart route runs from the gates to the
+// granary's and the stables' doors.
 //
 // # Errors
-// An unnamed void, or a granary or stables no cart reaches.
+// An unnamed void, a granary in the household's court, or a granary or stables no cart reaches.
 //
 // Research:
 //     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open and named
@@ -245,7 +243,7 @@ pub fn open_ground(p: &Program, l: &Layout) -> Result<(), Error> {
                 ));
             }
         }
-        // the cart's ground: the buildings and the roofed hearing court alone, every other named ground passable
+        // what blocks a cart: the buildings and the roofed hearing court alone; every other named ground can be driven over
         let roofed = p
             .zones
             .iter()

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T03:58:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11223190/R0000034/full/2400,/0/default.jpg",
+ "first": "a5/a5f866848bfc/20261223T035835Z",
+ "gm_copies": [],
+ "keys": [
+  "washu-shi-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "a5/a5f866848bfc/20261223T035835Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "8bd649972378a1844d836d18e9ee05d283a5b0e032be9161f9ee0bb79549465b",
+ "url": "https://dl.ndl.go.jp/api/iiif/11223190/R0000034/full/2400,/0/default.jpg"
+}

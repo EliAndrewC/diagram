@@ -1,5 +1,5 @@
-// 497 T71, RED FIRST on lane-624's case: a feature with ticked tasks and no plan review, one open task's line of it reworded. The push
-// asks its review only where it ticks a task, changes a section of the plan or takes the record away; the hand-in is told of it.
+// A feature with ticked tasks and no plan review: a push asks its review only where it ticks a task, changes a section of the plan or takes
+// the record away; the hand-in is told of it.
 
 use std::path::{Path, PathBuf};
 
@@ -45,10 +45,10 @@ const MISSING: [&str; 1] = ["plan-review-missing"];
 #[test]
 fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
     let quiet = (Vec::new(), vec![("specs/476-x".to_owned(), None)]);
-    // lane-624's: one open task's line
+    // one open task's line reworded
     let reworded = |d: &Path| edit(d, "tasks.md", "once R0 lands:", "(waits: R0 lands)");
     assert_eq!(pushed(reworded), quiet);
-    // the roll-over of 102d68ff39: the finished section and its box to the archive, then both folded into parts
+    // a plan's roll-over: the finished section and its box to the archive, then both folded into parts
     let moved = |d: &Path| {
         edit(
             d,

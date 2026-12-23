@@ -1,5 +1,5 @@
-// The compound generator's unit tests (feature 449 T152): the spec read, the rolls, the grid, the span search and the writer - each a rule of
-// its module, on small programs built here.
+// The compound generator's unit tests: the spec read, the rolls, the grid, the span search and the writer, each on small programs built
+// here.
 //
 // Research: the generator's tests - NONE: fixtures and assertions, deciding nothing about a building
 

@@ -1,5 +1,5 @@
-// The command line reaches each tool (moved here from the `reviews` crate's own tests by 501 T93). Catches a verb whose arm is lost or
-// answers with another tool's words, and one the usage line forgets.
+// The command line reaches each tool. Catches a verb whose arm is lost or answers with another tool's words, and one the usage line
+// forgets.
 
 use super::cli;
 

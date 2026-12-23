@@ -1,14 +1,11 @@
-// `SINCE=last`: when the GM last asked (feature 451 T298; the GM 2026-11-26: "we might want an additional capability in the time
-// task breakdown to keep track of whenever I last asked, so that I don't have to remember the period of time to ask for when I want
-// the new data").
+// `SINCE=last`: a report that starts where the last one ended, so that nobody has to remember when they last asked.
 //
-// THE MARKER is a line a report, `{"until": "<the window's end>", "asked": "<when>"}`, appended to `task-time-asked.log` in the
-// clone's event-log directory (`<common .git>/l7r-events/`). It lives there because that directory is the tooling state that
-// travels: `scripts/state-sync.sh push` (`make state-push`, run by every landing) commits every file of it, and a restore merges
-// one by the lines the local file lacks, appended. So the marker is APPEND-ONLY and read as the GREATEST `until`, never the last
-// line - a restore may append an older one. Its extension is not `.jsonl`: `all_logs` reads only those as event logs.
+// Each such report appends a line, `{"until": "<the window's end>", "asked": "<when>"}`, to `task-time-asked.log` beside the event logs.
+// That directory is backed up and restored by `scripts/state-sync.sh`, and a restore appends the lines the local file lacks. So the file
+// is only ever appended to, and is read by its GREATEST `until`: its last line may be an old one that a restore brought back. Its name
+// does not end in `.jsonl`, because `all_logs` reads every such file as an event log.
 //
-// Only `SINCE=last` writes it, and only after its report was made: "a plain SINCE= does not move the marker" (T298's brief).
+// A report with any other `SINCE=` leaves the marker alone.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -16,13 +13,13 @@ use std::path::{Path, PathBuf};
 use l7r_base::layout::common_git_dir;
 use serde_json::{json, Value};
 
-// The marker's file for the tree `root` (a worktree's is its clone's).
+// The marker's file; every tree of a repository shares one.
 #[must_use]
 pub fn marker(root: &Path) -> PathBuf {
     common_git_dir(root).join("l7r-events/task-time-asked.log")
 }
 
-// The end of the last report `SINCE=last` made: the greatest `until` of the marker's lines.
+// Where the last `SINCE=last` report ended, `None` before the first.
 #[must_use]
 pub fn last(marker: &Path) -> Option<String> {
     std::fs::read_to_string(marker)
@@ -33,11 +30,11 @@ pub fn last(marker: &Path) -> Option<String> {
         .max()
 }
 
-// Appends the report's end `until` (asked at `asked`) to the marker.
+// Records that a report ended at `until`.
 //
 // # Errors
 //
-// The marker's directory or file could not be written.
+// The marker's directory or file cannot be written.
 pub fn mark(marker: &Path, until: &str, asked: &str) -> std::io::Result<()> {
     marker.parent().map_or(Ok(()), std::fs::create_dir_all)?;
     let mut f = std::fs::OpenOptions::new()

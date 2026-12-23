@@ -1,6 +1,5 @@
-// The compound generator's seating tests (feature 449 T152): each rule of the buildings' tiers, the ells, the middle gate, the doors, the
-// parts and the open ground on a small program, each refusal the generator owes, and the two pool sheets composed and held to every check
-// the audit runs on them.
+// The compound generator's seating tests: the rules of the buildings' tiers, the ells, the middle gate, the gatehouse and the doors on
+// small programs, with the refusals they owe, and what the two generated pool sheets must show when composed.
 //
 // Research: the generator's seating tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -368,7 +367,7 @@ fn a_building_may_start_beside_the_gate_or_at_its_own_point() {
         "",
     );
     let l = seated(&p).unwrap();
-    // the fixture's sheet "t" rolls its gatehouse behind the gate (449 T398): past the gate's east post, set back past its approach
+    // the fixture's sheet "t" rolls its gatehouse behind the gate: past the gate's east post, set back past its approach
     assert_eq!(l.seats[0], Some((55.0, 79.0, 75.0, 85.0)));
     assert_eq!(l.seats[1], Some((60.0, 3.0, 70.0, 9.0)));
     assert_eq!(l.middle, Some((73.5, 79.5)));
@@ -494,8 +493,8 @@ fn a_gate_holds_its_passage_and_approach_on_any_wall() {
 }
 
 // The pool's two generated sheets compose from their specs, each building in its declared court with the water and privies the program
-// owes. Their checks are the pool sweep's (`crate::pool_sweep`, feature 449 T211): this test's report ran on a copy outside the pool,
-// which the report read as a sheet of no tier, so it held them to the shared layer alone.
+// owes. The audit's checks on them are the pool sweep's (`crate::pool_sweep`): a copy composed here would lie outside the pool, and the
+// audit would hold it only to the checks every sheet shares.
 #[test]
 fn the_pool_sheets_compose_in_their_courts() {
     let tree = tree();
@@ -519,11 +518,11 @@ fn the_pool_sheets_compose_in_their_courts() {
     }
 }
 
-// The official study stands at the household's end of the office hall (449 T392): the Edo North and South Town Magistracies' plans of
-// 1841 and 1842 put the magistrate's own working room, the yobeya, at the join of office and residence, the inner entrance one corridor
-// away or adjoining (research pass t381-study-seat, on research/questions/0113-the-office-hall-and-its-clerks-goyakusho.drawing.html),
-// so on each generated pool sheet no room of the hall stands between the study and the hall's end nearest the middle gate save the
-// armory (its end bay rolled, 0123) or the genkan, and the magistrate's way from the house to the study runs through no working room.
+// The official study stands at the household's end of the office hall: the Edo North and South Town Magistracies' plans of 1841 and 1842
+// put the magistrate's own working room, the yobeya, at the join of office and residence, the inner entrance one corridor away or
+// adjoining (research/questions/0113-the-office-hall-and-its-clerks-goyakusho.drawing.html). So on each generated pool sheet no room of
+// the hall stands between the study and the hall's end nearest the middle gate save the armory (its end bay rolled, 0123) or the genkan,
+// and the magistrate's way from the house to the study runs through no working room.
 #[test]
 fn the_official_study_stands_at_the_households_end_of_the_office_hall() {
     let tree = tree();
@@ -557,12 +556,12 @@ fn the_official_study_stands_at_the_households_end_of_the_office_hall() {
     }
 }
 
-// The county example keeps an armory at an ordinary seat and its granary on the offices' side (449 T265, 417 T33; T274): Kaibara's
+// The county example keeps an armory, though it is an ordinary magistrate's seat, and its granary on the offices' side. Kaibara's
 // ordinary gate range held a gun store (0093) and Pingyao, with no standing barracks, kept its armory in the great hall's west end bay
-// (0123), so the quiet county's office hall holds an armory; Pingyao built "north of them the county granary" (0123) on the office
-// side, behind the war, justice and works offices, not in the residence's court (building-review 2026-11-22 E1), so the granary stands
-// in the office court at the head of its column, its north face no further south than the office hall's (the two-court plan's nearest
-// seat to Pingyao's, a DEVIATION), and a cart still reaches its door.
+// (0123), so the quiet county's office hall holds an armory. Pingyao built "north of them the county granary" (0123) on the office side,
+// behind the war, justice and works offices, not in the residence's court, so the granary stands in the office court at the head of its
+// column, its north face no further south than the office hall's (the two-court plan's nearest seat to Pingyao's, a DEVIATION). That a
+// cart reaches its door is held by `generate`, which refuses the program otherwise.
 #[test]
 fn the_county_example_keeps_an_armory_and_its_granary_on_the_offices_side() {
     let tree = tree();
@@ -591,9 +590,8 @@ fn the_county_example_keeps_an_armory_and_its_granary_on_the_offices_side() {
     assert!(behind, "{why}");
 }
 
-// The county example's long-house doors each front open court (449 T280, T288; building-review 2026-11-22 E1: T274's recentred hall
-// pushed the tax archive to 7.5 ft off the senior retainers' long-house, so the karo's door and his neighbor's faced its blank wall down a
-// dead-end lane): no other building stands within `APPROACH` (12 ft) before any of its doors, across the door's width.
+// The county example's long-house doors each front open court: no other building stands within `APPROACH` (12 ft) before any of its
+// doors, across the door's width. A building seated nearer would leave a senior retainer's door facing a blank wall down a dead-end lane.
 //
 // Research: a dwelling door's frontage - GUESS: 12 ft, the gate approach's held depth reused (`layout::APPROACH`); no page states the
 // ground before a compound rowhouse's doors (449 T280's research pass, 2026-11-22: the sources say only that the rows along a compound's
@@ -659,9 +657,8 @@ fn a_doors_frontage_runs_depth_from_its_step_on_each_face() {
     );
 }
 
-// No court of a generated sheet leaves a corner bare (449 T274, building-review 2026-11-22 E2: the county example's barracks slid north
-// and left a 31 x 31 ft corner of the office court holding nothing): each court's four corners, a perimeter band's square
-// (`PERIMETER_FT`) inside its walls, each touch a building or a named ground.
+// No court of a generated sheet leaves a corner bare: each court's four corners, a perimeter band's square (`PERIMETER_FT`) inside its
+// walls, each touch a building or a named ground.
 #[test]
 fn no_court_of_a_pool_sheet_leaves_a_corner_bare() {
     let tree = tree();
@@ -673,7 +670,7 @@ fn no_court_of_a_pool_sheet_leaves_a_corner_bare() {
         let none: Vec<super::spec::Bx> = Vec::new();
         assert_eq!(bare, none, "{name}");
     }
-    // T265's drawing: the barracks at the divider end of the east wall - the office court's south-east corner bare
+    // the barracks moved to the divider end of the east wall leaves the office court's south-east corner bare
     let spec = tree.join(
         "pool/magistracies/county-magistracy-example/county-magistracy-example.compound.json",
     );
@@ -722,9 +719,9 @@ fn bare_corners(
     bare
 }
 
-// The generator's counted work on each pool sheet within twice its budget (`docs/settings/work-budget.json`'s `compound` stage, the derivation's
-// Totals line on each sheet; 444 FR-022's leeway): the counting build alone. `L7R_COMPOUND_COUNTS_OUT=<file>` writes each sheet's counts
-// there, the figures `make budget-sheets PHASE=compound COUNTS=...` reads.
+// The generator's counted work on each pool sheet is within twice its budget (`docs/settings/work-budget.json`'s `compound` stage), twice
+// being the leeway every stage is given. Only the counting build counts, so only it runs this. `L7R_COMPOUND_COUNTS_OUT=<file>` writes
+// each sheet's counts there, the figures `make budget-sheets PHASE=compound COUNTS=...` reads.
 #[cfg(feature = "counters")]
 #[test]
 fn the_pool_sheets_count_within_twice_their_budget() {
@@ -764,8 +761,8 @@ fn the_spines_grounds_never_overlap() {
     assert!(err(seated(&prog(zones))).contains("the garden and the rear yard overlap"));
 }
 
-// The county example without the ground it names `outer court` - the open ground between the office hall's hearing court and the practice
-// ground, walled by buildings and named grounds, touching no wall - is refused: an UNNAMED central void (docs/guidance/maps/buildings.md, Composition).
+// The county example without the two grounds it names `outer court`, one on each side of the hearing court, is refused: open ground there
+// under no name is an unnamed central void (docs/guidance/maps/buildings.md, Composition).
 #[test]
 fn an_unnamed_central_void_is_refused() {
     let tree = tree();
@@ -783,7 +780,7 @@ fn an_unnamed_central_void_is_refused() {
 }
 
 // A formal entrance's porch stands out from any face by the one shikidai measured (0104: about 12 by 9 ft), its door on the porch's
-// outer edge and its step before that (449 T291).
+// outer edge and its step before that.
 #[test]
 fn a_genkan_is_built_out_from_its_face() {
     let bx = (0.0, 0.0, 40.0, 20.0);
@@ -800,9 +797,9 @@ fn a_genkan_is_built_out_from_its_face() {
     }
 }
 
-// The county example's formal entrance (449 T291): its formal entrance form's knob rolls a genkan on the office hall (0104's drawing
-// page: where office and residence share a compound the genkan is drawn on the office), so the hall draws one porch, built out from its
-// south face, clear of the hearing court and of every other building.
+// The county example's knob for the form of its formal entrance rolls a genkan on the office hall (0104's drawing page: where office and
+// residence share a compound the genkan is drawn on the office), so the hall draws one porch, built out from its south face, clear of
+// the hearing court and of every other building.
 #[test]
 fn the_county_examples_office_hall_has_its_genkan() {
     let tree = tree();
@@ -842,7 +839,7 @@ fn the_county_examples_office_hall_has_its_genkan() {
     assert_eq!(hit, 0, "a building stands on the genkan");
     let (text, _) = super::cli::compose(&p, &bands).unwrap();
     let drawn = text.matches(r#"data-kind="genkan""#).count();
-    let want = 5; // the porch, its door and its caption; the genkan room behind it and its caption (449 T314 Q4)
+    let want = 5; // the porch, its door and its caption; the genkan room behind it and its caption
     assert_eq!(drawn, want, "porch, door, caption; genkan room, caption");
 }
 
@@ -867,7 +864,7 @@ fn the_county_example_without_its_genkan_lays_a_roji_to_the_shoe_stone() {
     assert_eq!(stones, (true, true));
 }
 
-// 0093 (449 T398): a gatekeepers' house of its own stands against its wall beside the gate or inside behind it, as the sheet's seed
+// 0093: a gatekeepers' house of its own stands against its wall beside the gate or inside behind it, as the sheet's seed
 // rolls its `gatehouse site` - behind, it stands past the gate's held approach, to the side of the way in and never across it.
 #[test]
 fn a_gatehouse_stands_beside_or_behind_its_gate_as_the_seed_rolls() {
@@ -912,9 +909,9 @@ fn a_gatehouse_stands_beside_or_behind_its_gate_as_the_seed_rolls() {
     assert_eq!((west.0, west.2), (5.0, 45.0), "the west side alone");
 }
 
-// 0093 (449 T398): the county example's program under a sheet whose seed rolls its gatehouse behind the gate is refused aloud - the
-// set-back gatehouse takes the ground its deep south-row neighbor's span needs - never drawn squeezed (room first: the envelope is the
-// program's to move); the county's own seed rolls it beside the gate.
+// 0093: the county example's program under a sheet whose seed rolls its gatehouse behind the gate is refused aloud, never drawn squeezed:
+// the set-back gatehouse takes the ground its deep south-row neighbor's span needs, and only the program may move the envelope to make
+// room. The county's own seed rolls it beside the gate.
 #[test]
 fn the_county_program_rolled_behind_the_gate_is_refused_aloud() {
     use super::layout::{gatehouse_site, GATEHOUSE_SITES};

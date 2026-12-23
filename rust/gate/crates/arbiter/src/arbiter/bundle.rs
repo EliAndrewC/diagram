@@ -11,7 +11,7 @@ use l7r_base::py_text::split;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_check_rounds::checks::reply;
 use l7r_check_rounds::checks::rounds::subject_of_path;
-use l7r_check_rounds::checks::{load, state_path};
+use l7r_check_rounds::checks::{load, state_path, store::load_all};
 use serde_json::{Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -165,8 +165,9 @@ fn rounds_section(
     subject: &str,
     trigger: &str,
 ) -> Result<Rounds, Fail> {
-    let state =
-        load(&state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")));
+    let state = load_all(
+        &state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")),
+    );
     let on = |v: &&Value| {
         v.get("subjects")
             .and_then(Value::as_array)

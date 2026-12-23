@@ -1,6 +1,6 @@
-// `l7r-guard bench` (feature 449 T050, the port of `tests/hooks/hookbench.py`, feature 239 B): a frozen window of real commands replayed through a guard's decision, in
-// process, and the verdicts diffed against the guard as it stood at a ref. Two drafts of an exemption once passed their own cases while changing eleven real verdicts
-// for the worse: the verdict diff over the window is the check such a change owes. Every guard is in this binary now, so none is refused as having no decision.
+// `l7r-guard bench`: a frozen window of real commands replayed through a guard's decision, in process, and the verdicts diffed against
+// the guard as it stood at a ref. A change to an exemption can pass its own cases while it changes many real verdicts for the worse:
+// the verdict diff over the window is the check such a change owes.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -182,9 +182,10 @@ pub fn diff<'a>(
 const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
 
 // The baseline's build: the library, the cargo, the target, the manifest and the live tree. `--release`, not the tools' `--profile
-// tool` (T95): this builds the guard as it stood at an older ref, whose manifest may define no `tool` profile, into that worktree's
-// own target, so nothing is shared to gain from it. The machine's cargo takes a build slot and its tokens and writes its Phase line
-// (497 T54), as every tool build does; a test's stand-in, or a tree with no library, runs as it is.
+// tool`: this builds the guard as it stood at an older ref, whose manifest may define no `tool` profile, into that worktree's own
+// target, so nothing is shared to gain from it. The machine's cargo takes a build slot and its share of the machine's
+// build jobs, and writes the log line that records the build, as every tool build does; a test's stand-in, or a tree with no library,
+// runs as it is.
 const BUILD: &str = r#"
 [ -r "$1" ] && . "$1" && build_slot_cargo "$2"
 if [ -n "$BUILD_SLOT_REAL" ]; then
@@ -207,7 +208,7 @@ fn baseline(
     cargo: &str,
 ) -> Result<(String, Vec<String>, String), String> {
     let module = guard.name.replace('-', "_");
-    // where a guard stands today or stood at an older ref: each directory of the list, and the one `l7r_shared` (451 T58 to 494 T40)
+    // where a guard stands today or stood at an older ref: each directory of the list, and the one shared crate there used to be
     if MODULE_DIRS
         .iter()
         .chain(&["rust/guard/shared/src/guards/"])
@@ -395,8 +396,7 @@ pub(crate) fn answer(
     projects: &Path,
     cargo: &str,
 ) -> Reply {
-    // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns (feature 449
-    // T101)
+    // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns
     let own_log = l7r_base::tempdir::TempDir::new("hookbench-log");
     let fallback = own_log.as_os_str().to_owned();
     std::env::set_var(
