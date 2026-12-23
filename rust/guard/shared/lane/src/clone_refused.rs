@@ -1,20 +1,18 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
-// EVERY HANDOUT REFUSED FOR THE CLONE'S OWN COMMITS (feature 477 T133): before any tree is touched `make builder-tree` refuses a
-// take while the coordinator's clone holds work its hand-in's base lacks (the task crate's `builder_tree/settled.rs`: at
-// `hand-in-base` `staged` its own commits `staging` lacks, filed by `make file-staged`; from `origin`, its commits `origin/main`
-// lacks, pushed first). That refusal is the clone's, not a pick's: every take meets it, a lane repair's too, until `staging` or
-// `origin/main` moves. So the refusal is recorded with the two tips it was read against ([`record`], `pool-clone-refused.json` of
-// the git common directory), a take that passes the check clears it ([`clear`]), and the pool-idle Stop guard reads it
-// ([`standing`]), naming the cause and its route once in place of a pick no handout can serve. WHY: from 17:36Z to 18:05Z on
-// 2026-12-07 a coordinator commit `staging` lacked refused every handout, and the Stop named r336, 477 T131 and T132 in turn, each
-// answered by a `SCHED_OK`, until `make pool-pause`.
+// The refusal that every handout meets because of the clone's own commits, on record. Before any tree is touched `make builder-tree`
+// refuses a take while the coordinator's clone holds work that its hand-in's base lacks
+// (`rust/gate/crates/task_tree/src/builder_tree/settled.rs`: at `hand-in-base` `staged` its own commits that `staging` lacks, which `make
+// file-staged` files; at `origin` its commits that `origin/main` lacks, which are pushed first). That refusal is about the clone and not
+// the task picked, so every take meets it, a lane repair's too, until `staging` or `origin/main` moves. It is therefore recorded with the
+// two tips it was read against ([`record`], `pool-clone-refused.json` of the git common directory), and a take that passes the check clears
+// it ([`clear`]). The Stop guard for an idle pool reads it ([`standing`]) and names the cause and its remedy once. Without it that Stop
+// would name one pick after another that no handout can serve.
 //
-// THE KEY IS `staging`'s AND `origin/main`'s TIPS, NOT THE CLONE'S HEAD: the clone's HEAD grows with each filing the handout files
-// for it (a spec or coordinator commit), which ends no refusal; filing onto `staging` or pushing to `origin/main` moves a tip, and
-// the record holds nothing after. PROCESS: GUESS - a refusal ended some other way (a tool's rule changed) holds the Stop's pick
-// back until the next take reads it, which clears it. The tips are read from the files ([`tip`]), the Stop
-// starting no git; a record that cannot be read or parsed holds nothing (it only silences a nudge).
-// GUARD_EDIT_OK: feature 477 T133 - adding an operation, the handout's refusal for the clone's own commits recorded for the pool-idle Stop
+// The key is the tips of `staging` and `origin/main`, not the clone's HEAD. The HEAD grows with each filing the handout makes for the
+// clone, which ends no refusal; filing onto `staging` or pushing to `origin/main` moves a tip, and the record then holds nothing. The tips
+// are read from the files ([`tip`]), so that the Stop starts no git. A record that cannot be read or parsed holds nothing, since all it
+// does is silence a reminder.
+// PROCESS: GUESS - a refusal that ends some other way, such as a changed rule of a tool, holds the Stop's pick back until the next take clears it.
 
 use std::path::{Path, PathBuf};
 
@@ -50,8 +48,7 @@ impl Refused {
         )
     }
 
-    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the refusal as make builder-next and builder-done's next dispatch say it
-    // The refusal as `make builder-next` and `make builder-done`'s next dispatch say it in place of a pick (477 T134).
+    // The refusal as `make builder-next` and the next dispatch of `make builder-done` say it in place of a pick.
     #[must_use]
     pub fn take(&self) -> String {
         format!(

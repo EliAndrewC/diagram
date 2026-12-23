@@ -1,5 +1,4 @@
-// A deliberate stop (477 T750): a recorded lane hold read, said in one line, reminded once past its bound.
-// GUARD_EDIT_OK: feature 477 T750 - adding an operation, the deliberate stop's tests
+// A deliberate stop: a recorded lane hold is read, said in one line, and reminded of once past its bound.
 
 use super::{bound, due, held, line, remind_once, reminded_path, REMIND_KNOB, REMIND_S};
 use crate::lane_hold::{self, Hold, Standing};

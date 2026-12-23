@@ -1,19 +1,18 @@
-// THE CLONE LEFT BEHIND ITS FILING, AND WHAT HOLDS IT THERE (499 T82): a filing replays the coordinator's commits onto `staging` and then
-// moves the tree onto the new tip by a plain checkout; where uncommitted files of the tree would be overwritten by that checkout, the
-// tree stays at its old commit. These are those files, and the one command that files them so the next move goes through. In the
-// guard's library because the unfiled Stop rule (`promise/unfiled.rs`) and `make file-staged` (`l7r_gate_land_filing`'s
-// `file_staged/replay.rs`) both name them, and the guard reaches no gate crate.
-// WHY: on 2026-12-21 from ~04:50Z to ~05:05Z the tree stood behind `staging` for an arbiter ruling in specs/491-fast-tests/arbiter.jsonl
-// and two conversions' queue lines left uncommitted there; file-staged said only "the clone not moved" and the Stop named
-// `make file-staged COMMITTED=1`, which cannot move it.
-// GUARD_EDIT_OK: feature 499 T82 - adding an operation, the files that keep the coordinator's tree behind staging
+// What keeps the coordinator's tree behind `staging`. A filing replays the coordinator's commits onto `staging` and then moves the tree
+// onto the new tip by a plain checkout. Where that checkout would overwrite uncommitted files, the tree stays at its old commit, and filing
+// again cannot move it while they stand. This module names those files and the one command that files them, so that the next move goes
+// through.
+//
+// It is in the guard's library because both the Stop rule for unfiled work
+// (`rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs`) and `make file-staged`
+// (`rust/gate/crates/land_filing/src/file_staged/replay.rs`) name them, and the guard reaches no gate crate.
 
 use std::path::Path;
 
 use l7r_check_rounds::checks::git_stdout;
 
-// The files of `tree` whose uncommitted state stops its checkout of `to`: a tracked file changed since HEAD that `to` holds
-// differently from HEAD, and an untracked (not ignored) file where `to` has one and HEAD none. Sorted, each once.
+// The files of `tree` whose uncommitted state stops its checkout of `to`: a tracked file changed since HEAD that `to` holds differently
+// from HEAD, and an untracked file, not ignored, that `to` has and HEAD does not. Sorted, each once.
 #[must_use]
 pub fn stopping(tree: &Path, to: &str) -> Vec<String> {
     let lines = |args: &[&str]| -> Vec<String> {
@@ -44,7 +43,7 @@ pub fn stopping(tree: &Path, to: &str) -> Vec<String> {
     out
 }
 
-// The command that files `files` - committed as the coordinator's on its HEAD and filed onto `staging`, the tree moved after.
+// The command that commits `files` as the coordinator's on its HEAD and files them onto `staging`, the tree moved after.
 #[must_use]
 pub fn command(files: &[String]) -> String {
     format!(
