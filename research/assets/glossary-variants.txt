@@ -1542,6 +1542,8 @@ foochow	Fuzhou
 foot samurai	foot-samurai
 foot-samurai	foot-samurai
 footing	footing
+footing stone	footing stone
+footing stones	footing stone
 footings	footing
 footplank	footplank
 footplanks	footplank
@@ -2695,6 +2697,8 @@ kamigata	Kamigata
 kaminarimon	Kaminarimon
 kamiza	kamiza
 kan	kan
+kan stone	kan stone
+kan stones	kan stone
 kan'ei	Kan'ei
 kan'ei period	Kan'ei
 kan'en	Kan'en

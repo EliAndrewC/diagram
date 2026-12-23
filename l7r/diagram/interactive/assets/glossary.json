@@ -22844,5 +22844,19 @@
    "stair string",
    "stair strings"
   ]
+ },
+ "footing stone": {
+  "def": "A flat stone laid at the foot of a wall, a post or a doorway to carry what stands on it. Those priced for the doors of Beijing's granaries in 1615 were 11 chi long.",
+  "variants": [
+   "footing stone",
+   "footing stones"
+  ]
+ },
+ "kan stone": {
+  "def": "In a Chinese bridge contract of 1879, a stone for a bank or an edge, priced together with the slabs of the bridge's deck.",
+  "variants": [
+   "kan stone",
+   "kan stones"
+  ]
  }
 }
