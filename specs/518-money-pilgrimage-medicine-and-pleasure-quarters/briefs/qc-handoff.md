@@ -93,3 +93,72 @@ Q1 is `0529-what-was-staked-at-dice-and-what-did-the-house-take`, Q2 is `0530-wh
 ### FOR A CORRECTION TASK:
 
 - none
+
+## Session S5b
+
+The continuation of S5, in the same two questions. Verdicts S5's table gave that changed, and new ones:
+
+- SECTION=0529/commoners-stakes
+- SECTION=0529/merchants-and-samurai
+- SECTION=0529/the-houses-cut
+- SECTION=0529/gambling-in-china
+- SECTION=0530/yoshiwara-extras
+- SECTION=0530/kyoto-and-osaka-fees
+- SECTION=0530/lowest-fees
+- SECTION=0530/courtesans-in-china
+
+### S5b: verdicts (every SILENT is PROVISIONAL: KEY=518c-1 and 518c-2 are owed)
+
+| Part and figure | Verdict | Where |
+|---|---|---|
+| Q1 a commoner's stake at cho-han | ATTESTED, 1771 to 1826; now with Kyoto, 1795, 10-50 mon; dice in Shiba, 1804, 50-60; cards, 1831, 12 and 30 | 0529 commoners-stakes, merchants-and-samurai |
+| Q1 a merchant's or a townsman of standing's | ATTESTED ONLY FOR market traders in Kozuke and Musashi (50 mon to 2 kanmon), two Edo ward headmen in office (2 shu at cards, 1805) and two landlords' losses (14 ryo, 1734; 85 ryo, 1822); no great house | 0529 merchants-and-samurai |
+| Q1 a samurai's | ATTESTED ONLY FOR retainers without a post and their kin, bannermen's sons (tops at 2-3 mon, 1777) and a foot officer; no lord or high retainer | 0529 merchants-and-samurai |
+| Q1 the house's cut, Japan | as S5: 2 percent at cards; as a sum, now also 800 mon a game (1774) and 800 for two sittings (1804) | 0529 the-houses-cut |
+| Q1 the house's cut, China | ATTESTED: a tenth (Tang); a twentieth or a fifteenth of the winnings (late Qing notes, no place); 7 percent (Gray, 1878) | 0529 gambling-in-china |
+| Q2 Nagasaki | ATTESTED, two ranks, later 1700s, 15 and 7.5 monme; Chinese guests 6 and 3.8 from 1742 | 0530 kyoto-and-osaka-fees |
+| Q2 the teahouse's commission, Edo | ATTESTED ONLY FOR a history of 1894: 3 monme a guest, 5 from about the 1830s, out of the house's takings | 0530 yoshiwara-extras |
+| Q2 Japan before 1603 | ATTESTED ONLY FOR a comic song of the 1400s, 100 mon down to 3 | 0530 lowest-fees |
+| Q2 Ming China | ATTESTED ONLY FOR stories: 10 taels a night, the feast apart; 1 tael in a novel | 0530 courtesans-in-china |
+
+Grid, what is still empty: Q1 stakes before 1771 (1734 gives a loss), Osaka, 1832-1868, Ming China; Q2 a bill as paid, any list of fees before 1603, China's recorded fees before 1860.
+
+### S5b: canon beside the history
+
+- Q1, the cut: estimate E0425, 5-10 percent of the pot, has support in China alone: 5, 6.7 and 7 percent of a winner's winnings in the Qing, 10 under the Tang. Japan's one share stays 2 percent.
+- Q1, a stake: E0424, 1-10 sen a throw. Kyoto 1795: 10-50 mon is a ninth to half of a laborer's day, 1.5 to 7 sen at 12-13 sen a day: agrees.
+- Q2: E0426, 300-1,500 sen (24-120 days). Nagasaki's tayu 17-19 days, below its floor. The Ming story's 10 taels, about 230 days, is the first courtesan of the city, above its top. No contradiction.
+
+### S5b: corrections to the pass
+
+- The song: the man has "not one coin", and the price comes down from 100 mon to 3, each but the last answered as unthinkable. The pass has the customer bidding and being refused; the page (Tsuji p. 169) marks no speaker, so 0530 says that it does not.
+- The case of 1793: the 13 ryo were lost by Jinnosuke, waylaid on his way home with gold, not by a market trader; the tops of 1777 are the heir of a Great Guard man, with other bannermen's sons and brothers.
+- 987826 holds BOTH volumes of 江戸花街沿革誌 and 992967 the second alone: S6 cites `edo-kagai-enkakushi-987826`, adding its frames, and makes no second key.
+- 1734 and Kyoto 1795 stand on frame 22 of 897706 and were in no pass.
+
+### S5b: checks run and owed
+
+- Run: source-reader on 0529's 16 notes, new or changed after S5's round (bundle `/tmp/l7r-check/518c-0529b-source-reader`): 30 claims, 25 READ, 4 CONTRADICTED, 1 NOT-FOUND; all its edits applied (`/tmp/l7r-check/518c-s5b/reply-0529-source-reader.md`).
+- OWED: source-reader on 0530's `kagai-commission`, `karasawa-japanese`, `karasawa-chinese`, `tsuji-song`, `tsuji-date`, `oilseller-price`, `oilseller-capital`, `jpm-night`, and on S5's `kanbayashi-1801-3`, `kanbayashi-osaka-4`, `kanbayashi-sheet-2`. The guard refused it as a third round. The round arbiter ruled CONTINUE, one reader (`/tmp/l7r-check/arbiter-ruling-0530-3.json`, with what to look at), but `make arbiter-ruled` REFUSED to record it alone: 34 round triggers of features 488 to 517 are owed in the same batch. The coordinating session has the batch ruled (`make arbiter-bundle BATCH=1`), then C3 dispatches the reader on `/tmp/l7r-check/518c-0530b-source-reader` rebuilt, with the texts in `/tmp/l7r-check/518c-texts/`. S5b read these passages on their pages itself.
+- `make quote-verbatim` not run. Scans to read on the image, frame = the last part of the URL: every NDL note. Tsuji pp. 169-170 and Karasawa pp. 227 and 233 are PDFs whose text layer jumbles the columns: read their images. Page images: `/tmp/claude-518c/byk/<key>/`; archive copies: the rows of `research/archive/` made on 2026-12-23.
+- OWED: quote-check, translation-check, record-format, intro-check on both questions; source-applicability on the ten new write-ups.
+- Archive searches owed: KEY=518c-1, KEY=518c-2 (the hold stands).
+- New keys, ten: `qingbai-leichao-087-dubo`, `tang-guoshi-bu-3`, `hanketsu-1466240`, `saiban-jirei-1462390`, `koji-ruien-bakueki-897706`, `sankado-reisho-2549299`, `jingu-qiguan-pg24230`, `tsuji-2022-yujoya`, `karasawa-2019-maruyama`, `edo-kagai-enkakushi-987826`.
+- Left to the continuation (S5c): Ejiri 1801, Fukagawa 1817-18, the novel 歧路燈, and Gentaro's year. 0529 must be split before it takes them.
+
+### FOR THE MERGE: (S5b)
+
+- `jin-ping-mei-cihua` (40110): `pages9` has it changed, so S5b left it. 0530 cites its part 05, already in its address list. Add to its READ comment "chapter 49 (feature 518 S5b)" and to its Used for: "what a singing girl was given for a night". Chapter 80 (part 08, https://zh.wikisource.org/wiki/金瓶梅詞話（萬曆本）/08 ) has 5 taels for a night (就拏著五兩銀子，來請他歇了一夜): add to 0530 once the entry is free.
+
+### IMPLEMENTATION-CHECK LINES: (S5b)
+
+- unchanged: S5's two lines stand for 0529 and 0530.
+
+## PAUSED 2026-12-23
+
+The GM put all research on hold; S5b ended here, its own brief done but for one check round.
+
+- **Done and committed**: S5b's ten sources in 0529 and 0530, with their notes and registry entries; the site builds, both questions are under the size cap, no money amount is owed a decision; source-reader on 0529, its 20 edits applied and the round recorded.
+- **Half done**: source-reader on 0530's eleven notes (listed above, "S5b: checks run and owed") was never run. The arbiter's ruling CONTINUE is not recorded. What it asks the one reader to look at: the 3 and 5 monme as candle money paid by the house; the ranks, dates and conditions at Nagasaki; that the song's sums but the last are answered as unthinkable, and that it is Kyoto; the 10 and 2 taels and the capital of 3; who gives and who laughs in the novel; the three Kanbayashi notes only for frames 98 and 119 and the sentences on the hired and the viewing guest. No fourth round is owed after it.
+- **Next action for a fresh session**: when the hold ends, run S5c: its brief is `s5c-write.md` beside this file, a copy of the one at `$L7R_CONTINUE`, which the runner would otherwise start by itself. It splits 0529 first, then adds the four sources left. Then S6, then C3, which runs the reading of 0530 once the batch of arbiter rounds is ruled.
+- Not started: S5c, S6, C3. No agent or command of S5b is still running.
