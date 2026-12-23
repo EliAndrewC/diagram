@@ -9,3 +9,5 @@ source.
 - **`never_forced`: each of those three hides the want of room** and leaves the map wrong in another way.
 - **`room_asked`: it is put before the work, since a session deep in a packing loop no longer sees the choice.** A session that writes
   no Approach block is not asked.
+
+Keeping the least bad of several unlawful places is a rule relaxed too, and `never_forced` holds against it.

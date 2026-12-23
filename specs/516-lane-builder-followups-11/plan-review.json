@@ -57,6 +57,89 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "2b3f2c5d2623aef8e5025961c01c62b27eb4adf8486706e72b48369ce1d93c9b",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-one-list-three-kinds",
+     "summary": "One list holds every report and the kind of each figure (work waits on it, beside the work, not measured which), printed above the report; on stderr where the report is JSON; review-cost and test-times print theirs too",
+     "class": "within",
+     "why": "RN-243 asks that a report make obvious which time blocks and which is parallel; an unmeasured figure is said to be so instead of being passed off as either"
+    },
+    {
+     "id": "D2-listing-test",
+     "summary": "A unit test holds every measure subcommand to the list or to a second list of those that state no time",
+     "class": "within",
+     "why": "Keeps a later report from hiding the split; adds no builder step"
+    },
+    {
+     "id": "D3-order-by-blocking",
+     "summary": "task-time's category, target and window tables sort by blocking, then minutes, instead of by the sum",
+     "class": "within",
+     "why": "RN-243: parallel time must not read as the lever for saving time"
+    },
+    {
+     "id": "D4-stepback-time",
+     "summary": "The step-back bundle books each second once, to the call in flight that ended last, and states waited and summed minutes apart, ordered by waited",
+     "class": "within",
+     "why": "Separates the two kinds in a report the session reads"
+    },
+    {
+     "id": "D5-by-agent-headings",
+     "summary": "task-time-turns-and-tokens and where-time say in the heading that by-agent minutes overlap",
+     "class": "within",
+     "why": "States the kind where the figure stands; hides nothing"
+    },
+    {
+     "id": "D6-phase-run",
+     "summary": "Each Phase line gains run, the pid of the outermost make; whether a session waited stays read from the Bash lines",
+     "class": "within",
+     "why": "Supplies what is needed to tell overlapping steps apart; the wait itself is still measured"
+    },
+    {
+     "id": "D7-checklists",
+     "summary": "The performance and approach checklists, guard guide, audit register rule, round arbiter's fix_minutes, step-back question 3 and builder measurement doc each ask which minutes block; measurement part-1 section 3 holds the rule",
+     "class": "within",
+     "why": "RN-243: all of the checklists where this is relevant contain this"
+    },
+    {
+     "id": "D8-old-register-entries",
+     "summary": "An entry already in the audit register is not rewritten; its next audit states the kind",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The kind of an old entry's cost was not measured when it was written, so rewriting it now would be a guess; RN-243 asks that measurements being taken and checklists carry the split, and the register's rule does from now on"
+    },
+    {
+     "id": "D9-lane-cost-lines",
+     "summary": "New since round 1: the lane's lines that state what a batch or snapshot took (landed, ended, superseded, moved, green not promoted, last landed batch) say those minutes ran beside the builders",
+     "class": "within",
+     "why": "Widens the work to cost figures the earlier text left out; naming what they ran beside makes the kind plain"
+    },
+    {
+     "id": "D10-ages-left-out",
+     "summary": "The lane's and watchdog's other lines, which state how long something has stood or its bar, are left out",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An age or a bar is not time spent on work, so neither of RN-243's kinds describes it and no one can rank it as a time saving; the lines that do state a cost are now covered by D9"
+    },
+    {
+     "id": "D11-records-left-out",
+     "summary": "docs/process/reviewer-notes and past measurements are left as they are",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They record what was said or measured on a date; the request is about the reports given to a reader, the measurements being taken and the checklists, all of which are changed"
+    },
+    {
+     "id": "D12-builder-step-row-T08",
+     "summary": "A builder step's own row is T08's, worked after this task",
+     "class": "within",
+     "why": "An order of work inside the same feature, stated in the task line; nothing asked for is dropped"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -92,6 +175,18 @@
   },
   "### T21 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "8938ddf3a7651f0813bb0f2d181568e9aa58f1db3cd60046a2420372717988ca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (the GM, 2026-12-23, RN-243: \"if it's not obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem\")": {
+   "sha256": "50adcc8eb77183296958c2e21645c0c9c4341bf946e355d512c02f759ad8d2dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "17c5784e0a782c6c8d21101cde9c04b936833c37474dff4b56f3dcf8dfe3dda7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -221,6 +316,170 @@
      "summary": "test, check and cover keep their wait for a tools build",
      "class": "within",
      "why": "T21's line covers only the checks that compile nothing; the plan changes nothing about the other steps and says so. The GM's wider words on tool rebuilds in builders are not met by T21 for these steps and stay owed by the feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T27 (the GM, 2026-12-23, RN-243: \"if it's not obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem\")",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-one-list-of-kinds",
+     "summary": "One list gives every report's figures one of three kinds (work waits on it; runs beside the work; not measured which), printed above each report, on stderr where the report is JSON",
+     "class": "within",
+     "why": "RN-243 asks that a report make it obvious which time blocks and which is parallel. Saying 'not measured which' is honest where neither is known, and does not hide the question."
+    },
+    {
+     "id": "D2-test-of-the-list",
+     "summary": "A test holds every measure::cli subcommand to the list or to a second list of reports that state no time; review-cost and test-times print theirs from their own doors",
+     "class": "within",
+     "why": "Serves 'make really sure'. It drops no report that states time."
+    },
+    {
+     "id": "D3-order-by-blocking",
+     "summary": "task-time's category, target and window tables sort by blocking, then minutes, no longer by their sum",
+     "class": "within",
+     "why": "The misranking RN-243 describes, removed."
+    },
+    {
+     "id": "D4-stepback-time",
+     "summary": "The step-back bundle's time.md books each second once, to the call in flight that ended last, and states waited and summed minutes apart, ordered by waited",
+     "class": "within",
+     "why": "Separates blocking from overlapping time; the attribution rule is a design choice."
+    },
+    {
+     "id": "D5-overlap-headings",
+     "summary": "task-time-turns-and-tokens' by-agent minutes and where-time's agent minutes are headed as overlapping, not split",
+     "class": "within",
+     "why": "The reader is told the figures overlap, and D1's row states their kind; the request is that it be obvious, not that every figure be split."
+    },
+    {
+     "id": "D6-phase-run",
+     "summary": "Each Phase line gains the outermost make's pid; whether a session waited on the run stays read from the Bash lines",
+     "class": "within",
+     "why": "Supplies what is needed to tell overlapping steps apart; the waiting is still measured, from another line."
+    },
+    {
+     "id": "D7-checklists",
+     "summary": "The question goes into the performance and approach checklists, the guards' cost rule, the audit register's rule, the arbiter's fix_minutes, the step-back question and the builder's measurement page, with the rule itself in measurement part-1 section 3",
+     "class": "within",
+     "why": "RN-243: 'all of the checklists where this is relevant contain this'."
+    },
+    {
+     "id": "D8-old-register-entries",
+     "summary": "An entry already in the audit register is not rewritten; its next audit states the kind",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His words reach the checklists and 'the measurements that we are taking'. The register's rule, which is the checklist, changes now; an old entry is a past finding whose kind was not recorded, and only a new audit can measure it. Every entry still gets it."
+    },
+    {
+     "id": "D9-ages-left-out",
+     "summary": "make lane's and make watchdog's lines are left out, as ages and not costs",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "RN-243 is about time that work takes up and whether cutting it would save time. How long something has stood is neither blocking nor parallel work, so the kinds do not apply. Rests on the section's statement that these lines state ages only; a line there that states what work cost would be owed its kind."
+    },
+    {
+     "id": "D10-records-left-out",
+     "summary": "docs/process/reviewer-notes and past measurements are left as they are, as records",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "He asks about reports read to choose what to do, checklists, and measurements being taken. Past records are none of these, and a kind added to one now would be a guess. The hand-off to the process reviewer already stands as RN-243."
+    },
+    {
+     "id": "D11-builder-step-row",
+     "summary": "A builder step's own row is left to 516 T08, which this task goes before",
+     "class": "within",
+     "why": "A division between two tasks of the same feature, as the task line says; nothing is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T27 (the GM, 2026-12-23, RN-243: \"if it's not obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem\")",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-one-list-three-kinds",
+     "summary": "One list holds every report and the kind of each figure (work waits on it, beside the work, not measured which), printed above the report; on stderr where the report is JSON; review-cost and test-times print theirs too",
+     "class": "within",
+     "why": "RN-243 asks that a report make obvious which time blocks and which is parallel; an unmeasured figure is said to be so instead of being passed off as either"
+    },
+    {
+     "id": "D2-listing-test",
+     "summary": "A unit test holds every measure subcommand to the list or to a second list of those that state no time",
+     "class": "within",
+     "why": "Keeps a later report from hiding the split; adds no builder step"
+    },
+    {
+     "id": "D3-order-by-blocking",
+     "summary": "task-time's category, target and window tables sort by blocking, then minutes, instead of by the sum",
+     "class": "within",
+     "why": "RN-243: parallel time must not read as the lever for saving time"
+    },
+    {
+     "id": "D4-stepback-time",
+     "summary": "The step-back bundle books each second once, to the call in flight that ended last, and states waited and summed minutes apart, ordered by waited",
+     "class": "within",
+     "why": "Separates the two kinds in a report the session reads"
+    },
+    {
+     "id": "D5-by-agent-headings",
+     "summary": "task-time-turns-and-tokens and where-time say in the heading that by-agent minutes overlap",
+     "class": "within",
+     "why": "States the kind where the figure stands; hides nothing"
+    },
+    {
+     "id": "D6-phase-run",
+     "summary": "Each Phase line gains run, the pid of the outermost make; whether a session waited stays read from the Bash lines",
+     "class": "within",
+     "why": "Supplies what is needed to tell overlapping steps apart; the wait itself is still measured"
+    },
+    {
+     "id": "D7-checklists",
+     "summary": "The performance and approach checklists, guard guide, audit register rule, round arbiter's fix_minutes, step-back question 3 and builder measurement doc each ask which minutes block; measurement part-1 section 3 holds the rule",
+     "class": "within",
+     "why": "RN-243: all of the checklists where this is relevant contain this"
+    },
+    {
+     "id": "D8-old-register-entries",
+     "summary": "An entry already in the audit register is not rewritten; its next audit states the kind",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The kind of an old entry's cost was not measured when it was written, so rewriting it now would be a guess; RN-243 asks that measurements being taken and checklists carry the split, and the register's rule does from now on"
+    },
+    {
+     "id": "D9-lane-cost-lines",
+     "summary": "New since round 1: the lane's lines that state what a batch or snapshot took (landed, ended, superseded, moved, green not promoted, last landed batch) say those minutes ran beside the builders",
+     "class": "within",
+     "why": "Widens the work to cost figures the earlier text left out; naming what they ran beside makes the kind plain"
+    },
+    {
+     "id": "D10-ages-left-out",
+     "summary": "The lane's and watchdog's other lines, which state how long something has stood or its bar, are left out",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An age or a bar is not time spent on work, so neither of RN-243's kinds describes it and no one can rank it as a time saving; the lines that do state a cost are now covered by D9"
+    },
+    {
+     "id": "D11-records-left-out",
+     "summary": "docs/process/reviewer-notes and past measurements are left as they are",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They record what was said or measured on a date; the request is about the reports given to a reader, the measurements being taken and the checklists, all of which are changed"
+    },
+    {
+     "id": "D12-builder-step-row-T08",
+     "summary": "A builder step's own row is T08's, worked after this task",
+     "class": "within",
+     "why": "An order of work inside the same feature, stated in the task line; nothing asked for is dropped"
     }
    ]
   }

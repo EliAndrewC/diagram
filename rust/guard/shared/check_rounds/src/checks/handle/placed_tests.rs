@@ -1,4 +1,4 @@
-// What a dispatch's launch and return note for its later readers (502 T83): where its transcript is, and the files its reply edits.
+// What a dispatch's launch and return note for its later readers: where its transcript is, and the files its reply edits.
 
 use std::path::Path;
 
@@ -59,7 +59,7 @@ fn a_dispatch_notes_its_transcript_at_launch_and_at_return_and_the_files_its_rep
         row(&root, "t2")["transcript"],
         json!("/q/subagents/agent-ag2.jsonl")
     );
-    // a second return adds its files; a dispatch whose first reply was kept before the list was stays without one
+    // a second return adds its files; a dispatch that holds a kept reply and no list stays without one
     returned(&root, "ag2", "/q/subagents/agent-ag2.jsonl", &edit(PAGE));
     assert_eq!(row(&root, "t2")["edited"], json!([PAGE]));
     returned(&root, "ag9", "/r/subagents/agent-ag9.jsonl", &edit(PAGE));

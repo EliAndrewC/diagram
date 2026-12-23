@@ -17,6 +17,7 @@ use std::sync::LazyLock;
 
 use crate::Reply;
 use fancy_regex::Regex;
+use l7r_gate_core::measure::time_kind;
 
 mod across;
 mod alive;
@@ -789,7 +790,8 @@ fn routed(world: &World, args: &[String]) -> Reply {
         let mut rest = args.to_vec();
         "test".clone_into(&mut rest[0]);
         if let Some((_, named, false)) = parse(&rest).filter(|_| only::of(&rest).is_empty()) {
-            return times::test_times(world, &named, times::BAR, times::RUNS);
+            let timed = times::test_times(world, &named, times::BAR, times::RUNS);
+            return time_kind::headed(args, false, timed);
         }
     }
     let Some((cmd, named, flag)) = parse(args) else {

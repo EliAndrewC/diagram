@@ -1394,10 +1394,6 @@
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },
     {
-      "file": "rust/guard/shared/lane/src/deliberate.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
-    },
-    {
       "file": "rust/guard/shared/lane/src/deliberate/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },

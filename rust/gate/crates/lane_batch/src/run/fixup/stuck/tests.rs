@@ -270,10 +270,10 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
     let said = owed(t.path()).pop().unwrap();
     assert_eq!(said["why"], SUPERSEDED);
     let line = said["line"].as_str().unwrap();
-    assert!(line.starts_with("lane: batch lane-9 ended by the lane's runner as superseded - its 1 change(s) are all on origin/main (landed by another route), so its fix-up r9 is owed no more: nothing landed by the lane, its 1 earlier ejection(s) standing (1 run(s), 2 minutes); its fix-up's tree: no pool tree was briefed for it;"), "{line}");
+    assert!(line.starts_with("lane: batch lane-9 ended by the lane's runner as superseded - its 1 change(s) are all on origin/main (landed by another route), so its fix-up r9 is owed no more: nothing landed by the lane, its 1 earlier ejection(s) standing (1 run(s), 2 minutes beside the builders); its fix-up's tree: no pool tree was briefed for it;"), "{line}");
     assert_eq!(end(&l, &batch(&["c1"], Vec::new()), &on, Some(3.5)), Ok(()));
     let line = owed(t.path()).pop().unwrap()["line"].to_string();
-    assert!(line.contains("so its tier review is owed no more: nothing landed by the lane (0 run(s), 0 minutes), its gate beside the review stopped at 3.5 minutes; the next step"), "{line}");
+    assert!(line.contains("so its tier review is owed no more: nothing landed by the lane (0 run(s), 0 minutes beside the builders), its gate beside the review stopped at 3.5 minutes; the next step"), "{line}");
 }
 
 // Said once a ceiling for as long as it lasts, and a brief naming the repair restarts the clock.

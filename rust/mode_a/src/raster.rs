@@ -33,6 +33,7 @@ pub use docs::{assemble_offmap, drop_offmap, prepare_doc, prepare_offmap, tile_d
 // to vector ink, so that reader starts on the slow page.
 //
 // Research: the picture's resolution - CONVENTION: 2 px per map px, chosen for the render and page size (specs/223 research R2); to reverse, 3.0
+// PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.one_picture
 pub const RASTER_R: f64 = 2.0;
 // The picture is a lossy JPEG, which is quicker than a lossless image: quality 90, and 4:4:4 so that a thin colored stroke keeps its
 // chroma.

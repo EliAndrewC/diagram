@@ -95,11 +95,11 @@ fn ended(id: &str, on: &[&HandIn], ejected: usize, runs: usize, minutes: f64) ->
     };
     if on.is_empty() {
         return format!(
-            "lane: batch {id} ended - nothing landed{out} ({runs} run(s), {minutes} minutes)"
+            "lane: batch {id} ended - nothing landed{out} ({runs} run(s), {minutes} minutes beside the builders)"
         );
     }
     format!(
-        "lane: batch {id} landed - {} ({} change(s){out}, {runs} run(s), {minutes} minutes)",
+        "lane: batch {id} landed - {} ({} change(s){out}, {runs} run(s), {minutes} minutes beside the builders)",
         named(on),
         on.len()
     )

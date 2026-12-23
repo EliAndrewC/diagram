@@ -1,18 +1,20 @@
-// THE SOFT CAP'S STOP AND ITS RAISE, AS LINES OF THE LOG (471 T15, from 462 T642): the weekly soft cap (`~/.claude/hooks/usage_cap.py`)
-// told the main session to wind down on 2026-12-01 at about 12:22Z and the GM raised it at about 13:12Z; `make task-time` booked the
-// hour between as ordinary blocking (the hand-ins and the owed lane-66 fix-up check waiting across it), since nothing in the logs said
-// the cap had stopped the session. The cap's hook writes no log of its own and lives outside the repository, so this writer reads the
-// state it keeps, at each main-session `Stop` and `UserPromptSubmit`:
-// - THE STOP: `warned-<session>.json`, written once a session (per cap and week) when the wind-down note fires - a `Phase` line of
-//   `src` [`SRC`], `step` `stop`, at the file's own time (the note's, not the session's later stop), its `cap`, `resets` (the week's
-//   end, `seven_day_resets_at`) and the session's `account` (`latest-<session>.json`'s).
-// - THE CAP SET: `caps.json`'s `set_at` for each account - a line of `step` `cap` at that time, its `cap` and `account`; a raise is one
-//   whose cap is past a stop's (the reader's, `task_time::book::capped`).
+// The weekly soft cap's stop, and its raise, as lines of the log. The cap's hook (`~/.claude/hooks/usage_cap.py`) tells the main
+// session to wind down, and nothing else in the logs says so: `make task-time` would book the hours until the cap is raised as
+// ordinary waiting. That hook is outside this repository and writes no log, so the state it keeps is read here at each `Stop` and
+// `UserPromptSubmit` of a main session:
 //
-// Each written once: what was written is kept beside the log in `soft-cap-seen.json` (no `.jsonl`, so no reader takes it for a log).
-// WHY A `Phase` LINE: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE`), and no category takes
-// `src` [`SRC`], so the line books no seconds anywhere (`land::carry::overlap`'s precedent); `make task-time` reads it.
-// The backstop's refusal at cap + 5 writes no state and is not recorded: the stop before it already opened the window.
+// - the stop: `warned-<session>.json`, which the hook writes once for a session, cap and week when it tells the session to wind
+//   down. It gives a `Phase` line of `step` `stop` at the file's own time, with the `cap`, `resets` (the week's end) and the
+//   session's `account` (from `latest-<session>.json`);
+// - the cap set: each account's `set_at` in `caps.json`. It gives a line of `step` `cap` at that time, with the `cap` and the
+//   `account`. The reader takes one above a stop's cap for the raise that ended it.
+//
+// Each is written once; what was written is kept beside the log in `soft-cap-seen.json`, whose name does not end in `.jsonl`, so
+// that the readers which take the logs by that ending pass it over.
+//
+// They are `Phase` lines because a new `ev` would join the stream of events that every table books, while a `Phase` line of `src`
+// [`SRC`] falls in no category and books no time anywhere. The hook's later refusal, some points above the cap, leaves no state and
+// is not recorded: the stop before it already began the wait.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -20,7 +22,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{Map, Value};
 
 use super::{now_stamp, write_line};
-// GUARD_EDIT_OK: feature 477 T401 - the cap's directory, a session's file name and a file's object read as the pool's pause reads them (one copy)
+// the cap's files are read as the pool's own pause at the cap reads them
 use l7r_base::soft_cap::cap_dir;
 use l7r_base::soft_cap::object;
 use l7r_base::soft_cap::safe;
@@ -51,7 +53,7 @@ fn row(at: SystemTime, sid: &str, step: &str, fields: [(&str, Value); 3]) -> Map
     out
 }
 
-// The stop and the caps set that `log`'s directory has not yet recorded, written to `log` (the module's doc). Never an error.
+// Write to `log` the stop and the caps set that are not yet recorded beside it. It never fails.
 pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) {
     let Some(dir) = cap_dir(env) else { return };
     let seen_path = log.with_file_name("soft-cap-seen.json");

@@ -1,0 +1,2 @@
+- The stages in the order the driver names them, listed by the search in a run's commands.txt.
+- The bound: the houses' and lanes' stages are parked, so the order that matters most is not run today.

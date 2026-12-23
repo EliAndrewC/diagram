@@ -525,7 +525,7 @@ pub fn render(
     each: bool,
 ) -> String {
     let mut lines = vec![
-        "| task | agents | agent minutes | k tokens in | k tokens out | k advisor in | k advisor out | refused landings | plan re-rounds | \
+        "| task | agents | agent minutes (overlap) | k tokens in | k tokens out | k advisor in | k advisor out | refused landings | plan re-rounds | \
          by kind (count) |"
             .to_owned(),
         "|---|---|---|---|---|---|---|---|---|---|".to_owned(),

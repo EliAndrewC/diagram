@@ -1,0 +1,22 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "l7r/diagram/interactive/page-drawing.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/criteria.md",
+      "name": ".claude/agents/modal-depiction.md"
+    },
+    {
+      "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/ident.json",
+      "name": "rust/gate/crates/registry/src/conditions.rs"
+    },
+    {
+      "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "l7r/diagram/interactive/assets/modals"
+    }
+  ],
+  "rules": []
+}

@@ -119,7 +119,8 @@ rule and ruling: `docs/process/<IDENT>/`, for the idents it cites (index: `docs/
 
 ## Folders
 
-A folder's own `CLAUDE.md`, where it has one, says the rest.
+A folder's own `CLAUDE.md`, where it has one, says the rest. Adding a top-level folder: first search the code for lists of folder
+names, since no test sees a folder that such a list misses.
 
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you

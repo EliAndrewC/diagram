@@ -1,0 +1,2 @@
+# at 15663200ac
+git ls-files "l7r/diagram/interactive/assets/modals/*/*.md" | wc -l    # 299

@@ -25,6 +25,8 @@
 - `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measurements behind them.
 - `measurement.md` - how to measure the project's own work.
 - `approach-checklist.md`, `performance-checklist.md` - a task's approach block; a task whose goal is speed.
+- `map-work-checklist.md` - the questions of work on a map: a new kind of thing, a placement rule, a check or probe, a page, the pool.
+- `when-a-fix-fails.md` - before another try at a fix that did not work.
 - `switches.md` - the iteration switches (`make switches`).
 - `diff-run.md` - comparing a port's output with the original's.
 - `work-budget-rubric.md` - deriving a hamlet stage's work budget.

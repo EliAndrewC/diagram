@@ -1,4 +1,4 @@
-// The reader against scratch logs and transcripts: every branch `event_log.from_transcript` took, and its raises.
+// The reader against scratch logs and transcripts: each kind of row that it turns into an event, and each that it refuses.
 
 use serde_json::{json, Value};
 
@@ -99,7 +99,6 @@ fn a_transcript_becomes_the_hooks_events() {
             "08 \"SubagentStop\" \"general-purpose\" null",
         ]
     );
-    // a row with no time is stamped now
     let now = evs(&[json!({"type": "assistant", "message": {"stop_reason": "end_turn"}})]);
     assert!(now[0]["t"].as_str().unwrap().ends_with('Z'));
 }

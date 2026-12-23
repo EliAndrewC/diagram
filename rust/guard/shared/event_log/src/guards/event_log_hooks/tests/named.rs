@@ -1,5 +1,5 @@
-// Feature 451 T513: the main session's own line names the tasks its command or dispatch names (`names`), so `make task-time` books
-// the session's calls to them; a builder's line names none, and `task` stays the filing's.
+// A main session's own line names the tasks that its command or dispatch names (`names`), by which `make task-time` books the call.
+// A builder's line has no `names`, and `task` stays the task that the line is filed under.
 
 use serde_json::{json, Value};
 
@@ -17,8 +17,8 @@ fn bash(command: &str) -> Value {
     json!({ "command": command })
 }
 
-// Every `T=` a command gives, in order and once each, a heredoc's left out; else the done refs it names; an Agent call's
-// description, else its marker line, else its `Blocks:` line; nothing else, and nothing on a builder's line.
+// Every `T=` that a command gives, in order and once each, a heredoc's left out, else the done refs it names; an Agent call's
+// description, else its prompt's first line, else its `Blocks:` line; and nothing on a builder's line.
 #[test]
 fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
     for (cmd, want) in [
@@ -81,15 +81,15 @@ fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
         None
     );
     assert_eq!(names("Bash", &bash("git status"), None), None);
-    // `task` stays the filing's: a builder-done's T= is not the line's own task
+    // `task` is the task the line is filed under, which a builder-done's `T=` does not set
     let p = json!({"hook_event_name": "PreToolUse", "session_id": "s", "tool_name": "Bash", "tool_use_id": "u",
         "tool_input": bash("make builder-done T=T5")});
     assert_eq!(line(&p, "T").get("task"), None);
 }
 
-// 463 T150 (step 9, unit B2c): a handout's task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name,
-// names its tasks as a done ref does, read by `task_refs::names` - a bare segment its first's feature, another feature's whole;
-// a `task/` path in a source tree names none.
+// A task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name, names its tasks as a done ref does. After
+// a `+`, a bare task is of the first one's feature and one with a feature of its own names that; a `task/` directory in a path
+// names none.
 #[test]
 fn a_task_branch_names_its_tasks_as_a_done_ref_does() {
     for (cmd, want) in [

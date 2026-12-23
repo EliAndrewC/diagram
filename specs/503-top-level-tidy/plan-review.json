@@ -584,9 +584,9 @@
    "declared": "spec-fidelity"
   },
   "### T44 (guidance moved: engine)": {
-   "sha256": "8c664351856faa5514717ed9095c2a68a10491bd1c1cd3a01513a7d291a25e4a",
+   "sha256": "42a2f42b32a20e9304fbf4125f3eadd4a11dedd3a6a2989bfa620992b935743a",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T45 (guidance moved: maps)": {
@@ -602,9 +602,9 @@
    "declared": "spec-fidelity"
   },
   "### T44, T45, T46 Approach (checklist part A)": {
-   "sha256": "7899d701adbf7b82f2530e97bcd0d8cf6226dfc79e34556fef90e404c581fe43",
+   "sha256": "d6b199718ef2eb4b40691c75c1f50400ae3af2b2c0205efea2e8759436faac3a",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T47 (measurements moved: November)": {
@@ -2785,6 +2785,158 @@
      "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (guidance moved: engine)",
+    "### T44, T45, T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-scope",
+     "summary": "T44 takes the engine files no program names; the rest of the folder, with the index lines of the files that stay, is T66's",
+     "class": "within",
+     "why": "Divides the work, drops none: the GM asked (11:10) that what compiles nothing go first in documentation trees and the rest be queued"
+    },
+    {
+     "id": "T44-sorting",
+     "summary": "Reference moved beside what it describes, a decision written, dead text deleted, by the passed sorting",
+     "class": "within",
+     "why": "The standard settled at 10:47"
+    },
+    {
+     "id": "T44-21-decisions",
+     "summary": "Twenty-one new decisions under the sorting's names, marked as about maps but the three about the work",
+     "class": "within",
+     "why": "10:42: how maps are drawn is a process decision in a map category; 10:47 leaves what is a decision to judgment. The Approach keeps the arbiter's search of standing decisions before each is written"
+    },
+    {
+     "id": "T44-shared",
+     "summary": "A decision T45, T46 or T66 also feeds is written here from T44's rows and joined by the later task",
+     "class": "within",
+     "why": "Order of work only; rules serving one choice share one decision"
+    },
+    {
+     "id": "T44-checklist",
+     "summary": "A rule nothing in the code can hold gets a question in a new docs/process/map-work-checklist.md, not in the signed lists",
+     "class": "within",
+     "why": "10:42 accepts enforcement that is just part of a checklist, and the 10:47 standard names a checklist question as one of the things that can hold a decision; which file holds it was left to judgment"
+    },
+    {
+     "id": "T44-homes",
+     "summary": "Three new homes for reference: when-a-fix-fails.md, the pool crate's cache.md, the parked stages' CLAUDE.md",
+     "class": "within",
+     "why": "Reference beside what it describes"
+    },
+    {
+     "id": "T44-at-odds",
+     "summary": "Rows at odds with a ruling are put right as they move, and no mode's name moves",
+     "class": "within",
+     "why": "Applies his rulings (true size, 10:42; Mode A and Mode B, 10:37)"
+    },
+    {
+     "id": "T44-comments",
+     "summary": "Code changes in comments alone; no refusal, setting or message changes",
+     "class": "within",
+     "why": "11:15: comments are documentation work; files a program names in a string are T66's, so nothing is left unpointed"
+    },
+    {
+     "id": "T44-stays",
+     "summary": "decisions.md lines 8-35 and diagnostics.md lines 77-86 stay until TASK_APPROACH_ANSWERED and TOOL_CALLS_BATCHED are converted, each file cut to them",
+     "class": "within",
+     "why": "A deferral, not a carve-out: What waits files such a rule and adds it to T74's wait, and SC-001 still requires docs/guidance gone"
+    },
+    {
+     "id": "T44-words",
+     "summary": "A quotation that becomes a decision goes whole to the dated rulings file, named in history.md; one in reference moves with it",
+     "class": "within",
+     "why": "No words of his are lost, as SC-003 asks"
+    },
+    {
+     "id": "T44-done",
+     "summary": "Done when each line of the sorting says where its passage stands and git grep for each old path finds only records of the past",
+     "class": "within",
+     "why": "Measures the move asked for; demands no exactness of output"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (guidance moved: engine)",
+    "### T44, T45, T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "T44 takes only the engine guidance files no program names; the rest of the folder is T66's, and its index keeps their lines",
+     "class": "within",
+     "why": "A split of the work between tasks: the whole folder still goes, and what compiles nothing goes first, as he asked at 11:10."
+    },
+    {
+     "id": "eighteen",
+     "summary": "Eighteen new decisions under the sorting's names, map ones marked about maps, three about the work",
+     "class": "within",
+     "why": "10:47: the session judges what is a decision, one per choice; 10:42: map decisions in a category of their own. 21 less the 3 that join standing decisions is 18."
+    },
+    {
+     "id": "shared-first",
+     "summary": "A decision T45 or T66 also feeds is written here, the later task joining its rows",
+     "class": "within",
+     "why": "Order of work; no rule is left out."
+    },
+    {
+     "id": "join-three",
+     "summary": "GAPS_MEASURED_FROM_FOOTPRINTS, KIND_DECLARES_ITS_OVERLAPS and ROOM_BEFORE_PACKING join standing decisions instead of being written anew",
+     "class": "within",
+     "why": "His settled standard is that rules serving one choice share one decision, and ask:503-T36-guidance item 3 orders the join. The rules the standing decision lacks are added; the third is stated to lack none."
+    },
+    {
+     "id": "border-two",
+     "summary": "LEGACY_MAPS_FROZEN and PLACEMENT_STAGE_ORDER are written without the one rule a standing decision holds, the border in the reasons of both",
+     "class": "within",
+     "why": "The arbiter's other way, 'writes the border in both'; the rule is held once and not lost."
+    },
+    {
+     "id": "checklist-file",
+     "summary": "Rules nothing in code can hold become questions in a new docs/process/map-work-checklist.md, not in the signed lists",
+     "class": "within",
+     "why": "A checklist question is one of the three holds in the settled standard, and he named the checklist at 10:42; the signed lists are left for him to extend."
+    },
+    {
+     "id": "reference-homes",
+     "summary": "Reference goes where the sorting says; three new homes are made now",
+     "class": "within",
+     "why": "10:47: reference is moved beside what it describes."
+    },
+    {
+     "id": "put-right",
+     "summary": "Rows at odds with a ruling are put right as they move; no mode's name moves",
+     "class": "within",
+     "why": "Carries out his rulings and his 10:37 words on Mode A and Mode B."
+    },
+    {
+     "id": "comments-only",
+     "summary": "Code changes in comments alone; no refusal, setting or message changes",
+     "class": "within",
+     "why": "11:15: comments in code are documentation work; files named in strings are other tasks'."
+    },
+    {
+     "id": "what-stays",
+     "summary": "Two passages stay in decisions.md and diagnostics.md until TASK_APPROACH_ANSWERED and TOOL_CALLS_BATCHED are converted",
+     "class": "within",
+     "why": "A wait and not an exception: filed and added to T74's wait, so the folder still goes."
+    },
+    {
+     "id": "his-words",
+     "summary": "His words in a passage that becomes a decision go whole to the feature's dated rulings file, named by the decision's history; in reference they move with it",
+     "class": "within",
+     "why": "Keeps his words, as he asked that nothing be lost."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3358,6 +3510,80 @@
      "summary": "T43 runs after the sorting, T25, T28 and T42, one landing a task",
      "class": "within",
      "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "e34a36eae47c2f59621834d22d7cd07d03f26d25eb78c802a30a8ed21e59b5b2",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "T44 takes only the engine guidance files no program names; the rest of the folder is T66's, and its index keeps their lines",
+     "class": "within",
+     "why": "A split of the work between tasks: the whole folder still goes, and what compiles nothing goes first, as he asked at 11:10."
+    },
+    {
+     "id": "eighteen",
+     "summary": "Eighteen new decisions under the sorting's names, map ones marked about maps, three about the work",
+     "class": "within",
+     "why": "10:47: the session judges what is a decision, one per choice; 10:42: map decisions in a category of their own. 21 less the 3 that join standing decisions is 18."
+    },
+    {
+     "id": "shared-first",
+     "summary": "A decision T45 or T66 also feeds is written here, the later task joining its rows",
+     "class": "within",
+     "why": "Order of work; no rule is left out."
+    },
+    {
+     "id": "join-three",
+     "summary": "GAPS_MEASURED_FROM_FOOTPRINTS, KIND_DECLARES_ITS_OVERLAPS and ROOM_BEFORE_PACKING join standing decisions instead of being written anew",
+     "class": "within",
+     "why": "His settled standard is that rules serving one choice share one decision, and ask:503-T36-guidance item 3 orders the join. The rules the standing decision lacks are added; the third is stated to lack none."
+    },
+    {
+     "id": "border-two",
+     "summary": "LEGACY_MAPS_FROZEN and PLACEMENT_STAGE_ORDER are written without the one rule a standing decision holds, the border in the reasons of both",
+     "class": "within",
+     "why": "The arbiter's other way, 'writes the border in both'; the rule is held once and not lost."
+    },
+    {
+     "id": "checklist-file",
+     "summary": "Rules nothing in code can hold become questions in a new docs/process/map-work-checklist.md, not in the signed lists",
+     "class": "within",
+     "why": "A checklist question is one of the three holds in the settled standard, and he named the checklist at 10:42; the signed lists are left for him to extend."
+    },
+    {
+     "id": "reference-homes",
+     "summary": "Reference goes where the sorting says; three new homes are made now",
+     "class": "within",
+     "why": "10:47: reference is moved beside what it describes."
+    },
+    {
+     "id": "put-right",
+     "summary": "Rows at odds with a ruling are put right as they move; no mode's name moves",
+     "class": "within",
+     "why": "Carries out his rulings and his 10:37 words on Mode A and Mode B."
+    },
+    {
+     "id": "comments-only",
+     "summary": "Code changes in comments alone; no refusal, setting or message changes",
+     "class": "within",
+     "why": "11:15: comments in code are documentation work; files named in strings are other tasks'."
+    },
+    {
+     "id": "what-stays",
+     "summary": "Two passages stay in decisions.md and diagnostics.md until TASK_APPROACH_ANSWERED and TOOL_CALLS_BATCHED are converted",
+     "class": "within",
+     "why": "A wait and not an exception: filed and added to T74's wait, so the folder still goes."
+    },
+    {
+     "id": "his-words",
+     "summary": "His words in a passage that becomes a decision go whole to the feature's dated rulings file, named by the decision's history; in reference they move with it",
+     "class": "within",
+     "why": "Keeps his words, as he asked that nothing be lost."
     }
    ],
    "verdict": "CLEAR"

@@ -1,0 +1,42 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: DIAGNOSTIC_OBSERVES_NEVER_RESTATES.probe_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "l7r/diagram/tools/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/ident.json",
+      "name": "l7r/diagram/tools/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "docs/records"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "DIAGNOSTIC_OBSERVES_NEVER_RESTATES.probe_questioned"
+    },
+    {
+      "file": "l7r/diagram/tools/CLAUDE.md",
+      "rule": "DIAGNOSTIC_OBSERVES_NEVER_RESTATES.real_answer_read"
+    }
+  ]
+}

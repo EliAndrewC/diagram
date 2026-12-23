@@ -45,3 +45,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T54 [bugfix] [kind: local/tooling] past the ceiling a waiter reads the signature of a slot nobody holds: rust/gate/crates/rustc/src/rustc/slot/hung.rs's live never asks whether the slot is held, so a free slot's old signer compiling elsewhere keeps a call waiting while ahead is held (found by reading, 509 T13)
       research: rendering
+- [ ] T56 [kind: local/tooling] a GM-held task whose wait is a full day after a landing is listed as ready for the GM while that day still runs: readings.rs waits() answers the GM's question before it asks within_day, and readings/gm_ready.rs takes that answer as nothing else holding it (rust/guard/shared/queue/src/builder_queue); found by reading, not seen happen (505 T65)
+      research: rendering
+- [ ] T57 [kind: local/tooling] the test of a rolled-over tasks.md's parts asserts that no ticked task of a part is offered, but its fixture writes no ticked task, so the assertion cannot fail: split() in rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs (505 T65)
+      research: rendering
+- [ ] T55 [kind: local/tooling] scripts/state-sync.sh takes the soft cap's state for an event log: commit stages every regular file of l7r-events but *.tmp, and merge_in appends another tree's lines to it, so l7r-events/soft-cap-seen.json (one JSON object with no final newline, rust/guard/shared/event_log/src/guards/event_log_hooks/soft_cap.rs) becomes two objects on a merge, l7r_base::soft_cap::object reads it as empty and every stop and cap already logged is written again; pass over what does not end in .jsonl (found by reading in 505 T60, not seen happen)
+      research: rendering

@@ -11,6 +11,9 @@ pub mod popup_rounds {
 // The project's tools listed from the code, for `l7r-gate check tool-signals` and `measure tool-yield` alike.
 pub mod tool_inventory;
 
+// What each figure of a report that states time is: waited on, beside the work, or not measured.
+pub mod time_kind;
+
 #[must_use]
 pub fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     crate::Reply {

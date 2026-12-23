@@ -134,7 +134,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     };
     let waiting = b.changes.len() - ejected.min(b.changes.len());
     let words = format!(
-        "lane: batch {} ended by make lane-end on the round arbiter's ruling {trigger} - nothing landed, {out} ({runs} run(s), {minutes} minutes): its {waiting} change(s) wait again, and develop's next snapshot forms a new batch{fix}",
+        "lane: batch {} ended by make lane-end on the round arbiter's ruling {trigger} - nothing landed, {out} ({runs} run(s), {minutes} minutes beside the builders): its {waiting} change(s) wait again, and develop's next snapshot forms a new batch{fix}",
         b.id
     ) + &log::flaky_said(&b.lines);
     log::append(common, &utc, "owed", &json!({"batch": b.id, "line": words}))?;

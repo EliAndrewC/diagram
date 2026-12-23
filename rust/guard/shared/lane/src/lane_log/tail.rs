@@ -1,24 +1,19 @@
-// GUARD_EDIT_OK: 477 T733 - the lane runner's logs read once, their appended bytes alone after
-// THE LOGS READ ONCE, THEN ONLY THEIR APPENDED BYTES (477 T733): a long-lived process that turns this on ([`enable`], the lane's
-// runner at its start) keeps the lane's and the pool's logs ([`KEPT_LOGS`]) parsed in memory, with each file's identity and the
-// offset read to, and each later reading - [`super::lines_of`], [`super::lines_with`], [`super::kept::lines_kept`] or [`rows`],
-// from any of its threads - reads and parses only the bytes appended since. WHY: the runner's main thread read 1,102.7 MB and spent 24.2 s CPU in 30 s,
-// about 11 whole reads a 5 s poll of `lane.jsonl` (11.66 MB) and `builder-pool.log` (4.49 MB), and its run-list sweep thread
-// 100.5 MB and 21.2 s more: 1.5 cores and 49 GB read in its first 30 minutes, every read growing with the logs (477 T730,
-// `docs/records/measurements/2026-12-17/477-t730-runner-memory/results.md`).
+// The logs read once, then only their appended bytes. A long-lived process that turns this on ([`enable`], which the lane's runners call at
+// their start) keeps the lane's and the pool's logs ([`KEPT_LOGS`]) parsed in memory, with each file's identity and the offset read to.
+// Each later reading, from any of its threads ([`super::lines_of`], [`super::lines_with`], [`super::kept::lines_kept`] or [`rows`]), reads
+// and parses only the bytes appended since. A runner reads both logs many times a poll; whole reads kept more than a core busy, and cost
+// more as the logs grew.
 //
-// OFF BY DEFAULT: a short-lived process (a guard, `make lane`) reads each log a few times and exits, so a kept copy beside the one
-// its caller holds would only raise its peak; there every reading is the whole-file parse it was.
+// It is off by default. A short-lived process (a guard, `make lane`) reads each log a few times and exits, so a kept copy beside the one
+// its caller holds would only raise its peak memory; there every reading parses the whole file.
 //
-// A REWRITE IS READ AFRESH, as `kept`'s index tells one: a file of another device or inode, shorter than the kept offset, or whose
-// 64 bytes before that offset, or its first 64, hash otherwise is parsed again from its start; a missing file drops what was
-// kept. A last line with no `\n` yet (a writer mid-line) is parsed into that reading alone and never kept, so its whole line is
-// read once it ends. A rewrite that keeps the inode, grows the file and leaves both runs of 64 bytes alike is read as an append
-// (`kept`'s `TAIL` GUESS).
+// A rewritten file is read afresh. A file of another device or inode, one shorter than the kept offset, or one whose first 64 bytes, or the
+// 64 before that offset, hash otherwise is parsed again from its start; a missing file drops what was kept. A last line with no `\n` yet (a
+// writer mid-line) is parsed into that reading alone and never kept, so its whole line is read once it ends. A rewrite that keeps the
+// inode, grows the file and leaves both runs of 64 bytes alike is read as an append, as the index of `l7r_base::kept_file` reads one.
 //
-// GIVEN UP FOR A LONG WAIT (502 T26, [`release`]): the kept rows are most of a runner's memory, so one that waits minutes on a check
-// with nothing reading the logs meanwhile drops them, and its next reading parses the files whole once.
-// GUARD_EDIT_OK: feature 502 T26 - adding an operation, the kept rows dropped before a runner's long wait
+// The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
+// them ([`release`]); its next reading parses the files whole once.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -36,8 +31,7 @@ use l7r_base::kept_file::tail_of;
 #[cfg(not(test))]
 static ON: AtomicBool = AtomicBool::new(false);
 
-// In this crate's test build the switch is the thread's, so a test that turns it on leaves the tests beside it (`kept`'s counts
-// of bytes scanned and indexes written) as they were.
+// In this crate's test build the switch is the thread's own, so that a test which turns it on leaves alone the tests that run beside it.
 #[cfg(test)]
 thread_local! {
     // PROCESS: NONE (a test build's switch)
@@ -47,8 +41,8 @@ thread_local! {
 // What is kept of each file read while on, by its path.
 static KEPT: Mutex<BTreeMap<PathBuf, Kept>> = Mutex::new(BTreeMap::new());
 
-// The bytes at a file's start whose hash, with `kept`'s `TAIL` bytes before the kept offset, tells an append from a rewrite (a GUESS
-// knob, as `TAIL` is).
+// The bytes at a file's start whose hash, with that of the bytes before the kept offset (`TAIL` of `l7r_base::kept_file`), tells an append
+// from a rewrite. GUESS: a knob, as `TAIL` is.
 // PROCESS: GUESS
 const HEAD: u64 = 64;
 
@@ -107,7 +101,7 @@ struct Kept {
     rows: Arc<Rows>,
 }
 
-// Keep this process's logs parsed from now on: the lane's runner, whose step and sweep read the same logs every poll.
+// Keeps this process's logs parsed from now on: for the lane's runners, whose steps and sweeps read the same logs every poll.
 pub fn enable() {
     #[cfg(not(test))]
     ON.store(true, Ordering::Relaxed);
@@ -132,9 +126,8 @@ pub fn release(common: &Path) {
         .retain(|file, k| !file.starts_with(common) || Arc::strong_count(&k.rows) > 1);
 }
 
-// The logs kept: the lane's and the pool's, each written only by appending (`lane_log::write::append`; the task crate's
-// `builder_tree` pool-log writer, `append(true)`), which the step and the sweep read every poll. Any other file is read whole as
-// ever, so a file some writer rewrites in place is never read stale.
+// The logs kept: the lane's and the pool's, which every poll reads and each writer only appends to. Any other file is read whole, so that
+// one which a writer rewrites in place is never read stale.
 pub const KEPT_LOGS: [&str; 2] = [l7r_base::names::LANE_LOG, l7r_base::names::POOL_LOG];
 
 // Whether `file` is read through the kept rows: the switch on and `file` one of [`KEPT_LOGS`] by its name.
@@ -217,7 +210,7 @@ fn read(file: &Path) -> (Arc<Rows>, Rows) {
     let _ = f
         .seek(SeekFrom::Start(entry.len))
         .and_then(|_| f.read_to_end(&mut appended));
-    // GUARD_EDIT_OK: 477 T733 - a byte no UTF-8 holds reads as the whole-file read reads it: no line, nothing kept
+    // bytes that are not UTF-8 read as the whole-file read reads them: no line, and nothing kept
     let Ok(appended) = String::from_utf8(appended) else {
         return (Arc::default(), Rows::default());
     };

@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map's committed files change only when the map does",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a map's committed file found changed by a run that changed no map"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 13 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the live maps' records that name a time taken, counted by the search in a run's commands.txt"
+    }
+  ]
+}

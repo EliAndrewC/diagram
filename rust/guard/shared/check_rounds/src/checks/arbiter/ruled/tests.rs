@@ -1,4 +1,4 @@
-// 494 T75: the tasks a ruling is about, by its trigger, else its question, a moved task by its new id.
+// The tasks a ruling is about, by its trigger, else its question, a moved task by its new id.
 
 use serde_json::{json, Value};
 
@@ -51,8 +51,7 @@ fn a_ruling_moved_with_its_task_is_about_the_task_s_new_id() {
     assert!(about("ask:t9-x", &moved).is_empty());
 }
 
-// 498 T02: a feature that moved is the active one still, by the name or the old path a tree or a session holds, and an ask finds it
-// by its number (moved here from `l7r_records`' `features::lookup` tests by 499 T97, with the arbiter call it asks).
+// A feature that moved is the active one still, by the name or the old path a tree or a session holds, and an ask finds it by its number.
 #[test]
 fn a_moved_feature_is_found_by_its_old_path_its_name_and_an_ask() {
     let d = l7r_base::tempdir::TempDir::new("arbiter-moved");
