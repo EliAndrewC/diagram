@@ -3,7 +3,7 @@
 // A claim of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` is fingerprinted by its section's text and its pages, never by the
 // Rust that draws the section. So a claim judged DRIFTED with `fix: code` - "known (417 T33): the porch is drawn 8 by 6 ft" - stood
 // in `make claims-report` after `layout.rs` drew the porch at the page's size: nothing the index reads had moved, and the claim was
-// never judged again. Such a finding's row keeps a digest of the Mode A engine's sources (`drawn`), and is owed again when it
+// never judged again. Such a finding's row keeps a digest of the building-map engine's sources (`drawn`), and is owed again when it
 // differs. What it costs: every `fix: code` finding on a section is judged once more after any change under `rust/mode_a/src`,
 // whether or not the change draws that section - two rows on 2026-11-24, six at the most the report has held.
 
@@ -36,7 +36,7 @@ fn walk(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
-// The Mode A engine's sources under `root`, fingerprinted: every `.rs` file's path and bytes.
+// The building-map engine's sources under `root`, fingerprinted: every `.rs` file's path and bytes.
 pub fn drawn_by(root: &Path) -> String {
     let mut files = Vec::new();
     walk(&root.join(ENGINE), &mut files);

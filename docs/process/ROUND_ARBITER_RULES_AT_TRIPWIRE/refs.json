@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/process-assessor.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
+    },
+    {
       "file": ".claude/agents/process-format.md",
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->"
     },
@@ -11,7 +15,19 @@
     },
     {
       "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held -->"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped -->"
     },
     {
       "file": "Makefile",
@@ -175,11 +191,15 @@
     }
   ],
   "named_by": [
+    ".claude/agents/process-assessor.md",
     ".claude/agents/process-format.md",
     ".claude/agents/round-arbiter.md",
+    ".claude/agents/spec-cycle.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
@@ -236,6 +256,10 @@
     "rust/guard/shared/records/src/procedure/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
+    },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "375 T16"
@@ -615,6 +639,10 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/process-assessor.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": ".claude/agents/process-format.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     },
@@ -624,7 +652,19 @@
     },
     {
       "file": ".claude/agents/round-arbiter.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "Makefile",

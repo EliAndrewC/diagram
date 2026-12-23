@@ -1,0 +1,1 @@
+git log --all --format='%h %ad' --date=short --grep=EXPEDITE_OK    # bc922d6730 2026-11-28

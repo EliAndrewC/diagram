@@ -142,13 +142,13 @@ The GM, 2026-11-26, recorded until 484 T06 only in `docs/process/process-decisio
 
 The GM, 2026-08-24, recorded until 484 T49 only in `docs/records/perf-log.md`, "Why a directory and not one log file": *"I thought that the general
 way to deal with this would be to have a directory rather than a file... I'm not sure if you implemented a single file
-because you figured out that this will not be a problem or if my instructions simply got dropped."* Applied: `docs/records/perf-log.md` and `docs/records/run-log.md`, "Why a directory and not one log file".
+because you figured out that this will not be a problem or if my instructions simply got dropped."* Applied: `rust/guard/shared/records/src/records.rs`, its header.
 
 ## The full gate's every run is recorded, to be audited after the fact (2026-08-24)
 
 The GM, 2026-08-24, recorded until 484 T49 only in `docs/records/run-log.md`, "Why it exists at all": *"if there exists a make done that can be run in order to run the full tests, do we
 still have the ability to audit that it is only being run when we have fully completed a feature?
-... not just confirming that in the moment, but also being able to audit after the fact."* Applied: `docs/records/run-log.md`, "Why it exists at all".
+... not just confirming that in the moment, but also being able to audit after the fact."* Applied: `rust/guard/shared/records/src/records.rs`, its header.
 
 ## The session's rust-analyzer turned off, and the hand-in that records it (2026-11-29)
 

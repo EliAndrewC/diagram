@@ -63,6 +63,7 @@ fn fetch(d: &Path, url: &str, agent: &str) -> Vec<Answer> {
     )
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn a_url_is_cited_as_the_manifest_ids_it() {
     assert_eq!(cited("https://x/a#frag"), "https://x/a");
@@ -72,6 +73,9 @@ fn a_url_is_cited_as_the_manifest_ids_it() {
     assert_eq!(cited("https://x/?a=1&amp;b=2"), "https://x/?a=1&b=2");
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
+// Asserts ARCHIVE_READ_BEFORE_WEB.second_fetch_live.
+// Asserts ARCHIVE_READ_BEFORE_WEB.each_actor_first.
 #[test]
 fn the_first_fetch_is_refused_and_the_same_actors_second_passes() {
     let d = world("first");
@@ -97,6 +101,7 @@ fn the_first_fetch_is_refused_and_the_same_actors_second_passes() {
     .is_empty());
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn what_the_archive_does_not_hold_passes() {
     let d = world("unheld");
@@ -118,6 +123,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
     // 463 T014 (FR-008): `/diagram/.worktrees/<role>` holds the archive's rows; the store is the main checkout's, found by the
@@ -170,6 +176,7 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
 // THE OLD SHAPE'S ONE CASE, kept until `held`'s clones-directory arm goes (476 T101; step 11's R0 removes the resolver's
 // old arm first): with no `.git` above it the store is still found by the `.clones/` cut - only the old shape reaches it, and it is
 // that arm's only test.
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
     let d = l7r_base::tempdir::TempDir::new("guard-archive-bare");

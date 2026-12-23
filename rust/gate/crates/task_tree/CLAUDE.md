@@ -1,31 +1,31 @@
-# `rust/gate/crates/task_tree/` - the `task_tree` crate
+# `task_tree`: the builders' pool of worktrees
 
-One of the six crates `task` was split into (497 T92), its rows moved out of `task`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `task_<x>/src/...` another of the six's.
+A tree taken, kept, released and listed. A file's head comment says how it works and why; the opening of `builder_tree.rs` describes each
+command of the pool. The registry on disk is the guard's `l7r_base::builder_pool`. Under `src/`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+| open | for |
+|---|---|
+| `builder_tree.rs` | `make builder-tree`, `builder-trees`, `builder-tree-release` and the rest |
+| `dones.rs` | the commits handed in and not yet carried |
+| `overlap.rs`, `tasks_of.rs`, `go.rs` | the overlap a handout says, a task's text, and the hold a handout lifts |
+| `told.rs`, `world.rs` | the tests' pools: a repository described with no git started, and one on real git |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `task_tree` | the builders' pool (497 T92): a tree taken, kept, released and listed (`builder_tree.rs`), the done commits a handout builds on (`dones.rs`); its tests' pool `world.rs` | core, reviews, task_base |
-|  | `dones/build_on.rs`'s `at_base` (477 T491): a task branch standing at the base the registry records for its tasks' held tree is no done commit waiting on its carry - r498's hand-in named `make carry` of its `develop` handout's base; its tests `task_brief/src/builder_done/tests/at_base.rs` |  |
-|  | `dones/build_on.rs`'s `ejected_by` (477 T469): the open non-integrate repair the tree's brief names - its ejected changes are the hand-in's work, so their done refs wait on no carry (r488, re-briefed on its held tree with no `builds-on`, was refused twice); its tests `task_brief/src/builder_done/tests/ejected.rs` |  |
-|  | `builder_tree/prewarm.rs` (468 T240): a release starts the freed tree's pre-warm too, while it is idle - from `prewarm-built` at its parked commit, its log `prewarm-idle.log`, its pool-log line `prewarm-idle`; `L7R_PREWARM_IDLE=0` none |  |
-|  | `builder_tree/prewarm.rs`'s `idle` under the pool's pause (477 T751): a release starts no idle pre-warm while `make pool-pause` stands (`l7r_lane::pool_hold::paused`), saying so - on 2026-12-17 b3's release after 477 T735 started one during the GM's wind-down, killed by hand |
-|  | `builder_tree/prewarm.rs`'s `fresh` (468 T241): a pre-warm's log (`prewarm.log`, `prewarm-idle.log`) is renamed to `<log>.1` before a new one is made, never truncated, so an earlier pre-warm still writing it keeps its lines whole and the new log has no hole |  |
-|  | `builder_tree/prewarm.rs`'s `kept_by` (468 T255): a fix-up's pre-warm log kept by its repair id, `prewarm-r<n>.log` (the batch's id where no open entry names its ref), past the tree's next handouts; the pool log's `prewarm` line says `--cover` (with that log) or `no --cover` |  |
-|  | `builder_tree/count.rs`'s `held` (477 T698): a tree held idle (`l7r_queue::handout::idle`: its run-list builder ended, no brief since) counts nothing against the builder count or the cap until its task is briefed again, and `make builder-next` names it `held idle, outside the count`; its tests `builder_tree/tests/count.rs`, `task_brief/src/builder_queue/tests/said.rs`, the lane's `flow/tests/held_idle.rs` |  |
-|  | `builder_tree/count.rs`, 470 T66: a new tree refused while the builders' trees held are at the builder count the handout reads (the recorded count lowered to the sampler's stepped one), a free warm one too, a repair or fix-up the lane owes taking one past it; each refusal a `count-refused` line of the pool's log |  |
-|  | `builder_tree/settled.rs`'s `noted`, 477 T133: the take's refusal for the clone's own commits (`unpushed`) recorded for the pool-idle Stop through the guard's `l7r_lane::clone_refused`, cleared by a take that passes the check |  |
-|  | `builder_tree/env.rs`'s `waits` (477 T169): `make builder-brief WAITS=`, the tasks a brief's tasks wait on, read beside a queue entry's `waits=` by the handout's start and the brief's unpromoted check (the guard's `staging_start_waiting`) - a task with no queue entry's one place to name its wait |  |
-|  | `builder_tree/turn.rs`'s `lock` (477 T195; moved out of `builder_tree.rs` by 477 T199): the registry's turn is `flock` on `builder-pool-turn.lock`, waited for while its holder lives (said on stderr past `lock_tries` tenths), never taken from a live one; a turn asked inside one on the same thread is the outer's; 477 T199: only a lock file that cannot be opened holds no turn - a first wait ending with no `flock` started (464 T26) waits on (`lock_by`, `opens`); its tests `builder_tree/tests/turn.rs` (a release behind a long turn, two releases at once, a first wait with no flock started) |  |
-|  | `builder_tree/rehand.rs` (477 T491): a repair's take (`at=staging`, not a batch's fix-up) of a tree its tasks hold from a plain handout (recorded start `develop` or `staging`) releases it and hands it out again as the repair's, its ejected changes applied - refused, untouched, where the tree carries work (uncommitted changes, or its HEAD off its recorded base); r498 was handed back at `develop`'s tip; its tests `task_brief/src/tree_tests/rehand.rs` |  |
-|  | `builder_tree/occupied.rs` (477 T554): the hand release (`make builder-tree-release`, the `release` subcommand; never a hand-in's or a landing's) refused while the tree's builder reads as at work by the watchdog's own test - a process whose `cwd` is in it (`builders`, 494 T76: `standing` less the tree's own pre-warm and what runs under it; `cwd_in`, every process, is what `shed.rs` waits for; the asker's own process line passes) or a running agent of the asking session whose brief names it (`named`; moved here from the lane crate's `watchdog/orphan.rs`, which re-exports them) - escape `RELEASE_OK`; each hand release writes a `hand-release` line of the pool's log with its hold's start and base; its tests `builder_tree/tests/occupied.rs` |  |
-|  | `builder_tree/rehold.rs` (477 T554): a take whose tasks a free tree's last hold line freed by hand (`hand-release`), the tree still carrying work (uncommitted changes or a process in it), holds it again as it stands - no memory or builder-count gate, not moved, its start and base restored from the line; 486 T17's b4 was refused by both gates on 2026-12-15 |  |
-|  | `builder_tree/task_branch.rs`'s `of_fixup` (477 T513): a batch's fix-up handout (`at=refs/l7r/batch/<id>`) stands on `task/<repair>` (its open fix-up entry, else `task/<batch>`), never its tasks' names - r512's 43 tasks made a ref git could not lock; the release drops the branch the tree stood on (`detached`'s return); its tests `builder_tree/tests/branch.rs`, `task_brief/src/builder_done/tests/e2e.rs` |  |
-|  | `builder_tree/launched.rs` (477 T693): a take passes over a free tree whose runner-launched builder still lives (`l7r_lane::lane_wake::launched::working`, the record the lane's `dispatch/alone.rs` writes), said; a take that passed over only such trees is refused (`REFUSED`), no cold tree made - b2 was handed out four times under 477 T687's live builder, 2026-12-17; its tests `builder_tree/tests/launched.rs` |  |
-|  | `builder_tree/shed.rs` (494 T61): the free clean trees past the builder count dropped with their build caches, longest idle first, as a tree comes free (`release`) and before a runner stops at the disk floor (`for_floor`, the `lane_batch` crate's `run/disk_floor.rs`) - no change, HEAD on `staging` or `develop`, no process or launched builder in it; `standing.rs`'s `find` takes a bare name (`TREE=b9`); lane-604, 2026-12-19, stopped at 14.0 GB free with 55 GB in three such trees; its tests `builder_tree/tests/shed.rs` |  |
-|  | `dones/lost.rs` (494 T81): before a handout builds on its tasks' done commits, a build half's commit the pool's log names last and no ref keeps is put back on its task branch, never over one that stands; `task_brief/src/builder_done.rs`'s `spend` deletes a spent ref only at the commit it read (494 T49's fcf29caeea was lost to a delete by name alone); its tests `dones/tests/pieces.rs`, `task_brief/src/builder_done/tests.rs` |  |
-|  | `dones/pool_log.rs`'s `unbriefed` (500 T16): a hold the pool's log shows taken for its holder (a grow read past) with no `brief` line since - read by `task_add/src/task_add/released.rs` to file such a tree's filing onto `staging`; its test `dones/tests/pieces.rs` |  |
+In `src/builder_tree/`, a tree handed out:
+
+- Whether one is: `settled.rs` (already held, or the main checkout has commits to file first), `count.rs`, `pids.rs`, `pause.rs`.
+- Which free tree: `launched.rs` (its last builder still lives), `rehold.rs` (freed by hand with its work in it), `pin.rs` (someone's
+  uncommitted work kept first), `cold.rs` (none free, so one is made).
+- Where it starts: `start.rs`, `base.rs` (`develop`'s tip), `keep.rs`, `rehand.rs` and `grow.rs` (a lane repair's), `task_branch.rs`.
+- What it is given: `prewarm.rs` (its build started early), `credentials.rs`, `hooks_path.rs`, `large.rs`.
+
+A tree given back or kept:
+
+- `occupied.rs` refuses to free a tree its builder works in. `park.rs` says which commit it rests at, `shed.rs` drops the trees past the count.
+- `back.rs`: a light tree's work turned back to the Rust builders. `stopped_merge.rs`: a fix-up's merge its builder still owes.
+- `close_out.rs`: a tree held for a close-out. `pushed.rs`: a tree whose work the push landed. `held.rs`: what a tree would lose.
+
+The rest: `standing.rs` (list, drop, adopt), `check.rs` (the correctness tier's own tree), `turn.rs` (the registry's lock), `env.rs` (what a run
+reads of the world outside). `layout.rs` and `layout/` are feature 463's move to the present branches and trees and its way back.
+
+In `src/dones/`: `build_on.rs` (a handout built on a commit not yet carried), `whole.rs` (a build half that waits), `rest.rs` (a repair's
+later changes), `lost.rs` (a commit no ref keeps), `pool_log.rs` (the pool's log read), `listing.rs`.

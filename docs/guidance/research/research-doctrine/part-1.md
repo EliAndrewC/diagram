@@ -162,6 +162,7 @@ downloaded files in `academic-sources/` that copy a cited source are archived be
 fallback order for a dead or a refused page and the measurements: `specs/309-source-archive/`; the operative rule:
 `research/downloads.md`.
 
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 **Amendment (the GM, 2026-10-02).** The download directory is a queue, `specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)". Sources read
 and not cited are archived too, since a paper checked for one fact may be wanted later for another (`specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)") - every page a session
 reads, the earlier reads included (the GM's choice). Then, the same day, the GM held that backfill and moved the

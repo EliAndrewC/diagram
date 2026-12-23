@@ -1,15 +1,49 @@
-# AGENT_SHARED_PROMPT_IN_FILE: history
+## Where the text a check's dispatches share is kept: in each bundle, or in the agent file (2026-10-17, 383 T40, T41)
 
-Append-only: one dated entry a change.
+- **Weighed**: each bundle or prompt carrying the standing text, as the modal checks' and the two triage jobs' did, against
+  that text in the agent file (383 `request.md`, "Amendment 6", the GM's words; plan D35, D36).
+- **Rejected**: the text in the bundle: the modal guidelines, 15-17k characters, stood in at least 80% of the three modal checks'
+  bundles, about 1.3% of subagent spend (383 research R13).
+- **Taken**: the agent file (`shared_text_in_agent_file`): the guidelines written into the three modal agents' files by `make
+  agent-sync`, held in step with their source, and the claims and modal triage made defined agents.
+- **Reopens**: a launch whose first message has a cache breakpoint inside it, so that a prompt's shared start is read back.
+- **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1; 383
+  research R17, the sweep of launch families.
 
-## 2026-12-07
+## What a repeat is, and what it is compared with (2026-10-17, 383 T39)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**A BLOCK EVERY DISPATCH SHARES GOES IN THE AGENT FILE; A WA" (line 2). Cited by `rust/guard/src/guards/agent_prefix_hooks.rs`.
+- **Weighed**: which earlier prompts a new one is held against, whether its longest shared run alone is judged, and how long a
+  run counts (383 plan D37).
+- **Rejected**: the longest run alone: a prompt of a shared block, unique text and a second shared block passed on the first
+  (plan D37, from its review's round 3).
+- **Taken**: every run of identical lines judged (`repeated_block_refused`), at 2,000 characters where the GM's own case was
+  10 KB; held against prompts of one type and model, the last 30 that passed, cut at 64 KB (`prompts_compared`); the escape
+  with a reason, every firing logged (`escape_with_reason`).
+- **Reopens**: a repeated block passed on `AGENT_PREFIX_OK` in more than 20 of the last 200 landed tasks (10%, a GUESS; a
+  bound, each escape taken as a task of its own), as `measurements/results/<run>/commands.sh` counts it.
+- **Measurements**:
+  - `measurements/results/2026-12-22T22-07-03Z/`: the guard's firings on a repeated block over the last 200 landed tasks: 2 refused,
+    2 passed on the escape (1%), so the bar stands.
+  - 383 research R20, which launches the `Agent` hook sees.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## A shared block placed first: passed, or refused as any other (2026-10-17, 383 T46)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-18: cited, both: the row states both.
+- **Weighed**: the guard's first form, which passed a block that opened the prompt and gave "put it first" as a fix, against
+  refusing the block at any position (383 research R16; plan D41).
+- **Rejected**: placed first passes: nine general-purpose launches with one 5.4k-character rubric first in the prompt each read
+  only the tools and system prefix, 17,178 tokens, and wrote about 41,700 fresh (383 research R16). The first form had
+  generalized from one case, a prompt sent three times unchanged.
+- **Taken**: refused wherever it sits, the agent file the one fix named (`repeated_block_refused`), and that one case kept as an
+  exception, the prompt identical as a whole (`identical_prompt_passes`): 12,410 tokens read back, none written (383 research R14).
+- **Reopens**: a capture of the request showing a prompt's shared start read from the cache by a later launch.
+- **Measurements**: 383 research R14 and R16.
 
-| guard | what it does | escape |
-|---|---|---|
-| `agent_prefix_hooks.rs` | an Agent prompt repeating 2,000+ characters of an earlier dispatch of its type and model is refused wherever the block sits - only the agent file is reused across launches, so move it there; a 4th launch of a type within ten seconds is sent to the `check-wave` workflow (feature 383 amendments 6, 7) | `AGENT_PREFIX_OK`, `WAVE_OK` |
+## Two rows of one guard file, and where the code falls short (2026-12-22, 502 T58)
+
+- **Weighed**: this decision's old text held its own rule and the hand-launched wave's in one table row, as
+  `AGENT_WAVE_THROUGH_WORKFLOW`'s did; and the code refuses some prompts the old text passes.
+- **Rejected**: the wave rule kept in both decisions, so that a change to it would be owed twice; and the card written down to
+  what the code does, since no ruling narrowed `identical_prompt_passes`.
+- **Taken**: the wave rule and its escape left to `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`; the identical prompt kept as it was
+  decided, the code's two shortfalls filed as 502 T60.
+- **Reopens**: a ruling that an identical prompt is to be refused.

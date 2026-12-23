@@ -28,6 +28,7 @@ use super::Landing;
 
 // Is a refusal over the repository `repo`, asked as `landing`, a hand-in's (the module's doc)?
 #[must_use]
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
 pub fn held(repo: &Path, landing: &Landing) -> bool {
     let number = landing.feature.split('-').next().unwrap_or_default();
     if number.is_empty() || landing.tasks.is_empty() {

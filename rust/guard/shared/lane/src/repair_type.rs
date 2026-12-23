@@ -23,6 +23,7 @@ pub const INTEGRATE: &str = "integrate";
 // The kind of a red batch's one fix-up entry (the lane's `lane_batch/src/run/fixup.rs`, `KIND`), and its brief's.
 pub const FIXUP: &str = crate::builder_brief::FIXUP;
 // The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
+// PROCESS: GUESS
 const NAMED: usize = 5;
 // A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
 pub const REFUSED: &str = "refused";

@@ -1,5 +1,5 @@
 // The units claims sit on (`l7r/diagram/tools/claims.py`'s `Unit`, `doc_units` and `section_blocks`, and `claims_rust.py` whole, ported
-// by feature 449 T82): a Mode A procedure section, and a Rust item read from its doc comments. A `.py` unit, read by the Python's own reader
+// by feature 449 T82): a building-map procedure section, and a Rust item read from its doc comments. A `.py` unit, read by the Python's own reader
 // through the runner, left with the engine's Python (feature 449 T158).
 
 use std::path::Path;
@@ -133,7 +133,7 @@ pub fn from_json(v: &Value) -> Pair {
     )
 }
 
-// The Mode A procedure documents (spec FR-003, plan D9): None takes every section; a list takes those top sections and every heading under them.
+// The building-map procedure documents (spec FR-003, plan D9): None takes every section; a list takes those top sections and every heading under them.
 pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
     ("docs/guidance/maps/buildings.md", None),
     (

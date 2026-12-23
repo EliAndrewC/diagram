@@ -1,6 +1,6 @@
 // THE READ TABLE (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`, "Contract" and Keep 3): one file a
 // clone, one row a distinct path any published map's engine reported reading (a miss among them) and one a font directory or file the
-// Mode A raster loads, each row its path, stat, the filesystem's time it was hashed at, its digest (none for a font row) and the maps that
+// building-map raster loads, each row its path, stat, the filesystem's time it was hashed at, its digest (none for a font row) and the maps that
 // read it. A path shared by several sheets is held once a run, not once a map (the `work-budget` agent's first verdict on the derivation).
 //
 // The file is text, one row a line, tab-separated: `<kind> <path> <size> <mtime> <ctime> <inode> <hashed> <digest> <maps>`, the kind `r`
@@ -23,9 +23,9 @@ pub const HEADER: &str = "# l7r pool read table 1";
 pub enum RowKind {
     // A file an engine reported reading, or looking for and not finding.
     Read,
-    // A font directory the Mode A raster scans: held by its stat alone.
+    // A font directory the building-map raster scans: held by its stat alone.
     FontDir,
-    // A font file the Mode A raster loads: held by its stat alone.
+    // A font file the building-map raster loads: held by its stat alone.
     FontFile,
 }
 

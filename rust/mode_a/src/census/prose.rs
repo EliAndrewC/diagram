@@ -1,5 +1,5 @@
 // A count typed into a notes file's CURRENT prose, held to what the map ships or the sheet draws (feature 449 T170, `notes_census.py`'s
-// second and third halves): feature 294 B14 (a hamlet's notes against its manifest, [`stale_counts`]) and B15b (a Mode A sheet's notes
+// second and third halves): feature 294 B14 (a hamlet's notes against its manifest, [`stale_counts`]) and B15b (a building map's notes
 // against the sheet's own tags, [`stale_sheet_counts`], which `pool_check.rs` holds every pool sheet to).
 //
 // History is exempt: a section whose heading dates it or names its feature, pass or round, and a paragraph or bullet carrying its own

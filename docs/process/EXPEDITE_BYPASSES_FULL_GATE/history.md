@@ -1,0 +1,31 @@
+## The full gate first, or afterwards (2026-11-28, 461 T101)
+
+- **Weighed**: an urgent fix waiting for the full gate, as 461 T101 did for over two hours, against landing on its own tests with the
+  gate after it.
+- **Taken**: `named_expedite`, `own_tests_first` and `gate_owed_after`, for the rest of that session. The GM's words are in
+  `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks"; the
+  session's reading of them was told to him and stood.
+- **Reopens**: an expedited change that breaks `main` in a way the full gate would have caught.
+
+## The stamp's escape alone, or the push's conditions too (2026-11-28, evening)
+
+- **Weighed**: `GATE_STAMP_OK` alone, under which 461 T130 still ran a full gate of 652 s, against an escape on the push's two conditions.
+- **Taken**: `gate_excused` (commit bc922d6730), which the GM approved: the same request, "The GM, 2026-11-28 (evening): the true
+  expedite bypass, approved".
+- **Rejected**: the session adding it unasked: it removes a check on `main`.
+- **Reopens**: `EXPEDITE_OK` used where the GM named no expedite.
+
+## The process's own fixes: the usual route, or this one (2026-11-28, late evening)
+
+- **Weighed**: the approved escape filed as a task behind two others, against building it at once.
+- **Taken**: for that session, a change that fixes the process went by this route, without a plan section, a review or the lane; the
+  bound is in `named_expedite`. The GM's words are in `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`.
+- **Reopens**: the GM asking for it again.
+
+## Two rulings kept in a folder, or a decision (2026-12-22, 503 T42)
+
+- **Weighed**: the escape standing in the code with its bound told only in the rulings, against a decision it cites.
+- **Taken**: a decision (503 request.md, 2026-12-22). The rulings' bound is kept as it was given and not widened.
+- **Reopens**: 503 T43, which brings the ruling of 2026-11-29 on a landing that blocks everything.
+- **Measurements**: the commits that name the escape
+  - `2026-12-22T22-18-38Z`: one, the commit that added it; a push's own use is not kept in git

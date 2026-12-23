@@ -41,7 +41,7 @@ expensive fleet unprompted - but it sits ABOVE `CLAUDE.md` in the instruction hi
 silently outranks this project's own mandate to run a review agent before declaring work done.
 
 On 2026-07-27 that is exactly what happened: three provincial-city maps changed, the diagram's
-`CLAUDE.md` required a `settlement-review` pass before a Mode B map shipped, and the session
+`CLAUDE.md` required a `settlement-review` pass before a settlement map shipped, and the session
 skipped it because the system prompt said not to. Nothing was broken and nothing warned - the
 mandate simply lost to a higher-priority instruction.
 

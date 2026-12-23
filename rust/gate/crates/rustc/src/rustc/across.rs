@@ -30,6 +30,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use super::changed::{owns, Shift};
 use super::kept::{kept_path, Kept};
 use super::World;
 
@@ -93,7 +94,9 @@ pub(super) fn stands(
         && match Some(own).filter(|o| !o.is_empty()).or(every) {
             None => true,
             Some(UNTOUCHED) => touched(&world.root, sha).is_some_and(|files| {
-                !super::changed::owns(inputs, (&world.root, cmd), manifest, &files)
+                let parent = format!("{sha}^");
+                let shift = Shift::of(&world.root, (&parent, Some(sha)), &files);
+                !owns(inputs, (&world.root, cmd), manifest, (&files, &shift))
             }),
             Some(REACH) => touched(&world.root, sha)
                 .is_some_and(|files| !inputs.reads_any(&world.root, cmd, manifest, &files)),

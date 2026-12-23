@@ -126,17 +126,22 @@ fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
         .filter(|(subject, paths)| {
             let mut each = paths.lines().filter(|p| !p.is_empty());
             let sha = subject.split_whitespace().next().unwrap_or_default();
-            !each.all(|p| agents.iter().any(|a| a.owns(p))) && !held::held(tree, sha)
+            !each.all(|p| owned(agents, p)) && !held::held(tree, sha)
         })
         .map(|(subject, _)| format!("  {}", short(subject)))
         .collect()
+}
+
+// Whether `path` is one of `agents`' own to write and file.
+fn owned(agents: &[Agent], path: &str) -> bool {
+    agents.iter().any(|a| a.owns(path))
 }
 
 // The tracked files of `tree` changed since its HEAD that the coordinator keeps, but those one of `agents` owns.
 fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
     let out = git_stdout(tree, &["diff", "--no-renames", "--name-only", "HEAD"]);
     out.lines()
-        .filter(|p| coordinator::kept_path(p) && !agents.iter().any(|a| a.owns(p)))
+        .filter(|p| coordinator::kept_path(p) && !owned(agents, p))
         .map(|p| format!("  {p}"))
         .collect()
 }
@@ -155,7 +160,7 @@ fn left_behind(tree: &Path, agents: &[Agent]) -> Option<(String, String)> {
         return None;
     }
     let stopping = behind::stopping(tree, staging);
-    if stopping.iter().all(|p| agents.iter().any(|a| a.owns(p))) {
+    if stopping.iter().all(|p| owned(agents, p)) {
         return None;
     }
     let line = format!(

@@ -1,5 +1,5 @@
 // Which retained check a change starts (`ask:449-T065-scope`, from `checks.rs`, split out by T92 so the cohort asks it without the
-// checks): those that stay Python never start on a change that holds none of what they read, so a one-line Rust edit starts none.
+// checks): a check gated on its delta never starts on a change that holds none of what it reads ([`needs`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -119,7 +119,8 @@ pub fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
     )
 }
 
-// Does `check`, one of the four gated on their delta (two still Python, `partial-citations` in Rust since T80, `entry-headings` since T149), read this path? Each set is that check's own, from its source and what it
+// Does `check`, one of the four named here, read this path? `partial-citations` (T80) and `entry-headings` (T149) are Rust; the other
+// two, `duplicate-defs` and `function-cap`, read Python, of which none is left. Each set is that check's own, from its source and what it
 // imports. An unknown name reads everything: it runs.
 fn reads(check: &str, path: &str) -> bool {
     let python = has_ext(path, "py");
@@ -162,7 +163,7 @@ fn reads(check: &str, path: &str) -> bool {
     }
 }
 
-// Does the change hold a file this retained Python check reads?
+// Does the change hold a file this check reads?
 #[must_use]
 pub fn needs_run(check: &str, root: &Path) -> bool {
     needs(check, root) == 0

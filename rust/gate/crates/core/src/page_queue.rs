@@ -61,10 +61,23 @@ impl Drop for Held {
 //
 // The mark cannot be written.
 pub fn hold(tree: &Path, pid: u32, run_log: &str) -> Result<Held, String> {
+    mark(tree, pid, run_log).map(Held)
+}
+
+// [`hold`]'s mark alone, left standing, and where it is: the launch writes it for the queue it started (501 T97), whose own `hold`
+// finds it as it would write it and leaves it, so no reader meets it half written.
+//
+// # Errors
+//
+// The mark cannot be written.
+pub fn mark(tree: &Path, pid: u32, run_log: &str) -> Result<PathBuf, String> {
     let at = marker(tree);
-    std::fs::write(&at, format!("{pid} {run_log}\n"))
-        .map_err(|e| format!("{}: {e}", at.display()))?;
-    Ok(Held(at))
+    let text = format!("{pid} {run_log}\n");
+    if std::fs::read_to_string(&at).is_ok_and(|was| was == text) {
+        return Ok(at);
+    }
+    std::fs::write(&at, text).map_err(|e| format!("{}: {e}", at.display()))?;
+    Ok(at)
 }
 
 #[cfg(test)]

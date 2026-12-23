@@ -14,6 +14,7 @@ fn one(line: &str) -> Pass {
 
 #[test]
 fn the_row_by_hand_fills_what_was_measured() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let mut p = one(&pass("c", "a", "", &json!({})));
     p.remove("date");
     assert_eq!(
@@ -24,6 +25,7 @@ fn the_row_by_hand_fills_what_was_measured() {
 
 #[test]
 fn a_filled_row_reads_the_agents_reply() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let (_d, env) = world("rows-filled", &[]);
     let root = Path::new(&env.home).join(".claude/projects");
@@ -127,6 +129,7 @@ fn a_pass_that_is_no_task_s_plan_review_keeps_its_subject() {
 // the successor, under the new id. Red before the fix: the old slug's plan-review.json was read, so the pass read as recorded nowhere.
 #[test]
 fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let (_d, env) = world("rows-moved", &[]);
     let repo = env.cwd.clone();
     let mut p = one(&pass(
@@ -151,6 +154,7 @@ fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
 
 #[test]
 fn a_plan_reviews_record_answers_by_task_or_block() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let (_d, env) = world("rows-record", &[]);
     let repo = env.cwd.clone();
     let p = |subject: &str, date: Option<&str>| {
@@ -224,6 +228,7 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
 // session the directory above `subagents/workflows/<run>/` (451 T151); a journal with no result for the agent leaves the reply empty.
 #[test]
 fn a_wave_unit_s_text_result_is_its_reply() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let (_d, env) = world("rows-wave", &[]);
     let root = Path::new(&env.home).join(".claude/projects");
     let journal = [

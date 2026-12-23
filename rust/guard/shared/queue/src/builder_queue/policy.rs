@@ -90,6 +90,8 @@ pub mod stopped; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed featu
 pub mod held;
 // GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
+// GUARD_EDIT_OK: feature 500 T62 - a close-out under way elsewhere
+pub mod closing;
 // GUARD_EDIT_OK: feature 477 T643 - a task whose hand-in its feature's open tooling fix would refuse, passed over
 pub mod early;
 mod fix_wait; // GUARD_EDIT_OK: feature 499 T73 - a task its run-list builder found too early, held off till its reason can have changed
@@ -840,6 +842,7 @@ fn unlisted_work(
     let measures = l7r_lane::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
+        // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
         None if l7r_lane::builder_brief::mechanism(&line, &g.known).is_some() => {
             "build-half".to_owned()
         }
@@ -948,6 +951,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
     passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
     unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks
     fix_wait::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 477 T643 - a task waiting on its feature's tooling fix
+    closing::held_back(&mut out, g, &mut passed);
     early::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 499 T73 - a task its builder found too early
     (out, passed)
 }

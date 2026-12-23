@@ -115,3 +115,6 @@ pub fn status_line(lane: &[Value]) -> String {
         )
     })
 }
+
+#[cfg(test)]
+mod tests;

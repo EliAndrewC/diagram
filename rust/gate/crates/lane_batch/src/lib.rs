@@ -14,3 +14,6 @@ use l7r_gate_lane_base::{
 };
 use l7r_gate_lane_dispatch::{dispatch, moot, moves};
 use l7r_gate_lane_tier::snapshot;
+
+#[cfg(test)]
+mod tests;

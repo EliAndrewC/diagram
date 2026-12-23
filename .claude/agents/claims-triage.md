@@ -7,6 +7,8 @@ tools: Read, Grep
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED -->
+
 ## What this check is for
 
 The engine's code carries `Research:` claims, each citing the research pages it rests on (feature 316). When a page a claim

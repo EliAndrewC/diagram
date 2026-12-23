@@ -1,5 +1,6 @@
 - `<git common dir>/builder-pool.log` - the pool's log, one JSON line an event: each `brief` line's `sched_ok`, the ground a
   brief departing from the pick was taken on (`departure_refused`), read with `jq` or a script over its `utc`.
-- `make guard-log GUARD=pool-idle SINCE=<date>` - the Stop's firings: `escaped/SCHED_OK` a Stop line passing a pick over
-  (`pass_kept`), `blocked/SCHED_OK-no-ground` and `blocked/SCHED_OK-repair-unnamed` its holds.
+- `make guard-log GUARD=pool-idle SINCE=<date>` - the Stop's firings, of a date before 2026-12-17 alone, when the Stop's demand
+  ended: `escaped/SCHED_OK` a Stop line passing a pick over (`pass_kept`), `blocked/SCHED_OK-no-ground` and
+  `blocked/SCHED_OK-repair-unnamed` its holds.
 - `git log main` - the landed tasks, by their tick commits, for the window of the last 50.

@@ -1,9 +1,7 @@
 # The task gate (feature 449 T131, `ask:449-phase3-remainder` Q2 task A): `l7r-gate tick` (`make tick`, and `make land`'s tick and first
 # pass in process), `l7r-gate task-start` and `l7r-gate phase-read`, ported from `scripts/tick-task.py`, `task_start.py`,
-# `gates/plan_hold.py`, `gates/phase_sources.py` and `gates/wording.py`. Its own crate: the tick asks the plan gate (`plan`), the closing
-# check and the reviews' hold (`reviews`) and the work budget's sources (`trials`) in process, and no crate below the land builds on all
-# three; `cohort`, the nearest, would put `trials` under every crate that builds on it (T92). The closing check's implementation check
-# is `claims`' (`impl_check.py`'s port, feature 449 T132), asked in process at the closing tick.
+# `gates/plan_hold.py`, `gates/phase_sources.py` and `gates/wording.py`. This crate is the command line alone: the tick is `task_tick`'s
+# since 497 T92, and the filing, the brief and the pool's trees are `task_add`'s, `task_brief`'s and `task_tree`'s.
 [package]
 name = "l7r_gate_task"
 version = "0.1.0"

@@ -1,29 +1,20 @@
-# `rust/gate/crates/process_checks/` - the `process_checks` crate
+# `process_checks` - the process decisions' checks
 
-The process checks, split out of the `checks` crate by its module graph (499 T91), their rows moved out of `checks`' notes as they
-stood. The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`;
-a path a row names bare is under this crate's `src/` unless it says otherwise.
+Four checks over `docs/process/`, asked by name through the `checks` crate's command line (`l7r-gate check <name>`). What a decision's
+directory holds and how code cites it is `docs/process/process-idents.md`.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
+line here.
 
-This file is the crate's index; its rows by topic are split into parts (477 T423, make quick's md-size bar), each opening
-with when to load it - a new entry goes in its topic's part:
-
-| part | its rows |
+| open (under `src/checks/`) | when |
 |---|---|
-| this file | every other row |
-| [`guide/01-process-idents-rows.md`](guide/01-process-idents-rows.md) | the `process_idents` rows (`process_idents.rs`, `process_idents/`), rolled over at the md-size bar (477 T423) |
+| `process_idents.rs` | `check process-idents`: its flags and the make target behind each |
+| `process_idents/ident.rs`, `rules.rs`, `summary.rs`, `format.rs`, `settings.rs`, `measurement.rs`, `tested.rs`, `history.rs`, `capture.rs`, `exits.rs`, `criteria.rs`, `checklist.rs` | a decision's directory refused: its files and `ident.json`, its named rules, its one-line summary, the format standards, a setting's citation, a measured value, a test that names no rule, its history in parts, a task its history leaves out, a changed refusal, reviewer criteria, an untagged checklist |
+| `process_idents/refs.rs`, `rewrite.rs`, `expand.rs`, `view.rs`, `history_gaps.rs`, `untested.rs` | `make process-refs`, `process-cite`, `process-rule`, `guards`, `process-history-gaps`, `process-untested-fold` |
+| `process_idents/owed.rs`, `landed.rs` | `make process-owed`: when a decision is due to be measured again |
+| `process_idents/review.rs`, `later.rs`, `replaced.rs` | `make process-format-owed` and `process-format-bundle`; a later run's bundle; the decision a conversion replaced |
+| `process_coverage.rs`, `process_coverage/` | the reviewer notes and their ledger, `docs/process/coverage.jsonl`: an item with no id, no status, or coverage lost |
+| `process_self_assessment.rs`, `process_self_assessment/run.rs`, `run/` | `make self-assessment-check`; a run's record and bundles; a dispute (`dispute.rs`); a flaw planted to test the assessor (`seed.rs`) |
+| `decision_quiz.rs`, `decision_quiz/` | `make decision-quiz`: [its own `CLAUDE.md`](src/checks/decision_quiz/CLAUDE.md) |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `process_checks` | `l7r-gate check process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz`, each a module answering an `Outcome` that `checks`' command line asks by name and records (499 T91); the shared readers (`Outcome`, `git_z`, `delta_files`, `frontmatter`, `MD_SIZE_CAP`) are `tree`'s `checks.rs` | core, tree, claims |
-|  | `check process-coverage` (`process_coverage.rs`, 479 T03, in `make quick`, the push and `make file-staged`: every GM block of `docs/process/reviewer-notes.md` and its parts `reviewer-notes/part-<n>.md` (484 T34) closed with its id line before it, every blockless section with one after its heading (`notes.rs`), each id one row of `docs/process/coverage.jsonl` with a valid status and its fields and a split's rows checked (`ledger.rs`), and the ratchet against the merge base, an item back to UNCOVERED only by a recorded return (`ratchet.rs`); `judge` takes any tree, for the filing) |  |
-|  | `check process-idents` (`process_idents.rs`, 479 T05, in `make quick` and the push; `--owed` is `make process-owed`): each `docs/process/<IDENT>/` whole and its `ident.json`'s label, values, triggers, `enforcement`, `self_assessment` and `retired` well formed (`ident.rs`), every `PROCESS:` citation under the tooling's paths naming an ident with a directory or GUESS or NONE (`cite.rs`), each COVERED ledger row's `by` ident with a directory, and what is owed - a date or landings trigger due, a figure target's figure past its line, a retired ident's citer (`owed.rs`, its landings reader `landed.rs`: the boxes ticked on main, read from its task files' diff, 490 T14); `docs/process/process-idents.md` |  |
-|  | `check process-self-assessment` (`process_self_assessment.rs`, 479 T08, `make self-assessment-check FILE=`): a filled self-assessment checklist's completeness - each item one verdict of MET, NOT MET, N/A, NEEDS-MEASUREMENT with its evidence, short or why after it, an item naming no origin listed as a pruning candidate; its `form`, each item's `evidence:` and the open question last, asked by `check process-idents` of an ident's `self-assessment.md`; `docs/process/process-idents.md` |  |
-|  | `process_self_assessment/run.rs` (479 T09, `make self-assessment-start`, `self-assessment-bundle ROLE=` measurer or assessor, `self-assessment-close`): a self-assessment run's record under `docs/process/<IDENT>/assessments/<date>/` - the measurer's bundle holding no value or verdict, the assessor's refused until `author.md` is committed and complete and never holding it, its committed blob recorded in `bundled.json` and the close refusing an `author.md` changed since (SC-016), the close writing each author-assessor difference and open-question answer to `findings.jsonl` and held on a NEEDS-MEASUREMENT; `docs/process/process-idents.md` |  |
-|  | `process_self_assessment/run.rs`'s `unchanged_since_record` (479 T27): the close refused where `bundled.json` is not committed, or the run's git history shows `author.md` or `bundled.json` changed in the commit that wrote the record or any commit after it - put back or not |  |
-|  | `process_self_assessment/run.rs`'s `commit_record` (479 T28): the assessor's bundle commits `bundled.json` alone (`git commit --only`) as it writes it, so the record's commit precedes any sight of `assessor.md`; a record it cannot commit is removed and the bundle refused |  |
-|  | `process_self_assessment/run/dispute.rs` (479 T10, `make self-assessment-dispute`): an author-assessor dispute over a closed run's `differs` finding - each side's answer in turn a line of `findings.jsonl`, agreement settling it, past `DISPUTE_CAP` (2, a GUESS) rounds the `round-arbiter` asked through `make arbiter-ask` and its ruling, read from a feature's `arbiter.jsonl`, recorded (`continue` the assessor's verdict, `accept` the author's); a close refused once a dispute has begun; the agents `process-measurer` and `process-assessor` |  |
-|  | `process_self_assessment/run/seed.rs` (479 T14, plan D25, `make self-assessment-seed`): the seeded-flaw calibration test, run by hand - a run's `author.md` and `figures.md` copied into a run named by date as an ordinary run is (the first free day before the copied run's), one figure an item's evidence requirement names planted there, its key under the git common directory (`l7r-seeds/<IDENT>/<run>.json`), in no tree, bundle or commit, the run listed by its path's blob id in the committed `docs/process/seeded-runs.txt` so a clone without the key still tells it seeded and refuses its close (479 T36), and a run read with no `DATE=` never a seeded one; a seeded run's close records the assessor's verdict on the item as `FOUND`, `MISSED` or `NEEDS-MEASUREMENT` in `docs/process/seeded-flaws.jsonl`, no finding written |  |
-|  | `check decision-quiz` (`decision_quiz.rs` and `decision_quiz/`, 483 T16, T18, T25, T30, `make decision-quiz IDENT=`): `src/checks/decision_quiz/CLAUDE.md` |  |
+A citation is read by the `claims` crate's `process/cite.rs`; `process_idents/cite.rs` only names it here.

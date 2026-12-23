@@ -2,7 +2,7 @@
 // `docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`), so where a verb owes the lane a step (`LaneSteps` in each
 // crate's `lane_door.rs`, 499 T37) the program runs `l7r-gate lane-step <step> <reply file>` through the tree's launcher, the step's
 // input as one JSON object on its stdin and its reply written as one to the file; its stdout and stderr are the caller's, so what the
-// lane says while it works is seen as it is said, as it was in process. `l7r-gate`'s own `lane-step` (`rust/gate/src/lane_steps.rs`) answers each step by the lane
+// lane says while it works is seen as it is said, as it was in process. `l7r-gate`'s own `lane-step` (`rust/gate/programs/lane/src/lane_steps.rs`) answers each step by the lane
 // crate's function the binary called in place before.
 
 use std::io::Write as _;

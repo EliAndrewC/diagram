@@ -28,7 +28,7 @@ writing a key is judgment - what a right answer says, which situation tests a ru
    which escape applies, or what to do instead, keyed to the exit's line in a citing file and its task line. A history question
    asks why a choice was made, what was weighed and turned down, what reopens it.
 4. Write the one file your bundle names, in its form, and nothing else; then report in two lines, the first opening `decision-quiz: `
-   (the close-out cycle waits on it, 485 T56): how many questions of each kind, and the path written.
+   (`make wait-reply FORM=decision-quiz` waits on it, 485 T56): how many questions of each kind, and the path written.
 
 House style: hyphens only, no em-dashes or en-dashes; American spellings. "People" means samurai: say humans, inhabitants or a
 caste term otherwise.

@@ -1,0 +1,6 @@
+# at f1c5974f8f; the hits read by hand, those that enlarge a thing so that it can be seen kept
+git grep -n -i -E "larger than life|wider than life|bigger than life|drawn (larger|wider|bigger)|too small to (read|show|draw)|would vanish|enlarged" -- 'research/questions/*.drawing.html'
+git grep -n -i -E "larger than life|wider than life|drawn larger|a marker larger|never under 1.5" -- rust l7r/diagram/interactive/assets/modals ':!*tests*'
+grep -n -i "wider" research/questions/0117*.drawing.html
+sed -n '46p' docs/guidance/maps/buildings/part-2.md    # the gate posts
+sed -n '42p' docs/guidance/maps/buildings/part-7.md    # the jizo

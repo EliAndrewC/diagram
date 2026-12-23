@@ -287,3 +287,45 @@ fn the_policy_pick_reads_the_coordinator_s_tree() {
     let departs = super::policy_departure(&common, "385-x", &["T02".to_owned()]).unwrap();
     assert_eq!(departs.map(|p| p.tasks.join(",")).as_deref(), Some("T03"));
 }
+
+// 451 T102: a landing is read by its time - a batch's for each of its tasks, a lone task's by its `task` - and a line with no time a
+// reader can place, or one that did not land, is none.
+#[test]
+fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
+    let dir = l7r_base::tempdir::TempDir::new("landings");
+    l7r_base::env::set("L7R_EVENTS_DIR", dir.join("events"));
+    let log = l7r_base::layout::log_path(&dir, "385-x");
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let lines = [
+        landed(r#""tasks":["T02","T03"]"#, "2026-11-21T08:00:00Z", true),
+        landed(r#""task":"T02""#, "2026-11-22T08:00:00Z", true),
+        landed(r#""task":"T04""#, "no time", true),
+        landed(r#""task":"T05""#, "2026-11-22T08:00:00Z", false),
+    ];
+    std::fs::write(&log, lines.join("\n")).unwrap();
+    let got = super::landings(&dir, "385-x").unwrap();
+    let mut tasks: Vec<&str> = got.keys().map(String::as_str).collect();
+    tasks.sort_unstable();
+    assert_eq!(tasks, ["T02", "T03"]);
+    assert_eq!(got["T02"] - got["T03"], super::DAY_MICROS);
+}
+
+// The newest of a feature's set-down rulings is the one that holds it: a later `restart` lifts an earlier `continue`.
+#[test]
+fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
+    let dir = l7r_base::tempdir::TempDir::new("newest-ruling");
+    let log = dir.join("specs/386-y/arbiter.jsonl");
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let row = |ruling: &str, day: u32| {
+        format!(
+            r#"{{"trigger":"ask:set-down-386-talk","ruling":"{ruling}","utc":"2026-11-{day}T00:00:00Z"}}"#
+        )
+    };
+    let held = |rows: &[String]| {
+        std::fs::write(&log, rows.join("\n")).unwrap();
+        super::holds::newest(&dir, "386-y").is_some()
+    };
+    assert!(held(&[row("restart", 20), row("continue", 23)]));
+    assert!(!held(&[row("continue", 20), row("restart", 23)]));
+    assert!(held(&[row("continue", 23), row("restart", 20)]));
+}

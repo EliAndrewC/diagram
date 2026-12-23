@@ -593,7 +593,7 @@ fn cells_problems(text: &str) -> Vec<String> {
 //
 // Where a total's expression raised (`total_problems`).
 pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
-    // A MODE A STAGE SIZES THE POOL SHEETS (feature 449 T201): its `Sizes:` line opts in; with none, every check below is the hamlet's
+    // A BUILDING-MAP STAGE SIZES THE POOL SHEETS (feature 449 T201): its `Sizes:` line opts in; with none, every check below is the hamlet's
     let (pool, mut out) = match sheets::sizing(text) {
         Ok(pool) => (pool, Vec::new()),
         Err(why) => (None, vec![why]),

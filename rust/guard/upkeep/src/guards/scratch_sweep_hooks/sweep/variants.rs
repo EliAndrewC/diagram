@@ -28,8 +28,8 @@ pub(super) const WHY: &str =
 const KEPT: usize = 16;
 // The same in a coverage directory (a `cover-<family>` on its path, 473 T04), which builds one feature set a family (462 T325): keep 4
 // freed 11.5 GB of the 27 `cover-*` directories and lost no time - the same 27 units compiled after a one-line edit as at 16
-// (`docs/records/measurements/2026-11-27/t278-variants/results.md`). They use at most 2 entries of a group in a day, where the landing
-// tree's `debug/` used 6 `lib-l7r_shared` units within half an hour (both observed 2026-12-01).
+// (`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md`). They use at most 2 entries of a group in a day,
+// where the landing tree's `debug/` used 6 `lib-l7r_shared` units within half an hour (both observed 2026-12-01).
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
 const KEPT_COVER: usize = 4;
 

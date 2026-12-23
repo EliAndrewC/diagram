@@ -27,6 +27,7 @@ pub const TUB_R: f64 = 3.8 / 3.0;
 // Research: tub seat off the wall - CONVENTION: the glyph seated ~2.2 px (~0.7 ft at 3 px = 1 ft) off the wall, its outline clear of the wall's ink
 pub const TUB_OFF: f64 = 2.2 / 3.0;
 // The well's curb marker (feet).
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.location_marker
 //
 // Research: well curb size - CONVENTION: the curb drawn ~22x22 px (~7.3 ft), a marker larger than the ~4 ft curb it stands for, as 0196's drawing page draws its wells
 pub const CURB: f64 = 22.0 / 3.0;

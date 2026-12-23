@@ -80,8 +80,10 @@ is "rust-compiles: in the machine's pool" "0 $POOLED" "$rc $(ran)"
 is "rust-compiles: each crate checked, its tests too" "check --all-targets --quiet --manifest-path $C/rust/gate/Cargo.toml
 check --all-targets --quiet --manifest-path $C/rust/guard/Cargo.toml" "$(cat "$CALLS.words" 2>/dev/null)"
 # its hold's broker says the most tokens it lent (499 T55): how many it took before the stand-in cargo ended is the scheduler's, so
-# the count reads as `n`
-line() { sed -E 's/check:[0-9.]+:[0-9.]+:/check:/; s/--tokens-lent [0-9]+/--tokens-lent n/' "$PHASES" 2>/dev/null; }
+# the count reads as `n`. Only its rust-compiles lines are the case's (501 T01): the Makefile's parse-time `log goals` call runs the
+# real tree's launcher, which builds that tree's l7r-gate-rest where it has none yet and books a `tool-build` line to the same Phase
+# gate (snapshot check-3479's prefix p56 read one rooted in /diagram/.worktrees/check)
+line() { grep -F -- ":rust-compiles " "$PHASES" 2>/dev/null | sed -E 's/check:[0-9.]+:[0-9.]+:/check:/; s/--tokens-lent [0-9]+/--tokens-lent n/'; }
 is "rust-compiles: its Phase line" "measure event-log phase --root $C --src rust check:0:rust-compiles --tokens-lent n" "$(line)"
 fresh; L7R_COMPILES_ROOT="$TMP/lane" compiles
 is "rust-compiles: its line and its start mark in the lane's tree" "measure event-log phase --root $TMP/lane --src rust check:0:rust-compiles --tokens-lent n 1" \

@@ -33,6 +33,7 @@ fn sample() -> Vec<String> {
 
 #[test]
 fn a_returned_check_logs_one_pass_and_a_second_return_a_second() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("passes");
     let t = g.join("agent.jsonl");
     std::fs::write(&t, transcript(&sample())).unwrap();
@@ -97,6 +98,7 @@ fn a_returned_check_logs_one_pass_and_a_second_return_a_second() {
 
 #[test]
 fn a_transcript_that_cannot_be_costed_is_not_logged() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("cost-bad");
     let t = g.join("bad.jsonl");
     let payload = json!({"agent_type": "quote-check", "agent_id": "ag", "agent_transcript_path": t.to_string_lossy()});
@@ -119,6 +121,7 @@ fn a_transcript_that_cannot_be_costed_is_not_logged() {
 
 #[test]
 fn only_a_finished_foreground_launch_is_a_pass() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("launched");
     let payload = json!({"tool_response": {"status": "completed", "agentId": "nobody-has-this-id"}, "tool_input": {"subagent_type": "quote-check"}});
     assert!(!log_pass_at(&g, "launched", &payload, 1.0));
@@ -154,6 +157,7 @@ fn only_a_finished_foreground_launch_is_a_pass() {
 
 #[test]
 fn a_prompt_after_noise_and_two_transcripts_of_one_agent() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("noise");
     let t = g.join("found.jsonl");
     std::fs::write(
@@ -180,6 +184,7 @@ fn a_prompt_after_noise_and_two_transcripts_of_one_agent() {
 // close-out wrote 3 rows for its 10 dispatches, process-drift's among those the log never kept
 #[test]
 fn a_returned_process_drift_logs_its_pass() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("process-drift");
     let t = g.join("agent.jsonl");
     std::fs::write(&t, transcript(&sample())).unwrap();
@@ -194,6 +199,7 @@ fn a_returned_process_drift_logs_its_pass() {
 // (the runner, verdict-apply), and a general-purpose agent with no such opening, logs nothing
 #[test]
 fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_line() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("stand-in");
     let t = g.join("agent.jsonl");
     let at = 1_762_000_000.0;
@@ -239,6 +245,7 @@ fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_lin
 // line after its opening, and a relay of the user's request before it passed over. A prompt with no frame stays as it was.
 #[test]
 fn a_workflow_agent_is_logged_under_its_task_past_the_harness_frame() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
     let g = dir("framed");
     let t = g.join("agent.jsonl");
     let at = 1_762_000_000.0;

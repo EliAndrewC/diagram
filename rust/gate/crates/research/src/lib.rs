@@ -1,8 +1,7 @@
 // The research record's core (feature 449 T144, phase 4's S1, `ask:449-phase4-slices`): the port of `l7r/diagram/interactive/record/`'s
 // reading half and of `interactive/sources.py` and `content.py`, under the Python's module names (`record::split`, `record::store`,
-// `sources`, ...). Nothing calls it in production yet: the Python stays the implementation for its importers until S5 (the record's site),
-// S11 (the Mode A top) or S12 (the pipeline) wires this in, and the slice's proof is the differential replaying the Python's recorded
-// runs against these functions. What the Rust already read of the record is reused, never copied (FR-003): the notes' and originals'
+// `sources`, ...). It is the implementation: the Python is deleted, and the record's tools (`make record`, `make quote-verbatim`) and the
+// gate's record checks run on it. What the Rust already read of the record is reused, never copied (FR-003): the notes' and originals'
 // patterns and the stored-originals table are `core::record::units`', a cited URL's id and the blocked-domain list the guard's
 // `l7r_base::cited_url` and `l7r_base::blocked`, `html.escape` and `html.unescape` the guard's `l7r_base::html_text`, Python's whitespace its
 // `l7r_base::py_text`.

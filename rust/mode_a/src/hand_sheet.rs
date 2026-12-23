@@ -1,5 +1,5 @@
-// What the size table reads of `l7r/diagram/labels/hand_sheet.py` (feature 449 T174): [`start_tags`], one function; the rest of that
-// module (the hand sheet's caption placer) is the plan's step 3 (S8) and stays Python.
+// What the size table reads of the old `l7r/diagram/labels/hand_sheet.py` (feature 449 T174): [`start_tags`], one function; the rest
+// of that module, the hand sheet's caption placer, is rebuilt in `caption_place.rs` (T202).
 //
 // THE PYTHON IS DELETED: `hand_sheet.py` went with T152, and the lockstep that held this to it with the Python audit (T212); this
 // module's own tests pin it.

@@ -1,0 +1,4 @@
+# run in the repository; the log is in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir)
+wc -l $G/set-downs.jsonl        # 75
+tail -1 $G/set-downs.jsonl      # 2026-12-20T20:44:57Z, feature 498, for the weekly soft cap

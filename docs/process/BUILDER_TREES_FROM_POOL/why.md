@@ -22,16 +22,18 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
   refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
   take it.
-- **`shed_past_count`: a free tree past the builder count goes by the tool.** Its cache serves no builder the count allows, and
+- **`shed_past_count`: a free tree past the pool's cap goes by the tool.** The cap is the builder count plus the knob `tree-spare`
+  (default 3, the GM's figure of 2026-12-21: two repairs and one fix-up beside every builder), since at the count alone a repair's
+  tree was dropped at its first release and made cold again, one tree four times that day. Past it a cache serves no builder, and
   it fills the disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while three free
   trees, two of them past the count, held 55 GB of cache. The floor (`L7R_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm
   gate runs side by side, one measured at 4.56 GB of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the
-  correctness tier stops at that floor, the pool drops every builder's tree past its count, never a tool's reserved one (6 on
-  2026-12-19, set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; `L7R_BUILDER_POOL` over it, trees taken in the
-  registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
+  correctness tier stops at that floor, the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no
+  build cache, or one a close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s;
+  `L7R_BUILDER_POOL` over the cap, trees taken in the registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
   or launched builder in it, the longest idle first; no source gives a reason for these limits.
   The reason is written to the pool's log, and the runner asks the floor again, and stops only if it still fails. The price is a
-  cold tree for the next builder that needs one past the count, a repair's or a fix-up's, 14 to 30 minutes of its first checks.
+  cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first checks.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
   drop.

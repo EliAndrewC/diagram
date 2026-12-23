@@ -1,0 +1,4 @@
+- `results/<run>/commands.sh`, run from the repository root: over the span of the last 200 landed tasks on `develop` (`N=` for
+  another count), the repeated blocks the guard refused, by agent type, and those it passed on `AGENT_PREFIX_OK`, read from `make
+  guard-log GUARD=agent-prefix`. The guard logs the wave rule's firings under the same name; they are counted apart. The log names
+  no task, so the escapes are an upper bound on the tasks that used one.

@@ -32,3 +32,12 @@ what the code used to do; (3) where an old bug explains the code, the lesson in 
 (4) never restate the code or the function's name; (5) process and research citations stay, since checks depend on them. And how it works: nearly
 all documentation tasks, a crate at a time so each recompiles once on staging; an adversarial reader a batch, for lost reasons and comments that
 do not match the code; bugs noticed filed apart; first a trial on `wake.rs` and two or three ordinary files.
+
+## 2026-12-22, about 2:35 PM Eastern: the trial answered, go on with the rest
+
+"If the comments trial is finished and seems to read well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself. I'll let you just handle that."
+
+The session read `trial-examples.md` through its ninth example and judged that it reads well. He changed no rule.
+
+Examples 10 to 13 (`house_style_hooks.rs`) were read the same afternoon, before T02 was ticked, by the agent the session had amend this plan: they read well
+too, and no rule changed.

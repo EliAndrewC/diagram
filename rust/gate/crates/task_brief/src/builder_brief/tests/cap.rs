@@ -63,6 +63,7 @@ fn repair(kind: &str, why: &str) -> Repair {
 }
 
 // Catches a REPAIR line grown until its brief's block repeats the prefix guard's 2,000 characters, which refuses the dispatch.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]
 fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
     let lane = "/diagram/.git/l7r-lane/attempts";

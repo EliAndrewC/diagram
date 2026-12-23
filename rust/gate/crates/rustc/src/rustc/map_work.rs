@@ -36,7 +36,7 @@ pub(super) fn nothing(said: &str, cmd: &str) -> crate::Reply {
     crate::Reply {
         stdout: format!(
             "{said}rust-checks: no Rust crate under {}/ - nothing to {cmd}\n",
-            super::manifests::CRATES
+            l7r_gate_rustc_base::CRATES
         ),
         stderr: String::new(),
         code: 0,

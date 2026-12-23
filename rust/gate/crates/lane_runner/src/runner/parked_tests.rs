@@ -177,6 +177,8 @@ fn a_failing_resume_at_the_start_parks_its_batch_and_holds_the_idle_clock() {
     };
     assert_eq!(work(&mut run).unwrap(), "make lane-stop");
     assert_eq!(steps.get(), 0);
+    // the count above is the step's own: one asked by hand is counted
+    assert_eq!((step(), steps.get()), (Ok(false), 1));
     assert_eq!(owed(&common).len(), 1);
     assert_eq!(moves(&common, PARKED)[0]["why"], format!("error: {line}"));
 }
@@ -194,6 +196,16 @@ fn at_the_session_s_dispatch_a_failing_step_still_ends_the_runner() {
     let mut resume = |_: &log::Batch, _: &[String]| Ok(());
     let mut step = || Err("raised".to_owned());
     let unmoved = || None;
+    // the runner ends before its first sleep and with no batch to resume: each asked once by hand
+    let batch = log::Batch {
+        id: "lane-1".to_owned(),
+        changes: Vec::new(),
+        lines: Vec::new(),
+        state: log::BatchState::Landed,
+    };
+    assert_eq!(resume(&batch, &[]), Ok(()));
+    sleep(1.0);
+    assert!((clock.get() - 1001.0).abs() < 0.001);
     let mut run = Run {
         common: &common,
         pid: 9,

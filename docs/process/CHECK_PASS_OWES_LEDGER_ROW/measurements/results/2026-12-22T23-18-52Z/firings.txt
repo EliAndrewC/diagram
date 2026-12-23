@@ -1,0 +1,12 @@
+2026-11-23T16:29:54  diagram-backlog     ledger        blocked/ledger-row-short  /diagram/.clones/diagram-backlog      export SPECIFY_FEATURE=449-rust-codebase && git -C /diagram/.clones/diagram-back
+2026-11-23T16:30:12  diagram-backlog     ledger        blocked/ledger-row-short  /diagram/.clones/diagram-backlog      sed -i '9170s/| Q1 questionable, N1-N3 nitpick\/outside |/| judgment |/' dev/rev
+2026-12-02T21:34:05  coordinator         ledger        blocked/ledger-row-short  /diagram/.worktrees/coordinator       cd /diagram/.worktrees/coordinator; git -C /diagram/.worktrees/coordinator add d
+2026-12-02T21:34:43  coordinator         ledger        escaped/ledger-lint-ok  /diagram/.worktrees/coordinator       cd /diagram/.worktrees/coordinator; LEDGER_LINT_OK="class unknown for five pre-c
+2026-12-08T13:18:41  coordinator         ledger        blocked/ledger-row-short  /diagram/.worktrees/coordinator       git -C /diagram/.worktrees/coordinator status --short | head -4; git -C /diagram
+2026-12-08T18:39:19  coordinator         ledger        blocked/ledger-row-short  /diagram/.worktrees/coordinator       make append FILE=docs/records/review-ledger LINE="| 2026-12-08 | process-drift |
+6 firing(s)
+2026-11-22T06:15:14  unknown             sync-with-main  escaped/ledger-rows-ok  -                                     449 T244's two plan-review passes are 449's, written by 449's own landing of T24
+2026-11-22T06:40:43  unknown             sync-with-main  escaped/ledger-rows-ok  -                                     other tasks' open plan-review passes, 449 T244's and 451 T141's, are written by 
+2026-11-28T13:10:39  unknown             sync-with-main  escaped/ledger-rows-ok  -                                     the open builder tasks' passes, whose own landings write their rows; this landin
+2026-11-28T13:29:24  unknown             sync-with-main  escaped/ledger-rows-ok  -                                     the open builder tasks' passes, whose own landings write their rows; this landin
+2026-12-07T10:44:51  unknown             sync-with-main  escaped/ledger-rows-ok  -                                     every guard inert since 04:10Z, the round arbiter's ruling ask:guard-input-fix-r

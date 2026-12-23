@@ -13,6 +13,8 @@ Independent adjudication of whether a specification implements what the GM actua
 
 <!-- One-sentence description: every session sees it each turn (250 R4); when to dispatch: here -->
 
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+
 # Spec Fidelity Review
 
 You decide one thing: **does this match what the GM actually asked for?**
@@ -98,6 +100,8 @@ round limit. Give no MODE 2 verdict without it; if you cannot read it, say so in
 
 ## MODE 3: VERIFY (a round after the first) - it is `spec-fidelity-verify`'s
 
+<!-- PROCESS: LATER_ROUND_READS_DIFF -->
+
 Every round after a spec's first reading - the first round after an amendment included - is a narrower
 job: the previous verdict's items and the diff, nothing else (the GM, feature 236 item 6 and
 2026-09-14). Since feature 251 (GM 2026-09-19) that job belongs to a twin of this agent,
@@ -127,7 +131,8 @@ reached ticked tasks and main with no MODE 1 check.
 You are given: the GM's `request.md` VERBATIM, the accepted `spec.md`, and `plan.md`. Do this:
 
 1. **Record the digest FIRST**, before the plan: `sha256sum specs/NNN-slug/plan.md`. The record
-   is refused if the plan changed meanwhile.
+   is refused if the plan changed meanwhile. A plan split into `plan/` parts is reviewed on a bundle (below), whose MANIFEST
+   gives each digest: the record reads such a plan whole, and the index file's own digest is refused.
 2. **Read the WHOLE plan and find the decisions yourself.** List every decision the plan makes that
    the spec does not already settle - in its decisions section, its tables, its rules check and
    its prose. Never review only what the author labeled: a narrowing its author did not see goes
@@ -187,7 +192,7 @@ for a check that refuses correct work) changes as fixed. So:
 - Not this standard, and still exact: reproducibility (the same code and seed give the same output), integrity hashes, and a
   quotation verbatim from its source.
 
-FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
+FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins: a plan that carries a known defect into the next step is the finding.
 
 WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So a spec or plan that leaves such a difference as it is stays `within` what was asked, never a narrowing, and never needs a ruling; of what a spec or plan leaves unfixed, NOT LEGITIMATE is only for a DEFECT left, and a finding that asks for a difference to be fixed in code applies a standard the GM struck.
 

@@ -4,7 +4,9 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 
 - **`main_session_alone`: a subagent is who the work goes to.** The hook tells the main session by the payload's missing
   `agent_id`, as the pool-idle and context-cap guards do. A session the lane's runner started is the lane's agent, not the GM's
-  coordinator: it talks to no GM and works headless, so the rules kept for the GM's coordinator pass it.
+  coordinator: it talks to no GM and works headless, so the rules kept for the GM's coordinator pass it. So does a session whose own first
+  prompt holds a `BUILDER-BRIEF` marker, a builder dispatched as a session of its own: on 2026-12-21 one was refused its scripts
+  over the event logs as the coordinator's.
 - **`pool_required`: a session with no builders has nobody to hand the work to.** The rule would only block it.
 - **`spec_and_plan_writes`: a spec or plan is the `spec-cycle` agent's, from draft to FAITHFUL.** The loop of draft, review and
   apply spends the agent's context, and the session gets back one line. The rule names `spec.md`, `plan.md` and the

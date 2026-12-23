@@ -5,7 +5,7 @@
 //
 // - `cached`: the key held and the map served, from the entry's read to its last artifact linked;
 // - `generate`, `render`, `page`: a drawn map's engine run, cut where each artifact was last written. THE ENGINE IS NOT ASKED (a
-//   deliberate reading): the engine runs as one program, writing a Mode A sheet's svg, then its png (unless the picture switch is set),
+//   deliberate reading): the engine runs as one program, writing a building sheet's svg, then its png (unless the picture switch is set),
 //   then its page (`compound/cli.rs`'s `draw`), so each file's mtime in the staging folder is the end of its step, and an edit of the
 //   engine to report its own timings would move every map's engine id and redraw the pool for a measurement. A hamlet's driver writes
 //   its svg and manifest at once, all `generate`; a hand sheet has no svg of its own to generate, its first step `render`. A step whose

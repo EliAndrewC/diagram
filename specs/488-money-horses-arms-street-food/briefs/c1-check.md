@@ -1,7 +1,9 @@
 <!-- page-load: kind=check -->
 # Brief - feature 488, session C1: check and apply
 
-You are a FRESH session for one feature's record checks. This brief is the whole of what you need. Work in this tree (`/diagram/.worktrees/pages`, the pages tree); the research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for one feature's record checks. This brief is the whole of what you need. Work in this tree (`/diagram/.worktrees/pages2`, the second pages tree: where any rule you were given names `/diagram/.worktrees/pages`, read this tree); the research record's `CLAUDE.md` applies to you above all.
+
+**One archive search at a time on this machine** (its model takes 1.1 to 1.4 GB; several research sessions run at once today): run every `make research-search` and `make semantic-find` as `flock /home/agent/.cache/l7r-archive-search.lock make ...`; where a guard refuses `flock`, run it without and say so in the handoff.
 
 **What moved.** Session S1 wrote the four horse questions (diagram#29) in commits opening `488: `, and recorded again two of its pass's ledger rows (komonjokan.net, Kawamoto). Its handoff is `specs/488-money-horses-arms-street-food/briefs/handoff.md` (its `## Session S1` section, read with `make lines`), which names the questions, the sections and the keys. Where the key cap sent work on to S1b, S1b's section is C1b's, not yours.
 

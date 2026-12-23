@@ -40,6 +40,7 @@ GOOD='| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 
 SHORT='| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | ~7 min | lots |'
 
 echo "1. it fires on a staged ledger with a short row, and names the line"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
 printf '%s%s\n' "$HEAD_TXT" "$SHORT" > "$FIX/docs/records/review-ledger/2026-10.md"; git -C "$FIX" add docs/records/review-ledger/2026-10.md
 run "git commit -m rows"
 [ "$RC" -eq 2 ] && ok "a short row blocks the commit" || no "not blocked" "(rc=$RC)"
@@ -60,6 +61,7 @@ run "git add other.md && git commit -m other"
 [ "$RC" -eq 0 ] && ok "...but not an add of another file" || no "an add of another file blocked" "(rc=$RC)"
 
 echo "2. it stays quiet on correct work"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
 printf '%s%s\n' "$HEAD_TXT" "$GOOD" > "$FIX/docs/records/review-ledger/2026-10.md"; git -C "$FIX" add docs/records/review-ledger/2026-10.md
 run "git commit -m rows"
 [ "$RC" -eq 0 ] && ok "a full row commits" || no "a full row was blocked" "(rc=$RC) $OUT"
@@ -75,12 +77,14 @@ run "echo 'then git commit -m x'"
 [ "$RC" -eq 0 ] && ok "a quoted commit is not one either" || no "a quoted mention blocked"
 
 echo "3. the escape"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
 git -C "$FIX" add docs/records/review-ledger/2026-10.md
 run 'LEDGER_LINT_OK="the row predates its transcript" git commit -m rows'
 [ "$RC" -eq 0 ] && ok "the escape with a reason commits" || no "escape refused" "(rc=$RC)"
 grep -rq "ledger-lint-ok" "$LOGROOT" && ok "...and is recorded" || no "escape not recorded"
 
 echo "6. a check's pass with no row is REPORTED at any commit, never refused (feature 371)"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
 git -C "$FIX" reset -q >/dev/null 2>&1
 printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$FIX/.git/check-passes.jsonl"
 printf 'y\n' > "$FIX/other.md"; git -C "$FIX" add other.md
@@ -100,6 +104,8 @@ case "$OUT" in *"ledger-owed"*) no "a pass with its row is still reported" "$OUT
 rm -f "$FIX/.git/check-passes.jsonl"
 
 echo "7. a command that appends its rows and commits is judged on the ledger it will commit (374, 2026-10-12)"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
 printf '%s' "$HEAD_TXT" > "$FIX/docs/records/review-ledger/2026-10.md"
 printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$FIX/.git/check-passes.jsonl"
 ROW='| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |'

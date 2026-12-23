@@ -444,6 +444,7 @@ pub fn line_key(line: &str) -> Option<RowKey> {
 // # Errors
 //
 // Where a pass has no tokens cell (the Python's `KeyError`).
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
     let mut rows: HashMap<RowKey, usize> = HashMap::new();
     for key in measured_cells(ledger_text)
