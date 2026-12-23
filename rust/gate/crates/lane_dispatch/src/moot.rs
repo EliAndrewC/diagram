@@ -1,62 +1,57 @@
-// `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built
-// (or on `staging` alone, 468 T53, below).
+// `make repair-moot R=<id> REASON=`: closes a lane repair whose change already stands on `origin/main`, or on `staging`, with nothing
+// built.
 //
-// Why it exists: the stale lane-25 eject (2026-11-29 ~23:50Z) filed repairs r48, r49 and r51-r55 for changes whose code the session
-// then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
-// ticked only by its repair's hand-in landing", and no hand-in had anything to bring.
+// It exists because a change can be put back by hand after the lane ejected it and filed its repair. `make tick` then refuses the
+// change's tasks until the repair's hand-in lands, and no hand-in has anything left to bring.
 //
-// WHAT IT WRITES: one `moot` line of the pool's log (`l7r_lane::lane_log::MOOT`) - `repair_of` the entry, `moot` the reason, the
-// changes and the evidence each was found on main by. The queue's reader (`builder_queue::repairs::open`) reads it as rule 2's
-// answer, every kind alike, so `make builder-next`, `make queue` and `make lane` stop offering it; the tick's ejected refusal and the
-// queue's ejected tasks (`lane_log::mooted`) pass its tasks. A `moot` line and not a `done` line, a DECISION: a `done` line is read
-// by every reader of a hand-in's end (`make task-time`'s rows, the review-only changes of a snapshot), and a moot repair ends no
-// builder's work.
+// WHAT IT WRITES: one `moot` line of the pool's log (`l7r_lane::lane_log::MOOT`), with the entry (`repair_of`), the reason (`moot`), the
+// changes and the evidence each was found by. The queue's reader (`builder_queue::repairs::open`) takes it as an answer to a repair of
+// any kind, so `make builder-next`, `make queue` and `make lane` stop offering it, and the tick and the queue no longer hold its tasks
+// as ejected (`lane_log::mooted`). It is not a `done` line, because every reader of a hand-in's end reads those (`make task-time`'s
+// rows, the review-only changes of a snapshot), and a moot repair ends no builder's work.
 //
-// ON MAIN, each change of the entry (its `eject` lines' changes), both of:
-// 1. ITS PATCH - the change, or a commit of the same `git patch-id --stable` (464 T73's matching), is on `origin/main`;
-// 2. ITS CODE STILL THERE - of the lines it adds outside the record (`l7r_gate_land_carry::eject_revert::of_record`: the revert keeps
-//    the record, so only code is reverted), at least [`SURVIVES`] stand, whole, in `origin/main`'s copy of their file. WHY THE SECOND
-//    (a deviation from the task's "by patch-id" alone, measured 2026-11-29 on the seven live changes): under the staged setting an
-//    ejected change and its revert are BOTH in main's ancestry, so the patch-id test passes every ejected change, restored or not -
-//    all seven matched only themselves, their reverts on main too. Applying the change again (a reverse `git apply`, a three-way
-//    `merge-tree`) fails on the later work built over it: every one of the seven conflicted even at the restore commit. The lines
-//    it added, by contrast, stood 88.5% to 100% on main (6e1e5f4657 131/148, the lowest) against 0.6% to 14.6% at the eject's revert
-//    b0bee691b2 (5f7e5e9f5f 47/323, the highest), so the cut sits between. A line main lacks verbatim STANDS REWORDED unless a
-//    revert of the change took it out (462 T624, [`survival`]): r29's change was wholly on main, 17 of its 51 lines reworded by
-//    later tasks, and the verbatim count alone (0.67) refused it.
+// WHEN A CHANGE IS ON MAIN: both of these hold for each change of the entry (those its `eject` lines name).
+// 1. ITS PATCH is there: the change, or a commit of the same `git patch-id --stable`, is on `origin/main`.
+// 2. ITS CODE STILL STANDS: of the lines it adds outside the record (`l7r_gate_land_carry::eject_revert::of_record`; a revert keeps the
+//    record, so only code is reverted), at least [`SURVIVES`] stand in `origin/main`'s copy of their file. The patch alone proves
+//    nothing: under the staged setting an ejected change and its revert are both in main's ancestry, so every ejected change passes
+//    the first test, restored or not. Applying the change again to see whether it is there conflicts with the later work built over
+//    it. A line main lacks word for word still counts, as reworded, unless a revert of the change took it out ([`survival`]):
+//    otherwise a change wholly on main is refused once later tasks have reworded enough of it.
 //
-//    A change adding NO code line (464 T114, lane-32's f54) passes on its patch alone only where every file it touches is the
-//    record's; one that deletes code only is refused naming its files, since its patch on main passes it reverted or not. Its lines
-//    are read with `--no-renames`, so a rename's new file counts as added. A DECISION: in a change that adds code lines too, the
-//    lines it deletes are not measured - its revert takes back its added lines with them, which the share already finds.
+//    A change that adds no code line passes on its patch alone where every file it touches is the record's. One that only deletes code
+//    is refused with its files named, since its patch on main passes it reverted or not. Files are read with `--no-renames`, so a
+//    rename's new file counts as added. In a change that adds code lines too, the lines it deletes are not measured: its revert takes
+//    back its added lines with them, and the share already shows that.
 //
-// A `why` `main` entry ejects nothing, and main holding the commit it names is NO evidence on its own (464 T114, lane-32's f53): two
-// of its three writers name a commit main holds from the filing. So, by its writer (`repairs/staged.rs`):
-// - THE TAKING of main (a `take-main` line names the entry): its batch is main's own tip - refused, answered by its hand-in;
+// A `why` `main` ENTRY ejects nothing, and that main holds the commit it names is no evidence on its own: two of its three writers name
+// a commit main holds from the filing. So it is judged by its writer (`repairs/staged.rs`):
+// - THE TAKING of main (a `take-main` line names the entry): its batch is main's own tip, so it is refused; its hand-in answers it.
 // - THE LANE'S `unmerged` (its `snapshot` and `main` ends, else its batch's two full shas): moot where `origin/main` holds both and
-//   the snapshot end is not under the main end - a snapshot main lacked at the filing and holds now was merged;
-// - THE BISECTION'S red merge (`main-<the merge>`): moot where a green full run of the correctness tier (a `run` line, tier
-//   `check`, code 0, no red) of a snapshot holding it came after the filing - its red has passed. `origin/main` need not hold it
-//   (470 T71): r152's merge 49457fe2da, its red answered by a tasks.md fix on `staging` and the tier green after it, stayed open
-//   until develop reached main, holding a builder tree in reserve (462 T650 refused at 3.87 of 10 GiB on it alone).
+//   the snapshot end is not under the main end. A snapshot main lacked at the filing and holds now was merged.
+// - THE BISECTION'S red merge (`main-<the merge>`): moot where a green full run of the correctness tier (a `run` line, tier `check`,
+//   code 0, no red) of a snapshot holding it came after the filing: its red has passed. `origin/main` need not hold it, or the entry
+//   would stay open, holding a builder's tree in reserve, until develop reached main.
 //
-// A `why` `develop` entry (develop's own red, `crate::snapshot`'s step 4) names no change: moot where a green full correctness run
-// after the filing is of a snapshot holding the red one - its batch's `run` line - so the red has passed, cured by another hand-in
-// (477 T135: r335, check-1670's red cured by 477 T126's 69c02345a1, green from check-1671 on, was refused "it names no change").
-// Its evidence is `on` `staging`, where the tier cuts its snapshots.
+// A `why` `develop` ENTRY (develop's own red, filed by `lane_tier::snapshot`) names no change. It is moot where a green full
+// correctness run after the filing is of a snapshot that holds the red one, which its batch's `run` line names: another hand-in cured
+// it. Its evidence is `on` `staging`, where the tier cuts its snapshots.
 //
-// REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
-// superseded, landed or not yet ejected), a batch's fix-up while its batch runs (answered by its fix-up or `make lane-end`; one whose batch ended is moot on that alone, 468 T62, [`fixup_ended`]) or an arbiter's repair whose
-// ruling may ask what no commit answers (a unit not `accept:`, nor a `continue:` saying "no repair" or "no code change" - r116's
-// "fix the hang and resubmit" stays refused - or none; 468 T52 passes the rest on to the evidence), or any change not on main -
-// naming each, and what is missing (exit 1).
-// `origin/main` as the repository last fetched it: no fetch.
+// REFUSED, with nothing written:
+// - no id, or a reason of under two words (exit 2);
+// - an id no entry has, or an entry not open (answered, superseded, landed or not yet ejected) (exit 1, as the rest);
+// - a batch's fix-up while its batch runs: its hand-in or `make lane-end` answers it. One whose batch has ended is moot on that alone
+//   ([`fixup_ended`]);
+// - an arbiter's repair whose ruling may ask what no commit answers ([`asks_no_process`]), unless a commit cites a later ruling
+//   ([`cited`]);
+// - any change found on neither base, each named with what is missing.
 //
-// ON STAGING (468 T53): a change of a non-`main` entry not shown on `origin/main` is asked again, by the same two tests, of
-// `refs/heads/staging` where the repository has it - under the staged setting a change re-applied there by hand (r117's shape)
-// reaches main only once develop does, and its repair stayed open, offered to a builder whose handout applied nothing (the queue's
-// `repairs::offer` now passes such an entry over naming this command). Each evidence says where it was found (`on`), and a
-// refusal names what is missing on each. A `why` `main` entry is about main itself and is asked of `origin/main` alone.
+// Nothing is fetched: `origin/main` is as the repository last fetched it.
+//
+// ON STAGING: a change of an entry whose `why` is neither `main` nor `develop`, where it is not shown on `origin/main`, is asked again,
+// by the same two tests, of `refs/heads/staging` where the repository has it. Under the staged setting a change put back there by hand
+// reaches main only once develop does, and until then its repair would be offered to a builder with nothing to apply. Each evidence
+// says where it was found (`on`), and a refusal names what is missing on each.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -72,13 +67,13 @@ use serde_json::{json, Value};
 
 // Where the repository last fetched main.
 const MAIN: &str = "refs/remotes/origin/main";
-// Where the staged setting's hand-ins land (468 T53): a change put back there stands on its way to main.
+// Where the staged setting's hand-ins land: a change put back there is on its way to main.
 const STAGING: &str = l7r_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 const ON_MAIN: &str = "origin/main";
 const ON_STAGING: &str = "staging";
-// The share of a change's added code lines that must stand on main (a GUESS knob between the measured 0.146 and 0.885, the
-// module's doc).
+// GUESS knob: the share of a change's added code lines that must stand on main. Seven ejected changes were measured: at least 88.5%
+// of their lines stood once restored, and at most 14.6% while reverted. The value lies between.
 pub const SURVIVES: f64 = 0.75;
 // The files a refusal names before "+k more".
 const NAMED: usize = 5;
@@ -137,7 +132,7 @@ fn patch_ids(dir: &Path, text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// The commit of `base` (`origin/main`, else `staging`) carrying `sha`'s patch: itself where it is an ancestor, else one after their
+// The commit of `base` (`origin/main` or `staging`) carrying `sha`'s patch: itself where it is an ancestor, else one after their
 // merge base with its patch-id.
 fn copy_on(dir: &Path, sha: &str, base: &str) -> Option<String> {
     if under(dir, sha, base) {
@@ -206,9 +201,9 @@ fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-// The lines the reverts of `sha` (or of its copy `copy`) on `base` took out, by `(path, line)`: a revert is a commit of `base`
-// after `copy`, no merge, whose message names either short sha and the word revert - the lane's `eject: revert ... (<sha>)` and its
-// "Reverted with it" list, and git's own "This reverts commit <sha>" alike (462 T624).
+// The lines the reverts of `sha` (or of its copy `copy`) on `base` took out, by `(path, line)`. A revert is a commit of `base` after
+// `copy`, no merge, whose message holds either short sha and the word revert: that finds the lane's `eject: revert ... (<sha>)`, its
+// "Reverted with it" list and git's own "This reverts commit <sha>" alike.
 fn reverted(dir: &Path, sha: &str, copy: &str, base: &str) -> BTreeSet<(String, String)> {
     let mut reverts: BTreeSet<String> = BTreeSet::new();
     let after = format!("^{copy}");
@@ -257,12 +252,10 @@ fn reverted(dir: &Path, sha: &str, copy: &str, base: &str) -> BTreeSet<(String, 
     out
 }
 
-// How many of `sha`'s added code lines stand on main (verbatim, or reworded), of how many, how many of them only reworded, and
-// each file short of all (`path (n/m)`). A line not on main verbatim STANDS REWORDED unless a revert of the change took it out
-// (462 T624: r29's change, 571f09a451, was wholly on main, but 17 of its 51 lines were later reworded by landed tasks, and the
-// verbatim count's 34/51 fell under [`SURVIVES`]): the change is on main (`copy`), so something after it changed every line main
-// lacks, and only its revert is the change undone. A DECISION, conservative: a line its revert took out is not credited though
-// later work put it back reworded.
+// How many of `sha`'s added code lines stand on `base` (word for word or reworded), of how many, how many of them only reworded, and
+// each file short of all (`path (n/m)`). The change is on `base` as `copy`, so something after it changed every line `base` lacks,
+// and only its own revert undoes it: a missing line counts as reworded unless a revert took it out. A line the revert took out is not
+// credited even where later work put it back reworded, which errs toward refusing.
 fn survival(dir: &Path, sha: &str, copy: &str, base: &str) -> (usize, usize, usize, Vec<String>) {
     let (mut hit, mut all, mut reworded, mut short_of) = (0, 0, 0, Vec::new());
     let mut undone: Option<BTreeSet<(String, String)>> = None;
@@ -350,8 +343,8 @@ fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, Strin
     )
 }
 
-// One change of the entry on `origin/main`, else on `staging` where the repository has that branch (468 T53): the evidence, or what
-// is missing on each.
+// One change of the entry on `origin/main`, else on `staging` where the repository has that branch: the evidence, or what is missing
+// on each.
 fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
     let main = on_base(dir, sha, MAIN, ON_MAIN);
     let has_staging = git(dir, &["rev-parse", "-q", "--verify", STAGING]).is_some();
@@ -393,7 +386,8 @@ fn under(dir: &Path, a: &str, b: &str) -> bool {
     git(dir, &["merge-base", "--is-ancestor", a, b]).is_some()
 }
 
-// The snapshot of the first green full correctness run after `filed` whose snapshot holds `merge` (the module's doc).
+// The snapshot of the first green full correctness run after `filed` whose snapshot holds `merge`. A `run` line with a `prefix` is no
+// full run.
 fn green_since(dir: &Path, lane: &[Value], filed: &str, merge: &str) -> Option<String> {
     lane.iter()
         .filter(|l| l["event"] == "run" && l["tier"] == "check" && l.get("prefix").is_none())
@@ -404,7 +398,8 @@ fn green_since(dir: &Path, lane: &[Value], filed: &str, merge: &str) -> Option<S
         .map(str::to_owned)
 }
 
-// The evidence a `why` `main` entry `r`, filed at `filed`, is answered (the module's doc), or what is missing.
+// The evidence that a `why` `main` entry `r`, filed at `filed`, is answered, or what is missing. The file's opening comment gives the
+// rule for each writer of such an entry.
 fn main_evidence(
     dir: &Path,
     r: &Repair,
@@ -453,8 +448,8 @@ fn main_evidence(
     }
 }
 
-// The evidence a `why` `develop` entry `r`, filed at `filed`, is answered (477 T135, the module's doc): a green full correctness run
-// after the filing of a snapshot holding the red snapshot its batch names (the lane's `run` line of that id), else what is missing.
+// The evidence that a `why` `develop` entry `r`, filed at `filed`, is answered: a green full correctness run after the filing, of a
+// snapshot holding the red one its batch names (the lane's `run` line of that id). Else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
     let lane = l7r_lane::lane_log::lines_of(
         &dir.join(l7r_base::names::LANE_DIR)
@@ -519,12 +514,11 @@ fn handed(common: &Path, r: &Repair) -> Vec<String> {
     out
 }
 
-// Whether an arbiter's repair `entry` asks nothing a commit on main does not answer (468 T52): it holds a ruling, and every unit of
-// it is [`staged::unit_answered_by_its_change`] (its words [`staged::RESUBMIT_ONLY`], which the queue's offer reads too, lane-85's
-// tier review f135) - the change standing on main, which the evidence still has to show. r117 (463 T043), ruled
-// "continue: Resubmit 463 T043 ... with no repair", had its change put back on main by 467 T52 (2aab143338), and the blanket
-// refusal of every arbiter's repair left it open, its handout empty, offered first by `make builder-next` all the same. A
-// `process-fault` unit, a `continue:` asking work of the change, or no unit to read, is still refused.
+// Whether an arbiter's repair `entry` asks nothing that a commit on main does not answer: it holds a ruling, and every unit of it is
+// one the change's own standing answers ([`staged::unit_answered_by_its_change`], which the queue's offer reads too). The evidence
+// still has to show that change. Refusing every arbiter's repair would leave open one ruled "resubmit, with no repair" whose change
+// was put back by hand, and offer it to builders with nothing to apply. A `process-fault` unit, a `continue:` asking work of the
+// change, or no unit to read, is still refused.
 fn asks_no_process(entry: &Value) -> bool {
     entry["units"].as_array().is_some_and(|units| {
         !units.is_empty()
@@ -534,8 +528,8 @@ fn asks_no_process(entry: &Value) -> bool {
     })
 }
 
-// How many changes were found where: `1 on origin/main`, `1 on staging`, or both counted (a `why` `main` entry's evidence, which
-// names no base, is main's).
+// How many changes were found where: `1 on origin/main`, `1 on staging`, or both counted. Evidence that names no base is main's (a
+// `why` `main` entry's).
 fn where_found(found: &[Value]) -> String {
     let on_staging = found.iter().filter(|f| f["on"] == ON_STAGING).count();
     let on_main = found.len() - on_staging;
@@ -558,10 +552,10 @@ fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
     Ok(file)
 }
 
-// A FIX-UP WHOSE BATCH ENDED (468 T62, lane-78's r124: ended superseded at 04:17Z, its fix-up handed in at 04:27Z and carried
-// from a pool tree, its done refs left standing): moot on the ending alone - the lane said it "owed no more" - its moot line naming
-// the batch, and each done ref at a commit it was handed in as parked at `refs/l7r/fixup-ended/<batch>` (`l7r_gate_land`'s
-// `folded::park`, T58's), the commit kept for a carry by hand. A repair already answered or never handed in parks nothing.
+// A FIX-UP WHOSE BATCH ENDED is moot on the ending alone, since the lane owes it nothing more. The moot line names the batch. Each done
+// ref or task branch still at a commit the fix-up was handed in as is deleted and that commit parked at
+// `refs/l7r/fixup-ended/<batch>` (`folded::park`), so it is kept for a carry by hand. A repair already answered or never handed in parks
+// nothing.
 fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &str) -> Reply {
     let id = entry["repair"].as_str().unwrap_or_default();
     let pool = crate::log::pool(common);
@@ -602,10 +596,9 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
     }
 }
 
-// A FIX-UP FILED BY ITS BATCH'S END (477 T127, folded: lane-280's r331): the fix-up `id` of batch `batch` whose stopped carry the end
-// filed as integrate repair `filed` (`lane_batch::fixup_carry::kept_or_filed`) answered moot by that filing at `now`, as [`fixup_ended`] answers
-// it, its done refs parked - that repair carries the commit now, so a hand-in no longer names `id` to close by hand (477 T121's did,
-// and the session ran `make repair-moot R=r331`). True where the moot line was written.
+// A FIX-UP FILED BY ITS BATCH'S END: the end of batch `batch` filed the stopped carry of its fix-up `id` as integrate repair `filed`
+// (`lane_batch::fixup_carry::kept_or_filed`). That repair carries the commit now, so `id` is answered moot at `now` as [`fixup_ended`]
+// answers it, its done refs parked, and nobody has to close it by hand. True where the moot line was written.
 #[must_use]
 pub fn filed(common: &Path, id: &str, batch: &str, filed: &str, now: &str) -> bool {
     let reason =
@@ -624,15 +617,17 @@ pub struct Closed {
     pub said: String,
 }
 
-// THE RUNNER'S ROUTINE MOOT (468 T77, `crate::moves`): every fix-up entry of the lane under `common` that [`fixup_ended`] closes
-// with nothing for the session to decide, closed on `reason` at `now` - its batch ended, a done ref still standing at one of its
-// handed-in commits (none standing: history, its carry spent them or a moot parked them), and EVERY such commit carried (a copy of
-// its patch with its code standing on `origin/main` or `staging`, [`on_main`] - the evidence `make repair-moot` asks of any other
-// kind - or the lane end's own carry of it, [`by_lane_end`], 477 T40). A commit no base carries may be lost work, so its entry is left to the session. One `for-each-ref` a call where no done
-// ref or task branch stands, the case of nearly every poll.
+// THE RUNNER'S ROUTINE MOOT (`crate::moves`): closes on `reason` at `now` every fix-up entry of the lane under `common` that leaves the
+// session nothing to decide. All of these hold for it:
+// - its batch has ended;
+// - a done ref or a task branch still stands at one of its handed-in commits (with none, its carry spent them or a moot parked them);
+// - every such commit is carried: a copy of its patch stands with its code on `origin/main` or `staging` ([`on_main`]), or the lane's
+//   end carried it itself ([`by_lane_end`]). A commit no base carries may be lost work, so its entry is left to the session.
+//
+// Nearly every poll finds no ref standing and returns after that one read.
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
-    // a done ref or a task branch (463 T156) keeps a commit standing; a read that failed none, as before
+    // Where the refs cannot be read, none counts as standing: nothing is closed, and the next poll asks again.
     let standing = l7r_lane::task_refs::commits(common).unwrap_or_default();
     if standing.is_empty() {
         return Vec::new();
@@ -671,10 +666,10 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     out
 }
 
-// The lane's end's own carry of the fix-up `sha` (477 T40, lane-254's r299: carried onto staging as bdebc2702d, a delta under a
-// subject of its own whose patch-id differed, then ejected there as r300's) - its copy on `staging`, else `origin/main`, read by the
-// mark the carry wrote in its subject (`l7r_gate_task`'s `builder_done::carried`): the evidence, `by` `lane-end`. A copy reverted
-// since is still its carry; the revert is the ejection's own repair.
+// The carry of the fix-up `sha` that the lane's end made itself, on `staging`, else on `origin/main`. Its patch-id may differ from the
+// fix-up's, where `staging` changed the lines around it, so the test by patch can miss it; the mark the carry wrote in its subject does
+// not (`l7r_gate_task_base::carried`). The evidence says `by` `lane-end`. A copy reverted since still counts: the ejection that reverted
+// it filed its own repair.
 fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
     let one = [sha.to_owned()];
     [(STAGING, ON_STAGING), (MAIN, ON_MAIN)]
@@ -687,8 +682,8 @@ fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
         })
 }
 
-// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the repository
-// (the module's doc).
+// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, by the evidence the file's opening
+// comment describes.
 #[must_use]
 pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let id = id.map(str::trim).unwrap_or_default();
@@ -715,7 +710,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         };
     }
     if entry["why"] == "arbiter" && !asks_no_process(&entry) {
-        // 477 T653: a commit on staging or main since its filing naming it and citing a closing ruling answers it ([`cited`])
+        // A commit since the filing that names the entry and cites a closing ruling answers it ([`cited`]).
         let filed = entry["utc"].as_str().unwrap_or_default();
         let open = repairs::open(common).into_iter().find(|r| r.id == id);
         if let Some((r, c)) = open.and_then(|r| cited::find(common, &r, filed).map(|c| (r, c))) {
@@ -761,12 +756,12 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
     }
 }
 
-// The key of a moot line BY CHANGE ([`moot_change`]): the change it names, in place of `repair_of`.
+// The key by which a moot line names a change, in place of `repair_of` ([`moot_change`]).
 pub const CHANGE_OF: &str = "change_of";
 
 const USAGE_C: &str = "repair-moot: make repair-moot C=<the ejected change's sha> REASON=\"<why the wait on it is moot, two words or more>\"\n";
 
-// Whether a moot line BY CHANGE of `pool` names `x` ([`moot_change`]).
+// Whether a moot line of `pool` names the change `x` ([`moot_change`]).
 #[must_use]
 pub fn change_mooted(pool: &[Value], x: &str) -> bool {
     pool.iter().any(|l| {
@@ -778,16 +773,15 @@ pub fn change_mooted(pool: &[Value], x: &str) -> bool {
     })
 }
 
-// A MOOT BY CHANGE (470 T64): `make repair-moot C=<change> REASON=` answers the correctness tier's wait on an ejected change
-// (`crate::snapshot::waits`, 470 T36) by the change itself. WHY: a change the tripwire HELD has an `eject` line naming no repair
-// (`repair` null, the round arbiter asked), so a hand-in built on it waited for a later hand-in of its tasks alone - `make
-// repair-moot R=` cannot name an empty repair - and an arbiter's `accept` whose repair is filed later leaves the change reverted,
-// so `R=`'s evidence (its code on main or staging) refuses it too: develop stood short of the dependent with no lever. A DECISION
-// (the task's "moot by change", over lifting on a ruling that files no repair: every ruling files one, `lane_batch::run::eject`'s
-// `file_ruled`): any change the lane's log reads ejected may be mooted so, the reason the session's evidence; it closes no repair
-// entry (the queue reads `repair_of` alone), so an open repair of the change is still `R=`'s or its hand-in's. Refused, nothing
-// written: no change or a reason under two words (exit 2); a sha the repository does not hold, a change the lane has not ejected,
-// or one already mooted so (exit 1).
+// A MOOT BY CHANGE: `make repair-moot C=<change> REASON=` answers, by the change itself, the correctness tier's wait on an ejected
+// change (`lane_tier::snapshot::waits`). The repair cannot always be named or shown moot. A change the tripwire held for the round arbiter
+// has an `eject` line with no repair, and one whose repair an arbiter's `accept` filed later is still reverted, so `R=`'s evidence
+// refuses it. Without this, develop stops short of every hand-in built on such a change, with no way to move it.
+//
+// Any change the lane's log reads as ejected may be mooted so, and the reason is the session's word for it. It closes no repair entry
+// (the queue reads `repair_of` alone), so an open repair of the change is still closed by `R=` or its hand-in. Refused, with nothing
+// written: no change or a reason under two words (exit 2); a sha the repository does not hold, a change the lane has not ejected, or
+// one already mooted so (exit 1).
 #[must_use]
 pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
@@ -866,20 +860,21 @@ pub mod duplicate;
 pub mod on_main;
 pub mod ruled;
 
-// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=`, `BY=` and `RULING=` read from `env`, a ruling read from `cwd`'s tree and the coordinator's.
+// `lane moot` in the clone's common directory `c`: `R=`, `REASON=`, `C=`, `BY=` and `RULING=` are read from `env`, and a ruling from
+// `cwd`'s tree and the coordinator's.
 #[must_use]
 pub fn cli(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let (id, reason) = (env("R"), env("REASON"));
     let now = l7r_gate_core::record::repo::utc_now();
-    // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
+    // `C=<change>` with no `R=`: the correctness tier's wait on an ejected change, answered by the change itself.
     if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
         return moot_change(c, Some(&change), reason.as_deref(), &now);
     }
-    // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
+    // `BY=<a hand-in's commit>`: the round arbiter's repair whose route that hand-in carried out.
     if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
         return carried::moot_by(c, id.as_deref(), reason.as_deref(), &by, &now);
     }
-    // 477 T532: `RULING=ask:<trigger>`, a repair the round arbiter ruled moot, closed on that ruling
+    // `RULING=ask:<trigger>`: a repair the round arbiter ruled moot, closed on that ruling.
     if let Some(ruling) = env("RULING").filter(|r| !r.trim().is_empty()) {
         return ruled::moot_ruled(c, cwd, id.as_deref(), reason.as_deref(), &ruling, &now);
     }
