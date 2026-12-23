@@ -14,8 +14,9 @@
 
 **Input**: 501's request, "2026-12-19: a feature at its task cap is left open, not closed" (in its part
 `specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md`; cited here as "the cap ruling"), whole;
-this feature's `request.md` cites it and does not copy it. Two of that file's sections are the GM's words: RN-239 (2026-12-22, the named
-critical work went unworked), on which T22 and T23 rest, and RN-240 (2026-12-23, changes breeding more faults over time). Four things here are not the GM's words
+this feature's `request.md` cites it and does not copy it. Three of that file's sections are the GM's words: RN-239 (2026-12-22, the named
+critical work went unworked), on which T22 and T23 rest, RN-240 (2026-12-23, changes breeding more faults over time), and
+those the plan of T22 and T23 quotes, carried from where they stand. Four things here are not the GM's words
 and are written as choices: 511 as 502's successor at the cap, rather than a feature of its own scope (the session's dispatch of
 2026-12-23, 02:09Z); the tasks filed here worked as they would have been in 502, this spec adding none (the same dispatch; the
 simpler route, as 502 FR-001 adds none to its own); that 502 at its cap closes when its own tasks are done, nothing moved (the
