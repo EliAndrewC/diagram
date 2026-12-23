@@ -68,3 +68,5 @@ Out: 511's own tasks, which stay in 511; the cap and its refusal (489's).
 - **SC-003** (FR-003): at its close, 516 holds no open task box.
 
 ## Review history
+
+- 2026-12-23, round 1: FAITHFUL.
