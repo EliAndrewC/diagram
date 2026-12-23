@@ -1,4 +1,4 @@
-// The hold-out's decider on chains held in memory (491 T11, plan D1): no git.
+// The order of a hold-out's calls, on chains held in memory: no git.
 
 use super::*;
 use crate::run::bare::strings;
@@ -17,8 +17,8 @@ fn desc(names: &[&str], held: &[&str]) -> Desc {
     }
 }
 
-// The decider walked over `d`: each pick of a commit in `stops` stopping as it says and any other copied as `<sha>'`, its hunks `hunks`
-// and a revert `reverts`. The calls, and what was made.
+// The calls made over `d`, and what came of them: the pick of a commit in `stops` stops as it says and any other is copied as
+// `<sha>'`, `hunks` whether hunks can be taken, `reverts` whether a revert can be made.
 fn walk(
     d: &Desc,
     stops: &[(&str, Stopped)],
@@ -50,8 +50,8 @@ fn pair(a: &str, b: &str) -> [String; 2] {
     [a.to_owned(), b.to_owned()]
 }
 
-// 468 T164, T176: the held change left out with those built on it, the rest picked in the chain's order; a merge that brings a held
-// change leaves with it (497 T62).
+// The held change is left out with those built on it, the rest picked in the chain's order; a merge that brings a held change
+// leaves with it.
 #[test]
 fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order() {
     let mut d = desc(&["a", "b", "m", "c", "d"], &["b"]);
@@ -64,7 +64,7 @@ fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order()
     assert!(!made.out.dropped);
 }
 
-// 468 T170, T175: a copy an earlier hold-out picked is held, and named built on, as the change it was picked from.
+// A copy that an earlier hold-out picked is held, and named built on, as the change it was picked from.
 #[test]
 fn a_copy_is_held_and_built_on_as_its_change() {
     let mut d = desc(&["a2", "b2"], &["a"]);
@@ -76,7 +76,7 @@ fn a_copy_is_held_and_built_on_as_its_change() {
     assert_eq!(made.unwrap().out.built_on, ["b"]);
 }
 
-// 468 T119, T176: a fix-up whose pick stops rides by its hunks, dropped where none can be taken, and is never built on.
+// A fix-up whose pick stops is taken by its hunks, dropped where none can be taken, and never read as built on.
 #[test]
 fn a_stopped_fix_up_is_taken_by_hunks_or_dropped() {
     let d = desc(&["a", "f"], &["a"]);
@@ -90,8 +90,8 @@ fn a_stopped_fix_up_is_taken_by_hunks_or_dropped() {
     }
 }
 
-// 499 T59: the fix-up whose change touches what a held change made asks no pick - its clean one would lay those paths - and goes
-// straight to its hunks, the commits after it picked as ever.
+// A fix-up that touches what a held change made is not picked, since a clean pick would lay those paths. It goes straight to its
+// hunks, and the commits after it are picked as ever.
 #[test]
 fn a_bare_fix_up_is_taken_by_hunks_without_a_pick() {
     let mut d = desc(&["a", "f", "z"], &["a"]);
@@ -101,8 +101,8 @@ fn a_bare_fix_up_is_taken_by_hunks_without_a_pick() {
     assert_eq!(made.unwrap().picked, [pair("f", "f'"), pair("z", "z'")]);
 }
 
-// 468 T176: a stopped revert is passed by where its change left, held or built on a held one; else it is made again, and where it cannot
-// be the hold-out ends on its change, nothing more picked.
+// A stopped revert is passed by where its change left, held or built on a held one. Else it is made again, and where it cannot be,
+// the hold-out ends on its change with nothing more picked.
 #[test]
 fn a_stopped_revert_is_passed_by_made_again_or_the_hold_out_s_error() {
     let revert = |of: &str| Stopped::Revert(of.to_owned());

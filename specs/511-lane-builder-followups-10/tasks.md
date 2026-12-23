@@ -46,3 +46,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T44 [bugfix] [kind: local/tooling] writes_computed misses a bare copy( or copy2( after from shutil import copy2: UNREAD_WRITERS (rust/guard/shared/tree_walk/src/tree/program.rs) names shutil.copy, copytree( and copyfile( alone, so a program that copies onto a computed path so is read as writing none, while copy_source (program/uses.rs) reads its first argument as only read; found by 505 T13's reader, by reading
       research: rendering
+- [ ] T42 [kind: local/tooling] the lane's built-on-refused tally has no writer of its first line: rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs hand_ins_built_on reads `at` `eject` lines of the pool's log that no code writes since an ejection reverts nothing develop holds, so tier_counts.rs (rust/gate/crates/measure_lane) counts none; write the line again at an ejection or take the reader and the tally out
+      research: rendering
+      folded in: [kind: local/tooling] a bisection files any red merge of the chain as a red merge of main: found() in rust/gate/crates/lane_snapshot/src/run/snapshot/red/step.rs asks only whether the commit is a merge, and the chain also holds merges of filings onto staging (run/snapshot/out.rs), whose repair would say why main; found by reading, not seen to happen
+- [ ] T45 [kind: local/tooling] a resumed snapshot batch passes silently over a remaining change that no hand-in of the pool's log names: again() in rust/gate/crates/lane_snapshot/src/run/snapshot.rs uses filter_map where kept() in run.rs returns an error for the same case; found by reading, not seen to happen
+      research: rendering

@@ -1,28 +1,24 @@
-// A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159): the snapshot's changes are hand-ins ([`super::of_snapshot`]), so a `develop`
-// holding only `make file-staged` commits, take-main merges and session entries formed no batch, and the runner idled out with
-// develop six commits ahead of main (lane runner pid 1993820, stopped idle 01:57:20Z 2026-12-01; main stood still 2 h until the
-// session pushed it by hand). Where the snapshot holds no change for main:
+// A `develop` ahead of main by commits none of which is a hand-in. The snapshot's changes are hand-ins ([`super::of_snapshot`]), so
+// a `develop` that holds only `make file-staged` commits, takings of main and session entries forms no snapshot batch, and without
+// this step the runner would go idle with main left behind. Where the snapshot holds no change for main:
 //
-// 1. `origin/main` fetched (a failure is no stop) and `develop`'s tip D read against it: D holding nothing main lacks, nothing is
-//    done; D not holding main (main moved since `staging` took it), nothing is done either - the correctness tier takes main into
-//    `staging` and moves `develop` onto the merge, and the next step reads that tip.
-// 2. LANDED ALONE (464 T163, [`super::alone`]; held before, 464 T162): an integrate repair's commit in the span
-//    ([`super::review_only`]: it owes the tier review) or an engine path in `git diff origin/main D` (`l7r_gate_tree::delta::is_engine`,
-//    the push's own GATED rule: it owes a gate) - a batch of develop's own commits, its tier review bundled from them and its gate
-//    `make done`, so FR-012 holds and the runner never waits on a hand-in that may not come. A tip whose batch ended red stands
-//    held: THE STEP ANSWERS TRUE, holding the runner's idle clock, and an `owed` line [`HELD`] keyed by D is written again once
-//    [`HOLD_WAIT_S`] has passed since the last - loud, never each poll.
-// 3. HELD FOR THE TIER (468 T194): D no correctness tier's `moved` line names as the tip it ran green and moved `develop` to
-//    ([`ran`]) is not fast-forwarded - since 468 T192 a spec-only `make file-staged` filing goes onto `develop` at once with no tier
-//    run (`l7r_gate_land_filing::fast_track`), so its spec files met no check (spec-lint among them). Nothing is written: the tier owes
-//    the run (the filing's merge put `staging` ahead of `develop`, so its next snapshot holds D), and THE STEP ANSWERS TRUE, holding
-//    the runner's idle clock until it has moved `develop` to a tip of its own.
-// 4. Else a FILINGS BATCH: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the commits' count), main
-//    fast-forwarded to D (`git push origin D:refs/heads/main`, never forced - the direct route's own push, `crate::snapshot::direct`),
-//    the mirror refreshed as that route refreshes it, a `push` line, the `landed` line (nothing landed: no hand-in, so no tick) and
-//    ONE `owed` line. No gate and no tier review: nothing in it is engine code or a change, and the correctness tier ran its checks
-//    green on D before `develop` moved there (step 3). A push refused or failed ends the batch the same way, its `owed` line [`HELD`]'s, so
-//    the same tip is not pushed again every poll - only once [`HOLD_WAIT_S`] has passed.
+// 1. `origin/main` is fetched (a failure stops nothing) and `develop`'s tip D is read against it. Nothing is done where D holds
+//    nothing that main lacks. Nothing is done either where D does not hold main, main having moved since `staging` took it: the
+//    correctness tier takes main into `staging` and moves `develop` onto the merge, and the next step reads that tip.
+// 2. A span with an integrate repair's commit ([`super::review_only`]), which owes the tier review, or with an engine path
+//    (`l7r_gate_tree::delta::is_engine`, the push's own rule), which owes a gate, is landed as a batch of its own
+//    ([`super::alone`]). A tip whose batch ended red stands held. The step then answers true, which keeps the runner from going
+//    idle, and an `owed` line [`HELD`] for D is written again each time [`HOLD_WAIT_S`] has passed since the last, so that the hold
+//    is neither silent nor said at each poll.
+// 3. D is not fast-forwarded where no `moved` line of the correctness tier names it as a tip the tier ran green ([`ran`]). A filing
+//    that touches only specs goes onto `develop` at once with no tier run (`l7r_gate_land_filing::fast_track`), so no check has
+//    read it. Nothing is written: that filing's merge put `staging` ahead of `develop`, so the tier's next snapshot holds D. The
+//    step answers true until the tier has moved `develop` to a tip of its own.
+// 4. Else a filings batch: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the number of commits), main
+//    fast-forwarded to D (`crate::snapshot::direct`, never forced), the mirror refreshed, a `push` line, the `landed` line (no
+//    hand-in, so nothing landed and no tick) and one `owed` line. It needs no gate and no review: nothing in it is engine code or a
+//    change, and the correctness tier ran its checks green on D. A push that is refused or fails ends the batch the same way with
+//    [`HELD`]'s `owed` line, so that the same tip is pushed again only once [`HOLD_WAIT_S`] has passed, not at each poll.
 
 use std::path::Path;
 
@@ -32,11 +28,11 @@ use serde_json::{json, Value};
 use super::{git, holds, rev_list, review_only, Lane, FILINGS, HOLD_WAIT_S, MODE};
 use crate::batch;
 
-// The `why` of the `owed` line a develop ahead of main with no change for it is held by, keyed by its tip.
+// The `why` of the `owed` line that says a tip of `develop`, ahead of main with no change for it, is held.
 pub const HELD: &str = "filings-held";
 
-// Whether an `owed` line [`HELD`] was written for tip `d` under [`HOLD_WAIT_S`] before `now` (a line with no `at`, written before
-// 464 T162, as at 0: said again once).
+// Whether an `owed` line [`HELD`] was written for tip `d` less than [`HOLD_WAIT_S`] before `now`. A line with no `at`, as old logs
+// have, counts as long past.
 fn said(lane: &[Value], d: &str, now: f64) -> bool {
     lane.iter().any(|x| {
         x["event"] == "owed"
@@ -46,9 +42,9 @@ fn said(lane: &[Value], d: &str, now: f64) -> bool {
     })
 }
 
-// Whether a correctness tier's `moved` line (`crate::snapshot`'s step 4) moved `develop` to `d` after a green run of `d` itself:
-// its `ran` (a bisection's prefix, `red.rs`) or else its `snapshot`, with `to`, where written, the same - a `to` of its own is the
-// snapshot merged with a filing made during the run (`fast_track::promote`, 468 T192), which no check ran.
+// Whether a `moved` line of the correctness tier moved `develop` to `d` after a green run of `d` itself. What it ran is `ran` where
+// it ran a bisection's prefix, else `snapshot`. Where the line's `to` names another commit, that one is the snapshot merged with a
+// filing made during the run (`fast_track::promote`), which no check has run.
 fn ran(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| {
         let ran = if x["prefix"].is_null() {
@@ -73,7 +69,7 @@ fn engine(dir: &Path, d: &str) -> Vec<String> {
         .collect()
 }
 
-// The `owed` line [`HELD`] of tip `d` (the module's doc, step 2), `batch` naming the batch it ended where one did.
+// The `owed` line [`HELD`] of tip `d`, `batch` the batch that ended on it where one did.
 pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<(), String> {
     let line = format!(
         "lane: develop {} is ahead of main with no hand-in, and is not fast-forwarded onto it: {why}; the runner stays up and says this again each {} minutes while develop stands here",
@@ -87,8 +83,8 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
     l.append("owed", &fields)
 }
 
-// THE DESCRIPTION the reader reads (491 T05): the commits `develop` is ahead of main by, whether it holds main, whether its tip was
-// said held under the bound, whether it holds code or a repair of its own ([`super::alone`]), whether a tier run moved it there.
+// What [`step`] reads: how many commits `develop` is ahead of main by, whether it holds main, whether its tip was said held within
+// the bound, whether it holds engine code or a repair of its own ([`super::alone`]), and whether a run of the tier moved it there.
 #[expect(
     clippy::struct_excessive_bools,
     reason = "each a fact read on its own, the road the one decision over them (491 T05)"
@@ -102,20 +98,20 @@ struct Desc {
     ran: bool,
 }
 
-// What the step does with such a tip (the module's doc).
+// What the step does with such a tip.
 #[derive(Debug, PartialEq, Eq)]
 enum Road {
     // nothing is ahead, or `staging` has main to take first (step 1)
     Nothing,
-    // held, the runner's idle clock with it (steps 2 and 3)
+    // held, and the runner kept from going idle (steps 2 and 3)
     Held,
-    // engine code or an integrate repair with no hand-in (464 T163): a batch of its own, reviewed and gated
+    // engine code or an integrate repair with no hand-in: a batch of its own, reviewed and gated
     Alone,
     // the filings batch
     Push,
 }
 
-// THE DECIDER. 468 T194: a tip no tier run moved `develop` to (a spec-only filing put on it at once, 468 T192) waits for the tier.
+// The road for `d`. A tip that no tier run moved `develop` to waits for the tier.
 fn road(d: &Desc) -> Road {
     match d {
         d if d.ahead == 0 || !d.holds => Road::Nothing,
@@ -126,8 +122,8 @@ fn road(d: &Desc) -> Road {
     }
 }
 
-// THE STEP where `develop`'s snapshot `d` holds no change for main (the module's doc): true where a filings batch ran, or where `d`
-// stands held ahead of main (step 2: the runner's idle clock held, 464 T162).
+// The step where `develop`'s snapshot `d` holds no change for main: true where a batch ran, or where `d` stands held ahead of main,
+// which keeps the runner from going idle.
 //
 // # Errors
 //
@@ -143,7 +139,7 @@ pub(in crate::run) fn step(
     let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]).len();
     let holds = ahead > 0 && holds(&coordinator, d, "origin/main");
     let said = said(lane, d, (l.now)());
-    // read only where they decide: an idle poll stops at the two above
+    // read only where they decide, so that an idle poll stops at the two above
     let read = holds && !said;
     let review = if read {
         review_only(l.common, &coordinator, d)
@@ -165,7 +161,7 @@ pub(in crate::run) fn step(
     act(l, d, lane, current, (&desc, &review, &code))
 }
 
-// THE ACTOR of the road `desc` takes, `review` and `code` what [`super::alone`] is formed from.
+// The road `desc` gives, taken; `review` and `code` are what [`super::alone`] is formed from.
 fn act(
     l: &Lane,
     d: &str,
@@ -181,7 +177,7 @@ fn act(
     }
 }
 
-// THE FILINGS BATCH over `d`, `n` commits ahead: its `batch` line, the push, the mirror refreshed after one that went, its end.
+// The filings batch over `d`, `n` commits ahead: its `batch` line, the push, the mirror refreshed where the push went, its end.
 fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<bool, String> {
     let id = batch::next_id(lane);
     if super::outrun(l, &id, current)? {
@@ -202,7 +198,8 @@ fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<b
     ended(l, d, &id, n, mirror).map(|()| true)
 }
 
-// Batch `id`'s end: its `landed` line and its ONE `owed` line, `pushed` the push's failure or else how the mirror's refresh went.
+// Batch `id`'s end: its `landed` line and its one `owed` line. `pushed` is the push's failure, or else how the mirror's refresh
+// went.
 fn ended(
     l: &Lane,
     d: &str,
@@ -230,7 +227,7 @@ fn ended(
         "lane: batch {id} fast-forwarded main to develop {} - {n} filing commit(s), no hand-in (no gate, no tick)",
         short(d)
     );
-    // 468 T129: a fast-forward of filings owes the session nothing
+    // marked as information: it asks nothing of the session, so it need not wake it
     let info = l7r_lane::lane_wake::INFO;
     l.append("owed", &json!({"batch": id, "line": owed, info: true}))
 }
