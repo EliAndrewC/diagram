@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:00:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897886/R0000059/full/2400,/0/default.jpg",
+ "first": "61/6131bb147617/20261222T190019Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-carriers-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "61/6131bb147617/20261222T190019Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "26039671500a5a0c93f208f57a1e0211c31ea190cfacfbfb3a24659375c88161",
+ "url": "https://dl.ndl.go.jp/api/iiif/897886/R0000059/full/2400,/0/default.jpg"
+}

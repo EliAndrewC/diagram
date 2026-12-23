@@ -2026,7 +2026,8 @@
   "def": "A plank bridge: a deck of boards laid across its bearers, the small crossing a household lays over a farm ditch.",
   "variants": [
    "itabashi"
-  ]
+  ],
+  "cased": true
  },
  "jetty": {
   "def": "A landing stage projecting out into the water.",
@@ -9337,7 +9338,7 @@
   ]
  },
  "Taiji": {
-  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement. In Japan, Taiji is a different word: a whaling place on the coast of Kii.",
+  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement.",
   "variants": [
    "Taiji"
   ]
@@ -10141,7 +10142,8 @@
   "def": "Literally \"mountain paddy\": the name used around the old capital, in the Kinki region, for a paddy opened in a small valley among the hills.",
   "variants": [
    "yamada"
-  ]
+  ],
+  "cased": true
  },
  "sakoda": {
   "def": "The name used in the Chugoku region of western Japan for a paddy opened along a narrow valley floor.",
@@ -20237,7 +20239,7 @@
   ]
  },
  "Nanyang": {
-  "def": "The \"Southern Ocean\": the Chinese name for the seas and lands of Southeast Asia, where ocean junks from Fujian traded.",
+  "def": "The \"Southern Ocean\": the Chinese name for the seas and lands of Southeast Asia, where ocean junks from Fujian traded. Of a place in Henan, it is a prefecture and its city in north China's interior.",
   "variants": [
    "Nanyang"
   ]
@@ -21725,183 +21727,11 @@
    "burial societies"
   ]
  },
- "year of the tiger": {
-  "def": "A year named for one of the twelve animals Japan and China counted years by: the rat, the ox, the tiger, the hare and so on to the pig. Each name comes round again every twelve years, so a paper dated only by it needs other evidence to fix its year.",
-  "variants": [
-   "year of the tiger",
-   "years of the tiger",
-   "tiger year",
-   "year of the rat",
-   "years of the rat",
-   "year of the ox",
-   "ox year",
-   "year of the monkey",
-   "year of the cock",
-   "year of the hare",
-   "hare year",
-   "year of the dog",
-   "dog year",
-   "year of the boar"
-  ]
- },
- "Matsumae sanbutsu taigai kagami": {
-  "def": "A survey of the products of Matsumae, the domain in Ezo, which a history of Hokkaido's fisheries printed in 1897 quotes for the price and curing of salmon between 1804 and 1818.",
-  "variants": [
-   "Matsumae sanbutsu taigai kagami"
-  ]
- },
- "Yashu": {
-  "def": "Another name for Shimotsuke, a province of Japan inland to the north of Edo, whose hemp was bought for fishing nets.",
-  "variants": [
-   "Yashu"
-  ]
- },
- "right whale": {
-  "def": "A large, slow whale rich in oil and baleen, the most valued kind in Edo-period Japanese whaling: other whales were reckoned as parts of one standard right whale.",
-  "variants": [
-   "right whale",
-   "right whales"
-  ]
- },
- "humpback": {
-  "def": "A large whale with long flippers and a low hump on its back. Whalers of Edo-period Kyushu reckoned one as worth 0.7 of a standard right whale.",
-  "variants": [
-   "humpback",
-   "humpbacks",
-   "humpback whale",
-   "humpback whales"
-  ]
- },
- "baleen": {
-  "def": "The tough, springy plates that hang in the mouth of some whales, such as the right whale and the humpback, and strain their food from the water. Whalers sold it apart from the oil and the meat.",
-  "variants": [
-   "baleen"
-  ]
- },
- "Goto islands": {
-  "def": "A chain of islands off the west coast of Kyushu, Japan, where the net-whaling group of Arikawa worked in the Edo period.",
-  "variants": [
-   "Goto islands"
-  ]
- },
- "milt": {
-  "def": "The soft roe of a male fish, the part that holds its sperm. In Ezo it was one of the parts of the herring sold separately, beside the roe, the dried bodies and the pressed lees.",
-  "variants": [
-   "milt"
-  ]
- },
- "pressed lees": {
-  "def": "What is left of sardines or herring once the oil has been pressed out of them, sold as fertilizer for the fields.",
-  "variants": [
-   "pressed lees"
-  ]
- },
- "fish fillet": {
-  "def": "A side of a fish cut away from the bone. Herring was split and dried this way for eating, and bonito was smoked and dried hard, to be shaved for broth.",
-  "variants": [
-   "fish fillet",
-   "fish fillets",
-   "dried fillet",
-   "dried fillets",
-   "smoked fillet",
-   "smoked fillets",
-   "Tosa fillets",
-   "Satsuma fillets"
-  ]
- },
- "shi of silver": {
-  "def": "Tiny steps in a price in silver: a mo is a thousandth of a monme, and a shi is a tenth of a mo. So 9 rin 3 mo 1 shi is 0.0931 monme.",
-  "variants": [
-   "shi of silver",
-   "3 mo 1 shi",
-   "4 mo 1 shi"
-  ]
- },
- "Torii Kai no kami": {
-  "def": "The Edo magistrate who submitted the list of selling prices of everyday goods in the fifth month of 1842. Torii is his family name, and Kai no kami, governor of Kai, is a court title.",
-  "variants": [
-   "Torii Kai no kami"
-  ]
- },
- "Nanbu kelp": {
-  "def": "Kelp from Nanbu, a domain in the cold northeast of Japan's main island. In 1761 the Nagasaki trade office paid a little less for it than for kelp from Hakodate, on the northern island.",
-  "variants": [
-   "Nanbu kelp"
-  ]
- },
- "bonito": {
-  "def": "A sea fish related to the tuna and smaller than it, eaten fresh or dried.",
-  "variants": [
-   "bonito",
-   "bonitos"
-  ]
- },
- "kinoe-ne": {
-  "def": "One of the sixty named years of the cycle Japan used to date years beside its era names. 1864 (Genji 1) was a kinoe-ne year, a year of the rat.",
-  "variants": [
-   "kinoe-ne",
-   "kinoe ne"
-  ]
- },
- "sols": {
-  "def": "A small coin of account, twenty to the florin; the Dutch called it the stuiver.",
-  "variants": [
-   "sols"
-  ]
- },
- "blubber": {
-  "def": "The thick layer of fat under a whale's skin, boiled down to make whale oil.",
-  "variants": [
-   "blubber"
-  ]
- },
- "harpooner": {
-  "def": "A skilled whaleman who threw the harpoon, a barbed spear on a line, to make a whale fast to the boat.",
-  "variants": [
-   "harpooner",
-   "harpooners"
-  ]
- },
- "oil-money": {
-  "def": "Extra pay to a whaler's crew for each ton of oil the ship brought home, on top of their wages.",
-  "variants": [
-   "oil-money"
-  ]
- },
- "fish-money": {
-  "def": "Extra pay to some of a whaler's crew for each whale taken, on top of their wages; whalers called a whale a fish.",
-  "variants": [
-   "fish-money"
-  ]
- },
- "admeasurement": {
-  "def": "The measuring of a ship to find her size in tons, which was reckoned from her length and breadth and was not her weight.",
-  "variants": [
-   "admeasurement"
-  ]
- },
- "sperm whale": {
-  "def": "A large toothed whale with a huge square head, hunted for an oil that burned cleaner and sold for more than that of other whales.",
-  "variants": [
-   "sperm whale",
-   "sperm whales",
-   "sperm oil"
-  ]
- },
  "young men's company": {
   "def": "A village's organized body of its young men, also called the young men's association. In some villages its rules set what a household owed it in money or sake when someone married.",
   "variants": [
    "young men's company",
    "young men's companies"
-  ]
- },
- "foremast hand": {
-  "def": "A common sailor, below the officers and the skilled men, who was lodged in the forward part of the ship.",
-  "variants": [
-   "foremast hand",
-   "foremast hands",
-   "fore-mast man",
-   "fore-mast men"
   ]
  },
  "horned cask": {
@@ -22134,26 +21964,283 @@
    "copper rates"
   ]
  },
- "hatte": {
-  "def": "A large offshore fishing net of Edo-period Japan, worked from three boats. A handbook of the 1790s gives the great one 44 or 45 men, the middle one 34 or 35 and the small one 24 or 25 or more.",
+ "yotsude kago": {
+  "def": "The open street palanquin of Edo, literally a \"four-armed basket\", carried for hire by two bearers, who mostly rented it by the day from a palanquin shop.",
   "variants": [
-   "hatte",
-   "hatte net",
-   "hatte nets"
+   "yotsude kago",
+   "yotsude",
+   "yotsude palanquin",
+   "yotsude palanquins"
   ]
  },
- "Yorozu oboe no nikki": {
-  "def": "One of the diaries kept by a farm on the Yodo river above Osaka, in which it noted, among other things, the dried sardines it bought to feed its fields.",
+ "Dutch school": {
+  "def": "Of Japanese doctors in the Edo period: those who practiced European medicine, learned through Dutch books and teachers, as against the older medicine that came from China.",
   "variants": [
-   "Yorozu oboe no nikki"
+   "Dutch school",
+   "Dutch-school"
   ]
  },
- "oil cake": {
-  "def": "What is left of rapeseed or another oil seed once the oil has been pressed out of it, sold in cakes as fertilizer for the fields.",
+ "resident officer": {
+  "def": "A domain's standing representative at its mansion in Edo (rusui), who looked after its affairs there and its dealings with the shogunate.",
   "variants": [
-   "oil cake",
-   "oil cakes",
-   "oilcake"
+   "resident officer",
+   "resident officers"
+  ]
+ },
+ "prince-abbot": {
+  "def": "The head of a temple whose abbots were drawn from the imperial family or the highest court nobility (monzeki), and so a churchman of princely rank.",
+  "variants": [
+   "prince-abbot",
+   "prince-abbots"
+  ]
+ },
+ "three great cities": {
+  "def": "Edo, Kyoto and Osaka, the three largest cities of Japan under the Tokugawa shoguns. The courier houses' regular runs went between them.",
+  "variants": [
+   "three great cities",
+   "three cities"
+  ],
+  "cased": true
+ },
+ "Geishu": {
+  "def": "Another name for Aki, the old province around Hiroshima in western Japan.",
+  "variants": [
+   "Geishu"
+  ]
+ },
+ "exchange house": {
+  "def": "A merchant firm that changed gold, silver and copper coin for one another and moved money between cities. In the 1840s a group of ten also carried the Edo magistrates' letters to Kyoto and Osaka.",
+  "variants": [
+   "exchange house",
+   "exchange houses"
+  ]
+ },
+ "yen": {
+  "def": "Japan's modern unit of money, in use from 1871, when it replaced the older ryo.",
+  "variants": [
+   "yen"
+  ],
+  "cased": true
+ },
+ "Tanba": {
+  "def": "An old province in the hills northwest of Kyoto.",
+  "variants": [
+   "Tanba",
+   "Tanba province"
+  ],
+  "cased": true
+ },
+ "Eikyo": {
+  "def": "A Japanese era name, for the years 1429 to 1441. Eikyo 3 is 1431.",
+  "variants": [
+   "Eikyo"
+  ]
+ },
+ "year of the ox": {
+  "def": "The second year in the cycle of twelve animals by which years were named. It comes around every twelve years.",
+  "variants": [
+   "year of the ox",
+   "years of the ox",
+   "ox year"
+  ]
+ },
+ "year of the horse": {
+  "def": "The seventh year in the cycle of twelve animals by which years were named. It comes around every twelve years.",
+  "variants": [
+   "year of the horse",
+   "years of the horse",
+   "horse year"
+  ]
+ },
+ "long chest": {
+  "def": "A large chest for goods, carried on the road by two or more men; at a river crossing it was charged as a load of its own.",
+  "variants": [
+   "long chest",
+   "long chests"
+  ]
+ },
+ "bita": {
+  "def": "The worn or common copper coin in everyday use in Japan in the early 1600s.",
+  "variants": [
+   "bita",
+   "bita coin",
+   "bita coins"
+  ]
+ },
+ "kasho": {
+  "def": "A name for the river boats, among them the thirty-koku boats, that carried passengers and goods on the Yodo river between Fushimi and Osaka.",
+  "variants": [
+   "kasho",
+   "kasho boat",
+   "kasho boats"
+  ]
+ },
+ "relay carrier": {
+  "def": "In Ming and Qing China, a man the state kept at its relay stations to carry loads and chairs. His wages and food were a yearly charge in a county's accounts.",
+  "variants": [
+   "relay carrier",
+   "relay carriers"
+  ]
+ },
+ "relay station": {
+  "def": "A government post on an official road that kept horses or men to pass the state's travelers, messages and goods along to the next post.",
+  "variants": [
+   "relay station",
+   "relay stations"
+  ]
+ },
+ "lorcha": {
+  "def": "A sailing vessel of the China coast, associated with Macao, with a European-style hull and the sails of a Chinese junk.",
+  "variants": [
+   "lorcha",
+   "lorchas"
+  ]
+ },
+ "passage boat": {
+  "def": "A boat that carried travelers along a regular route, each paying for a place aboard, as a stagecoach did on land. In the Yangzi delta such boats ran by day and by night.",
+  "variants": [
+   "passage boat",
+   "passage boats",
+   "stage boat",
+   "stage boats",
+   "stage ship",
+   "stage ships",
+   "stage-ship"
+  ]
+ },
+ "route book": {
+  "def": "A printed handbook for travelers in Ming and Qing China, listing the roads and waterways between places, with distances and sometimes the fares.",
+  "variants": [
+   "route book",
+   "route books",
+   "routebook",
+   "routebooks"
+  ]
+ },
+ "Liangjiang": {
+  "def": "The Qing governor-generalship over the lower Yangzi provinces: Jiangnan and Jiangxi at first, and Jiangsu, Anhui and Jiangxi once Jiangnan was divided.",
+  "variants": [
+   "Liangjiang"
+  ]
+ },
+ "Huguang": {
+  "def": "The region of the middle Yangzi that is now the provinces of Hubei and Hunan. It was one province under the Ming, and the Qing kept the name for the governor-generalship over the two.",
+  "variants": [
+   "Huguang"
+  ]
+ },
+ "Hankou": {
+  "def": "A trading city on the middle Yangzi. Hanyang and Wuchang are the two cities across the water from it, and the three together are now Wuhan.",
+  "variants": [
+   "Hankou",
+   "Hankow",
+   "Hanyang",
+   "Wuchang"
+  ],
+  "cased": true
+ },
+ "Yochow": {
+  "def": "A town in northern Hunan, near where Lake Dongting meets the Yangzi; now Yueyang.",
+  "variants": [
+   "Yochow",
+   "Yueyang"
+  ]
+ },
+ "Chinkiang": {
+  "def": "A port on the lower Yangzi, upriver of Shanghai; now written Zhenjiang.",
+  "variants": [
+   "Chinkiang",
+   "Zhenjiang"
+  ]
+ },
+ "Hangzhou": {
+  "def": "The chief city of Zhejiang, southwest of Shanghai. Hangchow is the older spelling.",
+  "variants": [
+   "Hangzhou",
+   "Hangchow"
+  ]
+ },
+ "Wenzhou": {
+  "def": "A port on the southern coast of Zhejiang. Wenchow is the older spelling.",
+  "variants": [
+   "Wenzhou",
+   "Wenchow"
+  ]
+ },
+ "Shashi": {
+  "def": "A river port on the Yangzi, upstream of Hankou.",
+  "variants": [
+   "Shashi",
+   "Shasi"
+  ]
+ },
+ "Taiyuan": {
+  "def": "The chief city of Shanxi, in the north of China.",
+  "variants": [
+   "Taiyuan"
+  ]
+ },
+ "letter hong": {
+  "def": "The English name in China for a private letter house (xinju), a business that carried letters between towns for anyone who paid.",
+  "variants": [
+   "letter hong",
+   "letter hongs",
+   "postal hong",
+   "postal hongs",
+   "registered hongs"
+  ]
+ },
+ "jiao": {
+  "def": "A tenth of a Chinese silver dollar, worth ten fen.",
+  "variants": [
+   "jiao"
+  ]
+ },
+ "chien": {
+  "def": "An older English spelling of qian, a tenth of a tael of silver.",
+  "variants": [
+   "chien"
+  ]
+ },
+ "coolie-hong": {
+  "def": "A Chinese business house that hired out porters. Its head, the hong-master, signed the agreement for the men, and the hong price was its usual charge.",
+  "variants": [
+   "coolie-hong",
+   "coolie-hongs",
+   "hong-master",
+   "hong price"
+  ]
+ },
+ "treaty port": {
+  "def": "A port in China or Japan opened to foreign trade and residence by the treaties of the 1800s.",
+  "variants": [
+   "treaty port",
+   "treaty ports"
+  ]
+ },
+ "Nanyang prefecture": {
+  "def": "A prefecture in the southwest of Henan province, in north-central China; not the Nanyang, or \"Southern Ocean\", of Southeast Asia.",
+  "variants": [
+   "Nanyang prefecture"
+  ]
+ },
+ "rice courier": {
+  "def": "A kind of courier business named for rice. One founded at Osaka in 1806 sent an ordinary run through western Japan ten times a month, and its fares are read here as fares for letters.",
+  "variants": [
+   "rice courier",
+   "rice couriers"
+  ]
+ },
+ "Tokaido meishoki": {
+  "def": "A guidebook to the Tokaido highway by Asai Ryoi, written about 1660.",
+  "variants": [
+   "Tokaido meishoki"
+  ]
+ },
+ "Ihon dobo goen": {
+  "def": "An old book on Edo's licensed quarter, whose additions list boat fares to Asakusa.",
+  "variants": [
+   "Ihon dobo goen"
   ]
  },
  "face-opening": {
@@ -22189,6 +22276,18 @@
   "variants": [
    "manzai",
    "manzairaku"
+  ]
+ },
+ "Chongqing": {
+  "def": "A walled hill city on a peninsula of the upper Yangzi, in Sichuan in Qing times; a river port from which boats, porters and chairs were hired.",
+  "variants": [
+   "Chongqing"
+  ]
+ },
+ "Yichang": {
+  "def": "A river port on the Yangzi in Hubei, just below the gorges, between Chongqing upstream and Hankou downstream.",
+  "variants": [
+   "Yichang"
   ]
  }
 }
