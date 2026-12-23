@@ -119,7 +119,7 @@ fn a_line_counts_when_found_or_inside_a_run() {
         long.len() + 21 + 4 + 1
     );
     assert_eq!(matched("---\nshort", &known, &a), 0);
-    // an unmatched line, then a matched last one: no newline follows it, so none is counted (472 T24 f131)
+    // an unmatched line, then a matched last one: no newline follows it, so none is counted
     assert_eq!(
         matched(&format!("unmatched\n{long}"), &known, &a),
         long.len()
@@ -229,8 +229,8 @@ fn commit_at(root: &Path, date: &str, msg: &str) {
 
 #[test]
 fn the_history_bound_is_the_days_utc_midnight_whatever_the_hour_or_zone() {
-    // 472 T24 f130: a bare `--since=<day>` is that day at the run's local time, so a commit early in the day was dropped
-    // (and one late the day before kept, east of UTC); the bound is the day's 00:00 UTC
+    // git reads a bare `--since=<day>` as that day at the run's local time, which would drop a commit early in the day (and, east of
+    // UTC, keep one late the day before); the bound is the day's 00:00 UTC
     let root = repo("reads-since");
     let plan = root.join("specs/1-x/plan.md");
     let before = "A line dropped at half past eleven the night before, long enough.";
@@ -297,7 +297,7 @@ fn a_builder_in_the_window_is_counted() {
         ..ask(true)
     };
     assert!(builder(&sub.join("agent-a.jsonl"), &early, &known).is_none());
-    // 495 T51: a workflow's builder, its brief behind the harness's frame and a relay of the user's request before it
+    // a workflow's builder, its brief behind the harness's frame and a relay of the user's request before it
     let framed = transcript("472 T05", "2026-12-01T10:00:00Z").replace(
         &row("user", "2026-12-01T10:00:00Z", &json!("BUILDER-BRIEF 472 T05 KIND=fix")),
         &[
