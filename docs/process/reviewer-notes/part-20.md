@@ -38,7 +38,7 @@ The GM's words: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: r
 **The session's additions, not his words**: a worktree shares the repository's objects, so a reviewer in one could read the later fix, and a clone cut at that commit cannot; changes with no known bug belong in the sample too, or a prompt that raises an alarm at everything scores best; and some cases are kept back from the prompts' design, to judge them by.
 
 <!-- item: RN-245 -->
-The GM's words: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: small fixes must be quick enough to make, and small representative tasks test that (RN-245)", from "if there are fixes that are small and should be easy to make".
+The GM's words: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: small fixes must be quick enough to make, and small representative tasks test that (RN-245)", from "fixes that are small and should be easy".
 
 What he answered: the session had listed fourteen tasks to withdraw, twelve of them real faults that an audit had ruled "not worth doing" because a fix costs a builder's time.
 **His ruling.** Skipping small fixes because any fix is so costly is a sign that the process is broken, and leaving them is not the cure. The twelve are recorded whole in [small-fixes.md](small-fixes.md) and **all must be fixed**, in a way that shows such fixes need not be avoided. The two others are closed for good: 502 T89 (already fixed) and 499 T02 (its need did not appear when measured).
