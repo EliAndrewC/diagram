@@ -421,6 +421,37 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
     ))
 }
 
+// Whether the end of call `tid` in `root` has anything to put right, asked of a state read with no lock (502 T44): a snapshot under the
+// call's own id, or a text kept for its tree that is not what stands there now.
+pub(crate) fn owes_restore(state: &Value, root: Option<&Path>, tid: &str) -> bool {
+    let snaps = state.get("plan_snaps");
+    if snaps.and_then(|m| m.get(tid)).is_some() {
+        return true;
+    }
+    let Some(root) = root else {
+        return false;
+    };
+    let kept = snaps
+        .and_then(|m| m.get(tree_key(root)))
+        .and_then(Value::as_object);
+    kept.into_iter().flatten().any(|(hid, before)| {
+        let h = state.get("plan_holds").and_then(|m| m.get(hid));
+        h.is_some_and(|h| reaches(h, root) && moved(&held_places(root, h), &texts(before)))
+    })
+}
+
+// The texts a snapshot kept.
+fn texts(kept: &Value) -> Vec<String> {
+    let all = kept.as_array().into_iter().flatten();
+    all.filter_map(|v| v.as_str().map(str::to_owned)).collect()
+}
+
+// Whether the held places read `now` are another text than `before`: a snapshot taken before 451 T80 holds a split section joined, and
+// the same text in fewer places is no change.
+fn moved(now: &[String], before: &[String]) -> bool {
+    now != before && (now.len() == before.len() || now.concat() != before.concat())
+}
+
 // After the write: any held text it changed is written back and the change refused, naming the review; or "".
 // A call's own snapshot (an earlier build's, under its id) is read first, then its tree's kept text; after a write-back the tree's
 // kept text is retaken, so a place no write-back could find is named once, not at every later call (451 T387).
@@ -446,17 +477,8 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
         let Some(h) = holds.get(hid).filter(|h| !h.is_null() && reaches(h, root)) else {
             continue;
         };
-        let before: Vec<String> = before
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
-        // a snapshot taken before 451 T80 holds a split section joined: the same text in fewer places is no change
-        let now = held_places(root, h);
-        if now == before || (now.len() != before.len() && now.concat() == before.concat()) {
+        let before = texts(before);
+        if !moved(&held_places(root, h), &before) {
             continue;
         }
         if let Some(msg) = write_back(root, h, &before) {
