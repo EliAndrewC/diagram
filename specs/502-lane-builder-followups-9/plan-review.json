@@ -595,6 +595,59 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "dbf11128f7bbbaed1dd649a52e27657152769572ff20438e573f93b3e20a850c",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "This hand-in is only the lane runners' live rows; the allocator trim before a wait, record search included, already landed as 1c5ad149db",
+     "class": "within",
+     "why": "The task line names the two causes separately and both are covered, one by the landed commit and one here. The landing is the plan's statement; it was not checked, the bundle being all this review reads."
+    },
+    {
+     "id": "D2",
+     "summary": "The lane's runner drops its second copy (the batch step's rows, the snapshot step's) but keeps one shared copy, about 184 MB, through the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lane runners drop their parsed rows before the wait. This runner's sweeps read those rows at every poll during the wait, so they are in use, not idle: dropped, they would be parsed again at the next poll, which gives the memory back only between polls and undoes T733's saving. The line's purpose is memory a waiting tool no longer needs, and the copy that is not needed is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "The correctness tier's runner releases its kept rows and settles before each check's make, at the cost of one whole parse of both logs after each check",
+     "class": "within",
+     "why": "It is what the task line asks for: rows dropped before the wait."
+    },
+    {
+     "id": "D4",
+     "summary": "tail::release leaves a reading that another reader still holds",
+     "class": "within",
+     "why": "A row in use cannot be freed; how the release works, not what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The tier's red keeps one shared copy of the logs through its bisection's checks; left here, filed as 511 T38, to land before 511 T35",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's drop before the wait covers this wait too, and the plan's reason, that the rows pass through charge, stands_before and the bisection, is cost and carries no weight. It stands because nothing the GM's request says is excepted, the remaining work is deferred to a filed task with a landing order and not dropped, the plan states what a red still holds, and memory held on the red path is no wrong outcome in the GM's sense of a defect (no wrong answer, crash, hang or refusal). It rests on 511 T38 being filed as stated, which was not checked."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by a scratch test on the real logs; the live runners are read after landing, by the falsifier in lane-runner.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the same sample over the same programs afterwards. The live runners run the old build until this lands, so sampling them first is impossible, and the plan commits to the reading after landing. The section does not say whether the sample was repeated over the programs of the first part (hand-ins, test parents, record search); that is a gap to state, not a decision to leave it out."
+    },
+    {
+     "id": "D7",
+     "summary": "One new test pins the release; the holders dropped in the batch step and the tier are driven by the crates' existing tests",
+     "class": "within",
+     "why": "How the work is tested; nothing asked is left out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -756,6 +809,12 @@
   },
   "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "eeac712d653e06cec8c9863d24883eb64ac46dd77fadddce5ea44ad6ed507eee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "f17149614bfa4e017e968bc8dc8907d414afae5ac71c694bcfbffb38e844ef31",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1873,6 +1932,61 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Physically impossible earlier: the slow rows are of the landed guard. The plan says it is not measured, names the tool that gives it, and reports the bench as a bench only. The line's After remains owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 (our waiting tools held about a third of the memory the container's processes used, most of it no longer needed)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "This hand-in is only the lane runners' live rows; the allocator trim before a wait, record search included, already landed as 1c5ad149db",
+     "class": "within",
+     "why": "The task line names the two causes separately and both are covered, one by the landed commit and one here. The landing is the plan's statement; it was not checked, the bundle being all this review reads."
+    },
+    {
+     "id": "D2",
+     "summary": "The lane's runner drops its second copy (the batch step's rows, the snapshot step's) but keeps one shared copy, about 184 MB, through the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lane runners drop their parsed rows before the wait. This runner's sweeps read those rows at every poll during the wait, so they are in use, not idle: dropped, they would be parsed again at the next poll, which gives the memory back only between polls and undoes T733's saving. The line's purpose is memory a waiting tool no longer needs, and the copy that is not needed is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "The correctness tier's runner releases its kept rows and settles before each check's make, at the cost of one whole parse of both logs after each check",
+     "class": "within",
+     "why": "It is what the task line asks for: rows dropped before the wait."
+    },
+    {
+     "id": "D4",
+     "summary": "tail::release leaves a reading that another reader still holds",
+     "class": "within",
+     "why": "A row in use cannot be freed; how the release works, not what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The tier's red keeps one shared copy of the logs through its bisection's checks; left here, filed as 511 T38, to land before 511 T35",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's drop before the wait covers this wait too, and the plan's reason, that the rows pass through charge, stands_before and the bisection, is cost and carries no weight. It stands because nothing the GM's request says is excepted, the remaining work is deferred to a filed task with a landing order and not dropped, the plan states what a red still holds, and memory held on the red path is no wrong outcome in the GM's sense of a defect (no wrong answer, crash, hang or refusal). It rests on 511 T38 being filed as stated, which was not checked."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by a scratch test on the real logs; the live runners are read after landing, by the falsifier in lane-runner.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the same sample over the same programs afterwards. The live runners run the old build until this lands, so sampling them first is impossible, and the plan commits to the reading after landing. The section does not say whether the sample was repeated over the programs of the first part (hand-ins, test parents, record search); that is a gap to state, not a decision to leave it out."
+    },
+    {
+     "id": "D7",
+     "summary": "One new test pins the release; the holders dropped in the batch step and the tier are driven by the crates' existing tests",
+     "class": "within",
+     "why": "How the work is tested; nothing asked is left out."
     }
    ]
   }

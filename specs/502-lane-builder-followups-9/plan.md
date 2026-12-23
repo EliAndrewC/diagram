@@ -7,7 +7,6 @@
 - `plan/06-t15-to-t17.md`
 - `plan/07-t18.md`
 - `plan/08-t19-to-t25.md`
-- `plan/09-t26-to-t27.md`
 - `plan/10-t24-to-t30.md`
 - `plan/11-t31-to-t32.md`
 - `plan/12-t34-to-t36.md`
