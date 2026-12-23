@@ -12,10 +12,10 @@
   spec-fidelity round 1).
 - **Reopens**: a correction of text that was right in over 1 of the last 100 landed tasks that wrote prose (a GUESS).
 
-## 2026-09-06: a quotation keeps its spelling (the GM 2026-09-06, `docs/gm-rulings/part-3.md`)
+## 2026-09-06: a quotation keeps its spelling (the GM 2026-09-06, `specs/503-top-level-tidy/rulings-2026-09-06.md`)
 
 - **Weighed**: correcting every word of a written text, or holding quotations out. The GM's ruling of 2026-09-06, recorded in
-  `docs/gm-rulings/part-3.md` ("A reference QUOTES the passage it rests on"), says the house style must not edit other
+  `specs/503-top-level-tidy/rulings-2026-09-06.md` ("A reference QUOTES the passage it rests on"), says the house style must not edit other
   people's quotes.
 - **Taken**: `quotations_held` (`why.md`): 「」, curly quotes, `<q>`, `<blockquote>` and the code span held in every file;
   the straight-quoted span in prose files alone.

@@ -1,9 +1,8 @@
-// `make lane-end` (feature 464 T44) on lane-13's shape: a snapshot batch of two staged hand-ins, red three times, its fix-up spent,
-// stopped open on a first-pass row naming no change of it, its candidate kept at `refs/l7r/batch/lane-13`, and the round arbiter's
-// ruling `ask:lane-13-t25` recorded uncommitted in the coordinator's tree (the develop branch layout, 476 T53: the checkout's
-// `.worktrees/coordinator`, named in the registry). Ended: one `landed` line, nothing landed, nothing ejected, its reason
-// and ruling; one `owed` line; the ref deleted, the done refs kept; every reader of the lane's log reading the batch ended and its
-// hand-ins waiting; the fix-up's repair entry closed. Each refusal writes nothing.
+// `make lane-end` on a batch `lane-13` that no resume can finish: a snapshot batch of two staged hand-ins, red three times, its fix-up
+// spent, stopped open on a first-pass row naming no change of it, its candidate kept at `refs/l7r/batch/lane-13`, and the round arbiter's
+// ruling recorded uncommitted in the coordinator's tree (`.worktrees/coordinator`, named in the registry). Ended: one `landed` line,
+// nothing landed, nothing ejected, its reason and ruling; one `owed` line; the ref deleted, the done refs kept; every reader of the lane's
+// log reading the batch ended and its hand-ins waiting; the fix-up's repair entry closed. Each refusal writes nothing.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -26,7 +25,7 @@ struct Shape {
     b: String,
 }
 
-// lane-13's shape; `fixing`: its lines cut at the `fixup` line, the batch awaiting its fix-up (its entry open).
+// The batch of the module's doc; `fixing`: its lines cut at the `fixup` line, the batch awaiting its fix-up (its entry open).
 fn lane13(tag: &str, fixing: bool) -> Shape {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -149,10 +148,10 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
     assert_eq!(
         words,
         "lane: batch lane-13 ended by make lane-end on the round arbiter's ruling ask:lane-13-t25 - nothing landed, nothing ejected \
-         (3 run(s), 27.9 minutes): its 2 change(s) wait again, and develop's next snapshot forms a new batch"
+         (3 run(s), 27.9 minutes beside the builders): its 2 change(s) wait again, and develop's next snapshot forms a new batch"
     );
     assert_eq!(said.stdout, format!("{words}\n"));
-    // every reader: the batch's state, Recovery's open, each hand-in's state
+    // every reader: the batch's state, whether a resume finds it open, each hand-in's state
     let b = log::batches(&lane).pop().unwrap();
     assert_eq!(b.state, BatchState::Landed);
     assert!(!b.open());
@@ -297,8 +296,8 @@ fn a_bare_ask_token_names_no_trigger() {
     assert_eq!(s.lane(), before);
 }
 
-// Run from outside any tree, the arbiter's uncommitted ruling is read in the coordinator's tree, never the main checkout (the
-// common directory's parent; 463 T068), and the batch ends.
+// Run from outside any tree, the arbiter's uncommitted ruling is read in the coordinator's tree, never the main checkout (the common
+// directory's parent), and the batch ends.
 #[test]
 fn run_outside_a_work_tree_the_ruling_is_read_in_the_coordinator_s_tree() {
     let s = lane13("lane-end-outside", false);
@@ -347,8 +346,8 @@ fn a_batch_with_an_earlier_ejection_ended_keeps_it_ejected() {
 
 const KEPT: &str = "refs/l7r/fixup-ended/lane-13";
 
-// lane-13's shape with its fix-up r34 ARRIVED (one commit on the batch as carried, at the ref) and `staging` one hand-in past the
-// batch's snapshot; `staged` sets `hand-in-base`; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
+// The same batch with its fix-up r34 ARRIVED (one commit on the batch as carried, at the ref) and `staging` one hand-in past the batch's
+// snapshot; `staged` sets `hand-in-base`; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
 fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     let s = lane13(tag, false);
     let p = s.dir.path();
@@ -376,8 +375,8 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     (s, tip, fix)
 }
 
-// 464 T69 (4): an ended batch's ARRIVED fix-up is carried onto `staging` - its delta alone, one commit on the tip that stands - so
-// the next snapshot batch holds it (three hand carries on 2026-11-29: lane-22's r45, lane-23's r46, lane-24's r47).
+// An ended batch's ARRIVED fix-up is carried onto `staging` - its delta alone, one commit on the tip that stands - so that the next
+// snapshot batch holds it and does not meet the same red again.
 #[test]
 fn an_ended_batch_s_arrived_fix_up_is_carried_onto_staging() {
     let (s, tip, fix) = arrived("lane-end-fixup", true, false);
@@ -411,8 +410,8 @@ fn an_ended_batch_s_arrived_fix_up_is_carried_onto_staging() {
     assert!(!s.has_ref(REF) && !s.has_ref(KEPT));
 }
 
-// 464 T69 (4): a carry that stops ends the batch all the same (the ruling carried out), `staging` unmoved, the commit kept under its
-// own ref and the hand carry named; off `staged` nothing is carried and the commit is kept and named likewise.
+// A carry that stops ends the batch all the same (the ruling carried out), `staging` unmoved, the commit kept under its own ref and named;
+// off `staged` nothing is carried and the commit is kept and named likewise.
 #[test]
 fn a_fix_up_that_cannot_be_carried_is_kept_and_named() {
     for (tag, staged, clash, why) in [
@@ -446,9 +445,9 @@ fn a_fix_up_that_cannot_be_carried_is_kept_and_named() {
     }
 }
 
-// 477 T29 (lane-253's r298, carried by hand by 477 T28): a carry onto `staging` that stops is FILED as an integrate repair, `why`
-// `ended`, its delta kept at its own ref for the handout to pick - so `make builder-next` offers it and the `owed` line names it,
-// never a hand carry; off `staged` (no `staging` to carry onto) nothing is filed.
+// A carry onto `staging` that stops is FILED as an integrate repair, `why` `ended`, its delta kept at its own ref for the handout to pick,
+// so `make builder-next` offers it and the `owed` line names it instead of a carry by hand; off `staged` (no `staging` to carry onto)
+// nothing is filed.
 #[test]
 fn a_fix_up_whose_carry_stops_is_filed_for_a_builder() {
     let (s, _, fix) = arrived("lane-end-fixup-filed", true, true);
@@ -484,9 +483,8 @@ fn a_fix_up_whose_carry_stops_is_filed_for_a_builder() {
     assert_eq!(crate::repairs::read(&s.common).len(), 1);
 }
 
-// 477 T127 (folded: lane-280's r331, 2026-12-07): the fix-up whose stopped carry is filed as an integrate repair is answered moot by
-// that filing - its handed-in commit's done ref parked at `refs/l7r/fixup-ended/<id>` - so no hand-in after names it to close by hand
-// (477 T121's named r331 beside r333, filed for the same commit, and the session ran `make repair-moot`).
+// The fix-up whose stopped carry is filed as an integrate repair is answered moot by that filing, its handed-in commit's done ref parked at
+// `refs/l7r/fixup-ended/<id>`. Two entries for one commit would leave the old one to close by hand.
 #[test]
 fn a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing() {
     let (s, _, fix) = arrived("lane-end-fixup-filed-moot", true, true);
@@ -524,7 +522,7 @@ fn a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing() {
     assert!(words.contains(moot_said), "{words}");
 }
 
-// 464 T69 (4): a fix-up a run of the batch dropped (its `fixed` line's code not 0) is kept, never carried, and named so.
+// A fix-up a run of the batch dropped (its `fixed` line's code not 0) is kept, never carried, and named so.
 #[test]
 fn a_fix_up_a_run_dropped_is_kept_not_carried() {
     let (s, tip, fix) = arrived("lane-end-fixup-dropped", true, false);
@@ -543,8 +541,8 @@ fn a_fix_up_a_run_dropped_is_kept_not_carried() {
     assert!(words.contains("not carried: a run of the batch dropped it"));
 }
 
-// 477 T636: the pool tree held for the batch's fix-up (every task of its repair entry, lane-551's r573 on b1 2026-12-16) is freed
-// by the end, its uncommitted work kept at `refs/l7r/fixup-ended/<id>` first.
+// The pool tree held for the batch's fix-up (under every task of its repair entry) is freed by the end, its uncommitted work kept at
+// `refs/l7r/fixup-ended/<id>` first.
 #[test]
 fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
     let s = lane13("lane-end-fixup-tree", true);

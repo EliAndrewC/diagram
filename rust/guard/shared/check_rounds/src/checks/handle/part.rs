@@ -1,7 +1,7 @@
-// The check state as an Agent call's launch or return asks it first (451 T490, 502 T44): whether a dispatch of it is named, from the
-// rows of `dispatches` alone, read with no lock. A plain Agent call no check names parsed the whole state to find that none was. The
-// other keys, and a row's other fields, are scanned and checked as JSON but not made values. A text this read cannot take (not JSON,
-// not an object at the top, a row that is not an object) is parsed whole, as `load` reads it.
+// The check state as an Agent call's launch or return asks it first: whether a dispatch of it is named, from the rows of `dispatches`
+// alone, read with no lock. No check names most Agent calls, and each would otherwise parse the whole state to find that out. The other
+// keys, and a row's other fields, are scanned and checked as JSON but not made values. A text this read cannot take (not JSON, not an
+// object at the top, a row that is not an object) is parsed whole, as `load` reads it.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -13,8 +13,8 @@ use serde_json::Value;
 use crate::checks::{parsed, text};
 use l7r_base::pyjson::falsy;
 
-// What `concerns` reads of one dispatch: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and
-// its dispatch time `t` (a number, else 0), which bounds a wave row's wait (451 T505).
+// What `concerns` reads of one dispatch: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and its dispatch time
+// `t` (a number, else 0), which bounds a wave row's wait.
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Row {
     pub(super) aid: String,
@@ -25,7 +25,7 @@ pub(super) struct Row {
 }
 
 impl Row {
-    // A row read from its value, as `concerns` read it before 451 T490.
+    // A row read from its parsed value.
     pub(super) fn of(d: &Value) -> Self {
         Self {
             aid: text(d, "aid").to_owned(),
@@ -156,10 +156,9 @@ fn text_of(v: Value) -> String {
     }
 }
 
-// Any value scanned through `deserialize_any`, never made one, answering whether it is set (not `falsy`). Not `IgnoredAny`'s own
-// scan, which takes a number past f64 the whole parse refuses (451 T493's `1e400`): this one parses every token as `Value` does,
-// so a text it takes is one the whole parse takes. `IgnoredAny` in its place was measured and left (451 T506): -2.1 to 1.2 ms a
-// hook, inside the noise, on a copy of the clone's 2.6 MB state, 2026-11-27.
+// Any value scanned through `deserialize_any`, never made one, answering whether it is set (not `falsy`). `IgnoredAny`'s own scan would
+// take a number past f64 (`1e400`) that the whole parse refuses; this one parses every token as `Value` does, so a text it takes is one the
+// whole parse takes. `IgnoredAny` was measured in its place and is no faster.
 struct Skip;
 
 impl<'de> DeserializeSeed<'de> for Skip {

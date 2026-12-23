@@ -1,4 +1,6 @@
-// The record of what a check answered (from `record_owed.py`, feature 449 T87): `<git common dir>/record-checks/<slug>.json`, per unit, its fingerprint and every fingerprint ever answered. One writer here; the guards read it.
+// The record of what a check answered: `<git common dir>/record-checks/<slug>.json`, one file for each unit, with its fingerprint and
+// every fingerprint ever answered. Every answer is written through here, but that `record merge-answers` joins another tree's files to
+// these by itself. The guards only read them.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -34,9 +36,10 @@ pub use cli::{
 };
 pub use depiction::{amendment1_depiction_answered, legacy_depiction_answered};
 
-// A round's own EDIT blocks settled it.
+// The result [`settle`] records. Its words name the commonest case, a round's own EDIT blocks; the other changes that [`settle`] carries
+// an answer over are recorded with it too.
 pub const SETTLED: &str = "settled - only its round's own EDIT blocks were applied, verbatim, since it was answered (make apply-edits)";
-// Another check's fix outside the quotation and its claim settled it.
+// The result recorded where a quotation's note changed only by another check's fix, outside the quotation and its claim.
 pub const FIXED: &str = "settled - another check's fix outside the quotation and its claim";
 // The checks a reply's counts line may name.
 const BATCH_CHECKS: [&str; 7] = [
@@ -56,14 +59,14 @@ static RUN: LazyLock<Regex> = LazyLock::new(|| re("\u{300c}([^\u{300c}\u{300d}]+
 static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
 static OUTSIDE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#*\s*\**OUTSIDE THE CHANGE\**\s*:?\s*$"));
-// The heading the agent files give a note that names no wrong outcome (feature 451 T219): listed, never filed (451 T229).
+// The heading the agent files give a note that names no wrong outcome: such a note is listed, never filed.
 static NOTED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#*\s*\**NOTED,? NOT FILED\**\s*:?\s*$"));
 static ROW: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*-\s*`?([^|`]+?)`?\s*\|\s*(.+?)\s*\|\s*(.+?)\s*$"));
 static PAGE_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^page: (\S+) ([0-9a-f]{40})$"));
 static UNIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: (.+) (\S+)$"));
 
-// The checks an agent's dispatch answers: `CHECK=modal-research` answers its three units.
+// The unit checks an agent's reply answers: `modal-research` answers three, any other its own.
 fn agent_checks(check: &str) -> Vec<String> {
     if check == "modal-research" {
         modals::RESEARCH_CHECKS
@@ -75,7 +78,7 @@ fn agent_checks(check: &str) -> Vec<String> {
     }
 }
 
-// `urllib.parse.quote(slug, safe="")`.
+// A slug as a file name: percent-encoded, every byte but an ASCII letter, a digit and `_.-~`.
 fn quoted(slug: &str) -> String {
     let mut out = String::new();
     for b in slug.bytes() {
@@ -88,15 +91,14 @@ fn quoted(slug: &str) -> String {
     out
 }
 
-// The repository's answer records: `RECORD_CHECKS_DIR` (a test's throwaway store), else its git dir.
+// The repository's answer records: the directory `RECORD_CHECKS_DIR` names, else one in its git directory.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
     store_given(root, record_checks_dir())
 }
 
-// `RECORD_CHECKS_DIR`, the store a caller names (a landing's replay, a fixture): the process's in a real run, none in this crate's
-// own tests, so a session's exported store never takes their answers (feature 451 T38: 11 tests turned red with it exported,
-// observed 2026-11-20); a test names its store through [`store_given`] and its kin.
+// `RECORD_CHECKS_DIR`, the store a caller names, such as a fixture's. In this crate's own tests it is none, so that a store a session
+// exports never takes their answers; a test names its store through [`store_given`] and its kin.
 #[cfg(not(test))]
 pub(crate) fn record_checks_dir() -> Option<std::ffi::OsString> {
     std::env::var_os("RECORD_CHECKS_DIR")
@@ -108,24 +110,23 @@ pub(crate) fn record_checks_dir() -> Option<std::ffi::OsString> {
     None
 }
 
-// [`store`] with `RECORD_CHECKS_DIR` read from the environment `root` carries (feature 451 T38): a dependent crate's test hands
-// its own, so a session's exported store neither takes its answers nor answers for it (record 3 and bundle 1 tests turned red
-// with it exported, observed 2026-11-20).
+// [`store`] with `RECORD_CHECKS_DIR` read from the environment `root` carries: a dependent crate's test hands its own, so that a store a
+// session exports neither takes its answers nor answers for it.
 #[must_use]
 pub fn store_in(root: &Rooted) -> PathBuf {
     store_given(root, root.opt("RECORD_CHECKS_DIR").map(Into::into))
 }
 
-// [`store`] with `RECORD_CHECKS_DIR` given. The common directory is the layout resolver's, read from the files (463 T057): a
-// worktree's `.git` is a FILE, so `<tree>/.git` is never a store; git is asked only where no `.git` stands above the root.
+// [`store`] with `RECORD_CHECKS_DIR` given. The git directory is read from the files (`layout::common_dir`), since a worktree's `.git` is
+// a file and `<tree>/.git` is then no directory to keep a store in; git is asked only where no `.git` stands above the root.
 pub(super) fn store_given(root: &Path, named: Option<std::ffi::OsString>) -> PathBuf {
     store_named(named, &mut || {
         layout::common_dir(root).unwrap_or_else(|| Delta::new(root).git_dir())
     })
 }
 
-// [`store_given`] with the git directory asked of a computation's reads, only where no store was named (one body, not
-// generic, so every caller's run counts toward its coverage).
+// [`store_given`] with the git directory asked for only where no store was named. It takes a `dyn` closure and is not generic, so that it
+// is compiled once and every caller's run counts toward its coverage.
 pub(crate) fn store_named(
     named: Option<std::ffi::OsString>,
     git_dir: &mut dyn FnMut() -> PathBuf,
@@ -175,7 +176,7 @@ fn holds(rec: &Map<String, Value>, field: &str, text: &str) -> bool {
         .is_some_and(|a| a.iter().any(|v| v.as_str() == Some(text)))
 }
 
-// Record an answer: every fingerprint ever answered is kept.
+// Records an answer; every fingerprint ever answered is kept.
 //
 // # Errors
 //
@@ -197,17 +198,16 @@ pub fn write_answer(
     )
 }
 
-// The field a re-run's answer carries (451 T232): `{"fingerprint", "was"}`, the text it judged and the result the unit already held
-// at it. Measured 2026-11-25 (451 T232): the two answers that differed on one fingerprint (sheet/guest-quarters' gaps on 11-24,
-// sheet/barracks' form on the re-run) each paired a round judging only a change with a later one judging more, so a re-run's new
-// finding is one on text an earlier answer stood on - a wording one listed, not applied, by `make apply-edits` (a factual one applies).
+// The field a re-run's answer carries: `{"fingerprint", "was"}`, the text it judged and the result the unit already held at that text. A
+// re-run's new finding is one on text an earlier answer let stand, so a wording one is listed by `make apply-edits` and not applied; a
+// factual one is applied.
 pub const RERUN: &str = "rerun";
-// The field an answer from a bundle carries (451 T232): its MANIFEST's digest, so the same bundle recorded again is told from a
-// re-run, whose bundle holds one more earlier round.
+// The field an answer from a bundle carries: its manifest's digest, by which the same bundle recorded again is told from a re-run, whose
+// manifest differs because its bundle holds one more earlier round.
 pub const MANIFEST: &str = "manifest";
 
-// [`write_answer`] for a check's reply, marking the record a re-run where `fp` was answered before (451 T232): the earlier result
-// stands beside the new one, and `make apply-edits` holds the re-run's wording EDITs on that unit while its fingerprint stands.
+// [`write_answer`] for a check's reply, marking the record a re-run where `fp` was answered before: the earlier result stands beside the
+// new one, and `make apply-edits` holds the re-run's wording EDITs on that unit while its fingerprint stands.
 //
 // # Errors
 //
@@ -221,7 +221,7 @@ pub fn answer_unit(
     manifest: &str,
 ) -> Result<(), Fail> {
     let old = read_answer(store_dir, slug);
-    // the same bundle recorded again (after a refused line or a hold) is the same round, never a re-run: its mark, if any, stays
+    // The same bundle recorded again (after a refused line or a hold) is the same round and no re-run: its mark, if any, stays.
     let same = !manifest.is_empty() && old.get(MANIFEST).and_then(Value::as_str) == Some(manifest);
     let mark = if same {
         old.get(RERUN).cloned()
@@ -245,7 +245,7 @@ pub fn answer_unit(
     write_record(store_dir, slug, &rec, Some(1), true)
 }
 
-// The result a unit held before a re-run on the text it holds now (451 T232), or none: no re-run, or its text moved since.
+// The result a unit held before a re-run on the text it holds now, or None where no re-run judged it or its text moved since.
 #[must_use]
 pub fn rerun_at(store_dir: &Path, slug: &str) -> Option<String> {
     let rec = read_answer(store_dir, slug);
@@ -258,7 +258,7 @@ pub fn rerun_at(store_dir: &Path, slug: &str) -> Option<String> {
     })
 }
 
-// What `make record-checked` says of each unit of `done` it recorded as a re-run (451 T232), one line each.
+// What `make record-checked` says of the units of `done` that it recorded as a re-run, one line each.
 #[must_use]
 pub fn rerun_said(store_dir: &Path, done: &[String]) -> String {
     let mut out = String::new();
@@ -270,8 +270,8 @@ pub fn rerun_said(store_dir: &Path, done: &[String]) -> String {
     out
 }
 
-// [`write_answer`] judged by `judge`, the build whose answer it is (feature 451 T197): kept under `builds`, by fingerprint, so a
-// landing alone can tell an answer judged by other builders' uncommitted code; `None` (a build the launcher named not) records none.
+// [`write_answer`] judged by `judge`, the build whose answer it is, kept under `builds` by fingerprint, so that a landing can tell an
+// answer judged by other builders' uncommitted code. `None`, where the launcher named no build, records none.
 fn write_judged(
     store_dir: &Path,
     slug: &str,
@@ -338,7 +338,9 @@ fn write_judged(
     write_record(store_dir, slug, &rec, Some(1), true)
 }
 
-// A unit whose content moved from `before` to `after` by nothing but its round's own EDIT blocks is not owed that check again ("answered" or "pending"; "" for neither).
+// Carries a unit's answer from `before` to `after` where the caller knows that the change between them owes no new check: a round's own EDIT
+// blocks, another round's that changed no fact, or a split's page added to a `Drawing:` line. It gives "answered"; "pending" where `before`
+// has no answer yet, whose answer will then cover `after` too; and "" where there is nothing to carry.
 //
 // # Errors
 //
@@ -354,7 +356,7 @@ pub fn settle(store_dir: &Path, slug: &str, before: &str, after: &str) -> Result
                 "{SETTLED}; was: {}",
                 rec.get("result").and_then(Value::as_str).unwrap_or("")
             );
-            // a settled answer is its judge's, never the settling build's: nothing judged it again (451 T197)
+            // A settled answer stays its judge's and is never the settling build's, since nothing judged it again.
             let judge = rec.get("builds").and_then(|b| b.get(before));
             write_judged(store_dir, slug, after, &result, rec.get("pages"), judge)?;
         }
@@ -375,7 +377,7 @@ pub fn settle(store_dir: &Path, slug: &str, before: &str, after: &str) -> Result
     Ok("pending".to_owned())
 }
 
-// The checks whose units a reply answers.
+// The checks whose units a reply answers, read from its counts line; none where it has no such line.
 pub fn reply_checks(reply: &str) -> Vec<String> {
     let first = reply
         .lines()
@@ -396,7 +398,7 @@ pub fn reply_checks(reply: &str) -> Vec<String> {
     })
 }
 
-// `fp` answered, or, for a source-reader note, its `reading` answered under another fingerprint.
+// Whether `fp` is answered or, for a source-reader or quote-check note, its `reading` was answered under another fingerprint.
 pub fn answered(store_dir: &Path, slug: &str, fp: &str, reading: &str) -> bool {
     let rec = read_answer(store_dir, slug);
     rec.get("fingerprint").and_then(Value::as_str) == Some(fp)
@@ -423,7 +425,7 @@ fn runs_of(text: &str) -> Vec<String> {
     }
 }
 
-// (the pages, the passages' runs) a source-reader reads of one note in the tree now; both empty for a note not found.
+// What a source-reader reads of one note in the tree now, its pages and its passages' runs; both empty for a note not found.
 fn note_parts(root: &Path, subject: &str) -> Result<(Vec<String>, Vec<String>), Fail> {
     let (stem, note) = subject.split_once('#').unwrap_or((subject, ""));
     if stem.contains('.') {
@@ -484,7 +486,7 @@ fn sorted_union(old: Vec<String>, new: Vec<String>) -> Value {
     json!(all)
 }
 
-// Add what a source-reader answer read - its pages and passages - and the passages its reply quoted.
+// Adds to a source-reader's answer what it read, the note's pages and passages, and the passages its reply quoted.
 pub(super) fn keep_parts(
     store_dir: &Path,
     slug: &str,
@@ -511,7 +513,8 @@ pub(super) fn keep_parts(
     write_record(store_dir, slug, &rec, Some(1), true)
 }
 
-// A source-reader note changed by nothing but passages its last reader quoted itself, on the pages it read: not owed again.
+// Whether a source-reader note changed by nothing but passages its readers quoted themselves, on pages they read, with at least one passage
+// they read still there: then it is not owed again.
 fn readers_own(root: &Path, store_dir: &Path, slug: &str) -> Result<bool, Fail> {
     let rec = read_answer(store_dir, slug);
     let known: HashSet<String> = strings(rec.get("passages")).into_iter().collect();
@@ -529,7 +532,8 @@ fn readers_own(root: &Path, store_dir: &Path, slug: &str) -> Result<bool, Fail> 
             .all(|r| known.contains(r) || quoted.iter().any(|q| q.contains(r.as_str()))))
 }
 
-// Add a source-reader or quote-check answer's `reading` to its record (with `qkeys`, a quote-check answer's quotation key).
+// Adds `reading` to an answer's list `field`: `readings` for what a source-reader or quote-check answer read, `qkeys` for a quote-check
+// answer's quotation key.
 //
 // # Errors
 //
@@ -549,8 +553,7 @@ pub fn keep_reading(store_dir: &Path, slug: &str, reading: &str, field: &str) ->
     write_record(store_dir, slug, &rec, Some(1), true)
 }
 
-// A landing alone's reading of the builds its answers were judged by (feature 451 T197): outside a landing it judges nothing, so an
-// answer stands as it always did.
+// How a landing reads the builds its answers were judged by. Only a landing asks: anywhere else an answer stands whatever build gave it.
 struct Judged<'a> {
     landing: bool,
     own: build::Own<'a>,
@@ -564,8 +567,8 @@ impl<'a> Judged<'a> {
         }
     }
 
-    // Why `u`, answered at its fingerprint by a build holding uncommitted files that no commit of the landing, or since that build, holds
-    // ([`build::Own`], T225), is owed again.
+    // Why `u`, though answered at its fingerprint, is owed again: the build that answered it held uncommitted files that no commit of this
+    // landing, and none since that build, holds ([`build::Own`]). None where the answer stands.
     fn mixed(&mut self, store_dir: &Path, u: &Unit) -> Option<String> {
         if !self.landing {
             return None;
@@ -594,7 +597,7 @@ pub fn unanswered(root: &Path) -> Result<Vec<Unit>, Fail> {
     unanswered_in(delta, rows)
 }
 
-// Those of `rows` (every owed unit of the tree now) with no current answer, on the reads of the computation that found them.
+// The units of `rows` that have no current answer, on the reads of the computation that found them.
 //
 // # Errors
 //
@@ -635,7 +638,8 @@ pub fn unanswered_in(delta: &mut Delta, rows: Vec<Unit>) -> Result<Vec<Unit>, Fa
     Ok(out)
 }
 
-// `secrets.token_hex(3)`.
+// Three random bytes in hex, which keep two entries of one second apart. A failed read is safe to ignore: it leaves zeros, and
+// only an entry of that same second would then be overwritten.
 fn token_hex() -> String {
     let mut bytes = [0u8; 3];
     let _ = std::fs::File::open("/dev/urandom")
@@ -646,7 +650,7 @@ fn token_hex() -> String {
     })
 }
 
-// A stated reason, written where `make audit` reads every escape: the run records' store (`l7r_records::records`, 462 T595).
+// Keeps a stated reason with the run records (`l7r_records::records`), where `make audit` reads every escape.
 //
 // # Errors
 //
@@ -662,7 +666,8 @@ pub fn bypass_log(root: &Path, target: &str, why: &str) -> Result<(), Fail> {
     std::fs::write(bl.join(name), pyjson::dumps(&rec, Some(2), true) + "\n").map_err(fail)
 }
 
-// {slug: `quotation_key`} of quote-check note units at `rev` (None: the working tree); no write-up is read.
+// The quotation key (`units::quotation_key`) of each quote-check note unit in `slugs`, at `rev` (None: the working tree); no write-up is
+// read.
 //
 // # Errors
 //
@@ -693,7 +698,8 @@ fn quotation_keys_in(
         .collect())
 }
 
-// A hand fix of another check's finding, declared on quote-check notes: answered at today's words where the quotation and its claim stand, all or none.
+// Answers quote-check notes that a hand fix of another check's finding changed, as the caller declares: at today's words, where the
+// quotation and its claim stand. It answers all of them or none, and gives the units answered and the units refused.
 //
 // # Errors
 //
@@ -705,8 +711,7 @@ pub fn fixed_answer(
     fixed_by: &str,
 ) -> Result<(Vec<String>, Vec<String>), Fail> {
     let wanted: HashSet<&str> = notes.split(',').filter(|k| !k.is_empty()).collect();
-    // one computation's reads for the owed units, the store, the merge base and the base's record (feature 449 T164): each asked of
-    // git once, where four computations asked the merge base, the git directory and the base's listing again
+    // One computation's reads serve the owed units, the store, the merge base and the base's record, so git is asked for each once.
     let delta = &mut Delta::new(root);
     let s = delta.store();
     let rows = units_in(delta, None, None, &FAMILIES, "")?;
@@ -774,7 +779,7 @@ pub fn bundle_less_refusal(check: &str, notes: &str, reason: &str) -> String {
     )
 }
 
-// What the named subject of an answer is: its q, note keys, key and kind names.
+// What an answer names its subject by: a question, its notes' keys, a source's key, or pop-up kinds.
 pub struct Named<'a> {
     pub q: &'a str,
     pub notes: &'a str,
@@ -782,8 +787,8 @@ pub struct Named<'a> {
     pub kind: &'a str,
 }
 
-// The manifest a `BUNDLE=` names: the bundle's directory's `MANIFEST.md`, or that file named itself, as `make check-bundle`'s
-// line `hand the agent <dir>/MANIFEST.md` prints it (477 T123: given so, the answer read no manifest and matched nothing).
+// The manifest a `BUNDLE=` names: `MANIFEST.md` in the bundle's directory, or that file where it is named itself, as `make check-bundle`
+// prints it.
 #[must_use]
 pub fn bundle_manifest(bundle: &str) -> std::path::PathBuf {
     let given = Path::new(bundle);
@@ -794,7 +799,7 @@ pub fn bundle_manifest(bundle: &str) -> std::path::PathBuf {
     }
 }
 
-// The bundle's answer, from its `MANIFEST.md`.
+// Answers the units of `checks` that the bundle's manifest lists, each at the fingerprint it lists.
 fn answer_from_bundle(
     s: &Path,
     checks: &[String],
@@ -818,7 +823,7 @@ fn answer_from_bundle(
     Ok(done)
 }
 
-// The units answered, and the tree's owed units where they were computed to find them (none for a bundle's answer).
+// The units answered, and the tree's owed units where they were computed to find them (None for a bundle's answer).
 type Answered = (Vec<String>, Option<Vec<Unit>>);
 
 fn answer_inner(
@@ -854,7 +859,8 @@ fn answer_inner(
     Ok((done, Some(rows)))
 }
 
-// Record the answer for every unit of `check` the bundle carried, or that the tree owes on the named subject, and close that check's dispatches on those subjects.
+// Records the answer for every unit of `check` that the bundle carried, or that the tree owes on the named subject, and closes that
+// check's dispatches on those subjects.
 //
 // # Errors
 //
@@ -867,9 +873,8 @@ pub fn answer(
     named: &Named,
     reply: &str,
 ) -> Result<Vec<String>, Fail> {
-    // ONE COMPUTATION'S READS for the answer and the readings it keeps (feature 449 T164): the owed units the answer was matched
-    // against are the tree's units now - an answer record feeds no unit - so they give the readings too, where the Python computed them
-    // twice in the port, and the store is asked of git once; a bundle's answer computed none, so it computes them here
+    // One computation's reads serve the answer and the readings it keeps. Recording an answer changes no unit, so the owed units the answer
+    // was matched against give the readings too; a bundle's answer computed none, and they are computed here.
     let delta = &mut Delta::new(root);
     let (done, rows) = answer_inner(delta, check, result, bundle, named)?;
     if !done.is_empty() && (check == "source-reader" || check == "quote-check") {

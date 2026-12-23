@@ -1,5 +1,5 @@
-// 494 T49: a run-list builder the session stops (`make run-stop`) goes from its launch to its process ended, its task held, its clean
-// tree's release asked, and its end read by the next sweep as the session's stop: no one woken, no resume, no restart review.
+// A run-list builder the session stops (`make run-stop`) goes from its launch to its process ended, its task held, its clean tree's release
+// asked, and its end read by the next sweep as the session's stop: no one woken, no resume, no restart review.
 
 use std::path::{Path, PathBuf};
 
@@ -98,7 +98,7 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
         f.env(k)
     });
     let live = launched::working(&launched::path(&w.common), Path::new("/proc"), &w.tree);
-    // the test's own started builder's group (fix.md, 468 T190), whatever the asserts say
+    // the group of the builder the test itself started, ended whatever the asserts say
     l7r_base::signal::send(
         l7r_base::signal::Target::Group(f.pid),
         l7r_base::signal::SIGKILL,
@@ -116,8 +116,8 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     assert_eq!(pool_hold::read(&w.common)[0].name, "900 T01");
 }
 
-// 494 T76: a task held while its builder works (`make pool-hold`, its reply naming the stop) is not briefed again when that builder
-// ends by itself, and its clean tree's release is asked.
+// A task held while its builder works (`make pool-hold`, its reply naming the stop) is not briefed again when that builder ends by itself,
+// and its clean tree's release is asked.
 #[test]
 fn a_builder_s_end_under_a_hold_frees_its_clean_tree_and_starts_none() {
     let f = Flow::new("flow-held-end", "#!/bin/sh\nexit 0\n");

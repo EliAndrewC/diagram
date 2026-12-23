@@ -21,7 +21,7 @@ fn only(dir: &std::path::Path) -> (Value, String) {
     for f in files {
         std::fs::remove_file(f.path()).unwrap();
     }
-    // an entry holding Python's lone surrogate is not JSON serde reads, as it was not before: its text is the test there
+    // an entry holding a lone surrogate is not JSON serde reads: its text is the test there
     (serde_json::from_str(&text).unwrap_or(Value::Null), text)
 }
 
@@ -115,7 +115,7 @@ fn a_byte_that_is_not_utf8_is_pythons_surrogate_and_a_bad_call_is_refused() {
         0
     );
     assert_eq!(only(&d).0["session_name"], "S");
-    // the numbers serde_json cannot hold, written as Python wrote them: digits kept, NaN, a context's too
+    // the numbers serde_json cannot hold, written as Python writes them: digits kept, NaN, a context's too
     let big = br#"{"session_id": "s", "cwd": 123456789012345678901234567890, "tool_name": NaN}"#;
     assert_eq!(
         cli(
@@ -129,7 +129,7 @@ fn a_byte_that_is_not_utf8_is_pythons_surrogate_and_a_bad_call_is_refused() {
     let (_, text) = only(&d);
     assert!(text.contains("\"cwd\": 123456789012345678901234567890,\n  \"tool\": NaN,"));
     assert!(text.contains("\"context\": [\n    NaN,\n    Infinity\n  ]"));
-    // a directory that cannot be made: nothing written, exit 1, as the Python's raise
+    // a directory that cannot be made: nothing written, exit 1
     std::fs::write(d.join("a-file"), "").unwrap();
     assert_eq!(
         cli(

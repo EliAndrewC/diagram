@@ -1,7 +1,7 @@
-// 477 T693: a run-list builder whose task is withdrawn (`make builder-done ALREADY_BUILT=`: a `withdrawn` line of the pool's log, its
-// tree freed) while its process lives on is still the tree's at the next pick - the runner's launch record names it alive, which the
-// handout (the task crate's `builder_tree/launched.rs`) passes over - and the runner's sweep ends it at once, its report written,
-// not 900 s on; the tree is then free to hand out. On 2026-12-17 03:46-03:51Z b2 was taken four times under 477 T687's builder.
+// A run-list builder whose task is withdrawn (`make builder-done ALREADY_BUILT=`: a `withdrawn` line of the pool's log, its tree freed)
+// while its process lives on is still the tree's at the next pick. The runner's launch record names it alive, and the handout
+// (`builder_tree/launched.rs` of the `task_tree` crate) passes the tree over, so that no second builder works beside it. The runner's sweep
+// ends it at once, its report written, without the usual grace; the tree is then free to hand out.
 
 use std::path::Path;
 use std::time::Duration;
@@ -48,7 +48,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         "{made:?}"
     );
     let pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
-    // the test's own started builder's group (fix.md, 468 T190) is killed whatever the asserts say, a failing one too
+    // the group of the builder the test itself started is killed whatever the asserts say, a failing one too
     let _killed = Killed(pid);
     // its builder withdraws the task: the pool's line, the tree freed, its report written
     let pool = w.common.join(l7r_base::names::POOL_LOG);
@@ -69,8 +69,8 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     assert!(builder_pool::read(&w.common)
         .iter()
         .any(|t| t.tree == w.tree && t.free()));
-    // its marker is in its environment once its program has started, which a loaded machine (lane-632's cover run, repair r679) may
-    // not have done yet: the shell forked and not yet exec'd still reads as the test's own
+    // its marker is in its environment once its program has started, which on a loaded machine it may not have done yet: the shell forked
+    // and not yet exec'd still reads as the test's own
     let started = (0..500).any(|_| {
         std::thread::sleep(Duration::from_millis(10));
         launched::working(&file, proc, &w.tree).is_some()

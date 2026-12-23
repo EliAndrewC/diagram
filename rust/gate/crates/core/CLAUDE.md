@@ -1,9 +1,6 @@
 # `core` - what every crate of the gate reads
 
-Every crate of the gate builds on it, so an edit here rebuilds them all. Look here before writing a helper.
-
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
+Every crate of the gate but `pool` builds on it, and so does `rust/mode_a/`, so an edit here rebuilds them all. Look here before writing a helper.
 
 | open (under `src/`) | when you need |
 |---|---|
@@ -11,6 +8,7 @@ line here.
 | `record.rs`, `record/` | git and files read (`repo.rs`), command-line arguments (`args.rs`), which record checks a change owes (`units.rs`), a bundle's helpers (`bundle.rs`), an outside-the-change note's named effect (`effect.rs`) |
 | `checks.rs`, `checks/` | git's text, a scratch directory, what counts as a figure; files only moved (`moves.rs`); the label of a figure seen once (`one_shot.rs`) |
 | `cohort.rs`, `plan.rs`, `measure.rs` | a record's value or JSON; a median, an ISO time |
+| `measure/time_kind.rs` | every report that states time and which of its minutes block; a new report gets its row |
 | `measure/tool_inventory.rs` | the project's tools listed from the code |
 | `comment_form.rs`, `comment_form/` | a comment read or taken out of a source; which files have comments (`opener.rs`); whether a change is comments alone (`only.rs`) |
 | `split_doc.rs`, `quoted.rs` | a document split into parts, read whole; the GM's quoted words, found and compared |

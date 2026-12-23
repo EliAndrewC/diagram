@@ -1,5 +1,5 @@
-// What the text checks share with the rest of the gate (feature 449 T92, from `checks.rs` and `checks/spec_figures.rs`): git's text,
-// a scratch directory, Python's line split and `repr`, an extension test, and THE ONE DEFINITION OF A FIGURE (spec D4).
+// What the text checks share with the rest of the gate: git's text, a scratch directory, Python's line split and `repr`, an
+// extension test, and THE ONE DEFINITION OF A FIGURE with a unit, so that no two checks disagree on what one is.
 
 use std::path::Path;
 use std::process::Command;
@@ -32,13 +32,14 @@ pub fn figure_source() -> String {
     )
 }
 
-// Python's `\\w` holds every numeric character: a figure followed by a superscript (`2,179 px\u{b2}`) is no figure there.
+// `\w` in the regex crate leaves out the superscripts, so `\p{N}` stands beside it: a figure followed by one (`2,179 px\u{b2}`)
+// is no figure in this unit.
 pub static FIGURE: LazyLock<Regex> =
     LazyLock::new(|| re(&figure_source().replace(r"\w", r"\w\p{N}")));
 // A one-shot observation's date, which the plan lint reads alone.
 pub static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b"));
 
-// `git <args>`'s text; empty where it fails, as the Python's unchecked calls read it.
+// `git <args>`'s text; empty where it fails.
 #[must_use]
 pub fn git_text(root: &Path, args: &[&str]) -> String {
     let done = Command::new("git").arg("-C").arg(root).args(args).output();
@@ -49,13 +50,13 @@ pub fn git_text(root: &Path, args: &[&str]) -> String {
         })
 }
 
-// A scratch directory of this process, `l7r-gate-check-{tag}-{pid}-{seq}`, removed when the value is dropped (feature 449 T101): hold
-// it for as long as the directory is used.
+// A scratch directory of this process, removed when the value is dropped: hold it for as long as the directory is used.
 pub fn scratch(tag: &str) -> TempDir {
     TempDir::new(&format!("gate-check-{tag}"))
 }
 
-// Python's `str.splitlines`: a form feed and the Unicode line separators end a line too, so a reported line number agrees.
+// Python's `str.splitlines`: a form feed and the Unicode line separators end a line too, so a line number means what it does in
+// Python.
 pub fn py_lines(text: &str) -> impl Iterator<Item = &str> {
     text.split_inclusive([
         '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\u{85}', '\u{2028}', '\u{2029}',
@@ -115,7 +116,7 @@ pub fn has_ext(path: &str, ext: &str) -> bool {
     Path::new(path).extension().is_some_and(|e| e == ext)
 }
 
-// The one definition of a figure with a unit, and of a one-shot label (`spec_figures`), for the plan lint.
+// [`FIGURE`] and [`ONE_SHOT`] as functions, which the plan lint calls.
 #[must_use]
 pub fn figure_pattern() -> &'static Regex {
     &FIGURE

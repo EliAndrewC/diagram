@@ -1,24 +1,24 @@
-// What the record's owed checks read of the repository (feature 449 T87): its git commands, a revision's files in one batch, a file read as Python's `read_text` reads it.
+// What the record's checks read of the repository: git's answers, many of a revision's files by one git process, and files with
+// their line ends made `\n`.
 
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-// A failure the Python would have raised: its uncaught exception, the exit status 1 a port holds.
+// Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
 
-// Any error as the failure it is.
 pub fn fail<E: std::fmt::Display>(e: E) -> Fail {
     e.to_string()
 }
 
-// `text.replace` of `\r\n` and `\r` with `\n`, as Python's text mode and `subprocess` `text=True` read.
+// `text` with every line end as `\n`, so that a file compares and fingerprints the same whatever wrote it.
 #[must_use]
 pub fn universal(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n")
 }
 
-// `git -C root args...`'s stdout, "" unless it succeeded.
+// The stdout of `git -C root args...`, or "" where it failed.
 pub fn git(root: &Path, args: &[&str]) -> String {
     Command::new("git")
         .arg("-C")
@@ -32,7 +32,7 @@ pub fn git(root: &Path, args: &[&str]) -> String {
         })
 }
 
-// `git -C root args...`'s stdout whatever its exit, as `subprocess.run(...).stdout` reads it.
+// The stdout of `git -C root args...` whatever its exit: some of git's commands exit nonzero with an answer.
 #[must_use]
 pub fn git_out(root: &Path, args: &[&str]) -> String {
     Command::new("git")
@@ -44,7 +44,7 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-// `git show rev:path`, or None where the revision has no such file.
+// The text of `path` at `rev`, or None where the revision has no such file.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
     let done = Command::new("git")
@@ -58,7 +58,7 @@ pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
         .then(|| universal(&String::from_utf8_lossy(&done.stdout)))
 }
 
-// Each object's text (`<rev>:<path>`), by one `git cat-file --batch`; a missing one is empty.
+// Each object's text (`<rev>:<path>`), all by one git process, since one a file would be slow; a missing one is empty.
 #[must_use]
 pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     if objects.is_empty() {
@@ -88,7 +88,8 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     out
 }
 
-// `cmd` fed `input` on its stdin, written beside the read so neither pipe fills.
+// Runs `cmd` with `input` on its stdin. The input is written from a thread while the output is read: with one after the other, both
+// pipes could fill and each side wait for the other.
 fn piped(cmd: &mut Command, input: &str) -> std::io::Result<std::process::Output> {
     let mut child = cmd
         .stdin(Stdio::piped())
@@ -102,18 +103,14 @@ fn piped(cmd: &mut Command, input: &str) -> std::io::Result<std::process::Output
     done
 }
 
-// `git -C root args...` fed `input`; its stdout's bytes, whatever its exit.
+// The bytes `git -C root args...` prints when fed `input`, whatever its exit.
 fn git_stdin(root: &Path, args: &[&str], input: &str) -> Vec<u8> {
     piped(Command::new("git").arg("-C").arg(root).args(args), input)
         .map(|o| o.stdout)
         .unwrap_or_default()
 }
 
-// `path.read_text(encoding="utf-8")`: `\r\n` and `\r` as `\n`, an unreadable file the failure the Python would raise.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
+// The text of the file at `path`, its line ends as `\n`; the failure names the path.
 pub fn read_text(path: &Path) -> Result<String, Fail> {
     std::fs::read_to_string(path)
         .map(|t| universal(&t))
@@ -121,10 +118,6 @@ pub fn read_text(path: &Path) -> Result<String, Fail> {
 }
 
 // [`read_text`], or None where `path` is no file.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
 pub fn read_universal(path: &Path) -> Result<Option<String>, Fail> {
     if path.is_file() {
         read_text(path).map(Some)
@@ -133,20 +126,20 @@ pub fn read_universal(path: &Path) -> Result<Option<String>, Fail> {
     }
 }
 
-// The tree the scripts live in: where the wrapper said, else the root.
+// The tree the gate's files are read from: the one the launcher names in `L7R_GATE_TREE`, else the root.
 #[cfg(not(test))]
 pub fn tree_of(root: &Path) -> std::path::PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.to_path_buf(), Into::into)
 }
 
-// The tests' tree: a scratch record is its own tree, so a test reads only what its record holds.
+// The tests' tree: a scratch record is its own tree, so that a test reads only what its record holds.
 #[cfg(test)]
 #[must_use]
 pub fn tree_of(root: &Path) -> std::path::PathBuf {
     root.to_path_buf()
 }
 
-// The current UTC time as `%Y-%m-%dT%H:%M:%SZ`.
+// The current UTC time, as `2026-01-31T12:00:00Z`.
 #[must_use]
 pub fn utc_now() -> String {
     let secs = std::time::SystemTime::now()
@@ -156,25 +149,21 @@ pub fn utc_now() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-// The mirror, the main checkout: the layout resolver's answer for the tree holding `root` (feature 463 T046, plan D2) - `/diagram`
-// for a tree `/diagram/.worktrees/<role>` (whose `.git` is a file, so the mirror is read from the common directory, never a `.git`
-// joined onto the tree). Where no `.git` stands above `root`, the root itself (the old layout's textual `.clones/` rule deleted by
-// 476 T73).
-// One copy (feature 449 T135, `ask:449-phase3-remainder`, FR-003): `make download-add`'s numbers and `make claim`'s both take their
-// lock under it, where each held its own until the claim's port.
+// The main checkout that the tree holding `root` belongs to, as the layout resolver finds it from the common directory: a
+// worktree's own `.git` is a file, so nothing may be joined onto it. Where no `.git` stands above `root`, the root itself. `make
+// download-add` and `make claim` take their locks under it, so that two trees of one checkout meet at one lock.
 #[must_use]
 pub fn mirror_of(root: &Path) -> std::path::PathBuf {
     l7r_base::layout::Layout::of(root)
         .map_or_else(|| root.to_owned(), |layout| layout.main_checkout())
 }
 
-// `flock` on the lock file at `path`, waited for a second at a time so a hung holder is a refusal rather than a hang: the open file holding it
-// (the lock lasts as long as it does), or none when `timeout` seconds passed first - the guard's `l7r_base::tool::flock_within`, where
-// it moved by feature 449 T145 so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
+// A lock on the file at `path`, held for as long as the file given back stays open, or None when `timeout` seconds passed first: a
+// holder that hangs makes a refusal and not a second hang. It is the guards' own `l7r_base::tool::flock_within`, so that a guard
+// and the gate writing one file wait on the same lock.
 //
 // # Errors
-//
-// The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised.
+// The lock's directory cannot be made, or its file cannot be opened.
 pub fn flock_within(path: &Path, timeout: f64) -> Result<Option<std::fs::File>, Fail> {
     l7r_base::tool::flock_within(path, timeout).map_err(fail)
 }

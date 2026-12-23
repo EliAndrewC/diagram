@@ -111,6 +111,9 @@ fn the_run_is_the_outermost_make_s_first_goal() {
     proc(p, 12, 40, "l7r-gate", &["l7r-gate", "land"]);
     let none = [11, 12, 99].map(|pid| super::outermost_goal(p, pid));
     assert_eq!(none, [None, None, None]);
+    // a make with no goal is a run all the same
+    let runs = [11, 12, 99].map(|pid| super::outermost(p, pid));
+    assert_eq!(runs, [Some(31), None, None]);
 }
 
 // make spelled by its path, behind a `\` or after a wrapper is make; a program whose name only ends in make is not.

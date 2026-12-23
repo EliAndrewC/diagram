@@ -1,0 +1,40 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: PAGE_SEEN_AS_GM_READS_IT.page_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PAGE_SEEN_AS_GM_READS_IT/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/PAGE_SEEN_AS_GM_READS_IT/history.md",
+      "name": "496 T11"
+    },
+    {
+      "file": "docs/process/PAGE_SEEN_AS_GM_READS_IT/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/PAGE_SEEN_AS_GM_READS_IT/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/PAGE_SEEN_AS_GM_READS_IT/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "l7r/diagram/interactive/assets"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "PAGE_SEEN_AS_GM_READS_IT.page_questioned"
+    }
+  ]
+}

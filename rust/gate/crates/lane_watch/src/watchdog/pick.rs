@@ -1,25 +1,25 @@
-// A FREE TREE WITH WORK OFFERED (477 T398), AND WHOSE IT IS TO FILL (497 T16): where the session hands out the work, the pick is a
-// finding at once. Where the lane's runner does (`dispatch::run::refused::hands_out`: the `run-dispatch` knob `runner`, its process
-// alive, a run list standing), the runner briefs the tree itself and tries a refused brief again within a minute, so the pick is a
-// finding only once the runner has had `bound` seconds (`dispatch::run::refused::FREE_S`) and no brief of its is under way; the line
-// then names what the runner said when it was refused.
+// A free tree with work offered, and who is to fill it. Where the session hands out the work, the pick is a finding at once.
+// Where the lane's runner does (`dispatch::run::refused::hands_out`), it briefs the tree itself and tries a refused brief again
+// within a minute. The pick is then a finding only once the runner has had `bound` seconds (`dispatch::run::refused::FREE_S`) and
+// has no brief under way, and the line names what the runner said when it was refused.
 //
-// A DECISION: the bound runs from the later of the tree's release and the task's first standing refusal, so a tree long free with
-// nothing to hand out gives the runner its whole bound once a task can be handed out. Said once for a free tree, then hourly
-// ([`super::stall::AGAIN_S`]), as each finding of the watchdog's is (477 T617).
+// The bound runs from the later of the tree's release and the task's first standing refusal, so that a tree long free with
+// nothing to hand out still gives the runner its whole bound once a task can be handed out. It is said once for a free tree and
+// then hourly ([`super::stall::AGAIN_S`]).
 
 use crate::dispatch::run::refused::Standing;
 use serde_json::{json, Value};
 
 use super::Finding;
 
-// The finding's kind, in the watchdog's log.
+// The finding's kind in the watchdog's log.
 pub const KIND: &str = "pick";
 
-// What the runner's hand-out of one pick stands at.
+// How the runner's hand-out of one pick stands.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Stood {
-    // The tree longest free that would take it, and since when (epoch seconds); none where only a tree not made yet would.
+    // The tree that has been free longest and would take it, and since when (epoch seconds); none where only a tree not yet made
+    // would.
     pub tree: Option<(String, f64)>,
     // The runner's refusals of it.
     pub refused: Option<Standing>,
@@ -37,7 +37,7 @@ pub struct Runner<'a> {
     pub log: &'a [Value],
 }
 
-// The finding of the work `picks` a free tree is offered, the `runner` given where it hands that work out (the module's doc).
+// The finding of the work `picks` that a free tree is offered. `runner` is given where the lane's runner hands that work out.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn finding(picks: &[String], runner: Option<&Runner>) -> Option<Finding> {

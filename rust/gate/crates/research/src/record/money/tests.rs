@@ -1,5 +1,5 @@
-// What an amount of money was worth (feature 449 T148): `expected.json` holds HEAD's `money.py` answers on the same inputs (the T148
-// scratch's `pymoney.py`); the box and the marks are pinned through the site's cases (`site/cases.json`, "money good" and "money bad").
+// `expected.json` holds the answers a separate Python implementation gave for the figures and the years; the box and the marks are pinned
+// through the site's cases (`site/cases.json`, "money good" and "money bad").
 
 use serde_json::{json, Value};
 

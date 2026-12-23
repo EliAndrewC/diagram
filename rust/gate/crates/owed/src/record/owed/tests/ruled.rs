@@ -1,10 +1,10 @@
-// `record record-owed --ruled-since <epoch>` (477 T534): the units a page-session queue's own round-arbiter ACCEPT closed, answered
-// at its end - a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only
-// a unit a dispatch of that check and question named in the queue before the ruling, its text unedited since.
+// `record record-owed --ruled-since <epoch>`: the units a page-session queue's own round-arbiter ACCEPT closed, answered at its end -
+// a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only a unit a
+// dispatch of that check and question named in the queue before the ruling, its text unedited since.
 
 use super::super::answers::{read_answer, store};
 use super::run;
-use crate::record::testkit::{commit, edit_everything, put, record};
+use crate::record::testkit::{commit, edit_everything, put, record, PAGE};
 
 const FEATURE: &str = "487-money";
 // A ruling's time past every fixture commit: the last commit at or before it is HEAD.
@@ -71,9 +71,9 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     for slug in [format, quote, unread, "intro-check:0094"] {
         assert!(before.iter().any(|s| s == slug), "{slug}");
     }
-    // the rounds the rulings closed, as the dispatch log names them: the latest batch of each check before the ruling, so
-    // quote-check:0094#n, read only in the round before (over ROUND_GAP_S earlier), is not in it; the source-reader units no round
-    // read; a dispatch before the queue is not its round
+    // each ruling closes the latest batch of its check before it. So quote-check:0094#n, read only in an earlier round (more than
+    // ROUND_GAP_S before), stays owed, as do the source-reader units, which no round read. The translation-check dispatch came before
+    // the queue began, so it is no round of the queue's
     dispatched(
         &root,
         &[
@@ -188,6 +188,32 @@ fn no_ruling_of_the_queue_answers_nothing() {
         )
     );
     assert_eq!(run(&root, &["--ruled-since", "soon"]).code, 2);
+}
+
+// The rulings of one commit work it out once, and the texts read for it are let go of (516 T02).
+#[test]
+fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
+    let root = record("owed-ruled-once");
+    edit_everything(&root);
+    commit(&root, "the queue's fixes");
+    // a page edited since is read from its commit, which the count shows
+    put(&root, PAGE, "edited since");
+    let mut delta = crate::record::delta::Delta::new(&root);
+    let mut stood = super::super::ruled::Stood::new();
+    let mut ask = |delta: &mut crate::record::delta::Delta, utc: &str| {
+        super::super::ruled::at_ruling(delta, &mut stood, utc)
+            .unwrap()
+            .map(std::collections::HashMap::len)
+    };
+    let units = ask(&mut delta, FUTURE);
+    assert!(units.is_some_and(|n| n > 0), "{units:?}");
+    let asked = delta.blobs_asked();
+    assert_eq!(ask(&mut delta, FUTURE), units);
+    assert_eq!(delta.blobs_asked(), asked, "worked out once");
+    assert_eq!(ask(&mut delta, "1980-01-01T00:00:00Z"), None);
+    let head = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    delta.texts(head.trim(), &[PAGE.to_owned()]);
+    assert!(delta.blobs_asked() > asked, "its texts were let go of");
 }
 
 // A HEAD sharing no commit with `origin/main` has no merge base: each unit stood at the rev is fingerprinted against an empty record,

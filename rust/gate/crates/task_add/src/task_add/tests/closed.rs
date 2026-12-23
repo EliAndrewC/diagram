@@ -1,6 +1,6 @@
-// 489 T02 (FR-010), reversing 470 T153's "said, not refused": a task filed into a feature its spec's Status closes (Done, Superseded
-// by, Withdrawn) is refused whatever its count, nothing written, its successors named. On 2026-12-05 470 T153 kept such boxes, said
-// unoffered (467 T60 and T61, 464 T179 and T180 had sat open where `make builder-next` neither offered nor named them).
+// A task filed into a feature its spec's Status closes (Done, Superseded by, Withdrawn) is refused whatever its count, nothing
+// written, its successors named: `make builder-next` neither offers nor names a box in a closed feature, so one kept there would
+// sit open unseen.
 
 use l7r_gate_core::ci::fixtures::put;
 

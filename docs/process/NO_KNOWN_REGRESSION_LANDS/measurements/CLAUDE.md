@@ -1,0 +1,2 @@
+- The rows of the features' arbiter records that speak of a regression: a run's `commands.txt`.
+- The bound: a row may use the word of another case, and a break that landed unseen is in no row.

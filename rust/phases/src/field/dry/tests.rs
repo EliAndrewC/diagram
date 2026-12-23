@@ -1,4 +1,4 @@
-// The dry hem's unit tests (feature 444 T16; moved beside `dry.rs` by feature 449 T423, the file past its 1,000 lines).
+// The dry hem's unit tests.
 //
 // Research:
 //     the dry hem's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -13,8 +13,8 @@ use crate::field::index::{Bands, Boxes};
 
 #[test]
 fn a_later_plot_over_a_laid_slivers_corners_is_refused() {
-    // the pair `make seeds` found on fresh comb seed 549270514 (feature 444 T36): two of the laid sliver's corners stood inside
-    // the later plot, neither middle in the other, none of the later plot's corners in the sliver
+    // a pair that a rolled comb drew: two of the laid sliver's corners stand inside the later plot, neither middle in the other,
+    // none of the later plot's corners in the sliver
     let sliver = vec![
         (2912.502, 4129.410),
         (2895.458, 4126.519),
@@ -118,7 +118,7 @@ fn the_hem_holds_the_need_outside_the_field() {
     tracts.dedup();
     assert!(tracts.len() > 2);
     let _ = TRACT_APART_DEG;
-    // none where the water is
+    // water within the clearance of every plot leaves no hem (`dry`, below)
     let mut wet = Index::default();
     wet.file((-200.0, 0.0), (-200.0, 1200.0));
     // a brook through a plot's middle, its ends outside it, refuses it
@@ -207,8 +207,8 @@ fn the_hem_holds_the_need_outside_the_field() {
     assert!(short.is_empty());
 }
 
-// The plots of a hem that taper under half a plot's length along `line`'s own heading where they stand, and those standing
-// on nothing: an inner edge neither on the canal's bank nor on the outer edge of the plot before it in its column.
+// How many plots of a hem taper to an outer edge under half a plot's length, and how many stand on nothing: an inner edge neither
+// on the canal's bank nor on the outer edge of the plot before it in its column.
 fn loose(plots: &[DryPlot], line: &[(f64, f64)]) -> (usize, usize) {
     let off = |p: (f64, f64)| {
         line.windows(2)
@@ -233,9 +233,9 @@ fn loose(plots: &[DryPlot], line: &[(f64, f64)]) -> (usize, usize) {
     (tapered, unstacked)
 }
 
-// A COLUMN'S CLIMB ENDS WHERE IT PINCHES (449 T423): along a canal bending toward its dry side the columns square to it
-// converge as they climb, and past half a plot's length a strip is a sliver, not a plot - before T423 the climb ran on
-// through the bend's middle, each strip narrower than the last, then out the far side.
+// Along a canal bending toward its dry side the columns square to it converge as they climb, and under half a plot's length a
+// strip is a sliver, not a plot. A climb that did not end there would run on through the bend's middle, each strip narrower than
+// the last, and out the far side.
 #[test]
 fn a_column_that_pinches_as_it_climbs_ends_there() {
     // an arc of 500 ft radius, 120 degrees of it, its middle on the dry side: the columns meet 500 ft out
@@ -267,9 +267,8 @@ fn a_column_that_pinches_as_it_climbs_ends_there() {
     assert_eq!((plots.len() >= 30, loose(&plots, &line)), (true, (0, 0)));
 }
 
-// A COLUMN'S CLIMB ENDS WHERE IT MEETS ANOTHER'S PLOTS (449 T423, seed 52 of 15 households falling at 225 degrees): past a
-// corner turned toward the dry side the columns of the long leg run into the short leg's block, and before T423 came out
-// behind it as detached strips turned against it, bare ground between.
+// Past a corner turned toward the dry side the columns of the long leg run into the short leg's block. A climb that did not end
+// there would come out behind the block as detached strips turned against it, bare ground between.
 #[test]
 fn a_column_that_meets_another_columns_plots_ends_there() {
     // three plots' length of canal, then a corner of 30 degrees toward the dry side and six plots' length on
@@ -320,11 +319,9 @@ fn a_column_on_ground_no_strip_clears_is_pushed_past_its_reach() {
     assert!(past_keep(frames.0, frames.1, 6.0, &[], &mut t) == 0.0);
 }
 
-// A STRIP STRETCHED ROUND A BEND AWAY FROM THE DRY SIDE IS CUT INTO PLOTS (449 T434): the columns square to such a bend splay
-// as they climb, and a strip's edges grow with its depth; 0006 draws a plot roughly 92 ft across that never dwarfs the rice
-// basins. Red before T434: the hem drew each strip as one plot, stretched past three plots' length along a bend of 250 ft
-// radius; now each is cut into plots of about a plot's length, no edge past one and a half, the pieces standing on the bank
-// or on the plots below them.
+// The columns square to a bend away from the dry side splay as they climb, and a strip's edges grow with its depth, while
+// research question 0006 draws a plot roughly 92 ft across that never dwarfs the rice basins. So each strip is cut into plots of
+// about a plot's length, no edge past one and a half, the pieces standing on the bank or on the plots below them.
 #[test]
 fn a_strip_stretched_round_a_bend_is_cut_into_plots() {
     // an arc of 250 ft radius, 120 degrees of it, the dry side outside it: the columns splay as they climb
@@ -376,9 +373,8 @@ fn a_strip_stretched_round_a_bend_is_cut_into_plots() {
     assert_eq!(plots.iter().filter(|p| !stands(p)).count(), 0);
 }
 
-// A STRIP CUT, ITS TAPER KEPT FIRST (449 T434): a strip whose outer edge runs four plots' length is cut in four; one whose inner
-// edge is a plot's length and outer three is cut in two, not three, so no piece's inner edge runs under half a plot's length;
-// one no longer than one and a half plots is whole.
+// A strip whose edges run four plots' length is cut in four; one whose inner edge is a plot's length and outer three is cut in
+// two, not three, so no piece's inner edge runs under half a plot's length; one no longer than one and a half plots is whole.
 #[test]
 fn a_stretched_strip_is_cut_its_taper_kept_first() {
     let l = PLOT_FT.0;

@@ -1,4 +1,4 @@
-// THE EXPRESS LANE'S SHORT JOBS (489 T47): a crate whose changed dependency another crate's build already compiled is told alone; a
+// THE SMALL LANE'S SHORT JOBS: a crate whose changed dependency another crate's build already compiled is told alone; a
 // build with nothing to compile takes no slot and no token; `check --dependents` is told as a test build is.
 
 use std::path::{Path, PathBuf};
@@ -75,8 +75,8 @@ fn a_dependency_another_crate_s_build_compiled_is_fresh_for_the_next_crate() {
     assert!(!told(&world, &c).alone());
 }
 
-// 499 T45: what only `b`'s own tests compile and its notes no crate built on it compiles, so their move leaves `a` nothing to
-// compile and `b` its own tests; a build script may read any file, so then every one counts.
+// What only `b`'s own tests compile, and its notes, no crate built on it compiles, so their move leaves `a` nothing to compile and
+// `b` its own tests; a build script may read any file, so then every one counts.
 #[test]
 fn a_dependency_s_test_files_and_notes_move_no_dependent_s_telling() {
     let (root, a) = fixture();
@@ -177,7 +177,7 @@ fn a_dependent_s_check_takes_the_lane_once_another_s_compiled_what_moved() {
         assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
         since(&root, before)
     };
-    // the first time neither crate has a build behind it: the first compiles `b` for both (497 T46)
+    // the first time neither crate has a build behind it: the first compiles `b` for both
     assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
     edit_b(&root, "pub const M: u8 = 1;\n");
     assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
@@ -212,8 +212,8 @@ fn a_lane_build_starts_on_a_token_no_long_build_takes() {
     assert!(comes_to(&dir, 8, 0));
     let first = small.take_first(None).0;
     assert!(first.is_some());
-    // a common token held a moment more, as a child another test forks holds a copy of a look's lock until its exec, let go 50 ms
-    // on: the long builds have their three only then (the correctness tier's check-3342 red, repair r654)
+    // a common token held a moment more, as a child another test forks holds a copy of a look's lock until its exec, and let go 50
+    // ms on: the long builds have their three only then
     let copy = wide.take_free();
     assert!(copy.is_some());
     std::thread::spawn(move || {
@@ -262,7 +262,7 @@ fn last_tell(root: &Path) -> (i64, Vec<String>) {
     (tell["code"].as_i64().unwrap(), why)
 }
 
-// 497 T46: a crate with no build of its own behind it, or whose own key a workspace file's move left behind, is told by what the
+// A crate with no build of its own behind it, or whose own key a workspace file's move left behind, is told by what the
 // family's builds compiled since.
 #[test]
 fn a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds() {

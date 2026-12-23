@@ -1,7 +1,6 @@
-// 501 T27: `promoting since` and `validating since` are the earliest entry standing of a change still in the stage, kept over a red
-// run and its re-snapshot (or a batch formed again on the same hand-ins), reset by an ejection alone. At 16:57Z 2026-12-21 the line
-// read `79 promoting since 11:57` (ET), check-3485's own time, though most of the 79 had promoted since check-3483 at 14:00Z.
-// Its snapshots name no hand-in, so they read `filings promoting` (497 T89).
+// `promoting since` and `validating since` are the earliest entry of a change still in the stage, kept over a red run and the
+// snapshot cut again after it (or a batch formed again on the same hand-ins), and reset by an ejection alone. The snapshots here
+// name no hand-in, so they read `filings promoting`.
 
 use serde_json::json;
 

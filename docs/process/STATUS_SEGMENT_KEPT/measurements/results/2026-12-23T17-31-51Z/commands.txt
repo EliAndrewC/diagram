@@ -1,0 +1,4 @@
+# at 7b4152980e
+F=~/.cache/usage-cap-segment/failures.log      # its first line is of 2026-12-17T18:17:06Z
+grep -c timeout $F                             # 1220
+grep -c '^2026-12-22.*timeout' $F              # 423

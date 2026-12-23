@@ -134,8 +134,8 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
     assert!(m.contains("@7"));
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
+// hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -143,8 +143,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A reply line past a million steps (feature 449 T185): `FLAG` erred at `fancy_regex`'s old limit and `unwrap_or(false)` read the
-// flag as absent, so a long line's DIFFERS passed.
+// A reply line past a million steps, where `fancy_regex`'s default limit would make `FLAG` err: the error reads as no flag, so a long
+// line's DIFFERS would pass.
 #[test]
 fn a_flag_on_a_line_past_a_million_steps_is_read() {
     let line = format!(

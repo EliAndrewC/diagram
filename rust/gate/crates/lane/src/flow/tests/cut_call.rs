@@ -1,5 +1,5 @@
-// 497 T14: a hand-in whose call was cut at its time limit goes on, and the same words asked after its real release are told how it
-// ended, with nothing started again. On 2026-12-19 495 T29's hand-in was cut twice so, and ended at its third run.
+// A hand-in whose call was cut at its time limit goes on, and the same words asked after its real release are told how it ended, with
+// nothing started again.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -15,14 +15,14 @@ fn a_hand_in_whose_call_was_cut_answers_the_same_words_after_its_release() {
     cut_then_asked("flow-cut-call", false);
 }
 
-// 497 T55: the hand-in's apply laid another version of the script in the tree, one that leaves out a name the first put in its words.
+// The hand-in's apply lays another version of the script in the tree, one that leaves out a name the first put in its words.
 #[test]
 fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_one() {
     cut_then_asked("flow-cut-call-older", true);
 }
 
-// 501 T41: the run a cut call leaves going stands in a session of its own, so a test that ends before it opens the gate - a panic, a
-// kill - left it waiting for good: ten processes of these two tests' worlds, 10.5 h old, on 2026-12-21.
+// The run a cut call leaves going stands in a session of its own, so it must end by itself when the test ends before it opens the gate, by
+// a panic or a kill: otherwise its processes wait for good.
 #[test]
 fn a_cut_hand_in_whose_test_is_gone_ends_and_leaves_no_process() {
     let w = World::new("flow-cut-call-gone");

@@ -1,7 +1,5 @@
-// Feature 451 T332, T344: a tool's line written from a builder-pool tree names the task the pool says holds the tree. WHY: on
-// 2026-11-26 all 179 `Phase` lines of T315's check runs in `diagram-backlog-t269` carried T285 - the tree's last `make task-start`,
-// five handouts old - and `make task-time` booked five tasks' build and test seconds to one (T344's line; method: the 451 log's
-// `Phase` lines of that tree counted by their task field, against `builder-pool.log`).
+// A gate tool's line written from a pool tree names the task that the pool says holds the tree. The tree's last `make task-start`
+// may be an earlier builder's, and one task would then be booked the build and test time of the next ones.
 
 use serde_json::{json, Map, Value};
 
@@ -43,8 +41,7 @@ impl Builders {
     }
 }
 
-// The tree's last start is 449-b's T236 (2026-11-20T08:00:01Z), which no handout moves: each handout's lines carry that
-// handout's first task, the second handout's the second task.
+// The tree's last start is T236, and no handout moves it: each handout's lines carry that handout's first task.
 #[test]
 fn a_second_handouts_phase_line_carries_the_second_task() {
     let b = Builders::new("pool-second-handout");
@@ -53,13 +50,14 @@ fn a_second_handouts_phase_line_carries_the_second_task() {
     assert_eq!(b.phase_task(), json!("T300"));
     b.held("449", &["T315", "T316"], "2026-11-22T00:00:00Z");
     assert_eq!(b.phase_task(), json!("T315"));
-    // the registry's feature as a directory name reads the same
+    // the registry may hold the feature's directory name in place of its number
     b.held("449-b", &["T317"], "2026-11-22T01:00:00Z");
     assert_eq!(b.phase_task(), json!("T317"));
 }
 
-// What the pool does not answer stays the start log's: a free tree, a tree held for another feature or for none, a tree the
-// registry does not list - and a `make task-start` the builder ran after the handout is its own word, a bundle's member named.
+// Where the pool gives no answer, the last start does: a free tree, a tree held for another feature, and one that the registry does
+// not list. And a `make task-start` that the builder ran after the handout is its own later word, such as the second task of a
+// bundle.
 #[test]
 fn the_start_in_force_stands_where_the_pool_names_no_holder_or_the_builder_started_later() {
     let b = Builders::new("pool-no-holder");
@@ -92,7 +90,7 @@ fn the_start_in_force_stands_where_the_pool_names_no_holder_or_the_builder_start
 }
 
 impl Builders {
-    // The log and the task a `Phase` line written in the tree now is filed under, and whether it is marked a fallback.
+    // The log and the task that a `Phase` line written in the tree now is filed under, and its fallback mark.
     fn phase_filed(&self, env: &dyn Fn(&str) -> Option<String>) -> (String, Value, Value) {
         let log = append_row_in(&self.d, None, phase(), "T", env).unwrap();
         let line = last_line(&log);
@@ -101,11 +99,8 @@ impl Builders {
     }
 }
 
-// Feature 451 T529: a held tree's line is its holder's feature's, whatever the tree's own `feature.json` says or lacks. WHY: the
-// pool tree `diagram-backlog-b1` has no `.tooling/feature.json`, so its lines' feature read empty, the pool was never asked, and 647
-// of its `Phase` lines of 2026-11-27 (T417's builder-checks and rust-test runs among them) went to `_unassigned.jsonl` with no task
-// and `fallback: true`; and `diagram-backlog-t269`, held for 461 T08, filed 6 lines in the 451 log under T285 by its stale
-// `feature.json` (observed 2026-11-27, method: every log's `Phase` lines counted by clone, log, task and fallback).
+// A held tree's line is filed under its holder's feature, whatever the tree's own `feature.json` says. A pool tree may have no such
+// file, or one that an earlier builder left, and its lines would then be filed under no feature or the wrong one.
 #[test]
 fn a_held_trees_line_is_filed_under_its_holders_feature_and_task() {
     let b = Builders::new("pool-holder-feature");
@@ -115,7 +110,7 @@ fn a_held_trees_line_is_filed_under_its_holders_feature_and_task() {
         b.phase_filed(&none),
         ("451-a".into(), json!("T26"), Value::Null)
     );
-    // no feature.json at all (b1): the holder's still
+    // no `feature.json` at all: still the holder's
     std::fs::remove_file(b.d.join(".tooling/feature.json")).unwrap();
     b.held("450-c", &["T40"], "2026-11-22T00:00:00Z");
     assert_eq!(
@@ -125,7 +120,7 @@ fn a_held_trees_line_is_filed_under_its_holders_feature_and_task() {
     // the session's environment declaring another feature does not move a held tree's line
     let declared = |k: &str| (k == "SPECIFY_FEATURE").then(|| "449-b".to_owned());
     assert_eq!(b.phase_filed(&declared).0, "450-c");
-    // a free tree, and a holder naming no feature directory, leave the fallback as it was
+    // a free tree, and a holder that names no feature directory, leave the line to the fallback
     b.held("", &[], "");
     assert_eq!(
         b.phase_filed(&none),

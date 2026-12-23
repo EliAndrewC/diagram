@@ -82,10 +82,13 @@ Find every instance of the element on the map first (the manifest's records, the
      Take the element's bases from the SVG's own marks (no tool parses them), map each onto the PNG,
      classify the ground under it by PIXEL COLOR, and report the count. Any count above a handful is needs-work.
 5. A glyph drawn off scale or off color so that it reads is a map drawing CONVENTION (`research/contents.json#map-conventions`), not a defect.
+6. **Does it stand on anything it should miss?** <!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_reviewed --> Asked of an element new to the
+   map. Name the kinds of thing on this map that it must never overlap, captions among them, and look at each instance against them. A pair
+   that is meant to overlap, as a gateway does its fence, is named with its reason. A pair a test or the placer already decides is not yours.
 
 ## What you do not judge
 
-Anything a test or placer decides (overlaps, clearances, counts, caption placement - the caption placer owns every caption);
+Anything a test or placer decides (clearances, counts, the overlaps it settles, caption placement - the caption placer owns every caption);
 label wording; caste and status geography; agreement with a building's own sheet (feature 257's check); anything else on the map.
 
 ## Output
@@ -97,6 +100,7 @@ READS AS: at fit zoom <...>; at full size <...> -> ok | MISREADS AS <x> (error)
 CONFUSABLE WITH: <each legend class it could be taken for, or "none"> -> ok | CONFUSED WITH <x> (error)
 FORM: <intended> -> <drawn> -> ok | WRONG FORM (error) | not a form element
 SETTING: <the test of item 4 that applies, with its count or its answer> -> ok | <error>
+STANDS CLEAR OF: <a new element: the kinds it must miss, each looked at> -> ok | OVERLAPS <x> (error) | not a new element
 VERDICT: pass | needs-work
 ERRORS / QUESTIONABLE / NITPICKS / CONFIRMATIONS: numbered, each naming its norm
 ```

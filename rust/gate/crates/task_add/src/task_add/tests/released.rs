@@ -1,6 +1,6 @@
-// 464 T147, RED FIRST: `make task-add` in a pool tree no task holds (its hand-in done) commits the filing there and files it onto
-// `staging` through `land --file-onto-staging HEAD`; refused, nothing written, where `hand-in-base` is not `staged`; a held tree's
-// filing left for its hand-in.
+// `make task-add` in a pool tree no task holds (its hand-in done) commits the filing there and files it onto `staging` through
+// `land --file-onto-staging HEAD`. It is refused, nothing written, where `hand-in-base` is not `staged`. A filing in a tree held by
+// a briefed builder is left for its hand-in, or refused where that hand-in would keep it off `staging`.
 
 use std::path::Path;
 
@@ -104,7 +104,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
         !dirty(&root).contains("specs/"),
         "the filing was left uncommitted"
     );
-    // 477 T588: the ticked T01 left in tasks.md for the writer onto staging to archive - no tasks-done.md here
+    // the ticked T01 is left in tasks.md for the writer onto staging to archive: no tasks-done.md here
     let (_, shown) = crate::git(&root, &["show", "--name-only", "--format=", "HEAD"]);
     assert_eq!(String::from_utf8_lossy(&shown), "specs/9001-x/tasks.md\n");
     let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
@@ -127,7 +127,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
     );
 }
 
-// 498 T06: a task's own file from a released tree is committed alone and filed onto staging as a box is.
+// A task's own file from a released tree is committed alone and filed onto staging as a box is.
 #[test]
 fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
     let (dir, root) = pool("released-own-file", &[], "staged", 0);
@@ -159,7 +159,7 @@ fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
     }
 }
 
-// 477 T26: a note folded from a released tree is committed and filed onto staging as a box is.
+// A note folded from a released tree is committed and filed onto staging as a box is.
 #[test]
 fn a_released_tree_s_folded_note_is_committed_and_filed() {
     let (dir, root) = pool("released-fold", &[], "staged", 0);
@@ -236,7 +236,7 @@ fn a_released_tree_off_staged_is_refused_with_nothing_written() {
         "{}",
         said.stderr
     );
-    // where to file it is the coordinator's tree, never the checkout whose common directory it is (463 T065)
+    // where to file it is the coordinator's tree, never the checkout whose common directory it is
     let here = format!(
         "make task-add F=9001 TITLE=\"...\" in {}\n",
         coordinator(&root).display()
@@ -276,9 +276,9 @@ fn reserved(root: &Path) -> String {
     std::fs::read_to_string(common_of(root).join("task-ids.txt")).unwrap_or_default()
 }
 
-// 464 T173, RED FIRST: a held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off
-// `staging` for its closing half - a box filed there reported an id (T164, T165 on 2026-12-01) no other tree saw, and one a
-// superseded batch dropped. Refused, nothing written and no id reserved, naming the filing from the coordinator's tree.
+// A held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off `staging` for its
+// closing half. A box filed there would report an id that no other tree sees, and one that is lost if the batch is superseded. So
+// it is refused, nothing written and no id reserved, naming the filing from the coordinator's tree.
 #[test]
 fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
     for (tag, kind, base) in [
@@ -322,8 +322,8 @@ fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off
     }
 }
 
-// A held entry whose tree is gone is passed over as its own path, the fix-up's tree still found and refused (r93: the canonical
-// form's fallback was reached by no test).
+// A held entry whose tree is gone, and whose path therefore cannot be resolved, is passed over, and the fix-up's tree is still
+// found and refused.
 #[test]
 fn a_held_entry_whose_tree_is_gone_is_passed_over() {
     let (dir, root) = pool("held-gone", &["T01"], "staged", 0);
@@ -340,7 +340,7 @@ fn a_held_entry_whose_tree_is_gone_is_passed_over() {
     assert!(said.stderr.contains("briefed as fixup"), "{}", said.stderr);
 }
 
-// A build half's tree off `staged` hands in where a fix does, and a held fix's tree files as before: both left for the hand-in.
+// A build half's tree off `staged` hands in where a fix does, and a held fix's tree files: both are left for the hand-in.
 #[test]
 fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
     for (tag, kind, base) in [
@@ -356,8 +356,8 @@ fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
     }
 }
 
-// 502 T64: `make task-add` runs as `l7r-gate-task`, which has no `land`, so the filing goes through the launcher of the tree it was
-// started from.
+// `make task-add` runs as `l7r-gate-task`, which has no `land`, so the filing goes through the launcher of the tree it was started
+// from.
 #[test]
 fn a_filing_by_the_task_program_goes_through_the_launcher() {
     let (dir, root) = pool("released-task-program", &[], "staged", 0);
@@ -385,9 +385,9 @@ fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
     assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
 }
 
-// 463 T065, RED FIRST: a released tree whose git ask fails (its `.git` a FILE, git not answering for it) is still found in the pool
-// by the resolver and refused off `staged`, nothing written; the old ask's empty answer read no registry, so the filing went ahead
-// and raised on a lock under `<tree>/.git`, a file.
+// A released tree that git does not answer for (its `.git` a FILE) is still found in the pool by the layout resolver and refused
+// off `staged`, nothing written. Were git's empty answer read as no registry, the filing would go ahead and raise on a lock under
+// `<tree>/.git`, a file.
 #[test]
 fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
     let (dir, b1) = pool("layout-unanswered", &[], "", 0);
@@ -406,9 +406,9 @@ fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
     );
 }
 
-// 468 T36, RED FIRST: a filing started in a held tree whose hand-in released the tree while the filing's `make quick` ran (the hand-in
-// set its box aside and put it back) is kept in a released tree - so its own end commits it and files it onto `staging`, as a filing
-// made after the hand-in is, never left uncommitted there.
+// A filing started in a held tree whose hand-in released the tree while the filing's `make quick` ran (the hand-in set its box
+// aside and put it back) is kept in a released tree. So its own end commits it and files it onto `staging`, as a filing made after
+// the hand-in is, and never leaves it uncommitted there.
 #[test]
 fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end() {
     let (dir, root) = pool("held-then-released", &["T01"], "staged", 0);
@@ -425,8 +425,8 @@ fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end()
     );
 }
 
-// The same filing at `hand-in-base` `origin` (lane-74's fix-up r118): nothing would carry a filing from the released tree, so it is
-// kept there uncommitted and said, exit 1.
+// The same filing at `hand-in-base` `origin`: nothing would carry a filing from the released tree, so it is kept there uncommitted
+// and said, exit 1.
 #[test]
 fn a_filing_whose_tree_was_released_while_it_ran_at_origin_is_kept_uncommitted_and_said() {
     let (dir, root) = pool("held-then-released-origin", &["T01"], "origin", 0);
@@ -451,8 +451,8 @@ fn freed_while_quick_runs(root: &Path) {
     );
 }
 
-// 477 T37, RED FIRST: a note folded into a task another pool tree holds, or whose hand-in waits on its landing, is marked late and
-// says so - told, not refused; the tick keeps such a note open as a box of its own.
+// A note folded into a task that another pool tree holds, or whose hand-in waits on its landing, is marked late and says so: told,
+// not refused. The tick keeps such a note open as a box of its own.
 #[test]
 fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     let (_dir, b1) = pool("fold-in-flight", &["T03"], "staged", 0);
@@ -501,8 +501,8 @@ fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     );
 }
 
-// 477 T26: a folded note started in a held tree whose hand-in released the tree while its `make quick` ran is filed onto `staging`
-// at its end as a box is (lane-255's fix-up r301: the fold's own end reached no released tree).
+// A folded note started in a held tree whose hand-in released the tree while its `make quick` ran is filed onto `staging` at its
+// end as a box is.
 #[test]
 fn a_folded_note_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end() {
     let (dir, root) = pool("fold-then-released", &["T01"], "staged", 0);
@@ -526,17 +526,17 @@ fn a_folded_note_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_
     );
 }
 
-// 477 T542: a filing goes onto `staging` at once from the coordinator's tree or a paperwork tree (490 T65) at `hand-in-base` `staged`
-// alone - not off `staged`, not from a pool tree, not from a directory in no repository; `cli_kind_wrote` (`make task-add`'s own entry, its kind asked) names
-// what a kept filing wrote, which the lane's `review::at_once` commits alone.
+// A filing goes onto `staging` at once from the coordinator's tree or a paperwork tree, at `hand-in-base` `staged` alone: not off
+// `staged`, not from a pool tree, not from a directory in no repository. `cli_kind_wrote` (`make task-add`'s own entry, its kind
+// asked) names what a kept filing wrote, which the lane's `review::at_once` commits alone.
 #[test]
 fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alone() {
     use super::super::coordinator::at_staged;
     let (_dir, b1) = pool("at-staged", &[], "staged", 0);
     assert!(at_staged(&coordinator(&b1)));
     assert!(!at_staged(&b1));
-    // RED FIRST (490 T65): and from a paperwork dispatch's marked tree, whose filing stayed uncommitted there, so the close-out's
-    // next make builder-brief, which reads `staging`, said `has no task T63` (490 T02's, 2026-12-18)
+    // and from a paperwork dispatch's marked tree: left uncommitted there, the filing would not be on `staging`, where the
+    // close-out's next `make builder-brief` reads its task
     let paper = tree(&coordinator(&b1), "paperwork-close-out");
     assert!(!at_staged(&paper));
     crate::paperwork_tree::mark(&paper, "close-out", "t").unwrap();
@@ -552,16 +552,15 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     assert!(wrote.inserted.is_empty());
 }
 
-// The pool's log of `root` taken for 9001 `tasks` and never briefed: the session's own take of a close-out's tree (500 T06's practice).
+// The pool's log of `root` taken for 9001 `tasks` and never briefed, as when the session takes a close-out's tree itself.
 fn taken_unbriefed(root: &Path, tasks: &str) {
     let tree = root.to_string_lossy();
     let take = serde_json::json!({"utc": "2026-12-21T04:48:31Z", "event": "take", "tree": tree, "detail": format!("9001 {tasks}")});
     put(&common_of(root), "builder-pool.log", &format!("{take}\n"));
 }
 
-// 500 T16: a filing in a tree held by a hold no builder was briefed in (light2 under 500 T08, 2026-12-21T05:48Z: 500 T04's
-// close-out round T14 kept uncommitted there, its brief refused `has no task T14`) is committed and filed onto staging as a
-// released tree's is; off `staged` refused in its own words, nothing written.
+// A filing in a tree held with no builder briefed, whose hand-in never comes, is committed and filed onto staging as a released
+// tree's is. Off `staged` it is refused in its own words, nothing written.
 #[test]
 fn an_unbriefed_hold_s_filing_is_committed_and_filed_onto_staging() {
     let (dir, root) = pool("unbriefed-staged", &["T08"], "staged", 0);

@@ -1,5 +1,5 @@
-// A comment-only change compiles nothing in a builder's tree (485 T58, `comments.rs`): the verdict over a scratch
-// repository (each file's change is read by the core crate's `comment_form/only.rs`, tested there).
+// A comment-only change compiles nothing in a builder's tree (`comments.rs`): the verdict over a scratch repository (each file's
+// change is read by the core crate's `comment_form/only.rs`, tested there).
 
 use std::path::Path;
 use std::process::Command;
@@ -42,7 +42,7 @@ fn the_verdict_reads_the_tree_s_delta() {
     assert_eq!(line, "comments");
     assert!(why.contains("the 3 changed file(s)"), "{why}");
 
-    // a conversion's shape (490 T02's e9890fab70): the decision's ident.json and refs.json beside them (490 T67)
+    // the files of a process decision's directory, its ident.json and refs.json among them, count as comments
     let ident = root.join("docs/process/BUILDER_SCHEDULING_POLICY");
     std::fs::create_dir_all(&ident).unwrap();
     for name in ["ident.json", "refs.json", "why.md"] {
@@ -51,7 +51,7 @@ fn the_verdict_reads_the_tree_s_delta() {
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments", "{why}");
     assert!(why.contains("the 6 changed file(s)"), "{why}");
-    // and the run it saves (490 T81's 90f2e86c04; 490 T90), its scripts too (490 T95), a Rust source beside it code
+    // and a measurement run saved under it, its scripts too; a Rust source there is code
     let saved = ident.join("measurements/results/2026-12-19T01-00-39Z");
     std::fs::create_dir_all(&saved).unwrap();
     for name in ["commands.txt", "counts.tsv", "class.py", "probe.sh"] {
@@ -98,7 +98,7 @@ fn the_verb_names_its_base() {
 
 #[test]
 fn a_held_tree_s_delta_is_read_from_its_own_start() {
-    // 485 T69: b1 on 2026-12-15 stood 15 commits past develop on staging's tip, and those commits' code was read as its own
+    // a tree taken on staging's tip stands past develop, and the commits between, other tasks', are none of its own
     let dir = l7r_base::tempdir::TempDir::new("485-t69-comments");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);

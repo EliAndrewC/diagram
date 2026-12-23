@@ -1,5 +1,5 @@
-// THE WIND-DOWN (477 T751): `make lane-hold WIND_DOWN=1` recorded on the hold and its log line, said with the runner it parks, and
-// `make lane` naming the park in place of the batch's finish; a plain hold under the pool's pause is a wind-down too.
+// THE WIND-DOWN: `make lane-hold WIND_DOWN=1` recorded on the hold and its log line, said with the runner it parks, and `make lane` naming
+// the park in place of the batch's finish; a plain hold under the pool's pause is a wind-down too.
 
 use std::path::Path;
 
@@ -107,7 +107,7 @@ fn a_parked_step_or_resume_ends_the_runner_as_the_hold_does() {
     let mut ok_resume = |_: &log::Batch, _: &[String]| Ok(());
     let (out, why) = ask(&mut ok_resume, &mut || parked().map(|()| true));
     assert_eq!((out, why), (Ok(HELD.to_owned()), json!(HELD)));
-    // any other error is the step's, as before
+    // any other error is the step's
     let (out, why) = ask(&mut ok_resume, &mut || Err("lane: a refusal".to_owned()));
     assert_eq!(
         (out, why),

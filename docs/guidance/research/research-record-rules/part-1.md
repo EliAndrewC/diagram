@@ -156,10 +156,11 @@ reader who asks for them.
 
 **What this asks of an entry:**
 
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question -->
 - **Its heading is the question a reader might ask from the map**, and the answer may follow in the same
   line - *"How close does a farmhouse stand to the paddy? Up against it - but never on the bund"*, *"Is
   every farmhouse reached by a lane, and in what FORM?"*. A heading is the line the reader sees on the
-  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07, `docs/gm-rulings.md`, "Its heading is the question a reader might ask from the map (2026-09-07)"): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
+  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Its heading is the question a reader might ask from the map (2026-09-07)"): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
   comment on the line after the heading, `<!-- researched 2026-08-27, feature 133 T41 -->`, where a session parsing
   the page reads it and a reader never sees it. The 28 headings that carried one were converted on 2026-09-07 and
   their anchors recomputed (`interactive/sources.py` `github_anchor` of the clean text); `question_text` still

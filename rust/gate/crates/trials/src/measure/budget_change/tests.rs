@@ -1,5 +1,5 @@
-// The command line and the Python readings it keeps (`float()`, `int()`, a verdict's word, a figure's format), on a scratch table
-// (feature 449 T134; the rules themselves are `rules/tests.rs`).
+// The command line and the readings under it (a float, an integer, a verdict's word, a figure's format), on a scratch table; the rules
+// themselves are in `rules/tests.rs`.
 #![expect(
     clippy::float_cmp,
     reason = "figures Python computes exactly, compared as it compares them"
@@ -153,10 +153,10 @@ fn a_verdicts_word_is_its_first_lines_first_word() {
         assert_eq!(verdict_of(&d.join("v.txt")).unwrap(), want, "{text:?}");
     }
     assert_eq!(verdict_of(&d.join("none.txt")).unwrap(), "");
-    // a directory is Python's OSError, read as no verdict
+    // a directory cannot be read, which is no verdict
     assert_eq!(verdict_of(&d).unwrap(), "",);
     put(&d, "v.txt", b"\xff");
-    // no UTF-8 is Python's UnicodeDecodeError, raised
+    // a file that is no UTF-8 is an error
     assert!(verdict_of(&d.join("v.txt")).is_err(),);
 }
 
@@ -208,7 +208,7 @@ fn the_command_line_is_argparses() {
         .code,
         2
     );
-    // `--root=` and a prefix of it, as argparse takes them
+    // `--root=` and a prefix of it are both taken
     let prefixed = cli(
         &[
             format!("--ro={}", d.display()),
@@ -221,7 +221,7 @@ fn the_command_line_is_argparses() {
         Path::new("."),
     );
     assert_eq!(prefixed.stdout, "budget-program: the program's budget set to 5 operations at 40 households, exponent 0.5, logged in docs/records/work-budget-changes.jsonl\n");
-    // a figure Python's float() refuses after argparse took it is its ValueError, the exit 1 of a traceback
+    // a figure of `set` that does not read is a refusal (exit 1), not a usage error
     for pt in ["", "abc", "1e", "infx"] {
         let got = run(
             &d,
@@ -335,7 +335,7 @@ fn each_verb_reports_as_the_python_did() {
     let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     assert_eq!(log.lines().count(), 5, "{log}");
     assert!(log.lines().last().unwrap().contains("\"what\": \"program\", \"from\": {\"ops_at_40\": 100, \"exponent\": 0.5}, \"to\": {\"ops_at_40\": 1000, \"exponent\": 2.0}, \"words\": \"w w w\"}"));
-    // the table as the Python writes it: one-space indent, ASCII escapes, a trailing newline
+    // the table's form: one-space indent, a trailing newline
     let text = std::fs::read_to_string(d.join("docs/settings/work-budget.json")).unwrap();
     assert!(
         text.starts_with("{\n \"program\": {\n  \"ops_at_40\": 1000,\n  \"exponent\": 2.0\n },\n")
@@ -396,7 +396,7 @@ fn a_non_finite_figure_is_taken_and_written_as_python_wrote_it() {
     assert!(log.trim_end().ends_with(
         "\"to\": {\"per_thing\": Infinity, \"exponent\": NaN}, \"words\": \"the GM's words\"}"
     ),);
-    // read back as Python's json read it: every verb goes on over it
+    // the table still reads with `Infinity` and `NaN` in it, so every verb goes on over it
     let program = run(&d, &["program", "1", "-0.5e999", "--words", "w w w"]);
     assert_eq!(program.code, 2,);
     let program = run(&d, &["program", "1", "1e999", "--words", "w w w"]);

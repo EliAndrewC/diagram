@@ -1,15 +1,14 @@
-// WHETHER AN OPEN TOOLING FIX HOLDS A TICK (494 T75): the round arbiter's fix holds every tick of its ruling's feature until it is
-// made, except where its own task is being worked - a builder's tree holds it, or it is prioritized (`make prioritize`) - when it
-// holds the ruling's task, the fix's own and the feature's closing alone. One reading for the tick (the gate's `reviews`,
-// `closing::landing`) and the builders' queue (`repairs::set_aside`), which offers the work whose tick the fix does not refuse.
+// Whether an open tooling fix holds a tick. A fix the round arbiter recommends holds every tick of its ruling's feature until it is made,
+// so that it is not lost. While its own task is being worked (a builder's tree holds it, or `make prioritize` put it first) it cannot be
+// lost, and its feature cannot close without it; it then holds only the ticks of the ruling's task and of the fix's own, and the feature's
+// closing. To hold the rest would keep finished work waiting for nothing. The tick
+// (`rust/gate/crates/reviews/src/reviews/closing/landing.rs`) and the builders' queue
+// (`rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs`) share this one reading, so the queue offers the work whose tick the
+// fix does not refuse.
 //
-// WHY: the hold keeps a recommended fix from being lost. One a builder has, or that is next to be handed out, is not lost, and its
-// feature cannot close without it; on 2026-12-19 490 T94's hand-in waited about 50 minutes on the fix of a ruling on 490 T92.
-//
-// A fix's task is the open one its pending row names, or whose line cites its ruling (`checks::arbiter::cited`). An open box is
-// asked for because the priority keeps a name long after its task is ticked: one ticked without settling the fix has lost it, and
-// the whole feature is held again.
-// GUARD_EDIT_OK: feature 494 T75 - the tick's and the queue's hold narrowed while the fix's task is worked, held as before otherwise
+// A fix's task is the open one that its pending row names, or whose line cites its ruling (`checks::arbiter::cited`). An open box is asked
+// for because the priority keeps a name long after its task is ticked: a task ticked without settling the fix has lost it, and the whole
+// feature is held again.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -77,7 +76,7 @@ fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
     out
 }
 
-// Whether the task of `fix` is being worked (the module's doc), `pending` the task its pending row names.
+// Whether the task of `fix` is being worked, as the file's opening comment says; `pending` is the task its pending row names.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
 #[must_use]
 pub fn worked(fix: Fix, common: &Path, pending: Option<&Named>) -> bool {
@@ -93,8 +92,8 @@ pub fn worked(fix: Fix, common: &Path, pending: Option<&Named>) -> bool {
     })
 }
 
-// Whether one of `ticks`, tasks of the fix's feature, is the ruling's own or the fix's: held however the fix is worked, the fix's so
-// that its hand-in carries the fix it was filed to make.
+// Whether one of `ticks`, tasks of the fix's feature, is the ruling's own or the fix's. Both are held even while the fix is worked, the
+// fix's so that its hand-in carries the fix it was filed to make.
 #[must_use]
 pub fn concerns(fix: Fix, ticks: &[String]) -> bool {
     let ruled = ruled_tasks(fix.root, fix.home, fix.rows, fix.trigger);

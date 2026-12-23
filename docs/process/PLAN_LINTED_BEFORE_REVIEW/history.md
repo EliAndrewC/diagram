@@ -193,3 +193,9 @@
 - **Rejected**: the text brought to the code: it would accept what the faults do: good work is refused - the wrapped quotation's closing mark is read as an opening one, and the author's own words up to the next mark are reported as a misquotation of the GM, with no escape; a wrong write passes - "183 changed lines" or "25 failing tests" with no label reaches its review; a wrong write passes - item 4 saying "30s" or "a 10-minute run" under an `observed` label, or a bare "70k" with no label, reaches its review; a wrong write passes - "the run rose to 704x its budget" with no label reaches its review.
 - **Reopens**: a number joined to a hyphen or a letter refused in item 4 that names a thing and measures none, or a multiple after
   "to" refused that is a rule's limit.
+
+## An open decision with its sketch (2026-12-22, 503 T44)
+
+- **Weighed**: a rule of a guide on the maps, against a rule beside the form a deferral takes.
+- **Taken**: `open_decision_sketched`, joined here because `deferral_formed` already asks why a thing is left and where it is filed.
+- **Reopens**: a follow-up that had to work out again what the sketch should have said.

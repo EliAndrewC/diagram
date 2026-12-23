@@ -574,7 +574,7 @@ fn an_advisor_calls_tokens_are_booked_beside_the_builders_own() {
     );
     has(
         &text,
-        "| task | agents | agent minutes | k tokens in | k tokens out | k advisor in | k advisor out | refused landings | plan re-rounds | \
+        "| task | agents | agent minutes (overlap) | k tokens in | k tokens out | k advisor in | k advisor out | refused landings | plan re-rounds | \
          by kind (count) |",
     );
     has(

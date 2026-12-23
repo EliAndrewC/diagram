@@ -1,15 +1,11 @@
-// THE COORDINATOR'S HANDOVER RECORD (feature 470 T59): `make coordinator-handover` writes the coordinating session's state to a
-// file, run by hand - a record that outlives a compaction's summary. The Stop hold past the knob `handover-at` and the `/clear`
-// hand-off it began with are retired (477 T269, `docs/process/audits/coordinator-handover.md`: the GM chose autocompact, so the
-// session never restarts).
+// The coordinator's handover record. `make coordinator-handover`, run by hand, writes the coordinating session's state to a file, a record
+// that outlives a compaction's summary (`docs/process/audits/coordinator-handover.md`).
 //
 // Two files under `<git common dir>/l7r-handover/`, shared by the guard and the gate (the guard reaches no gate crate):
-// - `session.json`: the coordinating session's id, transcript and context at its last Stop, written by the pool-idle Stop - only
-//   a hook's payload names the session's transcript, and the command that writes the handover is a `make` run, which has none;
-// - `log.jsonl`: a line a handover written (its time, session, context and file), from which the next handover reads the GM's
-//   messages since.
-// GUARD_EDIT_OK: feature 470 T59 - a new operation, the coordinator handover record shared by its Stop rule and its make target
-// GUARD_EDIT_OK: feature 477 T269 - handed_over, take and FRESH_MARGIN retired with the Stop hold and the /clear hand-off
+// - `session.json`: the coordinating session's id, transcript and context at its last Stop. The Stop guard for an idle pool writes it,
+//   since only a hook's payload names the session's transcript, and the command that writes the handover is a `make` run, which has none.
+// - `log.jsonl`: a line for each handover written (its time, session, context and file), from which the next handover knows where to start
+//   reading the GM's messages.
 
 use std::path::{Path, PathBuf};
 
@@ -39,7 +35,8 @@ pub fn dir(common: &Path) -> PathBuf {
     common.join(DIR)
 }
 
-// Write `seen` as the coordinating session (the Stop rule, each coordinator Stop); a failure to write is no failure of the Stop.
+// Writes `seen` as the coordinating session, at each of its Stops. A failure to write is ignored: the Stop does not need the note, and the
+// next Stop writes it again.
 pub fn note(common: &Path, seen: &Seen) {
     let body = json!({
         "session": seen.session,

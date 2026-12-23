@@ -1,7 +1,7 @@
 # `rust/gate/crates/arbiter/` - the round arbiter
 
 `l7r-gate arbiter <verb>`: its rulings and tripwires, and the bundle it reads. Tests are in `arbiter/tests/`, by subject.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

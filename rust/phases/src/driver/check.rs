@@ -1,5 +1,6 @@
 // The finished map's checks: what a stage drew is read back against the rules its research keeps, so the cohort finds a stage that
 // draws a thing wrong, not only one that refuses. Each check names what it found; none moves anything.
+// PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.check_outside_the_run
 //
 // Research:
 //     the map's checks - NONE: read-only, each rule's claim at the Rust that keeps it while laying
@@ -77,6 +78,7 @@ fn drawn_in(poly: &[Pt], by: f64) -> Vec<Pt> {
 //
 // Research:
 //     the plot's whole area asked - CONVENTION: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html states no gap between a dry plot and the rice, the houses' ground or the pond's, so exact overlap past the drawing's slack (`SLACK_FT`), a shared edge not an overlap (449 T434)
+// PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline
 fn lies_over(poly: &[Pt], ring: &[Pt]) -> Option<Pt> {
     if ring.len() < 3 || poly.len() < 3 {
         return None;

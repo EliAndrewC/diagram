@@ -1,5 +1,5 @@
-// 468 T165: a batch review's edge findings carried as tasks when the reply is recorded; a prose one stays fix-in-place, held back by
-// the trial's guard (review f239: the filed-to-closed ratio read 0.92 before the trial, past the GM's 0.7 bar).
+// A batch review's edge findings are carried as tasks when the reply is recorded. A prose one is not: it stays to be fixed in
+// place, because so many tasks were already filed for each one closed that carrying these too would only add to the pile.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -83,10 +83,9 @@ impl World {
     }
 }
 
-// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` finding is CARRIED as a
-// task tied to its commit when the reply is recorded - filed under its change's feature (468's and 470's into 477, 477 T02) and
-// deferred to that task - so it holds nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
-// batch's red, fix-in-place.
+// A batch review's `edge` finding is carried as a task tied to its commit when the reply is recorded: filed under its change's
+// feature (468's and 470's into 477) and deferred to that task, so it holds nothing and gets no fix-up. A `prose` one and a
+// `scope` one beside it keep the batch red and are fixed in place.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.edge_carried.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.others_in_place.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.prose_held_back.
@@ -180,7 +179,7 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     );
 }
 
-// 477 T344: a finding carried from a hand-in's commit is filed with that commit's tasks as its FOLLOW parents, so a `make pool-run
+// A finding carried from a hand-in's commit is filed with that commit's tasks as its FOLLOW parents, so that a `make pool-run
 // FOLLOW=1` list takes it as the listed task's follow-up; a finding on a commit of no task names none.
 #[test]
 fn a_carried_finding_names_its_commit_s_tasks_as_its_parents() {

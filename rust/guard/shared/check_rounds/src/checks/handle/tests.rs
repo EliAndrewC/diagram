@@ -155,7 +155,7 @@ fn a_new_feature_keeps_the_counts_their_home_and_the_dispatches() {
     );
     let s = state(&root);
     assert_eq!(s["feature"], json!("999-x"));
-    // a count follows its unit (451 T227)
+    // a count follows its unit
     assert_eq!(s["rounds"]["x"], json!(9));
     assert_eq!(s["round_home"]["x"], json!("000-old"));
     assert!(s["dispatches"].get("a").is_some() && s["dispatches"].get("tx").is_some());
@@ -431,7 +431,7 @@ fn a_cascade_and_a_reversal_owe_the_arbiter() {
         .keys()
         .any(|k| k.starts_with("reversal:q:0105@")));
     std::fs::remove_file(root.join(".git/arbiter-owed.json")).unwrap();
-    // each counted dispatch's text is in the page's own file, not in the state (502 T44)
+    // each counted dispatch's text is in the page's own file, not in the state
     let texts = root.join(".git/check-versions");
     assert_eq!(
         load(&texts.join("q%3a;0105.json"))
@@ -522,8 +522,8 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     assert_eq!(code, 0);
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
+// hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -531,8 +531,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A `make done` past a million steps of command (feature 449 T185): `MAKE_DONE` erred at `fancy_regex`'s old limit and read as no
-// gate run, so the arbiter's hold was not asked.
+// A `make done` past a million steps of command, where a pattern with `fancy_regex`'s default limit would err and read as no gate run, so
+// the arbiter's hold would not be asked.
 #[test]
 fn a_make_done_past_a_million_steps_is_seen() {
     let command = format!(
@@ -550,7 +550,7 @@ fn a_make_done_past_a_million_steps_is_seen() {
 }
 
 // A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's
-// write-back runs in (451 T123).
+// write-back runs in.
 #[test]
 fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     let (root, _) = setup("dispatch-root");
@@ -567,9 +567,8 @@ fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     assert!(rooted, "{said} {recorded}");
 }
 
-// The footnote hold's trip outlives the refusal that made it (ruling `ask:454-c1b-fixloop-retrip`): a refused dispatch saves the
-// trigger, so the next dispatch names the SAME trigger, and once that trigger is ruled the dispatch goes through.
-// `GUARD_EDIT_OK`: the test of a fix to a guard that fired on correct work.
+// The footnote hold's trip outlives the refusal that made it: a refused dispatch saves the trigger, so the next dispatch names the same
+// trigger, and once that trigger is ruled the dispatch goes through.
 #[test]
 fn a_refused_dispatch_keeps_the_footnote_holds_trip() {
     let (root, manifest) = setup("fixloop-kept");
@@ -626,8 +625,8 @@ fn record_round(root: &Path, prompt: &str, tid: &str, at: f64) -> String {
 
 #[test]
 fn a_record_round_follows_its_unit_across_features() {
-    // 451 T227's first case, 2026-11-24: record-format was dispatched on 0097 four times across features and its third round was
-    // held only because the page session noticed it - a change of active feature wiped the counts
+    // record-format is dispatched on 0097 under one feature after another: a change of active feature must not wipe the count, or no third
+    // round is ever held
     let (root, _) = setup("unit-follows");
     std::fs::create_dir_all(root.join("research/questions")).unwrap();
     std::fs::write(
@@ -659,7 +658,7 @@ fn a_record_round_follows_its_unit_across_features() {
         owed["round:record-format|q:0097@3"]["feature"],
         json!("999-x")
     );
-    // make arbiter-bundle BATCH=1 bundles it under the active feature
+    // `make arbiter-bundle BATCH=1` bundles it under the active feature
     assert_eq!(
         crate::checks::arbiter::batch_triggers(&root, &[]),
         ["round:record-format|q:0097@3"]
@@ -740,7 +739,7 @@ fn we_land(root: &Path, file: &str, body: &str) {
     git(root, &["push", "-q", "origin", "HEAD:main"]);
 }
 
-// A record round dispatched, returned and answered (`make record-answer`), as 0097's 2026-11-24 rounds stand in the clone's state.
+// A record round dispatched, returned and answered (`make record-answer`).
 fn answered_round(root: &Path, prompt: &str, tid: &str, at: f64) -> String {
     let said = record_round(root, prompt, tid, at);
     crate::checks::rounds::record_answer(root, "record-format", &["record-format:0097".to_owned()]);
@@ -756,10 +755,8 @@ fn whole_page_prompt(root: &Path) -> String {
 
 #[test]
 fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
-    // 451 T248, 0097's 2026-11-24 sequence (the clone's origin/main reflog against record-format's dispatch times): rounds 1 and 2 at
-    // 05:15-05:25Z, then ten moves of origin/main - the round's own edits of 0097 landed by this clone's push (7fc9f06512 in
-    // c7dac385dd), eight more of its own pushes and a fetch of other sessions' work on other files - and the next round after them
-    // ran as round 1 of a fresh count
+    // rounds 1 and 2, then moves of `origin/main`: the round's own edits of 0097 landed by this clone's push, more of its pushes and
+    // another session's work on another file; none of them starts a fresh count
     let (root, _up, other) = two_sessions("unrelated-moves");
     let prompt = whole_page_prompt(&root);
     assert_eq!(answered_round(&root, &prompt, "r1", 1000.0), "");
@@ -775,14 +772,13 @@ fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
     }
     they_land(&root, other.path(), "specs/453-z/spec.md", "theirs\n");
     let third = answered_round(&root, &prompt, "r3", 1002.0);
-    // the round's own edits landing, and moves elsewhere, are no new cause: round 3 is held (on HEAD it was let through, "")
+    // the round's own edits landing, and moves elsewhere, are no new cause: round 3 is held
     assert!(third.contains("round 3 of `record-format` on q:0097 passes its cap of 2"));
 }
 
 #[test]
 fn a_later_batch_whose_page_another_session_moved_starts_a_fresh_count() {
-    // 451 T248: the batch rule's intent kept (c5db336fd3, the round arbiter on woodland-commons@3) - a subject that truly changed
-    // upstream owes a check its next rounds afresh
+    // a subject that another session truly changed upstream owes a check its next rounds afresh
     let (root, _up, other) = two_sessions("page-moved");
     let prompt = whole_page_prompt(&root);
     assert_eq!(answered_round(&root, &prompt, "r1", 1000.0), "");
@@ -804,9 +800,9 @@ fn a_later_batch_whose_page_another_session_moved_starts_a_fresh_count() {
         .contains("round 5 of `record-format` on q:0097 passes its cap of 4"));
 }
 
-// 451 T306 (T295's D3 limit): a Bash call is placed in the tree its command lands in, as the walk reads its `cd`s and `-C`s, so a
-// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged and written back in the
-// worktree; a call that moves nowhere, and any other tool's, stays in its cwd's tree.
+// A Bash call is placed in the tree its command lands in, as the walk reads its `cd`s and `-C`s, so a builder's `cd <worktree> && sed -i
+// ... plan.md`, run with the session's clone as its cwd, is judged and written back in the worktree; a call that moves nowhere, and any
+// other tool's, stays in its cwd's tree.
 #[test]
 fn a_bash_call_is_placed_where_its_command_lands() {
     let clone = clone_at("lands-clone");
@@ -843,21 +839,21 @@ fn a_bash_call_is_placed_where_its_command_lands() {
 
 #[test]
 fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
-    // RED FIRST (451 T492, 2026-11-27): the old check counted the changed lines - a work-tree `git diff --numstat`, 40 to 79 ms -
-    // before it asked whether the dispatches since the last ruling reach CASCADE_MIN, so 9 dispatches here counted once
+    // the dispatches since the last ruling are held against CASCADE_MIN before the changed lines are counted, since the count is a
+    // work-tree `git diff --numstat`: 9 dispatches count nothing
     let (root, _) = setup("cascade-cheap");
     let path = root.join(".git/checks-open.json");
     let before = crate::checks::rounds::counted();
     super::cascade_check(&|_| vec![10.0; 9], &root, 20.0);
     assert_eq!(crate::checks::rounds::counted() - before, 0);
     assert!(!root.join(".git/arbiter-owed.json").exists());
-    // at the minimum the trip is unchanged: the lines counted, and 10 over none trips with its detail
+    // at the minimum the lines are counted, and 10 dispatches over none trip with their detail
     super::cascade_check(&|_| vec![10.0; 10], &root, 20.0);
     assert_eq!(crate::checks::rounds::counted() - before, 1);
     let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("cascade@1"));
     assert!(owed.contains("10 check dispatches over 0 changed lines"));
-    // would catch an ended check no longer counted once its record has left the state (502 T44): 9 stand there and 1 in the log
+    // would catch an ended check no longer counted once its record has left the state: 9 stand there and 1 in the log
     std::fs::remove_file(root.join(".git/arbiter-owed.json")).unwrap();
     let rows: serde_json::Map<String, Value> = (0..9)
         .map(|i| (format!("d{i}"), json!({"t": 10.0})))
@@ -879,8 +875,8 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     assert!(counted.contains("10 check dispatches over 0 changed lines"));
 }
 
-// 502 T40: a dispatch's cascade question is asked with the state's lock let go, and a tree's count is kept while it settles the
-// question, so a wave over a tree far from `origin/main` runs its work-tree diff once, not at every dispatch.
+// A dispatch's cascade question is asked with the state's lock let go, and a tree's count is kept while it settles the question, so a wave
+// over a tree far from `origin/main` runs its work-tree diff once, not at every dispatch.
 #[test]
 fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     let (root, _) = setup("cascade-kept");
@@ -924,9 +920,9 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     assert!(owed.contains("50 check dispatches over 40 changed lines"));
 }
 
-// RED FIRST (477 T321): the round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's (483's
-// plan round, asked while 477 was active, was dispatched again after its ruling), and an already-ruled trigger's owed row is cleared
-// with the refusal, so a row written owed again from a tree that lacked the ruling never outlives it.
+// The round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's, or a trigger ruled in another feature
+// would be dispatched again. An already-ruled trigger's owed row is cleared with the refusal, so a row written owed again from a tree that
+// lacked the ruling never outlives it.
 #[test]
 fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owed_row_cleared() {
     let (root, _) = setup("t321-ruled");

@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Every mark drawn on a map is tagged with the kind of thing it is",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a mark on a landed map that lights up nothing and that no ruling leaves out"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/mode_a/src/sheet/hand.rs fails a sheet with ink of no kind; a test of rust/phases/src/driver/tests.rs asks it of a hamlet"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 2 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the kinds of the registry that have an account, counted by the search in a run's commands.txt, beside the 24 the hamlet's test names"
+    }
+  ]
+}

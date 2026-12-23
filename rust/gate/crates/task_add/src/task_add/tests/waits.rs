@@ -1,5 +1,5 @@
-// 494 T60: a `(waits:` clause no tool can read is refused at its filing. Until then it was filed and read as no wait: 490 T92's
-// builder started with T91 open, 2026-12-19.
+// A `(waits:` clause no tool can read is refused at its filing: filed, it would be read as no wait, and the task would start with
+// what it waits on still open.
 
 use l7r_gate_core::ci::fixtures::put;
 

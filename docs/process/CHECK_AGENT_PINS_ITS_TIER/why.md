@@ -1,0 +1,10 @@
+A check's findings are compared from month to month and trusted without being read again. If it ran on whatever model the session had,
+the same page could pass one day and fail the next with nothing said.
+
+- **`tier_pinned`: an absent key is not a default but the session's.** Two places hold a tier, the file that runs and the table that
+  gives the reason, so a change to one alone is refused.
+- **`judgment_on_opus`: Sonnet missed known faults in most of the checks where it was tried.** It stops at judging, because counting
+  and running commands lost nothing.
+- **`downgrade_after_trial`: the cheaper tier has to show it finds what the dearer one found.** One run of a check says little, hence
+  three; the count is a ruling of 2026-09-21. A row marked GUESS in the table has had no trial.
+- **`session_tier_named`: these build, or were tried on the session's model**, so they follow the model the GM sets for it.

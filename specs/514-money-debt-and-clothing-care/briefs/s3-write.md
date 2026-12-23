@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 514, sewing from the customer's cloth, and mending (diagram#51 Q1 and Q2). Session S3: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/514-money-debt-and-clothing-care/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#51, verbatim", its opening and its parts 1 and 2. With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/514-money-debt-and-clothing-care/briefs/qc-handoff.md`. Session S4 runs after you in this tree (washing, re-dyeing, used clothes) and reads your section.
 

@@ -1,21 +1,18 @@
-// THE BUILDERS ACTIVE (477 T417; the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): Y of the line's
-// head is the builders working now - each builders' tree of the pool's registry a task holds (`builder_pool::read`: the lane's, the
-// correctness tier's, the coordinator's and the tools' role trees left out; a repair's tree the lane's runner briefed kept in) that a
-// LIVE BUILDER WORKS IN (501 T68, `l7r_queue::handout::idle::at_work`): a `claude` process in the tree, or a session's in-process
-// builder's recent event-log line carrying it (492 T02), and no recorded end of it since. WHY: until 501 T68 a held tree also counted
-// for a recent line of its task or naming it as its `clone`, and for any process in it (477 T745), so on 2026-12-22 the line said 6
-// with 3 builders at work, the trees of four stopped at their context cap among them, which hid that they stood empty.
+// The builders at work now, for the line's head. Of the pool's trees that a task holds (the lane's, the correctness tier's, the
+// coordinator's and the tools' trees are no builders' trees), it counts those that a live builder works in
+// (`l7r_queue::handout::idle::at_work`): a `claude` process in the tree or, for a builder inside a session's own process, a
+// recent line of the event log that carries the tree, with no end of that builder recorded since. A recent line that only names
+// the tree, or some other process in it, does not count: a tree whose builder has stopped would then read as busy and hide that
+// it stands empty.
 //
-// THE HELD TREES WITH NO BUILDER ARE NAMED ([`Active::empty`]; the line's `empty`, `3 / 8 builders (empty: b1, b2)`), whatever they
-// wait for - a brief again (`handout::idle::stopped`), the session, a restart's review - but one whose brief is under way or was made
-// within `stopped::GRACE_S`, its builder being started.
+// The held trees with no builder are named ([`Active::empty`]), whatever they wait for. Left out is a tree whose brief is under
+// way, and, unless its builder's end is recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being
+// started.
 //
-// THE LANE'S OWN BUILDERS STAND APART (489 T72; the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is
-// a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
-// outside the builder count (468 T219, `repairs::runner_held`), so each active one is counted by its kind ([`mark`]) after the ones
-// the count bounds ([`Active`]). A repair the runner gave back to the session counts as any. One a stage's phrase names as running
-// has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE), nor has one whose brief is still under way (497 T08): its tree is
-// being made ready, no builder in it yet.
+// The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
+// are counted apart, by kind ([`mark`]). Counted with the rest, they would make the line show more builders than the system
+// allows. A repair that the runner gave back to the session counts as any task does. Not counted at all is one that a stage's
+// phrase already names as running, and one whose brief is still under way, since no builder is in its tree yet.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -29,8 +26,8 @@ use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
 
-// The marks of the builders outside the count, in the order the line says them: a lane repair's (a repair of no task's, `main
-// r<n>`, and any the landing lane filed), a batch's fix-up's, and a repair of a change the correctness tier ejected.
+// The marks of the builders outside the count, in the order of [`Active::outside`]: a lane repair's (which takes in every repair
+// that is of neither other kind), a batch's fix-up's, and that of a repair of a change the correctness tier ejected.
 const MARKS: [&str; 3] = ["LR", "FU", "CR"];
 
 // The mark of repair `r`'s builder.
@@ -44,16 +41,15 @@ fn mark(r: &Repair) -> &'static str {
     }
 }
 
-// The builders active: those the builder count bounds, then those outside it, by [`MARKS`]. Said as the line's head opens (its fields
-// `builders`, `doc`, `lr`, `fu`, `cr`, 499 T44): `6`, or `6 + 1fix`, `4 + 3fix` (one sum since 499 T81, each kind still its field) - the light builders, which compile nothing (497 T07), next after the first count: `6 + 2doc`, the GM's
-// form of 2026-12-19 (specs/497-lane-builder-followups-6/request.md).
+// The builders at work, each in one count.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Active {
     pub(super) counted: usize,
-    // The light builders (497 T07), bounded by their own count.
+    // The light builders, which compile nothing and have a count of their own.
     pub(super) light: usize,
+    // Those outside the count, by [`MARKS`].
     pub(super) outside: [usize; 3],
-    // The held trees with no builder in them, by name (501 T68).
+    // The names of the held trees with no builder in them.
     pub(super) empty: Vec<String>,
 }
 
@@ -92,7 +88,7 @@ pub(super) fn count(
         })
         .collect();
     let outside = repairs::runner_held_for(logs, &working);
-    // a light task's repair holds a light tree: outside the count by its mark, never a light builder as well (497 T07)
+    // the repair of a light task holds a light tree, and is counted by its mark alone
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
     out.light = working.iter().filter(light).count();
     out.counted = working.len() - out.light - outside.len();

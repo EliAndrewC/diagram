@@ -1,4 +1,4 @@
-// 497 T09: no step that compiles runs in a light tree; the format does, and every step in a Rust builder's.
+// A light tree runs the format and the steps that only read a delta, and refuses every other; a Rust builder's runs them all.
 
 use std::path::Path;
 
@@ -12,7 +12,7 @@ fn a_light_tree_refuses_every_step_but_the_format() {
         assert_eq!(said.code, 2);
         assert!(said.stderr.contains("/d/.worktrees/light2 is a light tree"));
         assert!(said.stderr.contains(&format!("`{step}` compiles")));
-        // 501 T23: a measurement that needs a build is told its way out
+        // a measurement that needs a build is told its way out
         assert!(said
             .stderr
             .contains("or a measurement needs a build, hand in as it stands (make builder-done)"));

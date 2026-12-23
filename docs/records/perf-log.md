@@ -22,6 +22,8 @@ constitution VI as restated by v2.37.0):
 
 ## Why a directory and not one log file
 
+<!-- PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry -->
+
 The rule for every log of the store, stated in the header of `rust/guard/shared/records/src/records.rs`; what follows is how it came.
 Several sessions' trees change this engine at the same time, and an append-only shared log conflicts on every
 concurrent push - two sessions add lines at the same offset, the merge is textual, the content is not, and resolving
@@ -29,7 +31,7 @@ it by hand is exactly the kind of chore that ends with someone deleting rows. A 
 because git merges disjoint new files without being asked.
 
 The rule had to be learned twice. It was written here (as a README) and then broken on 2026-08-24 by a session that
-had read it the same day, which created a single-file `run-log.jsonl`. The GM caught it, asking whether the single file was a choice or his instructions had been dropped (`docs/gm-rulings.md`, "A run record is a directory of files, never one file (2026-08-24)"). Neither - the
+had read it the same day, which created a single-file `run-log.jsonl`. The GM caught it, asking whether the single file was a choice or his instructions had been dropped (`specs/503-top-level-tidy/rulings-2026-08-24.md`, "A run record is a directory of files, never one file (2026-08-24)"). Neither - the
 pattern was in the repo and went unapplied. Hence a `CLAUDE.md` and not a README: a README is never loaded into a
 session's context, and anything a session must KNOW belongs in a `CLAUDE.md` or a doc one points at.
 

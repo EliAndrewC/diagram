@@ -1,0 +1,101 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.blank_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.kept_line_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.stale_not_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.waits_when_empty"
+    }
+  ],
+  "named_by": [
+    "rust/gate/crates/lane/src/segment/kept.rs",
+    "rust/gate/crates/lane/src/segment/tests/kept.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-06.md"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "470 T162"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "470 T169"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/kept.rs"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests/kept.rs"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "scripts/statusline-segment"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.blank_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.kept_line_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.stale_not_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.blank_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.kept_line_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.refresh_beside"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.stale_not_shown"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
+    }
+  ]
+}

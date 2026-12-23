@@ -3,8 +3,7 @@
 A batch carried, gated, its red placed, fixed up and landed. Forming one, and all that is a snapshot batch's own, is
 `../lane_snapshot/CLAUDE.md`.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there. A module of `run/` is named in the list below the table instead.
+A module of `run/` is named in the list below the table instead.
 
 | crate | look here when | builds on |
 |---|---|---|
@@ -27,7 +26,9 @@ The modules of `run/`, by what went wrong:
   as it runs.
 - a fix-up: `fixup.rs` the rules; under `fixup/`, `state.rs` where it stands, `stuck.rs` one nobody hands in, `unbriefed.rs` one never
   briefed, `across.rs` checks that stay passed over it, `fixed.rs` and `fold.rs` its reds, `head.rs` the lint
-  the lane mends itself first, `late.rs` a review's reply after it.
+  the lane mends itself first, `late.rs` a review's reply after it;
+  `snapshot_base/hunks.rs` one laid hunk by hunk on a set other than the one it was made on.
 - a refusal that names no change: `unowned.rs` and `unowned/`, `spec_taken.rs` (a spec fixed on `staging`), `gm_later.rs`, `again.rs` (the
   review ledger's row).
-- what the run reads of a snapshot batch: `snapshot_base.rs`.
+- what the run reads of a snapshot batch: `snapshot_base.rs`; under `snapshot_base/`, `onto.rs` a tip brought onto main, `step.rs` what an
+  attempt asks of its tier review.

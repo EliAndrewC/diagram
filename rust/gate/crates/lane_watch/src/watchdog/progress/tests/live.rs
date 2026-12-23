@@ -1,4 +1,5 @@
-// The progress checks' live readers (501 T34): the token takers under a `/proc`, a run's attempt log, the branches' reflogs.
+// The progress checks' live readers: the token takers under a `/proc`, a run's attempt log, the branches' reflogs, the build
+// slots' log.
 
 use std::path::Path;
 
@@ -120,8 +121,8 @@ fn the_branches_are_read_from_their_reflogs() {
     assert_eq!(seen.develop.unwrap().behind, 2);
 }
 
-// 502 T36: the build slots' log's `Hold` rows of the tier's own tree since the run began, each crate once, over the file moved aside
-// and the one written; another tree's, a token's, an earlier run's and a torn row are none.
+// The crates built for a run are read from the `Hold` rows of the tier's own tree since the run began, in the slots' log and in
+// the older one moved aside, each crate once. Rows of another tree, of a token, of an earlier run and torn ones do not count.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {

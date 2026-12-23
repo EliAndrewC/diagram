@@ -219,7 +219,7 @@ fn items(text: &str) -> Option<BTreeMap<(String, String), String>> {
         let (at, value, depth) = if let Some((at, before)) = open.take() {
             (at, line, before + depth)
         } else if line.starts_with('[') {
-            table = line.trim_matches(['[', ']']).to_owned();
+            line.trim_matches(['[', ']']).clone_into(&mut table);
             // a table's presence is an entry too: one with no key still says something
             found.entry((table.clone(), String::new())).or_default();
             continue;
@@ -241,7 +241,6 @@ fn bare(line: &str) -> Option<(&str, i32)> {
         match (quote, c) {
             (Some(q), _) if q == c => quote = None,
             (Some('"'), '\\') => return None,
-            (Some(_), _) => {}
             (None, '"' | '\'') => quote = Some(c),
             (None, '#') => {
                 end = at;

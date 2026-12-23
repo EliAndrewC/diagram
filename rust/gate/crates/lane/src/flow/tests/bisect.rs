@@ -1,18 +1,17 @@
-// THE LANDING TIER'S BISECTION (499 T42, of 499 T35; spec US3 scenario 7's flow test): the lane's runner itself
-// (`l7r_gate_lane_snapshot::run::step`) over `develop`'s snapshot, in the flow's world with a stand-in `make` in the lane's tree - its
-// `land` and `done` red in a test while the tree holds the bad change's file, and the first pass refused on a row naming a file while
-// the tree holds that file without the change after it. The chain: A (a change repair r ejected), its revert, r's hand-in (900 T03,
-// `repair_of`), the commit that mends it (900 T04, rewriting r's line), the bad change (900 T05) and one after it (900 T06). Its repair
-// chain runs from A to the mender, so the search cuts only at its end (a prefix of 4) or past it: no prefix of 1 to 3, the cut
-// lane-628 took inside its chain. The prefix of 5 is refused on its file: that is its red, never the runner's stop it was before 499
-// T35, and the bad change is ejected; the prefix of 4 lands green.
+// THE LANDING TIER'S BISECTION: the lane's runner itself (`l7r_gate_lane_snapshot::run::step`) over `develop`'s snapshot, in the flow's
+// world with a stand-in `make` in the lane's tree. Its `land` and `done` are red in a test while the tree holds the bad change's file, and
+// the first pass is refused on a row naming a file while the tree holds that file without the change after it. The chain: A (a change
+// repair r ejected), its revert, r's hand-in (900 T03, `repair_of`), the commit that mends it (900 T04, rewriting r's line), the bad change
+// (900 T05) and one after it (900 T06). The repair chain runs from A to the mender, so the search cuts only at its end (a prefix of 4) or
+// past it: a prefix of 1 to 3 would cut inside the chain, and one of 3 would land the repair without its mender. The prefix of 5 is refused
+// on its file: that is read as its red, never as a stop of the runner, and the bad change is ejected; the prefix of 4 lands green.
 //
-// THE RED LAID BY THE REPAIR ITSELF (499 T43): over the same chain, its repair laying the bad file and the mender leaving it, the
-// repair's hand-in is ejected, never the mender that closes the chain.
+// THE RED LAID BY THE REPAIR ITSELF: over the same chain, its repair laying the bad file and the mender leaving it, the repair's hand-in is
+// ejected, never the mender that closes the chain.
 //
-// A PREFIX CARRIES NO FIX-UP FILE ON WHAT IT LACKS (501 T29): the batch's fix-up arrived, a file of it in the directory a change late in
-// the chain made; `land` is red too while that file stands without the change's own (a crate with no `Cargo.toml`). A prefix before
-// that change is gated without the file, so it lands and the bad change alone is ejected.
+// A PREFIX CARRIES NO FIX-UP FILE ON WHAT IT LACKS: the batch's fix-up arrived, a file of it in the directory a change late in the chain
+// made; `land` is red too while that file stands without the change's own (a crate with no `Cargo.toml`). A prefix before that change is
+// gated without the file, so it lands and the bad change alone is ejected.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -132,7 +131,7 @@ pub(super) fn lines(w: &World, event: &str) -> Vec<Value> {
 }
 
 pub(super) fn env(name: &str) -> Option<String> {
-    // the stream read at the gate's end alone (lane_batch's `quiet_env`, 485 T143)
+    // the stream read at the gate's end alone, however slowly the test runs (as `quiet_env` in lane_snapshot's `run/tests.rs`)
     (name == "L7R_LANE_STREAM_S").then(|| "86400".to_owned())
 }
 
@@ -192,7 +191,7 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
     // the first part is the prefix of 4, A to the mender, landed whole: a cut inside the chain (1 to 3) would land r's hand-in alone
     assert_eq!(runs[1].0, [short(&repair), short(&mender)], "{log:#?}");
     assert_eq!(runs[1].1, json!([]));
-    // the second the prefix of 5, refused on its file: that is its red, read as the part's (499 T35)
+    // the second the prefix of 5, refused on its file: that is its red, read as the part's
     assert_eq!(runs[2].0, [short(&bad)], "{log:#?}");
     let red = runs[2].1[0].as_str().unwrap_or_default();
     assert!(

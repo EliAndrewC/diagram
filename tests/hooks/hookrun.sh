@@ -216,6 +216,7 @@ case ${1:-} in
   WORK=${2:?work dir}; GITDIR=${3:?gitdir}; GUARD=${4:?guard}; SHA=${5:?sha}; shift 5
   [ "$#" -gt 0 ] || exit 1
   for s in "$@"; do shard_k "$s" && [ "$(cat "$WORK/$GUARD.$SK.rc" 2>/dev/null)" = ok ] || exit 1; done
+  [ ! -e "$WORK/other-build" ] || exit 0  # a kept build of other code ran (516): its green stands for no other run
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
   stamp_tier "$GITDIR" "$GUARD.tier" "$SHA" "$@"
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
@@ -247,12 +248,14 @@ case ${1:-} in
   '!') exit 1 ;;
   esac
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+  export L7R_SUITE_BUILD=${L7R_SUITE_BUILD:-kept} L7R_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
   gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
   [ "$jobs" = "$T" ] || "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
+  [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped; L7R_SUITE_BUILD=own builds the tree'"'"'s (516)\n' "$say"
   red=""
   for rc in "$W"/*.rc; do
     [ "$(cat "$rc")" = ok ] && continue
@@ -323,6 +326,8 @@ while IFS="=" read -r name _; do case "$name" in *_OK) unset "$name" 2>/dev/null
 # into `make guard-messages`, and every hook read the suite's fixture session as that agent - test-escalation-hooks.sh 59 of 118
 # red, each armed review passed (r212, 2026-12-04). A case that tests the marker sets its own.
 unset L7R_LANE_AGENT
+# nor hookrun's own word for its calls (516): a case's fixture launcher would take a kept build for the fake it tests
+[ "${L7R_SUITE_BUILD:-}" = own ] || unset L7R_SUITE_BUILD
 # GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: Claude Code sets CLAUDE_CODE_CHILD_SESSION in every shell a session starts, and a
 # suite run under a builder has that builder's own `claude` process above it, which the coordinator's guards read as no coordinator
 # (`lane_wake::agent::headless_here`: the variable here makes them ask the process, 502 T36).
@@ -474,6 +479,7 @@ if [ "$rc" -eq 0 ]; then
   # One keyed rendering a job, written before the stamp that names its key and moved into place whole.
   M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages}; R=$GITDIR/hooks-test/rendered
   mkdir -p "$M" "$R" && cat "$WORK/$ID.messages/messages.jsonl" > "$M/$ID.jsonl" 2>/dev/null || : > "$M/$ID.jsonl"
+  [ ! -e "$WORK/other-build" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }  # nor is a whole suite's stamped or shared (516)
   cp "$M/$ID.jsonl" "$R/.$ID.$$.part" && mv -f "$R/.$ID.$$.part" "$R/$ID@$SHA.jsonl"
   # a rendering a kept key (451 T304), the oldest past the bound removed
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done

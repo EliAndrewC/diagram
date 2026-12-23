@@ -1,12 +1,12 @@
-// The audit's sheets beyond the pool's and the red fixtures (feature 449 T175): each a form those do not draw - a map declaration's
-// every manifest shape and refusal, a check's other branch, a report's empty sections - written with its notes and manifest into the
-// test's own directory. A sheet's name gives its tier as the red fixtures' do (`ochiba-` a magistracy, `hoshigaoka-` a country shrine,
-// `plain-` none); one named `-refused-` is one the report refuses. The checks' lockstep ran them through the Python too, holding every
-// verdict to the Python's; since it went with the Python (feature 449 T212) [`every_sheet_is_reported_and_every_check_runs_on_it`]
-// holds the outcome alone - each report written or refused as its name says, a red fixture's report naming its check - and
-// [`each_fixture_fires_the_checks_it_was_drawn_for`] each fixture's stated intent ([`DRAWN_FOR`]). A check's verdict on a passing
-// branch here is held by no test since: its own unit tests (`fix_fixtures.rs`, the `mapmatch`, `onmap`, `roads` modules) and the pool
-// sweep's sheets and red fixtures are what pin verdicts.
+// The audit's sheets beyond the pool's and the red fixtures: each a form those do not draw - a map declaration's every manifest shape and
+// refusal, a check's other branch, a report's empty sections - written with its notes and manifest into the test's own directory. A sheet's
+// name gives its tier as the red fixtures' do (`ochiba-` a magistracy, `hoshigaoka-` a country shrine, `plain-` none); one named `-refused-`
+// is one the report refuses.
+//
+// [`every_sheet_is_reported_and_every_check_runs_on_it`] holds the outcome alone - each report written or refused as its name says, a red
+// fixture's report naming its check - and [`each_fixture_fires_the_checks_it_was_drawn_for`] each fixture's stated intent ([`DRAWN_FOR`]).
+// No test holds a check's verdict on a passing branch here: verdicts are pinned by the checks' own unit tests (`fix_fixtures.rs`, the
+// `mapmatch`, `onmap` and `roads` modules) and by the pool sweep's sheets and red fixtures.
 //
 // Research:
 //     the checks' fixture sheets - NONE: test sheets, deciding nothing about a building
@@ -99,7 +99,8 @@ const SHRINE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
 </svg>
 "##;
 
-// A kitchen garden half-shaded by a building and walls, and a half-shade bed that only trees shade.
+// A kitchen garden half-shaded by buildings, a half-shade bed that only trees shade, one that a kitchen and a wall shade, and a small open
+// bed.
 const GARDEN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect x="60" y="100" width="40" height="30" fill="url(#vegetable-rows)" data-kind="vegetable garden"/>
@@ -167,7 +168,8 @@ const BARE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1
 </svg>
 "#;
 
-// A divider unbroken, a vertical one, a hearing court with no gate in the wall: the zoning's other refusals, one sheet each.
+// The zoning's other branches, one sheet each: refused with a divider unbroken, no hearing court, or no gate in the wall; passed with a
+// vertical divider.
 fn zoning(divider: &str, court: bool, wall: &str) -> String {
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
@@ -410,7 +412,7 @@ fn fixtures() -> Vec<(String, String, Option<String>, Option<String>)> {
         map_notes("religious", "(500, 500)", "precinct"),
         manifest(MANIFEST),
     ));
-    // (T177, T182) the sheets of step 1's defect fixes
+    // the sheets of `fix_fixtures.rs`, reported here too
     for (name, svg) in super::fix_fixtures::sheets() {
         out.push((name.to_owned(), svg.to_owned(), None, None));
     }
@@ -490,9 +492,9 @@ type Read = (
     String,
 );
 
-// Every pool sheet on disk, red fixture and check fixture REPORTED under its tier - written, or refused where its name says - and
-// every registered check run alone on each check fixture under the shared layer and both tiers; a red fixture's report names its own
-// check (`registry.rs`); the pool sweep holds a pool sheet's verdicts. The outcome alone: no expected figure here is the Python's.
+// Every pool sheet on disk, red fixture and check fixture reported under its tier - written, or refused where its name says - and every
+// registered check run alone on each check fixture under the shared layer and both tiers. A red fixture's report names its own check
+// (`registry.rs`); the pool sweep holds a pool sheet's verdicts, so the outcome alone is held here.
 #[test]
 fn every_sheet_is_reported_and_every_check_runs_on_it() {
     use crate::audit::registry::{Context, CHECKS};
@@ -506,7 +508,7 @@ fn every_sheet_is_reported_and_every_check_runs_on_it() {
         .filter(|p| p.to_string_lossy().ends_with("-red.svg"))
         .collect();
     reds.sort();
-    // each declared tier's sheets with an svg on disk, from the one pool walk (feature 449 T220)
+    // each declared tier's sheets with an svg on disk
     let tiers = crate::types::tiers(&tree).unwrap();
     let mut pool: Vec<PathBuf> = l7r_gate_pool::walk(&tree)
         .in_tree(l7r_gate_pool::LIVE)
@@ -582,9 +584,9 @@ fn every_sheet_is_reported_and_every_check_runs_on_it() {
     assert!(read.len() + 3 >= fixtures.len() && ran > 1000);
 }
 
-// `make pack-audit`'s command over real paths: a pool sheet named through `..` reported under its tier (the folder two up), and a
-// sheet that is not there ending the run with the Python's exception after what was printed, a sheet in no tier's folder reported
-// under the shared layer alone; a shared check names no tier.
+// `make pack-audit`'s command over real paths: a pool sheet named through `..` is reported under its tier (the folder two up), a sheet that
+// is not there ends the run with its exception after what was printed, and a sheet in no tier's folder is reported under the shared layer
+// alone; a shared check names no tier.
 #[test]
 fn the_command_reports_each_sheet_named_and_stops_at_one_missing() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -616,7 +618,7 @@ fn the_command_reports_each_sheet_named_and_stops_at_one_missing() {
     assert_eq!(shared.types(&tree).unwrap(), None);
 }
 
-// What each fixture is drawn to show, as its doc comment says, run under the tier named: each check named FIRES on it. A fixture's
+// What each fixture is drawn to show, as the comment above it says, run under the tier named: each check named FIRES on it. A fixture's
 // intent, not a dump of what fired: a check it was not drawn for may fire too, and a passing branch (`plain-check-vertical`) is held
 // by the run above alone.
 const DRAWN_FOR: [(&str, &str, &[&str]); 8] = [

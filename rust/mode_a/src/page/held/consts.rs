@@ -1,5 +1,5 @@
-// The page writer's constants as the Python's `consts` case listed them (feature 449 T150, part A's lockstep), in the `pj` shape; a
-// live-tree case since part B (the plain cursor's kinds are read from `page-text.json`).
+// The page writer's constants in the shape of `python.json`. The case is held to its outcome alone, since the plain cursor's kinds are read
+// from the live tree's `page-text.json`.
 //
 // Research: the page writer's lockstep constants - NONE: the port's constants listed, deciding nothing about a building
 
@@ -22,7 +22,7 @@ fn d(pairs: Vec<Value>) -> Value {
     json!({"d": Value::Array(pairs)})
 }
 
-// The constants, as the Python lists them.
+// The constants, each by its name.
 //
 // # Errors
 // `page-text.json` unreadable.

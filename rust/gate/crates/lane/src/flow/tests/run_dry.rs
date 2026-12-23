@@ -1,5 +1,5 @@
-// 489 T73: the run list's last task under way and a second tree free, the runner's sweep says once that the list is running dry,
-// naming the work the GM's hold keeps back.
+// The run list's last task under way and a second tree free, the runner's sweep says once that the list is running dry, naming the work the
+// GM's hold keeps back.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_lane::pool_hold;
@@ -19,7 +19,7 @@ fn a_tree_free_past_the_list_s_last_task_is_said_once_with_the_held_work() {
         utc: now,
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
-    // 900 T01 holds its tree; T02 is the GM's to release, as 490 T01 was from 09:06Z to 13:10Z on 2026-12-18
+    // 900 T01 holds its tree; T02 is the GM's to release
     let listed = [("900 T01".to_owned(), None), ("900 T02".to_owned(), None)];
     pool_hold::run::set(&w.common, &listed, ("the flow", now), (false, 2, 10)).unwrap();
     pool_hold::set(&w.common, &["900 T02".to_owned()], "the GM's talk", now).unwrap();
@@ -50,8 +50,8 @@ fn a_tree_free_past_the_list_s_last_task_is_said_once_with_the_held_work() {
     assert_eq!(dry, 1);
 }
 
-// 499 T17: the run list's first task over a brief's size (494 T98, 2026-12-20): the runner's pick is the next one, its brief plain, and
-// the sweep says once what holds the first.
+// The run list's first task over a brief's size: the runner's pick is the next one, its brief plain, and the sweep says once what holds the
+// first.
 #[test]
 fn a_listed_task_over_a_brief_s_size_is_said_once_and_the_next_is_picked() {
     let w = World::new("flow-run-sized");

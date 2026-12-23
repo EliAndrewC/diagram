@@ -1,6 +1,6 @@
-// 489 T98: a run-list task stopped past the runner's own restarts goes from its review to the session's word and back to work - its
-// reviewer asked, its STOP waking the session, the override recorded by the command that line names, and the task briefed again in
-// the tree it held all along.
+// A run-list task stopped past the runner's own restarts goes from its review to the session's word and back to work: its reviewer asked,
+// its STOP waking the session, the override recorded by the command that line names, and the task briefed again in the tree it held all
+// along.
 
 use std::path::Path;
 

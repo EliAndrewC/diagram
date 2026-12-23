@@ -32,6 +32,8 @@
   ],
   "named_by": [
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
     "scripts/container/builder-report-format.md",
@@ -52,7 +54,15 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-17.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-01.md"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
@@ -69,10 +79,6 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
       "name": "503 T42"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
-      "name": "503 T43"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",

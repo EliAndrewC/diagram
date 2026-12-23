@@ -1,14 +1,13 @@
-// THE LINT FIX'S OWN REWRITES (477 T680): two pedantic lints clippy offers no machine fix for, rewritten by the call at the sites
-// its strict lint names, the way the fix-up builders wrote them by hand - `format_push_string` (`s.push_str(&format!(..));` to
-// `let _ = write!(s, ..);`) and `format_collect` (`.map(|x| format!(..)).collect()` to a fold that writes into one String), each
-// `write!` a `writeln!` where its format string ends in one `\n` (clippy's `write_with_newline`), and `use std::fmt::Write as _;`
-// added to a file that names no `fmt::Write`. WHY: 477 T672 measured what the lane's lint fix left over 2026-12-14..17
-// (`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`): 5 format_push_string and 3 format_collect of the
-// 46 sites left, each one a fix-up builder's, by a rule a machine can apply.
+// THE LINT FIX'S OWN REWRITES, for two pedantic lints that clippy offers no machine fix for, at the sites the strict lint names.
+// `format_push_string`: `s.push_str(&format!(..));` becomes `let _ = write!(s, ..);`. `format_collect`: `.map(|x|
+// format!(..)).collect()` becomes a fold that writes into one String. Each `write!` is a `writeln!` where its format string ends in one
+// `\n` (clippy's `write_with_newline`), and `use std::fmt::Write as _;` is added to a file that names no `fmt::Write`. WHY: these were
+// a good part of what the lane's lint fix left to a builder, 8 of 46 sites
+// (`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`), and a rule can mend them.
 //
-// A text rule, not a parse: a site it cannot read as one of the two forms (a `format!` in a block, a `push_str` as a block's tail,
-// a fold variable the closure already names) is left as clippy named it, for the builder. A rewrite that breaks the build is put
-// back by the caller ([`super::fix`]), so it is never handed on.
+// A text rule, not a parse: a site it cannot read as one of the two forms (a `format!` in a block, a `push_str` as a block's tail, a
+// fold variable the closure already names) is left as clippy named it, for the builder. A rewrite that breaks the build is put back by
+// the caller (`fix.rs`), so it is never handed on.
 
 use std::path::{Path, PathBuf};
 
@@ -17,10 +16,10 @@ use super::LINK;
 // The two lints the call rewrites, as clippy's pages spell them.
 pub(in crate::rustc) const LINTS: [&str; 2] = ["format_push_string", "format_collect"];
 
-// The fold's accumulator a `format_collect` rewrite names; a site whose closure already reads the word is left alone.
+// The name of the accumulator in a rewritten `format_collect`; a site whose closure already reads the word is left alone.
 const FOLDED: &str = "folded";
 
-// A site the strict lint named: its lint, the path as clippy wrote it, its line and column (both from 1).
+// A site the strict lint named: its lint, its path as clippy wrote it, and its line and column (both from 1).
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::rustc) struct Site {
     pub lint: String,
@@ -65,16 +64,16 @@ fn located(loc: &str) -> Option<(String, usize, usize)> {
     Some((path.to_owned(), line.parse().ok()?, col.parse().ok()?))
 }
 
-// The file a site's path names, under `dir` (the crate's directory): the path joined to `dir` or to an ancestor of it (clippy
-// writes it from the workspace's root), the first that is a file inside `dir`.
+// The file inside `dir` (the crate's directory) that a site's path names. Clippy writes the path from the workspace's root, so it is
+// tried under `dir` and each of its ancestors.
 pub(in crate::rustc) fn file(dir: &Path, path: &str) -> Option<PathBuf> {
     dir.ancestors()
         .map(|a| a.join(path))
         .find(|p| p.is_file() && p.starts_with(dir))
 }
 
-// Rewrites every site of `found` in `dir`'s files (each file's from its end, so an earlier site's offset holds), the import added
-// where a file needs it; the count rewritten.
+// Rewrites every site of `found` in `dir`'s files and returns the count rewritten. Each file is worked from its end, so an earlier
+// site's offset still holds, and gets the import where it needs one.
 pub(in crate::rustc) fn rewrite(dir: &Path, found: &[Site]) -> usize {
     let mut files: Vec<(PathBuf, Vec<&Site>)> = Vec::new();
     for site in found {
@@ -99,7 +98,8 @@ pub(in crate::rustc) fn rewrite(dir: &Path, found: &[Site]) -> usize {
     count
 }
 
-// `text` with `each` site rewritten, last first, and the import where any was and the file names no `fmt::Write`; the count.
+// `text` with `each` site rewritten, last first, and the count. The import is added where any site was rewritten and the file names no
+// `fmt::Write`.
 pub(in crate::rustc) fn rewritten(text: &str, each: &[&Site]) -> (String, usize) {
     let mut at: Vec<(usize, &str)> = each
         .iter()
@@ -141,7 +141,7 @@ fn offset(text: &str, line: usize, col: usize) -> Option<usize> {
     Some(start + within)
 }
 
-// `s.push_str(&format!(..));` from `from` to `let _ = write!(s, ..)`: the span replaced and its text.
+// `s.push_str(&format!(..));` at `from` as `let _ = write!(s, ..)`: the span to replace, which stops before the `;`, and its new text.
 fn pushed(text: &str, from: usize) -> Option<(std::ops::Range<usize>, String)> {
     let call = from + text[from..].find(".push_str(")?;
     let recv = text[from..call].trim();
@@ -170,7 +170,7 @@ fn pushed(text: &str, from: usize) -> Option<(std::ops::Range<usize>, String)> {
     ))
 }
 
-// `.map(|x| format!(..)).collect()` after `from` to a fold writing into one String: the span replaced and its text.
+// `.map(|x| format!(..)).collect()` after `from` as a fold writing into one String: the span to replace and its new text.
 fn collected(text: &str, from: usize) -> Option<(std::ops::Range<usize>, String)> {
     let map = from + text[from..].find(".map(")?;
     if text[from..map].contains(';') {
@@ -202,8 +202,8 @@ fn collected(text: &str, from: usize) -> Option<(std::ops::Range<usize>, String)
     Some((map..text.len() - tail.len(), with))
 }
 
-// `write!(<to>, <args>)`, or `writeln!` with the `\n` taken off where the format string ends in one; `None` where `args` holds no
-// format string first.
+// `write!(<to>, <args>)`, or `writeln!` with the `\n` taken off where the format string ends in one; `None` where the format string
+// never closes.
 fn written(to: &str, args: &str) -> Option<String> {
     let args = args.trim();
     if !args.starts_with('"') {
@@ -212,7 +212,7 @@ fn written(to: &str, args: &str) -> Option<String> {
     let end = literal_end(args, 0)?;
     let inner = &args[1..end];
     let rest = &args[end + 1..];
-    // a `\n` whose backslash is itself escaped (`\\n`) is no newline: an even run of backslashes before it
+    // an escaped backslash before an `n` (`\\n`) is no newline: `\n` is one only after an even run of backslashes
     let newline = |c: &&str| (c.len() - c.trim_end_matches('\\').len()) % 2 == 0;
     let Some(cut) = inner.strip_suffix("\\n").filter(newline) else {
         return Some(format!("write!({to}, {args})"));

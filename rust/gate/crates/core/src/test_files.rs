@@ -1,18 +1,17 @@
-// The test files of code files (485 T169, moved here from `check process-idents`' `tested.rs`, 485 T131): what the checked rule
-// `tested_behaviors_stated` reads a card's rules from ([`of`], the working tree's), and what a conversion's scope holds beside the files
-// citing its ident ([`at`], a commit's: `ident_scope.rs`, 490 T72), so the close-out takes a comment naming a rule in a test file -
-// 485 T140 added builder_confine_hooks/tests.rs and spec_commit_hooks/tests.rs to its queue entry by hand. A `.rs` file's own `#[test]`s, its module's `tests.rs` and
-// `tests/` directory, its parent's `tests/<stem>.rs`, and for a guard's file ([`guard`]) its suite
-// `tests/hooks/test-<guard>.sh`.
+// Where the tests of a code file stand. The check `process-idents` reads the rules a card's tests assert from them ([`of`], in the
+// working tree), and a conversion's scope holds them beside the files citing its ident ([`at`], in a commit: `ident_scope.rs`), so
+// that its close-out may change a comment naming a rule in a test file too.
+//
+// They are a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
+// guard's file ([`guard`]) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::record::repo::{git_out, git_show};
 
-// The guard a file belongs to, its suite under `tests/hooks/`: the first name under the `src/guards/` of any crate of `rust/guard/` (the
-// families of 494 T41, a shared piece), so a guard that moves keeps its suite (490 T96: the five in
-// `hooks` and `queue` had none found).
+// The guard a file belongs to, by which its suite under `tests/hooks/` is named: the first name under `src/guards/` in any crate of
+// `rust/guard/`, so that a guard moved to another crate keeps its suite.
 fn guard(file: &str) -> Option<&str> {
     let within = file.strip_prefix("rust/guard/")?;
     let (_, module) = within.split_once("src/guards/")?;

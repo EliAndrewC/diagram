@@ -1,13 +1,12 @@
-// 477 T237: quick's building programs check, run by a filing on the tree's own `l7r-mode-a` stale or not, is set aside.
+// Quick's building programs check is set aside when a filing runs quick.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{cli, quick_repo, words, QUICK_MAKEFILE};
 
-// RED FIRST (477 T237): `make task-add` runs quick's lines under the Makefile's READ UNBUILT, so the building-programs line runs the
-// tree's own `l7r-mode-a` stale or not; a pool tree's built before 484 T13 moved the programs page read the old path, and every
-// filing there printed its red as make quick's own (484 T04, T05, T55's builders, 2026-12-08). The line reads nothing a filing
-// writes, so it is not run: a filing in such a tree is clean, and the stand-in for the stale binary never runs.
+// `make task-add` runs quick's lines without building their tools first, so the building-programs line would run the tree's own
+// `l7r-mode-a`, which may be older than the page it checks and so red through no fault of the filing. The line reads nothing a
+// filing writes, so it is not run: a filing in such a tree is clean, and the stand-in for the stale binary never runs.
 #[test]
 fn a_stale_programs_check_is_not_run_over_a_filing() {
     let (_dir, root) = quick_repo("task-add-quick-programs");

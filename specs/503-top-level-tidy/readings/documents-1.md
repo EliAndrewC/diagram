@@ -33,6 +33,10 @@ named by no code: finding 2 was looked for with that known.
      stages, as the file itself says, have no command.
    - Put right by: the clause kept to the two files it is true of, and a line on how a conflict in the claims files is settled. The reader did
      not find that answer; it is to be learned from the claims crate, not guessed.
+   - **T13**, applied: the clause kept to the two files. For the claims files: `claims/index.rs` keys the index by claim, each row with the
+     fingerprints of its code and research, and the page store by a text's digest; `claims/commands.rs` adds to the store and takes nothing
+     out. So both sides' entries are kept, and `make claims-owed`, which compares the fingerprints, names a row that no longer matches. The
+     later `date` for a row both sides changed is this task's choice, found in no document.
 
 2. **`tests`: "fixtures the Rust tests read", over 12 entries of `tests/fixtures/` for which no reader was found.**
    - Opened: a `git grep` of each entry's name, then of its stem, over `rust/`, `scripts/`, the Makefile and the suites.
@@ -42,6 +46,9 @@ named by no code: finding 2 was looked for with that known.
      inside recorded commands). The same holds of `tests/tooling/deleted-engine-logs.txt` and `tests/tooling/fixtures/archive/`.
    - What it costs: the table has rows for the red sheets and the small crate and is silent on the rest, so a session takes them for live.
    - Put right by: the unread ones deleted, once a build shows no test misses them; until then a row saying that no reader is known.
+   - **T13**, applied as far as a tree that builds nothing can: two rows say that no reader is known. The search by name was run again and
+     found none. The deletion is owed a build and a task; feature 503 is at its cap of tasks and takes none, so it is in T13's report for
+     the session to file.
 
 **Not needed**
 
@@ -54,6 +61,8 @@ named by no code: finding 2 was looked for with that known.
    - Put right by: the import and its comment cut, and one line sending a session with a red sheet to `rust/mode_a/CLAUDE.md`. Line 6 of
      `l7r/diagram/CLAUDE.md` says that `tests/CLAUDE.md` imports it, and is put right with it. `pool/`'s import is no finding: a map's spec is
      engine work.
+   - **T13**, applied: the import cut and one line added; `l7r/diagram/CLAUDE.md` and the root file no longer say that it loads there. The
+     mentions of `tests/gate/` and `tests/test_open_questions.py` in `l7r/diagram/CLAUDE.md` are corrected too.
 
 **Missing**
 
@@ -66,17 +75,20 @@ named by no code: finding 2 was looked for with that known.
      source" beside the spec.
    - What it costs: a session looking up what a hamlet holds finds a JSON some seven weeks old and is not told that it is not the current map.
    - Put right by: a line saying what the file is, that `make map` does not write it, and what reads it.
+   - **T13**, applied, in `pool/CLAUDE.md`.
 
 5. **`research`: `assets/glossary-variants.txt` reads as a path under the engine.**
    - Opened: the row, "`l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `assets/glossary-variants.txt` maps a word to its term".
    - What it shows: the file is `research/assets/glossary-variants.txt`; `l7r/diagram/interactive/assets/` has none.
    - Put right by: the whole path in that row.
+   - **T13**, applied, in both places the file names it.
 
 6. **`research`: the rest of `research/assets/` is in no row.**
    - Opened: the folder: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js`, `money-conversions.json`, `money-eras-awaiting.json`.
    - What it shows: a session changing how a record page looks, or a money conversion, is not sent there. `editing-the-record.md` names the style
      sheets in passing; no document outside `specs/` and `docs/records/` was found that names the two money files.
    - Put right by: a row, "how a record page looks, and the money conversions: `research/assets/`".
+   - **T13**, applied, as two rows: the page's files, and the money files with the command that copies the first.
 
 7. **`COORDINATOR_ONLY_ORCHESTRATES`: four limits are given only by their names in the code.**
    - The sentences: "one pipeline of `ONE_LINE_COMMANDS` commands", "at most `SMALL_LINES` lines and `SMALL_BYTES` bytes a side", "for
@@ -84,6 +96,7 @@ named by no code: finding 2 was looked for with that known.
    - Opened: `coordinator_hooks.rs`, its `doc.rs` and `logs.rs`: 2 commands, 6 lines, 1,200 bytes, 600 seconds. `why.md` gives each and calls it a
      GUESS; the card does not. The cards of `NO_POLLING` and `ROUND_ARBITER_RULES_AT_TRIPWIRE` give each limit beside its name.
    - Put right by: the four figures in the card, each marked a GUESS.
+   - **T13**, applied: the four figures, each a GUESS.
 
 8. **`POOL_TREES_KEPT_BUSY/measurements`: three finished measurements beside the index are not in it.**
    - Opened: the folder: `2026-12-03/468-t115-hook-cost-after/`, `2026-12-04/468-t134-pool-idle-after-t130/` and
@@ -92,6 +105,8 @@ named by no code: finding 2 was looked for with that known.
    - Put right by: a line a measurement, saying what it measured. Two indexes no sweep commit changed lack the same:
      `COORDINATOR_KEPT_AWAKE`'s (`2026-12-03/468-t129-wake-bytes/`, `2026-12-13/477-t486-owed-wakes/`) and `COVERAGE_FLOOR_FULL`'s
      (`2026-11-28/t575-load-flakes/`, moved by T47). The other decisions T47 and T48 moved measurements to were not looked at.
+   - **T13**, applied, and to every other decision: a script compared each `measurements/<date>/` folder with its index and found 17 not
+     named, in ten decisions. Each has its line.
 
 ## Folders without a file
 

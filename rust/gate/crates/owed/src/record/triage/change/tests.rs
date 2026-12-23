@@ -31,7 +31,7 @@ fn a_footnote_marker_a_link_or_a_comment_is_cleared_by_the_tool() {
 }
 
 // An original-language quotation or term on a question page is not cleared: a corrected character changes what the page says a source
-// says (spec-fidelity MODE 4 on T186, 2026-11-23).
+// says.
 #[test]
 fn an_original_language_quotation_or_term_goes_to_the_agent() {
     let c = change(
@@ -96,7 +96,7 @@ fn a_split_with_its_pointer_re_owes_nothing() {
     let c = page_change(&old, fresh, &block_words(&dest), &none(), &[]);
     assert!(c.is_clear(), "{c:?}");
     assert_eq!((c.moved, c.cleared), (1, 1));
-    // on HEAD the same split sent the pointer and the removal to the agent
+    // for a reader who does not reach the pointer's page the block is a removal, and goes to the agent
     let blind = change(&old, fresh);
     assert!(!blind.is_clear() && blind.removed == vec![moved.to_owned()]);
 }
@@ -208,8 +208,8 @@ fn the_echo_rule_fires_only_on_changed_words_the_pop_up_repeats() {
     assert!(super::echo(&grown, &[], &none, "were tied with rope").is_some());
 }
 
-// A new finding's headline is read (the claims' triage passes it), and a cited key gone from the page sends; a single-case phrase in the
-// reader sends nothing by itself (451 T212: the addition rule reads what the new block says).
+// A new finding's headline is found but sends nothing by itself, and a cited key gone from the page sends; a single-case phrase in the
+// reader sends nothing by itself either, since the addition rule reads what the new block says.
 #[test]
 fn a_new_finding_is_read_and_a_key_gone_sends() {
     let old = "<li><strong>Old.</strong> x</li>";
@@ -228,8 +228,8 @@ fn a_new_finding_is_read_and_a_key_gone_sends() {
         .contains("Sources key k"));
 }
 
-// Feature 451 T191: a procedure section's Markdown read as a page's words - a link's text kept, ticks and emphasis dropped, a
-// `snake_case` name kept whole - so a markup edit of a section pairs equal and is cleared.
+// A procedure section's Markdown read as a page's words - a link's text kept, ticks and emphasis dropped, a `snake_case` name kept
+// whole - so a markup edit of a section pairs equal and is cleared.
 #[test]
 fn a_section_s_markdown_reads_as_a_page_s_words() {
     assert_eq!(
@@ -254,8 +254,8 @@ fn a_section_s_markdown_reads_as_a_page_s_words() {
     assert!(c.is_clear() && c.keys_gone.is_empty());
 }
 
-// Feature 451 T191: the echo read from a rewrite's new side - a claim repeating the words a rewritten block gained (a label the page
-// now gives) fires; one repeating only words both sides hold does not.
+// The echo read from a rewrite's new side: a claim repeating the words a rewritten block gained (a label the page now gives) fires;
+// one repeating only words both sides hold does not.
 #[test]
 fn the_echo_fires_on_words_a_rewrite_gained_that_the_claim_repeats() {
     let c = change(
@@ -274,8 +274,7 @@ fn the_echo_fires_on_words_a_rewrite_gained_that_the_claim_repeats() {
     );
 }
 
-// Feature 451 T194, red first (T184's split of 0009 to 0332): a note key whose marked block moved to the page a pointer reaches is
-// not gone; on no page the reader reaches, it is.
+// A note key whose marked block moved to the page a pointer reaches is not gone; on no page the reader reaches, it is.
 #[test]
 fn a_note_key_moved_with_its_block_is_not_gone() {
     let old = format!("<p>Kept.</p><p>The rick stood on a barley paddy.{MARK}</p>");
@@ -286,8 +285,8 @@ fn a_note_key_moved_with_its_block_is_not_gone() {
     assert_eq!(change(&old, fresh).keys_gone, vec!["k".to_owned()]);
 }
 
-// Feature 451 T194, red first (T184's split of 0059 to 0333): a sentence moved with a small edit is compared with its moved self, so
-// only its changed words count; an inserted gloss marks its neighbors, the echo rule as written (T184's "(seki)", a measured edge).
+// A sentence moved with a small edit is compared with its moved self, so only its changed words count. An inserted gloss marks its
+// neighbors, so a reader repeating those is sent though no word of theirs changed.
 #[test]
 fn a_sentence_moved_with_an_edit_is_compared_with_its_moved_self() {
     let old = vec!["The yard well was lined with cedar planks long ago.".to_owned()];
@@ -314,8 +313,8 @@ fn a_sentence_moved_with_an_edit_is_compared_with_its_moved_self() {
     .is_some());
 }
 
-// Feature 451 T194: a block moved with an edit is shown as moved, paired with its version on the reached page, and stays owed; one
-// whose only edit is a marker is moved whole; a block on the reached page before is no arrival.
+// A block moved with an edit is shown as moved, paired with its version on the reached page, and stays owed; one whose only edit is a
+// marker is moved whole; a block on the reached page before is no arrival.
 #[test]
 fn a_block_moved_with_an_edit_is_paired_with_its_moved_self() {
     let old = "<p>Kept.</p><p>The first wells were dug of whatever stone lay near.</p>";
@@ -335,7 +334,7 @@ fn a_block_moved_with_an_edit_is_paired_with_its_moved_self() {
     assert!(c.is_clear() && c.moved == 1, "{c:?}");
 }
 
-// 451 T196: a split's target split again is followed, each page once, a cycle ending.
+// A split's target split again is followed, each page once, a cycle ending.
 #[test]
 fn a_split_s_target_split_again_is_followed_each_page_once() {
     let page = |to: &str| format!("<p>Now at <a class=\"moved\" href=\"{to}\">it</a>.</p>");
@@ -351,11 +350,11 @@ fn a_split_s_target_split_again_is_followed_each_page_once() {
     );
 }
 
-// 0108.drawing before the cascade test's T403 write (2026-11-23), its stall items abridged.
+// The opening of a real drawing page on stables, as it stood before [`ONE_DOOR`] was added, its stall items abridged.
 const STABLE_PAGE: &str = "<p>An official's compound on our maps keeps its horses in a small stable of its own, a few bays long, \
 with quarters in it for the grooms and an earth-floored passage before the stalls.</p>\n<ul>\n<li><strong>The stalls are drawn about one \
 ken (~6 ft) wide, on board floors.</strong><br>A warrior's stall was one bay wide, on a raised timber floor.</li>\n";
-// The block T403 added, a pure addition (the cascade test's stables Depiction miss).
+// The block added to that page, a pure addition.
 const ONE_DOOR: &str = "<li><strong>Our plans draw the passage with one door, at one gable end, and that is our own guess.</strong><br>A \
 dictionary of Japanese architecture gives the classic warrior stable of the sixteenth and seventeenth centuries, three, five or seven \
 bays long, large sliding doors at each gable end of its passage, and a Japanese encyclopedia calls the most formal stable of its time \
@@ -373,8 +372,8 @@ fn added_to(page: &str, block: &str) -> (Change, Vec<String>) {
     (c, now)
 }
 
-// 451 T209 (the cascade test, 2026-11-24): a block new outright that bears on what a pop-up states is sent on - stables' Depiction ("the
-// door at its end") and the new one-gable-door GUESS - while one that shares no subject with it is still cleared.
+// A block new outright that bears on what a pop-up states is sent on - the stables' Depiction ("the door at its end") and the new
+// one-gable-door GUESS - while one that shares no subject with it is still cleared.
 #[test]
 fn a_pure_addition_that_bears_on_a_pop_up_s_statement_is_sent() {
     let (c, now) = added_to(STABLE_PAGE, ONE_DOOR);
@@ -395,17 +394,17 @@ one ken (about 6 ft) wide at the back, the earth-floored passage before them run
     assert_eq!(super::fires(&c, &now, &none(), drum, &[]), None);
 }
 
-// The 0097 finding T394 added (abridged), a pure addition.
+// A real finding on staff rowhouses, abridged: a pure addition.
 const ROWHOUSE_FABRIC: &str = "<li><strong>What was a staff rowhouse built of?</strong><br>A country jin'ya's staff rows could be \
 thatched. The Shibata row of 1842 has a hipped thatched roof. Of the four rows' pages, only Obata's gives its walls, earth walls in \
 their present state.</li>\n";
-// A block 0097 added in cce80ca436 (abridged): it answers what retainers' quarters says no source says (needed.md's arm (c)).
+// Another real finding on staff housing, abridged: it answers what the pop-up on retainers' quarters says no source says.
 const WHO_LIVED: &str = "<li><strong>Who lived inside a rural office?</strong><br>The sources name the junior officials' quarters \
 and a storehouse keepers' rowhouse, but not who else lived inside.</li>\n";
 
-// 451 T212 (the cascade test, 2026-11-24): a pop-up's single-case phrase sends nothing on a new finding that shares no subject with it
-// (main-gate's "Every plan's gate", servants' quarters' "the one case recorded"), while a new block that answers what a pop-up says is
-// not recorded is still sent, whatever words the pop-up uses for its absence.
+// A pop-up's single-case phrase sends nothing on a new finding that shares no subject with it (the main gate's "Every plan's gate",
+// the servants' quarters' "the one case recorded"), while a new block that answers what a pop-up says is not recorded is still sent,
+// whatever words the pop-up uses for its absence.
 #[test]
 fn a_single_case_phrase_alone_sends_nothing_and_a_broken_absence_still_sends() {
     let (c, now) = added_to(STABLE_PAGE, ROWHOUSE_FABRIC);

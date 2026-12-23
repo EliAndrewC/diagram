@@ -1,4 +1,4 @@
-// The coverage run's build (feature 449 T100, T105, T108): what instruments which crate, and the builds a family's owed crates share.
+// The coverage run's build: what instruments which crate, and the builds a family's owed crates share.
 
 use std::collections::BTreeMap;
 use std::process::Command;
@@ -6,7 +6,7 @@ use std::process::Command;
 use super::super::cover::{uncovered_each, workspace_only};
 use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with};
 
-// Coverage instruments the workspace's crates only (T100): the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
+// Coverage instruments the workspace's crates only: the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
 // wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
 // nothing done.
 #[test]
@@ -55,8 +55,8 @@ fn coverage_instruments_the_workspace_s_crates_only() {
     assert!(none.is_empty());
 }
 
-// The coverage builds together (T105): a family's owed crates in one cargo call, each named by its package, a family of one by its
-// manifest alone; a failed build of several asked again a crate at a time, and a crate with no binary named failing by name (T108).
+// The coverage builds together: a family's owed crates in one cargo call, each named by its package, a family of one by its
+// manifest alone; a failed build of several asked again a crate at a time, and a crate with no binary named failing by name.
 #[test]
 fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate() {
     let (root, g, mid, low) = nested_crates();
@@ -97,9 +97,9 @@ fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate()
     assert_eq!(builds(&alone).len(), 1);
 }
 
-// TWO CRATES OF ONE DIRECTORY NAME in one family (batch lane-648, 2026-12-22: `rust/gate/crates/lane` beside `rust/gate/programs/lane`)
-// keep their profiles and their red logs apart: each run's report directory and log are named by the crate's path. Under the bare
-// name the two, run side by side, cleared each other's profiles and one's report was read as the other's.
+// TWO CRATES OF ONE DIRECTORY NAME in one family (as `rust/gate/crates/lane` and `rust/gate/programs/lane`) keep their profiles and
+// their red logs apart: each run's report directory and log are named by the crate's path. Under the bare name the two, run side by
+// side, would clear each other's profiles, and one's report would be read as the other's.
 #[test]
 fn two_crates_of_one_directory_name_share_no_report_directory() {
     let (root, _, _, low) = nested_crates();
@@ -131,10 +131,10 @@ for m in '{}' '{}'; do echo '{{"executable":"'"$exe"'","manifest_path":"'"$m"'"}
     }
 }
 
-// A COVERAGE BUILD'S LINK ON A MIXED SESSION, healed once (feature 462 T206, the test build's heal of 451 T336, `stale.rs`): the
-// family's build directory holds a crate's sessions and fingerprints the linker names; they are dropped and the group asked once
-// more, a `link-heal` line beside its `cover-build` line. Where that build fails too, the crate-by-crate builds heal nothing again,
-// though cargo wrote the crate's sessions anew.
+// A COVERAGE BUILD'S LINK ON A MIXED SESSION, healed once, as the test build's is (`stale.rs`): the family's build directory holds
+// a crate's sessions and fingerprints the linker names; they are dropped and the group asked once more, a `link-heal` line beside
+// its `cover-build` line. Where that build fails too, the crate-by-crate builds heal nothing again, though cargo wrote the crate's
+// sessions anew.
 #[test]
 fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
     use super::stale::{cache, link_error};
@@ -179,7 +179,7 @@ fn report_failing() -> String {
     )
 }
 
-// 462 T575's red report, as `t572-red-run.txt` kept it: profiles cut short, then the merge refused.
+// A real red report's words: profiles cut short, then the merge refused.
 const CUT: &str = "warning: cover-browser/view/browser/rust-3077229-17576447610726479430_1.profraw: invalid instrumentation profile data (file header is corrupt)\nwarning: cover-browser/view/browser/rust-3077195-17576447610726479430_11.profraw: invalid instrumentation profile data (file header is corrupt)\nwarning: rust-863020-17576447610726479430_4.profraw: empty raw profile file\nerror: no profile can be merged\nerror: failed to merge profile data: process didn't exit successfully: `llvm-profdata merge` (exit status: 1)\n";
 const CUT_NAMES: &str = "rust-3077229-17576447610726479430_1.profraw, rust-3077195-17576447610726479430_11.profraw, rust-863020-17576447610726479430_4.profraw";
 
@@ -195,7 +195,7 @@ fn kept(world: &super::World) -> (std::path::PathBuf, String) {
     (at, line)
 }
 
-// A REPORT THAT FAILS ON CUT PROFILES, every test green (462 T584, T575's case): the crate's coverage is run again once, tests and
+// A REPORT THAT FAILS ON CUT PROFILES, every test green: the crate's coverage is run again once, tests and
 // report, and said so on the timing lines; green the second time, the crate passes. Red again, the line says REPORT, that every
 // test passed, the report's own errors, the profiles refused, why no report over the rest, and the fix - beside the two lines the
 // landing lane reads, unchanged - and the whole output is kept where the line says, until the crate's next green run.
@@ -357,7 +357,7 @@ fn versioned() -> String {
     )
 }
 
-// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574): a crate whose key moved - a source of its own or of a crate it builds
+// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY: a crate whose key moved - a source of its own or of a crate it builds
 // from - but whose instrumented test binary and every input of its run but its Rust sources already passed coverage clean runs no
 // test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
 // each run it.
@@ -443,19 +443,17 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     );
 }
 
-// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT AT ITS -j (feature 470 T48, T76; 470 T45: past the wide slot's 2.0 GiB at
-// cargo's -j 22, 4.85-5.23 GiB at its peak): a group of `L7R_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any build -
-// every wide slot only under `L7R_COVER_EVERY_SLOT=1` (T48's hold, freed by T76's measurement) - joined to the token pool (477 T700,
-// `slot/pool.rs`), a -j of its own only where `L7R_COVER_JOBS` asks one; a smaller group holds one joined too; `0` turns
-// either count knob off.
+// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT: a group of `L7R_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any
+// build - every counted wide slot only under `L7R_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), a `-j` in its
+// words only where `L7R_COVER_JOBS` asks one; a smaller group holds one joined too; `0` turns either count knob off.
 #[test]
 fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
     use super::pool::pooled;
     let (root, g, mid, low) = nested_crates();
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
-    // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free slot,
-    // signed slot 1 under load (468 T79: 2 of 39 crate runs red at the narrow look; 468 T73 r146 the same in tests/slot.rs)
+    // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free
+    // slot, could sign slot 1 under load
     let dirs: Vec<_> = (0..6)
         .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
         .collect();
@@ -521,9 +519,9 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     }
 }
 
-// THE JOINED FAMILIES' ONE COVERAGE BUILD (feature 472 T37, measured by 472 T25): the families `L7R_COVER_JOINED` names (by default
-// browser, embed, gate and `mode_a`) share one cover directory and one cargo call, and a family it does not name - the guard, whose
-// dev-dependency turns on the shared crates' `test-env` - keeps its own; the knob empty gives every family its own again.
+// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate and `mode_a`)
+// share one cover directory and one cargo call, and a family it does not name - the guard, whose dev-dependency turns on the shared
+// crates' `test-env` - keeps its own; the knob empty gives every family its own again.
 #[test]
 fn the_joined_families_build_in_one_call_and_the_guard_apart() {
     use super::super::cover::{cover_dir, JOINED};

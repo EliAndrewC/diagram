@@ -1,6 +1,6 @@
-// 477 T698: a pool tree held for its task with its run-list builder ended (the runner's `run-ended`) and no brief since is held
-// idle - at a full builder count it is no place of the count's, so the pool-idle Stop and the lane's offer walk on to the next
-// pick; its task briefed again, it counts once more. On 2026-12-17 b5 (477 T633) and b2 (T656) each held a slot this way.
+// A pool tree held for its task with its run-list builder ended (the runner's `run-ended`) and no brief since is held idle: at a full
+// builder count it is no place of the count's, so the pool-idle Stop and the lane's offer walk on to the next pick. Its task briefed again,
+// it counts once more. Counted throughout, it would hold a builder's place with no builder in it.
 
 use serde_json::json;
 
@@ -52,8 +52,8 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     assert_eq!(count(), Some(1));
 }
 
-// 501 T09: the same for a builder the session dispatched, whose end the builder-stop guard writes to the pool's log: on 2026-12-21 b7
-// held 501 T01's finished work, its tick waiting on 501 T03, and counted as a builder for about an hour.
+// The same for a builder the session dispatched, whose end the builder-stop guard writes to the pool's log: its tree may stay held with
+// finished work whose tick waits on another task.
 #[test]
 fn a_tree_a_hand_dispatched_builder_left_held_is_passed_over_as_the_runner_s_is() {
     let w = World::new("flow-held-idle-hand");

@@ -1,4 +1,4 @@
-// The merge's readings at their edges (feature 449 T150); part A's page lockstep held every merge to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`).
+// The merge's readings at their edges; the merges themselves are held by the page writer's cases (`page/held.rs`).
 //
 // Research: the merge's tests - NONE: fixtures and assertions, deciding nothing about a building
 

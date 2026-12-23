@@ -1,5 +1,3 @@
-// Notes by key, numbered at assembly (feature 449 T144; expected values `notes.py`'s).
-
 use super::{allocate, is_key, merge, notes_of, number_references, render_note, Notes, Placed};
 
 fn notes(pairs: &[(&str, &str)]) -> Notes {

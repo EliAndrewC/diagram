@@ -3,8 +3,8 @@
 A file's head comment says how it works and why. Under `src/`: `task_add.rs` is `make task-add`, `task_tag.rs` is `make task-tag`,
 `task_withdraw.rs` is `make task-withdraw`.
 
-A filing writes its box and its plan section and nothing else. `tasks.md` and `plan.md` are archived and cut into parts by the filing onto
-`staging`, in the `land_filing` crate.
+A filing archives nothing and cuts no file into parts: the filing onto `staging` does, in the `land_filing` crate. Beside its box and plan
+section it joins the run list or is held from it.
 
 In `src/task_add/`:
 
@@ -17,6 +17,7 @@ In `src/task_add/`:
   same tree hands in), `wrote.rs` (what was written, for a caller that commits it).
 - A small finding noted under an open task in place of a box: `fold.rs` suggests it, `fold/into.rs` is `FOLD_INTO=`.
 - `own_file.rs`: `FORM=file`, a task as a file of its own.
-- `parents.rs`: whose follow-up it is, for a run list. `close_out.rs`: a close-out's fix round, held from the run list.
+- Why a filed task is, or is not, on the run list: `hold_filed_as` (`rust/guard/shared/lane/src/pool_hold.rs`), which `task_add.rs` calls.
+  `parents.rs`: whose follow-up it is. `close_out.rs`: a close-out's fix round, held from the run list.
 - `task_move.rs` and `task_move/`: `make task-move`, a closing feature's open tasks carried into its successors. `gather.rs` reads them,
   `fill.rs` shares them out, `rewrite.rs` renumbers their text, `records.rs` copies the rulings and repairs that name them.

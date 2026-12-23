@@ -1,17 +1,20 @@
-// THE UNITS A QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END (477 T534): `record record-owed --ruled-since <epoch>`, run by a
-// page-session queue's end before its filing (`l7r_gate_pages`' `runner/work.rs`). Each ruling noted in the common directory's
-// `arbiter-ruled.jsonl` at or after `<epoch>` (the queue's start) is read from its feature's `arbiter.jsonl` - the tree's own and the
-// coordinator's, where a ruling is recorded whatever tree asked (`l7r_check_rounds::checks::arbiter::rulings_at`) - and an ACCEPT closes:
-// a round's ruling its `<check>|q:<NNNN>` unit, an ask's each `round:<check>|q:<NNNN>@<n>` its words name in full. A closed unit is
-// answered as `make record-checked REASON=` answers one (`answers::answer`, the bypass log the reason's record) where it is still
-// owed, the ruled round read it - the latest batch of dispatches of the ruled check on its question between the queue's start and
-// the ruling, from the dispatch log `checks-open.json` - and its fingerprint now is the one it held at the last commit at or before
-// the ruling (its block unedited since); any other is said and left owed.
+// The units a page-session queue's arbiter rulings closed, answered at the queue's end: `record record-owed --ruled-since <epoch>`, which
+// the queue runs before its filing (`rust/gate/crates/pages/src/runner/work.rs`), `<epoch>` being its start. Without it those units would
+// stand unanswered, and the record gate would refuse the next batch on them though their rounds were accepted.
 //
-// WHY: 487's queue 1 (4 units) and queue 2 (22 units) each ended with the units its rulings closed still unanswered, so the lane's
-// RECORD GATE refused the next batch on them, and each was recorded by hand from the rulings (2026-12-14). A continue lets a round
-// run and closes nothing; a unit no round read had no round to accept (ask:487-c2-round3-pages-tree: ball-1848 "is still owed its
-// own source-reader dispatch"); "a later edit to either block owes its checks again" (ask:487-source-reader-0360-cap).
+// Each ruling noted since then in the common directory's `arbiter-ruled.jsonl` is read from its feature's `arbiter.jsonl`, the tree's own
+// and the coordinator's (`l7r_check_rounds::checks::arbiter::rulings_at`). Only an ACCEPT closes a unit, since a continue lets another round
+// run. A round's ruling closes its `<check>|q:<NNNN>` units; an ask's closes those of each `round:<check>|q:<NNNN>@<n>` its words name in
+// full.
+//
+// A closed unit is answered, with the ruling as the reason in the bypass log, only where
+//
+// - it is still owed;
+// - the ruled round read it, since a unit no round read had nothing accepted: the round is the latest batch of dispatches of that check on
+//   that question between the queue's start and the ruling, from the dispatch log `checks-open.json`;
+// - its fingerprint is the one it held at the last commit at or before the ruling, since a later edit owes its checks again.
+//
+// A unit that fails the second or the third is named and left owed.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -96,14 +99,14 @@ fn closings(root: &Path, since: f64) -> Vec<Closing> {
     out
 }
 
-// The most a dispatch of the ruled round stands apart from the next of it, in seconds: a round is one batch of dispatches, sent
-// together (487's source-reader rounds on q:0361 at 12:52:07-12:55:33 and 15:16:57-15:17:26, 2026-12-14, the dispatch log), so the
-// ruled round is the latest dispatch before the ruling and every one within this of the one after it. GUESS: no measured bound.
+// The most a dispatch of the ruled round stands apart from the next of it, in seconds: a round is one batch of dispatches, sent together
+// within a few minutes, so the ruled round is the latest dispatch before the ruling and every one within this of the one after it. A
+// guess, with no measured bound.
 // PROCESS: GUESS
 const ROUND_GAP_S: f64 = 600.0;
 
-// The units the ruled round read: the latest batch of dispatches of `check` on question `q` between `since` and `until` (the
-// common directory's dispatch log, `checks-open.json`, each dispatch's owed units), as [`ROUND_GAP_S`] joins them.
+// The units the ruled round read: the latest batch of dispatches of `check` on question `q` between `since` and `until`, as [`ROUND_GAP_S`]
+// joins them, each with the owed units the dispatch log keeps for it.
 fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet<String> {
     let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy())
         .map(|p| l7r_check_rounds::checks::store::load_all(&p))
@@ -149,8 +152,17 @@ fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet
         .collect()
 }
 
-// `{slug: fingerprint}` of the units as they stood at the last commit at or before `utc`, or None where no commit stands there.
-fn at_ruling(delta: &mut Delta, utc: &str) -> Result<Option<HashMap<String, String>>, Fail> {
+// The units' fingerprints, by slug, at each commit asked for so far.
+pub(super) type Stood = HashMap<String, HashMap<String, String>>;
+
+// `{slug: fingerprint}` of the units as they stood at the last commit at or before `utc`, or None where no commit stands there. A commit
+// is worked out once a run, and the texts read for it are let go of: a queue's rulings stand at many commits, and with each one's whole
+// record kept, one run held 983 MB of the container's 10 GB at its tenth minute (516 T02, 2026-12-23).
+pub(super) fn at_ruling<'a>(
+    delta: &mut Delta,
+    stood: &'a mut Stood,
+    utc: &str,
+) -> Result<Option<&'a HashMap<String, String>>, Fail> {
     let rev = git(
         delta.root(),
         &["rev-list", "-1", &format!("--before={utc}"), "HEAD"],
@@ -159,7 +171,12 @@ fn at_ruling(delta: &mut Delta, utc: &str) -> Result<Option<HashMap<String, Stri
     if rev.is_empty() {
         return Ok(None);
     }
-    fingerprints_at(delta, rev).map(Some)
+    if !stood.contains_key(rev) {
+        let at = fingerprints_at(delta, rev)?;
+        delta.forget(rev);
+        stood.insert(rev.to_owned(), at);
+    }
+    Ok(stood.get(rev))
 }
 
 // `record record-owed --ruled-since <epoch>`: the units this queue's ACCEPTs closed, answered; what was left owed, said.
@@ -185,17 +202,27 @@ pub fn run(root: &Path, since: &str) -> Result<Reply, Fail> {
     let rows = units_in(delta, None, None, &FAMILIES, "")?;
     let owed = unanswered_in(delta, rows)?;
     let mut out = String::new();
-    // per check, the subjects each trigger closed: one answer a check, one reason a trigger
+    let mut stood = Stood::new();
+    // For each check, the subjects each trigger closed: they are answered with one result, and one reason, for each trigger.
     let mut by_check: BTreeMap<String, BTreeMap<String, BTreeSet<String>>> = BTreeMap::new();
     for c in &closings {
-        let ran = covered(root, &c.check, &c.q, since, epoch(&c.utc));
-        let then = at_ruling(delta, &c.utc)?;
-        for u in owed
+        let units: Vec<_> = owed
             .iter()
             .filter(|u| u.check() == c.check && question(u.subject()) == c.q)
-        {
+            .collect();
+        if units.is_empty() {
+            continue;
+        }
+        let ran = covered(root, &c.check, &c.q, since, epoch(&c.utc));
+        // the record at the ruling is read only where a unit of it is still to be judged
+        let then = if units.iter().any(|u| ran.contains(&u.slug)) {
+            at_ruling(delta, &mut stood, &c.utc)?
+        } else {
+            None
+        };
+        for u in units {
             let left = if ran.contains(&u.slug) {
-                match &then {
+                match then {
                     None => Some("no commit stands at or before the ruling"),
                     Some(fps) if fps.get(&u.slug) != Some(&u.fingerprint) => {
                         Some("its text was edited since the ruling")
