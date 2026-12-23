@@ -1,25 +1,22 @@
-// THE PARTIAL RE-RUN'S TABLE, ONE BATCH AT A TIME (468 T251): `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>]
-// [--since ISO] [--until ISO]`, behind `make fixup-reruns`.
+// The partial re-run's table, one batch at a time: `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO]
+// [--until ISO]`, behind `make fixup-reruns`. After a fix-up the lane may keep, from the red attempt, the green checks that the fix-up does
+// not reach or that its kind of fix cannot turn red (`land-tier-checks` `fixup-partial`), and run the others again; this shows what that
+// saves, and whether a check it kept went red in the next batch.
 //
-// WHY: 468 T223 (`docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`) hand-read four fix-up batches (lane-218 to
-// lane-221) with one-off readers to price 468 T203's partial re-run (`land-tier-checks fixup-partial`), and T252 owes the same
-// reading of the batches after them. One command reads them, by T223's method:
-//
-// - A BATCH is one with a `fixup` line of `lane.jsonl` in the window (its first; a later `fixup` line of it adds its units).
-// - THE REDS IT ANSWERED are its `fixup` lines' `units` and the `appended` units of its `owed` lines (the reds amended into the
-//   one fix-up, which T222's `answered` reads), each once, in the log's order.
-// - THE FIX-UP RE-RUN is the `beside` line whose `head` is the batch's `fixed` commit (its first `fixed` line with code 0); THE RED
-//   ATTEMPT the batch's last `beside` line on another head before it. Each line's `minutes`, and its `attempt` log read from the
+// - A BATCH is one whose first `fixup` line of `lane.jsonl` falls in the window; a later `fixup` line of it adds its units.
+// - THE REDS IT ANSWERED are its `fixup` lines' `units` and the `appended` units of its `owed` lines (the reds added to the one fix-up
+//   while it was under way), each once, in the log's order.
+// - THE FIX-UP RE-RUN is the `beside` line whose `head` is the batch's `fixed` commit (its first `fixed` line with code 0); THE RED ATTEMPT
+//   the batch's last `beside` line on another head before it. Each line gives its `minutes`, and its `attempt` log is read from the
 //   `attempts/` directory beside `lane.jsonl` by its file name.
-// - THE RUNNER BUILD is the last `start` line with a `built` commit before the re-run's `beside` line (before the `fixup` line where
-//   there is no re-run), and whether it holds 468 T203 (40713d3ab9) and T222 (02cb921198), by `git merge-base --is-ancestor`.
-// - From the re-run's log: hooks-test's suites kept (its `kept across fix-up` lines), run (the summary's green and the red) and
-//   unchanged, its `ran` line's shards summed and their longest; the kept suites priced at the red attempt's `ran` line (a shard
-//   `<suite>.<n>` its suite's); each rust check's crates run, unchanged and kept ([`logs::Check::run`]); and rust cover's build
+// - THE RUNNER BUILD is the last `start` line with a `built` commit before the re-run's `beside` line (before the `fixup` line where there
+//   is no re-run), and whether it holds each commit of [`ASKED`], by `git merge-base --is-ancestor`.
+// - From the re-run's log: hooks-test's suites kept (its `kept across fix-up` lines), run (the summary's green; `-` where a red run printed
+//   no summary) and unchanged, its `ran` line's shards summed and their longest; the kept suites priced at the red attempt's `ran` line (a
+//   shard `<suite>.<n>` its suite's); each rust check's crates run, unchanged and kept ([`logs::Check::run`]); and rust cover's build
 //   seconds (its `cover build of` lines added up), its tests and reports, and the step whole.
-// - THE NEXT BATCH is the next `batch` line after this batch's own; its first gate the first `beside` log of it. It WENT RED IN A
-//   KEPT CRATE OR SUITE where that log names red (`hooks-test FAILED:`, `rust-checks: <check> FAILED on`) a suite or crate this
-//   re-run kept.
+// - THE NEXT BATCH is the next `batch` line after this batch's own; its first gate the first `beside` log of it. It WENT RED IN A KEPT
+//   CRATE OR SUITE where that log names red (`hooks-test FAILED:`, `rust-checks: <check> FAILED on`) a suite or crate this re-run kept.
 
 pub mod logs;
 
@@ -36,10 +33,11 @@ use super::reply;
 use crate::Reply;
 use logs::{plain, Check, Hooks, Spent};
 
-// The window's start when no `--since` is given: 468 T223's, the first runner build with T203 and T222 in it soon after.
+// The window's start when no `--since` is given: shortly before the lane first ran a build that holds both commits of [`ASKED`].
 const SINCE: &str = "2026-12-05T21:00:00Z";
 
-// The commits a runner build is asked to hold: 468 T203 (the partial re-run) and T222 (the reds a fix-up answered).
+// The commits a runner build is asked to hold, by the name the report gives each: the partial re-run itself, and its reading of every red a
+// fix-up answered, those added while it was under way too.
 const ASKED: [(&str, &str); 2] = [("T203", "40713d3ab9"), ("T222", "02cb921198")];
 
 const USAGE: &str = "usage: l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO] [--until ISO]\n";

@@ -1,5 +1,5 @@
-// `measure crate-split` (497 T26): the passes, the edit, the log's rows and the report by hand; the build end to end on a scratch
-// workspace of two crates with the real cargo and GNU time; the replay on a scratch history split at its last commit.
+// `measure crate-split`: the passes, the edit, the log's rows and the report by hand; the build end to end on a scratch workspace of two
+// crates with the real cargo and GNU time; the replay on a scratch history split at its last commit.
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
@@ -494,9 +494,9 @@ fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (Stri
     (read(&seen), read(&slots.join("holds.jsonl")))
 }
 
-// 499 T52: under the live tree's slot library a pass's cargo holds a build slot and a compiler token, its start mark written; the
-// warm pass builds on the pool's jobserver, a -j 1 pass on cargo's own and its one token alone, no broker's offer held beside it
-// (501 T28: the clean pass saw 2 on 2026-12-21); with no live tree it runs bare, as a test's build does
+// Under the live tree's slot library a pass's cargo holds a build slot and a compiler token, its start mark written. The warm pass builds
+// on the pool's jobserver; a `-j 1` pass on cargo's own, holding one token alone, since a broker left offering would hold a second. With no
+// live tree, or no library in it, a pass runs bare.
 #[test]
 fn each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

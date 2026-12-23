@@ -60,6 +60,9 @@
 - [x] T22 [kind: docs/tooling] the comments of part of rust/gate/crates/measure to the comment standard of spec 505, comments alone: row T22 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T23 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_lane to the comment standard of spec 505, comments alone: row T23 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T24 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_session to the comment standard of spec 505, comments alone: row T24 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
