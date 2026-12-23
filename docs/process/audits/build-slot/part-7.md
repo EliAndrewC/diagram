@@ -59,3 +59,16 @@ of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gav
 
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.
+
+## A third wide slot: none to add, and the tokens stay at eight (501 T18)
+
+Decided 2026-12-23, on `docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`; nothing built. The task asked for a third slot under
+`L7R_BUILD_SLOTS=2`. That count has bounded nothing since 494 T22: sixteen places are open, and a build waits for one of eight compiler tokens.
+
+The question became the tokens. In the hours of 2026-12-20 to 12-23 with 10 or more rustc and 7.5 or more trees held, builders waited 5.5 minutes a
+tree-hour against 11.3, but 6.9% of the memory samples were within 0.7 GiB of the containers' cap, where memguard kills, against 4.6%. With fewer
+trees there was room and little to gain: 5.3 minutes against 6.7. Nine hours a row, so this is a sign and no proof.
+
+Price: the waits stay, 18.1 minutes a tree-hour on 2026-12-23. What reopens it: a containers' cap over 10 GiB that stays, a cap on what one tree may
+take (501 T24; the 99th percentile of the trees' peaks is 3.52 GiB), or fewer than 7.5 trees held with waits over 11 minutes a tree-hour (GUESS). The
+count is a setting (`L7R_BUILD_TOKENS` where the builders are started), so a trial needs no build. Judge it by `read.py` there.
