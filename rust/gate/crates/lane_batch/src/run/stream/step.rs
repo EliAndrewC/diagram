@@ -1,12 +1,12 @@
-// THE RUNNING GATE'S READING BEHIND THE SEAM (feature 491 T07; plan D1, D6, `plan/m1-runner-run.md`'s "The order inside it"): what the
-// lane does beside an attempt's running `make` ([`super`]'s doc), as [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider
-// [`next`], the actor [`super::act`]. Every outcome is stamped in seconds of a clock the watch starts at 0, so when a reading, a
-// held wake or a look at main is due is decided from the list alone, and a test paces a gate on numbers, waiting for nothing.
+// What the lane does beside an attempt's running gate ([`super`]), as a loop of [`crate::run::seam`]: the reader's [`Desc`], the
+// decider [`next`] and the actor [`super::act`]. Every outcome is stamped with the second of a clock that starts at 0 with the
+// watch. The list alone therefore decides when a reading, a held wake or a look at main is due, and a test paces a gate on numbers
+// and waits for nothing.
 //
-// The order is the one the loop had inline, unchanged: the gate waited on until the next thing is due ([`Do::Watch`], which asks the
-// gate first whether it ended); then, each where it is due, main read, the held wake said, the attempt read. At the gate's end the
-// attempt is read once more where its fix-up is owed (468 T20) and whatever is held is said (468 T37); a gate main overtook is
-// stopped and what is held said, the attempt read no more (468 T166).
+// The gate is waited on until the next thing is due ([`Do::Watch`], which first asks the gate whether it ended). Then, each where
+// it is due, main is read, the held wake is said and the attempt is read. At the gate's end the attempt is read once more where
+// its fix-up is owed, and whatever is held is said. A gate that main overtook is stopped, and what is held is said, but the
+// attempt is read no more.
 
 use crate::attribute::{self, phases, Change, Red, Verdict};
 use crate::run::seam::Action;
@@ -16,9 +16,9 @@ pub const RUNNING: &str = "its gate still running";
 // Its words for a red read at the gate's end.
 pub const AT_END: &str = "read at its gate's end";
 
-// THE DESCRIPTION the reader reads before the gate is waited on: the seconds between two readings, those a wake is held, those
-// between two looks at main (infinite where none is taken), and whether the attempt is read at all - not under a halving, nor once
-// the batch's one fix-up was asked before it.
+// What the reader reads before the gate is waited on: the seconds between two readings, those that a wake is held, and those
+// between two looks at main (infinite where none is taken); and whether the attempt is read at all, which it is not under a
+// halving, nor where the batch's one fix-up was asked for before it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Desc {
     pub every: f64,
@@ -27,7 +27,7 @@ pub struct Desc {
     pub reads: bool,
 }
 
-// THE WAKE HELD (468 T37): the reds appended to repair `repair` since its last wake, and `how` the last of them came.
+// A wake that is held: the reds added to repair `repair` since its last wake, and `how` the last of them came.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Held {
     pub repair: String,
@@ -40,7 +40,7 @@ pub struct Held {
 pub enum Do {
     // the gate waited on until its end or this second of the clock, whichever comes first
     Watch(f64),
-    // main fetched and read (468 T166)
+    // main fetched and read
     Main,
     // the gate stopped
     Stop,
@@ -48,7 +48,7 @@ pub enum Do {
     Say(Held),
     // the attempt read for the first red one pass fixes, its fix-up owed
     Early,
-    // the attempt read for the reds its fix-up's repair lacks (468 T20)
+    // the attempt read for the reds that its fix-up's repair lacks
     Later,
 }
 
@@ -133,7 +133,8 @@ impl Now {
             What::Said(ok) => {
                 self.held = Held::default();
                 self.since = None;
-                // a line the lane could not write stops the reading, never the gate: the attempt's end asks as before
+                // a wake's line that the lane could not write stops the reading, never the gate. Its reds are in the repair
+                // already, and only the wake is lost
                 if !ok {
                     self.reading = Reading::Done;
                 }
@@ -166,7 +167,7 @@ impl Now {
         self.since = Some(self.at);
     }
 
-    // The seconds at which main, the held wake and the attempt are next due, infinite where one never is.
+    // The seconds at which main, the held wake and the attempt are next due, each infinite where it never is.
     fn due(&self, d: &Desc) -> [f64; 3] {
         let read = if self.reading == Reading::Done {
             f64::INFINITY
@@ -177,7 +178,8 @@ impl Now {
         [self.main + d.main, say, read]
     }
 
-    // The first thing due now from the `from`th of [`Self::due`] on, in its order; none, the gate waited on until the next.
+    // The first thing due now, in the order of [`Self::due`] from its `from`th on; where none is due, the gate waited on until the
+    // next is.
     fn then(&self, d: &Desc, from: usize) -> Do {
         let due = self.due(d);
         match (from..due.len()).find(|i| self.at >= due[*i]) {
@@ -189,7 +191,7 @@ impl Now {
         }
     }
 
-    // The gate over: what is held said, then the watch's end.
+    // The gate is over: what is held is said, and then the watch ends.
     fn rest(&self) -> Action<Do, ()> {
         if self.held.units.is_empty() {
             Action::End(())
@@ -199,7 +201,7 @@ impl Now {
     }
 }
 
-// THE DECIDER: the next call after `outs`, or the watch's end (the module's doc).
+// The next call after `outs`, or the watch's end.
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, ()> {
     let n = Now::of(d, outs);
     let last = outs.last().map(|o| &o.what);
@@ -210,12 +212,12 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, ()> {
         Some(What::Due) => Action::Do(n.then(d, 0)),
         Some(What::Main(false)) => Action::Do(n.then(d, 1)),
         Some(What::Said(_)) => Action::Do(n.then(d, 2)),
-        // the gate asked whether it ended before anything is done again
+        // the gate is asked whether it ended before anything is done again
         _ => Action::Do(n.then(d, 3)),
     }
 }
 
-// Whether `r` is a red the fix-up is owed for while the gate runs ([`super`]'s doc), read against `changes`.
+// Whether `r` is a red that the fix-up is owed for while the gate runs ([`super`]), read against `changes`.
 fn owes(r: &Red, changes: &[Change]) -> bool {
     r.one_pass()
         && !r.is_row()
@@ -223,7 +225,7 @@ fn owes(r: &Red, changes: &[Change]) -> bool {
         && attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced
 }
 
-// The units the fix-up is owed for at the reading `reds`, the units `also` (a red tier review's, 468 T25) after them; none where no
+// The units that the fix-up is owed for at the reading `reds`, followed by the units `also`, a red tier review's; none where no
 // red owes it.
 pub fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
     let own = reds.iter().filter(|r| owes(r, changes));
@@ -234,12 +236,14 @@ pub fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
     own.into_iter().chain(also.iter().cloned()).collect()
 }
 
-// The units of `reds` a later reading adds to the fix-up's repair: every red one pass fixes, placed or not, an owed guard message
-// too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - never a first-pass row: its whole text,
-// which its unit cuts, is the brief's only at the asking (462 T627), and the attempt's end routes it to the fix-up already
-// (`read_refusal`). And, though neither asks a fix-up by itself (501 T77): each red hook suite of the attempt's `output`, by its kept
-// log, and each phase the gate says failed with no red named - lane-648's fix-up was briefed on lint and coverage alone, its five red
-// suites in no list it could read.
+// The units that a later reading adds to the fix-up's repair. Every red of `reds` that one pass fixes is added, placed or not, an
+// owed guard message among them, since the fix-up answers each wherever the record places it. A first-pass row is not: its unit is
+// cut short, only the brief at the asking can give its whole text, and the attempt's end routes it to the fix-up already
+// (`read_refusal`).
+//
+// Two kinds that ask for no fix-up by themselves are added too: each red hook suite of the attempt's `output`, by its kept log,
+// and each phase that the gate says failed with no red named. A builder briefed without them would not know that its list is
+// short.
 pub fn joining(reds: &[Red], output: &str) -> Vec<String> {
     let joins = reds.iter().filter(|r| r.one_pass() && !r.is_row());
     joins
@@ -249,7 +253,7 @@ pub fn joining(reds: &[Red], output: &str) -> Vec<String> {
         .collect()
 }
 
-// Whether main, holding `held` of them, holds every one of `commits`; none of an empty set.
+// Whether main, which holds `held` of them, holds every one of `commits`; false for an empty set.
 pub fn takes_all(commits: &[String], held: &std::collections::BTreeSet<String>) -> bool {
     !commits.is_empty() && commits.iter().all(|c| held.contains(c))
 }

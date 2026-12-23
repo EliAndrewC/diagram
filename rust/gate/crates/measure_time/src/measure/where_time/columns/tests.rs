@@ -1,4 +1,4 @@
-// The runs, their ends, their compile split and the default goal (feature 451 T08).
+// The runs, their ends, their compile split and the default goal.
 
 use std::collections::HashMap;
 
@@ -25,14 +25,14 @@ fn a_line_is_booked_by_its_make_else_its_frozen_cat() {
         ("review", "review"),
         ("docs", "docs"),
         ("feature step", "feature step"),
-        // a row written before the rename (496 T22)
+        // the name old logs give the feature step
         ("spec-kit step", "feature step"),
         ("other tool", "other"),
         ("edit", "other"),
     ] {
         assert_eq!(cat_bucket(cat), want, "{cat}");
     }
-    // a past log's frozen `other tool` re-booked by its `make` (User Story 1 scenario 1)
+    // a past log's frozen `other tool` re-booked by its `make`
     for (make, want) in [
         ("static", "tests"),
         ("rust-test", "tests"),
@@ -63,15 +63,15 @@ fn the_default_goal_is_the_first_rule_unless_one_is_set() {
     );
     assert_eq!(default_goal(".DEFAULT_GOAL =\nquick:\n"), "quick");
     assert_eq!(default_goal(".SUFFIXES:\n"), "");
-    // the repository's own: its first rule is `work-budget` (Makefile line 29, read 2026-11-21)
+    // a rule with a `##` note after its colon, as the repository's own Makefile writes them
     assert_eq!(
         bucket_of(&default_goal("work-budget:    ## [performance] x\n")),
         "tests"
     );
 }
 
-// T08's note: bnikhrir8's launch (2026-11-20 11:44:23, the 449 log) was booked `other tool` with no make. Its command, from the session
-// transcript: a multi-line `python3 -c "..."` string, a heredoc commit, then `make land`. Since T15's reader the detector reads it.
+// A launch whose `make land` stands after a multi-line `python3 -c "..."` string and a heredoc commit: a reader that loses its place in
+// either would book it `other tool` with no make.
 #[test]
 fn the_python_c_launch_reads_make_land() {
     let cmd = "python3 -c \"\np='specs/449-rust-codebase/plan-review.json'; s=open(p).read(); open(p,'w').write(s.replace('be'+'haviour','behavior'))\"; git add -A && git commit -q -F - <<'EOF'\nthe verdict record's spelling (T242 carries the writer's fix)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nEOF\nL=/home/agent/.claude/jobs/c6fd72d1/tmp/t238-land.log; PLAN_REVIEW_OK=\"T238 reviewed CLEAR by spec-fidelity on 2026-11-20\" make land F=449 T=T238 NOTE=\"a Rust stage's placement change owes its declaration\" > $L 2>&1; echo \"land $?\"; grep -E \"refused|holds|HEAD -> main|GATE|be.haviour\" $L | grep -v pre-existing | head -6 | cut -c1-220";
@@ -111,8 +111,8 @@ fn the_enqueue_row_names_a_runs_end() {
     assert_eq!(got["toolu_b"], ts(&at("08:00:06")).unwrap());
 }
 
-// D4's tie: a phase inside two runs of its session and target goes to the run of its own task, else to the one started last; a phase
-// of another step is no compile; one in no run's span is loose.
+// A phase inside two runs of its session and target goes to the run of its own task, else to the one started last; a phase of another
+// step is no compile; one in no run's span is loose.
 #[test]
 fn a_phase_goes_to_its_tasks_run_then_the_latest() {
     let pre = |t: &str, id: &str, task: &str| {
@@ -221,10 +221,9 @@ fn a_task_stop_names_the_run_it_ended() {
     );
 }
 
-// T08's final check: the day's landings were launched `make claims-owed F=451 ...; make ledger-owed; make land F=451 T=T33` (the 451
-// log, 2026-11-21 02:25:35, `makes` `["claims-owed","ledger-owed","land"]`, `make` `claims-owed`), so booked by their first target they
-// went to review: the runs table showed land 4.2 min and gate 0.0 while the landings' `src: land` phases summed 27.4 min of gate. A
-// line is booked by every target it runs, land first; a landing's `gate` and `cohort` phases are gate, its compile still compile.
+// Landings are often launched behind review targets, as `make claims-owed F=451 ...; make ledger-owed; make land F=451 T=T33`, and
+// booked by their first target they would go to review. A line is booked by whichever of its targets comes first in `PRECEDENCE`, where
+// land is first; a landing's `gate` and `cohort` phases are gate, its compile still compile.
 #[test]
 fn a_landing_is_booked_land_and_its_gate_split_out() {
     let makes = |m: &[&str]| line_bucket(&ev(&json!({"make": m[0], "makes": m})), "done");
@@ -236,7 +235,7 @@ fn a_landing_is_booked_land_and_its_gate_split_out() {
     assert_eq!(makes(&["no-such", "task-start"]), "feature step");
     assert_eq!(makes(&["no-such", "nor-this"]), "other");
     assert_eq!(makes(&["claims-owed", ".DEFAULT_GOAL"]), "gate");
-    // the real launch shape: the landing's task (T07) is not the line's (T33), so only its `makes` ties its phases
+    // the launch as the log writes it: the landing's task (T07) is not the line's (T33), so only its `makes` ties its phases
     let stream = [
         ev(
             &json!({"t": at("08:00:00"), "sid": "s", "ev": "PreToolUse", "tool": "Bash", "id": "toolu_l", "cat": "review", "makes": ["claims-owed", "ledger-owed", "land"], "make": "claims-owed", "task": "T33"}),
@@ -263,7 +262,7 @@ fn a_landing_is_booked_land_and_its_gate_split_out() {
         ),
         // a gate phase of no run's: counted loose
         land("gate", "08:20:00", "08:21:00"),
-        // inside the run's span, but another session's line, of a session with no run: loose too (462 T559's index by session)
+        // inside the run's span, but another session's line, of a session with no run: loose too
         ev(
             &json!({"ev": "Phase", "src": "land", "sid": "elsewhere", "step": "gate", "make": "land", "task": "T07", "t0": at("08:01:00"), "t1": at("08:02:00")}),
         ),
@@ -302,9 +301,9 @@ fn a_span_less_its_cuts() {
     );
 }
 
-// Feature 451 T153: each phase's minutes go to its category - a `make done` run's compile, its hook suites (run side by side, their union
-// once), its seeds (map generation) and its counters (tests), carved first first so no second is booked twice, the rest of the run its
-// own bucket; a `make map`'s steps map generation; a page session, held by no run, booked under its task; a container step (`static`) none.
+// Each phase's minutes go to its category - a `make done` run's compile, its hook suites (run side by side, their union once), its seeds
+// (map generation) and its counters (tests), each carved out in order so no second is booked twice, the rest of the run its own bucket;
+// a `make map`'s steps map generation; a page session, held by no run, booked under its task; a container step (`static`) none.
 #[test]
 fn each_phase_is_booked_to_its_category() {
     let call = |id: &str, ev_: &str, t: &str, make: &str| {
@@ -378,8 +377,8 @@ fn each_phase_is_booked_to_its_category() {
     assert!(header, "{text}");
 }
 
-// Feature 451 T153: a page session's line that names no task is booked under the task started before it, a task no run of the
-// window holds getting its own row.
+// A page session's line that names no task is booked under the task started before it, a task no run of the window holds getting its
+// own row.
 #[test]
 fn a_task_less_page_session_is_booked_under_the_task_then_active() {
     let line = json!({"ev": "Phase", "src": "page-session", "sid": "s", "step": "write", "t0": at("10:00:00"), "t1": at("10:20:00")});
@@ -433,7 +432,7 @@ fn a_phase_s_category_by_its_tool_and_step() {
         Some("compile"),
         Some("tests"),
         None,
-        // a cargo call's wait for a build slot, a category of its own (feature 451 T284)
+        // a cargo call's wait for a build slot, a category of its own
         Some(SLOT_WAIT),
         Some("hook suites"),
         Some("map generation"),
@@ -447,9 +446,9 @@ fn a_phase_s_category_by_its_tool_and_step() {
         Some("docs"),
         Some("review"),
         None,
-        // a pool tree's pre-warm (feature 451 T316, `rustc/prewarm.rs`): a build nobody waited on, in no call's compile
+        // a pool tree's pre-warm (`rustc/prewarm.rs`): a build nobody waited on, in no call's compile
         None,
-        // a launcher's tool build (feature 461 T207, `scripts/hooks/lib/build-slot.sh`): on its make's path, so its compile
+        // a launcher's tool build (`scripts/hooks/lib/build-slot.sh`): on its make's path, so its compile
         Some("compile"),
     ];
     assert_eq!(got, want);
@@ -457,8 +456,8 @@ fn a_phase_s_category_by_its_tool_and_step() {
     assert!(empty.spans("compile").is_empty());
 }
 
-// 471 T17: a run keeps whether it failed - a foreground run's `PostToolUseFailure`, a background run's `BgEnd` with a non-zero
-// `exit` - and a `make carry` the tree its own `overlap` line names it carried into (that line's `clone`, its directory name).
+// A run keeps whether it failed - a foreground run's `PostToolUseFailure`, a background run's `BgEnd` with a non-zero `exit` - and a
+// `make carry` the tree its own `overlap` line names it carried into (that line's `clone`, its directory name).
 #[test]
 fn a_run_keeps_its_failure_and_a_carry_its_tree() {
     let bash = |t: &str, e: &str, id: &str, more: Value| {

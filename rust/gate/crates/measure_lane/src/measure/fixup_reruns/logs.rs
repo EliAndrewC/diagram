@@ -1,6 +1,6 @@
-// What `measure fixup-reruns` reads of one attempt's log (468 T251, 468 T223's method): the hooks-test lines - the suites kept
-// across a fix-up, the green and unchanged counts, the `ran` line's shards and the red suites - the rust-checks lines a check at a
-// time, and the cover step's seconds. A log's terminal color codes are taken out first: the gate's headings carry them.
+// What `measure fixup-reruns` reads of one attempt's log: the hooks-test lines - the suites kept across a fix-up, the green and unchanged
+// counts, the `ran` line's shards and the red suites - the rust-checks lines a check at a time, and the cover step's seconds. A log's
+// terminal color codes are taken out first: the gate's headings carry them.
 
 use std::collections::BTreeSet;
 
@@ -89,7 +89,7 @@ pub struct Hooks {
 }
 
 impl Hooks {
-    // The suites run: the green ones and the red.
+    // The suites run, None where no summary was printed: the green ones, and any red named beside them.
     #[must_use]
     pub fn run(&self) -> Option<usize> {
         self.counts.map(|(green, _)| green + self.failed.len())

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:58:31+00:00",
+ "final_url": "https://web.archive.org/web/20240202040538id_/https://rekihaku.repo.nii.ac.jp/record/1817/files/kenkyuhokoku_157_04.pdf",
+ "first": "e0/e0cec46e09fb/20261223T065828Z",
+ "gm_copies": [],
+ "keys": [
+  "haruta-2010-seigyoreki"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "e0/e0cec46e09fb/20261223T065828Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "cd4f44f7b6d63cd12230304a0ab1275147c37c212c355b8bde078ff8c392e0fe",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/1817/files/kenkyuhokoku_157_04.pdf"
+}

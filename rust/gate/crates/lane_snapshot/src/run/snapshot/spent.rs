@@ -1,29 +1,25 @@
-// A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (feature 468 T157; the round arbiter's ruling `ask:468-lane-169-stopped`, its
-// `tooling_fix`): a snapshot batch whose tier review leaves a stopping finding open on a commit its candidate holds that no ejection
-// takes out - the fix-up's own, or a review-only change - with its one fix-up spent ([`super::review`]'s `Ask::Spent`) used to stop
-// the runner with the batch open, and the arbiter ended it by hand each time (`ask:lane-22-f34`, then lane-169 at 03:10:13Z on
-// 2026-12-05): ~16 minutes of stall, the re-formed batch's ~45 minutes of review, fix-up and check repeated, and an ask. Now the
-// runner does what those rulings did:
+// A batch whose one fix-up is spent while its tier review leaves a stopping finding open on a commit that no ejection takes out:
+// the fix-up's own, or a review-only change ([`super::review`]'s `Ask::Spent`). Stopping the runner there would leave the batch
+// open until someone ended it by hand, so the runner ends it itself:
 //
-// 1. THE BATCH ENDS, nothing landed and nothing ejected (the snapshot run's end: `fixup::ended` then `ended_batch`), its changes
-//    waiting again for develop's next snapshot.
-// 2. ITS FIX-UP IS CARRIED onto `staging` by the end every batch has (`fixup_carry::at_end`, 468 T122: a batch that landed nothing
-//    and ejected nothing carries it) - or, where the carry stops in conflict, kept at `refs/l7r/fixup-ended/<batch>`, and the repair
-//    below is told to take it first ([`step`]'s unit naming the kept commit), so the carry has its builder too.
-// 3. THE FINDINGS ARE FILED AS ONE REPAIR: ONE `integrate` entry, `why` [`WHY`] (the queue's `staged::WHY_SPENT`), no `eject` line
-//    and no task, its units the findings (`review <id> <class>`), its attempt the findings log - held under `main` and briefed as
-//    a fix as a red merge's entry is (`make builder-brief REPAIR=r<n>`, 477 T108), its one commit handed in on
-//    `staging`, which the correctness tier carries onto `develop`. At `lane-dispatch=runner` its builder is started headless
-//    through the tier's `dispatch::builder::tier::owe`, as `red.rs`'s red merge starts its own (468 T144), each finding's text on
-//    its `Mend:` line; else its `owed` line is the session's. A DECISION (the easier route): ONE repair for the batch's stopping
-//    findings and the kept carry together, not one a finding - lane-22 and lane-169 each had one, and one builder reads them all.
-// 4. THE NEXT SNAPSHOT WAITS ([`waits`], read by the step's quiet rule): no snapshot batch forms while the last such end's repair is
-//    open, or answered by a commit `develop`'s tip does not yet hold. Without it develop's next snapshot would hold the fix-up as
-//    an ordinary commit with the finding unfixed, its review would find it again and the ejection would take the fix-up out (the
-//    ruling's step 2, the hold it asked by hand). A repair closed with no done line (`make repair-moot`) holds nothing.
+// 1. The batch ends, nothing landed and nothing ejected (`fixup::ended`, then `ended_batch`), and its changes wait for develop's
+//    next snapshot.
+// 2. Its fix-up is carried onto `staging` by the end every batch has (`fixup_carry::at_end`). Where that carry stops in conflict,
+//    the fix-up is kept at `refs/l7r/fixup-ended/<batch>`, and a unit of the repair below names it ([`step`]): to be taken first,
+//    or, where the stopped carry was filed as a repair of its own, as that repair's.
+// 3. The findings are filed as one repair: one `integrate` entry with `why` [`WHY`], no `eject` line and no task, its units the
+//    findings (`review <id> <class>`) and its attempt the findings log. It is held under `main` and briefed as a fix, as a red
+//    merge's entry is (`make builder-brief REPAIR=r<n>`). Its one commit is handed in on `staging`, and the correctness tier
+//    carries it onto `develop`. At `lane-dispatch=runner` its builder is started headless through `dispatch::builder::tier::owe`,
+//    as a red merge's is, each finding's text on its `Mend:` line; else its `owed` line is the session's. All the batch's stopping
+//    findings go into one repair, not one each, so that one builder reads them all; this was the easier route.
+// 4. The next snapshot waits ([`waits`], read by the step's quiet rule): no snapshot batch forms while the last such end's repair
+//    is open, or is answered by a commit that `develop`'s tip does not hold yet. Otherwise develop's next snapshot would hold the
+//    fix-up as an ordinary commit with the finding unfixed, its review would find it again, and the ejection would take the fix-up
+//    out. A repair closed with no done line (`make repair-moot`) holds nothing.
 //
-// NEVER CARRIED TO MAIN AS A TASK: a stopping finding is fixed through `staging` and reviewed afresh in the re-formed batch, whose
-// bundle reads the repair's commit as review-only (`super::REVIEW_ONLY`).
+// A stopping finding is never carried to main as a task: it is fixed through `staging` and reviewed afresh in the re-formed batch,
+// whose bundle reads the repair's commit as review-only (`super::REVIEW_ONLY`).
 
 use std::path::Path;
 
@@ -52,7 +48,7 @@ pub fn key(id: &str) -> String {
 
 // Batch `id`'s end over the snapshot `d` (its `changes`, candidate in `tree`) for the stopping `found` findings (the module's doc,
 // steps 3 and 4), called once its fix-up's end has carried or kept it: the entry filed, its [`EVENT`] line written, its builder
-// owed - the batch's end line, decided by [`step::next`] (491 T04).
+// owed. Returns the batch's end line. The calls are decided by [`step::next`].
 //
 // # Errors
 //
@@ -87,7 +83,8 @@ fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
     let kept = format!("{}{id}", crate::fixup_carry::KEPT);
     let carry = git(l.common, &["rev-parse", "-q", "--verify", &kept]).1;
     let carry = carry.trim().to_owned();
-    // 477 T29: a carry that stopped is filed as a repair of its own (`fixup_carry`'s `ended` entry), never taken here a second time
+    // a carry that stopped is filed as a repair of its own (`fixup_carry`'s `ended` entry), so this repair must not take it a
+    // second time
     let ended = format!("ended-{id}");
     let apart = crate::repairs::read(l.common)
         .into_iter()
@@ -137,13 +134,13 @@ fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<O
 }
 
 // Whether the last such end still holds `develop`'s next snapshot (the module's doc, step 4), `d` its tip in `clone`: no snapshot
-// batch has formed since its line of `event` ([`EVENT`], or `red::WHOLE`'s end, 499 T34), and its repair is open or answered by a
-// commit `d` does not hold.
+// batch has formed since its line of `event` ([`EVENT`], or `red::WHOLE` for a red that names no unit), and its repair is open or
+// answered by a commit `d` does not hold.
 pub(super) fn waits(common: &Path, clone: &Path, lane: (&[Value], &str), d: &str) -> bool {
     waits_by(common, lane, &|c| super::holds(clone, d, c))
 }
 
-// [`waits`] with whether `d` holds a commit as `holds` answers it (491 T18: the repository's reading the caller's).
+// [`waits`], with `holds` answering whether `d` holds a commit.
 fn waits_by(common: &Path, (lane, event): (&[Value], &str), holds: &dyn Fn(&str) -> bool) -> bool {
     let Some(repair) = step::last(lane, event) else {
         return false;

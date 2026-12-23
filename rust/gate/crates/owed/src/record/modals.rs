@@ -16,6 +16,7 @@ use l7r_gate_research::record::items;
 use super::delta::Delta;
 use super::repo::{cat_blobs, git, git_show, read_text, read_universal, Fail};
 use super::units::{digest, re, Keyed};
+use reads::Reads;
 
 // Where the registry's kinds' modals are (`l7r_gate_registry::kinds`), named where a modal is not found; the Python packages named
 // here before were deleted by feature 449 T158.
@@ -427,7 +428,7 @@ pub fn rev_names(delta: &mut Delta, rev: &str) -> Vec<String> {
 }
 
 // [`read_at`] with the modal directories' files read of one computation's reads.
-fn read_in(delta: &mut Delta, rev: &str) -> RevReader {
+pub(super) fn read_in(delta: &mut Delta, rev: &str) -> RevReader {
     let names = rev_names(delta, rev);
     let texts = delta.texts(rev, &names);
     let mut read = RevReader::new(delta.root(), rev, &modal_dirs());
@@ -534,15 +535,6 @@ fn page_words_unmarked(text: &str) -> String {
     page_words(&MONEY_MARK.replace_all(text, |c: &Captures| c[1].to_owned()))
 }
 
-fn pages(root: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
-    files
-        .iter()
-        .map(|f| {
-            read_universal(&root.join(f)).map(|t| t.map_or_else(String::new, |t| page_words(&t)))
-        })
-        .collect()
-}
-
 fn digest_owned(parts: &[String]) -> String {
     digest(&parts.iter().map(String::as_str).collect::<Vec<_>>())
 }
@@ -553,10 +545,16 @@ fn digest_owned(parts: &[String]) -> String {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn fingerprints(root: &Path, m: &Modal) -> Result<(String, String), Fail> {
-    let tagged = refs::tagged_now(root, &refs::references(m.tag("Guesses")));
+    fingerprints_in(&mut Reads::new(root), m)
+}
+
+// [`fingerprints`], on one computation's reads.
+fn fingerprints_in(reads: &mut Reads, m: &Modal) -> Result<(String, String), Fail> {
+    let tagged = reads.tagged(m);
     let mut research = vec![m.uid(), m.prose_read(&tagged), m.entry().to_owned()];
     let form = digest_owned(&research);
-    research.extend(pages(root, &followed(root, &m.entry_files()))?);
+    let files = followed(&reads.root, &m.entry_files());
+    research.extend(reads.page_words(&files)?);
     Ok((form, digest_owned(&research)))
 }
 
@@ -566,8 +564,14 @@ pub fn fingerprints(root: &Path, m: &Modal) -> Result<(String, String), Fail> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn depiction_fingerprint(root: &Path, m: &Modal) -> Result<String, Fail> {
+    depiction_fingerprint_in(&mut Reads::new(root), m)
+}
+
+// [`depiction_fingerprint`], on one computation's reads.
+fn depiction_fingerprint_in(reads: &mut Reads, m: &Modal) -> Result<String, Fail> {
     let mut parts = vec![m.uid(), m.entry().to_owned(), m.depiction()];
-    parts.extend(pages(root, &followed(root, &m.drawing_files()))?);
+    let files = followed(&reads.root, &m.drawing_files());
+    parts.extend(reads.page_words(&files)?);
     Ok(digest_owned(&parts))
 }
 
@@ -583,7 +587,7 @@ pub fn amendment1_depiction_fingerprint(root: &Path, m: &Modal) -> Result<String
         m.entry().to_owned(),
         m.depiction(),
     ];
-    parts.extend(pages(root, &m.drawing_files())?);
+    parts.extend(Reads::new(root).page_words(&m.drawing_files())?);
     Ok(digest_owned(&parts))
 }
 
@@ -594,7 +598,7 @@ pub fn amendment1_depiction_fingerprint(root: &Path, m: &Modal) -> Result<String
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn legacy_depiction_fingerprint(root: &Path, m: &Modal) -> Result<String, Fail> {
     let mut parts = vec![m.uid(), m.prose(), m.depiction()];
-    parts.extend(pages(root, &m.drawing_files())?);
+    parts.extend(Reads::new(root).page_words(&m.drawing_files())?);
     Ok(digest_owned(&parts))
 }
 
@@ -671,8 +675,9 @@ pub fn owed_in(
         modals_of(read_in(delta, base), true)?
     };
     let changed = changed_pages(delta, base)?;
-    let was_tagged = tagged_at(delta, base, &before);
     let root = delta.root().to_path_buf();
+    let mut reads = Reads::new(&root);
+    let was_tagged = tagged_at(delta, &mut reads, base, &before);
     let now: Vec<Modal> = modals_now(&root, true)?
         .into_iter()
         .filter(|m| uid.is_empty() || m.uid() == uid)
@@ -681,12 +686,12 @@ pub fn owed_in(
     let mut rows = Vec::new();
     for m in now {
         let was = before.get(&m.uid());
-        let now_tagged = refs::tagged_now(&root, &refs::references(m.tag("Guesses")));
+        let now_tagged = reads.tagged(&m);
         let moved = was.is_none_or(|w| {
             w.prose_read(&was_tagged) != m.prose_read(&now_tagged) || w.entry() != m.entry()
         });
         let items = labeled::owed_items(&root, &m, &gained);
-        rows.extend(owed_row(&root, &m, was, moved, &changed, &items)?);
+        rows.extend(owed_row(&mut reads, &m, was, moved, &changed, &items)?);
     }
     Ok(rows)
 }
@@ -704,15 +709,19 @@ fn name_list(files: &[String]) -> String {
 }
 
 // The items the base's pop-ups reference, read from their questions' pages at `base` (the pages named as the tree names them now).
-fn tagged_at(delta: &mut Delta, base: &str, before: &Keyed<Modal>) -> refs::Tagged {
+fn tagged_at(
+    delta: &mut Delta,
+    reads: &mut Reads,
+    base: &str,
+    before: &Keyed<Modal>,
+) -> refs::Tagged {
     let mut wanted: Vec<(String, String)> = before
         .iter()
         .flat_map(|(_, m)| refs::references(m.tag("Guesses")))
         .collect();
     wanted.sort();
     wanted.dedup();
-    let root = delta.root().to_path_buf();
-    refs::tagged_in(&root, &wanted, &mut |files: &[String]| {
+    refs::tagged_in(&mut reads.tags, &reads.root, &wanted, &mut |files| {
         delta.texts(base, files)
     })
 }
@@ -720,7 +729,7 @@ fn tagged_at(delta: &mut Delta, base: &str, before: &Keyed<Modal>) -> refs::Tagg
 // The rows `m` owes; `moved_text` whether its words as its reader meets them, or its Entry, moved; `items` the labeled items its
 // drawing pages gained that its Guesses tab does not reference (451 T226).
 fn owed_row(
-    root: &Path,
+    reads: &mut Reads,
     m: &Modal,
     was: Option<&Modal>,
     moved_text: bool,
@@ -729,8 +738,8 @@ fn owed_row(
 ) -> Result<Vec<(String, String, String)>, Fail> {
     let mut rows = Vec::new();
     let uid = m.uid();
-    let (fp_form, fp_research) = fingerprints(root, m)?;
-    let moved_pages: Vec<String> = followed(root, &m.entry_files())
+    let (fp_form, fp_research) = fingerprints_in(reads, m)?;
+    let moved_pages: Vec<String> = followed(&reads.root, &m.entry_files())
         .into_iter()
         .filter(|f| changed.contains(f))
         .collect();
@@ -765,7 +774,7 @@ fn owed_row(
             labeled::fingerprint(&fp_form, items),
         ));
     }
-    let moved_drawing: Vec<String> = followed(root, &m.drawing_files())
+    let moved_drawing: Vec<String> = followed(&reads.root, &m.drawing_files())
         .into_iter()
         .filter(|f| changed.contains(f))
         .collect();
@@ -778,7 +787,7 @@ fn owed_row(
         rows.push((
             format!("{DEPICTION_CHECK}:{uid}"),
             why.to_owned(),
-            depiction_fingerprint(root, m)?,
+            depiction_fingerprint_in(reads, m)?,
         ));
     } else if !moved_drawing.is_empty() {
         let why = format!(
@@ -788,7 +797,7 @@ fn owed_row(
         rows.push((
             format!("{DEPICTION_CHECK}:{uid}"),
             why,
-            depiction_fingerprint(root, m)?,
+            depiction_fingerprint_in(reads, m)?,
         ));
     }
     Ok(rows)
@@ -813,13 +822,13 @@ pub fn about_keys(root: &Path) -> Result<HashSet<String>, Fail> {
 pub fn ids(root: &Path) -> Result<Value, Fail> {
     let mut all = modals_now(root, false)?;
     all.sort_by_key(Modal::uid);
-    let mut out = Map::new();
+    let (mut out, mut reads) = (Map::new(), Reads::new(root));
     for m in all {
-        let (form, research) = fingerprints(root, &m)?;
+        let (form, research) = fingerprints_in(&mut reads, &m)?;
         out.insert(
             m.uid(),
             json!({"cls": m.cls, "key": m.key, "origin": m.origin, "fp_form": form, "fp_research": research,
-                   "fp_depiction": depiction_fingerprint(root, &m)?}),
+                   "fp_depiction": depiction_fingerprint_in(&mut reads, &m)?}),
         );
     }
     Ok(Value::Object(out))
@@ -876,6 +885,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
 }
 
 pub mod labeled;
+mod reads;
 pub mod refs;
 pub mod split_links;
 

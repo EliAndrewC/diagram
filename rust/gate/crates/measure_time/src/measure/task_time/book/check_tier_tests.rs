@@ -1,4 +1,4 @@
-// Feature 464 T04: the correctness tier's `Phase` lines booked as a category of their own, minutes only.
+// The correctness tier's `Phase` lines, booked as a category of their own, minutes only.
 
 use serde_json::json;
 
@@ -56,10 +56,10 @@ fn wait(t0: &str, t1: &str) -> Event {
 fn the_correctness_tiers_slot_waits_are_booked_as_waiting_on_a_build_slot_the_rest_its_own_category(
 ) {
     use super::super::super::where_time::columns::SLOT_WAIT;
-    // 472 T35: the tier's 528.0 min of `slot-wait` lines over 2026-12-02T06:00Z-12-03T06:00Z were booked inside its own category
     let aside = vec![
         phase("check-tier", "06:00:00", "06:02:00"),
-        // a wait inside a build step, and two waits side by side: the waits' union 90 s, the rest 120 + 30 - 60 = 90 s
+        // a wait inside a build step, then a wait with another inside it: the union of all the lines 150 s, the waits' 90 s,
+        // the rest 60 s
         wait("06:00:00", "06:01:00"),
         wait("06:02:00", "06:02:30"),
         wait("06:02:10", "06:02:30"),

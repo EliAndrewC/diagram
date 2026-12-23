@@ -1,4 +1,4 @@
-// 499 T38: the lane program answers its verbs and no other.
+// The lane program answers its verbs and no other.
 
 use super::{dispatch, VERBS};
 

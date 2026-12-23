@@ -1,4 +1,4 @@
-// The report of time, turns and tokens, over a log and a repository of its own (494 T84).
+// The report of time, turns and tokens, over a log and a repository of its own.
 
 use l7r_base::iso::utc;
 use l7r_base::tempdir::TempDir;
@@ -323,7 +323,7 @@ fn each_hour_s_tokens_stand_by_source_beside_the_percentage_and_its_account() {
 
 #[test]
 fn each_account_s_column_holds_its_own_week_alone() {
-    // 2026-12-20T01:28Z as logged: Eli's file held Julie's week (resetting 12-21T04:00Z) turn about with his own (12-24T03:00Z)
+    // the login's account logged another account's week turn about with its own
     let hour = |at: u64| json!({"utc": utc(at + 3600), "hour": utc(at), "sources": {}});
     let read = |at: u64, percent: u64, name: &str, resets: &str| json!({"utc": utc(at), "percent": percent, "resets": resets, "account": {"name": name}});
     let (his, hers) = ("2026-12-24T03:00:00Z", "2026-12-21T04:00:00Z");
@@ -391,7 +391,7 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     );
     let row = line_of(NOW - 700, "494", &["T1"], 10.0, 1_000_000);
     put(&root.join(".git").join(FILE), &format!("{row}\n"));
-    // T1's tree in two samples (501 T12): its peak and mean, and the window's percentiles over it
+    // T1's tree in two samples: its peak and mean, and the window's percentiles over it
     let samples = root.join(".git").join(sampler::DIR).join(sampler::FILE);
     let gib = 1_u64 << 30;
     let sample = |b: u64| json!({"utc": utc(NOW - 800), "tree_pss": {"494 T1": b, "9 T9": 1}});

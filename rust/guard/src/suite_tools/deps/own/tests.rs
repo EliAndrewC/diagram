@@ -164,9 +164,9 @@ fn a_python_hook_s_suite_selects_it() {
 
 #[test]
 fn a_change_to_a_source_the_suites_key_holds_selects_it() {
-    // 464 T74: the tier writes the hooks stamp only where no suite whose key moved went unrun, so a suite is selected by every shell
-    // source its key holds - a helper reached through another helper, and for sync-with-main.sh (held to scripts/ and the Makefile,
-    // which its suite copies into its fixtures) any scripts/ file, but not another suite's
+    // the tier writes the hooks stamp only where no suite whose key moved went unrun, so a suite is selected by every shell source its
+    // key holds - a helper reached through another helper, and for sync-with-main.sh (held to scripts/ and the Makefile, which its suite
+    // copies into its fixtures) any scripts/ file, but not another suite's
     let root = tree("key");
     put(
         &root,
@@ -200,9 +200,8 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
 
 #[test]
 fn a_shared_module_selects_the_guards_whose_modules_read_it() {
-    // 467 T38: 467 T36 changed l7r_tree_walk::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
-    // none of their suites - a shared module counts as the own source of every guard whose module reads it directly; a reader
-    // through another shared module is the crates' tests' (the closure selected 55 of 60 guard modules, measured 2026-12-01)
+    // a shared module counts as the own source of every guard whose module reads it directly; a reader through another shared module is
+    // left to the crates' own tests (the closure would select nearly every guard)
     let root = tree("shared");
     for (file, text) in [
         (
@@ -238,7 +237,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
             "rust/guard/src/guards/pool_idle_hooks/tests.rs",
             "use l7r_base::usage;\n",
         ),
-        // a file of a guard's directory that is no Rust is not read (lane-74's fix-up r118)
+        // a file of a guard's directory that is no Rust is not read
         (
             "rust/guard/src/guards/pool_idle_hooks/notes.md",
             "use l7r_base::spelled;\n",
@@ -254,7 +253,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ask(&root, &["rust/guard/shared/base/src/spawn/run.rs"]),
         ["gate-hooks.sh"]
     );
-    // 499 T97: a reader through each shared crate selects, those split out of l7r_records and l7r_queue too
+    // a reader through `l7r_check_rounds` and one through `l7r_event_log` select too
     for split in [
         "rust/guard/shared/check_rounds/src/checks/rounds.rs",
         "rust/guard/shared/event_log/src/agents.rs",

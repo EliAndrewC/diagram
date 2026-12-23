@@ -1,4 +1,4 @@
-// Its unit tests (feature 449 T174).
+// The grid measures' unit tests.
 //
 // Research:
 //     its tests - NONE: tests, deciding nothing about a building

@@ -1,7 +1,7 @@
-// THE GATES OF A REVIEWED BATCH THE DISK FLOOR REFUSED (feature 477 T755; `run/disk_floor.rs`): the gate beside an owed tier
-// review refused by the build cache's disk floor is read neither green nor red - its `beside` line dropped (`review/gate.rs`'s
-// `marks`) - and a red review's gated attempt refused so stops the runner with the batch open, never read as a red. WHY: 477
-// T664 r604 read the floor at the landing alone; lane-569 (2026-12-17) halved 24 changes on four floor refusals.
+// The gates of a reviewed batch that the disk floor refused (`rust/gate/crates/lane_batch/src/run/disk_floor.rs`): the gate beside
+// an owed tier review refused by the build cache's disk floor is read neither green nor red - its `beside` line dropped
+// (`review/gate.rs`'s `marks`) - and a red review's gated attempt refused so stops the runner with the batch open. Read as a red, a
+// floor refusal would have the batch halved for a fault no change holds.
 
 use super::*;
 

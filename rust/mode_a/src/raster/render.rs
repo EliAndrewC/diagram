@@ -1,10 +1,9 @@
-// THE RENDERER AS A LIBRARY (feature 449 T150; FR-001's phase-4 paragraph, `ask:449-phase4-slices` Q7 as amended by
-// `ask:449-engine-order`): a document drawn by the `resvg` crate in process, pinned to the version of the binary the Python ran (0.46.0),
-// and each step of that binary's `main.rs` followed - the arguments the page hands it (`--zoom`, `--width`, `--shape-rendering`,
-// `--text-rendering`, `--serif-family`), its defaults (96 dpi, Times New Roman at 12, English, a 100 x 100 default size, its width when
-// one is given), the XML read with DTDs allowed, the system's fonts loaded with its family defaults and the serif family named, the
-// pixmap sized and scaled as its `FitTo` does, and the PNG written by tiny-skia's encoder as its `save_png` writes it. So with the same
-// fonts the PNG is the binary's (measured on the six pool pages and part A's cases, 2026-11-18: see the task's report).
+// The renderer as a library: a document drawn by the `resvg` crate in process, following each step of the `resvg` binary's own `main.rs`:
+// the arguments the page hands it (`--zoom`, `--width`, `--shape-rendering`, `--text-rendering`, `--serif-family`), its defaults (96 dpi,
+// Times New Roman at 12, English, a 100 x 100 default size, its width when one is given), the XML read with DTDs allowed, the system's
+// fonts loaded with its family defaults and the serif family named, the pixmap sized and scaled as its `FitTo` does, and the PNG written
+// by tiny-skia's encoder as its `save_png` writes it. So with the same fonts the PNG is the one that the binary of the same version
+// writes.
 //
 // Research: the renderer - NONE: drawing a document as the binary drew it, no map decision
 
@@ -86,8 +85,7 @@ fn asked(args: &[String]) -> Result<Asked, Error> {
     Ok(a)
 }
 
-// The system's fonts, loaded once a process for each serif family (the binary's `load_fonts`: its family defaults, the serif named).
-// A font database for each serif family asked.
+// The system's fonts, loaded once a process for each serif family asked, with the family defaults of the binary's `load_fonts`.
 type Fonts = Vec<(String, Arc<resvg::usvg::fontdb::Database>)>;
 
 static FONTS: LazyLock<Mutex<Fonts>> = LazyLock::new(|| Mutex::new(Vec::new()));
@@ -112,7 +110,7 @@ fn fonts(serif: &str) -> Arc<resvg::usvg::fontdb::Database> {
 // `doc` drawn with `args` as the `resvg` binary of the same version draws it, as PNG bytes.
 //
 // # Errors
-// An argument the binary would refuse, a document it cannot read, a size it cannot make, or the PNG's encoding.
+// An argument that [`asked`] does not take, a document that cannot be read, a size that cannot be made, or the PNG's encoding.
 pub fn png(doc: &str, args: &[String]) -> Result<Vec<u8>, Error> {
     let a = asked(args)?;
     let mut opt = resvg::usvg::Options {
@@ -148,8 +146,8 @@ pub fn png(doc: &str, args: &[String]) -> Result<Vec<u8>, Error> {
         to.height() / from.height(),
     );
     resvg::render(&tree, ts, &mut pixmap.as_mut());
-    // tiny-skia's encoder fails only on a pixmap it made itself; were it to, the empty bytes are refused where the PNG is read ("a tile
-    // is no PNG"), so the failure still surfaces
+    // the encoder is not known to fail on a pixmap that tiny-skia made itself; were it to, the empty bytes are refused where the PNG is
+    // read ("a tile is no PNG"), so the failure still surfaces
     Ok(pixmap.encode_png().unwrap_or_default())
 }
 

@@ -1,9 +1,8 @@
-// The seated captions written into the sheet's text (feature 449 T202): each declared line element rewritten in place at its seat -
-// `x`, `y` and a middle anchor, its own attributes kept but the declaration's marks (`data-cont`, `data-names`), a turn where the caption
-// turns - and a leader written after the caption's last line, marked `data-leader="1"` as the sheet reader knows it and carrying the
-// caption's own `data-kind` where the caption carries one (a leader is ink, and the census refuses ink with no kind). Everything else of
-// the sheet is left as it was. Coordinates are written in the element's parent frame, as the caption writer before T202 wrote them
-// (`labels/svg.rs`, deleted with the old placer: lines 1.15 em apart, the block turned about its center).
+// The seated captions written into the sheet's text. Each declared line element is rewritten at its seat: `x`, `y`, a middle anchor
+// and a turn where the caption turns, its other attributes kept but for the declaration's marks (`data-cont`, `data-names`). A leader
+// is written after the caption's last line, marked `data-leader="1"` so that the sheet reader knows it, and carries the caption's own
+// `data-kind` where the caption has one, since a leader is ink and the census refuses ink with no kind. Everything else of the sheet is
+// left as it was. Coordinates are written in the frame of the element's parent.
 //
 // Research: the placed text - NONE: seats written as text, deciding nothing about where a caption stands
 

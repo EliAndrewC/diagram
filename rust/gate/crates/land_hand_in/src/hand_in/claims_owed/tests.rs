@@ -1,4 +1,4 @@
-// A hand-in owing a claims check says so on the lane's owed line at once (497 T59).
+// A hand-in owing a claims check says so on the lane's owed line at once.
 
 use l7r_base::names::{lane_dir, LANE_LOG};
 use l7r_base::tempdir::TempDir;
@@ -32,8 +32,8 @@ fn owed_of(n: usize) -> Vec<Owed> {
         .collect()
 }
 
-// 496 T12's world: its 2 owed claims are written as ONE owed line of the lane's log that owes the session an action (no `info`),
-// naming the change, its claims and the round's commands, and its builder is told in a notice.
+// A commit's 2 owed claims are written as one owed line of the lane's log that asks the session to act (no `info`), naming the
+// change, its claims and the round's commands, and its builder is told in a notice.
 #[test]
 fn a_hand_in_owing_claims_writes_one_owed_line_for_the_session() {
     let dir = TempDir::new("hand-in-claims-owed");

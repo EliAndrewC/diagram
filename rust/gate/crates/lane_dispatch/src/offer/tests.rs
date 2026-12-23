@@ -1,4 +1,4 @@
-// The pick the wait asks (468 T184): none while a builder is in flight or under a pause, and named as the pool-idle Stop names it.
+// The pick the wait asks: none while a builder is in flight or under a pause, and named as the pool-idle Stop names it.
 
 use std::path::PathBuf;
 
@@ -42,12 +42,12 @@ fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
     assert_eq!(named(idle("468 T184", &[])), ["468 T184"]);
     assert_eq!(named(idle("", &["463 T159", "463 T163"])), ["463 T159"]);
     assert_eq!(named(idle("", &[])), none);
-    // 468 T185: the next picks follow the pick
+    // The next picks follow the pick.
     assert_eq!(
         named(idle_next("468 T184", &[], &["468 T185", "470 T120"])),
         ["468 T184", "468 T185", "470 T120"]
     );
-    // 468 T187: a repair pick is named as the next picks name it, its decoration dropped
+    // A repair pick is named as the next picks name it, its decoration dropped.
     assert_eq!(
         named(idle_next(
             "461 T13 (repair r3), a FRESH builder",
@@ -79,9 +79,8 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     assert!(pick(&common)().is_empty());
 }
 
-// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`, 477
-// T133) every take is refused until `staging` or `origin/main` moves, yet the offer named the ranking's first. It now offers
-// nothing while the refusal stands, and the pick again once `staging` moves.
+// While `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`), every take is refused until
+// `staging` or `origin/main` moves: nothing is offered then, and the pick again once `staging` moves.
 #[test]
 fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -131,9 +130,8 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     assert_eq!(pick(&common)(), ["451 T3"]);
 }
 
-// 477 T398: the coordinator watchdog's "a free tree with work offered" - a free tree is offered the pick with a builder in flight
-// beside it (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every
-// take refused.
+// The coordinator watchdog's "a free tree with work offered": a free tree is offered the pick with a builder in flight beside it
+// (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every take refused.
 #[test]
 fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -189,8 +187,8 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     std::fs::remove_file(common.join(l7r_lane::clone_refused::FILE)).unwrap();
     l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
-    // 477 T419: a run list the lane's runner takes (run-dispatch=runner, its lock held) - the watchdog's free tree is offered
-    // nothing, where the runner's own walk (free_verdict) names the pick it briefs
+    // Of a run list the lane's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
+    // runner's own walk (free_verdict) names the pick it briefs.
     l7r_lane::pool_hold::resume(&common).unwrap();
     let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
@@ -213,7 +211,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
             .unwrap_or_default(),
         ["451 T3"]
     );
-    // 477 T453: a pick the runner holds back is passed over as a refused one; the only one held, none is named
+    // A pick the runner holds back is passed over as a refused one is; the only one held, none is named.
     let back = |p: &l7r_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
     assert_eq!(super::free_verdict(&common, &back, false), None);
     assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()], false).is_none());
@@ -225,8 +223,8 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     drop(held);
 }
 
-// 495 T15: at a full builder count the watchdog's free tree is offered what the handout serves past it - the task building its
-// feature's open round-arbiter tooling fix - and no ordinary pick beside it; with no fix open, nothing.
+// At a full builder count the watchdog's free tree is offered what the handout serves past it, the task building its feature's open
+// round-arbiter tooling fix, and no ordinary pick beside it; with no fix open, nothing.
 #[test]
 fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -275,8 +273,8 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     assert_eq!(free_pick(&common), ["451 T4"]);
 }
 
-// 477 T602: the watchdog's free tree is offered no pick `make builder-brief` refuses as built already (its line names a guard
-// message key the record holds PASS) - the next pick is named, as `make builder-next` names it.
+// The watchdog's free tree is offered no pick `make builder-brief` refuses as built already (its line names a guard message key the
+// record holds PASS): the next pick is named, as `make builder-next` names it.
 #[test]
 fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -328,8 +326,8 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     );
 }
 
-// 468 T184, T185: a name offered since the wait started is said once it has stood the grace, the longest-standing first; one the
-// wait started on never is, and one that went starts its clock again.
+// A name offered since the wait started is said once it has stood the grace, the longest-standing first. One the wait started on never
+// is, and one that went starts its clock again.
 #[test]
 fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
     let offered = std::cell::RefCell::new(vec!["468 T1".to_owned()]);
@@ -359,8 +357,8 @@ fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
     assert!(held, "{said}");
 }
 
-// 497 T72 (2026-12-20T08:05:43Z: 494 T77 refused for 495 T71, held back 30 s before): the pick named below one held back carries the
-// SCHED_OK its brief's departure test asks, in an unlisted pick's command or an entry's; a lane repair's command is as it was.
+// The pick named below one held back carries the SCHED_OK its brief's departure test asks, in an unlisted pick's command or an
+// entry's; a lane repair's command is as it was.
 #[test]
 fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     use l7r_queue::builder_queue::{Idle, Unlisted};
@@ -411,8 +409,8 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     assert!(!walked(Vec::new()).contains("SCHED_OK"));
 }
 
-// 499 T81: the offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held
-// tree is no repair's or fix-up's has no room for a new tree, whatever the builder count.
+// The offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held tree is no
+// repair's or fix-up's has no room for a new tree, whatever the builder count.
 #[test]
 fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
     let t = TempDir::new("lane-offer-fix-room");

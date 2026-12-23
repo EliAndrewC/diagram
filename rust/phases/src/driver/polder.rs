@@ -1,5 +1,4 @@
-// The driver on a polder (feature 444 T42): the block, its seat and its waterside reeds, drawn as the deleted polder stage drew
-// them (`t42-brief.md` section 4, item 11).
+// The driver on a polder: the block, its seat and its waterside reeds, rolled and drawn.
 //
 // Research:
 //     the polder - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: enclosed by its dike all the way round, from outside in the dike, the ring canal, the field ditches and the paddies
@@ -18,18 +17,12 @@ use crate::field::staged::{polder_stage, PolderStage};
 use crate::seat::Seated;
 use crate::waterward::{fringe, Fringe};
 
-// The polder's inks: the dike's earth and edge, its crowns by crop, a pond's bank, the sluice gates, the tea hedges.
-//
 // Research:
 //     the polder's paint - CONVENTION: the deleted engine's dike, crown, bank and sluice inks, carried as they stood
 pub(super) const DIKE_EARTH: &str = "#B79B68";
-// The dike's edge.
-//
 // Research:
 //     the polder's paint - CONVENTION: the deleted engine's ink, carried as it stood
 const DIKE_EDGE: &str = "#9C8150";
-// A pond's bank.
-//
 // Research:
 //     the polder's paint - CONVENTION: the deleted engine's ink, carried as it stood
 const BANK_FILL: &str = "#A9AE7C";
@@ -60,8 +53,6 @@ fn dike_kind(crop: &str) -> &'static str {
     }
 }
 
-// A dike crown's color by its crop.
-//
 // Research:
 //     the polder's paint - CONVENTION: the deleted engine's ink, carried as it stood
 pub(super) fn crown_fill(crop: &str) -> &'static str {
@@ -137,7 +128,7 @@ const BANK_FT: f64 = 6.0;
 const BANK_STEP_FT: f64 = 2.0;
 
 // The polder (stage 2 on a polder archetype): the block, its dike, outfall, resting plots and pocket pond, and on a dike-pond its
-// conversion (`field::staged::polder_stage`), each knob it reads rolled as the deleted polder stage rolled it.
+// conversion (`field::staged::polder_stage`). Each knob it reads is the spec's pin where there is one, else rolled from the seed.
 //
 // Research:
 //     the polder - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: enclosed by its dike all the way round, from outside in the dike, the ring canal, the field ditches and the paddies - this stage only hands the plan's figures on; the order is built in `field::staged::polder_stage`, whose `field::polder::polder` lays the plots, the ditches between their columns and the ring canal `RING_FT` out from the plots, and whose `field::dike::dike` lays the dike's inner face on that envelope and its outer face beyond
@@ -288,7 +279,7 @@ fn draw_polder(svg: &mut Svg, s: &PolderStage, seed: i64) {
         for ring in &banks {
             svg.polygon(ring, BANK_FILL, Some((ink::AZE, BUND_W)));
         }
-        // the banks' earth mottled under their water and their bushes (449 T422)
+        // the banks' earth mottled under their water and their bushes
         svg.mottled(
             &banks,
             &mottle::banks(&banks, *inset, seed),
@@ -309,10 +300,10 @@ fn draw_polder(svg: &mut Svg, s: &PolderStage, seed: i64) {
         svg.kind(kind);
         svg.polygon(ring, water, Some((ink::RIM, 1.0)));
     }
-    // the dike's band under every channel's water (449 T419): the feeder and the outfall cross it, each through a cut its own width
+    // the dike's band under every channel's water: the feeder and the outfall cross it, each through a cut its own width
     svg.kind("perimeter dike");
     svg.band(&s.dike.outer, &s.dike.inner, DIKE_EARTH, (DIKE_EDGE, 1.0));
-    // ...its earth mottled, under the channels that cut it and under its trees (449 T422)
+    // ...its earth mottled, under the channels that cut it and under its trees
     svg.mottled(
         &[&s.dike.outer, &s.dike.inner],
         &mottle::dike(&s.dike, seed),
@@ -673,7 +664,7 @@ fn off_the_dike(outline: &[Pt], outer: &[Pt], counts: &mut HashMap<String, u64>)
             (start, along, (-along.1 * flip, along.0 * flip))
         })
         .collect();
-    // ONE PASS over the outer face, each point's reach past every side kept at its widest
+    // one pass over the outer face, each point's reach past every side kept at its widest
     let mut reach = vec![0.0_f64; sides];
     for pt in outer {
         for (r, &(start, _, nrm)) in reach.iter_mut().zip(&frames) {
@@ -780,7 +771,7 @@ pub(super) fn roll_polder(p: Plan) -> Rolled {
     for band in &bands {
         svg.reed_bank(band, BANK_FT);
     }
-    // the sluices on top, above the water and the reeds, as the deleted `sluice_gate` drew them
+    // the sluices on top, above the water and the reeds
     draw_sluices(&mut svg, &s, &mut refusals);
     // the settlement's ground marked, as on a comb (`roll`)
     if let Some(frame) = seated.as_ref().and_then(|x| x.frames.first()) {

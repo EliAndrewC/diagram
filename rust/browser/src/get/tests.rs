@@ -1,5 +1,5 @@
-// The context's plain request (feature 449 T146): curl against a loopback server of the test's own, the cookies passed through the
-// tests' Chromium; no network beyond 127.0.0.1.
+// The context's plain request: curl against a loopback server of the test's own, the cookies passed through the tests' Chromium; no
+// network beyond 127.0.0.1.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -104,8 +104,8 @@ fn a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways() {
     )
     .unwrap();
     assert_eq!((got.status, got.content_type.as_str()), (404, "text/plain"));
-    // the port is closed now: a refused connection, in Node's words (10 ms, where 100 ms was most of FR-008's bar, feature 449 T160)
     std::thread::sleep(Duration::from_millis(10));
+    // a port nothing listens on: a refused connection, in Node's words
     let refused = TcpListener::bind("127.0.0.1:0")
         .unwrap()
         .local_addr()
@@ -178,7 +178,7 @@ fn a_failure_reads_as_node_wrote_it() {
         why(Some(28), "", &u, t, &found),
         "Timeout 60000ms exceeded."
     );
-    // the whole request's cap, by curl's words for it (454 T17)
+    // the whole request's cap, by curl's words for it
     let capped = "curl: (28) Operation timed out after 600001 milliseconds with 9 bytes received";
     assert_eq!(
         why(Some(28), capped, &u, t, &found),
@@ -229,8 +229,7 @@ fn a_jar_line_and_back() {
     );
 }
 
-// A server answering one request with `body`, a byte every `gap` after a `pause` (454 T17: a large PDF arrives steadily for minutes); its
-// port.
+// A server answering one request with `body`, a byte every `gap` after a `pause`, as a large PDF arrives steadily for minutes; its port.
 fn trickle(body: &'static [u8], pause: Duration, gap: Duration) -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();

@@ -1,4 +1,4 @@
-// The rest program's verbs (499 T38): each arm moved from `rust/gate/src/lib.rs` with its tests.
+// The rest program's verbs, each asked through its command line.
 
 use super::cli;
 use std::path::Path;
@@ -15,7 +15,7 @@ fn said(stdout: &str, stderr: &str, code: i32) -> super::Reply {
     }
 }
 
-// 499 T38: every verb the program names has its arm, and a verb of another area has none.
+// Every verb the program names has its arm, and a verb of another area has none.
 #[test]
 fn every_verb_named_has_its_arm_and_no_other() {
     for verb in super::VERBS {
@@ -37,8 +37,8 @@ fn every_verb_named_has_its_arm_and_no_other() {
     assert_eq!(ask(&["lane"]).stderr, "l7r-gate-rest: no subcommand lane\n");
 }
 
-// 477 T07: the state rule asks the close check the program hands it - a feature whose only open box is the GM review and that owes
-// its close check (here, its report) reads in progress.
+// The state rule asks the close check that the program hands it: a feature whose only open box is the GM review, and that owes its close
+// check (here, its report), reads in progress.
 #[test]
 fn the_state_rule_asks_the_close_check_the_program_hands_it() {
     let root = l7r_base::tempdir::TempDir::new("gate-rest-close-owed");
@@ -51,8 +51,8 @@ fn the_state_rule_asks_the_close_check_the_program_hands_it() {
     assert_eq!(r.stdout, "in progress\n", "{}", r.stderr);
 }
 
-// 451 T527: `make plan-delta` and `make decide` run the push's spec lint over the feature's every changed file, both reported
-// together; a red lint withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
+// `make plan-delta` and `make decide` run the push's spec lint over the feature's every changed file, both reported together; a red lint
+// withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round.
 #[test]
 fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
@@ -107,9 +107,7 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
     assert_eq!(ask(&["plan"]).code, 2);
 }
 
-// RED FIRST (462 T564): the spec lint and the plan's verb share one reader a call, so a file both read is read once, where
-// `make decide F=451` read the ten tasks-done parts and `archive/index.json` twice (1,215,848 bytes of 607,924, observed
-// 2026-11-28 and 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records); the hold ends with the call.
+// The spec lint and the plan's verb share one reader a call, so a file both read is read once; the hold ends with the call.
 #[test]
 fn the_lint_and_the_plan_share_one_reader_a_call() {
     let root = l7r_base::tempdir::TempDir::new("gate-linted-held");
@@ -134,7 +132,7 @@ fn the_lint_and_the_plan_share_one_reader_a_call() {
 #[test]
 fn the_doors_read_stdin_to_its_end() {
     assert_eq!(ask(&["escape"]).code, 2);
-    // the differential runner's usage refusal (feature 449 T161), reached before any log or file
+    // the differential runner's usage refusal, reached before any log or file
     assert!(ask(&["diff-run"])
         .stderr
         .contains("the cases file is required"));
@@ -146,7 +144,7 @@ fn the_doors_read_stdin_to_its_end() {
     assert_eq!(ask(&["open-features", "--bogus"]).code, 2);
 }
 
-// The authoring tools ported by feature 449 T135, each refusing an empty command line by its exit 2.
+// Each authoring tool refuses an empty command line by its exit 2.
 #[test]
 fn the_authoring_tools_are_subcommands() {
     for verb in ["claim", "trial-start", "trial-review", "patch"] {
@@ -158,7 +156,7 @@ fn the_authoring_tools_are_subcommands() {
     assert!(super::gate_tree().is_absolute());
 }
 
-// The page sessions' tools ported by feature 449 T137, each refusing an empty command line (the runner's launch raising on one).
+// Each page session tool refuses an empty command line, and the runner refuses a launch it cannot make.
 #[test]
 fn the_page_session_tools_are_subcommands() {
     for verb in ["brief-load", "coord", "research-claims"] {
@@ -201,15 +199,15 @@ fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
     );
     let unread = super::content_ids(&names(&["no-such"]), &dir).stderr;
     assert!(unread.contains("cannot read no-such"));
-    // a `.py` file's id is its blob id, with no Python asked (feature 449 T247)
+    // a `.py` file's id is its git blob id, as every file's is but a `.rs` file's
     let python = super::content_ids(&names(&["b.py"]), &dir).stdout;
     let blob = super::codeid::git_blob_id(b"y = 1\n");
     assert_eq!(python, format!("b.py {blob}\n"));
     assert_eq!(ask(&["content-ids"]).code, 0);
 }
 
-// What the claims tools and the modal tools read, each judged by its push gate (moved from `push/tests.rs` by feature 449 T92:
-// the push's crate sits below the crates that own those paths).
+// What the claims tools and the modal tools read, each judged by its push gate. The test stands here because the push's crate sits below
+// the crates that own those paths.
 #[test]
 fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
     use crate::push::{judged, judges};
@@ -227,7 +225,7 @@ fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
     assert!(covered("entry", crate::record::modals::MODALS));
 }
 
-// 499 T38: every other arm reaches its crate's command line, a word it does not know refused there.
+// Every other arm reaches its crate's command line, a word it does not know refused there.
 #[test]
 fn each_other_arm_reaches_its_command() {
     for verb in [

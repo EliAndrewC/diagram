@@ -1,13 +1,14 @@
-// THE LIKELY ROOT OF A REPAIR'S RED CRATES (468 T37): lane-72's lint was red in sixteen crates, one shared crate's error turning
-// every crate built on it red, and its wakes named each crate alone. Where every red crate but one builds on that one by path -
-// directly or through others, as `Cargo.toml`'s `path = "..."` dependencies say - that one is named, so the fix-up builder mends it
-// first. WHY only a red crate: a crate that is not red has no error of its own to mend, and naming it would guess at the cause.
-// Label: the algorithmically easier route (the manifests' path dependencies read as text, no `cargo metadata` run).
+// The likely root of a repair's red crates. One shared crate's error turns every crate built on it red, and a wake that names each
+// alone hides which to mend. Where every red crate but one builds on that one by path, directly or through others, as
+// `Cargo.toml`'s `path = "..."` dependencies say, that one is named, so that the fix-up's builder mends it first. Only a red crate
+// is named: one that is not red has no error of its own to mend, and naming it would guess at the cause. The manifests are read as
+// text, with no `cargo metadata` run, the algorithmically easier route.
 
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
 
-// The red crates' directories of `units` (a crate's `lint` or `format` unit, each directory with a `Cargo.toml` in `tree`).
+// The directories of the red crates that `units` name: those of a crate's `lint` or `format` unit that hold a `Cargo.toml` in
+// `tree`.
 fn crates(tree: &Path, units: &[String]) -> BTreeSet<String> {
     units
         .iter()
@@ -66,8 +67,8 @@ fn depends(tree: &Path, dir: &str) -> BTreeSet<String> {
     found
 }
 
-// The one red crate of `units` every other red crate builds on, where there are two or more red crates and such a one exists.
-// At most one can: two such would build on each other.
+// The one red crate of `units` that every other red crate builds on, where two or more are red and there is one. There is at most
+// one: two such crates would build on each other.
 pub fn of(tree: &Path, units: &[String]) -> Option<String> {
     let red = crates(tree, units);
     if red.len() < 2 {
@@ -152,8 +153,8 @@ mod tests {
         assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
     }
 
-    // A unit named from `./`, a `path` word no `=` follows and a path value not in double quotes (lane-74's fix-up r118): the
-    // directory's `.` dropped, the word and the value passed over.
+    // A unit named from `./`, a `path` that no `=` follows and a path value not in double quotes: the directory's `.` is dropped,
+    // and the word and the value are passed over.
     #[test]
     fn a_dotted_crate_a_bare_path_word_and_an_unquoted_path_are_read_as_they_stand() {
         let t = tree(&[("lib", &[]), ("a", &["../lib"])]);

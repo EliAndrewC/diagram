@@ -208,3 +208,27 @@ fn another_file_is_read_whole() {
         ["done"]
     );
 }
+
+// 502 T26: released before a long wait, the kept rows are dropped - the next reading reads the whole file again - while a log a
+// reader still holds, and one under another directory, stay kept.
+#[test]
+fn released_rows_are_dropped_unless_held_or_another_directory_s() {
+    let (t, other) = (TempDir::new("tail-release"), TempDir::new("tail-beside"));
+    let log = |d: &TempDir| d.path().join("lane.jsonl");
+    enable();
+    big(&log(&t), 1000);
+    big(&log(&other), 1000);
+    let reread = |file: &Path| {
+        let before = rchar();
+        assert_eq!(super::rows(file).len(), 1000);
+        rchar() - before > 90_000
+    };
+    assert!(reread(&log(&other)));
+    let held = super::rows(&log(&t));
+    super::release(t.path());
+    assert!(!reread(&log(&t)));
+    drop(held);
+    super::release(t.path());
+    assert!(reread(&log(&t)));
+    assert!(!reread(&log(&other)));
+}

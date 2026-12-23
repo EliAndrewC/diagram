@@ -1,20 +1,19 @@
-// `measure crate-split build` and `report` (497 T26; 494 T16's `wrap.sh` and `run.sh`, 494 T40's and T41's `drive.sh`): a copy of
-// the tree at one commit, built pass by pass, each workspace rustc's peak memory logged.
+// `measure crate-split build` and `report`: a copy of the tree at one commit, built pass by pass, each workspace rustc's peak memory
+// logged.
 //
-// - THE COPY is the tree at `<rev>` checked out into `<work>/src` through an index of its own, where that directory is not there yet;
-//   the build runs in its `--workspace` directory with its own `.cargo/config.toml` and profile, its target in `<work>/target`.
-// - THE PASSES, in order, each `cargo test --no-run` of the `--crates`: `warm` at `--warm-jobs` (3 by default), not compared; `clean1`
-//   and `clean2` at `-j 1`, each with the crates' incremental directories removed and their library roots touched first; then for
-//   each `--edit <label>=<path>`, `<label>1` and `<label>2` at `-j 1`, each after a real body edit of that file (451 T347's edit: a new
-//   statement at the head of its first top-level function's body). A pass done is written to `<work>/done` and not run again.
+// - THE COPY is the tree at `<rev>` checked out into `<work>/src` through an index of its own, where that directory is not there yet; the
+//   build runs in its `--workspace` directory with its own `.cargo/config.toml` and profile, its target in `<work>/target`.
+// - THE PASSES, in order, each `cargo test --no-run` of the `--crates`: `warm` at `--warm-jobs` (3 by default), not compared; `clean1` and
+//   `clean2` at `-j 1`, each with the crates' incremental directories removed and their library roots touched first; then for each `--edit
+//   <label>=<path>`, `<label>1` and `<label>2` at `-j 1`, each after a real edit of that file, a new statement at the head of its first
+//   top-level function's body. A pass done is written to `<work>/done` and not run again.
 // - THE PEAKS: cargo runs each workspace rustc under `<work>/wrap` (RUSTC_WORKSPACE_WRAPPER), GNU time appending the pass, the peak
-//   resident memory in KiB, the wall seconds, the exit status and the command line to `<work>/rss.tsv`; each pass's wall and load go
-//   to `<work>/runs.txt`. The report reads the crate, `lib` or `test` (or the crate type) from the command line.
-// - THE SLOT AND THE TOKENS (499 T52): with `--root`, the live tree, each pass's cargo takes a build slot and the machine's compiler
-//   tokens through that tree's `scripts/hooks/lib/build-slot.sh`, as every real cargo does since 497 T54, and writes its `build`
-//   Phase line, named `crate-split`. The warm pass builds on the pool's jobserver; a `-j 1` pass keeps cargo's own `-j 1` under the
-//   one token it holds, so the passes compared are built as before. WHY: run bare, its cargo `-j 3` beside the pool's 6 to 8
-//   compilers made 11 at once (497 T69, seen live 2026-12-20T22:47:57Z and 22:50:53Z).
+//   resident memory in KiB, the wall seconds, the exit status and the command line to `<work>/rss.tsv`; each pass's wall and load go to
+//   `<work>/runs.txt`. The report reads the crate, and `test` or the crate type, from the command line.
+// - THE SLOT AND THE TOKENS: with `--root`, the live tree, each pass's cargo takes a build slot and the machine's compiler tokens through
+//   that tree's `scripts/hooks/lib/build-slot.sh`, as every real cargo does, and writes its `build` `Phase` line, named `crate-split`. Run
+//   bare, its compilers would come on top of the pool's, more at once than the tokens allow. The warm pass builds on the pool's jobserver;
+//   a `-j 1` pass keeps cargo's own `-j 1` under the one token it holds, so the passes compared never run two compilers at once.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -28,16 +27,15 @@ use serde_json::Value;
 
 use super::{output, Refused};
 
-// The wrapper cargo runs each workspace rustc under: GNU time, its one line a rustc appended to the log (494 T16's `wrap.sh`, the
-// parsing it did moved to `row`).
+// The wrapper cargo runs each workspace rustc under: GNU time, appending one line a rustc to the log, in the form [`row`] reads.
 pub const WRAP: &str = "#!/bin/sh\nexec /usr/bin/time -a -o \"$L7R_SPLIT_LOG\" -f \"$L7R_SPLIT_PASS\t%M\t%e\t%x\t%C\" \"$@\"\n";
 
-// KiB in a GiB, the unit 494 T41's tables call GB.
+// KiB in a GiB, the report's unit.
 // PROCESS: NONE
 const KIB_PER_GIB: f64 = 1_048_576.0;
 
-// The first top-level function's opening line of a file, `pub` or `pub(crate)` or neither (451 T347's edit, `run.sh`'s perl, which
-// missed a function on the file's first line).
+// The opening of a file's first top-level `fn` - private, `pub` or `pub(...)` - up to the end of the line its `{` ends; a `const`, `async`
+// or `unsafe fn`, or one whose body opens and closes on one line, is passed over.
 static FIRST_FN: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -86,8 +84,8 @@ pub fn passes(warm_jobs: u32, edits: &[(String, String)]) -> Vec<Pass> {
     out
 }
 
-// The measurement's own flags and jobs alone: none a caller's build, a coverage run or make's jobserver set (the pool's jobserver is
-// the slot library's, named after these are gone).
+// The variables a pass's cargo is not handed: a caller's build flags, compiler wrapper or make jobserver would change what is measured.
+// (The slot library names the pool's jobserver after these are gone.)
 const STRIPPED: [&str; 6] = [
     "RUSTFLAGS",
     "CARGO_ENCODED_RUSTFLAGS",
@@ -100,12 +98,15 @@ const STRIPPED: [&str; 6] = [
 // The build-slot library, under the live tree.
 const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
 
-// A pass's cargo under a build slot and the token pool (497 T54's `rust-compiles.sh` and hookbench, the same steps): the library, the
-// live tree, the pass and its jobs, then the cargo command. A `-j 1` pass's cargo is handed none of the pool's jobserver, and its
-// broker is ended before it starts (its fifo removed, as `build_slot_drop` removes it, and waited on), so the pass holds its first
-// token alone: a broker left running offers a byte every 275 ms that no `-j 1` cargo reads, a second token held meanwhile (501 T28,
-// seen 2026-12-21 as a stand-in's count of 2 under a busy machine). `build_slot_drop` still reads its `.lent` and clears it. The Phase
-// line's writer is the tools' good `l7r-gate` (`L7R_TOOL_PHASE_GATE` a test's).
+// A pass's cargo run under a build slot and the token pool. Its arguments: the library, the live tree, the pass and its jobs, then the
+// cargo command.
+//
+// A `-j 1` pass must hold its first token alone. Its cargo is handed none of the pool's jobserver, and the jobserver's broker is ended
+// before cargo starts (its fifo removed, as `build_slot_drop` removes it, and the broker waited on): left running, it would keep taking a
+// second token to offer to a cargo that at `-j 1` never reads the offer. `build_slot_drop` still reads the broker's `.lent` file and clears
+// it.
+//
+// The `Phase` line is written by the installed `l7r-gate`, or by the one a test names in `L7R_TOOL_PHASE_GATE`.
 pub const SLOTTED: &str = r#"lib=$1 root=$2 pass=$3 jobs=$4; shift 4
 . "$lib" || exit 2
 build_slot_cargo "$1"
@@ -172,7 +173,7 @@ impl Work {
     }
 }
 
-// `done`, its error the refusal of the step named `what`.
+// `done`, its error made a refusal that opens with `what`.
 fn failed<T, E: std::fmt::Display>(
     what: impl std::fmt::Display,
     done: Result<T, E>,
@@ -323,7 +324,8 @@ fn copy(repo: &Path, rev: &str, src: &Path) -> Result<(), Refused> {
     let part = src.with_extension("part");
     let _ = std::fs::remove_dir_all(&part);
     failed(&what, std::fs::create_dir_all(&part))?;
-    // its own index beside it, so the repository's index and working tree are never touched (an archive's symlinks refused tar's chmod)
+    // its own index beside it, so the repository's index and working tree are never touched; `git archive` into tar would need none, but
+    // tar fails setting modes on the tree's symlinks
     let index = src.with_extension("index");
     for step in [&["read-tree", rev][..], &["checkout-index", "-a", "-f"][..]] {
         let mut git = Command::new("git");

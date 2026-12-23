@@ -18,3 +18,33 @@ Okay. So, like, basically, there are some extremely high-priority critical fixes
 How confident are you that the work that you ended up filing and putting first is even real work, or that they are fixing real problems that actually exist in the system? Because if you have spent the last nine hours mostly filing new bugs and then not even doing the high-priority work that we already knew were blockers for being able to do very much, then I don't know. I worry that maybe if we looked at those 10 items individually, they would themselves turn out to be bad things that we would want to rip out. I hope not. I certainly hope that that is not true, though I have had that experience in the past, so that's why I am concerned about it. And the whole point of the process reviewer that we are incrementally trying to get closer to building is to try to make that not happen. So I guess we'll see.
 
 Okay, so there have been times that you have said that you are putting something on the front of the queue. What does that mean if not that you were giving it the highest priority? Like, is that the issue here, where, like, there was some way to put things on the front of the queue that bypasses the priority system, and the fact that that was possible meant that you were doing the wrong thing instead of doing the right thing, because there was a correct way to do things and then a bugged way to do things? In which case, we just need to eliminate the bugged way to do things and make the correct way to do things the only possible way?  Either way, whatever it is that we figure out should also be passed along to the process review or notes, I guess.
+
+## 2026-12-23: what would be a problem is changes breeding more faults over time (RN-240)
+
+So we filed FORTY EIGHT bugs overnight?!  Yikes.  Is our tooling becoming more and more brittle over time?
+
+Okay, so it sounds like many of them are from our comment cleanup where we happen to be noticing bugs which have been around for some time? That's a much better sign than if it was just that many new bugs coming up because we tripped over them.
+
+It's not inherently a problem that we're filing more tasks than we're closing, but it would be a problem if the ratio "every X changes we make produces Y new bugs by introducing additional breakage" is getting worse over time.  That's not something your audit will show, but it is something the process reviewer will eventually need to be able to analyze in a systemic way.
+
+## The GM's words the plan of T22 and T23 quotes, carried from where they stand (2026-12-18 to 2026-12-22)
+
+From `specs/489-lane-builder-followups-2/request/04-2026-12-18-the-status-line-s-builders.md` (the GM, 2026-12-18; 489 T72):
+
+> As for the thing about lane repair builders not counting against the active builder limit, I am glad that that is a thing, but I think we probably want to reflect it differently in the status line. So for instance, instead of saying e.g. `7 / 6 builders active` then when there is a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active` or `4 + 1LR builders active`, etc.
+>
+> Are there other types of builders that count against the numerator but not the denominator?
+
+From the coordinating session's transcript, 2026-12-21T05:44Z (the GM; `specs/499-lane-builder-followups-7/request.md`, 499 T81, holds the form alone):
+
+> Can we combine all 3 of those (CR LR and FU) into `fix`, e.g. this would say `5 + 3doc + 1fix / 6 builders`?  They are all types of fixes, after all. Also, why are only 5 regular builders running?
+
+From the same transcript, 2026-12-22, sent at 17:14Z and again, with its last two sentences, at 17:18Z (the GM, of the waiting tools' memory, 502 T26):
+
+> Yikes. 200 megabytes of RAM, uh, in the tooling, which I'm assuming is like per tool or whatever, does sound like kind of a big deal. So yeah, hopefully that one can be like a high priority to fix. Thank you.  I've had the host session pass along some of its findings, which hopefully will be helpful to you in diagnosing and fixing this. Thank you.
+
+## 2026-12-23: throughput is the goal, not fewer stalls (RN-241)
+
+Minimizing stalls isn't the goal - maximizing productivity is. If we minimize stalls at the cost of slowing things down then that'snot worth it - this is worth keeping in mind now and also for the process reviewer notes.  So let's not start dropping slots if all we're measuring is stalls.  The real measurement, if we want ot consider this option, is before and after throughput.
+
+I agree with not raising the builder count until we have fixes in place we expect to make it work, and then slowly raise it back up with corresponding measurements.

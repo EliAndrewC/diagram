@@ -1,9 +1,6 @@
-// Is this edit an engine edit? (feature 449 T066, from `engine_edit.py`; the guard is `engine_freeze_hooks.rs`, and it asks this only
-// once a map review or a roll is live, so an ordinary edit starts nothing). The answer belongs to `delta::is_engine`, the one list of
-// engine paths. A `.py` file's docstring-only edit passed (the GM, 2026-10-27: "We should change the rule to allow docstring edits during
-// a run, since those don't affect things"), its semantic id asked of `codeid.py`, until feature 449 T247 deleted that script with the last
-// `.py` file outside `specs/` (`ask:449-T158-codeid`): no `.py` engine file is left to edit, and a Rust file's comment edit waited before
-// and waits now.
+// Is this edit an engine edit? The guard is `engine_freeze_hooks.rs`, and it asks this only once a map review or a roll is live, so an
+// ordinary edit starts nothing. The answer belongs to `delta::is_engine`, the one list of engine paths. An edit of a comment alone waits
+// like any other.
 
 use std::io::Read;
 use std::path::Path;

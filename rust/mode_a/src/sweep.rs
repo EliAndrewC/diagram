@@ -1,9 +1,9 @@
-// ONE POOL SHEET THROUGH ITS TIER'S CHECKS (feature 449 T252): `l7r-mode-a sweep <map>...`, the reference step of `make maps`' building-map
-// row. The pool sweep ([`crate::pool_sweep`], a test) puts every building map's sheet through every registered check its declared tier owes;
-// this is the same judge on the sheets named, so a session mid-fix proves one sheet in well under a second before the whole crate's
-// tests run (measured 2026-11-22: one sheet's audit 0.09 s, the crate's tests about 25 s fresh). A declared generated exception is
-// composed in process from its `<map>.compound.json` and its captions placed, as `l7r-mode-a compound` writes it, never read from
-// its svg on disk; a hand sheet is read as tracked. Each finding is a line, `<map>: <check>: <finding> - fix: <fix>`.
+// ONE POOL SHEET THROUGH ITS TIER'S CHECKS: `l7r-mode-a sweep <map>...`, by which `make maps` judges a building map. The pool sweep
+// ([`crate::pool_sweep`], a test) puts every building map's sheet through every registered check that its declared tier owes. This is the
+// same judge on the sheets named, so that a session in the middle of a fix can prove one sheet in well under a second, without the whole
+// crate's tests. A declared generated exception is composed in process from its `<map>.compound.json` and its captions placed, as
+// `l7r-mode-a compound` writes it, never read from its svg on disk, which may be older than the generator; a hand sheet is read as
+// tracked. Each finding is a line, `<map>: <check>: <finding> - fix: <fix>`.
 //
 // Research:
 //     the one-sheet sweep - NONE: a pool sheet put through the registered checks, deciding nothing about a building
@@ -19,7 +19,6 @@ use crate::audit::registry::{run_checks, Context};
 use crate::audit::report::read_form;
 use crate::types::{by_tier, tiers};
 
-// The command's usage.
 pub const USAGE: &str =
     "usage: l7r-mode-a sweep <map>... (a Mode A pool map's folder, a file in it, or its name)\n";
 

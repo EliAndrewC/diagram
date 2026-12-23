@@ -1,13 +1,15 @@
-// `set-down-hooks` (feature 385 T70; ported from the shell of the same name and `lib/hm_setdown.py`, feature 449 T049): A FEATURE IS WORKED UNTIL
-// IT IS SET DOWN (the GM, 2026-10-18: "stopping with tasks partially done is a constant problem with the Opus line of models"). At a turn's end,
-// for the clone's last `make task-start`: an open box, nothing the session or the lane's runner started still running, no `make set-down` since - refused. A turn ending
-// on a question is no way out (the plan review, 2026-10-19). A read error lets the turn end, recorded: a Stop guard that fails closed can hold a
-// session. Since 451 T183 the block is said by the background idle check (`idle.rs`), never a Stop that waits on running work, nor
-// for a feature or a task a ruling holds (`holds.rs`); nothing names a free builder slot while builders run (T183's MODE 4, D10).
-// Its readings - the waits, the holds, the active test and the policy's class pick - are the queue's (499 T90,
-// `l7r_queue::builder_queue::readings`), so the guard is its own crate above the queue and its edits rebuild none of the queue's
-// dependents.
-// GUARD_EDIT_OK: 499 T90 - the guard parted from its readings, which moved down into the queue
+// `set-down-hooks`: a feature is worked until it is set down, so that no session stops with its tasks half done. Where the
+// feature of the clone's last `make task-start` has an open box, nothing that the session or the lane's runner started is still
+// running and no `make set-down` came since, the session is told to go on or to set it down. A turn that ends on a question is no
+// way out.
+//
+// The block is said by the background idle check (`idle.rs`) and not at the Stop, which would hold the session at each of its
+// waits. It is not said for a feature or a task that a ruling holds. A read error says nothing to the session and is recorded,
+// because a check that spoke on every error would wake the session after each of its turns.
+//
+// The readings - the waits, the holds, the active test and the policy's class pick - are the queue's
+// (`l7r_queue::builder_queue::readings`), and this crate stands above the queue, so that an edit here rebuilds none of the
+// queue's dependents.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -28,8 +30,8 @@ use l7r_queue::builder_queue::readings::{
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "set-down-hooks",
-    // SessionStart: a compaction forgets what was said in one line (451 T171, `once::forget`). A Stop is no longer decided here: its
-    // block is the idle check's (451 T183), and nothing names a free builder slot while a builder runs (T183's MODE 4, D10)
+    // SessionStart alone, because a compaction forgets a block that was said once (`once::forget`). The block itself is the idle
+    // check's.
     events: &["SessionStart"],
     matcher: "*",
     decide,
@@ -39,38 +41,34 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A launch is the tool's own record, never its text (2026-10-28): the notice's words reach the transcript quoted, and each quote read as a launch
-// kept the guard silent. A workflow's launch is its own shape (2026-11-01). A SendMessage resume is a launch (451 T65: a resumed builder
-// read as finished, its turn refused as "nothing is running"): its result's `resumedAgentId`, unescaped in the tool's own record alone.
-// A Monitor's launch is its result opening `{"taskId": ..., "timeoutMs": ...}` (451 T193: T184's builder's watch `bx5gtybg3` read as no
-// work; the only result opening `taskId` in the transcripts of 2026-11-22 and 23, 214 of them, measured 2026-11-23).
+// A launch is read from the tool's own record and never from its text: a notice's words reach the transcript quoted, and a quote
+// read as a launch would keep the guard silent. A workflow's launch has a shape of its own. A SendMessage resume is a launch too,
+// by the `resumedAgentId` of its result, which stands unescaped only in the tool's own record. A Monitor's launch is a result
+// that opens `{"taskId": ..., "timeoutMs": ...}`; no other kind of result was found to open with `taskId`.
 static LAUNCHED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"(?:"(?:backgroundTaskId|agentId|resumedAgentId)"|"status":\s*"async_launched",\s*"taskId"|"toolUseResult":\s*\{\s*"taskId"):\s*"([A-Za-z0-9]+)""#,
     )
 });
-// A FOREGROUND AGENT'S RESULT IS ITS END (449 T268): a synchronous Agent call's `toolUseResult` opens `"status":"completed"` and carries
-// the finished agent's `agentId` after its prompt, and no notice ever follows it, so read as a launch it ran for good - the Stop hook of
-// T197 G2's check session read 28 ids running where 1 was (27 foreground results, 2 notices, measured 2026-11-22 over its transcript
-// `e4a31b0e-...jsonl`); over 12 of the clone's transcripts the result's status was `async_launched` 3,387 times and `completed` 89.
-// Each tool result's opening is matched, and an id inside one that opens `completed` is an end.
+// The opening of a tool result, and whether it says `completed`. A foreground agent's result is its end: it opens
+// `"status":"completed"` and carries the finished agent's `agentId` after its prompt, and no notice ever follows it, so read as a
+// launch the agent would run for good. An id inside a result that opens so is therefore an end.
 static RESULT: LazyLock<Regex> =
     LazyLock::new(|| re(r#""toolUseResult":\s*\{(\s*"status":\s*"completed")?"#));
 static NOTIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"<task-id>([A-Za-z0-9]+)</task-id>"));
-// A task ended with TaskStop sends no notification, so its stop is its end (2026-10-28).
+// A task ended with TaskStop sends no notification, so its stop is its end.
 static STOPPED: LazyLock<Regex> = LazyLock::new(|| {
     re(r#""name":\s*"TaskStop",\s*"input":\s*\{[^}]*?"(?:task_id|shell_id)":\s*"([A-Za-z0-9]+)""#)
 });
-// A turn's end in an agent's own transcript (451 T65): the record's own key, unescaped, on its text block's record - each block of a
-// message is a record of its own, its thinking's carrying `end_turn` too, written first (an agent's at 21:27:45 and its text 19 s later,
-// measured 2026-11-21 in `agent-a4e93c6a157b06302.jsonl`).
+// The end of a turn in an agent's own transcript: the record's own key, unescaped, on the record of its text block. Each block of
+// a message is a record of its own, and that of its thinking carries `end_turn` too and may be written well before the text.
 static TURN_END: LazyLock<Regex> = LazyLock::new(|| re(r#""stop_reason":\s*"end_turn""#));
 static TEXT_BLOCK: LazyLock<Regex> = LazyLock::new(|| re(r#""type":\s*"text""#));
-// An interim notice's summary ends so (451 T65; read 2026-11-21 from a session's transcript, its note "the same task-id notifies again
-// if it does; the result below may be interim"): the agent stopped with background work of its own running, so the notice ends nothing.
+// How the summary of an interim notice ends: the agent stopped with background work of its own still running and will notify
+// again, so the notice ends nothing.
 const INTERIM: &str = "is waiting on its own background work";
-// A request blob re-emits the history sent to the model (451 T65), so its copy of an old notice would end an agent resumed since; no
-// task-id of 6,636 in 12 transcripts is named in a blob alone (measured 2026-11-21), so a blob's line is not read.
+// A request blob repeats the history sent to the model, so its copy of an old notice would end an agent resumed since. Over a
+// dozen transcripts no task-id was named in a blob alone, so nothing is lost by not reading its line.
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
 
 // What a record says of an id.
@@ -80,7 +78,7 @@ enum Said {
     Launched,
     // An interim notice: the agent waits on its own background work.
     Interim,
-    // A final notice, or a stop.
+    // A final notice, a stop, or the result of a foreground agent.
     Ended,
 }
 
@@ -101,7 +99,7 @@ fn interim(body: &str) -> bool {
         .is_some_and(|(summary, _)| summary.ends_with(INTERIM))
 }
 
-// A line's events in their order: a record can hold several notices, an interim one and its final one together.
+// A line's events in their order. One record can hold several notices, an interim one and its final one together.
 fn events(line: &str) -> Vec<(usize, Said, &str)> {
     let mut out = Vec::new();
     put(&LAUNCHED, Said::Launched, line, &mut out);
@@ -145,14 +143,12 @@ fn events(line: &str) -> Vec<(usize, Said, &str)> {
     out
 }
 
-// the in-order reading (451 T65) and its record live beside the reading from the end, each id's word taken at its record's own time
-// GUARD_EDIT_OK: 477 T299 - a notice delivered after a resume ends nothing the resume started
 use last_words::{read_in_order, Read};
 
-// Whether an agent whose last word is an interim notice still runs (451 T65): its own transcript (`<dir>/agent-<id>.jsonl`, the
-// session's `subagents` directory) holds work of its own running - or an interim sub-agent that does - or it was woken since its last
-// turn's end. No transcript, not running, as before T65. `known` holds each agent's answer, one on the way reading as not running, so a
-// cycle ends.
+// Whether an agent whose last word is an interim notice still runs. Its own transcript (`<dir>/agent-<id>.jsonl`, `dir` the
+// session's `subagents` directory) must show work of its own running, or an interim sub-agent that runs by this same rule, or
+// that it was woken since its last turn's end. With no transcript it is not running. `known` holds each agent's answer, and one
+// still being asked reads as not running, so that a cycle ends.
 fn awake(dir: &Path, id: &str, known: &mut HashMap<String, bool>) -> std::io::Result<bool> {
     if let Some(&is) = known.get(id) {
         return Ok(is);
@@ -171,13 +167,12 @@ fn awake(dir: &Path, id: &str, known: &mut HashMap<String, bool>) -> std::io::Re
     Ok(is)
 }
 
-// The ids still running, a line at a time: a transcript reached 206 MB on 2026-10-26, and read whole this guard grew past 1.2 GB at each
-// turn's end. Read in order (451 T65): an id launched or resumed after its last final notice runs; one whose last word is an interim
-// notice runs while its own transcript says so ([`awake`]), read only when nothing else plainly runs. Taken literally, an interim
-// notice never ending anything kept 8 of a session's 58 interim agents running for good - they never notified again - and the guard
-// silent from its line 2,132 of 50,891 on (measured 2026-11-21, a replay of `c6fd72d1-...jsonl`).
+// The ids still running. An id launched or resumed after its last final notice runs. One whose last word is an interim notice
+// runs while its own transcript says so ([`awake`]), and that is read only when nothing else plainly runs. The notice alone does
+// not show it: some such agents never notify again, and taking them as running for good would keep the guard silent.
+//
+// The transcript is folded a line at a time and never held whole, because it can reach hundreds of megabytes.
 fn running(path: &Path) -> std::io::Result<HashSet<String>> {
-    // GUARD_EDIT_OK: 477 T373 - a slow guard: the same in-order reading, kept by the transcript's growth
     let (ids, _) = last_words::kept_read(path, |read| read.ids.clone())?;
     let (live, waiting): (Vec<_>, Vec<_>) = ids
         .into_iter()
@@ -196,9 +191,8 @@ fn running(path: &Path) -> std::io::Result<HashSet<String>> {
     Ok(out)
 }
 
-// Whether one agent still runs by [`running`]'s reading of the session's transcript, for `finished_run_hooks` (451 T85: a run a
-// still-running builder started is the builder's to wait on): launched or resumed since its last final notice, or its last word an
-// interim notice and its own transcript [`awake`]. An id the transcript never names runs by its dispatcher's reading ([`alive`]).
+// Whether one agent still runs, by the reading of [`running`], for `finished_run_hooks`: a run that a still-running builder
+// started is the builder's to wait on. An id that the transcript never names runs by its dispatcher's reading ([`alive`]).
 //
 // # Errors
 // The transcript, or an agent's own, cannot be read.
@@ -207,15 +201,15 @@ pub fn still_running(path: &Path, id: &str) -> std::io::Result<bool> {
     last_words::still_running(path, id).map(|(is, _)| is)
 }
 
-// How far up its dispatchers an agent is followed (a CONVENTION: the session's builders dispatch checks, which dispatch none, so
-// two hops is every agent seen; four leaves room).
+// How far up its dispatchers an agent is followed. A CONVENTION: a session's builders dispatch checks, which dispatch none, so
+// two hops reach every agent seen, and four leave room.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 const HOPS: usize = 4;
 
-// A BUILDER'S OWN SUB-AGENT RUNS WHILE ITS DISPATCHER DOES (451 T171): an id the session's transcript never names - it was launched
-// from an agent's own transcript - runs while the agent that dispatched it (its meta's `parentAgentId`) runs and that agent's own
-// transcript reads it as running, by [`runs`]' rule. WHY: a run a builder's sub-agent started was read as a stopped builder's and the
-// coordinator's turn refused over it (T85's rule asked the session's transcript alone, which names no sub-agent's launch).
+// Whether agent `id` runs, one that another agent dispatched included. An id that the session's transcript never names was
+// launched from an agent's own transcript. It runs while the agent that dispatched it (the `parentAgentId` of its meta) runs and
+// that agent's transcript reads it as running, by the rule of [`runs`]. Without this, a run started by a builder's sub-agent
+// would read as a stopped builder's, and the coordinator's turn would be refused over it.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 fn alive(
     read: &Read,
@@ -237,7 +231,7 @@ fn alive(
     runs(&read_in_order(&own, &parent)?, dir, id, known)
 }
 
-// [`still_running`]'s rule for one id over a reading already made: launched or resumed, or interim and [`awake`].
+// The rule of [`still_running`] for one id over a reading already made: launched or resumed, or interim and [`awake`].
 fn runs(
     read: &Read,
     dir: &Path,
@@ -251,10 +245,9 @@ fn runs(
     }
 }
 
-// GUARD_EDIT_OK: feature 468 T142 - the owed list's Stop passes a due item a running agent's brief names
-// The brief of each agent the session's transcript `path` reads as running ([`running`]'s reading): its description and its prompt
-// (`builders::brief_text`), a bare line for a running id with neither (a background shell). The owed list's in-flight pass reads it
-// (468 T142).
+// The brief of each agent that the session's transcript `path` reads as running, by [`running`]: its description and its prompt
+// (`builders::brief_text`). A running id with neither, as a background shell, gives a blank one. The owed list, among others,
+// reads the briefs, to pass over an item that a running agent is already at work on.
 //
 // # Errors
 // The transcript, or an agent's own, cannot be read.
@@ -272,9 +265,8 @@ fn subagents(path: &Path) -> PathBuf {
     path.with_extension("").join("subagents")
 }
 
-// None to let the turn end, else the refusal; an Err is a read error, which lets it end too.
-// `listed_idle`: the Stop's own `background_tasks` (the harness's list of what it runs, 451 T183) was given and empty, so the
-// transcript's reading of what runs is not asked.
+// The refusal, or None to let the turn end. An Err is a read error, which lets it end too. `listed_idle` says that the Stop's own
+// `background_tasks`, the harness's list of what it runs, was given and empty, so the transcript is not asked what runs.
 pub(crate) fn verdict(
     root: &Path,
     transcript: &str,
@@ -286,25 +278,26 @@ pub(crate) fn verdict(
     let (feature, since) = (feature.as_str(), since.as_str());
     let downs = rows(&git_dir.join("set-downs.jsonl"))?;
     let boxes = active(root, &downs, feature, since, false)?;
-    // A RULING THAT HOLDS NEW WORK lets the session wait (451 T183, `holds`), and so does one that holds every open task by name
-    // (T183's MODE 4, D6): a held task is never named, though a wait still reads it as open
+    // a ruling that holds new work lets the session wait, and so does one that holds every open task by name: a held task is
+    // never named as the next, though another task's wait still reads it as open
     let named = holds::named(root, feature);
     let free: Vec<&(String, String)> = boxes.iter().filter(|(id, _)| !named.contains(id)).collect();
     if free.is_empty() || holds::held(root, feature).is_some() {
         return Ok(None);
     }
-    // GUARD_EDIT_OK: feature 494 T46 - fixing a guard that holds correct work: the runner's live builders count as running
+    // a builder that the lane's runner started is in no list of the session's, and it counts as running
     if runner_builds(&git_dir) {
         return Ok(None);
     }
-    // the transcript last: the costly read (206 MB on 2026-10-26), where the status line is one small file. Something running is
-    // waited on, its end waking the session (451 T183); the harness's own empty list of what runs is taken at its word
+    // the transcript is read last because it is the costly read. Something running is waited on, since its end wakes the session.
+    // An empty list from the harness is taken at its word
     let path = Path::new(transcript);
     if !listed_idle && path.is_file() && !running(path).map_err(|e| e.to_string())?.is_empty() {
         return Ok(None);
     }
     let number = |f: &str| f.split('-').next().unwrap_or(f).to_owned();
-    // ONLY PARKED STAGES LEFT (449 T244): the stop the GM asked for, which `make set-down` takes; never one of them named as the next
+    // only parked stages are left: stopping before them is what their ruling asks, `make set-down` takes it, and none of them is
+    // named as the next
     if free
         .iter()
         .all(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_some())
@@ -316,16 +309,16 @@ pub(crate) fn verdict(
             l7r_tree_walk::parked::RULING
         )));
     }
-    // THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011; 451 FR-013 its performance class): the next named is the policy's
-    // pick where class work of any feature can start, else the feature's own first box that can
+    // the next task named is the scheduling policy's pick, where work of a class it puts first can start in any feature, else the
+    // feature's own first box that can
     let mut lands = Lands::new();
-    // a pick that cannot be read is said, never passed over in silence (the plan review of 461 T104, round 1)
+    // a pick that cannot be read is said and never passed over in silence
     let picked = policy_pick(&git_dir, feature);
     let unread = picked.as_ref().err().map_or_else(String::new, |e| {
         format!("the scheduling policy's pick could not be read: {e}; ")
     });
-    // GUARD_EDIT_OK: 477 T129 - message-check's 4 FAILs: each next named with its start command, a set-down alone where none can
-    // start; the pick's reason and the history tags left out, which change nothing the reader does
+    // each next task is named with its start command, and where none can start the set-down stands alone. The pick's reason is
+    // left out, since it changes nothing the reader does
     let num = number(feature);
     let start = format!("make task-start F={num}");
     let next = match picked.ok().flatten() {
@@ -341,7 +334,7 @@ pub(crate) fn verdict(
                 "{tasks} {short}{of}: make task-start F={key} T={tasks}"
             ))
         }
-        // the first task that can start (451 T102), a wait's read error counted as none, a parked stage's never (449 T244)
+        // the first task that can start. A read error of its wait counts as no wait, and a parked stage's task is never named
         None => free
             .iter()
             .filter(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_none())
@@ -364,7 +357,7 @@ pub(crate) fn verdict(
     )))
 }
 
-// The tree a turn's feature is read in: the seam, else the session's clone, else the work tree `cwd` stands in.
+// The tree a turn's feature is read in: `seam` where one is given, else the session's clone, else the work tree `cwd` stands in.
 fn root_of(event: &Event, session: &Session, seam: Option<String>) -> Option<PathBuf> {
     let named = seam
         .filter(|s| !s.is_empty())
@@ -389,10 +382,10 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
     let Some(root) = root_of(event, session, seam) else {
         return Vec::new();
     };
-    // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
+    // where the blocks already said are kept, so that an unchanged one is not said again
     let said = l7r_base::once::file(&l7r_base::layout::common_git_dir(&root), &event.input);
-    // A COMPACTION FORGETS WHAT WAS SAID (451 T171): a SessionStart refuses nothing; after a compaction, a clear or a resume, the next
-    // Stop says the block in full
+    // a compaction may drop a block from the session's context, so after one, a clear or a resume, the next check says it in
+    // full. A SessionStart itself refuses nothing
     if event.name == "SessionStart" {
         l7r_base::once::forget(said.as_deref(), field(&event.input, "source"));
         return Vec::new();
@@ -410,8 +403,8 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
         });
         Vec::new()
     };
-    // THE IDLE CHECK (451 T183, [`idle_check`]): the open-task block, said once while its text is unchanged - a repeat would only wake
-    // a session that already heard it and chose to wait
+    // the open-task block is said once while its text is unchanged: a repeat would only wake a session that heard it and chose to
+    // wait
     let listed_idle = event
         .input
         .get("background_tasks")
@@ -452,7 +445,7 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // `l7r_base::env`: a test reads its own environment, never a session's export (feature 451 T32)
+    // read through `l7r_base::env`, so that a test reads its own environment and never a session's export
     judge(event, session, l7r_base::env::opt("SET_DOWN_ROOT"))
 }
 
@@ -460,8 +453,6 @@ mod builders;
 mod idle;
 mod last_words;
 mod stalls;
-// the agent readers moved to the event log's crate (497 T93): `l7r_event_log::agents`; the waits, holds and set-down readings, with
-// the policy's class pick, to the queue's (499 T90): `l7r_queue::builder_queue::readings`
 use builders::runner_builds;
 pub use idle::{idle_check, idle_check_with, status, Procs};
 use l7r_event_log::agents::builder_brief;

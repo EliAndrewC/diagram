@@ -1,4 +1,4 @@
-// A log read for a window drops by its time read raw what the loader drops, and only that (462 T608).
+// What the window leaves unparsed must be exactly what the loader would have dropped, or the report changes.
 
 use super::super::{load_cut, s, Event};
 use super::{dropped, text};
@@ -7,7 +7,7 @@ const W: (&str, &str) = ("2026-11-01T08", "");
 
 #[test]
 fn a_line_is_dropped_by_its_raw_time_where_every_value_agrees() {
-    // before the window, empty, or past the stream's end on a line no set-aside kind's
+    // Before the window, with no time, or past the stream's end on a line of no set-aside kind.
     assert!(dropped(r#"{"t":"2026-11-01T07:00Z","ev":"Stop"}"#, W, ""));
     assert!(dropped(r#"{"t":"","ev":"Stop"}"#, W, ""));
     assert!(dropped(
@@ -20,7 +20,8 @@ fn a_line_is_dropped_by_its_raw_time_where_every_value_agrees() {
         ("", "2026-11-01T09"),
         ""
     ));
-    // a set-aside kind's line past the stream's end is kept, as one that might be (its word written) is
+    // Past the stream's end, a line of a set-aside kind is kept, and so is one that only holds the kind's name somewhere: the loader
+    // decides on it.
     assert!(!dropped(
         r#"{"t":"2026-11-01T10Z","ev":"Phase"}"#,
         W,
@@ -36,7 +37,6 @@ fn a_line_is_dropped_by_its_raw_time_where_every_value_agrees() {
         W,
         "2026-11-01T09"
     ));
-    // inside: kept, read raw or whole
     assert!(!dropped(
         r#"{"t":"2026-11-01T08:30Z","ev":"Stop"}"#,
         W,
@@ -47,7 +47,7 @@ fn a_line_is_dropped_by_its_raw_time_where_every_value_agrees() {
 
 #[test]
 fn a_line_the_raw_values_do_not_settle_is_read_by_its_top_level_time() {
-    // a nested value of the key that disagrees: the top-level one decides
+    // A nested `t` disagrees with the line's own, and the line's own decides.
     assert!(dropped(
         r#"{"n":{"t":"2026-11-01T08:30Z"},"t":"2026-11-01T07Z"}"#,
         W,
@@ -58,12 +58,12 @@ fn a_line_the_raw_values_do_not_settle_is_read_by_its_top_level_time() {
         W,
         ""
     ));
-    // an escaped text, and a time that is no text, read whole: the second kept for the loader's raise
+    // An escaped time and one that is no text are read by serde. The one that is no text is kept, so that the loader raises its error.
     assert!(dropped(r#"{"t":"2026-11-01T07\"Z"}"#, W, ""));
     assert!(!dropped(r#"{"t":"2026-11-01T08\"Z"}"#, W, ""));
     assert!(!dropped(r#"{"t":5,"ev":"Stop"}"#, W, ""));
     assert!(!dropped(r#"{"n":{"t":"2026-11-01T07Z"},"t":5}"#, W, ""));
-    // no key written: kept for the loader
+    // A line with no time at all is kept for the loader.
     assert!(!dropped(r#"{"ev":"Stop"}"#, W, ""));
 }
 
@@ -76,7 +76,7 @@ fn the_stream_is_cut_at_its_end_and_the_set_aside_lines_read_on() {
         r#"{"t":"2026-11-01T10:00:00Z","sid":"s","ev":"Stop"}"#,
         r#"{"t":"2026-11-01T10:00:00Z","sid":"s","ev":"Phase","step":"end"}"#,
         r#"{"t":"2026-11-01T10:00:01Z","sid":"s","ev":"BgEnd","id":"b"}"#,
-        // a stream line that names a set-aside kind in its text: read by the window, cut by the loader
+        // A stream line that only mentions a set-aside kind passes the window and is cut by the loader.
         r#"{"t":"2026-11-01T10:00:02Z","sid":"s","ev":"Stop","note":"Phase"}"#,
     ];
     std::fs::write(&p, lines.join("\n")).unwrap();
@@ -91,9 +91,8 @@ fn the_stream_is_cut_at_its_end_and_the_set_aside_lines_read_on() {
 
 #[test]
 fn a_log_is_read_as_read_jsonl_reads_it_copied_only_where_that_changes_it() {
-    // already UTF-8 with no carriage return: the bytes themselves
+    // Nothing to change: the bytes are taken as they are.
     assert_eq!(text(b"{\"t\":\"a\"}\n{}".to_vec()), "{\"t\":\"a\"}\n{}");
-    // each \r\n and \r a \n, invalid UTF-8 replaced, as `universal` over `from_utf8_lossy`
     assert_eq!(text(b"a\r\nb\rc".to_vec()), "a\nb\nc");
     assert_eq!(text(b"a\xff\r\nb".to_vec()), "a\u{fffd}\nb");
 }

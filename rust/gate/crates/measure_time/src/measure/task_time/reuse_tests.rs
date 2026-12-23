@@ -1,5 +1,5 @@
-// Feature 462 T588: each landed task's builder brief counted under the builder-reuse its brief's line of the pool's log names -
-// minutes brief to hand-in, the builders' tokens and cache reads - a line with none read as fresh, a bundle one brief.
+// Each landed task's builder brief counted under the `builder-reuse` value its line of the pool's log names - minutes brief to hand-in,
+// the builders' tokens and cache reads - a line with none read as fresh, a bundle one brief.
 
 use std::collections::HashMap;
 
@@ -52,7 +52,7 @@ fn col(word: &str, briefs: usize, minutes: Vec<f64>, open: usize, t: Tok) -> Col
     }
 }
 
-// Five landed tasks, one with no brief: T1 a line before the field (fresh), T5 fresh, T2 and T3 one warm bundle (handed in at
+// Five landed tasks with a brief and one without: T1 a line without the field (fresh), T5 fresh, T2 and T3 one warm bundle (handed in at
 // its second done line, the first refused), T4 warm with no hand-in yet (open); T9 no builder's.
 #[test]
 fn each_brief_is_counted_under_the_reuse_its_line_names() {

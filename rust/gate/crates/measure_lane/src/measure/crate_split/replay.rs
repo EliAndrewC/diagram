@@ -1,13 +1,13 @@
-// `measure crate-split replay` (497 T26; 494 T41's `replay.py`): WHAT A COMMIT COMPILES, before a crate was split and after.
+// `measure crate-split replay`: what a commit compiles, before a crate was split and after.
 //
-// - Each commit of `--rev`'s history since `--since` (no merges) that touched a `.rs` file under `--old`, the old crate's source
-//   directory, outside any `tests` directory, is replayed. Before, it compiled the old crate whole.
-// - After, each file touched is the crate's that holds the deepest part of its module path at `--layout` (by default `--rev`): of
-//   `guards/x/y.rs`, a crate holding `src/guards/x.rs` or `src/guards/x/` before one holding only `src/guards/`; a tie, or a path no
-//   crate holds (deleted since), is the crate whose `src` is `--old`'s own, the leaf, and is listed. The commit compiles those crates
-//   and every crate built on them, through the `[dependencies]` of the crates' manifests at `--layout`.
+// - Each commit of `--rev`'s history since `--since` (no merges) that touched a `.rs` file under `--old`, the old crate's source directory,
+//   is replayed; a `tests.rs` or a file in a `tests` directory does not count. Before the split, such a commit compiled the old crate
+//   whole.
+// - After it, each file touched belongs to the crate that holds the deepest part of its module path at `--layout` (by default `--rev`): of
+//   `guards/x/y.rs`, a crate holding `src/guards/x.rs` or `src/guards/x/` before one holding only `src/guards/`. A tie, or a path no crate
+//   holds (deleted since), goes to THE LEAF, the crate whose `src` is `--old` itself; the report lists every path counted as the leaf's.
+//   The commit compiles those crates and every crate built on them, through the `[dependencies]` of the crates' manifests at `--layout`.
 // - A crate's lines are every line of its `src`'s `.rs` files at `--layout`, tests counted; the old crate's whole is their sum.
-//   (494 T41's `replay.py` read them from its working tree as it stood, a few hundred lines short of the split's commit.)
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -72,7 +72,7 @@ pub fn built(crates: &[Crate], touched: &BTreeSet<usize>) -> BTreeSet<usize> {
     }
 }
 
-// The crate holding the deepest part of a module path (its parts, `.rs` dropped), or the leaf.
+// The crate holding the deepest part of a module path (its parts, `.rs` dropped); the leaf where two hold it alike or none does.
 #[must_use]
 pub fn home<S: std::hash::BuildHasher>(
     crates: &[Crate],

@@ -1,16 +1,16 @@
-// WHETHER A RUN-LIST BUILDER IS FINISHED, read from its report, the pool's log and its own `make`s (497 T22), for the reap of one that
-// outlives its report ([`super::outlived`]). WHY: that reap took any report on file for the builder's last step. 497 T07's wrote its
-// report while its checks ran and was ended twice on 2026-12-19 (22:08:07Z and 22:40:50Z), a new builder starting over each time;
-// of the 22 reaps `its report is written` to that day, six ended a draft (496 T28, 495 T22, 494 T83, 494 T63 and 497 T07 twice).
+// WHETHER A RUN-LIST BUILDER IS FINISHED, read from its report, the pool's log and its own `make`s, for the reap of one that
+// outlives its report ([`super::outlived`]). A report on file is not enough: some builders write a draft while their checks still
+// run, and ending one then throws its work away.
 //
-// FINISHED ([`finished`]) is a task handed in from the builder's tree since its dispatch, or a report that says it stops ([`stops`]):
-// its STATE `not met`, `refused:` or `conflict:` with a reason after it, or `stopped before building`, and neither its CHECKS nor its
-// COMMIT still open. Any other report is a draft and ends nothing: its builder, gone quiet or past its final message, is
-// `super::super::silent`'s and `super::super::finished`'s to end.
+// Finished ([`finished`]) is a task handed in from the builder's tree since its dispatch, or a report that says it stops
+// ([`stops`]): its STATE says `not met`, `refused:` or `conflict:` with a reason after it, or `stopped before building`, and
+// neither its CHECKS nor its COMMIT is still open. Any other report is a draft and ends nothing; a builder that has gone quiet,
+// or lives on past its final message, is ended by `super::super::silent` or `super::super::finished`.
 //
-// A LIVE `make` OF THE BUILDER'S ([`checking`]), under it or standing in its tree with its marker (a check goes on without its call, 489
-// T68), holds that end until it has run [`CHECKING_S`]. Past that bound it holds nothing, and a draft's builder is ended too
-// ([`OVERDUE`]), the check with it ([`super::outlived`]): the next builder's same ask would follow the same hung run.
+// A live `make` of the builder's ([`checking`]) holds that end until it has run [`CHECKING_S`]. It is found under the builder or
+// standing in its tree with its marker, since a check goes on without the call that started it. Past that bound it holds nothing,
+// and even a draft's builder is ended ([`OVERDUE`]), the check with it ([`super::outlived`]): left running, the check would be
+// the hung run that the next builder's same command waits on.
 
 use std::path::Path;
 
@@ -20,14 +20,13 @@ use super::stop::ours;
 use super::{lives, started_at};
 use crate::dispatch::builder::{descendants, signal, Target, FIELD, SIGTERM};
 
-// GUESS knob: the seconds a live `make` of the builder's holds its end. Of the 1,638 `make builder-checks` runs read to their end in
-// the builders' transcripts of 2026-12-12 to 12-19, its waits for build slots included, the median took 58 s, 99% at most 1,637 s,
-// six over an hour and one over this bound (5,692 s).
+// GUESS knob: the seconds a live `make` of the builder's holds its end. Of 1,638 `make builder-checks` runs, waits for build
+// slots included, the median took 58 s and 99% at most 1,637 s; six took over an hour and one (5,692 s) longer than this bound.
 // PROCESS: GUESS
 pub const CHECKING_S: f64 = 5400.0;
-// Why a builder whose report is a draft and whose check is past [`CHECKING_S`] is reaped, its `reap` move's `why`.
+// The `why` of the `reap` move of a builder whose report is a draft and whose check is past [`CHECKING_S`].
 pub const OVERDUE: &str = "its check runs past its bound";
-// The words its end's line adds (`super::ended`).
+// The words such a builder's end line adds (`super::ended`).
 pub const ENDED_OVERDUE: &str = "its check ran past its bound and the runner ended both";
 
 // What the builder's own live `make`s say of it.
@@ -41,7 +40,8 @@ pub enum Checking {
     Overdue,
 }
 
-// Whether the builder of dispatch line `d`, its report's text `report`, is finished by `pool`, the pool's log (the module's doc).
+// Whether the builder of dispatch line `d`, whose report reads `report`, is finished by the module's rule; `pool` is the pool's
+// log.
 #[must_use]
 pub fn finished(pool: &[Value], d: &Value, report: &str) -> bool {
     let since = started_at(d);
@@ -56,7 +56,7 @@ pub fn finished(pool: &[Value], d: &Value, report: &str) -> bool {
     handed || stops(report)
 }
 
-// Whether report `text` says its builder stops (the module's doc).
+// Whether report `text` says its builder stops, by the module's rule.
 #[must_use]
 pub fn stops(text: &str) -> bool {
     let state = field(text, "STATE:").to_lowercase();
@@ -70,7 +70,8 @@ pub fn stops(text: &str) -> bool {
         && !open(field(text, "COMMIT:"))
 }
 
-// The words of `name`'s field in report `text`: its heading's own, or where it stands blank the next line with any; "" for none.
+// The words of the field `name` in report `text`: those on its heading's line, or where that is blank the next line with any; ""
+// for none.
 fn field<'a>(text: &'a str, name: &str) -> &'a str {
     let mut lines = text.lines().map(str::trim);
     let own = lines.find_map(|l| l.strip_prefix(name)).unwrap_or_default();
@@ -81,8 +82,8 @@ fn field<'a>(text: &'a str, name: &str) -> &'a str {
     }
 }
 
-// Whether a field's words say it is still to be filled: `open` or a word ending `pending` first, a template's `@@`, or a run `still
-// running` - the drafts' own words.
+// Whether a field's words say it is still to be filled: its first word is `open` or ends in `pending`, or it holds a template's
+// `@@` or `still running`. These are the words found in builders' drafts.
 fn open(words: &str) -> bool {
     let words = words.to_lowercase();
     let first = words
@@ -95,8 +96,8 @@ fn open(words: &str) -> bool {
         || words.contains("still running")
 }
 
-// What the live `make`s of dispatch line `d`'s builder say at `clock` (epoch seconds), read from `proc`: the outermost of each, a
-// recipe's own `make` running inside it.
+// What the live `make`s of dispatch line `d`'s builder say at `clock` (epoch seconds), read from `proc`. Only the outermost are
+// asked, since a recipe's own `make` runs inside one of them.
 #[must_use]
 pub fn checking(proc: &Path, d: &Value, clock: f64) -> Checking {
     let pid = d["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
@@ -110,7 +111,7 @@ pub fn checking(proc: &Path, d: &Value, clock: f64) -> Checking {
     for p in makes.iter().filter(|p| !inner.contains(p)) {
         match began(proc, *p) {
             Some(t) if clock - t >= CHECKING_S => found = Checking::Overdue,
-            // one that ended as it was read is none
+            // one that ended while it was read holds nothing
             None => {}
             Some(_) => return Checking::Waits,
         }
@@ -118,7 +119,8 @@ pub fn checking(proc: &Path, d: &Value, clock: f64) -> Checking {
     found
 }
 
-// The live checks of dispatch line `d`'s builder that stand in its tree sent TERM: under no process of the builder's, they outlive it.
+// Sends TERM to the live checks of dispatch line `d`'s builder that stand in its tree: they run under no process of the
+// builder's, so they outlive it.
 pub(super) fn end_checks(proc: &Path, d: &Value) {
     let left: Vec<Target> = ours(proc, None, at(d))
         .into_iter()
@@ -140,7 +142,8 @@ fn is_make(proc: &Path, pid: u32) -> bool {
     Path::new(String::from_utf8_lossy(first).as_ref()).ends_with("make")
 }
 
-// When process `pid` under `proc` began, epoch seconds: the host's boot and the process's start, in ticks of 1/100 s since it.
+// When process `pid` under `proc` began, in epoch seconds: the host's boot time plus the process's start, which `/proc` gives in
+// ticks of 1/100 s since the boot.
 fn began(proc: &Path, pid: u32) -> Option<f64> {
     let boot = std::fs::read_to_string(proc.join("stat")).ok()?;
     let boot = boot.lines().find_map(|l| l.strip_prefix("btime "))?;

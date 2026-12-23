@@ -1,16 +1,11 @@
-// A pass's spent tokens (477 T165, first built as 484 T09): `l7r-gate measure spent <transcript.jsonl> ...`, `make spent TRANSCRIPT=`, the
-// agent transcripts' assistant records folded by message id and input + cache creation + cache read + output summed - 484 spec US1
-// scenario 4's count, which a budgeted pass checks against its token budget.
+// The tokens a pass spent: `l7r-gate measure spent <transcript.jsonl> ...`, `make spent TRANSCRIPT=`. A pass that is given a token budget
+// is checked against the `total` it prints: input, cache creation, cache reads and output together.
 //
-// WHY. 484 T01 read it by `docs/records/measurements/2026-12-08/484-t01-inventory/spent.sh`, a jq one-liner, 6 times (1,525,629 tokens over 21
-// calls); every budgeted pass needs it, so it is a command (the GM's rule: everything runs through `make`).
+// The transcript writes one message as several records, so the records are folded by message id (`model_trial::fold_usage`), and each
+// figure of a message counts once, at its largest value. Several transcripts, such as a session's and its agents', are folded as one, so
+// that a message two of them hold also counts once.
 //
-// THE FOLD is `model_trial::fold_usage`, the one fold (`ask:449-T77-replays`): a message streamed as several records counts once,
-// each figure its largest value. It keeps input and cache creation as one figure (`fresh`), the largest of their sum where spent.sh
-// took each one's largest; the records of one message carry the same input and cache creation, so the totals agree. Several
-// transcripts (a session and its agents) are folded as one, a message id counted once across them.
-//
-// THE OUTPUT is one JSON line on stdout: `calls`, `fresh`, `cache_read`, `output`, `total`.
+// The output is one JSON line with `calls`, `fresh` (input and cache creation), `cache_read`, `output` and `total`.
 
 use std::path::Path;
 
@@ -18,7 +13,6 @@ use super::model_trial::{fold_usage, records_of};
 use super::reply;
 use crate::Reply;
 
-// `l7r-gate measure spent <transcript.jsonl> ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
@@ -39,7 +33,6 @@ pub fn cli(args: &[String]) -> Reply {
     reply(line(&fold_usage(&records)), String::new(), 0)
 }
 
-// The fold's figures as the one output line.
 fn line(folded: &serde_json::Value) -> String {
     let n = |k: &str| folded[k].as_i64().unwrap_or(0);
     let (fresh, cached, output) = (n("fresh"), n("cached"), n("output"));

@@ -1,4 +1,4 @@
-// The hold a report's STATE makes (499 T73): its reason, its time and its task, and none where it built or was built already.
+// The hold a report's STATE makes: its reason, its time and its task, and none where the task was built, now or already.
 
 use serde_json::json;
 
@@ -8,7 +8,7 @@ fn state(s: &str) -> String {
     format!("STATE: {s}\nFOR THE SESSION: nothing owed\n")
 }
 
-// 499 T63's own STATE, with the time it named in FOR THE SESSION written where the runner reads it.
+// A STATE as a builder wrote it, with the time it gave only to the session put where the runner reads it.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_too_early_stop_names_its_reason_and_its_time() {
@@ -41,7 +41,7 @@ fn a_stop_naming_neither_holds_its_reason_alone() {
     assert!(mv.get("until").is_none() && mv.get("after").is_none());
 }
 
-// 499 T62's wait on a lane repair: the repair named.
+// A wait on a lane repair names the repair.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_stop_waiting_on_a_repair_names_the_repair() {
@@ -50,7 +50,7 @@ fn a_stop_waiting_on_a_repair_names_the_repair() {
     assert_eq!(mv["after"], json!("r673"));
 }
 
-// A built task, one already built, a report with no STATE or none at all: no hold.
+// No hold for a built task, one built already, a report with no STATE, or no report at all.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_built_or_already_built_task_is_not_held() {

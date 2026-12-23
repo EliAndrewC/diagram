@@ -1,22 +1,18 @@
-// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `l7r_tree_walk::tree::program`, which the make-only, readme,
-// gate-write and event-log guards read, and `make hooks-changed` ran none of their suites (147, 87, 47 and 25 cases, green by
-// hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/<piece>/src/<m>.rs` or
-// under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m` - read at the top
-// module (`tree`, not `tree::program`), comments and tests left out: a doubt runs the suite, the safe side.
+// A shared module as a guard's own source: a change to one moves the key of each guard that reads it but touches no file of the guard,
+// so without this the guard's suite would go unrun. A changed file of a shared module (`rust/guard/shared/<piece>/src/<m>.rs` or
+// under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m`, comments
+// and tests left out. `m` is the top module (`tree`, not `tree::program`), which may run a suite too many, the safe side.
 //
-// DIRECT READERS ONLY, measured 2026-12-01 over the tree at 879921e9b1: the closure through the shared modules that read `m` in
-// turn reaches `log` and `session` from every module tried (`tree`, `spelled`, `tiers`, `make`, `shape`) and selects 55 of the 60
-// guard modules, the full run this tier exists to avoid; the direct readers are 14 to 16 for `tree`, `spelled`, `make` and
-// `shape`, 4 for `tiers`. A reader reached only through another shared module is the crates' tests' at this tier, as the Rust
-// behind a launcher is, and every suite runs at the develop-to-main promotion.
-//
-// KEPT, measured 2026-12-02 (467 T49): no promotion's full run of 115 since 461 T182 (9 since T38) was red in a guard module's
-// suite, so none slipped through an indirect reader; don't widen to the closure without one (`docs/process/process-decisions.md`, "make
-// hooks-changed keeps a shared module's direct readers").
+// Direct readers only. The closure through the shared modules that read `m` in turn reaches `log` and `session` from nearly every
+// module and selects nearly every guard, the full run this tier exists to avoid, where the direct readers are about a quarter of
+// them or fewer. At this tier a reader reached only through another shared module is checked by the crates' own tests, as the Rust
+// behind a launcher is, and every suite runs at the develop-to-main promotion. No regression has been found that slipped through an
+// indirect reader: don't widen to the closure without one (`docs/process/process-decisions/part-6.md`, "make hooks-changed keeps a
+// shared module's direct readers").
 
 use std::path::Path;
 
-// The shared crates' directory, each crate a piece of it (494 T40).
+// The shared crates' directory, each crate a piece of it.
 const SHARED: &str = "rust/guard/shared/";
 
 // A module's tests: a `tests` directory or a `tests.rs` below its top.
@@ -78,9 +74,8 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
 }
 
 // The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it. Every shared crate is named
-// (499 T97): the walk and the checks' rounds left `l7r_records` as `l7r_tree_walk` and `l7r_check_rounds`, the event log and the set-down guard
-// `l7r_queue` as `l7r_event_log` (497 T93) and `l7r_set_down` (499 T90), and a reader through a crate left out selected none of its suites.
+// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it. Every shared crate must be
+// named here: a reader through a crate left out selects none of its suites, and nothing says so.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
     if names.is_empty() {

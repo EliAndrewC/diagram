@@ -166,7 +166,7 @@ fn a_landed_task_carries_its_time_before_the_window() {
     let r = late("1h");
     for want in [
         "minutes 5.6 (machine, overlapping), blocking 3.8 (by task and dependency",
-        // T1's own table ends where its landing starts (no carry found): the session's last 45 s are the second tier's (451 T298)
+        // T1's own table ends where its landing starts (no carry found): the session's last 45 s are the second tier's
         "the landed tasks' 3.0)",
         "Its whole time, from 2026-11-25T09:03:00Z: 8.1 min, 6.0 min blocking; inside the window 4.0 min (49.2% of it), 3.0 min blocking (50.0%);",
     ] {
@@ -175,7 +175,7 @@ fn a_landed_task_carries_its_time_before_the_window() {
     // read nothing back: the task's whole time is its time inside, and a wait begun before the window (its `Stop` unread) is lost to
     // the window's own figures too - 0.8 min of its 3.8
     let z = late("0h").stdout;
-    // (those 0.8 min, the session's time from the landing's start, are the second tier's since 451 T298)
+    // (those 0.8 min, the session's time from the landing's start, are the second tier's)
     for want in [
         "blocking 0.8 (by task and dependency",
         "inside the window 2.0 min (100.0% of it), 0.0 min blocking (-)",
@@ -243,7 +243,7 @@ fn a_landed_task_started_before_the_read_back_is_named() {
         all.contains("## 451-x T1 (landed 10:06)\n")
             && all.contains("`BACK=` reads further): none - ")
     );
-    // a start undone (`make task-unstart`, 451 T359) is no start: the task's first start is the one made after it
+    // a start undone (`make task-unstart`) is no start: the task's first start is the one made after it
     let undo = ev(
         &json!({"unstart": {"feature": "451-x", "task": "T1"}, "tree": "/t", "utc": "2026-11-25T09:00:00Z"}),
     );
@@ -324,7 +324,7 @@ fn waiting_on_the_gm_is_out_of_every_other_percentage() {
     assert!(!is_gm("tests") && is_gm("the GM away"));
 }
 
-// Work waited on that blocked no task is named in the header, largest first, never in the blocking (451 T243).
+// Work waited on that blocked no task is named in the header, largest first, never in the blocking.
 #[test]
 fn waited_on_work_blocking_no_task_is_named_apart() {
     let mut l = Ledger::default();
@@ -340,11 +340,11 @@ fn waited_on_work_blocking_no_task_is_named_apart() {
     let want = "blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): 12.0 min \
                 - research and page sessions 10.0 - plan review: agents 2.0.\n";
     assert!(text.contains(want));
-    // 462 T587: the hand-ins' section, none in this window
+    // the hand-ins' section, none in this window
     assert!(text.contains("## The hand-ins (`make builder-done`), by step (462 T587)\n\nNo hand-in ended in the window.\n"));
 }
 
-// Feature 462 T587: the command reads the window's hand-in lines into the hand-ins' table, one ended before it left out.
+// The command reads the window's hand-in lines into the hand-ins' table, one ended before it left out.
 #[test]
 fn the_window_hand_ins_are_tabled_by_step() {
     let (d, root) = world();
@@ -386,8 +386,7 @@ fn the_window_hand_ins_are_tabled_by_step() {
     }
 }
 
-// Feature 462 T585: the command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next
-// lint line in its tree.
+// The command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next lint line in its tree.
 #[test]
 fn the_window_lint_reds_are_tabled_by_lint() {
     let (d, root) = world();
@@ -427,8 +426,8 @@ fn the_window_lint_reds_are_tabled_by_lint() {
     }
 }
 
-// Feature 470 T77: the command reads the coordinator's wake lines (470 T60's `coordinator-wake` `Phase` lines) into one line of
-// wakes by kind, each with its median and mean turns and calls a wake; a wake ended outside the window is left out.
+// The command reads the coordinator's `coordinator-wake` `Phase` lines into one line of wakes by kind, each with its median and mean
+// turns and calls a wake; a wake ended outside the window is left out.
 #[test]
 fn the_coordinators_wakes_are_counted_by_kind() {
     let (d, root) = world();
@@ -467,8 +466,8 @@ fn the_coordinators_wakes_are_counted_by_kind() {
     assert!(r.stdout.contains(want), "{want}\n---\n{}", r.stdout);
 }
 
-// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
-// the compile whose span holds it - and the footnote counts the window's, a line in the read-back left out of that count.
+// A measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not the compile whose span
+// holds it - and the footnote counts the window's, a line in the read-back left out of that count.
 #[test]
 fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     let (d, root) = world();
@@ -511,9 +510,8 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     assert!(!out.contains("| waiting on a build slot |"), "{out}");
 }
 
-// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no session clone
-// is read (476 T79), and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
-// many trees reach it (476 T41: the session clone's case of one clone and its pool trees removed with that shape).
+// THE DEVELOP BRANCH LAYOUT: the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), and every tree's logs are the
+// main checkout's git directory's - read once, from the resolver's common directory, however many trees reach it.
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
     let d = crate::checks::scratch("task-time-layout");
@@ -544,7 +542,8 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
             &json!({"feature": "463-x", "task": "T56", "utc": "2026-12-01T09:00:00Z"}),
         )],
     );
-    // a repository of its own under `.clones` (the old shape's session clone), an earlier start in it, is never read (476 T79)
+    // a separate repository under `.clones` is no worktree of this checkout, so its logs, and the earlier task start they hold, are never
+    // read
     crate::layout_world::stray_clone(&main, "451-y.jsonl", "{\"ev\": \"Stop\"}\n");
     for root in [
         coordinator.clone(),
@@ -567,9 +566,8 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
     assert!(bases(&d.join("nowhere")).is_empty());
 }
 
-// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
-// its seconds - in the landed tasks' table, the task's line and its listing - and booked to no category, so the compile minutes
-// stay the build's.
+// A test build's link heal (a `link-heal` line inside its `build` line's span) is counted by task with its seconds - in the landed tasks'
+// table, the task's line and its listing - and booked to no category, so the compile minutes stay the build's.
 #[test]
 fn a_link_heal_is_counted_by_task_with_its_seconds() {
     let (d, root) = world();

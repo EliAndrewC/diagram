@@ -1,36 +1,31 @@
-// ONE TASK, ONE BUILDER, THE RUN LIST'S TOO (477 T484): the lane's runner briefs the run list's next task as an ORDINARY brief (no
-// `L7R_LANE_AGENT`, 477 T416), so its pool log line is marked no runner's and 468 T153's rule (`repair_of.rs`'s `one_builder`)
-// never sees it; a later hand brief of the same task was handed the tree the runner's brief held. On 2026-12-13 the runner's
-// builder of 477 T480 worked in b5 from 14:03Z and the session's hand brief at ~14:05Z printed `Tree (held for T480): b5`, so two
-// builders wrote two fixes into one tree. A hand brief is refused while the lane's log holds a run-list dispatch of one of its
-// tasks whose builder lives ([`l7r_lane::lane_wake::agent::lives`]: its pid under `/proc`, its marker in its environment) and
-// whose end no [`ENDED`] move logs; the dispatch's marker, pid, output file and tree named. A builder gone or ended holds nothing,
-// so the runner's own brief again (a restart, before its next dispatch line) passes. No escape: that builder's report, or its end
-// with none, wakes the session (the lane's `dispatch/run.rs`), and briefing beside it is the defect itself.
+// ONE TASK, ONE BUILDER: what keeps a second builder out of a task that has one. The lane's runner starts builders from the run list, and
+// the session briefs others by hand with `make builder-brief`. Both can pick the same task, and a tree held for a task is handed to any
+// brief of it, so without these checks two builders write into one tree. `one_builder` in
+// `rust/gate/crates/task_brief/src/builder_brief/repair_of.rs` does not cover this: it is for a lane repair, which the runner briefs
+// under a marker of its own, where a run-list task is briefed as an ordinary one.
 //
-// THE WINDOW BEFORE THE DISPATCH LINE, AND THE LAUNCH RECORD (477 T611): the runner writes its dispatch line only once its builder
-// is started, so on 2026-12-16 the session's hand brief of 485 T126 at 08:44:28Z, two seconds after the runner's own brief took b2
-// (08:44:26Z) and before its builder (pid 465037) started (~08:44:47Z), read no dispatch line and printed a block for b2; the
-// hand-dispatched builder found the other's edits appearing mid-run. The runner now holds a BRIEFING LOCK of each task it briefs
-// ([`briefing`]: `flock` on `l7r-lane/agents/briefing/<feature>-<task>.lock`, its pid written in it) from before its brief to
-// after its dispatch line, and a hand brief of a task whose lock another holds is refused ([`locked`]) - the runner's
-// own brief, a process under the holder (read from `/proc`'s parent links), passes. A lock is let go by its holder's end, so a
-// killed runner holds nothing. And a hand brief of a task whose held pool tree the runner's launch record names with a builder
-// still alive (`l7r_lane::lane_wake::launched`, 477 T556's record) is refused whatever the log says. No escape, as above.
+// A brief is refused ([`enter`]) where:
 //
-// ONE LOCK FOR A TASK'S TREE (494 T49, [`turn`]): the same lock is taken by each command that changes what a brief of the task reads
-// - a release of its tree (`builder_tree::release`), a hold of it (`make pool-hold`) and the stop of its builder (`make run-stop`) -
-// and the runner's resume, under it, asks again whether the tree is its task's and the task unheld. WHY: 496 T21, held at 01:43:01Z
-// on 2026-12-19, was briefed again at 01:47:13Z and its tree freed by hand twelve seconds later, a builder at work in it. Each writes
-// its command beside its pid ([`stamped`]), and a refusal names that command (494 T78): a hand brief refused during a release said the
-// runner was briefing the task and that a builder of it would start.
+// - the lane's log holds a run-list dispatch of one of its tasks whose builder lives ([`l7r_lane::lane_wake::agent::lives`]: its pid
+//   under `/proc`, its marker in its environment) and whose end is not logged ([`refusal`]);
+// - the runner's launch record names a living builder in the tree held for the task, whatever the log says ([`launched_refusal`]);
+// - another command holds the task's briefing lock ([`locked`]);
+// - it is the run list's own brief, and the task's tree was last handed out by a hand brief, with no report or handoff of the task
+//   written since to say that its builder ended ([`handed`]). Only a line of the pool's log that carries the mark [`HAND`] is a hand
+//   brief's, so a resume of the runner's own builder passes.
 //
-// A HAND BRIEF TAKES THAT LOCK TOO, AND ITS TREE IS ITS BUILDER'S (497 T72, [`enter`]): the session's brief of 495 T55 took light1 at
-// 09:00:02Z on 2026-12-20, and the runner's own of it, picked before that, was given the same tree at 09:00:30Z, a tree its task holds
-// being handed to any brief of it. A hand brief now holds its tasks' locks to its end, so the runner's waits for it and reads what it
-// left; its line of the pool's log is marked ([`HAND`]); and the runner's brief of a task whose held tree was last briefed by hand is
-// refused ([`handed`]) until a report or a handoff of the task written since says that builder ended. DECISIONS: a line with no mark
-// (every one before T72) is no hand brief, so a resume of the runner's own builder passes; no escape, as the runner asks none.
+// A builder that is gone or has ended holds nothing. There is no escape: the living builder's report, or its end with none, wakes the
+// session, and a second brief beside it is the very fault.
+//
+// THE BRIEFING LOCK covers the time that no record shows, since the runner writes its dispatch line only once its builder has started,
+// some seconds after the brief took the tree. It is a `flock` on `l7r-lane/agents/briefing/<feature>-<task>.lock`. The runner holds it
+// from before its brief to after its dispatch line ([`briefing`]), and a hand brief holds it to its own end. Each command that changes
+// what a brief reads takes it as well ([`turn`]) - a release of the task's tree, `make pool-hold`, `make run-stop` - or the task could be
+// briefed again while its tree is being freed. The runner's own brief is a process under the lock's holder (read from the parent links in
+// `/proc`) and passes. A lock ends with its holder, so a killed runner holds nothing.
+//
+// Each holder writes its pid and its command in the lock ([`stamped`]) and a refusal names them, because what follows differs: the
+// runner's brief starts a builder, while any other command is soon done and the brief can be asked again.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -66,8 +61,8 @@ pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
         .collect()
 }
 
-// The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
-// where a run-list builder still working one of them is logged; none where none is.
+// The refusal of a brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`, where a
+// run-list builder still working one of them is logged; none where none is.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
@@ -80,7 +75,8 @@ fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<St
 
 // The directory of the briefing locks, in the lane's agents' directory.
 pub const BRIEFING: &str = l7r_lane::lane_wake::briefing::DIR;
-// GUESS knob: the seconds the runner waits for a briefing lock a hand brief's look holds (it holds it for one `flock -n`).
+// GUESS knob: the seconds the runner waits for a briefing lock that another command holds; past it the runner leaves the task for a later
+// look.
 // PROCESS: GUESS
 pub const BRIEFING_WAIT_S: f64 = 5.0;
 
@@ -94,7 +90,7 @@ pub fn briefing_path(common: &Path, key: &str, task: &str) -> PathBuf {
 
 // What the lane's runner writes in a lock it takes to brief the task, beside its pid ([`stamped`]).
 pub const BRIEFS: &str = "the lane's runner's brief of it";
-// ...and in one it takes to set a held task aside at its builder's end (494 T76).
+// ...and in one it takes to set a held task aside at its builder's end.
 pub const SETS_ASIDE: &str = "the lane's runner, setting it aside as held";
 // What a release of the task's tree writes there, whichever command frees it (`make builder-tree-release`, a hand-in, a landing).
 pub const FREES: &str = "a release of its tree";
@@ -102,10 +98,10 @@ pub const FREES: &str = "a release of its tree";
 pub const HOLDS: &str = "make pool-hold";
 // What `make run-stop` writes there.
 pub const STOPS: &str = "make run-stop";
-// What a hand brief writes there (497 T72).
+// What a hand brief writes there.
 pub const BRIEFED: &str = "make builder-brief";
 
-// The field of a `brief` line of the pool's log marking a hand brief (497 T72): neither the lane's runner's nor its run list's.
+// The field of a `brief` line of the pool's log that marks a hand brief: one that neither the lane's runner nor its run list made.
 pub const HAND: &str = "hand";
 
 // The briefing locks a command holds (the module's doc), let go when dropped; whether one was another's past the wait.
@@ -122,16 +118,16 @@ impl Briefing {
 
 impl Drop for Briefing {
     fn drop(&mut self) {
-        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
+        // let go by `flock -u`, not by the close: a child that another thread forks holds a copy of the descriptor, and with it the lock
         for f in &self.0 {
             let _ = flock(f, "-u");
         }
     }
 }
 
-// THE RUNNER'S BRIEFING LOCK (the module's doc) of each task its name `name` names (`477 T01,T02`, `477 T455 (repair r492)`)
-// under `common`, the process `pid` (the runner's own) written in each; a lock it could not take or write is left untaken, so the
-// runner briefs as before.
+// THE RUNNER'S BRIEFING LOCK (the module's doc) of each task that `name` names (`477 T01,T02`, `477 T455 (repair r492)`) under `common`,
+// the process `pid` (the runner's own) written in each. A lock that another command still holds after the wait makes the answer
+// [`Briefing::missed`].
 #[must_use]
 pub fn briefing(common: &Path, name: &str, pid: u32) -> Briefing {
     briefing_within(common, name, (pid, BRIEFS), BRIEFING_WAIT_S)
@@ -164,13 +160,13 @@ fn stamped(mut f: File, (pid, command): (u32, &str)) -> File {
     f
 }
 
-// GUESS knob: the seconds a release, a hold or a stop waits for a brief of its task under way; brief to launch took 15 s and 12 s
-// (r621, 2026-12-18), so a wait past this is a brief that hangs.
+// GUESS knob: the seconds a release, a hold or a stop waits for a brief of its task under way. From brief to launch takes about 15 s, so
+// a wait past this is a brief that hangs.
 // PROCESS: GUESS
 pub const TURN_WAIT_S: f64 = 120.0;
 
-// THE TASK'S TURN (the module's doc) of a command that frees, holds or stops `tasks` of feature `key` (a lane repair's key
-// `repair`, its own turn's lock): each one's briefing lock under `common`, waited for `wait` seconds and stamped with this process
+// THE TASK'S TURN (the module's doc) of a command that frees, holds or stops `tasks` of feature `key` (for a lane repair held by its id
+// alone, the key is the word `repair`): each one's briefing lock under `common`, waited for `wait` seconds and stamped with this process
 // and its `command`; one that this process or one above it holds (`proc` read for the parents) is its own command's, and passes.
 //
 // # Errors
@@ -204,8 +200,7 @@ pub fn turn(
     Ok(got)
 }
 
-// The pid and the command written in the lock file at `path`; 0 and `another command` where none is read (a lock stamped before 494
-// T78 holds its pid alone).
+// The pid and the command written in the lock file at `path`: 0 where no pid is read, `another command` where none is named.
 fn stamp(path: &Path) -> (u64, String) {
     let text = std::fs::read_to_string(path).unwrap_or_default();
     let (pid, command) = text
@@ -221,7 +216,7 @@ fn parent(proc: &Path, pid: u64) -> Option<u64> {
     after.split_whitespace().nth(1)?.parse().ok()
 }
 
-// Whether `holder` is a parent, or a parent's parent, of the process `me`, read under `proc` (at most 64 steps up).
+// Whether `holder` is an ancestor of the process `me`, read under `proc`, at most 64 steps up.
 fn under(proc: &Path, me: u64, holder: u64) -> bool {
     std::iter::successors(parent(proc, me), |&p| {
         (p > 1).then(|| parent(proc, p)).flatten()
@@ -314,11 +309,10 @@ fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
 // PROCESS: GUESS
 pub const CLOCK_SLACK_S: f64 = 0.1;
 
-// Whether a file last written at `written` was written at or after `stamp`, a log line's `utc` (epoch seconds, both). The one
-// reading of every site that asks whether a report or handoff is its own builder's (477 T543) or stands since a start. WHY A SLACK
-// (499 T43's repair r691): a file's last write is read off the kernel's coarse clock, up to a tick behind the clock a stamp is cut
-// from, so a report written just after a second turned read older than a start in that second: 20 of 25 written so, by at most
-// 1.5 ms (2026-12-22, method: a probe writing each file as its second turned), and `outlived` left its builder unended.
+// Whether a file last written at `written` was written at or after `stamp`, a log line's `utc` (epoch seconds, both). Every site that
+// asks whether a report or handoff is its own builder's, or was written since a start, asks here. WHY A SLACK: a file's last write is
+// read off the kernel's coarse clock, up to a tick behind the clock that a stamp is cut from. Without it a report written just after a
+// second turned reads as older than a start in that second, and its builder as one that never ended.
 #[must_use]
 pub fn not_before(written: f64, stamp: f64) -> bool {
     written + CLOCK_SLACK_S >= stamp
@@ -348,8 +342,8 @@ fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
         .any(|e| names(&e.file_name().to_string_lossy()) && written(&e))
 }
 
-// The refusal of a hand brief of `tasks` of feature `key` whose tree the pool under `common` holds and the runner's launch record
-// names with a builder alive under `proc`; none where none does.
+// The refusal of a brief of `tasks` of feature `key` whose tree the pool under `common` holds and the runner's launch record names with a
+// builder alive under `proc`; none where none does.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 fn launched_refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let pool = builder_pool::read(common);
@@ -388,8 +382,8 @@ mod tests {
         assert!(!names("477", "477", &ts(&["T480"])));
     }
 
-    // 477 T611: the runner's briefing locks - one a task its name names, its pid written, let go when dropped; a name with no tasks,
-    // or a lock that cannot be made, holds none.
+    // The runner's briefing locks: one for each task its name names, its pid written, let go when dropped; a name with no tasks, or a
+    // lock that cannot be made, holds none.
     #[test]
     fn the_runner_s_briefing_holds_each_task_s_lock_until_dropped() {
         use super::{briefing, briefing_path};

@@ -21,11 +21,12 @@ pub const GUARD: Guard = Guard {
 
 const AFTER_TOOLS: [&str; 4] = ["Bash", "Write", "Edit", "MultiEdit"];
 
-// Whether the call's check state holds a snapshot: read at the call's `cwd`, or where it names none at `handle`'s (451 T123: a test
+// Whether the clone's plan holds keep a text (`checks::store::HOLDS`): read at the call's `cwd`, or where it names none at `handle`'s (451 T123: a test
 // build's no tree, so no test's call reads a live clone's state). Streamed to the key, not read whole: this runs on every Bash call
 // (451 T508, `checks::scan`).
 fn state_holds_snaps(input: &Value) -> bool {
-    checks::state_path(&handle::cwd_of(input)).is_some_and(|p| checks::scan::snaps(&p))
+    checks::state_path(&handle::cwd_of(input))
+        .is_some_and(|p| checks::scan::snaps(&checks::store::holds_path(&p)))
 }
 
 fn decide(event: &Event, _session: &Session) -> Vec<Answer> {

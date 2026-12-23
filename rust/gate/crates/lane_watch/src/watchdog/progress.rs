@@ -386,8 +386,8 @@ pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Opt
         .collect();
     let line = format!(
         "watchdog: the compiler-token pool is read at {} counts - {} - one machine has one pool (499 T83), so the side counting more \
-         starves the other: start the fewer side again under the others' count (a runner: make lane-stop TIER=<lane|check>, then \
-         make lane-start TIER=<lane|check> with {TOKENS_VAR} set alike)",
+         starves the other: start the side that sets {TOKENS_VAR} again with it unset (a runner: make lane-stop TIER=<lane|check>, \
+         then make lane-start TIER=<lane|check>, which drops the variable: 502 T28)",
         by.len(),
         sides.join("; ")
     );

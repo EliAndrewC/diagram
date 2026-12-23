@@ -1,8 +1,10 @@
-// A PREFIX GATED ALONE (464 T12, the bisection's doc: a prefix inside a span, or one holding no change not yet landed), its calls
-// decided by [`next`] (491 T18, plan D1): each span's revert applied uncommitted - its revert commit picked, else its change reverted,
-// neither the prefix read red with nothing run - then `make done` run once, nothing pushed, its `run` line written; a run refused
-// before it judged anything (the tree's gate lock, 464 T88, or the disk floor, 477 T755) is answered and the prefix gated again from
-// its spans. The replay over the outcomes keeps no state of the decider's own.
+// A prefix gated alone: one that ends inside a span, or that holds no change not yet landed ([`super`]). Its calls are decided by
+// [`next`]. Each span's revert is applied uncommitted: its revert commit is picked, else its change is reverted, and where neither
+// can be done the prefix is red with nothing run. Then `make done` runs once, pushing nothing, and its `run` line is written. A run
+// refused before it judged anything, by the tree's gate lock or the disk floor, is answered, and the prefix is gated again from its
+// spans.
+//
+// The decider keeps no state of its own: it is replayed over the outcomes at each call.
 
 use std::path::Path;
 
@@ -94,8 +96,8 @@ pub(super) struct Prefix<'a> {
     pub red: &'a Redden,
 }
 
-// A prefix gated alone (the module's doc), each span of `inside` applied: whether it was green - or red only in what the fix-up
-// `fixed` (468 T119, `fixup::fixed`), or in other tests than the batch's `red` (501 T59, [`another`]), no red prefix either.
+// A prefix gated alone (the module's doc), each span of `inside` applied: whether it was green. A prefix red only in what the
+// fix-up `fixed` (`fixup::fixed`), or only in other tests than the batch's `red` ([`another`]), counts as green.
 //
 // # Errors
 //

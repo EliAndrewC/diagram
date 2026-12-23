@@ -67,12 +67,12 @@ fn day() -> Logs {
         pool_text: pool,
         repairs: lines(&repairs),
         main: std::collections::BTreeMap::new(),
-        // the cross-blocking figure of each piece (464 T14): origin 00:00 to 02:00, staged 02:00 to 04:00
+        // the cross-blocking figure of each piece: origin 00:00 to 02:00, staged 02:00 to 04:00
         waited: vec![
             (
                 at("2026-11-29T00:00:00Z"),
                 at("2026-11-29T02:00:00Z"),
-                // the count each ran at (461 T189): the origin piece's logged, the staged piece's the knob's
+                // the builder count each ran at: the origin piece's logged, the staged piece's the knob's
                 Cross {
                     ran: vec![(3, true, 7200.0)],
                     ..cross(300.0, 120.0, 1)
@@ -192,8 +192,8 @@ fn the_origin_counts_read_its_own_hand_ins_and_returned_conflicts() {
     );
 }
 
-// Origin hand-ins landed outside a batch's green push (464 T13): D by a `landed` line after a push that exited 2; E superseded by
-// E2 (a later hand-in of its task), which reached main by hand; F reached main and was ejected; G superseded by an open G2.
+// Origin hand-ins landed outside a batch's green push: D by a `landed` line after a push that exited 2; E superseded by E2 (a later
+// hand-in of its task), which reached main by hand; F reached main and was ejected; G superseded by an open G2.
 fn off_the_lane() -> Logs {
     let lane = jl(&[
         json!({"utc":"2026-11-29T00:20:00Z","event":"batch","batch":"lane-2","changes":["dddddddd"]}),
@@ -294,7 +294,7 @@ fn the_report_prints_a_column_a_setting_and_names_what_other_commands_count() {
             "| count | staged: 2.0 h, 0.00 trees held, median load 5.00 (1 samples) | origin: 2.0 h, 0.50 trees held",
             "| hand-in to develop | 2, median 20.0 min, total 40.0 min | - |",
             "| develop to main | 1, median 30.0 min, total 30.0 min (1 open) | - |",
-            // the cross-blocking figure computed, not a command named (464 T14)
+            // the cross-blocking figure computed, not a command named
             "| tasks that waited on a landing | 1.5 min (a free tree during a landing 1.5 min; a handout refused uncarried 0.0 min, 0 refused; \
              builder places 4 unlogged for 120.0 min) | 5.0 min (a free tree during a landing 5.0 min; a handout refused uncarried 2.0 min, \
              1 refused; builder places 3 for 120.0 min) |",
@@ -513,10 +513,8 @@ fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
     assert!(reached(&git_dir, &pool, at("2026-11-30T00:00:00Z")).is_empty());
 }
 
-// 477 T297: a column reads the lane's log about once, not once a hand-in. Over 2026-12-02T12Z to 12-09T12Z its 939 staged hand-ins
-// each read the 19,930-line log again and again - the correctness tier's `moved` line and the snapshots holding it, the batch and its
-// push, the `landed` lines - 42 s of the report's 90 s once the tie was mended. Here 100 hand-ins each moved, batched and pushed: the
-// same figures, read in at most four lines' reads a lane line.
+// A column reads the lane's log about once, not once a hand-in: 100 hand-ins, each moved, batched and pushed, give the right figures
+// from at most four times as many line reads as the log has lines.
 #[test]
 fn a_column_reads_the_lane_about_once() {
     let when = |i: usize, s: u32| format!("2026-11-29T{:02}:{:02}:{s:02}Z", 2 + i / 60, i % 60);

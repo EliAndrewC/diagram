@@ -1,5 +1,5 @@
-// The lane and pool half of `measure` (494 T35): its modules keep the paths they had in `l7r_gate_measure`, and the names they read of
-// `measure`'s own come from the crates it had them from.
+// The modules read some names (`reply`, `median`, `task_time`) as `super::...`; the two re-exports at the end bring them in from the crates
+// that hold them.
 
 pub mod census;
 pub mod check_changes;

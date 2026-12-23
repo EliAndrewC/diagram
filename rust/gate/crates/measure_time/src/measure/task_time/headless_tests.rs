@@ -1,6 +1,6 @@
-// 477 T746: a headless run-list builder - the lane runner's own `claude` session in a pool tree, its lines logged under whatever
-// feature the tree's hooks fell back to and carrying no task - is booked to the task its brief's marker names, its turns a
-// builder's and its span the task's builder minutes.
+// A headless run-list builder - the lane runner's own `claude` session in a pool tree, its lines logged with no task under
+// whatever feature the tree's hooks fell back to - is booked to the task its brief's marker names, its turns a builder's and
+// its span the task's builder minutes.
 
 use std::fmt::Write as _;
 use std::path::Path;

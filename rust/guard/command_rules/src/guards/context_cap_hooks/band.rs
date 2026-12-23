@@ -1,29 +1,20 @@
-// THE WRAP-UP BAND (feature 451 T417, the GM 2026-11-27: "Does it make sense to enforce such an abrupt cutoff?  Like I understand
-// wanting to hand off to a new builder, but if our builders are prevented from even finishing their handoff, then is that really the
-// most efficient thing to do?"): from the cap to [`CEILING_TOKENS`] a builder may run only its stop point's own steps; past the
-// ceiling the cap is as it was. WHY: on 2026-11-26/27 three of about 35 builders reached the cap - T315's (308k) could not dispatch
-// its plan review's second round, T325's (310k) could not run `make plan-delta`, `make claims-triage` or file the task it had found,
-// and in both the coordinating session did those steps; T359's closing half (311k) had two code fixes owed, which a fresh builder
-// rightly took. The cap's 300k (`docs/process/process-decisions.md`, "The builders' context cap stays at 300k") priced NEW work, never a
-// builder with a few mechanical commands left; the band lets those through and still sends code to a fresh builder.
+// The wrap-up band: from the cap to [`CEILING_TOKENS`] a builder may run only the steps of its stop point, where its
+// brief tells it to stop building and only check its work, have it reviewed and hand it in. The cap prices new work;
+// without the band it would also stop a builder with a few mechanical commands left, and the coordinating session would
+// have to run them. Code still owed goes to a fresh builder.
 //
-// WHAT IS LET THROUGH (each recorded, rule `wrap-up`, so the turns a builder spends here are counted): a Read or Grep; a Bash
-// command every one of whose simple commands (`l7r_tree_walk::tree::commands`, so a quoted `make decide` or a heredoc's line is none) is
-// `cd`, `pushd` or `export` (every brief's own `cd <tree> && export ...` prefix), `make` of the stop point's targets only ([`MAKE`]), `git
-// status` or `git diff` (`git -C <path>` read past, `--output` refused: it writes), or `head`, `tail` or `grep` (a read, as the
-// Read and Grep tools are, and the pipe that keeps a long output out of the context), its every redirect landing under `/tmp` (the
-// session's scratchpad is `/tmp/claude-<uid>/...`) or in the handoff the cap's exit allows (451 T427: `tail -n 0 x > rust/a.rs`
-// wrote a source file the band refuses as a Write; where it lands is the shared walk's, `l7r_tree_walk::tree::walk`, a redirect it
-// cannot place refused; a `>& FILE` and a `cd`'s redirect are placed as any other, 451 T460); the one plan review - an Agent call of
-// `spec-fidelity` whose prompt opens `MODE 4: PLAN REVIEW`, as `make decide` and `make plan-delta` print it (a later round is
-// another such dispatch: `review_round_hooks` passes a MODE 4 plan review untouched). The handoff's own Write is the cap's
-// exit, judged before the band. Everything else - an Edit or Write of any other file, any other dispatch, any other make target or
-// program, a resume - is refused, the refusal saying what is still allowed. `make plan-delta` is in [`MAKE`] though the task line
-// does not list it: it is the plan review's own command in every code builder's STOP POINT, and T325's was the step refused.
-// 497 T82 LETS THROUGH TOO the programs that only read (`cut`, `cat`, `echo`, `ls`, `wc`, `sort`, `tr`, `date`, and `sed` and `awk`
-// that write no file, [`reads`]), their redirects judged as above, and an Edit of the builder's own plan section ([`plan`]); a code
-// edit stays refused.
-// GUARD_EDIT_OK: 497 T82 - fixing a guard that fires on correct work: the band refused reads and the builder's plan-section Edit
+// What is let through, each recorded under the rule `wrap-up` so the turns spent here can be counted:
+//
+// - a Read or Grep;
+// - a Bash command whose every simple command is `make` of a stop point's target ([`MAKE`]), `git status`, `git diff`,
+//   or a program that only reads ([`reads`]). Each redirect must land under `/tmp` or in a file the cap's exit allows,
+//   the handoff or the report: a redirect can write a source file as well as a Write can;
+// - the one plan review's dispatch, as `make decide` and `make plan-delta` print it;
+// - an Edit of the builder's own plan section ([`plan`]).
+//
+// The commands are read by `l7r_tree_walk::tree::commands`, so a `make decide` inside quotes or a heredoc is not taken
+// for a command. The handoff's own Write is the cap's exit, judged before the band. Everything else is refused, the
+// refusal saying what is still allowed.
 
 use serde_json::Value;
 
@@ -32,15 +23,13 @@ use l7r_base::spelled::{command_at, name_of};
 use l7r_base::state::field;
 use l7r_tree_walk::tree::{command_head, commands, shown, walk};
 
-// The hard ceiling of the band, in tokens: past it every call but the handoff's is refused, as below the band's start it is not.
-// A GUESS knob (451 T417: "a GUESS knob, say 340k"): 40k over the cap is about ten mechanical turns of a builder near 300k; what
-// would move it is the falsifier of `docs/process/audits/builders-context-cap.md`.
+// The hard ceiling of the band, in tokens: past it only the exit is let through. A GUESS: 40k over the cap is about ten
+// mechanical turns of a builder near 300k.
 // PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
 pub const CEILING_TOKENS: u64 = 340_000;
 
-// The make targets of a stop point: the decision and its review, the claims triage and its list, filing and withdrawing a task found,
-// the first tier's checks, (461 T43) the hand-in, `make builder-done`, which a fix or a closing half runs last, and (494 T77) `make
-// wait-reply`, the one wait for the plan review the band lets it dispatch: refused, 491 T11's builder waited by `CONTEXT_OK`.
+// The make targets of a stop point: the decision and its review, the wait for that review's reply, the claims triage
+// and its list, filing and withdrawing a task found, a builder's own checks (`builder-checks`), and the hand-in.
 pub(super) const MAKE: [&str; 10] = [
     "decide",
     "plan-delta",
@@ -57,23 +46,22 @@ pub(super) const MAKE: [&str; 10] = [
 // The plan review's agent and its prompt's opening.
 const REVIEW: (&str, &str) = ("spec-fidelity", "MODE 4: PLAN REVIEW");
 
-// Where a call stands, for its redirects (451 T427): its cwd, the home `~` names, and whether a path is the handoff the cap's exit
-// allows.
+// Where a call stands, for its redirects: its cwd, the home `~` names, and whether a path is one the cap's exit allows.
 pub(super) struct At<'a> {
     pub cwd: Option<&'a str>,
     pub home: &'a str,
     pub handoff: &'a dyn Fn(&str) -> bool,
-    // What the brief says the builder owns, for an Edit of its own plan section (497 T82); None where its brief holds no marker.
+    // What the brief says the builder owns, for an Edit of its own plan section; None where the brief holds no marker.
     pub own: Option<&'a plan::Own>,
 }
 
-// Where a redirect may land in the band but the handoff: `/tmp`, the scratchpad's parent.
+// Where a redirect may land in the band beside the files the cap's exit allows. The session's scratchpad is under it.
 const SCRATCH: &str = "/tmp/";
 
 // What the band says of one call.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Band {
-    // A stop point's step: let through, what it is recorded.
+    // A stop point's step: let through; the string is what the log records.
     Allowed(String),
     // Anything else: refused, naming what.
     Refused(String),
@@ -102,8 +90,8 @@ pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
     }
 }
 
-// A Bash command: each simple command one the band runs, every make target it invokes a stop point's, and every redirect landing
-// under `/tmp` or in the handoff.
+// A Bash command passes where the band runs each of its simple commands, each make target is a stop point's, and each
+// redirect lands under `/tmp` or in a file the cap's exit allows.
 fn bash(cmd: &str, at: &At) -> Band {
     let cmds = commands(cmd);
     if cmds.is_empty() {
@@ -114,12 +102,12 @@ fn bash(cmd: &str, at: &At) -> Band {
         let words: Vec<&str> = head.split_whitespace().collect();
         let at = command_at(&words);
         let program = words.get(at).map_or("", |w| name_of(w));
-        // a `>& FILE` and a `cd`'s redirect are judged by place below, the walk reading both (451 T433, T436; T460)
+        // Where a redirect lands is judged below, once for the whole command.
         let ok = match program {
-            // `make`, its targets judged below; none, a command of `VAR=value` words alone
+            // `make`'s targets are judged below; the empty name is a command of `VAR=value` words alone.
             "make" | "" => true,
             "git" => git_reads(&words[at + 1..]),
-            // a read's words judged as its command wrote them (497 T82)
+            // The words are read as the command wrote them, quotes and all: the reader needs to see what was quoted.
             _ => reads::reads(&shown(&head)),
         };
         if !ok {
@@ -133,13 +121,13 @@ fn bash(cmd: &str, at: &At) -> Band {
     if let Some(what) = redirect(cmd, at) {
         return Band::Refused(what);
     }
-    // the message's copy cut at 120 characters, as `command_head` cut every reader's before 462 T371
+    // Cut to 120 characters for the log.
     let head: String = command_head(&cmds.join("; ")).chars().take(120).collect();
     Band::Allowed(shown(&head))
 }
 
-// The first redirect of `cmd` landing neither under `/tmp` nor in the handoff, named for the refusal (451 T427); `2>&1` and
-// `> /dev/null` are no write the walk reports.
+// The first redirect of `cmd` landing neither under `/tmp` nor in a file the cap's exit allows, named for the refusal.
+// The walk reports `2>&1` and `> /dev/null` as no write.
 fn redirect(cmd: &str, at: &At) -> Option<String> {
     let found = walk(cmd, at.cwd, "", at.home).targets;
     let t = found.into_iter().filter(|t| t.redirect).find(|t| {

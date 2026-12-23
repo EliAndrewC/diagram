@@ -1,30 +1,31 @@
-// THE NEXT FIX-UP TAKES A SUPERSEDED ONE'S REDS (feature 468 T58). A batch awaiting its fix-up is ended as superseded once
-// `origin/main` holds its changes ([`super::stuck`]) - on 2026-12-01/02 lane-72 to lane-83, each by the correctness tier's direct
-// route of a `[blocking]` hand-in (`lane_tier/src/snapshot/direct.rs`, check-592, -602, -605, -611, -619) or the session's hand push of
-// `develop` while main stalled behind the lane (lane-72 to lane-74). Its reds stayed red on `develop`, so the next batch's gate met
-// them again and the lane asked a second fix-up for them while the first builder still worked: r124, r126, r127 and r128 owed the
-// same lint, coverage and guard-message units, r126 handed in 13 s before r127 was asked, and every hand carry of a superseded
-// fix-up's commit (467 T44, 468 T57, 463 T125, 474 T34) stopped on 1 to 10 conflicts against the later fix-up's fix of them.
+// The next fix-up takes a superseded one's reds. A batch awaiting its fix-up is ended as superseded once `origin/main` holds its
+// changes ([`super::stuck`]), by the correctness tier's direct route (`lane_tier/src/snapshot/direct.rs`) or by a hand push of
+// `develop`. Its reds stay red on `develop`, so the next batch's gate meets them again and the lane asks for a second fix-up while
+// the first one's builder may still be at work. Two builders then mend the same units, and the commit of the first conflicts with
+// the second's.
 //
-// So when the lane asks a fix-up ([`super::ask`]), every fix-up ended superseded since the last one it asked ([`pending`]) is
-// FOLDED into it ([`fold`]): its units amended into the new entry (`repairs::amend`), so the one builder mends them all, a review
-// finding of the superseded batch's too (no later gate shows that one again) - those a gate measures left to it (468 T84, below); a commit it already handed in PARKED off the done
-// refs a carry spends (`l7r_gate_land_carry::folded::park`) and named in the `owed` line as that builder's head start; and one
-// [`folded::EVENT`] line, which a hand-in of the superseded fix-up made after it reads to park its commit the same way (the land
-// crate's `hand_in/fixup/ended.rs`). A DECISION: fold into the next fix-up, not hand the superseded commit to the next batch's
-// ref, because its parent is the superseded batch as carried, not the new one, and the one-fix-up rule would spend the batch's
-// fix-up on a commit nobody built for its own reds. The cost: a builder still at work when the fold is made is told by the `owed` line, not
-// stopped by the lane; its later hand-in is parked, never carried.
+// So when the lane asks for a fix-up ([`super::ask`]), every fix-up ended superseded since the last one it asked ([`pending`]) is
+// folded into it ([`fold`]):
 //
-// ONLY WHAT NO LATER GATE SHOWS AGAIN IS FOLDED (468 T84; lane-73's r113, 2026-12-01: its units were measured at its own base,
-// which lacked lane-72's fix-up r112 (6edb180b7a), so `pages/src/runner.rs`'s coverage reds r112 had already mended were filed as
-// 467 T46 and a builder spent a handout finding them done; 463 T137 and 469 T06 went the same way that day). A red a gate measures -
-// a lint, a format, a test or a coverage unit (`across::KEEPS`' steps) and a guard message - is LEFT ([`remeasured`]): the next
-// batch's own gate runs every crate and every suite at develop's tip, so what is still red there it shows and files into this same
-// entry (at the attempt's end, or streamed while it runs, `super::append`), and what was mended since is never asked again. A tier
-// review's finding, a first-pass row and a unit of no known form are folded as before. The `folded` line names the left ones
-// (`left`). A DECISION: the next gate as the re-measurement, not a run of its own at the fold - the same tip, every crate, already
-// paid for; the cost, a builder briefed while the gate still runs hears of a still-red one only when the gate reaches it.
+// - Its units are amended into the new entry (`repairs::amend`), so that the one builder mends them all; all but those a gate
+//   measures, below.
+// - A commit it already handed in is parked off the done refs that a carry spends (`l7r_gate_land_carry::folded::park`) and named
+//   in the `owed` line as that builder's head start.
+// - One [`folded::EVENT`] line is written, which a later hand-in of the superseded fix-up reads to park its commit the same way
+//   (the hand-in crate's `hand_in/fixup/ended.rs`).
+//
+// The superseded commit is not put at the next batch's ref instead, because its parent is the superseded batch as carried and not
+// the new one, and the batch's one fix-up would be spent on a commit that nobody built for its reds. The cost is that a builder
+// still at work when the fold is made is told by the `owed` line but not stopped by the lane; its later hand-in is parked, never
+// carried.
+//
+// A red that a gate measures is left out ([`remeasured`]): a lint, a format, a test or a coverage unit (the steps of
+// `across::KEEPS`) and a guard message. It was measured at the superseded batch's own base, and may have been mended since; folded,
+// it would send a builder after a fault that is gone. The next batch's own gate runs every crate and suite at develop's tip anyway,
+// so what is still red there is filed into this same entry, at the attempt's end or while it runs (`super::append`). A builder
+// briefed while that gate runs hears of such a red only once the gate reaches it. A tier review's finding is folded, since no later
+// gate shows it again. A first-pass row and a unit of any other form are folded too, since [`remeasured`] does not know them as a
+// gate's measure. The `folded` line names the ones left (`left`).
 
 use serde_json::{json, Value};
 
@@ -35,8 +36,8 @@ use crate::log;
 use crate::repairs;
 use crate::run::{short, Lane};
 
-// Each fix-up (`repair`, `batch`) among the lane's `lines` that the lane ended as superseded since the last fix-up it asked, not
-// folded yet: a `fixup` line of a batch not among them clears them (folded into that one, or ended before the fold was built).
+// Each fix-up (`repair`, `batch`) among the lane's `lines` that the lane ended as superseded since the last fix-up it asked and has
+// not folded yet. A `fixup` line of a batch not among them clears them, since asking for that fix-up folded them.
 #[must_use]
 pub fn pending(lines: &[Value]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
@@ -112,9 +113,9 @@ impl Folded<'_> {
     }
 }
 
-// THE FOLD (the module's doc): every [`pending`] superseded fix-up folded into repair `r`, just filed for batch `batch` - its units
-// amended into `r`'s entry, its commit parked, its [`folded::EVENT`] line written. The words the `owed` line asking `r` adds, ""
-// where none was folded.
+// Folds every [`pending`] superseded fix-up into repair `r`, just filed for batch `batch` (the module's doc): its units amended
+// into `r`'s entry, its commit parked, its [`folded::EVENT`] line written. Returns the words that the `owed` line asking for `r`
+// adds, "" where none was folded.
 //
 // # Errors
 //
@@ -156,8 +157,8 @@ pub fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
     })
 }
 
-// Whether `unit` is a red a gate measures (the module's doc, 468 T84): a guard message, or a crate's or a file's step of
-// `across::KEEPS` (lint, format, test, cover-run) - never a first-pass row, whose text may end in a step's word.
+// Whether `unit` is a red a gate measures (the module's doc): a guard message, or a crate's or a file's step of `across::KEEPS`
+// (lint, format, test, cover-run). Never a first-pass row, whose text may end in a step's word.
 fn remeasured(unit: &str) -> bool {
     if unit.starts_with(crate::attribute::MESSAGE_UNIT) {
         return true;

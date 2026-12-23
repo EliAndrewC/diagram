@@ -1,5 +1,6 @@
-// The runner's own dispatch (468 T78): nothing started at the knob's default; at `runner` the agent started detached with the
-// batch's marker, its end read as ended; and a moved line whose agent ended with no reply written again unmoved, once, which wakes.
+// The runner's own dispatch: nothing is started at the knob's default; at `runner` the agent is started detached with the batch's
+// marker and its end is read. A moved line whose agent ended with no reply is written again unmoved, once, which wakes the
+// session.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -98,8 +99,8 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     assert_eq!(last["move"], "dispatch");
     assert_eq!(last["pid"], sent.pid);
     assert_eq!(last["bundle"], "/b.md");
-    // the program started with the batch's marker, as it says itself (its liveness is read on a scratch `/proc` by the shared crate's
-    // tests: on 2026-12-02 one whole-crate run under load read the stand-in already gone, `kill` finding no process, cause not found)
+    // the program started with the batch's marker, as it says itself; whether it still lives is not asked, since a run under load
+    // once read it as gone, for a cause not found, and the shared crate's tests read that on a scratch `/proc`
     assert!(within(FIVE_S, || std::fs::read_to_string(&sent.log)
         .is_ok_and(|t| t.contains("started lane-9"))));
     let fields = sent.fields();
@@ -158,7 +159,7 @@ fn argv_of(log: &Path, last: &str) -> Vec<String> {
 
 #[test]
 fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
-    // 470 T109: the user CLAUDE.md moved into the cached system prompt, the skills list and claude.ai connectors dropped
+    // the user's CLAUDE.md is moved into the cached system prompt, and the skills list and claude.ai connectors are dropped
     let (t, common) = clone("t109-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let home = t.path().join("home");
@@ -224,7 +225,7 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
             user.to_string_lossy().into_owned()
         ]
     );
-    // 470 T115: no append - the user file excluded alone
+    // with no append, the user's file is excluded alone
     let bare = cache_flags(Some(&home_s), tree, false);
     assert_eq!(bare[..], flags[..4]);
     // a pool tree under the main checkout: the main checkout's own CLAUDE.md excluded too
@@ -244,7 +245,7 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
 
 #[test]
 fn a_test_s_runner_dispatch_names_its_program_or_starts_none() {
-    // 468 T158: a test at `runner` whose environment names no program started the real `claude` (468 T157's kept-carry test, twice)
+    // without this a test at `runner` whose environment names no program would start the real `claude`
     let (t, common) = clone("t158-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let none = |_: &str| None;
@@ -264,8 +265,8 @@ fn the_program_is_the_named_one_else_claude_but_never_claude_under_a_test() {
     assert_eq!(program(&marked, false), None);
 }
 
-// 477 T02: the spawn returns before the kernel sets where the new program's environment lies, so an agent read at once read as
-// ended - 203 of 400 on the old code; [`super::start_in`] waits for its marker.
+// The spawn returns before the kernel sets where the new program's environment lies, so an agent read at once can read as ended;
+// [`super::start_in`] waits for its marker.
 #[test]
 fn a_started_agent_reads_alive_at_once() {
     let (t, common) = clone("lane-dispatch-settle");
@@ -296,8 +297,8 @@ fn an_agent_that_ends_at_once_is_not_waited_on() {
     )));
 }
 
-// 477 T12 (f310): an agent's stderr goes to `<output>.err`, its output file holding its stdout alone, so the reap's `ran_out`
-// never reads `claude -p`'s startup stderr line as its run's end.
+// An agent's stderr goes to `<output>.err` and its output file holds its stdout alone, so that the reap's `ran_out` never reads a
+// line `claude -p` writes to stderr as it starts as the end of its run.
 #[test]
 fn an_agents_stderr_is_kept_beside_its_output() {
     let (t, common) = clone("lane-dispatch-stderr");
@@ -314,8 +315,8 @@ fn an_agents_stderr_is_kept_beside_its_output() {
             .is_ok_and(|e| e == "started\n")));
 }
 
-// 477 T513: a start that fails says why - an output file it cannot make (a name past the file system's 255 bytes, r512's), a
-// program that does not start - where it read as none, the lane's line saying only that the builder did not start.
+// A start that fails says why: an output file it cannot make (a name past the file system's 255 bytes), or a program that does
+// not start.
 #[test]
 fn a_failed_start_says_why() {
     let (t, common) = clone("lane-dispatch-start-said");
@@ -333,8 +334,8 @@ fn a_failed_start_says_why() {
     );
 }
 
-// 477 T586: a builder's prompt past one argument's 128 KiB limit still starts it and reaches it whole - r554's brief carried an
-// 857 KB refusal and its `claude -p` failed `Argument list too long (os error 7)`, holding b2 with no builder.
+// A builder's prompt longer than the 128 KiB one argument may hold still starts it and reaches it whole, as when a brief carries
+// a long refusal.
 #[test]
 fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
     let (t, common) = clone("lane-dispatch-long-prompt");
@@ -363,8 +364,8 @@ fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
     );
 }
 
-// 477 T586: a prompt file that cannot be written starts nothing and says why - here its name past the file system's 255 bytes
-// where the output's and the stderr's fit (`<batch>-<stamp>.log`, its stamp 18 bytes: 227 + 23 = 250, `.err` 254, `.prompt` 257).
+// A prompt file that cannot be written starts nothing and says why. Here its name is past the file system's 255 bytes where the
+// output's and the stderr's fit (`<batch>-<stamp>.log`, its stamp 18 bytes: 227 + 23 = 250, `.err` 254, `.prompt` 257).
 #[test]
 fn a_prompt_file_that_cannot_be_written_says_why() {
     let (t, common) = clone("lane-dispatch-prompt-unwritten");

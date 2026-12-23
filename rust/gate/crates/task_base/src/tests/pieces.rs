@@ -1,5 +1,5 @@
-// The pieces the split moved here from the crates above (497 T92 r672): a carried fix-up's copies, the carry's rule of a held
-// commit, a filing's box, the repository root and the fixtures' own helpers, each by this crate's tests.
+// The base's modules, each by a test of this crate's own: a carried fix-up's copies, the rule of a held commit, a filing's box, the
+// repository root, and the fixtures' own helpers.
 
 use std::path::Path;
 

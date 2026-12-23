@@ -20,6 +20,7 @@
 // (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
 // The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
 // does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
+// A change under `specs/` alone is judged by what reads `specs/`, no other file read (`specs_alone.rs`, 511 T26).
 // A changed exit is written into its decision (483 T19): the delta form refuses its bare citation, the hand-in asks its rule (`exits.rs`).
 
 use std::collections::BTreeMap;
@@ -48,6 +49,7 @@ mod review;
 mod rewrite;
 mod rules;
 mod settings;
+mod specs_alone;
 mod summary;
 mod tested;
 mod untested;
@@ -83,6 +85,8 @@ pub struct Verdict {
     pub problems: Vec<String>,
     // Each thing owed: a trigger due, a retired ident's citer.
     pub owed: Vec<String>,
+    // Whether what is owed was read at all: a change under `specs/` alone reads none of it (`specs_alone.rs`).
+    pub owed_read: bool,
     // Each event trigger, named under `--owed` alone: never due by any tool.
     pub events: Vec<String>,
     // The idents', citations' and files' counts.
@@ -317,6 +321,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     Verdict {
         problems,
         owed,
+        owed_read: true,
         events,
         summary,
     }
@@ -371,7 +376,8 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // says which decisions the hand-in will ask a rule of.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
-    let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
+    let verdict = specs_alone::judged(root, &super::delta_base(root))
+        .unwrap_or_else(|| judge(root, &l7r_gate_core::record::bundle::today(), None));
     // 483 T19: an exit or setting the delta changes citing a new-layout ident bare
     let exits = exits::changed(root);
     let bare = exits::bare(root, &exits);
@@ -509,7 +515,11 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
     let verdict = if owed_flag {
         judge(root, &today, Some(&figure))
     } else {
-        l7r_base::untracked::held(|| judge(root, &today, None))
+        l7r_base::untracked::held(|| {
+            l7r_gate_core::delta_base::named(root)
+                .and_then(|base| specs_alone::judged(root, &base))
+                .unwrap_or_else(|| judge(root, &today, None))
+        })
     };
     let mut lines: Vec<String> = verdict
         .owed
@@ -522,7 +532,9 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
                 .map(|e| format!("check-process-idents: never due: {e}")),
         )
         .collect();
-    let owed = if verdict.owed.is_empty() {
+    let owed = if !verdict.owed_read {
+        "what is owed not read".to_owned()
+    } else if verdict.owed.is_empty() {
         "none owed".to_owned()
     } else {
         format!("{} owed", verdict.owed.len())

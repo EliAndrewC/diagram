@@ -1,21 +1,20 @@
-// THE REPLY AFTER THE FIX-UP'S COMMIT (468 T40; lane-72's review finding f117, with 468 T30 and 464 T66: one fix-up for both
-// sets): a fix-up owed beside the tier review ([`super::EARLY`]) whose commit ARRIVED before the review's reply was recorded red
-// no longer runs the attempt with findings its builder never saw - its fix-up check would bundle them, rule them open and eject
-// their change. The step's poll and a start's resume ask [`settle`] first:
+// The review's reply after the fix-up's commit. A fix-up owed beside the tier review ([`super::EARLY`]) may hand its commit in
+// before the review's reply is recorded red. Run at once, the attempt would hold findings that the builder never saw; the fix-up
+// check would rule them open and eject their change. So the step's poll and a start's resume ask [`settle`] first:
 //
-// - THE REPLY'S UNITS the entry lacks are appended to the SAME repair ([`super::append`], its ONE `owed` wake) and the fix-up is
-//   OWED AGAIN ON ITS COMMIT: a `fixup` line, the first one's fields with `base` that commit and [`AGAIN`] the batch as carried, so
-//   the batch reads `awaiting its fix-up` again ([`super::waits`]: the ref still at that `base`), the queue's reader offers the
-//   entry again (`l7r_queue::builder_queue::repairs`: the done line that named the commit answers no ask whose `base` it is), and
-//   its builder's tree is handed out at the ref, the first commit's work in it. Its hand-in is ONE commit on top, as every fix-up's.
-// - THE SECOND COMMIT ARRIVED: the two SQUASHED into ONE commit on the batch as carried (`git commit-tree`, the second's tree, the
-//   first's parent, both messages so the check reads both Decisions lists), the ref moved onto it by compare-and-swap, and a
-//   `fixup` line - the re-owed one's fields with `base` the batch as carried again and `squashed` the two - so the one commit is
-//   taken by every reader as before (the carry, the cut's reform, the check's bundle, the end's carry): the attempt reads both.
+// - The reply's units that the entry lacks are appended to the same repair ([`super::append`], with its one `owed` wake), and the
+//   fix-up is owed again on its commit: a `fixup` line with the first one's fields, `base` that commit and [`AGAIN`] the batch as
+//   carried. The batch then reads as awaiting its fix-up again ([`super::waits`]: the ref still stands at that `base`), and the
+//   queue's reader offers the entry again (`l7r_queue::builder_queue::repairs`: a done line naming the commit does not answer an
+//   ask whose `base` it is). The builder's tree is handed out at the ref, with the first commit's work in it, and its hand-in is
+//   one commit on top, as every fix-up's is.
+// - Once the second commit arrives, the two are squashed into one commit on the batch as carried (`git commit-tree`: the second's
+//   tree, the first's parent, and both messages, so that the check reads both Decisions lists). The ref is moved onto it by
+//   compare-and-swap, and a `fixup` line is written with `base` the batch as carried again and `squashed` the two.
 //
-// WHY squashed by the lane and not stacked: every reader of the fix-up takes ONE commit whose parent is the batch as carried
-// (`Fix::top` carries one, `red::reform` picks one, the check bundles one); a stacked pair would carry the second alone.
-// Label: the algorithmically easier route, the hand-in left unchanged.
+// The two are squashed and not left stacked because every reader of the fix-up takes one commit whose parent is the batch as
+// carried (`Fix::top` carries one, a hold-out picks one, the check bundles one); of a stacked pair they would take the second
+// alone.
 
 use serde_json::{json, Value};
 
@@ -25,8 +24,8 @@ use crate::log::{self, Batch, BatchState};
 // The `fixup` line's field of a fix-up owed again on its own commit: the batch as carried, where the squash puts the two.
 pub const AGAIN: &str = "again";
 
-// THE REPLY AFTER THE COMMIT SETTLED (the module's doc) for the open batch `b`: true where a line was written, so the caller reads
-// the batch again.
+// Settles a reply that came after the commit (the module's doc) for the open batch `b`: true where a line was written, so that the
+// caller reads the batch again.
 //
 // # Errors
 //
@@ -42,8 +41,9 @@ fn settle(l: &Lane, b: &Batch) -> Result<bool, String> {
     arrived_at(l, b, line, &commit)
 }
 
-// [`settle`] of batch `b` whose fix-up asked by `line` has its commit `commit` at the ref: the second of a fix-up owed again squashed
-// onto the first; the first of one owed beside the review owed again where the reply is red in units its repair lacks.
+// [`settle`] of batch `b`, whose fix-up asked by `line` has its commit `commit` at the ref. The second commit of a fix-up owed
+// again is squashed onto the first; the first commit of one owed beside the review is owed again where the reply is red in units
+// its repair lacks.
 fn arrived_at(l: &Lane, b: &Batch, line: &Value, commit: &str) -> Result<bool, String> {
     if line[AGAIN].is_string() {
         return squash(l, &b.id, line, commit);
@@ -123,9 +123,9 @@ fn put(l: &Lane, fields: &Value) -> Result<(), String> {
     l.append(KIND, &fields)
 }
 
-// BATCH `b` ONCE [`settle`] HAS HAD ITS TURN: as it was where nothing was written, read again where a line was - and none where the
-// log then reads as nothing (a read that fails gives no line): the caller stops, since the batch it had lacks the lines `settle`
-// wrote and would run the attempt the re-owed fix-up must wait for (lane-77's finding f125).
+// Batch `b` once [`settle`] has had its turn: as it was where nothing was written, read again where a line was. None where the log
+// then reads as nothing (a read that fails gives no line): the caller must stop, since the batch it had lacks the lines `settle`
+// wrote and would run the attempt that must wait for the fix-up owed again.
 //
 // # Errors
 //

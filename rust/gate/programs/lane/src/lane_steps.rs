@@ -1,7 +1,7 @@
-// The lane's own steps behind the task and land crates' doors (499 T37, step 1 of the split 499 T31 measured): `l7r_gate_task`'s
-// and `l7r_gate_land`'s `lane_door::LaneSteps`, each step the lane crate's function the binary called in place before. This program
-// links the lane, so its doors are answered in process; the task and land programs, built without it (499 T38), ask each step of it
-// as `lane-step <step> <reply file>` through the launcher ([`step`], `l7r_gate_program::lane_ask`).
+// The lane's own steps behind the task and land crates' doors: `l7r_gate_task`'s and `l7r_gate_land`'s `lane_door::LaneSteps`, each
+// step answered by the lane crate's own function. This program links the lane, so its doors are answered in process. The task and
+// land programs are built without the lane and ask each step of this one, as `lane-step <step> <reply file>` through the launcher
+// ([`step`], `l7r_gate_program::lane_ask`).
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ use l7r_gate_program::lane_ask::{reply_json, reply_of, words};
 use l7r_gate_task::lane_door::LaneSteps as _;
 use serde_json::Value;
 
-// The lane in process: `exe` the binary the lane's runner is started from (feature 461 T12).
+// The lane in process: `exe` the binary the lane's runner is started from.
 pub struct InProcess {
     pub exe: PathBuf,
 }
@@ -51,9 +51,9 @@ impl l7r_gate_land::lane_door::LaneSteps for InProcess {
     }
 }
 
-// `l7r-gate lane-step <step> <reply file>` (499 T38): the step's input read as one JSON object from `input`, the step answered from
-// `cwd` by [`InProcess`], and its reply written to the file as one JSON object; this command's own reply is empty, so what the step
-// said while it ran is all its caller sees on stdout and stderr.
+// `l7r-gate lane-step <step> <reply file>`: the step's input read as one JSON object from `input`, the step answered from `cwd` by
+// [`InProcess`], and its reply written to the file as one JSON object. This command's own reply is empty, so what the step said
+// while it ran is all its caller sees on stdout and stderr.
 pub fn step(args: &[String], input: &mut dyn Read, cwd: &Path, exe: &Path) -> Reply {
     let [name, file] = args else {
         return said(
@@ -128,9 +128,8 @@ mod tests {
 
     use super::InProcess;
 
-    // Each step reaches the lane crate's function the binary called in place before (499 T37): outside a repository the filing is
-    // refused as the lane's own, the landing is the land crate's usage refusal held by the lane, and neither runner starts for a
-    // verb that is not a hand-in.
+    // Each step reaches the lane crate's own function: outside a repository the filing is refused as the lane's own, the landing is
+    // the land crate's usage refusal held by the lane, and neither runner starts for a verb that is not a hand-in.
     #[test]
     fn each_lane_step_is_the_lane_crate_s_own() {
         let root = l7r_base::tempdir::TempDir::new("gate-lane-steps");
@@ -150,8 +149,8 @@ mod tests {
         assert!(lane.serves_hand_ins(&Ok(l7r_base::builder_pool::Base::Origin)));
     }
 
-    // 499 T38: each step the task and land programs ask is answered by the same step in process, its reply written to the file named;
-    // a command line, an input or a step it cannot read refused.
+    // Each step the task and land programs ask is answered by the same step in process, its reply written to the file named; a
+    // command line, an input or a step it cannot read is refused.
     #[test]
     fn each_step_asked_is_answered_in_process_and_written() {
         let root = l7r_base::tempdir::TempDir::new("gate-lane-step");

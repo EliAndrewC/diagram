@@ -29,6 +29,10 @@ fn state(root: &Path) -> Value {
     load(&root.join(".git/checks-open.json"))
 }
 
+fn holds(root: &Path) -> Value {
+    load(&root.join(".git/plan-holds.json"))
+}
+
 #[test]
 fn a_check_round_goes_through_every_mode() {
     let (root, manifest) = setup("round");
@@ -310,7 +314,7 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         ),
         ""
     );
-    assert_eq!(state(&root)["plan_holds"]["h"]["state"], json!("pending"));
+    assert_eq!(holds(&root)["plan_holds"]["h"]["state"], json!("pending"));
     assert_eq!(
         handle(
             "dispatch",
@@ -327,13 +331,13 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
     .unwrap();
     let launched = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "h", "tool_input": {}, "tool_response": {"status": "async_launched", "agentId": "agh"}});
     assert_eq!(handle("launched", &launched, Some(1000.0)), "");
-    let mut s = state(&root);
+    let mut s = holds(&root);
     s["plan_holds"]["h"]["t"] = json!(1000.0);
-    save(&root.join(".git/checks-open.json"), &s).unwrap();
+    save(&root.join(".git/plan-holds.json"), &s).unwrap();
     let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e1", "tool_input": {"file_path": root.join("specs/900-a/plan.md"), "old_string": "body long", "new_string": "z"}});
     let held = handle("edit", &edit, Some(1000.0));
     assert!(held.contains("plan review"));
-    assert!(state(&root)["plan_snaps"]
+    assert!(holds(&root)["plan_snaps"]
         .as_object()
         .is_some_and(|m| m.keys().any(|k| k.starts_with("tree:"))));
     std::fs::write(
@@ -427,6 +431,17 @@ fn a_cascade_and_a_reversal_owe_the_arbiter() {
         .keys()
         .any(|k| k.starts_with("reversal:q:0105@")));
     std::fs::remove_file(root.join(".git/arbiter-owed.json")).unwrap();
+    // each counted dispatch's text is in the page's own file, not in the state (502 T44)
+    let texts = root.join(".git/check-versions");
+    assert_eq!(
+        load(&texts.join("q%3a;0105.json"))
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(state(&root).get("versions").is_none());
+    std::fs::remove_dir_all(&texts).unwrap();
     let many: serde_json::Map<String, Value> = (0..20)
         .map(|i| (format!("k{i}"), json!({"t": 2000.0, "check": "c"})))
         .collect();
@@ -547,7 +562,7 @@ fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
         &agent(&root.join("specs"), "spec-fidelity", &prompt, "d"),
         Some(1.0),
     );
-    let recorded = state(&root)["plan_holds"]["d"]["root"].clone();
+    let recorded = holds(&root)["plan_holds"]["d"]["root"].clone();
     let rooted = said.is_empty() && recorded == json!(root.to_string_lossy());
     assert!(rooted, "{said} {recorded}");
 }
@@ -826,26 +841,42 @@ fn a_bash_call_is_placed_where_its_command_lands() {
     assert_eq!(super::call_root(&edit), Some(clone.to_path_buf()));
 }
 
-// `n` record-check dispatches, each made inside the window.
-fn dispatched(n: usize) -> Vec<f64> {
-    vec![10.0; n]
-}
-
 #[test]
 fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     // RED FIRST (451 T492, 2026-11-27): the old check counted the changed lines - a work-tree `git diff --numstat`, 40 to 79 ms -
     // before it asked whether the dispatches since the last ruling reach CASCADE_MIN, so 9 dispatches here counted once
     let (root, _) = setup("cascade-cheap");
+    let path = root.join(".git/checks-open.json");
     let before = crate::checks::rounds::counted();
-    super::cascade_check(&dispatched(9), &root, 20.0);
+    super::cascade_check(&|_| vec![10.0; 9], &root, 20.0);
     assert_eq!(crate::checks::rounds::counted() - before, 0);
     assert!(!root.join(".git/arbiter-owed.json").exists());
     // at the minimum the trip is unchanged: the lines counted, and 10 over none trips with its detail
-    super::cascade_check(&dispatched(10), &root, 20.0);
+    super::cascade_check(&|_| vec![10.0; 10], &root, 20.0);
     assert_eq!(crate::checks::rounds::counted() - before, 1);
     let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("cascade@1"));
     assert!(owed.contains("10 check dispatches over 0 changed lines"));
+    // would catch an ended check no longer counted once its record has left the state (502 T44): 9 stand there and 1 in the log
+    std::fs::remove_file(root.join(".git/arbiter-owed.json")).unwrap();
+    let rows: serde_json::Map<String, Value> = (0..9)
+        .map(|i| (format!("d{i}"), json!({"t": 10.0})))
+        .collect();
+    let state = json!({ "dispatches": rows });
+    save(&path, &state).unwrap();
+    std::fs::write(
+        root.join(".git/checks-ended.jsonl"),
+        "{\"tid\": \"gone\", \"row\": {\"t\": 10.0}}\n",
+    )
+    .unwrap();
+    let late = 21.0 + crate::checks::store::KEPT_S;
+    super::cascade_check(
+        &|since| super::times(&state, &path, since, late),
+        &root,
+        late,
+    );
+    let counted = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
+    assert!(counted.contains("10 check dispatches over 0 changed lines"));
 }
 
 // 502 T40: a dispatch's cascade question is asked with the state's lock let go, and a tree's count is kept while it settles the
@@ -879,16 +910,16 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     assert_eq!(dispatch("a", "x"), 1);
     assert_eq!(dispatch("b", "x"), 1, "the kept 40 lines settle 14");
     // 21 dispatches are past half of the 40: counted again, and no trip
-    super::cascade_check(&vec![later; 21], &root, later);
+    super::cascade_check(&|_| vec![later; 21], &root, later);
     assert_eq!(counted() - before, 2);
     // another call counting this tree now: this one asks nothing
     let lock = root.join(".git/cascade-lines.lock");
     let held = l7r_base::tool::flock_within(&lock, 10.0).unwrap().unwrap();
-    super::cascade_check(&vec![later; 50], &root, later);
+    super::cascade_check(&|_| vec![later; 50], &root, later);
     assert_eq!(counted() - before, 2);
     assert!(!root.join(".git/arbiter-owed.json").exists());
     drop(held);
-    super::cascade_check(&vec![later; 50], &root, later);
+    super::cascade_check(&|_| vec![later; 50], &root, later);
     let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("50 check dispatches over 40 changed lines"));
 }

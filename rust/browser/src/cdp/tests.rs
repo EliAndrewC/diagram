@@ -1,4 +1,4 @@
-// The pipe (feature 449 T146), against the tests' Chromium and a few scripts that misbehave.
+// The pipe, against the tests' Chromium and a few scripts that misbehave.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -24,7 +24,7 @@ fn a_command_gets_its_reply_and_the_events_wait_for_whoever_asks() {
             .unwrap_err(),
         "Silent.me: no answer within 0s"
     );
-    // a navigation's reply comes before its events; the frame's one is kept (the others past the cap dropped) for a later wait
+    // a navigation's reply comes before its events; the last two are kept for a later wait, the older ones dropped past the cap
     cdp.call("Page.navigate", json!({"url": "http://x/"}), Some("S1"))
         .unwrap();
     cdp.call("Browser.getVersion", json!({}), None).unwrap();
@@ -48,8 +48,8 @@ fn a_command_gets_its_reply_and_the_events_wait_for_whoever_asks() {
     );
 }
 
-// A browser that reads the command and dies before it answers: the write went through, the reply never comes (feature 449 T167, the
-// call's second "closed" path, which the test above reached only when its sleep ran short).
+// A browser that reads the command and dies before it answers: the write goes through and the reply never comes, the second of the two
+// ways in which a call finds the browser closed.
 #[test]
 fn a_browser_that_dies_under_a_command_has_closed() {
     let dir = TempDir::new("browser-cdp-dies");
@@ -70,9 +70,9 @@ fn a_browser_that_dies_or_never_starts_is_an_error() {
         r#"printf '{"method":"E"}\0' >&4; exit 0"#,
     );
     let mut cdp = Cdp::launch(&gone, &[]).unwrap();
-    // the script gone before the call, waited for rather than slept on: its pipe out ended (the wait's end), so its pipe in, which a
-    // process closes first, is shut and the write fails - a fixed 20 ms sleep left which of the call's two "closed" paths ran to the
-    // host's load, and the coverage run took the other one (feature 449 T167)
+    // the script is gone before the call, waited for rather than slept on: its pipe out has ended (the wait's end), so its pipe in, which
+    // a process closes first, is shut and the write fails. After a fixed sleep the machine's load would decide which of the call's two
+    // "closed" paths ran
     assert!(cdp
         .wait_event(Instant::now() + Duration::from_secs(1), |e| e["method"]
             == "X")
@@ -89,9 +89,8 @@ fn a_browser_that_dies_or_never_starts_is_an_error() {
 #[test]
 fn a_message_that_is_not_json_is_dropped_and_the_last_needs_no_terminator() {
     let dir = TempDir::new("browser-cdp-raw");
-    // it ends when its second message comes, not after a two-second sleep (feature 449 T160: 2.0 s against FR-008's tenth of a
-    // second): each bash `read -d ''` takes one NUL-ended message (dash, `script`'s shell, has no `-d`), and the stream's end then
-    // delivers the unterminated id 2
+    // it ends when its second message comes, not after a sleep: each bash `read -d ''` takes one NUL-ended message (dash, `script`'s
+    // shell, has no `-d`), and the stream's end then delivers the unterminated id 2
     let talk = dir.path().join("talk");
     crate::testkit::executable(
         &talk,
@@ -121,7 +120,7 @@ fn a_browser_that_will_not_close_is_killed() {
     let dir = TempDir::new("browser-cdp-stubborn");
     let stubborn = script(dir.path(), "stubborn", "exec sleep 30");
     let mut cdp = Cdp::launch(&stubborn, &[]).unwrap();
-    // its own short wait, where every other close waits `CLOSE_WAIT` (feature 449 T160)
+    // its own short wait, where every other close waits `CLOSE_WAIT`
     cdp.close_wait = Duration::from_millis(20);
     let start = Instant::now();
     cdp.close();
@@ -133,9 +132,8 @@ fn a_browser_that_will_not_close_is_killed() {
     drop(still);
 }
 
-// A closing browser is waited for by its exit, never by a short clock (462 T575): the test build's wait is a minute's ceiling, which
-// a browser that exits pays none of. At the 300 ms it once was, the fake - this test binary under coverage, writing its profile as it
-// exits - was killed mid-write beside a busy disk, and the report then refused the cut profiles with no test named.
+// A closing browser is waited for by its exit, never by a short clock: the test build's wait is a ceiling of a minute, of which a browser
+// that exits pays nothing. [`super::CLOSE_WAIT`] says what a short one breaks.
 #[test]
 fn a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches() {
     let dir = TempDir::new("browser-cdp-late");
@@ -162,8 +160,8 @@ fn a_browser_that_shuts_its_pipe_and_lives_on_is_killed() {
         &format!("{said}\nexec 4>&-\nexec sleep 30"),
     );
     let mut cdp = Cdp::launch(&shut, &[]).unwrap();
-    // the pipe's end waited for before the close, so the close always finds it ended and the browser alive: closed at once, the
-    // script's start raced the short wait below, and which lines of `close` ran was the host's load's to say
+    // the pipe's end is waited for before the close, so that the close always finds it ended and the browser alive: closed at once, the
+    // script's start would race the short wait below, and the machine's load would decide which lines of `close` ran
     let far = Instant::now() + Duration::from_secs(60);
     assert!(cdp.wait_event(far, |e| e["method"] == "X").is_none());
     assert!(matches!(cdp.child.try_wait(), Ok(None)));

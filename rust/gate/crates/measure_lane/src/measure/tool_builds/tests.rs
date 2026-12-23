@@ -1,5 +1,5 @@
-// `make tool-builds` (499 T79) over fixture event logs, a fixture history, a tools' build log and transcripts: each build counted
-// once with its slot wait, each D and E class, each leftover class and the kept-build runs - each figure worked by hand below.
+// `make tool-builds` over fixture event logs, a fixture history, a tools' build log and transcripts: each build counted once with its
+// slot wait, each D and E class, each leftover class and the kept-build runs - each figure worked by hand below.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -484,8 +484,8 @@ fn a_command_s_paths_are_its_crates_what_they_build_on_and_the_workspace() {
     assert!(both, "{d:?}");
 }
 
-// A builder's transcript: its brief, a make call whose result carries the T66 line twice (counted once), a second call (no make)
-// carrying the T65 line as a block list, a result before the window, a line that is no JSON and a message of no content.
+// A builder's transcript: its brief, a make call whose result carries the `T66` line twice (counted once), a second call (no make)
+// carrying the `T65` line as a block list, a result before the window, a line that is no JSON and a message of no content.
 fn transcript() -> String {
     let line = |rule: &str| {
         format!("l7r-gate: l7r-rust is develop's kept build, 0123456789, without this tree's edits of a, b; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 {rule})")
@@ -571,8 +571,8 @@ fn a_reflog_gives_head_at_a_time_and_a_subject_its_task() {
     assert!(!of_task("499T7", "499", "T7"));
 }
 
-// A scratch repository: develop with one commit of feature 499's T7 (a lane source), a side branch with T8's, b1's reflog; each
-// commit dated 2001 (1,000,000,000 s), long before the test runs, so a since read as now finds none (499 T92).
+// A scratch repository: develop with one commit of feature 499's T7 (a lane source), a side branch with T8's, b1's reflog. Each commit
+// is dated 2001 (1,000,000,000 s), long before the test runs, so that if git read the reader's `since` as now it would find none.
 fn repo(dir: &Path) -> (String, String) {
     let git = |args: &[&str]| {
         let done = std::process::Command::new("git")
@@ -628,7 +628,7 @@ fn git_answers_the_history_and_the_entries() {
         );
     }
     assert_eq!(g.task_files("499", "T9").0, 0);
-    // 499 T92: since is epoch seconds, a commit before it left out (2002 is after the commits' 2001)
+    // since is epoch seconds, a commit before it left out (2002 is after the commits' 2001)
     assert_eq!(
         Git::new(&dir.join(".git"), 1.02e9)
             .task_files("499", "T7")
@@ -765,8 +765,8 @@ fn a_row_of_the_table_carries_its_leftover_class() {
     holds(&classed, leftover::NEVER);
 }
 
-// 499 T84: a build line's `kept_why` - why the launcher ran no kept build in its place - is read, splits its leftover class in the table
-// (a line without one keeps the class alone) and is the table's last column, `-` where the line does not say.
+// A build line's `kept_why` - why the launcher ran no kept build in its place - is read, splits its leftover class in the table (a line
+// without one keeps the class alone) and is the table's last column, `-` where the line does not say.
 #[test]
 fn the_launchers_reason_splits_a_leftover_class() {
     let said = phase(

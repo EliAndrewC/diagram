@@ -1,14 +1,17 @@
-// `make fix-yield F=<feature>` - is each tooling fix doing anything, read by what its tools did since it was made (feature 385 T119;
-// rebuilt on `make tool-yield` by feature 406 T06, D165; feature 449 T120, from `fix_yield.py`, under `ask:449-T83-scope`).
+// `make fix-yield F=<feature>`: is each tooling fix doing anything, read by what its tools did since it was made. A fix costs something
+// at every run, so one that saves nothing should be found and retired, on figures and not on an impression.
 //
-// WHY (the GM 2026-10-19): each fix's yield measured "so a fix that saves nothing is retired", and "Whether or not it's doing
-// something for us should be a measurable question".
+// A fix's tools are the guards, checks, targets, reviews and registered steps in the files of the commit that settled it (the hash its
+// settling note opens with, else a commit naming its trigger, else one that touched the test it names), mapped as `tool_yield::tools_of`
+// maps them; with no such commit, the scripts and targets the note names. Each made fix takes the first reading that holds:
+// - too new to say: made under 7 days ago;
+// - doing something: a tool with more interventions than misfires (a check's or a step's misfires are not known, so any intervention
+//   counts);
+// - no outcome record: a tool never seen in use or whose record cannot show an outcome, or no tool found;
+// - record too new: a tool first seen under 7 days ago;
+// - doing nothing.
 //
-// A fix's tools are the guards, checks, targets, reviews and registered steps in the files of the commit that settled it (the settling
-// note's leading hash, or the commit naming its trigger), mapped by `tool_yield::tools_of`. Each fix then takes the first reading that
-// holds, in D166's order: too new to say (made under 7 days ago); doing something (a tool with interventions net of its misfires); no
-// outcome record (a tool whose record cannot show one, or no tool found); record too new (a tool first seen under 7 days ago); doing
-// nothing. The step-back bundle's `fix-yield.md` is this report, read in process (`stepback_bundle.rs`).
+// The step-back bundle's `fix-yield.md` is this report, read in process (`stepback_bundle.rs`).
 
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
@@ -72,7 +75,7 @@ pub fn fixes(rows: &[Row]) -> Vec<Row> {
     out
 }
 
-// The notes' fixed patterns, compiled once a process (feature 449 T167; why in `tool_yield.rs` beside `HOOK_FILE`).
+// The notes' fixed patterns, compiled once a process (why: beside `HOOK_FILE` in `tool_yield.rs`).
 static NOTED_SHA: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| re(r"^\s*([0-9a-f]{7,40})\b"));
 static MAKE_WORD: std::sync::LazyLock<fancy_regex::Regex> =
@@ -84,13 +87,13 @@ static NAMED: std::sync::LazyLock<[fancy_regex::Regex; 2]> = std::sync::LazyLock
     ]
 });
 
-// The commits that may have made the fix, best first: the hash its settling note opens with; the commits up to its settling that
-// name its trigger exactly (`@2` is not `@29`), the clone's own before a landing's; the commits up to then that touched the test its
-// settling names.
+// The commits that may have made the fix, best first: the hash its settling note opens with; the commits up to its settling that name its
+// trigger exactly (`@2` is not `@29`), the clone's own before a landing's; the commits up to then that touched the test its settling
+// names.
 //
 // # Errors
 //
-// No git to run, or git output that is not UTF-8: the Python's raise.
+// No git to run, or git output that is not UTF-8.
 pub fn candidates(root: &Path, fix: &Row) -> Result<Vec<String>, Raised> {
     let mut out: Vec<String> = Vec::new();
     let note = or_s(fix, "note");
@@ -183,7 +186,8 @@ fn inventory<'a>(
     Ok(slot.0.insert(inv))
 }
 
-// [`tools_of_fix`] with the tree's inventory read at most once across the calls that share `slot` (feature 449 T167).
+// [`tools_of_fix`] with the tree's inventory read at most once across the calls that share `slot`, since a reading for each fix makes a
+// report slow.
 fn tools_of_fix_in(
     root: &Path,
     fix: &Row,
@@ -222,7 +226,7 @@ fn tools_of_fix_in(
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         out.push(e.path());
-        // `rglob` does not follow a link to a directory (Python 3.13's `recurse_symlinks=False`)
+        // a link to a directory is not followed, so no link can loop the walk
         if e.file_type().is_ok_and(|t| t.is_dir()) {
             walk(&e.path(), out);
         }
@@ -257,11 +261,11 @@ pub fn named_files(root: &Path, note: &str) -> Vec<String> {
     out
 }
 
-// One fix's reading and its tools' numbers since it was made (D165, D166).
+// One fix's reading and its tools' numbers since it was made.
 //
 // # Errors
 //
-// A made fix whose settling time `fromisoformat` cannot read: the Python's `ValueError`.
+// A made fix whose settling time is no ISO time.
 pub fn verdict(
     fix: &Row,
     tools: &[(&(String, String), &Tally)],
@@ -316,7 +320,7 @@ pub fn verdict(
     Ok(row)
 }
 
-// `time.strftime("%Y-%m-%d", time.gmtime(t)) if t else "-"`: the seconds floored, as `gmtime` floors them.
+// The UTC day of `t`, the seconds floored; `-` for 0, which stands for no time known.
 fn day(t: f64) -> String {
     if t == 0.0 {
         return "-".to_owned();
@@ -411,7 +415,7 @@ pub fn report(
     Ok(table(&rows))
 }
 
-// `Path.resolve()`: absolute, each link resolved as far as the path exists, `..` taken lexically past it.
+// `path` made absolute, each link resolved as far as the path exists, `..` taken lexically past it.
 #[must_use]
 pub fn resolve(path: &Path) -> PathBuf {
     let whole = std::env::current_dir().unwrap_or_default().join(path);
@@ -445,7 +449,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     };
     let feature = &p.positional[0];
     let root = resolve(Path::new(p.text("--root", ".")));
-    // in either layout (498 T04)
+    // in either layout of `specs/`
     let dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|d| l7r_records::features::py_name(d).starts_with(feature.as_str()))

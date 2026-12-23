@@ -5,7 +5,7 @@ use super::{after, since, status_line, OWED, OWED_S};
 
 const MOVED: &str = "the runner's build is behind the tree's tool";
 
-// 477 T314: the runner's build behind the tree's tool is the state said (`form/step.rs`), once, and owed once past its bound.
+// The runner's build behind the tree's tool is the state said (`form/step.rs`), once, and owed once past its bound.
 #[test]
 fn a_decline_is_said_once_owed_once_past_its_bound_and_cleared() {
     let b = bare("lane-declines");

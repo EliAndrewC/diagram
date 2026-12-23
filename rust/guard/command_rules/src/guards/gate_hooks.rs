@@ -1,13 +1,6 @@
 // PROCESS: `GATE_RUNS_WHOLE_SUITE`
-// `gate-hooks` (features 152, 162; ported from the shell of the same name, feature 449 T007): a command running both `make quick` and
-// `make done` is rewritten to `done` alone, its superset. `GATE_OK` with a reason stands the guard aside. The refusal's words are the
-// shell's; the reasons behind each rule stand in its comments, kept in git history.
-//
-// Its other half - a `-k` SUBSET of a pytest file (`make test-file K=` or a `::` node id) armed a flag, and a `make done` while it stood
-// was refused once - left with pytest and its targets (feature 449 T213): no command can run a subset any more, so nothing arms it.
-//
-// Plan T007's decisions: (a) `hm_make.py`'s parts it reads are `l7r_base::make`; (b) the command is read as JSON, not the shell's
-// greedy `sed` (`docs/process/feature-work/part-2.md`).
+// `gate-hooks`: a command running both `make quick` and `make done` is rewritten to `done` alone, which runs all that
+// `quick` does. `GATE_OK` with a reason stands the guard aside.
 
 use serde_json::Value;
 
@@ -18,7 +11,6 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "gate-hooks",
     events: &["PreToolUse"],
@@ -26,7 +18,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// What a combined command is told (feature 162).
+// What the session is told of a combined command.
 const COMBINED: &str =
     "`make quick` was dropped from this command and `make done` runs alone: done is a superset \
 (the same lint, format and typecheck, and a strict superset of the tests), so nothing you \

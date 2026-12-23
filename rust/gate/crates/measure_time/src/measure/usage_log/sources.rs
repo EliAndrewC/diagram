@@ -1,6 +1,6 @@
-// AN HOUR'S TOKENS BY SOURCE (494 T84; the GM, 2026-12-19: "what generated our token spend"): the usage log's line for each finished
-// hour, which holds what no task's line does - the coordinating session's turns, and when a token was spent. `make
-// task-time-turns-and-tokens` prints its last table from these, so it opens no transcript.
+// AN HOUR'S TOKENS BY SOURCE: the usage log's line for each finished hour, which holds what no task's line does - the coordinating
+// session's turns, and when a token was spent. `make task-time-turns-and-tokens` prints its last table from these, so it opens no
+// transcript.
 //
 // A LINE: `utc`, the hour's end; `hour`, its start; `sources`, each source's models with `turns`, `fresh`, `write_5m`, `write_1h`,
 // `cache_read` and `output`. The counts are raw and no price is stored, so a price that changes is applied to old hours too. No
@@ -75,8 +75,8 @@ fn owed(rows: &[Map<String, Value>], from: f64, now: f64) -> Vec<f64> {
     out
 }
 
-// The lines of the finished hours from `from` that `rows` lack, written: how many. `filled` where they are written late, when the
-// hours begin at the first message found: what stood before it is not known, however old a file says it is.
+// Writes the lines of the finished hours from `from` that `rows` lack, and returns how many. `filled` where they are written late: the
+// hours then begin at the first message found, since what was spent before it is not known, however old a transcript's file is.
 pub fn write(
     (common, projects): (&Path, &Path),
     rows: &[Map<String, Value>],

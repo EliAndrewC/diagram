@@ -1,7 +1,7 @@
-// RED FIRST (477 T317): THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its
-// own section alone, so a busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and the push
-// (451 T84's scope: every ticked task's section and every block outside a task's section) refused every push of the feature's work
-// though each landing task's own section was CLEAR. 477 T311 narrowed the tick the same way.
+// THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its own section alone, so a
+// busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and a push that asked every ticked task's
+// section and every block outside a task's section would be refused though each landing task's own section is CLEAR. The tick is scoped the
+// same way.
 
 use std::path::{Path, PathBuf};
 
@@ -100,7 +100,7 @@ fn the_push_asks_every_block_outside_a_task_s_section_it_changes_and_every_ticke
         found.len() == 1 && found[0].contains("## Summary") && !found[0].contains("preamble"),
         "{found:?}"
     );
-    // ...so is a ticked task's section it changes, and one it removes
+    // ...so is a ticked task's section it changes, and a block of no task it removes
     let (root, dir, base) = base_of(T05);
     let found = landed(&root, &dir, &base, |p| {
         p.replace("- one drain a tub", "- two drains a tub, one to the garden")
@@ -120,7 +120,7 @@ fn the_push_asks_every_block_outside_a_task_s_section_it_changes_and_every_ticke
         found.len() == 1 && found[0].contains("(removed) ## Summary"),
         "{found:?}"
     );
-    // an open task's section the push changes is still its own tick's to ask (451 T84)
+    // an open task's section the push changes is still its own tick's to ask
     let (root, dir, base) = base_of(T05);
     let found = landed(&root, &dir, &base, |p| {
         p.replace("its depth to be measured", "its depth 30 ft")
@@ -163,9 +163,9 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     assert_eq!(held(Some((&tasks, &plan))), None);
 }
 
-// 489 T27 (plan D4, D10 (b)): the push of a move answers for no moved task's section in the closing feature - the section went with
-// the task to its successor (`make task-move`), whose own review answers for it - where the task map at the reference moves it; a
-// box in the move's form the map does not name still answers for its removed filled section (the form alone exempts nothing).
+// The push of a move answers for no moved task's section in the closing feature - the section went with the task to its successor
+// (`make task-move`), whose own review answers for it - where the task map at the reference moves it; a box in the move's form the map does
+// not name still answers for its removed filled section (the form alone exempts nothing).
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn the_push_of_a_move_answers_for_no_moved_task_s_section() {

@@ -1,14 +1,17 @@
-// `scratch-sweep-hooks` (feature 449 T103, FR-013; the GM: "Fix those leaks as well"): A FINISHED SESSION'S SCRATCH IS SWEPT.
-// Claude Code keeps each session's scratch and task output under `/tmp/claude-<uid>/<project slug>/<session id>/`, and agents left
-// loose files and trees beside them; nothing removed any of it, and it reached 38 GB (one session's scratch 20 GB). Once a day per
-// machine a prompt starts one sweep, detached, which removes a session's directory once its transcript has been idle three days and a
-// loose top-level entry once nothing inside it has changed in three days - never the prompting session's, never one a live process
-// has as its cwd, its binary or an open file ([`sweep`]), never through a symlink. Each removal and the total are on the guard log.
+// `scratch-sweep-hooks`: a finished session's scratch is swept. Claude Code keeps each session's scratch and task output under
+// `/tmp/claude-<uid>/<project slug>/<session id>/`, agents leave loose files and trees beside them, and nothing else removes any of
+// it, which comes to tens of gigabytes. A session's first prompt, and one prompt a day per machine, starts a sweep. It removes a
+// session's directory once its transcript and everything inside have been idle three days, and a loose top-level entry once nothing
+// inside it has changed in three days - never the prompting session's or a running one's, never one a live process has as its cwd,
+// its binary or an open file ([`sweep`]), never through a symlink. The build cache and the rest of `/tmp` go by rules of their own
+// ([`disk`], [`sweep`]). Each removal and the total are on the guard log.
 //
-// Decisions: (a) the hook only reads the stamp's age - one `stat` - and the sweep is a detached process (`setsid -f`), so a 20 GB
-// walk costs no prompt anything; (b) the stamp is written under the lock BEFORE the walk, so a sweep that dies is not retried on every
-// prompt, and a second session finds the lock held or the stamp fresh; (c) the self-check starts no sweep; (d) `dry` neither takes the
-// lock nor touches the stamp.
+// - A prompt reads only file times, a few small files and the disk's free space, and every sweep is a detached process (`setsid
+//   -f`), so a walk of gigabytes costs no prompt anything.
+// - The stamp is written under the lock before the walk, so a sweep that dies is not retried on every prompt. The day's sweep heeds
+//   both the lock and the stamp; the one a session's first prompt starts heeds the lock alone.
+// - The guard's self-check starts no sweep.
+// - `dry` neither takes the lock nor touches the stamp.
 
 use std::fs::File;
 use std::os::unix::fs::MetadataExt;
@@ -36,13 +39,13 @@ pub const GUARD: Guard = Guard {
 // PROCESS: NONE (a unit, the seconds in a day, no process decision)
 const DAY: f64 = 86_400.0;
 
-// What the guard and its sweep read; every path and the clock's thresholds a seam, so the tests sweep a fixture tree.
+// What the guard and its sweep read; every path and every threshold is a seam, so that the tests sweep a fixture tree.
 pub(crate) struct Config {
     // `/tmp/claude-<uid>`, the uid this process's own.
     pub root: PathBuf,
     // `~/.claude/projects`, where each session's transcript says when it was last used.
     pub projects: PathBuf,
-    // The cargo target cache (`~/.cache/l7r-cargo-target`, T102): one build directory a tree that builds, named for the tree.
+    // The cargo target cache (`~/.cache/l7r-cargo-target`): one build directory a tree that builds, named for the tree.
     pub cargo: PathBuf,
     // Where the session clones are (`/diagram/.clones`): a clone's build directory is never removed whole.
     pub clones: PathBuf,
@@ -64,37 +67,36 @@ pub(crate) struct Config {
     pub proc: PathBuf,
     pub exe: PathBuf,
     pub off: bool,
-    // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`, 451 T158).
+    // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`).
     pub floor: u64,
-    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`L7R_CACHE_IDLE_HOURS`, 451 T158).
+    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`L7R_CACHE_IDLE_HOURS`).
     pub cache_age: Duration,
-    // Unwritten this long before its profile's last build and a crate's incremental directory in a live profile is stale (`L7R_CACHE_STALE_HOURS`,
-    // 451 T515, `sweep/prune.rs`).
+    // Unwritten this long before its profile's last build and a crate's incremental directory in a live profile is stale
+    // (`L7R_CACHE_STALE_HOURS`, `sweep/prune.rs`).
     pub stale: Duration,
-    // Past this many bytes in all, the cache's share takes what is not in use whatever its age (`L7R_CACHE_BUDGET_GB`, 451 T158).
+    // Past this many bytes in all, the cache's share takes live trees' idle profiles and then old variants (`L7R_CACHE_BUDGET_GB`).
     pub budget: u64,
     // Where a builder's scratch and a `mktemp -d` land (`/tmp`, `SCRATCH_SWEEP_TMP`), and how long one sits idle before it goes
-    // (`SCRATCH_SWEEP_TMP_HOURS`), and a task output (`SCRATCH_SWEEP_OUTPUT_HOURS`) (451 T158).
+    // (`SCRATCH_SWEEP_TMP_HOURS`), and a task output (`SCRATCH_SWEEP_OUTPUT_HOURS`).
     pub tmp: PathBuf,
     pub tmp_age: Duration,
     pub outputs_age: Duration,
-    // How long a review snapshot without the review tree's record sits idle before the sweep takes it (`SCRATCH_SWEEP_SNAPSHOT_DAYS`,
-    // 451 T246).
+    // How long a review snapshot sits idle before the sweep takes it, unless it carries the verdict of a unit some tree still owes
+    // (`SCRATCH_SWEEP_SNAPSHOT_DAYS`).
     pub snapshot_age: Duration,
-    // The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`, 473 T10); None: the newest any tree has built.
+    // The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`); None: the newest any tree has built.
     pub gate: Option<PathBuf>,
     // This process's uid: only its own `/tmp` entries are judged.
     pub uid: u32,
-    // Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`, 451 T245), as a fraction.
+    // Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`), as a fraction.
     pub free_at: f64,
     // The disk's size and free bytes where a test or a suite sets them (`SCRATCH_SWEEP_DF="<size> <free>"`); else `df` is asked.
     pub space: Option<(u64, u64)>,
-    // `~/.cache` and the guard log's directory, which `make disk-audit` sizes (451 T245).
+    // `~/.cache` and the guard log's directory, which `make disk-audit` sizes.
     pub cache_home: PathBuf,
     pub guard_log: PathBuf,
-    // The builder count where `L7R_BUILDERS`, the pool-idle guard's knob, names it (451 T526): a free pool tree past it and the
-    // clone's spare trees (499 T96) is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`, 461 T161), else
-    // the settled one.
+    // The builder count where `L7R_BUILDERS`, the pool-idle guard's knob, names it: a free pool tree past it and the clone's spare
+    // trees is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`), else the settled one.
     pub builders: Option<usize>,
 }
 
@@ -102,10 +104,10 @@ impl Config {
     pub(crate) fn from_env(env: &dyn Fn(&str) -> Option<String>, uid: u32) -> Self {
         let set = |k: &str| env(k).filter(|v| !v.is_empty());
         let home = PathBuf::from(set("HOME").unwrap_or_default());
-        // A MOVED HOME IS A FIXTURE'S (473 T07): a suite's part moves HOME (`tests/hooks/parts.sh`) and sets none of the knobs below,
-        // so a prompt through every guard would start a real sweep judging the machine's `/tmp`, session root and clones beside the
+        // A moved HOME is a fixture's: a hook suite's part moves HOME (`tests/hooks/parts.sh`) and sets none of the knobs below, so a
+        // prompt through every guard would start a real sweep judging the machine's `/tmp`, session root and clones beside the
         // fixture's empty session registry. A HOME that is not the account's own (`/etc/passwd`) takes those paths under it; an
-        // empty HOME, or an account the database holds no row for, keeps the machine's, as before.
+        // empty HOME, or an account the database holds no row for, keeps the machine's.
         let machine = account_home(uid)
             .is_none_or(|real| home.as_os_str().is_empty() || same_dir(&home, &real));
         let base = |p: &str| {
@@ -127,8 +129,8 @@ impl Config {
         };
         let floor_gb = knob("L7R_DISK_FLOOR_GB", disk::FLOOR_GB);
         let cache_hours = knob("L7R_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
-        // the main checkout, and today's clones directory under it by the layout resolver's name for it (463 T023); the develop
-        // branch layout's own trees, `<mirror>/.worktrees`, are the resolver's word on the mirror where a sweep reads them
+        // the main checkout alone: its own trees in the develop branch layout, `<mirror>/.worktrees`, are asked of the layout
+        // resolver where a sweep reads them
         let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base("/diagram"), PathBuf::from);
         Self {
             root: set("SCRATCH_SWEEP_ROOT")
@@ -150,7 +152,7 @@ impl Config {
             age: Duration::from_secs_f64(days * DAY),
             period: Duration::from_secs_f64(DAY),
             keep: set("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
-            // a hook suite's stand-in process table (451 T158), so a build running elsewhere on the machine holds no fixture's cleanup
+            // a hook suite's stand-in process table, so that a build running elsewhere on the machine holds no fixture's cleanup
             proc: set("SCRATCH_SWEEP_PROC").map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
             exe: std::env::current_exe().unwrap_or_default(),
             off: set("L7R_SELF_CHECK").is_some(),
@@ -191,7 +193,7 @@ impl Config {
             cache_home: home.join(".cache"),
             guard_log: set("GUARD_LOG_DIR")
                 .map_or_else(|| home.join(".claude/guard-log"), PathBuf::from),
-            // the same parse as `builder_queue::builders`, read through this seam so a test sets it; the default is each clone's
+            // the same parse as `builder_queue::builders`, read through this seam so that a test can set it
             builders: set("L7R_BUILDERS").and_then(|v| v.parse().ok()),
         }
     }
@@ -201,7 +203,7 @@ impl Config {
         self.space.or_else(|| disk::df(&self.cargo))
     }
 
-    // The configuration from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `l7r_base::env`, so that a test reads its own.
     fn read() -> Self {
         Self::from_env(&l7r_base::env::opt, uid())
     }
@@ -219,7 +221,7 @@ impl Config {
     }
 }
 
-// The home `/etc/passwd` holds for `uid`; None where it holds no row for it (473 T07).
+// The home `/etc/passwd` holds for `uid`; None where it holds no row for it.
 fn account_home(uid: u32) -> Option<PathBuf> {
     let uid = uid.to_string();
     std::fs::read_to_string("/etc/passwd")
@@ -245,7 +247,7 @@ fn decide(event: &Event, _: &Session) -> Vec<Answer> {
     judge(event, &Config::read(), SystemTime::now())
 }
 
-// Start a sweep, detached, when none ran within the period; below the disk's free-space share, start the eviction (451 T245); say
+// Start each sweep that is owed, detached: the scratch sweep, the eviction below the disk's free-space share, and the dead builds'. Say
 // the line the last eviction wrote, once.
 pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
     start(event, c, now);
@@ -258,7 +260,8 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
         .and_then(Value::as_str)
         .unwrap_or("");
     disk::trigger(c, keep, now);
-    // a tree that took a Cargo.lock since its dead builds were last swept (494 T97, `sweep/dead.rs`): swept beside the prompt, idle
+    // a tree whose Cargo.lock or a crate's Cargo.toml was written since its dead builds were last swept (`sweep/dead.rs`): swept
+    // beside the prompt, at idle priority
     if sweep::dead_due(c, now) {
         let _ = Command::new("setsid")
             .args(["-f", "nice", "-n", "19", "ionice", "-c", "3"])
@@ -273,9 +276,8 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
     disk::note(c).map(Answer::Notice).into_iter().collect()
 }
 
-// `judge`'s work, saying whether it started the sweep: the test of a prompt within the day asks this where it slept 0.3 s to see no
-// detached sweeper appear, a wait past FR-008's tenth of a second that proved nothing a slower start would not also pass (feature 449
-// T167).
+// Starts the scratch sweep where one is owed, and says whether it did, so that a test asks this and need not wait to see that no
+// sweeper appears.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
     let keep = event
@@ -283,9 +285,9 @@ fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
         .get("session_id")
         .and_then(Value::as_str)
         .unwrap_or("");
-    // A SESSION'S FIRST PROMPT SWEEPS TOO (451 T158: "a sweep by age runs at session start ... for what a crash left"), on the same
-    // prompt event the clone-sync guard syncs on: a session seen for the first time (no `seen/<id>` mark) starts a sweep however
-    // recent the day's, as `now` (the lock, not the period); its marks go with the sweep once idle past the age.
+    // A session's first prompt sweeps too, for what a crash left: a session seen for the first time (no `seen/<id>` mark) starts a
+    // sweep however recent the day's, as `now`, which heeds the lock and not the period. The sweep takes a mark once it is a month
+    // old.
     let seen = c.state.join("seen").join(keep);
     let first = !keep.is_empty() && !seen.exists();
     if c.off || !(first || c.due(now)) {
@@ -313,7 +315,7 @@ fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
 }
 
 // `--scratch-sweep run` (the hook's: once a period), `now` (on demand: the lock, not the period) or `dry` (what either would remove),
-// each with `--keep <session id>`.
+// each with `--keep <session id>`; the other modes are the disk's and the build cache's ([`disk`]).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     with(args, &mut Config::read(), SystemTime::now())
@@ -343,16 +345,16 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
                 0,
             ),
         },
-        // the disk and the build cache (451 T158, `disk.rs`)
+        // the disk and the build cache (`disk.rs`)
         Some("floor") => {
-            // below it, what no build can use goes first, and the disk is read again (494 T97)
+            // below it, what no build can use goes first, and the disk is read again
             let short = disk::free(&c.cargo).is_some_and(|f| f < c.floor);
             if short {
                 let _ = locked_by(c, || dead_builds(c, false, "floor"));
             }
             disk::floor(c, disk::free(&c.cargo), now)
         }
-        // the dead builds alone (494 T97), a prompt's, and what they hold
+        // the dead builds alone, which a prompt starts, and what they hold
         Some(mode @ ("dead" | "dead-dry")) => {
             let dry = mode == "dead-dry";
             let run = || dead_builds(c, dry, "dead-builds");
@@ -362,7 +364,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
             }
         }
         Some(mode @ ("cache" | "cache-dry")) => disk::cache(c, now, mode == "cache-dry"),
-        // the low-disk trigger's eviction and the audit (451 T245)
+        // the low-disk trigger's eviction and the audit
         Some(mode @ ("evict" | "evict-dry")) => disk::evict(c, now, mode == "evict-dry"),
         Some("audit") => disk::audit(c, now),
         Some("landed") => disk::landed(c, &args[1..], now),
@@ -382,7 +384,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
     }
 }
 
-// The dead builds (494 T97, `sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
+// The dead builds (`sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
 fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
     // a prompt's own start reads only the trees that moved; the others, asked for space, read all
     let items = sweep::dead_builds(c, dry, by == "dead-builds" && !dry);
@@ -398,29 +400,28 @@ fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
 }
 
 // `work` under the sweep's lock, waited for `lock_wait` at most (a second); None where another sweep holds it or the state directory
-// cannot be made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
-// that met that instant was refused (observed 2026-11-22, one run in about five of the disk tests).
+// cannot be made. It waits at all because a process that another thread forks inherits the lock until its exec, so a lock already let go
+// can look held for an instant.
 fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
     let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), c.lock_wait).ok()??;
     Some(work())
 }
 
-// The sweep under the lock (`locked_by`: one about to be let go is waited for, 497 T29). None where another holds it, or `periodic` and
-// a sweep ran within the period.
+// The sweep under the lock ([`locked_by`]). None where another holds it, or `periodic` and a sweep ran within the period.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     locked_by(c, || swept(c, now, periodic)).flatten()
 }
 
-// `locked`'s work: the stamp written first (decision (b)), then the sweep, each removal and the total logged. None where `periodic`
-// and a sweep ran within the period.
+// `locked`'s work: the stamp written first, so that a sweep that dies is not retried on every prompt, then the sweep, each removal and
+// the total logged. None where `periodic` and a sweep ran within the period.
 fn swept(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     if periodic && !c.due(now) {
         return None;
     }
     File::create(c.stamp()).ok()?.set_modified(now).ok()?;
     let input = json!({ "session_id": c.keep });
-    // the clean scratch worktrees first (451 T158), so their /tmp entries and build directories go in this same plan
+    // the clean scratch worktrees first, so their /tmp entries and build directories go in this same plan
     for tree in sweep::clean_trees(c, now) {
         record(
             &input,

@@ -1,7 +1,7 @@
-// The declared captions of a hand sheet as the placer seats them (feature 449 T202): each caption's line elements (a `<text>` and the
-// `data-cont` lines after it), what it names (its `data-names` ids, else the drawn shapes of the tagged group it stands in), its block as
-// drawn, and the frame its feature sets - the feature's box in that frame and the angle the caption takes. Read once a sheet, from the
-// shapes the sheet reader gives ([`crate::labels::hand_sheet::read_sheet`]).
+// The declared captions of a hand sheet as the placer seats them: each caption's line elements (a `<text>` and the `data-cont` lines after
+// it), what it names (its `data-names` ids, else the drawn shapes of the tagged group it stands in), its block as drawn, and the frame its
+// feature sets - the feature's box in that frame and the angle the caption takes. Read once a sheet, from the shapes the sheet reader
+// gives ([`crate::labels::hand_sheet::read_sheet`]).
 //
 // Research: the declared captions - NONE: the sheet's declarations read as the sheet states them (docs/guidance/maps/buildings.md, feature 340), deciding nothing about where a caption stands
 
@@ -11,8 +11,8 @@ use super::geom::{bbox, dist, turn, Bx, Pt};
 use super::Shape;
 use crate::work_counts::count;
 
-// A line's height as the sheet draws it, in ems: the caption writer stands its lines this far apart
-// (and the writer before T202, `labels/svg.rs`'s `caption_svg`, deleted with the old placer), so the block a caption is seated as is the block it is drawn as.
+// A line's height as the sheet draws it, in ems: the caption writer stands its lines this far apart, so the block a caption is seated as
+// is the block it is drawn as.
 //
 // Research: the line pitch - CONVENTION: 1.15 em a line, the pitch the caption writer draws at
 pub const PITCH_EM: f64 = 1.15;

@@ -1,8 +1,7 @@
-// The tree that holds a reviewed text (feature 451 T257): in the parallel trials (2026-11-25) spec-fidelity ran `make plan-verdict`
-// from the session clone, where a worktree task's section was still the template, and was refused on a digest mismatch five times
-// with no word of where the text it read was. A refusal now looks in the clone's other trees (`git worktree list` names the clone
-// and every worktree made from it) and names the one whose plan holds the reviewed text, with the command to record it there.
-// It runs only on a refusal, so a recording that matches costs nothing more.
+// The tree that holds a reviewed text. A reviewer that records its verdict from the session clone, where a worktree task's section is still
+// the template, is refused on a digest mismatch. The refusal looks in the clone's other trees (`git worktree list` names the clone and
+// every worktree made from it) and names the one whose plan holds the reviewed text, with the command to record it there. It runs only on a
+// refusal, so a recording that matches costs nothing more.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,14 +24,14 @@ pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// The first of `trees` whose plan of `feature`, in either layout (498 T04), answers `holds`.
+// The first of `trees` whose plan of `feature`, in either specs layout, answers `holds`.
 pub(super) fn holding(
     trees: &[PathBuf],
     feature: &str,
     holds: &dyn Fn(&str) -> bool,
 ) -> Option<PathBuf> {
     trees.iter().find_map(|t| {
-        // the whole plan, its rolled-over parts too (477 T238)
+        // The whole plan, its rolled-over parts too.
         let dir = l7r_records::features::lookup::dir_named(t, feature)?;
         super::once::read(&dir.join("plan.md"))
             .filter(|p| holds(p))

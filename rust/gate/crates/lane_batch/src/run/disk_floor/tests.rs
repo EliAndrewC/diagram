@@ -1,4 +1,4 @@
-// The disk floor's refusal answered on the trees dropped (491 T08, plan D4; 494 T61) - the drop itself is the task crate's
+// The disk floor's refusal answered by the trees dropped; the drop itself is tested in the task crate's
 // `builder_tree/tests/shed.rs`. No git, no `make`.
 
 use super::super::bare::{bare, ID};

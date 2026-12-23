@@ -50,6 +50,9 @@
 # other it may start on is held; never grown by. Left untaken at the policy's word `eight` or `places`, at a count set by hand or lowered
 # with the memory limit, and unless the sampler's fresh `mem-used` beside the slots is 2,171 MiB or more under the limit.
 
+# THE CRITICAL PATH'S TWO ARE NOT LENT (511 T14; `slot/pool.rs` says why): no ordinary build grows by `token-0` or `token-1`; at the
+# policy's word `one` by `token-1` alone, at `all` by both.
+
 # A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `slot/pool.rs` says why): a builder tree's `l7r-gate` tool build
 # (`_build_slot_gate`) marks its wait for a first token on `token-want-gate`, which a long build's first gives way to, and while it
 # is short of a further token it holds `token-want-gate-more`, which every other build's growth but a critical one's gives way to.
@@ -166,10 +169,10 @@ build_slot_take() {
     # THE BINARY KEPT, OR COMPILING ELSEWHERE, SINCE THE CALL STOOD IN LINE (497 T90, `tool-store.sh`): where BUILD_SLOT_STORE is set the
     # line is left with no slot and BUILD_SLOT_OUT=1. THE BINARY'S LOCK COMES WITH THE COMPILER TOKEN, never with the slot: places are plenty and tokens are the line (494 T22), so a
     # lock held in it kept every tree, develop's refresh too, behind a build not begun. The mark follows the lock: one no Phase line closes reads as a killed build
-    if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then
+    if _build_slot_leaves; then
       [ -n "$afd" ] && exec {afd}>&-
       [ -n "$wfd" ] && exec {wfd}>&-
-      BUILD_SLOT_OUT=1; return 0
+      return 0
     fi
     # ahead of the wide slots (477 T358): the coordinator's build takes `ahead` where it can; any call not holding it, where another holds it, is behind
     behind=
@@ -202,11 +205,12 @@ build_slot_take() {
         place=${f%%-*}
         # a room slot's mark names its place, as slot.rs's `mark_as` does: `room`, and `room-2` for any past the first
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
-        [ -n "${BUILD_SLOT_STORE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
+        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
         _build_slot_join "$tokens" "$critical" "$gate" "$tree"
-        [ -n "${BUILD_SLOT_STORE:-}" ] || return 0
-        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=1; return 0; fi
+        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || return 0
+        # PROCESS: NONE - a word for why the line was left, no setting
+        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=${BUILD_SLOT_OUT:-1}; return 0; fi
         _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         return 0
       fi
@@ -234,6 +238,14 @@ build_slot_take() {
     fi
     sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
   done
+}
+
+# _build_slot_leaves: true where a build still in line, for its slot or its first token, leaves it with nothing taken, BUILD_SLOT_OUT saying
+# why: `1`, its binaries kept or compiling elsewhere (BUILD_SLOT_STORE, 497 T90), or the word the caller's own BUILD_SLOT_LEAVE, a
+# function asked at each look, sets there (502 T67, `tool-source.sh`'s `tools_leave`)
+_build_slot_leaves() {
+  if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then BUILD_SLOT_OUT=1; return 0; fi
+  [ -n "${BUILD_SLOT_LEAVE:-}" ] && "$BUILD_SLOT_LEAVE"
 }
 
 # _build_slot_live <dir> <file>...: true where a held file's signature names the pid (`(pid <n>`) of another process in whose tree a
@@ -439,9 +451,9 @@ _build_slot_join() {
     done
     while _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth"; rc=$?; [ "$rc" -eq 1 ]; do
       # kept or compiling elsewhere since: the token's line is left as the slot's is (497 T90)
-      if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then
+      if _build_slot_leaves; then
         for wfd in "${wfds[@]}"; do exec {wfd}>&-; done
-        BUILD_SLOT_OUT=1; return 0
+        return 0
       fi
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
@@ -566,14 +578,19 @@ _build_slot_wanted() {
 # _BUILD_SLOT_TOKEN (`pool.rs`' `grown`): one it may start on while no call waits - or, <own> and <common> given, where idle ones are
 # lent, a common one, else the lane's, else the critical path's, each while no call that may take it waits for its first; none for an
 # ordinary build (<from> past 0) while a critical one is short of one, its `token-want-more` held (497 T91, `pool.rs`' `MORE`), nor,
-# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57)
+# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57); an
+# ordinary build's never the critical path's, but at the policy's word `one` or `all` (511 T14)
 _build_slot_grown() {
   if [ -z "${5:-}" ]; then ! _build_slot_wanted "$1" && _build_slot_token "$1" "$2" "$3"; return; fi
   [ "$2" -gt 0 ] && _build_slot_wanted "$1" token-want-more && return 1
   [ "$2" -gt 0 ] && [ -z "${6:-}" ] && _build_slot_wanted "$1" token-want-gate-more && return 1
   ! _build_slot_wanted "$1" && _build_slot_token "$1" "$5" "$3" && return 0
   ! _build_slot_wanted "$1" token-want-lane && _build_slot_token "$1" "$4" "$5" && return 0
-  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" 0 "$4"
+  # PROCESS: GUESS - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`
+  local kept=2; _build_slot_word "$1"
+  case $_BUILD_SLOT_WORD in one) kept=1 ;; all) kept=0 ;; esac
+  [ "$2" -eq 0 ] && kept=0
+  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" "$kept" "$4"
 }
 
 # _build_slot_broker <dir> <fifo> <from> <count> <launcher pid> [<own> <common> [<gate>]]: THE SHELL'S BROKER (477 T707), `pool.rs`' `broke` - each tick every

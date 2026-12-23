@@ -1,7 +1,8 @@
-// `shell_check_hooks`'s cases. The cases moved here from `tests/hooks/test_hooks_cases.py` (feature 449 T050), each one's history kept above it.
+// `shell_check_hooks`'s cases.
 //
-// TWO DIRECTIONS FOR EVERY GUARD: each table carries the cases it must FIRE on and the cases it must stay QUIET on, and the quiet half is deliberately the longer one. Every false
-// positive this project has paid for is in these tables as a regression case. **A mention is not an invocation.**
+// Two directions for every guard: each table carries the cases it must fire on and the cases it must stay quiet on, and the quiet half is
+// deliberately the longer one. Every false positive this project has paid for is in these tables as a regression case. **A mention is
+// not an invocation.**
 
 use super::{cmd, Case};
 
@@ -21,12 +22,12 @@ pub(super) fn cases() -> Vec<Case> {
         ("a deliberate substitution, written the project's way", cmd("echo \"today is $(date)\""), "ok"),
         ("an escaped backtick opens nothing", cmd("echo \"a literal \\` here\""), "ok"),
         ("a backtick after an unquoted # is a comment", cmd("ls -la  # see `make quick`"), "ok"),
-        // 474 T37: a $'...' ANSI-C string runs no backtick, as a single-quoted one runs none (seen by 472 T23's builder, 2026-12-02)
+        // a $'...' ANSI-C string runs no backtick, as a single-quoted one runs none
         ("a code span in an ANSI-C string", cmd("printf $'see `make quick`\\n'"), "ok"),
         ("...its escaped quote closes nothing", cmd("echo $'it\\'s `make done`'"), "ok"),
         // (3) `-m` FOR A MESSAGE THAT NEEDS A HEREDOC
         ("a nested double quote", cmd("git commit -m \"233: the pond's own \"center\" fixed\""), "blocked"),
-        // ...REWRITTEN where the message is unambiguous (the GM, 2026-10-02: "I do indeed want that git commit rewrite")
+        // ...rewritten where the message is unambiguous
         ("two -m flags", cmd("git commit -m \"subject\" -m \"body\""), "rewritten:git commit -F - <<'EOF'\nsubject\n\nbody\nEOF"),
         ("a newline inside -m", cmd("git commit -m \"subject\n\nbody\""), "rewritten:git commit -F - <<'EOF'\nsubject\n\nbody\nEOF"),
         ("a multi-line -am in a chain", cmd("git add -A && git commit -q -am 'subject\n\nbody' && git log -1"), "rewritten:git add -A && git commit -q -a -F - <<'EOF' && git log -1\nsubject\n\nbody\nEOF"),
@@ -42,18 +43,17 @@ pub(super) fn cases() -> Vec<Case> {
         ("...and by --trailer", cmd("git commit -m 'x' --trailer 'Co-authored-by: Someone <other@example.com>'"), "blocked"),
         ("the expected address", cmd("git commit -F - <<'EOF'\nx\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nEOF"), "ok"),
         ("another trailer beside it", cmd("git commit -F - <<'EOF'\nx\n\nClaude-Session: https://claude.ai/code/session_x\nEOF"), "ok"),
-        // (5) A MERGE, CHERRY-PICK OR REVERT PIPED INTO A CUTTER (477 T549: the coordinator's carry of 477 T515, 2026-12-14, cut its CONFLICT lines)
+        // (5) A MERGE, CHERRY-PICK OR REVERT PIPED INTO A CUTTER, which can cut its CONFLICT lines
         ("a cherry-pick cut by tail", cmd("git -C . cherry-pick a b 2>&1 | tail -2"), "blocked"),
         ("a merge cut by grep", cmd("git merge staging 2>&1 | grep -v Auto"), "blocked"),
-        // GUARD_EDIT_OK: 477 T549 plan review - a subshell's merge piped into a cutter refused through the real hook
         ("a subshell's merge cut by tail", cmd("(cd /t && git merge staging 2>&1) | tail -3"), "blocked"),
         ("...with the check after it", cmd("git merge staging 2>&1 | tail -3; git diff --name-only --diff-filter=U"), "ok"),
         ("an abort beside a cut status", cmd("git cherry-pick --abort; git status --short | head -2"), "ok"),
         ("a fast-forward only", cmd("git merge --ff-only staging 2>&1 | tail -3"), "ok"),
-        // (6) A HEREDOC BODY HOLDING `$$(` (497 T83: Claude Code's permission prompt, denied unanswered after 120 s, 7 of 60 tasks on 2026-12-19)
+        // (6) A HEREDOC BODY HOLDING `$$(`: Claude Code stops it for a permission prompt, denied where nobody answers
         ("a recipe substitution in a quoted heredoc body", cmd("cat > /dev/null <<'E'\na=$$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "blocked"),
         ("...but `$(` there runs unprompted", cmd("cat > /dev/null <<'E'\na=$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "ok"),
-        // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE (500 T17: an empty `${n}` appended one sentence to all 19 lines of 500's tasks.md, 2bac65082b)
+        // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE: an empty one leaves no address, so the edit runs on every line
         ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
         // the escape, and the reason floor on it

@@ -1,27 +1,21 @@
-// A FIX-UP OWED WHILE ITS GATE RUNS IS HANDED IN WITH EVERY RED OF THAT GATE (468 T28, lane-71's tier-review finding f111; 461
-// FR-004, the GM 2026-11-28: "let's fix all the coverage issues all at once"): since 468 T18 the batch's one fix-up is owed at
-// the gate's first one-pass red, and since T20 each later red of the same attempt is appended to its repair entry with one `owed`
-// wake (`appended`). A builder that handed in before such a red was appended left it to no one: the commit arrived, the fix-up
-// counted spent, and the next attempt read that red by the rules before it - placed ejects, unplaced halves (the lane's
-// `lane_batch/src/run/fixup.rs` module doc). Lane-72 and lane-73 (2026-12-01) had their cover-step reds appended 16 and 12 minutes after
-// the early fix-up was owed, well inside a fix-up builder's time to a hand-in.
+// A fix-up owed while its gate runs is handed in with every red of that gate. The batch's one fix-up is owed at the gate's first
+// red that one pass can fix (a lint, a format, lines no test reaches), and each later red of the same attempt is appended to its
+// repair entry with one `owed` wake (`appended`). A builder that handed in before such a red was appended would leave it to no one:
+// the fix-up would count as spent, and the next attempt would eject a change for that red or split the batch.
 //
-// So the hand-in of a fix-up is held at its `ready` step (the lane takes the commit only once that attempt ends anyway, so the hold
-// costs the batch nothing):
+// So the hand-in of a fix-up is held at its `ready` step, which costs the batch nothing, since the lane takes the commit only once
+// that attempt ends:
 //
-// 1. WHILE THE GATE STILL RUNS: the repair's last `fixup` line marked early names its attempt's file, no `run`, `beside` or
-//    ended `fixup` line of the batch names that file after it, no line before it ended its own gate (a `run` line of the file, a
-//    `beside` line of its `t0`; 472 T39), the attempt's own runner (the pid of the last lane `start` line before the early line)
-//    lives and holds the lane's lock, and the attempt log shows no gate's end. A runner gone mid-gate appends nothing more, so
-//    its death lets the hand-in through (no line would ever end the wait) - even where another runner, restarted since, holds
-//    the lock (477 T625, the round arbiter's ruling ask:lane-551-dead-attempt: lane-551's runner killed by memguard at 14:24Z,
-//    its gate ended red at 14:53Z, fix-up r573's hand-in refused for good until make lane-end).
-// 2. WHILE A RED APPENDED SINCE THE BRIEF IS UNSHOWN: an `owed` wake of the repair whose `appended` units the builder was not
-//    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and no refusal of this
-//    tree has named.
+// 1. While the gate still runs: the repair's last `fixup` line marked early names its attempt's file, and nothing shows that gate
+//    ended ([`running`]) - no later line of the batch naming that file, no line of the gate's own end, no end in the attempt log -
+//    and the runner that started the attempt lives and holds the lane's lock. A runner gone mid-gate appends nothing more and
+//    writes no line that would end the wait, so its death lets the hand-in through, even where a restarted runner holds the lock.
+// 2. While a red appended since the brief is unshown: an `owed` wake of the repair with `appended` units that the builder was not
+//    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and that no refusal of
+//    this tree has named.
 //
-// Each refusal names the reds and records them as shown in the tree's git directory ([`SHOWN`]), so a builder is told each red
-// once and the hand-in after the last passes.
+// Each refusal records the reds it names as shown in the tree's git directory ([`SHOWN`]). While the gate runs, a refusal names
+// every red so far. Once it has ended, only a red not yet shown refuses, so the hand-in after the last was named passes.
 
 use std::path::Path;
 
@@ -34,7 +28,6 @@ use serde_json::Value;
 // The file of the tree's git directory holding the units its refusals named.
 pub(super) const SHOWN: &str = "l7r-fixup-shown";
 
-// The strings of `v`, an array.
 fn strings(v: &Value) -> Vec<String> {
     v.as_array()
         .into_iter()
@@ -44,10 +37,9 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// Unit `unit` of batch `batch` as a refusal names it (468 T244): a tier review finding (`review <id> <class>`) with its commit and
-// text from the review's `log`, as the restart's Mend list named it (the lane's `dispatch/builder.rs` `mend`) - since 468 T228 a
-// builder at work learns of an appended finding only here, with no session to ask; any other unit, or a finding the log holds no
-// line for, as it stands.
+// Unit `unit` of batch `batch` as a refusal names it: a tier review finding (`review <id> <class>`) with its commit and text from
+// the review's `log`, since a builder at work learns of an appended finding only here; any other unit, or a finding the log holds
+// no line for, as it stands.
 fn told(log: &[Value], batch: &str, unit: &str) -> String {
     let finding = |(id, class): (&str, &str)| {
         let f = log
@@ -66,8 +58,8 @@ fn told(log: &[Value], batch: &str, unit: &str) -> String {
         .unwrap_or_else(|| unit.to_owned())
 }
 
-// Whether the attempt log `at` shows its gate's end (477 T625): `make done`'s closing verdict, green or red (`gate green`, `GATE
-// FAILED:`), or the top-level make's own failure (`make: ***`, a gate red before `done`), read with its bold codes stripped.
+// Whether the attempt log `at` shows its gate's end: `make done`'s closing verdict, green or red, or the top-level make's own
+// failure (`make: ***`, a gate red before `done`), read with its bold codes stripped.
 fn log_ended(at: &str) -> bool {
     let text = std::fs::read_to_string(at).unwrap_or_default();
     text.lines().any(|l| {
@@ -78,9 +70,9 @@ fn log_ended(at: &str) -> bool {
     })
 }
 
-// Whether `pid`, the runner that started an attempt, still runs the lane (477 T625): it lives and holds the lane's lock, the pid
-// the lock file names. Another runner holding the lock - one restarted mid-gate after memguard killed the first (lane-551,
-// 2026-12-16) - is no sign the attempt runs: no line of its own will ever end it.
+// Whether `pid`, the runner that started an attempt, still runs the lane: it lives and holds the lane's lock, the pid the lock file
+// names. Another runner holding the lock, one restarted after the first was killed mid-gate, is no sign the attempt runs: no line
+// of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
     let named =
         std::fs::read_to_string(l7r_base::names::lane_dir(common).join(lane_wake::RUNNER_LOCK))
@@ -117,11 +109,10 @@ fn running(common: &Path, r: &Repair, all: &[Value], lines: &[&Value]) -> Option
         matches!(l["event"].as_str(), Some("run" | "beside" | "fixup")) && l["attempt"] == at
     };
     // a line that ended the early line's own gate ends it wherever it stands: a fix-up owed again on top of its commit after the
-    // gate ended (a tier review's red) writes a `fixup` line still marked early naming the same attempt (lane-147's r196, held
-    // after its gate's `beside` line of 15:37:58 by the re-owed line of 15:42:46, a wait no later line would end). A `run` line's
-    // file is its one gate's; a `beside` file is not - 13 batches (lane-108 to lane-143) reused `<batch>.beside-1.log` for the
-    // fix-up check's gate - so before the early line a `beside` line counts only where its `t0` is the early line's, the gate's
-    // start the lane stamps on it (472 T39); an early line with no `t0` (written before it) takes any, as it did
+    // gate ended (a tier review's red) writes a `fixup` line still marked early that names the same attempt, and no later line
+    // would end a wait on it. A `run` line's file is its one gate's. A `beside` line's may not be, since the gate of the fix-up
+    // check can use the same file again, so before the early line a `beside` line counts only where its `t0`, the gate's start the
+    // lane stamps on it, is the early line's; an early line with no `t0` takes any
     let t0 = &lines[i]["t0"];
     let gate_end = |l: &&Value| {
         l["attempt"] == at

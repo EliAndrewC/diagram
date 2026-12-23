@@ -1,16 +1,13 @@
-// `l7r-gate measure crate-split` (`make crate-split-build`, `make crate-split-replay`; 497 T26): WHAT SPLITTING A CRATE BUYS, its
-// compile memory and time and the code a commit compiles, measured the one way 494 T16, T40 and T41 each measured it by hand. Their
-// scripts (`wrap.sh`, `run.sh`, `drive.sh`, `replay.py`; the last copy beside
-// `docs/records/measurements/2026-12-19/494-t41-after-split/results.md`) were copied from task to task; this command stands in their
-// place.
+// `l7r-gate measure crate-split` (`make crate-split-build`, `make crate-split-replay`): what splitting a crate buys, in compile memory,
+// compile time and the code a commit compiles, measured the same way for every split so that the figures of two can be compared.
 //
-// - `build` (`build.rs`): a copy of the tree at one commit, built pass by pass - a warm pass, two clean passes of the named crates and
-//   two passes after one body edit of each file named - each workspace rustc's peak memory and wall seconds logged by GNU time as
-//   cargo's workspace wrapper (494 T16's `wrap.sh`), each pass's wall and load beside them. A pass done is not run again, so a run
-//   cut off goes on from its first pass not done.
+// - `build` (`build.rs`): a copy of the tree at one commit, built pass by pass - a warm pass, two clean passes of the named crates and two
+//   passes after a body edit of each file named. GNU time, run as cargo's workspace wrapper, logs each workspace rustc's peak memory and
+//   wall seconds; each pass's wall and load are written beside them. A pass done is not run again, so a run cut off goes on from its first
+//   pass not done.
 // - `report` (`build.rs`): the passes' peaks, a crate and kind a row, a pass a column, and the passes' walls.
-// - `replay` (`replay.rs`): each commit since a date that touched a source file of the old crate, replayed on the crates it was split
-//   into - the crates that now hold its files and every crate built on them - their lines against the old crate's whole.
+// - `replay` (`replay.rs`): each commit since a date that touched a source file of the old crate, replayed on the crates it was split into
+//   - the crates that now hold its files and every crate built on them - their lines against the old crate's whole.
 
 pub mod build;
 pub mod replay;

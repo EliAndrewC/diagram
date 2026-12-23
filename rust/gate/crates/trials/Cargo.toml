@@ -12,6 +12,7 @@ l7r_gate_owed = { path = "../owed" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_records = { path = "../../../guard/shared/records" }
 serde = { workspace = true }
 serde_json = { workspace = true }

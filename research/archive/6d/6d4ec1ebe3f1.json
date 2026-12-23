@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:47:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572055/R0000091/full/2400,/0/default.jpg",
+ "first": "6d/6d4ec1ebe3f1/20261223T064657Z",
+ "gm_copies": [],
+ "keys": [
+  "shichu-torishimari-29-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "6d/6d4ec1ebe3f1/20261223T064657Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "ab1c84b57edfd5049ec70aa80ff9b56fecce022c0703de224baf0825609d368e",
+ "url": "https://dl.ndl.go.jp/api/iiif/2572055/R0000091/full/2400,/0/default.jpg"
+}

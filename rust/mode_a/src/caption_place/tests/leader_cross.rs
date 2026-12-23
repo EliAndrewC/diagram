@@ -1,5 +1,6 @@
-// A leader kept off other features (feature 449 T209): a swept seat whose leader would cross another feature's building is refused
-// while a seat whose leader crosses none is within reach - the placer's CONVENTION, 0330 being silent on what a leader crosses.
+// A leader kept off other features: a swept seat whose leader would cross another feature's building is refused while a seat whose
+// leader crosses none is within reach. This is the placer's own convention, research/questions/0330 being silent on what a leader
+// crosses.
 //
 // Research: the leader-crossing tests - NONE: tests of the leader rule claimed where the placer decides it, deciding nothing themselves
 
@@ -74,11 +75,10 @@ fn a_leader_across_a_building_weighs_more_than_a_road_covered() {
     assert!((s.center.0 - 200.0).abs() < 1e-9);
 }
 
-// The county example's stables' privy (449 T384): a privy at the foot of a 17 px lane between the stables and a lodging, the lane too
-// narrow for its name and a wall below it, is named above the lane, and its leader runs down the lane's middle - where the name's
-// block and the privy share a span, every point of it equally near, the leader ends at that span's middle - not 0.5 px off the
-// stables' 2 px stroke from the privy's corner, read as the stables' own edge (the regenerated sheet's 57.6 px leader down the stables'
-// east wall, observed 2026-11-23).
+// A privy at the foot of a lane between the stables and a lodging, the lane too narrow for its name and a building below it, is named
+// above the lane, and its leader runs down the lane's middle. The name's block and the privy share a span, every point of it equally
+// near, and the leader ends at that span's middle: drawn from the privy's corner it would run 0.5 px off the stables' stroke and be read
+// as the stables' own edge.
 #[test]
 fn a_leader_down_a_lane_runs_its_middle_clear_of_both_walls() {
     let stroked = |kind: &str, (x, y, w, h): (u32, u32, u32, u32)| {
@@ -104,10 +104,9 @@ fn a_leader_down_a_lane_runs_its_middle_clear_of_both_walls() {
     );
 }
 
-// A leader slid along its shared span (449 T384): where a post stands on the line from the span's middle, run through by less than a
-// crossing - as at its middle the Ubame sheet's wood-kami altar's leader ran through the arch's post and 1 px from a fire-water tub's
-// center - the seat the sweep takes on the middle's line keeps its place, and its leader is drawn on the line within the span that meets
-// the least other ink, clear of the post, still upright and ending on the privy's top edge under the name.
+// A leader slid along its shared span. A post stands on the line from the span's middle, too small for the leader through it to count as
+// a crossing. The name keeps the seat the sweep chose by the middle's line, and its leader is drawn on the line within the span that
+// meets the least other ink: clear of the post, still upright, and ending on the privy's top edge under the name.
 #[test]
 fn a_leader_slides_along_its_span_past_a_post_on_its_middle() {
     let stroked = |kind: &str, (x, y, w, h): (u32, u32, u32, u32)| {

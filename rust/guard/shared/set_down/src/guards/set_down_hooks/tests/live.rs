@@ -1,7 +1,5 @@
-// 477 T489: `make builder-status` said "No builder of an open task reads as running" while the session's r497 builder (477 T440,
-// b4, `a10d640d6a839a86a`, its transcript moving to 14:48Z) was at work at ~14:25Z, so the session briefed a second builder into
-// b4 (`aff2dc5c473173f2f`, briefed 14:26:53Z). The probe named only builders whose task it read as in progress, and a repair's
-// task (T440, ticked onto develop) was none. Red on the old code: 1 of 1 (2026-12-13).
+// Builders whose task does not read as in progress, or that no list of the session's holds, are still seen at work: by the status
+// probe, so that no second builder is briefed into the tree of a live one, and by the idle check.
 
 use serde_json::json;
 
@@ -34,8 +32,8 @@ fn briefed(tr: &std::path::Path, id: &str, marker: &str) {
     );
 }
 
-// Today's shape: a builder whose task the probe reads as no open task in progress, its transcript moving 30 s ago - named live,
-// with its tree, and the probe never says nothing runs; one silent past the bound, and an agent with no marker, are not named so.
+// A builder whose task the probe reads as no open task in progress, its transcript moving 30 s ago, is named live, with its tree,
+// and the probe does not say that nothing runs. One silent past the bound, and an agent with no marker, are not named so.
 #[test]
 fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
     let (_dir, c, tr) = world("live-status", "no");
@@ -76,9 +74,8 @@ fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
     l7r_base::env::unset("SET_DOWN_ROOT");
 }
 
-// 494 T46: at 01:08Z on 2026-12-19 the coordinator's Stop was refused ("feature 496 has 23 open task(s) and nothing is running")
-// on the start a runner's builder of 496 T01 made in its pool tree, while five runner builders held trees. A builder the runner
-// launched into a held tree counts as running while its process lives; one ended, or one whose tree was given back, does not.
+// A builder that the runner launched into a held tree counts as running while its process lives, so the session is not told that
+// nothing runs. One that has ended, or whose tree was given back, does not count.
 #[test]
 fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
     use l7r_base::builder_pool::{self, Tree};

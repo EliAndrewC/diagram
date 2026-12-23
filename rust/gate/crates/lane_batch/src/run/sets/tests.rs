@@ -1,5 +1,5 @@
-// The carried batch's actor on attempts held in memory, over a lane with no repository (491 T08, plan D4): what each end writes and
-// what the decider is told of it. No git, no `make`.
+// The carried batch's actor, on attempts held in memory over a lane with no repository: what each end writes and what the decider
+// is told of it. No git, no `make`.
 
 use super::super::bare::{bare, hand_in, hand_ins, Bare, ID};
 use super::super::fixup::tests::{changes as files, phase, redden, reds, strings};
@@ -41,7 +41,7 @@ fn the_reader_counts_the_batch_s_own_runs_and_failed_pushes() {
     assert_eq!(sets(&b, &l, &two).desc(), desc);
 }
 
-// A set's indices are the batch's, not the attempt's.
+// The changes a hold names are told by their index in the batch, not in the attempt's set.
 #[test]
 fn a_hold_s_changes_are_named_in_the_batch_and_its_words_said_at_the_end_once() {
     let b = bare("lane-sets-held");
@@ -170,8 +170,8 @@ fn a_red_the_record_places_ejects_its_change_under_its_own_feature() {
     );
 }
 
-// An unplaced red names every change of its set and begins a halving; a red half is told to it; its ejection names the attempt its
-// red rests on, or the halving's first where none is that one.
+// An unplaced red names every change of its set and begins a halving, and a red half is told to it. Its ejection names the attempt
+// its red rests on, or the first red attempt read where none has that number.
 #[test]
 fn a_red_on_no_change_begins_a_halving_whose_ejection_names_the_run_its_red_rests_on() {
     let b = bare("lane-sets-halved");
@@ -204,8 +204,8 @@ fn a_red_on_no_change_begins_a_halving_whose_ejection_names_the_run_its_red_rest
     assert_eq!(of(1), (&json!("inferred"), &json!("/a/lane-1-1.log")));
 }
 
-// 499 T48: a red that names no unit (cargo's workspace load) is never halved: every change that ran filed as ONE integrate repair a
-// feature, `why` `unnamed`, each ejected, and the batch over with its one `owed` line.
+// A red that names no unit, such as cargo failing to load the workspace, is never halved. Every change that ran is filed as one
+// `integrate` repair a feature, `why` `unnamed`, each is ejected, and the batch is over with its one `owed` line.
 #[test]
 fn a_red_in_no_unit_is_one_integrate_repair_a_feature_never_a_halving() {
     let b = bare("lane-sets-unnamed");
@@ -266,7 +266,7 @@ fn a_pushed_set_a_rerun_and_an_end_on_no_change_s_files_write_nothing() {
     assert!(b.lines().is_empty());
 }
 
-// 461 T156: a fix-up whose own red is dropped runs the set again; one asked for a one-pass red leaves the batch waiting.
+// A fix-up dropped for its own red runs the set again; one asked for a one-pass red leaves the batch waiting.
 #[test]
 fn a_red_the_fix_up_answers_waits_open_and_the_fix_up_s_own_red_runs_the_set_again() {
     let b = bare("lane-sets-fixup");

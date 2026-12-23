@@ -1,4 +1,4 @@
-// The About form read and refused as `_base.py` reads and refuses it (feature 449 T149; each expected message the Python's own words).
+// The About form read and refused.
 
 use super::{
     about_feature, about_paragraphs, classes, compound_classes, feature, get, guess_bullets,
@@ -32,7 +32,7 @@ fn the_text_s_tags_are_read_in_their_order() {
         get(&parts("About: one\n  two\n\n\n three\n"), "About"),
         "one two\n\nthree"
     );
-    // a tab expands as `inspect.cleandoc` expands it, to the next multiple of eight
+    // a tab expands to the next multiple of eight
     assert_eq!(
         get(&parts("About: a\tb\rName: x\ty"), "About"),
         "a        b"
@@ -172,7 +172,7 @@ fn the_registries_load_from_their_files() {
         "{\"texts\": {}, \"pairs\": [[\"farmhouse\", \"byre\", \"@gone\"]]}",
     );
     assert_eq!(classes(&root).unwrap_err().message, "gone");
-    // a kind with no file is the Python's kind with no text; a file that is not UTF-8 cannot be read
+    // a kind with no file has no text; a file that is not UTF-8 cannot be read
     let farmhouse = modal_rel(&HAMLET_REGISTRY, "farmhouse");
     std::fs::remove_file(root.join(&farmhouse)).unwrap();
     assert_eq!(

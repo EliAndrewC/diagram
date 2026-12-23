@@ -1,6 +1,6 @@
-// Feature 451 T513: the main session's calls booked to the task their own tool calls name - the line's `names`, else the
-// transcript's call read the same way - never to the session's mark or to a builder's `Phase` line beside them; the rest counted
-// by why, from the window's start only.
+// The main session's calls are booked to the task their own tool calls name - the line's `names`, else the transcript's call read the
+// same way - never to the session's mark or to a builder's `Phase` line beside them; the rest are counted by why, from the window's start
+// only.
 
 use std::collections::{HashMap, HashSet};
 
@@ -44,7 +44,7 @@ fn a_session_call_books_to_the_task_its_own_tool_calls_name() {
     let stream: Vec<Event> = [
         // the writer's `names`, beside the mark `task` the line is filed under
         json!({"t": "x", "sid": "s", "ev": "PreToolUse", "id": "u1", "feature": "451-x", "task": "T99", "fallback": true, "names": ["T5", "T6"]}),
-        // a line before the field: the transcript's call names its task
+        // a line without the field: the transcript's call names its task
         json!({"t": "x", "sid": "s", "ev": "PreToolUse", "id": "u2", "feature": "451-x", "task": "T99"}),
         json!({"t": "x", "sid": "s", "ev": "PreToolUse", "id": "u3", "feature": "451-x", "task": "T99"}),
         // a builder's check run, sharing the session's id with no `by`: never a session call's
@@ -98,10 +98,9 @@ fn a_session_call_books_to_the_task_its_own_tool_calls_name() {
     assert_eq!(unbooked, want);
 }
 
-// Feature 451 T514: a bundle's tasks - one pool tree handed out for both - each read the bundle's counts, make runs, turns and
-// tokens whole, marked, where the second read nothing; so do a task built inside another's tree (no builder of its own) and the
-// tasks it shares a commit with; tasks sharing a commit that each had a builder, a task in no bundle, and another feature's task of
-// the same id read their own.
+// A bundle's tasks - one pool tree handed out for both - each read the bundle's counts, make runs, turns and tokens whole, marked; so do
+// a task built inside another's tree (no builder of its own) and the tasks it shares a commit with; tasks sharing a commit that each had
+// a builder, a task in no bundle, and another feature's task of the same id read their own.
 #[test]
 fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
     use super::super::where_time::columns::ran::{Kind, Ran};

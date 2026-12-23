@@ -1,24 +1,27 @@
 // PROCESS: `LANE_STOPPED_BY_COMMAND`
 //
-// THE LANE'S RUNNER IS STOPPED BY ITS OWN COMMAND (464 T89): at 01:27Z on 2026-11-30 the session ran `kill 1387051`, the lane's
-// runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its
-// group (the lane crate's `lane_runner/src/runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
-// kill writes the runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process -
-// the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1` with the
-// runner's `TIER=` (497 T86), which ends that runner's whole process group (`lane.rs`'s `stop --now` arm) and writes its `stop`
-// line. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
-// would match it - `-f` against the whole command line, else the process's name - over the live processes. A pid the walk cannot
-// read (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape, checked first.
+// The lane's runner is stopped by its own command. A TERM to it ends its process group
+// (`rust/gate/crates/lane_runner/src/runner/term.rs`), but nothing catches a `kill -9`, after which the runner's `make land` gate
+// runs on in the lane's tree while the next runner resets it. A `pkill` names no pid to check, and no kill by hand writes the
+// runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process, the lane's runner
+// or the correctness tier's (`--work --tier check`), is refused naming `make lane-stop NOW=1` with the runner's `TIER=`, which ends
+// that runner's whole process group and writes its `stop` line.
 //
-// NOR IS ITS GATE BY A PATTERN (501 T77): at 05:23:29Z on 2026-12-22 a research session ran `pkill -f 'wages\?|paid|pay|fee|earn'` for a
-// job of its own, and `fee` matched the text of lane-648's `make hooks-test` recipe, whose shell it ended. A `pkill` or `killall`
-// pattern reaching a process under a live runner is refused, naming that process; a kill by pid names what it means and passes, as
-// does a `pkill` held to a parent, group or session. A headless agent the runner started (`claude`) and what it runs are no gate.
+// A `kill` operand is a pid (or `-<pgid>`) read against `/proc`. The pattern of a `pkill` or `killall` is matched as each would
+// match it over the live processes: a `pkill -f` against the whole command line, any other against the process's name. A pid that
+// the text does not hold (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape,
+// checked first.
+//
+// A pattern may not reach the runner's gate either: a short one meant for a job of the session's own can match a word in a gate
+// recipe's text (`fee` in `feed`) and end its shell. So a `pkill` or `killall` pattern reaching a process under a live runner is
+// refused, naming that process. A kill by pid means the process it names and passes, as does a `pkill` held to a parent, group or
+// session. A headless agent the runner started (`claude`) and what it runs are no part of the gate.
 
 use std::path::Path;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
+use l7r_base::names::is_gate;
 use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled;
@@ -44,12 +47,12 @@ Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.",
 // PROCESS: GUESS - a knob: enough of a command line to know the process by, the refusal still short.
 const SHOWN: usize = 60;
 
-// A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).
+// A live process, a runner or one of its gate: its pid, its command line (spaces for NULs) and its name (`comm`).
 type Live = (String, String, String);
 
 // Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
 pub(crate) fn is_runner(argv: &[&str]) -> bool {
-    matches!(argv, [exe, "lane", "--work", ..] if exe.rsplit('/').next() == Some("l7r-gate"))
+    matches!(argv, [exe, "lane", "--work", ..] if is_gate(exe))
 }
 
 // The live lane runners under `proc`, and the processes of their gates: every one under a runner, but a headless agent and what
@@ -131,7 +134,7 @@ fn pids(words: &[String]) -> Vec<String> {
     out
 }
 
-// Does a `pkill` (`full`: its `-f`) or `killall` (`exact`) pattern `pat` reach the runner `r`?
+// Does a `pkill` (`full`: its `-f`) or `killall` (`exact`) pattern `pat` reach the process `r`?
 fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
     let (_, line, comm) = r;
     if exact {
@@ -203,8 +206,8 @@ pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
     None
 }
 
-// The guard's answer to `cmd` where it names a kill: escaped, refused for an escape with no reason, or refused for a kill of a
-// live runner (`BUILDER_POOL_PROC`, a test's `/proc`); None where it kills no runner.
+// The guard's answer to `cmd` where it names a kill: escaped, refused for an escape with no reason, or refused for a kill of a live
+// runner or a pattern reaching its gate (`BUILDER_POOL_PROC`, a test's `/proc`); None where it reaches neither.
 pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<Answer>> {
     if !cmd.contains("kill") {
         return None;
@@ -232,5 +235,3 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
 
 #[cfg(test)]
 mod tests;
-// GUARD_EDIT_OK: feature 501 T77 - adding a refusal, a pattern that reaches the lane's gate; no refusal removed
-// GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane runner refused naming make lane-stop NOW=1

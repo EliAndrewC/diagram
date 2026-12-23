@@ -1,9 +1,10 @@
-// Which change a failing line's file is left with, its last writer given (494 T74).
+// Which change a failing line's file is left with, given its last writer.
 
 use super::*;
 use crate::run::fixup::tests::{reds, row, strings};
 
-// Changes c1 and c2, both holding `a/x.md`, read against a row failing there, `sha` its last writer: the indices still holding it.
+// Two changes, both holding `a/x.md`, read against a row failing there whose last writer is `sha`: the indices of those that still
+// hold it.
 fn blamed(sha: &str, on_develop: bool) -> Vec<usize> {
     let change = |other: &str| Change {
         files: strings(&["a/x.md", other]),
@@ -25,7 +26,7 @@ fn a_failing_file_is_left_with_its_last_writer_alone_and_with_none_where_a_filin
     assert_eq!(blamed("c1", true), [0]);
     assert_eq!(blamed("c2", true), [1]);
     assert!(blamed("a filing's", true).is_empty());
-    // a pick of the batch's own, or no writer read: the last change holding it
+    // a pick of the batch's own, or no writer read: the last change that holds the file keeps it
     assert_eq!(blamed("a pick's", false), [1]);
     assert_eq!(blamed("", false), [1]);
 }

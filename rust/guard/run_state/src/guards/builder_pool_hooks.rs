@@ -2,33 +2,29 @@
 // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 //
-// `builder-pool-hooks` (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
-// worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the
-// future"): A BUILDER'S WORKTREE COMES FROM THE POOL AND NOTHING ELSE. On 2026-11-26 the coordinating session made each builder a
-// fresh worktree by hand (`git -C <clone> worktree add --detach /diagram/.clones/<clone>-<tag> HEAD`) and removed it and its build
-// cache after the landing, against the reused-worktrees rule it had recorded that morning, so every builder's first closing checks
-// compiled everything: 14-30 minutes against about one (`docs/process/process-decisions.md`, "Two code builders at once").
+// `builder-pool-hooks`: a builder's worktree comes from the pool and nothing else. A worktree made by hand has no build cache, and
+// its first closing checks take 14 to 30 minutes where a pool tree's take about one; a pool tree removed by hand costs the next
+// builder the same.
 //
-// Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task_tree/src/builder_tree.rs`):
-// - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
-//   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
-//   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
-//   where the call is made, not by a name a hand command could take. In the develop branch layout (463 T013, the layout
-//   resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike, and the refusal names it first (490 T83); a
-//   scratch worktree outside both passes.
-// - `git worktree remove` or `move` of a pool tree, named by its path or by its last whole components, which git takes first
-//   wherever it runs (490 T89: `git worktree remove b1`) (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
-//   66.5 s), and an `rm` or a plain `mv` (490 T82) that takes away a pool tree, its build cache, a directory holding either, or
-//   what the cache holds: a directory in it, or a glob of every file of one (`chill.rs`).
+// Refused, each refusal naming the pool's own command for it (`rust/gate/crates/task_tree/src/builder_tree.rs`):
+// - `git worktree add` of a tree under the clones directory (`.clones/`) or, in the develop branch layout (the layout resolver's
+//   `Shape::Layout`), under the main checkout's `.worktrees/`. The trees the tooling makes there are made inside its programs,
+//   which no hook reads, so they are exempt by where the call is made and not by a name that a hand command could take. A scratch
+//   worktree outside both passes.
+// - `git worktree remove` or `move` of a pool tree, named by its path or by its path's last whole components, which git tries first
+//   wherever it runs. A move chills the build cache as a removal does, since cargo's records hold the tree's absolute path.
+// - An `rm` or `mv` that takes away a pool tree, its build cache, a directory holding either, or what the cache holds: a directory
+//   in it, or a glob of every file of one (`chill.rs`).
 //
-// A pool tree is one a clone's registry names (`l7r_base::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
-// the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
-// The command is read by the shared walk (`l7r_tree_walk::tree::walk`: each write with where it lands, its variables and `cd`s followed),
-// so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
-// the escape, checked first.
+// A pool tree is one that a registry names (`l7r_base::builder_pool`), never one whose name has the shape. The lane's own tree is
+// among them, though a reading of the pool for builders leaves it out.
 //
-// And (464 T89, `runner.rs`) a `kill`, `pkill` or `killall` of a live lane runner, refused naming `make lane-stop NOW=1`, its own
-// escape `LANE_KILL_OK`.
+// The command is read by the shared walk (`l7r_tree_walk::tree::walk`), which gives each write with where it lands, its variables
+// and `cd`s followed, so a mention in a `grep`, an `echo` or a commit message is no invocation. `BUILDER_TREE_OK` with a reason of
+// two words or more is the escape, checked before these rules.
+//
+// A `kill`, `pkill` or `killall` that reaches a live lane runner is refused here too, with an escape of its own (`runner.rs`).
+// Asked before it, a `kill` or `pkill` that can reach process 1 or every process, with no escape (`whole.rs`).
 
 use std::path::{Path, PathBuf};
 
@@ -43,7 +39,6 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_tree_walk::tree::walk;
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-pool-hooks",
     events: &["PreToolUse"],
@@ -65,7 +60,7 @@ Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
 // What a write's command does to a tree: `add`, `remove` (`git worktree remove` or `move`), `rm` or `mv`; None for any other.
 fn verb(head: &str) -> Option<&'static str> {
     let toks = shlex(head).unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
-    // the command word past its wrappers, by its name however spelled (451 T295: `command git worktree add` was read as `command`)
+    // the command word past its wrappers, by its name however it is spelled: `command git worktree add` is git's
     let toks = &toks[spelled::command_at(&toks)..];
     match toks.first().map(|t| spelled::name_of(t)) {
         Some("rm") => Some("rm"),
@@ -82,8 +77,8 @@ fn verb(head: &str) -> Option<&'static str> {
     }
 }
 
-// The worktree a `git worktree remove` or `move` head names: its first operand as written, past its flags (neither takes a
-// valued option); None for any other head, or none given.
+// The worktree that a head [`verb`] reads as `remove` names: its first operand as written, past its flags (neither `remove` nor
+// `move` takes a valued option); None where none is given.
 fn worktree_named(head: &str) -> Option<String> {
     let toks = shlex(head)?;
     let at = toks.iter().position(|t| t == "worktree")?;
@@ -100,8 +95,8 @@ fn worktree_named(head: &str) -> Option<String> {
         .cloned()
 }
 
-// Whether git takes `tree` for `name` by its last whole components before it reads `name` as a path (490 T89; git's
-// `find_worktree_by_suffix`: `name` the path's end, standing at its start or just past a `/`). Git takes none where two
+// Whether git takes `tree` for `name` by its last whole components, as it does before it reads `name` as a path (git's
+// `find_worktree_by_suffix`: `name` is the path's end, standing at its start or just past a `/`). Git takes none where two
 // worktrees end so; the guard reads the registry alone and refuses all the same.
 fn ends_in(tree: &Path, name: &str) -> bool {
     !name.is_empty()
@@ -111,8 +106,8 @@ fn ends_in(tree: &Path, name: &str) -> bool {
             .is_some_and(|head| head.is_empty() || head.ends_with('/'))
 }
 
-// The refusal `cmd` earns, run from `dir` with the mirror at `main`: the first of its writes that makes a worktree under the
-// clones directory, or removes or moves away a pool tree, its build cache under `cache` or what that holds.
+// The refusal `cmd` earns, run from `dir` with the main checkout at `main`: the first of its writes that makes a worktree where the
+// tooling makes them, or that removes or moves away a pool tree, its build cache under `cache` or what that holds.
 pub(crate) fn refusal(
     cmd: &str,
     dir: &str,
@@ -121,8 +116,8 @@ pub(crate) fn refusal(
     cache: &Path,
 ) -> Option<&'static str> {
     let clones = main.join(layout::CLONES);
-    // where the tooling makes trees (463 T013, FR-008): the clones directory, and in the develop branch layout - the layout
-    // resolver's word, the main checkout's registry naming the coordinator's tree - the main checkout's `.worktrees/` as well
+    // where the tooling makes trees: the clones directory, and in the develop branch layout the main checkout's `.worktrees/` as
+    // well
     let trees = Layout::of(main)
         .filter(|l| l.shape() == Shape::Layout)
         .map(|l| l.main_checkout().join(layout::WORKTREES));
@@ -132,8 +127,7 @@ pub(crate) fn refusal(
             .flatten()
             .any(|d| path.starts_with(d) && path != d)
     };
-    // the registry whole: the lane's tree and its cache are kept as a builder's are (461 T45); the main checkout's registry, the
-    // new layout's one, read first (463 T004)
+    // the registry whole, since the lane's tree and its cache are kept as a builder's are
     let pool = builder_pool::pools_all(&clones);
     walk(cmd, Some(dir), &main.to_string_lossy(), home)
         .targets
@@ -170,7 +164,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
-    // 464 T89: a kill of the lane's runner, with its own escape (`runner.rs`)
+    // a kill that can reach the whole container, first, since it takes no escape
+    if let Some(refused) = whole::decide(cmd, event, session) {
+        return vec![refused];
+    }
+    // a kill of the lane's runner, which has its own escape
     if let Some(answers) = runner::decide(cmd, event, session) {
         if !answers.is_empty() {
             return answers;
@@ -229,16 +227,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(text.to_owned())]
 }
 
-// `pub(crate)`: `finished_run_hooks` reads a lane runner by its `is_runner` (477 T461)
+// `pub(crate)` because `finished_run_hooks` knows a lane runner by its `is_runner`
 pub(crate) mod runner;
 
 mod chill;
+mod whole;
 
 #[cfg(test)]
 mod tests;
-// GUARD_EDIT_OK: feature 451 T285 - adding a guard, the builder pool's
-// GUARD_EDIT_OK: feature 461 T45 - the guard reads the registry whole, so the lane's tree and its warm cache are kept
-// GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane's runner refused naming make lane-stop NOW=1
-// GUARD_EDIT_OK: feature 463 T013 - the trees' directory read from the layout resolver, the develop branch layout's `.worktrees/` too
-// GUARD_EDIT_OK: feature 490 T82 - a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused too
-// GUARD_EDIT_OK: feature 490 T89 - a git worktree remove or move naming a pool tree by its last path components refused too

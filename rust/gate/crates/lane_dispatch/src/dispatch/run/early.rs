@@ -1,11 +1,12 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
-// A RUN-LIST BUILDER THAT STOPPED BEFORE BUILDING, TOO EARLY (499 T73): where an ended run-list builder's report STATE says
-// `stopped before building` for any reason but `already built` (a withdrawal, its box ticked), the runner logs one
-// [`l7r_queue::builder_queue::policy::early::EARLY`] move naming the task, the reason and what its STATE says lifts it - `not before
-// <utc>` (`until`) and `until <feature> T<n> lands` or `until r<n> lands`, a lane repair (`after`), each where it says so - and briefs it no more in its held tree
-// (`super::resume`); the ranking then passes the task over, said with why, till that reason can have changed (the queue crate's
-// `policy::early`), so neither the runner's walk nor `make builder-next` offers it again at once. WHY: on 2026-12-21 the runner
-// briefed 499 T63 three times in 7 minutes (02:07Z to 02:15Z), each builder stopping before building for the same reason.
+// A RUN-LIST BUILDER THAT STOPPED BEFORE BUILDING, TOO EARLY: its report's STATE says `stopped before building` for any reason
+// but `already built`, which is a withdrawal with its box ticked. Briefed again at once, the task would only stop another builder
+// for the same reason. So the runner logs one [`l7r_queue::builder_queue::policy::early::EARLY`] move, does not brief the task
+// again in its held tree (`super::resume`), and the ranking passes it over, saying why, until that reason can have changed (the
+// queue crate's `policy::early`).
+//
+// The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
+// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair (`after`).
 
 use std::path::Path;
 
@@ -18,11 +19,11 @@ use crate::{log, moves};
 // The words of a STATE that say its builder stopped before building.
 const STOPPED: &str = "stopped before building";
 
-// The most characters of the reason the move keeps: a line's worth, said in each pass.
+// The most characters of the reason the move keeps: a line's worth, since each pass of the ranking says it.
 // PROCESS: NONE
 const WHY_CHARS: usize = 240;
 
-// The hold report `text` makes of task `name` (the module's doc), logged under `common` at `now`; whether one was.
+// Logs the hold that report `text` makes of task `name`, under `common` at `now`; whether there was one.
 #[must_use]
 pub fn held(common: &Path, now: &str, name: &str, text: Option<&str>) -> bool {
     let Some(mv) = of(name, text) else {

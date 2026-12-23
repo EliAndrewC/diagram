@@ -1,5 +1,5 @@
-// `l7r-embed serve`'s way to the container's one server (502 T27, [`crate::host`]): each batch of texts sent on its own connection, the
-// server started where none answers. It holds no model, so any number of searches run at once.
+// `l7r-embed serve`'s way to the container's one server ([`crate::host`]): each batch of texts sent on its own connection, the server
+// started where none answers. It holds no model, so any number of searches run at once.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -141,9 +141,8 @@ impl<'a> Relay<'a> {
 
     // One batch asked, its server started at need.
     //
-    // A SERVER GONE BEFORE IT ANSWERED IS NOT STARTED AGAIN: it is most likely one memguard killed at the container's memory cap, whose
-    // notice says no program may start it again at the same size (its words on 2026-12-22 at 1:46 PM, of a trial of this relay that asked
-    // twice). The search ends saying so.
+    // A SERVER GONE BEFORE IT ANSWERED IS NOT STARTED AGAIN: it is most likely one the memory guard killed at the container's cap, and a
+    // second start at the same size would be killed too. The search ends saying so.
     fn batch(&mut self, texts: &[String]) -> Vectors {
         let to = self.up()?;
         let line = serde_json::to_string(texts).unwrap_or_default() + "\n";

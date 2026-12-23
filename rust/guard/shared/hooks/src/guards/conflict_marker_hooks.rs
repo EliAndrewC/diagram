@@ -1,18 +1,12 @@
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
 //
-// `conflict-marker-hooks` (feature 241; ported from the shell of the same name, feature 449 T023): A `git add` OR `git commit` THAT WOULD
-// STAGE AN UNRESOLVED MERGE CONFLICT IS REFUSED. Twice in one day a conflicted merge was committed with its markers in it (the GM,
-// 2026-09-13), and history here is never rewritten, so a marker that lands stays. What counts is the TRIPLE `git merge` leaves, in order,
-// at column 0; there is deliberately no fenced-block exemption, because git writes its markers wherever the conflict falls. What a command
-// would stage is asked of git (`add --dry-run`), never enumerated. `CONFLICT_MARKERS_OK` with a reason is the escape, in the command or, for
-// a file that must show a triple, at the start of a line in its first 40.
+// `conflict-marker-hooks`: a `git add` or `git commit` that would stage an unresolved merge conflict is refused. History here is
+// never rewritten, so a marker that lands stays.
 //
-// 477 T578: what a hand resolution leaves - two of the three markers in their order, the closer deleted - counts too, and a commit
-// is judged by its staged copies (`index_conflicted`) as well as its work-tree files: 1ca33c1dc9, a merge's commit, carried a plan.md
-// with two openers and a middle and no closer, which neither read saw.
-//
-// Plan T023's decisions: (a) the guard's half of `lib/hm_conflict.py` in-process; (b) that file stays for the push's `--tracked`, `--list`
-// and `--selftest` until T051.
+// What a command would stage is asked of git (`add --dry-run`) and never worked out here. A commit is judged by its staged copies
+// ([`index_conflicted`]) as well as by its files on disk, since either can hold a conflict the other does not. A fenced block is
+// not exempt, because git writes its markers wherever the conflict falls. `CONFLICT_MARKERS_OK` with a reason is the escape: in
+// the command, or, for a file that must show a conflict, at the start of a line near its top ([`HEAD_LINES`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -52,7 +46,8 @@ static VARIABLE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A real file-level exemption stands at the START of its line, with two words of reason, not a `<placeholder>`: a mention is no declaration.
+// A real file-level exemption stands at the start of its line and gives two words of reason or more, not a `<placeholder>`: a
+// line that only mentions the marker declares nothing.
 pub(crate) fn declares_exemption(line: &str) -> bool {
     exemption_reason(line).is_some()
 }
@@ -70,9 +65,9 @@ pub fn exemption_reason(line: &str) -> Option<String> {
     (!reason.starts_with('<') && reason.split_whitespace().count() >= 2).then(|| reason.to_owned())
 }
 
-// Two of the triple's three markers, in their order, at column 0, unless the file claims its exemption: the whole triple, or
-// what a hand resolution left of it - an opener and the middle with the closer deleted (1ca33c1dc9's plan.md, 477 T578), an
-// opener and a closer, or the middle and a closer. A lone marker is prose, and a lone middle a Markdown underline.
+// Whether two of a conflict's three markers stand in their order, at column 0, in a file that claims no exemption. Two are enough
+// because a resolution by hand may delete one and leave the others. A lone marker is prose, and a lone middle one a Markdown
+// underline.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
 #[must_use]
 pub fn has_conflict(text: &str) -> bool {
@@ -96,7 +91,7 @@ pub fn has_conflict(text: &str) -> bool {
     false
 }
 
-// Which of these carry a conflict; unreadable as text - binary, a directory, gone - is skipped.
+// Which of these files carry a conflict. One that cannot be read as text - binary, a directory, gone - is skipped.
 #[must_use]
 pub fn conflicted(paths: &BTreeSet<String>) -> Vec<String> {
     paths
@@ -106,10 +101,11 @@ pub fn conflicted(paths: &BTreeSet<String>) -> Vec<String> {
         .collect()
 }
 
-// The variables a command has set where it is read, by name.
+// The variables a command has set by the point it has been read to, by name.
 type Vars = BTreeMap<String, String>;
 
-// A token with each variable the command has set by then put in, its name read whole (`$DIR` is no `$D`); any other left as written.
+// A token with each variable the command has set by then put in, its name read whole (`$DIR` is no `$D`). Any other variable is
+// left as written.
 fn expand(token: &str, vars: &Vars) -> String {
     VARIABLE
         .replace_all(token, |c: &Captures| {
@@ -134,8 +130,8 @@ fn assignment(word: &str) -> Option<(String, String)> {
     named.then(|| (name.to_owned(), value.to_owned()))
 }
 
-// What a command of nothing but assignments sets in its shell (`D=x`, `export D=x`); None where it runs a command, which alone is
-// given the assignments before it.
+// What a command of nothing but assignments sets in its shell (`D=x`, `export D=x`). None where it runs a command, since
+// assignments before one are given to that command alone.
 fn assigns(toks: &[String]) -> Option<Vars> {
     let words = toks
         .iter()
@@ -143,8 +139,8 @@ fn assigns(toks: &[String]) -> Option<Vars> {
     words.map(|t| assignment(t)).collect()
 }
 
-// `git -C <repo> <args>`'s lines, read on a private index: a work-tree diff, and every `add --dry-run`, takes the tree's index lock,
-// and the dry run died where another held it, so a conflict went unseen (451 T446).
+// The lines `git -C <repo> <args>` prints, read on a private copy of the index: a diff of the work tree and `add --dry-run` both
+// take the index lock, and a dry run that finds it held dies, so that a conflict would go unseen.
 fn git_lines(repo: &str, args: &[&str]) -> Vec<String> {
     let dir = if Path::new(repo).is_dir() { repo } else { "." };
     ask_git_private(Path::new(dir), repo, args)
@@ -155,8 +151,8 @@ fn git_lines(repo: &str, args: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// The top of the repository `repo` stands in, `repo` itself where git names none: every path git lists below is named from it,
-// not from the subdirectory git ran in (490 T94: `cd sub && git add -A` was read as `sub/a.md` for the top's `a.md`).
+// The top of the repository `repo` stands in, or `repo` itself where git names none. The paths git lists below are named from the
+// top, not from the subdirectory git ran in.
 fn top(repo: &str) -> String {
     let dir = if Path::new(repo).is_dir() { repo } else { "." };
     let said = ask(
@@ -173,7 +169,8 @@ fn joined(base: &str, tail: &str) -> String {
     Path::new(base).join(tail).to_string_lossy().into_owned()
 }
 
-// What `git add`, by asking its dry run, would stage: `.` stays scoped, a directory expands, and -A and -u mean what git means by them.
+// What `git add` would stage, by asking its dry run: `.` stays scoped, a directory expands, and -A and -u mean what git means by
+// them.
 fn added(repo: &str, args: &[String]) -> Vec<String> {
     let mut all = vec!["add", "--dry-run", "--ignore-missing"];
     all.extend(args.iter().map(String::as_str));
@@ -190,7 +187,7 @@ fn added(repo: &str, args: &[String]) -> Vec<String> {
         .collect()
 }
 
-// What a `git commit`'s words ask for, each option's value read past.
+// What the words of a `git commit` ask for, each option's value skipped.
 #[derive(Default)]
 struct Asked<'a> {
     // `-a` or `--all`: every tracked change of the work tree is staged first
@@ -216,8 +213,8 @@ const LONG_VALUED: [&str; 11] = [
     "--cleanup",
 ];
 
-// The words of a commit: an option's value is no pathspec and holds no flag, whether it is the next word (`-C HEAD`, 490 T93; `-am x`)
-// or the rest of its own (`-m"a fix"`, 495 T19); past a `--` every word is a path.
+// Reads the words of a commit. An option's value is no path and holds no flag, whether it is the next word (`-C HEAD`, `-am x`)
+// or the rest of its own (`-m"a fix"`); past a `--` every word is a path.
 fn asked(args: &[String]) -> Asked<'_> {
     let (mut out, mut words) = (Asked::default(), args.iter().map(String::as_str));
     while let Some(w) = words.next() {
@@ -289,19 +286,20 @@ pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
     paths
 }
 
-// The files a `git commit` in this command would commit whose STAGED copy carries a conflict (477 T578): the index is what a commit
-// takes, so a file mended in the work tree alone, or a merge's commit over a file staged half-resolved, is read as it is staged.
+// The files that a `git commit` in this command would commit and whose staged copy carries a conflict. A commit takes the index,
+// so a file mended on disk alone, or staged half-resolved in a merge, has to be read as it is staged.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 #[must_use]
 pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     let (mut paths, mut restaged) = (BTreeSet::new(), BTreeSet::new());
     each_git(cmd, base, |repo, sub, args| {
-        // a file an earlier add of this command stages again lands as that add takes it, the copy on disk, which `added` reads
+        // a file that an earlier add of this command stages again lands as that add takes it: the copy on disk, which `added`
+        // reads
         if sub == "add" {
             restaged.extend(added(repo, args));
             return;
         }
-        // a merge's `--continue`, and its kin's, commits the index as a commit does (490 T93)
+        // `--continue`, of a merge and its like, commits the index as a commit does
         let commits = sub == "commit" || args.iter().any(|a| a == "--continue");
         let asked = asked(args);
         // a commit naming paths takes their work-tree copies alone, which `committed` reads
@@ -329,7 +327,7 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     paths
 }
 
-// The git verbs that can make a commit: beside one, no add is passed on a resolution not yet run.
+// The git verbs that can make a commit. Beside one of them no add is passed on the strength of a resolution that has not run yet.
 const COMMITTING: [&str; 7] = [
     "commit",
     "merge",
@@ -340,12 +338,14 @@ const COMMITTING: [&str; 7] = [
     "pull",
 ];
 
-// The files this command itself resolves (490 T93): each it changes, or puts back to a committed text, by the tree guards' reader of a
-// command's writes; an append leaves the markers standing and is none. The files are read before the command runs, so an add of one
-// was refused with its resolution not run, 188 of 193 refusals. None where the command also commits: passed, a resolution that
-// failed would be history, while an add alone leaves a staged copy that the next commit is judged by (`index_conflicted`). A change
-// counts for the adds after it: a file whose last add stands before every change of it is staged with its markers (495 T19). An
-// add the reader of writes does not show - `git stage`, or one in a string a shell runs - is taken to follow them all.
+// The files this command itself resolves: each that it changes or puts back to a committed text, as the tree guards read a
+// command's writes. An append is no resolution, since the markers stay. The guard reads files before the command runs, so without
+// this it would refuse a command that resolves a file and then adds it.
+//
+// None where the command also commits: a resolution that failed would then be in history, while an add alone leaves a staged copy
+// that the next commit is judged by (`index_conflicted`). A change counts only for the adds after it, since a file whose last add
+// comes before every change of it is staged with its markers. An add that the reader of writes does not show - `git stage`, or
+// one in a string a shell runs - is taken to come after every change.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
 fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
     let mut commits = false;
@@ -371,11 +371,12 @@ fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
     changed.difference(&early).cloned().collect()
 }
 
-// How deep the strings a command's shells run are read, one inside another: past any nesting a session writes, so the reading ends.
-// PROCESS: GUESS (490 T94)
+// How deep strings that a shell runs are read, one inside another. It is past any nesting a session writes, and makes the reading
+// end.
+// PROCESS: GUESS
 const NESTED: usize = 8;
 
-// The options of git itself that take the next word as their value (`git --help`, 2.53).
+// The options of git itself that take the next word as their value, `--super-prefix` among them for an older git.
 const VALUED: [&str; 8] = [
     "-C",
     "-c",
@@ -389,11 +390,12 @@ const VALUED: [&str; 8] = [
 
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 
-// What a reader of a command's git calls is handed: the repository, the verb and its words.
+// What is called with each git call found: the repository, the verb and the words after it.
 type Found<'a> = dyn FnMut(&str, &str, &[String]) + 'a;
 
-// Each `git <sub> <args>` of a command with the repository it runs in: `cd`, `-C` and the command's own assignments followed, on
-// every line, in a subshell and in a string or heredoc a shell runs (490 T94); `git stage` is handed on as the `add` it is.
+// Calls `found` with each `git <sub> <args>` of a command and the repository it runs in. `cd`, `-C` and the command's own
+// assignments are followed, on every line, in a subshell, and in a string or heredoc that a shell runs. `git stage` is passed on
+// as the `add` it is.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
     let mut shell = Shell {
@@ -410,7 +412,7 @@ struct Shell {
     vars: Vars,
 }
 
-// `each_git` over one shell's text, the shell left as the text leaves it.
+// `each_git` over the text of one shell, leaving `shell` as the text leaves it.
 fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
     let Some(deeper) = deep.checked_sub(1) else {
         return;
@@ -450,7 +452,7 @@ fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
             each_git_in(&toks[at + 1..].join(" "), shell, deeper, found);
         } else if let Some((at, script)) = run.zip(run.and_then(|at| script(&toks[at + 1..], fed)))
         {
-            // the shell run is given what is set for it alone, by `D=x bash -c` and `env D=x bash -c` alike
+            // the inner shell gets what is set for it alone, by `D=x bash -c` and `env D=x bash -c` alike
             let mut inner = shell.clone();
             inner
                 .vars
@@ -462,7 +464,7 @@ fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
     }
 }
 
-// The text a shell given these words runs: its `-c` string, or what its stdin holds where it names no script file.
+// The text that a shell given these words runs: its `-c` string, or what its stdin holds where it names no script file.
 fn script(words: &[String], fed: Option<String>) -> Option<String> {
     let (mut string, mut stdin) = (false, false);
     let mut words = words.iter();
@@ -487,7 +489,7 @@ fn script(words: &[String], fed: Option<String>) -> Option<String> {
     fed.filter(|_| !string)
 }
 
-// A command's words less its redirects, a bare operator's file with it, so none is read as a path git is given.
+// A command's words without its redirects, nor the file after a bare operator, so that none is read as a path git is given.
 fn unredirected(words: Vec<String>) -> Vec<String> {
     let (mut out, mut words) = (Vec::new(), words.into_iter());
     while let Some(w) = words.next() {
@@ -501,7 +503,7 @@ fn unredirected(words: Vec<String>) -> Vec<String> {
     out
 }
 
-// One git call's words past `git`: its own options read past, each `-C` followed.
+// One git call's words past `git`: its own options are skipped and each `-C` is followed.
 fn git_call(words: &[String], here: &str, found: &mut Found) {
     let (mut rest, mut repo) = (words, here.to_owned());
     while let Some(w) = rest.first().filter(|w| w.starts_with('-')) {

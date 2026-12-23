@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:21:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/1234176/1/18",
+ "first": "e8/e834885baffd/20261223T062059Z",
+ "gm_copies": [],
+ "keys": [
+  "suisan-chosa-shiryo-3-ndl-1234176"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e8/e834885baffd/20261223T062059Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/1234176/1/18"
+}

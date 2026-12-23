@@ -95,11 +95,11 @@ fn a_rice_polder_and_a_dike_pond_block() {
     assert_ne!(flat.plots, warped.plots, "the mosaic bends the lattice");
 }
 
-// A CREEK HAS ROOM BETWEEN ITS BANKS (449 T420): over forty rolled blocks, mosaic and chessboard, no creek's water reaches
-// more than the page's foot and a half or so over a parcel's edge (0018's drawing page: a canal may graze the edge of a
-// bank) - each creek midway between the sides it runs between, and a mosaic whose drift would pinch a corridor under its
-// creek's width eased until none is, the others and every chessboard keeping the whole; each creek's rounded end stops at
-// the ring canal's middle line, inside the dike's foot.
+// A creek has room between its banks. Over forty seeds, each laid as a mosaic and as a chessboard, no creek's water reaches more than
+// 1.5 ft over a parcel's edge (a canal may graze the edge of a bank, says the drawing page of research question 0018). Each creek stands
+// midway between the sides it runs between. A mosaic whose drift would pinch a corridor under its creek's width, or leave a parcel no room
+// for its bank, is eased until neither is so; the others and every chessboard keep the whole. Each column creek's rounded end stops about
+// at the ring canal's middle line, inside the dike's foot.
 #[test]
 fn a_creek_stands_midway_between_its_banks_and_a_pinched_mosaic_is_eased() {
     let paddy = 15.0 * 1.3 * 43_560.0;
@@ -144,22 +144,21 @@ fn a_creek_stands_midway_between_its_banks_and_a_pinched_mosaic_is_eased() {
                         .fold(f64::INFINITY, f64::min)
                 };
                 if d.seg == "column" {
-                    // the rounded end, half the width long, reaches the ring canal's middle line and no farther
+                    // the rounded end, half the width long, reaches the ring canal's middle line to within 1.5 ft
                     assert!((to_ring(head) - d.w / 2.0).abs() < 1.5);
                     assert!((to_ring(tail) - d.w / 2.0).abs() < 1.5);
                 }
             }
         }
     }
-    // at the driest split a mosaic is eased for its banks as well as its creeks (449 T430), so both kinds stay common
+    // at the driest split a mosaic is eased for its banks as well as its creeks, so both kinds, eased and whole, stay common
     assert!(eased > 0 && whole > 0, "{eased} eased, {whole} whole");
 }
 
-// A DIKE-POND'S CHANNELS ARE CREEKS, A RICE POLDER'S DITCHES (449 T420): the channels between a dike-pond block's ponds, down
-// its columns and across its rows, are each 6 to 8 ft wide (0018's drawing page), one width the block over, where they took
-// the rice polder's delivery rung, 1.2 to 2.5 ft down a column and 0.75 of it across a row; a rice polder's column ditches
-// keep that rung and it has no row channels; the ring canal's four trunks are 0068's on the rice polder, and on a dike-pond block
-// each reach is the larger of its rung and the creek's width (449 T427: the next test).
+// A dike-pond's channels are creeks and a rice polder's are ditches. The channels between a dike-pond block's ponds, down its columns and
+// across its rows, are each 6 to 8 ft wide (the drawing page of research question 0018), one width the block over. A rice polder's column
+// ditches are 2.5 ft at most, narrowing to 1.2, and it has no row channels. The ring canal's four trunks take the ladder of research
+// question 0068 on the rice polder; on a dike-pond block each reach is the larger of that width and the creek's (the next test).
 #[test]
 fn a_dike_ponds_channels_are_creeks_and_a_rice_polders_stay_ditches() {
     let paddy = 15.0 * 1.3 * 43_560.0;
@@ -228,14 +227,15 @@ fn a_dike_pond_ring_canal_is_no_narrower_than_its_creeks_and_a_rice_polders_keep
             assert_eq!(ring.len(), 4);
             let widths: Vec<(f64, f64)> = ring.iter().map(|d| (d.w, d.w_tail)).collect();
             if dikepond.is_none() {
-                // 0068's ladder, untouched: the supply's two arms, the far flank's lateral, the drain
+                // the ladder of research question 0068, untouched: the supply's arm across the head, the far flank's lateral,
+                // the supply's arm down the inlet's flank, the drain
                 assert_eq!(widths, [(4.5, 1.5), (1.5, 1.5), (4.0, 1.5), (1.2, 5.5)]);
                 continue;
             }
             let creek = p.ditches.iter().find(|d| d.seg == "column").unwrap().w;
             assert!((6.0..=8.0).contains(&creek));
             for (d, &(w, tail)) in ring.iter().zip(&widths) {
-                // every reach of the ring at least the creek's width, never below its rice rung
+                // every reach of the ring is at least the creek's width
                 let seg = d.seg;
                 let said = format!("{layout} seed {seed}: the ring's {seg} drawn {w:.2} to {tail:.2} ft against a {creek:.2} ft creek");
                 assert!(w.min(tail) >= creek - 1e-9, "{said}");
@@ -257,8 +257,8 @@ fn a_dike_pond_ring_canal_is_no_narrower_than_its_creeks_and_a_rice_polders_keep
     }
 }
 
-// A BLOCK NO DRIFT LEAVES ROOM FOR IS LAID STRAIGHT (449 T430): where no share of the drift lets every parcel hold its bank,
-// the block keeps none of it and lays its modules as the lattice has them.
+// A block no drift leaves room for is laid straight: where no share of the drift lets every parcel hold its bank, the block keeps none of
+// it and lays its modules as the lattice has them.
 #[test]
 fn a_block_whose_banks_never_hold_keeps_none_of_its_drift() {
     let plot = |col: usize| {

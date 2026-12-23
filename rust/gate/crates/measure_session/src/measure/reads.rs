@@ -1,23 +1,21 @@
-// `l7r-gate measure reads` - the bytes builders' tool calls return from named files, by day and window (472 T24); with `--rank`,
-// every transcript's reads of every `.md` file ranked (477 T113, `reads/rank.rs`).
+// `l7r-gate measure reads`: the bytes that builders' tool calls return from named files, by day and window. With `--rank`, every
+// transcript's reads of every `.md` file, ranked (`reads/rank.rs`). It is a subcommand because the analysis is asked for again and
+// again, and a scratch script of it would only be copied each time.
 //
-// WHY: the analysis was copied three times as a scratch script (451 T499's
-// `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/plan-reads.py`,
-// 451 T536's `t536-builder-reads.py`, 472 T05's adaptation); a repeat analysis is a `measure` subcommand, never another copy.
-//
-// THE METHOD is 472 T05's (`docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md`). A builder is a subagent transcript under a
-// `-diagram*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature> T<n>` line, its window the UTC day of its
-// first timestamp (`--day`, a comma list) and, with `--before`, only those starting before that ISO time. A call counts when a Read's
-// path, a Grep tool's path or glob, or a Bash's command matches a `--name` pattern, or a Bash's command matches `--also` (a command
-// that prints the files' text without naming them, as `make plan-section` does). Two counts a call:
+// A builder is a subagent transcript under a `-diagram*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature>
+// T<n>` line. It is counted where the UTC day of its first timestamp is one of `--day`'s (a comma list) and, with `--before`, where it
+// started before that ISO time. A call counts when a Read's path, a Grep tool's path or glob, or a Bash's command matches a `--name`
+// pattern, or a Bash's command matches `--also` (a command that prints the files' text without naming them, as `make plan-section`
+// does). Each call has two counts:
 // - WHOLE-OUTPUT: every byte of its result, an upper bound when one Bash also ran something else;
-// - LINE-MATCHED: only the result's lines found in the named files - the tracked files at `--root` a `--name` matches, now, and every
-//   line added or removed in any file a `--name` matches since the window's first day's UTC midnight (`git log --all -p`), so a line
-//   read that day and changed since still counts. A LOWER BOUND, not exact: a line read from a tree on an older base, or text moved
-//   in from another file, is in neither (472 T28: on 2026-11-29 the sum was 280,613 at that day's bound and 280,711 at 2026-11-20). A line of 20 characters or more counts when found (after a `grep -n` or Read line-number prefix
-//   is stripped); a shorter or blank one only inside a matched run; a `==> ` header naming a matched file counts.
+// - LINE-MATCHED: only the result's lines found in the named files: the tracked files at `--root` that a `--name` matches, as they are
+//   now, and every line added to or removed from such a file since the UTC midnight that opens the window's first day (`git log --all
+//   -p`), so a line read that day and changed since still counts. It is a lower bound: a line read from a tree on an older base, or
+//   text moved in from another file, is in neither. A line of `LONE` characters or more counts when found (after a `grep -n` or Read
+//   line-number prefix is stripped); a shorter or blank one only right after a line that counted; a `==> ` header counts where it names
+//   a matched file.
 //
-// Bytes are UTF-8 bytes of the tool result's text; tokens an ESTIMATE at about 4 bytes a token.
+// Bytes are UTF-8 bytes of the tool result's text; tokens are an estimate at about 4 bytes a token.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -35,8 +33,8 @@ use super::events::re;
 use super::reply;
 use crate::Reply;
 
-// A line this long or longer counts alone when found; a shorter one only inside a run (472 T05: shorter lines - `---`, `|---|`,
-// a blank - are in every file).
+// A line this long or longer counts alone when found. A shorter one (`---`, `|---|`, a blank) is in every file, so it counts only right
+// after a line that counted.
 const LONE: usize = 20;
 
 static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) (T\d+)"));
@@ -158,8 +156,8 @@ pub fn matched<S: BuildHasher>(text: &str, lines: &HashSet<String, S>, ask: &Ask
     matched_by(text, |l| lines.contains(l), |h| ask.named(h))
 }
 
-// [`matched`]'s rule over any set of known lines (`known`) and any test of a `==> ` header (`header`): `measure reads --rank`
-// knows each file's lines by their hashes (477 T113).
+// [`matched`]'s rule over any set of known lines (`known`) and any test of a `==> ` header (`header`), for `measure reads --rank`,
+// which knows each file's lines by their hashes.
 pub fn matched_by(
     text: &str,
     known: impl Fn(&str) -> bool,
@@ -177,7 +175,7 @@ pub fn matched_by(
             prev && (body.trim().is_empty() || known(body.as_ref()))
         };
         if ok {
-            // a newline only where one follows: the last segment has none (472 T05's script counted one byte over; 472 T24 f131)
+            // a newline only where one follows: the last segment has none
             total += ln.len() + usize::from(segs.peek().is_some());
         }
         prev = ok;
@@ -199,8 +197,8 @@ fn git(root: &Path, args: &[&str]) -> String {
 }
 
 // Every line of the named files at `root` now, and every line added or removed in them since `since` (a `YYYY-MM-DD` day), from
-// that day's UTC midnight: a bare date is read by git as that day at the current local time, so the bound moved with the hour and
-// zone of the run (472 T24 f130; 469 T13 fixed the same class in the arbiter and measure crates).
+// that day's UTC midnight. The hour and zone are given because git reads a bare date as that day at the current local time, and the
+// bound would move with the run.
 #[must_use]
 pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     let mut out = HashSet::new();
@@ -230,13 +228,13 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     out
 }
 
-// Every subagent transcript under the `-diagram*` projects of `projects`, one a file name, in path order.
+// Every subagent transcript under the `-diagram*` projects of `projects`, one for each file name, in path order.
 #[must_use]
 pub fn transcripts(projects: &Path) -> Vec<PathBuf> {
     every_transcript(projects, |p| p.to_string_lossy().contains("/subagents/"))
 }
 
-// Every transcript under the `-diagram*` projects of `projects` that `keep` keeps, one a file name, in path order.
+// Every transcript under the `-diagram*` projects of `projects` that `keep` keeps, one for each file name, in path order.
 pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
     fn walk(dir: &Path, keep: &dyn Fn(&Path) -> bool, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -336,8 +334,8 @@ pub fn builder<S: BuildHasher>(
     b
 }
 
-// The builder a first prompt opens, where it is a brief's, in the window and not left out; a workflow's builder (a close-out's fix
-// round) read past the harness's frame, its relay of the user's request passed over (`l7r_base::harness`, 495 T51).
+// The builder a first prompt opens, where it is a brief's, in the window and not left out. The brief of a builder that a workflow
+// started (a close-out's fix round) is read from behind the harness's frame (`l7r_base::harness`).
 fn first_prompt(prompt: &str, ts: &str, ask: &Ask) -> Option<Builder> {
     let task = l7r_base::harness::task_text(prompt);
     let m = BRIEF.captures(&task).ok().flatten()?;
@@ -360,7 +358,7 @@ fn median(sorted: &[usize]) -> usize {
     }
 }
 
-// `a[min(n-1, int(f*n))]` of a sorted list, as 472 T05 took a quantile.
+// The quantile `tenths`/10 of a sorted list: the entry at `n * tenths / 10` rounded down, the last one at most.
 fn quantile(sorted: &[usize], tenths: usize) -> usize {
     sorted
         .get((sorted.len() * tenths / 10).min(sorted.len().saturating_sub(1)))

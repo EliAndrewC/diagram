@@ -1,5 +1,5 @@
-// A taking's readings on rows, lines and indexes held in memory, and its actors on a bare directory, where every git call fails and
-// what is then written is the case (491 T05, plan D1, D4).
+// A taking's readings on rows, lines and indexes held in memory, and its actors on a bare directory: there every git call fails,
+// and the tests check what is written then.
 
 use l7r_base::tempdir::TempDir;
 
@@ -20,7 +20,7 @@ fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
         named("first-pass spec-lint: specs/465-a/tasks.md:22: a box twice; specs/465-a/tasks.md:23 too"),
         ["specs/465-a/tasks.md"]
     );
-    // a part tasks.md rolled over into (477 T330) is taken as tasks.md is, no counterpart read after it
+    // a part that tasks.md rolled over into is taken as tasks.md is, and no counterpart is read after it
     assert_eq!(
         named(
             "first-pass spec-lint: specs/465-a/tasks/01-t01-to-t09.md:4: a box twice (02-t10.md)"
@@ -118,7 +118,7 @@ fn rows_read_where_the_repository_shows_no_ref_take_nothing() {
     assert!(of(dir.path(), TOOK).is_empty());
 }
 
-// The commit refused (here for want of a repository, in the old real-git case by a hook): nothing taken; one made writes its line.
+// Where the commit cannot be made, here for want of a repository, nothing is taken; one that is made writes its line.
 #[test]
 fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
     let dir = TempDir::new("lane-spec-taken");
@@ -147,8 +147,8 @@ fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
     assert_eq!(line["paths"], json!(t.paths));
 }
 
-// 465 T16, 468 T118: a prefix's refusal is no red of it only where the candidate fixed EVERY row - a part the row names otherwise there,
-// or the gm-questions row's questions settled there; a row naming no part is never fixed.
+// A prefix's refusal is no red of it only where the candidate fixed every row: a part the row names is otherwise there, or the
+// gm-questions row's questions are settled there. A row that names no part is never fixed.
 #[test]
 fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     let part =

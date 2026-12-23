@@ -1,20 +1,17 @@
-// AN OPEN FEATURE WITH NO QUEUE (470 T16, found 2026-12-01): features 467-474 - 115 open tasks, their specs FAITHFUL - had neither a
-// `queue.txt` nor a started task, so the class walk ([`crate::builder_queue::readings::open_bugfix`], which read the started and
-// queued features) and the policy's unlisted walk (which puts forward the features the record names `all` or `floor`) passed every
-// one over, and `make builder-next` said "0 of 6 builders in flight" with every tree free. A feature named here is walked by both:
-// its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
-// tier (FR-012) nothing is queued, so its boxes are its list, as a queue's READY lines are a queued feature's.
+// AN OPEN FEATURE WITH NO QUEUE: the walks that read the started and the queued features
+// ([`crate::builder_queue::readings::open_bugfix`] and the policy's unlisted walk) would pass over a feature that has neither, however many
+// open tasks it holds, and `make builder-next` would name no pick with every tree free. A feature named here is walked by both: its
+// class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Nothing of it is queued, so
+// its boxes are its list, as a queue's READY lines are a queued feature's.
 //
-// A BUILDERS' QUEUE NAMES ONLY ITS LINES (470 T68, found 2026-12-02): until T68 any `queue.txt` walked its feature out, so features
-// 467, 469, 470, 472 and 473 - 50 open tasks, 473's queue only its header - offered none but their class work once their queues'
-// lines were landed or in flight, and `make builder-next` named no pick and no reason with a slot free. A builders' queue now quiets
-// only the tasks its lines name (the unlisted walk's `listed`); its feature's other open boxes are offered at its form.
+// A BUILDERS' QUEUE NAMES ONLY ITS LINES: it quiets only the tasks its lines name (the unlisted walk's `listed`), and its feature's
+// other open boxes are offered at its form. Were the whole feature quieted by it, its other tasks would never be offered once the lines
+// were landed or in flight.
 //
 // WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` of another form than the builders' (a page session's
 // queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
 // Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
 // amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
-// GUARD_EDIT_OK: feature 470 T16 - a new reading, the open FAITHFUL features no queue or start names
 
 use std::path::Path;
 
@@ -27,10 +24,8 @@ pub fn ready(spec: &str) -> bool {
     held_back(spec).is_none()
 }
 
-// GUARD_EDIT_OK: feature 477 T63 - the one condition that holds a feature back named, where one reason named three
-// Why the spec text `spec` is not [`ready`], the one condition that holds (477 T63: `make builder-next` said "not open and FAITHFUL,
-// or set down" for 479, whose verdict was FAITHFUL and whose Status opened Draft): its Status word, no Status line, or its last
-// verdict; `None` where it is ready.
+// Why the spec text `spec` is not [`ready`], the one condition that holds named, so the reader knows which to mend: its Status word, no
+// Status line, or its last verdict; `None` where it is ready.
 #[must_use]
 pub fn held_back(spec: &str) -> Option<String> {
     let Some(status) = spec
@@ -64,11 +59,10 @@ pub fn held_back(spec: &str) -> Option<String> {
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T66 - the reason a feature is not put forward names only a cause it checked
-// Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn: its spec
-// ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start (`set_down`, the log's own reading), the
-// open features' reading that failed (`unread`, [`crate::builder_queue::readings::open_unqueued`]'s error), its log unread, and
-// else a reason that names no cause (477 T66: "set down since its last start" was said where nothing was set down).
+// Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn, so that no
+// cause is named that was not found: its spec ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start
+// (`set_down`, the log's own reading), the open features' reading that failed (`unread`,
+// [`crate::builder_queue::readings::open_unqueued`]'s error), its log unread, and else a reason that names no cause.
 #[must_use]
 pub fn not_forward(
     spec: &str,
@@ -102,7 +96,7 @@ pub(crate) fn foreign_queue(dir: &Path) -> bool {
 // The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
 #[must_use]
 pub fn features(clone: &Path) -> Vec<String> {
-    // GUARD_EDIT_OK: feature 470 T135 - read once a ranking (three walks asked it)
+    // kept for the ranking, whose walks each ask it
     super::memo::kept("unqueued", clone, || read_features(clone))
 }
 
@@ -112,8 +106,7 @@ fn read_features(clone: &Path) -> Vec<String> {
         .into_iter()
         .filter(|d| d.join("tasks.md").is_file() && !foreign_queue(d))
         .collect();
-    // every spec in one read (472 T12, `facts::spec_texts`), not a `git show` each; and only those whose feature moved since the
-    // task index kept it (477 T356, the GM's index: closed features skipped) - GUARD_EDIT_OK: feature 477 T356
+    // the task index reads only the specs that moved since it kept them, and those in one git call
     let facts = super::task_index::spec_facts(&dirs);
     let mut out: Vec<String> = dirs
         .iter()
@@ -129,7 +122,7 @@ fn read_features(clone: &Path) -> Vec<String> {
 mod tests {
     use super::{not_forward, ready};
 
-    // 477 T66: each cause said only where it was checked and holds, in turn; "set down" only where the log says so.
+    // Each cause is said only where it was checked and holds, in turn; "set down" only where the log says so.
     #[test]
     fn a_feature_not_put_forward_is_said_by_the_cause_that_holds() {
         let open = "**Status**: Open\n## Review history\n- round 1: FAITHFUL.\n";

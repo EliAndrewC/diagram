@@ -1,8 +1,7 @@
-// A FIX-UP CLAIMS NO TASK CLOSED (468 T154): a fix-up's commit ticks nothing - its tasks are the batch's, ticked by the batch's
-// landing - so a message saying `closes <feature> T<n>` claims a tick no step makes. lane-125's fix-up 48c4a2da2d wrote `closes
-// 472 T36's warning`, and T36 stayed open on staging and develop until the tier review's f182 (468 T112) asked it by hand. A
-// decision: the claim is refused, not ticked - a fix-up's tree holds the batch's tasks, not the one it names, and the session that
-// briefed it ticks what it truly finished; refusing is the algorithmically easier route and loses no work.
+// A fix-up claims no task closed. Its commit ticks nothing, since its tasks are the batch's, each ticked by its own hand-in, so a
+// message saying `closes <feature> T<n>` claims a tick no step makes, and the task would stay open unnoticed. A decision: the claim
+// is refused and not ticked, the easier route. A fix-up's tree does not hold the task it names, and the session that briefed it
+// ticks what it truly finished.
 
 // The `close`, `closes` or `closed` words of `message` followed by a task (`T<n>`, a feature before it or not), each as written
 // up to the task's id, the verb trimmed of the punctuation around it, in order.
@@ -10,7 +9,7 @@ pub(super) fn claimed(message: &str) -> Vec<String> {
     let words: Vec<&str> = message.split_whitespace().collect();
     let mut out = Vec::new();
     for (i, raw) in words.iter().enumerate() {
-        // `(closes`, `Closes:` and `closes,` are the verb too (review f224)
+        // `(closes`, `Closes:` and `closes,` are the verb too
         let word = raw.trim_matches(|c: char| !c.is_ascii_alphanumeric());
         if !matches!(
             word.to_ascii_lowercase().as_str(),

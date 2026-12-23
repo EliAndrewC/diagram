@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:58:31+00:00",
+ "final_url": "https://web.archive.org/web/20251217031511id_/https://kokubunken.repo.nii.ac.jp/record/1272/files/KS0138.pdf",
+ "first": "9a/9a9393ef08f7/20261222T195822Z",
+ "gm_copies": [],
+ "keys": [
+  "goto-1998-orai-tegata"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "9a/9a9393ef08f7/20261222T195822Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "408dfa29af0bb4f376eb1b4891eb7386a93b3506907ad342a0cdc8d1df3d8bfd",
+ "url": "https://kokubunken.repo.nii.ac.jp/record/1272/files/KS0138.pdf"
+}

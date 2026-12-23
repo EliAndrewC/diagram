@@ -1,20 +1,20 @@
-// `l7r-gate measure census` (`make census SECONDS=`; 461 T210, the GM 2026-11-29: "measurement / review tasks should default to
-// producing reusable metrics-gathering scripts, even if those scripts are rarely used"): A LIVE CENSUS OF EVERY COMPILER PROCESS,
-// 461 T162's `t162-census.py` (`docs/records/measurements/2026-11-29/461-t162-builds/`) made a tool, its report `t162-census-report.py` with it.
+// `l7r-gate measure census` (`make census SECONDS=`): a live census of every compiler process, for a question about what builds run side by
+// side and who started them.
 //
-// Each LOOK (every `--every` seconds, 2 by default) is one JSON line: the cgroup's anonymous memory, and for each `rustc` or
-// `clippy-driver` process its tree and profile (read from its `--out-dir` under `l7r-cargo-target/`), its crate, whether it runs under
-// a build slot (its environment carries `L7R_BUILD_SLOT_HELD`, which the slot's holder and the pre-warm set on the cargo they start),
-// its RSS and its ORIGIN - the first ancestor that names it ([`origin`]) - and the RSS of every `l7r-* lane` process and of any other
-// `l7r-*` process over 200 MB. It reads `/proc` and the cgroup's `memory.stat` only and writes nothing but its output file.
+// Each look (every `--every` seconds) is one JSON line: the cgroup's anonymous memory; for each `rustc` or `clippy-driver` process its tree
+// and profile (read from its `--out-dir` under `l7r-cargo-target/`), its crate, whether it runs under a build slot (its environment carries
+// `L7R_BUILD_SLOT_HELD`, which the slot's holder and the pre-warm set on the cargo they start), its RSS and its ORIGIN, the first ancestor
+// that names it ([`origin`]); and the RSS of every `l7r-* lane` process and of any other `l7r-*` process over [`BIG_KB`]. It reads `/proc`
+// and the cgroup's `memory.stat` alone and writes nothing but its output file.
 //
-// WHY A COMMAND THAT ENDS AT ITS WINDOW. The sampler (`make sampler`) runs detached for hours and names one largest process a
-// sample; a census is a question's measurement, minutes long, at a look every 2 s, so it is a command run with `run_in_background`
-// that blocks for `SECONDS` and prints its tables at the end - the end is what wakes its caller. A census past [`MAX_S`] is refused.
+// It is a command that ends at its window, where the sampler (`make sampler`) runs detached for hours: a census measures for minutes, at a
+// look every 2 s, so it is run with `run_in_background`, blocks for `SECONDS` and prints its tables at the end, and its end is what wakes
+// its caller. A census longer than [`MAX_S`] is refused.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::names::is_gate;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use serde_json::{json, Value};
 
@@ -22,12 +22,12 @@ use super::reply;
 use super::task_time::iso_of;
 use crate::Reply;
 
-// The longest census, in seconds. GUESS, a knob: four hours, past any question's window so far (461 T162 asked 45 minutes); a longer
-// watch is the sampler's job.
+// The longest census, in seconds. GUESS, a knob: four hours, well past the longest window a question has asked (45 minutes); a longer watch
+// is the sampler's job.
 pub const MAX_S: f64 = 4.0 * 3600.0;
-// The seconds between looks unless `--every` says otherwise: 461 T162's interval.
+// The seconds between looks unless `--every` says otherwise.
 pub const EVERY_S: f64 = 2.0;
-// The RSS, in KiB, past which an `l7r-*` process that is no lane's is written (461 T162's 200 MB).
+// The RSS, in KiB, past which an `l7r-*` process that is no lane's is written (about 200 MB).
 pub const BIG_KB: u64 = 200_000;
 // The folder of the git common directory a census writes to unless `--out` names a file.
 pub const DIR: &str = "l7r-census";
@@ -88,7 +88,7 @@ impl Env {
             .unwrap_or(0)
     }
 
-    // Whether a process runs under a build slot.
+    // Whether a process runs under a build slot, by the mark the slot's holder puts in its environment.
     fn slotted(&self, pid: u32) -> bool {
         let env = self.read(pid, "environ");
         env.split(|b| *b == 0)
@@ -121,11 +121,13 @@ fn chain(env: &Env, pid: u32, n: usize) -> Vec<(u32, String, Vec<String>)> {
     out
 }
 
-// WHO STARTED a compiler process: the first ancestor that names it - the pre-warm (`l7r-rust prewarm`), a checks run (`l7r-rust
-// <verb>`, `checks:<verb>`), a guard rebuild (a command line naming `l7r-guard.sh`), a tool-profile `cargo` and the wrapper above it
-// (`l7r-guard.sh` a guard rebuild, `l7r-gate.sh` a tool rebuild), the landing lane or the correctness tier (`l7r-gate lane`), another
-// gate verb (`gate:<verb>`), `rust-analyzer`, else `other`. 461 T162's script also asked whether a line naming `l7r-gate.sh` held
-// `--profile tool` in the COMPILER's own arguments, which a rustc's never do, so that arm is not ported: the cargo arm reads it.
+// Who started a compiler process: the first of its ancestors, itself included, that names it.
+// - `l7r-rust prewarm`: `prewarm`; `l7r-rust <verb>`, a checks run: `checks:<verb>`.
+// - A command line naming `l7r-guard.sh`: `guard-rebuild`.
+// - A `cargo` with a tool profile: the wrapper above it, `l7r-guard.sh` (`guard-rebuild`) or `l7r-gate.sh` (`tool-rebuild`), and
+//   `tool-rebuild:unknown-wrapper` with neither.
+// - `l7r-gate lane`: `lane:tier` for the correctness tier, `lane:land` for the landing lane; `l7r-gate <verb>`: `gate:<verb>`.
+// - `rust-analyzer`; and `other` where no ancestor names it.
 #[must_use]
 pub fn origin(env: &Env, pid: u32) -> String {
     let up = chain(env, pid, 40);
@@ -149,7 +151,7 @@ pub fn origin(env: &Env, pid: u32) -> String {
                 });
                 return wrapper.unwrap_or("tool-rebuild:unknown-wrapper").to_owned();
             }
-            ("l7r-gate", Some("lane")) => {
+            (gate, Some("lane")) if is_gate(gate) => {
                 let which = if args.iter().any(|a| a == "--tier") {
                     "tier"
                 } else {
@@ -157,7 +159,7 @@ pub fn origin(env: &Env, pid: u32) -> String {
                 };
                 return format!("lane:{which}");
             }
-            ("l7r-gate", Some(v)) => return format!("gate:{v}"),
+            (gate, Some(v)) if is_gate(gate) => return format!("gate:{v}"),
             ("rust-analyzer", _) => return "rust-analyzer".to_owned(),
             _ => {}
         }
@@ -218,7 +220,7 @@ pub fn look(env: &Env, t: f64, every: f64) -> Value {
                 .into_iter()
                 .skip(1)
                 .map(|(_, c, a)| match a.get(1) {
-                    Some(v) if c == "l7r-rust" || c == "l7r-gate" => format!("{c}:{v}"),
+                    Some(v) if c == "l7r-rust" || is_gate(&c) => format!("{c}:{v}"),
                     _ => c,
                 })
                 .collect();

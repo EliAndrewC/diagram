@@ -1,10 +1,10 @@
-// A kind is painted in its palette role (feature 449 T175, `pack_audit/palette.py` whole; feature 294, plan B22): the building a sheet
-// tags `stables` is filled with the service buildings' color, a kura with the sealed storehouse's, and so on.
+// A kind is painted in its palette role: the building a sheet tags `stables` is filled with the service buildings' color, a kura with the
+// sealed storehouse's, and so on.
 //
-// THE TABLE IS A MAP DRAWING CONVENTION (plan D11): SKILL.md's Palette table names a role per element, its machine form the engine's
-// palette ([`crate::compound::KINDS`]); a kind the palette does not name is assigned the role every sheet that draws it already paints it
-// in, labeled GUESS beside its row. A kind's color is the fill of its largest rect that is NOT a room (a rect wholly inside a structure
-// of another kind is the building it stands in).
+// The table is a map drawing convention. The palette in `docs/guidance/maps/buildings/part-1.md` names a role for each element, and
+// [`crate::compound::KINDS`] is the generator's form of it. A kind the palette does not name has the role that every sheet drawing it
+// already paints it in, labeled GUESS beside its row. A kind's color is the fill of its largest rect that is not a room; a rect wholly
+// inside a structure of another kind is a room of that building.
 //
 // Research:
 //     the palette's roles - NONE: a map drawing convention's table, each GUESS row labeled beside it, deciding nothing about a building
@@ -23,19 +23,19 @@ use crate::tagged::Mark;
 // Research:
 //     the slatted granary's fill - CONVENTION: the raised timber granary, the takakura that research/questions/0098-storehouses-for-the-tax-rice.drawing.html draws as one of a granary's two forms, is filled with a slat pattern so it reads apart from the plastered kura; no page gives a granary's drawn fill.
 pub const GRANARY_SLATS: &str = "url(#granary-slats)";
-// SKILL.md: Latrines / utility.
+// The palette's `Latrines / utility` row.
 //
 // Research:
 //     the privy's gray - CONVENTION: a privy is filled gray, #7E726A, so it reads apart from the tan buildings where the household lives and works, the map drawing convention research/questions/0101-privies-setchin.drawing.html records; no source gives a privy's color.
 pub const PRIVY: &str = "#7E726A";
-// SKILL.md: Well stone curb.
+// The palette's `Well stone curb` row.
 //
 // Research:
 //     the well curb's color - CONVENTION: a well's stone curb is filled #9C8C70, the palette's stone; no page gives a curb's drawn color.
 pub const WELL: &str = "#9C8C70";
 
-// kind -> the roles (palette keys, or a fill) it may be painted in, in the table's order; rows with no comment are the SKILL.md
-// palette's own words.
+// Each kind with the roles (palette keys, or a fill) it may be painted in, in the table's order. A row not labeled GUESS is the palette's
+// own or rests on a claim below.
 //
 // Research:
 //     the palette's table - CONVENTION: the palette role each building kind is painted in, the building-map palette's own rows, a kind the palette does not name assigned a role labeled GUESS beside its row; a fill says nothing of a building's real color.
@@ -70,18 +70,17 @@ const ROLE_NAMES: [(&str, &[&str]); 25] = [
     ("tax archive", &["kura"]),
     // GUESS: a sealed kura, as the tax archive
     ("storehouse", &["kura"]),
-    // the granary has TWO attested forms (docs/guidance/maps/building-programs.md; Ochiba notes R18): the raised slatted granary, and the earthen
-    // kura - a knob, so both fills are its role
+    // the granary has two attested forms, the raised slatted granary and the earthen kura, so both fills are its role
     ("granary", &[GRANARY_SLATS, "kura"]),
     ("cell", &["cell"]),
     ("compound shrine", &["shrine"]),
     ("sanctuary", &["shrine"]),
     ("latrine", &[PRIVY]),
-    // the curb; a roof over it is an unfilled outline on posts (feature 374 wave 135, 0196)
+    // the curb; a roof over it is an unfilled outline on posts (research question 0196)
     ("well", &[WELL]),
 ];
 
-// The table: kind -> the fills it may be painted in (`ROLES`).
+// The table with each role as the fill that paints it.
 #[must_use]
 pub fn roles() -> Vec<(&'static str, Vec<&'static str>)> {
     ROLE_NAMES

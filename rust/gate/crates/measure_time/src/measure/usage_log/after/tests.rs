@@ -1,4 +1,4 @@
-// The lines after a hand-in and the lines filled in, on fixture transcripts (494 T87).
+// The lines after a hand-in and the lines filled in, on fixture transcripts.
 
 use super::super::tests::{
     brief_at, homes, logged, login, put, reading, result, said, tasks, turn_at, NOW,
@@ -157,7 +157,7 @@ fn a_repair_names_the_tasks_its_lane_entry_names() {
 #[test]
 fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     let w = World::new("usage-fill");
-    // T86's own form of a line, whose `fresh` held the cache's writes; a line of no task, and one that names none
+    // the old form of a line, whose `fresh` held the cache's writes; a line of no task, and one that names none
     let old = json!({"utc": utc(NOW), "feature": "494", "tasks": ["T86"], "percent": 41, "account": {"name": "Eli C", "id": "10d9fc9e"},
         "turns": 1, "tokens": {"fresh": 2, "total": 2}});
     let gone = json!({"utc": utc(NOW), "feature": "494", "tasks": ["T7"], "percent": 41});
@@ -304,7 +304,7 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
         wrote(&w.transcript(&format!("{task}.jsonl")), &rows, NOW - 500);
     }
     let (n, open) = fill(&w.common, &w.homes, NOW + 9900).unwrap();
-    // the two tasks, and the two hours finished since the oldest transcript (494 T84)
+    // the two tasks, and the two hours finished since the oldest transcript
     assert_eq!((n, open), (4, tasks(&["494 T63", "494 T64", "494 T65"])));
     let lines = logged(&w.common);
     assert!(lines

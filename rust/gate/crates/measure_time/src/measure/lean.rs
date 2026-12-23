@@ -1,13 +1,9 @@
-// JSON lines read for the few fields a reader takes (462 T571): each line scanned once by serde, the fields named kept and every other
-// value passed over unbuilt, where `serde_json::Value` built each line's whole tree - a map of every key, each text copied - to read
-// three of them.
+// Reads the few fields a report needs from a JSON line, in one scan and without building the rest. A log or transcript line can be long,
+// and `make task-time` spent most of its work reading such lines, much of it on building a whole `serde_json::Value` of each to read
+// three fields from it.
 //
-// WHY. `make task-time` over 2026-11-27T02:00Z-05:00Z (`--back 6h`) spent about 46 G instructions, 20.7 G of them reading the
-// transcripts' usage and tool rows (`where_time::columns::read_subagents`) and 15.7 G the event logs (`events::load_all`), mostly
-// `serde_json` building `Value` trees (`visit_map` 19 G inclusive), measured 2026-11-28 by callgrind after 462 T559.
-//
-// THE SAME ROWS. A field is read as `Value::pointer` read it: [`Text`] is a JSON text and nothing else, a value that is no object
-// holds no field, the last of a repeated key is the one kept (as a `Value` map keeps it), and a line that does not parse is no row.
+// The rows must be the ones a `Value` would give. So [`Text`] takes a JSON text and nothing else, a value that is no object has no
+// fields, the last of a repeated key is the one kept, and a line that does not parse is no row.
 
 use std::borrow::Cow;
 use std::fmt;
@@ -16,7 +12,7 @@ use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess,
 use serde::Deserialize;
 use serde_json::Value;
 
-// The visits of a value that is not the one a reader wants: its default, a list or object passed over unbuilt.
+// The visits shared by every visitor here: a value of a kind the reader does not want gives the default.
 macro_rules! lax_others {
     () => {
         fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -40,7 +36,7 @@ macro_rules! lax_others {
     };
 }
 
-// [`lax_others`], and a text passed over too.
+// For a visitor that wants no text either.
 macro_rules! lax_text {
     () => {
         fn visit_str<E>(self, _: &str) -> Result<Self::Value, E> {
@@ -49,7 +45,7 @@ macro_rules! lax_text {
     };
 }
 
-// [`lax_others`], and a list passed over too.
+// For a visitor that wants no list either; the list is scanned and not built.
 macro_rules! lax_seq {
     () => {
         fn visit_seq<A: SeqAccess<'de>>(self, seq: A) -> Result<Self::Value, A::Error> {
@@ -58,12 +54,11 @@ macro_rules! lax_seq {
     };
 }
 
-// A value read as text: `Some` where it is a JSON text, `None` for any other value (scanned, never built).
+// A field read as text: `None` for a value of any other kind.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Text<'a>(pub Option<Cow<'a, str>>);
 
 impl Text<'_> {
-    // The text, where it was one.
     #[must_use]
     pub fn get(&self) -> Option<&str> {
         self.0.as_deref()
@@ -93,13 +88,13 @@ impl<'de> Deserialize<'de> for Text<'de> {
     }
 }
 
-// An object's key, borrowed where it holds no escape.
+// The next key of an object, borrowed from the line unless it holds an escape.
 fn key<'de, A: MapAccess<'de>>(map: &mut A) -> Result<Option<Cow<'de, str>>, A::Error> {
     Ok(map.next_key::<Text<'de>>()?.and_then(|k| k.0))
 }
 
-// The top-level text `key` of a JSON line: `Some` only where the line is an object whose last `key` is a text - `None` where the line
-// does not parse, is no object, or its `key` is missing or no text, which a reader then parses whole.
+// The text a JSON line has at its top level under `key`. `None` where the line does not parse, is no object, or has no text there; the
+// reader then parses the line whole and decides on it.
 #[must_use]
 pub fn top_text<'a>(line: &'a str, key: &str) -> Option<Cow<'a, str>> {
     let mut de = serde_json::Deserializer::from_str(line);
@@ -135,23 +130,19 @@ impl<'de> Visitor<'de> for TopText<'_> {
     }
 }
 
-// What a usage reader takes of a transcript row: its `timestamp`, and its `message`'s `id`, `model`, `usage` (a `Value`, any value)
-// and, where asked, `content` (a `Value`).
+// What a usage reader takes of a transcript row. The texts are the row's own `timestamp` and the `id` and `model` of its `message`.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct UsageRow<'a> {
-    // `timestamp`, where a text.
     pub timestamp: Text<'a>,
-    // `message.id`, where a text.
     pub id: Text<'a>,
-    // `message.model`, where a text.
     pub model: Text<'a>,
-    // `message.usage`, any value; `None` where absent or `message` is no object.
+    // `message.usage`: `Some(Null)` where it is null, and `None` only where it is missing.
     pub usage: Option<Value>,
-    // `message.content` where asked, any value.
+    // `message.content`, read only where the caller asked for it.
     pub content: Option<Value>,
 }
 
-// A transcript line's [`UsageRow`], its content read where `content`; `None` where it does not parse.
+// Reads a transcript line, its content too where `content` asks for it; `None` where the line does not parse.
 #[must_use]
 pub fn usage_row(line: &str, content: bool) -> Option<UsageRow<'_>> {
     let mut de = serde_json::Deserializer::from_str(line);
@@ -225,8 +216,7 @@ impl<'de> Visitor<'de> for MessageSeed {
     }
 }
 
-// What the tool-row reader takes of a transcript row: its `attachment`'s `type`, `prompt` and `timestamp`, and each block of its
-// `message.content` list.
+// What the tool-row reader takes of a transcript row.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ToolRow<'a> {
     // `attachment.type`.
@@ -235,32 +225,27 @@ pub struct ToolRow<'a> {
     pub prompt: Text<'a>,
     // `attachment.timestamp`.
     pub at: Text<'a>,
-    // `message.content`'s blocks, none where it is no list.
+    // The blocks of `message.content`, none where that is no list.
     pub blocks: Vec<Block<'a>>,
 }
 
-// One content block: its `name`, `id`, and `input`'s `command`, `task_id` and `shell_id`, each where a text.
+// One block of a message's content. The last three fields are those of its `input`.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Block<'a> {
-    // `name`.
     pub name: Text<'a>,
-    // `id`.
     pub id: Text<'a>,
-    // `input.command`.
     pub command: Text<'a>,
-    // `input.task_id`.
     pub task_id: Text<'a>,
-    // `input.shell_id`.
     pub shell_id: Text<'a>,
 }
 
-// A transcript line's [`ToolRow`]; `None` where it does not parse.
+// Reads a transcript line; `None` where it does not parse.
 #[must_use]
 pub fn tool_row(line: &str) -> Option<ToolRow<'_>> {
     serde_json::from_str::<ToolRow<'_>>(line).ok()
 }
 
-// The one visitor of the tool row's levels: which level it reads.
+// Which object of the row a [`ToolVisitor`] is in: one visitor reads all three.
 #[derive(Clone, Copy)]
 enum Level {
     Top,
@@ -312,7 +297,6 @@ impl<'de> Visitor<'de> for ToolVisitor {
     }
 }
 
-// A content list's blocks, none where it is no list.
 #[derive(Default)]
 struct Blocks<'a>(Vec<Block<'a>>);
 
@@ -372,7 +356,7 @@ impl<'de> Deserialize<'de> for Block<'de> {
     }
 }
 
-// A block's `input`: its three texts, in a [`Block`]'s fields.
+// Reads a block's `input` into the last three fields of a [`Block`].
 struct InputSeed;
 
 impl<'de> DeserializeSeed<'de> for InputSeed {

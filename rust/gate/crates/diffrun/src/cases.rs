@@ -1,8 +1,9 @@
-// The cases file (feature 449 T161): the two sides, the world, the normalizations and the cases, read from JSON and checked whole before
-// anything runs - a refusal names the field, so a harness is fixed before an hour of running, not after.
+// The cases file: the two sides, the world, the normalizations and the cases, read from JSON and checked whole before anything runs. A
+// refusal names the field, so a mistake in the file is fixed before an hour of running, not after.
 //
-// The format is `docs/process/diff-run.md`'s; every path is read relative to `root` (the cases file's directory unless given) after `{NAME}`
-// templates are filled from `vars`.
+// The format is `docs/process/diff-run.md`'s. Every path is used after its `{NAME}` templates are filled from `vars`. The inputs, the
+// sources, the fingerprints and the checkout's `repo` are relative to `root` (the cases file's directory unless given), `world.files` and
+// the checkout's `into` to the world, and `sparse` to the repository; an extra's path is used as written.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -19,8 +20,8 @@ pub enum Target {
     Names,
 }
 
-// What a normalization does: a regex and its replacement, or the text split at a separator and its pieces sorted (a server's log, a
-// set of commits written by concurrent lanes: run-to-run order the harnesses of T146 sorted by hand).
+// What a normalization does: a regex and its replacement, or the text split at a separator and its pieces sorted, for lines whose order
+// changes from run to run (a server's log, commits written by concurrent programs).
 pub enum Kind {
     Replace(Regex, String),
     Sort(Regex),
@@ -33,13 +34,13 @@ pub struct Norm {
     pub on: Vec<Target>,
     // Only files whose (raw, world-relative) name matches; `None` every file.
     pub only_files: Option<Regex>,
-    // Applied only to the cases that name it in their `norms` (T146's `sort_stdout`).
+    // Applied only to the cases that name it in their `norms`.
     pub opt_in: bool,
     // Its definition as written, for the keys.
     pub raw: Value,
 }
 
-// A fingerprint entry: a path's content, or a git revision's tree (the old side's Python at its revision, read without a checkout).
+// A fingerprint entry: a path's content, or a git revision's tree, which needs no checkout to read.
 pub enum Print {
     Path(String),
     Git { repo: String, rev: String },
@@ -59,7 +60,8 @@ pub struct Side {
     pub raw: Value,
 }
 
-// One step: its argv, and whether its output is compared (a `between` step of T146's sets the world up mid-case and is not).
+// One step: its argv, and whether its output is compared. One that is not usually sets the world up for the next; the files it changes
+// are compared all the same.
 pub struct Step {
     pub argv: Vec<String>,
     pub compare: bool,
@@ -91,9 +93,9 @@ pub enum From {
     Cmd(Vec<String>),
 }
 
-// The world's checkout (feature 449 T169), made by the runner before `world.setup`: a clone of `repo` at `rev` into `{WORLD}/<into>`,
-// limited to the `sparse` paths where any are named. `rev` `WORKTREE` is the repository's `HEAD` with its uncommitted changes and
-// untracked files laid over it - the new side of a port whose work is not yet committed.
+// The world's checkout, made by the runner before `world.setup`: a clone of `repo` at `rev` into `{WORLD}/<into>`, limited to the
+// `sparse` paths where any are named. `rev` `WORKTREE` is the repository's `HEAD` with its uncommitted changes and untracked files laid
+// over it, for a new side whose work is not yet committed.
 pub struct Checkout {
     pub repo: String,
     pub rev: String,
@@ -101,10 +103,9 @@ pub struct Checkout {
     pub sparse: Vec<String>,
 }
 
-// The worlds a run builds (feature 449 T169, the plan review's ruling): `Sparse` - `world.checkout.sparse` honored - for iterating
-// (an incremental, `--only` or `--twice` run); `Whole` for a `--verify` or `--all` run, whose report is the record a plan cites. WHY: a
-// path list too narrow fails both sides alike, which the comparison reads as agreement - a false pass in the comparison FR-002 rests on -
-// so the record is never built on a sparse world.
+// The worlds a run builds: `Sparse`, with `world.checkout.sparse` honored, for iterating (an incremental, `--only` or `--twice` run);
+// `Whole` for a `--verify` or `--all` run, whose report is the record a plan cites. A path list too narrow makes both sides fail alike,
+// which the comparison reads as agreement, so the record is never built on a sparse world.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Worlds {
     Whole,
@@ -145,7 +146,8 @@ impl Cases {
     }
 }
 
-// `{NAME}` filled from `vars` until nothing more changes (a variable may name another); an unknown name stays as written.
+// `{NAME}` filled from `vars` until nothing more changes (a variable may name another), at most eight times over, so that variables
+// naming each other end; an unknown name stays as written.
 #[must_use]
 pub fn fill(text: &str, vars: &BTreeMap<String, String>) -> String {
     let mut out = text.to_owned();

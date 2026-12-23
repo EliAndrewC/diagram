@@ -1,4 +1,5 @@
-// Each search tool's words read into a `Search` (T204): GNU grep and its kin, ripgrep, ag, `git grep`, and a `find` running a grep.
+// Each search tool's words read into a `Search`: GNU grep and its kin, ripgrep, ag, `git grep`, a `find`, and the commands whose output
+// names files for a reader.
 
 use std::path::Path;
 
@@ -211,7 +212,7 @@ pub(super) fn rg_ag_search(
 
 // `git grep`: its pathspecs relative to the working directory (`:/` and `top` from the checkout's), `:!`, `:^` and `exclude` leaving
 // paths out; no positive pathspec searches the working directory. Before `--`, a word naming no path is a revision, as git reads it,
-// and `<rev>:<path>` searches that path of the revision (T204 review: `git grep x HEAD:<held dir>` printed the held code).
+// and `<rev>:<path>` searches that path of the revision, which prints the held code as the working tree's would.
 pub(super) fn git_grep_search(args: &[&str], cwd: &str, top: &str) -> Search {
     let dashes = args.iter().position(|a| *a == "--");
     let (before, after) = dashes.map_or((args, &[][..]), |k| (&args[..k], &args[k + 1..]));
@@ -290,12 +291,12 @@ fn pathspecs(specs: &[&str], cwd: &str, top: &str) -> (Vec<Root>, Filter) {
     (roots, filter)
 }
 
-// What a command that hands a reader its file names could list (T204, the plan review's second round): `find`; `ls` (its
-// directories' own files, or all below with -R; `-I`/`--ignore` a base name left out, as GNU ls reads it); `git ls-files` (its
-// pathspecs, the working directory without one); `tree` (`-I` a base name, or several joined by `|`); `fd` and `fdfind` (the pattern,
-// then its paths; `-E` a glob left out); `locate` (the whole checkout); `echo` and `printf` (their words, as paths); `git rev-parse`,
-// `pwd`, `date`, `basename`, `dirname`, `whoami`, `hostname` (no file of the checkout). Anything else - a
-// list file, a script, a variable - could name any file under the working directory.
+// What a command that hands a reader its file names could list: `find`; `ls` (its directories' own files, or all below with -R;
+// `-I`/`--ignore` a base name left out, as GNU ls reads it); `git ls-files` (its pathspecs, the working directory without one); `tree`
+// (`-I` a base name, or several joined by `|`); `fd` and `fdfind` (the pattern, then its paths; `-E` a glob left out); `locate` (the
+// whole checkout); `echo` and `printf` (their words, as paths); `git rev-parse`, `pwd`, `date`, `basename`, `dirname`, `whoami`,
+// `hostname` (no file of the checkout). Anything else - a list file, a script, a variable - could name any file under the working
+// directory.
 pub(super) fn producer_search(w: &[&str], cwd: &str, top: &str) -> Search {
     let args = w.get(1..).unwrap_or_default();
     let nothing = || Search {
@@ -345,7 +346,7 @@ pub(super) fn producer_search(w: &[&str], cwd: &str, top: &str) -> Search {
                 filter: Filter::default(),
             }
         }
-        // a directory or a word, never a file of the checkout's list
+        // these print a directory or a word, never the path of a file in the checkout
         "pwd" | "date" | "basename" | "dirname" | "whoami" | "hostname" => nothing(),
         "locate" | "plocate" | "mlocate" => Search {
             tool: Tool::Narrow,

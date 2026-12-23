@@ -1,13 +1,13 @@
-// What a fix-up's own attempt keeps (468 T19, T23, T203, T222, T253), read on lines held in memory (491 T06, plan D1, D4).
+// What a fix-up's own attempt keeps, read on lines held in memory.
 
 use serde_json::json;
 
 use super::*;
 
-// RED FIRST (review f261 of batch lane-214): at `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks'
-// tests and coverage in every crate and the guard suites, unscoped (the GM 2026-12-01) - and the rest of the partial set where its
-// commit does not reach; before it every check was scoped `reach`, so a lint fix-up re-ran the tests, coverage and suites its commit
-// reached, more than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in `reach`.
+// At `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks' tests and coverage in every crate and the
+// guard suites, unscoped - and the rest of the partial set where its commit does not reach. With every check scoped `reach` it
+// would run more again than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in
+// `reach`.
 #[test]
 fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_each_at_its_own_scope(
 ) {
@@ -51,9 +51,9 @@ fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_ea
     );
 }
 
-// THE CLASS TABLE (468 T19, T23, T24, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests
-// and coverage in every crate, and the guard suites; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
-// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
+// The class table: a fix-up answering only lint and format reds keeps the crate checks' tests and coverage in every crate, and the
+// guard suites; one answering a test or coverage red keeps the crate checks only in the crates its commit does not touch; any red
+// of no class - a build, a first-pass row - keeps nothing, and so does no red at all.
 #[test]
 fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -66,7 +66,7 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     );
     let lint = units(&["lib/two lint", "lib/one format"]);
     assert!(!untouched(&lint));
-    // RED FIRST (468 T23): a coverage gap or a test red kept nothing before it
+    // a coverage gap or a test red keeps the crate checks, in the untouched crates
     let gap = units(&["lib/two lint", "a.rs cover-run"]);
     assert_eq!(keeps(&gap), all);
     assert!(untouched(&gap));
@@ -80,11 +80,10 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     assert!(keeps(&[]).is_empty());
 }
 
-// RED FIRST (468 T253): a tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's
-// commit does not touch, as a test or coverage red does, so the lint and cover-run rows beside it decide; before it a review red
-// was of no class and emptied `keeps()` (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates). An interface finding
-// keeps nothing (a crate built on the changed one is untouched yet reads the new interface), and neither does a review unit whose
-// class is no word of the table.
+// A tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's commit does not touch, as a
+// test or coverage red does, so one beside a lint red does not empty what is kept. An interface finding keeps nothing (a crate
+// built on the changed one is untouched yet reads the new interface), and neither does a review unit whose class is no word of the
+// table.
 #[test]
 fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -158,7 +157,7 @@ fn an_attempt_that_is_not_the_fix_up_s_own_keeps_nothing() {
     assert_eq!(told(("", ""), &["c1"]), None);
 }
 
-// 468 T222: the reds appended to the one fix-up are answered by it as the first ones are, each once.
+// The reds appended to the one fix-up are answered by it as the first ones are, each once.
 #[test]
 fn a_red_appended_to_the_fix_up_narrows_what_its_attempt_keeps() {
     let line = json!({"units": ["lib/two lint"]});

@@ -1,10 +1,8 @@
-// THE BUILDER'S OWN PLAN SECTION (497 T82): at review-tier `builder` a code builder's stop point asks it to write its plan section
-// before `make decide`, and it writes it with the Edit tool; 3 of the 54 band refusals of 2026-12-19 (494 T88) were that Edit. The
-// band lets through an Edit of the open plan of the brief's feature in the tree its brief holds - `plan.md` or a rolled-over part
-// `plan/<name>.md` that it lists (`plan_parts::files`), where 497's stubs stand (477 T329) - every place its `old_string`
-// stands inside a section of one of the brief's tasks (`l7r_base::plan_text::section_places`, so its unfilled stub too). Any other
-// Edit - a source file, another task's section, a text that is not there - stays refused.
-// GUARD_EDIT_OK: 497 T82 - fixing a guard that fires on correct work: the band refused the builder's own plan-section Edit
+// The builder's own plan section: a code builder's stop point may ask it to write its plan section before `make
+// decide`, and it does so with the Edit tool, so the band lets that Edit through. The file must be the open plan of the
+// brief's feature, in the tree the brief holds - `plan.md` or a part of it that it lists (`plan_parts::files`) - and
+// every place the `old_string` stands must be inside a section of one of the brief's tasks. A section's unfilled stub
+// counts as one. Any other Edit stays refused.
 
 use std::path::{Path, PathBuf};
 
@@ -36,7 +34,7 @@ impl Own {
 // Whether the Edit `ti` writes only inside `own`'s plan sections.
 pub(super) fn own_section(ti: &Value, own: &Own) -> bool {
     let file = Path::new(field(ti, "file_path"));
-    // the feature's directory: the file's own, or a rolled-over part's parent
+    // The feature's directory: the file's own, or a listed part's parent.
     let feature_dir = file.ancestors().skip(1).take(2).find(|d| {
         let (tree, at) = l7r_records::features::lookup::place_of(d);
         tree == own.tree && at.starts_with("specs/")

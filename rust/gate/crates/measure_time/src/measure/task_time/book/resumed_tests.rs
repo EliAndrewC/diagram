@@ -1,6 +1,6 @@
-// A resumed agent's day (feature 451 T324, T345): a builder that stops with its background test still running, is resumed, stops
-// again and runs on with no start line, a span of its own from its first line there (451 T382); a plan review resumed for a second round. Each second's booking is worked by hand in the
-// comments, the blocking summing to the session's clock.
+// A resumed agent's day: a builder that stops with its background test still running, is resumed, stops again and runs on with
+// no start line, a span of its own from its first line there; and a plan review resumed for a second round. Each second's
+// booking is worked by hand in the comments, the blocking summing to the session's clock.
 
 use std::collections::HashMap;
 
@@ -63,10 +63,10 @@ fn builder_day() -> (Vec<Event>, Vec<Event>) {
     (stream, aside)
 }
 
-// T324, T345 and T382 together: each of the builder's three spans is the session's wait on it - the third opened by its own line
-// at 03:00, no start line logged - and the time between them is the builder STOPPED - waiting on its own test while that ran
-// (blocking as the test, 01:00 to 02:00), then on being resumed with nothing of its own in flight (02:00 to 02:10, and 02:40 to
-// 03:00 where no start line follows the stop) - never a model turn of its own.
+// Each of the builder's three spans is the session's wait on it, the third opened by its own line at 03:00 with no start line
+// logged. Between them the builder is STOPPED: waiting on its own test while that ran (blocking as the test, 01:00 to 02:00),
+// then on being resumed with nothing of its own in flight (02:00 to 02:10, and 02:40 to 03:00 where no start line follows the
+// stop). It is never a model turn of its own.
 #[test]
 fn a_resumed_builder_is_booked_in_every_span_and_stopped_between_them() {
     let (stream, aside) = builder_day();
@@ -110,8 +110,8 @@ fn a_resumed_builder_is_booked_in_every_span_and_stopped_between_them() {
     assert_eq!(l.builders[&key], (109.0, 1));
 }
 
-// T324 alone: a plan review the session waits on returns at 01:00 and is resumed for a second round, 01:30 to 02:00. The wait is cut
-// at every span's edge: both rounds are the review's, and the time between them, with nothing in flight, is named so.
+// A plan review the session waits on returns at 01:00 and is resumed for a second round, 01:30 to 02:00. The wait is cut at
+// every span's edge: both rounds are the review's, and the time between them, with nothing in flight, is named so.
 #[test]
 fn a_wait_across_a_resumed_review_is_cut_at_every_span() {
     let none = json!({});
@@ -194,8 +194,8 @@ fn beside_a_round(blocks: &str) -> Ledger {
     )
 }
 
-// T345's rank: a stopped builder with nothing of its own in flight is what a wait is on only where nothing else is. While B is
-// stopped the session's wait is on the claims round - though B, resumed later, ends last - and where both run, on B as before.
+// A stopped builder with nothing of its own in flight is what a wait is on only where nothing else is. While B is stopped the
+// session's wait is on the claims round, though B, resumed later, ends last; where both run, it is on B.
 #[test]
 fn a_wait_beside_a_stopped_builder_is_on_what_else_is_in_flight() {
     // no clue: both block the session's task
@@ -214,8 +214,8 @@ fn a_wait_beside_a_stopped_builder_is_on_what_else_is_in_flight() {
     assert!(!l.free.contains_key(STOPPED));
 }
 
-// T345's other shape: a start that follows a line of the builder's own, where no log read holds the stop between them. The time to
-// that start is the builder stopped too - 00:21 to 01:00 is no reply of its model, whose one reply is the 10 s to its stop.
+// A start that follows a line of the builder's own, where no log read holds the stop between them. The builder was stopped up
+// to that start too: 00:21 to 01:00 is no reply of its model, whose one reply is the 10 s to its stop.
 #[test]
 fn a_start_after_a_line_of_its_own_is_a_resumption() {
     let none = json!({});
@@ -237,11 +237,10 @@ fn a_start_after_a_line_of_its_own_is_a_resumption() {
     assert_eq!(got["builders: writing its reply"], (10.0, 0.0, 0.0));
 }
 
-// 451 T512's own path is clipped to the builder's spans: of the session's wait on B, 00:11 to 03:30, its three spans' 109 s are B's
-// path and none of its stopped stretches (the test it waited on while stopped, 01:00 to 02:00, nor 02:00 to 02:10 and 02:40 to
-// 03:00) - a builder's own path never past its builder minutes (unclipped, the overnight window read T455 at 62.4 own-path minutes
-// against 20.5 builder minutes). Its edit's lines name a bundle's other task, T9: its machine minutes go there, its own path stays
-// its builder's own task's, as its builder minutes do (the overnight window's T428).
+// The own path is clipped to the builder's spans, so that it is never past its builder minutes. Of the session's wait on B,
+// 00:11 to 03:30, its three spans' 109 s are B's path, and its stopped stretches are not: 01:00 to 02:00, when it waited on its
+// test, nor 02:00 to 02:10 and 02:40 to 03:00. Its edit's lines name a bundle's other task, T9: its machine minutes go there,
+// but its own path stays its builder's own task's, as its builder minutes do.
 #[test]
 fn a_builders_own_path_is_its_spans_not_its_stopped_stretches() {
     let (mut stream, aside) = builder_day();
@@ -290,10 +289,10 @@ fn a_builders_own_path_is_its_spans_not_its_stopped_stretches() {
     assert!(l.cells.keys().any(|(k, _, _)| k == &t9));
 }
 
-// 451 T512's clip where a builder's segment STRADDLES a span's start: B's resumption at 02:10 is logged in another feature's log
-// only, so its own lines run 01:00 (its stop) to 02:20 (its edit) as one segment, and the span its start opens cuts it - 01:00 to
-// 02:10 is B stopped (its own test to 02:00, then nothing in flight), 02:10 to 02:20 its own path - the path still its builder
-// minutes, 109 s.
+// A builder's segment that STRADDLES a span's start. B's resumption at 02:10 is only in another feature's log, so its own lines
+// run from 01:00 (its stop) to 02:20 (its edit) as one segment, and the span its start opens cuts it: 01:00 to 02:10 is B
+// stopped (its own test to 02:00, then nothing in flight), 02:10 to 02:20 its own path. The path is still its builder minutes,
+// 109 s.
 #[test]
 fn a_segment_across_a_spans_start_is_stopped_before_it() {
     let (mut stream, aside) = builder_day();

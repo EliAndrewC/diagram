@@ -1,16 +1,17 @@
-// BUILDER REUSE (feature 462 T588; the GM 2026-11-28, late evening, 461 request.md: "that's the kind of thing that a process
-// reviewer should be able to affect with a tunable knob and review"): each landed task's builder brief counted under the
-// `builder-reuse` knob (`l7r_lane::tiers`) its brief was given - fresh, a new builder a task, or warm, the next task's brief sent
-// to a builder that has reported - so the two values are read side by side over a like window (461 FR-010).
+// BUILDER REUSE: each landed task's builder brief counted under the value of the `builder-reuse` knob (`l7r_lane::tiers`) it was given -
+// fresh, a new builder a task, or warm, the next task's brief sent to a builder that has reported - so that whoever sets the knob can
+// compare the two values over like windows.
 //
-// A BRIEF is a `brief` line of the pool's log (`make builder-brief`'s), its value the line's `reuse`; a line with none was written
-// before T588, when every builder was fresh, and reads fresh. A landed task's brief is the last line before its landing whose
-// holder names it, so a bundle's tasks are one brief. Its MINUTES are brief to hand-in: that line to the first `done` line of the
-// same tree and holder after it with `handed_in` (a refused hand-in's line is not one); a brief with none yet is `open`. Its
-// TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median: a
-// warm builder's calls are split among its briefs by their times (`warm`, 471 T14), so a brief's are whole where its builder was
-// told apart, and the mean reads the same either way. The window's concurrency, the trees held time-weighted, heads the table, so two windows are never
-// compared bare (FR-010).
+// A BRIEF is a `brief` line of the pool's log (`make builder-brief`'s), its value the line's `reuse`; an old line with none reads fresh,
+// since every builder was fresh when it was written. A landed task's brief is the last line before its landing whose holder names it, so
+// a bundle's tasks are one brief. Its MINUTES are brief to hand-in: that line to the first `done` line of the same tree and holder after
+// it with `handed_in` (a refused hand-in's line is not one); a brief with none yet is `open`.
+//
+// Its TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median: a
+// warm builder's calls are split among its briefs by their times (`warm`), and where a builder could not be told apart one brief holds
+// another's calls, which moves a median and leaves the mean as it is.
+//
+// The number of trees held, weighted by time, heads the table, since two windows of different concurrency are not alike.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;

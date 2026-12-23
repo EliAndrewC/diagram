@@ -37,6 +37,11 @@
 // crates ready to compile, not for one rustc: cargo starts the next on it (497 T91: 12 crates ready, one token given back after the 12th).
 // The count stands, so the rustc at once are at most what they were.
 //
+// THE CRITICAL PATH'S TWO ARE NOT LENT (511 T14; `docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`): a lent token comes back
+// only when its cargo has no crate ready, so on 2026-12-23 promotion's check stood on one token for 20 minutes, its `MORE` held, beside a
+// build that had borrowed 0, 1 and 2. So 0 and 1 are no ordinary build's, at any time, and the lane's two are lent as before. Back-outs:
+// the policy's word `one` (0 alone kept back) or `all`.
+//
 // THE NINTH TOKEN (497 T96; the GM 2026-12-20: "increasing the max simulataneous compilers but only for quick compiles"): one more file,
 // `token-quick`, past the count - a small-lane build's FIRST token alone, where every other it may start on is held. It has no number, so
 // no look over the eight reaches it: never lent, never grown by, never a long or a critical build's. It is left untaken while the shared
@@ -168,6 +173,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) cgroup: Option<PathBuf>,
     // Where idle tokens are lent (`policy.rs`), the first of the lane's own and the first common one; none: nothing is lent.
     pub(in crate::rustc) lent: Option<(usize, usize)>,
+    // How many of the critical path's tokens, from `0`, this run never borrows (511 T14); none for a critical run.
+    pub(in crate::rustc) kept: usize,
     // Whether the policy gives the lane the ninth token (`QUICK`).
     pub(in crate::rustc) ninth: bool,
 }
@@ -192,6 +199,11 @@ impl Pool {
             lane: false,
             cgroup: None,
             lent: super::policy::tokens(env, dir).then_some((reserved, reserved + express)),
+            kept: if critical {
+                0
+            } else {
+                super::policy::kept(env, dir)
+            },
             ninth: super::policy::ninth(env, dir),
         })
     }
@@ -241,7 +253,7 @@ impl Pool {
         let count = self.counted();
         let common = common.min(count.saturating_sub(1));
         let own = own.min(common);
-        [common..count, own..common, 0..own]
+        [common..count, own..common, self.kept.min(own)..own]
             .into_iter()
             .zip(WANTS)
             .find_map(|(tokens, want)| {
