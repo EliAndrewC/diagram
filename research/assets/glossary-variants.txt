@@ -69,6 +69,7 @@ ainu	Ainu
 aisle	aisle
 aisles	aisle
 aizu	Aizu
+ajari	ajari
 akashi	Akashi
 ake-mutsu	ake-mutsu
 aki monto	monto
@@ -108,6 +109,9 @@ ancestral hall	ancestral hall
 ancestral halls	ancestral hall
 anchor culture	anchor culture
 anchor cultures	anchor culture
+andon	andon
+andon's	andon
+andons	andon
 angelica	angelica
 angō	cloister title
 animal unit	animal unit
@@ -457,6 +461,7 @@ bonitos	bonito
 bonji	bonji
 bonnet	bonnet
 bonnets	bonnet
+bonso betto	bonso betto
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -470,10 +475,14 @@ bottomry	bottomry
 boubana	bobana
 boundary post	bojikui
 boundary posts	bojikui
+bow lantern	bow lantern
+bow lanterns	bow lantern
 bowyer	bowyer
 bowyers	bowyer
 box coat	box coat
 box coats	box coat
+box lantern	box lantern
+box lanterns	box lantern
 boxer rebellion	Boxer upheaval
 boxer upheaval	Boxer upheaval
 boxer uprising	Boxer upheaval
@@ -769,6 +778,7 @@ cho	cho
 cho-bu	cho
 cho-hanare	machi-hanare
 chobu	cho
+chochin	chochin
 chodaigamae	nando-gamae
 chogin	chogin
 chome	chome
@@ -1497,6 +1507,7 @@ english company	English East India Company
 english east india company	English East India Company
 english factor	English factor
 english factory	English Factory
+enjuo-in	Enjuo-in
 enkyo	Enkyo
 enkyō	Enkyo
 enoki	enoki
@@ -1681,6 +1692,10 @@ fire gaps	fire gap
 fire rite	fire rite
 fire rites	fire rite
 fire standard	fire brigade's standard
+fire steel	fire steel
+fire steels	fire steel
+fire striker	fire steel
+fire strikers	fire steel
 fire water	fire-water
 fire-gap	fire gap
 fire-gaps	fire gap
@@ -1767,6 +1782,8 @@ fohn	fohn
 foil ground	foil ground
 foochow	Fuzhou
 foot samurai	foot-samurai
+foot-candle	foot-candle
+foot-candles	foot-candle
 foot-samurai	foot-samurai
 footing	footing
 footing stone	footing stone
@@ -1878,6 +1895,7 @@ fukienese	Fujian
 fukugi	fukugi
 fukuro-zeki	fukuro-zeki
 full cash	full cash
+full count	full count
 full tile	hongawara
 full-tile	hongawara
 fully involved	fully-involved
@@ -2026,6 +2044,7 @@ ginning	ginning
 gion	Gion festival
 gion festival	Gion festival
 gion festivals	Gion festival
+gion quarter	Gion quarter
 gioro	Gioro
 girder	girder
 girders	girder
@@ -2128,6 +2147,7 @@ great clans	Great Clan
 great guard	Great Guard
 great hall	great hall
 great halls	great hall
+great interior	Great Interior
 great oku	ooku
 great set net	set net
 great set nets	set net
@@ -2207,6 +2227,9 @@ ha	ha
 habaki	habaki
 habutae	habutae
 hachijuhachiya	eighty-eighth night
+hachiken	hachiken
+hachiken lamp	hachiken
+hachiken lamps	hachiken
 hachiku	hachiku
 hachiman	Hachiman
 hachure	hachure
@@ -2467,6 +2490,7 @@ hoji	Hoji silver
 hoji silver	Hoji silver
 hojo	hojo
 hojo form	hojo
+hojo sadatoki	Hojo Sadatoki
 hojo seibi	hojo seibi
 hojutsu	onmyodo
 hokaku sen	hokaku sen
@@ -2681,6 +2705,7 @@ ikko-shu	Ikko sect
 ikkō	Jodo Shinshu
 ikkō-shū	Jodo Shinshu
 ili	Ili
+illuminance	illuminance
 ima	ima
 imado ware	Imado ware
 imado-yaki	Imado ware
@@ -2733,6 +2758,7 @@ inland sea	Setouchi
 inner city	Inner City
 inner moat	uchibori
 inner moats	uchibori
+insect wax	insect wax
 inshu	Inshu
 intake	intake
 intake mouth	intake
@@ -3290,6 +3316,8 @@ kong-fu	Congou
 konnyaku	konnyaku
 konnyaku brick	konnyaku brick
 konnyaku bricks	konnyaku brick
+konoe	Konoe
+konoe house	Konoe
 konoike	Konoike
 konya	kon-ya
 konyamachi	Kon'yamachi
@@ -3650,11 +3678,15 @@ luermen	Lu-erh-men
 lueyang	Lueyang
 lulu	lulu
 lumen	lumen
+lumen-hour	lumen-hour
+lumen-hours	lumen-hour
+lumens	lumen-hour
 lump sugar	loaf sugar
 lump village	kaison
 lump villages	kaison
 luocheng	luocheng
 lushi chunqiu	Lushi chunqiu
+lux	lux
 luzon	Luzon
 lychee	litchi
 lychees	litchi
@@ -4567,6 +4599,7 @@ pledged land	pledged land
 plinth	plinth
 plinths	plinth
 plot seams	seam
+plum-blossom oil	plum-blossom oil
 po-tieh	bodie
 pocket pond	pocket pond
 pocket ponds	pocket pond
@@ -4994,6 +5027,8 @@ rupee	rupee
 rupees	rupee
 rural town	zaigomachi
 rural towns	zaigomachi
+rush wick	rush wick
+rush wicks	rush wick
 ryo	ryo
 ryobosei	ryobosei
 ryobu	ryobu
@@ -5350,6 +5385,8 @@ sheet of silver	sheet of silver
 sheet pile	sheet pile
 sheet piles	sheet pile
 sheets of silver	sheet of silver
+shekel	shekel
+shekels	shekel
 shell keep	shell keep
 shell keeps	shell keep
 shell white	shell white
@@ -5497,6 +5534,8 @@ shumon aratame-cho	shumon aratame cho
 shunchengjie	shunchengjie
 shunde	Shunde
 shungiku	shungiku
+shunkei	shunkei
+shunkei lacquer	shunkei
 shunzhi	Shunzhi
 shuri	Shuri
 shuson	shuson
@@ -5964,6 +6003,11 @@ talers	taler
 talisman	talisman
 talismans	talisman
 tallies	tally
+tallow	tallow
+tallow tree	tallow tree
+tallow tree's	tallow tree
+tallow trees	tallow tree
+tallow-tree	tallow tree
 tally	tally
 tama	Tama
 tamagaki	tamagaki
@@ -6252,6 +6296,7 @@ top-dressed	top-dressing
 top-dressing	top-dressing
 topsoil owner	topsoil owner
 topsoil owners	topsoil owner
+torch pine	torch pine
 tori-niwa	toriniwa
 torii	torii
 torii kai no kami	Torii Kai no kami
@@ -6645,6 +6690,7 @@ water gates	water gate
 water head	water-head
 water margin	Water Margin
 water mouth	water-mouth
+water oil	water oil
 water pestle	water pestle
 water pestles	water pestle
 water repentance	Water Repentance
@@ -6733,6 +6779,7 @@ white oak	shirakashi
 white oil	white oil
 white tartar	white tartar
 white-charcoal	white charcoal
+white-pressed oil	white-pressed oil
 white-sand court	oshirasu
 white-tawed	shironameshi
 wicket	wicket
@@ -6919,6 +6966,7 @@ yoro code	Yōrō code
 yorozu oboe no nikki	Yorozu oboe no nikki
 yose	variety hall
 yose-deshi	yose-deshi
+yoseba	yoseba
 yosemune	yosemune-zukuri
 yosemune-zukuri	yosemune-zukuri
 yoshi	Phragmites
