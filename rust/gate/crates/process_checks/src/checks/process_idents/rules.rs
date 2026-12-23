@@ -1,28 +1,31 @@
-// A decision's named rules (feature 483 T11; spec US6 scenarios 5 to 7, FR-022, SC-014; plan D11): a new-layout ident's
-// CLAUDE.md names each rule on a list line `` - `<name>`: ``, the name lowercase letters, digits and underscores opening with a
-// letter, unique within its decision and not across decisions; no item is lettered. Outside the decision's own files a rule is
-// `<IDENT>.<rule>`, a `PROCESS:` line's among them; inside them it is bare.
+// A decision's named rules. A new-layout ident's CLAUDE.md names each rule on a list line `` - `<name>`: ``, the name lowercase
+// letters, digits and underscores opening with a letter, unique within its decision but not across decisions; no item is lettered.
+// Outside the decision's own files a rule is written `<IDENT>.<rule>`, on a `PROCESS:` line too; inside them it is bare.
 //
-// Refused: a rule name not of the form, a name twice, a list line opening `- (<one letter>)`; a `<IDENT>.<rule>` anywhere in the
-// tree outside `specs/` (495 T45; `refs.rs`'s one `git grep` a run, tracked or untracked-not-ignored, as its `named_by`) naming no rule of the ident; and one inside the
-// ident's own directory, `refs.json` aside (it lists them in full). A bare name is not checked: it cannot be told from any other
-// word in backticks. A reference ending in a file's extension (`<IDENT>.json`) is a file's name, not read, and no rule takes such a name
-// (`EXTENSIONS`, the plan review's aside). An old-layout ident's lettered items pass and its name is not scanned until the rollout (FR-001).
+// Refused:
+// - a rule name not of the form, a name used twice, a list line opening `- (<one letter>)`;
+// - an `<IDENT>.<rule>` that names no rule of the ident, anywhere in the tree outside `specs/`, in a file git tracks or would
+//   (`refs.rs`'s one `git grep` a run finds them);
+// - an `<IDENT>.<rule>` inside the ident's own directory, `refs.json` aside, which lists them in full.
+//
+// A bare name is not checked: it cannot be told from any other word in backticks. A reference that ends in a file's extension
+// (`<IDENT>.json`) is a file's name and is not read, so no rule may take such a name (`EXTENSIONS`). An old-layout ident names no rules
+// and is not scanned.
 
 use std::path::Path;
 
 use super::place;
 use super::refs::{Scan, FILE};
 
-// A rule's name (spec US6 scenario 5).
+// Whether `name` has the form of a rule's name.
 fn form(name: &str) -> bool {
     let mut chars = name.chars();
     chars.next().is_some_and(|c| c.is_ascii_lowercase())
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
-// The file extensions the tree's files carry, so `<IDENT>.json` is a file's name and never a rule (483 T11's plan review): no
-// rule takes one of these names, and a reference ending in one is not read. The list is the tree's kinds of file as of 2026-12-10.
+// The file extensions the tree's files carry, so that `<IDENT>.json` is a file's name and never a rule: no rule takes one of these
+// names, and a reference ending in one is not read.
 // PROCESS: GUESS
 const EXTENSIONS: [&str; 16] = [
     "csv", "html", "json", "jsonl", "log", "md", "png", "py", "rs", "sh", "svg", "toml", "tsv",
@@ -69,9 +72,9 @@ pub(super) struct Reference {
     pub rule: String,
 }
 
-// Each `name.<rule>` written in `text`, one line, as `git grep -o -w -E '<name>\.[a-z][a-z0-9_]*'` found it before the run's one
-// grep (477 T363): a whole word, no letter, digit or `_` either side, its rule every lowercase letter, digit and `_` that follows;
-// a file's name, `<IDENT>.json`, is no rule.
+// Each `name.<rule>` written in `text`, one line, as `git grep -o -w -E '<name>\.[a-z][a-z0-9_]*'` would find it: a whole word, no
+// letter, digit or `_` either side, its rule every lowercase letter, digit and `_` that follows. It is found here because one grep
+// serves every ident of a run. A file's name, `<IDENT>.json`, is no rule.
 pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
     let part = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let bytes = text.as_bytes();

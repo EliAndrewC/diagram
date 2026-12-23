@@ -152,7 +152,8 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     );
     lines(root, &[runner("rebuild", false, &json!({}))]);
     assert!(segment(root).ends_with(&format!(
-        " · validation held, 1 queued (rebuilding tools since {since})\n"
+        " · {}, 1 queued (rebuilding tools since {since})\n",
+        super::held_off()
     )));
 }
 

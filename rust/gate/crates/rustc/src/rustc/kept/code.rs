@@ -1,17 +1,16 @@
-// A Rust file's code (feature 449 T112; the GM 2026-11-11): its text with its plain comments taken out, what a crate's lint, tests and
-// coverage key a `.rs` file by, so a comment-only edit moves none of them. A doc comment (`///`, `//!`, `/** */`, `/*! */`) stays:
-// clippy lints it and rustdoc runs its code. A line a removed comment leaves empty goes; every other line, blank ones too, stays as it
-// was, so an edit of a line's code or of the blank lines a lint reads still moves the key. Clippy's `too_many_lines` counts no comment
-// line (observed 2026-11-11, method: 98 code lines and 10 comment lines drew no warning, 102 code lines did).
+// A Rust file's code: its text with its plain comments taken out, what a crate's lint, tests and coverage key a `.rs` file by, so a
+// comment-only edit moves none of them. A doc comment (`///`, `//!`, `/** */`, `/*! */`) stays: clippy lints it and rustdoc runs its
+// code. A line a removed comment leaves empty goes; every other line, blank ones too, stays as it was, so an edit of a line's code or
+// of the blank lines a lint reads still moves the key. Clippy's `too_many_lines` counts no comment line, so it misses nothing; where a
+// lint that does read plain comments is configured, the lint's key keeps the whole text (`kept::comment_lints`).
 //
-// THE VIEWS ARE KEYED BY THIS CODE (feature 451 T434): a kept view (`View`, built here and nowhere else - its fields are private to
-// this file) is a function of a file's path and text computed by this file and by the files `SOURCES` names, compiled in, and of the
-// Unicode tables std's `char` methods read (`char::UNICODE_VERSION`). The cache's stamp is their hash (`stamp`), so an edit of any of
-// them throws the kept views away and no other rebuild of `l7r-rust` does. Keyed by the whole binary, every rebuild - an edit of
-// `rust/guard/shared`, `core`, `tree` or `rustc` - read and hashed all 1,504 Rust files again, 1.9 s at load 12 (measured 2026-11-27,
-// `docs/records/measurements/2026-11-27/checks-start/`). The test `the_views_reach_nothing_outside_their_hashed_sources` holds every file
-// `SOURCES` names to reaching only std and the other files it names: no `super`, `crate` or other crate's path, no module file, no
-// cfg but the test module's, no compiled-in file outside the set.
+// THE VIEWS ARE KEYED BY THIS CODE: a kept view (`View`, built here and nowhere else - its fields are private to this file) is a
+// function of a file's path and text computed by this file and by the files `SOURCES` names, compiled in, and of the Unicode tables
+// std's `char` methods read (`char::UNICODE_VERSION`). The cache's stamp is their hash (`stamp`), so an edit of any of them throws the
+// kept views away and no other rebuild of the checks does; stamped by the whole binary, every rebuild would read and hash every Rust
+// file again. The test `the_views_reach_nothing_outside_their_hashed_sources` holds every file `SOURCES` names to reaching only std and
+// the other files it names: no `super`, `crate` or other crate's path, no module file, no cfg but the test module's, no compiled-in
+// file outside the set.
 
 use l7r_base::sha256;
 
@@ -116,11 +115,11 @@ impl View {
 }
 
 // The paths a Rust file at `path` (from the root) compiles in - each string a compiling-in macro opens with, on one line - resolved
-// from its directory. A path is on one line: a string that only names the macro (`core`'s reader of these lines) once ran to the
-// next quote, lines and all, and the kept views, a line a file, gave that "path" back cut short, so a key moved after each rebuild
-// (feature 451 T347). Only code is read (474 T18): a macro named inside a string, char literal or comment compiles nothing in, so
-// each is stepped over as `code_text` reads it - `core`'s list of the macros as strings had given its file a compiled-in `, `. Read
-// by hand, not by a pattern, so the views reach no regex crate (451 T434).
+// from its directory. A path is on one line because a kept view is one line a file: a string that only names the macro could run on
+// to a quote lines away, and that "path" would be cut at its first line end when the cache is read back, so the run that computes a
+// view and the next, which reads it, would give the same file different keys. Only code is read: a macro named inside a string, char
+// literal or comment compiles nothing in, so each is stepped over as `code_text` reads it. Read by hand, not by a pattern, so the
+// views reach no regex crate, whose code the stamp could not hash.
 fn included(path: &str, text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let dir: Vec<&str> = path.split('/').collect();
@@ -168,13 +167,13 @@ fn joined(dir: &[&str], rel: &str) -> String {
     at.join("/")
 }
 
-// THE MODULE FILES A FILE LOADS (feature 464 T65): each file-level `mod name;` declaration's file, tagged `t:` where a
-// `#[cfg(test)]` stands on it, `m:` where none does, and `T:` or `M:` where a `#[path = ...]` names the file. A plain declaration
-// names both of its candidates (`name.rs`, `name/mod.rs`) beside a crate root or `mod.rs` (a `lib.rs`, a `main.rs`, a file of
-// `src/bin/`), or under the file's own name beside any other file; a `#[path]` is read from the file's directory. A declaration a
-// `cfg_attr` stands on, or one inside an inline module, names nothing, so its file is never taken for a test file (`Kept`'s
-// test-only files are reached only by these tags). WHY: a crate built on this one never compiles its `cfg(test)` modules, so their
-// files are left out of its keys (`kept::test_only`).
+// THE MODULE FILES A FILE LOADS: each file-level `mod name;` declaration's file, tagged `t:` where a `#[cfg(test)]` stands on it, `m:`
+// where none does, and `T:` or `M:` where a `#[path = ...]` names the file. A plain declaration names both of its candidates
+// (`name.rs`, `name/mod.rs`) beside a crate root or `mod.rs` (a `lib.rs`, a `main.rs`, a file of `src/bin/`), or under the file's own
+// name beside any other file; a `#[path]` is read from the file's directory. A declaration a `cfg_attr` stands on, or one inside an
+// inline module, names nothing, so its file is never taken for a test file (`Kept`'s test-only files are reached only by these tags).
+// They are read because a crate built on this one never compiles its `cfg(test)` modules, so their files are left out of its keys
+// (`kept::test_only`).
 fn modules(path: &str, text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let parts: Vec<&str> = path.split('/').collect();
@@ -279,8 +278,8 @@ fn declared(attrs: &[String], (dir, base): (&[&str], &str), name: &str) -> Vec<S
     ]
 }
 
-// A compiling-in macro's path at `at` - the word `include`, `include_str` or `include_bytes`, then `!`, `(` and a string of one line
-// or more characters, spaces allowed between - and one past its closing quote.
+// A compiling-in macro's path at `at` - the word `include`, `include_str` or `include_bytes`, then `!`, `(` and a string of one or more
+// characters on one line, spaces allowed between - and one past its closing quote.
 fn include_at(chars: &[char], at: usize) -> Option<(String, usize)> {
     let starts = |i: usize, w: &str| {
         chars[i.min(chars.len())..]
@@ -459,12 +458,11 @@ fn char_end(chars: &[char], at: usize) -> usize {
     at + 1
 }
 
-// A crate's interface as another crate's lint reads it (feature 449 T113; the GM 2026-11-11): its code with the bodies of the
-// functions no other crate can see into replaced by `{}`. A body stays where it can reach another crate: a `const fn`'s (evaluated
-// where it is used) and an `async fn`'s or one with `impl` in its signature (a returned `impl Trait`'s auto traits follow from it), and
-// a body holding an `impl` block or a `macro_rules!`, seen crate-wide. A `macro_rules!` stays whole. Not exact (the plan's design
-// review): a lint that reads another crate's body through the compiler would go unrun until the interface moves. A text the lexer
-// cannot read to its end keeps all its code.
+// A crate's interface as another crate's lint reads it: its code with the bodies of the functions no other crate can see into replaced
+// by `{}`. A body stays where it can reach another crate: a `const fn`'s (evaluated where it is used) and an `async fn`'s or one with
+// `impl` in its signature (a returned `impl Trait`'s auto traits follow from it), and a body holding an `impl` block or a
+// `macro_rules!`, seen crate-wide. A `macro_rules!` stays whole. Not exact: a lint that reads another crate's body through the compiler
+// would go unrun until the interface moves. A text the lexer cannot read to its end keeps all its code.
 fn interface_text(text: &str) -> String {
     let code = code_text(text);
     let chars: Vec<char> = code.chars().collect();

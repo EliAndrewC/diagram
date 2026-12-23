@@ -1,4 +1,4 @@
-// The ways out's unit tests (feature 444 T30).
+// The ways out's unit tests.
 //
 // Research:
 //     the ways out's tests - NONE: fixtures and assertions, deciding nothing about the place

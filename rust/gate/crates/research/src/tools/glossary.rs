@@ -1,10 +1,10 @@
-// `l7r-gate record glossary [--check] [--split] [--path P]` (`make glossary`; `tools/glossary_asset.py`, features 209, 259 and 301;
-// ported by feature 449 T148): assemble `interactive/assets/glossary.json` from its per-term files and write the variant index beside the
-// record's assets; `--check` writes nothing and exits 1 while either is stale. The site's script `glossary.js` is derived into the site
-// by `make record`; `--path` writes it somewhere on request.
+// `l7r-gate record glossary [--check] [--split] [--path P]` (`make glossary`): assemble `interactive/assets/glossary.json` from its
+// per-term files and write the variant index beside the record's assets; `--check` writes nothing and exits 1 while either is stale or a
+// term is used on no page; `--split` writes the per-term files from the JSON. The site's script `glossary.js` is derived into the site by
+// `make record`; `--path` writes it somewhere on request.
 //
-// THE SOURCE IS ASSEMBLED FIRST, AND THE ASSET IS DERIVED FROM IT (feature 259): the terms are read again after an assembly that changed
-// the JSON, as the Python reloaded `glossary.py`, so a derivation is never of the file as it stood one edit ago.
+// THE SOURCE IS ASSEMBLED FIRST, AND THE ASSET IS DERIVED FROM IT: the terms are read again after an assembly that changed the JSON, so a
+// derivation is never of the file as it stood one edit ago.
 
 use std::path::Path;
 
@@ -16,10 +16,9 @@ use crate::glossary::{self as g, source};
 // The command, in the repository `tree`, a `--path` resolved from `cwd`.
 //
 // # Errors
-// What the Python let through: the glossary unreadable or not JSON (at its import, before the arguments are read), a term file refused
-// (`GlossaryError`), a file it cannot write.
+// The glossary unreadable or not JSON, a term file refused (`GlossaryError`), a file it cannot write.
 pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
-    // the Python's `GLOSSARY` was built at import, before `main` read a word of its arguments
+    // read before the arguments are, so an unreadable glossary is said first even where the arguments are wrong too
     let mut terms = g::load(tree)?;
     let parsed = match parse(
         args,
@@ -92,8 +91,8 @@ pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     ))
 }
 
-// Every page a term's tooltip can stand on: the record's questions and registry, the map's pop-ups and its text (496 T26). An original
-// is no page a reader hovers.
+// Every page a term's tooltip can stand on: the record's questions and registry, the map's pop-ups and its text. The file of a question's
+// originals is left out, since no reader hovers over it.
 fn corpus(tree: &Path) -> String {
     let mut files = Vec::new();
     for dir in [

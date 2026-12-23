@@ -1,11 +1,9 @@
-// A RED TEST RUN'S OUTPUT KEPT (feature 469 T15): 469 T02's builder (2026-12-02) could not name the failing test of the red it was
-// filed for - a `make rust-test` whose `test` Phase line said code 101 after 1.7 s - because the run's output went only to the caller's
-// terminal and nothing of it survived. So each red `test` run of a crate, a built binary's (`side.rs`) or a `cargo test`'s
-// (`stepped`), writes one record beside the event logs, in `rust-failed/` as `alive.rs` writes `alive/`: its crate, make target, code
-// and filter, the failing tests' names (libtest's `---- <name> stdout ----` and `test <name> ... FAILED` lines), each panic's lines,
-// then the run's whole output, stdout then stderr. The file is named on the crate's FAILED output (`rust-checks: the red run's output
-// is kept: <path>`) and on its `test` Phase line as `"failed"`; each record written prunes the directory to its newest `KEEP`.
-// Label: the algorithmically easier route - the run's output is already in hand, so no rerun is asked.
+// A red test run's output, kept. Without it the output goes only to the caller's terminal, and nobody can say afterward which test
+// failed. So each red `test` run of a crate, of its built binary (`side.rs`) or of `cargo test` (`stepped`), writes one record beside
+// the event logs, in `rust-failed/` as `alive.rs` writes `alive/`: its crate, make target, code and filter, the failing tests' names
+// (from libtest's `---- <name> stdout ----` and `test <name> ... FAILED` lines), each panic's lines, then the run's whole output,
+// stdout then stderr. The file is named on the crate's FAILED output (`rust-checks: the red run's output is kept: <path>`) and as
+// `"failed"` on its `test` Phase line. Each record written prunes the directory to its newest `KEEP`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,15 +13,16 @@ use l7r_base::layout::log_path_in;
 
 use super::{alive, shown, Ran, World};
 
-// The most records the directory keeps, the one just written among them: a GUESS knob. WHY 50: a record is at most `CAP`, so the
-// directory stays under about 12.5 MiB, and 50 reds hold days of builders' runs; the oldest go first.
+// The most records the directory keeps, the one just written among them: a GUESS knob. A record is `CAP` of output at most and, before
+// it, the failing tests' names and each panic's lines, which are not cut; so 50 usually stay near 12.5 MiB, and they hold days of
+// builders' red runs. The oldest go first.
 const KEEP: usize = 50;
 
-// A record's most bytes of the run's output: a GUESS knob. WHY 256 KiB: libtest prints its failures last, so the output's end is
-// what is kept past it; a red crate's whole output is rarely past a few KiB, a crate's every test line included.
+// The most bytes of the run's output a record keeps: a GUESS knob. libtest prints its failures last, so the output's end is what is
+// kept past it. 256 KiB is far past a red crate's usual output, a few KiB.
 const CAP: usize = 256 * 1024;
 
-// The lines a panic is kept with: its `panicked at` line and the message lines under it, up to a blank line or the next section.
+// The most lines a panic is kept with: its `panicked at` line and the message lines under it, up to a blank line.
 const PANIC_LINES: usize = 8;
 
 // The red run `ran` of `manifest` kept: its record written, its path named on `ran`'s stderr and returned; none where it was green

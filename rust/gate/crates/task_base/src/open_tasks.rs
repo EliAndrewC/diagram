@@ -10,6 +10,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_records::features::archive::tasks_parts::{self, END, MARK};
+use l7r_records::features::task_view;
 use l7r_records::features::tasks::{id_key, line_id, OPEN};
 
 // The whole open tasks of feature directory `d`, its parts read in their place.
@@ -22,6 +23,30 @@ pub fn read(d: &Path) -> Result<String, String> {
         return Ok(text);
     }
     Ok(tasks_parts::full(d))
+}
+
+// What stands between a feature's lists and its task files' lines in [`whole`].
+const FILES: &str = "<!-- below: the tasks that are files of their own, never written back -->\n";
+
+// [`read`], then the line of each open task of `d` that is a file of its own: the text a tick edits, whose lists' part [`lists`] gives
+// back to [`write`].
+//
+// # Errors
+// A tasks.md that cannot be read.
+pub fn whole(d: &Path) -> Result<String, String> {
+    let lists = read(d)?;
+    let files = task_view::lines(&task_view::of_dir(d), true);
+    if files.is_empty() {
+        return Ok(lists);
+    }
+    let gap = if lists.ends_with('\n') { "" } else { "\n" };
+    Ok(format!("{lists}{gap}{FILES}{files}"))
+}
+
+// The lists' part of a text [`whole`] gave, edited or not.
+#[must_use]
+pub fn lists(whole: &str) -> &str {
+    whole.split_once(FILES).map_or(whole, |(lists, _)| lists)
 }
 
 // A part's opening line and the blank line after it.

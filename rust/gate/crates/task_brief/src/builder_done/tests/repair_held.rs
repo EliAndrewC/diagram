@@ -1,7 +1,6 @@
-// A REPAIR'S ID ASKED OF A TREE HELD AS ITS TASK (477 T653, the round arbiter's ask:r576-cannot-tick): `make builder-done T=<r>
-// F=main` holds no pool tree, so its refusal names the tree held as the repair's task and the commands to run there - the hand-in
-// where that tree's last brief names the repair, the brief where it names none, the handout where no tree holds the task - and
-// adds nothing for several tasks or an id no open repair has. Red before `repair_held.rs`: "holds no pool tree" alone.
+// A repair's id asked of a tree held as its task: `make builder-done T=<r> F=main` holds no pool tree, so its refusal names the tree
+// held as the repair's task and the commands to run there (the hand-in where that tree's last brief names the repair, the brief where
+// it names none, the handout where no tree holds the task), and adds nothing for several tasks or an id no open repair has.
 
 use serde_json::json;
 
@@ -46,7 +45,7 @@ fn where_no_tree_holds_the_task_the_handout_is_named_and_other_asks_add_nothing(
     }
 }
 
-// 490 T69: a repair whose first task is another feature's names the scratch ref the hand-in keeps, under that task's own feature.
+// A repair whose first task is another feature's names the scratch ref the hand-in keeps, under that task's own feature.
 #[test]
 fn a_repair_of_another_feature_s_task_names_the_scratch_ref_under_that_feature() {
     let w = world("done-repair-spanning", "T02");

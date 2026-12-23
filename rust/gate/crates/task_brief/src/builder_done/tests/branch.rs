@@ -1,6 +1,6 @@
-// A hand-in kept on a task branch (463 T151, T158): at `hand-in-ref` `branch` one branch named by the hold's tasks takes the commit in
-// place of their done refs. What the handout does with that branch is `task_tree`'s `builder_tree/tests/branch.rs`'s, and the two
-// together on real git `e2e.rs`'s.
+// A hand-in kept on a task branch: at `hand-in-ref` `branch` one branch named by the hold's tasks takes the commit in place of their
+// done refs. What the handout does with that branch is tested in the `task_tree` crate (`builder_tree/tests/branch.rs`), and the two
+// together on real git in `e2e.rs`.
 
 use std::path::Path;
 

@@ -1,5 +1,4 @@
-// Every form a session writes a guard file with from the shell, each over every held guard file (T227); moved out of
-// `tests.rs` by 477 T86 for file scale.
+// Every form a session writes a guard file with from the shell, each over every held guard file.
 
 use super::v;
 
@@ -19,7 +18,7 @@ const HELD: [(&str, &str, &str); 11] = [
         "docs/settings",
         "work-budget.json",
     ),
-    // T229: the guards' own sources
+    // the guards' own sources
     (
         "rust/guard/src/guards/make_only_hooks.rs",
         "rust/guard/src/guards",
@@ -36,12 +35,11 @@ const HELD: [(&str, &str, &str); 11] = [
         "scripts/hooks",
         "l7r-guard.sh",
     ),
-    // the hook entries' launcher (451 T169), which chooses the dispatcher the settings' commands chose before
+    // the hook entries' launcher, which chooses the dispatcher
     ("scripts/hooks/l7r-hook", "scripts/hooks", "l7r-hook"),
 ];
 
-// Every form a session writes a file with from the shell (T227, measured on 2026-11-19), `{F}` the guard file, `{D}` and `{B}`
-// its directory and name; the seventh is T220's own, which rewrote two files through a `python3 -` heredoc.
+// Every form a session writes a file with from the shell, `{F}` the guard file, `{D}` and `{B}` its directory and name.
 const WRITE_FORMS: [&str; 55] = [
     "cat > {F} <<'EOF'\nx\nEOF",
     "cat <<'EOF' > {F}\nx\nEOF",
@@ -78,8 +76,8 @@ const WRITE_FORMS: [&str; 55] = [
     "dd if=/tmp/x of={F} bs=1M",
     "truncate -s 0 {F}",
     "cd {D} && truncate --size=0 {B}",
-    // 451 T33: through an interpreter - a Python program naming the file by a loop, a join or where the shell stands (T14's
-    // own shape first: `cd` into the directory, then a heredoc writing the bare name), a shell or Perl body, a loop's variable
+    // through an interpreter: a Python program naming the file by a loop, a join or where the shell stands (a `cd` into the directory,
+    // then a heredoc writing the bare name), a shell or Perl body, a loop's variable
     "cd {D} && python3 - <<'EOF'\nimport re\np='{B}'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF",
     "cd {D} && python3 -c \"open('{B}','w').write('x')\"",
     "python3 - <<'EOF'\nimport pathlib\nfor f in ['{F}']:\n    p = pathlib.Path(f)\n    p.write_text(p.read_text())\nEOF",
@@ -94,18 +92,18 @@ const WRITE_FORMS: [&str; 55] = [
     "perl - <<'EOF'\nopen(F, '>', '{F}'); print F 'x';\nEOF",
     "for f in {F} /tmp/x; do echo x | tee $f; done",
     "for f in {F}; do sed -i s/a/b/ \"$f\"; done",
-    // 477 T86: a name bound to the file, its loop, read, append or `printf -v` only inside the text written - 477 T84's builder's
-    // first Makefile sed, its script holding `for f in .*$`, was let through, its `$f` read as unknown
+    // a name bound to the file, while a loop, a read, an append or a `printf -v` of the same name stands only inside the text written:
+    // were the walk to take that text for code, the name would read as unknown and the write pass
     "f={F} && sed -i 's|for f in .*$|&|' $f",
     "f={F}; sed -i \"s|select f in *|x|\" \"$f\"",
     "f={F} && sed -i 's|read f|x|' $f",
     "f={F} && sed -i 's|a|f+=1|' $f",
     "f={F} && sed -i 's|printf -v f x|y|' $f",
-    // window#79's shape: a helper handed the file
+    // a helper handed the file
     "python3 - <<'EOF'\nimport pathlib\ndef patch(path):\n    p = pathlib.Path(path); p.write_text(p.read_text())\npatch('{F}')\nEOF",
 ];
 
-// A guard file WRITTEN from the shell is refused in every form a session uses, and every miss is listed at once (T227).
+// A guard file written from the shell is refused in every form a session uses, and every miss is listed at once.
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
     let verdicts: Vec<(String, String)> = HELD

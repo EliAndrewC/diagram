@@ -1,11 +1,10 @@
-// WHERE A FREED TREE IS PARKED (461 T216): a release brought its tree to the clone's HEAD, a commit no build of the shared tools is
-// made of (they build develop's tips, `scripts/hooks/lib/tool-source.sh`), so the tree's next make between holds matched no kept
-// build (`tools_same`) and built its own l7r-gate: b1 at 8d1fe58469 after a hand-in, 56 s, 71 of 1,446 compiler looks in 461
-// T214's census (2026-11-30 00:43Z-00:53Z, `docs/records/measurements/2026-11-30/461-t214-tools-share/`). Parked instead at the tools'
-// GOOD build's commit - the build every call already runs, never evicted - the tree's tool sources are that build's, so it
-// matches; the next handout brings it to its start as before. Where the tools are off for this clone (their `on` names another,
-// or none), they have no good build, its commit is not in the clone, or the tree holds work that commit lacks (a landed edit in
-// HEAD), the clone's HEAD, as before.
+// Where a freed tree is parked: at the commit of the shared tools' good build, the build every call already runs and that is
+// never evicted. The tree's tool sources are then that build's, so a `make` run in the tree before its next handout uses it
+// (`tools_same` in `scripts/hooks/lib/tool-source.sh`). At the clone's HEAD, a commit no shared build is made of, that `make`
+// would compile an `l7r-gate` of its own, most of a minute. The next handout brings the tree to its start either way.
+//
+// The tree goes to the clone's HEAD all the same where the tools are off for this clone (their `on` names another, or none),
+// where they have no good build, where its commit is not in the clone, or where the tree holds work that commit lacks.
 
 use std::path::{Path, PathBuf};
 

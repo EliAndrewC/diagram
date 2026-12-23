@@ -1,19 +1,21 @@
-// THE ARCHIVE'S MERGE RULE (464 T133): two ticks on two branches each number their new parts after the parts they see
-// ([`super::place`]: after the highest number either holds, 477 T383), so both make the same sequence number - their files
-// apart (`093-T240-T240.md`, `093-T92-T92.md`), the index and the note conflicting. Resolved here, for a merge or a pick stopped on a feature's
-// `archive/index.json` or `archive/INDEX.md`: the INCOMING side's parts (stage 3 - `origin/main` in every merge of main: the handout's
-// base, the take into `staging`, the lane's prefix, the pulls) keep their names, since main has published them; each part the
-// stopped side (stage 2) added, in a record where the incoming side added parts too, is renamed (`git mv`) to the next sequence
-// after every part either side holds, its header line's `part <n>` with it; the index is the incoming side's with the stopped
-// side's parts and tasks added under their new names, and the note is written again from it. A task both sides archived (ticked on
-// both branches) keeps the incoming side's copy alone ([`merged`], 465 T05). A part of the SAME NAME both sides added (the same next
-// number and task range, an add/add conflict on the part itself, its index sometimes merged clean) keeps the incoming side's copy at
-// the name, and any task only the stopped side's copy holds is split out to the next number ([`split`], 465 T06).
+// THE ARCHIVE'S MERGE RULE. Two ticks on two branches each number their new parts after the parts they see ([`super::place`]),
+// so both can take the same sequence number: their files stand apart (`093-T240-T240.md`, `093-T92-T92.md`), and the index and
+// the note conflict. This resolves a merge or a pick stopped on a feature's `archive/`, its index, its note or a part:
 //
-// WHY: on 2026-11-30 the lane's tick on main (5d4de080dd: 461 T240, T193 as tasks-done 093 and 094) and the coordinator's tick of
-// 461 T92 on staging (093) collided, so `origin/main` would not merge onto `develop` and no builder tree was handed out until the
-// session renumbered T92's part 095 by hand (2901fef6cb), which this rule reproduces. A part's name is for a reader's eye; a tool
-// finds a task by the index alone ([`super`]'s doc), so the rename moves nothing a tool reads but the index it rewrites.
+// - The INCOMING side's parts (stage 3: `origin/main` in every merge of main - the handout's base, the take into `staging`, the
+//   lane's prefix, the pulls) keep their names, since main has published them.
+// - Each part the stopped side (stage 2) added, in a record where the incoming side added parts too, is renamed (`git mv`) to
+//   the next sequence after every part either side holds, its header line's `part <n>` with it.
+// - The index is the incoming side's, with the stopped side's parts and tasks added under their new names, and the note is
+//   written again from it.
+// - A task both sides archived, ticked on both branches, keeps the incoming side's copy alone ([`merged`]).
+// - A part of the SAME NAME both sides added (the same next number and task range: an add/add conflict on the part itself, its
+//   index sometimes merged clean) keeps the incoming side's copy at the name, and any task only the stopped side's copy holds
+//   is split out to the next number ([`split`]).
+//
+// WHY: left to a person, such a collision stops main from merging onto `develop`, and no builder's tree is handed out until
+// someone renumbers the part by hand. The rename is safe because a part's name is for a reader's eye: a tool finds a task by
+// the index alone ([`super`]'s doc), and the index is rewritten with it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -27,8 +29,8 @@ pub const RULE: &str =
     "the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes";
 
 // The feature directory, from the root, of a path in a feature's archive (its index, its note or a part), none for any other
-// path. A part counts since 465 T06: two branches adding a part of one name leave that part unmerged too, the index sometimes not.
-// Public for the fast track's merge on a tree (477 T372).
+// path. A part counts because two branches adding a part of one name leave that part unmerged too, and sometimes not the index.
+// Public for the fast track's merge on a tree.
 #[must_use]
 pub fn feature_of(path: &str) -> Option<&str> {
     let read = crate::features::lookup::read(path)?;
@@ -36,8 +38,9 @@ pub fn feature_of(path: &str) -> Option<&str> {
     (dir == DIR).then_some(read.home)
 }
 
-// Whether `index` lists `part` among any record's parts: a part the merged index still names under its own name is the
-// incoming side's (465 T06). Public for the fast track's merge on a tree (477 T372).
+// Whether `index` lists `part` among any record's parts. Asked of the incoming side's index, it says whether that side holds a
+// part of that name; the merged index also names the stopped side's own parts that were not renamed. Public for the fast
+// track's merge on a tree.
 #[must_use]
 pub fn listed(index: &Value, part: &str) -> bool {
     index["parts"]
@@ -58,8 +61,8 @@ fn record_of(part: &str) -> &'static str {
         .unwrap_or(super::TASKS_DONE)
 }
 
-// A part's sequence number (`tasks-done/093-T92-T92.md` -> 93), 0 for a name with none; a tick numbers its parts after the highest
-// (477 T383).
+// A part's sequence number (`tasks-done/093-T92-T92.md` -> 93), 0 for a name with none; a tick numbers its parts after the
+// highest.
 pub(super) fn seq(part: &str) -> usize {
     part.rsplit('/')
         .next()
@@ -93,8 +96,8 @@ fn run(root: &Path, args: &[&str], may_fail: bool) -> Result<Option<String>, Str
     ))
 }
 
-// A part the stopped side added holding a task the incoming side archived too (465 T05): the part, those task ids, and whether they
-// are all it holds (the part removed) or not (those tasks' pieces cut from it).
+// A part the stopped side added holding a task the incoming side archived too: the part, those task ids, and whether they are
+// all it holds (the part removed) or not (those tasks' pieces cut from it).
 pub type Folded = (String, Vec<String>, bool);
 
 // The tasks the incoming side's index names for `record` that the base's did not: what it archived since the base. None for the
@@ -124,14 +127,14 @@ fn held_in(ours: &Value, record: &str, part: &str) -> Vec<String> {
         .collect()
 }
 
-// The stopped side's added parts of `record` that are a base part BOTH sides moved (499 T98): the base's part gone from both sides,
-// and each side naming a part the base did not hold for exactly the base part's tasks. Such a part is the incoming side's copy under
-// its own or another name, so it folds whole ([`Folded`]) and is never renumbered as a new part.
+// The stopped side's added parts of `record` that are a base part BOTH sides moved, as two merges that each renumbered it leave
+// it: the base's part gone from both sides, and each side naming a part the base did not hold for exactly the base part's
+// tasks. Such a part is the incoming side's copy under its own or another name, so it folds whole ([`Folded`]) and is never
+// renumbered as a new part.
 //
-// WHY: on 2026-12-21 499 T89's hand-in carried its scratch commit (staging e69af5f49d's `061-T45-T45.md` renamed to 062 beside its
-// own 061) onto staging c79d755cd3, which had renamed that same part to 062 beside 499 T85's 061. T45 stood in the base under 061,
-// so the incoming side's index did not newly name it ([`newly`]), and staging's 062 was renumbered 064 beside the incoming 062:
-// T45's box archived twice (2eec0663c0), spec-lint refusing `make plan-delta` and `make decide` until 499 T47 removed 064.
+// It is looked for apart because [`newly`] cannot see it: the base already held its tasks, under the old name. Unseen, the
+// stopped side's copy would be renumbered beside the incoming one and its tasks archived twice, which spec-lint refuses, and
+// with it `make plan-delta` and `make decide`.
 fn moved_both(base: &Value, ours: &Value, theirs: &Value, record: &str) -> Vec<String> {
     let had = strings(&base["parts"][record]);
     let mine = strings(&ours["parts"][record]);
@@ -169,18 +172,17 @@ fn sorted(mut v: Vec<String>) -> Vec<String> {
     v
 }
 
-// The merged index of one feature, the stopped side's parts renamed (old name -> new name), and its parts folded ([`Folded`]), from
-// the three sides' indexes.
+// The merged index of one feature, the stopped side's parts renamed (old name -> new name), and its parts folded ([`Folded`]),
+// from the three sides' indexes.
 //
-// A TASK TICKED ON BOTH SIDES (465 T05): on 2026-12-01 464 T163, T166, T167 and T168 were each ticked by the session on `staging`
-// and by the lane's tick on main, so each stood in two parts (`tasks-done/028-T163-T163.md` and `036-T163-T163.md`), and 464 T131's
-// duplicate-id check held `develop` at check-387 to check-390 until the session removed the later parts by hand (bfc151cb1a). A
-// task the incoming side's index newly names is its copy, kept, as its parts' names are; the stopped side's new part for it is
-// removed, or, where that part holds other tasks too, those tasks alone stay in it. Folded here, not refused at the tick: the two
-// ticks run in two trees on two branches, and neither can see the other's until this merge brings them together.
+// A TASK TICKED ON BOTH SIDES, by the session on `staging` and by the lane's tick on main, would stand in two parts, which the
+// duplicate-id check refuses. A task the incoming side's index newly names is its copy, kept, as its parts' names are; the
+// stopped side's new part for it is removed, or, where that part holds other tasks too, those tasks alone stay in it. It is
+// folded here, not refused at the tick, because the two ticks run in two trees on two branches, and neither can see the other's
+// until this merge brings them together.
 //
-// Public for a merge with no working tree (477 T362, `land`'s fast track over `git merge-tree`), which applies the renames to its
-// own tree.
+// Public for a merge with no working tree (`land`'s fast track over `git merge-tree`), which applies the renames to its own
+// tree.
 #[must_use]
 pub fn merged(
     base: &Value,
@@ -193,9 +195,8 @@ pub fn merged(
     for record in RECORDS.into_iter().chain([REVIEW]) {
         let had = strings(&base["parts"][record]);
         let mine = strings(&ours["parts"][record]);
-        // a base part either side dropped (renamed away by an earlier merge's renumbering, or folded) is gone from the merged
-        // index, as git's merge of the files leaves it gone (477 T381: merge 1c5a609aa4 kept `plan-done/097-T343-T343.md`, which
-        // staging had renamed to 099, from the clone's side, an index entry with no file)
+        // a base part either side dropped (renamed away by an earlier merge's renumbering, or folded) is gone from the
+        // merged index, as git's merge of the files leaves it gone; kept, it would be an index entry with no file
         let theirs_parts = strings(&theirs["parts"][record]);
         let dropped: Vec<String> = had
             .iter()
@@ -206,7 +207,7 @@ pub fn merged(
             .into_iter()
             .filter(|p| !dropped.contains(p))
             .collect();
-        // a task left naming no part (its one part dropped: an eject's untick, 477 T380) leaves the index with it
+        // a task left naming no part (its one part dropped, as by an eject's untick) leaves the index with it
         if let Some(tasks) = out
             .get_mut("tasks")
             .and_then(|t| t.get_mut(record))
@@ -226,14 +227,15 @@ pub fn merged(
         }
         let collide = parts.iter().any(|p| !had.contains(p));
         let mut next = parts.iter().chain(&mine).map(|p| seq(p)).max().unwrap_or(0);
-        // a part of the same name both sides added (465 T06: the same next number and task range) counts as the stopped side's
-        // too: its twice-ticked tasks fold into the incoming copy, which keeps the name, and any other task it holds is renumbered
+        // a part of the same name both sides added (the same next number and task range) counts as the stopped side's
+        // too: its twice-ticked tasks fold into the incoming copy, which keeps the name, and any other task it holds is
+        // renumbered
         let added: Vec<&String> = mine.iter().filter(|p| !had.contains(p)).collect();
         let theirs_new = newly(base, theirs, record);
         let moved = moved_both(base, ours, theirs, record);
         for part in added {
             let holds = held_in(ours, record, part);
-            // a base part both sides moved (499 T98): the incoming side's copy stands for it
+            // a base part both sides moved: the incoming side's copy stands for it
             if moved.contains(part) {
                 folded.push((part.clone(), holds, true));
                 continue;
@@ -292,8 +294,8 @@ pub fn merged(
     (out, renamed, folded)
 }
 
-// A part's `text` of `record` with the pieces owned by `ids` alone cut out (465 T05), its header line and what stands before its
-// first piece kept.
+// A part's `text` of `record` with the pieces owned by `ids` alone cut out, its header line and what stands before its first
+// piece kept.
 fn strip(record: &str, text: &str, ids: &[String]) -> String {
     let (top, rest) = match text.split_once("\n\n") {
         Some((head, rest)) if head.starts_with("# ") && !head.contains('\n') => {
@@ -311,8 +313,8 @@ fn strip(record: &str, text: &str, ids: &[String]) -> String {
     out
 }
 
-// A part's `text` with the pieces owned by `ids` alone cut out (465 T05), by its record's own pieces ([`strip`]). Public for the
-// fast track's merge on a tree (477 T372).
+// A part's `text` with the pieces owned by `ids` alone cut out, by its record's own pieces ([`strip`]). Public for the fast
+// track's merge on a tree.
 #[must_use]
 pub fn cut_from(part: &str, text: &str, ids: &[String]) -> String {
     strip(record_of(part), text, ids)
@@ -331,7 +333,7 @@ fn fold_part(
     if whole {
         run(root, &["rm", "-q", "--", &at], false)?;
     } else {
-        // GUARD_EDIT_OK: 477 T717 a conflicted part is cut from the stopped side's copy, never a text with markers
+        // a conflicted part is cut from the stopped side's copy, never from a text with conflict markers in it
         taken(root, &at)?;
         let path = root.join(&at);
         let text = io(Path::new(&at), std::fs::read_to_string(&path))?;
@@ -356,10 +358,8 @@ pub fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
 }
 
 // A stopped side's part `at` that is itself unmerged (the incoming side holding another copy at its name, outside its index)
-// resolved to the stopped side's copy and staged, so a `git mv` or a cut can run on it; a merged path left as it is. WHY (477
-// T717): on 2026-12-17 477 T706's hand-in, its base moved four times, stopped on `git mv -- .../plan-done/482-T651-T684.md
-// .../483-T651-T684.md failed: fatal: conflicted`, its scratch commit carrying an earlier base's copy of staging's rolled-over part.
-// GUARD_EDIT_OK: 477 T717 fixing the archive rule's rename on a conflicted part; no guard weakened
+// resolved to the stopped side's copy and staged; a merged path is left as it is. Git refuses to move a conflicted path, and a
+// hand-in whose scratch commit carries an earlier base's copy of a part would otherwise stop on it.
 fn taken(root: &Path, at: &str) -> Result<(), String> {
     if run(root, &["ls-files", "-u", "--", at], false)?.is_some_and(|u| !u.is_empty()) {
         run(root, &["checkout", "--ours", "--", at], false)?;
@@ -371,7 +371,6 @@ fn taken(root: &Path, at: &str) -> Result<(), String> {
 // A part renamed in feature directory `d`'s archive (`git mv`), its header line's `part <old>` made `part <new>`, and staged.
 fn rename(root: &Path, d: &str, from: &str, to: &str) -> Result<(), String> {
     let (a, b) = (format!("{d}/{DIR}/{from}"), format!("{d}/{DIR}/{to}"));
-    // GUARD_EDIT_OK: 477 T717 fixing the archive rule's rename, which ran git mv on a conflicted part; no guard weakened
     taken(root, &a)?;
     run(root, &["mv", "--", &a, &b], false)?;
     let path = root.join(&b);
@@ -383,8 +382,8 @@ fn rename(root: &Path, d: &str, from: &str, to: &str) -> Result<(), String> {
     Ok(())
 }
 
-// A part of the same name both sides added (465 T06), the stopped side's copy (`HEAD`'s) written to `to` with `cut`'s pieces cut
-// from it and its header renumbered, and staged; the name itself is left to the incoming side's copy ([`resolve`]'s sweep).
+// A part of the same name both sides added, the stopped side's copy (`HEAD`'s) written to `to` with `cut`'s pieces cut from it
+// and its header renumbered, and staged; the name itself is left to the incoming side's copy ([`resolve`]'s sweep).
 fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(), String> {
     let (a, b) = (format!("{d}/{DIR}/{from}"), format!("{d}/{DIR}/{to}"));
     let text = run(root, &["show", &format!("HEAD:{a}")], false)?.unwrap_or_default();
@@ -399,9 +398,9 @@ fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(
     Ok(())
 }
 
-// Every feature's archive index and note among `unmerged` (repository-relative paths of the stopped merge or pick in `root`)
-// resolved by the rule (the module's doc), written and staged: each path resolved, with what was done. A path of no archive is
-// left to its caller.
+// Every feature's archive index, note and parts, and its flat done files ([`flat`]), among `unmerged` (repository-relative
+// paths of the stopped merge or pick in `root`) resolved by the rule (the module's doc), written and staged: each path
+// resolved, with what was done. A path of none of these is left to its caller.
 //
 // # Errors
 // A side's index that is not JSON, or a git call or file write that fails.
@@ -409,7 +408,7 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
     let mut features: Vec<&str> = unmerged.iter().filter_map(|p| feature_of(p)).collect();
     features.dedup();
     let mut done = Vec::new();
-    // a feature's flat done files, by their own rule (465 T13): the incoming side's entries kept, the stopped side's added after
+    // a feature's flat done files, by their own rule: the incoming side's entries kept, the stopped side's added after
     for p in unmerged {
         if let Some(what) = flat::resolve(root, p)? {
             done.push((p.clone(), what));
@@ -422,8 +421,9 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
                 serde_json::from_str(&t).map_err(|e| format!("{at} (stage {n} is not JSON: {e})"))
             })
         };
-        // a same-name part is judged by the incoming side's index (477 T428, as the fast track's `parts`): the merged one names
-        // the stopped side's own unrenamed parts too, so a twice-archived part the incoming side never added went uncut
+        // a same-name part is judged by the incoming side's index: the merged one names the stopped side's own
+        // unrenamed parts too, so by it a part the incoming side never added would pass for a same-name part, and its
+        // twice-archived tasks would stay in it
         let (index, theirs, renamed, folded) = if unmerged.contains(&at) {
             let theirs = side(3)?;
             let (index, renamed, folded) = merged(&side(1)?, &side(2)?, &theirs);
@@ -434,8 +434,8 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         };
         let mut gone = Vec::new();
         let inside = format!("{d}/{DIR}/");
-        // GUARD_EDIT_OK: 477 T717 a part moved or folded away is reported resolved, so the carry stops on nothing the rule settled
-        // a stopped side's part the rule moved or folded away is resolved with the rest where it was unmerged (477 T717)
+        // a stopped side's part the rule moved or folded away is reported resolved with the rest where it was unmerged,
+        // so that the caller stops on nothing the rule settled
         let mut kept = Vec::new();
         for (part, ids, whole) in &folded {
             if listed(&theirs, part) {
@@ -458,10 +458,9 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
                 kept.push(format!("{inside}{from}"));
             }
         }
-        // each part still unmerged that the merged index names is a same-name part: the incoming side's copy kept (465 T06); one
-        // the incoming side deleted keeps the stopped side's (477 T610: main's eject revert of 485 T141 deleted its part, which
-        // develop held through repair r565, and the failed `checkout --theirs` aborted every develop-based handout); one with
-        // neither side is left unmerged, its caller naming it as a stop
+        // each part still unmerged that the merged index names keeps the incoming side's copy, as a same-name part
+        // does. One the incoming side deleted (an eject's revert, say) keeps the stopped side's copy, since the
+        // incoming side has none to take. One with neither side is left unmerged, its caller naming it as a stop
         for p in unmerged {
             let part = p.strip_prefix(&inside).filter(|_| *p != at);
             if let Some(part) = part.filter(|part| listed(&index, part)) {
@@ -505,7 +504,6 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
     Ok(done)
 }
 
-// GUARD_EDIT_OK: 465 T13 the done files' merge, beside the archive's rule
 pub mod flat;
 
 #[cfg(test)]

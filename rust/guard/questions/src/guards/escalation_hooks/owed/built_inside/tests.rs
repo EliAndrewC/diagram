@@ -1,4 +1,4 @@
-// The 496 T31 shape (494 T79): a host ticked on `develop` with the task its section names as built here still open there.
+// A host ticked on `develop` with the task its section names as built here still open there.
 
 use std::path::Path;
 
@@ -71,7 +71,7 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     commit(&at, &files, &[DEVELOP, STAGING]);
     let line = "496 T25 was built inside T31, ticked on develop, and its box is open - tick it: make tick F=496 T=T25 NOTE=\"built inside T31\"\n";
     assert_eq!(owed(&at), line);
-    // the same where develop holds the feature in the new layout (498 T05)
+    // the same where develop holds the feature under `specs/open/features/`
     std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
     git(&at, &["mv", "specs/496-x", "specs/open/features/496-x"]);
     commit(&at, &[], &[DEVELOP, STAGING]);

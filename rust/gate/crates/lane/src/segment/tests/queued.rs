@@ -150,6 +150,6 @@ fn no_batch_open_reads_make_lanes_waiting_as_queued_held_or_not() {
     );
     assert_eq!(
         segment(root),
-        "promotion queue empty · validation held, 14 queued\n"
+        format!("promotion queue empty · {}, 14 queued\n", super::held_off())
     );
 }

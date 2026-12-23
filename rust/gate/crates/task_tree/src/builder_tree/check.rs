@@ -1,11 +1,11 @@
-// THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, a worktree the pool MAKES ONCE - unlike the lane's,
-// which is adopted - and holds under the reserved holder `check` (`builder_pool::CHECK`): never free, so no handout takes it;
-// holding no feature, so no landing frees it; outside the cap, which counts builders' trees; kept by the sweep, which reads the
-// registry whole. `builder-tree check [<commit>]` (the correctness tier's runner's call before each snapshot, through the
-// crate's `cli`) makes it where the registry holds none - detached at the clone's HEAD, its build cache cold that first time,
-// said - and brings it to `<commit>` (default `refs/heads/staging`, else the clone's HEAD) by the lane's rule: `reset --hard`,
-// `clean -fdq`, `checkout --detach`. The tree is the tool's, nobody's work lives there, so whatever it holds goes. Its path on
-// stdout. A tree in the registry but gone from disk is made again at its path, its cache beside it by name, so it stays warm.
+// The correctness tier's tree, `.worktrees/check`: a worktree the pool makes once - unlike the lane's, which is adopted - and holds under
+// the reserved holder `check` (`builder_pool::CHECK`). It is never free, so no handout takes it; it holds no feature, so no landing
+// frees it; it is outside the cap, which counts builders' trees; and the cache sweep, which reads the registry whole, keeps it.
+//
+// `builder-tree check [<commit>]`, which that tier's runner calls before each snapshot, makes the tree where the registry holds none -
+// its build cache cold that first time - and brings it to `<commit>` (default `refs/heads/staging`, else the clone's HEAD) by `reset
+// --hard`, `clean -fdq` and `checkout --detach`: nobody's work lives there, so whatever it holds goes. Its path is on stdout. A tree in the
+// registry but gone from disk is made again at its path, and is still warm: its cache is kept apart, by the tree's name.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -18,20 +18,19 @@ use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 // The runner's lock, in the lane's directory: the lane crate's `runner::check::LOCK` (this crate cannot build on that one).
 const RUNNER_LOCK: &str = "check.lock";
 
-// Where the correctness tier's tree is made: the resolver's tree of the role `check` - `<clone>-check` beside the clone today,
-// `.worktrees/check` in the develop branch layout (463 T063).
+// Where the correctness tier's tree is made: the resolver's tree of the role `check`.
 pub(super) fn path_of(p: &Pool) -> PathBuf {
     p.layout.role_tree(builder_pool::CHECK)
 }
 
-// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held), or its
-// supervisor restarts it (486 T23: `l7r-lane/supervise-check.lock` held, `l7r_lane::lane_wake::check_restarting`).
+// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (it holds [`RUNNER_LOCK`]), or its
+// supervisor is restarting it (`l7r_lane::lane_wake::check_restarting`).
 pub(super) fn busy(common: &Path) -> Option<String> {
     let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
     let free = l7r_base::tool::flock(&f, "-n");
     if free {
         let _ = l7r_base::tool::flock(&f, "-u");
-        // 486 T23: its supervisor holding its lock restarts it within the grace, so the tree is still the runner's
+        // a supervisor that holds its own lock restarts the runner within its grace, so the tree is still the runner's
         return l7r_lane::lane_wake::check_restarting(common).then(|| {
             "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=check".to_owned()
         });
@@ -39,7 +38,6 @@ pub(super) fn busy(common: &Path) -> Option<String> {
     Some("the correctness tier's runner lives - make lane-stop TIER=check".to_owned())
 }
 
-// `builder-tree check [<commit>]` (the module's doc).
 pub fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
     let mut said = String::new();
     let tree = {
@@ -118,7 +116,7 @@ fn add(p: &Pool, tree: &Path) -> bool {
     )
     .0 == Some(0);
     if made {
-        // the clone's GitHub credential file, for a push from the new tree (464 T60)
+        // the clone's GitHub credential file, for a push from the new tree
         super::credentials::carry(&p.common, tree);
     }
     made

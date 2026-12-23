@@ -1,7 +1,7 @@
-// A TASK BRANCH AT ITS HOLD'S START IS NO DONE COMMIT (477 T491): r498's builder re-based its tree, handed out on
-// `task/477-T464` at `develop`'s tip, onto `staging` by hand, leaving the branch at the handout's base unchecked out; the hand-in
-// then read that `develop` commit as T464's done commit not yet carried and named `make carry` of it, which would have carried a
-// `develop` filing. The branch at the base the registry records for the tasks' held tree holds nothing of theirs.
+// A task branch at its hold's start is no done commit. A builder who moves their tree onto `staging` by hand leaves the branch at the
+// handout's base, a commit of `develop`; read as the task's done commit not yet carried, it would refuse the hand-in and name `make
+// carry` of a commit that is not the task's. The branch at the base the registry records for the tasks' held tree holds nothing of
+// theirs.
 
 use super::{world, OLD, SHA};
 
@@ -14,7 +14,6 @@ fn a_hand_in_reads_no_done_commit_from_its_task_branch_left_at_the_hold_s_base()
     w.waits(BRANCH, OLD, "develop: a filing taken");
     w.started(OLD);
     w.change("??", "scripts/n.py", "n = 1\n");
-    // RED FIRST: refused - "refs/heads/task/9001-T01 (<base>, \"develop: a filing taken\") is done and not yet carried"
     let said = w.done("T01", "9001 T01: built at staging");
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let carried = said.stdout.contains(&format!("COMMIT={OLD}"));

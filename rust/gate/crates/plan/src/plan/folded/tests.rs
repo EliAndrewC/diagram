@@ -1,4 +1,4 @@
-// 477 T26: where a folded finding goes under an open box, and the findings read back.
+// Where a folded finding goes under an open box, and the findings read back.
 
 use super::{at, findings, late, marked, notes, unmarked, Late, FOLDED, LATE};
 
@@ -23,8 +23,8 @@ fn the_notes_of_a_box_are_read_in_order_and_no_other_s() {
     assert!(notes(&text, "T04").is_empty());
 }
 
-// 477 T37: a late note - its mark closing the line - is read with its offset, its line and its finding; a plain note, a mark in
-// mid-line and another box's note are not.
+// A late note - its mark closing the line - is read with its offset, its line and its finding; a plain note, a mark in mid-line and
+// another box's note are not.
 #[test]
 fn a_late_note_is_read_with_its_finding_and_no_plain_one() {
     let marked = format!("{FOLDED}a quote{LATE}b4 held T02]\n");
@@ -41,9 +41,9 @@ fn a_late_note_is_read_with_its_finding_and_no_plain_one() {
     assert!(late(&text, "T04").is_empty());
 }
 
-// 477 T42: a note is known by its finding, its mark cut; a late note a builder's tree held loses its mark, one it did not keeps it,
-// a plain note is left; a plain note a hand-in's commit did not hold is marked late, a held one and a late one are left - each line's
-// end kept, and another box's notes untouched.
+// A note is known by its finding, its mark cut; a late note a builder's tree held loses its mark, one it did not keeps it, a plain
+// note is left; a plain note a hand-in's commit did not hold is marked late, a held one and a late one are left - each line's end
+// kept, and another box's notes untouched.
 #[test]
 fn a_note_s_mark_is_cut_where_held_and_written_where_not() {
     let text = format!("- [ ] T02 two\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}b4 held T02]\r\n- [ ] T03 three\n{FOLDED}a quote{LATE}y]\n");

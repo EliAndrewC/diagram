@@ -1,4 +1,4 @@
-// `hm_shell.py`'s selftest and the decider's branches (`tests/hooks/test-shell-check-hooks.sh`, replayed through the shim over the 238-command corpus, is the verdict).
+// The rules' problems, the commit rewrite and the decider's branches.
 
 use std::path::{Path, PathBuf};
 
@@ -45,8 +45,8 @@ fn a_backtick_that_would_run_is_named() {
     assert!(many.ends_with("(and 1 more)"));
 }
 
-// 474 T37: a `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not
-// close it; outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
+// A `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not close it;
+// outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
 #[test]
 fn an_ansi_c_string_runs_no_backtick() {
     assert_eq!(backtick_problem("printf $'see `make quick`\\n'"), None);
@@ -196,7 +196,7 @@ fn the_answers() {
         &run("git commit -m 'x' --trailer 'Co-authored-by: A <a@b.c>'"),
         "rule \"coauthor-address\""
     ));
-    // the cut-conflict rule's message is whole, without the wrapper the older rules share
+    // the cut-conflict rule's message is whole, without the wrapper of the other rules
     let cut = run("git merge x | tail -3");
     assert!(refused(&cut, "BLOCKED: a `git merge` piped into `tail`"));
     assert!(!refused(&cut, "rule \""));
@@ -212,14 +212,14 @@ fn the_answers() {
         matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "git commit -F - <<'EOF'\na\nb\nEOF" && v["description"] == "d" && n.contains("moved from -m"))
     );
     assert!(verdict("echo ok", Path::new("/")).is_none());
-    // 497 T83: a heredoc body holding a recipe's substitution, refused under its own rule
+    // a heredoc body holding a recipe's substitution, refused under its own rule
     let body = concat!(
         "cat > /dev/null <<'E'\na=$",
         "$(git rev-parse --show-toplevel)\nE"
     );
     let prompted = verdict(body, Path::new("/"));
     assert_eq!(prompted.map(|(rule, _)| rule), Some("heredoc-prompt"));
-    // 500 T17: a sed -i script opening on a variable, refused whole under its own rule
+    // a sed -i script opening on a variable, refused whole under its own rule
     let edited = run("sed -i \"${n}s/a/b/\" f");
     assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
     assert!(!refused(&edited, "rule \""));
@@ -252,8 +252,8 @@ fn plain_words_need_no_parse_and_a_reserved_word_or_a_quote_still_gets_one() {
     assert!(!super::judge(&unfinished, &session, "/".into()).is_empty());
 }
 
-// 451 T453: a commit is read however git is spelled and behind any wrapper, and past git's own options with their values (`-C <dir>`,
-// the project's form for every git call); a program whose name only ends in git is not git.
+// A commit is read however git is spelled and behind any wrapper, and past git's own options with their values (`-C <dir>`, the
+// project's form for every git call); a program whose name only ends in git is not git.
 #[test]
 fn a_commit_is_read_however_git_is_spelled() {
     for s in [

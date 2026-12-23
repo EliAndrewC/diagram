@@ -111,7 +111,7 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m four"),
     Git("ls-tree --name-only HEAD moved/"),
     Git("ls-tree --name-only origin/main sub/"),
-    // 498 T05: several directories, one inside another and one that is not there, named and in full
+    // several directories, one inside another and one that is not there, named and in full
     Git("ls-tree --name-only origin/main sub/ sub/deep/ sub/none/x/"),
     Git("ls-tree -z --full-tree origin/main sub/"),
     Git("ls-tree -z --full-tree origin/main sub/deep/ none/"),
@@ -141,8 +141,7 @@ const SCRIPT: &[Step] = &[
     Git("-C none rev-parse --git-dir"),
 ];
 
-// What a git said, comparable between the two: its own directory taken out, a commit's id masked (it holds the time), and of a patch
-// the lines a guard reads.
+// What a git said, comparable between the two: its own directory taken out, and of a patch the lines a guard reads.
 fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
     let text = said.out.replace(top, "<top>");
     if text.contains('\0') && text.contains('\t') {

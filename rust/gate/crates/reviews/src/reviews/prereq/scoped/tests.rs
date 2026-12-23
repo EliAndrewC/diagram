@@ -1,4 +1,4 @@
-// A nitpick fixed on the sheet owes a change-scoped round, not a full one (451 T199), on a scratch repository.
+// A nitpick fixed on the sheet owes a change-scoped round, not a full one, on a scratch repository.
 
 use std::path::Path;
 
@@ -69,9 +69,9 @@ fn fixed(r: &Path, ids: &str) -> Reply {
     run_in(r, &["fixed", "--unit", U, "--finding", ids])
 }
 
-// RED FIRST (451 T199): a NEEDS-WORK whose one open finding is a nitpick, fixed on the sheet. Before T199 the edit moved the content
-// key and the verdict no longer answered: a full round owed. Now a clean change-scoped round of the edit alone carries it, and the
-// push's review gate's `reviews prereq answered` and `make verify`'s `standing` accept it.
+// A NEEDS-WORK whose one open finding is a nitpick, fixed on the sheet: the edit moves the content key, so the verdict no longer answers
+// by itself, but a clean change-scoped round of the edit alone carries it, and the push's review gate's `reviews prereq answered` and
+// `make verify`'s `standing` accept it.
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
@@ -89,7 +89,7 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     full_round(&r, "NEEDS-WORK", &findings);
     let reviewed = unit_content_key(&r, U);
     assert!(answered(&r, U, ""));
-    // the nitpick fixed on the sheet: the content key moves, the verdict no longer answers (a full round, before T199)
+    // the nitpick fixed on the sheet: the content key moves, and the verdict no longer answers
     put(
         &r,
         SVG,
@@ -109,7 +109,7 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     assert!(paired, "{prompt}");
     assert!(prompt.contains("SCOPE=change"), "{prompt}");
 
-    // a probe that failed to run is no gate state to judge "clean" by (474 T02): refused, named, the declaration kept
+    // a probe that failed to run is no gate state to judge "clean" by: refused, named, the declaration kept
     std::fs::remove_file(r.join(".git/green")).unwrap();
     put(&r, ".git/probe-dead", "");
     let said = scoped_round(&r, "PASS", &json!([]));
@@ -198,7 +198,7 @@ fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
     rec["content_key"] = json!("0000000000000000");
     std::fs::write(&v, rec.to_string()).unwrap();
     assert!(err(&scoped_round(&r, "PASS", &json!([]))).contains("written again since"));
-    // the reviewed sheet not kept (a verdict before T199), and no version in history hashes as it did
+    // the reviewed sheet not kept, and no version in history hashes as it did
     let said = err(&fixed(&r, "N1"));
     assert!(said.contains("nor in git history"), "{said}");
     // no declaration, and no verdict
@@ -217,10 +217,9 @@ fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
 
 const NOTES: &str = "legacy-hand-authored-pool/compounds/s/s.notes.md";
 
-// RED FIRST (451 T214): the cascade test's round-trip sheet. Its review was written while the sheet was owed and before T199 kept the
-// sheet it read; the delta landed, and a later delta fixed the review's nitpick in the notes alone. `reviews owed` (so `make verify`
-// and `reviews snapshot`) and the push's review gate owe nothing - a notes edit is no occasion - but `make review-fixed` refused,
-// naming a full round owed. Now it says what they say: nothing is owed, under the sheet's name as under its unit's.
+// A sheet no delta owes, whose review's nitpick is fixed in the notes alone, and whose reviewed copy was not kept. `reviews owed` (so
+// `make verify` and `reviews snapshot`) and the push's review gate owe nothing, since a notes edit is no occasion, so `make review-fixed`
+// must not ask a full round: it says that nothing is owed, under the sheet's name as under its unit's.
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
@@ -239,7 +238,7 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
         "PASS",
         &json!([{"id": "N1", "severity": "nitpick", "what": "the west end is superseded"}]),
     );
-    // a verdict before T199: no kept sheet
+    // a verdict whose reviewed sheet was not kept
     std::fs::remove_dir_all(super::kept_dir(&r, U)).unwrap();
     // the delta landed, and the sheet is owed nothing
     std::fs::remove_file(r.join(".git/owed")).unwrap();
@@ -279,10 +278,9 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
     );
 }
 
-// RED FIRST (451 T214): a sheet still owed whose verdict was written before T199 kept the sheet its review read. The sheet as reviewed
-// is found again in git history - each tracked version of its drawing and notes, and the drawing as it reads now (a generated
-// compound's drawing is never tracked), hashed as the verdict's content key hashes them - so the change-scoped round is written; where
-// no version hashes so, the full round is owed, saying why.
+// A sheet still owed whose reviewed copy was not kept. The sheet as reviewed is found again in git history - each tracked version of its
+// drawing and notes, and the drawing as it reads now (a generated compound's drawing is never tracked), hashed as the verdict's content
+// key hashes them - so the change-scoped round is written; where no version hashes so, the full round is owed, saying why.
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_verdict_written_before_its_sheet_was_kept_is_paired_from_git_history() {

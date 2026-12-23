@@ -1,16 +1,13 @@
-// A unit a rolled file holds twice, kept once (477 T465): two trees that each rolled the file over from one base move the same
-// oldest units into parts of different names (one moving T450 to T453 into `plan/50-t450-to-t453.md`, the other T450 and T451
-// into `plan/50-t450-to-t451.md` and T453 on into `plan/51-t453-to-t442.md`), and the merge of the file's opening keeps both lists'
-// lines as sets (`land`'s `carry/sections/opening.rs`, 477 T427), so each unit both moved is read twice: 477 T453's stub stood at
-// the end of one part and the start of the next after the filing's merge f1580214d7 (2026-12-13), and its tick archived one copy.
+// A unit a rolled file holds twice, kept once. Two trees that each rolled the file over from one base move the same oldest units
+// into parts of different names, and the merge of the file's opening (`rust/gate/crates/land_carry/src/carry/sections/opening.rs`)
+// keeps both lists' lines, so each unit both moved would be read twice, and a tick would archive one copy and leave the other.
 //
 // THE RULE: the units are read in the file's reading order - each listed part's, then the file's own after the list's end. A unit
 // whose words (its heading and text, the lines a taken-out unit leaves behind and the blank space aside) an earlier unit already
-// said is taken out; so is an unfilled stub (the caller's `stub`) of a task another unit holds filled, wherever each stands - the
-// filled copy loses no words. A unit taken out leaves its left-behind lines (archive markers) where it stood, and a part so emptied
-// is dropped with its line ([`Series::tidy`]). Two filled copies whose words differ are both kept: which plan to keep no file says,
-// and a tool that picked one could drop a written Approach.
-// GUARD_EDIT_OK: 477 T465 a rolled file's duplicate units kept once after a merge, adding no refusal
+// said is taken out; so is an unfilled stub (the caller's `stub`) of a task another unit holds filled, wherever each stands, since
+// the filled copy loses no words. A unit taken out leaves its left-behind lines (archive markers) where it stood, and a part so
+// emptied is dropped with its line ([`Series::tidy`]). Two filled copies whose words differ are both kept: which plan to keep no
+// file says, and a tool that picked one could drop a written Approach.
 
 use std::path::Path;
 
@@ -119,6 +116,5 @@ impl Series {
     }
 }
 
-// GUARD_EDIT_OK: 477 T465 its tests
 #[cfg(test)]
 mod tests;

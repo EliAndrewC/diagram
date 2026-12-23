@@ -1,9 +1,8 @@
-// A scattered hamlet's grove farms seated (feature 444 T30, from `homesteads/stages.py` `_seat_households_as`'s scattered branch,
-// `seats.py` `front_row`, `rank_rounds.py`, `capacity.py` `seat_the_rest` and `rolling/place.py` `_place_bundle_dispersed`): a front
-// row offset from the field's facing chains, each seat turned and pushed off the other ground, then ranks behind it in a brick and a
-// rescue cloud, then every free point of the ground - each offer the spiral placer's: the nearest seat that fits, slid against the
-// field and then against its neighbor. A grove farm is judged by the fit test's grove half (`grove_fits`): its parts and every band
-// on free ground, its yard's and beds' sun kept from the bands, no fixture in a band but its persimmon in its own.
+// What a scattered hamlet's grove farms are seated with: the front row's seats, offset from the field's facing chains; the push
+// that takes a seat off the other ground; the rescue cloud's seeds; and the placer every offer goes to. The rounds that make the
+// offers are `grove_rounds.rs`'s. The placer takes the nearest seat on a spiral that fits, and slides the farm against the field
+// and then against its neighbor. A grove farm is judged by `grove_fits`: its house, yard, beds, well and bands on free ground,
+// its yard's and beds' sun kept from the bands, and no fixture but its persimmon in a band of its own.
 //
 // Research:
 //     a scattered hamlet's seating - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a front row along the paddy's chords, ranks behind in a brick pattern, a rescue cloud, then the exhaustive pass; the whole line hugged to the field edge in single file where the line holds every farm
@@ -35,9 +34,10 @@ use crate::field::geom::{dist, seg_dist};
 use crate::pyrand::PyRandom;
 use crate::ways::track::in_poly;
 
-// The seating's figures (feet): a bundle's pitch, the front row's standoff slack, a house's wall gap off the paddy and its slack,
-// a footpath's room off the outline, the lane's room between ranks, the yard's sun corridor, a seat's near-a-house reach, the spiral's
-// step and reach, and the slide's step and steps.
+// The seating's figures (feet): a bundle's pitch, the front row's standoff slack, a house's wall gap off the paddy with its
+// rounding, a footpath's room off the outline, the lane's room between ranks, the yard's sun corridor, and the distance from a
+// standing house within which no seat is offered, as a repeat of that house's own. The spiral's steps are in `place_grove`, and
+// the slide's in `slide`.
 //
 // Research:
 //     the bundle's pitch - research/questions/0029-farmhouses-minka.drawing.html: 100 ft between homesteads, `BUNDLE_PITCH`
@@ -55,8 +55,8 @@ pub const SEAT: (f64, f64, f64, f64, f64, f64, f64) = (100.0, 3.0, 7.0, 20.0, 18
 //     bed's morning-sun reach - research/questions/0038-sunlight-and-shade-on-the-farm.html: 22 ft, a departure the code keeps until feature 417 T33
 pub const STRIPS: (f64, f64) = (22.0, 22.0);
 
-// The seat band's axes: its seat center, the field-margin bearing along it and the bearing out from the field, the anchor its
-// front row's stretch is measured from, and its half-length and half-depth.
+// The seat band's axes: its seat center, the bearing along the field margin and the bearing out from the field, the anchor its
+// front row's stretch is measured from, and its half-length.
 #[derive(Clone, Copy, Debug)]
 pub struct Axes {
     // The seat's center.
@@ -71,7 +71,7 @@ pub struct Axes {
     pub lat: f64,
 }
 
-// The other ground's outline as rings with holes, and the water courses with their clearance (`boundary.py` `SiteCorridors`).
+// The other ground's outline as rings with holes, and the water courses with their clearance.
 #[derive(Default)]
 pub struct Corridors {
     // The outline's exterior rings.
@@ -83,8 +83,8 @@ pub struct Corridors {
 }
 
 impl Corridors {
-    // Does any of `pts` stand within a course's clearance, or inside the outline (an exterior ring and none of its holes), or a ring's
-    // vertex inside the points' box (`SiteCorridors.hit_points`)?
+    // Does any of `pts` stand within a course's clearance or inside the outline (an exterior ring and none of its holes), or does
+    // a ring's vertex lie inside the points' box?
     #[must_use]
     pub fn hit_points(&self, pts: &[Pt], tests: &mut Counts) -> bool {
         let (x0, y0, x1, y1) = pts
@@ -104,10 +104,7 @@ impl Corridors {
     }
 }
 
-// What a scattered hamlet's seating reads besides the placer's site: the grove its farms carry, the paddies the slide hugs, the other
-// ground and the water, the seat band, the facing chains its front row is offset from, the largest house the roll can take, the
-// cluster's shape, whether the lanes are alleys, the map's seed, the households wanted, the band's reach, and whether the farms
-// stand in single file round the fields.
+// What a scattered hamlet's seating reads besides the placer's site.
 #[derive(Clone, Copy)]
 pub struct GroveSite<'a> {
     // The placer's site.
@@ -132,9 +129,10 @@ pub struct GroveSite<'a> {
     pub seed: i64,
     // The households wanted.
     pub want: usize,
-    // The seating band's half-length and half-depth the ranks are stepped in (`plan.band_extent`).
+    // The seating band's half-length and half-depth, which the rescue cloud's seeds are drawn in, widened each round.
     pub band: (f64, f64),
-    // How far from the seat center a homestead may stand.
+    // How far from the seat center a rescue seat may be offered. The front row is allowed 1.3 times as far; a single file, the
+    // ranks and the exhaustive pass are not held to it.
     pub bound: f64,
     // Whether the farms stand in single file round the fields.
     pub single_file: bool,
@@ -152,7 +150,7 @@ fn round1(v: f64) -> f64 {
 }
 
 impl Seating {
-    // A grove farm's homestead for the lot at `at`, its rolls keyed on `seat`, its rake the seat's.
+    // A grove farm's homestead for the lot at `at`, its rolls keyed on `seat` and its rake the bearing's at `at`.
     fn lay_grove(&mut self, gs: &GroveSite, lot: &Lot, seat: Pt, at: Pt) -> Bundle {
         let site = gs.site;
         let turn = super::bearing::house_rot(
@@ -199,8 +197,8 @@ impl Seating {
         )
     }
 
-    // Would the placer refuse a grove farm whose house stands at `q` before laying it out (`place._seat_refused`): its house on taken
-    // ground, within 2 ft of a placed box, too near a neighbor's eaves, or deeper than a way's reach?
+    // Would the placer refuse a grove farm whose house stands at `q` before laying it out: its house on taken ground, within 2 ft
+    // of a placed box, too near a neighbor's eaves, or farther into ground no way may cross than a way reaches?
     fn grove_seat_refused(&mut self, gs: &GroveSite, lot: &Lot, q: Pt) -> bool {
         let site = gs.site;
         let house = (q.0, q.1, lot.house.0, lot.house.1);
@@ -213,8 +211,8 @@ impl Seating {
             || unreachable(q, site.rules, &mut self.tests)
     }
 
-    // Does a band of `b` stand in a standing yard's drying strip, or a standing band in `b`'s; a band in a standing bed's morning sun,
-    // or a standing band in one of `b`'s beds' (`fit._yard_sun_conflict`, `_garden_sun_conflict`)?
+    // Does a band of `b` stand in a standing yard's drying strip or a standing bed's morning sun, or a standing band in the strip
+    // of `b`'s yard or the morning sun of one of its beds?
     fn grove_sun_conflict(&mut self, b: &Bundle) -> bool {
         let (strip, east) = STRIPS;
         let mine: Vec<Rect> = b.groves.iter().map(|g| g.0).collect();
@@ -235,10 +233,9 @@ impl Seating {
         })
     }
 
-    // Does a fixture of `b` but its persimmon, as recorded, stand in one of its own farm's bands (`fit._fixtures_in_bands`)? Python
-    // asks a neighbor's bands too - and the persimmon of them alone - from the homesteads whose boxes meet this one's; but it asks
-    // after the side fit has refused every box within 2 ft of a standing one, and a farm's bands lie inside its box, so no
-    // neighbor's band can meet a fixture here: that half never refuses, and is not ported.
+    // Does a fixture of `b` other than its persimmon stand in one of its own farm's bands, both rounded as they are recorded? No
+    // neighbor's band is asked: `grove_fits` has already refused every box within 2 ft of a standing one, and a farm's bands lie
+    // inside its box, so none can meet a fixture here.
     fn fixtures_in_bands(b: &Bundle) -> bool {
         let first = 2 + b.gardens.len();
         let turn = round1(b.turn);
@@ -259,9 +256,11 @@ impl Seating {
             })
     }
 
-    // The fit test's grove half (`fit._bundle_fits` on a grove farm): every part and band on free ground, the house's wall off the
-    // paddy, its eaves off its neighbors' and within a way's reach, the sun both ways, the bands' sun preferences, the box on the canvas
-    // and clear of every placed box, a neighbor's persimmon out of its sun (its own dropped), no fixture in a band, the registry.
+    // Does the grove farm `b` fit: its house, yard, beds, well and bands on free ground and off every reserved holding, the
+    // house's wall off the paddy, its eaves off its neighbors' and within a way's reach, the sun kept both ways and from the
+    // bands, the box on the canvas and clear of every placed box, no neighbor's persimmon in its sun (its own is dropped where it
+    // shades a plot), no fixture in a band, every part admitted by the registry, and no built or worked part on a planned street?
+    // The fixtures are asked of the registry and not of the free ground.
     fn grove_fits(&mut self, gs: &GroveSite, b: &mut Bundle) -> bool {
         let site = gs.site;
         let rules = site.rules;
@@ -274,7 +273,7 @@ impl Seating {
             || bb.1 - bb.3 / 2.0 < inset
             || bb.0 + bb.2 / 2.0 > site.canvas.0 - inset
             || bb.1 + bb.3 / 2.0 > site.canvas.1 - inset;
-        // ...a layout whose lot found no seat for a part is not the household's; the rest refuse in the order Python asks them
+        // A layout with no seat for one of its parts is no homestead for this lot.
         if b.unlaid.is_some()
             || off_canvas
             || solid.iter().any(|&r| self.refused(site, r))
@@ -297,7 +296,7 @@ impl Seating {
             && !self.on_a_holding(&solid)
     }
 
-    // Slide the farm at `c` toward `target` 2 ft a step as far as it still fits; where it stops.
+    // Slide the farm at `c` toward `target`, 2 ft a step, as far as it still fits, and say where it stops.
     fn slide(
         &mut self,
         gs: &GroveSite,
@@ -308,13 +307,13 @@ impl Seating {
     ) -> Pt {
         for _ in 0..48 {
             self.tests.add("candidate@slide", 1);
-            // ...stopped with no target, or within a foot and a half of it
+            // It stops with no target, or within a foot and a half of it.
             let Some(tg) = target(self, c).filter(|&tg| dist(c, tg) >= 1.5) else {
                 break;
             };
             let d = dist(c, tg);
             let n = (c.0 + (tg.0 - c.0) / d * 2.0, c.1 + (tg.1 - c.1) / d * 2.0);
-            // ...stopped at the first step refused, before its homestead is laid or by its fit
+            // It stops at the first step refused, before its homestead is laid or by its fit.
             if self.grove_seat_refused(gs, lot, n) || {
                 let mut b = self.lay_grove(gs, lot, seat, n);
                 !self.grove_fits(gs, &mut b)
@@ -326,8 +325,8 @@ impl Seating {
         c
     }
 
-    // The grove farm of `lot` offered the seat (x, y) (`place._place_bundle_dispersed`): the nearest offset on a spiral that fits, then
-    // slid against the field and then its nearest neighbor - unless the seat is exact (a row's) - and laid there; None where none fits.
+    // The grove farm of `lot` offered the seat (x, y): the nearest offset on a spiral that fits, then slid against the field and
+    // against its nearest neighbor, unless the seat is `exact` (a row's), and laid there. None where no offset fits.
     pub fn place_grove(
         &mut self,
         gs: &GroveSite,
@@ -380,7 +379,7 @@ impl Seating {
             .min_by(|a, b| dist(p, *a).total_cmp(&dist(p, *b)))
     }
 
-    // Does a solid part stand on a row village's holding already reserved (`s.block_polys`)?
+    // Does a solid part stand on a row village's holding already reserved?
     fn on_a_holding(&mut self, solid: &[Rect]) -> bool {
         self.tests.add(
             "seg_test@on_a_holding",
@@ -400,8 +399,8 @@ impl Seating {
         self.offer_grove_as(gs, x, y, false)
     }
 
-    // Would the `k`-th lot's grove farm be admitted at (x, y) - every rule `offer_grove_as` asks, asked, and nothing stood (a
-    // row's room counted before any farm is seated, feature 444 T31: S4, every rule asked of a candidate before it is placed)?
+    // Would the `k`-th lot's grove farm be admitted at (x, y)? Every rule `offer_grove_as` asks is asked and nothing is seated,
+    // so that a row's room can be counted before any farm stands.
     pub fn admits_grove_as(&mut self, gs: &GroveSite, k: usize, x: f64, y: f64) -> bool {
         let lot = gs
             .site
@@ -420,7 +419,7 @@ impl Seating {
     // Offer the seat (x, y) to the next household as a grove farm, `exact` for a row's (nudged, never slid); true where it is seated.
     pub fn offer_grove_as(&mut self, gs: &GroveSite, x: f64, y: f64, exact: bool) -> bool {
         self.search.0 += 1;
-        // ...none once the lots are spent
+        // No farm once the lots are spent.
         let lot = gs
             .site
             .lots
@@ -439,8 +438,8 @@ impl Seating {
     }
 }
 
-// Does a part of `b` the reserved tread keeps clear - its house, yard, beds, held fixtures and well (the corridor rule's
-// built and worked ground; its bands are not) - stand within the tread's half-width of a planned street (`reserved.conflicts`)?
+// Does a part of `b` that the reserved tread keeps clear stand within the tread's half-width of a planned street? Those parts are
+// the built and worked ground: its house, yard, beds, well and every fixture but the persimmon, and not its bands.
 fn on_the_streets(b: &Bundle, (streets, half): (&[(Pt, Pt)], f64), tests: &mut Counts) -> bool {
     if streets.is_empty() {
         return false;
@@ -474,7 +473,7 @@ fn on_the_streets(b: &Bundle, (streets, half): (&[(Pt, Pt)], f64), tests: &mut C
     })
 }
 
-// Does the band `g` stand in the yard `y`'s drying strip, the `STRIPS` depth south of it across its width (`fit._yard_sun_conflict`)?
+// Does the band `g` stand in the drying strip of the yard `y`, the `STRIPS` depth south of it across its width?
 #[must_use]
 pub fn yard_shaded(g: Rect, y: Rect) -> bool {
     let strip = STRIPS.0;
@@ -482,7 +481,7 @@ pub fn yard_shaded(g: Rect, y: Rect) -> bool {
         && (g.1 - (y.1 + y.3 / 2.0 + strip / 2.0)).abs() < (g.3 + strip) / 2.0
 }
 
-// Does the band `g` stand hard against the bed `d`'s east across its height, within the bed's morning reach (`fit._garden_sun_conflict`)?
+// Does the band `g` stand east of the bed `d` across its height, within the bed's morning reach?
 #[must_use]
 pub fn bed_shaded(g: Rect, d: Rect) -> bool {
     let (gx1, west) = (d.0 + d.2 / 2.0, g.0 - g.2 / 2.0);
@@ -490,7 +489,7 @@ pub fn bed_shaded(g: Rect, d: Rect) -> bool {
     gx1 - 2.0 <= west && west < gx1 + STRIPS.1 && across
 }
 
-// The nearest point on any of the outlines to `p` (`place._nearest_field_point`).
+// The nearest point on any of the outlines to `p`.
 #[must_use]
 pub fn nearest_on(p: Pt, rings: &[Vec<Pt>]) -> Option<Pt> {
     rings
@@ -509,9 +508,9 @@ pub fn nearest_on(p: Pt, rings: &[Vec<Pt>]) -> Option<Pt> {
         .min_by(|a, b| dist(p, *a).total_cmp(&dist(p, *b)))
 }
 
-// The front row's seats and their chords' outward normals, offset from the chains by the house's reach toward its chord and the
-// wall's gap, sampled every `pitch` along them within `reach` of the anchor along the band, at most 64, center-out
-// (`seats._front_row_from_chains`).
+// The front row's seats and their chords' outward normals: offset from the chains by the house's reach toward its chord, the
+// wall's gap and the slack, sampled every `pitch` along them within `reach` of the anchor along the band, at most 64 of them,
+// center-out.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -574,7 +573,7 @@ pub fn turned_reach(core: (f64, f64, f64, f64), rot: f64, toward: Pt) -> f64 {
         .fold(f64::NEG_INFINITY, f64::max)
 }
 
-// How far a box must move along `n` so that no water course lies within its clearance of the box (`seat_geometry.water_push`).
+// How far a box must move along `n` so that no water course lies within its clearance of the box.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -613,8 +612,9 @@ pub fn water_push(
     push
 }
 
-// The seat moved once along `n` by the other ground's reach past the homestead's near edge, and whether the water moved it - unmoved
-// where the homestead's box is clear (`stages._ground_push`).
+// The seat moved once along `n`, by the other ground's reach past the homestead's near edge and a footpath's room, and whether it
+// was the water that moved it. It is unmoved where the homestead's box is clear, or where neither a vertex of the outline nor the
+// water lies in the box's way along `n`.
 #[must_use]
 pub fn ground_push(
     seat: Pt,
@@ -653,7 +653,7 @@ pub fn ground_push(
     ((seat.0 + n.0 * push, seat.1 + n.1 * push), by_water)
 }
 
-// `n` seeds of a cluster of `shape` about the origin, `ex` and `ey` its half-extents, drawn from `rng` (`houses.cluster_seeds`).
+// `n` seeds of a cluster of `shape` about the origin, `ex` and `ey` its half-extents, drawn from `rng`.
 #[must_use]
 pub fn cluster_seeds(shape: &str, ex: f64, ey: f64, n: usize, rng: &mut PyRandom) -> Vec<Pt> {
     let uniform = |a: f64, b: f64, rng: &mut PyRandom| a + (b - a) * rng.random();
@@ -684,7 +684,7 @@ pub fn cluster_seeds(shape: &str, ex: f64, ey: f64, n: usize, rng: &mut PyRandom
         .collect()
 }
 
-// The drawn aspect band of a cluster's shape (`consts.CLUSTER_DRAWN_ASPECT`).
+// The drawn aspect band of a cluster's shape.
 //
 // Research:
 //     the drawn aspect - GUESS: searched, the record silent (feature 417 T38, 2026-10-25); round 1.0-2.0, crescent and split 1.9-4.2, elongated 2.8-12.0
@@ -697,7 +697,7 @@ pub fn drawn_aspect(shape: &str) -> (f64, f64) {
     }
 }
 
-// How far the front row wraps along the field, as a multiple of the band's half-length (`consts.CLUSTER_ROW_SPAN`).
+// How far the front row wraps along the field, as a multiple of the band's half-length.
 //
 // Research:
 //     the front row's wrap - GUESS: searched, the record silent (feature 417 T36 pass P7, 2026-10-25); round 1.2, crescent and split 1.6, elongated 2.6

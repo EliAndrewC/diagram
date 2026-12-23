@@ -1,4 +1,4 @@
-// The decider over a fixture store (`tests/hooks/test-agent-prefix-hooks.sh`, replayed through the shim, is the verdict).
+// The guard's decision over a fixture store. `tests/hooks/test-agent-prefix-hooks.sh` runs the same guard as the harness calls it.
 
 use std::path::Path;
 

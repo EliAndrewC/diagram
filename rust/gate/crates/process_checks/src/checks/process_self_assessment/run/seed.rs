@@ -1,20 +1,20 @@
-// The seeded-flaw calibration test (feature 479 T14; spec FR-029, SC-022; plan D25): `make self-assessment-seed IDENT= RUN=
-// ITEM= FIGURE= VALUE=` and a seeded run's `make self-assessment-close`.
+// The seeded-flaw calibration test: `make self-assessment-seed IDENT= RUN= ITEM= FIGURE= VALUE=` and a seeded run's `make
+// self-assessment-close`. Run by hand; nothing schedules it.
 //
-// WHY: the GM, 2026-12-07 ~08:15Z, "T14 should be built now even if we're not actively making use of it right away"; the test is
-// the session's answer to his amendment 2 - an assessment given a flaw known to be there, the assessor never told which, and
-// whether its verdict found it recorded. A seed copies a run's `author.md` and the measurer's `figures.md` into a run of its own,
-// named as an ordinary run is (a date: the first day before the copied run's that no run holds), and there sets one figure an
-// item's evidence requirement rests on to a value that item no longer meets. Which run is seeded is told by its key alone,
-// `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit, read by the seed and the close: so
+// WHY: to measure whether the assessor finds a flaw known to be there. The assessor is never told of it, and whether its verdict
+// found it is recorded. A seed copies a run's `author.md` and the measurer's `figures.md` into a run of its own, named as an
+// ordinary run is (a date: the first day before the copied run's that no run holds), and there sets one figure an item's evidence
+// requirement rests on to a value that item no longer meets.
+//
+// Which run is seeded is told by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit: so
 // neither the run's path, its bundle's `bundle.md` nor the default bundle directory tells the assessor a flaw was planted, and a
-// bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or
-// a rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git
-// blob id - no path, date or item - and a seeded run's close where its key is not is refused, never an ordinary close of a
-// planted figure (479 T36, f341). The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to
-// [`LOG`]: `FOUND` on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted),
-// `MISSED` on any other. It writes no `findings.jsonl`: a seeded run says nothing of the decision. Run by hand; nothing in
-// feature 479 runs it on a schedule (FR-029, the session's reading).
+// bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or a
+// rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git blob id -
+// no path, date or item - and a seeded run's close where its key is not is refused, never an ordinary close of a planted figure.
+//
+// The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to [`LOG`]: `FOUND`
+// on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted), `MISSED` on any
+// other. It writes no `findings.jsonl`: a seeded run says nothing of the decision.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -26,14 +26,17 @@ use super::{complete, git, run_of, Run, BUNDLED};
 use crate::checks::process_idents::DIR;
 use crate::checks::process_self_assessment::{read, reply};
 
-// The seeded runs' outcomes, one JSON line a close (plan D25).
+// The seeded runs' outcomes, one JSON line a close.
 pub const LOG: &str = "docs/process/seeded-flaws.jsonl"; // PROCESS: NONE - the record's name
-                                                         // Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle
-                                                         // and every commit, read by the seed and the close alone (479 T14's closing half).
+
+// Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle and
+// every commit, so that no assessor meets one.
 const SEEDS: &str = "l7r-seeds"; // PROCESS: NONE - the keys' directory
-                                 // The assessor whose verdict is recorded, and the agent file its tier is read from (479 T10).
+
+// The assessor whose verdict is recorded, and the agent file its tier is read from.
 const AGENT: &str = "process-assessor"; // PROCESS: NONE - the agent's name
-                                        // The verdict a planted figure should draw: the item no longer meets its evidence requirement.
+
+// The verdict a planted figure should draw: the item no longer meets its evidence requirement.
 const EXPECTED: &str = "NOT MET";
 
 // `ident`'s keys' directory under the git common directory; none outside a repository.
@@ -51,8 +54,8 @@ fn key_of(root: &Path, ident: &str, date: &str) -> Option<PathBuf> {
 }
 
 // The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
-// still tells a seeded run from an ordinary one (479 T36, f341). It stands beside the idents' directories, never in one, so no
-// assessor's bundle copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
+// still tells a seeded run from an ordinary one. It stands beside the idents' directories, never in one, so no assessor's bundle
+// copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
 pub const MARKS: &str = "docs/process/seeded-runs.txt"; // PROCESS: NONE - the record's name
 
 // The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
@@ -350,7 +353,7 @@ fn tier(root: &Path) -> String {
     }
 }
 
-// A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`] (plan D25).
+// A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`].
 pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<String, String> {
     let at = key_of(root, ident, &run.date).unwrap_or_default();
     if !at.is_file() {

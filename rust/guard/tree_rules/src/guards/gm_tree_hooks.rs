@@ -1,11 +1,10 @@
 // PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`
 //
-// `gm-tree-hooks` (feature 429; ported from the shell of the same name and `lib/hm_gm_tree.py`, feature 449 T019): NO WRITE LANDS IN
-// GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION. A money session left setting-note edits uncommitted there (2026-10-20,
-// diagram#10), and a dirty main tree refuses every gm-assistant push. Judged: the file a file tool names, and a Bash command's WRITE
-// targets as the main-tree guard's interpreter finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are
-// not this guard's business, and git's writes there are repo-safety's. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit
-// say-so; an edit has no escape, because the compliant route is a clone.
+// `gm-tree-hooks`: NO WRITE LANDS IN GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION, because uncommitted edits there make every
+// gm-assistant push be refused. Judged: the file a file tool names, and a Bash command's WRITE targets as the main-tree guard's interpreter
+// finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are not this guard's business, and git's writes there
+// are repo-safety's. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit say-so; an edit has no escape, because the compliant
+// route is a clone.
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
@@ -24,7 +23,7 @@ pub const GUARD: Guard = Guard {
 
 const TREE: &str = "/host-l7r-repo/gm-assistant";
 
-// The first path the call would write inside the tree (outside its trees' directories, `.clones/` and `.worktrees/`: 463 T005, T019).
+// The first path the call would write inside the tree, its own trees' directories (`.clones/` and `.worktrees/`) not counted.
 pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     if event.tool() != "Bash" {
@@ -42,8 +41,8 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
     walk_judged(cmd, standing, tree, home)
         .targets
         .into_iter()
-        // a `python3 -c` program that only reads is a target marked "read", no write (451 T31); a stdin program that can write
-        // is a write where the shell stands (451 T42)
+        // a `python3 -c` program that only reads is a target marked "read", which is no write; a stdin program that can write
+        // is a write where the shell stands
         .find(|t| {
             l7r_base::spelled::program_of(&t.head) != "git" && t.class == "main" && t.how != "read"
         })

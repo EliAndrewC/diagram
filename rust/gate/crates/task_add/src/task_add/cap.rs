@@ -1,10 +1,6 @@
-// The cap (489 T02; D2, D3; FR-001 to FR-003, FR-010): `make task-add` refuses a feature's [`TASK_CAP`]-th task and any task in a
-// Closed feature, under the filing lock and before anything is written, naming where the task goes instead. A feature at its cap
-// is left open and only stops taking tasks (494 T99; the GM, 2026-12-19, 494 request.md, "a feature at its task cap is left open,
-// not closed": "I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow
-// features there"): the refusal names its successor, or the claim of one, as the route, and no longer ranks closing it and moving
-// its open tasks (489 FR-013's preference, which his words of 2026-12-19 set aside; `make task-move` stays for a feature the GM
-// asks to close).
+// `make task-add` refuses a feature's [`TASK_CAP`]-th task, and any task of a Closed feature, and says where the task goes instead. A
+// feature at its cap is not closed: it stays open until its own tasks are done and only stops taking new ones, so the refusal names its
+// successor, or how to claim one, and never proposes closing it.
 
 use std::path::Path;
 
@@ -14,13 +10,13 @@ use super::closed::{elsewhere, refusal as closed, NONE_NAMED};
 use super::id::count;
 use crate::{reply, Reply};
 
-// The refusal of a filing into the feature at `d` holding `cap` or more tasks after it, or Closed; `None` where it may be filed. A
-// count that cannot be read refuses nothing here: the id's own read ([`super::id::next_id`]) raises on it.
+// The refusal of a filing into the feature at `d`; `None` where it may be filed. A count that cannot be read refuses nothing here,
+// since taking the id ([`super::id::next_id`]) reads the same files and raises on them.
 pub(super) fn refusal(d: &Path) -> Option<Reply> {
     refusal_at(d, TASK_CAP)
 }
 
-// [`refusal`] at a cap of `cap` (FR-003: a changed setting moves the cap and nothing else).
+// [`refusal`] at a cap of `cap`, apart so that a test can set it.
 pub(super) fn refusal_at(d: &Path, cap: usize) -> Option<Reply> {
     let text = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
     let name = d.file_name().unwrap_or_default().to_string_lossy();

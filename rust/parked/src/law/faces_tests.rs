@@ -1,4 +1,4 @@
-// The web's faces' unit tests (feature 444 T30).
+// The web's faces' unit tests.
 //
 // Research:
 //     the faces' tests - NONE: fixtures and assertions, deciding nothing about the place

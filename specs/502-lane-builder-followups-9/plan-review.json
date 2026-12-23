@@ -916,6 +916,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T38 (promotion's runner stood 16 minutes behind a background tool refresh, measured 2026-12-22 (its `rebuilt` line))": {
+   "sha256": "b23e59614c71172246617bffd6888fa1fba68c52e5c4a353199fbe9ee015c5db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "5077be8a59f4d57e2f2cebd7a4e8861bac626c1c28f039b13c7ad641784417ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2446,6 +2458,172 @@
      "summary": "The live check, killed by hand and up again within minutes, is the session's after the landing, when the change is installed",
      "class": "within",
      "why": "The check is kept and assigned, not dropped; it cannot run before the change is installed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T38 (promotion's runner stood 16 minutes behind a background tool refresh, measured 2026-12-22 (its `rebuilt` line))",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-1 take-over",
+     "summary": "The background refresh gives way at its next crate, its finished crates kept, and the runner's query builds on from them; the lend-its-place option is not used because the slot and tokens were already the critical ones.",
+     "class": "within",
+     "why": "The task line offers giving way OR lending; this is the first, whole, and the lock's guarded things are read first as the line asks."
+    },
+    {
+     "id": "T38-2 equal-niceness refresh goes on",
+     "summary": "A refresh already building the program the runner wants, at no worse a niceness than the runner, is not cut; the runner waits for it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is for the lane never to stand behind a builder's background refresh. A builder's refresh runs at niceness 10 and is still cut. What is spared is the same build at the lane's own standing, chiefly the one promotion itself starts; cutting it to begin the same build again delays the lane, against the line's own purpose."
+    },
+    {
+     "id": "T38-3 superseded means other tool sources",
+     "summary": "A refresh ends as superseded only where develop moved to other tool sources, not at every newer commit.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's fault is compiling tools nobody wants any more. Where the newer tip has the same tool sources the build is the very one the new tip needs, so ending it would throw away wanted work and lengthen the wait."
+    },
+    {
+     "id": "T38-4 supersede once in a row",
+     "summary": "After one superseded refresh the next is not ended by a further supersede, so a develop moving faster than a build still gets one.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied without a bound, the rule lets no refresh finish while develop moves faster than a build (the incident's own was superseded after about two minutes), leaving the whole build to the lane's query. The lane is not exposed by the bound: a waiting runner's query is a separate cause for giving way and still cuts the refresh."
+    },
+    {
+     "id": "T38-5 give way in line too",
+     "summary": "The refresh also gives way while in line for a slot, a token or another tree's compile.",
+     "class": "within",
+     "why": "Extends the take-over to the refresh's own waits; nothing is excluded."
+    },
+    {
+     "id": "T38-6 lock-wait line",
+     "summary": "Any file waited on for two minutes under a runner is a lock-wait line with the holder's pid and command, shown by make lane, ended by lock-waited; flock_within now stands in flock(1) so it is seen; looks every 5 s, a gap of 15 s allowed (GUESS knobs).",
+     "class": "within",
+     "why": "The line's 'any lock past 2 min says who holds it', at its own two minutes; the knobs do not move that bar in substance."
+    },
+    {
+     "id": "T38-7 other locks named, not cut",
+     "summary": "Main's lock, the lane's tree, a hand-in's turn, the guard's build, staging's look and the store's lock are said by lock-wait or left as they are, not cut.",
+     "class": "within",
+     "why": "The line asks a take-over of the background tool refresh alone; of every other lock it asks only that the holder be named."
+    },
+    {
+     "id": "T38-8 after-measurement in T52",
+     "summary": "The before figures are recorded here; the same figures over a day after the landing are T52's, filed with this task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A day of promotions with the change in force cannot be measured before the change lands, so it is impossible inside this landing. The measurement is kept whole, the same quantity over the same span, in a named task."
+    },
+    {
+     "id": "T38-9 loaded-host test cases to T77",
+     "summary": "Four cases of test-l7r-gate.5.sh that fail on a loaded host, also on the unchanged commit, are filed as T77, to land before T52, not fixed here.",
+     "class": "within",
+     "why": "A fault that stood before this task, in a suite's own timing, which neither the line nor the GM's words put in it; filed with its place in the order, not dropped."
+    },
+    {
+     "id": "T38-10 inherited L7R_GATE_STALE_OK fixed",
+     "summary": "Launcher tests that failed under an inherited L7R_GATE_STALE_OK=1 each clear it, in this task.",
+     "class": "within",
+     "why": "A found fault fixed on the way; narrows nothing."
+    },
+    {
+     "id": "T38-11 tool-refresh.sh split out",
+     "summary": "The refresh moves to its own file, sourced by tool-source.sh.",
+     "class": "within",
+     "why": "Layout only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T38 (promotion's runner stood 16 minutes behind a background tool refresh, measured 2026-12-22 (its `rebuilt` line))"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-1",
+     "summary": "A refresh of develop ends at its next crate when a runner's query waits, its finished crates kept, and the runner builds on from them.",
+     "class": "within",
+     "why": "The task line's own words: the background one gives way at its next crate, its finished crates kept."
+    },
+    {
+     "id": "T38-2",
+     "summary": "A refresh already building the program the runner wants, at no worse a niceness than the runner, is not cut; the runner waits for it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally a wait behind a refresh, but the rule exists to save the lane time: the refresh builds exactly what the runner needs at the runner's own priority, so a cut only adds a restart. A nicer refresh (the measured case) is still taken over."
+    },
+    {
+     "id": "T38-3",
+     "summary": "A refresh ends as superseded only where develop moved to other tool sources, not at every newer commit.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A newer commit with the same tool sources wants the same program, so the build in hand is not for a passed commit in any sense that costs the lane; ending it would throw away wanted work."
+    },
+    {
+     "id": "T38-4",
+     "summary": "After one superseded refresh the next is not ended by a further supersede.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no bound, a develop faster than a build would never get a tool built, defeating the purpose. A waiting runner still takes the build over, so the bound never leaves the lane standing behind it."
+    },
+    {
+     "id": "T38-5",
+     "summary": "The refresh also gives way while in line for a slot, a token or another tree's compile.",
+     "class": "within",
+     "why": "Extends the give-way to every place the refresh can stand while it holds the lock."
+    },
+    {
+     "id": "T38-6",
+     "summary": "Every lock wait of the lane is made visible as a flock(1), looked at every 5 s, and past two minutes is a lock-wait line with the holder's pid and command, printed by make lane, closed by lock-waited.",
+     "class": "within",
+     "why": "The task line's 'a lane step waiting on any lock past 2 min says who holds it', and in line with the GM's RN-238 words; the 5 s look is a labeled guess on a knob."
+    },
+    {
+     "id": "T38-7",
+     "summary": "Waits on main's lock, the lane's tree, a hand-in's turn and the guard's build are reported, not cut.",
+     "class": "within",
+     "why": "The task line cuts background tool refreshes only; of any other lock it asks that the holder be said, which is done."
+    },
+    {
+     "id": "T38-9",
+     "summary": "Staging's build is not cut where a marked run waits on it; it turns critical instead (502 T67).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The changed passage. The task line offers two answers, give way at the next crate 'or lends its critical place to it', and the second is what staging's build gets, so the case is answered and not left out. The block now corrects its earlier claim that no runner waits there. As the block states it, the waiters on that lock want that tip's very build, so a cut would discard work they need."
+    },
+    {
+     "id": "T38-10",
+     "summary": "Staging's build does not end itself when staging moves on; the supersede rule is develop's alone.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the wait. The rule ends builds nobody wants any longer; trees at an older staging tip still wait for that tip's build (501 T73), so it is still wanted and ending it would make those trees wait longer."
+    },
+    {
+     "id": "T38-11",
+     "summary": "The store's lock, held by a tree compiling the same key, is not cut, only reported.",
+     "class": "within",
+     "why": "Its holder is a tree's own wanted compile, not a background refresh; develop's refresh gives way while in line for it (STORE_LEAVE), so a runner is not held behind that wait."
+    },
+    {
+     "id": "T38-12",
+     "summary": "A tree waiting for develop's build goes on waiting where the refresh gave way, and leaves at once where its commit was superseded.",
+     "class": "within",
+     "why": "Follows from the take-over and the supersede; nobody waits for a build that will not come."
+    },
+    {
+     "id": "T38-13",
+     "summary": "The refresh moves to its own file, and the tests stand in test-l7r-gate.16.sh with a case that staging's marked build is cut by neither rule.",
+     "class": "within",
+     "why": "File layout and test placement; nothing asked is reduced."
     }
    ]
   }

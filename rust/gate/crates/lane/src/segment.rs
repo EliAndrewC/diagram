@@ -37,7 +37,7 @@
 //   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
 //   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> queued`, or
-//   `validation held[, <j> queued]` under `make lane-hold`, and `validation off[, <j> queued]` with the switch `validation` off
+//   `validation off since <day H:MM AM>[, <j> queued]` under `make lane-hold`, a batch open under it or none (511 T19), and `validation off[, <j> queued]` with the switch `validation` off
 //   (489 T08, [`fields`]: an open batch is parked, never read as validating);
 // - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
 //   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
@@ -224,11 +224,11 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     } else {
         let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
             .filter(|_| said.rebuilding.is_none() || said.rebuilding != tree_hold::pid(common));
-        let held = hold::standing(common).is_some();
+        let held = hold::standing(common).map(|h| h.utc);
         validation(
             &lines,
             &replies,
-            (queued, held),
+            (queued, held.as_deref()),
             tree.as_deref(),
             &mut said,
             &mut f,
@@ -289,8 +289,13 @@ fn staged_after(cwd: &Path, from: &str) -> usize {
 // `utc`'s 12-hour H:MM, no am/pm (470 T131), in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
 // asks it), or in `zone` where one is given (a test's `TZ`); none where `date` did not read it.
 fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
+    date(utc, "+%-I:%M", zone)
+}
+
+// `utc` as `date` prints it in `format`, in `zone` where one is given ([`clock`]).
+fn date(utc: &str, format: &str, zone: Option<&str>) -> Option<String> {
     let mut c = Command::new("date");
-    c.args(["-d", utc, "+%-I:%M"]);
+    c.args(["-d", utc, format]);
     if let Some(z) = zone {
         c.env("TZ", z);
     }
@@ -524,21 +529,25 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 
 // VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
 // review's log (`replies`, its text) and `queued`, `make lane`'s `<m> for validation` (470 T162, 494 T47), `held` under `make
-// lane-hold`; its fields into `f`, an open batch's `validating`, `validating_since` and `validating_state`, else `validation_held`;
+// lane-hold` since that time; its fields into `f`, an open batch's `validating`, `validating_since` and `validating_state`, else, and under a hold always, `validation_held`;
 // `validation_queued`, what holds the queue ([`VALIDATION_HELD`]) and a rebuild ([`VALIDATION_REBUILD`]) either way; `tree` the lane's tree's hold's start
 // where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it. The fix-up its state names is
 // put in `told` (489 T87), and the conflict `told` holds for it is said in place of a rebuild (497 T31).
 fn validation(
     lines: &[&str],
     replies: &str,
-    (queued, held): (usize, bool),
+    (queued, held): (usize, Option<&str>),
     tree: Option<&str>,
     told: &mut Said,
     f: &mut Fields,
 ) {
     let rebuilding = rebuild::rebuilding(lines, false).map(|(at, _)| at);
-    if let Some(b) = last_batch(lines, replies) {
-        told.running.extend(b.fixup);
+    let mut open = last_batch(lines, replies);
+    if let Some(b) = &mut open {
+        told.running.extend(b.fixup.take());
+    }
+    // a hold over an open batch (511 T19): the batch waits for the release with the rest of the queue
+    if let Some(b) = open.filter(|_| held.is_none()) {
         let changes: Vec<&str> = b.line["changes"]
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).collect())
@@ -561,8 +570,11 @@ fn validation(
         return;
     }
     f.count("validation_queued", queued);
-    if held {
+    if let Some(at) = held {
         f.set("validation_held", true);
+        if let Some(at) = date(at, "+%a %-I:%M %p", None) {
+            f.set("validation_held_since", at);
+        }
     }
     // a hold of the lane's tree with no batch formed (470 T156): the runner bringing the tree and building its tools before its
     // `rebuild` line, or another holder building the tree's tool

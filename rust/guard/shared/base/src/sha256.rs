@@ -1,5 +1,5 @@
-// SHA-256 (FIPS 180-4), for the one hash a guard writes into a file name (`pair-hooks`' bypass log: `<utc>-<sha256[:6]>.json`) -
-// a few lines here rather than a crate for six hex digits.
+// SHA-256 (FIPS 180-4), for the digests and the hashed file names of the guards and the gate, written out here rather than taken
+// from a crate.
 
 const K: [u32; 64] = [
     0x428a_2f98,
@@ -78,8 +78,8 @@ use std::arch::x86_64::{
 };
 
 // The blocks of `data` (a whole number of 64-byte blocks) folded into the state: on the CPU's SHA instructions where it has them,
-// else a round at a time. The rounds in Rust cost about 4,400 instructions a block, 290M of the claims walk's 2,206M; the SHA
-// instructions about 150 (462 T605, callgrind 2026-11-29). `fast` is the detection's answer, given so a test runs both ways.
+// else a round at a time. The gate hashes enough for the difference to show: the rounds in Rust cost about 4,400 instructions a
+// block, the SHA instructions about 150. `fast` is the detection's answer, given so that a test runs both ways.
 fn compress_all(h: &mut [u32; 8], data: &[u8], fast: bool) {
     #[cfg(target_arch = "x86_64")]
     if fast {
@@ -109,8 +109,8 @@ fn sha_ni() -> bool {
 }
 
 // The state folded over `data`'s whole 64-byte blocks on the x86 SHA extensions (Intel's published sequence: the state held as ABEF
-// and CDGH, four rounds a schedule word). An item of this file, in no module of its own, so the digests' and views' reach tests read
-// it as the hashed code it is (462 T605's repair: an inline `mod` and its `use super::K` read there as reaches outside the set).
+// and CDGH, four rounds a schedule word). It is an item of this file, in no module of its own, because the tests that follow what
+// the hashed code reaches would read an inline `mod` and its `use super::K` as reaching outside it.
 //
 // # Safety
 //
@@ -210,8 +210,9 @@ pub fn hex(data: &[u8]) -> String {
 }
 
 // A review's content key of a sheet whose drawing and notes are these bytes (an absent file's are none): the first 16 hex digits of
-// each file's name, a NUL, its bytes and a NUL, the drawing first. The reviews crate keys a verdict to it (`prereq::files_key`) and
-// the scratch sweep reads it to tell a review snapshot that still carries a verdict (473 T09), so the two never drift apart.
+// the hash of each file's name, a NUL, its bytes and a NUL, the drawing first. The reviews crate keys a verdict to it
+// (`prereq::files_key`), and the scratch sweep reads it to tell a review snapshot that still carries a verdict; both ask here, so
+// the two never drift apart.
 #[must_use]
 pub fn sheet_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
     let mut data = Vec::new();
@@ -290,8 +291,8 @@ mod tests {
 
     #[test]
     fn every_padding_boundary_digests_as_sha256sum_does() {
-        // byte i is i * 31 % 251; each digest is `sha256sum`'s of the same bytes (462 T605): one block, the padding's two-block turn at
-        // 56, a whole block, past it, and many blocks
+        // byte i is i * 31 % 251; each digest is `sha256sum`'s of the same bytes: one block, the padding's two-block turn at 56, a
+        // whole block, past it, and many blocks
         let cases = [
             (
                 55,

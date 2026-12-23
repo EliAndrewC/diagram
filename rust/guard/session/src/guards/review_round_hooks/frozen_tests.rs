@@ -1,7 +1,6 @@
-// A spec-cycle's ask frozen at its start (477 T389; RN-187, the GM 2026-12-12): a later round whose prompt names
-// `REQUEST_AT=<sha>` is handed no hunk of `request.md` or its `request/` parts, the words the GM added since being the next
-// amendment's. Measured: 483 T29-T31's round-3 reviewer read an uncommitted request.md hunk "because the preamble's diff
-// includes it" (/diagram/.git/l7r-spec-cycle/483-t29-r3-fidelity.md).
+// A spec-cycle's ask frozen at its start: a later round whose prompt names `REQUEST_AT=<sha>` is handed no hunk of `request.md`
+// or its `request/` parts, since the words added there meanwhile are the next amendment's. A reviewer handed such a hunk reads it
+// as part of the round.
 
 use serde_json::json;
 

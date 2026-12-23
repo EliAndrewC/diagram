@@ -1,6 +1,6 @@
-// A URL's host against `CPython` 3.14.4's (feature 449 T148): `cpython.jsonl` holds `blocked.host`'s answer on 3,844 URLs - tabs, CR and
-// LF anywhere, leading controls, characters NFKC turns into `/?#@:`, good and bad brackets, IPv6 and `IPvFuture` hosts, user names,
-// ports, the case-blind scheme test, and 3,700 random ones - written by the generator in feature 449 T148's scratch (`host/gen.py`).
+// A URL's host against `CPython` 3.14.4's: `cpython.jsonl` holds the answers of the same reading written in Python over `urlsplit`, on
+// 3,844 URLs - tabs, CR and LF anywhere, leading controls, characters NFKC turns into `/?#@:`, good and bad brackets, IPv6 and
+// `IPvFuture` hosts, user names, ports, the case-blind scheme test, and 3,700 random ones.
 
 use super::{host, ipv4, ipv6};
 

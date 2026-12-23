@@ -1,12 +1,16 @@
 // PROCESS: `SHELL_COMMAND_CHECKED_FIRST`
 //
-// `shell-check-hooks` (feature 236; ported from the shell of the same name and `lib/hm_shell.py`, feature 449 T035): WHAT A BASH COMMAND WOULD DO WRONG, DECIDED
-// BEFORE IT RUNS. Four rules, each measured before it was written: it does not parse, a backtick span that would run, a `git commit -m` that needs a heredoc, a
-// co-author address that is not ours. A `-m` whose message is unambiguous is rewritten into a quoted `-F -` heredoc (the GM, 2026-10-02: "I do indeed want that git
-// commit rewrite"). `SHELL_CHECK_OK` with a reason is the escape. A fifth since 477 T549 (`conflict.rs`): a `git merge`, `cherry-pick` or `revert` piped into
-// `head`, `tail` or `grep`, whose CONFLICT lines the cut can hide. A sixth since 497 T83 (`prompt.rs`): a quoted heredoc body holding
-// `$$(`, which Claude Code stops for a permission prompt no one answers. A seventh since 500 T17 (`sed_address.rs`): a `sed -i`
-// script opening on a variable that may be empty, which edits every line.
+// `shell-check-hooks`: what a Bash command would do wrong, decided before it runs. Its rules:
+//
+// - it does not parse;
+// - it holds a backtick span that would run;
+// - it is a `git commit -m` that needs a heredoc. One whose message is unambiguous is rewritten into a quoted `-F -` heredoc;
+// - it carries a co-author address that is not ours;
+// - it pipes a `git merge`, `cherry-pick` or `revert` into `head`, `tail` or `grep`, which can hide the CONFLICT lines (`conflict.rs`);
+// - a quoted heredoc's body in it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
+// - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`).
+//
+// `SHELL_CHECK_OK` with a reason is the escape.
 
 mod conflict;
 mod prompt;
@@ -27,7 +31,6 @@ use l7r_base::state::field;
 use l7r_base::tool::ask_within;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "shell-check-hooks",
     events: &["PreToolUse"],
@@ -36,9 +39,9 @@ pub const GUARD: Guard = Guard {
 };
 
 const CO_AUTHOR_ADDRESS: &str = "noreply@anthropic.com";
-// CONVENTION: the parse's limit, as `hm_shell.py` gave it; a parse that hangs refuses nothing.
+// How long a parse may take, a guess; one that hangs refuses nothing.
 const PARSE_LIMIT: Duration = Duration::from_secs(10);
-// CONVENTION: the largest `-F <file>` message read, as `hm_shell.py` read it.
+// The largest `-F <file>` message read, a guess; a larger file is not judged.
 const MESSAGE_FILE_BYTES: u64 = 200_000;
 
 fn re(pattern: &str) -> Regex {
@@ -58,7 +61,8 @@ static CO_AUTHOR: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?im)^\s*co-authored-by\s*:\s*(.+?)\s*$"));
 static ADDRESS: LazyLock<Regex> = LazyLock::new(|| re(r"<([^>]+)>"));
 
-// One shell word, kept with the raw text it was written as: `-m "a "b" c"` parses into one good word, which is the failure.
+// One shell word, kept with the raw text it was written as: `-m "a "b" c"` parses into one good word, and only its raw text and its
+// count of quoted pieces show that the shell closed the quote early.
 #[derive(Clone, Debug, Default)]
 struct Word {
     value: String,
@@ -146,7 +150,8 @@ fn take_piece(chars: &[char], i: usize, word: &mut Word) -> usize {
     i + 1
 }
 
-// The parser's own message when bash cannot parse `cmd`: `-O extglob` is the parse the tool performs (research R6).
+// The parser's own message when bash cannot parse `cmd`. `-O extglob` because a command may turn it on itself and use it on a later
+// line, which the Bash tool runs and a plain `bash -n` refuses.
 fn parse_error(cmd: &str) -> Option<String> {
     let said = ask_within(
         Path::new("/"),
@@ -191,8 +196,8 @@ fn is_git_commit(seg: &[Word]) -> bool {
         .map(|w| w.value.as_str())
         .filter(|v| !v.split(' ').next().unwrap_or("").contains('=') || !hit(&ASSIGNED, v))
         .collect();
-    // git by its name behind any wrapper, and its subcommand past git's own options with their values (451 T453: `nice git commit`
-    // and `git -C <dir> commit`, the project's form for every git call, were no commit, their `-m` messages never judged)
+    // git by its name behind any wrapper, and its subcommand past git's own options with their values, so that `nice git commit` and
+    // `git -C <dir> commit` are commits too
     let head = &words[l7r_base::spelled::command_at(&words)..];
     if !head
         .first()
@@ -207,7 +212,7 @@ fn is_git_commit(seg: &[Word]) -> bool {
     head.get(at) == Some(&"commit")
 }
 
-// git's own options that take the next word as their value (git 2.43's manual).
+// git's own options that take the next word as their value.
 const GIT_VALUED: [&str; 6] = [
     "-C",
     "-c",
@@ -469,8 +474,8 @@ fn refusal(rule: &str, message: &str) -> String {
     )
 }
 
-// A command of plain words alone (no quote, separator, bracket, redirect or newline, and no reserved word first): none of the rules can fire and `bash -n` has nothing to
-// find, so it is not started (T052: 3.0 ms of a plain Bash call).
+// A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. None of the rules can
+// fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
 fn plain_words(cmd: &str) -> bool {
     const RESERVED: [&str; 16] = [
         "if", "then", "elif", "else", "fi", "for", "while", "until", "do", "done", "case", "esac",
@@ -518,7 +523,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     let Some((rule, message)) = verdict(cmd, &base) else {
         return Vec::new();
     };
-    // Rewritten when it can be done exactly, and only when the result passes every rule.
+    // Rewritten only when that can be done exactly and the result passes every rule.
     if rule == "commit-dash-m" {
         if let Some(rewritten) = commit_dash_m_rewrite(cmd).filter(|r| verdict(r, &base).is_none())
         {
@@ -532,9 +537,8 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
         }
     }
     fire("blocked", &shown, rule);
-    // 477 T549: the newest rule's message is whole, its message-check's cuts kept from the wrapper the four older rules share
-    // 497 T83: a heredoc-prompt's message is whole too; its escape, a comment or a variable, would itself make the prompt
-    // 500 T17: a sed-address message is whole too, its fix (`${n:?}`) in it
+    // These messages are whole as they stand: each names its own fix or escape, so the wrapper of the other rules would only add words. For
+    // a heredoc-prompt its escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
     if matches!(rule, "cut-conflict" | "heredoc-prompt" | "sed-address") {
         return vec![Answer::Refuse(message)];
     }

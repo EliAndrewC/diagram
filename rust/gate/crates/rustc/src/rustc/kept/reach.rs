@@ -1,36 +1,35 @@
-// THE TESTS OF THE CRATES BUILT ON A CHANGED CRATE THAT REACH ITS CHANGE (477 T326): `make builder-checks`' step after the dependents'
-// compile, `l7r-gate rust test --dependents --crate <dirs>` (`dependents.rs`). 477 T311 changed the plan crate's tick scope; its
-// builder's checks tested `plan` and compiled the ten crates built on it, all green, while two of `land`'s tests asserted the old
-// scope: develop stood red through check-2159 to check-2161 until 477 T320 mended them. Every dependent's whole suite is the dear way
-// (`plan` has ten); this picks the tests that can see the change.
+// THE TESTS OF THE CRATES BUILT ON A CHANGED CRATE THAT REACH ITS CHANGE: `make builder-checks`' step after the dependents' compile,
+// `l7r-gate rust test --dependents --crate <dirs>` (`dependents.rs`). A change can break a test of a crate built on the changed one
+// while the crate's own tests pass and every dependent compiles. Running every dependent's whole suite would find it at a high cost;
+// this picks the tests that can see the change.
 //
 // What a change reaches, read by the readers scan's lines (`readers.rs`'s [`Source`]: strings, characters and comments blanked, a
 // function ended at its closing brace): the functions of the named crates holding a line the delta changed - `git diff` against
 // the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions - one
-// is reached where a call of its body resolves to a reached function (`scope.rs`, 477 T327: by its module, its `use` declarations
-// and its `impl` blocks, never by a bare name) or it names a changed item - and passes on to the crates built on it only the names
-// they can call: its reached `pub` functions and the changed `pub` items, met there through a method (`.x`, only for a function
-// taking `self`), or for a function a path or its module's `use` naming where it is - a segment of its module path or its crate's
-// name (477 T337) - and for an item a path or any `use` naming the crate. The dependents' tests among the reached are what runs.
+// is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its `impl`
+// blocks, never by a bare name) or it names a changed item - and passes on to the crates built on it only the names they can call: its
+// reached `pub` functions and the changed `pub` items, met there through a method (`.x`, only for a function taking `self`), or for a
+// function a path or its module's `use` naming where it is - a segment of its module path or its crate's name - and for an item a path
+// or any `use` naming the crate. The dependents' tests among the reached are what runs.
+//
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
 // reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a
-// test is reached by any static call path, whether or not its run takes that branch; what it can miss
-// is a test reaching the change only through a function passed by name uncalled, a non-function item of a dependent (a `static`
-// calling it), a re-export under another name or into a module outside its own path (an `x` of `tick::refusal` called as
-// `other::x(`; as `tick::x(` or `<crate>::x(` it is met), a call `scope.rs` names as missed, or a test outside `src/` (none in the gate's
-// crates, 2026-12-09) - the landing's gate still runs every crate whole.
+// test is reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change
+// only through a function passed by name uncalled, a trait's function the language calls (`Display::fmt`, `Drop::drop`), a non-function
+// item of a dependent (a `static` calling it), a re-export under another name or into a module outside its own path (an `x` of
+// `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met), a call `scope.rs` names as missed, or a test
+// outside `src/`. The landing's gate still runs every crate whole.
 //
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
 // nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
-// macro's block below it (`thread_local! { static X .. }`); a `use` (every line of it, and an attribute
-// above it), a `mod x;`, a brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked (489
-// T79: 143 of 275 replayed changes held a line no rule named, 1 with these). A line none of these names - an attribute above an `impl` is one - makes the run every dependent's whole suite,
-// said why.
+// macro's block below it (`thread_local! { static X .. }`); a `use` (every line of it, and an attribute above it), a `mod x;`, a
+// brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked. A line none of these names - an
+// attribute above an `impl` is one - makes the run every dependent's whole suite, said why.
 // The named crates' own test modules (a module path holding `tests`) start nothing and pass nothing on: no dependent calls them.
 //
-// THE NAMED CRATES' OWN TESTS (489 T80, [`own`], `reaching.rs`): the same closure over the named crates alone, their test modules read
-// too - a changed test is reached itself, a changed helper or item of a test module reaches the tests that use it - and still
-// passed to no other crate.
+// THE NAMED CRATES' OWN TESTS ([`own`], `reaching.rs`): the same closure over the named crates alone, their test modules read too - a
+// changed test is reached itself, a changed helper or item of a test module reaches the tests that use it - and still passed to no
+// other crate.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -63,8 +62,6 @@ static ITEM: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-// A line outside every function that changes nothing a test can see past the compile: a `use`, a `mod x;`, an `impl` line, a crate
-// attribute or a lone brace.
 // A `use` declaration's opening: the words to its `;` are what it imports.
 static USE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?use\s"));
 
@@ -78,6 +75,8 @@ static BLOCK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:\w+::)*\w+!\s*\{"))
 // A crate root's public module or re-export: a name other crates reach its items through.
 static PUB_ROOT: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*pub\s+(?:mod|use)\s"));
 
+// A line outside every function that changes nothing a test can see past the compile: a `use`, a `mod x;`, an `impl` line, a crate
+// attribute or a lone brace.
 static INERT: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^\s*(?:(?:pub(?:\([^)]*\))?\s+)?(?:use\s|mod\s+\w+\s*;)|impl\b|#!\[|[{}()\];,]*\s*$)")
 });
@@ -145,7 +144,7 @@ fn public(source: &Source, j: usize) -> bool {
 }
 
 // A changed name: whether another crate can name it (`pub`), whether it is a function's, reached only where it is called, and
-// whether it is one no method call names - a reached function taking no `self` (477 T327); a changed name is never, as it errs toward
+// whether it is one no method call names - a reached function taking no `self`; a changed name is never marked so, which errs toward
 // running more.
 #[derive(Clone, Copy, Default)]
 struct Kind {
@@ -236,8 +235,8 @@ fn block_s_item(source: &Source, j: usize, from: usize) -> Option<Name> {
 }
 
 // The name a changed line `i` of `source` changes: its function's, the item's it lies in, or for an attribute the item below it, else
-// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the compile, or a named crate's test
-// where its `own` tests are not asked for; `Err` for a line no rule names.
+// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the
+// compile, or a named crate's test where its `own` tests are not asked for; `Err` for a line no rule names.
 fn changed_name(source: &Source, i: usize, own: bool) -> Result<Option<Name>, ()> {
     let code = &source.code[i];
     if code.trim().is_empty() {
@@ -275,7 +274,7 @@ fn changed_name(source: &Source, i: usize, own: bool) -> Result<Option<Name>, ()
     // the item a line lies in: named on the line, or on the nearest line above before a closing brace at the line's start
     for j in (0..=i).rev() {
         if let Some(named) = name_at(source, j, 0) {
-            // an item ended on its own line holds no line below it (489 T80): a macro's call under a `mod x;` was named `x`
+            // an item ended on its own line holds no line below it, so a macro's call under a `mod x;` is not named `x`
             let ended = j < i && source.code[j].trim_end().ends_with(';');
             return if ended { Err(()) } else { Ok(Some(named)) };
         }
@@ -379,7 +378,7 @@ impl Said {
 
     // Does this body reach one of `names` of a kind - a function called, an item named - where `outside`, for another crate's names,
     // limits it to those met through a path naming that crate (`quals`), a method, or an import from it: for an item any word of a
-    // `use` naming that crate (`imported`), for a function a call its own module's `use` resolves into that crate (`called`, 477 T337).
+    // `use` naming that crate (`imported`), for a function a call its own module's `use` resolves into that crate (`called`).
     fn reaches(&self, names: &BTreeMap<String, Kind>, outside: Option<Outside>) -> bool {
         names.iter().any(|(name, kind)| {
             let met = if kind.func {
@@ -396,7 +395,7 @@ impl Said {
             else {
                 return met;
             };
-            // a passed function by the words naming where it is (477 T337), an item by any word its crate is named by
+            // a passed function by the words naming where it is, an item by any word its crate is named by
             let words = named_by.get(name).unwrap_or(quals);
             let by_path = met
                 && self
@@ -415,7 +414,7 @@ impl Said {
 
 // How a function meets another crate's names: the words that crate is named by, every word of a `use` naming it, the names its
 // own calls resolve to there with the words of their paths, and each passed function's own words - its module path's segments and
-// its crate's names (477 T337).
+// its crate's names.
 #[derive(Clone, Copy)]
 struct Outside<'a> {
     quals: &'a BTreeSet<String>,
@@ -482,8 +481,8 @@ fn changed_in(
 }
 
 // One function as the closure reads it: its identity, what its body says, the functions of its crate its calls reach
-// (`scope.rs`), the names in the crates it builds on its calls reach through its module's `use` declarations (477 T337), whether
-// another crate can name it, and whether it takes `self` (a method call names it).
+// (`scope.rs`), the names in the crates it builds on its calls reach through its module's `use` declarations, whether another crate can
+// name it, and whether it takes `self` (a method call names it).
 struct Fn {
     id: Id,
     said: Said,
@@ -685,19 +684,16 @@ fn named_by_of(
 }
 
 // What the delta since `base` of the crates `named` reaches in each of `dependents` (manifests): `Err` the line no rule names,
-// `<file>:<line>`, where every dependent runs whole. Five narrowings, each measured on the live case's change (`plan`'s
-// `tick_held`, 2026-12-09): a function's name is reached where it is called, never where a local or a field bears it - by bare
-// words `plan`'s closure took 317 of its functions, `at`, `late` and `notes` among them; only a crate's reached `pub` functions and
-// changed `pub` items pass to the crates built on it - every reached name crossing, the run took all 684 of `land`'s tests and
-// nearly every test of the nine other crates built on `plan`, 15.0 min of `make builder-checks` against 5.5 min without; and a
-// passed name is met there only through a path naming its crate, a method or an import from it - met through any path, `plan`'s
-// `cli` was every crate's own `super::cli(`, and `land` still ran 677; and a call inside a crate is the function its module,
-// imports and blocks name (`scope.rs`, 477 T327) - by bare names `land` ran 676, `lane` 1,027, `task` 523 and `checks` 412, the
-// step 375 s at a load of about 50, against 353, 559, 40 and 1 and 167 s, both of `land`'s reds still caught; and a passed function
-// is met by a path or an import naming where it is, a bare call only through its own module's `use` (477 T337) - by any word of any
-// `use` naming the crate, each function's own `fn cli(` met `plan`'s `cli`, and by any module word `arbiter`'s `cohort::cli(` did:
-// `land` ran 355, `lane` 559, `arbiter` 30 and the step 260 s at a load of about 39, against 162, 500 and 0 and 113 s at about 50,
-// both reds still caught.
+// `<file>:<line>`, where every dependent runs whole. Five narrowings, without which a small change reaches a large part of the tests
+// above it through names that only look alike:
+//
+// - A function's name is reached where it is called, never where a local or a field bears it (`at`, `notes`).
+// - Only a crate's reached `pub` functions and changed `pub` items pass to the crates built on it.
+// - A passed name is met there only through a path naming its crate, a method or an import from it; met through any path, one crate's
+//   `cli` would be every crate's own `super::cli(`.
+// - A call inside a crate is the function its module, imports and blocks name (`scope.rs`).
+// - A passed function is met by a path or an import naming where it is, a bare call only through its own module's `use`; met by any
+//   word of any `use` naming the crate, it would be each module's own function of that name.
 pub(in super::super) fn reached(
     root: &Path,
     named: &[PathBuf],
@@ -714,7 +710,7 @@ pub(in super::super) fn reached(
 }
 
 // The names the delta since `base` changed in the crates `named`, their tests' too, and each one's every test with whether it reaches
-// a changed name (489 T80); `Err` as [`reached`]'s.
+// a changed name; `Err` as [`reached`]'s.
 pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Result<Closed, String> {
     closed(root, named, &[], base, true)
 }
@@ -755,7 +751,8 @@ fn closed(
     let mut passed: Vec<BTreeMap<String, Kind>> = vec![BTreeMap::new(); units.len()];
     let mut passed_by: Vec<BTreeMap<String, BTreeSet<String>>> = vec![BTreeMap::new(); units.len()];
     let mut reach: Vec<BTreeSet<Id>> = vec![BTreeSet::new(); units.len()];
-    // every crate closed again until none passes on more: a run's crates are few, its chain no deeper than they are many
+    // every crate closed again until none passes on more; a run has few crates and a chain of them is no longer than their number, so
+    // this ends soon
     loop {
         let mut moved = false;
         for (k, unit) in units.iter().enumerate() {
@@ -775,7 +772,7 @@ fn closed(
             };
             let got = unit.close(seed, (&upstream, &named_by, &quals));
             // a name passes as selfless only where every reached function bearing it takes no `self`, named by the words of where each
-            // such function is (477 T337)
+            // such function is
             let mut on: BTreeMap<String, Kind> = BTreeMap::new();
             let mut by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
             let passes = |f: &&Fn| f.public && got.contains(&f.id) && !in_tests(&f.id.0);

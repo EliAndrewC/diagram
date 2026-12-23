@@ -1,6 +1,6 @@
-// The rules a homestead's layout is asked once the ground admitted its envelope (feature 444 T30): the south sun of every yard and
-// bed - its own and the neighbors' - two roofs shedding apart, the farmstead on one bank of the brook, every part off the taken
-// ground, and the yard opening onto ground a way can reach. Each asks the standing homesteads near it through a grid, never all.
+// The rules a homestead's layout is asked once the ground has admitted its box: the south sun of every yard and bed, its own and the
+// neighbors'; two roofs shedding apart; the farmstead on one bank of the brook; every part off the taken ground; and the yard opening
+// onto ground a way can reach. The first two ask only the standing homesteads near it, through a grid, and never all.
 //
 // Research:
 //     yard and bed sun to the south - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html, research/questions/0037-threshing-and-drying-yards-at-farmhouses-niwa.drawing.html: no house within 39 ft south of a yard or a bed, both directions
@@ -37,8 +37,7 @@ pub const EAVE_FT: (f64, f64) = (8.0, 2.0);
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (spatial-index cell)
 pub const GRID: f64 = 64.0;
 
-// A homestead standing: its house (drawn rectangle and rake), its yard and beds as drawn, the box round it, its persimmon and a
-// grove farm's bands.
+// A homestead standing.
 #[derive(Debug, Clone, Default)]
 pub struct Placed {
     // The house's rectangle and its rake (degrees).
@@ -74,7 +73,6 @@ fn cell(v: f64) -> i64 {
 }
 
 impl Standing {
-    // File a homestead standing.
     pub fn add(&mut self, p: Placed, tests: &mut Counts) {
         let k = self.all.len();
         let b = p.bbox;
@@ -111,8 +109,8 @@ impl Standing {
     }
 }
 
-// Does a house box (center, width, height, as drawn) shade a plot box - its north wall within `reach` south of the plot's south
-// edge, overlapping it across the corridor by more than `side`?
+// Does a house's box, as drawn, shade a plot's box? It does where its north wall is within `reach` south of the plot's south edge and
+// it stands in the corridor there: the plot's width, widened by `side` at either end.
 #[must_use]
 pub fn shades(house: Rect, plot: Rect, reach: f64, side: f64) -> bool {
     (plot.0 - house.0).abs() < (plot.2 + house.2) / 2.0 + side && {
@@ -121,7 +119,7 @@ pub fn shades(house: Rect, plot: Rect, reach: f64, side: f64) -> bool {
     }
 }
 
-// Does `b` leave every yard and bed its sun - this house shading no standing plot, no standing house shading its plots?
+// Does `b` leave every yard and bed its sun: its house shading no standing plot, and no standing house shading its plots?
 #[must_use]
 pub fn sun_ok(b: &Bundle, standing: &Standing, tests: &mut Counts) -> bool {
     let (reach, side) = (SUN_FT.0 + SUN_FT.1, SUN_FT.1);
@@ -165,7 +163,7 @@ pub fn corners(r: Rect, rot: f64) -> [Pt; 4] {
         .map(|(x, y)| (r.0 + x * c - y * s, r.1 + x * s + y * c))
 }
 
-// The gap between two convex quads wall to wall: 0 where they overlap (separating axes), else the least distance between
+// The gap between two convex quads wall to wall: 0 where they overlap (found by separating axes), else the least distance between
 // their edges.
 #[must_use]
 pub fn quad_gap(a: &[Pt; 4], b: &[Pt; 4]) -> f64 {
@@ -196,7 +194,7 @@ pub fn quad_gap(a: &[Pt; 4], b: &[Pt; 4]) -> f64 {
     best
 }
 
-// Would this house (its rectangle and rake) stand nearer a standing house than the two roofs' drip lines and the path between?
+// Would this house (its rectangle and rake) stand nearer a standing house than the eave gap and the placer's margin?
 #[must_use]
 pub fn too_near(house: Rect, rot: f64, standing: &Standing, tests: &mut Counts) -> bool {
     let lim = EAVE_FT.0 + EAVE_FT.1;
@@ -216,8 +214,8 @@ pub fn too_near(house: Rect, rot: f64, standing: &Standing, tests: &mut Counts) 
         })
 }
 
-// Does the straight line from the house's center to any part's cross a stream, or a stream run through a part - a farmstead
-// keeps to one bank?
+// Does a stream part this farmstead, which keeps to one bank? It does where it crosses the straight line from the house's center to
+// any part's, or runs through a part other than the house.
 #[must_use]
 pub fn across_a_stream(b: &Bundle, streams: &[(Pt, Pt)], tests: &mut Counts) -> bool {
     let h = (b.house.0, b.house.1);
@@ -229,7 +227,6 @@ pub fn across_a_stream(b: &Bundle, streams: &[(Pt, Pt)], tests: &mut Counts) -> 
     })
 }
 
-// Do two segments cross?
 #[must_use]
 pub fn crossing(a: (Pt, Pt), b: (Pt, Pt)) -> bool {
     let cross = |o: Pt, p: Pt, q: Pt| (p.0 - o.0) * (q.1 - o.1) - (p.1 - o.1) * (q.0 - o.0);
@@ -255,8 +252,8 @@ pub fn seg_in_box(a: Pt, b: Pt, r: Rect) -> bool {
     (0..4).any(|i| crossing((a, b), (c[i], c[(i + 1) % 4])))
 }
 
-// Does every part of `b` stand on free ground - none of its nine points on a taken cell (the field, the water, the no-build
-// ground)? A point outside the window is asked of `beyond`.
+// Does every part of `b` stand on free ground? Each part's corners, its edges' midpoints and its center are asked, and none may be on
+// a taken cell (the field, the water, the no-build ground). A point outside the window is asked of `beyond`.
 #[must_use]
 pub fn on_free_ground(
     b: &Bundle,
@@ -274,7 +271,8 @@ pub fn on_free_ground(
     })
 }
 
-// Does the yard open onto ground a way can reach - its box, grown by the corridor's half-width and a cell, touching the reach?
+// Does the yard open onto ground a way can reach? It does where its box, grown by the corridor's half-width and a cell, touches the
+// reach.
 #[must_use]
 pub fn opens(b: &Bundle, reach: &Reach, tests: &mut Counts) -> bool {
     let y = b.boxes[1];

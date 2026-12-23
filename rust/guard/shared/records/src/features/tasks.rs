@@ -1,26 +1,26 @@
-// A feature's tasks, the open ones in `tasks.md` and the ticked ones archived in `tasks-done.md` (feature 449 T142).
+// A feature's tasks, the open ones in `tasks.md` and the ticked ones archived in `tasks-done.md`.
 //
-// WHY (the GM, 2026-11-15: "please do that, because I imagine that will make our long-running featuers with tons of tasks much more
-// token efficient"). 449's tasks.md held 131 ticked tasks of 137, about 63 KB, read whole by every session and agent that opened it to
-// find the six still open. A ticked task is finished text: the tick moves its block - its `- [x] Tnn` line and the indented lines
-// under it - into `tasks-done.md`, as the tick already moves a finished plan section from plan.md to plan-done.md (feature 385 T63).
+// WHY: a long feature's tasks.md would hold mostly ticked tasks, read whole by every session and agent that opens it to find the
+// few still open. A ticked task is finished text: the tick's archive step moves its block - its `- [x] Tnn` line and the indented
+// lines under it - into `tasks-done.md`, as it moves a finished plan section from plan.md to plan-done.md.
 //
-// THE ONE READER (FR-003). Every reader that needs the ticked tasks - the feature state, the next free id, the closing check, the
-// tick's own "already ticked", the research boxes, the feature report, the push's plan check, the feature-approval guard - reads both
-// files through [`all_text`] (or [`joined`], where the texts come from `git show`); a reader of the open tasks alone reads tasks.md as
-// before. It lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
+// THE ONE READER. Every reader that needs the ticked tasks - the feature state, the next free id, the closing check, the tick's own
+// "already ticked", the research boxes, the feature report, the push's plan check, the feature-approval guard - reads both files
+// through [`all_text`] (or [`joined`], where the texts come from `git show`); a reader of the open tasks alone reads tasks.md with
+// its parts ([`open_text`]). It lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
 //
-// WHAT MOVES, AND WHAT STAYS (feature 449 T142's decisions):
+// WHAT MOVES, AND WHAT STAYS:
 // - every ticked task with an id (`- [x] T<n>`) whose lines hold no open box: a ticked task with a box still open under it is not
-//   done (feature 330's indented rule) and still holds a landing (`holding_with` reads it in tasks.md), so it stays;
-// - NO "most recent few" are kept: nothing reads a ticked task from tasks.md - the tick prints what it moved, the land's commit names
-//   it, `git log` holds its time and the verify note travels with its block - so a kept window would be a number with no reason;
+//   done and still holds a landing (`holding_with` reads it in tasks.md), so it stays;
+// - NO "most recent few" are kept: nothing reads a ticked task from tasks.md - the archive step's caller prints what it moved, the
+//   land's commit names it, `git log` holds its time and the verify note travels with its block - so a kept window would be a
+//   number with no reason;
 // - the GM-review box (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`) has no task id and never moves: `make gm-reviewed`,
-//   `ensure_box` and the state rule's "landed, the GM's box open" read it in tasks.md; nor do the phase headings, the `## Occasions`
-//   section the reviews read, or any prose;
+//   `ensure_box` and the state rule's "landed, the GM's box open" read it in tasks.md; nor do the phase headings, the `##
+//   Occasions` section the reviews read, or any prose;
 // - tasks-done.md holds the blocks in task order (by id), each byte for byte, under one header line; tasks.md gets ONE pointer line
-//   under its title. No marker is left where a block stood: the tick ends a task's block at the next column-0 `- [` or `## ` and keeps
-//   only box lines after its `verify:` line, so a column-0 marker below a task would be eaten by that task's next tick.
+//   under its title. No marker is left where a block stood: the tick ends a task's block at the next column-0 `- [` or `## ` and
+//   keeps only box lines after its `verify:` line, so a column-0 marker below a task would be eaten by that task's next tick.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -28,7 +28,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::lookup::{At, Which};
-use super::{re, read_text};
+use super::{re, read_text, task_view};
 
 // The open tasks' file.
 pub const OPEN: &str = "tasks.md";
@@ -49,9 +49,9 @@ pub fn line_id(line: &str) -> Option<&str> {
     c.get(1).map(|m| m.as_str())
 }
 
-// The id a task id names, its number's leading zeros dropped (474 T23): `T076` and `T76` are one id, `T076a` is `T76a`, `T00` is
-// `T0`. 463 held both `T076` (a unit its spec cycle wrote) and `T76` (a follow-up `make task-add` filed), which a reader, a brief and
-// a tick could not tell apart.
+// The id a task id names, its number's leading zeros dropped: `T076` and `T76` are one id, `T076a` is `T76a`, `T00` is `T0`. Were
+// they two, a feature could hold both, one written by hand and one filed by `make task-add`, and a reader, a brief and a tick could
+// not tell them apart.
 #[must_use]
 pub fn id_key(id: &str) -> String {
     let rest = id.strip_prefix('T').unwrap_or(id);
@@ -62,7 +62,7 @@ pub fn id_key(id: &str) -> String {
 }
 
 // Each task id on two or more task lines of `text` - a feature's tasks read as one ([`joined`], [`all_text_at`]) - once, in the
-// order its second line comes (464 T131: spec-lint's check 7, asked where a commit lands on `staging` or `develop`).
+// order its second line comes: spec-lint's check 7, asked where a commit lands on `staging` or `develop`.
 #[must_use]
 pub fn taken(text: &str) -> Vec<String> {
     let mut seen = std::collections::BTreeSet::new();
@@ -86,14 +86,13 @@ fn text_if_file(path: &Path) -> Result<String, String> {
     }
 }
 
-// GUARD_EDIT_OK: feature 489 T53 - the filing's reservation reader moved here from the gate (`task_add::id`), its one copy
 // The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
 // `task_add::id::release` under the filing lock. A tree git does not know has no other worktree to clash with, and keeps none.
 pub const RESERVED: &str = "task-ids.txt";
 
 // The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
-// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
-// cannot answer for among them.
+// files, the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git cannot answer
+// for among them.
 #[must_use]
 pub fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
     l7r_base::layout::common_dir(d).map(|c| c.join(RESERVED))
@@ -109,7 +108,7 @@ pub fn reserved(d: &Path) -> Vec<u128> {
         .lines()
         .filter_map(|l| {
             let (f, t) = l.split_once(' ')?;
-            // `S<n>`: a standalone task's, whose folder's name stands for the feature's (498 T06)
+            // `S<n>`: a standalone task's, whose folder's name stands for the feature's
             let n = t.strip_prefix(['T', 'S'])?.parse().ok()?;
             (f == name).then_some(n)
         })
@@ -121,18 +120,22 @@ pub fn reserved(d: &Path) -> Vec<u128> {
 // # Errors
 // A tasks-done.md that cannot be read.
 pub fn done_text(d: &Path) -> Result<String, String> {
-    if d.join(super::archive::DIR).is_dir() {
-        // split into parts (451 T537): every part, then the flat tail
-        return Ok(super::archive::text(&super::archive::files(d), DONE));
-    }
-    text_if_file(&d.join(DONE))
+    let text = if d.join(super::archive::DIR).is_dir() {
+        // split into parts: every part, then the flat tail
+        super::archive::text(&super::archive::files(d), DONE)
+    } else {
+        text_if_file(&d.join(DONE))?
+    };
+    Ok(joined(
+        &text,
+        &task_view::lines(&task_view::of_dir(d), false),
+    ))
 }
 
-// GUARD_EDIT_OK: feature 477 T22 - a new operation: the archived tasks read at a rev, so the queue reads tasks-done.md as staging holds it
 // The archived tasks of the feature named `name` as `rev` holds it under `dir`, in either layout, its parts too ([`done_text`] at a
-// rev; "" where none): the index and the flat tail in one `git cat-file --batch`, then the parts it names in another. WHY (477 T22):
-// at `staged` the queue read `staging`'s tasks.md beside the clone's own tasks-done.md, so a box `staging` had archived and the
-// clone not yet taken read as no box at all.
+// rev; "" where none): the index and the flat tail in one `git cat-file --batch`, then the parts it names in another. WHY: a queue
+// that reads `staging`'s tasks.md must read `staging`'s archive beside it, not the clone's own, or a box `staging` has archived and
+// the clone not yet taken reads as no box at all.
 #[must_use]
 pub fn done_text_at(dir: &Path, rev: &str, name: &str) -> String {
     let at = |rel: &str| format!("{name}/{rel}");
@@ -147,7 +150,11 @@ pub fn done_text_at(dir: &Path, rev: &str, name: &str) -> String {
         let held = first.get(&at(rel)).or_else(|| more.get(&at(rel)));
         held.cloned().flatten()
     };
-    super::archive::text(&read, DONE)
+    let text = super::archive::text(&read, DONE);
+    joined(
+        &text,
+        &task_view::lines(&task_view::of_named(dir, rev, name), false),
+    )
 }
 
 // The open tasks' text and the archived ones', as one text for a reader that counts or finds tasks (never for one that writes back): a
@@ -165,18 +172,20 @@ pub fn joined(open: &str, done: &str) -> String {
     format!("{open}{gap}{done}")
 }
 
-// GUARD_EDIT_OK: 477 T330 the open tasks read with their rolled-over parts, adding no refusal
 // The open tasks of feature directory `d` ("" where tasks.md is not a file): tasks.md as it stood unsplit, its rolled-over parts
-// read in their place (477 T330, `archive::tasks_parts`).
+// read in their place (`archive::tasks_parts`).
 //
 // # Errors
 // A tasks.md that cannot be read.
 pub fn open_text(d: &Path) -> Result<String, String> {
-    let text = text_if_file(&d.join(OPEN))?;
-    if super::archive::tasks_parts::listed(&text).is_empty() {
-        return Ok(text);
+    let mut text = text_if_file(&d.join(OPEN))?;
+    if !super::archive::tasks_parts::listed(&text).is_empty() {
+        text = super::archive::tasks_parts::full(d);
     }
-    Ok(super::archive::tasks_parts::full(d))
+    Ok(joined(
+        &text,
+        &task_view::lines(&task_view::of_dir(d), true),
+    ))
 }
 
 // Every task of `d`, open and archived ([`joined`]).
@@ -187,24 +196,23 @@ pub fn all_text(d: &Path) -> Result<String, String> {
     Ok(joined(&open_text(d)?, &done_text(d)?))
 }
 
-// Every task of feature `key`'s spec directory (`specs/<key>` or the one `specs/<key>-*`) as `rev` holds it, read from git under
-// `dir` ([`joined`] of its tasks.md and its archived tasks, parts too): "" where the rev or the directory is missing. For a reader of
-// a rev no tree has checked out (461 T79: the lane and the repair entries asking what `origin/main` ticks).
+// Every task of feature `key`'s spec directory (its whole name, or the one of its number) as `rev` holds it, read from git under
+// `dir` ([`joined`] of its tasks.md and its archived tasks, parts too): "" where the rev or the directory is missing. For a reader
+// of a rev no tree has checked out, such as the lane and the repair entries asking what `origin/main` ticks.
 #[must_use]
 pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
     TextsAt::new(dir, rev).get(key).to_owned()
 }
 
-// [`all_text_at`] for many features of one `rev`, each read once and kept (470 T97): ONE `ls-tree` of `specs/` whatever the count,
-// and the features asked together by [`TextsAt::prefetch`] read in two `git cat-file --batch` calls between them (the indexes and
-// tails of all, then the parts they name), where each feature asked alone cost those three. WHY: `make lane` read origin/main's
-// tasks for 4 features in 4 `ls-tree` and 6 `cat-file` calls (2026-12-04, `GIT_TRACE`), `landed_on` and `repairs::open` apart.
+// [`all_text_at`] for many features of one `rev`, each read once and kept, since a feature asked alone costs its own git calls: the
+// features are listed ONCE whatever the count, and those asked together by [`TextsAt::prefetch`] have their lists read in two `git
+// cat-file --batch` calls between them (the indexes and tails of all, then the parts they name).
 pub struct TextsAt {
     dir: std::path::PathBuf,
     rev: String,
     listed: Option<Vec<super::lookup::Feature>>,
     texts: std::collections::BTreeMap<String, String>,
-    // The task map as `rev` holds it, read once ([`TextsAt::moves`], 489 T26).
+    // The task map as `rev` holds it, read once ([`TextsAt::moves`]).
     moves: Option<std::sync::Arc<Vec<super::moved::Move>>>,
 }
 
@@ -221,10 +229,9 @@ impl TextsAt {
         }
     }
 
-    // GUARD_EDIT_OK: feature 489 T26 - an operation added: the task map and a feature's directory as `rev` holds them
     // The task map (`features::moved::MAP`) as `rev` holds it, read now unless already read: no move where it is absent, and one
-    // with a malformed line moves nothing, as [`super::moved::resolve`] reads such a map (489 T26: rule 4 of the repair entries
-    // reads `origin/main`'s ticks, so it reads that rev's map, never a tree's).
+    // with a malformed line moves nothing, as [`super::moved::resolve`] reads such a map. A reader of `origin/main`'s ticks must
+    // follow that rev's map, never a tree's.
     pub fn moves(&mut self) -> std::sync::Arc<Vec<super::moved::Move>> {
         let (dir, rev) = (&self.dir, &self.rev);
         std::sync::Arc::clone(self.moves.get_or_insert_with(|| {
@@ -259,7 +266,8 @@ impl TextsAt {
     }
 
     // Reads every one of `keys` not yet read, together.
-    // A slice, not a generic iterator: each caller's own instantiation of the loop's closure was a line no test reached (repair r214).
+    // A slice, not a generic iterator: each caller would else have its own copy of the loop's closure, a line the coverage counts
+    // and no test reaches.
     pub fn prefetch(&mut self, keys: &[&str]) {
         let mut specs: Vec<(String, String)> = Vec::new();
         for &key in keys {
@@ -276,9 +284,8 @@ impl TextsAt {
         if specs.is_empty() {
             return;
         }
-        // 472 T08: the files read in two `git cat-file --batch` calls - the index and both tails, then the parts it names - where a
-        // `git show` a file cost 130 starts a `make builder-done` for 461's 127 parts (0.57-0.80 s of its keep:next, observed
-        // 2026-12-01, method: a git shim on PATH counting calls, and a timed copy of policy::ranked against the clone, load average 32)
+        // the files read in two `git cat-file --batch` calls - the index and both tails, then the parts it names - since a `git
+        // show` a file would start git once for each part of a long archive
         let firsts: Vec<String> = specs
             .iter()
             .flat_map(|(_, s)| [super::archive::INDEX, OPEN, DONE].map(|r| format!("{s}/{r}")))
@@ -288,7 +295,7 @@ impl TextsAt {
             .iter()
             .flat_map(|(_, s)| {
                 let read = |rel: &str| first.get(&format!("{s}/{rel}")).cloned().flatten();
-                // the open tasks' rolled-over parts (477 T330) read in the same second call
+                // the open tasks' rolled-over parts read in the same second call
                 let open = super::archive::tasks_parts::listed(&read(OPEN).unwrap_or_default());
                 super::archive::part_paths(&read, DONE)
                     .into_iter()
@@ -298,20 +305,25 @@ impl TextsAt {
             })
             .collect();
         let more = blobs(&self.dir, &self.rev, "specs", &parts);
-        for (key, s) in specs {
+        let homes: Vec<&str> = specs.iter().map(|(_, s)| s.as_str()).collect();
+        let files = task_view::of_revision(&self.dir, &self.rev, &homes);
+        for ((key, s), files) in specs.into_iter().zip(files) {
             let read = |rel: &str| {
                 let at = format!("{s}/{rel}");
                 first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
             };
             let done = super::archive::text(&read, DONE);
             let open = super::archive::tasks_parts::full_with(&read);
+            let open = joined(&open, &task_view::lines(&files, true));
+            let done = joined(&done, &task_view::lines(&files, false));
             self.texts.insert(key, joined(&open, &done));
         }
     }
 }
 
 // The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under
-// `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run or its output is cut short.
+// `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run, and those after the cut where its output is
+// cut short.
 pub fn blobs(
     dir: &Path,
     rev: &str,
@@ -372,10 +384,8 @@ fn parse_batch(
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T450 - the ticked ids of a text, read once, so an open box beside its archived tick is no owed tick
-// EVERY ID `text` HOLDS TICKED (`- [x] T402 ...`, column 0), once: [`archived`] for a whole set of ids at one pass (477 T450). WHY:
-// a merge on 2026-12-12 (e95bfb4d15) put 477 T402's open box back beside its archived tick, and the lane read the open box as a tick
-// owed, refused every step for want of the plan section the archive held.
+// EVERY ID `text` HOLDS TICKED (`- [x] T402 ...`, column 0), once: [`archived`] for a whole set of ids at one pass. A merge can put
+// a task's open box back beside its archived tick, and a reader that asked the open box alone would read a tick as still owed.
 #[must_use]
 pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
     text.lines()
@@ -387,8 +397,8 @@ pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
 // Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {
-    // only a line opening `- [x] <task>` or `- [X] <task>` can match, so the regex reads those alone (470 T95): asked a hand-in over
-    // a feature's whole task text, its run on every line was 1.3 s of `make lane`'s 4.2 s at 1,044 hand-ins (2026-12-04)
+    // only a line opening `- [x] <task>` or `- [X] <task>` can match, so the regex reads those alone: a hand-in is asked over a
+    // feature's whole task text, and run on every line the regex took about a third of `make lane`'s time
     let could = |l: &str| {
         let b = l.as_bytes();
         b.len() > 6
@@ -443,7 +453,7 @@ fn block_end(lines: &[&str], at: usize) -> usize {
     end
 }
 
-// The ticked blocks of `open` that may move, as (first line, end) line ranges.
+// The ticked blocks among `lines`, a tasks.md's or a part's, that may move, as (first line, end) line ranges.
 fn movable(lines: &[&str]) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut i = 0;
@@ -562,9 +572,8 @@ pub fn archive(d: &Path) -> Result<Vec<String>, String> {
         return Ok(Vec::new());
     }
     let name = super::py_name(d);
-    // the flat tail alone: a split feature's parts are folded, never rewritten (451 T537)
+    // the flat tail alone: a split feature's parts are folded, never rewritten
     let mut done = text_if_file(&d.join(DONE))?;
-    // GUARD_EDIT_OK: 477 T330 the ticked tasks archived from each file the open tasks stand in, tasks.md and its rolled-over parts
     let (mut opens, mut ids) = (Vec::new(), Vec::new());
     // the parts first, the oldest tasks, then tasks.md: the ids in the order the whole open text holds them
     let mut files = super::archive::tasks_parts::files(d);

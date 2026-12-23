@@ -1,6 +1,5 @@
-// A TASK'S DONE COMMIT NOT YET CARRIED (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale
-// bar): the refusal while one waits ([`waits`], [`handout_waits`]), the commits a landing carries ([`to_carry`]), and a handout
-// building on them uncommitted ([`build_on`], 461 T09).
+// A task's done commit that is not yet carried: the refusal while one waits ([`waits`], [`handout_waits`]), the commits a landing
+// carries ([`to_carry`]), and a handout that builds on them uncommitted ([`build_on`]).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -50,11 +49,10 @@ pub fn waits_in(
     ))
 }
 
-// A REPAIR'S OWN EJECTED CHANGES ARE ITS WORK (477 T469): the changes the open lane repair `repair` (the tree's brief's
-// `REPAIR=`) ejected, which its hand-in supersedes as it does a `builds-on` commit - none for no repair, an entry no longer open,
-// or an integrate entry (a `revert` builds against its change, and `hand_in/integrate.rs` asks no carry of it). WHY: r488 (483
-// T59, 2026-12-13), briefed on the tree its task already held - taken at `staging`'s tip while it held the ejected 7237f27e26, so
-// no `builds-on` was logged - was refused twice for that commit's ref "not yet carried"; carried, its work would have gone in twice.
+// The changes that the open lane repair `repair` ejected. They are the repair's own work, which its hand-in supersedes as it does a
+// `builds-on` commit, and a repair briefed on a tree its task already held may have no `builds-on` line for them. Without this its
+// hand-in would be told to carry them first, and the work would go in twice. Empty for no repair, for an entry no longer open, and
+// for an integrate entry: a revert's repair builds against its change.
 #[must_use]
 pub fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
     let Some(id) = repair else {
@@ -77,20 +75,19 @@ fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
         .collect()
 }
 
-// A TASK BRANCH AT ITS HOLD'S START IS NO DONE COMMIT (477 T491, `task_branch::dropped`'s rule): `d` a task branch standing at
-// one of `bases`, which holds nothing of its tasks' own. WHY: r498's builder moved its tree off the branch made at its `develop`
-// handout, and the hand-in named `make carry` of that `develop` commit.
+// Whether `d` is a task branch standing at one of `bases`, the starts of its tasks' holds. It then holds nothing of its tasks' own,
+// so it is no done commit; read as one, the hand-in would ask for a carry of the commit the tree was handed out at.
 fn at_base(d: &Done, bases: &[String]) -> bool {
     d.refname.starts_with(l7r_lane::task_refs::TASK_BRANCHES) && bases.contains(&d.sha)
 }
 
-// The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), each ONCE - two tasks built in
-// one bundle share a commit - and OLDEST FIRST by its author's time, the sha breaking a tie: what `make land` carries before anything
-// else (451 T397 part (c)). Each is the commit's sha with the refs it is kept under.
+// The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), which `make land` carries before
+// anything else. Each comes once, since two tasks built in one bundle share a commit, and the oldest first by its author's time,
+// the sha breaking a tie. Each is the commit's sha with the refs it is kept under.
 //
 // # Errors
 //
-// The done refs could not be read - git did not start (462 T650: read as nothing to carry).
+// The done refs could not be read because git did not start.
 pub fn to_carry(
     tree: &Path,
     feature: &str,
@@ -102,7 +99,7 @@ pub fn to_carry(
     let mut open: BTreeMap<(u64, String), Vec<String>> = BTreeMap::new();
     for d in uncarried(tree, &dones) {
         let at = d.key.split('\t').next().and_then(|t| t.parse().ok());
-        // each ref once: a task branch stands for each of its tasks (463 T151)
+        // each ref once: a task branch stands for each of its tasks
         if !names.contains(&d.name) {
             continue;
         }
@@ -119,14 +116,16 @@ pub fn to_carry(
         .collect())
 }
 
-// Why `tasks` are handed no tree yet (`make builder-tree`, 451 T398): one of them has a done commit the clone's HEAD does not hold,
-// and a handout brings its tree to that HEAD - so the task's next builder (a closing half) would start without the work it closes.
-// None where nothing of theirs waits, or where an apply program is known (`env.apply`), with which the handout builds on it. The carry it names always ends the wait: it deletes the ref at its verified end, also where
-// the pick came out empty (451 T397).
+// Why `tasks` are handed no tree yet: one of them has a done commit that the clone's HEAD does not hold. The handout's start may
+// lack it as well, so the task's next builder (a closing half) would start without the work it closes. The carry it names always
+// ends the wait, because it deletes the ref at its verified end, also where the pick came out empty.
+//
+// None where nothing of theirs waits, or where an apply program is known (`env.apply`), with which the handout builds on the
+// commit.
 #[must_use]
 pub fn handout_waits(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Option<String> {
     if !env.apply.is_empty() {
-        // the handout builds on it instead ([`build_on`], 461 T09)
+        // the handout builds on it instead ([`build_on`])
         return None;
     }
     let dones = match dones(&p.clone) {
@@ -141,8 +140,8 @@ pub fn handout_waits(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Op
     Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n"))
 }
 
-// `sha` built on by `tree`, held for `holder`: its `builds-on` line logged, which [`Found::unready`] reads so the hold's done
-// supersedes the commit's refs.
+// Logs that `tree`, held for `holder`, builds on `sha`. The hand-in (`task_brief`'s `Found::unready`) reads the line, so that the
+// hold's done supersedes the commit's refs.
 pub fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
     builder_tree::log_line(
         p,
@@ -150,8 +149,8 @@ pub fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
     );
 }
 
-// `sha` applied onto `tree` uncommitted by the no-commit carry's door (`env.apply`), `--stacked` over an earlier apply's staged
-// paths: None where it ended verified, else what it said.
+// Applies `sha` onto `tree` uncommitted by the no-commit carry's door (`env.apply`), with `--stacked` over the staged paths of an
+// earlier apply. None where it ended verified, else what it said.
 #[must_use]
 pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<String> {
     let (program, args) = env
@@ -164,7 +163,7 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
         .args(stacked)
         .args(["", sha])
         .current_dir(tree)
-        // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
+        // the tree's own gate, as the pre-warm runs it: with an inherited `L7R_GATE_TREE` it would read another tree's scripts
         .env_remove("L7R_GATE_TREE");
     let applied = l7r_base::spawn::output(&mut door)
         .map_err(|e| format!("it did not start ({program}: {e})"));
@@ -180,24 +179,20 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
     }
 }
 
-// A HANDOUT BUILDS ON ITS TASKS' OWN DONE COMMITS NOT YET CARRIED (461 T09, plan D14): each of [`to_carry`]'s commits, oldest first,
-// applied onto `tree` - just brought to the clone's HEAD and held for `holder` - uncommitted, by the no-commit carry's door
-// (`env.apply`, T05's `l7r-gate land --carry --no-commit "" <sha>` run in the tree), and a `builds-on` line logged for each, which
-// [`Found::unready`] reads so the hold's done supersedes those refs. What to say of it; or, where an apply does not end verified,
-// the refusal: the tree is put back clean at its HEAD for the caller to release, and the carry named as the way on (the record is
-// silent on a handout's conflict; the easier route, today's wait, is taken).
+// A handout builds on its tasks' own done commits that are not yet carried: each of [`to_carry`]'s, oldest first, is applied
+// uncommitted onto `tree`, which was just brought to its start and is held for `holder`, and is logged by [`builds_on`]. Returns
+// what to say of it. Where an apply does not end verified, returns the refusal instead: the tree is put back clean at its HEAD for
+// the caller to release, and the carry is named as the way on.
 //
-// SEVERAL COMMITS STACK (461 T96): each after the first is applied `--stacked`, over the staged paths the earlier left - a repair
-// ejecting several changes (`make builder-brief REPAIR=r3`, six, 2026-11-28) and a bundle whose tasks each have a done commit (`T="T550
-// T301"`, the same day) were refused at the second for them. The builder hands them in as ONE commit: its `make builder-done T=<every
-// task>` commits the tree once, and each `builds-on` line's ref is superseded by it.
+// Several commits stack: each after the first is applied `--stacked` over the paths the earlier ones left staged, as for a repair
+// that ejected several changes or a bundle whose tasks each have a done commit. The builder hands them in as one commit, which
+// supersedes the ref of every one of them.
 //
-// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where a commit's apply stops with paths unmerged, they are left in the
-// tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply - and so is every
-// brief's handout that is no repair (470 T85: a build half kept off `staging` meets what landed since at its closing half's
-// handout); a bare `make builder-tree` is still refused. A commit before the last stops the stack there (461 T102: git picks nothing over unmerged paths, so
-// only the last's conflict was kept and an earlier one refused): the rest are logged `builds-on` too, so the one done supersedes
-// every ref, and named for the builder to apply stacked once it is resolved ([`rest`]).
+// Where `kept`, a conflict is no refusal: the unmerged paths are left in the tree for its builder to resolve, and the commit is
+// logged as for a clean apply. A brief's handout asks for this, because without it no builder could be given the tree to resolve
+// the conflict in; a bare `make builder-tree` does not. Git picks nothing over unmerged paths, so a conflict before the last commit
+// stops the stack there. The rest are logged too, so that the one done supersedes every ref, and are named for the builder to apply
+// once the conflict is resolved ([`rest`]).
 pub fn build_on(
     p: &Pool,
     tree: &Path,

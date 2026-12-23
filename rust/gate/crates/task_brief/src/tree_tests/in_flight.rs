@@ -1,4 +1,5 @@
-// `make builder-next`'s count over the pool's trees: the light builders and the repairs' and fix-ups' (the lane's runners' and those briefed by hand, 499 T81) are said apart.
+// `make builder-next`'s count over the pool's trees: the light builders, and those of the repairs and fix-ups (the lane's runners' and
+// those briefed by hand), are said apart.
 
 use l7r_base::builder_pool;
 
@@ -6,8 +7,8 @@ use crate::builder_tree::run;
 use crate::told::layout_world;
 use crate::world::{append, common_of, env, owe, pool_of, runner_knob, words};
 
-// RED FIRST (497 T40; r655 in b9, 2026-12-20 02:41Z): a repair's builder the run list's sweep started has a `run-dispatch` move and no
-// moved `owed` line, so its tree took an ordinary builder's place: the handout refused the next task, `7 builders' trees are held`.
+// A repair's builder that the run list's sweep started has a `run-dispatch` move and no moved `owed` line. Read by the `owed` line
+// alone, its tree would take an ordinary builder's place and the handout would refuse the next task.
 #[test]
 fn a_repair_the_run_list_started_holds_no_place_of_the_count() {
     let (dir, root) = layout_world("pool-count-run-list");

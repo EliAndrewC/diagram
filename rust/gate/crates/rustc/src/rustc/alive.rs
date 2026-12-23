@@ -1,23 +1,18 @@
-// A SLOW TEST RUN CAUGHT ALIVE (feature 451 T463, found by T455): six green runs of the land crate's tests took 61 to 102 s, 58 to
-// 93 s over same-time controls, and 70 runs did not reproduce one (`docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md`), so the
-// next one is caught where it runs. A watched run - a crate's test binary run directly (`side.rs`) or its `cargo test` (`tested`) -
-// starts a thread beside its `wait`; once the program has run past `AFTER`, the thread writes ONCE what that program and every
-// process under it is doing, read from `/proc` as the record's `watch.sh` read it: each one's pid, parent, age, state, wait channel,
-// working directory, command line and ignored and caught signals (`SigIgn`, `SigCgt`: T455's one lead is a TERM that may not land),
-// and each of its threads' name, state and wait channel - libtest names a test's thread after the test, cut by the kernel to 15
-// characters (`land::stop::tes` at best). The file goes beside the event logs, in `alive/`, as the sampler's `samples/` does, and
-// the run's `test` Phase line names it (`"alive"`); each record written prunes the directory to its newest `KEEP` (451 T473). The run is never signalled, never polled and never waited on for the record: a
-// run inside its bound joins a thread that ended when the run did.
+// A slow test run, caught while it runs, since a slow run seldom repeats when it is looked for afterward. A watched run - a crate's
+// test binary run directly (`side.rs`), its `cargo test` (`tested`) or its coverage run's (`cover.rs`) - starts a thread beside its
+// `wait`. Once the program has run past `AFTER`, the thread writes once what that program and every process under it is doing, read
+// from `/proc`: each process's pid, parent, age, state, wait channel, working directory, command line, and ignored and caught signals
+// (`SigIgn`, `SigCgt`, which show a TERM that may never land), and each of its threads' name, state and wait channel. libtest names a
+// test's thread after the test, but the kernel cuts the name to 15 characters. The file goes beside the event logs, in `alive/`, and
+// the run's `test` Phase line names it (`"alive"`); each record written prunes the directory to its newest `KEEP`. The run is never
+// signaled, polled or waited on for the record: a run inside its bound joins a thread that ended when the run did.
 //
-// THE CEILING (feature 461 T107): batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min (06:42Z to 11:33Z
-// 2026-11-28), one `batch::tests` thread in `pipe_read` and one `runner::run::tests` thread in `do_poll`, and nothing ended it: this
-// watch recorded it and went on waiting. So a watched run past `CEILING` is recorded once more and KILLED - the program and every
-// process under it, by `SIGKILL`, the tree read from `/proc` at that instant - and its run is red, its last stderr line naming the
-// ceiling, the test threads still running (their names cut to 15 characters by the kernel), the processes and the record. The coverage
-// run's test binary (`cover.rs`, the incident's path) is watched as the other two are. WHY the tree and not a process group of its own
-// (the task line's words): the run shares the gate's group today, which `make land-stop`'s TERM to every held group reaches
-// (`land/stop.rs`); a group of its own would leave a stopped landing's test binary running. A process that left the tree before the
-// kill (reparented) is the leak pin's (`left.rs`), which ends what holds the run's `TMPDIR`. Label: the algorithmically easier route.
+// The ceiling: a test that never ends would otherwise hold a gate for hours, since the record alone ends nothing. So a run past
+// `CEILING` is recorded once more and killed, the program and every process under it, by `SIGKILL`, the tree read from `/proc` at that
+// instant. The run is red, and its last stderr line names the ceiling, the tests and test threads still running, the processes and the
+// record. The tree is killed, and not a process group of the run's own, because the run shares the gate's group, which
+// `make land-stop`'s TERM reaches: in a group of its own, a stopped landing's test binary would run on. A process that left the tree
+// before the kill is the leak pin's (`left.rs`), which ends whatever holds the run's `TMPDIR`.
 
 mod unended;
 
@@ -30,28 +25,24 @@ use l7r_base::layout::log_path_in;
 
 use super::{shown, World};
 
-// How long a test program runs before it is recorded: a GUESS knob. WHY 30 s: the land crate's green runs took 1.9 to 12.3 s in
-// 70 runs at load1 6 to 29, and its slow ones 61 to 102 s (T455's record, sections 1 and 4), so a run past 30 s is one of those; a
-// run caught later than 30 s still shows what it waits on; a loaded run of a large crate may pass it too, and is recorded as well.
+// How long a test program runs before it is recorded: a GUESS knob. The honest runs of the crate this was made for took at most about
+// 12 seconds and its slow ones a minute or more, so 30 s lies between them; a run caught that late still shows what it waits on. A
+// loaded run of a large crate may pass it too, and is recorded as well.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const AFTER: Duration = Duration::from_secs(30);
 
 // The variable that moves `AFTER`, in milliseconds (a test's short bound).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
-// How long a test program runs before it is killed and read red (461 T107): a GUESS knob. WHY 15 minutes: the slowest green crate
-// test run in the event logs took 757 s (`rust/guard/shared`, 2026-11-27T05:35Z, `make rust-test`) and the slowest green coverage
-// run 160 s (`rust/gate/crates/land`, 2026-11-25); since 2026-11-27T18Z the slowest were 109 s (test) and 66 s (cover-run), and the two
-// runs of 24 and 25 minutes in that window were hangs ended by hand (exit 143, their records' threads in `pipe_read`), measured
-// 2026-11-28 over the clone's `l7r-events/*.jsonl` `test` and `cover-run` Phase lines. A Phase line spans a crate's every binary, so one
-// program's run is shorter still. 15 minutes is 1.2 times the slowest honest crate and ends a hang 4 h 36 min sooner than batch 461-4.
+// How long a test program runs before it is killed and read red: a GUESS knob. The slowest honest run of a crate's tests took about 12.6
+// minutes, all its binaries together, so 15 is about 1.2 times the slowest honest crate, and one program's run is shorter still.
 // PROCESS: `COMPILER_RUNS_SUPERVISED`
 const CEILING: Duration = Duration::from_secs(15 * 60);
 
 // The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
 const CEILING_KNOB: &str = "L7R_RUST_CEILING_MS";
 
-// The variable a test names a file with that holds a watch's record until it exists (468 T80; test builds only, see `opened`).
+// The variable by which a test names a file that a watch's record waits for (test builds only, see `opened`).
 #[cfg(test)]
 pub(super) const GATE_KNOB: &str = "L7R_RUST_ALIVE_GATE";
 
@@ -62,14 +53,13 @@ const SIGKILL: i32 = 9;
 // PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const CAP: usize = 64 * 1024;
 
-// The most records the directory keeps, the one just written among them: a GUESS knob (451 T473). WHY 50: a record is at most
-// `CAP`, so the directory stays under about 3.2 MiB, and a slow run is rare - T455 saw six in its window and 70 runs reproduced
-// none (`docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md`) - so 50 holds weeks of them; a loaded day of large crates past
-// `AFTER` costs the oldest records first.
+// The most records the directory keeps, the one just written among them: a GUESS knob. A record is little more than twice `CAP` at most,
+// its per-test times included, so the directory stays under about 7 MiB. On a day of many slow runs the oldest go first, and 50
+// can span only hours.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
 const KEEP: usize = 50;
 
-// A command line's most characters in the record, as `watch.sh` cut it.
+// The most characters of a command line in the record.
 const ARGS: usize = 300;
 
 // The kernel's clock ticks a second in `/proc/<pid>/stat`'s start time (`USER_HZ`, 100 on every Linux this runs on).
@@ -156,10 +146,10 @@ impl Bound {
     }
 }
 
-// Whether a test's gate file is there before its run ends (468 T80), looked for every 10 ms: no gate is open. WHY: a test that means
-// "the record holds the program's child" cannot get it from a clock - the record is written once at its bound, and under load the
-// stand-in had not forked its child by a 100 ms bound (468 T79), nor is any bound sure to be long enough - so the stand-in makes the
-// gate once its child runs, and the record is read only then. Test builds only: a real run's record is never held.
+// Whether a test's gate file is there before its run ends, looked for every 10 ms; with no gate named, it is open. A test that wants the
+// record to hold the program's child cannot rely on a clock: the record is written once, at its bound, and on a loaded machine no
+// bound is sure to be long enough for the stand-in to have started its child. So the stand-in makes the gate once its child runs, and
+// the record is read only then. In test builds only: a real run's record is never held.
 #[cfg(test)]
 fn opened(gate: Option<&Path>, stopped: &mpsc::Receiver<()>) -> bool {
     let Some(gate) = gate else { return true };
@@ -179,14 +169,13 @@ pub(super) struct Caught {
     pub(super) slow: Option<String>,
 }
 
-// THE RUN PAST ITS BOUND NAMED IN THE CHECK'S OUTPUT (497 T10): the lane crate's test binary ran past 100 s three times by hand on
-// 2026-12-19 against 15 to 20 s, the stuck test unknown - the record went to `alive/` alone, its threads named nowhere the run's
-// reader looked, and no later run of 39 caught it again. So the check's output names it: this line, written at the bound, on the
-// end of the run's stderr, which `rustc.rs`'s `ended` shows on a green crate too. A user-space stack cannot be had here - ptrace is
-// refused in this container, `sudo gdb -p` too (measured 2026-12-20: "ptrace: Inappropriate ioctl for device"), and
-// `/proc/<tid>/syscall` and `/proc/<pid>/stack` are refused - so the step each test waits in is its thread's kernel wait channel
-// (`pipe_read` a child's output, `do_wait` a child's end, `futex_wait_queue` a lock or a channel, `do_poll`, `hrtimer_nanosleep` a
-// sleep) beside the processes under the binary, each with its own; `slowest` adds the tests' full names once the run has ended.
+// The opening of the line that names a run past its bound in the check's own output, written at the bound on the end of the run's
+// stderr. `rustc.rs`'s `ended` shows it on a green crate too, since a record in `alive/` alone is seen by nobody who reads the run.
+//
+// The line names in full the tests still running. It gives each thread's kernel wait channel, beside the processes under the binary,
+// each with its own: `pipe_read` waits for a child's output, `do_wait` for a child's end, `futex_wait_queue` for a lock or a channel,
+// `hrtimer_nanosleep` is a sleep. A stack would say more, but this container refuses ptrace, and `/proc/<tid>/syscall` and
+// `/proc/<pid>/stack` with it. Once a built binary's run has ended, `slowest` adds a second line with its slowest tests.
 pub(super) const SLOW: &str = "rust-checks: SLOW";
 
 // A run's output as its reader has read it so far (`drain.rs`'s `Reader`).
@@ -259,8 +248,8 @@ impl Watch {
     }
 }
 
-// The run of `root` killed at its `ceiling`, every process under it read from `proc` first: the red line naming the test threads
-// still running, the processes and the `record` (461 T107).
+// The run of `root` killed at its `ceiling`, every process under it read from `proc` first: the red line naming the tests and test
+// threads still running, the processes and the `record`.
 fn killed(
     proc: &Path,
     (root, program, said): Run,
@@ -269,10 +258,10 @@ fn killed(
 ) -> String {
     let pids = tree(proc, root);
     let (threads, procs) = running(proc, &pids);
-    // the tests by their full names, read before the kill ends the programs that list them (497 T10)
+    // the tests by their full names, read before the kill ends the programs that list them
     let tests = unended::unended(proc, &pids, program, said);
     for pid in &pids {
-        // the run's own program, or one under it this instant, through `l7r_base::signal`: never pid 0 or 1 (468 T190)
+        // the run's own program, or one under it this instant; `l7r_base::signal` never sends to pid 0 or 1
         l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
     }
     let none = || "none named".to_owned();
@@ -290,9 +279,9 @@ fn killed(
     )
 }
 
-// The test threads of `pids` read from `proc` - every thread but a process's first, which libtest names after its test - each
-// once, and each process as `<pid> <command line>`, cut at 80 characters; each with the kernel wait it stands in, ` in <wchan>`, where
-// it stands in one (497 T10).
+// The test threads of `pids` read from `proc`, which are every thread but a process's first (libtest names each after its test), each
+// once; and each process as `<pid> <command line>`, cut at 80 characters. Each has the kernel wait it stands in, ` in <wchan>`, where
+// it stands in one.
 pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     let waits = |p: &Path| match read(&p.join("wchan")).trim() {
@@ -309,11 +298,11 @@ pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
             .collect::<Vec<_>>()
             .join(" ")
             .chars()
-            // a `sh -c` script's newlines kept would cut the one line that names it (497 T10)
+            // the newlines of a `sh -c` script, if kept, would cut the one line that names it
             .map(|c| if c.is_control() { ' ' } else { c })
             .take(80)
             .collect();
-        // one gone since the tree was read, or a zombie, has no command line and nothing to say (497 T10)
+        // one gone since the tree was read, or a zombie, has no command line and nothing to say
         if !args.is_empty() {
             procs.push(format!("{pid} {args}{}", waits(&at)));
         }
@@ -339,8 +328,8 @@ fn write(dir: &Path, name: &str, pid: u32, head: &str) -> Option<PathBuf> {
     keep(dir, name, pid, record(Path::new("/proc"), pid, head))
 }
 
-// `text` written as a record of `pid` - cut at `CAP`, the directory pruned to `KEEP` - its path; none where it could not be (a
-// hung pre-warm build's record, 470 T20, goes here too).
+// `text` written as a record of `pid`, cut at `CAP`, and the directory pruned to `KEEP`: its path, none where it could not be written.
+// A hung pre-warm build's record goes here too.
 pub(super) fn keep(dir: &Path, name: &str, pid: u32, text: String) -> Option<PathBuf> {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -353,8 +342,8 @@ pub(super) fn keep(dir: &Path, name: &str, pid: u32, text: String) -> Option<Pat
     Some(path)
 }
 
-// Drop the oldest files of `dir`, by mtime and then name, until `keep` are left, `kept` (the record just written, never dropped)
-// among them; a file another run removes first is skipped (451 T473).
+// Drops the oldest files of `dir`, by mtime and then name, until `keep` are left, `kept` (the record just written, never dropped)
+// among them. A file that another run removes first is skipped.
 pub(super) fn prune(dir: &Path, kept: &Path, keep: usize) {
     let mut records: Vec<(SystemTime, PathBuf)> = std::fs::read_dir(dir)
         .into_iter()
@@ -384,13 +373,14 @@ pub(super) fn bounded(mut text: String, cap: usize) -> String {
     text
 }
 
-// libtest's words for its per-test times (451 T470): the pretty format, one `test <name> ... ok <0.367s>` line a test as it ends,
-// in place of `-q`'s dots. Not `--format json` (T463's line's words): `answer`, `only::judge` and a red crate's shown output read
-// libtest's human stdout, and `split` takes the test lines back out of it. Not `--logfile` beside `-q`: libtest says "`--logfile` is
-// deprecated" on stderr on every run (observed 2026-11-27, this crate's built binary). Unstable, so the binary runs under
-// `RUSTC_BOOTSTRAP=1`: a built binary only (`side.rs`), never `cargo test`, where that variable in cargo's environment rebuilt
-// proc-macro2 and thiserror and all above them, and again on the next run without it (measured 2026-11-27, a scratch crate over
-// thiserror 2.0.21, `cargo test --no-run -v`).
+// libtest's words for its per-test times: the pretty format, one `test <name> ... ok <0.367s>` line a test as it ends, in place of
+// `-q`'s dots. It is not `--format json`, because `test_line`, `only::judge` and a red crate's shown output read libtest's human
+// stdout, and `split` takes the test lines back out of it. It is not `--logfile` beside `-q`, because libtest says on stderr, on
+// every run, that `--logfile` is deprecated.
+//
+// The words are unstable, so the binary runs under `RUSTC_BOOTSTRAP=1`. That is for a built binary only (`side.rs`), never for
+// `cargo test`: in cargo's environment the variable makes it rebuild some outside crates and all above them, and rebuild them
+// again on the next run without it.
 pub(super) const TIMES: [&str; 3] = ["-Z", "unstable-options", "--report-time"];
 
 // A binary's stdout without its per-test lines, as `-q` would leave the parts the checks read (the `running` and `test result:`

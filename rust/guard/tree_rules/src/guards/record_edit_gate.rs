@@ -1,5 +1,6 @@
-// The record-edit guard's prefilter (feature 449 T053, T86): whether a call can concern the guard at all - no plan review holding text, a command that names no landing of edits and runs no gate, a file that is no
-// record page - answered without a process. `record_edit_hooks` runs the rest in Rust.
+// The record-edit guard's prefilter: whether a call can concern the guard at all, answered without starting a process. While no
+// plan review holds text, only Bash commands naming `apply-edits` or running `make done` concern it, and only edits of a record page, a
+// pop-up or the glossary. While one does, every Bash command and an edit of a `plan.md` concern it too. `record_edit_hooks` judges those.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -15,7 +16,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// The files `hm_checks.subject_of_path` freezes and `hm_record.page_dir_for` re-aims.
+// The files a running check may freeze (`checks::rounds::subject_of_path` names their subject) and the gate's `record edit-route` re-aims.
 static RECORD_FILE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?:^|/)research/.*\.html$|interactive/assets/modals/.*\.md$|interactive/assets/glossary\.json$",
@@ -36,9 +37,8 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-// Whether a plan review holds text now: `plan_holds` non-empty, as `hm_checks._handle` asks (a snapshot's copy of the key is escaped, so
-// it does not match); with no repository there is no state, so no hold. The state streamed to its key, not read whole: this runs on
-// every Bash call (451 T508, `checks::scan`).
+// Whether a plan review holds text now: `plan_holds` non-empty (a snapshot's copy of the key is escaped, so it does not match); with no
+// repository there is no state, so no hold. The file is streamed to its key, not read whole, because this runs on every Bash call.
 fn holding(from: &Path) -> bool {
     checks::state_path(&from.to_string_lossy())
         .is_some_and(|p| checks::scan::holds(&checks::store::holds_path(&p)))
@@ -52,7 +52,7 @@ pub(crate) fn mode_for(event: &Event, from: &Path) -> Option<&'static str> {
         let cmd = field(input, "command");
         return (holding(from)
             || cmd.contains("apply-edits")
-            // the gate as `checks::handle` reads it, through the one make detector (feature 451 D1): the arbiter's holds refuse it
+            // the gate as `checks::handle` reads it, through the one make detector: the arbiter's holds refuse it
             || (cmd.contains("done") && l7r_base::make::invoked(cmd).iter().any(|t| t == "done")))
         .then_some("pretool-bash");
     }

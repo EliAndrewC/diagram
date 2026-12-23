@@ -1,4 +1,4 @@
-// 497 T08: a repair's brief is under way only while its turn's lock is both marked and held.
+// A repair's brief is under way only while its turn's lock is both marked and held.
 
 use super::{path, under_way, MARK};
 use l7r_base::tempdir::TempDir;

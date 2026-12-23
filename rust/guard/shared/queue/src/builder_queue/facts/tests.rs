@@ -1,4 +1,4 @@
-// `facts`' own tests (472 T12): its batched reads, held to what the reads they replaced answered.
+// `facts`' own tests: its batched reads, held to what one read at a time answers.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -27,9 +27,9 @@ fn git(root: &Path, args: &[&str]) {
     assert!(ran.status.success(), "{args:?}");
 }
 
-// 472 T12: `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a
-// commit past the rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an
-// abbreviated name too; and `spec_texts` reads each spec as `spec_text` does, at `staged` and otherwise, in the dirs' order.
+// `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a commit past the
+// rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an abbreviated name too; and
+// `spec_texts` reads each spec as `spec_text` does, at `staged` and otherwise, in the dirs' order.
 #[test]
 fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_does() {
     let tmp = TempDir::new("queue-held-by");
@@ -104,8 +104,8 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert!(spec_texts(&[], "spec.md").is_empty());
 }
 
-// 472 T13: a ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and,
-// once read or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
+// A ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and, once read
+// or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
 #[test]
 fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     let tmp = TempDir::new("queue-reads-spec");
@@ -152,10 +152,9 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     assert_eq!(fresh.spec(&a, "tasks.md"), "- [ ] T1 moved\n");
 }
 
-// 477 T257: a ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and
-// the archive's index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git
-// after it and answers as `done_text` does. WHY: each board's `Reads::done` asked `done_text_at`, two `git cat-file` starts a
-// feature, 28 of the pool-idle Stop's 58 git starts on 2026-12-09 (a git shim on PATH logging every call).
+// A ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and the archive's
+// index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git after it and
+// answers as `done_text` does. WHY: `done_text_at` starts git twice a feature, which was half of the pool-idle Stop's git starts.
 #[test]
 fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let tmp = TempDir::new("queue-reads-done");
@@ -192,15 +191,16 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let before = spawned();
     reads.preload(&dirs);
     let preloaded = spawned();
-    assert!(preloaded - before <= 2, "{}", preloaded - before);
+    // the lists and the plans, the archives, and one listing of every feature's task files (498 T07)
+    assert!(preloaded - before <= 3, "{}", preloaded - before);
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
     assert_eq!(spawned(), preloaded);
 }
 
-// 477 T330: `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call -
-// and any other file as it stands.
+// `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call - and any
+// other file as it stands.
 #[test]
 fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
@@ -233,4 +233,51 @@ fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
     );
     assert_eq!(spec_texts(&dirs, "tasks.md"), whole);
     assert_eq!(spec_texts(&dirs[..1], "spec.md"), vec![String::new()]);
+}
+
+// 498 T07: the run list reads a feature's task files as lines of its tasks.md and sections of its plan.md - the clone's, and at `staged`
+// `staging`'s - one asked alone, many at once or preloaded; and a finished file on `develop` meets a wait on its task. Catches a task
+// filed as a file that no queue offers.
+#[test]
+fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
+    let tmp = TempDir::new("queue-task-files");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let (a, b) = (clone.join("specs/1-a"), clone.join("specs/2-b"));
+    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n\nWhy.\n");
+    put(&a.join("tasks.md"), "- [ ] T1 one\n");
+    put(&a.join("plan.md"), "# P\n");
+    put(&a.join("tasks/F1.T2.md"), &own("F1.T2"));
+    put(&a.join("tasks/closed/F1.T3.md"), &own("F1.T3"));
+    put(&b.join("tasks.md"), "- [ ] T1 plain\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "one"]);
+    for r in ["staging", "develop"] {
+        git(&clone, &["branch", r]);
+    }
+    let tasks = "- [ ] T1 one\n- [ ] T2 [touches: none] own\n";
+    let plan = "# P\n\n### T2 (own)\n\nWhy.\n";
+    let both = [tasks, "- [ ] T1 plain\n"];
+    for staged in [false, true] {
+        if staged {
+            put(
+                &clone.join("docs/settings/switches.json"),
+                "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+            );
+            // the clone's own files gone: `staging`'s are read
+            std::fs::remove_dir_all(a.join("tasks")).unwrap();
+        }
+        assert_eq!(spec_text(&a, "tasks.md"), tasks, "{staged}");
+        assert_eq!(spec_text(&a, "plan.md"), plan, "{staged}");
+        assert_eq!(spec_text(&a, "spec.md"), "");
+        assert_eq!(spec_texts(&[a.clone(), b.clone()], "tasks.md"), both);
+        let reads = super::Reads::of(&clone, &clone.join(".git"));
+        reads.preload(&[a.clone(), b.clone()]);
+        assert_eq!(reads.spec(&a, "tasks.md"), tasks, "{staged}");
+        assert_eq!(reads.spec(&a, "plan.md"), plan, "{staged}");
+        assert_eq!(reads.spec(&b, "tasks.md"), both[1], "{staged}");
+    }
+    let met = super::promoted(&clone, &a, &std::collections::BTreeSet::new(), true);
+    assert_eq!(met.into_iter().collect::<Vec<_>>(), ["T3"]);
 }

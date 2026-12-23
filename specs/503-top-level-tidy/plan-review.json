@@ -626,9 +626,9 @@
    "declared": "spec-fidelity"
   },
   "### T49 (measurements moved: 17 December on)": {
-   "sha256": "5b107a57c09fc5e4d685a3b6352c86ea4e8ac36f44664a7658c379e48c5e4713",
+   "sha256": "26eb7fbcb93f8f42a1dfc67f31bfcfc4e348f0e7c55dbe3eed5dc17f8979c150",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T50 (one-time records only documents name)": {
@@ -2494,6 +2494,58 @@
      "why": "Working order and exits; nothing asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T49 (measurements moved: 17 December on)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-1",
+     "summary": "The 8 units (28 files) move whole to docs/process/<IDENT>/measurements/<date>/<unit>/ under five decisions",
+     "class": "within",
+     "why": "He said measurements probably belong under a process decision's measurements (10:44) and approved removing the records folder, moving what is still useful (11:10)."
+    },
+    {
+     "id": "T49-2",
+     "summary": "None of the 8 is deleted, because the sorting found each cited",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest': a unit a document still cites is taken as still useful; deletion stays open to units that are not."
+    },
+    {
+     "id": "T49-3",
+     "summary": "The 65 other units (named by code in a string, holding a refused kind of file, or going to a feature) are left to T68",
+     "class": "within",
+     "why": "Deferred to a named task, not dropped. He asked for documentation-only work first and the recompiling rest queued (11:10)."
+    },
+    {
+     "id": "T49-4",
+     "summary": "Live references are re-pointed in the same hand-in; finished specs, dated records and three decisions' history.md keep the paths of their day",
+     "class": "within",
+     "why": "SC-002 asks that no live code, current document or agent file send a reader to a moved path; records of the past are outside it, and his request does not ask for them to be rewritten."
+    },
+    {
+     "id": "T49-5",
+     "summary": "Four Rust files are changed in comments alone, inside the documentation tree",
+     "class": "within",
+     "why": "His words of 11:15: documentation tasks may edit comments in code."
+    },
+    {
+     "id": "T49-6",
+     "summary": "One line of 489-t93-fixed-cost/replay.py is changed after the checksums so it still finds the Makefile from its new depth",
+     "class": "within",
+     "why": "Keeps the moved script working; declared, and no content is lost."
+    },
+    {
+     "id": "T49-7",
+     "summary": "Order and exits: T47, T48, T49 in turn, one landing each; a failed task is recorded and set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing and procedure only; no part of the request is given up by it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2886,6 +2938,56 @@
      "summary": "One landing a task; T47, T48 and T49 in turn; a failure is recorded and the task set down, a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Working order and exits; nothing asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "144209731d7aa794b99be53078e0cc6843e11c3f61db8741f3ec33e2d8bfb058",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T49-1",
+     "summary": "The 8 units (28 files) move whole to docs/process/<IDENT>/measurements/<date>/<unit>/ under five decisions",
+     "class": "within",
+     "why": "He said measurements probably belong under a process decision's measurements (10:44) and approved removing the records folder, moving what is still useful (11:10)."
+    },
+    {
+     "id": "T49-2",
+     "summary": "None of the 8 is deleted, because the sorting found each cited",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest': a unit a document still cites is taken as still useful; deletion stays open to units that are not."
+    },
+    {
+     "id": "T49-3",
+     "summary": "The 65 other units (named by code in a string, holding a refused kind of file, or going to a feature) are left to T68",
+     "class": "within",
+     "why": "Deferred to a named task, not dropped. He asked for documentation-only work first and the recompiling rest queued (11:10)."
+    },
+    {
+     "id": "T49-4",
+     "summary": "Live references are re-pointed in the same hand-in; finished specs, dated records and three decisions' history.md keep the paths of their day",
+     "class": "within",
+     "why": "SC-002 asks that no live code, current document or agent file send a reader to a moved path; records of the past are outside it, and his request does not ask for them to be rewritten."
+    },
+    {
+     "id": "T49-5",
+     "summary": "Four Rust files are changed in comments alone, inside the documentation tree",
+     "class": "within",
+     "why": "His words of 11:15: documentation tasks may edit comments in code."
+    },
+    {
+     "id": "T49-6",
+     "summary": "One line of 489-t93-fixed-cost/replay.py is changed after the checksums so it still finds the Makefile from its new depth",
+     "class": "within",
+     "why": "Keeps the moved script working; declared, and no content is lost."
+    },
+    {
+     "id": "T49-7",
+     "summary": "Order and exits: T47, T48, T49 in turn, one landing each; a failed task is recorded and set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing and procedure only; no part of the request is given up by it."
     }
    ],
    "verdict": "CLEAR"

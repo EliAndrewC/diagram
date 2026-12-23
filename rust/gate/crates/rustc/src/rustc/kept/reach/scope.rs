@@ -1,7 +1,6 @@
-// WHAT A CALL INSIDE A CRATE NAMES (477 T327): the function a call reaches, read as the compiler resolves it, by modules, `use`
-// declarations and `impl` blocks, never by its bare name alone. By bare names 477 T311's one-line change of `plan`'s `tick_held`
-// reached 676 of `land`'s 690 tests, 1,027 of `lane`'s and 523 of `task`'s (2026-12-09), through each crate's own like-named
-// helpers (`run`, `take`, `put`, `of`): a reached `run` anywhere made every bare `run(` of the crate a caller.
+// WHAT A CALL INSIDE A CRATE NAMES: the function a call reaches, read as the compiler resolves it, by modules, `use` declarations and
+// `impl` blocks, never by its bare name alone. By bare names one reached `run` or `take` anywhere would make every bare `run(` of the
+// crate a caller, and through such like-named helpers a one-line change would reach nearly every test.
 //
 // A bare call `x(` names the free function `x` its module sees: one defined in that module, or one a `use` there brings in - by its
 // name, under an `as`, or by a glob (`use super::*`), followed through the modules it names and their own `use` declarations,
@@ -408,9 +407,9 @@ impl Scope {
         found
     }
 
-    // The names in another crate `name` seen in `module` is (477 T337), each with the words of the paths it leaves the crate by: each
-    // `use` bringing `name` in - by its name, an `as` or a glob, followed through the crate's own modules - from a path that leaves
-    // the crate through one of `quals`, the words a crate it builds on is named by; the name that path ends in, or `name` itself for a
+    // The names in another crate `name` seen in `module` is, each with the words of the paths it leaves the crate by: each `use`
+    // bringing `name` in - by its name, an `as` or a glob, followed through the crate's own modules - from a path that leaves the
+    // crate through one of `quals`, the words a crate it builds on is named by; the name that path ends in, or `name` itself for a
     // glob.
     fn outside(
         &self,

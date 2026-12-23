@@ -1,4 +1,4 @@
-// One run at a time in a target directory (feature 451 T23).
+// One run at a time in a target directory.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -45,8 +45,8 @@ pub(super) fn taker(run: u64, ceiling_ms: u64) -> Taker {
     }
 }
 
-// A clock that moves only when slept on, by the sleep (feature 451 T35): a wait's lines are counted against the ceiling over the
-// poll, not against how long the host took to run them. A wait that never ends reads it past `READS` and panics, not hangs.
+// A clock that moves only when slept on, by the sleep: a wait's lines are counted against the ceiling over the poll, not against how
+// long the host took to run them. A wait that never ends reads it past `READS` and panics, so that it does not hang.
 #[derive(Default)]
 pub(super) struct Stepped {
     at_ns: AtomicU64,
@@ -216,7 +216,7 @@ fn the_run_is_the_outermost_make_above_the_process() {
         std::fs::write(d.join("cmdline"), line).unwrap();
     }
     let (run, what) = run_of(&proc_root, 50);
-    // a word holding a space is quoted, so the run's target is read past it (feature 451 T05)
+    // a word holding a space is quoted, so the run's target is read past it
     assert_eq!((run.pid, what.as_str()), (20, "make 'NOTE=two words' done"));
     assert_eq!(super::super::phase::run_target(&what, "test"), "done");
     assert_eq!(run.start, 2019);
@@ -246,9 +246,9 @@ fn every_directory_a_run_writes_is_taken_once_in_order() {
     assert_eq!(dirs_of(&world).len(), 2);
 }
 
-// RED FIRST (451 T440): a run given `CARGO_TARGET_DIR` takes that directory as its target - its run lock and record there, its
-// coverage families under it - and the home cache only where none (or an empty one) is given: a test run with HOME elsewhere and a
-// scratch target wrote both files under HOME's `.cache/l7r-cargo-target/<tree>/` (451 T312's empty-HOME proof, 2026-11-27).
+// A run given `CARGO_TARGET_DIR` takes that directory as its target, with its run lock and record there and its coverage families under
+// it, and the home cache only where none (or an empty one) is given. A test run with a scratch target would otherwise write both files
+// under HOME's `.cache/l7r-cargo-target/<tree>/`.
 #[test]
 fn a_target_directory_given_is_the_run_s_target() {
     let home = Path::new("/h");
@@ -328,9 +328,8 @@ fn fake_proc(proc_root: &Path, pid: u64, comm: &str, parent: u64, line: &str, cw
     }
 }
 
-// RED FIRST (477 T402): a second run of one make command in one tree is refused at once, naming the first, never left to take
-// turns with it step by step - on 2026-12-12 two `make builder-checks` in tree b5 waited on each other's steps 8+ minutes, read
-// as a deadlock and killed by hand. The first run is not refused, nor a run of another command or in another tree.
+// A second run of one make command in one tree is refused at once, naming the first. Left to take turns with it step by step, the two
+// wait on each other for minutes and read as a deadlock. The first run is not refused, nor a run of another command or in another tree.
 #[test]
 fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
     let proc_root = scratch("runlock-twin");

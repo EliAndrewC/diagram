@@ -1,7 +1,6 @@
-// NO MEMORY GATE AT THE HANDOUT (477 T631, retiring 470 T25's line): a new tree is handed out whatever the memory reading - this
-// container's own or the sampler's shared row, past the old line of 0.7 of the cap, a lane repair owed - and no `memory-refused`
-// line is written. A builder held adds 0.10 GiB on the mean and its compiles wait on the build slots' fixed -j (477 T628), so
-// the count, not an instant reading, bounds the trees (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
+// The handout has no memory gate: a new tree is handed out whatever the memory reading, this container's own or the sampler's
+// shared row, with a lane repair owed, and no `memory-refused` line is written. A held builder adds little memory by itself, and
+// its compiles wait on the build slots, so the count bounds the trees and not the reading of one moment.
 
 use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
@@ -27,7 +26,7 @@ fn owe(root: &std::path::Path, id: &str, task: &str) {
 
 #[test]
 fn a_new_tree_is_handed_out_at_any_memory_reading() {
-    // RED FIRST (477 T631): the old handout refused T02 at 8.00 of 10.00 GiB past its 7.00 line, and T03 under a shared 9.50
+    // at 8.00 of 10.00 GiB, and under a shared 9.50, both are handed out
     let (dir, root) = layout_world("pool-memuse");
     let mut e = env(&dir);
     e.cap = 4;

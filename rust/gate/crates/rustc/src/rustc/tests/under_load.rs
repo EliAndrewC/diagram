@@ -1,5 +1,5 @@
-// A failure reproduced under load, bounded (feature 462 T321): the loops counted red, cut or green beside their burners, every
-// process of the run's group ended at the bound, at the caller's going, or by the sentinel alone, and one `Phase` line written.
+// A failure reproduced under load, bounded: the loops counted red, cut or green beside their burners, every process of the run's group
+// ended at the bound, at the caller's going, or by the sentinel alone, and one `Phase` line written.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use super::{kept_crates, world_with};
 use crate::rustc::under_load::warden::{load, sentinel};
 use crate::rustc::under_load::{entry, parse, Knobs, STEP};
 
-// A ceiling no green run comes near, for a loaded machine (461 T58: a 0.3 s bound read red at load).
+// A ceiling no green run comes near, for a loaded machine, on which a tight bound reads red.
 const CEILING: Duration = Duration::from_secs(30);
 
 fn knobs(root: &Path) -> Knobs {
@@ -237,8 +237,8 @@ fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
     let world = world_with(&root, "");
     let (caller, _w) = pipe();
     let began = Instant::now();
-    // 0.05 minutes: a bound of 3 s, so each copy has set its trap before the TERM even under a coverage run's load (at 0.3 s it
-    // had not, once, 2026-11-28: the log empty)
+    // 0.05 minutes: a bound of 3 s, so that each copy has set its trap before the TERM even under a coverage run's load; a shorter one
+    // can end a copy first, its log empty
     let cmd = "trap 'echo termed; exit 7' TERM; sleep 30 & wait";
     let reply = entry(
         &world,
@@ -315,13 +315,13 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let world = world_with(&root, "");
     let (caller, w) = pipe();
     let began = Instant::now();
-    // the caller goes once both copies run (at most 20 s): a fixed 300 ms saw the second copy unstarted under load, "ran 1 of 4: 1 cut"
-    // (468 T79: 1 of 40 crate runs under make under-load, load peak 254); the sleep's fraction is this run's pid, so no other
-    // test's child and no other copy's under make under-load COPIES= is counted (468 T79's review, f150)
+    // the caller goes once both copies run (at most 20 s), because after a fixed short pause the second copy can still be unstarted
+    // under load; the sleep's fraction is this run's pid, so no other test's child, and no other copy's under make under-load COPIES=,
+    // is counted
     let cmd = format!("sleep 30.{}", std::process::id());
     let cmdline = format!("{}\0", cmd.replacen(' ', "\0", 1)).into_bytes();
     let goes = std::thread::spawn(move || {
-        // `poll::until`: every line covered whatever the timing (477 T679)
+        // `poll::until`: every line covered whatever the timing
         let twenty = Duration::from_millis(20);
         let _ = l7r_base::poll::until(twenty * 1_000, twenty, || running(&cmdline) >= 2);
         drop(w);

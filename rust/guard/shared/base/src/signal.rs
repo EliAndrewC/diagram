@@ -1,14 +1,12 @@
-// ONE GUARD EVERY SIGNAL SENDS THROUGH (468 T190): a target is a process above 1 or the process group of one, sent by kill(2)
-// itself, never a started `kill` program; anything else is sent nothing and said once on standard error. WHY: on 2026-12-05 at
-// 14:04:14Z and 14:08:04Z a test of 468 T189 handed the pre-warm's group kill 4294967295, which procps-ng 4.0.4's `/bin/kill` read
-// as -1, and kill(-1, SIGKILL) ended every process in the container, twice (host journal: the container died, no OOM). Before it
-// 468 T188's lane stop sent kill(-first) for the first pid of a list: a 1 there is kill(-1), a 0 the sender's own group. The pid
-// arrives as a `u32` (what std's `Child::id` and `/proc` give), so no wrap through `i32` reaches kill(2): 0, 1 and any pid past
-// `i32::MAX` are refused (0 is the sender's own group, 1 is init and group 1 init's, -1 every process). A `kill` program is also
-// never started, as 468 T188 found: it cannot start at the container's `pids.max` (2,048) and then fails without a word.
+// The one guard that a signal is sent through: a target is a process above 1 or the process group of one; anything else is sent
+// nothing and said once on standard error. To kill(2), 0 is the sender's own group, 1 is init and -1 every process, and a group is
+// given as its negative, so a group of 1 would be every process: one bad pid can end the whole container. The pid arrives as a
+// `u32` (what std's `Child::id` and `/proc` give), and one past `i32::MAX` is refused, so none wraps to a negative number.
+//
+// The signal is sent by kill(2) itself, never by a started `kill` program: that parses the number once more (procps-ng's
+// `/bin/kill` reads 4294967295 as -1), and at the container's `pids.max` it cannot start, and then fails without a word.
 //
 // The module's one use of `unsafe`: `kill(2)` from the C library std already links, there being no safe form of it in std.
-// GUARD_EDIT_OK: feature 468 T190 - adding an operation, the one signal guard every kill(2) site shares
 
 use std::sync::Mutex;
 

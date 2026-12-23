@@ -1,8 +1,8 @@
 // PROCESS: `GUARD_ESCAPE_STATES_REASON`
 //
-// The escape rule (`scripts/hooks/lib/hm_escape.py`, features 169 and 170): a guard is escaped by its token used AS an escape - a
-// trailing `# TOKEN: why`, a bare word, a `TOKEN="why"` prefix - never by a mention in a heredoc, a quoted string, a search
-// pattern or a `for ... in` word list; and an escape names a reason of two words and eight characters.
+// A guard is escaped by its token used as an escape - a trailing `# TOKEN: why`, a bare word, a `TOKEN="why"` prefix - never by a
+// mention in a heredoc, a quoted string, a search pattern or a `for ... in` word list; and an escape names a reason of two words
+// and eight characters.
 
 use std::sync::LazyLock;
 
@@ -27,8 +27,8 @@ static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
 });
 
-// The reason given for `token`'s escape in `text`, or "" (`escape_reason`): `TOKEN: why` to the end of its line, `TOKEN="why"`,
-// `TOKEN='why'` or `TOKEN=why`.
+// The reason given for `token`'s escape in `text`, or "": `TOKEN: why` to the end of its line, `TOKEN="why"`, `TOKEN='why'` or
+// `TOKEN=why`.
 //
 // # Panics
 //
@@ -65,11 +65,10 @@ pub fn reason(text: &str, token: &str) -> String {
         .to_owned()
 }
 
-// Does `why` clear the floor - eight characters and two words, a hyphen or a slash splitting words (`reason_is_enough`)?
+// Whether `why` clears the floor: eight characters and two words, a hyphen or a slash splitting words.
 //
-// The words are counted as `re.split(r"[\s\-/]+", why.strip())` counts its pieces - one more than the runs of separators, an empty
-// piece at either end counted - with Python's whitespace, which holds `\x1c`-`\x1f` where the regex crate's `\s` does not (feature 449
-// T129: the reason floor's command, `l7r-gate escape reason-ok`, is held to `hm_escape.py`'s).
+// An empty piece at either end counts as a word, as Python's `re.split(r"[\s\-/]+", why.strip())` counts it, and whitespace is
+// Python's, which holds `\x1c`-`\x1f` where the regex crate's `\s` does not.
 #[must_use]
 pub fn enough(why: &str) -> bool {
     let separates = |c: char| is_space(c) || c == '-' || c == '/';
@@ -84,11 +83,11 @@ pub fn enough(why: &str) -> bool {
     why.chars().count() >= REASON_CHARS && words >= REASON_WORDS
 }
 
-// Did the session put `token` in `cmd` as an escape, not merely mention it (`escape_used`)?
+// Whether the session put `token` in `cmd` as an escape and did not merely mention it.
 #[must_use]
 pub fn used(cmd: &str, token: &str) -> bool {
-    // NO TOKEN, NO PATTERN (`guardlog.sh`'s own shortcut, 2026-09-27): the cleaning only deletes text or inserts a space or quotes,
-    // none of which can complete a token, so a token absent from the command is absent from its cleaned form
+    // no token, no pattern: the cleaning only deletes text or inserts a space or quotes, none of which can complete a token, so a
+    // token absent from the command is absent from its cleaned form, and the patterns need not be compiled
     if !cmd.contains(token) {
         return false;
     }
@@ -96,9 +95,9 @@ pub fn used(cmd: &str, token: &str) -> bool {
     drop_search_segments(&FOR_IN.replace_all(&clean, " ")).contains(token)
 }
 
-// `clean` with every search segment's pattern dropped - what a command looks for is not what it does (`drop_search_segments`). The
-// names of the assignments before the searcher are kept, since `TOKEN="why" grep ...` is the form the refusals print (490 T58: it
-// was dropped with the search, so the printed escape was refused again); their values are not, a token there being a mention.
+// `clean` with every search segment's pattern dropped, since what a command looks for is not what it does. The names of the
+// assignments before the searcher are kept: `TOKEN="why" grep ...` is the form the refusals print, and it must work when it is
+// typed as printed. Their values are not kept, a token there being a mention.
 #[must_use]
 pub fn drop_search_segments(clean: &str) -> String {
     let kept: Vec<String> = SEGMENT
@@ -128,7 +127,7 @@ pub fn drop_search_segments(clean: &str) -> String {
     kept.join(" ")
 }
 
-// What an `*_OK` token in a command does (`guardlog.sh`'s `escape_or_refuse`, feature 170).
+// What an `*_OK` token in a command does.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Escape {
     // The token is not used: the guard carries on.
@@ -152,9 +151,8 @@ pub fn escape_or_refuse(cmd: &str, token: &str) -> Escape {
     Escape::Refused(no_reason(token))
 }
 
-// The refusal of `token` used with no reason, or too short a one. WHY this short (451 T475): the 543-character wording failed
-// message-check BREVITY; the reader needs the token, the bar and the form, and the form is the `TOKEN="<why>"` the guards' own
-// refusals print (the GM's bar, 2026-08-30, feature 170).
+// The refusal of `token` used with no reason, or too short a one. It is this short because its reader needs only the token, the
+// floor and the form, and the form is the `TOKEN="<why>"` that the guards' own refusals print.
 fn no_reason(token: &str) -> String {
     format!(
         "BLOCKED: {token} with no reason given. Give one where the token is, two words or more \
@@ -211,7 +209,7 @@ mod tests {
         );
     }
 
-    // 490 T58: a searcher's leading assignment is an escape like any other command's, where the search's own words are not
+    // a searcher's leading assignment is an escape like any other command's; the search's own words are not
     #[test]
     fn a_searcher_s_leading_assignment_is_an_escape() {
         for cmd in [
@@ -246,8 +244,8 @@ mod tests {
         );
     }
 
-    // The refusal says the token, that a reason of two words is owed and the form to give it, in about 230 characters (451 T475:
-    // at 543 it failed message-check BREVITY, key ebf269213127bfc4); the form is the `TOKEN="<why>"` the guards' own refusals print.
+    // The refusal says the token, that a reason of two words is owed and the form to give it, and stays short (260 characters at
+    // most); the form is the `TOKEN="<why>"` that the guards' own refusals print.
     #[test]
     fn the_no_reason_refusal_names_the_token_the_bar_and_the_form_briefly() {
         use super::{escape_or_refuse, no_reason, Escape};

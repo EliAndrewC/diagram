@@ -1,4 +1,4 @@
-// The gaps' ways' unit tests (feature 444 T30).
+// The ways laid in the gaps.
 //
 // Research:
 //     the gaps' ways' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -87,19 +87,19 @@ fn each_household_is_laid_a_way_in_the_gaps_to_the_track_or_pinched() {
     let ways = lay_the_ways(&site, &houses, &mut tree, &mut Open(usize::MAX), &mut t);
     assert!(ways.drawn.iter().all(Option::is_some));
     assert!(tree.segs.len() > 1);
-    // one household the tree refuses: pinched across its nearest reached neighbor's yard
+    // The tree refuses the first household's way, so that household is pinched across its nearest reached neighbor's yard.
     let mut fresh = AccessTree::new(7.0);
     fresh.add((0.0, 800.0), (2900.0, 800.0));
     let one = lay_the_ways(&site, &houses, &mut fresh, &mut Open(0), &mut t);
     assert!(one.drawn[0].is_none() && one.pinched[0].is_some());
-    // nothing on lawful ground: none drawn, none to be pinched across
+    // With no lawful ground no way is drawn, so there is no neighbor to be pinched across.
     let mut shut = AccessTree::new(7.0);
     shut.add((0.0, 800.0), (2900.0, 800.0));
     let none = lay_the_ways(&site, &houses, &mut shut, &mut Shut, &mut t);
     assert!(none.drawn.iter().all(Option::is_none) && none.pinched.iter().all(Option::is_none));
     assert!(Shut.tree_admits(&[], 0, &mut t));
     Shut.reserve(&[], 0);
-    // no tree, or no household: nothing
+    // With no tree, or no household, nothing is laid.
     assert!(lay_the_ways(
         &site,
         &houses,

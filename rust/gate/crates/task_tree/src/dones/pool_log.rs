@@ -1,6 +1,5 @@
-// THE POOL'S LOG AS A HAND-IN READS IT (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale
-// bar): the tree a done commit was made in, and what the lines since a tree's take say of its hold - its briefs, the entry and kind
-// they name, the done commits its handout built on.
+// The pool's log as a hand-in reads it: the tree a done commit was made in, and what the lines since a tree's take say of its hold
+// - its briefs, the entry and kind they name, and the done commits its handout built on.
 
 use std::path::{Path, PathBuf};
 
@@ -26,8 +25,8 @@ fn since_taken(p: &Pool, tree: &Path, event: &str) -> Vec<Value> {
     since(p, tree, event, false)
 }
 
-// [`since_taken`], but where `past_grown` a take a repair's grow wrote (`"grown": true`, `builder_tree/grow.rs`) ends no hold:
-// a grow keeps the hold it extends (468 T211).
+// [`since_taken`], but where `past_grown`, a take that a repair's grow wrote (`"grown": true`, `builder_tree/grow.rs`) starts no
+// new hold: a grow keeps the hold it extends.
 fn since(p: &Pool, tree: &Path, event: &str, past_grown: bool) -> Vec<Value> {
     let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
     let ours: Vec<Value> = log
@@ -54,10 +53,9 @@ fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
     lines
 }
 
-// THE TASKS ALREADY HANDED IN FROM `tree`'s HOLD (468 T202): those its `done` lines since the take name (a done line's detail,
-// `<feature> <task>[,<task>...]`). A repair's builder hands in a subset of its tasks and keeps the tree for the rest, so a hold
-// can outlive a done line; every other done releases its tree, the next take starting the count again. A grow's take (468 T211) is
-// no new hold: the count reads past it, so a task handed in before the grow stays handed in.
+// The tasks already handed in from `tree`'s hold: those its `done` lines since the take name (a done line's detail is `<feature>
+// <task>[,<task>...]`). A repair's builder may hand in some of its tasks and keep the tree for the rest, so a hold can outlive a
+// done line. A grow's take is read past, so that a task handed in before the grow stays handed in.
 #[must_use]
 pub fn handed(p: &Pool, tree: &Path) -> Vec<String> {
     since(p, tree, "done", true)
@@ -78,8 +76,8 @@ pub fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
     since_held(p, tree, holder, "brief")
 }
 
-// The done commits `tree`'s handout to `holder` applied onto its base uncommitted (461 T09, a `builds-on` line each): the work
-// this hold's commit holds, so its done supersedes their refs.
+// The done commits that `tree`'s handout to `holder` applied onto its base uncommitted, one `builds-on` line each. This hold's
+// commit holds their work, so its done supersedes their refs.
 #[must_use]
 pub fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
     since_held(p, tree, holder, BUILDS_ON)
@@ -88,9 +86,9 @@ pub fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
         .collect()
 }
 
-// THE QUEUE ENTRY THE TREE'S BUILDER SERVED (451 T313's review, round 1): the last [`briefs`] line naming an entry. A successor
-// briefed on the tree it already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for; a tree
-// briefed for none names none, and the queue counts its done line as before.
+// The queue entry that the tree's builder served: the last of its [`briefs`] that names one. A successor briefed on the tree it
+// already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for. None for a tree briefed for no
+// entry.
 #[must_use]
 pub fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
     briefs(p, tree, holder)
@@ -99,8 +97,8 @@ pub fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
         .next_back()
 }
 
-// THE KIND THE TREE'S BUILDER WAS BRIEFED AS (461 T44): the last [`briefs`] line's `kind` - `make builder-brief` writes it, the
-// builder never names it, so no builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
+// The kind that the tree's builder was briefed as: the last of its [`briefs`] that names one. `make builder-brief` writes it, so no
+// builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
 #[must_use]
 pub fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
     briefs(p, tree, holder)
@@ -114,11 +112,11 @@ pub fn carry_command(p: &Pool, sha: &str) -> String {
     format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
 }
 
-// WHAT A HAND-IN WAS BUILT ON (470 T36): the commits of the first-parent chain of `tree`'s start base (the registry's `base`,
-// 461 T134) that `origin/main` lacks, merges left out, oldest first - written on the hand-in's `done` line as `built_on`, which
-// the correctness tier reads to hold the hand-in while a change its base held is ejected and unrepaired (the lane's
-// `snapshot/waits.rs`). Read here because the base's ref goes at the release. `origin/main`, not `develop`: a change the
-// develop-to-main batch ejects was already on `develop`. Empty where the registry records no start, or the chain cannot be read.
+// What a hand-in was built on: the commits, merges left out and oldest first, of the first-parent chain of `tree`'s start base that
+// `origin/main` lacks. The hand-in's `done` line records them as `built_on`, by which the correctness tier holds the hand-in back
+// while a change its base held is ejected and unrepaired (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`). Read at the hand-in,
+// because the base's ref goes at the release. It asks `origin/main` and not `develop`, because a change ejected on the way from
+// `develop` to main is already on `develop`. Empty where the registry records no start, or the chain cannot be read.
 pub fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
     let Some(at) = l7r_base::builder_pool::started(&p.common, tree) else {
         return Vec::new();
@@ -140,10 +138,9 @@ pub fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
     out.lines().map(str::to_owned).collect()
 }
 
-// A HOLD NO BUILDER WAS BRIEFED IN (500 T16): the pool's log shows `tree`'s last take, make or adoption (a grow's take read past, 468
-// T211) naming `holder`, and no `brief` line of any detail after it - a tree the session took to keep it from a handout (a
-// close-out's tree, 500 T06's practice), never `make builder-brief`'s. False where the log shows no such start: a hold it cannot
-// read is no unbriefed one.
+// Whether `tree` is held by `holder` with no builder ever briefed in it: a tree the session took to keep it from a handout. The
+// pool's log then shows its last take, make or adoption (a grow's take read past) naming `holder`, and no `brief` line of any
+// detail after it. False where the log shows no such start, since what cannot be read is not known to be unbriefed.
 #[must_use]
 pub fn unbriefed(p: &Pool, tree: &Path, holder: &str) -> bool {
     let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();

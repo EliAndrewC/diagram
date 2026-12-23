@@ -1,17 +1,15 @@
-// A LANE CONDITION AS A WAIT THE TOOL CHECKS (468 T94). Found 2026-12-03: 468 T87's real hold was "a clean lane batch after r164",
-// which neither `waits=T<n>` nor `waits=session` checks, so it sat on a `waits=GM` (468 T90's finding) and then on a word only an
-// edit ended. `waits=lane:<id>` names a batch of the lane's log (`lane-114`) or a repair entry (`r164`), read as the batch its line
-// in `l7r-lane/repairs.jsonl` names (every entry carries one, 169 of 169 on 2026-12-03). The entry WAITS while that batch's state
+// A LANE CONDITION AS A WAIT THE TOOL CHECKS: a task can wait on a clean lane batch, which neither `waits=T<n>` nor `waits=session`
+// checks, and a word only an edit ends would hold it past the landing. `waits=lane:<id>` names a batch of the lane's log (`lane-114`)
+// or a repair entry (`r164`), read as the batch its line in `l7r-lane/repairs.jsonl` names. The entry WAITS while that batch's state
 // ([`l7r_lane::lane_log::state_of`]) is anything but `landed` - `stopped` too, which a resume reopens - and ends ON ITS OWN when the
 // batch lands. An id the log names no such batch for (a typo, or a repair of a check-tier snapshot, `check-<n>`, which forms no
 // batch) holds NOTHING, as an unasked GM wait does: READY and flagged ([`flag`]), and `make queue-add` refuses it.
-// GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks
 
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use l7r_lane::lane_log::{Batch, BatchState}; // GUARD_EDIT_OK: feature 477 T265 - the batches formed by the caller
+use l7r_lane::lane_log::{Batch, BatchState};
 
 use super::{Entry, Facts};
 
@@ -40,10 +38,8 @@ pub(super) fn words(e: &Entry) -> impl Iterator<Item = String> + '_ {
     e.lane.iter().map(|id| format!("lane:{id}"))
 }
 
-// The batch `id` names - a batch of `lane` (the lane's log) by its own id, or a repair entry of `repairs` by its `batch` - and that
-// batch's state; none where the log forms no such batch.
-// GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed once by the caller, not again a wait
-// `batches` is the lane's log's batches, formed once by the caller ([`l7r_lane::lane_log::batches`], 477 T265).
+// The batch `id` names - one of `batches` (the lane's log's, [`l7r_lane::lane_log::batches`]) by its own id, or a repair entry of
+// `repairs` by its `batch` - and that batch's state; none where the log forms no such batch.
 #[must_use]
 pub fn resolve(id: &str, batches: &[Batch], repairs: &[Value]) -> Resolved {
     let batch = repairs
@@ -57,8 +53,7 @@ pub fn resolve(id: &str, batches: &[Batch], repairs: &[Value]) -> Resolved {
 }
 
 // [`resolve`] for each lane wait of `entries`, by its id: what [`super::board`] fills [`Facts::lane`] with. The repairs' file is
-// read, and the lane's batches formed ([`super::facts::Reads::batches`], once a ranking, 477 T265), only where an entry waits on
-// the lane.
+// read, and the lane's batches formed ([`super::facts::Reads::batches`], once a ranking), only where an entry waits on the lane.
 #[must_use]
 pub fn all(reads: &super::facts::Reads, entries: &[Entry]) -> BTreeMap<String, Resolved> {
     let ids: Vec<&String> = entries.iter().flat_map(|e| &e.lane).collect();

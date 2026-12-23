@@ -1,12 +1,11 @@
-// THE CO-AUTHOR TRAILER NAMES THE MODEL THE SESSION RUNS (468 T197). Until then `builder_done.rs` wrote the constant
-// `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` on every hand-in, but a builder runs on the session's model (470 T103,
-// the `builder` agent pins none) - Opus 5.5 on 2026-12-05 (470 T125's report) - so every hand-in's commit named the wrong one.
+// The co-author trailer names the model the session runs. A builder runs on the session's model, so a constant here would name the
+// wrong one as soon as that model changed.
 //
-// The model is read, first that answers: `L7R_SESSION_MODEL` (an id such as `claude-opus-5-5`, or a name, for a launch that says
-// it); else the session's own transcript - `<CLAUDE_CONFIG_DIR, else HOME/.claude>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl`,
-// its last assistant turn's `message.model` (a builder's Agent dispatch carries the parent session's id, and its model is the
-// session's); else the plain `Claude`, never a model the session may not run. No harness variable names the model (read
-// 2026-12-05: `CLAUDE_CODE_SESSION_ID`, `CLAUDE_EFFORT`, none with the model), so the transcript is the one record of it.
+// The model is read from the first of these that answers: `L7R_SESSION_MODEL` (an id such as `claude-opus-5-5`, or a name, for a launch
+// that says it); then the session's own transcript, `<CLAUDE_CONFIG_DIR, else HOME/.claude>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl`,
+// its last assistant turn's `message.model` (a builder's dispatch carries the parent session's id, and its model is the session's);
+// else the plain `Claude`, never a model the session may not run. The harness sets no variable that names the model, so the transcript
+// is the one record of it.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};

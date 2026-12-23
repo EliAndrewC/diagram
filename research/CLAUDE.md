@@ -1,14 +1,12 @@
 # research/ - the historical record: its index and its rules
 
-This file loads with every research file a session reads, so each rule is short here. The rules as they stood in full, the note
-forms and their exceptions among them, are in
-[`specs/503-top-level-tidy/sweep/documents-moves.md`](../specs/503-top-level-tidy/sweep/documents-moves.md) until 503 T79 puts
-them in the documents below: read its passage before you write a footnote, a registry entry or a new question. Why each is the
-rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
+This file loads with every research file a session reads, so each rule is short here; the documents below hold the rules in full.
+Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
 
 | when you | load |
 |---|---|
-| edit a question or registry entry, build a check's bundle, read a source page, meet a blocked, banned or uncited source | [`editing-the-record.md`](editing-the-record.md) |
+| write a footnote or a registry entry, or label a finding | [`citing.md`](citing.md) |
+| write or edit a question, edit a registry entry, split a question over its size, build a check's bundle, read a source page, meet a blocked, banned or uncited source | [`editing-the-record.md`](editing-the-record.md) |
 | write or restyle a section | [`STYLE.md`](STYLE.md) |
 | need a source only the GM can fetch, archive a cited URL, or the GM says "ingest" or "sync" | [`downloads.md`](downloads.md) |
 | push a change to the record: which checks it owes and how to record an answer | [`record-checks.md`](record-checks.md) |

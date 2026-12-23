@@ -1,7 +1,5 @@
-// RED FIRST (477 T744; the GM 2026-12-17 ~15:4xZ: "Things only need to reach develop in order to unblock further work ... the
-// bottleneck is how long builders are taking and how long promotion is taking"): the heartbeat's stall measures the lane's work
-// reaching `develop` - `staging` ahead of it untaken, a batch open, a hand-in `develop` lacks - and never `origin/main` standing
-// still behind a `develop` ahead of it, which is a report line, no stall.
+// The heartbeat's stall measures the lane's work reaching `develop` - `staging` ahead of it untaken, a batch open, a hand-in
+// `develop` lacks - and never `origin/main` standing still behind a `develop` ahead of it, which is a report line, no stall.
 
 use std::path::Path;
 use std::process::Command;

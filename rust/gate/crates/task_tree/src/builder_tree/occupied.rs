@@ -1,18 +1,19 @@
-// A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND (477 T554): at 05:31Z on 2026-12-15 the coordinator ran `make
-// builder-tree-release` for 486 T17's tree b4, meaning the stale b1, while T17's runner resume worked in b4; T17's finished, CLEAR
-// hand-in was then refused (it held no pool tree), re-holding was refused by the memory and builder-count gates though no compile
-// was owed, and the pool file was restored by hand. So the hand release (`make builder-tree-release`, the `release` subcommand;
-// never a hand-in's or a landing's own release) is refused while the tree's builder reads as at work by the watchdog's own test
-// (the lane_watch crate's `watchdog::orphan`, 477 T487, which reads these two functions): a process stands in the tree ([`builders`]), or
-// an agent the asking session's transcript reads as running names it in its brief ([`named`]). The asker's own process and its
-// ancestors are never the tree's builder at work but the asker: a builder told by its hand-in to free its own tree frees it.
-// `RELEASE_OK` with a reason of two words or more is the escape, said. A hand release writes a `hand-release` line of the pool's
-// log beside its `release` line, its hold's recorded start and base kept on it, which [`super::rehold`] reads.
+// A tree its builder still works in is not freed by hand. If it were, the builder's finished hand-in would be refused for holding
+// no pool tree, and the next handout could take the tree from under them.
 //
-// A TREE'S OWN PRE-WARM IS NO BUILDER (494 T76, [`builders`]): `prewarm.rs` starts it in the tree, an idle tree's or a handout's, and
-// it goes on there after a handout. 491 T09's tree, its builder ended, was refused its release for the idle pre-warm alone. So the
-// release, the re-hold and the watchdog leave out the pre-warm and every process under it; what DROPS a tree from disk (`shed.rs`)
-// still waits for it ([`cwd_in`]).
+// So the hand release (`make builder-tree-release`; never a hand-in's or a landing's own release) is refused while the tree's
+// builder reads as at work, by the same test as the watchdog's (the lane_watch crate's `watchdog/orphan.rs`, which reads these
+// functions): a process stands in the tree ([`builders`]), or an agent that the asking session's transcript reads as running
+// names the tree in its brief ([`named`]). Where the asker's own process or an ancestor of it stands in the tree the release is
+// not refused, so a builder whose hand-in told it to free its own tree can. `RELEASE_OK` with a reason of two words or more is
+// the escape, and is said.
+//
+// A hand release writes a `hand-release` line on the pool's log beside its `release` line, with the hold's recorded start and
+// base, which [`super::rehold`] reads.
+//
+// A tree's own pre-warm is no builder: `prewarm.rs` starts it in an idle tree or at a handout, and it goes on by itself. The
+// release, the re-hold and the watchdog therefore leave out the pre-warm and every process under it. What drops a tree from disk
+// (`shed.rs`) still waits for it ([`cwd_in`]).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -127,8 +128,8 @@ fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-// What says `tree`'s builder is at work, "" where nothing does: the [`builders`] standing in it (the asker's own line left out,
-// and none at all where the asker stands in it), and a running agent's brief naming it.
+// What says `tree`'s builder is at work, "" where nothing does: the [`builders`] standing in it, and a running agent's brief
+// naming it. Where the asker or one of its ancestors stands in the tree, neither is asked: the asker is then the tree's builder.
 pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
     let own = line_of(&env.proc, std::process::id());
     let all = builders(&env.proc, tree);
@@ -170,7 +171,8 @@ pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
 // start.
 #[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
-    // 494 T49: held from before the tree's builder is looked for, so one the runner is starting there is found, not freed under
+    // taken before the tree's builder is looked for: a builder the lane's runner is starting there at this moment is then found,
+    // and the tree is not freed under it
     let _turn = match super::briefing_turn(p, tasks, feature, env) {
         Ok(turn) => turn,
         Err(no) => return no,

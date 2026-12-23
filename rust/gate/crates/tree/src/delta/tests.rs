@@ -1,4 +1,4 @@
-// The delta's rules on fixture repositories; its answers against the Python over recorded commits are `m:t063-slice2`.
+// The delta's rules on fixture repositories.
 
 use std::path::Path;
 use std::process::Command;
@@ -30,10 +30,10 @@ fn commit(dir: &Path) {
 // A repository with one engine module and a branch `base` at its first commit.
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
-    // the repository `git init -b main` and the two settings make, written as git writes them, and `base` below as `git branch` writes
-    // it: four processes saved a test (feature 449 T167, each test under FR-008's tenth of a second)
+    // the repository that `git init -b main` and the two settings make, and `base` below as `git branch` makes it, written as files:
+    // that saves four processes a test, and a test may take no more than a tenth of a second
     put(&dir, ".git/HEAD", "ref: refs/heads/main\n");
-    // `maintenance.auto` off: each commit started `git maintenance run --auto`, a process more (feature 449 T167)
+    // `maintenance.auto` off: each commit would start `git maintenance run --auto`, one more process
     put(&dir, ".git/config", "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
     for sub in ["objects", "refs/heads", "refs/tags"] {
         std::fs::create_dir_all(dir.join(".git").join(sub)).unwrap();
@@ -55,41 +55,39 @@ fn every_path_kind_is_pinned() {
     for path in [
         "pool/hamlets/i/i.spec.json",
         "pool/hamlets/i/i.json",
-        // a hand-drawn sheet the pool sweep judges, and a generated sheet's program (449 T218: an edit to either landed DIRECT,
-        // judged by no sweep, while only the generators and .json counted)
+        // a hand-drawn sheet, which the pool sweep judges, and a generated sheet's program
         "pool/magistracies/ubame-magistracy/ubame-magistracy.svg",
         "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.compound.json",
-        // a pool sheet's notes, which the pool sweep reads - a hand sheet's typed counts and map declaration, a hamlet's census
-        // block (449 T223: a notes-only edit landed DIRECT, judged by no sweep)
+        // a pool sheet's notes, which the pool sweep reads: a hand sheet's typed counts and map declaration, a hamlet's census block
         "pool/magistracies/ubame-magistracy/ubame-magistracy.notes.md",
         "pool/hamlets/i/i.notes.md",
         "legacy-hand-authored-pool/villages/x/x.json",
         "rust/phases/src/field.rs",
         "rust/phases/Cargo.toml",
         "rust/phases/Cargo.lock",
-        // the building types' declaration, which the building-map engine draws every compound from and the pool walk classifies every sheet's
-        // tier by (449 T231: an edit to it landed DIRECT, judged by no `make done` and no sweep, its drawings left not current)
+        // the building types' declaration, which the building-map engine draws every compound from and the pool walk tells every
+        // sheet's tier by
         "l7r/diagram/buildings/types.json",
     ] {
         assert!(is_engine(path), "{path}");
     }
     for path in [
-        // no `.py` is engine (477 T697): none is tracked under `l7r/` since feature 444 T39 deleted the Python engine
+        // no `.py` is engine
         "l7r/diagram/pipeline/gencache.py",
         "l7r/diagram/ci/dispatch.py",
         "tests/pipeline/t.py",
-        // the frozen exhibits' notes: no sweep reads them, their reason - documentation (the GM 2026-08-25) - still holds
+        // the frozen maps' notes are documentation: no sweep reads them
         "legacy-hand-authored-pool/hamlets/honda/honda.notes.md",
         "pool/hamlets/i/i.md",
         "pool/hamlets/i/i.py",
-        // no map is drawn by a generator since feature 449 T221
+        // no map is drawn by a program of its own
         "pool/hamlets/i/i.gen.py",
         "Makefile",
         "pyproject.toml",
         "scripts/gates/a.py",
         "l7r/diagram/interactive/assets/page.js",
-        // what only the PAGE reads - its modal texts, its assets, the knobs - is the page's, not the route's (feature 188, the GM
-        // 2026-09-05: "there's no actual reason to rerun all the tests for style sheet changes")
+        // what only the page reads - its modal texts, its assets, the knobs - owes no gate: a change of style is no reason to run
+        // every test again
         "l7r/diagram/interactive/assets/modals/sheet/torii.md",
         "l7r/diagram/interactive/assets/glossary.json",
         "l7r/diagram/knobs.json",
@@ -108,7 +106,7 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     put(&dir, "docs/a.md", "b\n");
     commit(&dir);
     assert_eq!(delta(&dir)["engine"], serde_json::json!([]));
-    // a non-Rust engine file's id is its blob id (feature 449 T247), so any edit of its bytes is engine
+    // an engine file that is not Rust: any edit of its bytes counts
     put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
     commit(&dir);
     put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
@@ -120,8 +118,8 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     assert_eq!(wording["engine"], engine);
 }
 
-// The second half of the delta's test, on a repository of its own (feature 449 T167: the two halves read nothing of each other's, and
-// together they took over FR-008's tenth of a second).
+// The second half of the delta's test, on a repository of its own: neither half reads what the other wrote, and together they take
+// longer than the tenth of a second a test may take.
 #[test]
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
     let dir = repo("delta-engine");
@@ -148,7 +146,7 @@ fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
     assert_eq!(engine_key(&dir, "HEAD").unwrap(), head,);
 }
 
-// The second part of the key's test, on a repository of its own (feature 449 T167: it reads nothing the first part wrote).
+// The second part of the key's test, on a repository of its own, since it reads nothing that the first part wrote.
 #[test]
 fn a_comment_alone_keeps_the_worktree_key() {
     let dir = repo("key-comment");
@@ -159,14 +157,14 @@ fn a_comment_alone_keeps_the_worktree_key() {
         "/// a comment\nfn f() -> u8 {\n    1 // and one more\n}\n",
     );
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
-    // a non-Rust engine file is its bytes since feature 449 T247, so any edit of it moves the key
+    // an engine file that is not Rust is keyed by its bytes, so any edit of it moves the key
     put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
     let with_json = engine_key_worktree(&dir).unwrap();
     put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
     assert_ne!(engine_key_worktree(&dir).unwrap(), with_json);
 }
 
-// The last part of the key's test, on a repository of its own (feature 449 T167, as above).
+// The last part of the key's test, likewise on a repository of its own.
 #[test]
 fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
     let dir = repo("key-moved");
@@ -182,8 +180,7 @@ fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
     assert!(engine_key(&dir, "no-such-tree").is_err());
 }
 
-// A tool's own key (feature 449 T224, the work-budget review's kept counts): it moves with a file under its paths, never with one
-// outside them.
+// A tool's own key moves with a file under its paths that it keeps, never with any other.
 #[test]
 fn a_key_over_some_paths_moves_with_them_alone() {
     let dir = repo("key-some");

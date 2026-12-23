@@ -1,5 +1,5 @@
-// What `make builder-trees` says of the done commits not yet carried (497 T92 r672: reached from this crate's tests): none, one
-// kept under a done ref and a task branch named once, and from phase 2's base what waits on the lane; a read git could not start.
+// What `make builder-trees` says of the done commits not yet carried: none, one kept under a done ref and a task branch named once,
+// and, where the lane lands the hand-ins, what waits on it; and a read that git could not start.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -27,7 +27,7 @@ fn a_done_commit_not_carried_is_listed_once_with_its_carry_or_its_wait_on_the_la
         "{said}"
     );
     assert!(said.contains(&line), "{said}");
-    // from phase 2's base: what origin/main lacks waits on the lane, and nothing once it holds it
+    // where the lane lands the hand-ins: what origin/main lacks waits on the lane, and nothing once it holds it
     e.origin = true;
     let said = listed(&p, &e);
     assert!(said.contains("waiting on the lane"), "{said}");

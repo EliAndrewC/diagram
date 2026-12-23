@@ -1,7 +1,6 @@
-// ONE PART OF A HAND-IN'S STEP, TIMED (feature 462 T604): the land crate's hand-in writes each part as its step's `<step>:<part>`
-// Phase line (`land/hand_in.rs`'s `stepped`, `land/phase.rs`'s `HAND_IN` doc). WHY: on 2026-11-29 the hand-ins' `apply` ran 0.6 s
-// at its median and 12.6, 10.6 and 10.3 s at its most, `keep` 0.7 s and 15.6 s, over 134 and 136 lines, with nothing in the record
-// saying which of a step's several git calls and reads ran long.
+// One part of a hand-in's step, timed: the hand-in writes each part as its step's `<step>:<part>` Phase line (`stepped` in
+// `rust/gate/crates/land_hand_in/src/hand_in.rs`). A step makes several git calls and reads, and a step's own time does not say which
+// of them ran long.
 
 use std::time::SystemTime;
 

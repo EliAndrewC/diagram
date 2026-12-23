@@ -1,9 +1,8 @@
-// The visible text of a page as `quote_verbatim._Visible` read it (feature 449 T145): `CPython` 3.14.4's `html.parser.HTMLParser`
-// (`convert_charrefs=True`), fed the page once and closed, with only what `_Visible` handles - the data, and the start and end tags that
-// open or close a skipped element or a block. Ported from the installed `/usr/lib/python3.14/html/parser.py` line by line, not from
-// memory: 3.14 reads `script`, `style` and their kin as raw text, a comment closes at `--!>`, and an unterminated construct at the end
-// is dropped, each of which decides what text a quotation is matched against. What the parser reports and `_Visible` ignores (comments,
-// declarations, processing instructions, attributes' values) is skipped over exactly as the parser skips it, never reported.
+// The visible text of a page, read by the rules of `CPython` 3.14.4's `html.parser.HTMLParser` (`convert_charrefs=True`) fed the page once
+// and closed; the names in backquotes below that are not defined here are that parser's. Its edge cases decide what text a quotation is
+// matched against: `script`, `style` and their kin are raw text, a comment closes at `--!>` too, and an unterminated construct at the end
+// is dropped. Kept are the data outside skipped elements, and a space at each block's start and end tag, inside a skipped element too;
+// comments, declarations, processing instructions and attributes' values are passed over as that parser passes over them.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -62,11 +61,11 @@ fn ws(b: u8) -> bool {
     matches!(b, b'\t' | b'\n' | b'\r' | 0x0c | b' ')
 }
 
-// THE TAG PATTERNS SCANNED BY HAND (feature 449 T145): `tagfind_tolerant`, `attrfind_tolerant` and `locatetagend` as regular expressions
-// were run anchored at a tag through the regex crate's backtracking engine, which scanned the rest of the page from every start it was
-// handed - a whole page's tags cost its length squared (two seconds for one Wikipedia page, the T145 differential's archive sweep). Each
-// is a run of classes with one place a backtrack changes the match - a quoted value with no closing quote after whitespace, read as an
-// empty bare value one whitespace earlier - and is written out here, byte for byte (every delimiter is ASCII, so a UTF-8 byte never is one).
+// THE TAG PATTERNS SCANNED BY HAND: `tagfind_tolerant`, `attrfind_tolerant` and `locatetagend` are regular expressions in `CPython`. On the
+// regex crate's backtracking engine each would scan the rest of the page from every tag, so a page's tags would cost its length squared
+// (two seconds for one Wikipedia page). Each is a run of classes with one place a backtrack changes the match - a quoted value with no
+// closing quote after whitespace, read as an empty bare value one whitespace earlier - and is written out here, byte for byte (every
+// delimiter is ASCII, so a UTF-8 byte never is one).
 fn run_while(b: &[u8], mut at: usize, keep: impl Fn(u8) -> bool) -> usize {
     while at < b.len() && keep(b[at]) {
         at += 1;
@@ -142,7 +141,7 @@ fn locatetagend(raw: &str, at: usize) -> usize {
     k + usize::from(b.get(k) == Some(&b'>'))
 }
 
-// The end of `pattern` matched at `at` (Python's `pattern.match(rawdata, at)`).
+// The end of `pattern` matched at `at`; the pattern itself opens with `^`.
 fn match_end(pattern: &Regex, raw: &str, at: usize) -> Option<usize> {
     pattern
         .find(raw.get(at..).unwrap_or(""))
@@ -151,7 +150,7 @@ fn match_end(pattern: &Regex, raw: &str, at: usize) -> Option<usize> {
         .map(|m| at + m.end())
 }
 
-// `set_cdata_mode`'s `interesting`: the element's end tag, its letters matched in either case (`re.IGNORECASE | re.ASCII`).
+// What ends the raw text of the element `tag`: its end tag, its ASCII letters matched in either case.
 fn closing(tag: &str) -> Regex {
     let letters = tag.chars().fold(String::new(), |mut l, c| {
         let _ = write!(l, "[{}{}]", c.to_ascii_lowercase(), c.to_ascii_uppercase());
@@ -160,7 +159,8 @@ fn closing(tag: &str) -> Regex {
     re(&format!("</{letters}(?=[\\t\\n\\r\\x0c />])"))
 }
 
-// What `_Visible` keeps, and the parser's state between `feed` and `close`.
+// The text kept so far, how many skipped elements are open, and the raw-text element now open, if any, with whether its entities are
+// still read.
 #[derive(Default)]
 struct Parser {
     out: String,
@@ -201,7 +201,7 @@ impl Parser {
         }
     }
 
-    // `parse_starttag`: the end of a whole start tag, or None while it is unterminated.
+    // The end of a whole start tag, or None while it is unterminated.
     fn starttag(&mut self, raw: &str, i: usize) -> Option<usize> {
         let endpos = locatetagend(raw, i + 1);
         if !raw[..endpos].ends_with('>') {
@@ -220,8 +220,8 @@ impl Parser {
             }
         }
         let end = strip(&raw[k..endpos]);
-        // JUNK BEFORE THE `>` is the tag's own text, as the parser handed it over; never met in 3.14 (the tag-end and attribute patterns
-        // read one grammar - 400,000 random tags, none, observed 2026-11-16), and kept because the Python keeps it
+        // JUNK BEFORE THE `>` makes the whole tag plain text. The tag-end and attribute scans read one grammar, so no tag is known to
+        // leave any (none of 400,000 random ones did); it is handled because `CPython` handles it
         let junk = end != ">" && end != "/>";
         self.data(&raw[i..if junk { endpos } else { i }]);
         // junk opens nothing: no tag is named, so nothing is skipped, spaced or read raw after it
@@ -237,7 +237,7 @@ impl Parser {
         Some(endpos)
     }
 
-    // `parse_endtag`: the end of a whole end tag (one with no name ignored or read as a comment), or None while unterminated.
+    // The end of a whole end tag (one with no name ignored or read as a comment), or None while unterminated.
     fn endtag(&mut self, raw: &str, i: usize) -> Option<usize> {
         raw[i + 2..].find('>')?;
         if match_end(&ENDTAGOPEN, raw, i).is_none() {
@@ -355,7 +355,7 @@ impl Parser {
     }
 }
 
-// `_Visible`'s text of `markup`, before `squeeze`: no script, style or comment; a space at every block boundary.
+// The visible text of `markup`, not yet squeezed: no script, style or comment; a space at every block boundary.
 #[must_use]
 pub fn visible(markup: &str) -> String {
     let mut p = Parser::default();

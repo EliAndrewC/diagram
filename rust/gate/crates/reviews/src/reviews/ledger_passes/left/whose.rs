@@ -254,8 +254,7 @@ impl<'a, 'b> Clues<'a, 'b> {
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
         // read whole, a rolled-over tasks.md's parts too
-        let text =
-            l7r_records::features::archive::tasks_parts::full(&spec_dir::dir(self.repo, feature));
+        let text = l7r_records::features::task_view::open_tasks(&spec_dir::dir(self.repo, feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

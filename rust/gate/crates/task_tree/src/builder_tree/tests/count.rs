@@ -1,6 +1,6 @@
-// THE STEPPED COUNT BOUNDS THE TREES HELD (470 T66): at the builder count the handout reads, a new tree is refused - a free warm
-// one too - while a tree the tasks hold is handed back and a repair the lane owes takes one past the count; each refusal a line of
-// the pool's log.
+// The stepped count bounds the trees held: at the builder count the handout reads, a tree is refused, a free warm one too, while a
+// tree the tasks already hold is handed back and a repair the lane owes takes one past the count. Each refusal is a line of the
+// pool's log.
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
@@ -8,8 +8,7 @@ use crate::world::{append, owe, runner_knob};
 
 #[test]
 fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_passes() {
-    // RED FIRST (470 T66; 2026-12-01..02): at a stepped count of 2 the pool held 3.90 trees time-weighted - 325 of 478 takes found
-    // the trees held at or past the count the handout read, since only a NEW tree past the unlowered cap was ever refused
+    // a stepped count bounds every take, not only one that would make a new tree past the cap
     let (dir, root) = layout_world("pool-count");
     let mut e = env(&dir);
     e.cap = 4;
@@ -33,7 +32,7 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
     // a tree the tasks already hold is handed back at the count
     let again = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
-    // the lane's repair of T05 owed: it takes the free tree past the count (470 T28)
+    // the lane's repair of T05 owed: it takes the free tree past the count
     owe(&root, "r1", "T05");
     let repair = run(&words(&["take", "T05", "9001-x"]), &root, &e);
     assert_eq!(repair.code, 0, "{}", repair.stderr);
@@ -67,8 +66,8 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
 
 #[test]
 fn a_ticked_task_s_tree_is_named_held_before_the_count_refuses() {
-    // 468 T172: the fixture's T09 is ticked, its tree left held (its builder may still be working) and named with its release
-    // ahead of the count's refusal, which counts it with T01 and T02
+    // the fixture's T09 is ticked, its tree left held (its builder may still be working) and named with its release ahead of the
+    // count's refusal, which counts it with T01 and T02
     let (dir, root) = layout_world("pool-count-landed");
     let mut e = env(&dir);
     e.cap = 4;
@@ -85,9 +84,8 @@ fn a_ticked_task_s_tree_is_named_held_before_the_count_refuses() {
 
 #[test]
 fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
-    // RED FIRST (468 T155; lane-168's r218, 2026-12-05): a fix-up filed early is written `owed` moved and deferred - the runner's
-    // to brief at its gate's end - so the queue passed it over as the runner's (468 T141) and the count did not read it as owed:
-    // the runner's brief at 01:54:11Z was count-refused (2 held, 2 builders) and the fix-up fell to the session
+    // a fix-up filed early is written `owed` as moved and deferred, for the runner to brief when its gate ends: the queue passes it
+    // over as the runner's, but the count must read it as owed, or the runner's own brief is refused
     let (dir, root) = layout_world("pool-count-deferred");
     let mut e = env(&dir);
     e.cap = 4;
@@ -130,8 +128,8 @@ fn started(root: &std::path::Path, id: &str, tree: &str) {
 
 #[test]
 fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_count() {
-    // RED FIRST (468 T219; the GM 2026-12-05): a fix-up or repair builder the lane's runner starts is outside the builder count -
-    // on a full pool its brief was refused at the cap, and once started its tree took an ordinary builder's place
+    // a fix-up or repair builder that the lane's runner starts is outside the builder count: a full pool does not refuse its brief,
+    // and its tree takes no ordinary builder's place
     let (dir, root) = layout_world("pool-count-runner");
     let mut e = env(&dir);
     e.cap = 2;
@@ -190,8 +188,8 @@ fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_c
 
 #[test]
 fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_again() {
-    // RED FIRST (477 T698; 2026-12-17 ~05:0xZ): b5 held 477 T633's work with its run-list builder ended, waiting on T695, and
-    // counted 5 of 5 while 4 built - T695, first on the run list, was refused "5 builders' trees are held"
+    // a tree that holds work but whose run-list builder has ended counts for no builder: the task it waits on could otherwise be
+    // refused for it
     let (dir, root) = layout_world("pool-count-idle");
     let mut e = env(&dir);
     (e.cap, e.builders) = (2, 2);
@@ -226,7 +224,7 @@ fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_a
     );
 }
 
-// 497 T07: a light task's repair takes a light tree, past the light count where the lane owes it, as a Rust one passes its own.
+// A light task's repair takes a light tree, past the light count where the lane owes it, as a Rust one passes its own.
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_light_task_s_owed_repair_takes_a_light_tree_past_the_light_count() {

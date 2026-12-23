@@ -1,6 +1,7 @@
-// THE TOOLING'S OWN CARRIES (483 T63): a merge of `staging` or `develop` into the coordinator's tree - the merge a tool's stop
-// names, or a fast-forward to a tip - passes with no `CARRY_HERE_OK`, a carry of any other revision is still refused; a write of
-// files a merge left conflicted passes with no `COORDINATOR_EDIT_OK`, a write of any other held file beside them is still refused.
+// The carries and repairs the tooling asks for: a merge of `staging` or `develop` into the coordinator's tree - the merge a
+// tool's stop names, or a fast-forward to a tip - passes with no `CARRY_HERE_OK`, and a carry of any other revision is refused; a
+// write of files a merge left conflicted passes with no `COORDINATOR_EDIT_OK`, and a write of any other held file beside them is
+// refused.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -102,12 +103,12 @@ fn a_write_of_a_merges_conflicted_files_passes_and_of_any_other_held_file_is_ref
         format!("sed -i '/^<<<</d' {PLAN} {CODE}"),
     ] {
         assert!(bash(&clone, &repair).is_empty(), "{repair}");
-        // with the token it needs not, the same call is a repair in the log, no escape (483 T65)
+        // with the token it does not need, the same call is a repair in the log, no escape
         let said = format!("COORDINATOR_EDIT_OK=\"two words\" {repair}");
         let call = call_of(&said, &clone.to_string_lossy(), "", &clone);
         assert!(matches!(call, Call::Repair(_)), "{said}");
     }
-    // a held file the merge left clean, alone or beside a conflicted one, is refused as before
+    // a held file the merge left clean, alone or beside a conflicted one, is refused
     assert!(refused(
         &edit(&clone, "scripts/x.sh"),
         "BLOCKED: scripts/x.sh"
@@ -123,7 +124,7 @@ fn a_write_of_a_merges_conflicted_files_passes_and_of_any_other_held_file_is_ref
     ));
 }
 
-// 483 T63: no file is no conflict repair, whatever the tree holds.
+// No file is no conflict repair, whatever the tree holds.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs.
 #[test]
 fn no_file_is_no_conflict_repair() {

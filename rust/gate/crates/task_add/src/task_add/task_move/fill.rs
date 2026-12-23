@@ -1,12 +1,11 @@
-// The move's order and fill (489 D8, FR-011, FR-012): which open tasks go to which successor.
+// The move's order and fill: which open tasks go to which successor.
 //
 // THE ORDER is the lane's: the run list's tasks of the closing feature first, then its queue's entries, then its boxes in the order
-// [`super::gather`] read them. A queue entry naming several tasks is one UNIT and moves whole into one successor (the plan's choice:
-// the entry is one handout), so a successor may stop short of the fill by that entry's size.
+// [`super::gather`] read them. A queue entry naming several tasks is one handout, so it is one UNIT and moves whole into one successor,
+// which may then stop short of the fill.
 //
-// THE FILL: each successor is filled to `min(fill, cap - 1)` tasks by FR-001's count, its own tasks among them - never to the cap,
-// whatever the fill says (FR-012) - and the units left go to the next successor, the further ones claimed at the move starting
-// empty. A unit no empty successor could hold is refused by name, never split.
+// THE FILL: each successor is filled to [`limit`], its own tasks counted, and the units left go to the next. A unit that no empty
+// successor could hold is refused by name, never split.
 
 use std::collections::BTreeSet;
 
@@ -34,7 +33,7 @@ pub(crate) fn units(open: &[String], run: &[String], queue: &[Vec<String>]) -> V
     out
 }
 
-// The most a successor is filled to: the fill, never past the task before the cap (FR-012).
+// The most a successor is filled to: the fill, but whatever that says never past the task before the cap, the most a feature may hold.
 pub(crate) fn limit(fill: usize, cap: usize) -> usize {
     fill.min(cap.saturating_sub(1))
 }

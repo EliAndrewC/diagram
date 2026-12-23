@@ -1,4 +1,4 @@
-// The size bar on the .md a change touches (484 T02; spec SC-004's cases, each one test).
+// The size bar on the .md a change touches.
 
 use std::process::Command;
 
@@ -155,8 +155,8 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
     );
 }
 
-// 484 T40: two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one
-// the other side already rolled past - which is let through once, up to what two sides within the bar can merge to.
+// Two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one the other side
+// already rolled past - which is let through once, up to what two sides within the bar can merge to.
 #[test]
 fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     let rows =
@@ -381,7 +381,7 @@ fn the_check_answers_by_name() {
         .contains("\"tool\": \"check-md-size\""));
 }
 
-// 484 T08: `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
+// `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
 // to the bar, a baseline file to its row, a rolling part to what a merge may take it to.
 #[test]
 fn with_all_every_tracked_md_is_judged_touched_or_not() {
@@ -434,8 +434,8 @@ fn with_all_every_tracked_md_is_judged_touched_or_not() {
     );
 }
 
-// 484 T08: a rolling file already over the bar when the check armed holds to its baseline row - an edit in place (a path sweep)
-// passes, an append past the row is refused.
+// A rolling file that was over the bar when the check began holds to its baseline row: an edit in place (a path sweep) passes, an append
+// past the row is refused.
 #[test]
 fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     let row = format!(
@@ -465,11 +465,8 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     );
 }
 
-// RED FIRST (477 T588): a feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its
-// merge (`make file-staged`, the hand-in's commit), so a clone's or a builder's copy past the bar - `make task-add` and `make tick`
-// write into them alone - is not judged; their rolled parts still are, `make plan-split` named for a plan part. Before it the
-// side's own roll-over kept them within the bar, and its numbered part met the other side's (477 T577: 12 of the 27 merge episodes
-// of 2026-12-15). Old code: both refused as a rolling series' files past the bar.
+// A feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its merge, so a clone's or a
+// builder's copy past the bar is not judged. Their rolled parts still are, `make plan-split` named for a plan part.
 #[test]
 fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -512,8 +509,8 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
     );
 }
 
-// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of
-// that name under another folder is named the plain split.
+// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split`; a file of that name under
+// another folder is named the plain split.
 #[test]
 fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     let row = format!(
@@ -539,9 +536,9 @@ fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     assert!(refused.contains(plain), "{refused}");
 }
 
-// RED FIRST (477 T521): the tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make
-// plan-split`'s - a part a section was appended to past the bar is refused naming that roll-over, not told to split by topic; a
-// part's merge overflow let through once as any rolling file's.
+// The tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make plan-split`'s: a part a section was
+// appended to past the bar is refused naming that roll-over, not told to split by topic; a part's merge overflow is let through once as
+// any rolling file's is.
 #[test]
 fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -566,8 +563,8 @@ fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     assert_eq!(super::by_hand("docs/plan/a.md"), "");
 }
 
-// RED FIRST (477 T695): a process ident's history.md past the bar is named its roll-over - its oldest entries moved whole into
-// `history/<nn>.md` parts, which every reader of the history reads before it - not told to split by topic.
+// A process ident's history.md past the bar is named its roll-over - its oldest entries moved whole into `history/<nn>.md` parts, which
+// every reader of the history reads before it - not told to split by topic.
 #[test]
 fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
     let dir = at_base("history", &[("docs/process/SOME_RULE/history.md", "short")]);
@@ -577,7 +574,7 @@ fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
     assert!(refused.contains(said), "{refused}");
 }
 
-// A feature's request, plan part and open files are known by their paths in the new layout as in today's (498 T04).
+// A feature's request, plan part and open files are known by their paths in either layout of `specs/`.
 #[test]
 fn a_feature_s_files_are_known_in_either_layout() {
     for home in [
@@ -597,9 +594,8 @@ fn a_feature_s_files_are_known_in_either_layout() {
     assert!(!super::open_file("specs/open/standalone-tasks/tasks.md"));
 }
 
-// 500 T45: a rolling part born since the base has no copy there, so its two sides' union past the bar is let through as one from a
-// copy within the bar is, up to twice the bar (2026-12-48.md, 20,561 bytes, absent on origin/main); one moved from a path past the bar at
-// the base is no such part.
+// A rolling part born since the base has no copy there, so its two sides' union past the bar is let through, up to twice the bar, as one
+// from a copy within the bar is; one moved from a path past the bar at the base is no such part.
 #[test]
 fn a_rolling_part_the_base_lacks_is_let_through_as_a_merge_s_overflow() {
     let rows = "{\"file\":\"ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";

@@ -1,14 +1,14 @@
-// The files a brief names beside the handoffs, in the common git directory every pool tree shares: a build half's handoff (477
-// T171), a conversion's source notes (477 T410) and what an earlier builder of the same hold left (501 T68).
+// The files a brief names beside the handoffs, in the common git directory every pool tree shares: a build half's handoff, a
+// conversion's source notes and what an earlier builder of the same hold left.
 
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Tree};
 
-// The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md` (477 T171: keyed by task alone, 483 T02's
-// build half wrote over another feature's `T02-build.md`). A handoff written under the old name, `<tasks>-build.md`, is still
-// read where the new one is not written and it names this feature's task (`483 T02`), so a build half briefed before the change
-// reaches its closing half and another feature's same-numbered handoff never does.
+// The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md`, the feature in it so that two features'
+// same-numbered tasks never write over each other's. A handoff left under the older name without the feature, `<tasks>-build.md`,
+// still reaches its closing half: it is read where the new one is not written, and only if it names this feature's task (`483
+// T02`), so that another feature's same-numbered handoff never does.
 pub(super) fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf {
     let dir = common.join("l7r-handoffs");
     let tasks = bundle.join("-");
@@ -24,11 +24,11 @@ pub(super) fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf
     }
 }
 
-// A conversion's source notes for feature `key`'s `bundle`, where written: `<key>-<tasks>-sources.md` beside the handoffs (477
-// T410; `docs/process/process-format.md`, "The conversion's source notes") - which source holds each reason and figure, with path
-// and line, so a fix round reads them in place of every source (483 T33's fix round 1 spent 6 of its 14.7 minutes rereading).
-// Keyed as a build half's handoff is, so another feature's or task's notes never reach this brief; no sweep takes them, a fix
-// round coming after the conversion's landing.
+// A conversion's source notes for feature `key`'s `bundle`, where written: `<key>-<tasks>-sources.md` beside the handoffs
+// (`docs/process/process-format.md`, "The conversion's source notes") - which source holds each reason and figure, with path and
+// line, so a fix round reads them in place of every source, a large part of its time otherwise. Keyed as a build half's handoff is,
+// so another feature's or task's notes never reach this brief; no sweep takes them, a fix round coming after the conversion's
+// landing.
 pub(super) fn sources_of(common: &Path, key: &str, bundle: &[String]) -> Option<PathBuf> {
     let notes = common
         .join("l7r-handoffs")
@@ -36,8 +36,8 @@ pub(super) fn sources_of(common: &Path, key: &str, bundle: &[String]) -> Option<
     notes.is_file().then_some(notes)
 }
 
-// The tree feature `key`'s `tasks` hold where an earlier builder was briefed into that hold (501 T68), by the pool's log; none for a
-// first brief.
+// The tree feature `key`'s `tasks` hold where an earlier builder was briefed into that hold, by the pool's log; none for a first
+// brief.
 pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree> {
     let ours = |t: &Tree| t.feature == key && tasks.iter().any(|x| t.tasks.contains(x));
     let held = builder_pool::read(common).into_iter().find(ours)?;
@@ -52,9 +52,9 @@ pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree
     briefed.then_some(held)
 }
 
-// THE LINE THAT SENDS A FRESH BUILDER ON FROM THE ONE BEFORE IT in the hold `held` (501 T68), for a task and a lane's fix-up alike: the
-// handoffs it left ([`left`]), newest first, or with none the tree's own changes. WHY: on 2026-12-22 the brief made again for 498 T06 and
-// 491 T36 named no handoff, and their fresh builders did not read theirs.
+// THE LINE THAT SENDS A FRESH BUILDER ON FROM THE ONE BEFORE IT in the hold `held`, for a task and a lane's fix-up alike: the
+// handoffs it left ([`left`]), newest first, or with none the tree's own changes. A fresh builder whose brief names no handoff does
+// not read it.
 pub(super) fn go_on(common: &Path, held: &Tree) -> String {
     let files = left(common, held);
     let first = if files.is_empty() {
@@ -69,13 +69,14 @@ pub(super) fn go_on(common: &Path, held: &Tree) -> String {
     format!("GO ON FROM IT: an earlier builder worked this in this tree and stopped short of its hand-in, its uncommitted work kept here; {first}. Go on from its next steps, keep the tree's changes, never start over.\n")
 }
 
-// How much of a handoff's opening is read for its tree's path: every handoff read on 2026-12-22 named it in its first two lines (a GUESS).
+// How much of a handoff's opening is read for its tree's path: a guess, from handoffs that all named it in their first two lines.
 // PROCESS: GUESS
 const HEAD: usize = 1_500;
 
 // The handoffs the builders of the hold `held` left, newest first: each `.md` of `l7r-handoffs/` written since it was taken, but a
-// conversion's source notes, named for one of its tasks (`<feature>-<task>-...`) or naming its tree in its opening ([`HEAD`]) - a context
-// cap's exit is named by its session or by the task alone (`T36-<session>.md`), which another feature's T36 shares.
+// conversion's source notes, named for one of its tasks (`<feature>-<task>-...`) or naming its tree in its opening ([`HEAD`]). The
+// opening is read because a context cap's exit is named by its session or by the task alone (`T<n>-<session>.md`), which another
+// feature's task of the same number shares.
 fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
     let since = l7r_base::iso::parse(&held.since).unwrap_or(f64::MAX);
     let tree = held.tree.display().to_string();

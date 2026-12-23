@@ -1,13 +1,15 @@
-// 468 T153 (r213, 2026-12-04): ONE REPAIR, ONE BUILDER. A hand brief of a repair the lane's runner owns is refused, naming
-// `REPAIR_HAND_OK`, and the runner's own brief (run under `L7R_LANE_AGENT`) of a repair whose tree a hand brief holds is refused,
-// its builder the session's; the runner's brief of a tree it briefed itself (a restart) is not.
+// One repair, one builder; one task, one builder. A hand brief of a repair the lane's runner owns is refused, naming `REPAIR_HAND_OK`,
+// and the runner's own brief (run under `L7R_LANE_AGENT`) of a repair whose tree a hand brief holds is refused, its builder the
+// session's; the runner's brief of a tree it briefed itself (a restart) is not. The tests below the repairs' hold a run-list task to
+// the same.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
-// r213 as a taskless entry the runner's moved `owed` line owns (468 T141's rule; a taking's own entry, `why` `main`, is the
-// runner's by the same reading and its handout needs the gate binary's land doors), the knob `runner`.
+// A taskless repair entry, r213, that the lane's runner owns: its `owed` line in the lane's log says `moved`, and the switch
+// `lane-dispatch` is `runner`. An entry whose `why` is `main` is the runner's by the same reading, but its handout needs the gate binary's
+// land doors.
 fn owned(root: &std::path::Path) {
     let change = "8".repeat(40);
     put(
@@ -47,7 +49,7 @@ fn a_hand_brief_of_a_repair_the_runner_owns_is_refused_and_the_runner_s_brief_of
     assert_eq!(pool_of(&root)[0].holder(), "main r213");
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(!log.contains("\"runner\""), "{log}");
-    // 499 T81: the hand brief's tree stands outside the builder count, marked so in the pool's log and named in builder-next's line
+    // the hand brief's tree stands outside the builder count, marked so in the pool's log and named in builder-next's line
     assert!(log.contains("\"outside\":true"), "{log}");
     let held = pool_of(&root);
     let name = held[0]
@@ -92,9 +94,8 @@ fn the_runner_s_own_brief_passes_and_again_on_its_own_tree() {
     drop(dir);
 }
 
-// 477 T207 (r385, 2026-12-08): the runner briefed r385 into b5 at 17:40:47Z and wrote its moved `owed` line only at 17:42:09Z;
-// the hand brief at 17:41:19Z between them found no line owning it and started a second builder in the same tree. Here the lane's
-// log holds the eject alone: the runner's brief holds the tree, and a hand brief is refused on it, `REPAIR_HAND_OK` its escape.
+// The runner briefs a repair before it writes the `owed` line that owns it, and a hand brief between the two finds no line. Here the
+// lane's log holds the eject alone: the runner's brief holds the tree, and a hand brief is refused on it, `REPAIR_HAND_OK` its escape.
 #[test]
 fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_before_its_owed_line() {
     let (dir, root) = world("brief-runner-unowed");
@@ -139,10 +140,9 @@ fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::
     );
 }
 
-// 477 T484 (477 T480, 2026-12-13): the runner's run-list brief of T480 took b5 at ~14:03Z, an ordinary brief its pool log line
-// marks as no runner's, and the session's hand brief at ~14:05Z was handed the same tree - two builders wrote two fixes into it.
-// A hand brief of a task whose run-list builder still lives is refused, naming that builder; once it is gone, or its end is
-// logged, the brief passes again.
+// The runner's brief of a run-list task is an ordinary one, which its pool log line marks as no runner's. A hand brief of a task whose
+// run-list builder still lives is refused, naming that builder, since it would be handed the same tree; once the builder is gone, or
+// its end is logged, the brief passes again.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it() {
@@ -171,10 +171,9 @@ fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it()
     drop(dir);
 }
 
-// 477 T611 (485 T126, 2026-12-16): the runner's brief of T126 took b2 at 08:44:26Z and its builder started ~08:44:47Z, its dispatch
-// line written after; the session's hand brief at 08:44:28Z read no dispatch line and printed a block for b2. While the runner
-// holds a task's briefing lock a hand brief of it is refused, naming the runner; its own brief (a process under the holder)
-// passes, and once the lock is let go so does any.
+// The runner writes a task's dispatch line only after its builder starts, so a hand brief meanwhile reads none. While the runner holds
+// a task's briefing lock a hand brief of it is refused, naming the runner; its own brief (a process under the holder) passes, and once
+// the lock is let go so does any.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own_passes() {
@@ -205,8 +204,8 @@ fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own
     drop(dir);
 }
 
-// 494 T78: a release, a hold, a stop and the runner's set-aside take the same lock, and the refusal said of each that the runner was
-// briefing the task. It names the command the lock file holds; a lock stamped with a pid alone (before T78) names none.
+// A release, a hold, a stop and the runner's set-aside take the same lock. The refusal names the command the lock file holds, so that
+// none of them is said to be the runner briefing the task; a lock stamped with a pid alone names none.
 #[test]
 fn a_hand_brief_refused_on_the_briefing_lock_names_the_command_that_holds_it() {
     use crate::run_held::{briefing_path, briefing_within, FREES, HOLDS, SETS_ASIDE, STOPS};
@@ -230,8 +229,8 @@ fn a_hand_brief_refused_on_the_briefing_lock_names_the_command_that_holds_it() {
     drop(dir);
 }
 
-// 477 T611: a hand brief of a task whose held tree the runner's launch record names with its builder alive is refused naming it,
-// though no dispatch line is written yet; the builder gone, it passes.
+// A hand brief of a task whose held tree the runner's launch record names with its builder alive is refused naming it, though no
+// dispatch line is written yet; the builder gone, it passes.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_naming_it() {
@@ -261,9 +260,9 @@ fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_namin
     drop(dir);
 }
 
-// 497 T72 (495 T55, 2026-12-20: light1 handed to the session's brief at 09:00:02Z and to the runner's at 09:00:30Z): the run list's brief
-// of a task whose tree a hand brief handed out is refused until that builder's report or handoff is written; its notes, another
-// task's report and a report older than the brief say nothing of its end. The runner's brief of a tree its own brief took passes.
+// The run list's brief of a task whose tree a hand brief handed out is refused until that builder's report or handoff is written, or
+// two builders would work in one tree. The builder's notes, another task's report and a report older than the brief say nothing of its
+// end. The runner's brief of a tree its own brief took passes.
 #[test]
 fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s_end() {
     let (dir, root) = world("brief-hand-first");
@@ -316,8 +315,8 @@ fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s
     drop(dir);
 }
 
-// 497 T72: a hand brief holds its task's lock while it runs, so a second brief of it meanwhile is refused naming it; a lock that cannot
-// be asked refuses none.
+// A hand brief holds its task's lock while it runs, so a second brief of it meanwhile is refused naming it; a lock that cannot be asked
+// refuses none.
 #[test]
 fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
     use crate::run_held::{briefing_path, briefing_within, BRIEFED};
@@ -340,7 +339,7 @@ fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
     drop(dir);
 }
 
-// 494 T49: a lock another command holds past the wait is missed, the others still taken; one that cannot be asked holds no one.
+// A lock another command holds past the wait is missed, the others still taken; one that cannot be asked holds no one.
 #[test]
 fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_holds_no_one() {
     use crate::run_held::{briefing_path, briefing_within, turn};

@@ -1,29 +1,28 @@
-// Every `fancy_regex` pattern of the Rust tools is built here, its search given no step limit (feature 449 T185).
+// Every `fancy_regex` pattern of the Rust tools is built here, its search given no step limit.
 //
-// WHY: `fancy_regex` 0.14 runs a pattern with a word boundary (`\b`), a lookaround or a backreference in its own backtracking VM,
-// which gives up a search past `backtrack_limit` steps - a million by default, about one a character on an unanchored search - with an
-// `Err`. A single `is_match` or `find` then quietly read as "no match", `replace_all` panicked, and a `find_iter` or `captures_iter`
-// repeats the error without advancing, so a `.flatten()` over it retried forever at 100% CPU: `make quick` hung on a 157 KB one-line
-// file (T151), `make decide` and `make task-add` on 449's 1 MB of plan (T194). Of the tools' 979 literal patterns, 178 erred at the
-// old limit on 449's 1.1 MB of tasks and plans; run with no limit, none took over 0.4 s on it or on 300 KB of one-line prose, words or
-// JSON, and eight - a trigger word, then an unbounded span to a target, tried from every trigger - took 1.2 to 3.2 s on 30 KB of their
-// own trigger repeated and 14 s to past 30 s on 100 KB, so each now starts at its segment's first trigger (measured 2026-11-18, a
-// scratch harness over `fancy_regex` 0.14, each pattern's `find_iter` to the end, the T185 plan section). A new pattern of that shape
-// (`\bgit\b[^;&|]*\badd`) starts at its segment, `(?:\A|(?<=[;&|]))(?>[^;&|]*?\bgit\b)`, or runs on short text alone. The VM's stack
-// (`MAX_STACK`, a million entries, not configurable) still errs on a greedy span near a megabyte, so a scan ends on its first error:
-// `.map_while(Result::ok)`, never `.flatten()` (the `checks` crate's `documents/regex_scans.rs` holds both rules over the tree).
+// `fancy_regex` runs a pattern with a word boundary (`\b`), a lookaround or a backreference in its own backtracking machine, which
+// gives up a search with an `Err` past `backtrack_limit` steps. The default is a million, about one a character on an unanchored
+// search, so an ordinary long file reaches it. A single `is_match` or `find` then quietly reads as "no match", `replace_all`
+// panics, and a `find_iter` or `captures_iter` repeats the error without advancing, so a `.flatten()` over it retries forever.
+//
+// With no limit, a pattern must not be slow by its shape. A trigger word followed by an unbounded span to a target
+// (`\bgit\b[^;&|]*\badd`) is tried from every trigger, and takes seconds on tens of kilobytes of that trigger repeated. Such a
+// pattern starts at its segment's first trigger, `(?:\A|(?<=[;&|]))(?>[^;&|]*?\bgit\b)`, or runs on short text alone.
+//
+// The machine's stack (`MAX_STACK`, a million entries, not configurable) still errs on a greedy span near a megabyte. So a scan
+// ends on its first error: `.map_while(Result::ok)`, never `.flatten()`. The gate's check `documents/regex_scans.rs` holds the tree
+// to both rules, that patterns are built here and that scans end so.
 
 use std::borrow::Cow;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Error, Match, Regex, RegexBuilder, Replacer};
 
-// A pattern built on its first use, and only for a text that could hold a match (451 T97): `could` is a NECESSARY condition on the
-// text searched - most often a literal every match holds - so a text it rules out could not have matched, and is answered "no
-// match" with nothing built. Each method gates the same text it searches, and answers as `Regex`'s does with a search's error read
-// as no match, as every caller read it. WHY: a hook event is a process of its own and the walk's patterns cost up to 1.4 ms each to
-// build (2.6 ms the first in a process), so a pattern every command reached was built on every Bash call: `l7r_tree_walk::tree`'s walk
-// reached at least 10 for each of T93's 9,646 commands, `ls -la` among them (measured 2026-11-21, the T97 plan section's item 4).
+// A pattern built on its first use, and only for a text that could hold a match. A hook event is a process of its own and a pattern
+// costs up to about 1.4 ms to build, so one that every command reached would be built at every Bash call. `could` is a necessary
+// condition on the text searched, most often a literal that every match holds: a text it rules out could not have matched, and is
+// answered "no match" with nothing built. Each method asks it of the same text it searches. `is_match` and `captures` read a
+// search's error as no match, the two iterators pass it on, and `replace` and `replace_all` panic on it, as `Regex`'s do.
 pub struct Lazy {
     could: fn(&str) -> bool,
     regex: LazyLock<Regex>,
@@ -92,14 +91,16 @@ impl Lazy {
     }
 }
 
-// Every pattern `build` has built in this process, in order, in a test build (451 T97): a pattern is built once a process, so a
-// test counts what a command builds in a process of its own (`tree/tests/builds.rs`).
+// Every pattern `build` has built in this process, in order, in a test build. A pattern is built once a process, so a test counts
+// what a command builds in a process of its own (`shape/tests/builds.rs`).
 #[cfg(any(test, feature = "test-env"))]
 pub static BUILT: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
-// `pattern` compiled with no step limit: `Regex::new`'s answer, as a pattern the source spells out or reads at run time.
+// `pattern` compiled with no step limit. It answers as `Regex::new` does, for a pattern written in the source and for one made at
+// run time alike.
 //
 // # Errors
+//
 // The pattern's own syntax error, as `Regex::new` gives it.
 #[expect(
     clippy::result_large_err,
@@ -162,7 +163,7 @@ mod tests {
         assert!(x.is_match("axxb") && !x.is_match("ab"));
     }
 
-    // A word-boundary pattern's search past the default million steps answers, where `Regex::new`'s erred.
+    // A word-boundary pattern's search past the default million steps answers, where one built with that limit errs.
     #[test]
     fn a_search_past_a_million_steps_answers() {
         let text = format!("{}the end", "plain words of a long text\n".repeat(50_000));

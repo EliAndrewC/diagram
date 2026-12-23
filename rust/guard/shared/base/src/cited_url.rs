@@ -1,14 +1,11 @@
-// A cited URL as the source archive ids it (`l7r/diagram/interactive/record/archive.py`'s `clean` and `url_id`, feature 309): ONE rule
-// for the record's port, the bundles' pointer (`url_of`) and the two guards that read the archive (feature 449 T144, phase 4's S1 under
-// `ask:449-phase4-slices`). The guards had each restated it - `archive-first` with six entities where Python's `html.unescape` decodes them
-// all, `blocked-fetch` with none (its Python, `hm_fetch.archived`, unescaped) - so a URL carrying any other entity was looked up under an
-// id the archive never wrote; one implementation here (FR-003), and the restatements are gone.
+// A cited URL as the source archive names it: the one rule for the gate's research tools and for the two guards that look a URL
+// up in the archive. A second copy that cleaned a URL differently would look it up under an id the archive never wrote.
 
 use crate::html_text::unescape;
 use crate::sha256;
 
-// `url` less the punctuation a sentence leaves after it: a trailing `.`, `,`, `;` or `:`, and a closing parenthesis only where the URL
-// did not open one, since `(https://.../Edo)` wraps a URL and `町屋_(商家)` is part of one. One character at a time, as the Python loop.
+// `url` less the punctuation a sentence leaves after it: a trailing `.`, `,`, `;` or `:`, and a closing parenthesis only where
+// the URL did not open one, since `(https://.../Edo)` wraps a URL and `町屋_(商家)` is part of one.
 #[must_use]
 pub fn trimmed(url: &str) -> &str {
     let mut url = url;
@@ -38,7 +35,7 @@ pub fn url_id(url: &str) -> String {
 mod tests {
     use super::{clean, trimmed, url_id};
 
-    // Each answer is `archive.clean` / `archive.url_id` on the same text (observed 2026-11-16, `CPython` 3.13).
+    // The expected answers are those of the Python code that wrote the archive's first ids.
     #[test]
     fn a_url_is_cleaned_as_the_archive_cleans_it() {
         assert_eq!(trimmed("https://e.org/a_(b))."), "https://e.org/a_(b)");

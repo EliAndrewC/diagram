@@ -1,10 +1,10 @@
-// THE DIGESTS' STAMP HOLDS EVERY FILE THEY CALL (451 T474): the digest index on disk is stamped by the hash of the files `SOURCES`
-// names, so a digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what
-// could reach outside the set - a `use` or a path through `super`, `crate`, `l7r_base` or another crate but std and `fancy_regex`
-// (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a macro neither std's
-// nor the file's, a compiled-in file outside the set - and each such reach is a finding, so a function the digests call added in
-// another file fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. Narrower than
-// T434's views test (`rustc/kept/code/tests/reach.rs`): no rule on code handed in, since the one way in, `of`, takes a text alone.
+// The digests' stamp holds every file they call. The digest index on disk is stamped by the hash of the files `SOURCES` names, so a
+// digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what could reach
+// outside the set, and each such reach is a finding: a `use` or a path through `super`, `crate`, `l7r_base` or another crate but
+// std and `fancy_regex` (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a
+// macro neither std's nor the file's, a compiled-in file outside the set. So a function in another file that the digests come to
+// call fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. No rule asks about code
+// handed in, as the views cache's test does (`rustc/kept/code/tests/reach.rs`), since the one way in, `of`, takes a text alone.
 
 use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
 use l7r_base::regex::build;
@@ -239,9 +239,8 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             found.push(format!("the macro {w}!"));
         }
         // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index; so is one
-        // under the shared crates' `test-env`, which dev-dependencies alone turn on (494 T40)
-        // a cfg on the target's architecture picks between this file's own code by the machine it compiles on, reaching no other
-        // file (`sha256.rs`' SHA-instruction rounds, 462 T605)
+        // under the shared crates' `test-env`, which dev-dependencies alone turn on. A cfg on the target's architecture picks
+        // between this file's own code by the machine it compiles on, reaching no other file (`sha256.rs`' SHA-instruction rounds).
         if (w == "cfg" && !in_tests(after) && !on_arch(after)) || w == "cfg_attr" {
             found.push(format!("a {w} but the test module's"));
         }

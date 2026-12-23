@@ -1,4 +1,4 @@
-// The ground half's unit tests (feature 444 T30).
+// The ground half's unit tests.
 //
 // Research:
 //     the ground half's tests - NONE: fixtures and assertions, deciding nothing about the place

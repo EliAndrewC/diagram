@@ -1,4 +1,4 @@
-// The record's merge (451 T256): both sides' verdicts kept, an entry whole, the log's rows each side's in order.
+// The record's merge: both sides' verdicts kept, an entry whole, the log's rows each side's in order.
 
 use serde_json::{json, Value};
 
@@ -41,7 +41,7 @@ fn base() -> Value {
     })
 }
 
-// Branch `a` adds T256's verdict, its block and its row, as `record_task`'s CLEAR path writes them.
+// The base with `task`'s verdict, its block and its row added, as `record_task`'s CLEAR path writes them.
 fn adding(task: &str) -> Value {
     let mut v = base();
     v["tasks"][task] = json!({"section_sha256": format!("{task}-sha"), "verdict": "CLEAR", "reviewed": "2026-11-26"});
@@ -214,7 +214,7 @@ fn the_verb_is_git_s_driver() {
     assert!(v["tasks"].get("T256").is_some() && v["tasks"].get("T257").is_some());
 }
 
-// The plan of 451 T487's trace in small: T05's Approach as the clone filled it, its section's digest, and the stub's block.
+// T05's Approach block as its unfilled stub and as the clone filled it.
 const STUB: &str = "### T05 Approach (checklist part A)\n\n1. **The goal, in the world.** <the place as it should be>\n";
 const FILLED: &str = "### T05 Approach (checklist part A)\n\n1. **The goal, in the world.** A landing's ticks refuse only what plan-delta names.\n";
 const KEY: &str = "### T05 Approach (checklist part A)";
@@ -228,8 +228,8 @@ fn held(plan: &str) -> Value {
     merge_records(&b.to_string(), &o.to_string(), &t.to_string(), Some(plan)).unwrap()
 }
 
-// Ours (the clone): CLEAR on the filled block and on T05's filled section; theirs (a pool tree): a same-day verdict on the stub's,
-// for both - the order of T310's carry, cec429b447.
+// Ours (the clone): CLEAR on the filled block and on T05's filled section; theirs (a pool tree): a same-day verdict on the stub's, for
+// both.
 fn tonight() -> (Value, Value, Value) {
     let digest = |s: &str| l7r_base::sha256::hex(s.as_bytes());
     let section = |block: &str| plan(block).trim_start_matches("# Plan\n\n").to_owned();
@@ -243,7 +243,7 @@ fn tonight() -> (Value, Value, Value) {
 
 #[test]
 fn the_entry_whose_digest_the_merged_plan_holds_wins_a_same_day_tie() {
-    // RED FIRST (451 T495): with no plan the tie is theirs' - the stub's verdict over the clone's CLEAR on the text there
+    // with no plan the tie is theirs' - the stub's verdict over the clone's CLEAR on the text there
     let (b, o, t) = tonight();
     let blind = merged(&b, &o, &t);
     assert_eq!(blind["blocks"][KEY]["verdict"], "BLOCKED");
@@ -294,14 +294,14 @@ fn the_driver_given_the_plan_merges_by_it() {
     assert_eq!(v["blocks"][KEY]["verdict"], "CLEAR");
 }
 
-// A map the record keeps no digest for decides nothing by the plan (451 T495's `Held::at`).
+// A map the record keeps no digest for decides nothing by the plan (`Held::at`).
 #[test]
 fn a_map_with_no_digest_is_held_by_no_plan() {
     assert!(super::Held::of("").at("passes", "x").is_none());
 }
 
-// 462 T545: a pre-split tree's record carried onto a split clone (and the reverse) brings back no entry the split moved to the archive's
-// parts, its side unchanged from the base - only its own new verdict.
+// A tree's record from before a split carried onto a split clone (and the reverse) brings back no entry the split moved to the
+// archive's parts, its side unchanged from the base - only its own new verdict.
 #[test]
 fn a_pre_split_side_resurrects_no_archived_entry() {
     let pre = base();

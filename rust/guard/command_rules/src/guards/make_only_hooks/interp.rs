@@ -1,14 +1,15 @@
-// What a command writes through an interpreter, as the make-only guard reads it for a guard file (451 T33, found by T14 on
-// 2026-11-20: `cd rust/guard/src/guards && python3 - <<'EOF' ... p='event_log_hooks.rs' ... open(p,'w')` rewrote a guard source the
-// guard refused to `sed -i`). Three readers, each over a part of the command the walk does not read as a file written:
+// What a command writes through an interpreter, as the make-only guard reads it for a guard file: without it,
+// `cd rust/guard/src/guards && python3 - <<'EOF' ... open(p,'w')` rewrites a guard source that the guard refuses to `sed -i`. Three
+// readers, each over a part of the command that the walk does not read as a file written:
 //
-// - a Python program's body (`l7r_tree_walk::tree`'s target carries it; `py_c` has already judged it a writer): the files its string
-//   literals name, `l7r_tree_walk::tree::program`'s reader (moved there by 451 T96, so the event log's `writes` reads it too; re-exported
-//   here for readme's and gate-write's guards), a guard directory named counting (`Path('rust/guard/src/guards') / name`).
+// - a Python program's body, which the walk's target carries once it is judged a writer: the files its string literals name, read by
+//   `l7r_tree_walk::tree::program` and re-exported here for the README and gate-write guards. A guard directory named counts
+//   (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
-// - a Perl, Ruby or Node body (`-e '...'` or a heredoc): no reader of its own, so the Python literal reading, with no read exempted.
+// - a Perl, Ruby or Node body (`-e '...'` or a heredoc): it has no reader of its own, so its literals are read as Python's are, and none
+//   is exempted as a read.
 //
-// And a `for` loop's variable is read once per word it takes, so `for f in Makefile; do tee $f` writes the Makefile.
+// A `for` loop's variable is read once for each of its first 20 words, so `for f in Makefile; do tee $f` writes the Makefile.
 
 use std::sync::LazyLock;
 
@@ -33,7 +34,7 @@ static OTHER_E: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?:^|[\s;&|(])(?:\S*/)?(?:perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
     )
 });
-// A heredoc: 1 the opener's words after the delimiter, 2 the body (`l7r_tree_walk::tree::python`'s shape).
+// A heredoc, its groups 1 the delimiter, 2 the opener's words after it, 3 the body (`l7r_tree_walk::tree::python`'s shape).
 static HEREDOC: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n]*)\n(.*?)^[ \t]*\1\b"#));
 // An interpreter a heredoc's text is piped to (`cat <<EOF | bash`).
@@ -44,7 +45,7 @@ static FOR_LOOP: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*?)\s*(?:;|\n)\s*do\b"));
 const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
 const OTHERS: [&str; 3] = ["perl", "ruby", "node"];
-// How deep a body inside a body is read (`bash -c "bash -c ..."`): CONVENTION, past any shape the corpora hold.
+// How deep a body inside a body is read (`bash -c "bash -c ..."`): a guess, chosen to lie past any command seen.
 pub(super) const DEPTH: usize = 3;
 
 // A guard file, or a directory holding guard sources (a last part with no extension: `.../tests.rs` names a file, not a directory).
@@ -60,21 +61,21 @@ pub(super) fn program_names_guard(body: &str, dir: Option<&str>, reads: bool) ->
     program_names(body, dir, reads, false, &guard_path).is_some()
 }
 
-// Whether a program changes its own directory (`os.chdir`, `os.fchdir`, `contextlib.chdir`), so where it stands says nothing of where
-// its relative literals land: it is read from `/`, as one whose place is unknown, and never freed as scratch (451 T87: `cd /tmp/q &&
-// python3 -c "import os; os.chdir('/diagram/.clones/s'); open('Makefile','w')"` passed the first scratch rule).
+// Whether a program changes its own directory (`os.chdir`, `os.fchdir`, `contextlib.chdir`). Where it stands then says nothing of
+// where its relative literals land, so it is read from `/`, as one whose place is unknown, and is never freed as scratch: a program
+// started in `/tmp` can `chdir` into a tree and write its Makefile.
 fn moves(body: &str) -> bool {
     body.contains("chdir")
 }
 
-// Whether a program run in `dir` names a guard file it could write by its name, and none that is held - each such name lands in
-// scratch (451 T87), so the Python patterns over its body overrule nothing the walk judged.
+// Whether a program run in `dir` names a guard file it could write by its name, and none that is held: each such name lands in
+// scratch, so the Python patterns over its body have nothing to overrule the walk with.
 pub(super) fn program_names_scratch(body: &str, dir: Option<&str>) -> bool {
     !moves(body) && program_names_named(body, dir) && !program_names_guard(body, dir, true)
 }
 
-// Whether a program run in `dir` names a guard file it could write by its name alone, wherever it lands - HEAD's reading before 451
-// T87, which a command naming a `CDPATH` or a `worktree add` keeps.
+// Whether a program run in `dir` names a guard file it could write by its name alone, wherever it lands: the reading kept for a command
+// that names a `CDPATH` or a `worktree add`, whose scratch paths may be a tree's.
 pub(super) fn program_names_named(body: &str, dir: Option<&str>) -> bool {
     let by_name = |p: &str| {
         let dir = !p.rsplit('/').next().unwrap_or(p).contains('.');
@@ -131,7 +132,7 @@ pub(super) fn bodies(cmd: &str) -> Vec<(bool, String)> {
     out
 }
 
-// The command once per word of each `for` loop, the loop's variable replaced by the word (`$f`, `${f}`, `"$f"`).
+// The command once for each of the first 20 words of each `for` loop, the loop's variable replaced by the word (`$f`, `${f}`, `"$f"`).
 pub(super) fn loop_expansions(cmd: &str) -> Vec<String> {
     let mut out = Vec::new();
     for c in FOR_LOOP.captures_iter(cmd).map_while(Result::ok) {

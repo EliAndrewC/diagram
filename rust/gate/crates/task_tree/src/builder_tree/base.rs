@@ -1,17 +1,14 @@
-// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended; 494 T83): at `start-base` = `develop` (`l7r_lane::tiers`), a
-// handout's tree, held and out of the registry's turn, stands at `develop`'s tip, the commit kept at
-// `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never moves here: only the correctness tier moves it
-// (D16). The registry's entry records the start and the base's sha at every handout (`l7r_base::builder_pool::Started`), `origin`
-// too, so a hand-in follows its tree's start whatever the knob says later.
+// The builder's start base. At `start-base` = `develop` (`l7r_lane::tiers`) the tree of a handout with no `at=`, held and out of the
+// registry's turn, stands at `develop`'s tip, or at `staging`'s where the task needs what only `staging` holds (`start.rs`), the commit
+// kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never moves here: only the correctness tier moves
+// it. The registry's entry records each such handout's start and its base's sha (`l7r_base::builder_pool::Started`), the word `origin`
+// standing for every start but those two, so a hand-in follows its tree's start whatever the knob says later.
 //
-// NOTHING OF MAIN IS ASKED (494 T83; the GM 2026-12-19: "do we have some kind of dependency on main that we're not supposed to
-// have"): the handout took main into `staging` and merged `origin/main` onto `develop`'s tip as the tree's base, and was refused
-// where either failed - on 2026-12-19 fix-up r642 on main did not merge, and no tree was handed out from 13:19Z until `develop` took
-// repair r643. What main holds that `develop` lacks, the correctness tier's runner takes into `staging` at each step and files the
-// repair of where it conflicts (`lane_tier/src/snapshot.rs`), so no builder needs it.
+// Nothing is asked of main: a handout that merged it would be refused whenever the merge failed, and no builder could start until that
+// was repaired. The correctness tier's runner takes what main holds into `staging` and files the repair of a conflict
+// (`lane_tier/src/snapshot.rs`), so no builder needs it.
 //
-// The land crate builds on this one, so its filing door is run as the gate binary's program (`Env::land`), as the no-commit
-// carry's is.
+// The land crate builds on this one, so its doors are run as the gate binary's program (`Env::land`).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -37,8 +34,7 @@ pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
     )
 }
 
-// The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]). 462 T647: an unread
-// tip was "", and a handout checked its tree out at "" and kept "" as its base ref.
+// The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
 pub(super) fn staging_tip(p: &Pool) -> Result<String, String> {
     tip_of(tip_read(p, STAGING), STAGING, &p.clone, "")
 }
@@ -51,8 +47,9 @@ fn tip_read(p: &Pool, name: &str) -> std::io::Result<std::process::Output> {
     )
 }
 
-// A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal - git did not start (its
-// tries spent, `l7r_base::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
+// A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal, `so` before a missing
+// branch's. A git that did not start is told apart from a branch that is not there: read as an empty tip, it would check the tree out
+// at nothing and keep nothing as its base.
 pub(super) fn tip_of(
     read: std::io::Result<std::process::Output>,
     name: &str,
@@ -88,8 +85,8 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
     }
 }
 
-// The held tree `tree` brought to its own base, `develop`'s tip (the module's doc) - or, where `staging` gives why (468 T49,
-// `start.rs`), `staging`'s - once the clone's HEAD is filed: what was said and the base's sha, or why the handout is refused.
+// The held tree `tree` brought to its own base, `develop`'s tip - or, where `staging` gives why, `staging`'s - once the clone's HEAD is
+// filed: what was said and the base's sha, or why the handout is refused.
 pub fn develop(
     p: &Pool,
     tree: &Path,
@@ -102,11 +99,10 @@ pub fn develop(
         format!("builder-tree: refused - no tree handed out: at start-base develop, {what} in {}: {said}", tree.display())
     };
     let mut said = String::new();
-    // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree -
-    // at `staged` only (lane-40 f69): `develop` with `hand-in-base` `clone` is allowed, its HEAD routinely past staging, and the
-    // door refuses off `staged`, which refused every handout there
-    // - not where the clone holds a commit of its own changing anything else, said with the one command (501 T16, `settled.rs`'s
-    // `filing`): the tree is handed out at the tip all the same
+    // the clone's HEAD filed onto staging from this tree, where staging lacks it: the merges of main and the filings `settled.rs`
+    // let through. Only at a `staged` hand-in base: at `clone` the HEAD is routinely past staging and the door refuses, which would
+    // refuse every handout. A clone commit that changes anything else is left unfiled and said (`settled.rs`'s `filing`), and the
+    // tree is handed out all the same
     let filed = env.staged.then(|| unfiled_head(p)).flatten();
     let filed = filed.and_then(|head| match super::settled::filing(p) {
         Ok(carried) => Some((head, carried)),
@@ -116,7 +112,7 @@ pub fn develop(
         }
     });
     if let Some((head, carried)) = filed {
-        // the clone's own spec-cycle commits it carries (468 T10), counted before staging holds them: said in the filing's one line
+        // the clone's own commits it carries, counted before staging holds them: said in the filing's one line
         let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
         if code != 0 {
             return Err(refused(
@@ -158,10 +154,11 @@ pub fn develop(
     Ok((said, base))
 }
 
-// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.
+// The clone's HEAD where `refs/heads/staging` lacks it, none where staging holds it or either cannot be read.
 fn unfiled_head(p: &Pool) -> Option<String> {
     let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
-    // (one line, so no branch of its own stands unreached: the clone's HEAD always resolves where a tree is handed out)
+    // one expression, since the clone's HEAD always resolves where a tree is handed out: a branch for a HEAD that does not would be one no
+    // test could reach
     let head = Some(text(&out)).filter(|h| code == Some(0) && !h.is_empty())?;
     let (code, _) = git(&p.clone, &["merge-base", "--is-ancestor", &head, STAGING]);
     (code == Some(1)).then_some(head)
@@ -180,9 +177,9 @@ pub fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) -> Stri
         .unwrap_or_default()
 }
 
-// The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry,
-// in the registry's turn, for the overlap rule to read where the tree's task lines name nothing (470 T35): what went wrong as a
-// line, empty when nothing did.
+// The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry, in
+// the registry's turn, for the overlap rule to read where the tree's task lines name nothing: what went wrong as a line, empty when
+// nothing did.
 #[must_use]
 pub fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str) -> String {
     let crates: Vec<String> = crates
@@ -197,7 +194,7 @@ pub fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str) -> Str
         .unwrap_or_default()
 }
 
-// The tree's own base ref dropped at its hold's end (none stands for an `origin` start, and a missing ref is no matter).
+// The tree's own base ref dropped at its hold's end. An `origin` start has none, and deleting a missing ref does no harm.
 pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
     git(
         &p.clone,
@@ -205,8 +202,8 @@ pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
     );
 }
 
-// The held tree's base made and its start recorded (461 T134, `base.rs`): at `develop` the tree's own base, else the start's own
-// commit - what was said and the base's sha, or the refusal with the hold released.
+// The held tree's base made and its start recorded: at `develop` the tree's own base, else the start's own commit. What was said and the
+// base's sha, or the refusal with the hold released.
 pub(super) fn based(
     p: &Pool,
     tree: &Path,

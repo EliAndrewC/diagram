@@ -1,15 +1,14 @@
-// The access tag: what can be got of each source, and when that was last known (feature 313, spec FR-011; feature 449 T80, from `access_tags.py`).
+// The access tag: what can be got of each source, and when that was last known. It tells apart what a session could read, what timed
+// out, what the GM could get whole, what they could get only in part, and what needs a paid login.
 //
-// WHY (the GM, 2026-10-02, `specs/312-uncited-source-catalog/request.md`): *"it is useful for us to record what things in the past you were able to get versus things
-// that timed out versus things that I was able to get ... versus things that I was able to get only a like partial summary of ... versus things that I found require a
-// paid login"*.
-//
-// The states are declared once, in order from the most open, in `research/source-access.json`. DERIVED, NOT STORED (spec Decisions): a stored copy would go stale at the
-// next archive capture and conflict across clones, so the tag is computed each time from what the repository records (plan D9):
-//   1. a GM mark on a download-list entry naming the key: downloaded -> gm-full whatever else is ticked; partial -> gm-partial; paywalled alone -> paywalled; not found
-//      alone gives no state. Several entries: the newest mark that gives a state, on the same date the most open; a not-found only adds to the basis;
-//   2. else the most open of the key's archive manifest rows (feature 309), dated by its capture - a row whose page would not render whole but whose served text is kept
-//      counts as open, since we read it;
+// The states are declared once, in order from the most open, in `research/source-access.json`. A tag is computed each time from what
+// the repository records and is not stored: a stored copy would go stale at the next archive capture and conflict between clones. The
+// rules:
+//   1. a GM mark on a download-list entry naming the key: downloaded -> gm-full whatever else is ticked; partial -> gm-partial; paywalled
+//      alone -> paywalled; not found alone gives no state. Several entries: the newest mark that gives a state, on the same date the most
+//      open; a not-found only adds to the basis;
+//   2. else the most open of the key's archive manifest rows, dated by its capture - a row whose page would not render whole but whose
+//      served text is kept counts as open, since we read it;
 //   3. else, no row: open with a READ comment, dated by the latest READ; never-read without one;
 //   4. a state recorded by hand in `source-access.json` wins over 2-3 on the same date or later, never over a GM mark that gives a state.
 //
@@ -121,8 +120,7 @@ fn row_state(row: &Value) -> &'static str {
     }
     let reason = row["reason"].as_str().unwrap_or("");
     if reason.starts_with("the page would not render whole") {
-        // The site served the page and its text is kept (the archive's capture, the REFUSED branch - `archive.py`'s, the `archive` crate's since feature 449 T146): we read it; only the whole-page snapshot failed. 22 rows on
-        // 2026-10-02 (a count of the manifest by reason).
+        // the site served the page and the `archive` crate's capture kept its text, so we read it; only the whole-page snapshot failed
         return "open";
     }
     let code = found_groups(&HTTP, reason).into_iter().next();
@@ -148,7 +146,7 @@ fn mark_state(m: &Marks) -> Option<&'static str> {
     }
 }
 
-// The registry keys an entry names (plan D8): backticked keys, `- Key:` lines, and its links' manifest keys.
+// The registry keys an entry names: backticked keys, `- Key:` lines, and its links' manifest keys.
 fn named_keys(
     e: &Entry,
     keys: &HashSet<&str>,
@@ -173,7 +171,7 @@ fn named_keys(
     found
 }
 
-// `sorted(glob.glob(pattern))`: the non-hidden files of `dir` with this extension, as full-path strings.
+// The files of `dir` with this extension, the hidden ones left out, in no order.
 fn listed(dir: &Path, ext: &str) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -355,7 +353,7 @@ fn captured_rank(row: &Value) -> &'static str {
     }
 }
 
-// Rules 2 to 4.
+// Rules 2 and 3, and never-read for an entry with no registry key.
 fn derived(w: &World, key: &str) -> Tag {
     if key.starts_with("download:") {
         return Tag::new(
@@ -403,7 +401,7 @@ fn derived(w: &World, key: &str) -> Tag {
     }
 }
 
-// The tag of one registry key or `download:<id>` (plan D9).
+// The tag of one registry key or `download:<id>`, by the four rules.
 pub fn tag(w: &World, key: &str) -> Tag {
     let gm = from_marks(w, key);
     if let Some(found) = gm.as_ref().filter(|t| !t.state.is_empty()) {
@@ -546,8 +544,7 @@ fn report(args: &[String], root: &Path) -> Result<String, String> {
     })
 }
 
-// The registry keys download-list entry `id` names, which `record archive inbox` resolves `MATCH='<file>=#<id>'` by, in process (feature
-// 449 T147, where `archive_ops.py` ran this as the `entry-keys` door, retired with it). Its refusal is the line the door printed.
+// The registry keys that the download-list entry `id` names, by which `record archive inbox` resolves `MATCH='<file>=#<id>'`.
 //
 // # Errors
 // The record will not load (`access-tags: REFUSED - ...`), or no entry has that id (`archive: no download-list entry ...`).

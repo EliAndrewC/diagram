@@ -1,4 +1,4 @@
-// A scattered hamlet's seating: its unit tests (feature 444 T30).
+// A scattered hamlet's seating: its unit tests.
 //
 // Research:
 //     the scattered seating's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -240,7 +240,7 @@ fn a_scattered_hamlet_seats_its_row_ranks_and_the_rest_and_a_single_file_its_row
     };
     let st = seat_scattered(&gs);
     assert_eq!(st.seated.len(), 9, "every household seated");
-    // a watercourse along the front row: each seat pushed off its water, and tried a quarter seat either side
+    // a watercourse along the front row: each seat is pushed off its water, and tried a quarter of a pitch either side
     let wet = Corridors {
         water: vec![((200.0, 1420.0), (2200.0, 1420.0), 8.0)],
         ..Corridors::default()
@@ -250,7 +250,7 @@ fn a_scattered_hamlet_seats_its_row_ranks_and_the_rest_and_a_single_file_its_row
         ..gs
     });
     assert!(pushed.seated.len() <= 9);
-    // grove farms with their own well pockets: each well's box among the homestead's parts its streets keep off
+    // Grove farms with wells of their own: a well is laid with its homestead.
     let welled = seat_scattered(&GroveSite {
         grove: Grove {
             well: 8.0,
@@ -384,7 +384,7 @@ fn a_crowded_hamlet_takes_its_rescue_and_the_rest_of_the_ground() {
     };
     let mut st = seat_scattered(&gs);
     assert!(st.seated.len() < 12 && st.search.0 > 12);
-    // ...and its lots, once spent, take no seat: a ninth lot offered on a three-lot deal is refused
+    // Once the lots are spent no seat is taken: a household offered after a three-lot deal is refused.
     let three = Lots::deal(5, 3, 0.0, &[]);
     let small = Site {
         lots: &three,

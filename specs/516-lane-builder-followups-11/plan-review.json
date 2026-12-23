@@ -1,0 +1,144 @@
+{
+ "feature": "516-lane-builder-followups-11",
+ "tasks": {
+  "T26": {
+   "section_sha256": "7a77ea8a72efb0f6686eed9f9f48865275dbdf7e402491d4693dec5513119dc1",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tools_may names the kept builds that may match in one git cat-file process; tools_same and tools_beside run git diff on those alone",
+     "class": "within",
+     "why": "Removes blocking time the task line asks to be found and removed. The filter only leaves builds out, each named one still meets the same git diff, and a short answer names every build."
+    },
+    {
+     "id": "D2",
+     "summary": "tools_beside takes a HEAD that staging holds, as it took one that develop holds",
+     "class": "within",
+     "why": "It widens reuse, the direction of the GM's words of 2026-12-23 (never recompile our tooling unless there is a strong reason; mostly not in the builders at all). Bound (a) of ask:t65-t66-kept-tool-build does say 'the develop commit', so its wording is extended, but that is the arbiter's text and not the GM's, and its own-crate bound stays."
+    },
+    {
+     "id": "D3",
+     "summary": "The compare loop in tool-refresh.sh is left as it is",
+     "class": "within",
+     "why": "The plan says it runs in the detached refresh where no builder waits; the GM (RN-243) ranks time that blocks nobody as low priority, and the task asks about foreground waits."
+    },
+    {
+     "id": "D4",
+     "summary": "A tree that edited the command's own crates (plan, checks), the dispatch or a workspace file still builds its own",
+     "class": "within",
+     "why": "The GM's own exception, RN-242: 'unless the builder is modifying that one specific tool'. These are the sources the command is built from."
+    },
+    {
+     "id": "D5",
+     "summary": "A HEAD that neither develop nor staging holds still builds its own where no kept build matches",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Some calls stay slower than seconds. The GM's words are 'mostly not be happening in the builders at all', which leaves room for a remainder, and bound (a) of the cited ruling says to build as today where there is no such commit. It does not defeat the purpose: trees are handed out at staging's tip, so the usual tree is served, and one whose sources match a kept build is still served by tools_same."
+    },
+    {
+     "id": "D6",
+     "summary": "The gate's own lint and work are not changed",
+     "class": "within",
+     "why": "Labeled at 1.3 to 2.3 s on a ready build, already seconds; the wait stood in the launcher."
+    },
+    {
+     "id": "D7",
+     "summary": "The plan review stays in the builder",
+     "class": "within",
+     "why": "The task line says so, and the GM (RN-243) said to keep the reviews where they are if they pay."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is counted on 19 calls of 1.6 to 6.8 s, with three earlier calls of 13 to 31 s disclosed and put down to disk pressure as likely, not shown",
+     "class": "within",
+     "why": "The goal of seconds is kept and not redefined; the slow calls are stated with their unproven cause and no case is carved out for them."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T26 (a plan command waited in the launcher: 49 kept builds compared one by one, and a tree at staging refused all of them)": {
+   "sha256": "bd80dbcf50dfaa524b3efb40956792fba4e9c89b7d4f22fc538e828e184b7a6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "915e7716e062f2d6eed7ef268e365726482787ea61dc08731aea0558a0ceb27b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "cff096411d3b667a79855b6124821a8ccde505bfb18de3309f223ca737876324",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 (a plan command waited in the launcher: 49 kept builds compared one by one, and a tree at staging refused all of them)",
+    "### T26 Approach (checklist part A)",
+    "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tools_may names the kept builds that may match in one git cat-file process; tools_same and tools_beside run git diff on those alone",
+     "class": "within",
+     "why": "Removes blocking time the task line asks to be found and removed. The filter only leaves builds out, each named one still meets the same git diff, and a short answer names every build."
+    },
+    {
+     "id": "D2",
+     "summary": "tools_beside takes a HEAD that staging holds, as it took one that develop holds",
+     "class": "within",
+     "why": "It widens reuse, the direction of the GM's words of 2026-12-23 (never recompile our tooling unless there is a strong reason; mostly not in the builders at all). Bound (a) of ask:t65-t66-kept-tool-build does say 'the develop commit', so its wording is extended, but that is the arbiter's text and not the GM's, and its own-crate bound stays."
+    },
+    {
+     "id": "D3",
+     "summary": "The compare loop in tool-refresh.sh is left as it is",
+     "class": "within",
+     "why": "The plan says it runs in the detached refresh where no builder waits; the GM (RN-243) ranks time that blocks nobody as low priority, and the task asks about foreground waits."
+    },
+    {
+     "id": "D4",
+     "summary": "A tree that edited the command's own crates (plan, checks), the dispatch or a workspace file still builds its own",
+     "class": "within",
+     "why": "The GM's own exception, RN-242: 'unless the builder is modifying that one specific tool'. These are the sources the command is built from."
+    },
+    {
+     "id": "D5",
+     "summary": "A HEAD that neither develop nor staging holds still builds its own where no kept build matches",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Some calls stay slower than seconds. The GM's words are 'mostly not be happening in the builders at all', which leaves room for a remainder, and bound (a) of the cited ruling says to build as today where there is no such commit. It does not defeat the purpose: trees are handed out at staging's tip, so the usual tree is served, and one whose sources match a kept build is still served by tools_same."
+    },
+    {
+     "id": "D6",
+     "summary": "The gate's own lint and work are not changed",
+     "class": "within",
+     "why": "Labeled at 1.3 to 2.3 s on a ready build, already seconds; the wait stood in the launcher."
+    },
+    {
+     "id": "D7",
+     "summary": "The plan review stays in the builder",
+     "class": "within",
+     "why": "The task line says so, and the GM (RN-243) said to keep the reviews where they are if they pay."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is counted on 19 calls of 1.6 to 6.8 s, with three earlier calls of 13 to 31 s disclosed and put down to disk pressure as likely, not shown",
+     "class": "within",
+     "why": "The goal of seconds is kept and not redefined; the slow calls are stated with their unproven cause and no case is carved out for them."
+    }
+   ]
+  }
+ ]
+}

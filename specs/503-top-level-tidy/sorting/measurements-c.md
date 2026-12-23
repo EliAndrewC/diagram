@@ -7,7 +7,7 @@ Load this file when: you are building T49 or T68, or checking where one of these
 audit entry or decision, 33 by code or a build file too. That is no accident: the audit register refuses a saved measurement no entry names
 (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`), so FR-022's test for deletion, that nothing cites it, finds none here.
 
-- **For T49, 8 units**, which go to five decisions and hold nothing a documentation tree refuses:
+- **For T49, 8 units**, which go to five decisions and hold nothing a documentation tree refuses. T49 moved all 8 on 2026-12-23:
   - `PLAN_REVIEWED_BEFORE_TICK`: `489-t82-task-reviews`, `489-t90-reviews-after-clear`.
   - `BUILDER_SCHEDULING_POLICY`: `489-t93-fixed-cost`.
   - `DISK_SWEPT_BY_AGE`: `dead-builds`.

@@ -1,14 +1,12 @@
-// The tool-usage log, `<git common dir>/tool-usage.jsonl` (feature 406 T01, D160): one line a run of every tool that leaves no record
-// of its own, read by `make tool-yield`. Ported from `scripts/hooks/lib/usage_log.py` (feature 449 T129): its ONE writer, which the
-// guards, the gate's subcommands and `l7r-gate log usage` / `log goals` (the shell's and Python's door, run by command) all call, where
-// the gate's `stamp::record_for` and the guard's `passes::usage` had each written their own copy of the line.
+// The tool-usage log, `<git common dir>/tool-usage.jsonl`: one line a run of every tool that leaves no record of its own, and one for
+// each make goal, read by `make tool-yield`. This is its one writer, which the guards, the gate's subcommands, and `l7r-gate log usage`
+// and `log goals` (the shell's doors) all call.
 //
-// A record never fails its tool: every error is swallowed, as the Python's `except Exception: return` swallowed it.
+// A record never fails its tool: the log is only a count of runs, so a line that cannot be written is let go.
 //
-// The line is written whole in one `write` on a file opened to append. The Python also took `fcntl.flock` around its write; the lock
-// is not taken here, because an appending write of one line this short is not interleaved with another on a local file system, and
-// the lock is past this toolchain without a process a record (`File::lock` is Rust 1.89; `l7r_base::tool::flock` starts `flock(1)`),
-// which the Makefile's line on every `make` would pay (feature 449 T129, measured in its plan entry).
+// The line is written whole in one `write` on a file opened to append. No lock is taken: an appending write of one line this short is
+// not interleaved with another on a local file system, and `File::lock` is newer than this toolchain, so a lock would start a process a
+// record (`l7r_base::tool::flock` runs `flock(1)`), which the Makefile's line on every `make` would pay.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -21,9 +19,8 @@ use super::pyjson;
 // The log's file name in the git common directory.
 pub const FILE: &str = "tool-usage.jsonl";
 
-// The git common directory of the repository `root` stands in (`usage_log._common`), or None outside one: the layout resolver's
-// (463 T009), read from the files alone in either layout, where `git rev-parse --git-common-dir` was started for it. A `root` that
-// does not exist is outside one, as git's `-C` answered.
+// The git common directory of the repository `root` stands in, or None outside one: the layout resolver's answer, read from the files
+// alone, with no git started. A `root` that does not exist is outside one.
 #[must_use]
 pub fn common(root: &Path) -> Option<PathBuf> {
     if !root.exists() {
@@ -32,14 +29,14 @@ pub fn common(root: &Path) -> Option<PathBuf> {
     crate::layout::common_dir(root)
 }
 
-// One run of `tool` recorded in the repository `root` stands in (`usage_log.record`); nothing outside one.
+// One run of `tool` recorded in the repository `root` stands in; nothing outside one.
 pub fn record(root: &Path, tool: &str, kind: &str, outcome: &str) {
     if let Some(dir) = common(root) {
         append(&dir, tool, kind, outcome);
     }
 }
 
-// A check's exit as its outcome (`usage_log.exited`): `passed` on 0, `refused` on anything else.
+// A check's exit as its outcome: `passed` on 0, `refused` on anything else.
 #[must_use]
 pub fn exited(code: i32) -> &'static str {
     if code == 0 {
@@ -49,7 +46,7 @@ pub fn exited(code: i32) -> &'static str {
     }
 }
 
-// One line in `<common>/tool-usage.jsonl`, `json.dumps` of the row as the Python wrote it.
+// One line in `<common>/tool-usage.jsonl`, spaced and escaped as Python's `json.dumps` writes a row.
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 pub fn append(common: &Path, tool: &str, kind: &str, outcome: &str) {
     let secs = std::time::SystemTime::now()
@@ -90,10 +87,9 @@ mod tests {
         assert_eq!(exited(0), "passed");
     }
 
-    // GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: the layout case built in the develop branch layout alone
     #[test]
     fn a_run_in_any_tree_is_logged_in_the_shared_common_directory() {
-        // the registry naming the coordinator: every tree's run, read from the files alone, logs in the checkout's `.git`
+        // the registry names the coordinator: every tree's run, read from the files alone, logs in the checkout's `.git`
         let checkout = crate::testkit::new_layout("usage-layout-new", true);
         for tree in [".worktrees/coordinator", ".worktrees/b1"] {
             let (got, want) = (common(&checkout.join(tree)), checkout.join(".git"));

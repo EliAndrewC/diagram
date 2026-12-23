@@ -342,7 +342,7 @@ fn the_report_counts_and_prints_each_form() {
     assert_eq!(run(&["report", "--key"]).code, 2);
     assert_eq!(run(&[]).code, 2);
     assert_eq!(run(&["set", "a"]).code, 2);
-    // the inbox's resolution, in process since feature 449 T147 retired the `entry-keys` door
+    // the keys that the archive's inbox resolves an entry by; no verb of the command gives them
     assert_eq!(super::entry_keys_of("5", &root), Ok(Vec::new()));
     assert_eq!(
         super::entry_keys_of("99", &root),

@@ -1,12 +1,13 @@
-// `make work-budget` on the Rust driver (feature 443; feature 444 amendment 11; feature 449 T77, from `work_budget_rust.py`).
+// `make work-budget`: what each stage of the hamlet roll costs in counted operations, against its budget.
 //
-// The driver's `hamlet --budget`, built with the counters on, counts the stages it runs. Each stage's mean counted operations at 10/20/40/80
-// households is set against its budget in `docs/settings/work-budget.json` - per thing times the derivation's items at that size - and against an
-// accepted stage's accepted figure. `--write` replaces `docs/generated/work-budget.md`, the standing record `work_budget_view.py` reads by header name.
+// The driver's `hamlet --budget`, built with the counters on, counts the stages it runs. Each stage's mean at 10, 20, 40 and 80
+// households is set against its budget in `docs/settings/work-budget.json` (per thing, times the derivation's items at that size) and
+// against its accepted figure where it has one. `--write` replaces `docs/generated/work-budget.md`, the standing record, and files the
+// run under `docs/records/work-budget/` for the audit bundle.
 //
-// The polder's form is counted beside the reference (`hamlet --budget polder`, feature 449 T226): its stages, `<stage>.polder`, are
-// budgeted at the form's own sizes (`sizes`, 10 and 20 households), so they stand in a table of their own, out of the whole roll's
-// sum, and in the run file the audit bundle reads (`make work-budget-bundle MODE=audit PHASE=waterward.polder`).
+// The polder form is counted beside the reference (`hamlet --budget polder`). Its stages, `<stage>.polder`, are budgeted at the form's
+// own sizes, so they stand in a table of their own and out of the whole roll's sum. They are in the run file too, since a form is audited
+// like any stage (`make work-budget-bundle MODE=audit PHASE=waterward.polder`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -26,15 +27,15 @@ const FORM_SIZES: [i64; 2] = [10, 20];
 // The driver's two counting runs: the reference hamlet, and the polder form.
 const RUNS: [&str; 2] = ["--budget", "--budget polder"];
 
-// What the hamlet driver's counts read: its crate and the workspace's manifests - the push's ratchet keys its kept counts on it
-// (`work_budget_review`), and a run file carries its key, `meta.code`, so the audit bundle reads only counts of the tree it judges
-// (feature 449 T259).
+// What the hamlet driver's counts depend on: its crate and the workspace's manifests. The push's check of accepted stages
+// (`work_budget_review`) keys the counts it keeps on these files, and a run file carries the same key as `meta.code`, so the audit bundle
+// can tell whether a run counted the code it judges.
 //
 // Research: plumbing - NONE: what the counting run builds from
 pub const HAMLET_READS: [&str; 3] = ["rust/phases/", "rust/Cargo.toml", "rust/Cargo.lock"];
 
-// The key of the code the counting run counts: the working tree's files under [`HAMLET_READS`], a `.py` left out (no counting run
-// reads one) - the key the ratchet keeps its counts by, so a run file and a kept count of the same code agree (feature 449 T259).
+// The key of the code a counting run counts: the working tree's files under [`HAMLET_READS`]. A `.py` file is left out because no
+// counting run reads one. `work_budget_review` leaves out the same files, so that the two go stale together.
 //
 // # Errors
 // Where git cannot list or hash the files: the error says which.
@@ -56,11 +57,12 @@ fn number(cell: &str, line: &str) -> Result<i64, String> {
         .map_err(|_| format!("work-budget: a driver line does not parse: {line}"))
 }
 
-// The driver's `--budget` lines: `seed size stage ops` for a roll's stage, `seed size stage key n` for one of its counters.
+// The driver's `--budget` lines: `seed size stage ops` for a roll's stage, `seed size stage key n` for one of its counters. Any other
+// line is passed over.
 //
 // # Errors
 //
-// Where what it reads, writes or runs fails: the error says which and why.
+// A number that does not parse, or a counter before its stage: the error quotes the line.
 pub fn parse(stdout: &str) -> Result<(Counts, Rolls), String> {
     let mut totals: Vec<(String, BTreeMap<i64, Vec<i64>>)> = Vec::new();
     let mut rolls = Rolls::new();
@@ -107,13 +109,13 @@ pub fn parse(stdout: &str) -> Result<(Counts, Rolls), String> {
     Ok((counts, rolls))
 }
 
-// The stage's budget at `size`: per thing times the derivation's items there, none unset.
+// The stage's budget at `size`: per thing times the derivation's items there, or none where either is unset.
 #[must_use]
 pub fn budget_at(st: &Value, size: i64) -> Option<f64> {
     Some(st.get("per_thing")?.as_f64()? * st.get(format!("items_at_{size}"))?.as_f64()?)
 }
 
-// The measured growth from 20 to 80 households, the record's exponent column.
+// The exponent of the measured growth from 20 to 80 households, for the record's exponent column. `ops` is in the order of [`SIZES`].
 #[expect(
     clippy::cast_precision_loss,
     reason = "counted operations, far inside f64's exact range"
@@ -159,8 +161,8 @@ fn cells_of(ops: &[i64]) -> Vec<String> {
         .collect()
 }
 
-// The record's table: `work_budget_view.py` reads it by header name and takes each row's last cell as its status and the one before as its
-// ratio, so those two stay last.
+// The record's table. `work_budget_view.rs` reads the whole roll's row by the header's names, and takes every other row's last cell as
+// its status and the one before as its ratio, so those two stay last.
 #[must_use]
 pub fn table(counts: &Counts, budgets: &Value) -> Vec<String> {
     let mut rows = vec![
@@ -210,8 +212,9 @@ fn is_form(stage: &str) -> bool {
     stage.contains('.')
 }
 
-// The form's table: each form stage at its sizes, its budget and accepted figure at each, its growth across them, and its ratio
-// and status last as the reference table's (the view reads every row's last two cells); empty where no form was counted.
+// The forms' table: each form stage at its sizes, with its budget and accepted figure at each and its growth across them. The ratio and
+// the status are the last two cells, as in the reference table, because `work_budget_view.rs` and [`past_rows`] read both tables by that
+// place. Empty where no form was counted.
 #[must_use]
 pub fn forms(counts: &Counts, budgets: &Value) -> Vec<String> {
     let rows: Vec<String> = counts
@@ -266,7 +269,8 @@ pub fn forms(counts: &Counts, budgets: &Value) -> Vec<String> {
     out
 }
 
-// The stages past twice their budget at 40, read off the table as the Python's reading was.
+// The stages past twice their budget at 40 households, by the ratio the table shows. The header, its rule and the whole roll's row are
+// left out.
 #[must_use]
 pub fn over(lines: &[String]) -> Vec<String> {
     past_rows(&lines[2..lines.len() - 1])
@@ -283,7 +287,7 @@ fn past_rows(rows: &[String]) -> Vec<String> {
         .collect()
 }
 
-// Every object's keys in sorted order, Python's `sort_keys`.
+// The value with every object's keys in sorted order.
 fn sorted(v: &Value) -> Value {
     match v {
         Value::Object(m) => {
@@ -295,8 +299,8 @@ fn sorted(v: &Value) -> Value {
     }
 }
 
-// The run's JSON in the deleted roll's shape: `work_budget_view.moved` reads `summary.stages.<stage>.per.<size>.ops`, the audit bundle
-// `rows[].stages.<stage>.ops` (each counter).
+// The run's JSON, in the shape its readers expect: `work_budget_view.rs` reads `summary.stages.<stage>.per.<size>.ops`, and the audit
+// bundle reads `rows[].stages.<stage>.ops` (each counter) and `meta.code`.
 #[must_use]
 pub fn run_file(counts: &Counts, rolls: &Rolls, when: &str, head: &str, code: &str) -> Value {
     let stage_of = |per: &PerSize| {
@@ -370,9 +374,9 @@ fn run(args: &[String], root: &Path) -> Result<String, String> {
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .ok_or_else(|| format!("work-budget: {} does not read", file.display()))?;
-    // THE KEY BEFORE THE COUNT (feature 449 T259): taken before the driver builds, so an edit made while it counts leaves the run
-    // keyed on the code before the edit, which the tree no longer is, and the audit refuses it; a key taken after would pass counts
-    // of the code before the edit as the edit's
+    // The key is taken before the driver builds. An edit made while it counts then leaves the run keyed on the code before the edit,
+    // which the tree no longer holds, and the audit refuses it. A key taken afterward would pass off counts of the old code as counts of
+    // the new.
     let code = if args.iter().any(|a| a == "--write") {
         code_key(root)?
     } else {

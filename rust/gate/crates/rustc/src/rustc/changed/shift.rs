@@ -1,8 +1,7 @@
-// WHAT MOVED IN THE WORKSPACE'S MANIFEST AND LOCK (502 T34). Until it, any change of `rust/Cargo.toml` or `rust/Cargo.lock` was every
-// crate's own input: check-3583 (2026-12-22, 501 T93, one crate split off) tested all 76 crates over 110.8 min against the usual 9
-// to 14, for three entries of the lock; check-3510 (501 T46's split of the guard) and check-3551 (one comment line in the manifest) all 75.
+// What moved in the workspace's manifest and lock. Counted as every crate's own input, any change of `rust/Cargo.toml` or
+// `rust/Cargo.lock`, a comment or one new crate's entry, would test every crate there is.
 //
-// So both files are read at the delta's two ends, and a crate is left out where it is PROVEN THE SAME:
+// So both files are read at the delta's two ends, and a crate is left out where it is proven the same:
 //
 // - its entry in the lock stands at both ends and resolves to the same packages, and each outside package it reaches, through the
 //   workspace's crates or not, is the same entry (its version, source, checksum and dependencies);

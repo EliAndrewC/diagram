@@ -1,8 +1,7 @@
-// A pre-warm's cargo that nothing reads or bounds (470 T84). On 2026-12-01 a pre-warm's cargo test build of `rust/guard` (pid
-// 2879791, `diagram-backlog-t270`) sat in a futex wait from 17:24:46Z, no rustc under it and no cargo lock held, its stdout a pipe
-// to the pre-warm's reader thread; the pre-warm was ended after 5h36m, but cargo is a process group of its own, so it ran on,
-// orphaned, for 31 h more, and no record was written under `alive/`. So cargo's JSON goes to a file read after it ends, and each
-// pre-warm first records and kills a marked build whose pre-warm is gone once it is older than the hung bound.
+// A pre-warm's cargo that nothing reads or bounds. Cargo is a process group of its own, so a build that hangs runs on, orphaned, after
+// its pre-warm is ended, and can do so for hours. A pipe would lose its reader with the pre-warm, so cargo's JSON goes to a file that is
+// read after it ends; and each pre-warm first records and kills a marked build whose pre-warm is gone, once that build is older than the
+// hung bound.
 
 use std::path::Path;
 use std::process::{Child, Command};
@@ -127,7 +126,7 @@ fn proc_of(dir: &Path, pids: &[u32]) {
     }
 }
 
-// Did `child` end by a kill, within 10 s? (`poll::until`: every line covered whatever the timing, 477 T679)
+// Did `child` end by a kill, within 10 s? It uses `poll::until` so that every line is covered whatever the timing.
 fn killed(child: &mut Child) -> bool {
     let mut ended = None;
     let _ = l7r_base::poll::until(Duration::from_secs(10), Duration::from_millis(10), || {
@@ -252,8 +251,8 @@ fn a_sweep_skips_an_unmarked_or_unreadable_entry_reads_each_build_s_own_target_a
         let _ = child.kill();
         let _ = child.wait();
     }
-    // the sweep's own lines alone: the 50 ms bound holds the fake cargo's builds too, and under load one of them runs past it
-    // and is killed as hung, its line ending "none written" as well (470 T91: 5 of 12 parallel runs red on that third line)
+    // the sweep's own lines alone: the 50 ms bound holds the fake cargo's builds too, and under load one of them can run past it and be
+    // killed as hung, its line ending "none written" as well
     let stranded = said
         .stdout
         .lines()

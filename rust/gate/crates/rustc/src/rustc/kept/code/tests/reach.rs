@@ -1,9 +1,9 @@
-// THE VIEWS' KEY HOLDS EVERY FUNCTION THEY CALL (feature 451 T434): the views cache is stamped by the hash of the files `SOURCES`
-// names, so a view computed by code outside them could stand stale after that code moved. Each file the set names is read here for
-// everything that could reach outside it - a path through `super`, `crate` or another crate, a `use` of one, a module file, a cfg but
-// the test module's, a macro std does not give, a function or closure handed in - and each such reach is a finding. A function the
-// views call that is added outside the set therefore fails `the_views_reach_nothing_outside_their_hashed_sources` until its file is
-// named in `SOURCES` (and so hashed).
+// THE VIEWS' KEY HOLDS EVERY FUNCTION THEY CALL: the views cache is stamped by the hash of the files `SOURCES` names, so a view
+// computed by code outside them could stand stale after that code moved. Each file the set names is read here for everything that could
+// reach outside it - a path through `super`, `crate` or another crate, a `use` of one, a module file, a cfg but the test module's, a
+// macro std does not give, a function or closure handed in - and each such reach is a finding. A function the views call that is added
+// outside the set therefore fails `the_views_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES` (and so
+// hashed).
 
 use super::super::{char_end, included, literal_end, raw_start, stamp_of, word_at, View, SOURCES};
 
@@ -218,7 +218,7 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             found.push(format!("the macro {w}!"));
         }
         // a cfg on the target's architecture picks between this file's own code by the machine it compiles on, reaching no
-        // other file (`sha256.rs`' SHA-instruction rounds, 462 T605)
+        // other file (`sha256.rs`' SHA-instruction rounds)
         if ["cfg", "cfg_attr"].contains(&w.as_str()) && !(w == "cfg" && on_arch(&chars[i + 3..])) {
             found.push(format!("a {w} but the test module's"));
         }
@@ -407,7 +407,7 @@ fn a_kept_line_reads_back_as_its_view() {
     );
 }
 
-// The compiled-in paths read by hand as the pattern before them read them (`\binclude(?:_str|_bytes)?!\s*\(\s*"([^"\n]+)"`).
+// The compiled-in paths read by hand are those the pattern `\binclude(?:_str|_bytes)?!\s*\(\s*"([^"\n]+)"` would match in code.
 #[test]
 fn a_compiled_in_path_is_read_as_the_pattern_read_it() {
     let at = "r/s/t.rs";
@@ -430,7 +430,7 @@ fn a_compiled_in_path_is_read_as_the_pattern_read_it() {
             "include_str!(\"one\")include_str!(\"two\")",
             vec!["r/s/one", "r/s/two"],
         ),
-        // a macro named inside a literal or a comment compiles nothing in (474 T18)
+        // a macro named inside a literal or a comment compiles nothing in
         (
             "[\"include_str!(\", \"include_bytes!(\"] r#\"include!(\"x\")\"# // include!(\"c\")\n/* include!(\"b\") */ '\"' include!(\"w\")",
             vec!["r/s/w"],

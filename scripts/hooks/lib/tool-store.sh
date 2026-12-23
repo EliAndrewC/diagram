@@ -177,9 +177,11 @@ tool_store_left() {
 }
 
 # tool_store_settled: true where nothing is left for this call to build now: each one left is kept, or another launcher compiles it.
-# `build_slot_take` asks it at each look while it waits.
+# `build_slot_take` asks it at each look while it waits. True too where STORE_LEAVE, the launcher's own question, says to leave the line (502
+# T38, `tools_gives_way`: a refresh gives way there as it does between two crates).
 tool_store_settled() {
   local b
+  [ -z "${STORE_LEAVE:-}" ] || ! "$STORE_LEAVE" || return 0
   [ -n "$STORE_ON" ] || return 1
   tool_store_left
   for b in "${STORE_LEFT[@]}"; do
@@ -206,18 +208,25 @@ tool_store_claim() {
 }
 
 # tool_store_turn <take>: true once every binary is kept or built; false where STORE_MINE is this call's to build now, under the slot
-# <take>, the launcher's own function around `build_slot_take`, took
+# <take>, the launcher's own function around `build_slot_take`, took - or empty, where STORE_LEAVE says to leave
 tool_store_turn() {
-  local b
+  local b rc
   while :; do
     tool_store_left; [ "${#STORE_LEFT[@]}" -gt 0 ] || return 0
+    [ -z "${STORE_LEAVE:-}" ] || ! "$STORE_LEAVE" || { STORE_MINE=(); return 1; }
     if tool_store_settled; then
       [ "${#STORE_LEFT[@]}" -gt 0 ] || return 0
       [ -n "$STORE_WAITED" ] || echo "l7r-tools: waiting for ${STORE_LEFT[*]}, which another tree is building from the same code (497 T90)" >&2
       STORE_WAITED=waited
       for b in "${STORE_LEFT[@]}"; do
         tool_store_at "$b"
-        [ "$SECONDS" -lt "$STORE_END" ] && flock -s -w "$((STORE_END - SECONDS))" "$STORE_AT.lock" true 2>/dev/null || { STORE_ON=; break; }
+        # a second at a time, STORE_LEAVE asked between
+        while [ "$SECONDS" -lt "$STORE_END" ]; do
+          flock -s -E 75 -w 1 "$STORE_AT.lock" true 2>/dev/null; rc=$?
+          [ "$rc" -eq 75 ] || break
+          [ -z "${STORE_LEAVE:-}" ] || ! "$STORE_LEAVE" || break 2
+        done
+        [ "$SECONDS" -lt "$STORE_END" ] && [ "$rc" -eq 0 ] || { STORE_ON=; break; }
       done
       continue
     fi

@@ -1,7 +1,6 @@
-// A TASK THAT BUILDS THE ROUND ARBITER'S TOOLING FIX IS BRIEFED TO HAND IT IN (468 T160): a line naming `ask:<trigger>` whose fix is
-// open in any feature's `arbiter.jsonl` (no `done` or `declined` row of `make arbiter-fix-done` since) puts `ARBITER_FIX=` on the
-// block's `make builder-done` line. 468 T156 and T157 cited their rulings in their lines, their briefs named no `ARBITER_FIX=`, and
-// batch lane-170 refused 463's ticks on the open fix and ejected 463's chain (2026-12-05, 9.2 min).
+// A TASK THAT BUILDS THE ROUND ARBITER'S TOOLING FIX IS BRIEFED TO HAND IT IN: a line naming `ask:<trigger>` whose fix is open in
+// any feature's `arbiter.jsonl` (no `done` or `declined` row of `make arbiter-fix-done` since) puts `ARBITER_FIX=` on the block's
+// `make builder-done` line. Without it the landing refuses the feature's ticks on the fix still open.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -73,10 +72,9 @@ fn at_staged_the_open_fix_is_read_on_staging() {
     assert!(!said.stdout.contains("ARBITER_FIX"), "{}", said.stdout);
 }
 
-// A fix already made by ANOTHER task, its `pending` row naming that task in the ruling's record (486 T16, plan D8), is not briefed
-// again (477 T190): 477 T190's line named `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its
-// hand-in line, and the hand-in would have moved the fix 477 T187 built onto T190. A fix pending on the task's own hand-in (a
-// repair's brief of the same task) is still named.
+// A fix already made by ANOTHER task, its `pending` row naming that task in the ruling's record, is not briefed again: a line can
+// name a trigger only as an example, and its hand-in would then move the other task's fix onto its own. A fix pending on the task's
+// own hand-in (a repair's brief of the same task) is still named.
 #[test]
 fn a_fix_pending_on_another_task_is_not_briefed_again() {
     let (dir, root) = world("brief-arbiter-pending");

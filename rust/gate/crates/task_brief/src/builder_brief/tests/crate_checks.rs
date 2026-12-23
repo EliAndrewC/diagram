@@ -1,7 +1,7 @@
-// THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST (468 T230): lane-217's fix-up (r261, 2026-12-05) ran `make crate-checks` 11.7
-// min - coverage green - then failed on rustfmt alone and ran it again; across the day's 11 fix-ups the reruns came from rustfmt,
-// clippy or a new test, never from coverage. So the real Makefile's recipe runs `make lint-fix`'s step (clippy's machine fixes, the
-// format, the strict lint) first, then the tests, then coverage, stopping at the first red. Run here with a stub gate script.
+// THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST: a run that goes red after its coverage has to do the coverage again, and in
+// the fix-ups measured what sent one round again was rustfmt, clippy or a new test, not coverage. So the real Makefile's recipe
+// runs `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint) first, then the tests, then coverage, stopping
+// at the first red. Run here with a stub gate script.
 
 use std::path::Path;
 
@@ -44,7 +44,7 @@ fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
 }
 
 // A repository holding the real Makefile, committed: a builder's tree always has a HEAD, and with none `make builder-checks` reads
-// every path as the tree's own work, l7r-gate's sources among them, and asks a fresh build's process-idents first (495 T88, T95).
+// every path as the tree's own work, l7r-gate's sources among them, and asks a fresh build's process-idents first.
 fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q", "."]);
@@ -69,8 +69,7 @@ fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
-// `make builder-checks` asks each crate it is given for the tests its change reaches (489 T80), every test only where coverage
-// follows.
+// `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows.
 #[test]
 fn builder_checks_runs_the_tests_the_change_reaches() {
     let tested = |goal: &[&str]| -> Vec<String> {
@@ -98,10 +97,10 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     let root = dir.path();
     let crates = "--crate rust/a --crate rust/b";
     let all = [
-        // 497 T37: a function the batch holds too long is asked of first, with no compile
+        // a function the batch holds too long is asked of first, with no compile
         "rust fn-length --held".to_owned(),
         format!("rust lint --fix {crates}"),
-        // 489 T61: the coverage step behind it runs every test of a crate this one leaves to it
+        // the coverage step behind it runs every test of a crate this one leaves to it
         format!("rust test --cover-next {crates}"),
         format!("rust cover {crates}"),
     ];
@@ -116,7 +115,7 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
 }
 
-// `make lint-fix` asks it too (497 T37), red where it is, and runs clippy's machine fixes whatever it says.
+// `make lint-fix` asks of a function too long too, red where there is one, and runs clippy's machine fixes whatever it says.
 #[test]
 fn lint_fix_asks_of_a_function_too_long_and_fixes_the_rest_all_the_same() {
     let dir = with_makefile("lint-fix-fn-length");
