@@ -6,7 +6,7 @@ Load this file when: you are about to start one of 510's three page queues (`mak
 |---|---|---|---|---|
 | A | diagram#42, a fisherman's living | `s1-write.md`, `c1-check.md` | READY | in any free page tree, beside the others; best once 0425 and 0411 to 0414 have landed |
 | B | diagram#43, fishing villages | `s2-write.md`, `c2-check.md` | READY | the same; waits on nothing |
-| C | diagram#44, how fishermen were taxed | `s3-write.md`, `c3-check.md` | READY | the same; best once 0398, 0405, 0411 and 0413 have landed |
+| C | diagram#44, how fishermen were taxed | `s3-write.md`, `c3-check.md` | READY | the same; best once 0398, 0405, 0411, 0413 and 0425 have landed |
 
 All six read `shared.md` first. Every queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. The three may run side by side: no page is written by two of them, and the sources two of them cite are named in their briefs.
 
