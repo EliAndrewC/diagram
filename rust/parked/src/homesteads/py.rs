@@ -1,6 +1,5 @@
-// The homesteads' door to Python (feature 444 T30 D1): what the thin Python gathered from the settlement, read from a dict by
-// name, and the stage's results as plain Python values. The track out first (`track_out`): Python's own state, frozen once the
-// last house stands, can be run through it and the two tracks compared before the stage is wired.
+// The homesteads' door to Python: what Python gathered from the settlement, read from a dict by name, and the stage's results as
+// plain Python values. The track out and the households' ways are here; the seating's door is `py_seat.rs`.
 //
 // Research:
 //     the homesteads' door - NONE: the extension's own machinery; each record's claims are at the Rust that makes it
@@ -84,7 +83,8 @@ pub fn track_out<'py>(
     let square: Vec<(Vec<Pt>, f64)> = field(inp, "square_waters")?;
     let houses: Vec<Pt> = field(inp, "houses")?;
     let paddy: Vec<Vec<Pt>> = field(inp, "paddy")?;
-    // the thread walls the planned watercourses and the drawn channels, not the streams (`_thread_the_fabric`)
+    // The way threaded between the homesteads treats the planned watercourses and the drawn channels as walls, but not the
+    // streams.
     let thread_lines: Vec<(Pt, Pt)> = field(inp, "thread_lines")?;
     let toll: Option<(Vec<Pt>, f64, f64)> = field(inp, "crossing")?;
     let mut tests = Counts::default();
@@ -132,7 +132,7 @@ pub fn track_out<'py>(
         brooks: &brooks,
         waters: &square,
     };
-    // the gateway walks out clear of the homesteads alone, as `_cluster_gateway` reads `_homestead_polys`
+    // the gateway walks out clear of the homesteads alone, not of the other solid boxes
     let standing = boxed(steadings.iter().map(|s| s.0.clone()).collect());
     let c = Choice {
         sweep: &sweep,
@@ -156,8 +156,8 @@ pub fn track_out<'py>(
     Ok(Some(d))
 }
 
-// A household as Python gathers it: its turned house, yard, beds and annexes, its fixtures (each marked where it is a
-// persimmon), its house and yard before the turn, the turn, the box round its homestead, and its house's center.
+// A household as Python gathers it: its turned house, yard, beds and annexes, its fixtures (each marked where it is a persimmon),
+// its house and yard before the turn, the turn, the box round its homestead, its house's center, and its well where it has one.
 type PyHousehold = (
     Rect,
     Rect,
@@ -214,7 +214,7 @@ fn house_of((x, y, w, h, rot): (f64, f64, f64, f64, f64)) -> House {
     }
 }
 
-// The lane law's ground as Python's `Lawful` reads it, from the gathered dict.
+// The lane law's ground, from the gathered dict.
 fn law_ground(d: &Bound<'_, PyDict>) -> PyResult<LawGround> {
     let houses: Vec<(f64, f64, f64, f64, f64)> = field(d, "houses")?;
     let yards: Vec<(Vec<Pt>, Option<Pt>)> = field(d, "yards")?;
@@ -245,7 +245,8 @@ fn law_ground(d: &Bound<'_, PyDict>) -> PyResult<LawGround> {
     })
 }
 
-// The judge, every verdict it gave kept for the comparison: the way, the household (None for a leg's ground), and the verdict.
+// The judge, with every verdict it gives kept so that the caller can compare them with its own: the way, the household (None for
+// a leg's ground), and the verdict.
 struct Recorded<'a> {
     judge: WaysJudge<'a>,
     verdicts: Vec<(Vec<Pt>, Option<usize>, Option<&'static str>)>,
@@ -271,11 +272,11 @@ impl Judge for Recorded<'_> {
 }
 
 // Every household's way laid in the gaps once the last house stands (`homesteads/gap_ways.rs`), from Python's gathered state:
-// each household's way as drawn, or the neighbor it is reached across, and the work counted.
+// each household's way as drawn, or the neighbor it is reached across, with every verdict the judge gave and the work counted.
 //
 // # Errors
-// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's cells
-// are not one a cell.
+// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's flags
+// do not fill whole rows.
 #[pyfunction]
 pub fn households_ways<'py>(
     py: Python<'py>,

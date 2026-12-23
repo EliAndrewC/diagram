@@ -1,6 +1,6 @@
-// A homestead's layout (feature 444 T30): its rolled parts around the house's center, unturned - the yard before the south wall, the
-// kitchen garden on its side, split into two beds in about one household in four - each roll keyed on the seat the household is
-// sought from (`hjit`), so a layout is the household's wherever the seat lands.
+// A homestead's layout: its rolled parts around the house's center, unturned - the yard before the south wall, and the kitchen
+// garden on one of four sides of the house (`Side`), split into two beds in about one household in four. Each roll is keyed on
+// the seat the household is sought from (`hjit`), so a layout is the household's wherever the seat lands.
 //
 // Research:
 //     the homestead's layout - NONE: the layout's machinery; each part's rule is claimed at its constant
@@ -10,8 +10,8 @@ use crate::field::fan::Pt;
 // A rectangle: its center, width and height (feet).
 pub type Rect = (f64, f64, f64, f64);
 
-// A deterministic draw in [0, 1) from a position and a salt: each homestead's parts jittered with no draw from a shared stream, so
-// no other placement ripples - the hash the Python seating keyed its rolls on, kept so a seat rolls as it did.
+// A deterministic draw in [0, 1) from a position and a salt. A homestead's parts are jittered by it and not from a shared stream
+// of draws, so that a change to one homestead does not ripple into the others.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 43758.5 (hash constants); 7.373 (hash constants); 12.9898 (hash constants); 4.1414 (hash constants)
@@ -69,13 +69,15 @@ pub const YARD_ASPECT: f64 = 1.45;
 //     house-to-part gap - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); 3 ft between the house and its yard and garden
 pub const PART_GAP_FT: f64 = 3.0;
 
-// The garden's size against the house's, before its jitter, and its cap (feet).
+// The garden's size as shares of the house's, the largest part of itself that its jitter adds to each side, and its cap (feet).
 //
 // Research:
 //     garden size - research/questions/0039-kitchen-gardens-beside-farmhouses-yashikibatake.drawing.html: 0.48 x 0.85 of the house, jittered up to 1.25x, capped at 44 x 34 ft, under 0039's 1,507
 pub const GARDEN: ((f64, f64), f64, (f64, f64)) = ((0.48, 0.85), 0.25, (44.0, 34.0));
 
-// The share of households that split the garden into two beds, the share of those that flank the house, and the least bed (ft).
+// The share of households that split the garden into two beds; the share of those that lay the two on opposite sides of the house
+// and, of the south gardens that do not, the share that stack them; each opposite bed's share of the garden's width; and the
+// least bed (ft).
 //
 // Research:
 //     bed split share - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); about one household in four splits its plot into two beds
@@ -102,8 +104,9 @@ pub enum Side {
 // The four sides in the order the placer asks them.
 pub const SIDES: [Side; 4] = [Side::SE, Side::SW, Side::E, Side::W];
 
-// The yard's area (square feet) for a house `hw` by `hh` sought at `seat`: the household's deviation from the ordinary minka,
-// damped and amplified, plus a near-normal draw (six positional draws summed, standardized), log-normal about the median.
+// The yard's area (square feet) for a house `hw` by `hh` sought at `seat`, log-normal about the median and never under the least
+// yard: the household's deviation from the ordinary minka, amplified, plus a near-normal draw (six positional draws summed and
+// standardized).
 //
 // Research:
 //     yard roll - research/questions/0037-threshing-and-drying-yards-at-farmhouses-niwa.drawing.html: lognormal about the median, the house's deviation inherited, at least 8 tsubo
@@ -137,8 +140,8 @@ pub fn garden_size(seat: Pt, hw: f64, hh: f64) -> (f64, f64) {
     )
 }
 
-// The garden's beds on `side`, unturned about the house's center at the origin: one bed, or - in about one household in four -
-// two: flanking the house on opposite walls, stacked (a south garden) or side by side, each bed at least its least width.
+// The garden's beds on `side`, unturned about the house's center at the origin: one bed, or in about one household in four two of
+// them - on opposite sides of the house, stacked (a south garden) or side by side - where each keeps at least its least width.
 //
 // Research:
 //     beds on sunny sides - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: never the north back
@@ -204,10 +207,10 @@ pub const KURA_PARTS: [(f64, f64, f64, f64); 2] =
 //     annex larger than a kura - DEVIATION research/questions/0040-farm-storehouses-kura.drawing.html: the storehouse is drawn at a farm shed's size, the annex 18 to 27 ft long; the band's longer annexes exceed the 15 x 18 ft kura read
 pub const ANNEX: ((f64, f64), (f64, f64)) = ((18.0, 27.0), (1.5, 1.8));
 
-// The storehouse annex of a `w` by `h` house on its north wall (`north`) or its west wall, in the house's frame: the north annex's
-// length held in its band, its depth a share of the house's - and where the share's depth cannot reach the band (a house under
-// about 22 ft deep), the band's floor; the west annex's length along the wall in the band, its depth 1.5 to 1.8 times shorter,
-// its inner edge where the shares put it.
+// The storehouse annex of a `w` by `h` house on its north wall (`north`) or its west wall, in the house's frame. The north
+// annex's length is held in its band and its depth is a share of the house's; where that depth cannot reach the band (a house
+// under about 22 ft deep), the annex takes the band's floor. The west annex's length runs along the wall in the band, its depth
+// is 1.5 to 1.8 times shorter, and its inner edge stands where the shares put it.
 #[must_use]
 pub fn kura(w: f64, h: f64, north: bool) -> Rect {
     let ((lo_ft, hi_ft), (r_lo, r_hi)) = ANNEX;

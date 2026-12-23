@@ -1,8 +1,8 @@
-// The hard ground's distance and its level sets (feature 444 T30, for the row village's streets, `rows.py`): the ground a row may
-// not stand on - the field, the site's other no-build rings, each water course at its clearance - as an exact distance (0 inside a
-// polygon, else to its nearest edge; a course's segment less its clearance), and the line at a given distance from it traced on a
-// grid by marching squares (`hard.buffer(d)`'s outline, which shapely draws with round joins). The grid is windowed to the hard
-// ground's box grown by the distance, its members filed by cell, so a sample reads only the edges near it.
+// The hard ground's distance and its level sets, for the row village's streets (`rows.rs`). The hard ground is what a row may not
+// stand on: the field, the site's other no-build rings, and each water course at its clearance. Its distance is exact: 0 inside a
+// polygon, else to its nearest edge, a course's segment less its clearance. The line at a given distance from it, its corners
+// round, is traced on a grid by marching squares. Its edges and strips are filed by cell, so a distance asked at one point reads
+// only those near it.
 //
 // Research:
 //     the hard ground - research/questions/0033-row-villages-resson.drawing.html: a row's line runs off the field, the site's other no-build outline and each water course at its clearance, not the field alone
@@ -224,9 +224,9 @@ impl Hard {
         found
     }
 
-    // Does the polygon `poly` meet the hard ground - touch or overlap a polygon, or come within a strip's clearance (shapely's
-    // `intersects` of the hard ground)? A vertex on the ground, a member's end inside the polygon, or an edge within a member's
-    // clearance of one of the polygon's, the members read from the cells the polygon's box reaches.
+    // Does the polygon `poly` meet the hard ground: touch or overlap a polygon, or come within a strip's clearance? It does where
+    // a vertex stands on the ground, a member's end lies inside the polygon, or an edge comes within a member's clearance; the
+    // members are read from the cells the polygon's box reaches.
     #[must_use]
     pub fn meets(&self, poly: &[Pt], tests: &mut Counts) -> bool {
         if self.is_empty() || poly.len() < 3 {
@@ -278,10 +278,10 @@ impl Hard {
         for r in &self.polys {
             fill(r, (ox, oy), h, (nx, ny), &mut inside, tests);
         }
-        // ...EACH MEMBER SPREAD OVER THE NODES WITHIN ITS REACH, NOT EACH NODE ASKING THE CELLS ABOUT IT (the GM 2026-11-07, on a
-        // test of 101 s: "498 seconds is still pretty crazy, right?!"): a node's value is the least distance to any member within
-        // `cap`, else `cap` - the same values `near` gave, at the members' reach in nodes rather than every node times the members
-        // its rings of 64 ft cells hold (a long field edge filed in every cell it crosses, read again by every node near it)
+        // Each member is spread over the nodes within its reach, rather than each node asking the cells about it. A node's value
+        // is the least distance to any member within `cap`, else `cap`, as `near` would give. Asked node by node the same members
+        // are read many times over: a long field edge is filed in every cell it crosses, and every node near it would read it
+        // again.
         let cap = d + 2.0 * h;
         let mut v = vec![cap; nx * ny];
         let node = |x: f64, o: f64, n: usize| (((x - o) / h).max(0.0) as usize).min(n - 1);
@@ -342,13 +342,13 @@ fn fill(ring: &[Pt], o: Pt, h: f64, n: (usize, usize), out: &mut [bool], tests: 
     }
 }
 
-// The zero level of a grid's values traced by marching squares into closed rings (the grid's border nodes read as above the level,
-// so every ring closes), each crossing on a cell edge interpolated linearly; a saddle cell joined through its center where the
-// center's mean is below the level. Each crossing is shared by the two cells either side of its grid edge, so the rings are linked
-// undirected.
 // A crossing named by the grid edge it lies on: (i, j, 0) the edge from node (i, j) east, (i, j, 1) south.
 type Edge = (usize, usize, u8);
 
+// The zero level of a grid's values traced by marching squares into closed rings, each crossing on a cell edge interpolated
+// linearly. The grid's border nodes read as above the level, so every ring closes. A saddle cell is joined through its center
+// where the center's mean is below the level. Each crossing is shared by the two cells either side of its grid edge, so the rings
+// are linked undirected.
 pub(crate) fn march(v: &[f64], n: (usize, usize), at: &dyn Fn(usize, usize) -> Pt) -> Vec<Vec<Pt>> {
     let (nx, ny) = n;
     let val = |i: usize, j: usize| {
@@ -358,7 +358,7 @@ pub(crate) fn march(v: &[f64], n: (usize, usize), at: &dyn Fn(usize, usize) -> P
             v[j * nx + i]
         }
     };
-    // a crossing named by the grid edge it lies on: (i, j, 0) the edge from node (i, j) east, (i, j, 1) south
+    // the point where the level crosses a grid edge
     let point = |e: (usize, usize, u8)| {
         let (i, j, s) = e;
         let (i2, j2) = if s == 0 { (i + 1, j) } else { (i, j + 1) };
@@ -440,7 +440,7 @@ fn exteriors(rings: Vec<Vec<Pt>>) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-// A closed ring's arc length to the point of it nearest `p` (`LinearRing.project`).
+// A closed ring's arc length to the point of it nearest `p`.
 #[must_use]
 pub fn project(ring: &[Pt], p: Pt) -> f64 {
     let (mut best, mut at, mut run) = (f64::INFINITY, 0.0, 0.0);
@@ -469,7 +469,7 @@ pub fn length(ring: &[Pt]) -> f64 {
         .sum()
 }
 
-// The point at arc length `s` along a closed ring, `s` taken round it (`LinearRing.interpolate` of `s` modulo its length).
+// The point at arc length `s` along a closed ring, `s` taken modulo the ring's length.
 #[must_use]
 pub fn interpolate(ring: &[Pt], s: f64) -> Pt {
     let total = length(ring);

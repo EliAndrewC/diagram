@@ -23,8 +23,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add, part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
       research: rendering
-- [ ] T32 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T32 of batch-files.tsv
-      research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
       research: rendering
 - [ ] T35 [kind: local/tooling] the behind-main notice of clone-sync-hooks calls no Rust file an engine path: ENGINE_PATH in rust/guard/upkeep/src/guards/clone_sync_hooks.rs matches l7r/*.py, of which git holds none, and pool json and svg, so a tree behind a Rust engine change is told its gate result still stands; its tests in clone_sync_hooks/tests.rs use l7r/x.py (found by 505 T70)
