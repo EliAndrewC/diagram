@@ -23553,5 +23553,71 @@
    "tie beam",
    "tie beams"
   ]
+ },
+ "konnyaku brick": {
+  "def": "The name given to the red brick fired at Nagasaki from 1858 for the shogunate's ironworks, called Japan's first building brick. It is a fired clay brick, not the konjac flour of the same name.",
+  "variants": [
+   "konnyaku brick",
+   "konnyaku bricks"
+  ]
+ },
+ "Obaku": {
+  "def": "A school of Zen Buddhism brought to Japan from Ming China in the 17th century. Its early temples, such as Manpukuji at Uji, were built in the Chinese manner.",
+  "variants": [
+   "Obaku",
+   "Ōbaku",
+   "Obaku school"
+  ]
+ },
+ "round tile": {
+  "def": "A roof tile shaped like a half pipe, laid as a cover over the joint between two rows of flat tiles.",
+  "variants": [
+   "round tile",
+   "round tiles"
+  ]
+ },
+ "eaves tile": {
+  "def": "A roof tile made for the lowest row, along the edge of the roof. It was priced apart from the ordinary tile and cost more.",
+  "variants": [
+   "eaves tile",
+   "eaves tiles",
+   "long eaves tile",
+   "long eaves tiles"
+  ]
+ },
+ "cut pantile": {
+  "def": "A pantile with its corners cut away so that it fits closely against the next tile.",
+  "variants": [
+   "cut pantile",
+   "cut pantiles"
+  ]
+ },
+ "firebrick": {
+  "def": "Brick made of a clay or stone that withstands great heat, used to line furnaces. Ordinary brick clay could melt and mix with the iron.",
+  "variants": [
+   "firebrick",
+   "firebricks"
+  ]
+ },
+ "shakujime": {
+  "def": "A Japanese measure of timber: a log or squared piece 1 shaku (about 30 cm) square and 2 ken (about 4 m) long. A post of that length and 5 sun square is a quarter of one.",
+  "variants": [
+   "shakujime"
+  ]
+ },
+ "scantling": {
+  "def": "A squared stick of timber of small section, thinner than a post; a pine one on an Edo dealer's price list of 1864 was 2.5 sun (about 7.5 cm) square and 2 ken (about 4 m) long.",
+  "variants": [
+   "scantling",
+   "scantlings"
+  ]
+ },
+ "batten": {
+  "def": "A long, narrow, thin strip of sawn timber. The Edo timber dealers' price lists of 1864 sell cedar ones, called onuki, at 40 to 55 for a ryo.",
+  "variants": [
+   "batten",
+   "battens",
+   "onuki"
+  ]
  }
 }
