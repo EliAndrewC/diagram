@@ -37,7 +37,7 @@ pub fn refused(f: &Found, tree: &Path) -> Option<String> {
 }
 
 // Each file the work changes out of the scope of a task of `tasks` whose procedure replaces the plan review, named with its task and
-// the close-out's own refusal ([`l7r_gate_plan::plan::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
+// the close-out's own refusal ([`l7r_gate_plan_procedure::procedure::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
 // be read is a refusal, never a clear.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub(super) fn out_of_scope(tree: &Path, feature: &str, tasks: &[String]) -> Vec<String> {
@@ -48,7 +48,12 @@ pub(super) fn out_of_scope(tree: &Path, feature: &str, tasks: &[String]) -> Vec<
             spec_dir(tree, feature).filter(|d| l7r_gate_plan::plan::replaces_plan_review(d, id));
         let Some(dir) = dir else { continue };
         let said = match work(tree) {
-            Ok(work) => l7r_gate_plan::plan::scope_at_hand_in(tree, &dir, ("HEAD", &work), id),
+            Ok(work) => l7r_gate_plan_procedure::procedure::scope_at_hand_in(
+                tree,
+                &dir,
+                ("HEAD", &work),
+                id,
+            ),
             Err(e) => vec![format!("the work's scope could not be read: {e}")],
         };
         why.extend(said.into_iter().map(|w| format!("{id}: {w}")));

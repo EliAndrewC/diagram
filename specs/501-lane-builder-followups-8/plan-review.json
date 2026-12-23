@@ -546,6 +546,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "8f3cb8fd1496f51b368c2a002917aeea65761f1ac96a91e1cc30400e1582b578",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4289,6 +4295,65 @@
      "why": "Still said, and sooner than today."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "The GM asked for the other splits 'as per your recommendation'; the line says to build the cut T90 named, in one hand-in."
+    },
+    {
+     "id": "T96-2 weighing",
+     "summary": "T90's replay.py run again on the week's commits, its cut of reviews left out as T93 built it",
+     "class": "within",
+     "why": "The line asks for the cut to be weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exception is in the request's own words: the line splits only 'where T90's ranking says the split pays', and the 10-20k figure is the session's, not the GM's. His message of 2026-12-22 says when to split is 'not only based on' size but also usage and frequency of being modified, which is what the replay weighs. The purpose, fewer crates rebuilt a commit, is served by the cut that is built, and the remainder is stated with its measured gain rather than dropped silently."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms move up; procedure::cli hands every other verb to plan::cli, where T90 had the whole command line go up",
+     "class": "within",
+     "why": "How the named cut is wired. All three verbs still leave plan, and no verb, message or exit is dropped."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; what judges a task by the row stays in plan",
+     "class": "within",
+     "why": "Interface needed by the cut; the request does not name where the row's judgment lives."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole; the scratch repository is written again in the new crate instead of a testkit feature on plan; one new test covers the hand-over and the usage line",
+     "class": "within",
+     "why": "The line asks for the tests to move with the code they cover, and they do."
+    },
+    {
+     "id": "T96-7 what moves with them",
+     "summary": "The take-tip.sh read and the l7r_queue dependency leave plan; ledger readers' list, ident list, audit command and crate notes name the new paths",
+     "class": "within",
+     "why": "Upkeep the move requires."
+    },
+    {
+     "id": "T96-8 order",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5347,6 +5412,63 @@
      "summary": "A repair set aside on purpose is said as today, at the new bound, once",
      "class": "within",
      "why": "Still said, and sooner than today."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "9490692548f1a677e7850cdcbbda5ace4a459f7c9bc4ffed64eb6a329eda4662",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "The GM asked for the other splits 'as per your recommendation'; the line says to build the cut T90 named, in one hand-in."
+    },
+    {
+     "id": "T96-2 weighing",
+     "summary": "T90's replay.py run again on the week's commits, its cut of reviews left out as T93 built it",
+     "class": "within",
+     "why": "The line asks for the cut to be weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exception is in the request's own words: the line splits only 'where T90's ranking says the split pays', and the 10-20k figure is the session's, not the GM's. His message of 2026-12-22 says when to split is 'not only based on' size but also usage and frequency of being modified, which is what the replay weighs. The purpose, fewer crates rebuilt a commit, is served by the cut that is built, and the remainder is stated with its measured gain rather than dropped silently."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms move up; procedure::cli hands every other verb to plan::cli, where T90 had the whole command line go up",
+     "class": "within",
+     "why": "How the named cut is wired. All three verbs still leave plan, and no verb, message or exit is dropped."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; what judges a task by the row stays in plan",
+     "class": "within",
+     "why": "Interface needed by the cut; the request does not name where the row's judgment lives."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole; the scratch repository is written again in the new crate instead of a testkit feature on plan; one new test covers the hand-over and the usage line",
+     "class": "within",
+     "why": "The line asks for the tests to move with the code they cover, and they do."
+    },
+    {
+     "id": "T96-7 what moves with them",
+     "summary": "The take-tip.sh read and the l7r_queue dependency leave plan; ledger readers' list, ident list, audit command and crate notes name the new paths",
+     "class": "within",
+     "why": "Upkeep the move requires."
+    },
+    {
+     "id": "T96-8 order",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
     }
    ],
    "verdict": "CLEAR"

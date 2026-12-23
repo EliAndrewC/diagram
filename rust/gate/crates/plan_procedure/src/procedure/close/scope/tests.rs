@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 
-use super::super::super::super::tests::{feature_at, git, repo};
+use super::super::super::tests::{feature_at, git, repo};
 use super::{carries, cites, out_of_scope, refusals, Scope};
 
 // A `git diff -U0` section of `path` adding `added` and removing `removed`.
@@ -164,7 +164,7 @@ fn citations_are_read_whole() {
 #[test]
 fn the_hand_in_diff_read_from_its_refs() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
@@ -213,7 +213,7 @@ fn the_hand_in_diff_read_from_its_refs() {
 #[test]
 fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
@@ -289,7 +289,7 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     assert_eq!(wrong, Vec::<&str>::new());
 
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     let ledger = "docs/records/review-ledger/2026-12-37.md";
     std::fs::create_dir_all(root.join("docs/records/review-ledger")).unwrap();
@@ -320,7 +320,7 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
 #[test]
 fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
@@ -354,7 +354,7 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
 #[test]
 fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::write(root.join("a"), "a\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -378,7 +378,7 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
 #[test]
 fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
@@ -476,7 +476,7 @@ fn a_pruned_row_of_a_moved_file_is_read_where_its_setting_stands_now() {
 #[test]
 fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let baseline = "docs/settings/process-citation-baseline.jsonl";
     let row = r#"{"file":"rust/old.rs","name":"CEIL","kind":"rust","init":"5"}"#;
     for d in ["docs/settings", "rust/new"] {
@@ -508,7 +508,7 @@ fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
 fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
     use std::os::unix::fs::PermissionsExt as _;
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
     std::fs::create_dir_all(root.join("docs/process/OTHER")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
@@ -561,7 +561,7 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
 fn a_list_short_of_a_refs_line_a_later_commit_regenerated_is_in_scope() {
     use std::os::unix::fs::PermissionsExt as _;
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/OTHER")).unwrap();
     let refs = "docs/process/OTHER/refs.json";
     let named = |files: &[&str]| {
@@ -655,7 +655,7 @@ fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
 #[test]
 fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let write = |rel: &str, text: &str| {
         let p = root.join(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
@@ -688,7 +688,7 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
 #[test]
 fn a_test_citing_the_ident_in_an_asserts_line_is_in_scope_by_its_comments_alone() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let base = [
         ("docs/process/X_Y/why.md", "a\n"),
         ("rust/a/tests.rs", "// Asserts Z.one.\nfn t() {}\n"),
@@ -738,7 +738,7 @@ fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str)]) {
 #[test]
 fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let other = "specs/374-y/queue.txt";
     let note = "docs/process/reviewer-notes/part-17.md";
     let base = [
@@ -791,7 +791,7 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
 #[test]
 fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let ledger = "docs/records/review-ledger/2026-12-38.md";
     let fresh = "docs/records/review-ledger/2026-12-39.md";
     let head = |n| l7r_records::ledger::folder::head("2026-12", n);

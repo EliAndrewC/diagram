@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
-use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
-use super::super::super::tick_gate;
+use super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::{ident_of, new_ground_run, recorded, refusals, scope_at_hand_in, Evidence, Runs};
+use l7r_gate_plan::plan::tick_gate;
 
 mod runs;
 mod waivers;
@@ -41,7 +41,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T05 the bath\n- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
@@ -148,7 +148,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     };
     assert!(refused(&good_f, &good_t).is_empty());
     // a round arbiter's accept on the ident's format trigger passes; a triage that cleared every claim passes
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     let row = json!({"trigger": "ask:X_Y-format", "ruling": "accept", "why": "w"});
     std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
     let accept = put(
@@ -467,7 +467,7 @@ fn a_new_ground_run_gives_its_run_and_each_finding_s_file() {
 #[test]
 fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     let rows: String = ["accept", "continue", "process-fault"]
         .iter()
         .enumerate()
@@ -526,7 +526,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     std::fs::write(
         dir.join("tasks.md"),
         "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
@@ -610,7 +610,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
 #[test]
 fn the_scope_at_the_hand_in_is_the_close_out_s() {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     let tasks =
         "- [ ] T06 [procedure: conv] convert `XX_FIXTURE`\n- [ ] T07 [procedure: conv] convert\n";
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();
@@ -659,7 +659,7 @@ fn procedure_close_records_with_no_quiz() {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     std::fs::write(
         dir.join("tasks.md"),
         "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
@@ -700,7 +700,7 @@ fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     // its close-out task, open in the successor of a feature at its cap, takes the same record
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();

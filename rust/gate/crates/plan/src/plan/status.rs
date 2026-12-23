@@ -20,7 +20,7 @@ mod stubs;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
-pub(super) const RECORD: &str = "plan-review.json";
+pub const RECORD: &str = "plan-review.json";
 pub(super) const REMOVED: &str = "(removed) ";
 const HOW: &str = "dispatch `spec-fidelity` in its PLAN REVIEW mode with request.md, spec.md and plan.md, then record its JSON: make plan-verdict F=<feature> FILE=<json> AS=spec-fidelity";
 

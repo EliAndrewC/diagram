@@ -963,10 +963,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
-      "name": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
       "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
     },
     {

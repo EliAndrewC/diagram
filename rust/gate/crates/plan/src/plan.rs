@@ -51,12 +51,12 @@ use serde_json::{json, Value};
 
 use history::History;
 pub use procedure::{
-    gate_in as procedure_gate_in, ident_of, new_ground_run, scope_at_hand_in, HAND_IN_MARK,
+    gate_in as procedure_gate_in, procedure_of, AS as PROCEDURE_ROW, HAND_IN_MARK,
 };
 use record::Stop;
 use sections::{blocks, digest, task_sections};
-use status::{owed, RECORD};
-pub use status::{unwritten, Shared};
+use status::owed;
+pub use status::{unwritten, Shared, RECORD};
 use task::resolve;
 pub use task::{touched_features, unreviewed};
 
@@ -625,7 +625,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
         .collect()
 }
 
-// The usage line `answer` gives for words it does not take.
+// The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
 pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
@@ -687,21 +687,6 @@ fn answer(
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
         ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),
-        // A procedure task's close-out: its evidence checked, its row written as the plan review's verdict is.
-        ("procedure-close", _) => {
-            let (code, text) = procedure::close::run(root, &words[1..], &now_utc());
-            reply(text, String::new(), code)
-        }
-        // The close-out's tree takes its task: staging's tip taken in where the tree lacks the task's hand-in.
-        ("procedure-take", _) => {
-            let (code, text) = procedure::take::run(root, &words[1..]);
-            reply(text, String::new(), code)
-        }
-        // The verdict-apply kind's opening check: the format verdict it applies and the ident's files.
-        ("procedure-apply", _) => {
-            let (code, text) = procedure::apply::run(root, &words[1..]);
-            reply(text, String::new(), code)
-        }
         // A request.md past the md-size bar is cut into request/ parts, whole dated sections each.
         ("request-split", 2) => {
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("request.md").is_file())
