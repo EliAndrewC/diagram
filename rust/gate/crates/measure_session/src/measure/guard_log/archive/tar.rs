@@ -1,11 +1,10 @@
-// A day's archive read in memory (483 T66): `gzip -dc` decompresses it and its tar blocks are walked here, each regular file handed
-// on by its base name with its bytes, so no entry touches the disk. WHY: unpacking the 30 archives of 2026-12-21 (172,439 entries,
-// 17 MB packed, 121 MB unpacked) into a scratch directory took 49.6 s, nearly all of it creating and removing files (24.4 s of
-// system time); decompressing them to a pipe took 9.6 s (`time` over a loop of `tar -xzf` against one of `tar -xzOf`, 2026-12-21).
+// A day's archive read in memory: `gzip -dc` decompresses it and its tar blocks are walked here, each regular file handed on by its base
+// name with its bytes, so that no entry touches the disk. WHY: unpacking a month of archives into a scratch directory took five times as
+// long, nearly all of it spent creating and removing files.
 //
-// The tidy packs with GNU tar's default here, a POSIX (pax) archive: each file's header is preceded by an extended header (`x`) whose
-// `path=` record, where present, names it. A GNU long name (`L`) is read the same way, and a `ustar` prefix field is joined to the
-// name; every other kind (a directory, a link, a global header) is passed over.
+// The host's nightly job packs with GNU tar, whose default there is a POSIX (pax) archive: a file's header can be preceded by an extended
+// header (`x`) whose `path=` record, where present, names it. A GNU long name (`L`) is read the same way, and a `ustar` prefix field is
+// joined to the name; every other kind (a directory, a link, a global header) is passed over.
 
 use std::path::Path;
 use std::process::Command;

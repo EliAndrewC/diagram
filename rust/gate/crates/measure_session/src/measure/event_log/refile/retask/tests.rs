@@ -1,6 +1,5 @@
-// The re-tasking (feature 451 T168) on a scratch clone: a page session's lines booked to the mark move to the task its brief names,
-// another session's lines stay, a second run changes nothing, a dry run writes nothing, an unlisted session and a missing log are
-// reported.
+// The re-tasking on a scratch clone: a page session's lines booked to the mark move to the task its brief names, another session's lines
+// stay, a second run changes nothing, a dry run writes nothing, an unlisted session and a missing log are reported.
 
 use std::path::Path;
 
