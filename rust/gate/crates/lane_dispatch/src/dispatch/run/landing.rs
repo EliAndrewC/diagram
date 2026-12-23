@@ -1,5 +1,4 @@
-// THE RUN LIST LANDED (the parent module's doc, `super`): each run list seen, its landing said once a branch - moved out of
-// `run.rs` at the 1,000-line bar (499 T40), as it stood.
+// THE RUN LIST LANDED: for each run list a sweep has seen, the line that says all its tasks are ticked, once a branch.
 
 use std::path::Path;
 
@@ -10,12 +9,13 @@ use serde_json::{json, Value};
 use super::{said, BRANCHES, LANDED, LISTED, WHY};
 use crate::{log, moves};
 
-// The names of `run`: its listed tasks, then the follow-ups joined.
+// The names of `run`: its listed tasks, then the follow-ups that joined it.
 fn names(run: &Run) -> Vec<String> {
     run.tasks.iter().chain(&run.joined).cloned().collect()
 }
 
-// The listed tasks `names` (follow-ups joined included) by feature: `477 T416` read as (`477`, `T416`); a repair's id skipped.
+// The listed tasks `names` (joined follow-ups included) by feature: `477 T416` is read as (`477`, `T416`). A repair's id is
+// skipped, since it has no box to tick.
 fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     let tasks = names
@@ -33,9 +33,9 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 }
 
 // The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
-// `common`: one `git grep`, as `l7r_lane::wait_for` reads a line there; none where git cannot run.
+// `common`, by one `git grep`; none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
-    // either layout (498 T03)
+    // the feature's directory in either layout of `specs/`
     let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
     let out = std::process::Command::new("git")
         .arg("--git-dir")
@@ -65,8 +65,8 @@ pub fn ticked_on(common: &Path, branch: &str, feature: &str, tasks: &[String]) -
     tasks.iter().all(|t| ids.contains(t))
 }
 
-// EVERY RUN LIST SEEN (477 T468): each run list's names by its `utc`, in the order first seen - each [`LISTED`] move of the
-// lane's `lines`, its last names standing for its list - and `standing`'s own names over them.
+// Every run list seen: its names by its `utc`, in the order first seen. They come from the [`LISTED`] moves of the lane's
+// `lines`, a list's last such move standing for it, and then from `standing`, whose own names replace what was recorded.
 #[must_use]
 pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String>)> {
     let recorded = lines
@@ -90,12 +90,14 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
     out
 }
 
-// THE RUN LIST LANDED (the module's doc): once a branch of [`BRANCHES`] and a run list (its `utc`), where every listed task is
-// ticked there, one `owed` line - waking only for the standing list on `develop`, else written `info` (477 T546) - and a
-// [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
-// and each list so recorded ([`lists`]) is said as it lands, set again or cleared since or not - each feature's ticks read once
-// a branch ([`ticked_ids`]), however many lists wait. WHY: `landed` read the standing list alone, so the list of
-// 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
+// For each run list seen and each branch of [`BRANCHES`], where every listed task is ticked there: one `owed` line and one
+// [`LANDED`] move, written at `now` and never again for that list and branch. Only the standing list's landing on `develop` wakes
+// the session. The lines written are returned.
+//
+// A list set again before its last task lands would lose its landing if the standing list alone were read. So the standing list's
+// names are recorded in a [`LISTED`] move whenever the lane's log does not hold them as they stand, and every list so recorded
+// ([`lists`]) is said as it lands, even if it was set again or cleared since. Each feature's ticks are read once a branch
+// ([`ticked_ids`]), however many lists wait on them.
 #[must_use]
 pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     let standing = l7r_lane::pool_hold::run::read(common);
@@ -138,8 +140,8 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
                 format!("lane: the run list set {utc} (set again since) is ticked whole on {branch} ({n} tasks)")
             };
             let mut owed = json!({"why": WHY, "line": line, "on": branch});
-            // 477 T546: only the standing list's first landing (develop, `BRANCHES[0]`) asks the session for its next list; a list
-            // set again since, or its landing again on `origin/main`, asks nothing - written `info`, no wake
+            // only the standing list's first landing (develop, `BRANCHES[0]`) asks the session for its next list; the others ask
+            // nothing, so they are written `info` and wake no one
             if !(standing.as_ref().is_some_and(|r| r.utc == utc) && branch == BRANCHES[0]) {
                 owed[INFO] = json!(true);
             }

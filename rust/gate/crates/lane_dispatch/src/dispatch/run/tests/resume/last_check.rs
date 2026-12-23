@@ -1,5 +1,5 @@
-// RED FIRST (497 T38): a builder briefed again in its held tree is told the last check the tree keeps. 494 T63's third builder,
-// 2026-12-19, was told nothing of the second's green, and ran the same code whole again for 130 minutes.
+// Would catch a builder briefed again in its held tree not being told the last check the tree keeps, and running the same code
+// whole again after a green.
 
 use std::path::PathBuf;
 
@@ -86,7 +86,7 @@ fn a_tree_that_keeps_none_or_cannot_say_is_told_nothing() {
         keeps(&h, said);
         assert_eq!(told(&h), "");
     }
-    // one from before `--last`, whose make refuses the word; and one with no stand-in
+    // a script that does not know `--last` and refuses the word, and a tree with no script
     let h = held("t38-old", "477 T16; NOT met: its context cap");
     keeps(&h, "x\\tx\\tx\\tx\\tx\\tx\\n'; exit 2; '");
     assert_eq!(told(&h), "");
