@@ -1,8 +1,8 @@
-// THE SNAPSHOT BATCH'S PARTS THE RUN BELOW IT READS (499 T99): the snapshot batch itself - formed, gated, held out, reviewed and
-// ended - is `l7r_gate_lane_snapshot`'s `run::snapshot`, built on this crate; what this crate's own modules read of it stands here, so
-// nothing here names the crate above it: the hold-out's line and the changes it took off ([`held_all`]), the hold's recheck, the
-// candidate's ref and the words a red merge's end line says, the tree's git reads, the review's wait and its reply's units
-// ([`waits`], [`reply_units`], read by [`step`]), a fix-up's hunks carried ([`hunks`]) and a candidate brought onto main ([`onto`]).
+// The parts of a snapshot batch that this crate's own modules read. The snapshot batch itself - formed, gated, held out, reviewed
+// and ended - is `run::snapshot` of the crate `rust/gate/crates/lane_snapshot`, which is built on this one, so nothing here may
+// name it. Here stand the hold-out's line and the changes it took off ([`held_all`]), the hold's recheck, the candidate's ref, the
+// words of a red merge's end line, the git reads of the tree, the review's wait and its reply's units ([`waits`], [`reply_units`],
+// on [`step`]), a fix-up's hunks carried ([`hunks`]) and a candidate brought onto main ([`onto`]).
 
 use std::path::Path;
 
@@ -20,8 +20,8 @@ pub mod step;
 // The lane log's event of a hold-out.
 pub const HELD_OUT: &str = "held-out";
 
-// The commit batch `id`'s copy `sha` was picked from by its hold-outs (`lines`, the lane's log), followed back through each, newest
-// first; `sha` itself where no hold-out picked it.
+// The commit that batch `id`'s copy `sha` was first picked from, followed back through the batch's hold-outs in the lane's log
+// `lines`, newest first; `sha` itself where no hold-out picked it.
 #[must_use]
 pub fn origin_of(lines: &[Value], id: &str, sha: &str) -> String {
     lines
@@ -37,8 +37,8 @@ pub fn origin_of(lines: &[Value], id: &str, sha: &str) -> String {
         })
 }
 
-// Every change batch `id`'s hold-outs took off its candidate (each `held-out` line's `held` and `built_on` among `lines`, read
-// through [`origin_of`]), in the log's order.
+// Every change that batch `id`'s hold-outs took off its candidate, in the log's order: the `held` and `built_on` of each
+// `held-out` line among `lines`, read through [`origin_of`].
 #[must_use]
 pub fn held_all(lines: &[Value], id: &str) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
@@ -60,9 +60,10 @@ pub fn held_all(lines: &[Value], id: &str) -> Vec<String> {
     all
 }
 
-// The seconds a snapshot a hold ended waits, `develop` unmoved, before the next is formed to ask the row again (a GUESS knob, this
-// task's: the first pass alone reads whether a row still refuses, and it runs before the gate, so each recheck costs a pass, not a
-// gate - 12 an hour to the snapshot's `HOLD_WAIT_S`).
+// The seconds that a hold is left before its row is asked again: for a snapshot, with `develop` unmoved, and for a change of an
+// `origin` batch, with `origin/main` unmoved (`held.rs`). A guess: only the first pass can tell whether a row still refuses, and
+// it runs before the gate, so each recheck costs a pass and not a gate. For a snapshot that is twelve an hour, until a repair is
+// filed after `HOLD_WAIT_S` (`rust/gate/crates/lane_snapshot/src/run/snapshot.rs`).
 pub const HOLD_RECHECK_S: f64 = 300.0;
 
 // The batch's candidate ref.
@@ -71,12 +72,12 @@ pub fn ref_of(id: &str) -> String {
     format!("{BATCH_REF}{id}")
 }
 
-// The words a red merge's end line says where the runner started its repair's builder (468 T144): the batch's end line is written
-// moved ([`super::landed`]), the tier's own `owed` line, moved, naming the builder.
+// The words of a red merge's end line where the runner started its repair's builder. The batch's end line is then marked moved
+// ([`super::landed`]) and wakes nobody; the tier's own `owed` line, marked moved too, names the builder.
 pub const STARTED: &str = "its builder started by the lane's runner (468 T144)";
 
-// The words a red merge's end line says where the runner asked its repair's builder and none started (468 T144): the tier's own
-// `owed` line, unmoved, is the session's; the batch's end line owes nothing beside it.
+// The words of a red merge's end line where the runner asked for its repair's builder and none started. The tier's own `owed`
+// line, not marked moved, is the session's to answer, so the batch's end line owes nothing beside it.
 pub const APART: &str = "its builder not started: the repair's own owed line asks it (468 T144)";
 
 #[must_use]
@@ -97,22 +98,23 @@ pub fn clean(tree: &Path) {
     let _ = git(tree, &["clean", "-fdq"]);
 }
 
-// Whether the open batch `b` waits for its review's reply: held by its `owed` line (its state `awaiting its tier review`, the lane
-// log's one mapping, 464 T19) and the reply not recorded - where that line names a fix-up ([`FIXUP`], 464 T28), its check's reply. A resume passes it by; `make lane-wait` reads the state alone as neither
-// dead nor stalled (`crate::wake`, which asks no reply: a held batch whose reply is recorded is the next step's at once).
+// Whether the open batch `b` waits for its review's reply: its last `owed` line that names a review holds it (its state reads
+// `awaiting its tier review`) and the reply is not recorded. Where that line names a fix-up ([`FIXUP`]), the reply is its check's.
+// A resume passes such a batch by. `make lane-wait` reads the state alone, as neither dead nor stalled, and does not look for the
+// reply, since the next step takes a held batch as soon as its reply is recorded.
 //
-// A batch AWAITING A FIX-UP OWED BESIDE ITS REVIEW (468 T25: the gate beside it red while it ran, `stream`) waits for that reply
-// too, its fix-up's commit taken only once the reply is recorded, so the next attempt reads both - where its last `owed` line
-// holding a review is the review's own (no fix-up check) and the review still owed.
+// A batch that awaits a fix-up owed beside its review (the gate beside it went red while it ran, `stream`) waits for that reply
+// too, so that the next attempt reads both. That is where the last `owed` line naming a review is the review's own, not a fix-up
+// check's, and the review is still owed.
 #[must_use]
 pub fn waits(common: &Path, b: &Batch) -> bool {
     use log::BatchState::{Fixing, Reviewing};
     matches!(b.state, Fixing | Reviewing) && step::waiting(b, &tier_review::read(common))
 }
 
-// THE REPLY'S UNITS FOR A FIX-UP OWED BESIDE THE REVIEW (468 T30): batch `b` awaiting its fix-up, its last `owed` line holding a
-// review the review's own (no fix-up check owed yet, as [`waits`] reads it) and the reply recorded RED - its open findings but
-// those on a change the batch ejected (464 T32), as units (`review <id> <class>`); none otherwise.
+// The units that a red reply adds to a fix-up owed beside the review: batch `b` awaits its fix-up, no fix-up check is owed yet,
+// and the reply is recorded red. They are its open findings, but those on a change the batch ejected, as `review <id> <class>`;
+// none otherwise.
 #[must_use]
 pub fn reply_units(common: &Path, b: &Batch) -> Vec<String> {
     step::reply(b, &tier_review::read(common), &log::read(common))

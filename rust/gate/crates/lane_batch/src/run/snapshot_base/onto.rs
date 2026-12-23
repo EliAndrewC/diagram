@@ -1,9 +1,14 @@
-// A TIP BROUGHT ONTO `origin/main` (red's doc; split into decider and actor by 491 T18, plan D1): the lane's tree checked out at the
-// tip, which stands where the tip holds main; else main's copies of the tip's own changes taken by their steps (489 T84), git's one
-// merge of main, a merge stopped on a feature's archive alone finished by the archive's rule (464 T133), and a file git cannot merge
-// settled by the rules main is taken into `staging` by (495 T29) - each tried in that order, the first that ends clean bringing it
-// on; none, the tree put back. What each rule does is its own crate's (`take_main`, `pull_archive`), run by the actor and read as
-// its outcome.
+// Brings a tip onto `origin/main` in the lane's tree. The tree is checked out at the tip, and that is all where the tip holds
+// main. Otherwise these are tried in order, and the first that ends clean brings the tip on:
+//
+// 1. where main holds copies of the tip's own changes, the steps that take each copy (git's one merge of main can conflict on
+//    them);
+// 2. git's one merge of main;
+// 3. where that merge stopped on a feature's archive alone, the archive's own rule finishes it;
+// 4. the rules by which main is taken into `staging`, for a file that git cannot merge.
+//
+// Where none does, the merge is aborted and the tree is left at the tip. The rules are those of `rust/gate/crates/land_carry`
+// (`take_main`, `pull_archive`); the actor runs each and reads only whether it ended clean.
 
 use std::path::Path;
 
@@ -34,7 +39,7 @@ pub enum Do {
     Clean,
 }
 
-// THE DECIDER: the next call after `outs`, or whether the tip was brought on.
+// The next call after `outs`, or whether the tip was brought on.
 #[must_use]
 pub fn next(outs: &[bool]) -> Action<Do, bool> {
     let mut at = outs.iter().copied();
@@ -45,7 +50,7 @@ pub fn next(outs: &[bool]) -> Action<Do, bool> {
     }
 }
 
-// The module's doc as calls asked in order: `ask` answers each call already made, and stops at the first not made yet.
+// The order of the file's opening comment, as calls. `ask` answers each call already made and stops at the first not made yet.
 fn brought(ask: &mut impl FnMut(Do) -> Result<bool, Do>) -> Result<bool, Do> {
     if !ask(Do::Checkout)? {
         return Ok(false);
@@ -64,15 +69,15 @@ fn brought(ask: &mut impl FnMut(Do) -> Result<bool, Do>) -> Result<bool, Do> {
     Ok(false)
 }
 
-// `tree` brought onto `origin/main` at `tip` (the module's doc): main read once, as the tree stands on it, each call by [`act`].
-// False where none of the ways ends clean (the tree put back).
+// Brings `tree` onto `origin/main` at `tip`. Main is read once, from where the tree stands, so the tree must stand on it. False
+// where the tip cannot be checked out or none of the ways ends clean.
 #[must_use]
 pub fn onto_main(tree: &Path, tip: &str) -> bool {
     let main = head(tree);
     drive(&(), |(), outs| next(outs), |d| Ok(act(tree, tip, &main, d))).unwrap_or(false)
 }
 
-// THE ACTOR: one call, whether it ended clean; no `if` over the repository's state.
+// The actor: one call, and whether it ended clean.
 fn act(tree: &Path, tip: &str, main: &str, d: Do) -> bool {
     match d {
         Do::Checkout => git(tree, &["checkout", "-q", "--detach", tip]).0 == Some(0),

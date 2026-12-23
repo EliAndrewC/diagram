@@ -1,4 +1,4 @@
-// The gate lock's refusal answered on a holder held in memory (491 T08, plan D4; 464 T88): no git, no `make`, no second slept.
+// The gate lock's refusal, answered with a holder held in memory: no repository, no `make`, and no second of waiting.
 
 use super::super::bare::{bare, ID};
 use super::*;
@@ -35,7 +35,7 @@ fn no_live_holder_stops_the_runner_with_the_batch_open() {
     assert_eq!(b.lines()[0]["line"], err);
 }
 
-// 462 T637: only exit 0 with a path is an answer; any other is asked again, and said where git never answers.
+// Only exit 0 with a path is an answer. Any other is asked again, and named in the error where git never answers.
 #[test]
 fn a_git_that_cannot_name_the_tree_s_git_dir_is_asked_again_never_read_as_an_empty_path() {
     let tree = Path::new("/the/tree");

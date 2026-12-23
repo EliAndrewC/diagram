@@ -1,6 +1,6 @@
-// THE CARRIED BATCH'S RUN BEHIND THE SEAM (feature 491 T08, out of `run.rs`; the module's doc there, steps 1-4): [`step`]'s decider
-// over the batch's lines, each of its calls made here - the tree brought, the set carried and landed, an attempt's end read into
-// what the decider asks of it - and the batch's end written.
+// A carried batch's run. [`step`]'s decider reads the batch's outcomes and says what comes next, and each of its calls is made
+// here: the tree brought, the set carried and landed, and an attempt's end read into what the decider asks of it. The batch's end
+// is written here too. The steps of a run are told in the opening comment of `run.rs`.
 
 use std::path::PathBuf;
 
@@ -17,12 +17,13 @@ use super::{
 mod step;
 use step::{Came, Desc, Do, Fin, Outcome};
 
-// The batch `id` of `changes` (of any features, 461 T101) run on the lane's tree until every change is landed, ejected or left
-// waiting, or the batch waits open for its fix-up.
+// Runs the batch `id` of `changes`, of one feature or several, on the lane's tree until every change is landed, ejected or left
+// waiting, or the batch waits, open, for its fix-up.
 //
 // # Errors
 //
-// A call's own: the tree not brought, a carry refused on the lane's own tree, the runner stopped, a line that could not be written.
+// The error of a call: the tree not brought, a carry refused on the lane's own tree, the runner stopped, a line that could not be
+// written.
 pub fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut s = Sets::of(l, id, changes);
     let desc = s.desc();
@@ -35,9 +36,9 @@ struct Sets<'a> {
     l: &'a Lane<'a>,
     id: &'a str,
     changes: &'a [HandIn],
-    // the lane's tree as the last reset left it, where a halving's ejection asks the round arbiter (461 T18)
+    // the lane's tree as the last reset left it, where a halving's ejection asks the round arbiter
     tree: PathBuf,
-    // the batch's fix-up (461 T120, [`fixup`])
+    // the batch's fix-up ([`fixup`])
     fix: fixup::Fix,
     // each red attempt read, by its number: a halving's ejection names the one its red rests on
     reds: Vec<Redden>,
@@ -45,7 +46,7 @@ struct Sets<'a> {
     push: (String, String),
     // the last hold's words, said at the batch's end ([`held`])
     hold: held::Words,
-    // the batch's one `owed` line where an `integrate` repair ended it, in place of the landed line's
+    // the batch's one `owed` line where the batch ended on words of its own, in place of the landed line's
     said: Option<String>,
 }
 
@@ -64,7 +65,7 @@ impl<'a> Sets<'a> {
         }
     }
 
-    // THE READER: the batch's lines so far, an earlier runner's with them.
+    // The reader: the batch's lines so far, those of an earlier runner among them.
     fn desc(&self) -> Desc {
         let batches = log::batches(&log::read(self.l.common));
         let mine = batches.into_iter().rev().find(|x| x.id == self.id);
@@ -89,7 +90,7 @@ impl<'a> Sets<'a> {
         self.changes.iter().enumerate().filter_map(of).collect()
     }
 
-    // THE ACTOR.
+    // The actor.
     fn act(&mut self, a: Do) -> Result<Outcome, String> {
         let (l, id) = (self.l, self.id);
         Ok(match a {
@@ -126,13 +127,14 @@ impl<'a> Sets<'a> {
         })
     }
 
-    // The attempt `came` over `set`, read into what the decider asks: its words kept, the changes a row named or a red was placed on
-    // ejected.
+    // The attempt `came` over `set`, read into what the decider asks: its words are kept, and the changes that a row named or a
+    // red was placed on are ejected.
     fn landed(&mut self, set: &[usize], halving: bool, came: Attempt) -> Result<Came, String> {
         Ok(match came {
             Attempt::Pushed => Came::Pushed,
-            // THE LEDGER ROW'S REFUSAL BEFORE THE PUSH (461 T117): the set runs again, as a failed push's first time does; A GATE
-            // THE TREE'S LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the same set runs again
+            // the same set runs again: after the ledger row's refusal before the push, as after a first failed push, and after a
+            // gate that the tree's lock refused, once its holder is waited out, or that the disk floor refused, once space is
+            // freed
             Attempt::Again | Attempt::Waited => Came::Again,
             Attempt::PushFailed { line, attempt } => {
                 self.push = (line, attempt);
@@ -151,8 +153,8 @@ impl<'a> Sets<'a> {
                 };
                 Came::Held(waiting.iter().map(|&i| set[i]).collect())
             }
-            // a set first-pass rows refused, naming changes of it (461 T109): each change named routed as a repair entry of its own,
-            // `why` `refusal`, its rows whole - no pin
+            // the first pass refused the set on rows that name changes of it: each change named is a repair entry of its own,
+            // `why` `refusal`, with its rows whole
             Attempt::Refused(out, named) => {
                 let group = |(i, rows): &(usize, Vec<String>)| -> Group<'a> {
                     (self.set(&[set[*i]]), rows.clone(), REFUSAL)
@@ -162,7 +164,7 @@ impl<'a> Sets<'a> {
                 Came::Refused(self.at(&gone))
             }
             Attempt::Red(out) => self.red(set, halving, out)?,
-            // a snapshot batch's alone (`unowned::read`), so never met here: the batch ends
+            // only a snapshot batch ends so (`unowned::read`); if met here, the batch ends
             Attempt::Unowned(line) => {
                 self.said = line;
                 Came::Over
@@ -170,7 +172,7 @@ impl<'a> Sets<'a> {
         })
     }
 
-    // A red attempt's end carried out, as [`red::next`] decides it.
+    // Carries out a red attempt's end, as [`red::next`] decides it.
     fn red(&mut self, set: &[usize], halving: bool, mut out: Redden) -> Result<Came, String> {
         let (l, id, todo) = (self.l, self.id, self.set(set));
         let fix = (halving, &mut self.fix);
@@ -182,7 +184,7 @@ impl<'a> Sets<'a> {
             red::Fin::Eject(placed) => {
                 Came::Out(self.at(&eject(l, id, &self.tree, &todo, &out, &placed)?))
             }
-            // 499 T48: a red that names no unit, never halved - the set ONE repair a feature, the batch over
+            // a red that names no unit: the set is one repair a feature, and the batch is over
             red::Fin::Whole => {
                 self.said = Some(unnamed(l, id, &self.tree, &todo, &out)?);
                 Came::Over
@@ -202,7 +204,7 @@ impl<'a> Sets<'a> {
         Ok(came)
     }
 
-    // The batch's end written; nothing for one that waits, open, for its fix-up.
+    // Writes the batch's end; nothing for a batch that waits, open, for its fix-up.
     fn ended(self, fin: Fin) -> Result<(), String> {
         let Fin::Ended {
             landed,

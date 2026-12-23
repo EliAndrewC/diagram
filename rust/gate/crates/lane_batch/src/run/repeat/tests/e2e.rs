@@ -1,5 +1,5 @@
-// THE ONE CONTENT TEST KEPT END TO END (491 T20): [`content`] reads HEAD's tree from git - git's own work, which no value stands in
-// for; what is made of its reading is [`super::super::content_of`]'s, tested beside it on values.
+// Checks that [`content`] reads HEAD's tree from git, which no value can stand in for. What is made of that reading is tested on
+// values, in `repeat/tests.rs`.
 
 use l7r_gate_core::ci::fixtures::{git, repo, scratch};
 

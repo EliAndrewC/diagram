@@ -1,5 +1,6 @@
-// The rule on rows held in memory (468 T118, 491 T11). Git's reading of them, at a bisection's prefix and at the candidate, is the kept
-// bisection's (`tests/snapshot/red.rs`); the bisection's end on a prefix it gates alone is `snapshot/red/bisect/step/tests.rs`'s.
+// The rule on rows held in memory. Git's reading of them, at a bisection's prefix and at the candidate, is tested on a real
+// repository in `rust/gate/crates/lane_snapshot/src/run/tests/snapshot/red.rs`, and how the bisection ends on a prefix it gates
+// alone in `rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs`.
 
 use super::*;
 
@@ -7,7 +8,8 @@ fn row(question: &str, status: &str) -> Value {
     serde_json::json!({"kind": "question", "question": question, "status": status})
 }
 
-// 468 T118: a question is matched by its text, not its place; one unanswered, or a feature that owes none, settles nothing.
+// A question is matched by its text, not its place. One left unanswered is not settled, and a feature that owes none settles
+// nothing.
 #[test]
 fn every_question_owed_here_must_be_settled_later() {
     let here = [row("One?", "owed"), row("Two?", "kept")];
