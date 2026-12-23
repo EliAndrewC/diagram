@@ -7037,6 +7037,41 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/claims/src/claims/flight.rs::MAX_AGE_S#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
+  "code": "ac1b8e791f82aa40",
+  "note": "1,200 s, the wait's own length",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/cohort/src/open_features.rs::holding_reply#LANDING_TAKES_FINISHED_WORK": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds",
@@ -7871,6 +7906,76 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate",
+  "code": "6bd74ee2eb3edc6b",
+  "note": "asks the claims gate in the first pass and pushes whatever `claims_route` does not call a wait to the stops, beside the other gates' refusals; the sorting itself is `claims_route`'s, outside this unit",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too",
+  "code": "6bd74ee2eb3edc6b",
+  "note": "known (502 T85): `lane_s = !flight.is_empty() && out.contains(\"owed (\")` tests the gate's whole output, so where `claims_route` says wait, a wrongly formed claim printed beside an owed one with a check in flight is left to the landing unsaid, where CLAUDE.md says \"any other claims refusal stops the hand-in\" and the code's own comment says it \"is the builder's\"; decided: \"sends a claims refusal that no waiting can end\"; fix: code; effect: a wrong write passes: the hand-in accepts the wrongly formed claim with no word to the builder, and the landing meets it only after its gate and wait; reopens: a hand-in is stopped on a wrongly formed claim beside an owed one, and the reply of the check already in flight clears the wrong form with no edit by the builder",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/land_run/src/cheap.rs::Land.ledger_refusal#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses",
@@ -8004,6 +8109,356 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land_run/src/claims_wait.rs::(file)#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY",
+  "code": "079894465289dc3e",
+  "note": "the file that sorts a claims refusal into a stop or a wait and words the stop",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::CURE_OPENINGS#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure",
+  "code": "3d6c4af88dd93083",
+  "note": "the three openings match the three cures' texts",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::Land.wait_for_claims#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
+  "code": "d2d15803e3c33c4b",
+  "note": "asks again until the gate passes and the tree is clean, and stops at the bound",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::Land.wait_for_claims#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once",
+  "code": "d2d15803e3c33c4b",
+  "note": "the wait ends early only when `claims_cure` returns text, and it returns \"\" for any refusal that is not `introduced:`, `unported:` or `owed (`, so a claim in a wrong form met in the wait is polled to the 1,200 s bound even with no check in flight; decided: \"the landing stops at once on a claims refusal no wait can cure\"; fix: code; effect: the landing sits up to 20 min on a refusal only an edit cures, then says \"did not finish\"; reopens: a wrongly written claim first met in the after-gate wait is cleared by a commit made during that same wait, and the landing goes on to push",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops",
+  "code": "46db067770e79d42",
+  "note": "an `unported:` line stops whatever is in flight",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops",
+  "code": "46db067770e79d42",
+  "note": "an `introduced:` line stops whatever is in flight, pre-existing lines left out",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY@3": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops",
+  "code": "46db067770e79d42",
+  "note": "an owed claim with no check in flight stops",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_route#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate",
+  "code": "2530fde2e775c083",
+  "note": "`if cure.is_empty() { (true, ..) }` defers every refusal `claims_cure` does not know (a claim in a wrong form, an open finding refused with the switch at `clean`), even with no check in flight, as why.md itself admits; decided: \"sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish\"; fix: code; effect: the landing pays its whole gate and up to 20 min of waiting before it refuses on something it had read in its first pass; reopens: a landing whose first pass met a malformed claim or a `clean`-switch finding has it answered while its gate runs, and lands on that same run",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_route#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
+  "code": "2530fde2e775c083",
+  "note": "an owed claim is deferred while any claims check is in flight, as CLAUDE.md and why.md now say",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/claims_wait.rs::claims_stop_line#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure",
+  "code": "a88ddbdc8a152879",
+  "note": "\"did not finish\" is said only of a wait that ran out",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_run/src/groups.rs::(file)#LANDING_TAKES_FINISHED_WORK": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside",
@@ -8062,6 +8517,41 @@
   },
   "research": "50a2997d5e747757",
   "triage": "touched",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/lib.rs::CLAIMS_WAIT_S#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
+  "code": "e28c8827991c19c6",
+  "note": "1,200 s, as ident.json holds",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/lib.rs::Land.land_groups#TASK_TICK_BRANCH": {
@@ -35953,6 +36443,41 @@
   "triage": "touched",
   "verdict": "DRIFTED"
  },
+ "scripts/container/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#CLAIMS_REFUSAL_ROUTED_EARLY": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->",
+  "code": "21a5b9666f8f170d",
+  "note": "why.md's `hand_in_asks_too` still says \"the builder can answer for the claims its work left owed or wrongly written\", but lines 25-26 make an owed claims round the session's, \"which a builder never dispatches\", reported verbatim with the tree held; the old decision is silent on hand-ins; fix: claim - why.md should say \"the builder can correct a claim its work wrote wrongly, and reports an owed round to the session, which dispatches the check, before the work reaches a landing\", from common-end.md lines 25-26; effect: none",
+  "pages": {
+   "CLAIMS_REFUSAL_ROUTED_EARLY": {
+    "blocks": [
+     "7e6ae04eddc986e8",
+     "a9c84c678f900a6b",
+     "2a784ccb0f47b4cd",
+     "5ece2dee440754b0",
+     "0a3b3eb2e4c8e7b8",
+     "855faae5c5327aad",
+     "9816a73bdf90bcd2",
+     "5a522e73cf9750f5",
+     "d39b3c5bfcd26288",
+     "f80749663abef8ad",
+     "8cf33cbb444b4c6f",
+     "5a0083aa45b88b0e",
+     "d7b57679490950c3",
+     "222210d2e5a268a4",
+     "764a86b9ea209dd8",
+     "aad1af74b6c9c8fd",
+     "722ebf30ade52d2c",
+     "38f083254c0bbe70",
+     "3f04b50683efcc54"
+    ],
+    "ident": "3926a55b84291d8f"
+   }
+  },
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
+  "verdict": "DRIFTED"
+ },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->",
@@ -38534,530 +39059,5 @@
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
- },
- "rust/gate/crates/claims/src/claims/flight.rs::MAX_AGE_S#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
-  "code": "ac1b8e791f82aa40",
-  "note": "1,200 s, the wait's own length",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate",
-  "code": "6bd74ee2eb3edc6b",
-  "note": "asks the claims gate in the first pass and pushes whatever `claims_route` does not call a wait to the stops, beside the other gates' refusals; the sorting itself is `claims_route`'s, outside this unit",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too",
-  "code": "6bd74ee2eb3edc6b",
-  "note": "known (502 T85): `lane_s = !flight.is_empty() && out.contains(\"owed (\")` tests the gate's whole output, so where `claims_route` says wait, a wrongly formed claim printed beside an owed one with a check in flight is left to the landing unsaid, where CLAUDE.md says \"any other claims refusal stops the hand-in\" and the code's own comment says it \"is the builder's\"; decided: \"sends a claims refusal that no waiting can end\"; fix: code; effect: a wrong write passes: the hand-in accepts the wrongly formed claim with no word to the builder, and the landing meets it only after its gate and wait; reopens: a hand-in is stopped on a wrongly formed claim beside an owed one, and the reply of the check already in flight clears the wrong form with no edit by the builder",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "DRIFTED"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::(file)#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY",
-  "code": "079894465289dc3e",
-  "note": "the file that sorts a claims refusal into a stop or a wait and words the stop",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::CURE_OPENINGS#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure",
-  "code": "3d6c4af88dd93083",
-  "note": "the three openings match the three cures' texts",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::Land.wait_for_claims#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
-  "code": "d2d15803e3c33c4b",
-  "note": "asks again until the gate passes and the tree is clean, and stops at the bound",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::Land.wait_for_claims#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once",
-  "code": "d2d15803e3c33c4b",
-  "note": "the wait ends early only when `claims_cure` returns text, and it returns \"\" for any refusal that is not `introduced:`, `unported:` or `owed (`, so a claim in a wrong form met in the wait is polled to the 1,200 s bound even with no check in flight; decided: \"the landing stops at once on a claims refusal no wait can cure\"; fix: code; effect: the landing sits up to 20 min on a refusal only an edit cures, then says \"did not finish\"; reopens: a wrongly written claim first met in the after-gate wait is cleared by a commit made during that same wait, and the landing goes on to push",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "DRIFTED"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops",
-  "code": "46db067770e79d42",
-  "note": "an `unported:` line stops whatever is in flight",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops",
-  "code": "46db067770e79d42",
-  "note": "an `introduced:` line stops whatever is in flight, pre-existing lines left out",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_cure#CLAIMS_REFUSAL_ROUTED_EARLY@3": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops",
-  "code": "46db067770e79d42",
-  "note": "an owed claim with no check in flight stops",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_route#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate",
-  "code": "2530fde2e775c083",
-  "note": "`if cure.is_empty() { (true, ..) }` defers every refusal `claims_cure` does not know (a claim in a wrong form, an open finding refused with the switch at `clean`), even with no check in flight, as why.md itself admits; decided: \"sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish\"; fix: code; effect: the landing pays its whole gate and up to 20 min of waiting before it refuses on something it had read in its first pass; reopens: a landing whose first pass met a malformed claim or a `clean`-switch finding has it answered while its gate runs, and lands on that same run",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "DRIFTED"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_route#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
-  "code": "2530fde2e775c083",
-  "note": "an owed claim is deferred while any claims check is in flight, as CLAUDE.md and why.md now say",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/claims_wait.rs::claims_stop_line#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure",
-  "code": "a88ddbdc8a152879",
-  "note": "\"did not finish\" is said only of a wait that ran out",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_run/src/lib.rs::CLAIMS_WAIT_S#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
-  "code": "e28c8827991c19c6",
-  "note": "1,200 s, as ident.json holds",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#CLAIMS_REFUSAL_ROUTED_EARLY": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->",
-  "code": "21a5b9666f8f170d",
-  "note": "why.md's `hand_in_asks_too` still says \"the builder can answer for the claims its work left owed or wrongly written\", but lines 25-26 make an owed claims round the session's, \"which a builder never dispatches\", reported verbatim with the tree held; the old decision is silent on hand-ins; fix: claim - why.md should say \"the builder can correct a claim its work wrote wrongly, and reports an owed round to the session, which dispatches the check, before the work reaches a landing\", from common-end.md lines 25-26; effect: none",
-  "pages": {
-   "CLAIMS_REFUSAL_ROUTED_EARLY": {
-    "blocks": [
-     "7e6ae04eddc986e8",
-     "a9c84c678f900a6b",
-     "2a784ccb0f47b4cd",
-     "5ece2dee440754b0",
-     "0a3b3eb2e4c8e7b8",
-     "855faae5c5327aad",
-     "9816a73bdf90bcd2",
-     "5a522e73cf9750f5",
-     "d39b3c5bfcd26288",
-     "f80749663abef8ad",
-     "8cf33cbb444b4c6f",
-     "5a0083aa45b88b0e",
-     "d7b57679490950c3",
-     "222210d2e5a268a4",
-     "764a86b9ea209dd8",
-     "aad1af74b6c9c8fd",
-     "722ebf30ade52d2c",
-     "38f083254c0bbe70",
-     "3f04b50683efcc54"
-    ],
-    "ident": "3926a55b84291d8f"
-   }
-  },
-  "research": "18b58cdf3e9d6c76",
-  "triaged": "2026-12-22",
-  "verdict": "DRIFTED"
  }
 }
