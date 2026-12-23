@@ -76,3 +76,56 @@ LEADS NOT FOLLOWED: in Lu Xuan's book, Zituan ginseng too scarce to meet demand,
 FOR THE MERGE: none.
 WAITS ON: 0413 (kelp to China at both ends; feature 508): 0473 names no kelp; it is to be named there once it lands.
 FOR A CORRECTION TASK: none.
+
+## Session S4b (2026-12-23): the continuation; no new question, six keys. Where it differs from Session S4, this section holds
+
+SECTIONS CHANGED:
+- SECTION=0473/how-far-did-goods-light-for-their-value-travel-and-what-did-they-cost-at-the-far-end (h3 light-china: ginseng at both ends, the pass's tax, the court's price)
+- SECTION=0474/did-anyone-state-a-rule-for-when-a-good-stopped-being-carried (h3 rule-china: Du You's gloss; h3 rule-share: freights on the Qing coast)
+- SECTION=0475/how-did-european-writers-and-historians-reckon-how-far-a-good-could-be-carried (h3 reckon-historians: England by water, the Baltic)
+
+VERDICTS THAT CHANGED:
+- Q3, ratio, China: ginseng is now ATTESTED ONLY FOR the late Ming. Liaodong to Jiangnan "five or six times dearer", Qiu Zhonglin's words; he does not say which prices he compares. His own figures: the northeast 7-10 taels a jin (ordinary) and 13 (best) in 1611, 16 in 1621-1644; Jiaxing 48 about 1621. 48 against 16 is 3 times (this project's arithmetic). Beijing about 1612, 16 taels: "about double". War in Liaodong was the main cause of the rise. The day wage beside it is from the same source: 0.04 tael in the towns.
+- Q3, the court's price in 1715, 82 to 7 taels a jin: one end, so no ratio.
+- Q4, that grain moved far pays neither buyer nor seller: China ATTESTED as Du You's gloss of 801 on two sayings about states and armies; no price, freight or distance.
+- Q4, freight as a share of the price AT ORIGIN, Qing coast: ATTESTED ONLY FOR red dates 1805 (7.7%), Taiwan sugar about 1723 (7.9 and 14.7%), soybeans 1808 (about 15%, of an inferred price). What trade bore, no threshold.
+- Q4, the share at which a trade stopped or a substitute won: still SILENT in both countries, PROVISIONAL (KEY=512c-4).
+- Comparative: England by water about 1.4% of wheat's final value for each further 10 miles; Gdansk to Amsterdam a gap of 20 to 40%, 33 to 42% of that gap being carriage. No share of the PRICE is worked out: the review does not say which end the gap is measured on.
+
+GRID, added: China 1584-1644, 1715, 1805 and 1808 found; places Liaodong, Beijing, Jiaxing, Shandong, Fengtian to Jiangnan. Still empty: Japan as Session S4 has it; dyes, paper, fine cloth, lacquer, incense wood inside China.
+
+WHERE THE BRIEF READ WRONG:
+- The soybeans' port is 金州, on the Liaodong peninsula, not 錦州.
+- Qiu's article opens in the Internet Archive's copy; sinoss.net itself still does not answer.
+- Ke Zhao's price of rice (0.056 tael a jin) looks far too high and is not used; the article says prices kept rising from 1714 to 1722, against its own table.
+
+CANON BESIDE: unchanged; no new contradiction.
+
+NEW KEYS (six): tongdian-10, deng-yibing-1996-coastal, qiu-zhonglin-2008-drugs, ke-zhao-2025-ginseng, clark-masschaele-review, grafe-van-tielhof-review. All archived. NOT KEYED: Jiang Zhushan's thesis, whose abstract page may not be cited; it says the price in Jiangnan was 「翻了好幾番」 over that at the source, highest under Qianlong and Jiaqing, by the dealers' resale, and names no figure.
+
+SEARCHES, on 2026-12-23: 6 on the web (Qiu 2008; Kaiho Seiryo; Okura Nagatsune; Xu and Wu on silk; Bairoch and Sieferle; Andong mackerel). Archive searches 512c-3 and 512c-4 still OWED: launch.md read "HOLD: ON", here and on staging.
+
+IMPLEMENTATION-CHECK LINES: as Session S4 wrote them; the three searches run again gave the same (37 hits of glossary and pop-up prose, none, none).
+
+CHECKS RUN: source-reader on the six new sources, on the two new notes of `renshen-pu-1766`, and on the notes Session S4 listed as "not read again" (`lu-zuqian-zhidu-4-4`, `thunen-isolierter-staat-11`, `ningguta-jilue`, `ningguta-jilue-2`): all READ, one registry statement contradicted (Deng's cases are Korean officials' questioning of shipwrecked crews, not court cases), some fifteen wordings narrowed; all applied by hand. Every new original was compared with its saved page by script, line ends and brackets aside. `make record`, `make glossary`, `make question-sizes` (none over), `make money-candidates CHECK=1`.
+Written after the reading, from passages the readers gave, and not read again: the second quotation of `qiu-zhonglin-2008-drugs-5`, the last three of `ningguta-jilue-2`, the second of `tongdian-10-3`, the second of `ke-zhao-2025-ginseng`.
+
+CHECKS OWED: quote-check, record-format, intro-check and translation-check on 0473, 0474 and 0475; source-applicability on sixteen write-ups (Session S4's ten and these six); source-reader on the four quotations named just above, and on Session S4's notes on its four standing keys.
+
+PASSAGES FOR A CHECK TO READ ON THE PAGE:
+- `tongdian-10` (archive ca/ca4ecc0a0f82): line-end signs, brackets and strokes of the small notes are left out, so `make quote-verbatim` reports DIFFERS.
+- `qiu-zhonglin-2008-drugs` (archive 97/977308a26fa9): a PDF with a text layer, lines joined; its own pages 12, 13 and 15.
+- `deng-yibing-1996-coastal` (archive 41/416805ea958e): the repost does not name the author; Fan Jinmin (`fan-jinmin-shanghai-chuanshang`) does.
+
+LEADS NOT FOLLOWED:
+- The Qing court's ginseng prices are from 關於江寧織造曹家檔案史料 (Zhonghua shuju, 1975), pp. 161-163, which would say where it was sold: a candidate for the download list.
+- Cong Peiyuan, 东北三宝经济简史, pp. 117-118: the prices at the source.
+- Xu Dixin and Wu Chengming, p. 669, on the 23 to 28% (Deng's note 118). Their chapter 4, section 1 (https://m.mokecn.com/guoxue/info_16632.html) says nothing on silk as fit for long trade.
+- Kaiho's and Okura's texts, and Bairoch or Sieferle in the book: one search each, no text. A sample chapter of a later textbook reports Bairoch: a ton-kilometer by land cost as much as 4 or 5 kg of grain.
+- Andong's mackerel: the saved page held only the frame; the Academy of Korean Studies has an entry (https://encykorea.aks.ac.kr/Article/E0080004), not read. Korean, and 0475 is about Europe.
+- Tongdian 10, a Northern Wei proposal: even carted 300 or 500 li to the waterside, carriage by boat gains. State transport.
+
+MERGE: `develop` was taken into this tree, since `make check-bundle` refused without it; one conflict, in `specs/413-money-tooltip-on-the-record/backfill.md`, both sides' lines kept.
+FOR THE MERGE: none.
+WAITS ON: 0413, as in Session S4.
+FOR A CORRECTION TASK: none.
