@@ -1,18 +1,15 @@
-// WHAT A HAND-IN'S MESSAGE COMPLETES (461 T247, moved here by 477 T27): the one reading of a commit message's `Completes:` and
-// `Leaves open:` lines (464 T69's account of a measurement), shared by every reader that asks which of a hand-in's tasks are done -
-// the landing's tick and the lane's (`l7r_gate_land`'s `hand_in_completed`, re-exported from here) and `make builder-next`'s owed
-// tick ([`super::on_main::owed`]). Why one: the lane's owed tick (477 T24) read these lines and builder-next's did not, so a task a
-// measurement left open was listed owed its tick with a `make tick` line the lane rightly never made.
-// GUARD_EDIT_OK: feature 477 T27 - the Completes:/Leaves open: reading moved here so builder-next and the lane share it
+// WHAT A HAND-IN'S MESSAGE COMPLETES: the one reading of a commit message's `Completes:` and `Leaves open:` lines, in which a
+// measurement says which of its tasks it finished. Every reader that asks which of a hand-in's tasks are done shares it - the
+// landing's tick (`l7r_gate_land_hand_in::completed`, re-exported from here) and `make builder-next`'s owed tick
+// ([`super::on_main::owed`]) - since two readings that differ would name a task owed a tick that nothing makes.
 
 // The line naming what a hand-in completes (`Completes: T92`).
 pub const COMPLETES: &str = "Completes:";
 // The line naming what it leaves open, and the task its rest was filed as (`Leaves open: T148 -> T206`).
 pub const LEAVES: &str = "Leaves open:";
 
-// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T07a) is read as a task here too
-// The task ids (`T<n>` or a late note's `T<n><letter>`, [`l7r_base::py_text::is_task`]; a `<feature>:` prefix dropped) of
-// `text`, in order.
+// The task ids (`T<n>`, or `T<n><letter>` as a late note's box is lettered, [`l7r_base::py_text::is_task`]; a `<feature>:` prefix
+// dropped) of `text`, in order.
 #[must_use]
 pub fn ids(text: &str) -> Vec<String> {
     text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
@@ -22,14 +19,11 @@ pub fn ids(text: &str) -> Vec<String> {
         .collect()
 }
 
-// Those of `tasks` (each `T<n>` or `<feature>:T<n>`) a hand-in whose commit says `message` completes, in order (461 T247): every
-// one where the message has neither line (a fix's hand-in: the done line's tasks, as before); else each a `Completes:` line names
-// and no `Leaves open:` line does - a task on both (part done, its rest filed) stays open. Why: a tick made from a done line alone
-// (the lane's of a hand-in main reached by another route, 461 T235, and the direct route's, T233) ticked 461 T198 and T202 from
-// 22a0b96ac6's done line (336b688000), a measurement that completed neither; a tick follows the `Completes:` line. Each id, of
-// `tasks` and of the two lines, is read with its own feature ([`owned`]; a bare id `feature`'s, the hand-in's). Why (477 T275):
-// matched bare, `Completes: T5` on a hand-in of `462 T5,464:T5` ticked both, and `Leaves open: T5` kept both open.
-// GUARD_EDIT_OK: feature 477 T275 - each id matched with its own feature, not bare; no guard loosened
+// Those of `tasks` (each `T<n>` or `<feature>:T<n>`) a hand-in whose commit says `message` completes, in order: every one where
+// the message has neither line, as a fix's has not; else each a `Completes:` line names and no `Leaves open:` line does, so a
+// task on both (part done, its rest filed) stays open. A tick made from the done line alone would tick a measurement's task that
+// its hand-in did not complete. Each id, of `tasks` and of the two lines, is read with its own feature ([`owned`]; a bare id is
+// `feature`'s, the hand-in's): matched bare, `Completes: T5` on a hand-in of `462 T5,464:T5` would tick both.
 #[must_use]
 pub fn ticked(feature: &str, tasks: &[String], message: &str) -> Vec<String> {
     let (mut done, mut left, mut said) = (Vec::new(), Vec::new(), false);
@@ -53,12 +47,11 @@ pub fn ticked(feature: &str, tasks: &[String], message: &str) -> Vec<String> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 477 T261 - a Leaves open: line's filed rest read as the task's queue wait
-// GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - each side's feature kept, not dropped
-// Each `Leaves open: <task> -> <filed>` line of `message` (`make builder-done`'s form, 464 T69): the tasks before its `->` with the
-// tasks after it, the task its rest was filed as (`Leaves open: T250 -> T254`), each id with its own feature: a `<feature>:` prefix
-// kept, a bare id `feature`'s, the hand-in's ([`l7r_base::names::own`]). A line with no `->` (prose: `T198's rerun - filed as 461
-// T242`) names no rest: none is read from it. Why its feature (477 T271, review f424 of lane-363): read bare, `-> 461:T206` was looked up as the hand-in's own feature's T206, an unrelated task.
+// Each `Leaves open: <task> -> <filed>` line of `message` (`make builder-done`'s form): the tasks before its `->` with the tasks
+// after it, the ones its rest was filed as (`Leaves open: T250 -> T254`). Each id has its own feature: a `<feature>:` prefix is
+// kept, and a bare id is `feature`'s, the hand-in's ([`l7r_base::names::own`]); read without it, `-> 461:T206` would be looked up
+// as an unrelated task of the hand-in's feature. A line with no `->` (prose: `T198's rerun - filed as 461 T242`) names no rest,
+// and none is read from it.
 #[must_use]
 pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
     message
@@ -69,14 +62,12 @@ pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 477 T298 - a task left open is done once every rest it was filed as is closed; no guard loosened
-// THE RESTS OF `task` THAT `message` LEAVES IT OPEN TO, EVERY ONE CLOSED (477 T298): where each `Leaves open:` line naming `task`
-// names a rest with `->` ([`rests`], a bare id `feature`'s) and none of those rests is open by `is_open` (ticked, or withdrawn -
-// `make task-withdraw` ticks its box), the rests, in order; none where no line leaves it open, a line names it with no rest
-// (prose: nothing filed carries it), or a rest is open still. The hand-in's own check (`l7r_gate_land_hand_in`'s `hand_in/completes.rs`)
-// refuses a rest that names no open task when it is handed in, so a rest not open here was closed since, never a typo. Why (the
-// 2026-12-09 case): 477 T01's hand-in said `Leaves open: T01 -> T270`, T270 was withdrawn moot, and T01 stayed open - nothing
-// read it done - until the session ticked it by hand.
+// THE RESTS OF `task` THAT `message` LEAVES IT OPEN TO, EVERY ONE CLOSED: where each `Leaves open:` line naming `task` names a
+// rest with `->` ([`rests`], a bare id `feature`'s) and none of those rests is open by `is_open` (ticked, or withdrawn - `make
+// task-withdraw` ticks its box), the rests, in order; none where no line leaves it open, a line names it with no rest (prose:
+// nothing filed carries it), or a rest is open still. The hand-in's own check (`l7r_gate_land_hand_in`'s `hand_in/completes.rs`)
+// refuses a rest that names no open task when it is handed in, so a rest not open here was closed since, never a typo. Without
+// this reading a task whose rest was withdrawn would stay open until someone ticked it by hand.
 #[must_use]
 pub fn closed_rests(
     feature: &str,
@@ -107,12 +98,9 @@ pub fn closed_rests(
 // A task with its feature: `("461", "T206")`.
 pub type Task = (String, String);
 
-// The task ids of `text` as [`ids`] reads them, each with its own feature ([`l7r_base::names::own`]; a bare id `feature`'s).
-// GUARD_EDIT_OK: feature 477 T275 - made public for the hand-in's account check, which reads the same way
-// GUARD_EDIT_OK: feature 499 T49 - a `499 T46` id read as 499's, as `make task-add` prints a successor's filing; no guard loosened
-// A bare id standing right after a feature number of its own (`-> 499 T46`, a word of three digits or more, a space between) is that
-// feature's. Why (499 T49): `make task-add` files a capped feature's rest in its successor and says `499 T46`; read bare, 497 T51's
-// `Leaves open: T51 -> 499 T46` was looked for as 497's T46 and refused.
+// The task ids of `text` as [`ids`] reads them, each with its own feature ([`l7r_base::names::own`]; a bare id `feature`'s). A
+// bare id standing right after a feature number of its own (`-> 499 T46`, a word of three digits or more, a space between) is
+// that feature's: `make task-add` files a capped feature's rest in its successor and prints it so.
 #[must_use]
 pub fn owned(text: &str, feature: &str) -> Vec<Task> {
     let mut out = Vec::new();

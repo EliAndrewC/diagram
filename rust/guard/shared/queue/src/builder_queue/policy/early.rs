@@ -1,12 +1,11 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
-// A TASK WHOSE BUILDER STOPPED BEFORE BUILDING, TOO EARLY (499 T73): the lane's runner logs a [`EARLY`] move where a run-list
-// builder's report says `stopped before building` for any reason but `already built` (the lane crate's `dispatch::run::early`),
-// and the ranking passes that task over, said with the report's reason and what lifts it ([`held_back`]), until the reason can
-// have changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is
-// ticked, the lane repair it names (`until r<n> lands`, 499 T62's wait on r673) is no longer open, or, where it names neither, [`EARLY_S`] since the move. The last move of a task stands. A lane repair is never held so.
-// WHY: on 2026-12-21 02:07Z to 02:15Z the runner briefed 499 T63 three times (its window held 8 of the 40 code tasks it recounts),
-// each builder stopping before building for the same reason; 499 T65's working day had not passed either.
-// GUARD_EDIT_OK: feature 499 T73 - a new operation, a task its builder found too early passed over until its reason can have changed
+// A TASK WHOSE BUILDER STOPPED BEFORE BUILDING, TOO EARLY: the lane's runner logs an [`EARLY`] move where a run-list builder's
+// report says `stopped before building` for any reason but `already built` (the lane crate's `dispatch::run::early`), and the
+// ranking passes that task over, said with the report's reason and what lifts it ([`held_back`]), until the reason can have
+// changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked,
+// the lane repair it names (`until r<n> lands`) is no longer open, or, where it names none of these, [`EARLY_S`] since the move.
+// The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
+// minutes, and each builder stops for the same reason.
 
 use std::path::Path;
 
@@ -18,8 +17,8 @@ use super::run::{mark, Mark};
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
 
-// GUESS knob (499 T73): how long a task whose builder stopped before building, naming no time and no task, is held off. Four hours:
-// long beside the 2 to 7 minutes 499 T63's three briefs came apart, short beside the day 499 T63 and T65 each waited on.
+// How long a task whose builder stopped before building, naming no time and no task, is held off. A GUESS, a knob: four hours is
+// long beside the few minutes between two briefs of such a task, and short beside the day such a task may have to wait.
 // PROCESS: GUESS
 pub const EARLY_S: f64 = 4.0 * 3600.0;
 
@@ -86,8 +85,8 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
         .collect()
 }
 
-// The hold move `m` makes at `now`, `landed` saying whether a task is ticked, with the time it lapses by the clock (none where only
-// a task bounds it); none once lifted.
+// The hold move `m` makes at `now`, `landed` saying whether the task it names is ticked, or the lane repair it names no longer
+// open; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
 fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Option<f64>)> {
     let text = |k: &str| m[k].as_str().filter(|s| !s.is_empty());
     let name = text("task")?;
@@ -131,7 +130,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
 }
 
 // Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
-// said in `passed`; the earliest time a hold lapses by the clock told to the kept ranking (`super::kept::lapses_at`).
+// said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
 pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
     let early = standing_in(g.reads.lane(), g.clone, l7r_base::iso::now());
     for (_, t) in &early {
