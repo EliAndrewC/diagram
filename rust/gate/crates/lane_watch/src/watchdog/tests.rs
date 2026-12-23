@@ -8,7 +8,12 @@ use std::path::Path;
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{cli, lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
+use super::{lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
+
+// `make watchdog` over a clone whose status line shows nothing.
+fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> l7r_gate_core::Reply {
+    super::cli(common, env, &|_| super::line::Shown::default())
+}
 
 fn finding(kind: &'static str) -> Finding {
     Finding {
@@ -156,6 +161,10 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert_eq!(cli(&common, &bad_orphan).code, 2);
     let bad_slow = |n: &str| (n == super::progress::SLOW_KNOB).then(|| "thrice".to_owned());
     assert_eq!(cli(&common, &bad_slow).code, 2);
+    let bad_line = |n: &str| (n == super::line::LINE_KNOB).then(|| "long".to_owned());
+    assert_eq!(cli(&common, &bad_line).code, 2);
+    let bad_priority = |n: &str| (n == super::line::PRIORITY_KNOB).then(|| "long".to_owned());
+    assert_eq!(cli(&common, &bad_priority).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {

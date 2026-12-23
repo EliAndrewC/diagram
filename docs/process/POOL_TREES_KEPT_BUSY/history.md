@@ -166,3 +166,13 @@
 - **Taken**: `next_named` and `runner_dispatches`, the restarts bounded as the run list's are (`RESUMES`, one limit for both).
 - **Reopens**: a second builder started in a tree one still works in, or a stopped builder's tree empty past ten minutes with the
   runner or the session taking picks.
+
+## The builders started beside validation, or beside promotion (2026-12-23, 511 T23)
+
+- **Weighed**: the dispatch on validation's runner, against on promotion's; a run list needed for any start, against the ranking worked with
+  none.
+- **Rejected**: validation's: held from 2026-12-22 19:24Z on, it started no builder, and private scripts did. The GM: "surely, the automated
+  scheduler should do its starting as part of promotion, not validation, right?" (RN-247). Between promotion's polls: checks of up to two
+  hours hold its loop, so the threads run beside it. The list needed: someone must keep it filled, and it holds what is filed meanwhile.
+- **Taken**: `runner_dispatches` at the `staged` base on promotion's runner, which then neither idles out nor stays dead.
+- **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free.

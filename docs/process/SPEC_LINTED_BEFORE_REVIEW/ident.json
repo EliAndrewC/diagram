@@ -24,7 +24,6 @@
     {"tests": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs::a_size_in_gigabytes_is_a_figure_and_a_superscript_ends_none", "why": "the pattern of a figure, which three rules read"},
     {"tests": "rust/gate/crates/measure_time/src/measure/figures/tests.rs", "why": "how values, words and errors print or split, plumbing of make figures"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's running, caching and messages, no one row's check"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs", "why": "the hand-in onto staging, apart from the lint it asks"},
     {"tests": "rust/gate/programs/rest/src/tests.rs", "why": "the gate binary's other subcommands and its readers (its rest program since 499 T38)"}
   ]
 }

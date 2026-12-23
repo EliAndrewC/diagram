@@ -19,6 +19,10 @@ covers: rust/guard/shared/base/src/memuse.rs
 covers: rust/guard/shared/base/src/mem_limit.rs
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/limit.rs
 covers: HEADROOM_MIB
+covers: START_STALL_PCT
+covers: START_ROOM_MIB
+covers: BACK_MAX_S
+covers: FREE_TRIES
 covers: MEM_UP_S
 covers: OTHER_CPU_CORES
 covers: HOST_DOWN_PCT

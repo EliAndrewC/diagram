@@ -35,6 +35,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        line: &Vec::new,
         held: &|| held.get(),
     };
     let all = find(&r);
@@ -78,6 +79,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        line: &Vec::new,
         held: &bool::default,
     };
     assert!((none.state)(&held_b4()).is_none());
@@ -98,6 +100,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         state: &|_| Some("STATE: 477 T440; handed in".to_owned()),
         still: &Vec::new,
         stalls: &Vec::new,
+        line: &Vec::new,
         held: &bool::default,
     };
     let all = find(&r);
@@ -449,4 +452,46 @@ fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     write(&lane.join(l7r_base::names::LANE_LOG), landed);
     let want = "#1 resume the close-out (when: landed:490 T54) - landed on origin/main: 490 T54 (dbb0911590)";
     assert_eq!(live.due(1e9), vec![(1, want.to_owned())]);
+}
+
+// 511 T21: the line's faults are asked by the stand-in too, a lane hold standing or not; a tree said as an orphan in the same check is
+// not said again as one the line calls empty.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
+    let fault = |kind: &'static str, tree: &str| super::Finding {
+        kind,
+        line: format!("watchdog: {tree}"),
+        evidence: json!({"tree": tree}),
+    };
+    let r = Readers {
+        due: &Vec::new,
+        free_pick: &|| None,
+        dispatch: &|| None,
+        open: &Vec::new,
+        busy: &bool::default,
+        orphans: &|| vec![held_b4()],
+        state: &|_| None,
+        still: &Vec::new,
+        stalls: &Vec::new,
+        line: &|| {
+            let empty = super::super::line::EMPTY;
+            vec![
+                fault(empty, "/w/b4"),
+                fault(empty, "/w/b5"),
+                fault("over-count", ""),
+            ]
+        },
+        held: &|| true,
+    };
+    let kinds = |f: &[super::Finding]| f.iter().map(|f| f.line.clone()).collect::<Vec<_>>();
+    let all = kinds(&find(&r));
+    assert_eq!(all[1..], ["watchdog: /w/b5", "watchdog: "]);
+    assert_eq!(kinds(&super::standing(&r)).len(), 3);
+}
+
+#[test]
+fn a_session_with_no_transcript_has_no_briefs() {
+    assert!(super::briefs(None).is_empty());
+    assert!(super::briefs(Some(std::path::Path::new("/none/such.jsonl"))).is_empty());
 }

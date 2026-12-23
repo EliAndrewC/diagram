@@ -223,6 +223,9 @@ pub fn brief_as(
     for k in crate::ask::STRIPPED {
         c.env_remove(k);
     }
+    // the brief runs the tools as last built and waits on no build of them: a free tree would stand empty behind one, and the builder
+    // itself, started apart, does not inherit this
+    c.env("L7R_GATE_STALE_OK", "1");
     let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     let block = String::from_utf8_lossy(&out.stdout).into_owned();
     let said = || {

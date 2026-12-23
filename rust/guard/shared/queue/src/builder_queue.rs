@@ -101,7 +101,7 @@ pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
 pub use flags::{flag, flagged};
 
-// The settled count of builders at once, which the pool is kept at unless `L7R_BUILDERS` or a recorded count says otherwise. A GUESS
+// The settled count of builders at once, which the pool is kept at unless a recorded count says otherwise. A GUESS
 // and a knob: four trees at once were seen to fit the machine's memory and CPU, and nothing yet says that they finish work faster
 // than three or five.
 // PROCESS: `MEASURED_MAX_BUILDERS`
@@ -860,14 +860,12 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     out
 }
 
-// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else
-// [`BUILDERS`] - the last two lowered to the count the clone's sampler stepped to while another container is busy
-// (`l7r_lane::builder_auto`), never raised past it; the pool's cap and the sweep's warm trees read [`recorded`] unlowered.
+// The settled builder count of the clone holding `at`: the count recorded there ([`recorded`]), else [`BUILDERS`], either lowered to
+// the count the clone's sampler stepped to while another container is busy (`l7r_lane::builder_auto`), never raised past it; the
+// pool's cap and the sweep's warm trees read [`recorded`] unlowered. It reads the record alone, never the environment: a variable one
+// shell exported ran 15 builders past a recorded 6.
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
-    if let Ok(n) = l7r_base::env::var("L7R_BUILDERS").parse() {
-        return n;
-    }
     let stepped = at
         .and_then(l7r_base::layout::common_dir)
         .and_then(|c| l7r_lane::builder_auto::read(&c));

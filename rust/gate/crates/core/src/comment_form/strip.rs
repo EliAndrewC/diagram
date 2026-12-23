@@ -1,5 +1,5 @@
 // A RUST SOURCE WITHOUT ITS COMMENTS, for whoever asks whether a source changed in more than its comments: the comments-alone
-// rule ([`super::only`]) and the hand-in's own-build question (`rust/gate/crates/land_hand_in/src/hand_in/own_check.rs`) among
+// rule ([`super::only`]) and the hand-in's question of a green (`rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs`) among
 // them.
 
 // Is `c` a char a Rust identifier holds, so `r#` or `b'` after it is not a literal's opening?

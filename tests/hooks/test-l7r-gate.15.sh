@@ -124,9 +124,9 @@ is "staging's build, every common token held: it stands in line" yes "$(in_line 
 tree staging; at9 "$TMP/a7" L7R_BUILD_CRITICAL=1
 is "a marked run at that tip: the build in line takes its mark, the common tokens held on" "ended develop s7 l7r-gate x 1" "$(ended9 $AT9) $(cat "$TMP/a7") $(staged_build s7)"
 
-# (an unmarked tree waits for the older one all the while, `staging/wait` held as its wait holds it: the marked run goes first)
+# (an unmarked tree waits for the older one all the while, `staging/wait.<tip>` held as its wait holds it: the marked run goes first)
 tip9 s8; st8=$ST; look9; in_line "$st8" > /dev/null
-exec 8<> "$TOOLS/staging/wait"; flock -s 8; echo "$st8" > "$TOOLS/staging/wait"
+exec 8<> "$TOOLS/staging/wait.$st8"; flock -s 8
 tip9 s9 8>&-; tree staging; at9 "$TMP/a9" L7R_BUILD_CRITICAL=1 8>&-
 is "an older tip in line, a marked run at the newer: the newer built at once, the older never" "ended develop s9 l7r-gate x 1 0" \
   "$(ended9 $AT9) $(cat "$TMP/a9") $(staged_build s9) $(staged_build s8)"
@@ -137,10 +137,11 @@ is "a tip that left the line is not marked failed" 0 "$(grep -c "staging's ${st8
 tip9 s10; st10=$ST; look9; in_line "$st10" > /dev/null; tip9 s11
 is "staging moved past a tip in line, no run waiting: it starts over at the new tip" "yes yes" "$(said "staging's ${st10:0:10} left the line" "$TOOLS/build.log") $(in_line "$ST")"
 tree staging; at9 "$TMP/a11"; said "waiting for the shared build of staging's tools" "$TMP/a11.err" > /dev/null
-for _ in $(seq 100); do [ "$(cat "$TOOLS/staging/wait" 2>/dev/null)" = "$ST" ] && break; sleep 0.1; done
+for _ in $(seq 100); do [ -e "$TOOLS/staging/wait.$ST" ] && break; sleep 0.1; done
 st11=$ST; tip9 s12; sleep 1; release9
 is "moved past a tip a tree still waits for: that tip is built, and the tree runs it" "ended develop s11 l7r-gate x 0" "$(ended9 $AT9) $(cat "$TMP/a11") $(grep -c "staging's ${st11:0:10} left the line" "$TOOLS/build.log")"
 until_there "$TOOLS/good.$ST/clone"; flock "$TOOLS/staging/lock" true
+is "...its wait file gone with it" no "$([ -e "$TOOLS/staging/wait.$st11" ] && echo yes || echo no)"
 is "...and the newer tip after it" "1 0" "$(staged_build s12) $(staged_build s10)"
 
 # an older tip compiling already, on common tokens: a marked run builds its own beside it

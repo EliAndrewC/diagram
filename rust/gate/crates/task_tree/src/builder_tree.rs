@@ -398,7 +398,7 @@ fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
 
 // The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
 fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
-    let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count plus its tree-spare trees - make builders-set N= REASON= in the clone raises it - with L7R_BUILDER_POOL over it) and none is free:");
+    let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count plus its tree-spare trees - make builders-set N= REASON= in the clone raises it) and none is free:");
     for t in trees.iter().filter(|t| !t.reserved() && !t.light()) {
         let _ = writeln!(
             notes,

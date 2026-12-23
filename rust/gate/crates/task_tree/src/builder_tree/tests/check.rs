@@ -44,7 +44,7 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
     assert!(
         listed
             .stdout
-            .contains("(the cap, L7R_BUILDER_POOL), and the correctness tier's tree"),
+            .contains("(the cap), and the correctness tier's tree"),
         "{}",
         listed.stdout
     );

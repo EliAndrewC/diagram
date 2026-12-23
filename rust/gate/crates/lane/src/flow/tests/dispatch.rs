@@ -82,7 +82,7 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
 // bound each says it once.
 #[test]
 fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
-    use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK};
+    use l7r_lane::lane_wake::{take_unread, CHECK_LOCK};
     let w = World::new("flow-refused-brief");
     let by = By {
         why: "497 T16",
@@ -103,7 +103,8 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     builder_pool::write(&w.common, &trees).unwrap();
     let lane = l7r_base::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = l7r_base::tool::flock_within(&lane.join(RUNNER_LOCK), 1.0);
+    // promotion's runner, which starts the builders at `staged`, alive
+    let lock = l7r_base::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
     let lock = lock.unwrap().unwrap();
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();

@@ -100,6 +100,9 @@ pub struct Reading {
     pub name: String,
     // The 7-day figure, in percent.
     pub usage: f64,
+    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the week's end read beside its figure
+    // When its week resets, epoch seconds; none where the reading does not say.
+    pub resets: Option<f64>,
 }
 
 // The session `sid`'s reading under `dir` (`latest-<session>.json`) at `now` (epoch seconds); none where it has none, names no
@@ -108,11 +111,8 @@ pub struct Reading {
 pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
     let latest = object(&dir.join(format!("latest-{}.json", safe(sid))));
     let usage = latest.get("seven_day").and_then(Value::as_f64)?;
-    if latest
-        .get("seven_day_resets_at")
-        .and_then(Value::as_f64)
-        .is_some_and(|r| now > r)
-    {
+    let resets = latest.get("seven_day_resets_at").and_then(Value::as_f64);
+    if resets.is_some_and(|r| now > r) {
         return None;
     }
     let account = latest.get("account")?;
@@ -120,6 +120,7 @@ pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
         account: account.get("uuid")?.as_str()?.to_owned(),
         name: account["name"].as_str().unwrap_or_default().to_owned(),
         usage,
+        resets,
     })
 }
 

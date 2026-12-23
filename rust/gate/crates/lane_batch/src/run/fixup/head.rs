@@ -30,10 +30,10 @@
 //   What the first pass asks of an engine edit - an owed claim, a placement change undeclared - reads a unit's code by its tokens
 //   with whitespace collapsed (`codeid::rust_tokens`), so such a change moves none of it. A fix that moved a token, such as a
 //   trailing comma or a reordered import, is not of this kind.
-// - The landing's first pass is clear of the fixes. It is asked of them while they are uncommitted in the tree over the base, as a
-//   fix-up builder's hand-in asks it (`l7r_gate_land_hand_in::lane_pass`), so a builder who picked the commit would hand in the
-//   same fixes past the same pass. It takes seconds of the lane's step, so it is asked only where every other condition holds and
-//   neither reason above does. A pass that refuses, or that cannot be asked, leaves the commit a head start.
+// - The landing's first pass is clear of the fixes. It is asked of them while they are uncommitted in the tree over the base
+//   (`l7r_gate_land_hand_in::lane_pass`), the pass the batch's next attempt opens with. It takes seconds of the lane's step, so it is
+//   asked only where every other condition holds and neither reason above does. A pass that refuses, or that cannot be asked,
+//   leaves the commit a head start.
 //
 // Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
 // mixed into the head start), or where the fixes changed nothing. Each call's output is kept beside the attempt's file

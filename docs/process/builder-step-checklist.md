@@ -1,0 +1,48 @@
+# The builder-step checklist
+
+<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
+Load this file when: a change adds to what every builder does, runs, waits for or reads - `make builder-checks`, `make builder-done`, the
+builder brief, a file of `scripts/container/builder/` - or `make builder-steps` is red.
+
+The GM, 2026-12-23 (`specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, RN-242): a real fault
+is seen, a step is added so it cannot recur, and the step's cost, paid by every builder every time, is never weighed against the fault's. Builders are the most time-sensitive part of
+the system. So the answer to a new step starts at NO, and each question below is one the step must win.
+
+The answers go in the step's row of `docs/settings/builder-steps.json`, in the field named.
+
+1. **Which fault does it catch?** The fault itself, not "problems". (`catches`)
+2. **How often has it happened?** Counted, over a period named, with how it was counted. A fault seen once is not a reason; what it cost
+   each time is part of the answer. (`seen`)
+3. **What does it cost a day, over all builders?** The minutes of one run times the runs a day, with every wait it can cause: a lock, a
+   line, a build slot, a tool built first. A step that waits on another builder is costed at its longest line. Then the memory it holds,
+   and for how long. Measured, or a GUESS said to be one. (`minutes_day`, `gb_min_day`, `measured`)
+4. **Does the builder wait on it?** `blocking` where it waits, `parallel` where it goes on with other work meanwhile, `not measured` where
+   nobody has looked. (`waited`) The two kinds of minutes are given apart and never added together. Time alone is a reason against a step
+   only for the minutes a builder waits; a parallel step is judged on its memory, processor time, tokens and what it catches. That it
+   runs beside the work is shown from the logs, never assumed (`shown`): of 67 plan reviews in a day, 61 were dispatched after the
+   builder's checks had run, and in the 29 followed whole the builder waited about 75% of the time (the coordinating session's count,
+   2026-12-23; RN-243 in the same file).
+5. **Why can promotion or validation not do it once for all?** A fault found later and mended there once is cheaper than a check paid by
+   every builder, so "validation found it" is no answer (RN-213). The answer that holds: the fault breaks `develop` for others, or its
+   mending later costs more than the step does. (`later`)
+6. **Does it compile, test or check again what was already done?** If the same content was already answered, it confirms the answer and
+   does nothing more.
+7. **Can it be narrower?** Only where the change touches what it guards; only the item at fault.
+8. **Did the GM have it taken out before?** Look for a row whose `state` is `out`. Such a step returns only on his word, quoted and dated
+   in the row's `returned`.
+9. **Who approved it?** The GM's words with their date, or the reader's verdict. (`approved`)
+
+A step added in prose counts: a rule every builder must read or follow is paid for as a command is.
+
+## Who judges it
+
+The author does not. The coordinating session dispatches the `builder-step-check` agent on the row, and records its verdict with
+`make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`. Changing an answer afterward asks for a new verdict.
+
+## What holds it
+
+- `make builder-steps` compares the list with what the tree runs. The correctness tier runs it at each promotion of `staging` to
+  `develop`; it is never run in a builder.
+- Once a day the same run sets each step's real minutes against its stated ones, the other commands builders are told to run included,
+  and tells the coordinating session of each past twice in minutes or in memory, saying whether builders wait on it.
+  `make builder-steps-cost DAY=YYYY-MM-DD` prints every step.

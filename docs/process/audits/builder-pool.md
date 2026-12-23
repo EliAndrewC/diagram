@@ -7,7 +7,7 @@ measurement: the day's parallel builders - 21 of 22 code builders at two ran in 
 command: make builder-trees (who holds each tree, each cache's size); make rust-test CRATE=rust/gate/crates/task (builder_tree::tests); bash tests/hooks/test-builder-pool-hooks.sh; make task-time (a builder's first closing-checks minutes)
 falsifier: a builder's first closing checks in a pool tree taking more than five minutes with no cold tree announced, a pool tree or cache found removed with no drop on .git/builder-pool.log, or the guard refusing a correct command (make guard-log GUARD=builder-pool)
 threshold: one cold first run in a tree the pool called warm, one unlogged removal, or two refusals of correct work in a week (any reopens it)
-cost: about 9 GB of build cache a pool tree (four at the cap, L7R_BUILDER_POOL, a GUESS), which the cache's budget never evicts for the first trees of a pool up to the builder count plus tree-spare (3), a held tree or the lane's (about 63 GB at four and three outside the 100 GB budget's reach; a free tree past them is the budget's, 451 T526, 499 T96); one walk of the command on a Bash call naming worktree or rm
+cost: about 9 GB of build cache a pool tree (four at the cap where no count is recorded, a GUESS), which the cache's budget never evicts for the first trees of a pool up to the builder count plus tree-spare (3), a held tree or the lane's (about 63 GB at four and three outside the 100 GB budget's reach; a free tree past them is the budget's, 451 T526, 499 T96); one walk of the command on a Bash call naming worktree or rm
 last-audited: 2026-11-26
 cadence-days: 30
 covers: rust/guard/run_state/src/guards/builder_pool_hooks.rs

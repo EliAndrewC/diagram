@@ -1,5 +1,4 @@
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t01-to-t02.md`
 - `plan/02-t03-to-t04.md`
 - `plan/03-t08-to-t06.md`
 - `plan/04-t10-to-t09.md`

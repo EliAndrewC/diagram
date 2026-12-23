@@ -30,7 +30,7 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   gate runs side by side, one measured at 4.56 GB of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the
   correctness tier stops at that floor, the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no
   build cache, or one a close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s;
-  `L7R_BUILDER_POOL` over the cap, trees taken in the registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
+  trees taken in the registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
   or launched builder in it, the longest idle first; no source gives a reason for these limits.
   The reason is written to the pool's log, and the runner asks the floor again, and stops only if it still fails. The price is a
   cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first checks.

@@ -1,0 +1,319 @@
+// The status line's faults against what was asked for (511 T21): each said once past its bound, never before it, and again only where it
+// ended and came back; and the record that carries how long each has stood from one watchdog to the next.
+
+use l7r_base::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::{
+    found, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN, LINE_KNOB,
+    LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
+};
+use crate::watchdog::Finding;
+
+const B: Bounds = Bounds {
+    line_s: LINE_S,
+    priority_s: PRIORITY_S,
+};
+
+// A quiet line and what it is compared with: six builders of six.
+fn quiet() -> (Shown, Asked) {
+    let shown = Shown {
+        builders: 6,
+        ..Shown::default()
+    };
+    let asked = Asked {
+        count: 6,
+        lights: 10,
+        ..Asked::default()
+    };
+    (shown, asked)
+}
+
+// The findings of the checks a minute apart after `from` up to `to`, each said as a wake said it.
+fn checks(
+    (shown, asked): (&Shown, &Asked),
+    r: &mut Record,
+    log: &mut Vec<Value>,
+    (from, to): (f64, f64),
+) -> Vec<Finding> {
+    let mut out = Vec::new();
+    let mut now = from;
+    while now <= to {
+        let got = found((shown, asked), r, log, now, &B);
+        if !got.is_empty() {
+            let said: Vec<Value> = got
+                .iter()
+                .map(|f| json!({"kind": f.kind, "evidence": f.evidence}))
+                .collect();
+            log.push(json!({"event": "wake", "t": now, "found": said}));
+        }
+        out.extend(got);
+        now += 60.0;
+    }
+    out
+}
+
+fn kinds(f: &[Finding]) -> Vec<&str> {
+    f.iter().map(|f| f.kind).collect()
+}
+
+fn waiting(name: &str, moved: Option<f64>) -> Waiting {
+    Waiting {
+        name: name.to_owned(),
+        moved,
+        words: None,
+        held: None,
+    }
+}
+
+// The evening of 2026-12-22, whole: 14 builders on a count of nine, two trees empty, validation shown at its fix-up while switched
+// off, the queue from 50 to 143, and 502 T44, which the GM had called a high priority, not started.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
+    let empty = |n: &str| Tree {
+        path: format!("/w/{n}"),
+        holder: "505 T80".to_owned(),
+        since: "2026-12-23T03:00:00Z".to_owned(),
+    };
+    let mut shown = Shown {
+        builders: 14,
+        light: 3,
+        empty: vec!["light4".to_owned(), "light6".to_owned()],
+        queued: 50,
+        promoting: Some("checking".to_owned()),
+        validating: Some("fix-up".to_owned()),
+    };
+    let asked = Asked {
+        count: 9,
+        lights: 10,
+        empty: vec![empty("light4"), empty("light6")],
+        off: Some("make lane-hold, until they work through it".to_owned()),
+        idle: vec![("promotion", "checking".to_owned())],
+        priorities: vec![Waiting {
+            words: Some("I thought that was a high priority".to_owned()),
+            ..waiting("502 T44", None)
+        }],
+    };
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
+    shown.queued = 143;
+    let said = checks((&shown, &asked), &mut r, &mut log, (600.0, 7200.0));
+    assert_eq!(
+        kinds(&said),
+        [OVER, EMPTY, EMPTY, STAGE, STAGE, GROWN, PRIORITY]
+    );
+    let has = |i: usize, words: &str| assert!(said[i].line.contains(words), "{}", said[i].line);
+    has(
+        0,
+        "14 builders have run past the count of 9 (make tiers) for 10 minutes",
+    );
+    has(
+        1,
+        "has called /w/light4 empty for 10 minutes, held by 505 T80",
+    );
+    has(2, "/w/light6");
+    has(3, "validation is off (make lane-hold, until they work through it), and the status line has shown it at work (fix-up)");
+    has(
+        4,
+        "shows promotion at work (checking), and no process of it has been alive for 10 minutes",
+    );
+    has(5, "grown from 50 to 143 tasks in 10 minutes");
+    has(6, "502 T44, a priority of the GM's (\"I thought that was a high priority\"), has neither landed nor moved for 60 minutes - make builder-next");
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_quiet_line_says_nothing_and_a_fault_that_ends_and_returns_is_said_again() {
+    let (mut shown, asked) = quiet();
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (0.0, 3600.0)),
+        []
+    );
+    // past the count nine minutes, then back under it: never said
+    shown.builders = 7;
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (3660.0, 4200.0)),
+        []
+    );
+    shown.builders = 6;
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (4260.0, 4260.0)),
+        []
+    );
+    shown.builders = 7;
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (4320.0, 4860.0)),
+        []
+    );
+    assert_eq!(
+        kinds(&checks(
+            (&shown, &asked),
+            &mut r,
+            &mut log,
+            (4920.0, 9000.0)
+        )),
+        [OVER]
+    );
+    shown.builders = 6;
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (9060.0, 9060.0)),
+        []
+    );
+    // the light builders are held to their own count, and a second standing of a fault is another
+    shown.builders = 7;
+    shown.light = 11;
+    let again = checks((&shown, &asked), &mut r, &mut log, (9120.0, 9720.0));
+    assert_eq!(kinds(&again), [OVER, OVER]);
+    let light = &again[1].line;
+    assert!(light.contains("11 light builders have run past the count of 10"));
+}
+
+// A finding made while the session was at work is said by no wake, so it holds until one says it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_fault_no_wake_has_said_is_still_found() {
+    let (mut shown, asked) = quiet();
+    shown.builders = 9;
+    let mut r = Record::default();
+    for now in [0.0, 300.0, 600.0, 660.0] {
+        let got = found((&shown, &asked), &mut r, &[], now, &B);
+        assert_eq!(got.len(), usize::from(now >= 600.0), "{now}");
+    }
+}
+
+// Time with no watchdog is not time the fault was seen to stand: a gap counts for GAP_S at most.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_hour_unwatched_counts_as_one_gap() {
+    let (mut shown, asked) = quiet();
+    shown.builders = 9;
+    let mut r = Record::default();
+    assert_eq!(found((&shown, &asked), &mut r, &[], 0.0, &B), []);
+    assert_eq!(found((&shown, &asked), &mut r, &[], 3600.0, &B), []);
+    assert_eq!(
+        found((&shown, &asked), &mut r, &[], 3600.0 + GAP_S, &B).len(),
+        1
+    );
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_queue_is_said_at_a_third_more_and_measured_again_from_there() {
+    let (mut shown, asked) = quiet();
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    // three to four is a third, and no flood
+    shown.queued = 3;
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 0.0)), []);
+    shown.queued = 4;
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (60.0, 60.0)), []);
+    let start = 60.0 + WINDOW_S;
+    shown.queued = 60;
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (start, start)),
+        []
+    );
+    shown.queued = 79;
+    assert_eq!(
+        checks(
+            (&shown, &asked),
+            &mut r,
+            &mut log,
+            (start + 60.0, start + 60.0)
+        ),
+        []
+    );
+    shown.queued = 80;
+    let said = checks(
+        (&shown, &asked),
+        &mut r,
+        &mut log,
+        (start + 120.0, start + 600.0),
+    );
+    assert_eq!(kinds(&said), [GROWN]);
+    assert_eq!(said[0].evidence["from"], 60);
+    // from 80, not from 60
+    shown.queued = 106;
+    assert_eq!(
+        checks(
+            (&shown, &asked),
+            &mut r,
+            &mut log,
+            (start + 660.0, start + 660.0)
+        ),
+        []
+    );
+    shown.queued = 107;
+    assert_eq!(
+        kinds(&checks(
+            (&shown, &asked),
+            &mut r,
+            &mut log,
+            (start + 720.0, start + 720.0)
+        )),
+        [GROWN]
+    );
+    // as slowly as this over more than the window, it is no fault
+    let later = start + 720.0 + WINDOW_S + 60.0;
+    shown.queued = 145;
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (later, later)),
+        []
+    );
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_priority_s_clock_starts_at_its_last_move_and_a_held_one_names_its_hold() {
+    let (shown, mut asked) = quiet();
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    asked.priorities = vec![waiting("502 T44", Some(1800.0))];
+    assert_eq!(
+        checks((&shown, &asked), &mut r, &mut log, (0.0, 5340.0)),
+        []
+    );
+    let said = checks((&shown, &asked), &mut r, &mut log, (5400.0, 9000.0));
+    assert_eq!(kinds(&said), [PRIORITY]);
+    // it moved, then stood still again: another fault
+    asked.priorities = vec![Waiting {
+        held: Some("the GM is deciding".to_owned()),
+        ..waiting("502 T44", Some(9000.0))
+    }];
+    let said = checks((&shown, &asked), &mut r, &mut log, (9060.0, 12600.0));
+    assert_eq!(kinds(&said), [PRIORITY]);
+    let hold = "make pool-hold holds it (the GM is deciding); lift it (make pool-hold CLEAR=1 TASKS=\"502 T44\")";
+    assert!(said[0].line.contains(hold), "{}", said[0].line);
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_record_goes_from_one_watchdog_to_the_next_and_a_bad_one_reads_as_none() {
+    let t = TempDir::new("line-record");
+    let dir = l7r_base::names::lane_dir(t.path());
+    std::fs::create_dir_all(&dir).unwrap();
+    let (mut shown, asked) = quiet();
+    shown.builders = 9;
+    let mut r = Record::read(t.path());
+    assert_eq!(r, Record::default());
+    assert_eq!(found((&shown, &asked), &mut r, &[], 0.0, &B), []);
+    assert_eq!(found((&shown, &asked), &mut r, &[], 300.0, &B), []);
+    r.write(t.path());
+    let mut next = Record::read(t.path());
+    assert_eq!(next, r);
+    assert_eq!(
+        kinds(&found((&shown, &asked), &mut next, &[], 600.0, &B)),
+        [OVER]
+    );
+    let bad = json!({"stood": {"over:builders": {"since": 1.0}}, "queued": [[1.0], ["x", 2]]});
+    std::fs::write(dir.join(FILE), bad.to_string()).unwrap();
+    assert_eq!(Record::read(t.path()), Record::default());
+}
+
+#[test]
+fn a_bound_is_its_knob_s_or_its_default() {
+    assert_eq!(Bounds::of(&|_| None), Ok(B));
+    let env = |n: &str| (n == LINE_KNOB).then(|| "30".to_owned());
+    assert_eq!(Bounds::of(&env).unwrap().line_s, 30.0);
+}

@@ -7,7 +7,8 @@
 //
 // 1. The refusals of a tree not ready are asked (`Found::unready`: an unfinished operation, an unmerged path, a conflict's markers,
 //    nothing to commit, a guard file with no `GUARD=`, an earlier done commit of the task neither carried nor built on by the
-//    tree's handout), and nothing is done on any.
+//    tree's handout), and nothing is done on any. At `staged` one more: no green `make builder-checks` stands for what the tree
+//    holds (`confirmed.rs`). The hand-in confirms that green and tests, builds and checks nothing itself.
 // 2. The base is found. The knob `hand-in-base` (a GUESS knob, `docs/process/audits/hand-in-base.md`) is read by [`base`] from the
 //    clone's switch record: `origin`, the default, is `origin/main` after `git fetch origin`; `clone` is the clone's HEAD; `staged`
 //    is `staging`'s tip ([`staged`]), where a build half's base is its own tree's HEAD, since a build half is kept off `staging`. A
@@ -38,8 +39,7 @@
 //    HEAD at the base and the work applied. A refusal prints each reason with its fixing command and commits nothing, and the next
 //    run resumes at step 5. The kind the tree's builder was briefed as says what the plan section owes ([`section_of`]). A hand-in
 //    given `ARBITER_FIX=` first writes that fix's done row into the tree ([`pass_with`]). At `staged` the landing's first pass is
-//    not asked, only what the work itself must answer ([`pass`]). Then, where the commit goes onto `staging` and what changed there
-//    meets the work's own code, the crates they meet in are compiled (`crossed.rs`).
+//    not asked, only what the work itself must answer ([`pass`]).
 // 7. Everything is staged again, since the end of step 4 reads the working tree and not the index, and since the records a clear
 //    first pass writes go into the commit with the work. Each task the hand-in completes is ticked in the tree (`own_tick.rs`), a
 //    refused tick refusing the hand-in. All of it is committed on the base with the scratch commit's author and time. A base that
@@ -53,8 +53,8 @@
 // (`hand_in/integrate.rs`).
 //
 // Two things guard the work around these steps: a builder's scratch files are set aside for the whole run and put back at its end
-// (`hand_in/scratch.rs`), and the work is made a commit before anything is done with it (`hand_in/kept_work.rs`). Hand-ins onto
-// `staging` take turns (`hand_in/turn.rs`).
+// (`hand_in/scratch.rs`), and the work is made a commit before anything is done with it (`hand_in/kept_work.rs`). Hand-ins wait for no
+// other: with nothing checked or built between the reading of `staging`'s tip and the swap, one that loses the swap carries again.
 //
 // No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again on
 // the base.
@@ -235,6 +235,10 @@ pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<St
     if let Some(f) = fix.filter(|_| asked.kind == repairs::FIXUP) {
         return vec![format!("ARBITER_FIX={}: a batch's fix-up carries no round arbiter's fix - it fixes the batch's coverage, lint and format and nothing else, and a fix's done row rides in its own task's hand-in; run make builder-done again without ARBITER_FIX=, and hand the arbiter's fix in from a task's own tree", f.triggers.trim())];
     }
+    // nothing its batch's landing asks is asked here, only which rule its message answers for (`fixup.rs`, step 4)
+    if asked.kind == repairs::FIXUP {
+        return process_exits::refusals(asked);
+    }
     if let Some(why) = fix.and_then(|f| pended(land, f, asked).err()) {
         return vec![format!("ARBITER_FIX={}: {why} - mend it, then run make builder-done again with ARBITER_FIX=, NOTE= and TEST=", fix.map_or("", |f| f.triggers.trim()))];
     }
@@ -268,13 +272,8 @@ pub(super) fn first_pass(fix: Option<&Fix>, tools: &str, asked: &Asked) -> Vec<S
     pass_with(&land_for(asked, tools), fix, asked)
 }
 
-// The landing [`first_pass`] asks. A batch's fix-up is judged by the batch tree's own tools ([`Land::own_tools`]), as the lane's
-// gate judges that tree: the hand-in process's tools are the coordinator's and may hold checks the batch was cut without. Any other
-// hand-in is judged by the tools of the tree `tools` names, its own where that is empty.
+// The landing [`first_pass`] asks, judged by the tools of the tree `tools` names, the hand-in tree's own where that is empty.
 fn land_for(asked: &Asked, tools: &str) -> Land {
-    if asked.kind == repairs::FIXUP {
-        return Land::own_tools(asked.tree);
-    }
     let of = if tools.is_empty() {
         asked.tree
     } else {
@@ -296,18 +295,17 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     land.landing_feature.replace(super::name_of(&d));
     // the review gate reads the `Occasion:` lines of the message the commit will carry as it reads the commit's
     land.pending_message.replace(asked.message.to_owned());
-    // a batch's fix-up is asked the part over its whole delta alone, no task's rows
+    // the lane's own fix-up ([`lane_pass`]) is asked the part over its whole delta alone, no task's rows; a builder's never comes
+    // here ([`pass_with`])
     if asked.kind == repairs::FIXUP {
-        let mut reasons = land
+        return land
             .fixup_refusals(&d, asked.base)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
-        // and which rule of a process decision a changed refusal or setting of its delta adds or changes
-        reasons.extend(process_exits::refusals(asked));
-        return reasons;
     }
     // At `staged` the landing's own first pass is not asked: the push table, the claims gate, the record step and the review and
     // entry gates are asked once, for main, by the promotion of develop to main, and a task's own tick checks by the hand-in's tick
-    // (`own_tick.rs`). What stays here is what the commit itself must answer, seconds each, while its builder is there to mend it.
+    // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its
+    // tasks and its plan section.
     let mut reasons = if asked.staged {
         Vec::new()
     } else {
@@ -318,22 +316,9 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         land.cheap_refusals(&d, asked.tasks, asked.note, &at, None)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
     };
-    // the quick checks over the work's delta, asked while its builder is there to answer them
+    // a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths
     if asked.staged {
-        // each but the wording check is asked of the tree's own build where the work changes what the checks are built from
-        let own = own_check::tools(asked);
-        let (own, gate) = (own.as_ref(), own.as_ref().unwrap_or(land));
-        reasons.extend(spec_lint::refusal(gate, asked));
-        // the audit register's delta check, which nothing else on the way through `staging` runs
-        reasons.extend(audit_register::refusal(gate, asked));
-        // a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths
         reasons.extend(wording::refusals(asked, &d));
-        // the md-size bar over each .md the work touches
-        reasons.extend(md_size::refusal(own, asked));
-        // the one Rust comment form over the lines the work wrote
-        reasons.extend(comment_form::refusal(own, asked));
-        // the process idents over the work and the refs.json files the hand-in wrote
-        reasons.extend(process_idents::refusal(own, asked));
     }
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
@@ -441,8 +426,6 @@ struct Hand<'a> {
     // tasks.md, since a resume whose base moved, or a lost swap's carry, commits the work again on a base the builder never saw.
     held: String,
     base: String,
-    // The base the work was last built on, "" until asked (`crossed.rs`).
-    built: String,
     // The base this run last wrote the generated records on, "" until written (`generated.rs`).
     listed: String,
     // The knob's value this hand-in runs under.
@@ -453,12 +436,6 @@ struct Hand<'a> {
     carried: bool,
     // What the resolver named on the resume.
     named: Named<'a>,
-    // Its turn among the hand-ins, from the reading of the base to the won swap (`turn.rs`).
-    turn: Option<turn::Turn>,
-    // Whether its turn is still to be waited for ([`Hand::wait`]).
-    late: bool,
-    // The program the tree's own build made, "" until one is (`own_check.rs`' `named`).
-    tool: String,
 }
 
 impl Hand<'_> {
@@ -489,23 +466,6 @@ impl Hand<'_> {
             return Ok(());
         }
         self.ruled(&list)
-    }
-
-    // A hand-in that moves `staging` waits its turn only before its swap ([`Hand::waited`]); one that only brings the work there needs
-    // none. Its apply, its checks and its commit are made while the others go on, and in its turn the commit is carried onto the tip
-    // that stands, as after a lost swap: nobody waits out another's checks (516 T01; the GM, 2026-12-23: "I'm not sure why a handin
-    // has to wait in line behind another handin").
-    fn wait(&mut self) {
-        self.late = staged::onto(self.f, self.knob) && !self.named.bring;
-    }
-
-    // The turn [`Hand::wait`] put off, taken; none where it stands taken.
-    fn waited(&mut self) {
-        if std::mem::take(&mut self.late) {
-            let began = SystemTime::now();
-            self.turn = turn::taken(self.f.common());
-            self.f.part("turn", began);
-        }
     }
 
     // The hand-in undone where nothing of it is to resume: the tree back at the scratch commit's content, HEAD at its old base,
@@ -611,7 +571,6 @@ pub(super) fn run_named(
         fixup::handed(&f, followed(&f, base), first)
     } else if integrate::is(&f) {
         // a repair of a merge or a revert on `staging`: its own commit there, its base the repair's (`integrate.rs`)
-        let _turn = turn::taken(f.common());
         integrate::handed(&f)
     } else {
         handed(&f, base, first, named)
@@ -649,15 +608,11 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         sha: standing.trim().to_owned(),
         held: String::new(),
         base: String::new(),
-        built: String::new(),
         listed: String::new(),
         knob: base,
         tries: 0,
         carried: false,
         named,
-        turn: None,
-        late: false,
-        tool: String::new(),
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);
@@ -672,14 +627,13 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     } else if named.bring {
         f.unfit()
     } else {
-        f.unready().or_else(|| procedure::refused(f, &hand.tree))
+        unready(f, &hand.tree, base)?
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
         since_base::unfold(&hand.tree, folded.as_deref())?;
         return Ok(said(why, 2));
     }
-    hand.wait();
     let now = base_now(f, &hand.tree, base);
     if !matches!(now, Ok(Ok(_))) {
         since_base::unfold(&hand.tree, folded.as_deref())?;
@@ -692,6 +646,15 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         return onto_staging::moved_clean(&hand);
     }
     scratched(&mut hand, first)
+}
+
+// Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
+fn unready(f: &Found, tree: &Path, base: Base) -> Result<Option<String>, String> {
+    let why = f.unready().or_else(|| procedure::refused(f, tree));
+    if why.is_some() || base != Base::Staged {
+        return Ok(why);
+    }
+    confirmed::refused(tree)
 }
 
 // Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume
@@ -745,6 +708,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
 // The scratch refs written, the base file, the tree detached at the base and the scratch commit applied there.
 fn placed(hand: &Hand) -> Result<Applied, String> {
     let began = SystemTime::now();
+    confirmed::applied(hand);
     for task in hand.f.tasks() {
         let name = scratch_ref(hand.f.feature(), task);
         must(&hand.tree, &["update-ref", &name, &hand.sha])?;
@@ -805,6 +769,8 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 // Step 5: a standing hand-in resumed in the tree that left it.
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
+    // read before the rules resolve what they can: what they write is no edit of the builder's
+    let untested = confirmed::edited(hand)?;
     let read = resumed(hand, scratch);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
@@ -819,12 +785,11 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
     }
-    if let Some(why) = procedure::refused(hand.f, &hand.tree) {
+    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree)) {
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the
     // base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.
-    hand.wait();
     let now = match base_now(hand.f, &hand.tree, hand.knob)? {
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
@@ -847,8 +812,17 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     Ok(reply)
 }
 
-// What an apply (or a resume's end) came to, said; a verified one on to the commit.
+// What an apply (or a resume's end) came to ([`ended_at`]), what a stop leaves in the tree kept for its resume (`confirmed.rs`).
 fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
+    let done = ended_at(hand, applied, first)?;
+    if done.code != 0 {
+        confirmed::leave(hand)?;
+    }
+    Ok(done)
+}
+
+// ... said; a verified one on to the commit.
+fn ended_at(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
     let (tree, base) = (
         hand.tree.display().to_string(),
@@ -884,7 +858,6 @@ fn settled(f: &Found, began: SystemTime, reply: Reply) -> Reply {
 
 mod already_built;
 use already_built::{built, Close};
-mod audit_register;
 mod based;
 mod claims_owed;
 mod closing;
@@ -892,13 +865,12 @@ pub use based::followed_base;
 #[cfg(test)]
 use based::followed_base_of;
 use based::{base_now, followed};
-mod comment_form;
 mod committed;
 use committed::committed;
 mod completes;
+mod confirmed;
 pub use completes::ticked as completed;
 mod copied;
-mod crossed;
 mod decisions;
 mod direct;
 mod fixup;
@@ -914,10 +886,8 @@ mod past_filing;
 pub(super) mod plan;
 mod procedure;
 mod process_exits;
-mod process_idents;
 mod record;
 use record::{record_refusal, RECORDS};
-mod md_size;
 mod onto_staging;
 pub use onto_staging::{asked as onto_staging_asked, crates_of};
 mod own_check;
@@ -931,9 +901,7 @@ mod rows;
 mod scratch;
 mod section_built;
 mod since_base;
-mod spec_lint;
 mod staged;
-mod turn;
 mod unreviewed;
 mod used;
 mod waived;

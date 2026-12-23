@@ -132,6 +132,48 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)": {
+   "sha256": "4576d0eff8e2a482058ac21122ca73a33f8ef07a93d12f939e585b9028b21ad6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "5c4f05b559b7d436e7b08df32a60342acf0a62331d22929389a4ecf3570b0bb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 the status line says what is so": {
+   "sha256": "c0ba250ce16c0d3cdde960b80a4602fca9af0de0e4eb1be994a28e82f42f53bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "d72f06e2a5ffba4938037ca769f3b86938796d98719d7acee6e1e0c78c199a49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)": {
+   "sha256": "5d770bb10800f575ea41ac8d0e0fd39d2b5a6b00a745378c000d6a4b17bfa239",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "431fa387dc09d252772c72c2c2f5a07dae366419b40a906152e5a85afe011058",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "950856b7d5bf0e9a7c27b438daceaaf3d3f7e843fc0b58d761bd292435ef4ee4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1187,6 +1229,419 @@
      "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-reads-the-line",
+     "summary": "The watchdog judges the status line's own fields at each check, in a new module, with its state kept across restarts; lane-wait and the stand-in ask the same findings",
+     "class": "within",
+     "why": "The GM: 'should it be checking our status line to check for this kind of thing?'"
+    },
+    {
+     "id": "D2-not-silenced",
+     "summary": "Neither a pool pause nor a recorded lane-hold silences any of the five faults",
+     "class": "within",
+     "why": "Widens what is said, never narrows it."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18 (repair builders not counting against the limit, 'I am glad that that is a thing'). The 14 he asked about is the line's builders figure, which is the one judged. The light builders are still judged, by their own count."
+    },
+    {
+     "id": "D4-empty-once",
+     "summary": "Fault 2 does not repeat an empty tree the orphan finding has already named",
+     "class": "within",
+     "why": "The session still hears of that tree once."
+    },
+    {
+     "id": "D5a-stage-bound",
+     "summary": "Fault 3 waits 10 minutes with no process alive before it is said (a GUESS knob)",
+     "class": "within",
+     "why": "The GM gave no bound, his case stood for hours, and a runner between two commands has no process for a moment."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Fault 3 is said only where no process of the stage is alive, so validation shown at work while it is switched off is not said when an agent, a repair builder or a command of that batch is alive",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's third question compares the line with the setting: 'I thought we turned off validation, so why am I still seeing it show validation happening?', then 'this kind of thing'. The section says a batch shown under the hold 'would be the fault the GM met', and gives as cause that nothing compares the line with the settings, yet part A item 3 judges only whether a process lives. Validation really running while switched off is therefore never said. Nothing makes the comparison impossible and none of his words leave the case out. Item 9's test also names neither validation nor the empty trees, two of his three questions."
+    },
+    {
+     "id": "D6-queue-floor",
+     "summary": "Fault 4 compares the lowest sample of 6 hours (or since last said) with now, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the session's figures, not the GM's; the growth of 2026-12-22, 50 to 143, is far past the floor."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With about 100 names, those past the places cannot start, and saying each would bury the few that matter, which defeats the purpose. A task the GM named in words is judged wherever it stands, by its mark, so work put ahead of it does not hide it."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A task held by make pool-hold is not said, with no exception written for one marked as named by the GM",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request's complaint is that work he named went unworked and he was not told (RN-239: 'it will literally not even get worked'). A hold is an act of the tooling or the session, not his word, so a hold on a task he named is a way for it to go unworked in silence. The next sentences say a marked task is judged until it lands or is cleared, which contradicts the unqualified hold sentence; the plan must say which holds."
+    },
+    {
+     "id": "D8b-held-unmarked",
+     "summary": "A held task on the priority list without the GM's mark is not said",
+     "class": "within",
+     "why": "The GM's words are about the work he named, which carries the mark; an unmarked name is the session's own ordering."
+    },
+    {
+     "id": "D9-named-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words, moving nothing, until it lands or CLEAR=1",
+     "class": "within",
+     "why": "The mark of its own the task line asks for."
+    },
+    {
+     "id": "D10-what-is-a-move",
+     "summary": "A move is a take, a brief, a hand-in, a lane log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself."
+    }
+   ],
+   "tasks": [
+    "T21"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-reads-the-lines-own-fields",
+     "summary": "The watchdog judges the very fields the status line prints, each minute, in a new module; how long a fault has stood survives a restart",
+     "class": "within",
+     "why": "The GM asked whether the watchdog should be checking the status line; this checks the line itself."
+    },
+    {
+     "id": "D2-no-pause-or-hold-silences",
+     "summary": "Neither a pool pause nor make lane-hold silences any of the five; a finding wakes the session once it is idle a minute",
+     "class": "within",
+     "why": "Adds no carve-out; the idle wake is the watchdog's standing behavior."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18: he is glad repair builders do not count against the limit, and asked only that they show apart. Light builders are still judged, against their own count."
+    },
+    {
+     "id": "D4-empty-trees",
+     "summary": "Fault 2 judges every name of the line's empty after 10 minutes; one the orphan finding already named is not said twice",
+     "class": "within",
+     "why": "The bound is the task line's, and the fault is still said once."
+    },
+    {
+     "id": "D5a-what-counts-as-a-live-process",
+     "summary": "Fault 3 judges every step of promotion and validation, with the processes that count for each and a 10-minute GUESS wait",
+     "class": "within",
+     "why": "The task line gives no bound; the wait only covers the gap between two commands, against a fault that stood for hours."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Validation shown at work while off, by its switch or by make lane-hold, is a fault whatever process is alive, after the same wait",
+     "class": "within",
+     "why": "Round 1's finding is met: this is the GM's third question, judged as he put it, with no live process excusing it."
+    },
+    {
+     "id": "D6-queue-growth",
+     "summary": "Fault 4 compares the queue now with the lowest of the last 6 hours, or since it was last said, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the task line's; the floor drops only growth of a few tasks, far from the 50 to 143 the GM met."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Names past the places cannot start, so a finding on each of about 100 would bury the real one and defeat the purpose; a task the GM named in words is judged anywhere by its mark."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A held task that carries the GM's mark is judged while held, its finding naming the hold and its reason",
+     "class": "within",
+     "why": "Round 1's finding is met: the session's hold no longer hides a priority the GM named."
+    },
+    {
+     "id": "D8b-held-and-unmarked",
+     "summary": "A held task on the priority list without the mark is not said",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list of about 100 names is largely the session's ordering, and a hold is a recorded stop with its reason; the GM's own named tasks are carried by the mark, which the hold does not silence, so the purpose stands."
+    },
+    {
+     "id": "D9-the-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words without moving it; judged until it lands or CLEAR=1 takes the mark off",
+     "class": "within",
+     "why": "It is the task line's mark of its own for one named in words, and covers tasks off the list."
+    },
+    {
+     "id": "D10-what-counts-as-a-move",
+     "summary": "A move is a pool-log line that takes, briefs or hands in the task, a lane-log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself; putting it at the front of the list is not counted as a move, which is the failure the GM described."
+    },
+    {
+     "id": "D11-done-test",
+     "summary": "One test on the 2026-12-22 line gives a finding for each of the five faults and none a second time",
+     "class": "within",
+     "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 Approach (checklist part A)",
+    "### T19 the status line says what is so"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 no 'since HH:MM'",
+     "summary": "Part (1) stands as 'validation off, <n> queued'; the task line's 'since HH:MM' is not put back.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a detail of the task line, which is the session's build and not the GM's words; no GM word or requirement in the bundle asks for the time. The purpose, a line that says what is so, is met: a held validation reads as off, runner alive or not, and never as validating. The plan also cites a later GM word recorded in ec71b65d0b; the bundle does not carry it, so that citation is unverified here and the ruling does not rest on it."
+    },
+    {
+     "id": "D2 hand-ins of the parked batch counted as queued",
+     "summary": "Under a hold the batch left open is counted in <n> queued.",
+     "class": "within",
+     "why": "The task line forbids calling that batch validating; counting it as queued does so."
+    },
+    {
+     "id": "D3 how a run is recognized and given to a tree",
+     "summary": "Live processes matched by program and goal or verb as separate words; the tree by working directory, or for a hand-in asked from elsewhere by the tasks and feature its command names.",
+     "class": "within",
+     "why": "Method for finding the live hand-in or filing the line asks for; leaves neither kind out."
+    },
+    {
+     "id": "D4 two fields, words and order",
+     "summary": "handing_in and filing beside empty, 'handing in' where both run, each part shown only where it names a tree; an older build reads as today.",
+     "class": "within",
+     "why": "The line asks that such a tree read as handing in or filing; punctuation and precedence are left open."
+    },
+    {
+     "id": "D5 a tree with a live builder is at work",
+     "summary": "Counted as at work whatever else runs in it.",
+     "class": "within",
+     "why": "The line's part (2) is about a held tree with no builder in it."
+    },
+    {
+     "id": "D6 a check, compile or pre-warm still reads empty",
+     "summary": "Only a hand-in and a filing count as own work.",
+     "class": "within",
+     "why": "The line names exactly these two after 'its own work' and gives only two readings, handing in or filing; a leftover check is neither."
+    },
+    {
+     "id": "D7 stopped.rs passes over a tree handing in or filing",
+     "summary": "The same cause fixed at the other site that names a tree as free for a fresh builder; the tree is named again once the run ends.",
+     "class": "within",
+     "why": "Adds to the line and takes nothing from it: same cause, a wrong outcome (a second builder sent into a tree mid hand-in), and the pass-over ends with the run."
+    },
+    {
+     "id": "D8 held_idle_in, hand release and re-hand unchanged",
+     "summary": "Left as they are, with reasons.",
+     "class": "within",
+     "why": "They do not feed the status line's 'empty', and the plan names no wrong outcome there that it leaves."
+    },
+    {
+     "id": "D9 tests",
+     "summary": "Fake /proc cases and both formats' wording; no old-code run for the fault the GM saw, a red run first for the stopped reading.",
+     "class": "within",
+     "why": "No request or requirement in the bundle asks otherwise."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)",
+    "### T76 Approach (checklist part A)",
+    "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, make builder-done runs develop's shared build through the coordinator's launcher; the tree's own build answers only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, as written."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says builder-done runs the shared tools. A check of a builder's changed tool answered by develop's copy would judge code that is not the code handed in. The line's fault, the coordinator's old launcher, is still cured."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take the shared build, the research-claims family among them",
+     "class": "within",
+     "why": "The line asks for the arbiter's and record's targets; the research-claims lines are the same fault and add to the ask, never cut it."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both are verdicts on a tree. Develop's copy would pass or refuse the tree by rules it does not carry, so a tree that changes the check would be judged without its change. By the plan's own account the own build is recompiled where a call builds, so the cost is a wait."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Each writes a file that a check of the same tree compares. Written by develop's build and compared by the tree's, correct work is refused whenever the two differ. The literal reading would make a working target fail, not merely be awkward."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be the build that wrote what it compares, and it is a verdict on the tree as in D4."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, stays on the tree's own build",
+     "class": "within",
+     "why": "The plan treats research-claims as a family apart from the arbiter's and record's, the two the line names, so leaving this one out cuts nothing asked."
+    },
+    {
+     "id": "D8",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an or; the first side is built."
+    },
+    {
+     "id": "D9",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not by the make target",
+     "class": "within",
+     "why": "It follows from running the shared tools, which the line asks for."
+    },
+    {
+     "id": "D10",
+     "summary": "The suite pins the hand-in's call and nine targets, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "It holds what was asked in place; the exceptions must be named."
+    },
+    {
+     "id": "D11",
+     "summary": "No hand-in is timed after the change; the saving stays a guess and is said to be one",
+     "class": "within",
+     "why": "Neither the line nor the spec asks for a timing. The GM's before-and-after throughput words of 2026-12-23 are about dropping builder slots."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)",
+    "### T76 Approach (checklist part A)",
+    "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, builder-done sets L7R_GATE_TOOLS=1 beside STALE_OK=1, so the coordinator's launcher runs develop's shared build and its own only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, and it serves the GM's words that a hand-in never recompiles (516 request, T01)."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Only the tree's own build holds that builder's unlanded change; develop's build cannot answer for it, so the literal rule would confirm code the builder did not write. The hand-in still compiles nothing (constraint 2)."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take $(UNBUILT): check-bundle, notes, footnote-census, fragment-move, research-backlog, research-claim, research-claims",
+     "class": "within",
+     "why": "Carries the line's shared-build rule over the arbiter's, record's and research-claims recipes the earlier commit missed; none gives a verdict a landing takes."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line names the arbiter's and record's targets without exception. These two are verdicts on a tree, which another tree's code would give for rules the tree may have changed; the purpose, a landed fix reaching the hand-in, is met by D1 and does not turn on them. Both are named in the suite's scan, so the carve-out cannot grow unseen."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Outside the targets the line names, though of the plan's own class. Each writes a file a check of the same tree compares: written by one build and compared by another, good work would be refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be of the build that wrote what it compares. Not an arbiter or record target."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, is left on the tree's own build",
+     "class": "within",
+     "why": "Not a target the line names, and a one-time move has no recurring hand-in or wait to speed up."
+    },
+    {
+     "id": "D8",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not through the make target",
+     "class": "within",
+     "why": "The consequence of the shared build the line asks for; the change is still tested."
+    },
+    {
+     "id": "D9",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an 'or'; the first side is built, and the own copy answers only where no shared build stands."
+    },
+    {
+     "id": "D10",
+     "summary": "Suite cases 4 and 10 pin the switches, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "Holds the asked behavior; narrows nothing."
+    },
+    {
+     "id": "D11",
+     "summary": "The hand-in's part and the 76 recipe lines were done by hand with no plan review, now sourced to RN-248 for the route alone",
+     "class": "within",
+     "why": "RN-248 (516 request, 2026-12-23) has the GM asking that small, easy fixes be expedited for the rest of that day. The block claims it for the route only and says 511's request holds no such word."
+    },
+    {
+     "id": "D12",
+     "summary": "The saving is left unmeasured after the change and said to be a guess",
+     "class": "within",
+     "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1482,6 +1937,242 @@
      "summary": "the session's stopgap goes once the research trees hold this commit",
      "class": "within",
      "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T21": {
+   "section_sha256": "94f4af17d1342f669014818717fe03be22a7d5b2481dce85057c475ec6e75c7d",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-reads-the-lines-own-fields",
+     "summary": "The watchdog judges the very fields the status line prints, each minute, in a new module; how long a fault has stood survives a restart",
+     "class": "within",
+     "why": "The GM asked whether the watchdog should be checking the status line; this checks the line itself."
+    },
+    {
+     "id": "D2-no-pause-or-hold-silences",
+     "summary": "Neither a pool pause nor make lane-hold silences any of the five; a finding wakes the session once it is idle a minute",
+     "class": "within",
+     "why": "Adds no carve-out; the idle wake is the watchdog's standing behavior."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18: he is glad repair builders do not count against the limit, and asked only that they show apart. Light builders are still judged, against their own count."
+    },
+    {
+     "id": "D4-empty-trees",
+     "summary": "Fault 2 judges every name of the line's empty after 10 minutes; one the orphan finding already named is not said twice",
+     "class": "within",
+     "why": "The bound is the task line's, and the fault is still said once."
+    },
+    {
+     "id": "D5a-what-counts-as-a-live-process",
+     "summary": "Fault 3 judges every step of promotion and validation, with the processes that count for each and a 10-minute GUESS wait",
+     "class": "within",
+     "why": "The task line gives no bound; the wait only covers the gap between two commands, against a fault that stood for hours."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Validation shown at work while off, by its switch or by make lane-hold, is a fault whatever process is alive, after the same wait",
+     "class": "within",
+     "why": "Round 1's finding is met: this is the GM's third question, judged as he put it, with no live process excusing it."
+    },
+    {
+     "id": "D6-queue-growth",
+     "summary": "Fault 4 compares the queue now with the lowest of the last 6 hours, or since it was last said, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the task line's; the floor drops only growth of a few tasks, far from the 50 to 143 the GM met."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Names past the places cannot start, so a finding on each of about 100 would bury the real one and defeat the purpose; a task the GM named in words is judged anywhere by its mark."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A held task that carries the GM's mark is judged while held, its finding naming the hold and its reason",
+     "class": "within",
+     "why": "Round 1's finding is met: the session's hold no longer hides a priority the GM named."
+    },
+    {
+     "id": "D8b-held-and-unmarked",
+     "summary": "A held task on the priority list without the mark is not said",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list of about 100 names is largely the session's ordering, and a hold is a recorded stop with its reason; the GM's own named tasks are carried by the mark, which the hold does not silence, so the purpose stands."
+    },
+    {
+     "id": "D9-the-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words without moving it; judged until it lands or CLEAR=1 takes the mark off",
+     "class": "within",
+     "why": "It is the task line's mark of its own for one named in words, and covers tasks off the list."
+    },
+    {
+     "id": "D10-what-counts-as-a-move",
+     "summary": "A move is a pool-log line that takes, briefs or hands in the task, a lane-log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself; putting it at the front of the list is not counted as a move, which is the failure the GM described."
+    },
+    {
+     "id": "D11-done-test",
+     "summary": "One test on the 2026-12-22 line gives a finding for each of the five faults and none a second time",
+     "class": "within",
+     "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "08fcaa0694160787e513f2cfe1c5aad690af42d69ee031d50a54f1902bab63ca",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 no 'since HH:MM'",
+     "summary": "Part (1) stands as 'validation off, <n> queued'; the task line's 'since HH:MM' is not put back.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a detail of the task line, which is the session's build and not the GM's words; no GM word or requirement in the bundle asks for the time. The purpose, a line that says what is so, is met: a held validation reads as off, runner alive or not, and never as validating. The plan also cites a later GM word recorded in ec71b65d0b; the bundle does not carry it, so that citation is unverified here and the ruling does not rest on it."
+    },
+    {
+     "id": "D2 hand-ins of the parked batch counted as queued",
+     "summary": "Under a hold the batch left open is counted in <n> queued.",
+     "class": "within",
+     "why": "The task line forbids calling that batch validating; counting it as queued does so."
+    },
+    {
+     "id": "D3 how a run is recognized and given to a tree",
+     "summary": "Live processes matched by program and goal or verb as separate words; the tree by working directory, or for a hand-in asked from elsewhere by the tasks and feature its command names.",
+     "class": "within",
+     "why": "Method for finding the live hand-in or filing the line asks for; leaves neither kind out."
+    },
+    {
+     "id": "D4 two fields, words and order",
+     "summary": "handing_in and filing beside empty, 'handing in' where both run, each part shown only where it names a tree; an older build reads as today.",
+     "class": "within",
+     "why": "The line asks that such a tree read as handing in or filing; punctuation and precedence are left open."
+    },
+    {
+     "id": "D5 a tree with a live builder is at work",
+     "summary": "Counted as at work whatever else runs in it.",
+     "class": "within",
+     "why": "The line's part (2) is about a held tree with no builder in it."
+    },
+    {
+     "id": "D6 a check, compile or pre-warm still reads empty",
+     "summary": "Only a hand-in and a filing count as own work.",
+     "class": "within",
+     "why": "The line names exactly these two after 'its own work' and gives only two readings, handing in or filing; a leftover check is neither."
+    },
+    {
+     "id": "D7 stopped.rs passes over a tree handing in or filing",
+     "summary": "The same cause fixed at the other site that names a tree as free for a fresh builder; the tree is named again once the run ends.",
+     "class": "within",
+     "why": "Adds to the line and takes nothing from it: same cause, a wrong outcome (a second builder sent into a tree mid hand-in), and the pass-over ends with the run."
+    },
+    {
+     "id": "D8 held_idle_in, hand release and re-hand unchanged",
+     "summary": "Left as they are, with reasons.",
+     "class": "within",
+     "why": "They do not feed the status line's 'empty', and the plan names no wrong outcome there that it leaves."
+    },
+    {
+     "id": "D9 tests",
+     "summary": "Fake /proc cases and both formats' wording; no old-code run for the fault the GM saw, a red run first for the stopped reading.",
+     "class": "within",
+     "why": "No request or requirement in the bundle asks otherwise."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "e79b5e39efbf541b95a4c25eba50312e5c5533252229d8cb1a5ae63815b9baa2",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, builder-done sets L7R_GATE_TOOLS=1 beside STALE_OK=1, so the coordinator's launcher runs develop's shared build and its own only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, and it serves the GM's words that a hand-in never recompiles (516 request, T01)."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Only the tree's own build holds that builder's unlanded change; develop's build cannot answer for it, so the literal rule would confirm code the builder did not write. The hand-in still compiles nothing (constraint 2)."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take $(UNBUILT): check-bundle, notes, footnote-census, fragment-move, research-backlog, research-claim, research-claims",
+     "class": "within",
+     "why": "Carries the line's shared-build rule over the arbiter's, record's and research-claims recipes the earlier commit missed; none gives a verdict a landing takes."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line names the arbiter's and record's targets without exception. These two are verdicts on a tree, which another tree's code would give for rules the tree may have changed; the purpose, a landed fix reaching the hand-in, is met by D1 and does not turn on them. Both are named in the suite's scan, so the carve-out cannot grow unseen."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Outside the targets the line names, though of the plan's own class. Each writes a file a check of the same tree compares: written by one build and compared by another, good work would be refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be of the build that wrote what it compares. Not an arbiter or record target."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, is left on the tree's own build",
+     "class": "within",
+     "why": "Not a target the line names, and a one-time move has no recurring hand-in or wait to speed up."
+    },
+    {
+     "id": "D8",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not through the make target",
+     "class": "within",
+     "why": "The consequence of the shared build the line asks for; the change is still tested."
+    },
+    {
+     "id": "D9",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an 'or'; the first side is built, and the own copy answers only where no shared build stands."
+    },
+    {
+     "id": "D10",
+     "summary": "Suite cases 4 and 10 pin the switches, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "Holds the asked behavior; narrows nothing."
+    },
+    {
+     "id": "D11",
+     "summary": "The hand-in's part and the 76 recipe lines were done by hand with no plan review, now sourced to RN-248 for the route alone",
+     "class": "within",
+     "why": "RN-248 (516 request, 2026-12-23) has the GM asking that small, easy fixes be expedited for the rest of that day. The block claims it for the route only and says 511's request holds no such word."
+    },
+    {
+     "id": "D12",
+     "summary": "The saving is left unmeasured after the change and said to be a guess",
+     "class": "within",
+     "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
     }
    ],
    "verdict": "CLEAR"

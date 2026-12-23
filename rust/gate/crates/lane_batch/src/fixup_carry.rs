@@ -39,7 +39,7 @@ use crate::run::fixup::{of_ended, Ended};
 
 // Where a fix-up not carried is kept, the batch's id after it.
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
-// The swaps tried before the carry gives up (a GUESS knob, as `HAND_IN_TRIES`: a swap is lost only to a hand-in that moves
+// The swaps tried before the carry gives up (a GUESS knob: a swap is lost only to a hand-in that moves
 // `staging` while one commit is made).
 const TRIES: usize = 3;
 

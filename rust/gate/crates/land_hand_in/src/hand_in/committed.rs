@@ -9,9 +9,8 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page,
-    past_filing, plan, rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass,
-    Hand,
+    claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, past_filing,
+    plan, rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -55,17 +54,11 @@ pub(super) fn committed(
     if let Some(refused) = first_asked(hand, first, &w.message) {
         return Ok(refused);
     }
-    // the work is compiled on `staging`'s tip where the two changes meet, a carry's again
-    if let Some(refused) = crossed::asked(hand)? {
-        return Ok(refused);
-    }
     let mut made = match made(hand, &w.message)? {
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
     let onto = staged::onto(hand.f, hand.knob);
-    // the turn of a hand-in that built its own tools first
-    hand.waited();
     while onto {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
@@ -80,8 +73,6 @@ pub(super) fn committed(
             Err(why) => return staged::refused(hand, &made.sha, &why),
         }
     }
-    // the next hand-in's turn: what is left moves no `staging`
-    hand.turn = None;
     kept(hand, &made, &w, onto)
 }
 
@@ -116,8 +107,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let page = page::regenerated(&hand.tree, staged);
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
-    let (generated, regenerated) =
-        generated::written(&hand.tree, &hand.base, &hand.listed, &mut hand.tool)?;
+    let (generated, regenerated) = generated::written(&hand.tree, &hand.base, &hand.listed)?;
     hand.listed.clone_from(&hand.base);
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;

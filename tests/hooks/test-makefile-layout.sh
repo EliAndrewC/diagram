@@ -9,6 +9,7 @@
 # And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one,
 #   and a tree that edits the gate's sources asks the fresh one first (495 T88).
 # And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
+# And the arbiter's and the record's recipes (511 T76): each asked of develop's shared tools, but the judges case 10 names.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
@@ -21,7 +22,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../.."
 PASS=0; FAIL=0
 T=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$T"' EXIT
-unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS SET REASON
+unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS SET REASON L7R_LAST_RUN
+PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "/scripts/gates/last-run$" | paste -sd:)  # a wrapped call's own make shim answered 16 cases here
 export GIT_CONFIG_NOSYSTEM=1
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          rc=$RC out: $OUT"; FAIL=$((FAIL+1)); fi; }
 g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=main "$@"; }
@@ -96,15 +98,34 @@ answer 0; run "$C" help
 ok "the tools' kept build, else the tree's own as it stands" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 measure gatecost done" ]'
 
+echo "case 10: the arbiter's and the record's recipes run develop's shared tools (511 T76: a fix on develop reached no tree's own older build)"
+unbuilt() { # <what the launcher is to be handed> <make words>...
+  local want=$1; shift; answer 0; run "$C" "$@"
+  ok "make $1" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in *"l7r-gate.sh TOOLS=1 STALE_OK=1 '"$want"'"*) true ;; *) false ;; esac'
+}
+unbuilt "arbiter bundle hour:1@1" arbiter-bundle TRIGGER=hour:1@1
+unbuilt "record apply-edits report" apply-edits FROM=report
+unbuilt "record check-bundle" check-bundle Q=0041
+unbuilt "record check-bundle" notes Q=0041 KEYS=a
+unbuilt "record footnote-census" footnote-census
+unbuilt "record fragment-move a b" fragment-move FROM=a TO=b
+unbuilt "research-backlog" research-backlog
+unbuilt "research-claims query 0060" research-claims Q=0060
+unbuilt "research-claims claim 0060" research-claim Q=0060 FEATURE=1
+# every other such line of the Makefile: a new one is unbuilt, or is named here as a judge, a writer of a file a check compares, or the one-time move
+built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-filled|money-|source-tags-contract)|research-claims move'
+OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' "$SRC/Makefile" | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
+RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
+
 echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
-cp "$SRC/Makefile" "$B/"; cp "$SRC/scripts/gates/l7r-gate.sh" "$B/scripts/gates/"
+cp "$SRC/Makefile" "$B/"; cp "$SRC/scripts/gates/l7r-gate.sh" "$SRC/scripts/gates/builder-green.sh" "$B/scripts/gates/"
 cp "$SRC/scripts/hooks/lib/"tool-{source,refresh}.sh "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/build-slot.sh" "$SRC/scripts/hooks/lib/tool-store.sh" "$B/scripts/hooks/lib/"
 : > "$B/rust/Cargo.toml"; : > "$B/rust/Cargo.lock"; echo a > "$B/rust/gate/lib.rs"; echo a > "$B/rust/guard/lib.rs"
 g init -q "$B" && g -C "$B" add -A && g -C "$B" commit -qm base
 binary() { # <whose> <its process-idents exit>: an l7r-gate answering every other ask 0
-  printf '#!/usr/bin/env bash\n[ "$1 ${2:-}" = "check process-idents" ] || exit 0\necho %s >> "%s/asked"\necho "check-process-idents: the %s answer" >&2\nexit %s\n' "$1" "$T" "$1" "$2"
+  printf '#!/usr/bin/env bash\n[ "$1 ${2:-}" = "check process-idents" ] && [ "${3:-}" != --refresh-work ] || exit 0\necho %s >> "%s/asked"\necho "check-process-idents: the %s answer" >&2\nexit %s\n' "$1" "$T" "$1" "$2"
 }
 cat > "$T/cargo" <<EOF
 #!/usr/bin/env bash
@@ -140,12 +161,12 @@ ok "...and a green is a green" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && ! uncount
 
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
 # a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
-Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"
+Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"; cp "$SRC/scripts/gates/builder-green.sh" "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
 case \$1 in rust | check) ;; *) exit 0 ;; esac
-step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; esac
+step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; *--refresh-work*) step="\$step --refresh-work" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
@@ -158,7 +179,7 @@ steps() { # <the delta's kind> <the exits> [a knob]
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,rust format,check spec-lint,check process-idents,check comment-form"
+QUICK="rust base,rust format,check process-idents --refresh-work,check spec-lint,check md-size,check process-idents,check comment-form"
 BUILT="rust test,rust check --dependents,rust test --dependents"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
@@ -166,7 +187,7 @@ ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] 
 steps code $'1 check spec-lint\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
    '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check spec-lint red"*"the check process-idents red"*) true ;; *) false ;; esac'
-for red in "rust format" "check spec-lint" "check comment-form"; do
+for red in "rust format" "check process-idents --refresh-work" "check spec-lint" "check md-size" "check comment-form"; do
   steps code "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
@@ -180,6 +201,19 @@ steps comments ''
 ok "a comment-only delta: the quick checks, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ]'
 steps comments '1 check spec-lint'
 ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && ! stops'
+# 516 T01: each green is kept for the hand-in, which asks nothing again: the tree it read and its crates; a red keeps none
+GREEN=$(g -C "$Q" rev-parse --absolute-git-dir)/builder-green
+rm -f "$GREEN"; steps code '1 check md-size'
+ok "a red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
+steps code ''
+ok "a green is kept with its tree and its crates" '[ "$RC" = 0 ] && [ "$(cat "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]'
+rm -f "$T/steps"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
+ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
+   '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
+rm -f "$GREEN"; echo '1 rust cover' > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate
+ok "a make crate-checks red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
+: > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate
+ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
 echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"
 N="$T/number"; mkdir -p "$N/scripts/gates"; cp "$SRC/Makefile" "$N/"

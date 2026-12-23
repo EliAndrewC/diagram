@@ -1,0 +1,92 @@
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+// Every step a builder pays for stands in `docs/settings/builder-steps.json` with what it catches, what it costs and who approved it,
+// because a step added to every builder is paid for many times a day while the fault that prompted it was seen once.
+//
+// It is asked where `staging` is promoted to `develop` (`make builder-steps`, which the correctness tier runs after its own checks) and
+// nowhere in a builder: a check of what builders pay must not be one more thing they pay for.
+//
+// - `ran.rs`: the steps the tree's own recipe, hand-in, brief and builder files hold.
+// - `list.rs`: the list read, and what is wrong with it.
+// - `cost.rs`: what each step took in a day, against what its row states.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use super::Outcome;
+
+pub(super) mod cost;
+mod list;
+mod ran;
+
+pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
+const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD | --judge STEP adopt|refuse BY]\n";
+// The list, under the root.
+const LIST: &str = "docs/settings/builder-steps.json";
+
+// `l7r-gate check builder-steps ...`.
+pub(super) fn cli(args: &[String]) -> Outcome {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let now = l7r_gate_core::record::repo::utc_now();
+    let answer = match words.as_slice() {
+        [root] => checked(Path::new(root)),
+        [root, "--daily"] => return daily(Path::new(root), &now),
+        [root, "--cost", day] => costed(Path::new(root), day),
+        [root, "--judge", step, verdict @ ("adopt" | "refuse"), by] => list::judge(
+            Path::new(root),
+            step,
+            verdict,
+            by,
+            now.get(..10).unwrap_or(&now),
+        ),
+        _ => return Outcome::usage(USAGE),
+    };
+    match answer {
+        Ok(said) => Outcome::out(said),
+        Err(why) => Outcome::refuse(why),
+    }
+}
+
+// The check: green with what it noticed, or every problem with what mends it.
+fn checked(root: &Path) -> Result<String, String> {
+    let rows = list::read(root)?;
+    let ran = ran::steps(root)?;
+    let found = list::problems(root, &rows, &ran);
+    if found.is_empty() {
+        let mut said = format!(
+            "check-builder-steps: {} steps listed, none unlisted\n",
+            rows.len()
+        );
+        for step in list::idle(&rows, &ran) {
+            let _ = writeln!(said, "check-builder-steps: note - {step:?} is listed and no longer runs; take its row out with the next change here");
+        }
+        return Ok(said);
+    }
+    let mut said = String::new();
+    for f in &found {
+        let _ = writeln!(said, "check-builder-steps: {f}");
+    }
+    let _ = writeln!(said, "check-builder-steps: {} problem(s) with {LIST}. First ask whether the step need be a builder's at all: docs/process/builder-step-checklist.md", found.len());
+    Err(said)
+}
+
+// The check, then the day's costs told to the coordinating session. A cost that cannot be read turns no promotion red.
+fn daily(root: &Path, now: &str) -> Outcome {
+    let told = list::read(root).and_then(|rows| cost::tell(root, &rows, now));
+    let told = told.unwrap_or_else(|why| {
+        format!("check-builder-steps: the day's costs were not read: {why}\n")
+    });
+    match checked(root) {
+        Ok(said) => Outcome::out(said + &told),
+        Err(why) => Outcome::refuse(why + &told),
+    }
+}
+
+// One day's costs, a row a step.
+fn costed(root: &Path, day: &str) -> Result<String, String> {
+    let rows = list::read(root)?;
+    let took = cost::day(&cost::common(root)?, day, &list::commands(&rows));
+    Ok(cost::table(&rows, &took))
+}
+
+#[cfg(test)]
+mod tests;
