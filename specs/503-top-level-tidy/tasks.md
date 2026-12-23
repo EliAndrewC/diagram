@@ -9,8 +9,9 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T36 [kind: docs/tooling] (waits: T35 lands) the six findings of the guidance sorting's last reading applied to its lists by a builder other than its reader, then the session's check of them, as the round arbiter ruled; nothing moves before that
+- [x] T36 [kind: docs/tooling] (waits: T35 lands) the six findings of the guidance sorting's last reading applied to its lists by a builder other than its reader, then the session's check of them, as the round arbiter ruled; nothing moves before that
       research: rendering
+      verify: DONE. the six findings checked row by row against 6eedff70cc by a reader that built none of them: PASS, 25 rows; the miscount it found is put right
 - [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
