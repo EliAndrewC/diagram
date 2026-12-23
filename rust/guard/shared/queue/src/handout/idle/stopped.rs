@@ -112,6 +112,16 @@ impl Stopped {
 // The held trees under `common` whose builder stopped, oldest hold first (the module's doc), read at `now` with `proc` (`/proc`).
 #[must_use]
 pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
+    let mut out = standing(common, proc, now);
+    out.retain(|s| (marked(&s.brief) || !launched(common, s)) && !refused(common, s));
+    out
+}
+
+// The held trees with no builder in them, oldest hold first, whoever is to brief them again: [`stopped`]'s, with those left to the
+// runner's `resume` and those whose hand-in was refused. The wait names a repair among them that stands too long (the lane_watch
+// crate's `wake::promotion`).
+#[must_use]
+pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let mut held = l7r_base::builder_pool::read(common);
     held.retain(|t| !t.free() && !t.reserved());
     if held.is_empty() {
@@ -136,8 +146,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
             let ended = ends.iter().find(|(e, _)| *e == t.tree);
             of(t, &pool, ended.map(|(_, at)| at.clone()), secs)
         })
-        .filter(|s| marked(&s.brief) || !launched(common, s))
-        .filter(|s| !refused(common, s) && !kept_back(&on_hold, s))
+        .filter(|s| !kept_back(&on_hold, s))
         .collect();
     out.sort_by(|a, b| a.tree.since.cmp(&b.tree.since));
     out

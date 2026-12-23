@@ -534,6 +534,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)": {
+   "sha256": "6117a1ac2f87aa772e00fde509fff1c2ff50db45587ecfe89f93a61cbd7b9d30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "bdce6002d51ee5908449e54a75d598f11beef6c46201377ecd07ef5073360e40",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4115,6 +4127,168 @@
      "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "`standing` made a function of its own ahead of the restart filters; the trees the runner briefs again do not change; a running hand-in and a task on make pool-hold stay out",
+     "class": "within",
+     "why": "The restart half is kept, and neither state left out is an abandoned repair: a running hand-in is work in progress, and a hold is set on purpose (the GM's holds of 2026-12-21)."
+    },
+    {
+     "id": "B2a",
+     "summary": "The wait also names held repairs with no builder in them, with the tree and how the builder ended",
+     "class": "within",
+     "why": "This is the 'or wakes the session' half of T71's line, for r690's and r672's state."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose dispatch's end the runner has not read yet is left out of the wait, with no time bound, because the runner acts on it within a poll",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T71's line (FR-001) has a repair with no live builder started again or said within minutes, and this section's own goal says within UNHELD_S. The reason given holds only while a runner is alive. If the runner is killed while its builder works and the builder then ends, no one reads the end, so the repair is neither briefed nor said for as long as the runner is down. A killed runner is this task's own incident (r690). Nothing in the section bounds the exclusion or says that a runner that is down is itself told to the session. Saying it is not impossible: cure by bounding the exclusion (an end unread for UNHELD_S is said like any other stall), or by leaving out only while a runner is alive, or by naming in the section the existing wake that tells the session within minutes that the runner is down."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, builder's end, tree release and the runner's moves, a refused brief not counted; said once a stall",
+     "class": "within",
+     "why": "It widens what is said (r509 was said once ever). Refused briefs cannot hold it back, and the restart limit bounds the runner's repeated moves."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S goes from 30 to 15 minutes and stays a GUESS knob",
+     "class": "within",
+     "why": "It tightens the bound toward the line's 'within minutes' and leaves the runner's restart at GRACE_S to act first; the figures carry a date and a method."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: a flow case of r690, the held states, the clock and the once-a-stall rule, and standing",
+     "class": "within",
+     "why": "The line asks for a test of a brief whose runner dies before the start, and the flow case is that test."
+    },
+    {
+     "id": "S1",
+     "summary": "lane_snapshot's stalled.rs still counts a held repair as held by a builder",
+     "class": "within",
+     "why": "The line asks for a restart or a wake; this site only words why promotion stands, and the wait now says the repair."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree, a second wake at most",
+     "class": "within",
+     "why": "One wake more, no repair left unsaid."
+    },
+    {
+     "id": "D1",
+     "summary": "A passed restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The line allows either a restart or a wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose (SCHED_OK, off the run list) is said at the new bound, once",
+     "class": "within",
+     "why": "It is still said, and sooner than today."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "standing(): held trees with no builder, before the filters on whose restart it is; stopped filters it as before",
+     "class": "within",
+     "why": "Shapes the code so the wait can see every such tree; no restart is taken away."
+    },
+    {
+     "id": "B1b",
+     "summary": "A tree whose hand-in still runs and a task on make pool-hold stay out of both",
+     "class": "within",
+     "why": "A running hand-in is work going on, not a repair left alone; a hold is a deliberate stop that stands until lifted."
+    },
+    {
+     "id": "B2",
+     "summary": "The wait's open repairs also take each repair of standing, with its tree and how its builder ended",
+     "class": "within",
+     "why": "This is the task's 'or wakes the session' for a held repair."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose builder's end no runner has read is said like any other",
+     "class": "within",
+     "why": "Round 1's blocked exclusion is gone: a killed or waiting runner no longer keeps the repair silent, which is the r690 class the task names."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, recorded end, release, runner's moves, last write of an unread builder's output; a refused brief not counted",
+     "class": "within",
+     "why": "It measures time with no builder at work. The added last-write term stops moving once the builder is gone, so it cannot defer the wake for good."
+    },
+    {
+     "id": "B3b",
+     "summary": "A repair is said once a stall, not once ever",
+     "class": "within",
+     "why": "Widens today's once-ever wake, so a repair left again is said again."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S 30 to 15 minutes, a GUESS",
+     "class": "within",
+     "why": "Meets 'within minutes', comes sooner than today and leaves the runner's restart at 300 s time to act first."
+    },
+    {
+     "id": "B4b",
+     "summary": "UNHELD_S stays the environment knob LANE_REPAIR_UNHELD_S, changed without a build",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask that such a number be changed without a task; this keeps it so."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: the r690 flow case, held states, clock, once-a-stall, standing",
+     "class": "within",
+     "why": "Includes the test the task line names, a brief whose runner dies before the start."
+    },
+    {
+     "id": "S1",
+     "summary": "stalled.rs still words a held repair with no builder as held",
+     "class": "within",
+     "why": "It wakes no one for a repair and its tree is indeed held; the wait's own line now says there is no builder, so the asked outcome is unaffected."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree a second time",
+     "class": "within",
+     "why": "At most an extra wake; nothing asked for is lost."
+    },
+    {
+     "id": "D1",
+     "summary": "The restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The task asks for a restart or a wake; these get the wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose is said as today, at the new bound, once",
+     "class": "within",
+     "why": "Still said, and sooner than today."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5087,6 +5261,92 @@
      "summary": "QUIET_S, STEP_GAP_S, HOST_UP_S and their kin stay constants, left to 499 T83's open box",
      "class": "within",
      "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "a2c6a7caff3b05402a7e0a8f6954d2670b96e7414c0b562d81b7872e8981902b",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "standing(): held trees with no builder, before the filters on whose restart it is; stopped filters it as before",
+     "class": "within",
+     "why": "Shapes the code so the wait can see every such tree; no restart is taken away."
+    },
+    {
+     "id": "B1b",
+     "summary": "A tree whose hand-in still runs and a task on make pool-hold stay out of both",
+     "class": "within",
+     "why": "A running hand-in is work going on, not a repair left alone; a hold is a deliberate stop that stands until lifted."
+    },
+    {
+     "id": "B2",
+     "summary": "The wait's open repairs also take each repair of standing, with its tree and how its builder ended",
+     "class": "within",
+     "why": "This is the task's 'or wakes the session' for a held repair."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose builder's end no runner has read is said like any other",
+     "class": "within",
+     "why": "Round 1's blocked exclusion is gone: a killed or waiting runner no longer keeps the repair silent, which is the r690 class the task names."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, recorded end, release, runner's moves, last write of an unread builder's output; a refused brief not counted",
+     "class": "within",
+     "why": "It measures time with no builder at work. The added last-write term stops moving once the builder is gone, so it cannot defer the wake for good."
+    },
+    {
+     "id": "B3b",
+     "summary": "A repair is said once a stall, not once ever",
+     "class": "within",
+     "why": "Widens today's once-ever wake, so a repair left again is said again."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S 30 to 15 minutes, a GUESS",
+     "class": "within",
+     "why": "Meets 'within minutes', comes sooner than today and leaves the runner's restart at 300 s time to act first."
+    },
+    {
+     "id": "B4b",
+     "summary": "UNHELD_S stays the environment knob LANE_REPAIR_UNHELD_S, changed without a build",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask that such a number be changed without a task; this keeps it so."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: the r690 flow case, held states, clock, once-a-stall, standing",
+     "class": "within",
+     "why": "Includes the test the task line names, a brief whose runner dies before the start."
+    },
+    {
+     "id": "S1",
+     "summary": "stalled.rs still words a held repair with no builder as held",
+     "class": "within",
+     "why": "It wakes no one for a repair and its tree is indeed held; the wait's own line now says there is no builder, so the asked outcome is unaffected."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree a second time",
+     "class": "within",
+     "why": "At most an extra wake; nothing asked for is lost."
+    },
+    {
+     "id": "D1",
+     "summary": "The restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The task asks for a restart or a wake; these get the wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose is said as today, at the new bound, once",
+     "class": "within",
+     "why": "Still said, and sooner than today."
     }
    ],
    "verdict": "CLEAR"

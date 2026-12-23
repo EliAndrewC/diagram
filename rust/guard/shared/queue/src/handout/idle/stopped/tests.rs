@@ -233,6 +233,28 @@ fn a_run_list_brief_cut_off_before_its_builder_s_start_is_named_once_the_grace_i
     assert_eq!(w.at(NOW)[0].briefs, 2);
 }
 
+// Catches a held tree with no builder left out of what the wait reads because its restart is not this module's to make: a run-list
+// builder's, whose start is logged, and one whose hand-in was refused.
+#[test]
+fn a_tree_whose_restart_is_another_s_stands_all_the_same() {
+    let mut w = World::new("standing");
+    let since = "2026-12-22T01:00:00Z";
+    let brief = json!({"event": "brief", "kind": "fix"});
+    w.hold("b1", "T35", since);
+    w.line(brief, "b1", "2026-12-22T01:00:01Z");
+    w.start("b1", "2026-12-22T01:00:02Z", "a.log");
+    w.hold("b2", "T36", since);
+    w.brief("b2", "2026-12-22T01:00:01Z");
+    let reports = w.common().join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    std::fs::write(reports.join("491-T36.md"), "STATE: 491 T36; refused: x\n").unwrap();
+    assert!(w.names().is_empty());
+    let now = UNIX_EPOCH + Duration::from_secs_f64(secs(NOW));
+    let found = standing(w.common(), &w.dir.path().join("proc"), now);
+    let names: Vec<String> = found.iter().map(Stopped::name).collect();
+    assert_eq!(names, ["491 T35", "491 T36"]);
+}
+
 // Catches a refused hand-in, the session's to answer, briefed round again, and a held task briefed over its hold.
 #[test]
 fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {

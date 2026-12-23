@@ -4,7 +4,7 @@
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use l7r_lane::tiers::{set, By, LANE_DISPATCH, RUN_DISPATCH};
 use serde_json::json;
 
 use super::World;
@@ -97,4 +97,76 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], "900 T02");
     assert!(gone());
+}
+
+// Catches a repair left with no builder because the runner that briefed it was killed before the builder's start (r690, 2026-12-22, 56
+// minutes): the brief took its tree and no line of the lane's log names it, so the queue read it as in flight.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
+    let w = World::new("flow-stopped-repair");
+    let briefed = "2026-12-22T00:46:42Z";
+    let by = By {
+        why: "the flow of 501 T71",
+        who: "test",
+        utc: briefed,
+    };
+    set(&w.coordinator, LANE_DISPATCH, "runner", by).unwrap();
+    set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
+    let entry = crate::repairs::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: "main-abc".to_owned(),
+        why: "main".to_owned(),
+        units: vec!["rust-changed".to_owned()],
+        attempt: String::new(),
+    };
+    let repair = crate::repairs::file_with(&w.common, briefed, &entry, &[]).unwrap();
+    let b9 = w.root.parent().unwrap().join("b9");
+    std::fs::create_dir_all(&b9).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(builder_pool::Tree {
+        tree: b9.clone(),
+        feature: "main".to_owned(),
+        tasks: vec![repair.clone()],
+        since: "2026-12-22T00:46:40Z".to_owned(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let brief = json!({"utc": briefed, "event": "brief", "tree": b9, "detail": format!("main {repair}"), "kind": "fix", "repair": repair, "outside": true, "runner": true});
+    let log = format!(".git/{}", l7r_base::names::POOL_LOG);
+    put(&w.root, &log, &format!("{brief}\n"));
+    // the killed runner's turn on the repair: its mark left, its lock gone with it
+    let turn = l7r_lane::lane_wake::briefing::path(&w.common, &repair);
+    std::fs::create_dir_all(turn.parent().unwrap()).unwrap();
+    std::fs::write(&turn, l7r_lane::lane_wake::briefing::MARK).unwrap();
+    let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
+    let block = format!(
+        "BUILDER-BRIEF main {repair} KIND=fix JOBS=1 TREE={}",
+        b9.display()
+    );
+    l7r_gate_core::write_executable(&shell, &format!("#!/bin/sh\necho '{block}'\n"));
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
+    let env = |k: &str| match k {
+        PROGRAM => Some(claude.to_string_lossy().into_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let sent = |now: &str| {
+        let mut made = handouts(&w.common, &env, now);
+        made.retain(|l| l["move"] == DISPATCHED && l["builder"] == json!(b9));
+        made
+    };
+    // its builder may still be starting
+    assert!(sent("2026-12-22T00:51:41Z").is_empty());
+    let made = sent("2026-12-22T00:51:42Z");
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["task"], format!("main {repair} (repair {repair})"));
+    assert_eq!(made[0][BEFORE], 1);
+    let done = (0..750).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        !in_flight(&w.common, std::path::Path::new("/proc"))
+    });
+    assert!(done);
 }
