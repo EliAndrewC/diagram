@@ -1,6 +1,5 @@
-// A `SCHED_OK`'s pass (470 T158): recorded beside what stands, standing only in the state it was kept in, ended by name or whole,
+// A `SCHED_OK`'s pass: recorded beside what stands, standing only in the state it was kept in, ended by name or whole,
 // a damaged file keeping nothing, and never written into the pool's hold.
-// GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK's pass's tests
 
 use super::*;
 use l7r_base::tempdir::TempDir;
@@ -73,8 +72,7 @@ fn a_damaged_file_keeps_nothing_and_an_unwritable_one_says_its_path() {
     assert!(write(&common, &[]).unwrap_err().contains(FILE));
 }
 
-// RED FIRST (477 T240; 2026-12-08T19:41:35Z the record kept `477 T220` twice from one `SCHED_OK`): a pick named twice in one line is
-// kept once.
+// A pick named twice in one line is kept once.
 #[test]
 fn a_pick_named_twice_is_kept_once() {
     let dir = TempDir::new("sched-pass-twice");
@@ -90,8 +88,8 @@ fn a_pick_named_twice_is_kept_once() {
     assert_eq!(read(&common).len(), 1);
 }
 
-// 477 T240: a pass lapses at its bound, said with the time it lapses at; one kept an hour and short of the bound is stale; one whose
-// time does not read never lapses, is never stale, and is said as before.
+// A pass lapses at its bound, said with the time it lapses at; one kept an hour and short of the bound is stale; one whose
+// time does not read never lapses, is never stale, and is said with no time.
 #[test]
 fn a_pass_lapses_at_its_bound_and_is_stale_past_an_hour() {
     let at = 1_764_705_600; // 2025-12-02T20:00:00Z

@@ -1,17 +1,15 @@
-// A TASK WHOSE BUILDER STOPPED IS BRIEFED AGAIN FIRST (501 T68): a held tree with no builder at work in it ([`super::at_work`]) whose
-// task is unfinished goes to a fresh builder ahead of any new pick - by `make builder-next`, whose first lines name it, and by the
-// lane's runner (the lane crate's `dispatch::run::stopped`). WHY: on 2026-12-22 491 T35, T36, T44 and T58 stopped at their context cap at
-// 03:18, 03:31, 03:36 and 03:52Z, their handoffs written, and their trees stood empty until the coordinator briefed each by hand at
-// 03:58Z; from 06:08Z to 06:50Z six more did, a batch's fix-up holding main 17 minutes among them.
+// A TASK WHOSE BUILDER STOPPED IS BRIEFED AGAIN FIRST: a held tree with no builder at work in it ([`super::at_work`]) whose task is
+// unfinished goes to a fresh builder ahead of any new pick - by `make builder-next`, whose first lines name it, and by the lane's runner
+// (the lane crate's `dispatch::run::stopped`). A builder stopped at its context cap has left its work and its handoff there, and the tree
+// would stand empty until someone noticed; where the task is a batch's fix-up, the landing would wait with it.
 //
 // WHOSE: every brief but the runner's own run-list ones, which it briefs again itself (the lane crate's `dispatch::run::resume`): a hand
 // or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. NOT YET where the last
 // brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. NEVER where the builder's report says its
-// hand-in was refused (the session's, as `resume` leaves it) or the task is held (`make pool-hold`).
+// hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
 //
-// THE LIMIT is the restart review's (489 T98): after [`RESUMES`] briefs again in one hold no more is offered - it is said as the
-// session's ([`Stopped::over`]); one the runner took meanwhile goes on to its reviewer, these briefs counted.
-// GUARD_EDIT_OK: feature 501 T68 - adding an operation: the stopped tasks a brief again is owed
+// THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
+// ([`Stopped::over`]); one the runner took meanwhile goes on to its reviewer, these briefs counted.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -21,13 +19,13 @@ use serde_json::Value;
 
 use super::{at_work, held_idle_in};
 
-// How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`:
-// two, since 486 T09 and T16 each needed one fresh builder (2026-12-14).
+// How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`: a
+// guess, resting on two tasks that each needed one fresh builder.
 // PROCESS: GUESS
 pub const RESUMES: usize = 2;
 
-// GUESS knob: how old, in seconds, the last brief must be for a tree with no builder and no recorded end to read as stopped - five
-// minutes: the stand-in and the runner start theirs in seconds, a session's dispatch follows its brief in a turn (unmeasured).
+// How old, in seconds, the last brief must be for a tree with no builder and no recorded end to read as stopped: a guess. The stand-in and
+// the runner start their builders in seconds, and a session's dispatch follows its brief in a turn.
 // PROCESS: GUESS
 pub const GRACE_S: f64 = 300.0;
 
@@ -67,8 +65,7 @@ impl Stopped {
         repair.map_or_else(|| self.tree.holder(), |r| format!("repair {r}"))
     }
 
-    // The command that briefs it again, as it was briefed (its `args`, kept on the brief's line; a line from before them has its kind
-    // alone).
+    // The command that briefs it again, as it was briefed: its `args`, kept on the brief's line, or its kind alone where the line has none.
     #[must_use]
     pub fn command(&self) -> String {
         let word = |k: &str| self.brief[k].as_str().unwrap_or_default();
@@ -193,9 +190,8 @@ fn kept_back(on_hold: &[l7r_lane::pool_hold::Held], s: &Stopped) -> bool {
 }
 
 // The report file's name (`.md` left off) of a brief of feature `key` whose first task is `first`, serving lane repair `repair`
-// (empty for none): `<key>-<first>`, a repair's id after it where its task is not that id (`486-T12-r526`). WHY (477 T543): r525
-// and r526 were both 486 T12's and named one `486-T12.md`, so the runner read r525's `handed in, nothing owed` there as each of
-// r526's three empty ends.
+// (empty for none): `<key>-<first>`, a repair's id after it where its task is not that id (`486-T12-r526`). Two repairs of one task would
+// otherwise share a file, and the runner would read the first one's `handed in, nothing owed` as the second's.
 #[must_use]
 pub fn report_name(key: &str, first: &str, repair: &str) -> String {
     if repair.is_empty() || repair == first {

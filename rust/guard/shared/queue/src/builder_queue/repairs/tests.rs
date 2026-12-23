@@ -1,5 +1,5 @@
-// The repair entries the queue offers (461 T16): offered only once an `eject` line names one, its changes those lines', closed by a
-// done line's `repair_of` or a later hand-in of its task, passed over in flight, an `integrate` one briefed as a fix (T95), and offered by the
+// The repair entries the queue offers: offered only once an `eject` line names one, its changes those lines', closed by a done line's
+// `repair_of` or a later hand-in of its task, passed over in flight, an `integrate` one briefed as a fix, and offered by the
 // idle rule before a READY queue entry.
 
 use std::path::{Path, PathBuf};
@@ -42,14 +42,13 @@ const DONES: &str = concat!(
     "\n",
 );
 
-// GUARD_EDIT_OK: feature 476 T10 - step 11 unit R-G8: the repairs' worlds built in the develop branch layout alone
 // The coordinator's tree of the develop branch layout whose common directory is `common` (`<checkout>/.git`): where the readers
 // of its files - an arbiter's rulings, the switches - read them, never the checkout.
 pub(super) fn coordinator(common: &Path) -> PathBuf {
     common.parent().unwrap().join(".worktrees/coordinator")
 }
 
-// The registry's entries naming `common`'s coordinator's tree (the develop branch layout's word, 463 T010) and `free` trees beside.
+// The registry's entries naming `common`'s coordinator's tree and `free` trees beside.
 pub(super) fn registry(common: &Path, free: &[&str]) {
     let tree = |t: PathBuf, holder: &str| Tree {
         tree: t,
@@ -140,8 +139,8 @@ fn a_repair_is_closed_by_its_answer_or_a_later_hand_in_of_its_task() {
         // r1 answered by a done line naming it
         r#"{"utc": "2026-11-28T04:00:00Z", "event": "done", "detail": "461 T13", "commit": "fff", "repair_of": "r1"}"#,
         "\n",
-        // a hand-in of T14 BEFORE r2's change's own (`bbb`, 02:00:01) closes nothing; a done not handed in neither; another
-        // feature's T14 neither
+        // a hand-in of T14 BEFORE that of r2's change (`bbb`, 02:00:01) closes nothing; nor does a done line that is no hand-in, or
+        // another feature's T14
         r#"{"utc": "2026-11-28T01:59:59Z", "event": "done", "detail": "461 T14", "commit": "ggg", "handed_in": true}"#,
         "\n",
         r#"{"utc": "2026-11-28T05:00:00Z", "event": "done", "detail": "461 T14", "commit": "hhh"}"#,
@@ -151,8 +150,8 @@ fn a_repair_is_closed_by_its_answer_or_a_later_hand_in_of_its_task() {
     );
     put(&log, &(DONES.to_owned() + more));
     assert_eq!(ids(&open(&common)), ["r2", "r3"]);
-    // a later hand-in of T14, briefed without REPAIR=: r2 superseded - though made while r2's batch was open, before its 03:00:06
-    // eject (461 T26, D14: it waited for that batch, then supersedes the ejected one)
+    // a later hand-in of T14, briefed without REPAIR=, supersedes r2, though made while r2's batch was open, before its eject at
+    // 03:00:06: it waited for that batch, and replaces what the batch ejected
     let later = r#"{"utc": "2026-11-28T03:00:03Z", "event": "done", "detail": "461 T14,T20", "commit": "jjj", "handed_in": true}"#;
     put(&log, &(DONES.to_owned() + more + later + "\n"));
     assert_eq!(ids(&open(&common)), ["r3"]);
@@ -169,9 +168,9 @@ fn git(at: &Path, args: &[&str]) {
     assert!(ok.status.success());
 }
 
-// 461 T79: an entry whose every task `origin/main` ticks - in tasks.md, or archived in a part of tasks-done.md - is landed, closed;
-// one task of a bundle still open there, the ticks of the checkout's own HEAD alone, and an arbiter's entry close nothing (462 T278's repair r2,
-// 2026-11-28: its task landed by hand, the entry offered first to every free builder).
+// An entry whose every task `origin/main` ticks - in tasks.md, or archived in a part of tasks-done.md - is landed, so closed: a task
+// landed by hand would otherwise leave its repair offered with nothing to repair. One task of a bundle still open there, the ticks of
+// the checkout's own HEAD alone, and an arbiter's entry close nothing.
 #[test]
 fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     let (_dir, common) = world("landed");
@@ -229,8 +228,8 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&open(&common)), ["r5"]);
-    // 477 T264: r6, filed by an eject that found T16 already ticked (its tick its promotion's onto develop, 477 T198): the tick
-    // stood before the eject, so it answers nothing and the entry stays open
+    // r6, filed by an eject that found T16 already ticked, by its promotion onto develop: the tick stood before the eject, so it answers
+    // nothing and the entry stays open
     put(
         &common.join("l7r-lane/repairs.jsonl"),
         &(entries.clone()
@@ -244,9 +243,9 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
             + "\n"),
     );
     assert_eq!(ids(&open(&common)), ["r5", "r6"]);
-    // 477 T279: r7, filed with no `ticked`, then JOINED by a later eject (468 T200, the correctness tier's `joinable`) whose line
-    // found T16 ticked: the entry never gets the field, so its joined eject line's own `ticked` keeps it open; an empty `ticked` on
-    // a joined line, as on every eject that found nothing ticked, leaves it closed
+    // r7, filed with no `ticked`, then JOINED by a later eject whose line found T16 ticked: the entry never gets the field, so its joined
+    // eject line's own `ticked` keeps it open; an empty `ticked` on a joined line, as on every eject that found nothing ticked, leaves it
+    // closed
     let entries = entries
         + r#"{"utc": "2026-11-28T03:00:10Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["lll"], "batch": "461-11", "why": "refusal", "units": [], "attempt": "/a6.log", "ticked": "T16"}"#
         + "\n"
@@ -273,9 +272,9 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     assert_eq!(ids(&open(&common)), ["r5", "r6", "r7"]);
 }
 
-// 461 T67: an arbiter's repair (T18's `file_ruled`: `attempt` the trigger, `units` the ruling's words) reads the ruling's row in
-// the coordinator's tree's `specs/<spec>/arbiter.jsonl` (the tree the registry names, 463 T010) - the last holding its trigger -
-// and the batch `stop` line's attempts, and names no crate.
+// An arbiter's repair (`attempt` the trigger, `units` the ruling's words) reads the ruling's row in `specs/<spec>/arbiter.jsonl` of the
+// coordinator's tree, the one the registry names - the last holding its trigger - and the batch `stop` line's attempts, and names no
+// crate.
 #[test]
 fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     let dir = TempDir::new("builder-queue-repairs-arbiter");
@@ -329,9 +328,8 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     );
 }
 
-// 477 T152: a `make lane-eject` repair is filed under the ejected change's feature (454 T17's, lane-292), but its lane ask's ruling
-// is recorded under the lane's feature, 477 (`checks::arbiter::asked_feature`) - read there, as the writer files it, never the
-// change's file with no row line.
+// A `make lane-eject` repair is filed under the ejected change's feature, but its lane ask's ruling is recorded under the lane's feature
+// (`checks::arbiter::asked_feature`): it is read there, where the writer files it, never the change's file with no row line.
 #[test]
 fn a_lane_ask_s_ruling_is_read_in_the_lane_s_feature_not_the_change_s() {
     let dir = TempDir::new("builder-queue-repairs-lane-ask");
@@ -370,7 +368,7 @@ fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
         since: String::new(),
     }];
     let o = offer(&common, &held);
-    // RED FIRST (461 T95): r3 (integrate, a push failed twice) was passed over as "no kind make builder-brief takes yet"
+    // r3 is an integrate repair, whose own kind no brief takes: ready, since it is briefed as a fix
     assert_eq!(ids(&o.ready), ["r2", "r3"]);
     assert_eq!(o.passed.len(), 1);
     let (r1, why) = &o.passed[0];
@@ -384,7 +382,7 @@ fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
     assert_eq!(ids(&offer(&common, &other).ready), ["r1", "r2", "r3"]);
 }
 
-// A kind no brief takes - no writer files one today - is passed over with why, never offered as a command that refuses.
+// A kind that no brief takes (no writer files one) is passed over with why, never offered as a command that refuses.
 #[test]
 fn a_kind_no_brief_takes_is_passed_over() {
     let (_dir, common) = world("no-kind");
@@ -407,8 +405,8 @@ fn a_kind_no_brief_takes_is_passed_over() {
     );
 }
 
-// 461 T95: an `integrate` entry (T19's push, T25's conflict and carry) is a fix's brief - its own kind is no brief's - naming no
-// crate from its units, which are files or the carry's lines, and read first from the carry's log or the push's output.
+// An `integrate` entry is a fix's brief, since its own kind is no brief's. It names no crate from its units, which are files or the
+// carry's lines, and is read first from the carry's log or the push's output.
 #[test]
 fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files() {
     let (_dir, common) = world("integrate");
@@ -462,10 +460,10 @@ pub(super) fn coordinator_with_queue(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 }
 
 #[test]
-// GUARD_EDIT_OK: feature 461 T234 - an owed repair ranks first of all, over another feature's READY entry (LANE_REPAIR_FIRST stays retired)
+// An owed repair ranks first of all, over another feature's READY entry.
 fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     let (_dir, clone, common) = coordinator_with_queue("idle");
-    // two `share` features: 461's owed repair before 451's READY entry, which the name order put first until 461 T234
+    // two `share` features: 461's owed repair stands before 451's READY entry, though 451 is first by name
     let want = Idle {
         tree: common.parent().unwrap().join(".worktrees/b1"),
         tasks: "461 T13 (repair r1), a FRESH builder".to_owned(),
@@ -483,8 +481,8 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
         },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
-    // GUARD_EDIT_OK: feature 468 T130 - a lane repair is never held by make pool-hold
-    // 468 T130: a repair whose task is held for the GM's go is offered all the same (the lane's critical path, 461 T234)
+    // a repair whose task is held for the GM's go is offered all the same: `make pool-hold` holds a task's own work, and a lane repair
+    // holds up the lane
     l7r_lane::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     assert_eq!(l7r_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
@@ -497,8 +495,8 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
 }
 
-// 461 T120: the lane reads a crate's red `format` line as a unit (`attribute::STEPS`), so an entry whose unit is one names its
-// crate here too - else its offered command would carry no `CRATE=`.
+// The lane reads a crate's red `format` line as a unit (`attribute::STEPS`), so an entry whose unit is one names its crate here
+// too - else its offered command would carry no `CRATE=`.
 #[test]
 fn a_format_red_s_unit_names_its_crate() {
     let r = Repair {
@@ -521,8 +519,8 @@ fn sha(at: &Path, rev: &str) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// 461 T155: a batch's fix-up entry (kind `fixup`, never ejected) is offered while its batch awaits its fix-up and the batch's ref
-// still stands at the `fixup` line's base - the batch's OWN hand-ins, which rule 3 would read as later ones, closing nothing; it is
+// A batch's fix-up entry (kind `fixup`, never ejected) is offered while its batch awaits its fix-up and the batch's ref still stands
+// at the `fixup` line's base, and the batch's OWN hand-ins, which rule 3 would read as later ones, close nothing. It is
 // closed by its answer, by the fix-up's commit on the ref, and by a batch that moved on. Its tasks are the entry's, a second
 // feature's qualified, and a file the cover step lists names its crate.
 #[test]
@@ -614,27 +612,27 @@ fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
     assert!(open(&common).is_empty());
 }
 
-// An integrate repair's REST line (461 T102): the change carried through make, never the gate binary itself.
+// An integrate repair's REST line: the change carried through make, never the gate binary itself.
 #[test]
 fn a_rest_line_carries_its_change_through_make() {
     assert_eq!(rest_line("abc123"), "make carry-stacked COMMIT=abc123");
 }
 
 mod alone;
-// 489 T26: a closed feature's repairs read through the task map, its removed directory no reopening
+// a closed feature's repairs read through the task map, its removed directory no reopening
 mod closed_feature;
-// 477 T108, T109: a feature-less repair held under main and briefed by REPAIR= alone
+// a repair with no feature held under main and briefed by REPAIR= alone
 mod featureless;
-// GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside or waiting on a tooling fix, its own module (the file-scale bar)
+// a repair held, set aside or waiting on a tooling fix
 mod held;
-// 499 T66: a joined lane repair's hand-in gives its own entry's tasks, never a feature-less `:r<n>`
+// a joined lane repair's hand-in gives its own entry's tasks, never a `:r<n>` with no feature
 mod joined_lane;
-// 477 T206, 484 T50: a named path's unit names the crates holding its failing files, never its words
+// a named path's unit names the crates holding its failing files, never its words
 mod named;
 mod runner;
 mod staged;
 
-// 464 T97: a `moot` line of the pool's log (`make repair-moot`) answers its entry as a done line's `repair_of` does - a fix's, a
+// A `moot` line of the pool's log (`make repair-moot`) answers its entry as a done line's `repair_of` does - a fix's, a
 // `why` `main` entry's (filed with no eject line) alike - and one naming another repair, or naming none, closes nothing.
 #[test]
 fn a_moot_line_answers_its_repair() {
@@ -659,8 +657,8 @@ fn a_moot_line_answers_its_repair() {
     assert_eq!(ids(&open(&common)), ["r2", "r3"]);
 }
 
-// 464 T111 (T90's case): a repair whose ejected changes span features is filed under the first change's feature; a task of a
-// change whose done line is another feature's is named `<feature>:<task>`, so its brief does not name 464's T82 as 462's - and a
+// A repair whose ejected changes span features is filed under the first change's feature. A task of a change whose done line is
+// another feature's is named `<feature>:<task>`, so its brief does not name 464's T82 as 462's - and a
 // later hand-in of that task under its own feature supersedes it as one of the entry's own does.
 #[test]
 fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
@@ -687,7 +685,7 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     let all = open(&common);
     assert_eq!(ids(&all), ["r9"]);
     assert_eq!(all[0].tasks, ["T621", "464:T82"]);
-    // LANDED (461 T79) asks 464's T82 of 464's tasks: 462's T82 ticked closes nothing, 464's closes it
+    // landed is asked of 464's own tasks for 464's T82: 462's T82 ticked closes nothing, 464's closes it
     let checkout = common.parent().unwrap();
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
@@ -734,9 +732,9 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     assert!(open(&common).is_empty());
 }
 
-// 468 T54 (r121, 2026-12-02): a repair whose ejected change no done line names and whose entry names no task - a session's hand
-// carry - is held as a `why` `main` entry is, its id its task and `main` its feature, so its command can run; the hand-in that
-// answers it closes it as any repair's does.
+// A repair whose ejected change no done line names and whose entry names no task - a session's hand carry - is held as a `why`
+// `main` entry is, its id its task and `main` its feature, so its command can run; the hand-in that answers it closes it as any
+// repair's does.
 #[test]
 fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
     let (_dir, common) = world("taskless");
@@ -765,9 +763,9 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
     assert!(open(&common).is_empty());
 }
 
-// 468 T53: at `staged` a repair's handout applies its ejected changes onto `staging` (464 T139); where `staging` already holds every
-// one of them (r117's shape: re-applied there by hand), that apply is empty, so the offer passes the entry over naming `make
-// repair-moot`. Offered while `staging` holds the change only reverted, and at any other hand-in base.
+// At `staged` a repair's handout applies its ejected changes onto `staging`. Where `staging` already holds every one of them, as after
+// a hand put them back, that apply is empty, so the offer passes the entry over naming `make repair-moot`. It is offered while
+// `staging` holds the change only reverted, and at any other hand-in base.
 #[test]
 fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moot() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply");
@@ -823,9 +821,9 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     assert!(why.contains("make repair-moot R=r9 REASON="), "{why}");
 }
 
-// lane-85's tier review, f135: only an entry `make repair-moot` can close is passed over for an empty apply. An arbiter's repair
-// whose ruling asks work of the change, and a change that only deletes code lines, stay offered though `staging` holds them - else
-// the offer names `make repair-moot`, which refuses each and names `make builder-next`, the repair never closed.
+// Only an entry `make repair-moot` can close is passed over for an empty apply. An arbiter's repair whose ruling asks work of the
+// change, and a change that only deletes code lines, stay offered though `staging` holds them - else the offer names
+// `make repair-moot`, which refuses each and names `make builder-next`, and the repair is never closed.
 #[test]
 fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply-refused");
@@ -903,8 +901,8 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     assert!(!super::staged::deletions_only(&common, &adds));
 }
 
-// 468 T200: an entry a later ejection joined (two eject lines, two tasks) is answered task by task - a hand-in naming one task
-// leaves it open for the other, its brief that task alone; the second closes it; a done line naming no task answers it whole.
+// An entry a later ejection joined (two eject lines, two tasks) is answered task by task: a hand-in naming one task leaves it open
+// for the other, its brief that task alone; the second closes it; a done line naming no task answers it whole.
 #[test]
 fn a_joined_repair_is_answered_task_by_task() {
     let (_dir, common) = world("joined");
@@ -944,7 +942,7 @@ fn a_joined_repair_is_answered_task_by_task() {
         r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "commit": "f3", "repair_of": "r9"}"#;
     put(&log, &format!("{dones}{bare}\n"));
     assert!(open(&common).is_empty());
-    // a done line naming none of its tasks answers it whole, as before 468 T200: no entry left open for good (check-1211)
+    // a done line naming none of its tasks answers it whole: no entry is left open for good
     let stray = r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "detail": "462 T09", "commit": "f4", "repair_of": "r9"}"#;
     put(&log, &format!("{dones}{stray}\n"));
     assert!(open(&common).is_empty());

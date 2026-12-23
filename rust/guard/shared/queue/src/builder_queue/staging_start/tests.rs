@@ -1,5 +1,5 @@
-// 468 T49, 470 T34, r122, 463 T152: the staging start's reasons, moved here with the rule from the task crate's
-// `builder_tree/tests/staging_start.rs` (468 T186); the handout's own start at `staging`'s tip stays tested there.
+// The staging start's reasons; the handout's own start at `staging`'s tip is tested in the task crate's
+// `builder_tree/tests/staging_start.rs`.
 
 use std::path::{Path, PathBuf};
 
@@ -111,7 +111,7 @@ fn a_start_reason_is_none_without_a_line_or_a_staging_branch() {
 
 #[test]
 fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
-    // r122 (check-593): about one sha in a hundred abbreviates to ten digits and no letter; a tag of digits stands in for it
+    // about one sha in a hundred abbreviates to ten digits and no letter; a tag of digits stands in for it
     let (_dir, root) = world("staging-start-digits");
     let (_, staging) = three(&root, "- [ ] T02 another task\n");
     git(&root, &["tag", "1234567", &staging]);
@@ -124,7 +124,7 @@ fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
 
 #[test]
 fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s_tip() {
-    // 470 T34: a task is followed to its done commit by the commit's subject or by its done ref
+    // a task is followed to its done commit by the commit's subject or by its done ref
     let (_dir, root) = world("staging-start-task");
     let (develop, _) = three(&root, "- [ ] T02 another task\n");
     let at = || staging_start(&root, "9001", &["T01".to_owned()]);
@@ -182,7 +182,7 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
 
 #[test]
 fn a_line_naming_a_task_its_task_branch_keeps_at_a_staging_only_commit_starts_at_staging_s_tip() {
-    // 463 T152: a done commit kept on its handout's task branch, here as its second task, is found as by its done ref
+    // a done commit kept on its handout's task branch, here as its second task, is found as by its done ref
     let (_dir, root) = world("staging-start-branch");
     let (develop, _) = three(&root, "- [ ] T02 another task\n");
     let at = || staging_start(&root, "9001", &["T01".to_owned()]);
@@ -233,8 +233,8 @@ fn touching(root: &Path, subject: &str, path: &str) -> String {
 
 #[test]
 fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
-    // 477 T17: 476 T33, T35 and T41's lines named no sibling, yet each needed a test helper its same-crate sibling (T32, T34, T40)
-    // had handed in onto staging minutes before - their trees started at develop, and each builder improvised
+    // a line seldom names the sibling whose test helper it needs, handed in onto staging just before: started at develop, its builder
+    // would write the helper again
     let (_dir, root) = world("staging-start-sibling");
     let (develop, _) = three(&root, "- [ ] T04 a helper\n- [ ] T05 the helper's user\n");
     std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
@@ -275,8 +275,7 @@ fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
 
 #[test]
 fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_staging_s_tip() {
-    // 477 T167: 484 T11's line said only "after (a)", its wait on T10 (6b5c607486, on staging alone) declared nowhere a line is
-    // read; its tree started at develop and its builder laid staging in by hand, resolving 36 hand-in conflicts
+    // a line that says only "after (a)" names no task a tool can read, so the queue entry's waits= is what brings T10's work into the tree
     let (_dir, root) = world("staging-start-waits");
     let (develop, _) = three(
         &root,
@@ -314,8 +313,7 @@ fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_st
 
 #[test]
 fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_tip() {
-    // 477 T169: 484 T11 had no queue entry (its queue-add WAITS=T10 failed, unread) and was briefed unlisted on SCHED_OK, its
-    // line saying only "after (a)": nothing a tool reads named T10, so its tree started at develop
+    // the task has no queue entry, and its line says only "after (a)", so the brief's WAITS= is all that names T10
     let (_dir, root) = world("staging-start-brief-waits");
     let (develop, _) = three(
         &root,
@@ -323,7 +321,7 @@ fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_st
     );
     let done = on_staging(&root, "9001 T10: split (a)");
     let tasks = ["T11".to_owned()];
-    // no queue entry and no WAITS=: none, as before
+    // no queue entry and no WAITS=: none
     assert_eq!(staging_start(&root, "9001", &tasks), None);
     // written as a brief takes it, more than one task and a word not a task
     let at = || staging_start_waiting(&root, "9001", &tasks, "GM, T10");

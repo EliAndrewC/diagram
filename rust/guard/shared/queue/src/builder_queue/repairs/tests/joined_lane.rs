@@ -1,7 +1,6 @@
-// 499 T66 (r673, 2026-12-20): a red ejection JOINED to an open repair (468 T200) whose change is a lane repair's hand-in (`main
-// r674`, the done line's feature `main`, its key empty) named that change's task `:r674`, a feature-less member `make
-// builder-brief` refused; `REPAIR=r673` takes no other spelling, so the run list's head was never briefed. Such a change gives the
-// entry its own repair entry's tasks - none where it names none - and never `:r<n>`.
+// A red ejection JOINED to an open repair, whose change is a lane repair's hand-in (`main r674`: the done line's feature is `main`, its
+// key empty). Such a change gives the entry its own repair entry's tasks, or none where it names none, and never `:r<n>`: that member
+// has no feature, `make builder-brief` refuses it, and a repair naming one could not be briefed at all.
 
 use super::{ids, put, world};
 use crate::builder_queue::repairs::open;
