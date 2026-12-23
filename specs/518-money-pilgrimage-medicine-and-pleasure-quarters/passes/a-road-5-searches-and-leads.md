@@ -27,9 +27,9 @@ Load this file when: you open any write session of queue A (before the pass file
 
 Standing already, at no cost: `xingshi-yinyuan-zhuan`, `smith-1899-village-life`, `mlit-tokaido-ise-cost`, `mie-u-tsu-dochu-nikki`, `tanigama-2009-waraji` (in `pages6`), `imes-2012-sankin-kotai` (the Bank of Japan museum booklet of the 1419 and 1563 trips), `shinagawa-kushi-hatago` (the 1611 and 1663 rates). Then, for a continuation: Awa 1754; the 1807 headman (blog); Ishige 1810; Iyo 1753; Ishino 2011; Nenzi 2006; Nakatsugawa's rates; Zenko-ji 1799.
 
-**A key in `pages6`** cannot be defined here until that tree lands: `make reserve` refuses it. By shared.md section 1, what rests on it then goes under `FOR THE MERGE:`. Look first whether feature 517 has landed: **Okura is the best source of Q1 and Q2**, so the write session should settle this before it writes.
+**A key in `pages6`** cannot be defined here until that tree lands: `make reserve` refuses it. By shared.md section 1, what rests on it then goes under `FOR THE MERGE:`. On 2026-12-23 `oakura-1840-travel-diary` was not yet on staging. Look first whether feature 517 has landed: **Okura is the best source of Q1 and Q2**, so the write session should settle this before it writes.
 
-**S2, Q3**: (1) Kitada register 1634; (2) Yamaguchi 1800 (NDL 1230149); (3) Tateyama, Takano 2022; (4) Fuji 1612 register (NDL 3450660); (5) Ito 2009, Fuji's fees; (6) Nagara 1858 and 1865 (page ht041730: `nagara-town-history-wages` is another page of the same history); (7) the Mie library's answer on dances; (8) Oyama, Sugane 2004 (Rekihaku 115); (9) Uji-Yamada city history, for 1718 and the wages of 1864; (10) Suzuki 1966, Oyama's grades, outside the window. Okura, Ebina and Zhang Dai come from S1.
+**S2, Q3**: (1) Kitada register 1634 (Shimane University's journal); (2) Yamaguchi 1800 (NDL 1230149); (3) Tateyama, Takano 2022; (4) Fuji 1612 register (NDL 3450660); (5) Ito 2009, Fuji's fees; (6) Nagara 1858 and 1865 (page ht041730; and ht041800, the Oyama club of 1862, for Q3 and Q4: `nagara-town-history-wages` is another page of the same history); (7) the Mie library's answer on dances; (8) Oyama, Sugane 2004 (Rekihaku 115); (9) Uji-Yamada city history, for 1718 and the wages of 1864; (10) Suzuki 1966, Oyama's grades, outside the window. Okura, Ebina and Zhang Dai come from S1.
 
 **S2, Q4**: see the end of `a-road-4-clubs.md`.
 
@@ -53,7 +53,8 @@ Standing already, at no cost: `xingshi-yinyuan-zhuan`, `smith-1899-village-life`
 16. **The novel's 10 taels** are three years of dues and interest; the trip is 5 and the rest is for presents. The speakers are recruiters who mean to profit.
 17. **木銭十五文三リ** (1754) is unclear: a distance (3 ri) or a fraction. Leave the "3 ri" out.
 18. **The museum's "Kansei 3 (1797)"** is a misprint for Kansei 9.
-19. **Farm day labor at 124 mon** (Setagaya) rests on a village register the historian does not date.
+19. **The clubs' traps** stand at the end of `a-road-4-clubs.md`.
+20. **Farm day labor at 124 mon** (Setagaya) rests on a village register the historian does not date.
 
 ## 4. For the write sessions to carry into the handoff
 
@@ -76,7 +77,7 @@ Standing already, at no cost: `xingshi-yinyuan-zhuan`, `smith-1899-village-life`
 
 ## 6. Searches run
 
-Five passes by the `research-pass` agent on 2026-12-23: one a question, and a second round on Q1 for the 1600s, the 1700s and China (two rounds, the most allowed). About 30, 25, 20 and 25 web queries for Q1 (both rounds), Q2 and Q3, in Japanese, Chinese and English; about 45 terms in the NDL's full text for Q3, seven for Q1. Q4's are in its file. The search session then read the page images of the weightiest passages of each question and part 2 of Okura's diary, which no pass had opened.
+Five passes by the `research-pass` agent on 2026-12-23: one a question, and a second round on Q1 for the 1600s, the 1700s and China (two rounds, the most allowed). About 30, 25, 20 and 25 web queries for Q1 (both rounds), Q2 and Q3, in Japanese, Chinese and English; about 45 terms in the NDL's full text for Q3, seven for Q1. For Q4, some 45 pages, most of them city histories on ADEAC and the Ehime database. The search session then read the page images of the weightiest passages of each question and part 2 of Okura's diary, which no pass had opened.
 
 ## 7. Unreadable
 
