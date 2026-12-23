@@ -1,6 +1,6 @@
-// The state of the record checks in flight and the round arbiter's owed triggers (feature 449 T86, from `scripts/hooks/lib/hm_checks.py`, `hm_arbiter.py`, `hm_planhold.py`, `hm_fixloop.py` and
-// `hm_budget_rounds.py`): the one implementation that writes `<git common dir>/checks-open.json`, what stands beside it (`store`) and `arbiter-owed.json`. The guards (`check_bundle_hooks`, `checks_hooks`, `record_edit_hooks`,
-// `event_log_hooks`, `pair_hooks`, `review_round_hooks`, `workflow_hooks`) call it directly, `l7r-gate arbiter` and `l7r-gate checks` from the shell, and the Python callers through `scripts/checks_door.py`.
+// The state of the record checks in flight and the round arbiter's triggers: the one implementation that writes `checks-open.json` in the
+// git common directory, the files beside it that hold the rest of that state (`store`), `arbiter-owed.json` and `arbiter-ruled.jsonl`. The
+// guards call it directly; `l7r-gate arbiter` and `l7r-gate checks` serve it to the shell.
 
 pub mod arbiter;
 pub mod budget;
@@ -23,28 +23,27 @@ use serde_json::{Map, Value};
 use l7r_base::pyjson;
 use l7r_base::tool::{ask, flock};
 
-// The state file's name beside the clone's git directory.
+// The state file's name in the git common directory.
 pub const STATE: &str = "checks-open.json";
-// The owed triggers' file.
+// The file of the triggers owed a ruling.
 pub const OWED: &str = "arbiter-owed.json";
-// Every trigger ruled, with the feature its ruling was filed in, whatever tree recorded it (477 T321): appended under the owed lock
-// as its owed row is popped, so a tree that lacks the ruling (a plan review's stays in the tree that asked, 468 T59) never writes
-// the trigger owed again.
+// Every trigger ruled, with the feature its ruling was filed in, whatever tree recorded it. A line is appended under the owed lock as the
+// trigger's owed row is popped, so that a tree that lacks the ruling (a plan review's is recorded in the builder's tree that holds its
+// task) never writes the trigger owed again.
 pub const RULED: &str = "arbiter-ruled.jsonl";
 
 // Two temporaries one process writes never share a name.
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
-// `path` with its symlinks resolved where it exists, else made absolute (`pathlib.Path.resolve`, which is not strict).
+// `path` with its symlinks resolved where it exists, else made absolute.
 #[must_use]
 pub fn resolved(path: &Path) -> PathBuf {
     std::fs::canonicalize(path)
         .unwrap_or_else(|_| std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 
-// `<git common dir>/checks-open.json` of the clone holding `cwd`, found without running git (a hook on every call): the layout
-// resolver's common directory (463 T009) of the nearest tree above it, past a `.git` file that names no `gitdir:` (the resolver's
-// None there; this walk goes on to the tree above, as it always has).
+// `checks-open.json` in the git common directory of the clone holding `cwd`, found without running git because a hook asks for it on every
+// call: the common directory of the nearest tree above `cwd`, the search going on upward past a `.git` file that names no `gitdir:`.
 #[must_use]
 pub fn state_path(cwd: &str) -> Option<PathBuf> {
     let start = if cwd.is_empty() { "." } else { cwd };
@@ -58,8 +57,8 @@ pub fn state_path(cwd: &str) -> Option<PathBuf> {
     }
 }
 
-// `hm_arbiter.common_dir`: the clone's common git directory, read off `root/.git` alone (463 T009: a `.git` file through the
-// layout resolver; a directory, or a missing `.git`, is itself the answer, and so is a `.git` file naming nothing).
+// The clone's git common directory, read off `root/.git` alone. A `.git` that is a directory, is missing or is a file naming nothing is
+// itself the answer.
 #[must_use]
 pub fn common_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
@@ -69,7 +68,7 @@ pub fn common_dir(root: &Path) -> PathBuf {
     g
 }
 
-// The clone's root: the nearest ancestor of `cwd` (or the working directory) that holds a `.git` (`hm_checks._root`).
+// The root of the tree holding `cwd` (or the working directory): the nearest ancestor that holds a `.git`.
 #[must_use]
 pub fn clone_root(cwd: &str) -> Option<PathBuf> {
     let start = if cwd.is_empty() { "." } else { cwd };
@@ -79,7 +78,7 @@ pub fn clone_root(cwd: &str) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// A JSON file, `{}` where it is missing or unreadable (`hm_checks.load`, `hm_arbiter._load`).
+// A JSON file's value, `{}` where the file is missing, unreadable or not JSON.
 #[must_use]
 pub fn load(path: &Path) -> Value {
     #[cfg(test)]
@@ -96,7 +95,7 @@ pub(crate) fn parsed(text: &str) -> Value {
 
 #[cfg(test)]
 thread_local! {
-    // The whole parses of a state file, and of no other, on this thread, which a test counts (451 T490).
+    // The whole parses of a state file, and of no other, on this thread, which a test counts.
     pub(crate) static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -105,7 +104,7 @@ pub(crate) fn empty() -> Value {
     Value::Object(Map::new())
 }
 
-// The file a state's lock is taken on: `<stem>.lock` (`Path.with_suffix(".lock")`).
+// The file a state's lock is taken on: `<stem>.lock` beside it.
 fn stem_lock(path: &Path) -> PathBuf {
     path.with_extension("lock")
 }
@@ -124,13 +123,13 @@ impl Held {
     }
 }
 
-// `hm_checks.locked`: the state file's read-modify-write held by one process at a time.
+// The state file held by one process at a time, from its read to its write.
 #[must_use]
 pub fn locked(path: &Path) -> Option<Held> {
     Held::on(&stem_lock(path))
 }
 
-// The lock beside the owed file, `arbiter-owed.json.lock` (`hm_arbiter.trip`'s).
+// The lock beside the owed file, `arbiter-owed.json.lock`.
 #[must_use]
 pub fn owed_locked(owed: &Path) -> Option<Held> {
     Held::on(&owed.with_file_name(format!("{OWED}.lock")))
@@ -144,7 +143,8 @@ fn unique_tmp(path: &Path) -> PathBuf {
     ))
 }
 
-// `state` written as `json.dumps(state, indent=1, sort_keys=True)` writes it, by atomic rename: the shape of `checks-open.json` and `arbiter-owed.json`.
+// `state` written with its keys sorted, indented by one space, and by atomic rename, so that a reader that takes no lock never sees half a
+// file.
 //
 // # Errors
 //
@@ -178,7 +178,7 @@ pub fn text<'a>(value: &'a Value, key: &str) -> &'a str {
     value.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-// `state.setdefault(key, {})`, the state coerced to an object if it was none.
+// The object at `key`, made where it is missing; `state` or the value at `key` is replaced by an empty object where it is not one.
 pub(crate) fn map_mut<'a>(state: &'a mut Value, key: &str) -> &'a mut Map<String, Value> {
     if !state.is_object() {
         *state = empty();
@@ -195,7 +195,7 @@ pub(crate) fn map_mut<'a>(state: &'a mut Value, key: &str) -> &'a mut Map<String
         .unwrap_or_else(|| unreachable!("slot is an object"))
 }
 
-// `state.setdefault(key, [])`.
+// The array at `key`, made where it is missing or is no array.
 pub(crate) fn array_mut<'a>(state: &'a mut Map<String, Value>, key: &str) -> &'a mut Vec<Value> {
     let slot = state
         .entry(key.to_owned())
@@ -207,7 +207,7 @@ pub(crate) fn array_mut<'a>(state: &'a mut Map<String, Value>, key: &str) -> &'a
         .unwrap_or_else(|| unreachable!("slot is an array"))
 }
 
-// A git command's trimmed stdout where it succeeded, else "" (`hm_checks`' many `git(...)` asks).
+// A git command's trimmed stdout where it succeeded, else "".
 #[must_use]
 pub fn git_stdout(root: &Path, args: &[&str]) -> String {
     let at = root.to_string_lossy();
@@ -221,7 +221,7 @@ pub fn git_stdout(root: &Path, args: &[&str]) -> String {
     }
 }
 
-// `path` without its directory and its stem-joined name, as `Path.name`.
+// The last component of `path`, or "" where it has none.
 pub(crate) fn name_of(path: &Path) -> String {
     path.file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
