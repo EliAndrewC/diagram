@@ -1,4 +1,4 @@
-// `make tree-idle` over a small session transcript and two event logs (472 T16), each figure worked by hand below.
+// `make tree-idle` over a small session transcript and two event logs, each figure worked by hand below.
 //
 // The window 10:00Z to 11:00Z on 2026-12-01, the session `sess1`.
 // - a111 on b1 (its brief's `TREE=`), 10:10 to 10:30; a555 on b1 again starts 11:30, past the window, and is skipped.

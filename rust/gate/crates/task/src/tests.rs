@@ -6,7 +6,7 @@ use l7r_gate_task_tree::world::into_layout;
 #[test]
 fn the_binary_s_three_verbs_are_dispatched() {
     let dir = repo("dispatch");
-    // the pool's verb asks its coordinator's tree: the develop branch layout (476 T86)
+    // the pool's verb asks its coordinator's tree, so the scratch repository is put into the pool's layout
     let root = into_layout(&root_of(&dir));
     assert!(crate::cli("tick", &[], &root)
         .stderr

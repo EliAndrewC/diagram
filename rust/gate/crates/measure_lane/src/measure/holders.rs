@@ -1,23 +1,22 @@
-// EACH BUILD-SLOT HOLDER KIND'S MEMORY, FROM THE EVENT LOGS AND THE SAMPLER (470 T50, promoting 470 T45's
-// `docs/records/measurements/2026-12-02/470-t45-holder-peaks/holders.py`, which 470 T48's check reruns): `make holder-peaks`.
+// `make holder-peaks`: how much memory each kind of build-slot holder takes, read from the event logs and the memory sampler.
 //
-// It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step compiles or runs tests - `build`,
-// `cover-build`, `tool-build`, `guard-cases`, `prewarm`, `lint`, `test`, `cover-run`, `suite`, `check` (477 T629) - and the
-// sampler's rows (one every 10 s; their `shared.used`, the figure memguard and the handout line read). A holder's span is its
-// step's `[t0, t1]`, its start moved past its own `slot-wait` / `slot-small` waits. A wait's OWNER is the step of its tree and
-// make that holds it inside its span and began last before it: a lane gate's make runs its steps side by side, so a wait inside a
-// long step (a coverage build) is often a later step's. A `build` or `lint` whose `slot-small` line has code 0 took the small lane; every other build, cover-build,
-// tool-build, guard-cases run (470 T78), dependents check (477 T629) and pre-warm a wide slot; a test run, a coverage run and a
-// hooks suite take none (461 T252).
+// It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step is one of `WORK`, and the sampler's rows, one every
+// 10 s; their `shared.used` is the figure that memguard and the handout line read too. A holder's span is its step's `[t0, t1]`, with
+// the start moved past the step's own `slot-wait` and `slot-small` waits. A wait's OWNER is the step of the same tree and make that
+// holds the wait inside its span and began last before it: a lane gate's make runs its steps side by side, so a wait inside a long step
+// (a coverage build) is often a later step's.
 //
-// The report (`holders/report.rs`): each kind's memory added over its BASE, read ALONE / NO-WIDE / ANY; the least-squares mean a
-// live span of each group adds; the high samples by whether a coverage build was live; and, with `--at FROM TO`, each sample of a
-// burst with every span live at it. Where the script bounded its neighbor searches (600 spans either side, starts 4,000 s back),
-// this searches by the longest span, so a span of any length is found.
+// Which slot a step held: a `build` or `lint` whose `slot-small` line has code 0 took the small lane. Every other build or lint, and
+// every coverage build, tool build, guard-cases run, dependents check and pre-warm, took a wide slot. A test run, a coverage run and a
+// hooks suite take none.
 //
-// `--slots <dir>` (470 T75, `holders/marks.rs`): the slot directory's start marks (470 T49) joined to the `Phase` lines, a mark
-// none closes read as a holder killed - a span from its mark to the kill - where a kill-high sample falls in its reach; the marks'
-// tally the report's second line. `make holder-peaks` passes the machine's slot directory.
+// The report (`holders/report.rs`) gives each kind's memory added over its BASE, read ALONE, NO-WIDE and ANY; the memory a live span of
+// each group adds on the mean, by least squares; the high samples by whether a coverage build was live; and, with `--at FROM TO`, each
+// sample of a burst with every span live at it.
+//
+// `--slots <dir>` (`holders/marks.rs`) joins the slot directory's start marks to the `Phase` lines. A step writes its `Phase` line only
+// when it ends, so a holder that was killed has a mark and no line; it is read as a span from its mark to the kill. The marks' tally
+// is the report's second line. `make holder-peaks` passes the machine's slot directory.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -35,12 +34,10 @@ mod report;
 
 // A GiB, the unit `shared.used` is read in.
 const GIB: f64 = 1_073_741_824.0;
-// The window when no `--from` is given: the two days before `--to` (470 T45 read about a day and a half).
+// The window when no `--from` is given: the two days before `--to`.
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
-// The steps that compile or run tests: a span each.
-// `guard-cases` (470 T78): `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, a wide slot's holder, its line written since then.
-// `check` (477 T629): `check --dependents`' `cargo check` of each crate built on a changed one (477 T281), a wide slot's holder,
-// its line written since then.
+// The steps that compile or run tests: a span each. `guard-cases` is `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, and
+// `check` is `check --dependents`' `cargo check` of each crate built on a changed one.
 const WORK: [&str; 10] = [
     "build",
     "cover-build",
@@ -99,7 +96,8 @@ fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default()
 }
 
-// A step's kind: its step, told apart by the make that ran it (the lane gate's `done` or `land`, the tier's `check-tier`).
+// A step's kind: its step, and for a build, a suite, a guard-cases run and a check what ran it too (a builder, the lane gate or the
+// correctness tier), for a coverage build also its size, and for a tool build its binary.
 fn kind(r: &Value) -> String {
     let make = text(r, "make");
     let by = |tier: &'static str, other: &'static str| match make {
@@ -383,7 +381,7 @@ pub fn cli(args: &[String], now: f64) -> Reply {
     let (work, waits) = phases(&logs, (from, to));
     let mut spans = spans(&work, waits);
     let rows = rows(&samples, (from, to));
-    // the slot directory's start marks (470 T75), the older file first; a file not there is none
+    // the slot directory's start marks, the older file first; a file not there is none
     let holds = p.has("--slots").then(|| {
         let dir = Path::new(p.text("--slots", ""));
         let holds: Vec<String> = ["holds.1.jsonl", "holds.jsonl"]
