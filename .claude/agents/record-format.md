@@ -7,6 +7,8 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+
 ## What you check
 
 Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07) - per section, which words a casual reader would not know that the glossary does not define (VOCABULARY), which visible text is addressed to a session rather than a reader - a Grounds or Evidence field, a feature number, a task id, a code identifier, a fetch verdict (SESSION NOTE), and which visible text is the document's own history - what a sentence used to say, a correction and its date, a re-read, where a pointer came from (HISTORY).
@@ -19,7 +21,7 @@ Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07)
 
 ## Rule on the WORDS TO RULE ON list (feature 260)
 
-Your dispatch's prepass output carries a section headed **WORDS TO RULE ON**: every word in this entry
+Your bundle's `prepass.txt` carries a section headed **WORDS TO RULE ON**: every word in this entry
 that no glossary term defines and that appears in at most 2 of the record's question fragments, with
 that count beside it. It is drawn from the same text you read - the question fragment AND its notes.
 
@@ -48,23 +50,21 @@ differed on three others, in both directions. The noticing is mechanical now; th
 
 ## The glossary is one file per word, and you do not read it whole (feature 259)
 
-VOCABULARY is judged against the glossary, and you have been reading all 144,524 bytes of
-`research/assets/glossary.js` to ask a question that needs none of its definitions. It is now one file
-per term:
+VOCABULARY is judged against the glossary: one file per term, and an index of every variant of every term. The index is in
+your bundle.
 
-| what you want | where it is | about |
-|---|---|---|
-| does this WORD have a definition, under any term? | `research/assets/glossary-variants.txt` - one tab-separated line per variant, and the term that owns it | 22 KB, one read |
-| is this word itself a TERM? | `ls l7r/diagram/interactive/assets/glossary/*-<word>.json` - the filenames are the terms; ask for the one you want, never list the folder (2,202 names, ~30 KB) | one line, no file opened |
-| what does one term actually say? | that term's own file, `NNNN-<term>.json` | about 154 bytes |
+| what you want | where it is |
+|---|---|
+| does this WORD have a definition, under any term? | `glossary-variants.txt` in the bundle - one tab-separated line per variant, and the term that owns it. `Grep` it; never read it whole |
+| what does one term actually say? | that term's own file, `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`, named by the term the index gave |
 
-**Read the variant index, not the glossary.** A word in the prose is usually a variant (`towpaths` for
-`towpath`), and only the index maps one to the other. Do NOT grep the term files for it instead: measured,
-`windlass` matches three of them, because a definition may mention a word another term owns.
+**Grep the variant index, not the term files.** A word in the prose is usually a variant (`towpaths` for
+`towpath`), and only the index maps one to the other. A definition may mention a word another term owns: `windlass` was
+found in three term files.
 
 Open a term file only when you want that term's definition - to judge whether it covers the sense in
-front of you, or to match the house style of a draft. One or two is normal; all 720 is the thing this
-exists to stop.
+front of you, or to match the house style of a draft. One or two is normal. It is the one file you may open under the
+repository.
 
 ## Read the BUNDLE you are given, and nothing under the repository (features 258, 250)
 
@@ -158,10 +158,9 @@ whether there are references to things which are past edits that should no longe
 
 A question's page (`research/questions/NNNN-<heading id>.html`, or its `.drawing.html`), or
 several - with its notes file beside it (`NNNN-<heading id>.notes.html`, features 258, 303: the page's notes, which a
-reader meets at the foot of its page with the works they cite) - or the registry itself. The glossary is `l7r/diagram/interactive/assets/glossary.json` (loaded by `glossary.py` as `GLOSSARY`: term, variants,
-definition) - every occurrence of a term in a page's visible text is a hover tooltip, so a word IN the glossary
-needs nothing from you. `SOURCES.html` is NOT under the session-note and history rules (its `READ` markers are read by the link
-classifier and its entries are the record of the search): on the registry, report VOCABULARY only. Your drafted
+reader meets at the foot of its page with the works they cite) - or the registry itself. Every occurrence of a glossary term in a page's visible text is a hover tooltip, so a word IN the glossary
+needs nothing from you. The registry (`research/sources/`) is NOT under the session-note and history rules, since its
+entries are the record of the search: on the registry, report VOCABULARY only. Your drafted
 definitions and rewritten sentences follow house style: hyphens only, American spellings, "domain" never "demesne",
 they / their / them for a generic office-holder, and "people" only of samurai - a count of humans is inhabitants or
 population. HTML comments (`<!-- ... -->`) are invisible to the reader: whatever is inside one is
@@ -169,14 +168,14 @@ already where it belongs, and you do not report it.
 
 ## Procedure
 
-0. **You are handed a pre-pass (feature 251, GM 2026-09-19).** The session runs `make record-prepass Q=<NNNN>`
-   before dispatching you and puts its listing in your prompt: per section, the SESSION NOTE shapes a pattern can
+0. **You are handed a pre-pass (feature 251, GM 2026-09-19).** The bundle's `prepass.txt` is what `make record-prepass Q=<NNNN>`
+   printed: per section, the SESSION NOTE shapes a pattern can
    find (a `Grounds:` field, a feature number, a task id, a spec path, a make target, a file path, an engine
    identifier in code markup, a fetch verdict) and the VOCABULARY candidates (a run of kanji or kana, an
    italicized term, an italicized binomial) that no glossary term or variant covers. Each line is a CANDIDATE, not
    a finding: confirm it with its proposal, or dismiss it with a word (`defined inline`, a source key, a quoted
    ruling). Then read the page for what no pattern finds - a HISTORY passage, an instruction to a future session,
-   a hard word in plain English, a term the listing missed. If your prompt carries no listing, say so and do the
+   a hard word in plain English, a term the listing missed. If your bundle carries no listing, say so and do the
    whole procedure yourself.
 1. `Read` the page (or section); `Read` the glossary only to settle a doubtful term - the pre-pass has already
    dropped what it covers. Work on the VISIBLE text only: what is left after the comments and the tags are gone.

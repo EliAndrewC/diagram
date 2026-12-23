@@ -328,7 +328,7 @@ fn items_of(a: &Args, sizes: &[i64]) -> Result<Vec<(i64, i64)>, crate::Reply> {
     Ok(out)
 }
 
-// Whether the derivation at `derivation` sizes the pool sheets (feature 449 T201): a Mode A stage, budgeted per sheet.
+// Whether the derivation at `derivation` sizes the pool sheets (feature 449 T201): a building-map stage, budgeted per sheet.
 fn is_pool(root: &Path, derivation: &str) -> bool {
     std::fs::read_to_string(root.join(derivation)).is_ok_and(|t| pool_sheets(&t).is_some())
 }

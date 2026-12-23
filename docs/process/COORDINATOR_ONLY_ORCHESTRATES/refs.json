@@ -287,6 +287,9 @@
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/workflows/close-out.js",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
@@ -354,6 +357,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
       "name": "rust/guard/session/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/process/audits/citation-trials"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -570,6 +577,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/ledger.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -1634,6 +1645,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/process/SESSION_WRITES_IN_OWN_TREE"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/process/audits/citation-trials"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",

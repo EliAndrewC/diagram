@@ -1,4 +1,4 @@
-// `l7r-gate record uncited ...` (feature 449 T147): each subcommand's lines and refusals through [`cli_with`], on the tests' world.
+// Each subcommand's lines and refusals, through [`cli_with`] on the tests' world.
 
 use l7r_gate_archive::testkit::Fake;
 use serde_json::json;
@@ -385,7 +385,7 @@ fn the_entries_and_the_imported_copies() {
 
 #[test]
 fn a_cited_entry_outside_the_root_is_refused() {
-    // the record's base moved away from the root (`L7R_ATTEMPTS_ROOT`, the tests' seam): the path is not under the root
+    // `L7R_ATTEMPTS_ROOT` can move the record's base off the root, and the path is then not under the root
     let e = super::relative(std::path::Path::new("/a/b"), std::path::Path::new("/c")).unwrap_err();
     assert_eq!(
         (e.kind, e.message.as_str()),

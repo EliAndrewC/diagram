@@ -133,6 +133,7 @@ fn a_first_pass_alone_runs_no_gate_and_ticks_nothing() {
     assert!(fx.said().1.contains("land: refused before anything ran"));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing() {
     let fx = fx("land-claims-owed");
@@ -564,4 +565,13 @@ fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
         .filter(|p| !removed.iter().any(|k| k == *p))
         .collect();
     assert!(kept.is_empty(), "{kept:?}");
+}
+
+// 502 T26: what a landing runs finds its freed memory given back while it waits.
+#[test]
+fn a_landing_waits_with_freed_memory_given_back() {
+    let fx = fx("land-freed");
+    assert!(l7r_gate_core::given_back(|script| {
+        fx.land.run(&["sh", "-c", script], &[]).unwrap().1
+    }));
 }

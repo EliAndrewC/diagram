@@ -1,7 +1,64 @@
 {
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a hold that misfires, or STOP_OK or BACKGROUND_STOP_OK taken on most of a week's holds, as make guard-log GUARD=builder-stop-hooks shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/builder_stop_hooks.rs and builder_stop_hooks/background.rs cite it: a dispatched builder's SubagentStop held while its task is not ready to land or its own background shell runs"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guard's firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A builder stops only when its task is ready to land, and no agent over its own running shell",
+  "values": [
+    {
+      "name": "ASK_LIMIT",
+      "value": 40,
+      "date": "2026-11-21",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/builder_stop_hooks.rs:ASK_LIMIT"
+    },
+    {
+      "name": "WAIT_S",
+      "value": 170,
+      "date": "2026-11-29",
+      "measurement": 1,
+      "at": "rust/guard/session/src/guards/builder_stop_hooks/background.rs:WAIT_S"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "in the span of the last 50 landed tasks, more than 5 stops escaped with STOP_OK, or more than 5 with BACKGROUND_STOP_OK (each 10%, a GUESS), each escape taken as a task of its own, an upper bound; or one wait of WAIT_S moved to the background"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/session/src/guards/builder_stop_hooks.rs and builder_stop_hooks/background.rs hold the stop"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/plan/src/plan/task.rs answers whether the task may stop"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/results/2026-12-22T23-18-15Z/firings.sh: the guard's holds, passes and escapes by rule, a test's entries apart, in all and in the span of the last 50 landed tasks"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/plan/src/plan/task/tests.rs",
+      "why": "the tick, the push and the archive of the plan, which share a file with the gate's answer to the stop; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/plan/src/plan/task/tests/",
+      "why": "the tick, the push and the archive of the plan, which share a file with the gate's answer to the stop; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::the_decided_question_rides_an_earlier_fresh_gate_call",
+      "why": "the gate asked by a faster road; plumbing under not_ready_held"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::a_builder_s_standing_stop_is_recorded_as_its_end",
+      "why": "the end of a builder written to the pool's log, which the pool's count reads; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::a_headless_builder_s_own_stop_is_recorded_as_its_end",
+      "why": "the end of a builder written to the pool's log, which the pool's count reads; no rule of this card"
+    }
+  ]
 }

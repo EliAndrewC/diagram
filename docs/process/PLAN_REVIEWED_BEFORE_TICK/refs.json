@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records -->"
     },
     {
+      "file": ".claude/agents/tier-cycle.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -32,6 +36,10 @@
     {
       "file": "Makefile",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
@@ -293,6 +301,7 @@
   "named_by": [
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
+    ".claude/agents/tier-cycle.md",
     "Makefile",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -300,8 +309,8 @@
     "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
@@ -315,6 +324,7 @@
     "docs/process/audits/review-tier.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -331,6 +341,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
@@ -347,6 +358,8 @@
     "rust/gate/crates/plan/src/plan/procedure/close.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
+    "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
+    "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
@@ -377,7 +390,6 @@
     "rust/gate/crates/task_tick/src/tick/briefed.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
     "rust/guard/session/src/guards/builder_stop_hooks.rs",
     "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
@@ -397,6 +409,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -505,6 +521,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "497 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "500 T62"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1157,6 +1177,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
+      "file": ".claude/agents/tier-cycle.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
       "file": "Makefile",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -1187,10 +1211,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -1233,6 +1253,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
+    },
+    {
       "file": "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
@@ -1259,6 +1283,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
@@ -1366,6 +1394,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {

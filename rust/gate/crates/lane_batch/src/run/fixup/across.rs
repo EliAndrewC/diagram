@@ -116,6 +116,7 @@ fn class(unit: &str) -> Option<&'static (&'static str, &'static [&'static str], 
 }
 
 // Whether a fix-up answering `units` keeps only in the crates its commit does not touch: some red's class says so.
+#[must_use]
 pub fn untouched(units: &[String]) -> bool {
     units
         .iter()
@@ -142,6 +143,7 @@ pub fn keeps(units: &[String]) -> Vec<&'static str> {
 // The checks a fix-up answering every red of `units` keeps at `fixup-partial` (review f261), each `<check>:<scope>` in
 // [`PARTIAL`]'s order: one the class table keeps ([`keeps`]) at the class's scope - `untouched` where [`untouched`], else none, and
 // then the bare check - and every other in [`REACH`].
+#[must_use]
 pub fn partial(units: &[String]) -> Vec<String> {
     let class = keeps(units);
     let own = if untouched(units) { UNTOUCHED } else { "" };
@@ -158,6 +160,7 @@ pub fn partial(units: &[String]) -> Vec<String> {
 // The reds the fix-up of `fixup` line `line` answered, first and appended (468 T222): the line's own units, then each its repair
 // `entry` gained since (the reds appended to the one fix-up are amended into that entry in place, `fixup::amend`); none where the
 // line names no units.
+#[must_use]
 pub fn answered(line: &Value, entry: &Value) -> Option<Vec<String>> {
     let strings = |v: &Value| -> Vec<String> {
         v.as_array()
@@ -218,6 +221,7 @@ pub fn kept(
 
 // [`ACROSS`]'s value for attempt over `shas` of batch `id` in `tree`, read from the lane's log and its fix-up's repair entry:
 // [`kept`] of its fix-up over every red it answered ([`answered`]), none where the batch asked none.
+#[must_use]
 pub fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
     let lines = log::read(l.common);
     let line = asked(&lines, id)?;
@@ -249,6 +253,7 @@ pub fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
 // batch's review - its red attempt - marked no green, and the attempt after its fix-up stood on nothing (batch lane-196,
 // 2026-12-05: 0 checks kept across a one-file fix-up of rust/gate/crates/measure, 36 guard suites run again). The gate beside the
 // review shares its number with the next attempt (468 T25), so its marks are the ones that attempt's `fixup` line names.
+#[must_use]
 pub fn told(
     l: &Lane,
     id: &str,

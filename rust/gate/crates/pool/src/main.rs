@@ -1,5 +1,5 @@
-// `l7r-pool`: the pool walk's own program (feature 449 T220) - the work-budget review's counting run (`counts <tree>`, a counting build
-// alone) and the walk's commands, from the tree `L7R_GATE_TREE` names (the wrapper's), else the working directory.
+// `l7r-pool`: this crate's own program, for the work-budget review's counting run (`counts <tree>`, a counting build alone) and the other
+// pool commands. It works on the tree `L7R_GATE_TREE` names where that is set, else on the working directory.
 //
 // Research: plumbing - NONE: prints the command's reply
 

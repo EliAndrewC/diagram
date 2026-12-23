@@ -1,0 +1,20 @@
+## Which branch the guards run from (2026-12-07, 477 T45)
+
+- **Weighed**: `main`'s guards, kept until a promotion, against `develop`'s, where the work is. 477 T33, T37 and T38 had waited behind a
+  stall of 2 h 40 min.
+- **Taken**: `guard_from_develop`, for now, until the process review rules. The GM's words are in
+  `specs/503-top-level-tidy/rulings-2026-12-07.md`, RN-101. The guard binary had come from `develop` since 464 T62.
+- **Taken**: `crash_falls_back` and `failed_build_falls_back`, at about 0.6 ms a call for reading the input first.
+- **Rejected**: the wrapper from `develop` too, for the reason `wrapper_from_main` gives in why.md.
+- **Rejected**: the last good build of `develop` answering while a build stands failed, as it had until then: the task asked for `main`'s.
+- **Reopens**: the process review taking the guards back to `main`; a wrong block of a `develop` guard that locks sessions out; or
+  `main`'s guard answering for long stretches, when the last good build may be the better fallback.
+
+## A log entry with a name waiting, or a decision (2026-12-22, 503 T42)
+
+- **Weighed**: the entry left in `docs/process/process-decisions/part-10.md`, which had proposed this name, against a decision the wrapper
+  cites.
+- **Taken**: a decision (503 request.md, 2026-12-22). It is still the interim ruling; the review the GM named has not been held.
+- **Reopens**: that review.
+- **Measurements**: how often `main`'s guard answered for a crash
+  - `2026-12-22T22-18-38Z`: 8 crashes on 2026-12-22, each an exit 101, a panic; 2 before a Bash call and 6 after an Edit

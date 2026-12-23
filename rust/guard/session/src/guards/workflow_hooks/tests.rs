@@ -49,6 +49,7 @@ fn script(text: &str, d: &Path, ctx: &Ctx) -> String {
     say(&json!({"script": text}), d, ctx)
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn a_scripts_agent_calls_are_held_to_the_rules() {
     let (d, ctx) = world("script", "exit 0");
@@ -75,6 +76,7 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
 }
 
 // The rest of a script's agent calls held to the rules, split from the test above for its length (lane-170's lint).
+// Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     let (d, ctx) = world("script-model", "exit 0");
@@ -183,6 +185,7 @@ fn a_named_or_file_script_is_read() {
 
 // 485 T133: the saved close-out workflow, by name or by its file, dispatches the close-out's own defined types - each a judgment the
 // script branches on - and no other; the same calls inline, or in another saved script, stay the GUARDED rule's.
+// Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_saved_close_out_runs_its_own_defined_types_alone() {
     let (d, ctx) = world("close-out", "exit 2");
@@ -339,6 +342,7 @@ fn the_call_scanner_balances_and_skips_strings() {
 }
 
 // 451 T217: the marker passes only on a type measured to inherit; any other ad-hoc call, an untyped one included, reads or is refused.
+// Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_marker_passes_only_on_a_type_measured_to_inherit() {
     let (d, ctx) = world("inherits", "exit 0");
@@ -414,6 +418,7 @@ fn the_marker_passes_only_on_a_type_measured_to_inherit() {
     assert!(!refused(&pinned, "workflow_hooks.rs"));
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_answers() {
     let (d, ctx) = world("answers", "exit 0");
@@ -504,6 +509,7 @@ fn a_call_s_prompt_is_read_from_its_literals() {
     assert_eq!(prompt_of("agent(p, {})"), None);
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     // 451 T360: an ad-hoc agent() call of a builder's type is put through builder_brief_hooks::verdict, its prompt read as written

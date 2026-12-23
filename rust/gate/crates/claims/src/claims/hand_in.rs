@@ -25,7 +25,7 @@ pub(super) struct Base<'a> {
 
 // Is the claim of `now` as the base held it, in everything an owed reason reads? Its code (the unit's core and the claim's own text),
 // its research (every page it cites, as followed), the constants its unit reads, its unit's other claims and its index row; `engine`
-// says whether the Mode A engine is as the base held it, asked only of a section's finding owed because the engine moved.
+// says whether the building-map engine is as the base held it, asked only of a section's finding owed because the engine moved.
 fn kept(
     now: &Row,
     at_now: &Index,

@@ -17,6 +17,7 @@ fn sources(pairs: &[(&'static str, &str)]) -> Vec<(&'static str, String)> {
 const STALE: &str = "an agent file's generated guidelines differ from their source - run `make agent-sync` and commit the agent file";
 
 // `test_every_agent_file_carries_its_sources_as_they_are`: the real tree's three agent files.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 #[test]
 fn every_agent_file_carries_its_sources_as_they_are() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -25,6 +26,7 @@ fn every_agent_file_carries_its_sources_as_they_are() {
 }
 
 // `test_render_replaces_the_generated_part_and_keeps_the_agents_own_text`.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 #[test]
 fn render_replaces_the_generated_part_and_keeps_the_agents_own_text() {
     let own = "---\nname: x\n---\nThe agent's own contract.";
@@ -70,6 +72,7 @@ fn scratch(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
 const ONE: SyncTable<'static> = &[(".claude/agents/c.md", &["dev/g.md"])];
 
 // `test_check_and_write_name_what_moved`.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 #[test]
 fn check_and_write_name_what_moved() {
     let d = scratch("agent-sync-cycle");

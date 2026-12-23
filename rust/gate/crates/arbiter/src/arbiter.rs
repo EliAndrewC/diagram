@@ -1,6 +1,7 @@
-// `l7r-gate arbiter`: the round arbiter's rulings and tripwires from the shell and the make targets (feature 449 T86, from `scripts/hooks/lib/hm_arbiter.py`'s `main`, `record_ruling` and `record_batch`), and the verdict
-// reads the review gate asks. `arbiter.jsonl` is appended here alone; a ruling that lifts a hold is `pop_owed` under the same lock `trip` takes, so the guards and this command never race. The checkpoint's close and a unit's content key
-// are the reviews' port, in-process (T89), and so is a ruling's `for_gm` question, `gm_review.question` until feature 449 T91 ported it.
+// `l7r-gate arbiter`: the round arbiter's rulings and tripwires, for the shell and the make targets, and the verdict reads that the
+// review gate asks. New rulings and fix rows are written to `arbiter.jsonl` by this crate alone (a task's move copies rows, and an
+// ejection takes them out), and a ruling that lifts a hold takes it out of the owed file under the lock that `trip` takes, so that
+// the guards and this command never race.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -19,9 +20,9 @@ use crate::Reply;
 
 // Rulings a round trigger takes, the two closing ones among them.
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
-// The hourly step-back's two rulings (feature 383 FR-010).
+// The hourly step-back's two rulings.
 const HOUR_RULINGS: [&str; 2] = ["continue", "change-route"];
-// The reviews an ask may be about, its ruling then standing as that review's verdict (feature 409).
+// The reviews an ask may be about; its ruling then stands as that review's verdict.
 const REVIEWS: [&str; 2] = ["spec", "plan"];
 const ROUND_ARBITER: &str = "round-arbiter";
 
@@ -43,7 +44,7 @@ static ASK_HINT: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+-(spec|plan)-"));
 static ASK_WORDS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)spec-fidelity|plan review|spec review"));
 
-// Why a ruling or a fix is refused: `PermissionError` (declined: only the round arbiter records one) or `ValueError` (refused).
+// Why a ruling or a fix is not recorded: declined, since only the round arbiter records one, or refused for what it says.
 #[derive(Debug)]
 pub enum Stop {
     Declined(String),
@@ -99,7 +100,7 @@ fn root_dir() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-// `hm_arbiter.accept_answers`: an accept on a round cap answers that check's units on its subject at today's words.
+// An accept on a round cap answers the check's units on its subject at today's words, so that the record no longer owes them.
 fn accept_answers(root: &Path, unit: &str, result: &str) -> Result<Vec<String>, Stop> {
     let (check, subject) = unit.split_once('|').unwrap_or((unit, ""));
     let (kind, name) = subject.split_once(':').unwrap_or((subject, ""));
@@ -118,7 +119,7 @@ fn accept_answers(root: &Path, unit: &str, result: &str) -> Result<Vec<String>, 
     Ok(done)
 }
 
-// `record_owed.answer` on `kind=name` or `q=name`, the Rust port called directly.
+// The units of `check` on `kind=name` or `q=name` answered in the record.
 #[cfg(not(test))]
 fn answer_units(
     root: &Path,
@@ -138,7 +139,7 @@ fn answer_units(
         .map_err(|why| Stop::Refused(format!("record-owed said: {why}")))
 }
 
-// The test double for `answer_units`: `.fake-answer` in the root says what `record_owed.answer` would (`ok`, `none`, `fail`).
+// The test double for `answer_units`: `.fake-answer` in the root says what the record's `answer` would (`ok`, `none`, `fail`).
 #[cfg(test)]
 fn answer_units(
     root: &Path,
@@ -157,9 +158,8 @@ fn answer_units(
     }
 }
 
-// A ruling's `for_gm`, written owed escalation-check in the feature's `gm-review.jsonl` with the ruling's own time: the GM-review queue's
-// one writer, called in process (feature 449 T91, `ask:449-T82-claims`; the Python's `gm_review.question` by `python3 -c` before). Its
-// refusal leaves the ruling recorded and the question not, as the Python's raise did.
+// A ruling's `for_gm` question, written owed escalation-check in the feature's `gm-review.jsonl` with the ruling's own time. Where
+// it is refused, the ruling stays recorded and the question does not.
 fn gm_question(d: &Path, question: &str, source: &str, when: &str) -> Result<(), Stop> {
     crate::reviews::gm_review::question(d, question, source, Some(when))
         .map(|_| ())
@@ -177,7 +177,7 @@ pub fn spec_body_sha(d: &Path) -> String {
     sha256::hex(format!("{first}{sep}{rest}").as_bytes())
 }
 
-// The arbiter's accept or process-fault that stands for feature `d`'s spec verdict, or "" (`hm_arbiter.spec_ruled`).
+// The trigger of the arbiter's accept or process-fault that stands for feature `d`'s spec verdict, or "".
 #[must_use]
 pub fn spec_ruled(d: &Path) -> String {
     let want = format!(
@@ -204,7 +204,7 @@ pub fn spec_ruled(d: &Path) -> String {
     String::new()
 }
 
-// Why feature `d`'s spec carries its fidelity verdict, or "" (`hm_arbiter.spec_verdict`).
+// What carries feature `d`'s spec fidelity verdict: `FAITHFUL`, or the trigger of the ruling that stands for it; "" for none.
 #[must_use]
 pub fn spec_verdict(d: &Path) -> String {
     let body = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
@@ -219,22 +219,23 @@ pub fn spec_verdict(d: &Path) -> String {
     spec_ruled(d)
 }
 
-// A spec's status line saying it was filed: deferred work, no plan (feature 330).
+// A spec's status line saying it was filed: deferred work, no plan.
 static STATUS_FILED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Status\*\*:?[ \t]*Filed\b"));
 // A spec's status line saying it was withdrawn or superseded.
 static STATUS_UNBUILT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*(Withdrawn|Superseded by)\b"));
-// A spec's form line saying it is a trial (feature 438).
+// A spec's form line saying it is a trial.
 static FORM_TRIAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Form\*\*:?[ \t]*trial\b"));
 // A spec's status line saying it is done.
 static STATUS_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*Done\b"));
 
-// Whether feature `d`'s spec OWES its fidelity verdict - the review gate's check 1 of one spec (`scripts/gates/review-gate.sh`,
-// `l7r-gate arbiter spec-owes <dir> [--engine-changed]`), and the one reading `make file-staged` asks before it files a feature's
-// directory (468 T13: lane-68 stopped on eight unreviewed specs the session filed, 2026-12-01). No spec.md owes nothing here (the
-// Affects check names that); a filed spec with no tasks.md implements nothing (feature 330), nor does a withdrawn or superseded
-// one; a trial not yet Done owes nothing while `engine_changed` is false - the delta changes nothing under `l7r/` (feature 438);
-// every other spec owes until [`spec_verdict`] finds its FAITHFUL line or the arbiter's standing ruling.
+// Whether feature `d`'s spec owes its fidelity verdict. The review gate asks it (`scripts/gates/review-gate.sh`, `l7r-gate arbiter
+// spec-owes <dir> [--engine-changed]`), and so does `make file-staged` before it files a feature's directory, because an unreviewed
+// spec on `staging` stops the lane at the review gate. Every spec owes one until [`spec_verdict`] finds it, except:
+//
+// - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
+// - A spec filed, withdrawn or superseded, with no tasks.md: it implements nothing.
+// - A trial not yet Done while `engine_changed` is false, the delta changing nothing under `l7r/`.
 #[must_use]
 pub fn spec_owes(d: &Path, engine_changed: bool) -> bool {
     let Ok(body) = std::fs::read_to_string(d.join("spec.md")) else {
@@ -255,7 +256,8 @@ fn bare_unit(unit: &str) -> &str {
     unit.split_once('|').map_or(unit, |(_, u)| u)
 }
 
-// The arbiter's accept or process-fault on a round of review unit `unit` standing for its verdict, or "" (`hm_arbiter.unit_ruled`).
+// The trigger of the arbiter's accept or process-fault that stands as review unit `unit`'s verdict while its content key is
+// `content`, or "".
 // PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 #[must_use]
 pub fn unit_ruled(d: &Path, unit: &str, content: &str) -> String {
@@ -309,7 +311,8 @@ fn fix_measure(ruling: &Value) -> Result<Value, Stop> {
     Ok(json!(minutes))
 }
 
-// `hm_arbiter.rekeys`: the same ruling may be recorded again only to carry the sheet's content key a round row was written without.
+// A ruling is recorded once. The same ruling may be recorded again only to carry the sheet's content key, where the row of a round
+// was written without one.
 fn rekeys(prior: &Value, trigger: &str, ruling: &Value) -> bool {
     trigger.starts_with("round:")
         && !trigger.starts_with("round:spec-fidelity|")
@@ -354,8 +357,8 @@ fn validate_ruling(
     Ok((fix, fix_on, measure))
 }
 
-// Whether a ruling upheld its reviewer or overturned it (479 T29): owed of a round's `accept`, which closes the unit either way,
-// so `make reviewer-calibration` can count FR-028's overturns; any other ruling may carry it.
+// Whether a ruling upheld its reviewer or overturned it. A round's `accept` must say, because it closes the unit either way and
+// `make reviewer-calibration` counts the overturns; any other ruling may.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 // PROCESS: REVIEWER_CALIBRATION.too_harsh
 fn reviewer_of(trigger: &str, ruling: &Value) -> Result<Option<Value>, String> {
@@ -380,7 +383,7 @@ fn insert_opt(row: &mut Map<String, Value>, key: &str, value: Option<Value>) {
     }
 }
 
-// The ruling's row, its keys in the order `arbiter.jsonl` has always carried them.
+// The ruling's row, its keys in the order every ruling's row has them.
 #[expect(
     clippy::too_many_arguments,
     reason = "the row's parts, the locals of the ruling it records"
@@ -405,7 +408,7 @@ fn build_row(
     row.insert("kind".to_owned(), kind);
     row.insert("unit".to_owned(), json!(row_unit(trig, trigger)));
     insert_opt(&mut row, "dispatches", trig.get("dispatches").cloned());
-    // a red gate's landing tasks (461 T84), which owe its part B once the owed row is gone
+    // the tasks a red gate was landing, which owe the approach checklist's part B by this row once the owed row is gone
     insert_opt(&mut row, "tasks", trig.get("tasks").cloned());
     if let Some(detail) = trig
         .get("detail")
@@ -460,11 +463,7 @@ fn append_jsonl(path: &Path, row: &Value) -> Result<(), Stop> {
         .map_err(|e| Stop::Refused(e.to_string()))
 }
 
-// `hm_arbiter.record_ruling`: binding, one per trigger.
-//
-// # Errors
-//
-// A declined or refused ruling.
+// Record a ruling: binding, one for each trigger.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 pub fn record_ruling(
     root: &Rooted,
@@ -477,8 +476,8 @@ pub fn record_ruling(
     ruling_at(root, trigger, ruling, declared, now, batch).map(|(row, _)| row)
 }
 
-// [`record_ruling`], and the feature it was filed in: its trigger's, resolved once ([`home::resolve`], feature 451 T179), which the
-// plan's accept is applied in.
+// [`record_ruling`], and the feature it was filed in, which is resolved once ([`home::resolve`]) so that a plan's accept is applied in
+// that same feature.
 fn ruling_at(
     root: &Rooted,
     trigger: &str,
@@ -490,14 +489,14 @@ fn ruling_at(
     if declared != ROUND_ARBITER {
         return Err(Stop::Declined("declined: only the `round-arbiter` subagent records a ruling (AS=round-arbiter) - a declaration, recorded, not a proof".to_owned()));
     }
-    // a plan review's is ruled in the builder's tree that holds its task (494 T63)
+    // a plan review is ruled in the builder's tree that holds its task
     let root = &home::judged(root, trigger);
     let d = home::resolve(root, trigger).map_err(Stop::Refused)?;
     if let Some(prior) = home::ruled_in(&d).get(trigger) {
         if !rekeys(prior, trigger, ruling)
             || unit_content_key(root, &core::unit_of(trigger)).is_empty()
         {
-            // the ruling stands, so an owed row written again from a tree that lacked it goes (477 T321)
+            // the ruling stands, so an owed row that a tree lacking the ruling wrote again is taken out
             home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
             return Err(Stop::Refused(format!("{trigger} is already ruled - one ruling per trigger, binding; the session neither re-asks nor overrules")));
         }
@@ -605,11 +604,7 @@ fn batch_plan(ruling: &Value, triggers: &[String]) -> Result<Vec<(String, Value)
     Ok(plan)
 }
 
-// `hm_arbiter.record_batch`: ONE ruling for a batch of round triggers (FR-017), every row checked before any is written.
-//
-// # Errors
-//
-// A declined or refused batch.
+// One ruling for a batch of round triggers, every row checked before any is written.
 pub fn record_batch(
     root: &Rooted,
     ruling: &Value,
@@ -620,7 +615,7 @@ pub fn record_batch(
 }
 
 // [`record_batch`], each row with the feature it was filed in; a trigger whose feature does not resolve refuses the batch before
-// any row is written (feature 451 T179).
+// any row is written.
 fn batch_at(
     root: &Rooted,
     ruling: &Value,
@@ -728,7 +723,7 @@ pub use crate::reviews::closing::{fix_hold, open_fixes};
 pub use fixes::pend_at_hand_in;
 use fixes::{fix_home, nit_answers, settle_fix, Landing};
 
-// A string as Python's `repr` quotes it (`{old!r}` in `nit_answers`): single quotes unless the text has one and no double quote.
+// A string in quotes with its escapes written out: single quotes, unless the text holds one and no double quote.
 fn py_repr(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') {
         '"'
@@ -758,7 +753,7 @@ fn py_repr(s: &str) -> String {
 fn load_ruling(path: &str) -> Result<Value, Stop> {
     let body = std::fs::read_to_string(path).map_err(|e| Stop::Refused(e.to_string()))?;
     let parsed: Value = serde_json::from_str(&body).map_err(|e| Stop::Refused(e.to_string()))?;
-    // every string as a JSON record takes it, a straight-quoted word too: arbiter.jsonl is no prose file to the delta check (449 T242)
+    // every string is corrected, a word in quotes too: the delta check reads arbiter.jsonl as data, where quotes exempt nothing
     Ok(americanize_json(&parsed))
 }
 

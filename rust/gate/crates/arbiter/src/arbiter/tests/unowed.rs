@@ -1,6 +1,5 @@
-// A ruling on a red-gate trigger no guard owes is refused where it is recorded, as its bundle is (451 T482): on 2026-11-27 the
-// arbiter ruled red-gate@2026-11-27T09:39:16Z while arbiter-owed.json held only red-gate@2026-11-27T09:39:13Z, and the ruling
-// discharged nothing (451 arbiter.jsonl row 73).
+// A ruling on a red-gate trigger no guard owes is refused where it is recorded, as its bundle is: an id a few seconds off the owed one
+// discharges nothing.
 
 use serde_json::json;
 

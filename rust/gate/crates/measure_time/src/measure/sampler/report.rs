@@ -21,15 +21,16 @@
 // - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
 //   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
 //   window, which is what the samples can have missed between two of them.
-// - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `docs/records/measurements/2026-11-28/
-//   t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the code builders among them (`code`: a held tree whose
-//   brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's tree compiles nothing of its own - and
-//   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's
-//   seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no row), the hand-ins (the pool's `done` lines) a
-//   clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and the largest process outside the builds
-//   the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
-//   or a wait is booked, as a span's seconds are, to the row of the sample before it, where that span is counted: a hand-in's
-//   `done` line is written the second before its tree's release, so booking it after would put most at a tree fewer.
+// - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed,
+//   `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the
+//   code builders among them (`code`: a held tree whose brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's
+//   tree compiles nothing of its own - and beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row
+//   rests on (each counted pair's seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no
+//   row), the hand-ins (the pool's `done` lines) a clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and
+//   the largest process outside the builds the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer
+//   went unseen for six hours on 2026-11-28). A hand-in or a wait is booked, as a span's seconds are, to the row of the sample before it,
+//   where that span is counted: a hand-in's `done` line is written the second before its tree's release, so booking it after would put most
+//   at a tree fewer.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

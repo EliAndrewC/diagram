@@ -36,8 +36,10 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
         utc: "2026-12-05T00:00:00Z",
     };
     // no shell to brief with: the brief is asked and fails, the tier's line the session's
-    let env =
-        |k: &str| (k == crate::dispatch::builder::SHELL).then(|| "/nonexistent/sh".to_owned());
+    let env = |k: &str| {
+        (k == l7r_gate_lane_dispatch::dispatch::builder::SHELL)
+            .then(|| "/nonexistent/sh".to_owned())
+    };
     let l = Lane {
         env: &env,
         ..lane_of(&w)

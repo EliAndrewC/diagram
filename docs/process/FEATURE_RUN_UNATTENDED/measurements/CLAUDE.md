@@ -1,0 +1,2 @@
+- The rows of the set-downs' log and the reason each gives: a run's `commands.txt`.
+- The bound: a refused set-down writes no row, and a turn ended on a question with nothing set down is not seen.

@@ -1,0 +1,13 @@
+2026-11-27T07:42:56  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED af7611903df6616b4: transcript unchanged for 633s, last record a tool_res
+2026-11-30T04:45:16  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED a123493d802fefc1d: transcript unchanged for 601s, last record a tool_res
+2026-11-30T13:06:20  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED a2c9ae789388bc624: transcript unchanged for 443s, last record a tool_res
+2026-12-01T04:48:31  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED a1c0172e50231583e: transcript unchanged for 371s, last record a tool_res
+2026-12-01T13:43:51  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED a8bb5ee82a3b148e4: transcript unchanged for 302s, last record a tool_res
+2026-12-01T15:39:43  diagram-backlog     agent-stall   reminded/stalled-agent  /diagram/.clones/diagram-backlog      STALLED a1f61400d4a9aeb34: transcript unchanged for 438s, last record a tool_res
+2026-12-05T13:09:05  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED a894f549a3aa9c1d1: transcript unchanged for 465s, last record a tool_res
+2026-12-05T14:43:20  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED ae3cb57e1ab6aae02: transcript unchanged for 369s, last record a tool_res
+2026-12-07T18:44:33  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED a6a70d860a04122c9: transcript unchanged for 642s, last record a tool_res
+2026-12-08T14:52:41  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED a3a5c5fe8b75c5e49: transcript unchanged for 517s, last record a tool_res
+2026-12-09T11:41:57  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED a5e7ffe762f558ed9: transcript unchanged for 327s, last record a tool_res
+2026-12-13T23:53:30  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED ada7c70f3dc34cb7c: transcript unchanged for 379s, last record a tool_res
+2026-12-22T18:37:36  coordinator         agent-stall   reminded/stalled-agent  /diagram/.worktrees/coordinator       STALLED a40117d4d65dc57b1: transcript unchanged for 474s, last record a tool_res

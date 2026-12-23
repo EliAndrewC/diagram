@@ -82,6 +82,7 @@ mod pending;
 mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
+mod rows_again;
 pub(crate) mod spent;
 mod stalled;
 use crate::lines::{MODE, REVIEW_ONLY};
@@ -392,7 +393,7 @@ pub(super) fn step(
 // # Errors
 //
 // A remaining change no hand-in of the pool's log names, or the run's own.
-pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+pub fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     // a batch formed from develop's own commits (464 T163): its changes none, it runs its own steps over the tip it froze
     if b.lines.first().is_some_and(|x| x[ALONE] == true) {
         let d = b.lines[0]["snapshot"]
@@ -420,6 +421,7 @@ pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), Str
 }
 
 // The hold that held changes out of a batch or ended it: its rows, the commands they name, the changes it held and its attempt file.
+#[derive(Debug, PartialEq)]
 struct Held {
     rows: Vec<String>,
     commands: Vec<String>,
@@ -463,6 +465,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     // the stopping findings a spent fix-up left that no ejection takes out (468 T157, [`spent`]): the batch's end files them
     let mut stuck: Option<Vec<(String, l7r_gate_reviews::reviews::tier_review::Class)>> = None;
     let mut tree = l.coordinator_tree();
+    // the attempt before this turn was refused, its changes ejected or held out: its rows are asked again before the next (501 T15)
+    let mut refused = false;
     while !todo.is_empty() {
         tree = bring(l, id)?;
         // ALREADY ON MAIN (464 T77): a change `origin/main` holds by now - main moved by another route while the batch was open, as
@@ -508,6 +512,24 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 new,
             )?;
             continue;
+        }
+        // EVERY CHANGE A REFUSAL NAMES GOES IN ONE ATTEMPT (501 T15, [`rows_again`]): the ones just taken out bring to light too
+        if std::mem::take(&mut refused) {
+            match rows_again::eject(l, &s, &set, runs)? {
+                rows_again::Again::Clear => {}
+                rows_again::Again::Ejected(out) => {
+                    drop_fixup(l, id, &mut fix, out.dropped)?;
+                    todo.retain(|h| !out.gone.contains(&h.commit));
+                    refused = true;
+                    continue;
+                }
+                rows_again::Again::Waits(waiting, new) => {
+                    let batch = (&mut todo, &mut fix, &mut hold);
+                    held_out(l, id, &tree, batch, &waiting, new)?;
+                    refused = true;
+                    continue;
+                }
+            }
         }
         // THE TIER REVIEW (464 T09, [`review`]): owed holds the batch open before its gate; red is a red of the gate's kind
         let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
@@ -557,6 +579,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     changes: Vec::new(),
                     attempt,
                 };
+                refused = true;
                 held_out(
                     l,
                     id,
@@ -567,7 +590,10 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 )?;
                 continue;
             }
-            Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
+            Attempt::Refused(r, named) => {
+                refused = true;
+                red::placed(l, &s, &set, &r, &named, super::REFUSAL)?
+            }
             // A ROW ON FILES NO CHANGE HOLDS (468 T11, `unowned`): the batch ends, to re-form on develop's next snapshot
             Attempt::Unowned(line) => {
                 (said, unowned) = (line, true);
@@ -750,7 +776,7 @@ fn candidate(
         return red::unmerged(l, id, tree, d, todo).map(Some);
     }
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    git(l.common, &["update-ref", &name, head.trim()]);
+    let _ = git(l.common, &["update-ref", &name, head.trim()]);
     Ok(None)
 }
 

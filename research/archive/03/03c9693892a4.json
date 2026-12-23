@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T16:54:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1158645/R0000209/full/2400,/0/default.jpg",
+ "first": "03/03c9693892a4/20261222T165418Z",
+ "gm_copies": [],
+ "keys": [
+  "katsu-musui-dokugen-kaishu-zenshu-9"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "03/03c9693892a4/20261222T165418Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "874322ac081c2f2a774add6b15e2561dc4e5bb4381ed0fd8e85dc6f1052073c3",
+ "url": "https://dl.ndl.go.jp/api/iiif/1158645/R0000209/full/2400,/0/default.jpg"
+}

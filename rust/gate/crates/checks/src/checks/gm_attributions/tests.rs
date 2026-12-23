@@ -33,6 +33,7 @@ fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn an_attribution_with_no_record_is_refused_where_it_stands() {
     let root = tree("gma-red");
@@ -48,6 +49,7 @@ fn an_attribution_with_no_record_is_refused_where_it_stands() {
     assert_eq!(out.stderr.lines().count(), 2);
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     let root = tree("gma-ptr");
@@ -82,6 +84,7 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
 
 // 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does
 // not is named.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_part_of_the_split_rulings_file_backs_it() {
     let root = tree("gma-part");
@@ -101,6 +104,8 @@ fn a_part_of_the_split_rulings_file_backs_it() {
 }
 
 // 451 T265: his verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused.
 #[test]
 fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     let root = tree("gma-rulings");
@@ -140,6 +145,7 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
 }
 
 // 451 T265: the wording that slipped past the pattern, on a claim line as `docs/guidance/maps/building-programs.md` carried it.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
     let root = tree("gma-a");
@@ -156,6 +162,7 @@ fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
     )));
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn each_naming_form_is_matched_and_a_plain_mention_is_not() {
     for said in [
@@ -178,6 +185,7 @@ fn each_naming_form_is_matched_and_a_plain_mention_is_not() {
     }
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
 #[test]
 fn the_baseline_lists_the_old_ones_and_only_shrinks() {
     let root = tree("gma-base");
@@ -221,6 +229,7 @@ fn the_baseline_lists_the_old_ones_and_only_shrinks() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
 #[test]
 fn an_entry_the_merge_base_lacks_is_refused() {
     let root = tree("gma-grow");
@@ -248,6 +257,7 @@ fn an_entry_the_merge_base_lacks_is_refused() {
 
 // 461 T37: at a hand-in the baseline is held to the copy at the base it names - an entry a staged batch below that base added is
 // not the work's, and one the work adds, uncommitted on the base, is.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
 #[test]
 fn at_a_hand_in_the_baseline_is_held_to_the_base_it_names() {
     let root = tree("gma-hand-in");
@@ -289,6 +299,8 @@ fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
 
 // 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/guidance/maps/buildings.md` and
 // `docs/guidance/maps/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes.
 #[test]
 fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() {
     let root = tree("gma-prose");
@@ -329,6 +341,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
 }
 
 // 484 T36: a split procedure document's parts are read with its head, each line at its own file and line.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_split_procedure_document_s_parts_are_read() {
     let root = tree("gma-split");

@@ -12,6 +12,7 @@ bar split before the conversion rollout). Every builder reads both.
   for a builder after you go to `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`, which a resume names (497 T22); the final message is STATE, one
   FOR THE SESSION line (or `nothing owed`) and that path. WHY: on 2026-11-30 the 30+ reports of 40-80 lines in chat, re-read on
   every later turn, were the session's largest share of tokens.
+<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
   reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
@@ -56,4 +57,4 @@ bar split before the conversion rollout). Every builder reads both.
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
   tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan
-  review rounds, 23.0 minutes (`docs/records/measurements/2026-11-26/plan-review-rounds/t308-results.md`).
+  review rounds, 23.0 minutes (`docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md`).

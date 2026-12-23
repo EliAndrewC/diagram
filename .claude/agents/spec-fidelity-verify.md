@@ -50,6 +50,8 @@ yours; the plan review you never do is MODE 4's (`make decide`, `make plan-delta
 
 ## VERIFY (a round after the first)
 
+<!-- PROCESS: LATER_ROUND_READS_DIFF -->
+
 **The first review of a spec is a full reading. Every later round is this one** - including the first
 round after an amendment - and the reason is measured: 91 minutes of one feature went to 20 review
 rounds, and a re-read of unchanged text is time the GM pays for twice. The GM's rule, in their own
@@ -150,7 +152,7 @@ for a check that refuses correct work) changes as fixed. So:
 - Not this standard, and still exact: reproducibility (the same code and seed give the same output), integrity hashes, and a
   quotation verbatim from its source.
 
-FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
+FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins: a plan that carries a known defect into the next step is the finding.
 
 WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So a spec or plan that leaves such a difference as it is stays `within` what was asked, never a narrowing: an item whose only remainder is such a difference is RESOLVED, and of what a plan leaves unfixed only a DEFECT is NOT RESOLVED; an item that asks for a difference to be fixed in code applies a standard the GM struck.
 

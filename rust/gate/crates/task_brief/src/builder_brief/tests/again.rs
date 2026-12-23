@@ -67,6 +67,7 @@ fn a_brief_again_in_a_held_tree_names_the_handoff_and_says_to_go_on() {
 }
 
 // Catches a mechanism's brief again refused as two builders' work, which it was sized past when first briefed.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_brief_again_is_not_sized_again_and_its_line_keeps_its_arguments() {
     let (dir, root) = world("brief-again-args");

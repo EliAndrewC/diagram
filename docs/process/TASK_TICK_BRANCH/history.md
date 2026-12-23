@@ -2,9 +2,9 @@
 
 - **Weighed**: the box ticked by the develop-to-main batch's landing (`land/ticks.rs`), as it was, against ticked when the work
   reaches `develop`, from the GM's question of 2026-12-08 on finding a task ticked only once it landed on `main` (477
-  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"; `docs/gm-rulings/part-2.md`, "A task's box ticks
-  when it reaches develop (2026-12-08)"). A search of every `docs/process/*/decision.md` for "tick" that day found idents on
-  what a tick checks, none on which branch it happens on, so no decision was reversed.
+  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"). A search of every
+  `docs/process/*/decision.md` for "tick" that day found idents on what a tick checks, none on which branch it happens on, so no
+  decision was reversed.
 - **Taken**: `develop`, the GM's interim ruling, pending the process review he named, for the reason why.md's
   `done_on_develop` gives; 477 T198's mechanism ticked each promoted hand-in's tasks on `develop` in a commit of the
   promotion's own (`snapshot/promoted.rs`).
@@ -132,3 +132,13 @@
   `make owed` names one left open under its ticked host, for the reasons why.md's `tick_in_hand_in` and `done_on_develop` give.
 - **Reopens**: a task left open on `develop` under the ticked host whose section names it, for any of the last 50 task hand-ins on
   `develop` (1 of the last 50, the window a GUESS).
+
+## A conversion's tick at its close-out: the session's, or its close-out task's hand-in (2026-12-22, 500 T62)
+
+- **Weighed**: a close-out run in a tree of its own that ticks by `make tick` and files by `make file-staged`, against a close-out
+  task of its own whose hand-in ticks the conversion with itself.
+- **Rejected**: the tree of its own: both commands refuse a builder's pool tree, so no builder could close out, and a coordinator's
+  script had to start each one outside the scheduler's count.
+- **Taken**: `tick_in_hand_in` reads the conversion off the close-out's task line, so no builder can leave it
+  out; a close-out run elsewhere still ticks by `make tick`, which ticks its open close-out task after it.
+- **Reopens**: a conversion open on `develop` under its ticked close-out task, once.

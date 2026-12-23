@@ -63,7 +63,7 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^ask:set-down-(\d{3})(?:-|
 
 // `feature`'s newest set-down ruling (`specs/<feature>/arbiter.jsonl`) ruled `continue` or `accept`, or None. A log that cannot be
 // read holds nothing: a hold only silences a nudge, so failing open costs a nudge, never a refusal.
-fn newest(root: &Path, feature: &str) -> Option<Value> {
+pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
     let number = feature.split('-').next().unwrap_or(feature);
     let log = rows(&root.join("specs").join(feature).join("arbiter.jsonl")).ok()?;
     let mut newest: Option<&Value> = None;

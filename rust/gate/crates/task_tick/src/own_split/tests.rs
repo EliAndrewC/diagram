@@ -1,5 +1,5 @@
-// `l7r-gate own-split` (461 T36): a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's,
-// from a world, and its command line over a real repository.
+// `l7r-gate own-split`: a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's, from a world,
+// and its command line over a real repository.
 
 use std::path::Path;
 
@@ -27,9 +27,9 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
         "both.md",
         "gen.svg",
         "specs/461-x/plan.md",
-        // a rolled-over part of the plan, sectioned as plan.md is (477 T329)
+        // a rolled-over part of the plan, sectioned as plan.md is
         "specs/461-x/plan/01-t1.md",
-        // ...and of the open tasks, as tasks.md is (477 T330)
+        // ...and of the open tasks, as tasks.md is
         "specs/461-x/tasks/01-t1.md",
         "c.md",
         "twice.md",

@@ -8,6 +8,7 @@ re-expressed in it came out at 55% to 98% of their length with no item the coord
 (`docs/records/measurements/2026-11-26/report-format/m14r-results.md`). It lives in its own file, read once at the stop point: pasted
 into every brief it would cost about half of what it saves.
 
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only -->
 THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE (464 T104; the GM 2026-11-30: "I still see a ton of chatter in this main
 session, even though it's supposed to be for orchestration, with most of the stuff I'm seeing happening in subagents. Why is
 that?"). On 2026-11-30 each of 30+ builder reports was 40-80 lines, read and relayed in the coordinating session and re-read on its
@@ -21,11 +22,15 @@ Your FINAL MESSAGE is then these three lines and nothing else:
     FOR THE SESSION: <the one thing the session must do, decide or know now> | nothing owed
     REPORT: <the report file's absolute path>
 
+<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->
 FOR THE SESSION in the headline is the most urgent line of the file's field, the rest counted there (`+2 more in the report`); the
 session reads the file only where the headline flags a need. An escape a guard reads in the final message (`STOP_OK=`,
 `BACKGROUND_STOP_OK=`) goes after the three lines. A builder past the context cap writes its handoff instead, and its REPORT line
 names the handoff.
 
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->
 The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 reports) - these fields, this order, a field with nothing to say written `none`:
  STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73, the lane crate's `dispatch/run/early.rs`) until the time it names as `not before <YYYY-MM-DDTHH:MMZ>` or the task or lane repair it names as `until <feature> T<n> lands` or `until r<n> lands`, else for four hours - write whichever is so in this line; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
  BUILT: at most 8 bullets of at most 400 characters - the cause as proved, the rule as built, each deviation from the brief with its reason, each defect fixed in passing. A figure the session will repeat to the GM is given; what the plan section says at length is not repeated.
@@ -38,4 +43,6 @@ The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 report
  COMMIT: handed in, `make builder-done`'s next-dispatch line as it printed it, and nothing else; otherwise the tree; each NEW (untracked) file or directory by path; `modified: <n> tracked files` (not listed: `git add -u` takes them); a file to leave out, with why; words the commit message must carry.
  FOR THE SESSION: one line for each thing the session must do, decide or know that no other field says - a command to run after the landing, a section not to edit again, words to confirm, a friction for the parallel-work notes, a note addressed to it. A task built inside yours is none of these: the hand-in ticked it (494 T79). No cap.
  CANDIDATES: one line for each thing you found and left, which YOU FILED from your tree (`make task-add F=<feature> TITLE="..."`, 451 T289: its id is one no other worktree of the repository can take) - `filed: T<n>`, then its title with its paths and figures. One the command refused is `NOT filed: <its refusal>`, then the title. No cap.
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->
 No other section in the file: no "how to test", no list of modified paths, no passing check, no restatement of the plan section.

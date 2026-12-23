@@ -11,7 +11,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
 - `departure_refused`: `make builder-brief` refuses work below the pick, `make task-start` below the class pick, each naming
-  the pick's command; a start of the task its own pool tree is held for passes.
+  the pick's command, a light tree's work held to the first light work of the ranking and Rust work to the first Rust work; a start of the task its own pool tree is held for passes.
 - `pass_kept`: nothing records a pass now; one already kept passes its pick over to its end.
 - `follow_by_kind`: under `make pool-run FOLLOW=1` a task's kind sets its follow depth and cap, `run-follow-depth` and
   `run-follow-cap` with no kind, its own `:<n>` over either.

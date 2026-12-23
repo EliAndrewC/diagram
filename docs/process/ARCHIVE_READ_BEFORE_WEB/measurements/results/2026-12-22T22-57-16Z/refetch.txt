@@ -1,0 +1,3 @@
+dated 318 of 318: 2026-12-13T23:57:45.880Z to 2026-12-22T22:37:42.035Z
+all: 318 refused fetches by 167 actors; 139 fetched again, by 85 actors; 162 with the archived text named in another call; 53 with neither
+since 2026-12-22T13:12:43: 280 refused fetches by 139 actors; 122 fetched again, by 71 actors; 143 with the archived text named in another call; 49 with neither

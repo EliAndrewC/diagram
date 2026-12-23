@@ -1,0 +1,5 @@
+- 0380: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hokonin|kayoi|live-in|servant' l7r pool (hits are modal prose, map notes and glossary on servants' rooms and quarters; none decides a share or a price)
+- 0381: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kayoi|live-out|board wage' l7r pool (one hit, the glossary)
+- 0382: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hitoyado|kuchiire|chugen' l7r pool (hits are modal prose, map notes and glossary; none decides a price)
+- 0407: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'jiantou|hitoyado|servant.*broker' l7r pool (hits are glossary and modal prose; none decides a price)
+- 0408: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sankin|procession.*(hired|cost)|through-hired' l7r pool (hits are the glossary's alternate attendance alone; none decides a price)

@@ -1,20 +1,18 @@
-// A LATE NOTE KEPT OPEN AT ITS TASK'S TICK (477 T37; the tier review of lane-255, finding f319). `make task-add FOLD_INTO=T<n>`
-// marks a note late where T<n> had a builder in flight when it was filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its
-// tree and read its plan section before the note was there, so its hand-in may not hold it. `make tick` keeps every line under a
-// box and the archive then moves the block to tasks-done.md, so before 477 T37 such a note was archived with T<n>, unbuilt - and the
-// likeliest use was the unsafe one, since 477 T25's hint names open tasks touching the same files, often in flight.
+// A late note kept open at its task's tick. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> had a builder at work when it was
+// filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
+// hand-in may not hold it. The archive moves T<n>'s whole block to tasks-done.md, and such a note would go with it unbuilt.
 //
-// So the tick of T<n> - a landing's and a hand tick alike, each archiving the block - takes each late note out of T<n>'s block first
-// and files it as an open box of its own, `T<n><letter>` (the first letter no id of the feature's tasks, archive or plan names),
-// its research `rendering` as `make task-add`'s, before the GM's box; a plain note rides with T<n> as before. A DECISION of 477 T37:
-// a letter of T<n>'s own number, not the next free number, which `make task-add` reserves across trees under its filing lock - the
-// tick holds no such lock, and a lettered id no other tree's filing ever takes (`make task-add` hands out numbers only).
+// So the tick of T<n>, a landing's and a hand tick alike, first takes each late note out of T<n>'s block and files it as an open box of its
+// own, before the GM's box, its research `rendering` as `make task-add` gives it. A plain note stays with T<n>. The new box is
+// `T<n><letter>`, the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
+// reserves numbers across trees under its filing lock, which the tick does not hold, and it never hands out a lettered id.
 //
-// THE TWO WINDOWS 477 T37 LEFT (477 T42). A note filed after T<n>'s hand-in was made but before its tick - the carry has deleted
-// its refs, so `make task-add`'s in-flight reading finds no one - is marked late here, at the tick: a plain note under T<n> that
-// its last hand-in's commit (the pool log's last `done` line naming T<n>) does not hold was filed after it, unseen. And a late
-// note the builder's own tree held, which `make plan-section` printed beside its section, loses its mark at the hand-in (the land
-// crate's `hand_in/late.rs`), so it rides with T<n> as built.
+// A plain note filed after T<n>'s hand-in and before its tick is marked late here, because by then the lane's carry has deleted the task's
+// refs and `make task-add` finds no builder at work. It is known by T<n>'s last hand-in: a note that the commit does not hold was filed
+// after it.
+//
+// A late note that the builder's own tree did hold, and that `make plan-section` therefore printed beside its section, loses its mark at
+// the hand-in (the land crate's `hand_in/late.rs`), so it stays with T<n> as built.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -29,7 +27,7 @@ use l7r_records::features::tasks::{done_text, id_key};
 fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     let mut text = tasks.to_owned();
     text += &done_text(dir).unwrap_or_default();
-    // the whole plan, its rolled-over parts too (477 T238), then its archive
+    // the whole plan, its rolled-over parts too, then its archive
     text += &l7r_records::features::archive::plan_parts::full(dir);
     text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
@@ -44,9 +42,8 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// THE TASK'S LAST HAND-IN (477 T42): the commit of the pool log's last `done` line naming `task` of the feature at `dir` (its
-// `detail` `<feature> <tasks>`, the tasks joined by `,`), and its tasks.md as that commit holds it; none where no line names it or
-// git cannot show the file.
+// The task's last hand-in: the commit of the pool log's last `done` line naming `task` of the feature at `dir` (its `detail` is `<feature>
+// <tasks>`, the tasks joined by `,`), and its tasks.md as that commit holds it. None where no line names it or git cannot show the file.
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
     let key = l7r_gate_task_base::place::feature_key(&name);
@@ -62,7 +59,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .then(|| l["commit"].as_str().map(str::to_owned))
                 .flatten()
         })?;
-    // the commit's whole open tasks, its rolled-over parts read in their place (477 T330), wherever the feature stands there (498 T04)
+    // the commit's whole open tasks, its rolled-over parts read in their place, wherever the feature's directory stands in that commit
     let home = l7r_gate_task_base::feature_path_at(root, &sha, &name)?;
     let show = |rel: &str| {
         let shown = crate::git_out(root, &["show", &format!("{sha}:{home}/{rel}")]).ok()?;
@@ -76,10 +73,8 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     Some((sha, text))
 }
 
-// `text` with each plain note under open `task`'s box that its last hand-in's commit ([`handed`]) did not hold marked late (477
-// T42): it was filed after that commit was made, so its builder never saw it - the window where the carry has deleted the task's
-// refs and its landing has not yet ticked it, which `make task-add`'s in-flight reading cannot see. Left as it is where no hand-in
-// is found, or its commit holds no open box of `task`.
+// `text` with each plain note under open `task`'s box that its last hand-in's commit ([`handed`]) did not hold marked late, since its
+// builder never saw it. The text is left as it is where no hand-in is found, or its commit holds no open box of `task`.
 fn after_hand_in(root: &Path, dir: &Path, text: &str, task: &str) -> String {
     let Some((sha, then)) = handed(root, dir, task).filter(|(_, t)| folded::at(t, task).is_some())
     else {
@@ -90,8 +85,8 @@ fn after_hand_in(root: &Path, dir: &Path, text: &str, task: &str) -> String {
     folded::marked(text, task, &folded::findings(&then, task), &who)
 }
 
-// `text` (the tasks.md of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of
-// its own (the module's doc); what the tick says of each, one line a note. A note no letter is left for stays under `task`, said.
+// `text` (the tasks.md of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of its own,
+// and what the tick says of each, one line a note. A note that no letter is left for stays under `task`, and that is said.
 pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> (String, Vec<String>) {
     let marked = after_hand_in(root, dir, text, task);
     let text = marked.as_str();

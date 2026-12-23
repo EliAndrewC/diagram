@@ -11,6 +11,8 @@ omitClaudeMd: true
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY -->
 
 Only on an OCCASION (feature 294, GM 2026-10-01): *"something that would be run only when a new element is added to the map
 and then not run it other times in order to see that it looks right"*, and also when *"the rules for how a glyph works change
@@ -28,6 +30,8 @@ greps and fetches you already know you need in ONE message.
 
 ## First stage - before you look at the element
 
+<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+
 The tree is the worktree the dispatch names, under `/diagram/.worktrees/` (the snapshots are in `<git common dir>/review-snapshot/`,
 the git directory every tree shares); run `make` targets from its root, never in `/diagram` (the one checkout, landed `main`
 only).
@@ -43,8 +47,8 @@ only).
 ## Inputs
 
 The snapshot the dispatch names (`after` the tree, `before` main): the map's `.png` (Read it as an image - this is what the GM
-sees), `.svg`, `.json` manifest (Mode B) and `.notes.md`. Read the scale off the manifest (`meta.ftpx`: hamlet and town 1 ft/px,
-village 2, provincial city 3); a Mode A sheet is 3 px = 1 ft. Read the notes' "Settled by the GM" section and the Review log
+sees), `.svg`, `.json` manifest (a settlement map's) and `.notes.md`. Read the scale off the manifest (`meta.ftpx`: hamlet and town 1 ft/px,
+village 2, provincial city 3); a building or compound sheet is 3 px = 1 ft. Read the notes' "Settled by the GM" section and the Review log
 first; do not re-raise what they settle. The research page for the element's subject is under `research/` (find it with
 `grep -ril <element> research/*/`).
 
@@ -75,15 +79,14 @@ Find every instance of the element on the map first (the manifest's records, the
      departure pass it). Read the drawing, not the intent: an element that drifted past the built frontage to where there was
      room has failed its objective.
    - "X stands inside Y" (scrub in the marsh, trees on a paddy): count it, do not eyeball it - the PNG you see is downscaled.
-     Take the element's bases from the SVG's own marks (no tool parses them since `make scatter-bases` left with the Python
-     engine in 444 T39), map each onto the PNG,
+     Take the element's bases from the SVG's own marks (no tool parses them), map each onto the PNG,
      classify the ground under it by PIXEL COLOR, and report the count. Any count above a handful is needs-work.
 5. A glyph drawn off scale or off color so that it reads is a map drawing CONVENTION (`research/contents.json#map-conventions`), not a defect.
 
 ## What you do not judge
 
 Anything a test or placer decides (overlaps, clearances, counts, caption placement - the caption placer owns every caption);
-label wording; caste and status geography; agreement with a Mode A sheet (feature 257's check); anything else on the map.
+label wording; caste and status geography; agreement with a building's own sheet (feature 257's check); anything else on the map.
 
 ## Output
 

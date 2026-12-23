@@ -1,7 +1,7 @@
-// The fetch (feature 312 FR-007): every page of the set with no saved text, or a shell of one, read into the page cache - live, then the
-// Wayback Machine's newest snapshot - or ruled unreadable with its access state. In lanes, every URL of one host in one lane (the
-// archive's rule: never two requests to a host at once); the Python's lanes were processes, these are threads, each with its own
-// browser, as the archive's backfill.
+// The fetch: every page of the set with no saved text, or only a shell of one, is read into the page cache, live or from the Wayback
+// Machine's newest snapshot, or is ruled unreadable with its access state. It runs in lanes, each a thread with its own browser, and
+// all the URLs of one host are in one lane, so that no page's own host gets two requests at once. The Wayback Machine may, since
+// every lane asks it.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -20,8 +20,8 @@ use crate::{chars, record_dir, strip, text_of, Error, Result, EMPTY, SHELL_CHARS
 // How a browser starts (the archive's `l7r-browser serve`, or a test's stand-in).
 pub type Start = dyn Fn(&Path) -> Result<Box<dyn Client>> + Sync;
 
-// A browser started on first use, as the Python's `Browser` started its process on its first request: a start that fails is that
-// page's error, and the next page tries again.
+// A browser started on first use, so that a start that fails is met at the read of a page. [`lane`] counts it as that page's error,
+// and tries again at the next page.
 pub struct Lazy<'a> {
     start: &'a Start,
     root: &'a Path,
@@ -38,10 +38,6 @@ impl<'a> Lazy<'a> {
         }
     }
 
-    // The browser, started if it is not.
-    //
-    // # Errors
-    // It will not start.
     pub fn get(&mut self) -> Result<&mut dyn Client> {
         if self.client.is_none() {
             self.client = Some((self.start)(self.root)?);
@@ -58,7 +54,7 @@ impl<'a> Lazy<'a> {
     }
 }
 
-// `got.text.strip()` where the fetch brought a page (a text, no error, a status under 400), else nothing.
+// The text that a fetch brought, stripped; empty where it failed (an error, no status, or a status of 400 or more).
 #[must_use]
 pub fn live_text(got: &l7r_gate_archive::fetch::Fetched) -> String {
     if !got.text.is_empty() && got.error.is_empty() && got.status.is_some_and(|s| s != 0 && s < 400)
@@ -69,8 +65,9 @@ pub fn live_text(got: &l7r_gate_archive::fetch::Fetched) -> String {
     }
 }
 
-// Read one page into the cache: live, then the Wayback Machine's newest snapshot. A read replaces saved text only when it is longer.
-// Returns `("", "")` when the page now has more than an empty shell, or (its access state, why).
+// Reads one page into the cache: live, and where that gives only a shell, from the Wayback Machine's newest snapshot. Saved text is
+// replaced only by a longer one. Returns two empty strings where the page now has [`EMPTY`] characters or more, and otherwise its
+// access state and why.
 //
 // # Errors
 // The browser, a blocked URL, the cache.
@@ -135,7 +132,6 @@ pub fn fetch_one(browser: &mut Lazy<'_>, root: &Path, url: &str) -> Result<(Stri
     ))
 }
 
-// What a lane counts.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {
     pub read: usize,
@@ -143,8 +139,9 @@ pub struct Counts {
     pub error: usize,
 }
 
-// One lane: every page of `urls` with no saved text, or a shell of one, read or ruled unreadable; a fresh browser every
-// [`RECYCLE_EVERY`] URLs, and after a page whose read failed. Each page's line is said as it goes.
+// One lane: every page of `urls` with no saved text, or only a shell of one, is read or ruled unreadable, and its line said as it
+// goes. The browser is replaced at every [`RECYCLE_EVERY`]th URL of the list, unless that one is passed over, so that its memory
+// stays bounded, and after a page whose read failed.
 //
 // # Errors
 // The cache, the attempts log or the not-kept list (a page's own fetch failing is its `error` line, not the lane's).
@@ -157,8 +154,8 @@ pub fn lane(
     lane_every(root, urls, start, say, RECYCLE_EVERY)
 }
 
-// [`lane`] with a fresh browser every `every` URLs: its test recycles at the third page rather than the twenty-fifth, each unreadable
-// page's two log lines starting four processes, 26 pages of them past FR-008's tenth of a second (feature 449 T167).
+// [`lane`] with a fresh browser every `every` URLs, so that a test can reach a recycling in three pages: the lane's own count of
+// pages takes longer than a test is allowed.
 fn lane_every(
     root: &Path,
     urls: &[String],
@@ -179,8 +176,8 @@ fn lane_every(
         let (state, why) = match fetch_one(&mut browser, root, u) {
             Ok(got) => got,
             Err(err) => {
-                // a browser that died under one page (Playwright "Event loop is closed!", 2026-10-02) ends one page's read, not the
-                // lane: the page is left unjudged for the next run, and the lane gets a fresh browser
+                // a browser that dies under a page ends that page's read, not the lane: the page is left unjudged for the next run, and
+                // the lane gets a fresh browser
                 say(&format!(
                     "{:22} {u} - {}: {}",
                     "error",
@@ -225,10 +222,10 @@ fn lane_every(
     Ok(counts)
 }
 
-// The fetch in lanes, every URL of one host in one lane; the lanes' counts summed.
+// Runs the fetch in lanes and sums their counts.
 //
 // # Errors
-// A lane's error (the first a lane met), as the Python's pool re-raised it.
+// The first error that ended a lane; the other lanes still run to their end.
 pub fn fetch_all(
     root: &Path,
     urls: &[String],

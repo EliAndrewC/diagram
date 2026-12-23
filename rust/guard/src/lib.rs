@@ -1,10 +1,11 @@
 // The guards on Claude Code's tool calls (feature 449 phase 1): one process for a hook event, every guard's check in it, their
-// answers merged by the hook protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). Each guard moves here from its shell
-// one task at a time (T006-T049); until then the dispatcher holds none.
+// answers merged by the hook protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). Every guard is here, the
+// shell ones moved a task at a time (T006-T049); `guards.rs` names the crate that holds each.
 
 pub mod guards;
-// the hook protocol and what every guard reads live in the five crates under `shared/` (`l7r_base`, `l7r_records`, `l7r_hooks`,
-// `l7r_lane`, `l7r_queue`; feature 451 T58, split by 494 T40), so the gate's crates build on them and not on the hooks; a guard names
+// the hook protocol and what every guard reads live in the nine crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
+// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`; feature 451 T58, split by
+// 494 T40 and since), so the gate's crates build on them and not on the hooks; a guard names
 // the piece it reads, and the protocol alone is re-exported under its old name, so `l7r_hooks::protocol::...` reads as before
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
@@ -17,7 +18,7 @@ mod stop_budget; // GUARD_EDIT_OK: 477 T648 - adding an operation, the stop budg
 
 use protocol::{run, Answer, Event, Guard, Reply};
 
-// The guards, in their fixed order (plan D2): each moves here from its shell in its own task (T006-T049).
+// The guards, in their fixed order (plan D2).
 #[must_use]
 pub fn guards() -> Vec<Guard> {
     vec![

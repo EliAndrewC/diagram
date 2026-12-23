@@ -1,0 +1,281 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/quote-check.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->"
+    },
+    {
+      "file": ".claude/agents/research-pass.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-1.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
+      "file": "rust/gate/crates/research/src/pages.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
+    },
+    {
+      "file": "rust/gate/crates/research/src/verbatim/judge.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
+    },
+    {
+      "file": "rust/gate/crates/research/src/verbatim/judge.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/quote-check.md",
+    ".claude/agents/research-pass.md",
+    ".claude/agents/source-reader.md",
+    "docs/guidance/research/research-doctrine/part-1.md",
+    "docs/guidance/research/research-doctrine/part-3.md",
+    "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "research/downloads.md",
+    "rust/gate/crates/research/src/pages.rs",
+    "rust/gate/crates/research/src/pages/tests.rs",
+    "rust/gate/crates/research/src/verbatim/judge.rs",
+    "rust/gate/crates/research/src/verbatim/judge/tests.rs",
+    "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
+    "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+    "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
+    "tests/hooks/test-archive-first-hooks.sh",
+    "tests/hooks/test-blocked-fetch-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/CLAUDE.md",
+      "name": "502 T68"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "docs/guidance/research/research-doctrine/part-3.md"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "312 T40"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "376 T07"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "449 T345"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "454 T17"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "502 T61"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "511 T01"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": ".claude/agents/research-pass.md"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "research/downloads.md"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/gate/crates/research/src/pages.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/gate/crates/research/src/pages/tests.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/gate/crates/research/src/verbatim/judge.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/gate/crates/research/src/verbatim/judge/tests.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "scripts/container/page-session-rules.md"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "tests/hooks/test-blocked-fetch-hooks.sh"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/measurements/results/2026-12-22T22-57-16Z/commands.txt",
+      "name": "491 T36"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
+      "name": "research/archive"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/quote-check.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": ".claude/agents/research-pass.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-1.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "research/downloads.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "rust/gate/crates/research/src/pages.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
+    },
+    {
+      "file": "rust/gate/crates/research/src/pages/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
+    },
+    {
+      "file": "rust/gate/crates/research/src/verbatim/judge.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
+    },
+    {
+      "file": "rust/gate/crates/research/src/verbatim/judge/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "tests/hooks/test-archive-first-hooks.sh",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "tests/hooks/test-archive-first-hooks.sh",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "tests/hooks/test-archive-first-hooks.sh",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "tests/hooks/test-blocked-fetch-hooks.sh",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    }
+  ]
+}

@@ -1,0 +1,579 @@
+{
+ "feature": "502-lane-builder-followups-9",
+ "tasks": {
+  "T22": {
+   "section_sha256": "76a86e6fed9099b1a96ab9d8052946a854498bdfdf381d0393ea03b46a9c6d15",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "Keep three gates, words unchanged: historical grounding bookends, the GM's setting, placed right never repaired",
+     "class": "within",
+     "why": "The three the approved text and the task line name; the diff only moves the setting gate, its words unchanged."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "Cut the nine other gates that stood when the text was written",
+     "class": "within",
+     "why": "The approved suggestion is to cut the check down and keep only the three. Each home the plan names was opened and states the rule."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "Cut the gate 'A fix names its cause and the class it closes' (added 2026-12-21, after the approved text), its rule standing in scripts/container/builder/fix.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The signed-off text did not weigh this gate, and it removes one place that asks for something the GM wants in general. But the sign-off of 2026-12-22 is later than the gate and approves a closed list of three, which the task line repeats; keeping a fourth would be the departure. His words of 2026-12-21 ask that causes be fixed and that the point go to the process reviewer's notes; they name no plan-template gate, which was the session's own means. The purpose holds: fix.md states the whole rule (cause, sibling sites, the class fixed and tested, one line where only the case is fixed) and every KIND=fix builder loads it at the point of the fix, and RN-229 stands in the reviewer's notes. The plan says openly that the text did not weigh it."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "An opening paragraph says why only three gates and where the other rules are asked",
+     "class": "within",
+     "why": "Explains the cut; adds and drops no rule."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "docs/process/feature-work/part-1.md's sentence on the Rules Check names the three",
+     "class": "within",
+     "why": "Keeps the document that describes the check true after the cut."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "447e0eb8ad1e0b1de8251e616f99377473473d3cbc5f8acd81371b3c1f6f4b3c",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:502-lane-builder-followups-9#T27@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T27's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "e6843935836cf6d8f11f71fb0ff2067ee81e7eb473c2cbe26c65b1fa8041846e",
+    "reviewed": "2026-12-22",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "Approach",
+      "summary": "serve holds no model and relays each batch to one host, started by the first search and ended after an idle time",
+      "class": "within",
+      "why": "It is the task line's own build: one server for the container, started by the first search, ended after some idle minutes, answering over a socket. The GM asked for several research tasks at once with the memory-heavy step throttled."
+     },
+     {
+      "id": "D1",
+      "summary": "An abstract socket name, taken before the model loads, is also the lock on the model",
+      "class": "within",
+      "why": "A mechanism for one model in memory; it narrows nothing asked."
+     },
+     {
+      "id": "D2a",
+      "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line says one server answers every tree. A server built from one source cannot give another source's vectors, so sharing it would answer a tree wrongly. Such a tree is still served, by its own server in its turn, and one model is still held."
+     },
+     {
+      "id": "D2b",
+      "summary": "Servers of different code take turns at one slot, held from before the load until the model is dropped, so the container holds one model",
+      "class": "within",
+      "why": "This replaces the second model that round 1 ruled NOT LEGITIMATE. The slot covers the whole time a model is in memory, and the plan names a test that servers of different code never hold two."
+     },
+     {
+      "id": "D2c",
+      "summary": "A server of other code waits for the slot; a knocked-on holder ends after 2 s with no caller, so a long index build keeps its turn to its end",
+      "class": "within",
+      "why": "The GM's words accept the wait: only one of them can be doing an archive search at any given time. No search is refused, its callers stay queued, and the plan states the wait is what the lock imposes today."
+     },
+     {
+      "id": "D3",
+      "summary": "One batch of 8 a connection, so other searches get in between an index build's batches",
+      "class": "within",
+      "why": "It serves searches in turn and leaves the vectors as they were."
+     },
+     {
+      "id": "D4",
+      "summary": "A server gone before it answers is not started again; the search ends saying so",
+      "class": "within",
+      "why": "Nothing asked for a restart, and memguard's notice forbids starting a killed program again at the same size. The failure is reported, not hidden."
+     },
+     {
+      "id": "D5",
+      "summary": "The server starts with every inherited file closed",
+      "class": "within",
+      "why": "It keeps the server from holding a caller's lock or build slot while idle, which would throttle more than the model's step."
+     },
+     {
+      "id": "D6",
+      "summary": "The idle time, the time to take the name, the quiet-caller time and the 2 s after a knock are GUESS knobs",
+      "class": "within",
+      "why": "The task line asks for some idle minutes and gives no figure; 120 s fits it, and the values are labeled as guesses."
+     },
+     {
+      "id": "D7",
+      "summary": "A caller that connects between an idle server's last look and its end is told the server stopped, and searches again by hand",
+      "class": "within",
+      "why": "It excludes no tree, search or kind of caller from what was asked. It states a leftover race a few instructions long, by the plan's account, that ends in a plain message and works when repeated; it follows from D4."
+     },
+     {
+      "id": "Deferral-lock",
+      "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line says the lock then goes. A tree whose base lacks this commit still loads a model a search, so dropping the lock now would bring back the memory kills the request is meant to stop. The GM's words allow one archive search at a time, and the removal is filed as T41."
+     },
+     {
+      "id": "Deferral-measurement",
+      "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line asks for these figures. The standing hold on archive searches forbids the run, the plan says plainly what is NOT measured, and the figures are filed as T41 and stay a condition of the lock leaving."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
+  },
+  "T59": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T02:27:31Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T59-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T59/reply.md",
+    "ruled": "ask:502-T59-close-scope",
+    "waived": [
+     "research/source-attempts.jsonl"
+    ]
+   }
+  },
+  "T57": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:30:53Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T57-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T57-triage1.md"
+   }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:31:07Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T58-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T58-triage2/reply.md"
+   }
+  },
+  "T63": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T03:22:35Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T63-BUILDER_BRIEF_FROM_TOOLING-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T63-triage3/reply.md",
+    "ruled": "ask:BUILDER_BRIEF_FROM_TOOLING-format-close",
+    "waived": []
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:15:02Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T70-CHECK_PASS_OWES_LEDGER_ROW-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T70-triage2/reply.md",
+    "ruled": "ask:502-T70-close-scope",
+    "waived": [
+     "docs/process/reviews/part-1.md"
+    ]
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:13:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
+   }
+  }
+ },
+ "blocks": {
+  "### T22 (the GM's sign-off of 495's question lists, 2026-12-22)": {
+   "sha256": "6b8abaeaf5aed5b114acd3ff7016bd9d60ca67fc9fe3b924f55af376f31177af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "c0fee3a270739e4b11663a0071d1f08f5bcf2bbeb7599ee797e9f109d60c7d61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Filing checklist (in place of the plan review)": {
+   "sha256": "be286d1aaefc05465f21dd81195f715910b2a622a87fd94a89d6081f37184035",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)": {
+   "sha256": "e2ad41bd0b51e85bcfb57b86cc0a248d1a47512ae70e8b756da00f93f2a09109",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "4513ce8db5ffa12ac240b6cf874ba25b744e2a475f6e5bf42cab32a052531271",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "df705eb22699487a472266821229e6312aea97771756359d3ec5efd35856e8f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T22 (the GM's sign-off of 495's question lists, 2026-12-22)",
+    "### T22 Approach (checklist part A)",
+    "### T22 Filing checklist (in place of the plan review)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "Keep three gates, words unchanged: historical grounding bookends, the GM's setting, placed right never repaired",
+     "class": "within",
+     "why": "The three the approved text and the task line name; the diff only moves the setting gate, its words unchanged."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "Cut the nine other gates that stood when the text was written",
+     "class": "within",
+     "why": "The approved suggestion is to cut the check down and keep only the three. Each home the plan names was opened and states the rule."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "Cut the gate 'A fix names its cause and the class it closes' (added 2026-12-21, after the approved text), its rule standing in scripts/container/builder/fix.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The signed-off text did not weigh this gate, and it removes one place that asks for something the GM wants in general. But the sign-off of 2026-12-22 is later than the gate and approves a closed list of three, which the task line repeats; keeping a fourth would be the departure. His words of 2026-12-21 ask that causes be fixed and that the point go to the process reviewer's notes; they name no plan-template gate, which was the session's own means. The purpose holds: fix.md states the whole rule (cause, sibling sites, the class fixed and tested, one line where only the case is fixed) and every KIND=fix builder loads it at the point of the fix, and RN-229 stands in the reviewer's notes. The plan says openly that the text did not weigh it."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "An opening paragraph says why only three gates and where the other rules are asked",
+     "class": "within",
+     "why": "Explains the cut; adds and drops no rule."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "docs/process/feature-work/part-1.md's sentence on the Rules Check names the three",
+     "class": "within",
+     "why": "Keeps the document that describes the check true after the cut."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T34-pick",
+     "summary": "The pick reads Cargo.toml and Cargo.lock at both ends; a crate is left out where its lock entry, the outside packages it reaches, and the shared entries and overrides that name them are the same",
+     "class": "within",
+     "why": "It is the task line's own rule: a crate whose own resolved dependencies are the same at both ends is not picked."
+    },
+    {
+     "id": "T34-sites",
+     "summary": "All three callers of owns (the --own pick, test --reaching, the untouched keep) read the change",
+     "class": "within",
+     "why": "The same cause at each site; the full run at develop-to-main stays."
+    },
+    {
+     "id": "T34-every-crate",
+     "summary": "Workspace lints, a profile, resolver, patch, toolchain, cargo config, clippy's file and anything unreadable still pick every crate",
+     "class": "within",
+     "why": "Keeps the line's 'changed profile, toolchain' clause, and errs toward testing more."
+    },
+    {
+     "id": "T34-one-end-package-and-shared-entry",
+     "summary": "A new package or a shared dependency entry present at one end alone picks no crate by itself",
+     "class": "within",
+     "why": "A crate reaching a new package has a changed lock entry, and a shared entry is inherited only by a manifest that names it, so the crates it reaches are picked by their own files. Nothing it reaches is lost."
+    },
+    {
+     "id": "T34-one-end-override",
+     "summary": "A profile override present at one end alone (added or removed) picks no crate by itself, on the ground that it reaches a crate only through a manifest that names it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line (binding by FR-001), and this plan's own part A item 2, say a changed profile still picks all it reaches. The ground given is untrue of an override: [profile.<name>.package.<pkg>] stands in the workspace manifest and applies to a package already in the graph, so adding or removing one for an existing dependency (a transitive one included) or an existing member changes the build of every crate that reaches it with no crate's manifest changed. Those crates would be left out untested, against the plan's own 'costs time, never a missed test'. It holds only where the named package is itself new or gone. Picking the crates that reach the package is possible: the plan does it for an override whose value moved. Cure: an override at one end alone picks every crate that reaches the package it names; if the code already does so, correct the 'One end alone' sentence."
+    },
+    {
+     "id": "T34-log",
+     "summary": "A second log line names each crate left out and why, only where a workspace file moved",
+     "class": "within",
+     "why": "The line asks that the log say why each other crate was left; the case is a workspace file's change."
+    },
+    {
+     "id": "T34-kept-keys-T43",
+     "summary": "The kept keys still hash both files whole; filed as T43, before T35",
+     "class": "within",
+     "why": "The line asks for the promotion's pick. The rerun left is the full develop-to-main run, disclosed and filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-pick-by-change",
+     "summary": "The --own pick reads what changed in rust/Cargo.toml and rust/Cargo.lock at both ends; a crate is left out where its lock entry, the outside packages it reaches, and the shared dependencies and overrides naming one it reaches are unchanged",
+     "class": "within",
+     "why": "The task line's own rule, restated as the test."
+    },
+    {
+     "id": "T34-every-asker",
+     "summary": "The same reading serves all three askers of owns: the --own pick, test --reaching and the untouched keep across a fix-up",
+     "class": "within",
+     "why": "One cause fixed at each place that asks it, by the same rule the task line gives; none is left behind."
+    },
+    {
+     "id": "T34-stays-every-crates",
+     "summary": "Workspace lints, a profile, resolver, patch, toolchain, cargo config, clippy's file and anything unreadable still pick every crate",
+     "class": "within",
+     "why": "The task line keeps a changed profile or toolchain picking all it reaches; the rest errs toward testing more."
+    },
+    {
+     "id": "T34-one-end-package-or-entry",
+     "summary": "A package or shared entry added or gone picks no crate by itself, since only a manifest naming it brings it to a crate, and that manifest is the crate's own file",
+     "class": "within",
+     "why": "The task line says a crate is not picked for a member line added or a lock entry it does not resolve to; a crate that does reach an outside one has a changed entry and is picked."
+    },
+    {
+     "id": "T34-one-end-override",
+     "summary": "An override added, gone or changed picks every crate that reaches the package it names",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: a changed profile picks all it reaches, whether the override is at one end or both."
+    },
+    {
+     "id": "T34-override-of-new-or-gone-package",
+     "summary": "An override added, gone or changed picks no crate by itself where the package it names is itself new or gone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No crate reached that package at both ends, so no unchanged dependency is being built differently. For an outside package, a crate reaching it has a changed outside entry and is picked on that test; for a member split off, the crates whose manifests name it changed their own files and are picked, and the crates beyond them are dependents, which the 461 T188 rule the block cites runs at develop-to-main. Applied literally, a split that carries its own override (check-3510's) would pick every dependent again, which defeats the task's purpose of picking the crates a split touched."
+    },
+    {
+     "id": "T34-log",
+     "summary": "A second log line names each crate left out and why, only where a workspace file moved",
+     "class": "within",
+     "why": "The task line asks that the log say why each other crate was left when a workspace file changes; that is when it is printed."
+    },
+    {
+     "id": "T34-kept-keys-T43",
+     "summary": "The kept keys still hash both files whole, filed as T43 to land before T35",
+     "class": "within",
+     "why": "The task line is about the promotion's --own pick; the keys' rerun at the landing is outside it, and is filed with its order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "serve holds no model; it relays batches to one host process the first search starts, ended after idle time; every caller of embed serve shares it",
+     "class": "within",
+     "why": "The task line asks for one server, started by the first search that needs it, ended when idle, answering over a socket."
+    },
+    {
+     "id": "D1",
+     "summary": "The server's name is an abstract socket taken before the model loads, and is itself the lock on the model",
+     "class": "within",
+     "why": "A means of holding one model per name; narrows nothing asked."
+    },
+    {
+     "id": "D2a",
+     "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says one server answers every tree's searches. Read literally, a tree with an edited embedder would silently get other code's vectors, a wrong answer, which defeats the search itself."
+    },
+    {
+     "id": "D2b",
+     "summary": "Servers of different embedder code may each hold a model in memory at the same time",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line asks for one model in memory; the GM asked that only one archive search run at a time where memory is what needs throttling, as compiles are throttled. D2a's reason (no wrong vectors) requires separate servers, not two loaded at once: servers of different code can take turns at holding the model, which is the throttle he described. The plan gives no reason they cannot, its own goal says the container holds one model, and a second copy is the memory harm the task exists to end. It also weakens today's lock: an idle server keeps its model up to 120 s after its search lets the lock go, while a search on other code loads a second."
+    },
+    {
+     "id": "D3",
+     "summary": "One batch of 8 a connection, so searches interleave with an index build",
+     "class": "within",
+     "why": "This is answering searches in turn; the batches and vectors are unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "A server gone before it answers is not started again; the search ends saying so",
+     "class": "within",
+     "why": "Nothing asked for a retry, and restarting at the same size after a memory kill is what memguard's notice forbids."
+    },
+    {
+     "id": "D5",
+     "summary": "The server is started with every inherited file closed",
+     "class": "within",
+     "why": "Keeps the server from holding a caller's lock or build slot; serves the request's concurrency."
+    },
+    {
+     "id": "D6",
+     "summary": "Idle 120 s, 60 s to take the name, 10 s for a quiet caller, as GUESS knobs",
+     "class": "within",
+     "why": "The line leaves the idle time open (some idle minutes); the values are labeled guesses."
+    },
+    {
+     "id": "Deferral-lock",
+     "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock then goes. The GM's own words allow one archive search at a time, so keeping it denies him nothing he asked for, and dropping it while trees on an older base still load a model a search would bring back the copies the lock prevents."
+    },
+    {
+     "id": "Deferral-measurement",
+     "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for these figures, but archive searches are on hold for memory, so the run is barred now, not merely awkward. The plan says plainly what is unmeasured, the lock stays until the figures exist, and they are owed under T41, not dropped."
+    }
+   ],
+   "tasks": [
+    "T27"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "serve holds no model and relays each batch to one host, started by the first search and ended after an idle time",
+     "class": "within",
+     "why": "It is the task line's own build: one server for the container, started by the first search, ended after some idle minutes, answering over a socket. The GM asked for several research tasks at once with the memory-heavy step throttled."
+    },
+    {
+     "id": "D1",
+     "summary": "An abstract socket name, taken before the model loads, is also the lock on the model",
+     "class": "within",
+     "why": "A mechanism for one model in memory; it narrows nothing asked."
+    },
+    {
+     "id": "D2a",
+     "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says one server answers every tree. A server built from one source cannot give another source's vectors, so sharing it would answer a tree wrongly. Such a tree is still served, by its own server in its turn, and one model is still held."
+    },
+    {
+     "id": "D2b",
+     "summary": "Servers of different code take turns at one slot, held from before the load until the model is dropped, so the container holds one model",
+     "class": "within",
+     "why": "This replaces the second model that round 1 ruled NOT LEGITIMATE. The slot covers the whole time a model is in memory, and the plan names a test that servers of different code never hold two."
+    },
+    {
+     "id": "D2c",
+     "summary": "A server of other code waits for the slot; a knocked-on holder ends after 2 s with no caller, so a long index build keeps its turn to its end",
+     "class": "within",
+     "why": "The GM's words accept the wait: only one of them can be doing an archive search at any given time. No search is refused, its callers stay queued, and the plan states the wait is what the lock imposes today."
+    },
+    {
+     "id": "D3",
+     "summary": "One batch of 8 a connection, so other searches get in between an index build's batches",
+     "class": "within",
+     "why": "It serves searches in turn and leaves the vectors as they were."
+    },
+    {
+     "id": "D4",
+     "summary": "A server gone before it answers is not started again; the search ends saying so",
+     "class": "within",
+     "why": "Nothing asked for a restart, and memguard's notice forbids starting a killed program again at the same size. The failure is reported, not hidden."
+    },
+    {
+     "id": "D5",
+     "summary": "The server starts with every inherited file closed",
+     "class": "within",
+     "why": "It keeps the server from holding a caller's lock or build slot while idle, which would throttle more than the model's step."
+    },
+    {
+     "id": "D6",
+     "summary": "The idle time, the time to take the name, the quiet-caller time and the 2 s after a knock are GUESS knobs",
+     "class": "within",
+     "why": "The task line asks for some idle minutes and gives no figure; 120 s fits it, and the values are labeled as guesses."
+    },
+    {
+     "id": "D7",
+     "summary": "A caller that connects between an idle server's last look and its end is told the server stopped, and searches again by hand",
+     "class": "within",
+     "why": "It excludes no tree, search or kind of caller from what was asked. It states a leftover race a few instructions long, by the plan's account, that ends in a plain message and works when repeated; it follows from D4."
+    },
+    {
+     "id": "Deferral-lock",
+     "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lock then goes. A tree whose base lacks this commit still loads a model a search, so dropping the lock now would bring back the memory kills the request is meant to stop. The GM's words allow one archive search at a time, and the removal is filed as T41."
+    },
+    {
+     "id": "Deferral-measurement",
+     "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for these figures. The standing hold on archive searches forbids the run, the plan says plainly what is NOT measured, and the figures are filed as T41 and stay a condition of the lock leaving."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:502-lane-builder-followups-9#T27@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T27's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T27"
+   ]
+  }
+ ]
+}

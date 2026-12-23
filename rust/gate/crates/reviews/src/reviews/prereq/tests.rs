@@ -542,7 +542,7 @@ fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
     assert!(!gone.contains("no live pool map"));
 }
 
-// A Mode A sheet has no manifest to miss; a unit names the map it is reviewed on (split from the test above, feature 449 T167).
+// A building sheet has no manifest to miss; a unit names the map it is reviewed on (split from the test above, feature 449 T167).
 #[test]
 fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
     let (r, p) = checked("sheet");

@@ -6,7 +6,7 @@ A guard escaped by its token must give a reason of at least two words and eight 
 
 Feature 481 T09 added to it: a token escapes a guard only where it is used as an escape, never where it is mentioned (a grep, a commit message, a heredoc), and a mention resets no counter and deletes no state file; an agent prompt, prose with no command grammar, is the one stated exclusion.
 
-**The record is read.** Every diagram feature, at its close, reads the bypasses logged while it ran (`make audit`, `docs/records/bypass-log.md`) and states in its own files whether each was justified in retrospect (the GM, 2026-08-24). Justified: the reference map is itself being worked on; a tree known to be red is being bisected; the check in question fires only on another map. Not justified: wanting to see everything, or impatience. No check asks for it.
+**The record is read.** Every diagram feature, at its close, reads the bypasses logged while it ran (`make audit`, what each outcome means: `rust/guard/shared/records/src/records.rs`) and states in its own files whether each was justified in retrospect (the GM, 2026-08-24). Justified: the reference map is itself being worked on; a tree known to be red is being bisected; the check in question fires only on another map. Not justified: wanting to see everything, or impatience. No check asks for it.
 
 ## Its guards
 

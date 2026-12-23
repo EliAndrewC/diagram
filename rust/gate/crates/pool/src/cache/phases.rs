@@ -1,15 +1,16 @@
-// `make map`'s PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes, especially
-// for compiling, running tests, and generating maps"): a map's generation, its render and its page were one span of a Bash call, and a
-// CACHED hit was not told from a draw. Each map now writes its steps through the one Phase writer (`phase_row`, `append_row_with`), `src:
-// map`, `name` the map:
+// `make map`'s Phase lines, which feed the task time breakdown (`make task-time`): each map writes its steps through the one Phase writer
+// (`phase_row`, `append_row_with`), with `src` `map` and `name` the map, so that a cached map is told from a drawn one, and a drawing from
+// its picture and its page.
 //
-// - `cached`: the key held and the map served, from the entry's read to its last artifact linked;
-// - `generate`, `render`, `page`: a drawn map's engine run, cut where each artifact was last written. THE ENGINE IS NOT ASKED (a
-//   deliberate reading): the engine runs as one program, writing a Mode A sheet's svg, then its png (unless the picture switch is set),
-//   then its page (`compound/cli.rs`'s `draw`), so each file's mtime in the staging folder is the end of its step, and an edit of the
-//   engine to report its own timings would move every map's engine id and redraw the pool for a measurement. A hamlet's driver writes
-//   its svg and manifest at once, all `generate`; a hand sheet has no svg of its own to generate, its first step `render`. A step whose
-//   file is not there writes none; the last step runs to the engine's exit, whatever it wrote after its file.
+// - `cached`: the map was served, from the reading of its entry to the last artifact linked.
+// - `generate`, `render`, `page`: a drawn map's engine run, cut where each artifact was last written.
+//
+// The engine is one program and is not asked for its own timings: an edit to report them would move its build id, and so draw the whole
+// pool again for a measurement. A step ends instead at its file's mtime in the staging folder, which works because the engine writes a
+// building sheet's files in order: its svg, its png (unless the picture switch is set), its page (`draw` in
+// `rust/mode_a/src/compound/cli.rs`). A hamlet's driver writes its svg and manifest at once, so all of it is `generate`; a hand sheet
+// has no svg to generate, so its first step is `render`. A step whose file is not there writes no line, and the last step runs to the
+// engine's exit, whatever it did after its file.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -59,7 +60,7 @@ pub fn drawn(
 }
 
 impl Run<'_> {
-    // One step of map `m`'s, its line written now. It feeds the task time breakdown (`make task-time`, 451 T243).
+    // One step of map `m`'s, its line written now. A line that cannot be written is let go: the map stands without its timing.
     pub(super) fn phase(&self, m: &Map, step: &str, span: (SystemTime, SystemTime), code: i32) {
         let mut row = phase_row("map", step, span, code, &self.make, &self.root);
         row.insert("name".into(), Value::from(m.rel()));

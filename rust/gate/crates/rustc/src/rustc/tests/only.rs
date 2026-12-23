@@ -290,3 +290,12 @@ fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_sta
     let stands = said.contains("test unchanged on rust/a") && !said.contains("unchanged on rust/b");
     assert!(stands, "{said}");
 }
+
+// 502 T26: a program the checks run finds their freed memory given back while they wait on it (before, `test --dependents` held 318 MB
+// through cargo's minutes, 13 of them live).
+#[test]
+fn a_run_is_waited_on_with_freed_memory_given_back() {
+    assert!(l7r_gate_core::given_back(|script| {
+        run("sh", &own(&["-c", script]), &BTreeMap::new()).stdout
+    }));
+}

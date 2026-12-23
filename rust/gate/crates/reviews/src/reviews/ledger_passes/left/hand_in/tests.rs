@@ -72,6 +72,7 @@ fn refused(env: &super::super::super::Env, tasks: &str) -> (i32, bool, bool, Str
 
 #[test]
 fn a_hand_in_is_refused_on_its_own_tasks_passes_and_leaves_the_session_s_to_its_push() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     // T1's own plan review refuses, T2's is left to its landing, the session's escalation-check is left and said
     let (_d, env) = pool_world("hand-in", None, "449", Some(&["T1"]));
     let left = "ledger-owed: the passes of 1 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2\n";
@@ -91,6 +92,7 @@ fn a_hand_in_is_refused_on_its_own_tasks_passes_and_leaves_the_session_s_to_its_
 
 #[test]
 fn a_run_not_a_hand_in_still_refuses_on_the_session_s_pass() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     // a hand landing in the session's clone: no registry, or a registry that does not name the clone
     let (_a, clone) = pool_world("clone", None, "449", None);
     let (_b, elsewhere) = pool_world("elsewhere", Some("/nowhere/pool"), "449", Some(&["T1"]));

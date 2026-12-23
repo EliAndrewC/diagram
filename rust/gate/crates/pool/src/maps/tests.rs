@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::{cli, read, run, state_file, Judge, Launch, Launcher, Row, Scope, TIERS};
 use crate::walk::tests::{fixture, put};
 
-// The fixture's table: a hamlet row (reference `a`) and a Mode A row (reference `c`, a generated compound; `h` a hand sheet).
+// The fixture's table: a hamlet row (reference `a`) and a building-map row (reference `c`, a generated compound; `h` a hand sheet).
 const ROWS: &[Row] = &[
     Row {
         name: "hamlets",
@@ -36,9 +36,8 @@ impl Launch for Fake {
 }
 
 // `checkout` made the develop branch layout's main checkout: its `.git` the common directory, two trees `.worktrees/coordinator`
-// and `.worktrees/b1`, each `.git` a FILE naming its own `<checkout>/.git/worktrees/<role>` (whose `commondir` is `../..`), and
-// the registry naming the coordinator's. Each tree's top and own git directory, the coordinator's first. 476 T44: the cases' world
-// was a bare `.git` no layout named.
+// and `.worktrees/b1`, each `.git` a file naming its own `<checkout>/.git/worktrees/<role>` (whose `commondir` is `../..`), and
+// the registry naming the coordinator's. Returns each tree's top and own git directory, the coordinator's first.
 fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
     let common = checkout.join(".git");
     let tree = |role: &str| {
@@ -211,11 +210,9 @@ fn a_missing_reference_map_is_a_problem() {
     assert!(out.contains("hamlets: the reference map gone is no live map"));
 }
 
-// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE naming
-// `<checkout>/.git/worktrees/<role>` - the coordinator's (the registry's entry) and a builder's alike - and each keeps its own
-// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers. A record that
-// does not read is no last run, and one that cannot be written is said (476 T44 folded these in from a case whose checkout's `.git`
-// file named a git directory inside it, a shape no tree of the layout takes).
+// In the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a file naming `<checkout>/.git/worktrees/<role>`,
+// and the coordinator's and a builder's alike keep their own record there, never in the common directory they share. A record that does
+// not read is no last run, and one that cannot be written is said.
 #[test]
 fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let root = fixture("maps-layout");
@@ -281,7 +278,7 @@ fn the_command_line() {
 #[test]
 fn the_launcher_runs_the_gate_script() {
     let root = fixture("maps-launcher");
-    // written by `install`, never this process: a script it wrote itself failed "Text file busy" under load (451 T160)
+    // written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
     let script = root.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     l7r_gate_core::write_executable(
@@ -298,7 +295,7 @@ fn the_launcher_runs_the_gate_script() {
     assert!(!l.run(&["no".to_owned()]).0);
 }
 
-// The real table: every row's reference is a live map in one of its folders, and every Mode A tier the building types declare with a
+// The real table: every row's reference is a live map in one of its folders, and every building-map tier the building types declare with a
 // pool folder is some row's - a renamed reference, or a new tier with no row, goes red here.
 #[test]
 fn the_real_table_names_live_maps_and_covers_every_tier() {
@@ -327,8 +324,8 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
     assert!(rowed.contains(&"hamlets"));
 }
 
-// The record step 9's move-in puts where the coordinator's tree reads it (463 T91): the layout resolver's home of a tree's own
-// record, the coordinator's own git directory, never the common one a builder's tree shares.
+// The layout resolver gives the record's home as the place the coordinator's tree reads it from: the coordinator's own git directory, never
+// the common one, which a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
     use l7r_base::layout::{Layout, TREE_RECORDS};

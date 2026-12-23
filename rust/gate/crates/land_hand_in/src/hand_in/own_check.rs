@@ -3,7 +3,8 @@
 // pins send to that build - judged the work by the reader the work replaces: 490 T96's hand-in (2026-12-19), whose reader finds more
 // test cases, had its 10 corrected baseline rows (515 cases) refused as `admits n, 0 are`, where its tree's own build passed them.
 // So where the work's delta holds a source of the `checks` crate, or of a crate it links by path, every delta check is asked of the
-// tree's own tools ([`Land::own_tools`], 477 T85), built first where stale. Elsewhere nothing is built, as before: a tool build's
+// tree's own tools ([`Land::own_tools`], 477 T85), built first where stale. They are five: spec-lint, audit-register, md-size,
+// comment-form and process-idents (`hand_in.rs`'s first pass at `staged`). Elsewhere nothing is built, as before: a tool build's
 // median is 71 s and its ninetieth percentile 359 s (530 builds), and 71 of 1,428 commits since 2026-12-16 held such a source
 // (observed 2026-12-19, method: the `tool-build` phase lines of `l7r-events/`, and `git log` of `staging` by path).
 // A source the same but for its comments asks none (495 T35): the build would answer as the one there does. 496 T23's and 495 T23's

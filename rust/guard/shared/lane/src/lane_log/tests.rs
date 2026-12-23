@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{
     batches, hand_ins, names, on_lane, own, state, state_of, waiting_unasked, Batch, BatchState,
-    HandIn, HandInState, World, OPEN_FIELD, REVIEW_FIELD,
+    DoneLines, HandIn, HandInState, World, OPEN_FIELD, REVIEW_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -906,4 +906,19 @@ fn an_ejected_commit_s_repair_is_read_through_the_index() {
     let index = super::Mentions::new(&log);
     assert_eq!(index.ejected_repair(A, &log).as_deref(), Some("r2"));
     assert_eq!(index.ejected_repair(B, &log), None);
+}
+
+// 499 T81: the repair a tree's last brief names is read till a brief naming none, or a new hold of the tree.
+#[test]
+fn a_tree_s_briefed_repair_is_its_last_brief_s_since_its_hold() {
+    let line = |event: &str, tree: &str, repair: &str| json!({"event": event, "tree": tree, "detail": "499 T1", "kind": "fix", "repair": repair});
+    let mut d = DoneLines::default();
+    d.fold(&line("brief", "/t/b1", "r7"));
+    d.fold(&line("brief", "/t/b2", "r8"));
+    assert_eq!(d.repair_briefed("/t/b1"), Some("r7"));
+    assert_eq!(d.repair_briefed("/t/b3"), None);
+    assert_eq!(d.repairs_briefed(), ["r7", "r8"].into());
+    d.fold(&line("brief", "/t/b1", ""));
+    d.fold(&line("take", "/t/b2", ""));
+    assert!(d.repairs_briefed().is_empty());
 }

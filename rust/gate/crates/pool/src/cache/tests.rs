@@ -1,5 +1,5 @@
-// The generation cache on a fixture pool with stand-in engines (feature 449 T221): shell scripts that draw as the engines do - into the
-// staging folder `--out` names, the Mode A one replying with the reads a fixture file lists - so no test builds an engine.
+// The generation cache on a fixture pool with stand-in engines: shell scripts that draw as the engines do, into the staging folder, the
+// building-map one replying with the reads a fixture file lists, so that no test builds an engine.
 //
 // Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
 
@@ -12,7 +12,7 @@ use crate::counts::Counts;
 use crate::walk::tests::{put, TYPES};
 use crate::walk::{walk, Map, DECLARATION, LIVE};
 
-// The stand-in Mode A engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
+// The stand-in building-map engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
 // `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
 // the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
 const MODE_A: &str = r#"#!/bin/sh
@@ -54,8 +54,8 @@ impl Binaries for Stand {
     }
 }
 
-// A fixture pool: a hamlet, a compound, two hand sheets, a frozen exhibit and an unclassified folder; the stand-in engines; a read
-// the sheets share; a font root.
+// A fixture pool: a hamlet, a compound, two hand sheets, two folders of the legacy tree (one with a manifest, one with an svg in a declared
+// tier) and an unclassified folder; the stand-in engines; a read the sheets share; a font root.
 pub(crate) struct Fixture {
     // held so the scratch tree outlives the test
     pub _held: l7r_base::tempdir::TempDir,
@@ -80,7 +80,7 @@ pub(crate) fn fixture(tag: &str) -> Fixture {
     ] {
         put(&root, rel, text);
     }
-    // the fake engines written by `install`, never this process: one it wrote itself can be "Text file busy" when run (451 T160)
+    // the fake engines are written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
     std::fs::create_dir_all(root.join("engines")).unwrap();
     for (e, text) in [("mode-a", MODE_A), ("hamlet", HAMLET)] {
         l7r_gate_core::write_executable(&root.join("engines").join(e), text);
@@ -107,9 +107,8 @@ impl Fixture {
         Options {
             skip_render: self.root.join("skip").exists(),
             font_roots: vec![self.root.join("fonts"), self.root.join("no-fonts")],
-            // A FORKED CHILD HOLDS THE LOCK A MOMENT (449 T222's gate, 2026-11-19): another test's spawn forks while this one's lock file
-            // is open, and the child holds that open file until it execs, so a run taking the lock again in that window was refused at a
-            // 0 s wait - twice in the loaded counting build, never alone; the held-lock test asks for 0 s itself
+            // Not 0 s: when another test's spawn forks while this one's lock file is open, the child holds that open file until it execs,
+            // and a run taking the lock again in that window would be refused. The held-lock test asks for 0 s itself.
             lock_wait: 10.0,
             env: |_| None,
         }
@@ -221,8 +220,8 @@ fn a_cold_run_draws_every_kind_and_the_next_serves_them() {
     assert!(f.current("s") && f.current("h"));
 }
 
-// THE WARM ALL-HIT RUN (the derivation's counted run): every row held by its stat, nothing hashed, each kind counted as the derivation
-// prices it - 3 a row, 2 a live map, 3 a spec, 3 an artifact.
+// A run that serves every map holds every row by its stat and hashes nothing. The counts are what the work budget prices: 3 operations a
+// row, 2 a live map, 3 a spec, 3 an artifact.
 #[cfg(feature = "counters")]
 #[test]
 fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
@@ -257,8 +256,8 @@ fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
     );
 }
 
-// A MISS IS A READ (T219's derivation, assumption 3): a file the engine looked for and did not find, created later, regenerates the
-// sheet - and the read the sheets share, changed, regenerates them both, a single map's run removing the other's entry too (Keep 3).
+// A miss is a read: a file the engine looked for and did not find, created later, regenerates the sheet. A changed read that both sheets
+// share regenerates them both, a run of one map removing the other's entry too.
 #[test]
 fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
     let mut f = fixture("miss");
@@ -288,8 +287,8 @@ fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
     assert_eq!(f.verdicts(&["s", "t"]), [Verdict::Cached, Verdict::Cached]);
 }
 
-// A file whose stat moved and whose content did not is re-hashed and its row refreshed, the map served; the spec the same; a spec edit
-// alone re-keys its map (Keep 8).
+// A file whose stat moved and whose content did not is hashed again, its row refreshed and the map served, and the same holds for the spec.
+// A spec edit alone regenerates its map.
 #[test]
 fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
     let mut f = fixture("touch");
@@ -353,9 +352,9 @@ fn a_lost_artifact_is_linked_back_and_an_edited_one_redrawn() {
     assert_eq!(std::fs::read_to_string(&png).unwrap(), "png\n");
 }
 
-// A READ CHANGED WHILE THE ENGINE RAN (the second judgment on the derivation, 2026-11-19): its digest, taken after the run, is not of the
-// content the map was drawn from, so the entry is not published - the map's folder shows what was drawn, and the next run draws it again.
-// Red first: before the rule, the run published the new content's digest and the next run served the stale map as CACHED.
+// A read changed while the engine ran: its digest, taken after the run, is not of the content the map was drawn from, and publishing it
+// would have the next run serve a stale map as cached. So the entry is not published; the map's folder shows what was drawn, and the next
+// run draws it again.
 #[test]
 fn a_read_changed_while_the_engine_ran_is_never_recorded() {
     let mut f = fixture("racy");
@@ -431,8 +430,8 @@ fn no_table_that_reads_throws_every_entry_away() {
     assert_eq!(f.verdicts(&["s"]), [Verdict::Cached]);
 }
 
-// THE FONT SET: a font added under a root moves its directory's stat, which removes every sheet's entry and walks the set again; a
-// hamlet's run holds no font row.
+// A font added under a root moves its directory's stat, which removes every sheet's entry and walks the set again; a hamlet, whose engine
+// loads no font, is still served.
 #[test]
 fn a_font_added_regenerates_the_sheets_and_not_the_hamlet() {
     let mut f = fixture("fonts");

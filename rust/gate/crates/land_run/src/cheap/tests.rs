@@ -72,6 +72,8 @@ fn gates(tag: &str) -> super::super::tests::Fx {
     fx
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops.
 #[test]
 fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_it() {
     let fx = gates("cheap-gates");
@@ -123,6 +125,7 @@ fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
 
 // The owed claim with a check in flight, apart from the stop above (feature 449 T167: the four first passes in one test ran over
 // FR-008's tenth of a second).
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn an_owed_claim_with_a_check_in_flight_waits_and_an_unreadable_flight_mark_raises() {
     let fx = gates("cheap-gates-flight");
@@ -734,4 +737,15 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     let said = fx.land.fixup_refusals(&d, &base).unwrap();
     assert_eq!(said.len(), 1);
     has(&said[0], "this tree's history shares no commit with main's");
+}
+
+// 501 T15: the lane's row of a refused gate is the landing's - a plan refusal by its heads, an owed claim a stop with none in flight and
+// no row while a check in flight may answer it.
+#[test]
+fn a_gate_s_row_is_the_landing_s_and_a_claim_in_flight_is_none() {
+    let row = super::gate_row("plan-gate.sh", "no CLEAR review\n", &[]);
+    assert_eq!(row.as_deref(), Some("plan-gate.sh: no CLEAR review"));
+    let owed = |flight: &[String]| super::gate_row(super::CLAIMS, "owed (impl-drift) k\n", flight);
+    assert!(owed(&[]).is_some_and(|r| r.contains("none is in flight")));
+    assert_eq!(owed(&["b".to_owned()]), None);
 }

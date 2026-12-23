@@ -432,6 +432,17 @@ fn listed(dir: &Path, task: &str) -> Vec<String> {
         .collect()
 }
 
+// The `tasks.md` of each successor the spec of the feature directory named `feature` names, by its path in the tree `root`: a
+// conversion's hand-in files its close-out there where the feature is at its task cap (500 T62), a record as its own `tasks.md` is.
+fn successors(root: &Path, feature: &str) -> Vec<String> {
+    let number = feature.split('-').next().unwrap_or_default();
+    let homes = l7r_records::procedure::close_out::homes(root, number);
+    let tasks = homes.iter().skip(1).map(|(_, d)| d.join("tasks.md"));
+    tasks
+        .filter_map(|t| Some(t.strip_prefix(root).ok()?.display().to_string()))
+        .collect()
+}
+
 // One change of a conversion's, read for its scope: the two revisions it lies between, its ident, its feature directory's name and
 // the paths its queue entries declare ([`listed`]).
 struct Work<'a> {
@@ -464,13 +475,16 @@ impl Work<'_> {
             declared: &declared,
         };
         let same = commit.map(|c| regenerated(root, c, &diff, &scope).unwrap_or_default());
-        Some(out_of_scope_at(
+        let next = successors(root, self.feature);
+        let mut out = out_of_scope_at(
             &diff,
             &scope,
             &|p| git(root, &["show", &format!("{now}:{p}")]),
             &|p| same.as_ref().is_none_or(|s| s.iter().any(|x| x == p)),
             session,
-        ))
+        );
+        out.retain(|(path, _)| !next.contains(path));
+        Some(out)
     }
 }
 

@@ -114,6 +114,18 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
         Some("develop".to_owned())
     );
     assert_eq!(git(&root, &["rev-parse", BASE]), develop);
+    release();
+    // 500 T19: the same line's close-out fix round, at staging's tip, on what its close-out filed there
+    let round = crate::builder_tree::Env {
+        close_out: true,
+        ..at_develop(&dir)
+    };
+    let closing = run(&words(&["take", "T01", "9001"]), &root, &round);
+    assert_eq!(closing.code, 0, "{}", closing.stderr);
+    let staged = git(&root, &["rev-parse", STAGING]);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staged);
+    let why = crate::builder_tree::CLOSE_OUT_START;
+    assert!(closing.stderr.contains(why), "{}", closing.stderr);
 }
 
 // The start reason's own cases (none, digits, a task named, a task branch) moved with the rule to the shared crate's

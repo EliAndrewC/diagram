@@ -723,3 +723,64 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     drop(dir);
 }
+
+// 500 T62: a close-out's brief hands its builder the workflow's args and its own record step; its opening check refuses a line naming no
+// conversion, a conversion closed already or being closed in a paperwork tree, and two close-outs in one tree, before any is taken.
+#[test]
+fn a_close_out_s_brief_carries_the_workflow_s_args() {
+    let (dir, root) = world("brief-procedure-closing");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 2;
+    filed(&root);
+    let own = |t: &str| l7r_records::procedure::close_out::title("9001", t, "NO_POLLING");
+    let tasks = format!(
+        "{TASKS}- [ ] T40 {}\n- [ ] T41 {}\n- [ ] T42 [procedure: close-out] close `NO_POLLING` out\n",
+        own("T20"),
+        own("T99")
+    );
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "docs/process/procedures/close-out.md", CONVERSION);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the close-outs filed"]);
+    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let log = common.join(l7r_base::names::POOL_LOG);
+    let was = std::fs::read_to_string(&log).unwrap_or_default();
+    let brief = "{\"utc\":\"2026-12-22T05:00:00Z\",\"event\":\"brief\",\"detail\":\"9001 T20\"}\n";
+    std::fs::write(&log, was + brief).unwrap();
+    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    for (tasks, why) in [
+        ("T41", "9001 T99 is no open task: closed out already"),
+        ("T42", "T42's line names no one conversion"),
+        (
+            "T40,T41",
+            "a close-out is briefed alone, one conversion a tree",
+        ),
+    ] {
+        let r = ask(tasks);
+        assert!(
+            r.code == 2 && r.stderr.contains(why),
+            "{tasks}: {}",
+            r.stderr
+        );
+    }
+    let script = common.join("worktrees/paperwork-close-out-9001-T20");
+    std::fs::create_dir_all(&script).unwrap();
+    let r = ask("T40");
+    assert!(
+        r.stderr
+            .contains("9001 T20 is being closed out in paperwork-close-out-9001-T20"),
+        "{}",
+        r.stderr
+    );
+    std::fs::remove_dir(&script).unwrap();
+    let said = ask("T40");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let out = &said.stdout;
+    let args = "args {\"tree\": \"<your TREE>\", \"feature\": \"9001\", \"task\": \"T20\", \"ident\": \"NO_POLLING\", \"procedure\": \"process-decision-conversion\", \"brief_at\": \"2026-12-22T05:00:00Z\", \"as\": \"T40\"}";
+    assert!(out.contains(args), "{out}");
+    assert!(
+        out.contains("is yours, your hand-in its last") && !out.contains("the session's"),
+        "{out}"
+    );
+}

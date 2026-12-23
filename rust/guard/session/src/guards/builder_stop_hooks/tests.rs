@@ -111,6 +111,8 @@ const NOT_DECIDED: &str = "451-x T84: its plan section carries no current CLEAR 
 
 // RED FIRST: the motivating case - a builder of a started task stopping with its section unreviewed is held, told the decide and the
 // review to dispatch; once the gate says decided it stops.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
+// Asserts BUILDER_STOPS_READY_TO_LAND.gate_unanswered.
 #[test]
 fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     let w = World::new("held");
@@ -141,6 +143,7 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
 // neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
 // develop-to-main; a record that does not read is `builder`, the stricter reading.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
+// Asserts BUILDER_STOPS_READY_TO_LAND.builder_tier_only.
 #[test]
 fn past_the_builder_review_tier_no_section_is_owed() {
     let w = World::new("tier");
@@ -171,6 +174,7 @@ fn past_the_builder_review_tier_no_section_is_owed() {
 // RED FIRST (485 T04, plan D5): a task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the
 // gate unasked - its close-out is the session's after the hand-in; a `replaces: nothing` procedure, a listed kind with no file and
 // a file the reader refuses run the default, held as before.
+// Asserts BUILDER_STOPS_READY_TO_LAND.review_replaced.
 #[test]
 fn a_procedure_task_replacing_the_review_stops_unasked() {
     let w = World::new("procedure");
@@ -215,6 +219,7 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
 }
 
 // The stops that are no builder's of a started task pass before the gate is asked.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn every_other_stop_passes_unasked() {
     let w = World::new("others");
@@ -277,6 +282,9 @@ fn every_other_stop_passes_unasked() {
 }
 
 // The exits: `STOP_OK` with a reason, recorded, and without one held; past the context cap; a review in flight.
+// Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
+// Asserts BUILDER_STOPS_READY_TO_LAND.cap_passes.
+// Asserts BUILDER_STOPS_READY_TO_LAND.review_awaited.
 #[test]
 fn the_escape_the_cap_and_a_review_in_flight_pass() {
     let w = World::new("exits");
@@ -331,6 +339,9 @@ fn the_escape_the_cap_and_a_review_in_flight_pass() {
 
 // Through the hook: a held stop answers `decision: block` from the gate's own words (a stand-in gate script), and the main session's
 // stop is not held.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
+// Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
+// Asserts BUILDER_STOPS_READY_TO_LAND.cap_passes.
 #[test]
 fn the_hook_blocks_the_stop_through_the_gate_script() {
     let w = World::new("hook");
@@ -382,6 +393,7 @@ fn the_hook_blocks_the_stop_through_the_gate_script() {
 
 // 449 T268 (found, fixed here): a bundle's builder is held on its first member - its description naming the members before its colon,
 // or naming none and its prompt's first line naming them - where the old `<feature> T<n>` brief let it stop unheld.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_bundle_s_builder_is_held_on_its_first_member() {
     let w = World::new("bundle");
@@ -396,6 +408,7 @@ fn a_bundle_s_builder_is_held_on_its_first_member() {
 
 // 451 T359: a builder whose task was started - twice - and then unstarted (`make task-unstart`) is no builder of a started task: its
 // stop passes unasked, where the same stop was held while the start stood.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_task_started_and_unstarted_holds_no_stop() {
     let w = World::new("unstarted");
@@ -455,6 +468,7 @@ fn launched(id: &str, out: &Path, moved: bool) -> String {
 
 // 464 T83, RED FIRST: through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell
 // still writes its output file is held and told the foreground wait; once that shell has ended it stops.
+// Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 #[test]
 fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let w = World::new("background");
@@ -515,6 +529,9 @@ fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
 // 464 T83: on a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch
 // nothing writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without
 // one is held, the context cap passes, and the background token escapes nothing but the background rule.
+// Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
+// Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
+// Asserts BUILDER_STOPS_READY_TO_LAND.cap_passes.
 #[test]
 fn the_background_rule_reads_its_launches_waits_and_exits() {
     let w = World::new("bg-table");
@@ -589,6 +606,7 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
 // 489 T78, RED FIRST: the background rule holds every agent - an ad-hoc one whose brief names no task, a defined one, a helper a
 // builder dispatched - and names the kill of the shell's whole tree beside the wait, the incident's hung `find | head` having no end
 // to wait for; with nothing live each stops unasked, as before.
+// Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 #[test]
 fn any_agent_s_live_background_shell_holds_its_stop() {
     let w = World::new("bg-any");
@@ -635,6 +653,7 @@ fn any_agent_s_live_background_shell_holds_its_stop() {
 
 // 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the
 // escape's refusal without a reason names its own token.
+// Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
 #[test]
 fn the_hook_records_the_background_rule() {
     let w = World::new("bg-hook");
@@ -665,6 +684,7 @@ fn the_hook_records_the_background_rule() {
 // 463 T015 (FR-008): the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a FILE
 // naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout
 // resolver; a builder standing in its own tree beside it is held on the coordinator's.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
     let w = World::new("layout");
@@ -689,6 +709,7 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
 // 489 T27 (plan D10 (b)): a builder briefed by a task's old reference (`300 T9`, the map moving it to `451 T84`) is held on the task
 // where it stands now, its old feature's directory gone - asked of the gate by its new reference.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let w = World::new("moved");
@@ -705,6 +726,7 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
 // log) stops unasked, the hand-in's tick having judged its section; the clone may still hold the task's unfilled stub, which the gate
 // holds (495 T37's builder on 2026-12-19). Another task's hand-in, another feature's, or one before a later start of the task holds
 // nothing of this stop.
+// Asserts BUILDER_STOPS_READY_TO_LAND.handed_in_passes.
 #[test]
 fn a_task_handed_in_since_its_start_stops_unasked() {
     let w = World::new("handed-in");

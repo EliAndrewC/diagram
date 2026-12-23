@@ -114,7 +114,7 @@ clone is parked (463 step 12). The record below is kept as it was decided, histo
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
 
 **Decided** - a session works in its own clone and its builders in worktrees of it, handed out from the standing pool (451
-T285). The GM, 2026-11-26, `docs/gm-rulings.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
+T285). The GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
 
 **Reasoning and measurement.** 2026-11-25: a fresh `git clone` of /diagram took 3.0 s and 615 MB, a worktree 2.2 s and 288
 MB with its history shared; a cold Rust build cache is 13-14 GB either way, which dwarfs both, so what matters is whether a

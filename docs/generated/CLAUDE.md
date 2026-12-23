@@ -1,10 +1,11 @@
-# `docs/generated/` - artifacts a tool writes
+# `docs/generated/` - what a tool writes
 
-Look here to read one; never edit one by hand - rerun the target that writes it (a conflict in one is resolved by rerunning it).
+Never edit one by hand; run the command that writes it, which is also how a merge conflict in one is settled.
 
-- `make-targets.html` - every make target and its help, from the Makefile: `make docs` (`make static` checks it is current).
-- `work-budget.md` - each hamlet stage's counted operations against its budget: `l7r-gate measure work-budget --write`.
-- `claims-index.json` - every research claim of each unit, its code and research fingerprints: the claims tools.
-- `claims-pages.json` - the research pages' block snapshots a claim's check is owed against: the claims tools.
-- `placement-stages-frozen/` - FROZEN, not rebuilt: the hamlet placement stages generated on 2026-10-31 from the deleted
-  Python engine, kept as the reference the Rust port is judged against (`make placement-stages` says so).
+- `make-targets.html` - every make target and its help: `make docs`, after any edit to a target's `##` line (`make quick` refuses a
+  stale one).
+- `work-budget.md` - what each stage of the hamlet roll costs in counted operations, against its budget: `make work-budget WRITE=1`.
+- `claims-index.json`, `claims-pages.json` - each research claim of the code with its last verdict, and the state of the research
+  pages it was judged against. `make claims-checked` writes them; read them by `make claims-report`.
+- `placement-stages-frozen/` - the hamlet's placement stages as the deleted Python engine drew them on 2026-10-31, kept as the
+  Rust engine's reference. Nothing rebuilds it.

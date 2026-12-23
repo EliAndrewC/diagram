@@ -21,6 +21,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   guess (searched, silent), unresearched - at its point of change; an unlabeled guess is the one failure. While the research
   switch (`make switches`) is `deferred`, a new decision is drawn `UNRESEARCHED`. A `GUESS` or `UNRESEARCHED` number is a knob,
   never a target to defend.
+<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.fixed_here -->
 - Defects (`docs/process/feature-work/part-2.md`): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
   them; no known regressions (the same file); do the literal thing (`docs/process/feature-work/part-1.md`). No port or change is held to its bytes: tests pass, research
   claims hold.
@@ -94,6 +95,7 @@ kind that changes source stops at the FIRST TIER's checks.
   tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled"): best effort,
   every line you add driven by a test you wrote; the landing tier alone measures it. `BUILDER_COVER=1` is the opt-in no brief
   names; a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`) run theirs.
+<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,

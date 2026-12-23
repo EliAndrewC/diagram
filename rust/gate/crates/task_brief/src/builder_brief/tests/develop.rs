@@ -168,6 +168,7 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
 // (naming `make file-pages`, 477 T147's, by then on `develop`) were refused as a new mechanism, TWO builders, for the clone's
 // Makefile lacking each. A target `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is no
 // new mechanism either: at start-base `develop` the brief is refused with its wait - the hand-in's promotion - and no tree taken.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is_a_fix() {
     let (dir, root) = world("brief-develop-target");
@@ -207,6 +208,7 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
 
 // 477 T155: T152's own case - a line naming the hand-in's commit, which `staging` holds and `develop` lacks, starts at `staging`'s
 // tip (468 T49), which holds the target: briefed as a fix, neither a new mechanism nor a wait.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     let (dir, root) = world("brief-develop-target-named");

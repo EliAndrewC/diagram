@@ -1,26 +1,23 @@
-// `make maps` (feature 449 T252; "THERE IS ONE COMMAND, AND IT PICKS ITS OWN SCOPE", GM 2026-08-23, rebuilt on the
-// GM's 2026-11-22 ruling "okay good, please proceed on that basis then"): the one self-scoping command over the Rust sweeps. It reads
-// how the LAST run went from one record, `.git/maps-state.json`, and decides both the scope and the verbosity from it:
+// `make maps`: the one command over every tier's draws and checks, which picks its own scope so that nobody has to choose it. It reads how
+// the last run went from one record, `maps-state.json` in the tree's git directory, and takes from it both the scope and whether the run
+// stops at the first problem:
 //
-// - last run PASSED: every tier row's whole run, every failure reported together;
-// - last run FAILED, or no last run: each row's reference map alone, drawn and judged, stopping at the FIRST problem; only when every
+// - last run passed: every tier row's whole run, every failure reported together;
+// - last run failed, or there is none: each row's reference map alone, drawn and judged, stopping at the first problem. Only when every
 //   reference is clean does the same run widen to the whole of every row;
-// - `SCOPE=reference` / `SCOPE=all` says what is meant; `TIER=<row>` runs that row alone.
+// - `SCOPE=reference` and `SCOPE=all` override that; `TIER=<row>` runs that row alone.
 //
-// WHY (measured 2026-11-22, this tree, warm): a reference map costs about half a second (Inashiro's roll 0.4-0.7 s, one Mode A sheet's
-// audit 0.09 s) where the whole run costs the cohort's 4.4-4.8 s and the Mode A crate's 315 tests about 25 s fresh (1.6 s where its
-// last green result stands) - and each larger tier adds its own. The Python `make maps` (`mapcheck.py`) went with the Python engine
-// (feature 444 T39), leaving two commands, `make map MAP=` and the pool sweep, which the clause forbids.
+// The narrow scope is there for speed while something is broken: a reference map costs about half a second, the whole run up to half a
+// minute, and each larger tier adds its own.
 //
-// THE TIER TABLE ([`TIERS`]): one row a tier, its pool folders and its named reference map; each larger tier (villages, towns,
-// provincial cities) adds its row as it gains a live generator. A row's steps are the launcher's own commands
-// (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine: drawing is `pool map` (the generation cache, `make map`'s), and
-// judging is the engine's check - `mode-a sweep <map>` (one sheet through its tier's registered checks) and `hamlet --check <spec>`
-// (the roll's refusals and the finished map's rules), since a draw judges no rule and a cached map runs nothing at all. A row's whole
-// run draws every live map of its folders, the reference first, then judges the tier: the Mode A crate's tests and pool sweep
-// (`rust test --crate rust/mode_a`, `make rust-test CRATE=rust/mode_a`'s), or every pool hamlet checked and the 48-seed cohort
-// (`make cohort`'s). Widening re-runs the references inside the whole runs (a cached draw and a judge, about half a second a row),
-// so a narrow run is always a prefix of a wide one.
+// The tier table ([`TIERS`]) has one row a tier, with its pool folders and its named reference map. A row's steps are the launcher's own
+// commands (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine. A map is drawn by `pool map` and judged separately, by
+// `mode-a sweep <map>` for a building sheet or `hamlet --check <spec>` for a hamlet, because a draw does not run the tier's checks and
+// a cached map runs nothing at all.
+//
+// A row's whole run draws every live map of its folders, the reference first, then judges the tier: the building-map crate's tests, its
+// pool sweep among them, or every pool hamlet checked and the 48-seed cohort. Widening runs the references a second time inside the whole
+// runs, so that a narrow run is always the start of a wide one; that costs about half a second a row.
 //
 // Research: plumbing - NONE: runs the tiers' existing draws and checks and records how the run went, deciding nothing about a place
 
@@ -33,10 +30,9 @@ use serde_json::{json, Value};
 use crate::walk::{walk, Map, Walk};
 use crate::LIVE;
 
-// The command's usage.
 pub const USAGE: &str = "usage: pool maps [--scope auto|reference|all] [--tier <row>]  (make maps [SCOPE=reference|all] [TIER=<row>])\n";
 
-// The record's file in the checkout's git directory.
+// The record's file name, in the tree's own git directory ([`state_file`]).
 const NAME: &str = "maps-state.json";
 
 // How a row's maps are judged.
@@ -48,7 +44,6 @@ pub enum Judge {
     Hamlet,
 }
 
-// One tier row: its name, the pool folders it covers, its reference map, how it is judged.
 #[derive(Clone, Copy, Debug)]
 pub struct Row {
     pub name: &'static str,
@@ -57,9 +52,9 @@ pub struct Row {
     pub judge: Judge,
 }
 
-// THE TIER TABLE. The hamlet reference is the canonical hamlet, Inashiro (`docs/guidance/engine/loop.md`, "A generator feature"). The Mode A reference is a GENERATED compound,
-// `county-magistracy-example`, because a reference shows a generator's change first and a hand sheet does not move under one (chosen by the
-// session for T252, 2026-11-22). Add a tier by adding its row and naming its reference deliberately, never alphabetically.
+// The hamlets' reference is Inashiro, the canonical hamlet (`docs/guidance/engine/loop.md`). The building maps' is a generated compound,
+// because a reference has to show a generator's change first and a hand sheet does not move under one. A new tier needs a row here, its
+// reference chosen on purpose and not by the alphabet.
 pub const TIERS: &[Row] = &[
     Row {
         name: "hamlets",
@@ -75,7 +70,6 @@ pub const TIERS: &[Row] = &[
     },
 ];
 
-// What was asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     Auto,
@@ -114,7 +108,6 @@ impl Launch for Launcher {
     }
 }
 
-// One step: its label, and the launcher's words.
 struct Step {
     label: String,
     args: Vec<String>,
@@ -124,7 +117,6 @@ fn step(label: String, args: Vec<String>) -> Step {
     Step { label, args }
 }
 
-// The last run, as the record holds it.
 #[derive(Debug)]
 pub struct Last {
     pub ok: bool,
@@ -132,11 +124,9 @@ pub struct Last {
     pub failed: Vec<String>,
 }
 
-// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one. In the
-// develop branch layout that holds for every tree, the coordinator's too (`<checkout>/.git/worktrees/<role>`), so the record is
-// deliberately NOT the layout resolver's common directory (`l7r_base::layout::common_dir`), which every tree shares: a builder's
-// run would then set the coordinator's scope (463 T059). The
-// layout resolver's answer for a tree's own record (`TREE_RECORDS`), where step 9's move-in puts the coordinator's (463 T91).
+// Where the record lives: in the tree's own git directory, not in the common one that every worktree shares
+// (`l7r_base::layout::common_dir`), where a builder's run would set the coordinator's scope. The layout resolver lists the record among
+// those that are a tree's own (`l7r_base::layout::TREE_RECORDS`).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
     l7r_base::layout::own_git_dir(root).join(NAME)

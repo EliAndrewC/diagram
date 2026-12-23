@@ -1,7 +1,28 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "Text every dispatch of an agent type shares stands in its agent file; a launch prompt repeating a large block is refused",
+  "values": [
+    {"name": "SHARED", "value": 2000, "date": "2026-10-17", "measurement": 1, "at": "rust/guard/session/src/guards/agent_prefix_hooks.rs:SHARED"},
+    {"name": "CAP", "value": 65536, "date": "2026-10-17", "measurement": null, "at": "rust/guard/session/src/guards/agent_prefix_hooks.rs:CAP"},
+    {"name": "KEEP", "value": 30, "date": "2026-10-17", "measurement": null, "at": "rust/guard/session/src/guards/agent_prefix_hooks.rs:KEEP"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "a repeated block passed on AGENT_PREFIX_OK in more than 20 of the last 200 landed tasks (10%, a GUESS; a bound, each escape taken as a task; 2 measured 2026-12-22)"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it: an Agent call whose prompt repeats a block of an earlier one is refused"},
+    {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/agent_sync.rs cites it: make agent-sync writes a shared source into its agents' files, and its test fails a copy that differs"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "make guard-log GUARD=agent-prefix over the span of the last 200 landed tasks, the repeated blocks refused and escaped (measurements/results/<run>/commands.sh), recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_crlf_file_is_read_as_python_text_mode_reads_it", "why": "how a file's line ends are read"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_file_unread_or_unwritten_is_the_pythons_raise", "why": "the exit when a file cannot be read or written"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_bad_command_line_is_argparses_exit_two", "why": "the command line's own refusal"},
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::a_fourth_launch_within_the_window_is_a_wave", "why": "the hand-launched wave, AGENT_WAVE_THROUGH_WORKFLOW's rule, which the same guard file holds"},
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::inside_a_repository_the_decider_is_reached", "why": "the hook's plumbing: a call in a repository reaches the decider"},
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::the_switches_are_read_from_the_environment", "why": "the suite's clock and the wave rule's two switches"},
+    {"tests": "tests/hooks/test-agent-prefix-hooks.sh", "why": "the hand-launched wave, AGENT_WAVE_THROUGH_WORKFLOW's rule, which the same guard file holds"}
+  ]
 }

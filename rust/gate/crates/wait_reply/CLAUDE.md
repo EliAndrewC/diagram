@@ -1,21 +1,10 @@
-# `rust/gate/crates/wait_reply/` - the `wait_reply` crate
+# `rust/gate/crates/wait_reply/` - the wait for an agent's reply, and the close-out's dry run
 
-Cut from `reviews` (501 T93), whose week of commits edited it more than all the rest: the wait for an agent's reply, and the saved
-close-out workflow's dry run, a test. It is built on `reviews` (the tier review's verdict line); `lane_dispatch` and the reviews' program
-alone build on it. The index - every crate, what each builds on - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this
-crate's `src/` unless it says otherwise. One entry a line (468 T03), as there.
+A crate of its own because it changes more often than `reviews`, on which it builds; only `lane_dispatch` and the reviews' program build on it.
+Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
 
-| crate | look here when | builds on |
-|---|---|---|
-| `wait_reply` | `reviews wait-reply` (`wait_reply.rs`, `make wait-reply`, 468 T33: a dispatching agent's wait in its own turn for its agent's final reply in its form - `spec-cycle`'s for `spec-amend` and `spec-fidelity`, a nested dispatch being always asynchronous - its agent-file pins beside it; `FORM=plan-review`, 477 T407: a builder's plan review, `CLEAR` or `BLOCKED`, in place of a fixed sleep, also named mid-sentence bold or as `make plan-verdict` recorded it, 477 T445); | core, reviews |
-|  | `wait_reply.rs`'s close-out forms (485 T56, `make wait-reply FORM=` process-format, process-drift, claims-triage, round-arbiter, decision-quiz or builder): a hand-run close-out's wait on each agent by its own reply line; the saved `close-out` workflow (485 T133) waits on none, and `wait_reply/tests.rs` pins its dispatches |  |
-|  | `wait_reply/close_out_dry.rs` (485 T145): the saved `close-out` workflow's dry run - node runs it against a stubbed `agent()` - its fallback (`fallback: true`, a list, or a typed call refused as not found) running a type the session lacks as `general-purpose` reading its agent file; its stub is `close_out_dry/harness.js` |  |
-|  | `wait_reply/close_out_dry.rs`'s scene (485 T156): a dry run's replies scripted per step - a fix round's builder returning `PLAN REVIEW OWED` (the script's own spec-fidelity stage, then the runner's `make builder-done`), and a brief refused for a tree (`no tree handed out`) asked again after a wait, bounded |  |
-|  | `wait_reply/close_out_dry.rs`'s guard check (485 T166): every defined type the saved close-out names is in the Workflow guard's `CLOSE_OUT_TYPES` (read from `rust/guard/session/src/guards/workflow_hooks.rs`); the guard's whole verdict over the real file is the guard's own test |  |
-|  | `wait_reply/close_out_dry.rs`'s fact reading (490 T68): a finding verdict-apply set aside is sent to `fix-reader`, its completed verdict to verdict-apply again, and a builder only what the reader leaves; a reply not accounting for each finding sends all to the builder |  |
-|  | `wait_reply/close_out_dry.rs`'s resumes (490 T77): `rerun` a list, each step's prompt carrying its own entry; a round whose brief was refused resumed at its brief, never filed again; the hand-in's `GUARD=` from the builder's `GUARD:` line; a step listed twice rerun at its highest number, and a stop carrying the failed reply's `text` (495 T20) |  |
-|  | `wait_reply/close_out_dry/drift.rs` (490 T80, T91): the close-out's process-drift step - a code fault filed and named in `history.md` by the runner, a text fix verdict-apply's, a builder only what is left, a finding of effect none listed with no second run; 490 T81's two replies owe no builder; the entry it writes holds the history format, a short sentence a claim (495 T20, 490 T92's five) |  |
-|  | `wait_reply/close_out_dry/cap.rs` (494 T62): the close-out's filings - the code faults of one source file one task, a filing refused at the task cap or as Closed made again in the successor named, a fix round carried through there, and a resume's `filed` faults left out, on 490 T92's five claims |  |
-|  | `wait_reply/close_out_dry/closing.rs` (495 T22): the close-out's closing format run - what it wrote after its last process-format run judged once before the record, its findings applied once, the rest the round arbiter's; none where nothing was written since, or on a resume given the closing run's own ruling |  |
-|  | `wait_reply.rs`'s `VerdictApply` (485 T132, `make wait-reply FORM=verdict-apply`): a hand-run close-out's wait on the `verdict-apply` agent, its one line opening `verdict-apply: ` |  |
-|  | `wait_reply.rs`'s `await_new_reply` (477 T390, `make wait-reply PRIOR=`): the wait on an agent resumed by `SendMessage` - `spec-cycle`'s one `spec-amend` across rounds - the reply saved for its previous message no reply, since it stands in the same transcript until the new one follows |  |
+| file | look here when |
+|---|---|
+| `wait_reply.rs` | `make wait-reply FORM=`: the forms and the line each reply opens with; `PRIOR=`, an agent resumed |
+| `wait_reply/close_out_dry.rs` | a change to `.claude/workflows/close-out.js`: that workflow run by node against a stubbed `agent()` (`close_out_dry/harness.js`) |
+| `wait_reply/close_out_dry/drift.rs`, `cap.rs`, `closing.rs`, `filed.rs`, `held.rs` | its steps: process drift, filings at the task cap, the last format run, the last steps' records, the code faults an open task already holds |

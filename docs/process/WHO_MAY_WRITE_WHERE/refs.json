@@ -100,6 +100,9 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
@@ -113,6 +116,7 @@
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/count.jsonl",
@@ -325,6 +329,10 @@
       "name": "499 T20"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "501 T84"
+    },
+    {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
       "name": "rust/guard/shared/tree_walk/src/tree/git.rs"
     }
@@ -345,6 +353,10 @@
     {
       "file": "Makefile",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
       "file": "docs/process/claims-index.json",

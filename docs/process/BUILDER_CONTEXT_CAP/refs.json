@@ -92,8 +92,13 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/audits/builders-context-cap.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
@@ -130,10 +135,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "docs/process/audits/declined-context-cap-600k.md"
     },
     {
@@ -143,6 +144,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "specs/481-guard-process-idents/archive/old-claude-md-guards.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -904,6 +909,14 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+      "rule": "BUILDER_CONTEXT_CAP.builders_only"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {

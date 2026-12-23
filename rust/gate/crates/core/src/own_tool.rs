@@ -1,6 +1,7 @@
 // WHOSE BUILD REFUSED (489 T66, T65): in a builder's tree that edited a crate a command only builds on, `scripts/gates/l7r-gate.sh` runs
 // develop's kept build of `l7r-rust`, and of `l7r-gate` for a paperwork command, and says so in one line, its commit and the setting
-// that runs the tree's own. The line stands above all a run prints, so a red repeats it last, where its reader looks.
+// that runs the tree's own, `L7R_GATE_OWN_BUILD=1`. The choice is made in `scripts/hooks/lib/tool-source.sh` (`tools_beside`,
+// `tools_paperwork`). The line stands above all a run prints, so a red repeats it last, where its reader looks.
 
 use crate::Reply;
 

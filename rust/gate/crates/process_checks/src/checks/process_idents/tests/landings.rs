@@ -2,6 +2,7 @@
 // task files' diff, each road a box takes (ticked in place, moved ticked to an archive part, withdrawn, amended, reverted, moved to
 // another feature) told apart; and a trigger counted from its `since` day, or from its ident's last measurement's base (479 T40).
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -14,9 +15,10 @@ use crate::checks::tests::{based, commit, put, repo};
 fn block(day: &str, files: &[(&str, &[&str])]) -> String {
     let mut out = format!("@@commit {day}\n");
     for (path, lines) in files {
-        out.push_str(&format!(
+        let _ = write!(
+            out,
             "diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n"
-        ));
+        );
         for line in *lines {
             out.push_str(line);
             out.push('\n');

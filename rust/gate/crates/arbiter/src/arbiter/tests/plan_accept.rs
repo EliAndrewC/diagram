@@ -1,5 +1,5 @@
-// RED FIRST (feature 451 T92): `make arbiter-ruled` on one task's plan round names what it recorded - that task's blocks and its task
-// verdict, never the whole plan's 28 (`ask:451-T79-third-plan-round`, measured 2026-11-21) - and a batch's plan accept is applied too.
+// `make arbiter-ruled` on one task's plan round records that task's blocks and its task verdict, never the whole plan's, and says
+// which they were; and a batch's plan accept is applied too.
 
 use serde_json::{json, Value};
 
@@ -7,7 +7,7 @@ use super::{clone_at, owe, python_tools, rule_file, run};
 
 const PLAN: &str = "# p\n\n## Shared\n\nshared\n\n## T01 x\n\nbody\n\n## T02 y\n\nother\n";
 
-// The feature's tasks, so a plan round's trigger names a task of its feature (451 T179).
+// The feature's tasks, because a plan round's trigger must name a task of its feature.
 const TASKS: &str = "# Tasks\n\n- [ ] T01 x\n- [ ] T02 y\n";
 
 fn review(root: &std::path::Path) -> Value {
@@ -94,7 +94,7 @@ fn a_batch_s_plan_accept_stands_as_that_review_s_verdict() {
     assert_eq!(review(&root)["tasks"]["T02"]["verdict"], "CLEAR");
 }
 
-// 451 T462: a process-fault on the round of a section still the `make task-add` template records no verdict, and says so.
+// A process-fault on the round of a section still the `make task-add` template records no verdict, and says so.
 #[test]
 fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
     let root = clone_at("plan-stub");

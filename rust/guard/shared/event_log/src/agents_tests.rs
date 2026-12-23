@@ -53,3 +53,16 @@ fn every_task_id_before_the_colon_is_read_words_between_and_ranges_expanded() {
         None
     );
 }
+
+// 451 T183: the session's own dispatch is depth 1; a sub-agent's, or an agent with no meta, is not.
+#[test]
+fn only_an_agent_at_depth_one_is_the_session_s_dispatch() {
+    let d = l7r_base::tempdir::TempDir::new("guard-session-dispatched");
+    for (id, depth) in [("a", 1), ("b", 2)] {
+        let meta = serde_json::json!({"spawnDepth": depth}).to_string();
+        std::fs::write(d.join(format!("agent-{id}.meta.json")), meta).unwrap();
+    }
+    assert!(super::session_dispatched(&d, "a"));
+    assert!(!super::session_dispatched(&d, "b"));
+    assert!(!super::session_dispatched(&d, "c"));
+}

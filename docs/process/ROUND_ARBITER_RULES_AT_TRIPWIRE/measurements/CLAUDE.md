@@ -1,5 +1,3 @@
-How this decision is measured, and where its runs stand.
-
 - `results/<UTC>/`: a run - `commands.txt`, what was run, and `counts.tsv`, the triggers ruled by kind and ruling in the window of
   the last 50 landed tasks of main, the triggers owed when it ran, and the `ARBITER_OK` escapes in the guard log and the bypass
   log.

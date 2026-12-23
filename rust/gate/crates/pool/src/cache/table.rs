@@ -1,12 +1,12 @@
-// THE READ TABLE (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`, "Contract" and Keep 3): one file a
-// clone, one row a distinct path any published map's engine reported reading (a miss among them) and one a font directory or file the
-// Mode A raster loads, each row its path, stat, the filesystem's time it was hashed at, its digest (none for a font row) and the maps that
-// read it. A path shared by several sheets is held once a run, not once a map (the `work-budget` agent's first verdict on the derivation).
+// The read table, one file a checkout: one row for each distinct path that the engine of any published map reported reading or looking for,
+// and one for each font directory or file the building-map raster loads. A row holds the path, its stat, the filesystem's time it was
+// hashed at, its digest (none for a font row) and the maps that read it, so a path several maps share is checked once a run, not once a
+// map.
 //
 // The file is text, one row a line, tab-separated: `<kind> <path> <size> <mtime> <ctime> <inode> <hashed> <digest> <maps>`, the kind `r`
 // (a read), `d` (a font directory) or `f` (a font file), the maps space-separated `<tier>/<name>`. A row's map list is kept as its text
-// and split only when the row moved or a run asks which maps it names (the derivation's `list_read`). It is written whole, to a temporary
-// file renamed over it, and only in a run where a row changed.
+// and split only when it is asked for, since a run that serves every map seldom needs it. The table is written whole, to a temporary file
+// renamed over it, and only in a run where a row changed.
 //
 // Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
@@ -18,14 +18,13 @@ use super::stat::Stat;
 // The table's first line: a table with any other is read as none (its entries thrown away, never trusted).
 pub const HEADER: &str = "# l7r pool read table 1";
 
-// What a row holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RowKind {
     // A file an engine reported reading, or looking for and not finding.
     Read,
-    // A font directory the Mode A raster scans: held by its stat alone.
+    // A font directory the building-map raster scans: held by its stat alone.
     FontDir,
-    // A font file the Mode A raster loads: held by its stat alone.
+    // A font file the building-map raster loads: held by its stat alone.
     FontFile,
 }
 
@@ -54,7 +53,6 @@ impl RowKind {
     }
 }
 
-// One row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
     pub kind: RowKind,
@@ -79,7 +77,7 @@ impl Row {
         }
     }
 
-    // The maps the row names (the derivation's `list_read`: split from its text only when asked).
+    // The maps the row names, split from its text on each call.
     #[must_use]
     pub fn maps(&self) -> Vec<&str> {
         self.maps.split(' ').filter(|m| !m.is_empty()).collect()
@@ -103,7 +101,7 @@ impl Row {
         true
     }
 
-    // The row's list emptied: its maps' entries removed.
+    // The row's list emptied, for a caller that has removed its maps' entries.
     pub fn clear(&mut self) {
         self.maps.clear();
     }

@@ -113,6 +113,7 @@ fn the_commit_is_found_among_a_commands_words() {
 
 #[test]
 fn a_staged_short_row_is_refused_and_named() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let (_dir, at, tree) = world("short");
     short(&at);
     git(&at, &["add", "docs/records/review-ledger/2026-10.md"]);
@@ -128,6 +129,7 @@ fn a_staged_short_row_is_refused_and_named() {
 
 #[test]
 fn what_the_commit_takes_counts_as_staged() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let (_dir, at, tree) = world("takes");
     short(&at);
     assert!(run("git commit -m rows", &at, &tree).is_empty());
@@ -156,6 +158,7 @@ fn what_the_commit_takes_counts_as_staged() {
 
 #[test]
 fn a_row_the_command_appends_is_judged_with_the_ledger() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let (_dir, at, tree) = world("append");
     let append = format!(
         "make append FILE=docs/records/review-ledger.md LINE=\"{SHORT}\" && git add dev && git commit -m row"
@@ -191,6 +194,7 @@ fn a_row_the_command_appends_is_judged_with_the_ledger() {
 
 #[test]
 fn a_pass_with_no_row_is_reported_never_refused() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
     let (_dir, at, tree) = world("owed");
     std::fs::write(
         tree.parent().unwrap().join("owed"),
@@ -206,6 +210,7 @@ fn a_pass_with_no_row_is_reported_never_refused() {
 // binary also skips the launcher's source walk, as 451 T500's fresh one did.
 #[test]
 fn the_owed_report_never_builds_the_gate() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
     let (_dir, at, tree) = world("built");
     // run, not stood in for: its environment is what is asserted
     let tree = tree.join("run");
@@ -244,6 +249,7 @@ fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
 
 #[test]
 fn the_escape_needs_a_reason_and_the_entry_runs() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let (_dir, at, tree) = world("esc");
     short(&at);
     git(&at, &["add", "docs"]);
@@ -267,6 +273,7 @@ fn the_escape_needs_a_reason_and_the_entry_runs() {
 // 451 T295: git spelled by its path is git; a program whose name only ends in git is not.
 #[test]
 fn a_commit_is_read_however_git_is_spelled() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     assert_eq!(
         commit_root("/usr/bin/git -C /x commit -m x").as_deref(),
         Some("/x")
@@ -282,6 +289,7 @@ fn a_commit_is_read_however_git_is_spelled() {
 // row appended, not by a line of a file it is not in yet.
 #[test]
 fn the_folders_month_files_are_the_ledger_and_its_neighbors_are_not() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let (_d, at, tree) = world("folder");
     std::fs::write(format!("{at}/docs/records/review-ledger-r0.json"), "[]\n").unwrap();
     let c = ctx(&at, &tree);

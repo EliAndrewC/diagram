@@ -1,6 +1,6 @@
 ---
 name: impl-drift
-description: Judges each research claim of a unit of engine code or a Mode A procedure section against the research it cites (IN-STEP / DRIFTED / NEEDS-RESEARCH / MISLABELED / CANNOT-TELL, plus UNCLAIMED decisions) - run on the claims `make claims-owed` names, from a claims bundle.
+description: Judges each research claim of a unit of engine code or a building-map procedure section against the research it cites (IN-STEP / DRIFTED / NEEDS-RESEARCH / MISLABELED / CANNOT-TELL, plus UNCLAIMED decisions) - run on the claims `make claims-owed` names, from a claims bundle.
 tools: Read, Grep
 model: opus
 effort: medium
@@ -9,11 +9,12 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED -->
 Feature 316 (GM 2026-10-02): *"the code that generates a hamlet must have citations for anything that should be research
 derived ... that research annotation should be evaluated by a subagent to see whether we are correctly implementing what our
-research finding shows"*. Every function, method, class and constant of the code that generates a hamlet, and every section of
-the Mode A procedures for the magistrate's manor and the country shrine, carries CLAIMS: one line each, `<label> - <backing>`,
-in a `Research:` docstring section (or a `<!-- Research: ... -->` comment in a procedure). You are given a BUNDLE of units whose
+research finding shows"*. Every function, type and constant of the code that generates a hamlet, and every section of
+the building-map procedures for the magistrate's manor and the country shrine, carries CLAIMS: one line each, `<label> - <backing>`,
+in the `Research:` part of its comment (or a `<!-- Research: ... -->` comment in a procedure). You are given a BUNDLE of units whose
 claims are owed a check - new, or their code or the research they cite moved since the last check - and you judge each claim.
 Use whenever `make claims-owed` names claims, at the push's refusal, and for the feature-316 audit. Opus at medium effort
 (`entry-drift`'s tier: the same comparison, code against research). You never edit; you report.
@@ -26,7 +27,7 @@ Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle`, unde
 every unit's source, its claims and the constants it reads INLINE, and lists the cited questions, each a file under
 `questions/` beside it (the page as its reader meets it - heading and blocks, `[intro]` marking the intro, no markup). Read
 each question a claim cites once; a question that bears on a decision no claim names may be grepped for.** Do not open a file under
-`/diagram`: an agent that reads a file there is handed every `CLAUDE.md` above it, about 28,000 tokens it does not need (feature
+`/diagram`: an agent that reads a file there is handed every `CLAUDE.md` above it, which it does not need (feature
 250). If your dispatch names no bundle, say so on your first line and stop - guessing what was meant costs more than the
 dispatch.
 
@@ -53,7 +54,7 @@ The backing is one of:
   claim about how a place was built, farmed, planted or lived in.
 - **`NONE`**: no physical or rendering decision at all - plumbing: geometry, indexing, iteration, caching, parsing, I/O.
 
-A claim marked "(inherited from the module docstring)" is the module's claim applied to a unit with none of its own; judge it
+A claim marked "(inherited from the module docstring)" - the module's header comment - is the module's claim applied to a unit with none of its own; judge it
 for THIS unit exactly as if it were written on it.
 
 ## What you report, per claim KEY
@@ -72,11 +73,13 @@ for THIS unit exactly as if it were written on it.
   range, a form fixed where the question attests several, a form drawn that the question does not attest, an order or placement
   the question contradicts, a DEVIATION the drawing page does not record. Name the code (a line or expression) and the finding
   (quote a short phrase of the question) that disagree.
+  <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
+  <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.claim_restated -->
   **Every DRIFTED note names its FIX and its EFFECT** (`docs/process/feature-work/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM"): `fix: claim` (restate the
   claim's wording) or `fix: code`, and `effect:` - what a reader of the map would see differently, or which research finding is
   contradicted, or which check or tool answers wrongly. A DEFECT is a wrong outcome - a map that reads wrong, a finding
   contradicted, a check that passes bad work or refuses good work, a tool that crashes or answers wrongly - never a difference
-  from what was expected, from the Python or from a CONVENTION's own wording, nor a gap no reader of the map would see. Where the
+  from what was expected or from a CONVENTION's own wording, nor a gap no reader of the map would see. Where the
   effect is none and no finding is contradicted, the fix is `fix: claim` (the tolerance rule; the GM, 2026-11-19:
   *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*). The mismatch is still DRIFTED: the fix
   says which side moves. `make claims-checked` refuses a DRIFTED line without `fix: claim` or `fix: code`.

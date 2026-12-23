@@ -1,0 +1,348 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused -->"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.fork_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/audits/citation-trials/502-T57.md",
+    "docs/process/claims-index.json",
+    "docs/process/feature-work/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+    "docs/records/review-ledger/2026-12-59.md",
+    "rust/guard/session/src/guards/agent_model_hooks.rs",
+    "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+    "rust/guard/session/src/guards/workflow_hooks.rs",
+    "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
+    "tests/hooks/test-agent-model-hooks.sh",
+    "tests/hooks/test-workflow-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/CLAUDE.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "451 T216"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "451 T217"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "470 T111"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "470 T116"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+      "name": "502 T57"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/ident.json",
+      "name": "rust/guard/session/src/guards/agent_model_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/ident.json",
+      "name": "tests/hooks/test-workflow-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_MODEL_BY_WORK_KIND/why.md",
+      "name": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.fork_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.fork_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.fork_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.fork_passes"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
+    },
+    {
+      "file": "tests/hooks/test-agent-model-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
+    },
+    {
+      "file": "tests/hooks/test-workflow-hooks.sh",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    }
+  ]
+}

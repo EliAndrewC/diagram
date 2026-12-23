@@ -1,5 +1,5 @@
-// A task ticked in the text of its `tasks.md`, and its research boxes read (`tick-task.py`'s `tick`, `_is_boxes_line` and
-// `boxes_refusal`, feature 449 T131), each as the Python read the text: its lines by `str.splitlines`, its whitespace by `str.isspace`.
+// A task ticked in the text of its `tasks.md`, and its research boxes read. Lines and whitespace are split as Python splits them
+// (`str.splitlines`, `str.isspace`).
 
 use std::sync::LazyLock;
 
@@ -9,8 +9,7 @@ use l7r_gate_task_base::re;
 use l7r_lane::switches::DEFERRED_ANSWER;
 use l7r_records::features::splitlines;
 
-// Why a tick cannot be made: a refusal (`ValueError`, exit 2 where `make tick` reports it), or `--boxes` with no box to tick
-// (`SystemExit` with its message, exit 1).
+// Why a tick cannot be made: `Value` is a refusal, exit 2 where `make tick` reports it; `Exit` is `--boxes` with no box to tick, exit 1.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
     Value(String),
@@ -52,14 +51,13 @@ pub(crate) fn lstrip(text: &str) -> &str {
     text.trim_start_matches(is_space)
 }
 
-// A RESEARCH-BOX LINE IS MATCHED BY SHAPE, NEVER BY ITS TEXT (feature 229: the literal three-box line matched nothing once the roster
-// grew to five, and `BOXES=1` reported a tick that ticked no box), AND ONE BOX A LINE, AS A TASK MAY BE WRITTEN (feature 291): an
-// indented line that is a checkbox. A task line itself starts at the margin.
+// A research-box line is any indented checkbox, one or several boxes to a line. It is matched by its shape and never by its text, because
+// the set of boxes changes, and a match on an old text would find nothing to tick. A task line itself starts at the margin.
 pub(crate) fn is_boxes_line(line: &str) -> bool {
     line.chars().next().is_some_and(is_space) && lstrip(line).starts_with("- [")
 }
 
-// A box line carrying the deferred answer (451 T244): its boxes are answered, not ticked - a tick would say a pass ran.
+// A box line carrying the deferred answer: its boxes are answered, not ticked, since a tick would say that a research pass ran.
 pub(crate) fn is_answered(line: &str) -> bool {
     is_boxes_line(line) && line.contains(DEFERRED_ANSWER)
 }
@@ -82,8 +80,8 @@ fn matches(pattern: &Regex, line: &str) -> bool {
     pattern.is_match(line).unwrap_or(false)
 }
 
-// `tick(text, task, note, boxes)`: the new file text and the ticked task line, or why not. The note replaces the task's `verify:` text
-// whole, but not the research boxes below it, which are the task's own lines (feature 315: a tick cut T24's and T30's five boxes).
+// The new file text and the ticked task line, or why not. The note replaces the task's `verify:` text whole, but not the research boxes
+// below it, which are the task's own lines.
 //
 // # Errors
 // The refusal, as [`Refused`].
@@ -103,8 +101,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
         return Err(Refused::Value(format!("no open task {task} in tasks.md")));
     };
     let end = (start + 1..lines.len())
-        // ...or any heading (feature 449 T142): ending only at `## `, a task above a `###` phase heading took the heading and the prose
-        // under it into its block, and its verify line was written below them - 449's T001, T005 and T070
+        // ...or a heading of any level: a `###` heading and the prose under it are no part of the task above them
         .find(|&i| lines[i].starts_with("- [") || lines[i].starts_with('#'))
         .unwrap_or(lines.len());
     let mut block: Vec<String> = lines[start..end].iter().map(|l| (*l).to_owned()).collect();
@@ -139,8 +136,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
     block.extend(trail);
     if boxes {
         let ticked: Vec<String> = block.iter().map(|l| tick_boxes(l)).collect();
-        // AND IT SAYS SO WHEN IT DOES NOTHING: asked to tick the boxes, the script once found no line to tick and still reported the task
-        // ticked
+        // asked to tick the boxes and finding none to tick, it refuses rather than report the task ticked
         if ticked == block && !block.iter().any(|l| is_answered(l)) {
             return Err(Refused::Exit(format!(
                 "--boxes: no research-box line found in {} - is this a `research: physical` task?",
@@ -159,12 +155,12 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
     Ok((new, first))
 }
 
-// Why `task` may not be ticked: a `research: physical` task with a research box unticked, unless this tick ticks them (`--boxes`).
-// 408 T01/T02 were ticked so and only the gate's research-box test saw it - after the push, on the next session's landing.
+// Why `task` may not be ticked: a `research: physical` task with a research box unticked, unless this tick ticks them (`--boxes`). Without
+// this only the gate's research-box test sees it, after the push, on the next landing.
 //
-// A box answered `deferred: UNRESEARCHED` on its line (451 T244) is no refusal while the research switch is `deferred`
-// (`research_deferred`, `l7r_lane::switches`); while it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not
-// tick an answered box and the standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
+// A box answered `deferred: UNRESEARCHED` on its line is no refusal while the research switch is `deferred` (`research_deferred`,
+// `l7r_lane::switches`). While it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not tick an answered box and the
+// standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
 #[must_use]
 pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: bool) -> String {
     let lines = splitlines(text);

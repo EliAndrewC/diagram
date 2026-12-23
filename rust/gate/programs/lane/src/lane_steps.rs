@@ -167,6 +167,7 @@ mod tests {
         let lane = InProcess { exe: exe.into() };
         let done = r#"{"code": 0, "stderr": "", "stdout": "done"}"#;
         assert_eq!(ask("before-next", "{}").code, 0);
+        assert_eq!(ask("after-verb", r#"{"verb": "queue"}"#).stdout, "");
         assert_eq!(
             ask("task-add", r#"{"args": []}"#),
             lane.task_add(&[], root.path())
