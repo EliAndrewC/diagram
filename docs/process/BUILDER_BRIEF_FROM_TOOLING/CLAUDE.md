@@ -16,8 +16,7 @@ The guard, on an Agent call, a workflow's `agent()` call whose prompt is a strin
 - `marker_borne_out`: the marker's kind is `fix`, `measurement`, `build-half`, `closing-half` or `fixup`, its jobs within `JOBS_MAX`,
   its tree held in the pool for every task named.
 - `measurement_edits_nothing`: a `KIND=measurement` brief with a `Job`, `Part` or `Step <n>` line ordering a fix is refused.
-- `no_build_on`: a line asking the builder to build on another task's commit is refused, as is one that only reports a `git` merge,
-  checkout or the like of a named commit or task.
+- `no_build_on`: a line asking the builder to build on another task's commit is refused.
 - `builder_agent`: a marked builder goes as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a tree the lane runner's live builder works is refused a second; the command refuses it for the session's own too.
 - `reuse_by_knob`: a brief sent to a builder that has reported is refused unless the knob `builder-reuse` is `warm`.

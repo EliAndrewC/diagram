@@ -45,9 +45,10 @@ rules and prints the standing block, and the guard asks only that the block's ma
   2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. Instead: send the measurement
   alone, then a `fix` brief.
 - `no_build_on`: a builder told to build on another task's commits moved its tree's HEAD, and its hand-in met that task's changes as its
-  own. The hand-in carries `staging` forward itself. An order is read, or any `git` checkout, switch, reset, merge, cherry-pick or rebase
-  followed by a named commit or task, even in a line that only reports one; a line that only names a task is not, nor the command's own
-  line on an integrate repair. Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
+  own. The hand-in carries `staging` forward itself. Only an order is to be read, never a line that names a task or reports a
+  merge, nor the command's own line on an integrate repair. The guard still misreads one case, a fault of the code: a line that only
+  reports a `git` checkout, switch, reset, merge, cherry-pick or rebase of a named commit or task is refused.
+  Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
 - `builder_agent`: any other type loads both `CLAUDE.md` files, 27,859 bytes as measured when the rule was made. Asked last, of a marker
   otherwise sound. Instead: the same prompt as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a second builder writes over the first's edits. The guard reads the runner's launch record and `/proc`, so
