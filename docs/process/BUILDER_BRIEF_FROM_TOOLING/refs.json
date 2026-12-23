@@ -216,6 +216,10 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "scripts/container/builder-brief.md"
     },
     {

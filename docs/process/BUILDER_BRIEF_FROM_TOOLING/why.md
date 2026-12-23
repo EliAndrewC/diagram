@@ -32,8 +32,10 @@ rules and prints the standing block, and the guard asks only that the block's ma
   brief that quotes it has not taken it; one with no reason is refused.
 - `builders_only`: a pool tree is known by the pool's registry, not by a name's shape, and a hand brief by its `STOP POINT` line, which 23
   of a week's builders' dispatches carried and none of its 107 readers did. A check is told the builder's tree in order to read it, so
-  naming the tree does not make it a builder, and it passes. It misses a hand brief with no tree, marker or stop line, which
-  `COORDINATOR_ONLY_ORCHESTRATES` holds at the builder's first edit.
+  naming the tree does not make it a builder, and it passes. The claims round is known by its prompt's opening words,
+  `Run the claims round`, and passes for the same reason: it names the builder's tree to read it. The marker and `STOP POINT` count
+  only where they open a line, so a sentence that mentions either is no brief; a pool tree's path counts wherever the prompt names it.
+  It misses a hand brief with no tree, marker or stop line, which `COORDINATOR_ONLY_ORCHESTRATES` holds at the builder's first edit.
 - `marker_borne_out`: a marker edited by hand, or one whose tree went to another task, is no sizing. The kind `fixup` is for the lane's
   entry alone, because its tree starts at the batch as carried. It cannot tell a marker typed by hand
   with a true tree. Instead: run the command again.
