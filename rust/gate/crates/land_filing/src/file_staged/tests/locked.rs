@@ -1,9 +1,6 @@
-// 477 T211, RED FIRST on 2026-12-08's overlap (the coordinator's reflog, 13:18:36-13:19:41): the session's `make file-staged`
-// merged the clone's 7a62e91696 in the clone itself (b5f41a34cd) while the tier-cycle's ledger-owed committed 27c441fab1 on that
-// merge, and the tier-cycle's `make file-staged COMMITTED=1` that followed checked out `staging`'s 3891dc7f55 for its merge, stopped,
-// and could not go back: 482's held drafts, left on disk untracked by the stopped merge, were in the way of the checkout of its own
-// commit, so the clone stood at `staging`'s tip - 033bea7298 and 27c441fab1 on no ref, 482's directory dropped from HEAD. A filing
-// holds the clone's commit lock while it runs, and goes back to its own commit over untracked copies of that commit's own files.
+// A filing holds the clone's commit lock while it runs, so that no other agent's filing or commit overlaps it in the same tree; and a tree
+// that a stopped filing left at `staging`'s tip goes back to its own commit over untracked copies of that commit's own files. Were those
+// copies in the way of the checkout, the tree would stay at the tip with its own commits on no ref.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};

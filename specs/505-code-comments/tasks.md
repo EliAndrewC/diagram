@@ -5,8 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 - [ ] T12 [kind: docs/tooling] (waits: T03, T04, T05, T06, T07, T08, T09, T10, T11 land) the coordinating session's own, never a builder's: the rest of phase 2 packed and filed - plan D6 amended from the figures the nine records open with, every Rust source file no record names as done put in one batch, and those batches filed, the last of them closing FR-001 and SC-006 (plan D8)
       research: rendering
-- [ ] T15 [kind: docs/tooling] the comments of part of rust/gate/crates/land_filing to the comment standard of spec 505, comments alone: row T15 of batch-files.tsv
-      research: rendering
 - [ ] T19 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_snapshot, rust/gate/programs/lane to the comment standard of spec 505, comments alone: row T19 of batch-files.tsv
       research: rendering
 - [ ] T20 [kind: docs/tooling] the comments of rust/gate/crates/lane_base, rust/gate/programs/land to the comment standard of spec 505, comments alone: row T20 of batch-files.tsv
