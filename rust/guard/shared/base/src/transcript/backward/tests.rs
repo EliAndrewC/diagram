@@ -44,7 +44,7 @@ fn a_visit_that_answers_stops_the_read() {
     assert!(lines(&path.with_extension("none"), &mut stop).is_err());
 }
 
-// 477 T323: an assistant's record alone stops a backward reader, by its stamp to the second.
+// An assistant's record alone stops a backward reader, by its stamp to the second.
 #[test]
 fn an_assistant_s_record_stamped_before_is_said_before_and_no_other_line_is() {
     let line = |kind: &str, at: &str| format!(r#"{{"type":"{kind}","timestamp":"{at}","x":1}}"#);
