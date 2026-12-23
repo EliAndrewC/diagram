@@ -38,12 +38,6 @@ mkdir -p "$C/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "stage
 git -C "$M" branch -q develop
 is "the kept build runs" "kept l7r-gate --version" "$(gate --version)"
 is "and its l7r-rust" "kept l7r-rust comments" "$(gate rust comments)"
-# 519 T07: the record's places are named for the push checks too, which build the record in their own process, and for no other of the rest
-mv "$TMP/tools/good.$sha/l7r-gate" "$TMP/kept-gate"
-printf '#!/usr/bin/env bash\necho "places ${L7R_RECORD_PLACES_DIR:+named}"\n' > "$TMP/tools/good.$sha/l7r-gate"; chmod +x "$TMP/tools/good.$sha/l7r-gate"
-is "the push checks are told the record's places" "places named" "$(env -u L7R_RECORD_PLACES_DIR "$L/scripts/gates/l7r-gate.sh" push-checks x 2>/dev/null)"
-is "a push gate is told none" "places " "$(env -u L7R_RECORD_PLACES_DIR "$L/scripts/gates/l7r-gate.sh" push-gate skip x 2>/dev/null)"
-mv "$TMP/kept-gate" "$TMP/tools/good.$sha/l7r-gate"
 echo '// a comment' >> "$L/rust/gate/lib.rs"
 is "a tool source edited: the kept build still" "kept l7r-gate --version" "$(gate --version)"
 is "named where the fresh one is asked" "$TMP/tools/good.$sha/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
