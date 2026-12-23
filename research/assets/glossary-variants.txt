@@ -666,6 +666,7 @@ charwoman	charwoman
 charwomen	charwoman
 chaser boat	chaser boat
 chaser boats	chaser boat
+chau silk	chau silk
 chaya	chaya
 chazuke	chazuke
 che-kiang	Zhejiang
@@ -689,6 +690,8 @@ chi	chi
 chiang-nan	Chiang-nan
 chicken-feather inn	chicken-feather inn
 chicken-feather inns	chicken-feather inn
+chief house elder	chief house elder
+chief house elders	chief house elder
 chien	chien
 chigaidana	staggered shelves
 chigaya	chigaya
@@ -897,6 +900,7 @@ copper monme	copper monme
 copper monme of account	copper monme
 copper rate	copper rate
 copper rates	copper rate
+copperas	copperas
 coppers	coppers
 coppice	coppice
 coppiced	coppice
@@ -1248,6 +1252,8 @@ draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
 dream of the red chamber	Hongloumeng
+dress coat	dress coat
+dress coats	dress coat
 dressed stone	dressed stone
 dried fillet	fish fillet
 dried fillets	fish fillet
@@ -1813,6 +1819,7 @@ gabled roof	gabled roof
 gaijin	gaijin
 gaison	gaison
 gakuzuka	gakuzuka
+gall and logwood	gall and logwood
 galleried mining	siege mining
 game master	GM
 gan	kanme
@@ -3099,6 +3106,7 @@ kokumori	kokumori
 kokuso	kokuso
 kokuzo	kokuso
 koma	koma
+koma district	Koma district
 komae	komae
 komai	lath
 komainu	lion-dog
@@ -3249,6 +3257,7 @@ land class	land class
 land classes	land class
 land consolidation	kochi seiri
 land fall	land fall
+land of koshi	land of Koshi
 land readjustment	kochi seiri
 land steward	steward
 land stewards	steward
@@ -3382,6 +3391,8 @@ live sales	live sale
 live-sale	live sale
 liveries	livery
 livery	livery
+livery coat	livery coat
+livery coats	livery coat
 living sale	live sale
 loaf sugar	loaf sugar
 loaf-sugar	loaf sugar
@@ -3612,6 +3623,7 @@ miao and zhuang	Miao and Zhuang
 miaohui	miaohui
 michaelmas	Michaelmas
 michikiri	michikiri
+michinoku	Michinoku
 michinoshima	Michinoshima
 micro-high	micro-high
 micro-high ground	micro-high ground
@@ -5262,6 +5274,12 @@ slave tribute	slave tribute
 slaves' tribute	slave tribute
 sleeper	sleeper
 sleepers	sleeper
+slop shop	slop-shop
+slop shops	slop-shop
+slop thing	slop-shop
+slop things	slop-shop
+slop-shop	slop-shop
+slop-shops	slop-shop
 slope face	slope face
 slope faces	slope face
 slope-face	slope face
@@ -5539,6 +5557,7 @@ susuki	susuki
 sutra house	sutra house
 sutra houses	sutra house
 suwa	Suwa
+suwa cloth	Suwa cloth
 suwo	Suo
 suzaku avenue	Suzaku-oji
 suzaku boulevard	Suzaku-oji
@@ -6449,6 +6468,8 @@ yamori	yamori
 yamun	yamen
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
+yanagiwara	Yanagiwara
+yanagiwara bank	Yanagiwara
 yangtze delta	Lower Yangzi
 yangtze-delta	Lower Yangzi
 yangzi delta	Lower Yangzi
@@ -6539,6 +6560,7 @@ yose-deshi	yose-deshi
 yosemune	yosemune-zukuri
 yosemune-zukuri	yosemune-zukuri
 yoshi	Phragmites
+yoshida shoin	Yoshida Shoin
 yoshihara	yoshihara
 yoshimune	Yoshimune
 yoshiwara	Yoshiwara
