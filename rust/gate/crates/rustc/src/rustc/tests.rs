@@ -80,6 +80,7 @@ mod start;
 mod stood;
 mod target_lock;
 mod test_only;
+mod ticket;
 mod times;
 mod tmpfs;
 mod under_load;
