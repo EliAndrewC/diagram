@@ -142,6 +142,9 @@ assessed yield	kokudaka
 assessed yields	kokudaka
 assignation house	assignation house
 assignation houses	assignation house
+assistant instructor	assistant instructor
+assistant instructor in waiting	assistant instructor
+assistant instructors	assistant instructor
 assize	assize
 assizes	assize
 association	plant association
@@ -891,6 +894,7 @@ cylinder divider	cylinder divider
 cylinder dividers	cylinder divider
 cypress bark	cypress bark
 cypress-bark	cypress bark
+da yuan tongzhi	Da Yuan Tongzhi
 dachedian	wagon inn
 dacheng gate	Dacheng gate
 dacheng hall	Dacheng Hall
@@ -1287,6 +1291,7 @@ extramural	extramural
 ezo	Ezo
 fabric	building fabric
 fabric is later	building fabric
+face-opening	face-opening
 fair market rent	fair market rent
 fairway	fairway
 fall line	fall line
@@ -3151,6 +3156,8 @@ manji era	Manji
 manning	Manning
 manning's formula	Manning
 manyoshu	Man'yoshu
+manzai	manzai
+manzairaku	manzai
 mao	Mao commentary
 mao commentary	Mao commentary
 maoqu	maoqu
@@ -3708,6 +3715,7 @@ ooku	ooku
 oona	oona
 open-ended dike	open-ended dike
 open-ended dikes	open-ended dike
+opening of the face	face-opening
 openwork transom	openwork transom
 openwork transoms	openwork transom
 ordination platform	ordination platform
@@ -5076,6 +5084,8 @@ tateba	tateba
 tategi	tategi
 tatemachi	tatemachi
 tauchiguruma	tauchiguruma
+tauist	Tauist
+tauists	Tauist
 tawara	hyō
 tawed	shironameshi
 tawing	shironameshi
