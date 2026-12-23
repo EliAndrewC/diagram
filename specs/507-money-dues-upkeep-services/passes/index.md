@@ -13,7 +13,8 @@ whether they may run.
 - `b-upkeep-1-` to `-5-`: the first pass on diagram#37 (carpentry repairs; gardens and ponds; walls, roofs and paint; a house's yearly
   upkeep; the searches owed and the leads).
 - `b2-upkeep-1-` to `-4-`: the second pass on diagram#37, on the first one's empty cells (gardens; roofs, walls and paint; a house's yearly upkeep; the
-  searches owed and the leads). Nearly all of its Fushimi Inari lines are machine text.
+  searches owed and the leads). Nearly all of its Fushimi Inari lines are machine text. Its
+  review (2026-12-22) corrected both passes on the 1857 gate's bill, the 1751 schedule's classes and the shrine's repair totals: `../briefs/s2-sources.md`.
 - `c-services-1-` to `-5-`: the first pass on diagram#38 (physicians and midwives; barbers and baths; masseurs, sewing and menders;
   borrowing; the searches owed and the leads).
 - `canon-search.md`: the setting's own lines on the three issues' things, every hit sorted.
