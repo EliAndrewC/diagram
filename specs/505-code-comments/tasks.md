@@ -29,8 +29,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T62 [kind: docs/tooling] the comments of part of rust/guard/shared/lane to the comment standard of spec 505, comments alone: row T62 of batch-files.tsv
       research: rendering
-- [ ] T63 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T63 of batch-files.tsv
-      research: rendering
 - [ ] T64 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T64 of batch-files.tsv
       research: rendering
 - [ ] T65 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T65 of batch-files.tsv

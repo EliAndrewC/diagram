@@ -1,16 +1,14 @@
-// A TASK LINE'S OWN WAITS (477 T526): a queue line's `waits=` adds to what its tasks' own `tasks.md` lines wait on, never replaces
-// it. Found 2026-12-14: `make queue-add F=486 T=T17 WAITS=T22` wrote a line whose `waits=T22` alone was read, T17's own `(waits:
-// T01-T16 land)` dropped, and the runner dispatched 486 T17, the feature's closing audit, before T05-T16 landed: an unlisted task
-// was held by its line (the set-down hook's reading, `waits_on`), a queued one by its queue line alone.
+// A TASK LINE'S OWN WAITS: a queue line's `waits=` adds to what its tasks' own `tasks.md` lines wait on, never replaces it. Read
+// alone, a queue line that names one wait would drop the task line's own, and a feature's closing audit could be dispatched before
+// the tasks it audits had landed.
 //
 // The tasks a line names are read in the set-down hook's forms - a `(waits: T<n> lands)`, `(waits: T<a>-T<b> land)` or `(waits: T<a>,
-// T<b> land)` clause right after the id's bracketed tags (its `landing`, the one reading), `after T<n>` in the line, and another open line's `lands before
-// T<n>` - and join the entry's `waits=` as if written there ([`joined`]), so the queue's own rules judge them (ticked, promoted,
-// carried, on `develop` or `staging`) as they judge the rest. Only a task with a box, open or ticked, is named (a line naming no box
-// waits on nothing, as the set-down hook reads it), and never one of the entry's own tasks (a bundle goes to one builder). A `(waits:
-// a full day after ...)` clause holds its entry besides until a day past its tasks' latest landing ([`days`], the hook's own
-// `day_after_waits`). A GM question is no line's wait here: the queue's is `waits=GM`.
-// GUARD_EDIT_OK: feature 477 T526 - a queue line's waits add to its task line's own
+// T<b> land)` clause right after the id's bracketed tags ([`readings::landing`], the one reading), `after T<n>` in the line, and
+// another open line's `lands before T<n>` - and join the entry's `waits=` as if written there ([`joined`]), so the queue's own rules
+// judge them (ticked, promoted, carried, on `develop` or `staging`) as they judge the rest. Only a task with a box, open or ticked, is
+// named (a line naming no box waits on nothing, as the set-down hook reads it), and never one of the entry's own tasks (a bundle goes
+// to one builder). A `(waits: a full day after ...)` clause holds its entry besides until a day past its tasks' latest landing
+// ([`days`], by [`readings::day_after_waits`]). A GM question is no line's wait here: the queue's is `waits=GM`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

@@ -1,4 +1,4 @@
-// `facts`' own tests (472 T12): its batched reads, held to what the reads they replaced answered.
+// `facts`' own tests: its batched reads, held to what one read at a time answers.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -27,9 +27,9 @@ fn git(root: &Path, args: &[&str]) {
     assert!(ran.status.success(), "{args:?}");
 }
 
-// 472 T12: `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a
-// commit past the rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an
-// abbreviated name too; and `spec_texts` reads each spec as `spec_text` does, at `staged` and otherwise, in the dirs' order.
+// `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a commit past the
+// rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an abbreviated name too; and
+// `spec_texts` reads each spec as `spec_text` does, at `staged` and otherwise, in the dirs' order.
 #[test]
 fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_does() {
     let tmp = TempDir::new("queue-held-by");
@@ -104,8 +104,8 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert!(spec_texts(&[], "spec.md").is_empty());
 }
 
-// 472 T13: a ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and,
-// once read or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
+// A ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and, once read
+// or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
 #[test]
 fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     let tmp = TempDir::new("queue-reads-spec");
@@ -152,10 +152,9 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     assert_eq!(fresh.spec(&a, "tasks.md"), "- [ ] T1 moved\n");
 }
 
-// 477 T257: a ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and
-// the archive's index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git
-// after it and answers as `done_text` does. WHY: each board's `Reads::done` asked `done_text_at`, two `git cat-file` starts a
-// feature, 28 of the pool-idle Stop's 58 git starts on 2026-12-09 (a git shim on PATH logging every call).
+// A ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and the archive's
+// index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git after it and
+// answers as `done_text` does. WHY: `done_text_at` starts git twice a feature, which was half of the pool-idle Stop's git starts.
 #[test]
 fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let tmp = TempDir::new("queue-reads-done");
@@ -200,8 +199,8 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     assert_eq!(spawned(), preloaded);
 }
 
-// 477 T330: `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call -
-// and any other file as it stands.
+// `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call - and any
+// other file as it stands.
 #[test]
 fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
