@@ -82,6 +82,10 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     assert_eq!(cli(&[], &dir).code, 2);
     assert_eq!(cli(&owned(&["needs", "duplicate-defs"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["needs"]), &dir).code, 0);
+    // 502 T86: the claims' own command, answered by this program
+    let bad = cli(&owned(&["claims-rekey", "--root"]), &dir);
+    let claims = l7r_gate_claims::claims::cli(&["--root".to_owned()]);
+    assert_eq!((bad.code, bad.stderr), (claims.code, claims.stderr));
     for name in ["file-scale", "stale-dirs"] {
         assert_eq!(cli(&owned(&[name, "--selftest"]), &dir).code, 0, "{name}");
     }

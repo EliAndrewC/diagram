@@ -565,6 +565,16 @@ is "gate first: short of a token, a builder's gate build says so" held "$(mark_o
 kill "$HELD_token_5"; wait "$gatew"
 is "gate first: the token freed is its own" "grown=token-5:held" "$(jobs_of grown)"
 is "gate first: and it says so no more once it ended" free "$(mark_of token-want-gate-more)"
+# 502 T86: a hand-in's build goes with it, whatever program it makes, on a common token and never one kept for promotion; the same
+# program built with no mark says nothing
+for mark in 1 ""; do
+  release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
+  ( L7R_BUILD_HAND_IN=$mark lent "$B/scripts/gates/l7r-gate.sh" rust x > /dev/null 2>&1 ) & gatew=$!
+  for _ in $(seq 40); do [ "$(mark_of token-want-gate)" = held ] && break; sleep 0.05; done
+  is "hand-in first (${mark:-unmarked}): its wait for a common token is said" "${mark:+held}" "$(mark_of token-want-gate | sed "${mark:+n;}s/free//")"
+  is "hand-in first (${mark:-unmarked}): it waits, the promotion's two tokens free" "" "$(cat "$JOBSLOG")"
+  kill "$HELD_token_7"; wait "$gatew"
+done
 release; echo off > "$SLOTS/gate-first"; fresh; : > "$JOBSLOG"; hold token-0 token-1 token-2 token-3 token-5 token-6 token-7
 ( PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & gatew=$!
 sleep 1
