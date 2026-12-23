@@ -1,4 +1,4 @@
-// A stop on a stale snapshot on a bare directory's log, `develop`'s tip given (491 T05, plan D1, D4; 477 T511, T579).
+// A stop on a stale snapshot, on a bare directory's log, `develop`'s tip given.
 
 use l7r_base::tempdir::TempDir;
 
@@ -99,7 +99,7 @@ fn a_stale_stop_a_later_attempt_followed_is_spent() {
     assert!(stop_of(&last(&l)).is_none());
 }
 
-// THE RE-FORMED BATCH REFUSED AGAIN (477 T579, `ask:lane-511-stale`): re-formed on the tip again, the session told.
+// A batch formed again and refused again is formed again on the tip once more, and the session is told.
 #[test]
 fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
     let dir = TempDir::new("lane-stale-again");
@@ -120,7 +120,7 @@ fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
     assert!(owed["line"].as_str().unwrap().contains(AGAIN), "{owed}");
 }
 
-// 497 T84: a stop of a bisection some of whose parts landed, ended at a resume, says and records what they landed.
+// A bisection's stop, some of whose parts landed, says and records what they landed when it is ended at a resume.
 #[test]
 fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
     let dir = TempDir::new("lane-stale-parts");

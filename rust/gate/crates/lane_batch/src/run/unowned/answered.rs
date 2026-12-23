@@ -1,13 +1,12 @@
-// NO BATCH FORMS TILL `develop` ANSWERS THE CHECK THAT ENDED THE LAST (494 T74): the last snapshot batch ended on a row on files no
-// change holds ([`super::EVENT`], the `checks` it names), each later tip of `develop` is asked that check ONCE, by `make land`'s first
-// pass alone over the changes a batch would hold ([`develop::asked_at`]), before a batch forms there. Refused still, no batch forms
-// and the step says so (`declines`, the session's `owed` line once it has stood its bound); answered, the batch forms. WHY: 468 T11
-// put the batch off only while `develop` stood at the snapshot, so any filing formed it again - lane-607, lane-608 and lane-609
-// (2026-12-19) each ran 12 changes into the line that had ended lane-606, 10.3, 7.3 and 8.2 minutes.
+// Holds the next batch back until `develop` answers the check that ended the last one. Where the last snapshot batch ended on a row
+// about files no change holds (the [`super::EVENT`] line, with the `checks` it names), each later tip of `develop` is asked those
+// checks once, by `make land`'s first pass alone over the changes a batch would hold ([`asked_at`]). While the tip refuses them, no
+// batch forms and the step says so (`declines`, which becomes the session's `owed` line once it has stood its bound). Without this, any
+// filing that moved `develop` would form a batch that runs for minutes into the same refusal.
 //
-// THE CHECK REFUSING A CHANGE OF THE SET IS NO WAIT: where the row that refuses there names one, the batch forms and ejects it - a
-// wait would hold every change on a red only the batch can route. Nor is a first pass that could not be read, or a tip that does not
-// merge clean: the batch forms, and its own roads read them.
+// Where the row that refuses at the tip names a change of the set, the batch forms and ejects that change: a wait would hold every
+// change on a red that only the batch can route. The batch forms too where the first pass could not be read or the tip does not merge
+// clean, since its own run deals with those.
 
 use serde_json::{json, Value};
 
@@ -51,8 +50,8 @@ fn still(code: i32, reds: &[Red], checks: &[String], changes: &[Change]) -> bool
             .any(|t| attribute::checks(t).iter().any(|c| checks.contains(c)))
 }
 
-// Why no batch forms at `develop`'s tip `d` over `set` (the module's doc), the tip asked where it was not; none where one may. The
-// words name no tip, so a wait over several is one standing decline.
+// Why no batch forms at `develop`'s tip `d` over `set`, the tip asked where it was not yet; none where one may. The words do not name
+// the tip, so that a wait over several tips stays one standing decline.
 //
 // # Errors
 //
@@ -61,7 +60,7 @@ pub fn waits(l: &Lane, lane: &[Value], d: &str, set: &[HandIn]) -> Result<Option
     let Some(end) = ended(lane) else {
         return Ok(None);
     };
-    // an end written before the checks were kept is asked nothing: the batch forms, as it did
+    // an end whose rows name no check leaves nothing to ask, so the batch forms
     let checks = strings(end, "checks");
     if checks.is_empty() {
         return Ok(None);
