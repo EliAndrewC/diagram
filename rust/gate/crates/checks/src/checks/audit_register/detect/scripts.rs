@@ -1,7 +1,7 @@
-// The landing's scripts, read (451 T269): every `scripts/<path>` the landing's recipes and the push's own scripts name, and (451
-// T290) what each of those names in its turn, to any depth - so a gate added to the push's `gates=(...)` array, a script called
-// by its caller's own directory (`"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"`) and a script a called script calls are each
-// read, where T269's reader saw none of the three.
+// The landing's scripts: every `scripts/<path>` that the landing's recipes and the push's own scripts name, and what each of those names in
+// its turn, to any depth. A script need not be written out to be found: a gate added to the push's `gates=(...)` array and a script called
+// by its caller's own directory (`"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"`) are resolved too, since either would otherwise land with
+// no entry asked.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -12,10 +12,8 @@ use super::{file_at, landing_recipes, LANDING_SCRIPTS};
 // the recipe's shell, no script's.
 const OWN_DIR: [&str; 2] = ["$(dirname \"$0\")", "$(dirname \"${BASH_SOURCE[0]}\")"];
 
-// The extension of a landing script, and of a named script read in its turn: a shell script's (every script under `scripts/`
-// the landing runs is one since 449 T158 deleted the last Python). T269 counted any extension, but once the called scripts are
-// read in their turn that names data, not callees: `scripts/gates/l7r-gate.sh`'s `SOURCES=(... scripts/container/chromium.pin)`
-// read as two landing scripts (measured 2026-12-02, `make audits`' BACKFILL; a miss is cheaper than a false fire).
+// The extension of a landing script, and of a named script read in its turn. Only shell scripts are read, because a script also names data:
+// a pin file in `scripts/gates/l7r-gate.sh`'s `SOURCES=(... scripts/container/chromium.pin)` is no landing step.
 const SHELL: &str = "sh";
 
 fn is_ident(c: char) -> bool {

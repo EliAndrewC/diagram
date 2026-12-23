@@ -1,10 +1,10 @@
-// ONE RUST COMMENT FORM, ASKED OF WHAT A CHANGE WROTE (477 T576, the GM 2026-12-15: "there are big costs over time to having
-// multiple ways of doing things in a project"): plain `//` everywhere, the readers taking a comment run above an item as its doc and
-// the top-of-file block as the module header (`l7r_gate_core::comment_form`). `--delta` refuses each real `///` or `//!` (never one in
-// a string literal) on a line the delta adds to a `.rs` file - its base the hand-in's (`L7R_DELTA_BASE`), else the merge base with
-// origin/main - so only the change's own lines are judged; `--fix` rewrites those lines to `//`, the fix the refusal names; `--all`
-// rewrites every `.rs` file under `rust/`, a `//!` header that ran straight into code given a blank line after it so it stays the
-// module's: the workspace's one-time sweep.
+// One Rust comment form, plain `//`, asked of what a change wrote: more than one way of doing a thing costs a project over time. A comment
+// run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_core::comment_form`).
+//
+// - `--delta` refuses each real `///` or `//!` (never one in a string literal) on a line the delta adds to a `.rs` file. Its base is the
+//   hand-in's (`L7R_DELTA_BASE`), else the merge base with origin/main, so only the change's own lines are judged;
+// - `--fix` rewrites those lines to `//`, the fix the refusal names;
+// - `--all` rewrites every tracked `.rs` file under `rust/`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -80,8 +80,8 @@ fn found(root: &Path) -> Vec<(String, usize, &'static str)> {
     out
 }
 
-// `source` swept whole: every doc marker plain, and a `//!` header that ran straight into code given a blank line after it, so the
-// top-of-file block stays the module's header and never becomes its first item's doc.
+// `source` swept whole: every doc marker plain, and a `//!` header that ran straight into code given a blank line after it, since without
+// one the header would now read as its first item's doc.
 fn swept(source: &str) -> String {
     let lines: Vec<&str> = source.lines().collect();
     let run = lines.iter().take_while(|l| text(l).is_some()).count();
