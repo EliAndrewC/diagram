@@ -61,7 +61,7 @@ He had said it before (RN-240), and the session still reported the plain count o
 **To start from**: `make task-add` takes a task's kind, `REGRESSES=` and `FOLD_INTO=`; `make pre-review-figures` counts a landed change's follow-ups by kind. Tasks before today carry no origin, so git gives it afterwards, as RN-240 says.
 
 <!-- item: RN-247 -->
-The GM's words: `specs/511-lane-builder-followups-10/request.md`, "2026-12-23: the scheduler starts builders as part of promotion, not validation (RN-247)".
+The GM's words: `specs/511-lane-builder-followups-10/request.md`, "2026-12-23: the scheduler starts builders as part of promotion, not validation (RN-247)", from "Now, as for the automated scheduler doing its starting".
 
 The scheduler that starts the next builder belongs to the runner that always runs. It had been written into validation's runner, so with validation held off for a day it started nobody, and a session's private script did its work unseen.
 **The reviewer's look**: every standing duty that lives inside a part which can be switched off (restarts, watches, starts, cleanups) - what does it when that part is off, and does anything say so.
