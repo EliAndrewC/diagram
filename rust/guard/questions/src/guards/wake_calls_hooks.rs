@@ -44,9 +44,9 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use crate::guards::coordinator_hooks::common_of;
 use crate::guards::escalation_hooks::backward;
 use crate::guards::escalation_hooks::promise::boundary;
+use l7r_base::layout::common_git_dir;
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
@@ -205,7 +205,7 @@ fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     field(&event.input, "agent_id").is_empty()
         && !l7r_lane::lane_wake::agent::headless_here()
         && clone.is_some_and(|c| {
-            l7r_base::builder_pool::read_all(&common_of(c))
+            l7r_base::builder_pool::read_all(&common_git_dir(c))
                 .iter()
                 .any(|t| !t.coordinator())
         })
@@ -291,7 +291,7 @@ pub(crate) fn judge(
         .and_then(|b| b.parse().ok())
         .unwrap_or(BAR);
     let w = read(path, field(&event.input, "tool_use_id"));
-    let said = l7r_base::once::file(&common_of(clone), &event.input);
+    let said = l7r_base::once::file(&common_git_dir(clone), &event.input);
     // GUARD_EDIT_OK: feature 477 T353 - the GM's mid-turn message told once, below the bar too, ahead of the wake's count
     let mut answers = Vec::new();
     if !w.heard.is_empty()

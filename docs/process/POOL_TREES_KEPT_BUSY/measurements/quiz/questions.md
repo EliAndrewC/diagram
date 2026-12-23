@@ -14,10 +14,10 @@ sources:
 - rust/guard/shared/lane/src/pool_hold.rs
 - rust/guard/shared/lane/src/pool_hold/run.rs
 - rust/guard/shared/lane/src/tiers.rs
-- rust/guard/session/src/guards/pool_idle_hooks.rs
-- rust/guard/session/src/guards/pool_idle_hooks/briefing.rs
-- rust/guard/session/src/guards/pool_idle_hooks/full.rs
-- rust/guard/session/src/guards/pool_idle_hooks/paused.rs
+- rust/guard/builders/src/guards/pool_idle_hooks.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/full.rs
+- rust/guard/builders/src/guards/pool_idle_hooks/paused.rs
 - scripts/container/builder-brief.md
 - specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md
 - specs/468-landing-lane-pipeline/archive/tasks-done/011-T107-T108.md
@@ -72,31 +72,31 @@ sources:
 kind: scenario
 question: A pool tree stands free, fewer trees than the builder count are held, and the scheduling policy names a READY pick that no queue `waits=`, `make pool-hold` or `SCHED_OK` line has set aside. The coordinator ends its turn with a final-message line `POOL_IDLE_OK: nothing else can be briefed`. What does the pool-idle Stop do, and what should the coordinator do instead?
 answer: The Stop is held (blocked), not passed. The guard computes the pick itself, so a POOL_IDLE_OK line never clears a pick that stands. The block says that POOL_IDLE_OK does not clear the named pick and that only a recorded decision does, and the reason is logged as POOL_IDLE_OK-undecided. A POOL_IDLE_OK passes only where the policy names no pick. Instead the coordinator either briefs the pick (its make builder-brief command) or records why not: a `waits=` on its queue line (make queue-add ... WAITS=), make pool-hold TASKS= REASON=, or a final-message line that starts `SCHED_OK: <the pick's name> <why>`.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 634 (`Some(why) => Said::Undecided(i, why)` in judge_in), with its block at line 657; 470 T133's task line (with the GM's amendment), specs/470-builder-throughput/tasks-done.md line 380; scripts/container/builder-brief.md lines 119-122
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 634 (`Some(why) => Said::Undecided(i, why)` in judge_in), with its block at line 657; 470 T133's task line (with the GM's amendment), specs/470-builder-throughput/tasks-done.md line 380; scripts/container/builder-brief.md lines 119-122
 
 ## Q2
 kind: scenario
 question: The coordinator has started `make builder-brief` for the policy's pick in the background. It is taking minutes because the gate tool is rebuilding, and the tree still reads free and the pick still READY when the coordinator's turn ends. What does the pool-idle Stop do, and should the coordinator answer it with a SCHED_OK line?
 answer: The Stop passes (no block). It is recorded as brief-running, because a running brief counts as the handout. A make builder-brief (or the l7r-gate builder-brief it runs) of the clone seen in /proc counts, and so does a Bash call in the session's transcript whose background task has no notice yet. The brief takes the tree when it gets there. No SCHED_OK is needed, and one would be wrong: the incident behind the rule was SCHED_OK answers that set the pick aside 4 hours (477 T240). The check is read last, and only over a pick the Stop would otherwise hold.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 615 (`return passed(Said::Briefing(which))`), rust/guard/session/src/guards/pool_idle_hooks/briefing.rs; 477 T253's task line, specs/477-lane-builder-followups/archive/tasks-done/067-T253-T253.md
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 615 (`return passed(Said::Briefing(which))`), rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs; 477 T253's task line, specs/477-lane-builder-followups/archive/tasks-done/067-T253-T253.md
 
 ## Q3
 kind: scenario
 question: The coordinator made a commit in its own clone that `staging` lacks and has not run `make file-staged` (hand-in base `staged`). A pool tree is free and the policy ranks several picks, so `make builder-tree` refuses every take for this reason: a `make builder-brief` was just refused for it, and `staging`'s and `origin/main`'s tips have not moved since. What does the pool-idle Stop do at the coordinator's turn end, and what clears it?
 answer: The Stop passes without naming a pick. make builder-tree recorded its refusal for the clone's own commits in pool-clone-refused.json, keyed on staging's and origin/main's tips (not the clone's HEAD). While those tips are unchanged, the guard reads the standing refusal first. It passes as clone-refused and prints the cause and its route once a session, instead of naming one pick after another for SCHED_OK answers. It applies to a lane repair's take too. Filing onto staging (make file-staged), or pushing to origin/main at hand-in base origin, moves a tip so the record holds nothing. A take that passes the check also clears it. Further commits to the clone's HEAD end nothing.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 581 (`return passed(Said::Unfiled(r, common))`), rust/guard/shared/lane/src/clone_refused.rs; 477 T133's task line, specs/477-lane-builder-followups/archive/tasks-done/019-T129-T133.md
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 581 (`return passed(Said::Unfiled(r, common))`), rust/guard/shared/lane/src/clone_refused.rs; 477 T133's task line, specs/477-lane-builder-followups/archive/tasks-done/019-T129-T133.md
 
 ## Q4
 kind: scenario
 question: The GM has stopped the run, and the coordinator runs `make pool-pause REASON="GM stopped run"`. Over the next hour builders and the session file new tasks, a tree is free, and the lane still has an open batch and owed lines. What does the coordinator's Stop do, what happens to the filings, and how does the pause end?
 answer: The pool rule and the hold rule are silenced (the Stop's pass is recorded as pool-paused). Each task make task-add files is held as it is filed, with the reason "filed under the pool's pause", so no filing blocks a Stop. The pause does not silence the lane rule or the wake layers (477 T400): they are judged as ever. make pool-resume ends the pause (and any run list). The tasks filed under it stay held for the GM's go, listed with the make pool-hold CLEAR=1 command that lifts them. Only a SOFT_CAP=1 pause lifts itself, once its account's cap is raised above the recorded figure; the GM's own pause never lifts itself.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 357 (`let ruled = clone.filter(|_| paused.is_none())`), rust/guard/session/src/guards/pool_idle_hooks/paused.rs, Makefile pool-pause and pool-resume targets; 468 T140's task line, specs/468-landing-lane-pipeline/archive/tasks-done/019-T135-T144.md line 18; 477 T400's task line, specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md, its outcome in rust/guard/session/src/guards/pool_idle_hooks.rs's module doc (line 37) and the comment above line 357
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 357 (`let ruled = clone.filter(|_| paused.is_none())`), rust/guard/builders/src/guards/pool_idle_hooks/paused.rs, Makefile pool-pause and pool-resume targets; 468 T140's task line, specs/468-landing-lane-pipeline/archive/tasks-done/019-T135-T144.md line 18; 477 T400's task line, specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md, its outcome in rust/guard/builders/src/guards/pool_idle_hooks.rs's module doc (line 37) and the comment above line 357
 
 ## Q5
 kind: scenario
 question: A run list set by `make pool-run TASKS="..."` has every listed task ticked or handed in. Trees are free, other features' queues hold READY entries, and the lane owes no repair. What do `make builder-next` and the pool-idle Stop do, and how does the session get work handed out again?
 answer: The run is done. Nothing else is handed out: work off the list stays passed over. The Stop passes (no block), recorded as run-done, and says the run-list-done line once, counting any follow-ups that joined. make builder-next says the same line. Handing out resumes only when a new list is set with make pool-run TASKS=..., or the pool returns to the scheduling policy through make pool-run CLEAR=1 or make pool-resume.
-source: rust/guard/session/src/guards/pool_idle_hooks.rs line 609 (`passed(run_done.map_or(Said::Quiet, |l| Said::RunDone(l, common)))`), rust/guard/shared/queue/src/builder_queue/policy/run.rs (State::done), rust/guard/shared/lane/src/pool_hold/run.rs; 477 T344's task line, specs/477-lane-builder-followups/archive/tasks-done/163-T344-T344.md
+source: rust/guard/builders/src/guards/pool_idle_hooks.rs line 609 (`passed(run_done.map_or(Said::Quiet, |l| Said::RunDone(l, common)))`), rust/guard/shared/queue/src/builder_queue/policy/run.rs (State::done), rust/guard/shared/lane/src/pool_hold/run.rs; 477 T344's task line, specs/477-lane-builder-followups/archive/tasks-done/163-T344-T344.md
 
 ## Q6
 kind: scenario
@@ -114,7 +114,7 @@ source: 468 T163's task line, specs/468-landing-lane-pipeline/archive/tasks-done
 kind: history
 question: Why does the pool-idle Stop no longer take the coordinator's `POOL_IDLE_OK` reason at its word? What incident led to the change, what did the GM's amendment make the test, and which earlier escape was retired with it?
 answer: On 2026-12-05 from about 18:40Z the coordinator ended turns with "POOL_IDLE_OK: ... nothing else can be briefed" while make builder-next offered tasks that builders had filed since (468 T209, T211, 470 T132). Those tasks sat unbriefed until the GM asked. 470 T133 first had the guard compute the pick itself. The GM's amendment that evening made the test a decision, not a word: a pick that is briefed, or held by a recorded decision (waits= of a task, a GM question, a lane batch or alone; withdrawn; make pool-hold; a SCHED_OK naming why), passes. A pick with no such decision is held, and the coordinator's free-text POOL_IDLE_OK alone never clears it. 468 T107's standing escape was retired with it. That escape had let one POOL_IDLE_OK pass every later Stop over the same pick, part of 468 T107's "block only when a decision is new".
-source: 470 T133's task line, specs/470-builder-throughput/tasks-done.md line 380; 468 T107's task line, specs/468-landing-lane-pipeline/archive/tasks-done/011-T107-T108.md; rust/guard/session/src/guards/pool_idle_hooks.rs module doc (THE GUARD PASSES A DECISION, NOT A WORD)
+source: 470 T133's task line, specs/470-builder-throughput/tasks-done.md line 380; 468 T107's task line, specs/468-landing-lane-pipeline/archive/tasks-done/011-T107-T108.md; rust/guard/builders/src/guards/pool_idle_hooks.rs module doc (THE GUARD PASSES A DECISION, NOT A WORD)
 
 ## Q9
 kind: history

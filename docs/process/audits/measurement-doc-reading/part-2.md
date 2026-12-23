@@ -49,7 +49,7 @@ Part 2 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | E41 | 237 | make land writes them | HOLDS | rust/gate/crates/land_run/src/phase.rs:31-56 | |
 | E42 | 237 | make hooks-test, one a suite | HOLDS | Makefile:433-434 | |
 | E43 | 237 | other recipes write them | HOLDS | Makefile:591; scripts/gates/static-run.sh:91 | |
-| E44 | 237-239 | wake-calls-hooks is wake_calls_hooks.rs | HOLDS | rust/guard/session/src/guards/wake_calls_hooks.rs | |
+| E44 | 237-239 | wake-calls-hooks is wake_calls_hooks.rs | HOLDS | rust/guard/questions/src/guards/wake_calls_hooks.rs | |
 | E45 | 238-239 | one coordinator-wake line a wake | HOLDS | wake_calls_hooks.rs:56,205-220 | |
 | E46 | 239 | kind, `turns`, `calls` | HOLDS | wake_calls_hooks.rs:212-216 | |
 | E47 | 239 | read by task_time/wakes.rs | HOLDS | task_time/wakes.rs:1-18 | |

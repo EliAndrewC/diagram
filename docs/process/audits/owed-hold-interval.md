@@ -19,7 +19,7 @@ The Stop hook cannot know that an owed item's trigger has come ("after the landi
 open item only when the item was written, or last named by a held Stop, `HOLD_MINUTES` (60, a GUESS; `L7R_OWED_HOLD_MINUTES`
 overrides) or more ago: once an item an interval, never every Stop of a wait. Weighed: holding every Stop while any item is open
 (a loop through a long landing), and never holding, only listing (what the hand-made owed file of 2026-11-28 17:37Z was: "only as
-good as my reading it"). An hour is the order of that day's landing gates. Code: `rust/guard/session/src/guards/escalation_hooks/owed.rs`.
+good as my reading it"). An hour is the order of that day's landing gates. Code: `rust/guard/questions/src/guards/escalation_hooks/owed.rs`.
 
 `WAIT_MINUTES` (10, a GUESS; `L7R_PROMISE_WAIT_MINUTES` overrides) is how long a Stop passes for an `escalation-check` that is out
 over an open standing promise before the check is taken as lost (killed, no SubagentStop) and the Stop is held again, saying it did

@@ -66,19 +66,19 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/paused.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
     },
     {
@@ -226,15 +226,15 @@
     "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests/pause.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests/retired.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests/unwoken.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests/watched.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests/pause.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests/retired.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests/unwoken.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests/watched.rs",
     "rust/guard/shared/lane/src/clone_refused.rs",
     "rust/guard/shared/lane/src/clone_refused/tests.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
@@ -706,15 +706,15 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1062,11 +1062,11 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks/paused.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
@@ -1815,39 +1815,39 @@
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests/pause.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests/retired.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests/unwoken.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests/watched.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
       "file": "rust/guard/guide/03-guards.md",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/paused.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/pause.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/retired.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/unwoken.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/watched.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {

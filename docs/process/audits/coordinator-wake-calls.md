@@ -10,7 +10,7 @@ threshold: median turns per task-notification wake 8.6 (the baseline) over 7 day
 cost: one backward read of the main transcript to its last wake on every main-session tool call of a clone with a pool (measured within noise), one more at each Stop; a notice of 168 characters on a turn's first call past the bar
 last-audited: 2026-12-02
 cadence-days: 7
-covers: rust/guard/session/src/guards/wake_calls_hooks.rs
+covers: rust/guard/questions/src/guards/wake_calls_hooks.rs
 covers: WAKE_CALLS_BAR
 ---
 

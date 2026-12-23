@@ -266,7 +266,7 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
-      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
@@ -391,8 +391,8 @@
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
-    "rust/guard/session/src/guards/builder_stop_hooks.rs",
-    "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+    "rust/guard/builders/src/guards/builder_stop_hooks.rs",
+    "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/shared/records/src/procedure.rs",
     "scripts/container/builder/build-half.md",
     "scripts/container/builder/common.md",
@@ -816,7 +816,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs"
+      "name": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1625,11 +1625,11 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
-      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {

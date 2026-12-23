@@ -3,16 +3,18 @@
 One binary, `l7r-guard`. Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh`; it reads the input, runs every
 guard in a fixed order and merges their answers (`specs/449-rust-codebase/contracts/guard-protocol.md`).
 
-**Where a guard stands.** `src/` holds `guards()`, the fixed order, with the command line, the suites' tools and the test of the Stop guards' one-second budget (`stop_budget.rs`). The guards are in five
+**Where a guard stands.** `src/` holds `guards()`, the fixed order, with the command line, the suites' tools and the test of the Stop guards' one-second budget (`stop_budget.rs`). The guards are in seven
 family crates, each under its `src/guards/`:
 
 - `run_state/`: what runs or ran - the gate and its review, builds, finished runs, the watchdog, the pool.
 - `command_rules/`: the call itself - make-only, waits, guard files, spelling, a write under a gate, the context cap.
 - `upkeep/`: sweeps, the tree's base, idle tests.
-- `session/`: the session's conduct - the coordinator, briefs, stops, reviews, questions.
+- `session/`: the session's conduct - the coordinator, its dispatches (briefs, models, shared prompts, workflows), reviews.
+- `builders/`: a builder's confinement, checks and stop, and the coordinator's Stop over an idle pool or a stalled lane.
+- `questions/`: what the session says and owes the GM - its questions, promises and owed list - and its calls a wake.
 - `tree_rules/`: what a call writes or reads in the tree.
 
-`session` and `command_rules` build on `run_state`; no other family names another. A new guard goes into the family it fits, with its line
+`builders`, `questions` and `command_rules` build on `run_state`; no other family names another. A new guard goes into the family it fits, with its line
 in that family's `src/guards.rs`, in the `pub use` of `src/guards.rs` and in `guards()` (`src/lib.rs`). What the guards share with each other
 and with the gate is the nine crates of `shared/`: `base`, `check_rounds`, `event_log`, `hooks`, `lane`, `queue`, `records`,
 `set_down`, `tree_walk`.

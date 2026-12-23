@@ -1,5 +1,5 @@
 # The guards on Claude Code's tool calls, one process an event (feature 449 phase 1, `specs/449-rust-codebase/plan.md`): the leaf that
-# runs every guard in its fixed order, the command line and the suite tools. The guards themselves stand in five family crates beside
+# runs every guard in its fixed order, the command line and the suite tools. The guards themselves stand in seven family crates beside
 # it (494 T41, by 494 T16's module graph), so an edit of one recompiles its family and this crate, not all 85,000 lines.
 [package]
 name = "l7r_guard"
@@ -32,6 +32,9 @@ l7r_guard_run_state = { path = "run_state" }
 l7r_guard_command_rules = { path = "command_rules" }
 l7r_guard_upkeep = { path = "upkeep" }
 l7r_guard_session = { path = "session" }
+# the builders' guards and the questions, out of `session` (501 T94)
+l7r_guard_builders = { path = "builders" }
+l7r_guard_questions = { path = "questions" }
 l7r_guard_tree_rules = { path = "tree_rules" }
 # what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): their own crates, so a hook edit
 # rebuilds no crate of the gate
