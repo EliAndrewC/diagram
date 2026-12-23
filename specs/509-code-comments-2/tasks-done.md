@@ -99,3 +99,6 @@
 - [x] T33 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T33 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

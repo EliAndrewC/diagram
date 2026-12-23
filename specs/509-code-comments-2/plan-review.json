@@ -30,6 +30,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T48 (the task line: `make archive-split`'s help states a bound and a rule the code no longer has)": {
+   "sha256": "c6ba8e9f5ffa5c2c0a5de6c164b8d13a61abe9aab1eff463ad4efcf2ac4fa3ae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "e19d737a5b5799d41f07ac3018a5402d115ec8a1a872490643ebc167212d60f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -159,6 +171,40 @@
      "summary": "One landing a batch; what a batch notices goes into its record, not into this block",
      "class": "within",
      "why": "How the work is run; it leaves out nothing asked for, and a possible bug is still filed (505's D7)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T48 (the task line: `make archive-split`'s help states a bound and a rule the code no longer has)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-a",
+     "summary": "Restate the archive-split help line from the code: Markdown parts at most 20,000 bytes, 64 KiB for the plan review's JSON parts alone, an oversized run cut at line breaks, and the tick also making a first split; regenerate make-targets.html with make docs",
+     "class": "within",
+     "why": "It corrects both stale statements the task line names, and adds the cut exception and the JSON bound so the restated line is true."
+    },
+    {
+     "id": "T48-b",
+     "summary": "Change the help text only: no recipe, constant or behavior changes",
+     "class": "within",
+     "why": "The task line asks for stale help to be corrected and says nothing against the code's behavior."
+    },
+    {
+     "id": "T48-c",
+     "summary": "Leave the 64 KiB in the reviewer note of 2026-11-29 (part-9.md:48) and in the PLAN_READ_BY_SECTION knob row",
+     "class": "within",
+     "why": "The task names the Makefile's help alone; by the plan's account the note is a dated record of what stood then and the knob row names BOUND, which is still 64 KiB, so neither is a stale statement left."
+    },
+    {
+     "id": "T48-d",
+     "summary": "Names as cause that nothing compares the help with the code, and builds no such check",
+     "class": "within",
+     "why": "Neither the request, the spec's requirements as indexed nor the task line asks for a check; the cause is stated openly and the asked correction is made whole."
     }
    ]
   }

@@ -65,7 +65,8 @@ impl Kind {
 //   `empty` the held trees with no builder in them, `queued` the tasks that wait for a builder;
 // - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
-//   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `promoting_causes` a stuck one's causes, each a
+//   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `landed_at` and `landed_minutes` the same of
+//   promotion's last move of `develop`, beside an open snapshot; `promoting_causes` a stuck one's causes, each a
 //   `cause`, `repair` and `state` ([`super::stuck::Held::value`]); `promotion_queued` the other hand-ins on `staging` alone,
 //   which with no snapshot open is all of them;
 // - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open: the cause
@@ -81,7 +82,7 @@ impl Kind {
 //   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;
 // - `watchdog_down` the H:MM since when the coordinator's watchdog has been down while the lane runs, or `watchdog_stopped` that
 //   of the `make watchdog-stop` that stands.
-pub(super) const NAMES: [(&str, Kind); 43] = [
+pub(super) const NAMES: [(&str, Kind); 45] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -94,6 +95,8 @@ pub(super) const NAMES: [(&str, Kind); 43] = [
     ("promoting", Kind::Number),
     ("promoting_since", Kind::Text),
     ("promoting_minutes", Kind::Number),
+    ("landed_at", Kind::Text),
+    ("landed_minutes", Kind::Number),
     ("promoting_state", Kind::Text),
     ("promoting_run", Kind::Number),
     ("promoting_causes", Kind::List),

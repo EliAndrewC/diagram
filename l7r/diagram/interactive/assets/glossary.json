@@ -16483,7 +16483,7 @@
   ]
  },
  "shilling": {
-  "def": "A British coin and unit of account worth twelve pence: twenty shillings made a pound and twenty-one a guinea. Written \"s.\" after a figure, as in 10s. 6d. (ten shillings and sixpence).",
+  "def": "A British coin and unit of account worth twelve pence: twenty shillings made a pound and twenty-one a guinea. Historians writing in English also use the word for its counterparts elsewhere in Europe, such as the Italian soldo and the French sou. Written \"s.\" after a figure, as in 10s. 6d. (ten shillings and sixpence).",
   "variants": [
    "shilling",
    "shillings"
@@ -25419,6 +25419,183 @@
   "def": "A Japanese timber tree of the cypress family, a separate kind from the ordinary cypress, hinoki. On the Owari domain's price list of 1845 it sold for much less than hinoki.",
   "variants": [
    "sawara cypress"
+  ]
+ },
+ "staio": {
+  "def": "A dry measure for grain in the cities of Tuscany. At Florence in the 1300s one held about 18 kilograms (40 lb) of wheat.",
+  "variants": [
+   "staio",
+   "staia",
+   "staria"
+  ]
+ },
+ "piccioli": {
+  "def": "The small silver money of Florence, in which wages and everyday prices were counted in soldi and lire, as against the gold florin.",
+  "variants": [
+   "piccioli"
+  ]
+ },
+ "Curia": {
+  "def": "The court and administration of the pope. For much of the 1300s it was at Avignon, in southern France.",
+  "variants": [
+   "Curia"
+  ]
+ },
+ "apostolic camera": {
+  "def": "The treasury of the papal court.",
+  "variants": [
+   "apostolic camera"
+  ]
+ },
+ "genovino": {
+  "def": "The gold coin of the city of Genoa, a contemporary of Florence's florin.",
+  "variants": [
+   "genovino"
+  ]
+ },
+ "XRF": {
+  "def": "X-ray fluorescence: a test that tells what metals an object is made of from the X-rays it gives back, without harming it.",
+  "variants": [
+   "XRF"
+  ]
+ },
+ "kreuzer": {
+  "def": "The small silver money in which Vienna's wages were reckoned. It held about 0.48 grams of silver around 1500, 0.20 around 1750 and under 0.08 by 1820.",
+  "variants": [
+   "kreuzer",
+   "kreuzers"
+  ]
+ },
+ "livre": {
+  "def": "The main unit of French money before the franc, divided into 20 sous; the kind used in the Paris records is the livre tournois. It was worth about 21.7 grams of silver around 1500 and 4.7 around 1750.",
+  "variants": [
+   "livre",
+   "livres",
+   "livre tournois",
+   "livres tournois"
+  ]
+ },
+ "sou": {
+  "def": "A small unit of money in France and Provence, a twentieth of a livre, as the soldo was of the Italian lira. A building laborer in Paris earned about 2.5 sous a day around 1500 and about 20 around 1750.",
+  "variants": [
+   "sou",
+   "sous",
+   "sou tournois",
+   "sous tournois"
+  ]
+ },
+ "Brabant groat": {
+  "def": "The small silver money in which wages at Antwerp were reckoned around 1500, holding about a third of a gram of silver. A mason's laborer there earned 7½ or 8 of them for a summer's day.",
+  "variants": [
+   "Brabant groat",
+   "Brabant groats"
+  ]
+ },
+ "franc": {
+  "def": "The French unit of money that took the place of the livre, worth 4.5 grams of silver in the early nineteenth century. A building laborer in Paris earned about two francs a day around 1820.",
+  "variants": [
+   "franc",
+   "francs"
+  ]
+ },
+ "grosz": {
+  "def": "A Polish silver coin, used at Krakow; the plural is grosze. It held about one gram of silver in 1461, three quarters of a gram around 1500 and a tenth of a gram around 1750.",
+  "variants": [
+   "grosz",
+   "grosze"
+  ]
+ },
+ "zloty": {
+  "def": "A Polish unit of money, shortened to \"Zlp\" in some tables. At Krakow around 1820 it was worth about 2.8 grams of silver, a little more than a mason's helper earned in a day.",
+  "variants": [
+   "zloty",
+   "zlotys",
+   "Polish zloty",
+   "Zlp"
+  ]
+ },
+ "Ag": {
+  "def": "The chemical symbol for silver. \"Grams Ag\" in a table of prices or wages means grams of silver.",
+  "variants": [
+   "Ag"
+  ]
+ },
+ "maravedi": {
+  "def": "The small unit in which prices and wages were reckoned in Castile, 34 to the silver coin called the real. It held about 0.094 grams of silver in the 1500s; in the 1600s the copper-money maravedi fell well below the silver one.",
+  "variants": [
+   "maravedi",
+   "maravedis",
+   "maravedí",
+   "maravedís"
+  ]
+ },
+ "vellon": {
+  "def": "Spanish small money of copper mixed with a little silver, or of copper alone. From the 1600s a sum in vellon was worth less than the same sum in silver.",
+  "variants": [
+   "vellon",
+   "vellón"
+  ]
+ },
+ "peseta": {
+  "def": "A Spanish silver coin, later the country's unit of money. About 1820 it held about 4.7 grams of silver, and a building laborer in Madrid earned about 1.75 a day.",
+  "variants": [
+   "peseta",
+   "pesetas"
+  ]
+ },
+ "carlino": {
+  "def": "A silver coin of Naples. It held about 3.3 grams of silver around 1500 and about 1.9 by 1750, when a building laborer earned about two a day.",
+  "variants": [
+   "carlino",
+   "carlini"
+  ]
+ },
+ "lira": {
+  "def": "A unit of money in the Italian cities, divided into 20 soldi. Each city had its own, with its own weight of silver, and that weight shrank over the centuries.",
+  "variants": [
+   "lira",
+   "lire"
+  ]
+ },
+ "soldo": {
+  "def": "An Italian unit of money, one twentieth of a lira. A building laborer in Florence earned 8 to 9 soldi a day about 1500.",
+  "variants": [
+   "soldo",
+   "soldi"
+  ]
+ },
+ "florin": {
+  "def": "The gold coin of Florence, first struck in 1252 and used and copied across Europe. In the Low Countries the name was also used for the guilder.",
+  "variants": [
+   "florin",
+   "florins"
+  ]
+ },
+ "New Castile": {
+  "def": "The region of central Spain around Madrid and Toledo, the southern part of the old kingdom of Castile.",
+  "variants": [
+   "New Castile"
+  ]
+ },
+ "fanega": {
+  "def": "An old Spanish dry measure for grain, about 55 liters (1.6 bushels) in Castile.",
+  "variants": [
+   "fanega",
+   "fanegas"
+  ]
+ },
+ "cuarto": {
+  "def": "A small Spanish copper coin worth four maravedis.",
+  "variants": [
+   "cuarto",
+   "cuartos"
+  ]
+ },
+ "candeal bread": {
+  "def": "Spanish white bread of fine wheat flour, better and dearer than the brown bread of the poor.",
+  "variants": [
+   "candeal bread",
+   "candeal"
   ]
  },
  "silver agent": {
