@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T01:50:05+00:00",
+ "final_url": "https://web.archive.org/web/20240908214014id_/https://mie-u.repo.nii.ac.jp/record/13353/files/2019BH0245.pdf",
+ "first": "f6/f6cd149a73d5/20261223T015000Z",
+ "gm_copies": [],
+ "keys": [
+  "tsukamoto-2019-dekasegi"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "f6/f6cd149a73d5/20261223T015000Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "8b44860f4d67513bdb267f0ef86af51bd57a32d56be09e40e5e46e5861456a2c",
+ "url": "https://mie-u.repo.nii.ac.jp/record/13353/files/2019BH0245.pdf"
+}
