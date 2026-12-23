@@ -94,7 +94,7 @@ fn a_task_s_refusals_are_counted_from_its_last_builder_under_the_standing_list()
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn the_runner_hands_out_only_with_its_knob_its_process_and_a_list() {
+fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     let (t, common) = repo("t16-hands-out");
     run_list(&common, &["497 T16"], "2026-12-19T19:00:00Z");
     let lane = l7r_base::names::lane_dir(&common);
@@ -114,10 +114,11 @@ fn the_runner_hands_out_only_with_its_knob_its_process_and_a_list() {
     // the runner stopped
     assert!(l7r_base::tool::flock(&held, "-u"));
     assert_eq!(hands_out(&common), None);
-    // no list standing
-    assert!(l7r_base::tool::flock(&held, "-n"));
+    // no list standing: the ranking, under the list's stand-in, and that only while the runner lives
     l7r_lane::pool_hold::run::clear(&common).unwrap();
     assert_eq!(hands_out(&common), None);
+    assert!(l7r_base::tool::flock(&held, "-n"));
+    assert!(hands_out(&common).unwrap().stands_in());
     assert!(l7r_base::tool::flock(&held, "-u"));
 }
 

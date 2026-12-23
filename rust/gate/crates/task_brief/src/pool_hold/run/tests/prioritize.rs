@@ -6,7 +6,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
 
-use super::super::prioritize::run as put_first;
+use super::super::prioritize::{asked, run as put_first};
 use super::super::{run, Words};
 use crate::told::layout_world;
 use crate::world::common_of;
@@ -352,4 +352,79 @@ fn a_wait_clause_naming_several_tasks_pulls_each() {
     git(&root, &["commit", "-qm", "the waits"]);
     let got = prioritize(&root, "T40", "9001");
     assert!(got.stdout.contains("9001 T38, 9001 T39, 9001 T40"));
+}
+
+// 511 T21: `NAMED=` marks a task with the GM's words and moves nothing; `CLEAR=1` with a task takes its mark off and leaves the priority.
+#[test]
+fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
+    let (_dir, root) = world("prioritize-named");
+    let common = common_of(&root);
+    pool_hold::run::write_priority(&common, &["9001 T01".to_owned()], "u").unwrap();
+    let ask = |t: &str, f: &str, clear: bool, words: &str| asked(&root, (t, f, clear), words, "u1");
+    let said = ask("T02", "9001-x", false, " a high priority ");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("9001 T02 marked as named by the GM (\"a high priority\")"),
+        "{}",
+        said.stdout
+    );
+    assert!(!said.stdout.contains("No open box"), "{}", said.stdout);
+    // one whose filing has not reached the branch read is marked, and said
+    let filed = ask("T99", "9001", false, "this too");
+    assert!(
+        filed.stdout.contains("No open box of it"),
+        "{}",
+        filed.stdout
+    );
+    let marks = || {
+        pool_hold::named::read(&common)
+            .into_iter()
+            .map(|n| (n.name, n.words))
+            .collect::<Vec<_>>()
+    };
+    let pair = |n: &str, w: &str| (n.to_owned(), w.to_owned());
+    assert_eq!(
+        marks(),
+        [
+            pair("9001 T02", "a high priority"),
+            pair("9001 T99", "this too")
+        ]
+    );
+    for (t, f, clear, words, why) in [
+        ("T09", "9001", false, "w", "9001 T09 is ticked"),
+        ("", "9001", false, "w", "usage: make prioritize"),
+        ("T02", "", false, "w", "usage: make prioritize"),
+        ("T03", "9001", true, "", "9001 T03 has no mark to take off"),
+    ] {
+        let no = ask(t, f, clear, words);
+        assert_ne!(no.code, 0, "{why}");
+        assert!(no.stderr.contains(why), "{}", no.stderr);
+    }
+    assert!(ask("T02", "9001", true, "")
+        .stdout
+        .contains("9001 T02 is no longer marked"));
+    assert_eq!(marks(), [pair("9001 T99", "this too")]);
+    assert_eq!(pool_hold::run::standing_priority(&common), ["9001 T01"]);
+    // with neither it is the priority, as before
+    assert!(ask("", "", true, "")
+        .stdout
+        .contains("the priority ended (9001 T01)"));
+    // a mark that cannot be written is said, made or taken off
+    let file = common.join(pool_hold::named::FILE);
+    let scratch = common.join(format!(
+        "{}.{}.tmp",
+        pool_hold::named::FILE,
+        std::process::id()
+    ));
+    std::fs::create_dir(&scratch).unwrap();
+    assert_eq!(ask("T02", "9001", false, "w").code, 1);
+    assert_eq!(ask("T99", "9001", true, "").code, 1);
+    assert!(file.is_file());
+    // and no clone, no mark
+    let nowhere = l7r_base::tempdir::TempDir::new("prioritize-named-nowhere");
+    assert_ne!(
+        asked(nowhere.path(), ("T02", "9001", false), "w", "u").code,
+        0
+    );
 }

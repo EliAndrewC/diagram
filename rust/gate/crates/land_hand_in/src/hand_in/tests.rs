@@ -106,7 +106,7 @@ pub(super) fn handed_out(root: &Path, tree: &Path) {
 const CLONE: Result<l7r_base::builder_pool::Base, String> = Ok(l7r_base::builder_pool::Base::Clone);
 
 // `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
-fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
+pub(super) fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let base = l7r_base::builder_pool::hand_in_base(Some(knob));
     run(&args, tree, ("9001 T01: the work", "", ""), &base, first)
@@ -134,7 +134,7 @@ fn done(root: &Path) -> (String, String) {
 }
 
 // A hand-in that ended with its commit: exit 0, nothing on stderr.
-fn landed(said: &Reply) {
+pub(super) fn landed(said: &Reply) {
     let got = (said.code, said.stderr.as_str());
     assert_eq!(got, (0, ""), "{}", said.stdout);
 }

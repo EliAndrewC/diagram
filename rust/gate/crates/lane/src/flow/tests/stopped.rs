@@ -65,8 +65,10 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
         let all = made.into_iter().filter(|l| l["move"] == DISPATCHED);
         all.collect::<Vec<_>>()
     };
-    // no run list: the runner briefs nothing
+    // the session's to hand out: the runner briefs nothing
+    set(&w.coordinator, RUN_DISPATCH, "session", by).unwrap();
     assert!(sent().is_empty());
+    set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let listed = [("900 T02".to_owned(), None)];
     l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10)).unwrap();
     // the pool paused: nothing briefed, nothing named

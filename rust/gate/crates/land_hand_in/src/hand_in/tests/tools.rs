@@ -1,11 +1,9 @@
-// A batch's fix-up is judged by the batch's own tools: its first pass runs the tree's `scripts/` and the tree's own tool build, never
-// the hand-in process's, which are the coordinator's. Those hold checks that `develop` or `staging` has gained since the batch was cut,
-// and would refuse the fix-up for faults the batch never had to answer.
+// Whose tools judge the first pass. A batch tree's own, where the lane asks it of the head start it makes: never the coordinator's,
+// which hold checks that `develop` or `staging` has gained since the batch was cut, and would refuse the work for faults the batch
+// never had to answer. A task's hand-in is judged by the hand-in's tools.
 
 use std::ffi::OsStr;
 use std::path::Path;
-
-use l7r_queue::builder_queue::repairs;
 
 use super::super::land_for;
 use super::Asked;
@@ -34,16 +32,12 @@ fn dropped(land: &crate::Land) -> Vec<String> {
 }
 
 #[test]
-fn a_fix_up_s_first_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
-    let tree = Path::new("/batch/tree");
-    let land = land_for(&asked(tree, repairs::FIXUP), "/coordinator");
-    assert_eq!(land.scripts, tree.join("scripts"));
+fn the_lane_s_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
+    let land = crate::Land::own_tools(Path::new("/batch/tree"));
+    assert_eq!(land.scripts, Path::new("/batch/tree/scripts"));
     assert_eq!(dropped(&land), pins());
     // the push's table run through the tree's own launcher
     assert_eq!(land.gate(), "/batch/tree/scripts/gates/l7r-gate.sh");
-    // the lane's own pass of its head start judges the same way
-    let own = crate::Land::own_tools(tree);
-    assert_eq!(dropped(&own), pins());
 }
 
 #[test]

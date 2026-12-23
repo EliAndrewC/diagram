@@ -1,0 +1,473 @@
+{
+ "feature": "521-money-brokers-rewards-farm-inputs-and-animals",
+ "blocks": {
+  "preamble": {
+   "sha256": "a043e7e27848598840ff899acadc62093de018131101560ed69f72e60a317014",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "101d343a7a6df81b357f4b9b587b73a97caceef30e1c42a2cd04b913f3949629",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "c934f47f656fedaa1f663a4f0221618f4d46170cfef7fbb06d74a410c2a68396",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "aea9ea07fa6533ac6c43b372c615cacc94ae31c8c9bc6e056ff9d87fbe12e855",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "da220135c5a263b7636fce347eb3db3ae0f3d17c767c53b2b8140a0b867bdf57",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "b351da9ac79ad615d02d89778ace047e4b6c882e6590bb826788f5a812cc4cbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "1c05a2a9ecabfacb72ebec5bfd04af96de53bf9f66ff05f8c3bf779f5f812152",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "34c94b6c80b5be0267c1785fd1c0aa68636d028bfdfd1b082ecfbe9bc72a692e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "b894a982de6853e35f4d76662ab4468f76a14e08610ffcd78ee6379a20260ce3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "4b347ddccd3537bc849c1fba2d157c3cd4d9a0e47c3f544ebb4d20abea08be51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "09b30139a17152869b867402211c455a049903140eee0cdedec5f8ab9b048f69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "de39138766e475dabb2821e2b4dd1bcbf86181929d4889daf76dd2c319439799",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "515191c971f56f846540b40d54a667938396029630ad56615fc16d9bfa0fabb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "4a736196272053d378ec3a28eb390dc4336c96f4775aabfaaefd531e7e620ca6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "d52098eeaae44702937bbb38f770a0bb842d46f6352f75f5c9549fb6fdc5ba18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "f190dabc160159b3e44bc8fc7c10efa7020138dedff8fb7ecef23bfeae4b119f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "f29df79e707bef0cb7032b48c050c9109254174bfb9ba3f54a1623b52a688be7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "### T10 Approach (checklist part A)",
+    "### T11 Approach (checklist part A)",
+    "### T12 Approach (checklist part A)",
+    "### T13 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "block": "## Decisions",
+     "summary": "Search first; sixteen archive searches held while the container's hold is on, their SILENT/NOT ATTESTED provisional and named open in the reply",
+     "class": "narrowing",
+     "why": "The searches cannot run while the hold is on; no provisional verdict is passed off as final, and FR-006 has leads not tried named as still open. T13 will not close with one owed unless its reason is said.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D2",
+     "block": "## Decisions",
+     "summary": "S1 writes only the day chosen, the house's reader, the share by class and the broker's fee as a share of the wage, and names held files 'for the rest'",
+     "class": "narrowing",
+     "why": "The issue asks each fee's range by place, period and grade (FR-010). By the plan's own account 0394 holds readings in Edo and Fuzhou alone and 0388 a grave at Fuzhou alone; 'the rest' sends every other place and period to files that do not hold it. FR-009 allows reference only for what a file answers and has the rest searched here.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D3",
+     "block": "## Decisions",
+     "summary": "#63 in S2 and S3, held files named, tests of promise against payment and levy against share",
+     "class": "within",
+     "why": "All four questions are written whole; FR-013 is kept."
+    },
+    {
+     "id": "D4-scope",
+     "block": "## Decisions",
+     "summary": "S4/S5 write the outlay on a tan, cakes, night soil by city, seed, and the ox's keep and day; the ox's price and the sardines' are left to held files",
+     "class": "narrowing",
+     "why": "#65 Q1 asks what an ox or water buffalo cost, Japan then China, by place and period. By the plan's own account 0369 and 0372 hold an ox around Osaka alone, so its price elsewhere and the Chinese buffalo's are neither held nor written. FR-009, FR-010 and FR-015 require them.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D4-ox-once",
+     "block": "## Decisions",
+     "summary": "The ox is written once for #64 Q4 and #65 Q1, each reply naming the one file",
+     "class": "within",
+     "why": "FR-003 settles it; both replies keep their parts."
+    },
+    {
+     "id": "D5",
+     "block": "## Decisions",
+     "summary": "Hens and eggs, dogs, hawks in S6",
+     "class": "within",
+     "why": "All three questions are written whole under FR-015."
+    },
+    {
+     "id": "D6",
+     "block": "## Decisions",
+     "summary": "Hits sorted as held or false; unlanded files wait in T05, T07, T09, T11, and a silent or unlanded one is searched here",
+     "class": "within",
+     "why": "FR-009 as written."
+    },
+    {
+     "id": "D7",
+     "block": "## Decisions",
+     "summary": "Three queues, C's halves separable, the key cap sending work to continuations",
+     "class": "within",
+     "why": "FR-004; nothing asked is dropped."
+    },
+    {
+     "id": "D8",
+     "block": "## Decisions",
+     "summary": "One reply an issue, history's own money beside the laborer's day, canon quoted in replies only, impl-check at T13",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005, FR-007 and FR-008."
+    },
+    {
+     "id": "T01",
+     "block": "### T01 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T02",
+     "block": "### T02 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T03",
+     "block": "### T03 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T04",
+     "block": "### T04 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T05",
+     "block": "### T05 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T06",
+     "block": "### T06 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T07",
+     "block": "### T07 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T08",
+     "block": "### T08 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T09",
+     "block": "### T09 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T10",
+     "block": "### T10 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T11",
+     "block": "### T11 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T12",
+     "block": "### T12 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    },
+    {
+     "id": "T13",
+     "block": "### T13 Approach (checklist part A)",
+     "summary": "The task's order, exits and done-measure",
+     "class": "within",
+     "why": "Carries its FRs and the issue's parts; drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "### T10 Approach (checklist part A)",
+    "### T11 Approach (checklist part A)",
+    "### T12 Approach (checklist part A)",
+    "### T13 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Search first; the sixteen archive searches are held while the container's hold is on, a SILENT or NOT ATTESTED staying provisional and named open in the reply",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No part or figure is dropped: the container cannot hold the searches while its memory is full, the verdict is marked provisional, the reply names the owed search as open, and T13 closes only with each search run or its reason said. FR-006 is kept."
+    },
+    {
+     "id": "D1-leads",
+     "summary": "Search passes are leads only; the write session reads each passage before citing it, machine text checked on the image",
+     "class": "within",
+     "why": "How the record is written under the citation rules (FR-003); nothing asked is left out"
+    },
+    {
+     "id": "D2",
+     "summary": "S1 writes three questions; held files named for what they hold, and whatever of a reading, a siting, a gift or a broker's take they do not hold by place, period or grade is written here",
+     "class": "within",
+     "why": "Settles round 1's finding: the scope now ends where the held files end, as FR-009 and FR-010 say, with the paying side named"
+    },
+    {
+     "id": "D2-tests",
+     "summary": "A story's tenth tested against a sum paid; a seal fee against the whole take",
+     "class": "within",
+     "why": "Tests the meaning of a figure, drops none"
+    },
+    {
+     "id": "D3",
+     "summary": "S2 and S3 write four questions; held files hold places, ward dues and constables, no reward or ransom",
+     "class": "within",
+     "why": "States no limit on what is written; all four questions of #63 and FR-013's figures stand"
+    },
+    {
+     "id": "D3-tests",
+     "summary": "A promise against a payment; a levy by lot against a household's share",
+     "class": "within",
+     "why": "FR-013 asks both distinctions"
+    },
+    {
+     "id": "D4-scope",
+     "summary": "S4 and S5 write the outlay, cakes, night soil by city, seed, the ox's keep and day, the ox's or water buffalo's price where the held files hold none, China's among them, and whatever else FR-014 and FR-015 ask that they do not hold",
+     "class": "within",
+     "why": "Settles round 1's finding: the ox's price and the sardines by place and period are owed here wherever the held files are silent"
+    },
+    {
+     "id": "D4-ox-once",
+     "summary": "The ox is one question for #64 Q4 and #65 Q1, each reply naming the file",
+     "class": "within",
+     "why": "FR-003 settles it, each issue's parts and verdicts kept"
+    },
+    {
+     "id": "D5",
+     "summary": "S6 writes hens and eggs, dogs, hawks; held files named",
+     "class": "within",
+     "why": "Limits nothing; T04 and T12 require each kind of dog, the keeper and feed apart, who ate eggs and who hunted"
+    },
+    {
+     "id": "D6-hits",
+     "summary": "Each write session sorts its list of hits as held or false",
+     "class": "within",
+     "why": "Carries out FR-009"
+    },
+    {
+     "id": "D6-waits",
+     "summary": "A part another tree is writing waits under WAITS ON:, and is searched and answered here if that file is silent or will not land",
+     "class": "within",
+     "why": "FR-009's own terms; T05, T07, T09 and T11 finish each issue separately"
+    },
+    {
+     "id": "D7-queues",
+     "summary": "Three queues, C in two halves, #64 before the rest of #65, none waiting on another",
+     "class": "within",
+     "why": "FR-004; order is the session's by the request"
+    },
+    {
+     "id": "D7-sources",
+     "summary": "A source two queues want goes to the first to reserve it, the other uses it once landed",
+     "class": "within",
+     "why": "Delays a citation and drops none"
+    },
+    {
+     "id": "D7-cap",
+     "summary": "The key cap sends work to continuation sessions, checks after the last",
+     "class": "within",
+     "why": "FR-004: what does not fit goes on, it is not trimmed"
+    },
+    {
+     "id": "TC-comparative",
+     "summary": "At most one comparative question a round, split over 20,000 bytes",
+     "class": "within",
+     "why": "FR-011: such figures are welcome, not owed; the cap splits and does not trim"
+    },
+    {
+     "id": "D8-replies",
+     "summary": "One reply an issue, after its own write and wait tasks",
+     "class": "within",
+     "why": "FR-002"
+    },
+    {
+     "id": "D8-money",
+     "summary": "Replies give the history's own money beside the laborer's day, for gm-assistant to convert",
+     "class": "within",
+     "why": "FR-007 and FR-008; the issues ask for the day wage so that it converts"
+    },
+    {
+     "id": "D8-canon",
+     "summary": "Canon quoted in replies alone, #64's reply saying the setting's paddies are renewed without bought fertilizer; a contradiction goes to the GM",
+     "class": "within",
+     "why": "The issues put canon beside each part; FR-007 forbids canon edits and the history is still answered in full"
+    },
+    {
+     "id": "D8-impl",
+     "summary": "T13 joins the handoffs' lines into implementation-check.md",
+     "class": "within",
+     "why": "FR-005"
+    },
+    {
+     "id": "T01-T04-done",
+     "summary": "Done when SC-002 and SC-003 hold and empty periods, places, grades and kinds are named",
+     "class": "within",
+     "why": "The spec's own measures, with acceptance scenario 2's one exception"
+    },
+    {
+     "id": "T06-T12-done",
+     "summary": "Replies done at SC-001, with a verdict for each thing the issue names",
+     "class": "within",
+     "why": "The spec's own measure; 'each thing the issue names' carries #64 Q4's horse with its driver as well as the ox"
+    },
+    {
+     "id": "exits",
+     "summary": "A red task is set down with what failed recorded, a claim of impossibility ruled by the arbiter",
+     "class": "within",
+     "why": "Excuses no part by itself"
+    }
+   ]
+  }
+ ]
+}

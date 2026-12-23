@@ -13,6 +13,7 @@ use super::World;
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::{with_beside_as, DISPATCHED, ENDED};
 use crate::dispatch::PROGRAM;
+use crate::supervised::Which;
 use crate::{log, moves};
 
 // Whether `done` holds within `s` seconds, asked every 20 ms. The limits are long because a heavily loaded machine can take more than 5 s
@@ -62,7 +63,7 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
-    let (briefing, read) = with_beside_as(&w.common, &env, 0.05, || {
+    let (briefing, read) = with_beside_as(&w.common, Which::Check, &env, 0.05, || {
         // the runner's loop at a step of its own all the while
         let briefing = within(15, || began.exists());
         // T01's builder ends now (a pid no process holds)
@@ -126,10 +127,18 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
             .filter(|l| l["repair"] == repair)
             .count()
     };
-    let read = with_beside_as(&w.common, &|_| None, 0.05, || {
-        // the runner's loop at its batch's step all the while
-        within(60, || woke("r644") + woke(&tier) == 2)
-    });
-    assert!(read, "unsaid while the step ran");
+    // each runner reads its own while its loop is at a step: promotion's the red promotion's builder, validation's the fix-up's
+    let beside = |which: Which, done: &dyn Fn() -> bool| {
+        with_beside_as(&w.common, which, &|_| None, 0.05, || within(60, done))
+    };
+    assert!(
+        beside(Which::Check, &|| woke(&tier) == 1),
+        "unsaid while the step ran"
+    );
+    assert_eq!(woke("r644"), 0);
+    assert!(
+        beside(Which::Lane, &|| woke("r644") == 1),
+        "unsaid while the step ran"
+    );
     assert_eq!((woke("r644"), woke(&tier)), (1, 1));
 }

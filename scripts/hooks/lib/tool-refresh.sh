@@ -15,8 +15,10 @@
 # - develop has left its commit for one whose tool sources differ: it takes the new tip at once. ONCE IN A ROW: the build after such a cut runs
 #   to its end, or a develop that moves faster than a build ends would never get one.
 # HOW IT ENDS THERE: `tools_watch` asks each second and writes `give-way`; the compiler wrapper `rustc-yield` (`tools_yielding`) starts no
-# further crate once that stands, and cargo ends after the ones under way. Staging's build gives way to neither, marked or not: the trees at
-# an older tip wait for that tip's very build (501 T73), and a marked run waits behind no older one by `tools_leave`'s rule (502 T67).
+# further crate once that stands, and cargo ends after the ones under way.
+# STAGING'S BUILD GIVES WAY TO NEITHER, marked or not, but to staging itself (516 T54, `tools_passed`): where staging has left its tip for
+# other tool sources, no tree waits for the tip's build (501 T73, `tools_sought`) and no builder's tree stands there (`tools_stood`), it ends at
+# its next crate and its compiler tokens are free, once in a row as develop's. A marked run waits behind no older one by `tools_leave` (502 T67).
 
 # tools_wait <clone> <lib>: the refresh of develop's tip run in the foreground under the lock, waited for up to L7R_TOOLS_WAIT_SECS. A
 # RUNNER'S QUERY (`L7R_GATE_TOOLS`) takes the lock over (502 T38, the header): it holds `lane-wait` from here to its end, its commit and
@@ -67,10 +69,20 @@ tools_lane_waits() {
   ! tools_alike "$1" "$want" || [ "$TOOLS_NICE" -gt "$at" ]
 }
 
-# tools_gives_way: in tools_build's names, true where develop's refresh is to end at its next crate (502 T38, the header), TOOLS_GAVE saying
-# to what: `lane`, or the sha of the tip that took its commit's place
+# tools_passed: in tools_build's names, true where staging's build is of a tip staging has left and nobody needs (516 T54, the header),
+# TOOLS_GAVE the tip that took its place
+tools_passed() {
+  [ -z "${TOOLS_TO_END:-}" ] || return 1
+  tools_ref "$clone" staging
+  [ -n "$TOOLS_REF" ] && ! tools_alike "$sha" "$TOOLS_REF" && ! tools_sought "$sha" && ! tools_stood "$clone" "$sha" || return 1
+  TOOLS_GAVE=$TOOLS_REF
+}
+
+# tools_gives_way: in tools_build's names, true where the refresh is to end at its next crate (the header), TOOLS_GAVE saying to what:
+# `lane`, or the sha of the tip that took its commit's place
 tools_gives_way() {
   TOOLS_GAVE=
+  if [ "$branch" = staging ]; then tools_passed; return; fi
   if tools_lane_waits "$sha"; then TOOLS_GAVE=lane; return 0; fi
   [ -z "${TOOLS_TO_END:-}" ] || return 1
   tools_develop "$clone"
@@ -161,8 +173,7 @@ tools_compile() {
   done
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$tgt/tool/.refresh-began"
-  # (by the branch, never by `critical`, which staging's build takes too where a marked run waits for it)
-  if [ "$branch" = develop ] && tools_yielding; then
+  if tools_yielding; then
     yields=(RUSTC_WRAPPER="$dir/rustc-yield" L7R_TOOLS_GIVE_WAY="$dir/give-way")
     tools_watch "$BASHPID" < /dev/null > /dev/null 2>&1 & watch=$!
   fi
@@ -288,7 +299,8 @@ tools_refresh() {
 
 # tools_staged <clone> <sha>: staging's <sha> looked at under its lock: the kept build that already holds its tools' sources (a filing
 # moves staging and no tool), else one built and kept - never made `good`. `staging/at` says which, or `failed`, not tried again until
-# staging moves: each tree standing there then builds its own, and the correctness tier's red is what names the fault.
+# staging moves: each tree standing there then builds its own, and the correctness tier's red is what names the fault. 75 where its build gave way to a newer tip
+# (516 T54) and 76 where it left the line for one, neither settled.
 tools_staged() {
   local clone=$1 sha=$2 d c kept=
   while IFS= read -r d; do
@@ -300,7 +312,10 @@ tools_staged() {
   if [ -z "$kept" ]; then
     if tools_build "$clone" "$sha" staging "$TOOLS/staging"; then
       kept=$sha; echo "l7r-tools: staging's ${sha:0:10} is kept for the trees that stand there"
-    elif [ "$TOOLS_WHY" = moved ]; then echo "l7r-tools: staging's ${sha:0:10} left the line, a newer tip to build in its place (502 T67)"; return 0
+    elif [ "$TOOLS_WHY" = moved ]; then echo "l7r-tools: staging's ${sha:0:10} left the line, a newer tip to build in its place (502 T67)"; return 76
+    elif [ -n "$TOOLS_GAVE" ]; then
+      echo "l7r-tools: staging's ${sha:0:10} gave way at $(date -u +%FT%TZ) to ${TOOLS_GAVE:0:10}, staging's tip since; its finished crates stay (516 T54)"
+      return 75
     else kept=failed; echo "l7r-tools: staging's ${sha:0:10} $TOOLS_WHY, so each tree there builds its own (495 T36)"; fi
   fi
   printf '%s\n%s\n' "$sha" "$kept" > "$TOOLS/staging/at.new" && mv -f "$TOOLS/staging/at.new" "$TOOLS/staging/at"

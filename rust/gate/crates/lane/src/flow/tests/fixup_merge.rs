@@ -23,12 +23,12 @@ fn fix_up(w: &World) -> Reply {
 #[test]
 fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() {
     let w = World::new("flow-fixup-merge");
-    // the gates a fix-up's first pass asks, from its own tree: stand-ins that pass
+    // the landing's gates, from the fix-up's own tree: stand-ins that refuse, since its hand-in asks none of them
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     for gate in GATES {
         let at = lane.join("scripts/gates").join(gate);
-        l7r_gate_core::write_executable(&at, "#!/bin/sh\nexit 0\n");
+        l7r_gate_core::write_executable(&at, "#!/bin/sh\nexit 1\n");
     }
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "the gates"]);

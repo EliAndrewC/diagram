@@ -18,8 +18,8 @@ The modules of `dispatch/`:
 
 - a batch's agents: `dispatch.rs` its review and fix-up check, `builder.rs` its fix-up builder, `builder/tier.rs` promotion's repair builder,
   `builder/wound.rs` a fix-up owed under a wind-down.
-- the run list (`make pool-run`): `run.rs` the walk. Under `run/`, why a task is not started: `built.rs`, `early.rs`, `sized.rs`,
-  `refused.rs`, `soft_cap.rs`; how it starts: `launch.rs`, `one_path.rs`, `stopped.rs`, `resume.rs`; how it ends: `report.rs`, `stop.rs`
+- the pool's builders, from the run list (`make pool-run`) or the ranking: `run.rs` the walk, and which runner makes it. Under `run/`, why a
+  task is not started: `built.rs`, `early.rs`, `sized.rs`, `refused.rs`, `soft_cap.rs`, `places.rs` (the count); how it starts: `launch.rs`, `one_path.rs`, `stopped.rs`, `resume.rs`; how it ends: `report.rs`, `stop.rs`
   (`make run-stop`), `restart.rs` (the restart reviews); the list itself: `dry.rs`, `landing.rs`.
 - an agent ended: `finished.rs` on its final message, `reap.rs` when it outlives its work, `silent.rs` when it says nothing. `alone.rs` keeps
   one builder to a tree.

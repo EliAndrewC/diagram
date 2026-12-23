@@ -139,15 +139,7 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     let var = |k: &str| (k == "HOME").then(|| home.clone());
     let cached = dir.join(".cache/l7r-cargo-target/b8");
     std::fs::create_dir_all(cached.join("debug")).unwrap();
-    // a count the runner's environment names stands over the default: 9 keeps all eight
-    let nine = |k: &str| match k {
-        "HOME" => Some(home.clone()),
-        "L7R_BUILDER_POOL" => Some("9".to_owned()),
-        _ => None,
-    };
-    assert_eq!(shed::for_floor(&root, &nine), Vec::<PathBuf>::new());
-    // the count recorded nowhere here and named by no environment but the process's (a builder's own L7R_BUILDER_POOL), so the
-    // pool's own default, 4 builders and 3 spare trees, stands
+    // the count is recorded nowhere here, so the pool's own default, 4 builders and 3 spare trees, stands
     assert_eq!((builder_pool::CAP, builder_pool::SPARE), (4, 3));
     let b8 = dir.join("repo/.worktrees/b8");
     assert_eq!(shed::for_floor(&root, &var), [b8.clone()]);
@@ -214,7 +206,6 @@ fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
     assert_eq!(l7r_lane::tiers::builders_at(&root), Some(4));
     let cap = || {
         builder_pool::cap(
-            "",
             l7r_lane::tiers::builders_at(&root),
             l7r_lane::tiers::tree_spare_at(&root),
         )

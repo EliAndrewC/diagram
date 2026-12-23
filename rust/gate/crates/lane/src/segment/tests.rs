@@ -822,6 +822,7 @@ mod outside;
 mod queued;
 mod rebuild;
 mod script;
+mod shown;
 mod slots;
 mod stuck;
 mod took;

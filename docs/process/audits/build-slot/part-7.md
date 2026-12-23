@@ -49,8 +49,13 @@ test programs, is 516 T55: tests start once the first group of programs is built
 Adopted 2026-12-23 (T54, by hand on the GM's word), the first two parts: `tools_beside` serves the check tree for `l7r-rust` alone, and its own
 build there waits for no shared one. Its own crates are read as a builder's are, `core` and `tree` among them, so a snapshot of those builds
 too: fewer than the 23 runs may be served. `rustc_base` joined that list only now; since 501 T98 (2026-12-22) a tree that edited it alone could
-run a kept build without the edit. The third part, a staging build giving its tokens up, is left out: no gain was measured, and those builds
-serve builders' trees.
+run a kept build without the edit.
+
+The third part, adopted 2026-12-23 too: a staging build ends at its next crate, its tokens freed, once staging has left its tip for other tool
+sources, unless a tree waits for that tip, a builder's tree stands there, or the build before it was cut the same way. Measured on the same two days
+(`docs/records/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more
+are spared for the tree standing there. Price: no kept build for a cut tip, so a tree that comes to it later builds its own. Falsifier: over two days
+of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gave way`, more often than one cut in four (GUESS).
 
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.

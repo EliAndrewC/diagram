@@ -25,10 +25,9 @@
 // the order while a later one is held, and the next handout would take it cold, its first checks then taking minutes instead of
 // seconds.
 //
-// The cap is `builder_pool::cap`'s, the builder count (`L7R_BUILDERS`, else `make builders-set`'s) plus the `tree-spare` trees that a
+// The cap is `builder_pool::cap`'s, the builder count (`make builders-set`'s) plus the `tree-spare` trees that a
 // repair or fix-up takes while every builder is at work: the line past which `task_tree`'s `shed.rs` drops trees. At the builder count
-// alone a free spare tree, which the pool keeps for its warm cache, would lose it here. `L7R_BUILDER_POOL` is not read: it is one
-// command's word over its own pool, never the machine's sweep's. The trees kept may pass the budget by themselves; the disk floor
+// alone a free spare tree, which the pool keeps for its warm cache, would lose it here. The trees kept may pass the budget by themselves; the disk floor
 // stays the guard on the space.
 
 use std::path::{Path, PathBuf};
@@ -109,15 +108,14 @@ pub(super) fn choose(
 
 // The names of the pool trees whose build directories the budget never takes: in each registry ([`registries`]), a held tree, the
 // lane's tree, and the first of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order, up to the
-// pool's cap. The builder count in that cap is the clone's own recorded one (`make builders-set`) where the environment names none.
+// pool's cap. The builder count in that cap is the clone's own recorded one (`make builders-set`).
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {
         let mut handed = 0;
         let cap = l7r_base::builder_pool::cap(
-            "",
-            c.builders.or_else(|| l7r_lane::tiers::builders_at(&clone)),
+            l7r_lane::tiers::builders_at(&clone),
             l7r_lane::tiers::tree_spare_at(&clone),
         );
         // the lane's tree by its role's name, wherever the layout makes it (`<clone>-land`, or `.worktrees/land` in the develop branch

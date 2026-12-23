@@ -24,6 +24,7 @@ use l7r_base::builder_pool::Tree;
 pub mod hand;
 
 pub mod at_work;
+pub mod own_work;
 pub mod stopped;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`).

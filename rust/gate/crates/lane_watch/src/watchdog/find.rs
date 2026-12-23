@@ -49,6 +49,8 @@ pub struct Readers<'a> {
     pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls and lack of progress past their bounds, not said this hour ([`super::stall`], [`super::progress`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
+    // The status line's faults against what was asked for, not said before ([`super::line`]).
+    pub line: &'a dyn Fn() -> Vec<Finding>,
     // Whether a deliberate stop stands: a recorded lane hold (`l7r_lane::deliberate::held`).
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     // Under a hold the lane rests by choice, so no stall is a finding. What the hold did not stop still is: an owed dispatch,
@@ -117,7 +119,13 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
-    out.extend(standing(r));
+    // a tree this check has just said as an orphan is not said again as one the line calls empty
+    out.extend(standing(r).into_iter().filter(|f| {
+        f.kind != super::line::EMPTY
+            || !gone
+                .iter()
+                .any(|t| f.evidence["tree"] == t.tree.display().to_string().as_str())
+    }));
     let open = (r.open)();
     if !open.is_empty() && !(r.busy)() {
         let ids: Vec<String> = open.iter().map(|i| format!("#{i}")).collect();
@@ -133,16 +141,26 @@ pub fn find(r: &Readers) -> Vec<Finding> {
     out
 }
 
-// What stands past its bound, each said once and then hourly: a command that stands still and, where no lane hold stands, the
-// lane's stalls and its lack of progress. The stand-in for a watchdog that is down asks these alone, because the other findings
-// repeat at each check until the session acts, and the session's own prompts and Stops say them.
+// What stands past its bound. A command that stands still and, where no lane hold stands, the lane's stalls and its lack of progress
+// are each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
+// watchdog that is down asks these alone, because the other findings repeat at each check until the session acts, and the
+// session's own prompts and Stops say them.
 #[must_use]
 pub fn standing(r: &Readers) -> Vec<Finding> {
     let mut out = (r.still)();
     if !(r.held)() {
         out.extend((r.stalls)());
     }
+    out.extend((r.line)());
     out
+}
+
+// The briefs of the agents and background tasks running in the session of `transcript`; none where it cannot be read.
+#[must_use]
+pub fn briefs(transcript: Option<&Path>) -> Vec<String> {
+    transcript
+        .and_then(|t| l7r_set_down::guards::set_down_hooks::running_briefs(t).ok())
+        .unwrap_or_default()
 }
 
 // The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
@@ -200,7 +218,7 @@ impl Live<'_> {
         let lines = crate::log::read(self.common);
         let trees = l7r_base::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
-        let count = l7r_base::builder_pool::lights();
+        let count = l7r_lane::tiers::lights(self.common);
         let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
         let stood = |p: &str| {
             let (key, ids) = p.split_once(' ').unwrap_or((p, ""));

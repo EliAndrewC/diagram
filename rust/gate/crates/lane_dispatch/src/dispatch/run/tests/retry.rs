@@ -131,7 +131,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     let mv = serde_json::json!({"move": super::super::DISPATCHED, "task": "477 T1", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-x"});
     crate::log::append(&common, "2026-12-13T05:00:00Z", crate::moves::MOVE, &mv).unwrap();
     // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
-    let read = super::super::with_beside(&common, 0.05, || {
+    let read = super::super::with_beside(&common, crate::supervised::Which::Lane, 0.05, || {
         super::within(|| !moves_named(&common, super::super::ENDED).is_empty())
     });
     assert!(read);
@@ -143,9 +143,10 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
 #[test]
 fn the_sweep_beside_waits_a_poll_between_runs_and_ends_at_its_stop() {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+    let (_t, common) = repo("t453-poll");
     let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
     let began = std::time::Instant::now();
-    super::super::beside(0.1, &stop, &|_| {
+    super::super::beside((&common, "ends"), 0.1, &stop, &|_| {
         let second = runs.fetch_add(1, SeqCst) == 1;
         stop.store(second, SeqCst);
     });

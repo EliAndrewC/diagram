@@ -352,3 +352,35 @@ fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
     assert_eq!((r.depth["477 T500"], r.depth["477 T501"]), (2, 1));
     assert_eq!(r.kind["477 T501"], "local");
 }
+
+// Catches a pool that stands empty for want of a list where a runner starts the builders, and a ranking worked with none where the
+// session hands the work out.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn with_no_run_list_a_stand_in_takes_every_pick_where_a_runner_dispatches() {
+    use crate::lane_wake::promotion_dispatches;
+    use crate::tiers::{clone_of, set as tier, By, HAND_IN_BASE, RUN_DISPATCH};
+    let (_d, common) = common("stand-in");
+    let by = By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T00:00:00Z",
+    };
+    let clone = clone_of(&common);
+    assert!(dispatching(&common).is_none());
+    tier(&clone, RUN_DISPATCH, "runner", by).unwrap();
+    let r = dispatching(&common).unwrap();
+    assert!(r.stands_in() && r.takes("477 T1") && r.place("477 T1").is_none());
+    assert_eq!(read(&common), None);
+    // the base says which runner, not whether
+    assert!(!promotion_dispatches(&common));
+    tier(&clone, HAND_IN_BASE, "staged", by).unwrap();
+    assert!(promotion_dispatches(&common) && dispatching(&common).is_some());
+    tier(&clone, RUN_DISPATCH, "session", by).unwrap();
+    assert!(!promotion_dispatches(&common) && dispatching(&common).is_none());
+    // a list that stands is the run, at any base and knob
+    let listed = [("477 T2".to_owned(), None)];
+    set(&common, &listed, ("the GM's go", "u"), (false, 2, 10)).unwrap();
+    let r = dispatching(&common).unwrap();
+    assert!(!r.stands_in() && r.takes("477 T2") && !r.takes("477 T1"));
+}

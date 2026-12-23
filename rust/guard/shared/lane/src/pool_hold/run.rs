@@ -24,11 +24,21 @@
 // the follow-ups of every such task counted together against its cap.
 //
 // A file that does not parse stands no run ([`read`]), as it holds no task and no pause: the pool falls back to the policy.
+//
+// Where a runner starts the builders ([`crate::tiers::run_dispatches`]) and no list stands, it works the policy's ranking itself
+// under a stand-in for one ([`dispatching`]), which names no task and takes every pick. So no list has to be
+// kept filled for the pool to be worked. The stand-in is never written, and only what starts a builder reads it; what says of a list
+// that it is set, done or running dry reads the list alone.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::{json, Value};
+
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
+// The stand-in's `utc`, which names no time: the runner's moves carry it as they carry a list's, so that a refused task is held back
+// and a stopped one briefed again under the stand-in as under a list.
+pub const STAND_IN: &str = "the policy's ranking";
 
 // The run's key in the hold's file.
 pub(super) const KEY: &str = "run";
@@ -76,6 +86,19 @@ impl Run {
     #[must_use]
     pub fn place(&self, name: &str) -> Option<usize> {
         self.tasks.iter().position(|t| t == name)
+    }
+
+    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
+    // Whether this is the stand-in for a list, never a list set.
+    #[must_use]
+    pub fn stands_in(&self) -> bool {
+        self.utc == STAND_IN
+    }
+
+    // Whether the runner briefs the ranking's pick `name` under this run: a list's own tasks, or under the stand-in any.
+    #[must_use]
+    pub fn takes(&self, name: &str) -> bool {
+        self.stands_in() || self.place(name).is_some()
     }
 
     // The kind `name`'s follow-ups are counted under and that kind's cap: its own kind's [`l7r_base::change_kind::Kind::follow_cap`],
@@ -148,6 +171,19 @@ pub(super) fn value(r: &Run) -> Value {
 #[must_use]
 pub fn read(common: &Path) -> Option<Run> {
     of(&super::raw(common))
+}
+
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
+// The run the runner starts builders from under `common`: the list, else its stand-in where the `run-dispatch` knob is `runner`,
+// whichever runner starts them (`crate::lane_wake::in_promotion`); none where neither is.
+#[must_use]
+pub fn dispatching(common: &Path) -> Option<Run> {
+    read(common).or_else(|| {
+        crate::tiers::run_dispatches(common).then(|| Run {
+            utc: STAND_IN.to_owned(),
+            ..Run::default()
+        })
+    })
 }
 
 // `TASKS="477 T343:3, 477 T151:0 451 T3"` as names, each with the depth its own suffix gives (none where it gives none): the
