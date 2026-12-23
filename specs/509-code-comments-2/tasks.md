@@ -3,8 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
-      research: rendering
 - [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
       research: rendering
 - [ ] T12 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T12 of batch-files.tsv
@@ -52,4 +50,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T50 [bugfix] [kind: local/tooling] an unreadable review ledger is refused with 'has a row short of a cell' and an empty list, never saying the file could not be read (rust/guard/tree_rules/src/guards/ledger_hooks.rs, judge; read from the code by 505 T69's reader, not run)
       research: rendering
 - [ ] T51 [bugfix] [kind: local/tooling] possible: a record check refused as not owed or as pointing into the repository has already been counted as a dispatch, since judge calls handle('dispatch') before bundle_verdict; settle whether the row expires (rust/guard/tree_rules/src/guards/check_bundle_hooks.rs; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T52 [kind: local/tooling] verbs and functions of the owed crate that only tests call: record moved-only and record americanize (rust/gate/crates/owed/src/record/leaves.rs), whose callers a search of the tracked files outside specs does not find, and Modal::json and Modal::from_json (record/modals.rs); moved-only also answers names that are not UTF-8 with nothing moved and exit 0 (found by 509 T01)
+      research: rendering
+- [ ] T53 [kind: local/tooling] a new CONVENTION item on a drawing page owes a modal-form look that its agent is told to leave: labeled::LABELS (rust/gate/crates/owed/src/record/modals/labeled.rs) holds CONVENTION, while .claude/agents/modal-form.md line 59 says a CONVENTION is the Depiction tab's (modal-depiction) and to leave it; the page's move owes modal-depiction already (read from the code, found by 509 T01)
       research: rendering

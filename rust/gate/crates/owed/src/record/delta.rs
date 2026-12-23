@@ -1,8 +1,8 @@
-// What one owed computation reads of the repository, read once and handed to each family (feature 449 T107): the revisions,
-// the delta's names and untracked files, and a revision's listing and blobs. Each family once asked for them again: 24 `git`
-// calls a computation on the owed tests' fixture, the base's question pages read by two `cat-file --batch` of 180 ms each on
-// the real record. Held by the computation and passed down, never kept between computations. A file the working tree
-// holds unchanged from a revision is read from the tree, so a one-page delta asks git for that page alone (feature 451 T43).
+// What one computation of the owed units reads of the repository, read once and handed to each family: the revisions, the delta's names
+// and untracked files, and a revision's listing and files. Each family asking git for itself would repeat the same slow calls, the
+// read of every question page at the base above all. The reads are held by the computation and passed down, never kept between
+// computations. A file the working tree holds unchanged from a revision is read from the tree, so a one-page delta asks git for that
+// page alone.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -12,15 +12,14 @@ use super::owed::ENTRY_READS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
 use super::units::{QUESTIONS, SOURCE_DIRS};
 
-// The revisions the families diff against, each asked once and only when needed: HEAD and the merge base of it with
-// origin/main.
+// The revisions the families diff against, each asked once and only when needed: HEAD, and its merge base with origin/main.
 #[derive(Default)]
 struct Revs {
     head: Option<String>,
     merge: Option<String>,
 }
 
-// A revision's listing under [`Delta::LISTED`] and the blobs read of it so far, by path.
+// A revision's listing under [`Delta::LISTED`] and the files read of it so far, by path.
 struct Tree {
     listing: String,
     blobs: HashMap<String, String>,
@@ -38,8 +37,9 @@ pub struct Delta {
     asked: usize,
 }
 
-// Whether a line git printed names a path under `spec`: the pathspec's own match, a directory taken whole; a quoted path
-// (a name git escapes) is matched on what follows its opening quote, its prefix being plain ASCII.
+// Whether a line git printed names a path under `spec`, matched as git matches a pathspec, a directory taken whole. A path git quotes,
+// for a character it escapes, is matched on what follows its opening quote: the directories asked for are plain ASCII, so the
+// escapes come after them.
 fn under(line: &str, spec: &str) -> bool {
     let path = line.strip_prefix('"').unwrap_or(line);
     let dir = spec.trim_end_matches('/');
@@ -49,9 +49,9 @@ fn under(line: &str, spec: &str) -> bool {
             .is_some_and(|rest| rest.starts_with('/'))
 }
 
-// A file git calls unchanged, read from the working tree as [`cat_blobs`] decodes its blob: None where it is no plain
-// file (a link, or absent as a sparse checkout leaves it) or holds a carriage return (an end-of-line conversion could make
-// its blob differ), so the blob is read instead.
+// A file git calls unchanged, read from the working tree and decoded as [`cat_blobs`] decodes its blob. None where the blob has to be
+// read instead: the path is no plain file (a link, or absent as a sparse checkout leaves it), or it holds a carriage return, since an
+// end-of-line conversion could make its blob differ.
 fn unchanged(path: &Path) -> Option<String> {
     let plain = std::fs::symlink_metadata(path).is_ok_and(|m| m.is_file());
     let bytes = std::fs::read(path)
@@ -60,9 +60,8 @@ fn unchanged(path: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
-// `git -C root args...`'s stdout as [`git`] reads it, else the refusal naming git's error: a diff or listing that printed
-// nothing because it could not run is no answer that nothing changed, and owing everything instead would flood the
-// checks (the session's ruling on T43, 2026-11-20).
+// `git -C root args...`'s output as [`git`] reads it, else a refusal that names git's error. A diff or listing that could not run also
+// prints nothing, which would read as "nothing changed" and owe no check; owing everything instead would flood the checks.
 fn ran(root: &Path, args: &[&str]) -> Result<String, Fail> {
     let (ok, out, err) = std::process::Command::new("git")
         .arg("-C")
@@ -83,7 +82,7 @@ fn ran(root: &Path, args: &[&str]) -> Result<String, Fail> {
     ))
 }
 
-// The lines of `text` under any of `specs`, each ended as git ends it.
+// The lines of `text` under any of `specs`, each ended by a newline as git ends it.
 fn filtered(text: &str, specs: &[&str]) -> String {
     text.lines()
         .filter(|l| specs.iter().any(|s| under(l, s)))
@@ -91,11 +90,11 @@ fn filtered(text: &str, specs: &[&str]) -> String {
 }
 
 impl Delta {
-    // Every path a diff or untracked listing is asked about: entry-drift's reads hold the record's directories and the
-    // pop-ups' (`research/`, `l7r/diagram/interactive/`), so one listing over them answers every family.
+    // Every path a diff or untracked listing is asked about. The entry-drift report's reads hold the record's directories and the pop-ups'
+    // (`research/`, `l7r/diagram/interactive/`), so one listing over them answers every family.
     pub const WATCHED: [&str; 4] = ENTRY_READS;
 
-    // Every directory a revision's files are read from: the record's, translation's and the pop-ups'.
+    // Every directory a revision's files are read from: the questions', the write-ups' and the pop-ups'.
     pub const LISTED: [&str; 4] = [QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS];
 
     #[must_use]
@@ -112,7 +111,7 @@ impl Delta {
         }
     }
 
-    // How many objects this computation has asked `git cat-file` for: the base read's cost (feature 451 T43).
+    // How many objects this computation has asked `git cat-file` for, which is what reading the base costs.
     #[must_use]
     pub fn blobs_asked(&self) -> usize {
         self.asked
@@ -129,8 +128,7 @@ impl Delta {
             .to_owned()
     }
 
-    // The merge base of HEAD with origin/main, "" where either is missing: a merge base found says both exist, so the
-    // common case asks nothing else. At a hand-in, the base it names (`l7r_gate_core::delta_base`, 461 T34).
+    // The merge base of HEAD with origin/main, "" where either is missing; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
     fn merge(&mut self) -> String {
         let root = &self.root;
         self.revs
@@ -146,7 +144,8 @@ impl Delta {
         self.revs.head.clone().unwrap_or_default()
     }
 
-    // The merge base of HEAD with origin/main, else HEAD where origin/main is missing (`owed::merge_base`).
+    // The merge base of HEAD with origin/main, else HEAD where origin/main is missing, as `owed::merge_base` gives it. A merge base found
+    // says that both exist, so origin/main is asked for only where there is none.
     pub fn merge_base(&mut self) -> String {
         let merge = self.merge();
         if merge.is_empty() && self.verify("origin/main").is_empty() {
@@ -155,7 +154,7 @@ impl Delta {
         merge
     }
 
-    // The base `entry_owed` diffs against (`entry_owed.base_of`): the merge base where there is one, else HEAD.
+    // The base the entry-drift report diffs against: the merge base where there is one, else HEAD.
     pub fn entry_base(&mut self) -> String {
         let merge = self.merge();
         if merge.is_empty() {
@@ -164,12 +163,12 @@ impl Delta {
         merge
     }
 
-    // The base translation reads its pairs at: the merge base alone, "" where there is none (no HEAD fallback).
+    // The base translation reads its pairs at: the merge base alone, "" where there is none, with no fall back on HEAD.
     pub fn translation_base(&mut self) -> String {
         self.merge()
     }
 
-    // The repository's git directory: `rev-parse --git-common-dir` under the root, `.git` where it says nothing.
+    // The repository's common git directory, which every worktree shares; `.git` under the root where git names none.
     pub fn git_dir(&mut self) -> PathBuf {
         let root = &self.root;
         let common = self.common.get_or_insert_with(|| {
@@ -180,17 +179,16 @@ impl Delta {
         root.join(if common.is_empty() { ".git" } else { common })
     }
 
-    // The clone's answer records (`owed::store`): `RECORD_CHECKS_DIR`, else under [`Self::git_dir`].
+    // The clone's answer records (`owed::store`): the directory `RECORD_CHECKS_DIR` names, else one under [`Self::git_dir`].
     pub fn store(&mut self) -> PathBuf {
         super::owed::answers::store_named(super::owed::answers::record_checks_dir(), &mut || {
             self.git_dir()
         })
     }
 
-    // What `git diff --name-only base [head] -- specs` prints (`specs` under [`Self::WATCHED`]), from one
-    // `--name-status --no-renames` over them all. Without rename detection each path stands alone, so the shared listing
-    // filtered is the narrow one wherever no rename was possible: a rename pairs a deleted path with an added one under
-    // the same pathspec, and where `specs` hold both, or a status other than A, D, M or T, the narrow diff runs itself.
+    // The names `git diff --name-only base [head] -- specs` prints (`specs` under [`Self::WATCHED`]), taken from the one shared
+    // `--name-status --no-renames` listing ([`Self::status`]). The two differ only where git could pair a rename, a deleted path with an
+    // added one under the same pathspec. So where `specs` hold both, or a status other than A, D, M or T, the narrow diff runs itself.
     //
     // # Errors
     //
@@ -221,8 +219,8 @@ impl Delta {
         ran(&self.root, &args)
     }
 
-    // Every path that differs between `base` and the working tree under `specs` ([`Self::WATCHED`]), one a line, a renamed file's old
-    // path among them: for a reader the old path changes nothing for, which spares [`Self::changed`]'s own diff with renames paired.
+    // Every path that differs between `base` and the working tree under `specs` ([`Self::WATCHED`]), a renamed file's old path among them.
+    // It is for a reader whom an extra old path does not mislead, and spares it [`Self::changed`]'s second diff.
     //
     // # Errors
     //
@@ -237,9 +235,9 @@ impl Delta {
             .collect())
     }
 
-    // `git diff --name-status --no-renames base [head] -- WATCHED`, asked once for each pair; the refusal where git failed
-    // in a repository (a corrupt index), and nothing where there is no repository at all (`rev-parse --git-dir` fails,
-    // asked only after a failed diff): nothing to judge, as before T43 (`land`'s replay runs the triage in a bare directory).
+    // `git diff --name-status --no-renames base [head] -- WATCHED`, asked once for each pair. Where git fails inside a repository (a corrupt
+    // index) it is a refusal; where there is no repository at all there is nothing to judge, so it is empty. Which of the two it is,
+    // `rev-parse --git-dir` says, asked only after a failed diff.
     fn status(&mut self, base: &str, head: Option<&str>) -> Result<&str, Fail> {
         let root = &self.root;
         self.status
@@ -261,9 +259,10 @@ impl Delta {
             .map_err(Clone::clone)
     }
 
-    // What `git ls-files --others --exclude-standard -- specs` prints (`specs` under [`Self::WATCHED`]): untracked files
-    // pair with nothing, so one listing filtered is exact. A tree git cannot list (no repository at all) has none; a
-    // corrupt index is refused by [`Self::changed`], which every family asks first wherever there is a base.
+    // What `git ls-files --others --exclude-standard -- specs` prints (`specs` under [`Self::WATCHED`]), filtered from one listing: untracked
+    // files pair into no rename, so the filtered listing is exact, where a diff's may not be ([`Self::changed`]). A tree git cannot list has
+    // no untracked file here; a corrupt index is refused by [`Self::changed`] or [`Self::touched`], which each family asks first wherever
+    // there is a base.
     pub fn others(&mut self, specs: &[&str]) -> String {
         let root = &self.root;
         let all = self
@@ -272,9 +271,8 @@ impl Delta {
         filtered(all, specs)
     }
 
-    // The tracked files under [`Self::LISTED`] whose working copy git does not compare (`ls-files -v` tags them other
-    // than `H`: assume-unchanged in lower case, skip-worktree `S`), so a diff's silence says nothing of them; None where
-    // git failed.
+    // The tracked files under [`Self::LISTED`] whose working copy git was told not to compare, so that a diff's silence says nothing of
+    // them: `ls-files -v` tags such a file other than `H` (assume-unchanged in lower case, skip-worktree `S`). None where git failed.
     fn flagged(&mut self) -> Option<&HashSet<String>> {
         let root = &self.root;
         self.flagged
@@ -305,13 +303,14 @@ impl Delta {
         })
     }
 
-    // What `git ls-tree -r --name-only rev -- specs` prints (`specs` under [`Self::LISTED`]), from one listing of them all.
+    // What `git ls-tree -r --name-only rev -- specs` prints (`specs` under [`Self::LISTED`]), filtered from one listing of them all.
     pub fn listing(&mut self, rev: &str, specs: &[&str]) -> String {
         filtered(&self.tree(rev).listing, specs)
     }
 
-    // Every path under [`Self::WATCHED`] that `head` (None: the working tree) may hold otherwise than `rev`: the diff's, a rename by
-    // both its names, and in the tree those git does not compare; None where git said neither, so nothing is called unchanged.
+    // Every path under [`Self::WATCHED`] that `head` (None: the working tree) may hold otherwise than `rev`: the diff's, a rename by both
+    // its names, and for the working tree also those git does not compare. None where git could not say, so that no file is then taken for
+    // unchanged.
     pub fn moved(&mut self, rev: &str, head: Option<&str>) -> Option<HashSet<String>> {
         let mut moved: HashSet<String> = self
             .status(rev, head)
@@ -325,8 +324,8 @@ impl Delta {
         Some(moved)
     }
 
-    // What reads a file `rev` and the working tree hold alike, for a reader that lets each text go (511 T04): the tree's copy, or the
-    // blob where the copy cannot stand for it ([`unchanged`]).
+    // What reads a file `rev` and the working tree hold alike, for a caller that keeps none of the texts: the tree's copy, or the blob
+    // where the copy cannot stand for it ([`unchanged`]).
     pub fn alike(&self, rev: &str) -> impl Fn(&str) -> String + Sync {
         let (root, rev) = (self.root.clone(), rev.to_owned());
         move |name| {
@@ -335,16 +334,13 @@ impl Delta {
         }
     }
 
-    // Reads the files `names` at `rev` not read yet, by one `git cat-file --batch`: a caller about to ask for several
-    // families' files names them all here first. A file `rev` lists that the working tree holds unchanged (no line of
-    // the cached diff of `rev` against the tree names it, nor does `ls-files -v` flag it) is read from the tree instead,
-    // as the same bytes: a one-page delta asked git for every page at the base, 1,951 blobs and 0.63-1.13 s of each
-    // 1.4-1.6 s computation on the real record, measured 2026-11-20 (451 T40, a `git` shim timing `cat-file`), where the
-    // tree's copies cost a file read each (feature 451 T43). Where the diff or `ls-files -v` failed, as a corrupt index
-    // fails both, nothing is called unchanged and every name goes to `cat-file`: their silence would read every page
-    // from the tree and owe nothing for the edits (the session's ruling on T43, 2026-11-20: failing closed).
+    // Reads the files `names` at `rev` that are not read yet, by one `git cat-file --batch`; a caller about to ask for several families'
+    // files names them all here first. A file `rev` lists that the working tree holds unchanged is read from the tree instead: the bytes
+    // are the same, and asking git for every page of the record took much of a computation's time. Where git could not say what moved
+    // ([`Self::moved`]), nothing is called unchanged and every name goes to `cat-file`: read from the tree, an edited page would look the
+    // same as at the base, and its edits would owe nothing.
     pub fn fetch(&mut self, rev: &str, names: &[String]) {
-        // all read before: no set of the listing or of what moved is built to say so (502 T88)
+        // Where all were read before, neither the listing's set nor what moved is worked out.
         let read = &self.tree(rev).blobs;
         if names.iter().all(|n| read.contains_key(n)) {
             return;
@@ -375,7 +371,7 @@ impl Delta {
         }
     }
 
-    // Each file's text at `rev`, as [`cat_blobs`] reads `rev:name`; a missing one is empty.
+    // Each file's text at `rev`, as [`cat_blobs`] reads `rev:name`; empty where `rev` holds no such file.
     pub fn texts(&mut self, rev: &str, names: &[String]) -> Vec<String> {
         self.fetch(rev, names);
         let tree = self.tree(rev);

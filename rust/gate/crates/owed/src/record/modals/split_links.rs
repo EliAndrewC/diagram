@@ -1,16 +1,14 @@
-// A split is a move for a pop-up's `Drawing:` line (451 T234, `docs/guidance/maps/modals.md` D5): where a split's `<a class="moved">` pointer on a
-// drawing page a pop-up's `Drawing:` names leads to a drawing page it does not name, and its Depiction states what that page holds,
-// the page is added to the line, mechanically, and owes nothing - the pop-up's `modal-depiction` answer is carried to the new line
-// (`answers::settle`), as a LINKS fix "states no fact, so it settles once applied" (451 T188). M14 leaves the `Entry:` line alone
-// for a split (451 T184); a `Drawing:` link is what the Depiction tab shows its reader, so the line gains the page the rules now
-// live on. Before it, page session P3b moved 0005's rice-shoots section to 0346 and `hamlet/paddy`'s `Drawing:` still named only
-// 0005, whose next modal-depiction read would report 0346 missing (the cascade record, 2026-11-25).
+// A split of a drawing page extends the `Drawing:` line of the pop-ups that need the new page. Where a split's `<a class="moved">` pointer,
+// on a drawing page a pop-up's `Drawing:` names, leads to a drawing page the line does not name, and the pop-up's Depiction states what
+// that page holds, `make modal-triage` adds the page to the line. The Depiction tab links the pages it rests on
+// (`docs/guidance/maps/modals/depiction.md`), so without this the next `modal-depiction` check would report the new page missing. The
+// addition states no fact, so it owes no check: the pop-up's `modal-depiction` answer is carried to the new line (`answers::settle`). The
+// `Entry:` line is left alone by a split (`docs/guidance/maps/modals/references.md`, M14).
 //
-// "States" is measured as the addition rule measures a phrase (451 T209, [`shared_phrases`]): the Depiction and the target's blocks (a
-// pointer back left out) share at least [`LINK_PHRASES`] word trigrams of [`LINK_WORDS`] words naming a thing. The target's blocks are
-// read whole: a pop-up whose Depiction states a block the target gained since the split is owed the link by D5 all the same. The
-// added entry carries the condition of the listed page it was reached from (`[settlement_form=dispersed]`), none where an
-// unconditional listed page reaches it.
+// A Depiction "states" what a page holds where the two share at least [`LINK_PHRASES`] phrases, each three words in a row of which
+// [`LINK_WORDS`] name a thing ([`shared_phrases`]). The page's blocks are read whole but for a pointer back, so one it gained after the
+// split counts too. The added entry carries the condition of the listed page it was reached from (`[settlement_form=dispersed]`), or none
+// where a page listed with no condition reaches it.
 
 use std::path::Path;
 
@@ -24,17 +22,14 @@ use super::{depiction_fingerprint, followed, modals_now, parse_tags, Modal, DEPI
 #[cfg(test)]
 mod tests;
 
-// How many of a shared trigram's three words must name a thing (the addition rule's phrase; the triage's own is 3,
-// `change::SUBJECT_WORDS`). A KNOB with [`LINK_PHRASES`], measured 2026-11-25 over every pop-up's unlisted split targets in the tree
-// (52 pairs; targets 0346, P3b's, and 0349, P11's; the plan's T234 section): at 3, one pair shares a phrase (`settlement_form--dispersed`
-// and 0349) and `hamlet/paddy`'s Depiction is missed; at 2, eight pairs share one or more.
+// How many of a shared phrase's three words must name a thing; the triage asks all three of its own phrases (`change::SUBJECT_WORDS`). A
+// knob, set with [`LINK_PHRASES`] by measuring every pop-up against the split pages it does not list: at 3, a pop-up whose Depiction does
+// state such a page (`hamlet/paddy`, the rice inside a paddy) shares no phrase with it and is missed.
 pub const LINK_WORDS: usize = 2;
 
-// How many distinct phrases of [`LINK_WORDS`] a Depiction and a split's target must share for it to state the target. A KNOB, measured
-// with [`LINK_WORDS`]: at 3, `hamlet/paddy` and 0346 (3: "dot a plant", "no ruled row", "scatter of shoot") and
-// `settlement_form--dispersed` and 0349 (6, "a scattered settlement" ...), the two the Depictions state; at 2, also `hamlet/well`
-// ("a scattered farm", "within reach of" - its water, not the farm's reach of its rice) and `settlement_form--nucleated` ("gap
-// between the", "the gap between" - one phrase); at 1, four more on a single generic phrase ("the field edge", "beside its field").
+// How many distinct phrases a Depiction and a split's target must share for the Depiction to state the target. A knob, measured with
+// [`LINK_WORDS`]: at 3, only the two pop-ups whose Depictions do state the page pass; at 2, two more pass on phrases that say nothing of
+// it ("a scattered farm", "the gap between"), and at 1 four more on a single common phrase ("the field edge").
 pub const LINK_PHRASES: usize = 3;
 
 // The `Drawing:` entries a split's pointers owe `m`: each drawing page reached from its `Drawing:` pages that the line does not name
@@ -114,10 +109,10 @@ pub fn with_links(text: &str, added: &[String]) -> String {
     )
 }
 
-// Add each pop-up's owed links to its `Drawing:` line and carry its `modal-depiction` answer in `store` to the line's new
-// fingerprint; a line per pop-up changed. A pop-up whose `modal-depiction` is not answered as it stands is left alone and named: the
-// edit would turn a triage it is owed into a full check, and the check it is owed reads the pointer and makes the link a LINKS fix.
-// Run after the triage's own clears (`run_bundle`), so a pop-up the split cleared is answered when it is read here.
+// Adds each pop-up's owed links to its `Drawing:` line and carries its `modal-depiction` answer in `store` to the line's new fingerprint;
+// returns a line for each pop-up it changed or left. A pop-up whose `modal-depiction` is not answered as it stands is left alone and
+// named: the edit would turn a triage it is owed into a full check, and the check it is owed reads the pointer and asks for the link
+// itself. It runs after the triage's own clears (`run_bundle`), so a pop-up the triage has just cleared counts as answered here.
 //
 // # Errors
 //
