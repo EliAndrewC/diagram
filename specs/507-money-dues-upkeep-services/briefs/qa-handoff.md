@@ -498,3 +498,56 @@ FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
 S6, AFTER THE READERS WERE RECORDED: owed now, quote-check 28 each on 0406 and 0431; translation-check 26 each; record-format and intro-check one each on both; source-applicability on the seven new entries. source-reader owes 9 notes: `0406#nenban-toriatsukai-1843-ndl-5`, and eight of 0431 that only moved from 0406 with their words unchanged, `kaei-senyo-ruishu-56-ndl` to `-6` and `sakai-shishi-1929-6-ndl` with `-2`. The tool counts the passages S6 added to notes already read as read, but no reader saw them: they are listed under "S6: checks" above.
+## Session S7
+Written 2026-12-22, the last write session: province levies, a domain's money in place of men, service and house money of the 1300s and 1500s (Q4), Kyoto brewers' monthly dues (Q3), and what was not found, on ten pages. Nothing is pushed. One question reserved: 0432. No continuation: the checks come next.
+- SECTION=0432/what-did-a-province-levy-or-a-lords-service-money-cost (new question: province-levy, domain-service-money, service-1500s, house-money; notes province-levy-arithmetic and province-levy-absence)
+- SECTION=0405/what-did-a-license-or-a-guild-share-cost (license-sake: two bullets on Kyoto's brewers; the closing line and license-absence)
+- SECTION=0406/what-did-fines-commuted-service-and-ward-levies-come-to (a pointer to 0432; the closing line and dues-absence)
+- The closing line and its absence note only: 0403 (pass-toll-absence), 0404 (law-absence), 0415 (share-absence), 0421 (edo-dues-absence), 0422 (china-license-absence), 0423 (china-service-absence), 0430 (china-law-absence), 0431 (ward-absence).
+### S7: verdicts
+Every SILENT is PROVISIONAL: KEY=507a-1 to 507a-5 have never run (HOLD read ON at the start and at the end of this session).
+- Q4, province levies (0432): ATTESTED for seven occasions by their own rates per 100 koku: 1727 twice (2 bu and 11.7 monme; 9.1 monme), 1764 (up to 6 ryo; 3 ryo 1 bu 2 shu near Edo), 1808 (200 mon, one line of a chronicle), about 1808 (12 monme a year for five years, undated), 1815 (1 bu and 78.7 ei mon a year for five years), 1833 (250 ei mon). A village's 100 koku is no household's: the sums for 10 koku and in days are this record's arithmetic.
+- Q4, a domain's money in place of men (0432): ATTESTED ONLY FOR Okazaki, 18.75 monme per 100 koku beside 40 men, undated, and moving by the year.
+- Q4, craftsmen's service in the 1500s (0432): ATTESTED ONLY FOR the Hojo, 1555, 1580 and 1588. The 20 mon of the porters is not said to be for a day.
+- Q4, house money (0432): ATTESTED, Kyoto 1367, 10 mon a house; Musashi, 100 mon a house, in a year this record reads as 1571.
+- Q3, a brewer's monthly due (0405): ATTESTED, 300 to 3,000 mon on an undated list of about the 1490s, 300 to 2,400 on one of 1496; 300 mon a shop in 1446.
+- S32 (Chongwen gate) and S62 (the placard of 1875): no due and no sum in either, so uncited.
+### S7: the final grid, empty cells (all PROVISIONAL)
+- KEY=507a-1 (Q1): what a headman or a domain took for a pass; a woman's pass; any pass before the 1800s; tolls of the 1600s but Takasaki's and Kumano's; China, a fee on a traveler, Ming and Qing.
+- KEY=507a-2 (Q2): suits before 1700; a scribe's, a suit broker's and a mediator's fee and a gift to an official; the 1700s but for one reformer; China: suits of the 1600s, the Ming but for one great suit, the Ming court's own fees unread.
+- KEY=507a-3 (Q3): dues of the 1500s and 1600-1690; Edo's trades before the 1680s; a permit for an inn or a brewery; dues as a share of takings; a share's price before 1757, and a pawnbroker's in any year; China: a broker's license and a pawnshop's tax before the Qing. The Ming cell of shops' dues is NOT empty: see FOR THE MERGE.
+- KEY=507a-4 (Q4, Japan): fines before 1596, and laid fines but for two sentences; service paid in money and province levies in the 1600s; province levies after 1833; ward levies of the 1600s, and Kyoto's and Osaka's wards' own spending; the fire watch as a sum of its own; a common laborer's day wage before 1600.
+- KEY=507a-5 (Q4, China): the watch and any ward levy in the Qing; what each of Nanjing's nine grades paid; a rate for a single day of service outside the redemption scales.
+### S7: corrections to the passes and the briefs
+- S56: Iida's 35 monme per 100 koku (NDL 1170565, frame 94) looks like the forced loan of about 1786, its year not read, and no province levy. Uncited. Frame 108 is the levy, 1808.
+- S56: Okazaki's list has no year, and its man-money is paid by halves in alternate years. Matsushiro's entry has no year; 1808 is its neighbors'.
+- S56: 1727's own rate of exchange is 57.7 monme to the ryo, so its larger levy is about 41 monme, not 42.
+- The brewers' list of up to 3,000 mon is NOT of 1496: the title of 1496 belongs to the lower column of table 4 (NDL 1718234, frames 135 and 140).
+### S7: the canon beside the history
+No contradiction met. The setting has labor of 10 to 20 days a household a year and names no money asked in its place; 0432's opening says so.
+### S7: the search's hits, sorted
+None newer in this tree but this session's own 0432. Questions written since by other trees were not looked at.
+### S7: new keys (nine of ten)
+nenroku-203-ndl, okazaki-shishi-5-ndl, tengu-sodo-jitsuroku-ndl, choyokan-manpitsu-2-ndl, fuken-nenroku-13-ndl, kakitsukedome-22-ndl, makino-1916-gohojo-minsei-ndl, ono-1941-nihon-sangyo-ndl, dai-nihon-shiryo-6-27-ndl. iida-shidankai-sosho-2-ndl stood already; its entry is extended. No glossary term.
+### S7: checks
+- source-reader: run on all nine and on Iida's frame 108. Every finding acted on was tested on the page image and applied by hand.
+- Passages added or changed after the readers, taken from their reports and checked on the image, but seen by no second reader: nenroku-203-ndl #2 and #3; tengu-sodo-jitsuroku-ndl-2 #1 (one word); fuken-nenroku-13-ndl #2 and #3, -2 #2, -3 #1; okazaki-shishi-5-ndl-3 #1; makino-1916-gohojo-minsei-ndl-3 #3; ono-1941-nihon-sangyo-ndl #2, #5 and #6, -2 #3, -4 #1.
+- The site builds clean; money marks 0 owed (two lines in feature 413's backfill list for 0432); question sizes none over; glossary builds.
+- NOT run: quote-verbatim, quote-check, translation-check, source-applicability, record-format, intro-check. The scans have no text layer, so quote-verbatim is expected to leave every passage of the nine keys NOT-CHECKED.
+### S7: scans, archive hash and frame
+- Nenroku, 2561883: 89 f10df1ca7a8a; 90 d5a7fe162a99; 91 1b818f9d3c8e. Okazaki, 1240697: 204 ec8e2a48064e; 205 3df22b992ffe; 206 9694af331216.
+- Tengu sodo, 2539758: 7 60b276ba6a22; 8 1a6cae982707; 45 3c02a7c3db2b. Choyokan, 1194341: 80 727e2e824a1e.
+- Fuken, 2576974: 83 25e1ba4ec0eb; 84 e012be513a58; 85 7b39d095c946. Kakitsukedome, 2587690: 1 50e9391ecb6d; 37 c079f56ca0f7.
+- Makino, 950422: 57 c0b5e4ff34b6; 58 d2e777f054c8; 59 12c01d43429c; 60 c8b252b2cb99; 100 5d09b190030e. Frame 94, named in a comment only, is read at the image address.
+- Ono, 1718234: 135 495bd3734b65; 137 9bb5aade57c2; 138 31720b898df5; 140 d8120d9c34bc. Dai Nihon shiryo, 3450573: 556 879d800b66da. Iida, 1170565: 108 f53d52f05db6.
+### S7: leads not followed
+- China's three leftovers, one web search each, no readable page met: the Qing code's own redemption table (S51), the Ming court's fees in paper money (S38, Wikisource only), the suit of 25 taels in Beijing in 1902 (not in the article on lawsuit costs, lishiyushehui.cn 576).
+- A third levy of 1727, 9.4 monme on Shimotsuke and Mutsu (NDL 2561883, frame 96, machine text only). The Kamo River works of 1772 (NDL 2588492, frames 66-67). The Hojo order to smiths (NDL 950422, frame 133).
+- Yamato's field money of 1484 (NDL 1155249): the library does not open the book to this reader.
+IMPLEMENTATION-CHECK LINES:
+- 0432: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kuniyaku|province levy|house money|man-money' l7r pool (no hits)
+FOR THE MERGE: (S7) Wanshu zaji of 1593 has the Ming cells of 0422 and 0423, but its key shen-bang-wanshu-zaji is reserved in the tree pages6 (40000). Read in a web text (daizhige.org) by word search only, no reader: Beijing's shops by nine grades, 0.9 tael at the top falling by 0.1 to 0.1 at the foot (juan 13; the line of the fourth grade is garbled), assessed every ten years and from 1579 every five, the lowest three grades let off in 1582; Wanping's service money per adult man, 1.64, 1.475, 1.31, 1.145, 0.98, 0.815, 0.65, 0.49 and 0.316 taels. Once both trees are merged, cite it on both pages and amend their closing lines.
+FOR THE MERGE: S1's link to 0386 for 0403's opening and S6's lines on 0431's anchors and Hyogo's dues still stand.
+FOR A CORRECTION TASK: none
+FOR T07: none
+FOR T08: none
