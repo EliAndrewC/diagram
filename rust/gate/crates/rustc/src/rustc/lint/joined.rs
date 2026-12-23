@@ -1,15 +1,14 @@
-// A FAMILY'S LINT FIX IN ONE CALL A PASS (497 T98): the crates of a `lint --fix` whose lint does not stand are fixed, formatted and
-// linted strictly by one cargo call a pass and a family (a guard crate and a gate crate never in one: `kept/joined.rs` has why), under
-// one hold of a slot. Each crate's turn after it (`fix.rs`) asks its own strict lint, which compiles nothing where the joined one
-// passed, so a crate is judged and named by its own lint.
+// A FAMILY'S LINT FIX IN ONE CALL A PASS: the crates of a `lint --fix` whose lint does not stand are fixed, formatted and linted
+// strictly by one cargo call a pass and a family (a guard crate and a gate crate never in one: `kept/joined.rs` has why), under one
+// hold of a slot. Each crate's turn after it (`fix.rs`) asks its own strict lint, which compiles nothing where the joined one passed,
+// so a crate is judged and named by its own lint.
 //
-// WHY: r662's first `make crate-checks` (2026-12-20) fixed 14 crates in turn, 46 minutes, for lint reds in 5. One pair over six crates,
-// one hold an arm's pair, took 552 s joined, each crate's own strict lint counted, against 935 crate by crate
-// (`docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`).
+// WHY: fixed one crate after another, a call over many crates takes most of an hour. Six crates took 552 s joined, each crate's own
+// strict lint counted, against 935 s in turn (`docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`).
 //
-// A JOINED FIX THAT FAILS leaves every crate of the family as the call found it, and each is fixed alone as before, so the one that
-// broke its build names itself and is rolled back alone. A JOINED STRICT LINT THAT FAILS goes on past the red crate (`--keep-going`),
-// keeps no key and says nothing: each crate's own lint does.
+// A JOINED FIX THAT FAILS leaves every crate of the family as the call found it, and each is then fixed alone, so the one that broke
+// its build names itself and is rolled back alone. A JOINED STRICT LINT THAT FAILS goes on past the red crate (`--keep-going`), keeps
+// no key and says nothing: each crate's own lint does.
 //
 // A fresh run, one outside a repository and a family with one crate to fix join nothing.
 
@@ -25,7 +24,7 @@ use super::super::{Kept, Ran, Reads, Told, Verdict, World};
 use super::fix::{allowed, formatted, restored, sources, FIX, HELD_BACK};
 use super::{passes, STRICT};
 
-// The step of a joined call's `Phase` line, its crates every one it fixed; a crate's own turn is its `lint-fix` line's.
+// The step of a joined call's `Phase` line, which names every crate the call fixed. A crate's own turn is on its `lint-fix` line.
 const STEP: &str = "lint-joined";
 
 // A crate's files with their bytes, as the call found them.
@@ -35,8 +34,8 @@ type Member<'a> = (&'a Path, String);
 // One cargo call under the family's hold: its words, the crates it names, the words after `--`.
 type Call<'a> = dyn FnMut(&[&str], &[&Member<'_>], &[&str]) -> Ran + 'a;
 
-// The crates of `group` fixed by their family's joined call, each with its files as that call found them. `inputs` is read again, over
-// every crate `found`, where one was made.
+// The crates of `group` fixed by their family's joined call, each with its files as that call found them. Where a call was made,
+// `inputs` is read again over every crate `found`, since the fixes moved the sources.
 pub(super) fn fixed(
     world: &World,
     group: &[PathBuf],
@@ -60,7 +59,8 @@ pub(super) fn fixed(
     made
 }
 
-// One family's joined fix: its crates' files as they were, none where a fix or a format failed and all were put back.
+// One family's joined fix. Returns its crates' files as they were, or nothing where a fix or a format failed and every file was put
+// back.
 fn together(
     world: &World,
     members: &[Member<'_>],
@@ -96,7 +96,8 @@ fn together(
     pre
 }
 
-// The fix passes, then each crate's format: 0 where every one passed, else the first that failed and every file as `pre` held it.
+// The fix passes, then each crate's format. Returns 0 where every one passed; else the code of the first that failed, with every file
+// put back as `pre` holds it.
 fn machine(
     world: &World,
     members: &[Member<'_>],
@@ -147,7 +148,8 @@ fn strict(
 // A pass's words and the crates that take it.
 type Pass<'a> = (&'static [&'static str], Vec<&'a Member<'a>>);
 
-// Each pass the lint runs ([`passes`]) with the crates of `members` that take it: the third, those that name themselves alone.
+// Each pass the lint runs ([`passes`]) with the crates of `members` that take it. Only a crate that names itself in its
+// `[dev-dependencies]` takes the third.
 fn asked<'a>(members: &'a [Member<'a>]) -> Vec<Pass<'a>> {
     let mut out: Vec<Pass<'a>> = Vec::new();
     for member in members {

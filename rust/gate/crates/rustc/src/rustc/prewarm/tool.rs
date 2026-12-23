@@ -1,21 +1,20 @@
-// THE GATE TOOL'S BUILD (499 T56): the pre-warm builds the tree's own `l7r-gate` in the tool profile too, after the test builds, so
-// a base move is compiled while the builder reads. On 2026-12-20, 69 of 208 builder-tree `l7r-gate` builds found over a quarter
-// of the binary to rebuild for commits landed since the tree's last green build - 6,661 s of their cargo seconds that day the base
-// move's share (`docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`) - while the pre-warm warmed the
-// test profile alone.
+// THE GATE TOOL'S BUILD: the pre-warm builds the tree's own `l7r-gate` in the tool profile too, after the test builds, so that what
+// landed since the tree's last build is compiled while the builder reads. Without it, over half of the builders' `l7r-gate` builds had
+// over a quarter of the binary to rebuild for commits that were not theirs
+// (`docs/records/measurements/2026-12-20/499-t69-base-move-utc/results.md`), since the test builds warm the test profile alone.
 //
 // - THE LAUNCHER BUILDS IT, NOT CARGO HERE: `scripts/gates/l7r-gate.sh` keeps the binary's id (`.build.json`), its build start
-//   (`.began`), the stale-unit heal and the instrumented-binary check, which a cargo call of the pre-warm's own would leave behind
-//   the binary it wrote. It is asked as a print-fresh call (`L7R_GATE_PRINT_FRESH=1`), which builds only where the binary is
-//   stale and runs nothing, with `L7R_GATE_PREWARM=1`: that call builds the TREE'S OWN binary, never running develop's shared
-//   build or copying the tool store's, which would leave cargo's state here as old as it was - and a binary the store served
-//   (`.served`) is built, as its cargo state is older than it says. It writes no `tool-build` Phase line: the pre-warm's own
-//   `prewarm` line books it, so `make task-time` puts none of it in a builder's own compile (the module's "booked apart").
-// - IT IS ASKED AT EVERY PRE-WARM, MOVED OR NOT: the launcher's freshness look (a walk, 21 ms, then cargo's own list, 78 ms;
-//   489 T63) is the count of what moved, so no base of its own is kept and neither base waits on it.
-// - IT TAKES THE SLOT A PRE-WARM BUILD TAKES (`spare_slot`), and the launcher, finding `L7R_BUILD_SLOT_HELD`, takes none; it is
-//   killed as a test build is (the critical path's wait, the hung bound: `Cut`), and no run of the checks takes it from the
-//   pre-warm (`takes`), none of them compiling it. `L7R_PREWARM_TOOL=0` leaves it out.
+//   (`.began`), the stale-unit heal and the instrumented-binary check, all of which a cargo call of the pre-warm's own would leave out
+//   of step with the binary it wrote. It is asked as a print-fresh call (`L7R_GATE_PRINT_FRESH=1`), which builds only where the binary
+//   is stale and runs nothing, with `L7R_GATE_PREWARM=1`: that call builds the TREE'S OWN binary, never running develop's shared build
+//   or copying the tool store's, which would leave cargo's state here as old as it was. A binary the store served (`.served`) is built
+//   too, as its cargo state is older than it says. The call writes no `tool-build` Phase line: the pre-warm's own `prewarm` line books
+//   it, so `make task-time` puts none of it in a builder's own compile.
+// - IT IS ASKED AT EVERY PRE-WARM, MOVED OR NOT: the launcher's freshness look, a tenth of a second, is itself the count of what moved,
+//   so no base of its own is kept and neither base waits on it.
+// - IT TAKES THE SLOT A PRE-WARM BUILD TAKES (`spare_slot`), and the launcher, finding `L7R_BUILD_SLOT_HELD`, takes none. It is killed
+//   as a test build is (the critical path's wait, the hung bound: `Cut`), and no run of the checks takes it from the pre-warm
+//   (`takes`), none of them compiling it. `L7R_PREWARM_TOOL=0` leaves it out.
 
 use std::collections::BTreeMap;
 use std::os::unix::process::CommandExt as _;
@@ -93,7 +92,7 @@ pub(super) fn build(
             if let Some(status) = child.try_wait().ok().flatten() {
                 break status.code().unwrap_or(1);
             }
-            // noted, never acted on: no run takes this build, and it keeps its slot to its end (the module's words)
+            // noted, never acted on: no run takes this build, and it keeps its slot to its end (`prewarm.rs`'s opening comment)
             asked =
                 asked.or_else(|| (crowded(world) || Instant::now() >= until).then(Instant::now));
             if cut.now(world, knobs, (manifest, Job::Tool), &mut child, start) {

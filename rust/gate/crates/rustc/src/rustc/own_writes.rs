@@ -1,17 +1,17 @@
-// THE CHECKS' OWN REWRITES, SAID TO THE KEPT OUTPUT (489 T86, `scripts/gates/last-run.sh`): a builder's slow check keeps its output for
-// the code it checked, and a check formats that code first. So where the stand-in make names a file in [`STATE`], a rewrite of the
-// checks' own is made inside [`own`]: the code must still be what the file says, and the file then says what the rewrite left. A
-// tree anything else moved between, a builder's edit, no longer answers to the file, and that output is not kept.
+// THE CHECKS' OWN REWRITES, SAID TO THE KEPT OUTPUT (`scripts/gates/last-run.sh`): a builder's slow check keeps its output for the code
+// it checked, and a check formats that code first. So where the stand-in make names a file in [`STATE`], a rewrite of the checks' own
+// is made inside [`own`]: the code must still be what the file says, and the file then says what the rewrite left. Where anything else
+// moved the tree in between, such as a builder's edit, the code no longer answers to the file, and that output is not kept.
 //
-// A REWRITE THAT TAKES TIME VOUCHES FOR ITS OWN CRATE ALONE (494 T72): a clippy `--fix` pass waits for a build slot and compiles, and an
-// edit made meanwhile was said to be what the pass left, so r638's builder was given the old red for its mended code (2026-12-19). So
-// the pass takes its slot first (`run.rs`, `cargo_fix`), and [`own_in`] asks besides that nothing but the crate's own sources moved
-// while it ran. An edit to those sources while the pass compiles is still taken as the pass's: the format, the strict lint and every
-// check after it read the file as it then stands, so their answer is that code's. A pass that ends red has none after it, so any
-// edit beside it counts.
+// A REWRITE THAT TAKES TIME VOUCHES FOR ITS OWN CRATE ALONE: a clippy `--fix` pass waits for a build slot and compiles, and an edit
+// made meanwhile would be said to be what the pass left, so the builder would be given the old red for the mended code. So the pass
+// takes its slot first (`run.rs`, `cargo_fix`), and [`own_in`] asks besides that nothing but the crate's own sources moved while it
+// ran. An edit to those sources while the pass compiles is still taken as the pass's: the format, the strict lint and every check after
+// it read the file as it then stands, so their answer is that code's. A pass that ends red has none after it, so any edit beside it
+// counts.
 //
-// CODE THAT CANNOT BE READ IS NOT CODE THAT MOVED (497 T15): a git call failing on a busy machine left the file empty, as an edit does,
-// and the run was ended for it. The file then says [`UNREAD`], to its run's end: nothing vouches for the run's answer, and nothing ends it.
+// CODE THAT CANNOT BE READ IS NOT CODE THAT MOVED: a git call can fail on a busy machine. The file then says [`UNREAD`], to its run's
+// end: nothing vouches for the run's answer, but nothing ends the run either, as an edit would.
 
 use std::process::Command;
 
@@ -27,7 +27,7 @@ const UNREAD: &str = "unread";
 // Where a crate keeps the sources a pass may rewrite; a crate nested beside them is another's.
 const SOURCES: [&str; 5] = ["src", "tests", "examples", "benches", "build.rs"];
 
-// What `last-run.sh --state` says of the tree's code, empty where it cannot.
+// What `last-run.sh --state` says of the tree's code, empty where it cannot be read.
 pub(super) fn state(world: &World) -> String {
     state_but(world, "")
 }
@@ -46,7 +46,7 @@ fn state_but(world: &World, but: &str) -> String {
         .unwrap_or_default()
 }
 
-// `rewrite`, a rewrite of the tree by the checks themselves, done and said (the module's header); outside a stand-in's run, only done.
+// `rewrite`, a rewrite of the tree by the checks themselves, done and said to the file; outside a stand-in's run, only done.
 pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
     let stood = stood(world);
     let done = rewrite();
@@ -54,8 +54,9 @@ pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
     done
 }
 
-// [`own`] for a pass over the crates in `dirs` that takes time: said only where nothing but their sources moved while it ran, and,
-// where the pass ended red, nothing at all - no later step reads the code again, so that red is the code's it began on.
+// [`own`] for a pass over the crates in `dirs` that takes time: said only where nothing but their sources moved while it ran. Where the
+// pass ended red, any edit at all leaves it unsaid, since no later step reads the code again and that red is of the code the pass began
+// on.
 pub(super) fn own_in(world: &World, dirs: &[String], pass: impl FnOnce() -> Ran) -> Ran {
     let began = Began::of(world, dirs);
     let ran = pass();
@@ -63,8 +64,9 @@ pub(super) fn own_in(world: &World, dirs: &[String], pass: impl FnOnce() -> Ran)
     ran
 }
 
-// What [`own_in`] reads before its pass: the crates' sources, the code but them and whole where a stand-in's run asks, and whether
-// the code stood. Not generic, so each pass's instance of [`own_in`] holds no reading of its own (one a closure's type).
+// What [`own_in`] reads before its pass: the crates' sources, the code without them and the whole of it where a stand-in's run asks,
+// and whether the code stood. It is a type of its own and not generic, so that [`own_in`], compiled once for each pass's closure, holds
+// none of the reading.
 struct Began {
     sources: String,
     read: Option<(String, String)>,
@@ -87,7 +89,7 @@ impl Began {
         }
     }
 
-    // The pass ended with `code`: what it did said where it stands.
+    // The pass ended with `code`: what the file is to say of it, said.
     fn end(self, world: &World, code: i32) {
         let known = match (self.stood, self.read) {
             (Some(true), Some(began)) => {
@@ -100,8 +102,8 @@ impl Began {
     }
 }
 
-// Whether what a pass that ended with `code` did stands, by the code beside its crate and the whole of it as it `began` and `now`;
-// nothing where a reading it turns on could not be made.
+// Whether what a pass that ended with `code` did stands, from the code beside its crates and the whole of it, as each was when it
+// `began` and is `now`; nothing where a reading it turns on could not be made.
 fn stands(began: &(String, String), now: &(String, String), code: i32) -> Option<bool> {
     let beside = same(&began.0, &now.0)?;
     if !beside || code == 0 {
@@ -126,8 +128,8 @@ fn stood(world: &World) -> Option<bool> {
     }
 }
 
-// The code as a rewrite left it said to the file where it is `known` to be the checks' own, nothing where it is known not to be, and
-// [`UNREAD`] where neither is known; outside a stand-in's run, no file.
+// Writes what a rewrite left to the file: the code where it is `known` to be the checks' own, an empty file where it is known not to
+// be, and [`UNREAD`] where neither is known. Outside a stand-in's run there is no file.
 fn say(world: &World, known: Option<bool>) {
     let Some(file) = world.root.opt(STATE) else {
         return;
