@@ -7,7 +7,7 @@
 - Both files: `research/questions/0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.html`, `research/questions/0477-what-did-mending-clothes-cost-and-who-did-it.html`
 
 VERDICTS (every SILENT is PROVISIONAL: 514c-1 and 514c-2 are owed)
-- Q1 Japan (0476): kamishimo ATTESTED (1.1-3 monme fixed, Tsuyama 1665; 3.5 declared, cut to 2.8, Sakai 1842; 3.3 PAID, Edo 1851; 2.5 in domain notes, Tokuyama 1861); hakama ATTESTED (1.6; 2 cut to 1.6; 1.8 PAID; 1.8, its money not said). Coats, capes, work trousers, socks ATTESTED ONLY FOR Tsuyama 1665. Unlined summer robe (katabira) ATTESTED ONLY FOR a prince's clothes (1 monme) and his attendants' (0.5), 1659. A garment-sewer's DAY ATTESTED ONLY FOR Edo 1842: 3 monme.
+- Q1 Japan (0476): kamishimo ATTESTED (1.1-3 monme fixed, Tsuyama 1665; 3.5 declared, cut to 2.8, Sakai 1842; 3.3 PAID, Edo 1851; 200 mon, Tokuyama 1861, printed as 2.5 monme "in 80", 80 mon a monme); hakama ATTESTED (1.6; 2 cut to 1.6; 1.8 PAID; 1.8, its money not said). Coats, capes, work trousers, socks ATTESTED ONLY FOR Tsuyama 1665. Unlined summer robe (katabira) ATTESTED ONLY FOR a prince's clothes (1 monme) and his attendants' (0.5), 1659. A garment-sewer's DAY ATTESTED ONLY FOR Edo 1842: 3 monme.
 - Q1 Japan, who: tailor's shop ATTESTED ONLY FOR Ise 1802 (fee 2 monme, garment not named); leather-workers, Tsuyama 1665. Women sewing at home for piece pay SILENT; townswomen tailors only by file (0380). Days of work in a garment SILENT.
 - Q1 China: a plain garment SILENT; ATTESTED ONLY FOR a story (Jin Ping Mei 40, 0.167 tael each of thirty rich garments); a tailor's day pay ATTESTED ONLY FOR the country round Shanghai, 1897 (60-100 cash) and by file for Zhili 1769 (0275).
 - Q2 China (0477): a tear ATTESTED ONLY FOR a story printed 1849 (40 big cash paid, 20 more offered); hem, lining, collar SILENT. A mending woman's takings ATTESTED ONLY FOR Shanghai 1890, "some tens of cash" a day.
@@ -19,7 +19,7 @@ GRID, found / empty
 
 WHAT THE PASS OR THE BRIEF HAD OTHERWISE
 - The prince's account is of Manji 2, 5th month: **1659**, not 1660. Manji 3 on koma 175 dates the item before it; this one's date, and its maker Hosoda Kohei, are on koma 177. Its prices were settled by taking offers from several places.
-- Tokuyama's kamishimo (2.5 in notes) DOES stand in the list of Bunkyu 1, 12th month: the upper half of p. 184 runs on into the lower. The list's own rate is 88 mon a monme of notes.
+- Tokuyama's kamishimo DOES stand in the list of Bunkyu 1, 12th month: the upper half of p. 184 runs on into the lower. It is priced 八〇二匁五分, "in 80", not in notes; the same book, p. 265 (frame 138), says that 80 is a money of Suo and Nagato, 1 monme being 80 mon: 200 mon. A monme of notes was 88.
 - Tsuyama's 0.35 "with buttons, buttons included" is read as cotton socks MADE with buttons, 0.10 above plain ones, and not as sewing a button on.
 - Yoshida Shoin had bought Suwa hakama cloth himself (2 shu and 100 mon, koma 80), so his is the one case of a customer's own cloth with both sums.
 - NEW: Edo's own list of 1842 (NDL 2548856, koma 183) has a garment-sewer's day at 3 monme.
@@ -51,9 +51,9 @@ SCANS A CHECK MUST SEE (archive hash of the NDL address, frame)
 - kibi-gunsho-2-sakushuki b83176e3d74f, frame 80 (0476, 0477)
 - sakai-nesage-1842-ndl: 415079c5cdb9, frame 87 (0476); 3f1bf623cbf8, frame 48 (0477)
 - yoshida-shoin-zenshu-10-ndl: d4f45e116b7f, frame 86; 78d334af50b7, frame 80
-- waga-ie-waga-han-ndl df67b7bd53fb, frame 98
+- waga-ie-waga-han-ndl: df67b7bd53fb, frame 98; 66a6b9cfb124, frame 138
 - chikkyo-yohitsu-ndl: 3d21a3bf67bf, frame 175; 2dc165c5f56f, frame 176; 0c61805222c4, frame 177
-- shoshiki-shirabe-16-ndl-2548856 490e6933c9ed, frame 183 (its date is on frame 184)
+- shoshiki-shirabe-16-ndl-2548856 490e6933c9ed, frame 183; 7c8738cf9991, frame 184
 - oshioki-reiruishu-2550221: ef0604a9fd64, frame 6; 59108a639c22, frame 7
 - furugi-donya-kyuki-ndl f3ec39874a69, frame 67
 - Image at full size: https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2000,/0/default.jpg
@@ -67,6 +67,9 @@ FOR THE MERGE: feature 507's queue C - its S74 has only the "twenty big cash" of
 WAITS ON: feature 507's queue C, diagram#38 Q3, the plain kimono sewn from a length. No tree held its question on 2026-12-23. Unsaid in 0476; leads S32 (200 mon, a lined kimono, Edo), S33 (4.5 monme, an unlined kimono and undershirt, Shimoda 1858), S34 (who sewed: shop tailors in all three cities, widows' sewing schools, Morisada manko 5 frame 24, read here on the image and as the brief has it), S68 (Sakai 1842, frame 87, read here: padded 130 mon cut to 104, lined 110 to 84, unlined 80 to 64). T06 writes it in by file.
 
 FOR A CORRECTION TASK:
+- 0394 (found by a source-reader in passing): "A priest called to save his dying wife is offered" - in Jin Ping Mei cihua, part 07, she is a concubine (「不想簉室一疾不救」): "his dying concubine".
+- 0417 (the same): the steward sends the girl's family 50 taels more, chapter 38, 「封了韓夥計女兒五十兩銀子禮錢」, which the page leaves out beside the 20.
+- 0394 dates that novel "printed around 1600"; 0476 says "in the early 1600s".
 - 0261: "No price was found for either" (a used kimono, or the sewing of one): 0476 has sewing charges for other garments, and a silk kosode's, 1659.
 - 0275: "In Japan, no wage was found" (a tailor) and "No tailor's piece rate was found": 0476 has Edo's garment-sewer at 3 monme a day (1842) and four places' charges by the garment.
 - 0315: "No source read names a trade that mended a household's clothes, or a price for it": still true of Japan; 0477 holds China's mending women and a story's price.
