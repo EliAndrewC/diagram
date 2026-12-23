@@ -1,4 +1,4 @@
-// An ident's `untested_by_design` list folded and merged (495 T29, `untested.rs`).
+// An ident's `untested_by_design` list folded and merged.
 
 use std::path::Path;
 
@@ -7,7 +7,7 @@ use super::layouts::new_ident;
 use super::{cite, run};
 use crate::checks::tests::{put, repo};
 
-// The ident's name, joined so this file is not among a real ident's `named_by` (it names no real ident).
+// The test ident's name, which no real ident has, so no real ident's `named_by` lists this file for it.
 const ID: &str = "NEW_RULE";
 const Q: &str = "rust/gate/crates/y/src/q";
 

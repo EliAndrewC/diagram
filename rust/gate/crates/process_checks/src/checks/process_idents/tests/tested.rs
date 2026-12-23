@@ -1,6 +1,5 @@
-// The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check, made mechanical by 485 T131; the GM
-// 2026-12-16, 485 tasks.md T131): each test of the code citing a new-layout ident - a Rust `#[test]` of the files found from its
-// citing code, or a guard suite's case - names a rule of the ident's card as `<IDENT>.<rule>`, or the ident's `ident.json`
+// The checked rule `tested_behaviors_stated`: each test of the code citing a new-layout ident - a Rust `#[test]` of the files found
+// from its citing code, or a guard suite's case - names a rule of the ident's card as `<IDENT>.<rule>`, or the ident's `ident.json`
 // lists it `untested_by_design` with why, or the shrink-only baseline counts it; else `check process-idents` refuses its file.
 
 use std::path::Path;
@@ -11,7 +10,7 @@ use super::layouts::new_ident;
 use super::{cite, run};
 use crate::checks::tests::{put, repo};
 
-// The ident's name, joined so this file is not among a real ident's `named_by` (it names no real ident).
+// The test ident's name, which no real ident has, so no real ident's `named_by` lists this file for it.
 const ID: &str = "NEW_RULE";
 
 // `NEW_RULE` with a card naming the rule `bites`, its code `rust/gate/crates/y/src/q.rs` citing it, the test file `tests_rs`
@@ -105,7 +104,8 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
 }
 
 // A suite case under no heading is stated by the comment run directly above it, and that comment states no other
-// case: a blank line or a case between ends the run (495 T90: 7 old-layout decisions' suites, 175 cases, stood under no heading).
+// case: a blank line or a case between ends the run. Some suites have no headings, and otherwise none of their cases could state a
+// rule.
 #[test]
 fn a_suite_case_under_no_heading_is_stated_by_the_comment_directly_above_it_and_no_other_case_by_it(
 ) {
@@ -137,7 +137,7 @@ fn a_suite_case_under_no_heading_is_stated_by_the_comment_directly_above_it_and_
     );
 }
 
-// A guard that stands in a shared crate has its suite's cases read as the guard crate's own do (490 T96).
+// A guard that stands in a shared crate has its suite's cases read as the guard crate's own do.
 #[test]
 fn a_shared_crate_s_guard_has_its_suite_s_cases_read() {
     let root = repo("pf-tested-shared");
@@ -162,8 +162,8 @@ fn a_shared_crate_s_guard_has_its_suite_s_cases_read() {
     );
 }
 
-// Each form a suite asserts a case in, read by its label (490 T98, its reader of `ok "<label>"` built by 490 T96: the conflict
-// suite's 28 cases, and the pair, spec-commit, builder-confine, builder-pool, discard and pool-idle suites', were none found).
+// Each form a suite asserts a case in, read by its label: a form the reader does not know leaves its suite's cases unfound, and so
+// never asked for a rule.
 #[test]
 fn a_suite_s_cases_are_read_through_the_helpers_it_defines_and_a_pass_counted_in_place() {
     let root = repo("pf-tested-forms");
@@ -399,7 +399,7 @@ fn the_tests_are_found_from_each_citing_file() {
     );
 }
 
-// 495 T29 (1): an entry naming a directory covers every test under it, at any depth, a file added there later asking no second
+// An entry naming a directory covers every test under it, at any depth, a file added there later asking no second
 // entry; one beside the directory, whose name opens with the directory's, is not under it.
 #[test]
 fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
@@ -433,9 +433,9 @@ fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
     assert!(got[0].contains("q/tests.rs: 1 test"), "{}", got[0]);
 }
 
-// 495 T80: a rule named on no line opening `Asserts` is refused here, the line to write given for each test in its file's own
-// comment form, whatever `untested_by_design` entry covers the test - the hand-in reads that form alone (495 T77's conversion was
-// refused there). The lines written as told pass.
+// A rule named on no line opening `Asserts` is refused here, the line to write given for each test in its file's own comment form,
+// whatever `untested_by_design` entry covers the test - the hand-in reads that form alone, and would refuse the file later. The
+// lines written as told pass.
 #[test]
 fn a_rule_named_bare_is_refused_with_the_line_to_write_even_under_an_entry() {
     let root = repo("pf-tested-bare");

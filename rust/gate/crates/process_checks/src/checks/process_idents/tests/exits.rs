@@ -1,4 +1,4 @@
-// A change to what tooling refuses is written into its process decision (483 T19): the exits and settings the delta changes, the bare
+// A change to what tooling refuses is written into its process decision: the exits and settings the delta changes, the bare
 // citation `--delta` refuses, and the hand-in's question with its two answers.
 
 use std::path::Path;
