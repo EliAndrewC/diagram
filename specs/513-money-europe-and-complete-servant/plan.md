@@ -15,10 +15,10 @@ setting's money. Each issue's reply follows its own queues (FR-002). No code, ma
 - **Spreadsheets**: much of #48 stands in the Allen and GPIH files. A cell is cited by sheet, row and column, as 0297's notes do; a mean of
   cells is this project's arithmetic. A sample of the passes' means was worked again from the files and agrees (observed 2026-12-23, method:
   the 1820-29 mean of London's index and the 48 city means recomputed with xlrd); the London pass's row numbers are one short.
-- **The book**: Gutenberg's plain text, 23,339 lines as served, is the text of 1825 the issue's line numbers count.
+- **The book**: Gutenberg's plain text, 23,339 lines as served (observed 2026-12-23, method: `wc -l` on the file fetched), is the text of 1825 the issue's line numbers count.
 - **Provisional verdicts**: an archive search still owed makes #48's SILENTs provisional (D1).
 - **One question for each issue question** (FR-003); one over 20,000 bytes splits along the topics it names.
-- **The write cap** (FR-004): four questions and ten new registry keys a session; each brief ranks its own sources.
+- **The write cap** (FR-004): a session's questions and new registry keys stay within FR-004's bounds; each brief ranks its own sources.
 
 | Queue | Issue | Questions | New sources (GUESS) | Standing keys |
 |---|---|---|---|---|

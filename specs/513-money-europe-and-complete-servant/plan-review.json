@@ -1,0 +1,185 @@
+{
+ "feature": "513-money-europe-and-complete-servant",
+ "plan_sha256": "d1328323701db1f35b69f5799535f9e063955633d7bc1dee0e06dae703d07fcb",
+ "blocks": {
+  "preamble": {
+   "sha256": "8081c77589b462dafc9bd52d440aebe4a90d21dfd701109a208d837548e23e0f",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Summary": {
+   "sha256": "442db115084b51c2b832e20cd596134dbd1a185a8b11eb8ce3c363a7cd845ce6",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Technical Context": {
+   "sha256": "ef015c913b6edccde8f8486ec5e5fecfbf4a896c6868729f0a9b02b853ce7d9d",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Decisions": {
+   "sha256": "608955c2a0fc50645ad494c88d70dac959458bdbfcc9df5ad0a200829e6ae846",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "a9a5f78b609700f294f3454f17274e8460d7cf314489e06a3f40534d8757277f",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "8a86a4edd95af1d4bf9ca172eed47318903695d3882988685a98520b859364ed",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "5a8cd8cdb3796da49c4d9557e16030af97bc59dff0c909c4b50d90f2791b1b40",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "8eb94954a55e052021162419da153faa67ceedec6c0c202a80c3983a4559ac05",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "8c9801ecbbe2f306725e9b685eb01aa205f809923ed1884b20b190b3936aef0d",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "3020c201da679522859dd4e85e3ac432ac90dc95feed2324012ce37e9c4b5d7f",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-23"
+  }
+ },
+ "reviewed": "2026-12-23",
+ "declared": "spec-fidelity",
+ "decisions": [
+  {
+   "id": "TC-leads",
+   "summary": "The passes are leads; a write session reads each passage, cell or image itself, and a mean of cells is labeled this project's arithmetic",
+   "class": "within",
+   "why": "FR-003, FR-008 and the spec's edge cases on scans, spreadsheets and arithmetic"
+  },
+  {
+   "id": "TC-book",
+   "summary": "Gutenberg's plain text as served is the text quoted and the one the issue's line numbers count",
+   "class": "within",
+   "why": "FR-011, the book's own text and never the leads file; the line count was checked in this review"
+  },
+  {
+   "id": "TC-cap",
+   "summary": "Each brief ranks its own sources; what passes the key cap goes to a continuation, and the checks run after the last",
+   "class": "within",
+   "why": "FR-004: work is sent on, not cut"
+  },
+  {
+   "id": "D1-one-pass",
+   "summary": "One search pass a queue; what a second would have sought stands as leads, the ones to try named in each brief",
+   "class": "within",
+   "why": "the spec leaves the passes' sources to the plan, a lead unread after one try named as open; no part of either issue is dropped"
+  },
+  {
+   "id": "D1-searches",
+   "summary": "Eight archive searches owed under the memory hold; #48's SILENT or NOT ATTESTED is provisional until its search runs, #49's silence of the book is final; no queue waits",
+   "class": "within",
+   "why": "FR-001 and FR-006: named under what is still open; #49 asks what the book says, which its own text settles"
+  },
+  {
+   "id": "D2-Q1",
+   "summary": "London and the southern countryside in one new question; readings tested first; the pass's SILENTs stand unless S1 finds the source; a reconstruction beside a SILENT lifts nothing",
+   "class": "within",
+   "why": "FR-003, FR-006, FR-008, FR-010: every part asked keeps its verdict and the empty cells are named"
+  },
+  {
+   "id": "D2-Q4-method",
+   "summary": "The pairing of the baskets, the stated ratio, the English and American index grades and the splice, in one new question extending 0298",
+   "class": "within",
+   "why": "Q4's own parts, FR-009 for what stands"
+  },
+  {
+   "id": "D2-Q4-regions",
+   "summary": "Q4's second half, then each region, is met for Japan and China only by reference to standing pages; the plan gives it no matter of its own and S1's brief carries it out as: no new search for a Japanese index",
+   "class": "narrowing",
+   "ruling": "NOT LEGITIMATE",
+   "why": "The issue asks from what date an ordinary price index is sound, in the order comparative method first, then each region, beside the Tokyo 1882 era, the latest the skill holds. None of the pages named (0249, 0286, 0288, 0297, 0298) gives a date for a Japanese or Chinese index; 0291, which holds Japan's official index from 1971, is not named; the pass ran no search for one. A part asked is thus closed unsearched and would be reported empty. Nothing makes it impossible, nothing in the request excepts it, and FR-006 wants a SILENT to rest on a search. FR-007's Europe alone keeps a verdict off the setting; it does not strike the regions of a question that sets Asian baskets beside European ones."
+  },
+  {
+   "id": "D3-Q2",
+   "summary": "Tuscany and Provence in one question; Florence as the nearest series, Lucca's and Marseille's missing figures SILENT unless S2 finds them; Legal Plunder named as unread",
+   "class": "within",
+   "why": "the issue allows the nearest series; FR-006 and acceptance scenario 1"
+  },
+  {
+   "id": "D3-Q3",
+   "summary": "A grid of ten cities by four dates with its empty cells shown, estimated wages told from recorded ones, Milan apart from Florence",
+   "class": "within",
+   "why": "FR-010 and the spec's edge cases; every city and date the issue names stays in the grid"
+  },
+  {
+   "id": "D4-questions",
+   "summary": "Four questions in two write sessions, the plain text archived first, voices and forms told apart, 0252 to 0254 by reference and extended",
+   "class": "within",
+   "why": "FR-003, FR-004, FR-009, FR-011 and the edge cases on satire, forms and examples"
+  },
+  {
+   "id": "D4-silents",
+   "summary": "Names what the book does not give: worth of livery, cottage and fuel, premium, keeping time of cured meat, soap or fuel a wash, an authors' raise, a woman cook's wage, porters' and watermen's earnings",
+   "class": "within",
+   "why": "FR-011: a figure asked that the book lacks is SILENT; the premium, cured meat, soap, raise and cook's wage were searched again in the book in this review and are not there, and each session searches for itself"
+  },
+  {
+   "id": "D4-still-room",
+   "summary": "The still-room last, every batch recorded, what is not reached named",
+   "class": "within",
+   "why": "FR-011 in terms"
+  },
+  {
+   "id": "D5",
+   "summary": "Each write session sorts its own search hits as held or false",
+   "class": "within",
+   "why": "acceptance scenario 5 leaves the sorting to the plan; no part is dropped by it"
+  },
+  {
+   "id": "D6-queues",
+   "summary": "Three queues, A and C at once, B after A, since B prices its baskets on a source A registers; standing pages corrected by task",
+   "class": "within",
+   "why": "FR-004; order alone, and FR-002 still answers each issue without the other"
+  },
+  {
+   "id": "D6-waits",
+   "summary": "The laborer's day beside #49 waits on queue A, the reply naming the file or saying that it waits",
+   "class": "within",
+   "why": "acceptance scenario 3 in terms"
+  },
+  {
+   "id": "D7",
+   "summary": "Check lines joined at the close; one reply an issue, the parts of an era handed over unconverted; canon in the reply, a contradiction to the GM through escalation-check",
+   "class": "within",
+   "why": "FR-002, FR-005, FR-007 and acceptance scenario 4"
+  },
+  {
+   "id": "T06",
+   "summary": "The close comes after all three queues have landed",
+   "class": "within",
+   "why": "FR-005; it holds back neither reply"
+  }
+ ],
+ "verdict": "BLOCKED"
+}

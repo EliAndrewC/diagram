@@ -19,6 +19,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 - A rent says whether it is a room's, a cottage's or an average house's, and whose cottage; one of 1844 or the 1760s is dated and named the nearest.
 - One kilogram of rice for 1.3 of bread converts wages, not baskets. The Bank's calculator and its spreadsheet are two splices.
 - The official paper's margins are on spending levels, not on the price index; a choice of one date is this project's unless a source makes it.
+- The index's first sound date is given for Britain, the United States, Japan and China, each with its source or a SILENT that names its search.
 - A spreadsheet cell reads as its note says: sheet, column, row counted from 1, the year beside it.
 
 **Images.** Any page image the handoff names goes to quote-check with `IMAGES=`, rendered from the archive copy. A passage `make quote-verbatim` leaves NOT-CHECKED, a spreadsheet's cell among them, is read in its archived file or on its image; one that nobody read there comes out.

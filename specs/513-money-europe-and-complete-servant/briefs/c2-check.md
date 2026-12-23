@@ -11,14 +11,14 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 
 **Read against** (beside shared.md's section 2):
 - Every new question is tagged `subject=comparative,money` and opens by saying that nothing in it sets a price of the setting; no fragment gives a European sum in sen, zeni, koku, ryo or taels; the canon stands in the handoff alone.
-- Every wage in the grid says whether it was recorded, interpolated or reckoned from another trade, and over which years; every empty cell is shown as empty.
+- Every wage in the grid says whether it was recorded, interpolated, carried from a benchmark year or reckoned from another trade, and over which years (Amsterdam's are benchmarks); every empty cell is shown as empty.
 - Milan is never written as Florence, nor Strasbourg's prices as Paris's.
 - The three reconstructions of the soldo's silver stand side by side, none picked; a sum in soldi is turned to grams at no rate but its own source's.
 - A florin's rate is its own year's and city's, with the kind of quote; Lucca's is 1340's, and Florence answers for Lucca or Marseille only as the nearest, by name.
 - Marseille's day wage is one court case's claim of 1357 in albi; which sou an albus was is not decided.
-- Florence's basket of 1326-71 says that half its prices were estimated from others.
+- Florence's basket of 1326-71 says that much of it was estimated from other prices and that linen and fuel were not priced at all; no list of the full basket's goods stands as what it bought.
 - A basket is one adult's, without rent, unless it says otherwise; Allen's is a historian's reconstruction, never a recorded budget.
-- A cathedral's official rate, an estimate in passing and a yearly average are three things.
+- The average of one yard's assigned wages, an estimate in passing and a yearly average are three things.
 - London stands in queue A's question, by file; nothing of it is repeated.
 
 **Images.** Any page image the handoff names goes to quote-check with `IMAGES=`, rendered from the archive copy. A passage `make quote-verbatim` leaves NOT-CHECKED, a spreadsheet's cell among them, is read in its archived file or on its image; one that nobody read there comes out.

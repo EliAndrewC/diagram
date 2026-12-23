@@ -6,7 +6,7 @@ Load this file when: you are about to start one of 513's three page queues (`mak
 |---|---|---|---|---|
 | A | diagram#48 Q1 and Q4, London in the 1820s and the method | `s1-write.md`, `c1-check.md` | READY | first, in any free page tree |
 | C | diagram#49, The Complete Servant | `s3-write.md`, `s4-write.md`, `c3-check.md` | READY | at once, beside A, in any other free page tree; waits on nothing |
-| B | diagram#48 Q2 and Q3, Tuscany, Provence and the other cities | `s2-write.md`, `c2-check.md` | NOT READY: its adversarial read is owed | once A has LANDED, in any free page tree synced since; or behind A in A's own tree |
+| B | diagram#48 Q2 and Q3, Tuscany, Provence and the other cities | `s2-write.md`, `c2-check.md` | READY | once A has LANDED, in any free page tree synced since; or behind A in A's own tree |
 
 All seven read `shared.md` first. **Why B follows A**: B prices every basket on a table of Allen's paper of 2001 (`allen-2001-great-divergence`), which A registers; while A's tree is defining the key, `make reserve` refuses it to another. Queues A and B are expected to run one continuation or more before their checks (the ten-key cap); C's S4 one or more for the still-room. The runner starts them.
 

@@ -18,15 +18,17 @@ What a second pass would have sought stands in each pass's last file as leads, a
 Two new questions, `subject=comparative,money`.
 
 - **New in the pass** (leads): Allen's ordinary basket at London about 9 pounds a man a year, 1820-29; a laborer's 36 pence and a
-  craftsman's 60; farm pay by county, 1824; the statute's shilling and the sovereign; cottage rents in Bedfordshire, 1824; Bassino and Ma's
-  own European basket priced at London; the one stated ratio of rice to bread; the official index's own grades by period; the ratio splice.
+  craftsman's 60; farm pay by county, 1824; the statute's shilling and the sovereign; cottage rents in Bedfordshire, 1824; the European
+  basket Bassino and Ma print priced at London; the one stated ratio of rice to bread; the official index's own grades by period; the ratio splice.
 - **Tested first**: a historian's flat rate written as yearly records; a price book's charge written as a wage; the 1824 county means; an
   index column taken for another; a coin's silver beside the market's; which European basket pairs with which Asian one; margins on spending
   written as margins on prices.
 - **The pass's SILENTs stand unless S1 finds the source**: a printed subsistence cost at London in the 1820s; any basket for the countryside; a London room's rent in the 1820s;
   a fuel adjustment for Japan. A reconstruction from the pass's parts may stand beside a SILENT as this project's arithmetic; it does not
   lift it.
-- **By reference**: 0249, 0286, 0288, 0297, 0298.
+- **Q4's "then each region"**: from what date a consumer price index is used for Japan and for China, with its source, is searched for by S1, one try each at the least, in their own languages: the
+  pass did not look, and the canon line beside it is the Tokyo 1882 era. A SILENT there rests on that search and is provisional on 513a-2.
+- **By reference**: 0249, 0286, 0288, 0291, 0297, 0298.
 
 ## D3 - #48 Q2 and Q3, Tuscany, Provence and the other cities (US1; FR-001 to FR-003, FR-006 to FR-010)
 
