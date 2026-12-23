@@ -1,4 +1,4 @@
-// The combined search (feature 449 T138).
+// The combined search.
 
 use std::collections::BTreeSet;
 
@@ -238,8 +238,8 @@ fn render_shows_each_source_s_passages_and_measures() -> Result<()> {
 
 #[test]
 fn tied_copies_print_the_one_at_the_lowest_index() {
-    // the round arbiter's ask:449-T138-ties, term 1: among exactly tied hits - one fingerprint, one vector - the copy at the lowest
-    // index position prints (the shards in name order, their rows in order)
+    // among exactly tied hits - one fingerprint, one vector - the copy at the lowest index position prints (the shards in name order, their
+    // rows in order)
     let w = World::new("search-ties");
     let dir = w.store().dir;
     let same = "The same passage, archived three times.";

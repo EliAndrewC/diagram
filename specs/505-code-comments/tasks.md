@@ -13,14 +13,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T39 [kind: docs/tooling] the comments of part of rust/phases to the comment standard of spec 505, comments alone: row T39 of batch-files.tsv
       research: rendering
-- [ ] T45 [kind: docs/tooling] the comments of rust/gate/crates/registry, rust/gate/crates/semantic to the comment standard of spec 505, comments alone: row T45 of batch-files.tsv
-      research: rendering
-- [ ] T46 [kind: docs/tooling] the comments of rust/gate/crates/diffrun, rust/browser to the comment standard of spec 505, comments alone: row T46 of batch-files.tsv
-      research: rendering
-- [ ] T47 [kind: docs/tooling] the comments of part of rust/mode_a, rust/gate/crates/task_base to the comment standard of spec 505, comments alone: row T47 of batch-files.tsv
-      research: rendering
-- [ ] T48 [kind: docs/tooling] the comments of rust/guard/src to the comment standard of spec 505, comments alone: row T48 of batch-files.tsv
-      research: rendering
 - [ ] T49 [kind: docs/tooling] the comments of part of rust/guard/command_rules to the comment standard of spec 505, comments alone: row T49 of batch-files.tsv
       research: rendering
 - [ ] T50 [kind: docs/tooling] the comments of part of rust/guard/command_rules to the comment standard of spec 505, comments alone: row T50 of batch-files.tsv
@@ -54,8 +46,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T64 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T64 of batch-files.tsv
       research: rendering
 - [ ] T65 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T65 of batch-files.tsv
-      research: rendering
-- [ ] T66 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T66 of batch-files.tsv
       research: rendering
 - [ ] T67 [kind: docs/tooling] the comments of part of rust/guard/shared/records to the comment standard of spec 505, comments alone: row T67 of batch-files.tsv
       research: rendering

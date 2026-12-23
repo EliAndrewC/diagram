@@ -1,6 +1,5 @@
-// 477 T526: a queue line's `waits=` adds to its task line's own `(waits: ...)`, never replaces it. Found 2026-12-14: `make queue-add
-// F=486 T=T17 WAITS=T22` wrote a line whose `waits=T22` alone was read, T17's own `(waits: T01-T16 land)` dropped, and the runner
-// dispatched 486 T17, the feature's closing audit, before T05-T16 landed.
+// A queue line's `waits=` adds to its task line's own `(waits: ...)`, never replaces it: read alone, `waits=T22` would drop the line's
+// own waits, and a feature's closing audit could be dispatched before the tasks it audits had landed.
 
 use super::*;
 
@@ -45,7 +44,7 @@ fn a_queue_line_s_waits_add_to_its_task_line_s_own() {
     assert_eq!((&b.states[0], &b.states[3]), (&State::Ready, &State::Ready));
 }
 
-// 497 T02: a clause naming several tasks joins each of them to the entry's waits, the day form's too.
+// A clause naming several tasks joins each of them to the entry's waits, the day form's too.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_clause_naming_several_tasks_joins_each_to_its_entry() {
@@ -59,8 +58,8 @@ fn a_clause_naming_several_tasks_joins_each_to_its_entry() {
     assert_eq!(b.states[1], State::Waiting("T2".to_owned()));
 }
 
-// The plan review's round 1 (BLOCKED, T526-day-form): a `(waits: a full day after ...)` clause holds its entry a day past its tasks'
-// latest landing, as the set-down hook holds an unlisted task (451 T102), not only until they land.
+// A `(waits: a full day after ...)` clause holds its entry a day past its tasks' latest landing, as the set-down hook holds an unlisted
+// task, not only until they land.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_day_after_clause_holds_its_entry_through_the_day() {

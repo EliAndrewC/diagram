@@ -1,5 +1,5 @@
-// The tree's store and its filling (451 T281): each worktree has its own, a skipped suite's is filled from the rendering at its
-// stamp's key, and a file of no suite on the run's roster goes.
+// The tree's store and its filling: each worktree has its own, a skipped suite's is filled from the rendering at its stamp's key, and a
+// file of no suite on the run's roster goes.
 
 use std::path::Path;
 

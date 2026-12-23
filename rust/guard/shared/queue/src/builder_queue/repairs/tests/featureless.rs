@@ -1,9 +1,7 @@
-// RED FIRST (477 T108, T109; the round arbiter's ruling ask:r329-unbriefable): r329, the lane's integrate repair of 2026-12-07
-// (its entry read from `/diagram/.git/l7r-lane/repairs.jsonl` as filed), names no feature, and its one ejected change was a hand-in
-// of the `main` repair r326 (`detail` `main r326`), whose word `main` has no digits, so its key read empty. `make builder-next`
-// printed `make builder-brief T=r326 F= KIND=fix REPAIR=r329`, refused by its usage line (F= required), and the pool-idle Stop named
-// the pick ` r326 (repair r329)`, its name opening with the empty key's space, so no `SCHED_OK` line could name it (T109). A
-// feature-less repair is held under `main` with its own id its task, and briefed by `REPAIR=` alone.
+// A repair whose entry names no feature, and whose one ejected change was a hand-in of a `main` repair, so that no feature can be read
+// from it either. With an empty key the brief's command would carry an empty `F=`, which `make builder-brief` refuses, and the pick's
+// name would open with the key's space, so that no `SCHED_OK` line could name it. Such a repair is held under `main`
+// with its own id its task, and briefed by `REPAIR=` alone.
 
 use super::{put, world};
 use crate::builder_queue::remember::named;
@@ -30,7 +28,7 @@ fn a_feature_less_repair_is_held_under_main_and_briefed_by_repair_alone() {
     );
     assert_eq!(r.command(), "make builder-brief REPAIR=r329");
     assert_eq!(r.name(), "main r329 (repair r329)");
-    // T109: the line the Stop asks for, its pick's name copied, passes that pick over
+    // a `SCHED_OK` line that copies the pick's name passes that pick over
     let work = format!("{} {}", r.key, r.tasks.join(","));
     assert!(named(
         &format!("{} waits on the lane's runner", r.name()),

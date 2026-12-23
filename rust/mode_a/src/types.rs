@@ -1,14 +1,10 @@
-// The building types' reader (feature 449 T168): `l7r/diagram/buildings/types.py` ported. The declaration is `types.json` beside the
-// Python (feature 254, D1), read, shaped and validated here; a malformed file is refused naming the field, each refusal the Python's
-// `ValueError` (or `TypeError`, `AttributeError`) word for word, since a refusal is a check's output and FR-002 binds it exactly.
+// The building types' reader: the one that shapes and validates the whole declaration, [`DECLARATION`]
+// (`rust/gate/crates/pool/src/walk.rs` reads its tiers alone). A malformed file is refused naming the field, under the class and in the
+// words of a Python exception, the form in which this crate's commands print their errors ([`crate::py`]).
 //
-// THE PYTHON IS DELETED (feature 449 T212): `types.py` went with the Python audit, its last full importer, and the lockstep in
-// `types/tests.rs` with it; the Python pipeline reads only each type's tier and title, straight from the JSON (`l7r/diagram/buildings/`),
-// until T157 rebuilds it. This is the one reader that validates the declaration.
-//
-// A KIND ITEM STATES NO CLASS OR WHY OF ITS OWN (feature 262, FR-003a): its kind's registry entry says what it is, so
-// [`classification`] reads the kind's guesses from the building maps' registry (the gate's `registry` crate, the modal files), loaded the first
-// time a kind item asks - the Python imported the registry lazily there, and a broken modal file failed only a run that reached one.
+// A KIND ITEM STATES NO CLASS OR WHY OF ITS OWN: its kind's registry entry says what it is, so [`classification`] reads the kind's
+// guesses from the building maps' registry (the gate's `registry` crate, the modal files). The registry is loaded the first time a kind
+// item asks, so that a broken modal file fails only a run that classifies a kind item.
 //
 // Research:
 //     the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`
@@ -23,7 +19,7 @@ use serde_json::{Map, Value};
 
 use crate::py::{iterate, os_error, type_name};
 
-// A required item's classes (`types.CLASSES`): the record's labels, `unresearched` (not yet searched) the fifth (feature 451 T236).
+// A required item's classes: the research record's five labels, the last for an item not yet searched.
 pub const CLASSES: [&str; 5] = [
     "accurate",
     "deviation",
@@ -32,16 +28,17 @@ pub const CLASSES: [&str; 5] = [
     "unresearched",
 ];
 
-// The declaration, from the tree's root.
+// The declaration's path from the tree's root.
 pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
 
-// The class column of a kind item (feature 319): the classification lives per statement in the kind's modal.
+// The class column of a kind item: the kind's modal classifies each of its statements, so the item has no one class.
 pub const PER_STATEMENT: &str = "per statement";
 
 // The why of a kind item whose modal lists no guess.
 pub const NOTHING_GUESSED: &str = "nothing guessed";
 
-// A footprint band in feet: `w` and `h` ranges, or an `area` range in sq ft; none = presence only.
+// A footprint band in feet: `w` and `h` ranges, which count only together, an `area` range in sq ft, or both, and then both must hold;
+// none = presence only.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Band {
     pub w: Option<(f64, f64)>,
@@ -69,12 +66,12 @@ impl Band {
     }
 }
 
-// One item of a type's program: found on a sheet by `label` (a pattern) or, for a tier whose sheets are tagged, by its `kind`
-// (feature 262), and held to `band`. A kind item's `cls` and `why` are empty: [`classification`] reads them from the registry.
+// One item of a type's program: found on a sheet by `label` (a pattern) or, for a tier whose sheets are tagged, by its `kind`, and held
+// to `band`. A kind item's `cls` and `why` are empty: [`classification`] reads them from the registry.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequiredItem {
     pub id: String,
-    // the pattern's text (`label.pattern`), compiled case-blind where it is matched
+    // the pattern's text, compiled case-blind where it is matched
     pub label: Option<String>,
     pub band: Band,
     pub cls: String,
@@ -82,9 +79,10 @@ pub struct RequiredItem {
     pub optional: bool,
     // a form's own band, or None = absent under that form, in the declaration's order
     pub forms: Vec<(String, Option<Band>)>,
-    // a SITE item (feature 257): its correspondence class
+    // for an item that stands on the map's ground, the class of map feature it answers to: it is asked for only where the declared map
+    // shows one inside the sheet's frame
     pub site: Option<String>,
-    // the building-map kind the item IS (feature 262)
+    // the building-map kind the item IS
     pub kind: Option<String>,
 }
 
@@ -108,7 +106,7 @@ pub struct BuildingType {
     pub checks: Vec<String>,
     pub generated_exceptions: Vec<String>,
     pub notes: String,
-    // the settlement manifest keys a map records this tier's subject under (feature 294 B24's `**On map**` line)
+    // the settlement manifest keys a map records this tier's subject under, for the notes' `**On map**` line
     pub map_keys: Vec<String>,
 }
 
@@ -116,7 +114,7 @@ fn value_error(message: String) -> Error {
     Error::new("ValueError", message)
 }
 
-// `sorted(raw)` of a dict, as Python prints the list.
+// An object's keys, sorted, as Python prints the list.
 fn sorted_keys(map: &Map<String, Value>) -> String {
     let mut keys: Vec<&String> = map.keys().collect();
     keys.sort();
@@ -127,7 +125,7 @@ fn sorted_keys(map: &Map<String, Value>) -> String {
     ))
 }
 
-// What a refusal shows of `raw`: a dict's sorted keys, else its `repr`.
+// What a refusal shows of `raw`: an object's sorted keys, else its `repr`.
 fn shown(raw: &Value) -> String {
     raw.as_object().map_or_else(|| value_repr(raw), sorted_keys)
 }
@@ -174,8 +172,8 @@ fn non_empty_text(v: &Value) -> bool {
     matches!(v, Value::String(s) if !s.is_empty())
 }
 
-// Python's `re.compile(label, re.IGNORECASE)`, for its refusal of a pattern that does not compile. Python's own words for that cannot be
-// reproduced (the regex crate's differ); the differential normalizes them as the library's.
+// Refuses a label that does not compile as a case-blind pattern, under the class that Python's `re.compile` raises; the words are the
+// regex crate's.
 fn compiled(pattern: &str) -> Result<(), Error> {
     let translated = l7r_gate_research::pyre::translate(&format!("(?i){pattern}"));
     l7r_base::regex::build(&translated)
@@ -219,7 +217,7 @@ fn item(raw: &Value, at: &str) -> Result<RequiredItem, Error> {
             value_repr(&m["class"])
         )));
     }
-    // `(raw.get("forms") or {}).items()`: a falsy value is no forms; a truthy one that is not a dict has no `.items`
+    // a falsy value is no forms; a truthy one that is no object is refused as Python refuses its missing `.items`
     let mut forms = Vec::new();
     match m.get("forms").filter(|f| truthy(f)) {
         None => {}
@@ -325,10 +323,10 @@ fn building_type(raw: &Value) -> Result<BuildingType, Error> {
     })
 }
 
-// The declaration's objects as [`BuildingType`]s, refusing a malformed one by name (`parse_types`).
+// The declaration's objects as [`BuildingType`]s.
 //
 // # Errors
-// The Python's refusal of the first malformed object or field.
+// The first malformed object or field, or a tier declared twice.
 pub fn parse_types(data: &Value) -> Result<Vec<BuildingType>, Error> {
     let Some(list) = data.as_array().filter(|l| !l.is_empty()) else {
         return Err(value_error(
@@ -346,7 +344,7 @@ pub fn parse_types(data: &Value) -> Result<Vec<BuildingType>, Error> {
     Ok(out)
 }
 
-// The declaration of the tree at `tree` (`load_types`): the file read as Python's text mode reads it, then parsed.
+// The declaration of the tree at `tree`, read and parsed.
 //
 // # Errors
 // The file unreadable (Python's `OSError`), not JSON (its `JSONDecodeError`, the parser's own words), or refused by [`parse_types`].
@@ -402,14 +400,14 @@ impl<'a> Kinds<'a> {
         }
     }
 
-    // The tree its modal files are read from (feature 449 T175: the audit keeps one registry a tree).
+    // The tree its modal files are read from, by which the audit keeps one registry a tree.
     #[must_use]
     pub fn tree(&self) -> &Path {
         self.tree
     }
 
-    // The registry, loaded as the Python's import of `compound_kinds` loaded it: the hamlet vocabulary's package first (its
-    // `page-text.json` rulings, then its classes), then the building-map kinds; a failure is not kept, so the next ask fails again.
+    // The guesses by kind, loaded at the first ask. The hamlet vocabulary is read first (its rulings in `page-text.json`, then its
+    // classes), then the building-map kinds, so a fault in any of them is refused. A failure is not kept, so the next ask fails again.
     fn registry(&mut self) -> Result<&HashMap<String, Vec<String>>, Error> {
         if self.guesses.is_none() {
             use l7r_gate_registry::about::{classes, compound_classes, not_highlighted};
@@ -422,9 +420,9 @@ impl<'a> Kinds<'a> {
     }
 }
 
-// (class, why) for a program item (`classification`): its own for a label item; for a kind item `per statement` and its kind's
-// guesses, joined - since feature 319 a kind's modal classifies each statement, and a reviewer of a size needs what was guessed. A kind
-// the registry does not know is refused by name.
+// (class, why) for a program item: its own for a label item; for a kind item `per statement` and its kind's guesses, joined, since a
+// kind's modal classifies each statement and a reviewer of a size needs what was guessed. A kind the registry does not know is refused by
+// name.
 //
 // # Errors
 // The registry's refusal of a modal file, or a kind it does not know.

@@ -1,4 +1,4 @@
-// `l7r-browser`: the browser crate's commands (feature 449 T146), which `scripts/gates/l7r-gate.sh browser ...` runs.
+// `l7r-browser`: the browser crate's commands, which `scripts/gates/l7r-gate.sh browser ...` runs.
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

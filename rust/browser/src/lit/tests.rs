@@ -1,4 +1,4 @@
-// The lit page (feature 449 T150), on the tests' Chromium: the steps run, the zoom key pressed until vector mode, each refusal.
+// The lit page, on the tests' Chromium: the steps run, the zoom key pressed until vector mode, each refusal.
 
 use std::time::Duration;
 
@@ -42,8 +42,8 @@ fn a_page_is_lit_and_photographed_before_and_after() {
     );
 }
 
-// A raster that readies late is waited for (451 T70): the wait is the page's own answer, its ceiling the shipped minute, so a
-// loaded host's slow answer passes - the real Chromium missed a 40 ms test-build ceiling once in 40 runs under `make closing-checks`.
+// A raster that readies late is waited for, so that the slow answer of a loaded machine passes: the wait ends at the page's own answer,
+// its ceiling the shipped minute.
 #[test]
 fn a_page_slow_to_ready_is_waited_for() {
     let dir = TempDir::new("browser-lit-late");
@@ -58,7 +58,7 @@ fn a_page_slow_to_ready_is_waited_for() {
 
 #[test]
 fn a_page_that_never_readies_or_throws_is_refused() {
-    // the one test that waits out the ceiling: shortened on this thread, the shipped minute everywhere else (451 T70)
+    // the one test that waits out the ceiling: shortened on this thread, the shipped minute everywhere else
     super::READY_CEILING.set(Duration::from_millis(40));
     let dir = TempDir::new("browser-lit-fail");
     let fake = fake_chrome(dir.path());

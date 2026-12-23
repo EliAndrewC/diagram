@@ -1,7 +1,7 @@
-// Which Chromium, and how it is started (feature 449 T146). The binary is the one `scripts/container/chromium.pin` pins and
-// `scripts/container/install-chromium.sh` installs - Chrome for Testing's headless shell, byte for byte the build Playwright 1.62
-// launched - and it starts with Playwright's own switches, so a page renders, measures and crops as it did under Playwright.
-// `L7R_CHROMIUM` names another binary (the tests' stand-in); `L7R_CHROMIUM_HOME` moves the install, as it moves the script's.
+// Which Chromium, and how it is started. The binary is the one `scripts/container/chromium.pin` pins and
+// `scripts/container/install-chromium.sh` installs: Chrome for Testing's headless shell, the very build Playwright 1.62 launches. It
+// starts with Playwright's own switches, so a page renders, measures and crops as it does under Playwright. `L7R_CHROMIUM` names another
+// binary (the tests' stand-in); `L7R_CHROMIUM_HOME` moves the install, as it moves the script's.
 
 use std::path::{Path, PathBuf};
 
@@ -42,9 +42,9 @@ pub fn env_var(name: &str) -> String {
     std::env::var(name).unwrap_or_default()
 }
 
-// Playwright 1.62's launch switches for headless Chromium, in its order (its `chromiumSwitches` and the headless additions, read off
-// its launch line, observed 2026-11-16 with `DEBUG=pw:browser`). Every one changes what a page does or draws in some case - the
-// color profile, the hover media, the features Playwright turns off - so they are kept whole.
+// Playwright 1.62's launch switches for headless Chromium, in its order, read off its launch line (`DEBUG=pw:browser` prints it). Many
+// change what a page does or draws in some case - the color profile, the hover media, the features Playwright turns off - so the list is
+// kept whole, its one repeat included, rather than sorted through.
 const SWITCHES: &[&str] = &[
     "--disable-field-trial-config",
     "--disable-background-networking",
@@ -130,9 +130,8 @@ impl Launched {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos())
         ));
-        // ITS OWN TEMPORARY DIRECTORY: with `--disable-dev-shm-usage` Chromium keeps its shared memory in `$TMPDIR`, and left a
-        // `.org.chromium.Chromium.*` there after a clean close (observed 2026-11-16, `make rust-test`'s check of the tests' TMPDIR); under
-        // the scratch directory it goes with the profile
+        // a temporary directory of its own: with `--disable-dev-shm-usage` Chromium keeps its shared memory in `$TMPDIR` and leaves a
+        // `.org.chromium.Chromium.*` there even after a clean close; under the scratch directory it goes with the profile
         let tmp = scratch.join("tmp");
         let _ = std::fs::create_dir_all(&tmp);
         let cdp = Cdp::launch_with(

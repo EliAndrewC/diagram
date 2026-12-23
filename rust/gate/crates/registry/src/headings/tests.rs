@@ -1,5 +1,5 @@
-// The entry-headings check, its self-test and the audit's list of silences (feature 449 T149; the words `check-entry-headings.py`'s).
-// Every pointer a case must not resolve is built from parts, so the research-pointer check reads no fixture here.
+// The entry-headings check, its self-test and the audit's list of silences. Every pointer a case must not resolve is built from parts, so
+// that the research-pointer check reads no fixture here.
 
 use super::{broken, cli, silent_listing, unresolved};
 
@@ -20,7 +20,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// A tree holding both registries, every kind written from `entry`: the check reads the building-map kinds too (feature 449 T164).
+// A tree holding both registries, every kind written from `entry`.
 fn engine(tag: &str, entry: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
     crate::testkit::modals(&root, entry);
@@ -56,7 +56,7 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
         &crate::testkit::modal("fallow", &silence),
     );
     let bad = broken(&root).unwrap();
-    // every kind of both registries but the one silence: 61 hamlet and 101 sheet kinds, the hamlet's by their bare key as before (feature 449 T164)
+    // every kind of both registries but the one silence: 61 hamlet and 101 sheet kinds, the hamlet's by their bare key
     assert_eq!(
         (bad.len(), bad[0].as_str()),
         (161, format!("alder: Entry names {gone}").as_str())
@@ -70,12 +70,12 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
         "as `research/contents.json#<section> (no dedicated entry - recorded as silent)`.\n"
     ));
     let listed = silent_listing(&root).unwrap();
-    // the hamlet's block as it was before T164, then the building-map kinds' own (feature 449 T164)
+    // the hamlet's block, then the building-map kinds' own
     assert_eq!(listed, format!("  fallow                 {silence}\n  1 of 61 entries name no section; the other 60 must RESOLVE, checked at the gate and the push.\n  0 of 101 Mode A entries name no section; the other 101 must RESOLVE, checked at the gate and the push.\n"));
     let good = engine("registry-good", &real_page());
     put(&good, &real_page(), "<h2>Q</h2>");
     assert_eq!(cli_(&args(&[&good.to_string_lossy()]), &good).code, 0);
-    // a registry that does not load fails, as the Python's import did
+    // a registry that does not load fails
     std::fs::remove_file(good.join(crate::about::modal_rel(
         &crate::kinds::HAMLET_REGISTRY,
         "byre",
@@ -92,9 +92,8 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
     assert!(silent_listing(&good).is_err());
 }
 
-// A building-map kind is checked as a hamlet kind is (feature 449 T164: the Python read the hamlet's `CLASSES` alone): one sheet kind's broken
-// `Entry:` is named `sheet/<slug>`, apart from the hamlet kind of the same key (named by its bare key, as before), and a sheet kind's
-// declared silence passes in a block of its own.
+// A building-map kind is checked as a hamlet kind is: one sheet kind's broken `Entry:` is named `sheet/<slug>`, apart from the hamlet kind
+// of the same key, and a sheet kind's declared silence passes in a block of its own.
 #[test]
 fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     let root = engine("registry-sheet", &real_page());
@@ -112,7 +111,7 @@ fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     );
     let said = cli_(&args(&[&root.to_string_lossy()]), &root);
     assert!(said.code == 1 && said.stderr.contains("\n  sheet/well: Entry names "));
-    // the hamlet's well broken too: named by its bare key, as before T164, and first
+    // the hamlet's well broken too: named by its bare key, and first
     put(
         &root,
         &crate::about::modal_rel(&crate::kinds::HAMLET_REGISTRY, "well"),

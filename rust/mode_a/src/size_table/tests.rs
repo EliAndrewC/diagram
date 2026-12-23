@@ -1,13 +1,12 @@
-// Its unit tests (feature 449 T174).
+// The size table: its rows, its gaps, its JSON and its refusals.
 //
 // Research:
 //     its tests - NONE: tests, deciding nothing about a building
 
 use super::{gaps, render, table, to_json, Table};
 
-// A sheet with each form the table reads: definitions skipped, a stroke inherited, collinear walls on both axes and a shift that
-// rounds to the axis, a rotation flagged, a kind past 42 characters, a rect with no area, a negative zero stroke (`CPython` 3.14.4's
-// `size_table.table` and `render` gave every figure below).
+// A sheet with each form the table reads: definitions skipped, a stroke inherited, collinear walls on both axes and a shift that rounds
+// to the axis, a rotation flagged, a kind past 42 characters, a rect with no area, a negative zero stroke.
 const SHEET: &str = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><rect x="0" y="0" width="9" height="9"/></defs>
 <g data-kind="hall" stroke="#2D2A24" stroke-width="6"><rect x="10" y="10" width="60" height="30"/><line x1="0" y1="0" x2="30" y2="0.5"/><line x1="40" y1="0.2" x2="90" y2="0"/></g>
 <g transform="translate(5, 7) rotate(3)"><rect x="1" y="1" width="3" height="3" data-kind="a very long kind name that runs past forty-two characters"/></g>
@@ -139,8 +138,7 @@ fn what_the_python_refused_is_refused_in_its_order() {
         refusal("<g/>"),
         ("ValueError", "no <svg> element in the sheet".to_owned())
     );
-    // `<_r>` is an element to the XML reader and, since feature 449 T182, a start tag to the reader's tokens: the rect after it is read
-    // (its index ran past the start tags, refused as an `IndexError`)
+    // `<_r>` is an element to the XML reader and a start tag to the sheet's tokenizer, so the rect after it finds its own tag
     assert_eq!(
         table(r#"<svg><_r/><rect x="1" y="1" width="1" height="1"/></svg>"#)
             .unwrap()
@@ -148,8 +146,8 @@ fn what_the_python_refused_is_refused_in_its_order() {
             .len(),
         1
     );
-    // an element an internal entity expands to has no start tag in the source: refused by name (it ran the rects past their tags, or,
-    // the last element no rect, paired every later rect with the wrong tag's kind)
+    // an element that an internal entity expands to has no start tag in the source: refused, or every later rect would take the wrong
+    // tag's kind
     assert_eq!(
         refusal(
             r#"<!DOCTYPE svg [<!ENTITY e "<rect x='1' y='1' width='1' height='1'/>">]><svg>&e;<rect x="2" y="2" width="1" height="1"/></svg>"#
