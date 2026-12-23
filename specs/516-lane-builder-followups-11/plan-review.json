@@ -233,6 +233,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "round-arbiter"
+  },
+  "### T54 (23 of the 40 promotions that waited for or built tools had not changed l7r-rust's own crates)": {
+   "sha256": "b20aeecdc8d12401c79efbe0067c5b2481861a81dc4a974ce815fbbad97cd3b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "722fa67e44078537817a389d287465865652904dc41e6a0e90a98524472e6cda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -761,6 +773,84 @@
    ],
    "tasks": [
     "T01"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T54 (23 of the 40 promotions that waited for or built tools had not changed l7r-rust's own crates)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-1",
+     "summary": "Part (1): the check tree runs develop's kept l7r-rust, for that program alone, where the snapshot leaves its own crates as develop has them; other commands keep their builds",
+     "class": "within",
+     "why": "The task line's part (1) is about l7r-rust alone, and it applies the GM's 'we never recompile or retest our tooling unless there's a strong reason'."
+    },
+    {
+     "id": "T54-2",
+     "summary": "The own crates are read as including rustc_base, core and tree, so fewer than the 23 runs may be served",
+     "class": "within",
+     "why": "A snapshot that changes a crate the program is built from has changed the tool, which is the strong reason to recompile the GM allows; running the kept build there would judge the snapshot by code it does not hold. The lower count is stated, not hidden."
+    },
+    {
+     "id": "T54-3",
+     "summary": "Part (2): a snapshot that changes those crates builds at once with no tools_staging_wait",
+     "class": "within",
+     "why": "The task line's part (2) as written."
+    },
+    {
+     "id": "T54-4",
+     "summary": "Parts (1) and (2) were built by hand with no plan review before the build",
+     "class": "within",
+     "why": "The GM's words of 2026-12-23 ask that small, easy fixes be expedited, by size and not by what they affect, for the rest of that day."
+    },
+    {
+     "id": "T54-5",
+     "summary": "Part (3): an overtaken staging build ends at its next crate, frees its tokens and keeps finished crates; a cut tip is neither kept nor marked failed",
+     "class": "within",
+     "why": "This is the line's 'gives its compiler tokens up while compiling'; the crate boundary is how it is done."
+    },
+    {
+     "id": "T54-6",
+     "summary": "No cut where staging's new tip holds the same tool sources",
+     "class": "within",
+     "why": "The build is then still the one the new tip needs, so it is not overtaken in the line's sense; a cut would only cause a recompile."
+    },
+    {
+     "id": "T54-7",
+     "summary": "A builder's tree standing at the left tip counts as waiting for it, so its build is not cut, though the line says only 'no tree waits for'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line itself says the staging builds are 'to be weighed against the builders' trees they serve'. The GM calls builders the most time-sensitive part of the system and says tools should mostly not be rebuilt in them; cutting this build would make that builder's next gate call compile its own, defeating the purpose. It holds back 3 of 15 overtaken builds."
+    },
+    {
+     "id": "T54-8",
+     "summary": "A build is not cut when the build before it was cut",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a staging that moves faster than a build ends would never get a finished shared build, and each tree would compile its own: the recompiling the GM's words are against. The limit is one build in a row, no wider than that needs."
+    },
+    {
+     "id": "T54-9",
+     "summary": "Each waiting tip gets its own file (staging/wait.<tip>), and tools_staging_next reads it too",
+     "class": "within",
+     "why": "Part (3) needs a true answer to whether a tree waits for a tip; a fault in that answer is fixed at both of its readers."
+    },
+    {
+     "id": "T54-10",
+     "summary": "Not changed: a build waiting on another tree's compile is not cut; a promotion that meets an older tip compiling builds its own at once",
+     "class": "within",
+     "why": "The first holds no token, so there is nothing to give up; the second is the no-wait behavior the line asks for."
+    },
+    {
+     "id": "T54-11",
+     "summary": "The gain is not measured after the change; the audit entry names first_test.py over two days as the falsifier",
+     "class": "within",
+     "why": "Neither the request nor the line asks for a measurement after the change before the task closes, and the plan says plainly that it is not measured."
+    }
    ]
   }
  ]
