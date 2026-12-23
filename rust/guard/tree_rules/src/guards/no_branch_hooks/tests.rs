@@ -234,6 +234,19 @@ fn a_repair_that_descends_from_the_tip_or_names_the_rewind_escape_passes() {
     }
 }
 
+// The GM's report of 2026-12-23: the guard stopped on such a command, so nothing in it was judged.
+#[test]
+fn a_git_with_no_subcommand_passes_and_what_follows_it_is_still_judged() {
+    for cmd in ["git --version", "git", "git -C /tmp"] {
+        assert!(run(cmd).is_empty(), "{cmd}");
+    }
+    let (_dir, repo, [_, _, c, _]) = lane();
+    let got = run(&format!(
+        "git --version; NO_BRANCH_OK=\"repair by hand\" git -C {repo} update-ref refs/heads/staging {c}"
+    ));
+    assert!(refused(&got, "does not descend from"), "{got:?}");
+}
+
 #[test]
 fn a_new_value_the_guard_cannot_read_is_refused_and_the_rewind_escape_needs_a_reason() {
     let (_dir, repo, _) = lane();
