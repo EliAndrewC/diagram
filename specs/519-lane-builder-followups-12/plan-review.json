@@ -1,0 +1,77 @@
+{
+ "feature": "519-lane-builder-followups-12",
+ "blocks": {
+  "### T07 (the push checks build the record in the hand-in's own process and hold none of 511 T93's places)": {
+   "sha256": "052c1028fc1e474c551acbf69817d07265c4e0dff1176ccc79591f0748a1aaae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "1b0c77070ac09273cdb819b0709c114777dbaac6063204f3b8d2c1265f9bd036",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T07 (the push checks build the record in the hand-in's own process and hold none of 511 T93's places)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "run_row asks for a place before every in-process row and holds it to the row's end; the existing HEAVY list decides which rows get one, so only the record row does",
+     "class": "within",
+     "why": "The task line asks for a place around the record row; the row gets it, and asking for the light rows changes nothing for them."
+    },
+    {
+     "id": "T07-2",
+     "summary": "A landing's wait ends at 15 minutes (900 s, a GUESS) and it then runs with no place, saying so",
+     "class": "within",
+     "why": "The task line says a landing's wait is ended at 15 minutes; running on is what an ended wait means."
+    },
+    {
+     "id": "T07-3",
+     "summary": "A hand-in waits with no end; a wait the call names itself stands",
+     "class": "within",
+     "why": "The task line bounds only a landing's wait, and an unbounded hand-in wait keeps the places' count whole."
+    },
+    {
+     "id": "T07-4",
+     "summary": "l7r-gate.sh names the places' directory for push-checks too",
+     "class": "within",
+     "why": "Needed for any place to be held; the plan says none is without it."
+    },
+    {
+     "id": "T07-5",
+     "summary": "Rows run as commands, the glossary's row and the record command's other callers are left unchanged",
+     "class": "within",
+     "why": "The task names the in-process record row; by the plan the others take their own place or are light."
+    },
+    {
+     "id": "T07-6",
+     "summary": "A push whose record pass is kept still takes a place before the replay",
+     "class": "within",
+     "why": "It holds a place more often than strictly needed, never less; nothing asked for is left out."
+    },
+    {
+     "id": "T07-7",
+     "summary": "The wait's notice goes to stderr, where a first pass drops a passing row's words",
+     "class": "within",
+     "why": "The task asks for the place and the wait's end, not for a notice shown in the hand-in's output."
+    },
+    {
+     "id": "T07-8",
+     "summary": "Done is the unit tests and one real push-checks run seen to hold a place; the container's memory afterwards is not measured",
+     "class": "within",
+     "why": "The task asks that the place be held, which this shows; the plan states the unmeasured part openly and claims no memory result."
+    }
+   ]
+  }
+ ]
+}
