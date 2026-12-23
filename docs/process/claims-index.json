@@ -6917,7 +6917,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -6925,7 +6925,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -7678,7 +7678,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7686,7 +7686,8 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/cheap.rs::Land.gate_refusals#CLAIMS_REFUSAL_ROUTED_EARLY@2": {
@@ -7712,7 +7713,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7720,7 +7721,8 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
  "rust/gate/crates/land_run/src/cheap.rs::Land.stale_exempt_refusal#COVERAGE_FLOOR_FULL": {
@@ -7844,7 +7846,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7852,7 +7854,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -7879,7 +7881,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7887,7 +7889,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -7914,7 +7916,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7922,7 +7924,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -7949,7 +7951,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7957,7 +7959,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -7984,7 +7986,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -7992,7 +7994,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -8019,7 +8021,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8027,7 +8029,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -8054,7 +8056,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8062,7 +8064,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -8089,7 +8091,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8097,7 +8099,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -8124,7 +8126,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8132,7 +8134,8 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/claims_wait.rs::claims_stop_line#CLAIMS_REFUSAL_ROUTED_EARLY": {
@@ -8158,7 +8161,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8166,7 +8169,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -8253,7 +8256,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -8261,7 +8264,7 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35680,7 +35683,7 @@
      "d7b57679490950c3",
      "222210d2e5a268a4",
      "764a86b9ea209dd8",
-     "af90549718c4518b",
+     "aad1af74b6c9c8fd",
      "722ebf30ade52d2c",
      "38f083254c0bbe70",
      "3f04b50683efcc54"
@@ -35688,7 +35691,8 @@
     "ident": "3926a55b84291d8f"
    }
   },
-  "research": "fb3eef0f5f6dd51d",
+  "research": "18b58cdf3e9d6c76",
+  "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL": {
