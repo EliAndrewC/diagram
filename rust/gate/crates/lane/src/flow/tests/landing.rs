@@ -1,12 +1,9 @@
-// CASE 3, THE LANDING (486 T02; spec US3 scenario 3, SC-002): the lane's landing moves main to `develop`'s snapshot, main's tree is
-// the snapshot's, and the landing writes no tick and no ledger row onto main - T01's plan review owes its ledger row, which the
-// hand-in carries. Red on 5d87b24c03's code: the landing commits `docs/records/review-ledger/2026-12.md` onto main (`cheap.rs`'s
-// `write_ledger`). Green since 486 T09: the hand-in writes the row into its commit (`land`'s `hand_in/rows.rs`) and the landing and the
-// push write none.
+// THE LANDING: the lane's landing moves main to `develop`'s snapshot, main's tree is the snapshot's, and the landing and its push write no
+// tick and no ledger row onto main. T01's plan review owes its ledger row, which the hand-in carries in its commit (`hand_in/rows.rs` of
+// the hand-in crate).
 //
-// THE LANDING'S OTHER RECORDS (486 T10, plan D7): a hand-in that moves the Makefile and touches an ident carries the make-targets page
-// and the ident's `refs.json` in its own commit, and the landing regenerates neither. Red on e736b28864's code: the hand-in left
-// `refs.json` unwritten and the landing's first pass committed it onto main (`cheap.rs`'s `records_on_the_way`, 483 T32).
+// THE LANDING'S OTHER RECORDS: a hand-in that moves the Makefile and touches an ident carries the make-targets page and the ident's
+// `refs.json` in its own commit, and the landing regenerates neither.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -28,7 +25,7 @@ fn the_landing_moves_main_to_the_snapshot_and_writes_nothing_of_its_own() {
         "Makefile",
         "flow:   ## [tests] the flow's target\n\techo flow\n",
     );
-    // the ident whole, as the hand-in asks of one the work adds (489 T85)
+    // the ident whole, as the hand-in asks of one the work adds
     for (file, text) in [
         ("CLAUDE.md", "the summary\n\nThe rule.\n"),
         ("why.md", "Why.\n"),

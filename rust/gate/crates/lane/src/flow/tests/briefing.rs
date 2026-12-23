@@ -1,7 +1,7 @@
-// 497 T08: from 18:08Z on 2026-12-19 the status line read `7 / 6 builders active` with six task builders at work and b9 held for the
-// correctness tier's r646, whose brief was still compiling the tree's tools: the tree is registered as the brief takes it, the moved
-// `owed` line written only once the builder has started. From the start of the runner's brief its tree is outside the count, with no
-// mark until a builder works in it.
+// A repair's builder is no builder of the status line's count, and its tree is registered as its brief takes it, minutes before the moved
+// `owed` line that marks it is written, since that line waits until the builder has started. Read by that line alone, the count would run
+// over its limit for as long as the brief compiles. So from the start of the runner's brief its tree is outside the count, with no mark
+// until a builder works in it.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;

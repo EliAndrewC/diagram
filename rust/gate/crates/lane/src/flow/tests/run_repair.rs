@@ -1,6 +1,6 @@
-// 497 T40: from 02:41Z on 2026-12-20 the status line read `7 / 6 builders active` with b9 held by 497 T29 for the correctness tier's
-// repair r655: the run list's sweep started its builder, so the lane's log held its `run-dispatch` move and no moved `owed` line. Its
-// tree stands outside the count until its hand-in, for the status line and the pool-idle Stop's count alike.
+// A correctness tier's repair whose builder the run list's sweep started has a `run-dispatch` move in the lane's log and no moved `owed`
+// line. It is a repair's builder all the same: its tree stands outside the count until its hand-in, for the status line and the pool-idle
+// Stop's count alike.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;

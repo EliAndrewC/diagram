@@ -1,5 +1,5 @@
-// 477 T626: `make lane`'s line of the open detection tasks - a box `staging` shows ticked left out, one it does not hold yet
-// listed, each with its age; nothing with none.
+// `make lane`'s line of the open detection tasks: a box `staging` shows ticked left out, one it does not hold yet listed, each with its
+// age; nothing with none.
 
 use std::path::Path;
 

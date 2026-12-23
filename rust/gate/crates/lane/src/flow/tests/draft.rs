@@ -1,6 +1,6 @@
-// 497 T22: a run-list builder that wrote its report while its checks ran is left by the runner's sweep until its real hand-in, then
-// ended past the grace. On 2026-12-19 the sweep ended 497 T07's builder twice on such a draft, before any hand-in. Its report is dated
-// a tick before its start, as the kernel's coarse file clock dates one written as a second turns (499 T43's repair r691).
+// A run-list builder may write a draft of its report while its checks run, so the runner's sweep leaves it until its real hand-in, and only
+// then ends it, past the grace. The report is dated a tick before the builder's start, as the kernel's coarse file clock dates one written
+// as a second turns.
 
 use std::path::Path;
 

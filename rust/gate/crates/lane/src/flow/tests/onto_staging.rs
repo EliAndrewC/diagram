@@ -1,7 +1,6 @@
-// CASE: A HELD TREE BROUGHT ONTO `staging` AND NO FURTHER, AND A CHANGE WHOSE CODE THE BASE REVERTED (494 T56). Red on f54e66b67e's
-// code: `ONTO_STAGING=1` was read by nothing, so the only road onto `staging`'s tip was the hand-in itself (494 T40, three runs on
-// 2026-12-19), which compiles nothing; and a change to code the base had since reverted (489 T99's test, ejected by d79b388065)
-// was refused as dropped, the revert not named and no answer offered.
+// A HELD TREE BROUGHT ONTO `staging` AND NO FURTHER (`ONTO_STAGING=1`), so that a builder can compile on `staging`'s tip before its
+// hand-in, which in most cases compiles none of the work. AND A CHANGE WHOSE CODE THE BASE REVERTED: a change to code the base has since
+// reverted is stopped with the revert named and the answer offered, not refused as dropped with neither.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -164,11 +163,10 @@ fn a_change_to_code_the_base_reverted_names_the_revert_and_its_answer() {
     assert!(changed.contains(&"notes/own.txt".to_owned()) && !changed.contains(&LIB.to_owned()));
 }
 
-// 497 T25 (494 T41's b5, 2026-12-19 about 23:00Z): a held tree brought onto `staging`'s tip stands on its task branch at a commit of
-// `staging` with none of its own. A sweep that read the hand-in refs while the tree stood detached for a moment (the hand-in
-// detaches it, as `ONTO_STAGING=1` did) took the branch for a carried hand-in; its delete, once the tree stood on the branch again,
-// left the tree's HEAD on no commit and its hand-in died on `git rev-parse HEAD`. Every sweep deletes through
-// `l7r_lane::task_refs::delete`, which asks again at the delete, so the branch stands and the hand-in that follows hands in.
+// A held tree brought onto `staging`'s tip stands on its task branch at a commit of `staging` with none of its own. A sweep that reads the
+// hand-in refs while the tree stands detached for a moment, as the hand-in detaches it, takes the branch for a carried hand-in. Deleting it
+// once the tree stands on the branch again would leave the tree's HEAD on no commit and its hand-in dead. So every sweep deletes through
+// `l7r_lane::task_refs::delete`, which asks again at the delete: the branch stands, and the hand-in that follows hands in.
 #[test]
 fn a_sweep_that_read_the_branch_while_the_tree_stood_detached_leaves_it_and_the_hand_in_goes_on() {
     let w = with_crate("flow-onto-swept", "fn x() {}\n");
