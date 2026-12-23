@@ -808,6 +808,7 @@ coppiced	coppice
 coppices	coppice
 coppicing	coppice
 copse	copse
+copyhold	copyhold
 cord of firewood	cord
 cord of wood	cord
 cords of wood	cord
@@ -2012,6 +2013,8 @@ hereditary house	hereditary temple
 hereditary monastery	hereditary temple
 hereditary temple	hereditary temple
 hereditary temples	hereditary temple
+heriot	heriot
+heriots	heriot
 hexi	Hexi Corridor
 hexi corridor	Hexi Corridor
 hida	Hida
@@ -2321,6 +2324,8 @@ inbatsuchi	inbatsuchi
 incense money	incense money
 inden daishi	koji and daishi
 inden koji	koji and daishi
+indenture	indenture
+indentures	indenture
 independent department	zhilizhou
 inekake	hazakake
 ingō	cloister title
@@ -3873,9 +3878,13 @@ party walls	row house
 patrol strip	patrol strip
 patrol strips	patrol strip
 paul pelliot	Pelliot
+pearl ash	pearl ash
 pearl delta	Pearl delta
 pearl river delta	Pearl delta
+pearl-ash	pearl ash
 pearl-delta	Pearl delta
+peck	peck
+pecks	peck
 pecul	picul
 peculs	picul
 peer-reviewed flora	flora
@@ -4066,7 +4075,6 @@ qiu jun	Qiu Jun
 qu dajun	Qu Dajun
 qu dajun's	Qu Dajun
 quan	quan
-quartern	quartern loaf
 quartern loaf	quartern loaf
 quartern loaves	quartern loaf
 quay	quay

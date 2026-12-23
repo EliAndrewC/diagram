@@ -16558,8 +16558,7 @@
   "def": "An English loaf of a set weight, which The Complete Servant (1825) gives as a little over 4 pounds 5 ounces; an earlier law tied its price in pence to the price of the best wheat in shillings.",
   "variants": [
    "quartern loaf",
-   "quartern loaves",
-   "quartern"
+   "quartern loaves"
   ]
  },
  "bushel": {
@@ -22022,6 +22021,40 @@
   "variants": [
    "house of correction",
    "houses of correction"
+  ]
+ },
+ "peck": {
+  "def": "An English dry measure of 2 gallons, a quarter of a bushel.",
+  "variants": [
+   "peck",
+   "pecks"
+  ]
+ },
+ "heriot": {
+  "def": "A due owed to an English lord of the manor when a tenant died, at first the best beast or a chattel, later often money.",
+  "variants": [
+   "heriot",
+   "heriots"
+  ]
+ },
+ "copyhold": {
+  "def": "An English tenure of land held by the custom of a manor, the tenant's proof being a copy of the entry in the manor court's roll.",
+  "variants": [
+   "copyhold"
+  ]
+ },
+ "pearl ash": {
+  "def": "Refined potash, an alkali made from wood ash, used to soften water for washing.",
+  "variants": [
+   "pearl ash",
+   "pearl-ash"
+  ]
+ },
+ "indenture": {
+  "def": "A written contract in matching copies, one for each side; in England the usual form for binding an apprentice to a master.",
+  "variants": [
+   "indenture",
+   "indentures"
   ]
  }
 }
