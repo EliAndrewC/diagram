@@ -1,5 +1,4 @@
-// `make map`'s Phase lines (feature 451 T153): a drawn map's steps cut at its artifacts' mtimes, a CACHED hit its own step, on the
-// cache's fixture pool with its stand-in engines.
+// `make map`'s Phase lines, on the cache's fixture pool with its stand-in engines.
 //
 // Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
 
@@ -10,7 +9,7 @@ use serde_json::Value;
 use super::super::tests::fixture;
 use super::drawn;
 
-// Every Phase line of the fixture's logs, `(step, name)`.
+// Every Phase line of a map in the fixture's logs, `(step, name, exit code)`.
 fn lines(root: &std::path::Path) -> Vec<(String, String, i64)> {
     let mut out = Vec::new();
     let dir = std::fs::read_dir(root.join(".git/l7r-events")).unwrap();
@@ -101,7 +100,8 @@ fn the_steps_are_cut_at_each_artifact_and_the_last_runs_to_the_exit() {
     assert!(none.is_empty());
 }
 
-// A test's starting options file their lines by no environment at all.
+// The default options read no environment variable, so nothing set in the session running the tests decides where a test's Phase
+// lines go.
 #[test]
 fn the_default_options_read_no_environment() {
     let env = super::super::Options::default().env;

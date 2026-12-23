@@ -37,9 +37,8 @@ fn every_map_has_a_row_linking_what_its_folder_holds() {
     assert!(html.ends_with("</ul>\n</main>\n</body>\n</html>\n"));
 }
 
-// A hamlet's row links only what the Rust driver writes (feature 449 T222): a `.png`, `.html` or `.svg` beside its spec is the deleted
-// Python engine's last picture, page or drawing (444 T39), stale since, which main's hamlets still held - linked, it showed the GM a
-// map no engine draws as the hamlet's own.
+// A hamlet's row links only what the Rust driver writes: a `.png`, `.html` or `.svg` left beside its spec is written by no engine there is,
+// and a link to it would show a stale map as the hamlet's own.
 #[test]
 fn a_hamlet_links_the_driver_s_drawing_never_the_python_s_leftovers() {
     let root = fixture("index-leftovers");
@@ -114,8 +113,8 @@ fn each_row_is_counted_to_its_tree() {
     assert!(w.counts.of(LEGACY).contains(&("index_row", 2)));
 }
 
-// THE REAL POOL'S INDEX LISTS EVERY MAP (T220): one row a map folder of either tree, each named. The page `make pool-index` wrote
-// before linked 6 of the 30 maps, the six building sheets (a measurement of that page on 2026-11-19, not a run of this test).
+// The real pool's index has one row for each map folder of either tree, each named. The floor on the count keeps an all but empty walk from
+// passing.
 #[test]
 fn the_real_pools_index_lists_every_map_of_both_trees() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

@@ -148,9 +148,9 @@ fn a_linked_directory_is_walked_and_a_linked_file_is_not_a_folder() {
     assert_eq!(z.dir, root.join("pool/elsewhere/z"));
 }
 
-// The counted work on the fixture is exactly the derivation's terms: one listing a root, tier and folder; each name read once from
+// The counted work on the fixture is exactly what the work budget prices: one listing a root, tier and folder; each name read once from
 // its listing; each folder entry matched once; one kind a folder; one lookup a tier; the declaration read once and parsed by the block,
-// charged to the live pool; and no git index asked.
+// charged to the live pool; and git's index never asked.
 #[cfg(feature = "counters")]
 #[test]
 fn the_walk_counts_the_derivations_terms_and_no_more() {
@@ -158,7 +158,7 @@ fn the_walk_counts_the_derivations_terms_and_no_more() {
     put(&root, "pool/index.html", "x");
     let w = walk(&root);
     let blocks = TYPES.len().div_ceil(64) as u64;
-    // the walk's kinds; the cache's (T221) are none of the walk's work
+    // the walk's own kinds; the cache's stay 0 in a walk
     let walked = [
         "dir_list",
         "dir_entry",
@@ -214,9 +214,9 @@ fn the_walk_counts_the_derivations_terms_and_no_more() {
     );
 }
 
-// THE REAL POOL: every map folder of both trees is walked and classified - every live folder a hamlet, a generated compound or a hand
-// sheet, every legacy folder a frozen exhibit - and nothing is reported. Thirty maps on 2026-11-19 (5 hamlets, 2 compounds, 4 hand
-// sheets, 19 exhibits: the derivation's Bounds), where the index the walk replaces listed six.
+// Every map folder of both trees of the real pool is walked and classified - every live folder a hamlet, a generated compound or a hand
+// sheet, every legacy folder a frozen exhibit - and nothing is reported. The floor on the count keeps an all but empty checkout from
+// passing.
 #[test]
 fn the_real_pool_is_walked_whole_and_nothing_in_it_is_unclassified() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

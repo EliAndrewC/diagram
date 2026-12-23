@@ -1,11 +1,9 @@
-// THE POOL INDEX, `pool/index.html` (feature 449 T220; the derivation's `index_row`, one a map): every map folder of both trees, the
-// hamlets and the frozen exhibits included, grouped by tree and tier, each linking to its rendered page where its folder holds one (its
-// picture where it holds no page). Written from the walk, never from a second listing; composed whole each run and rewritten only when it
-// differs from the page on disk, so a run that changed nothing leaves the file and its time alone. The page names no time or run, so
-// the same pool always composes the same page.
+// The pool index, `pool/index.html`: every map folder of both trees, the frozen exhibits included, grouped by tree and tier. Each name
+// links to the map's rendered page where its folder holds one, with its picture or drawing, and its notes, beside it.
 //
-// The index it replaces listed 6 of the pool's 30 maps (measured 2026-11-19 on the page `make pool-index` had written: the six building
-// sheets alone); the page was designed fresh for this phase, not carried over.
+// The page is written from the walk, never from a second listing. It is composed whole each run and written only where it differs from the
+// page on disk, so a run that changed nothing leaves the file and its time alone. For the same reason the page names no time or run: the
+// same pool always composes the same page.
 //
 // Research: plumbing - NONE: lists the pool's maps and links their pages, and decides nothing about a place
 
@@ -17,7 +15,6 @@ use crate::walk::{Kind, Map, Walk, LEGACY, LIVE};
 // The index, from the tree's root.
 pub const INDEX: &str = "pool/index.html";
 
-// The page's own look: plain, readable, light and dark.
 const STYLE: &str = "\
 :root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--rule:#dedad2;--link:#1f5f8b;--tag:#efece5}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#e9e6df;--muted:#a19c92;--rule:#34322e;--link:#8cc4ec;--tag:#24231f}}
@@ -55,8 +52,8 @@ fn href(map: &Map, suffix: &str) -> String {
     }
 }
 
-// The files beside a map that are its own: a hamlet's are what the Rust driver writes, so a `.png`, `.html` or `.svg` there - the deleted
-// Python engine's last picture, page and drawing (feature 444 T39), stale since - is never linked as the hamlet's (feature 449 T222).
+// Whether the map's folder holds a file of its own by that suffix. A hamlet's drawing is `<map>.driver.svg`; a `.png`, `.html` or `.svg`
+// beside its spec is written by no engine there is, so it is out of date and is never linked as the hamlet's.
 fn owns(map: &Map, suffix: &str) -> bool {
     map.has(suffix) && !(map.kind == Kind::Hamlet && matches!(suffix, ".png" | ".html" | ".svg"))
 }
@@ -98,7 +95,7 @@ fn row(map: &Map) -> String {
     )
 }
 
-// `n` and its noun, plural past one.
+// `n` and its noun, plural unless `n` is 1.
 fn many(n: usize, one: &str, more: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { more })
 }

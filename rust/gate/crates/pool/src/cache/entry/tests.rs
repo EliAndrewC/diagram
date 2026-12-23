@@ -1,4 +1,4 @@
-// An entry's meta, its removal, an atomic write and a link (feature 449 T221).
+// An entry's meta, its removal, an atomic write and a link.
 //
 // Research: the entry's tests - NONE: fixtures and assertions, deciding nothing about a map
 
@@ -45,8 +45,7 @@ fn a_meta_round_trips_and_an_artifact_is_its_file() {
     assert!(replace(&f.join("under-a-file"), b"x").is_err());
 }
 
-// An entry is removed meta first, whether one stood is said, and a directory with no meta is cleared too; a link replaces the file it
-// lands on, and a copy stands in where a link cannot be made.
+// An entry is removed, whether one stood is said, and a directory with no meta is cleared too; a link replaces the file it lands on.
 #[test]
 fn an_entry_is_removed_meta_first_and_a_link_replaces_its_target() {
     let dir = l7r_base::tempdir::TempDir::new("cache-entry-rm");
@@ -64,7 +63,7 @@ fn an_entry_is_removed_meta_first_and_a_link_replaces_its_target() {
     link(&from, &to).unwrap();
     assert_eq!(stat(&from), stat(&to));
     assert!(link(&dir.path().join("none"), &to).is_err());
-    // /proc's files cannot be hard-linked from here: copied
+    // /proc's files cannot be hard-linked from here, so this takes the copy instead; nothing is asserted of how it went
     let copied = dir.path().join("copied");
     link(std::path::Path::new("/proc/self/stat"), &copied).unwrap_or_default();
     let blocked = dir.path().join("blocked");

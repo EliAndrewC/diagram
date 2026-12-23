@@ -1,31 +1,29 @@
-// THE GENERATION CACHE (feature 449 T221, the pipeline's phase, T157's third landing): rebuilt from
-// `specs/449-rust-codebase/derivations/T219-pipeline.md` (judged SOUND), never from the Python cache it replaces (`pipeline/gencache.py`,
-// `regen.py`, deleted). `make map MAP=<folder|spec>` asks it of one map, `make map MAP=--all` of every live map, and the review gate asks
-// [`is_current`] in process.
+// The generation cache: a live map is drawn again only when something it was drawn from, or an artifact of it, has changed.
+// `make map MAP=<folder|spec>` asks it of one map, `make map MAP=--all` of every live map, and the review gate asks [`is_current`] in
+// process.
 //
-// WHAT RE-KEYS A MAP (Keep 1): its spec, any file its engine reported reading - a file it looked for and did not find among them (a miss is
-// a read: created later, it regenerates the map) - its engine's binary, and (a building sheet) the font set. Served from the cache
-// otherwise. NEVER A STALE MAP (Keep 2), the contract's expensive failure:
+// What makes a map be drawn again: a change to its spec, to any file its engine reported reading, to its engine's binary, to the picture
+// switch (`DIAGRAM_SKIP_RENDER=1`, which skips a sheet's picture) or, for a building sheet, to the font set. A file the engine looked for
+// and did not find counts as read, so that creating it later draws the map again. An artifact edited in place has the map drawn again
+// too, since the map's folder and the entry share one file.
 //
-// - every read is a row of ONE READ TABLE a clone ([`table`]), held once a run however many maps read it: its stat (size, mtime, ctime,
-//   inode) compared, its bytes hashed only when the stat moved or the file did not settle before its last hashing (the racy-file rule,
-//   held against the filesystem's own clock, [`stat`]); a digest that moved removes - durably, first - the entry of every map the row
-//   names, and only then does the row take the new digest (Keep 3);
-// - a published map is in the row of each of its reads before its meta is renamed: the run writes the table, THEN renames the metas;
-// - A READ FIRST REPORTED ON A MISS (the second judgment on the derivation, 2026-11-19) is hashed after the engine ran, so it is held by
-//   the racy-file rule against the ENGINE'S START, a file's time taken on the filesystem's clock just before the engine was started: a
-//   read (the spec among them) whose mtime or ctime is not older than that start, or an absent read whose nearest standing directory
-//   moved since, may have changed while the engine read it, and the entry is not published - its artifacts are linked into the map's
-//   folder, and the next run draws it again. No entry is recorded with a digest of content it was not built from;
-// - the engine is its binary's build id, taken once a run ([`engine`], Keep 4); an engine that cannot be named fresh draws nothing.
+// Serving a stale map is the expensive failure, since nobody is told of it. These rules prevent it:
 //
-// PUBLISHED ATOMICALLY, META LAST ([`entry`], Keep 5): the engine draws into a staging folder, never into the map's; each artifact is
-// renamed into the entry and hard-linked into the map's folder under a temporary name renamed over the old file; the meta goes last. A
-// frozen exhibit is never keyed or regenerated (Keep 6); every map is found by the one pool walk (Keep 7); a spec edit alone re-keys its
-// map (Keep 8, the stale compound T157's scoping found). One run writes the table at a time: the run holds the table's lock throughout.
+// - Every read is a row of one read table ([`table`]), held once a run however many maps read it. The row's stat (size, mtime, ctime,
+//   inode) is compared, and the file is hashed only when the stat moved or when the file did not settle before its last hashing (the
+//   racy-file rule, [`stat`]). Where the digest moved, the entry of every map the row names is removed first, durably, and only then does
+//   the row take the new digest.
+// - A published map is in the row of each of its reads before its entry counts as one: the run writes the table, then renames the metas.
+// - A read first reported by the engine is hashed after the engine ran, so it may have changed while the engine read it. It is therefore
+//   held against the engine's start, a time taken from the filesystem just before. Where a read, the spec among them, has an mtime or ctime
+//   not older than that start, or where the nearest standing directory of an absent read moved since, the map is linked into its folder
+//   but not published, and the next run draws it again. No entry carries a digest of content it was not drawn from.
+// - An engine is identified by its binary's build id, taken once a run ([`engine`]), and one that cannot be named fresh draws nothing.
+// - A table that is gone, or that does not read, throws every entry away: nothing would be watching what those entries were drawn from.
 //
-// THE TABLE IS THE ENTRIES' WATCH: a table that is gone, or that does not read, throws every entry away (a miss each), never trusting an
-// entry whose reads nothing watches.
+// An entry is published atomically, its meta last ([`entry`]): the engine draws into a staging folder, never into the map's; each artifact
+// is renamed into the entry, then hard-linked into the map's folder under a temporary name that is renamed over the old file. One run at
+// a time writes the table, holding its lock throughout. A frozen exhibit is never keyed or drawn.
 //
 // Research: plumbing - NONE: decides which maps are drawn again, never how a map is drawn
 
@@ -47,7 +45,7 @@ pub mod phases;
 pub mod stat;
 pub mod table;
 
-// The cache's directory under the tree's root (gitignored with `.gencache/`).
+// The cache's directory under the tree's root, which git ignores with the rest of `.gencache/`.
 pub const DIR: &str = ".gencache/rust";
 // The read table's file in it.
 pub const TABLE: &str = "reads.tsv";
@@ -58,7 +56,6 @@ pub const ENTRIES: &str = "entries";
 // The staging folders an engine draws into.
 pub const STAGING: &str = "staging";
 
-// What became of a map.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Verdict {
     // Served from its entry.
@@ -81,14 +78,14 @@ pub struct Outcome {
     pub said: String,
 }
 
-// How a run is set: whether the picture is skipped (`DIAGRAM_SKIP_RENDER=1`), the font roots ([`fonts::system_roots`] in a run), and
-// how long a run waits for another's lock, in seconds (an hour in a run).
+// How a run is set. In a real run the font roots are [`fonts::system_roots`] and `lock_wait`, the seconds a run waits for another's lock,
+// is an hour.
 #[derive(Clone, Debug)]
 pub struct Options {
     pub skip_render: bool,
     pub font_roots: Vec<PathBuf>,
     pub lock_wait: f64,
-    // The environment each map's Phase lines are filed by (feature 451 T153, [`phases`]): the process's, a test's own.
+    // What each map's Phase lines ([`phases`]) read the environment through: the process's own, or a test's.
     pub env: fn(&str) -> Option<String>,
 }
 
@@ -156,7 +153,7 @@ pub(crate) fn at(p: &Path) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| format!("{}: {e}", p.display())
 }
 
-// A file's digest and the blocks hashed for it: `-` for an absent one.
+// A file's digest and the blocks hashed for it: `-` for one that is absent or cannot be read.
 fn digest(path: &Path) -> (String, u64) {
     std::fs::read(path).map_or_else(
         |_| ("-".to_owned(), 0),
@@ -263,11 +260,13 @@ fn read_table(dir: &Path, counts: &mut Counts) -> Option<Table> {
     Some(t)
 }
 
-// Draw or serve each of `maps` (the live ones; a frozen exhibit is reported, never keyed), with `every` true where they are every live
-// map of the pool (every row of the table is held then; otherwise only the rows naming them). The table's lock is held throughout.
+// Draw or serve each of `maps`; a frozen exhibit is reported and never keyed. `every` says that they are every live map of the pool, and
+// then every row of the table is held against its file; otherwise only the rows naming one of them are, and the font rows where one is
+// a sheet. The table's lock is held throughout.
 //
 // # Errors
-// The cache's directory, lock, table or an entry cannot be written: nothing a map's engine said (that is its outcome).
+// The root cannot be resolved; the cache's directory, lock, table or an entry, or a map's folder, cannot be written; another run holds
+// the lock too long; or an engine does not start. An engine that ran and refused its map is that map's outcome, not an error here.
 pub fn run(
     root: &Path,
     maps: &[Map],
@@ -335,9 +334,9 @@ pub fn run(
     Ok(out)
 }
 
-// Whether the live map `m` would be served from the cache now, asked READ-ONLY (the review gate's question, feature 240 FR-005, in
-// process since T221): no lock, no row refreshed, no entry removed, no engine built; any doubt - no table, no entry, an engine that
-// cannot be named fresh, a read or font that moved, an artifact not in the map's folder - answers no.
+// Whether the live map `m` would be served from the cache now, asked read-only: no lock is taken, no row refreshed, no entry removed and
+// no engine built. Any doubt answers no: no table, no entry, an engine that cannot be named fresh, a read or font that moved, an
+// artifact not in the map's folder.
 #[must_use]
 pub fn is_current(root: &Path, m: &Map, binaries: &mut dyn Binaries, skip_render: bool) -> bool {
     current(root, m, binaries, skip_render).unwrap_or(false)
@@ -378,7 +377,7 @@ fn current(root: &Path, m: &Map, binaries: &mut dyn Binaries, skip_render: bool)
 }
 
 impl Run<'_> {
-    // The font rows: walked from the roots where the table holds none and a sheet is in the run (each directory listed, each name read).
+    // The font rows, walked from the roots only where the table holds none.
     fn font_rows(&mut self) {
         if self.table.rows.values().any(|r| r.kind.is_font()) {
             return;
@@ -410,8 +409,9 @@ impl Run<'_> {
         l7r_base::sha256::hex(text.as_bytes())
     }
 
-    // The rows of a read set, kept for the map `id`: each row added or refreshed, a row whose digest moves first removing every other
-    // map's entry it names (Keep 3), and the map added to its list; a sheet's to every font row too.
+    // The rows of a read set, kept for the map `id`: each row is added or refreshed, and the map added to its list; a sheet is added to
+    // every font row too. Where a row's digest moves, the entry of every other map it names is removed first, so that none stands whose
+    // read changed.
     fn keep_rows(
         &mut self,
         id: &str,
