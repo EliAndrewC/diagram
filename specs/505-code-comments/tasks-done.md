@@ -180,3 +180,6 @@
 - [x] T92 [kind: docs/tooling] the comments of part of rust/gate/crates/land_hand_in, part of rust/gate/crates/lane_batch, part of rust/gate/crates/land_carry to the comment standard of spec 505, comments alone: row T92 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T93 [kind: docs/tooling] the comments of part of rust/gate/crates/bundle to the comment standard of spec 505, comments alone: row T93 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

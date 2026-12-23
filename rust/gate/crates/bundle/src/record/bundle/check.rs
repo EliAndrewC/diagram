@@ -1,6 +1,8 @@
-// A check's BUNDLE (from `check_bundle.py`, feature 250): the files one check agent needs, copied OUT of the repository with the prepass output it is handed anyway and a MANIFEST naming each copy's origin. A defined agent that reads a file under `research/` is handed every `CLAUDE.md` above it (feature 250's slice: peak context 47,700 -> 14,500 tokens on copies).
+// A check's BUNDLE: the files one check agent needs, copied OUT of the repository, with the prepass output it is handed anyway and a
+// MANIFEST naming each copy's origin. They are copies because an agent that reads a file under `research/` is handed every `CLAUDE.md`
+// above it, tens of thousands of tokens written for the main session.
 //
-// `l7r-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`, the Python's command line.
+// `l7r-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -28,19 +30,21 @@ use crate::record::units::{read_notes, Unit};
 use crate::Reply;
 
 const REGISTRY: &str = "research/sources/010-works-cited";
-// The uncited sources' write-ups (feature 312 FR-012), bundled for `source-applicability` as a cited work's are.
+// The uncited sources' write-ups, bundled for `source-applicability` as a cited work's are.
 const UNCITED: &str = "research/sources/040-uncited-works";
 pub const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const KINDS: &str = "rust/gate/crates/registry/src/kinds.rs";
-// The style guide `record-style` judges against (feature 292), handed in the bundle.
+// The style guide `record-style` judges against.
 pub const STYLE: &str = "research/STYLE.md";
-// A quote-check reads notes in BATCHES of at most this many bytes (feature 292: on 2026-09-29 the median notes file was 4,838 bytes, the 90th percentile 8,599).
+// A quote-check bundled for a question's whole notes, none of them named or owed by itself, is split into BATCHES of at most this many
+// bytes, one agent each; a longer note is a batch by itself. Nine notes files in ten were under 8,600 bytes when it was set, so most
+// questions take one agent.
 pub const NOTES_BUDGET: usize = 12_000;
 
 static CITED: LazyLock<Regex> =
     LazyLock::new(|| pyre(r#"<a href="[^"]*">\s*<code>([a-z0-9][a-z0-9-]*)</code>\s*</a>"#));
 static URL: LazyLock<Regex> = LazyLock::new(|| pyre(r#"https?://[^\s<"]+"#));
-// A block ends at its close tag, or - HTML's implicit close - at the next block or the end of the fragment (water 170, feature 250 T75).
+// A block ends at its close tag, or - HTML's implicit close - at the next block or the end of the fragment.
 static BLOCK: LazyLock<Regex> = LazyLock::new(|| {
     pyre(r"(?s)<(p|li|blockquote|td|dd)\b[^>]*>.*?(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)")
 });
@@ -53,7 +57,7 @@ static HEADING: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?s)<h[23][^>]*>.*?</h
 static TAG: LazyLock<Regex> = LazyLock::new(|| pyre(r"<[^>]+>"));
 static FN_LINE: LazyLock<Regex> = LazyLock::new(|| pyre(r"^\s+fn-\d+ "));
 
-// WHAT EACH CHECK READS (feature 250 D14, research R5): `FOR=<agent>` keeps only that agent's parts.
+// What each check reads: `FOR=<agent>` keeps that agent's parts alone.
 #[must_use]
 pub fn parts(for_: &str) -> &'static [&'static str] {
     match for_ {
@@ -88,16 +92,16 @@ fn cited_keys(notes_html: &str) -> Vec<String> {
     out
 }
 
-// The pointer a registry entry names: a closing parenthesis ends it unless the URL opened one; an entity is unescaped (feature 269).
+// The pointer a registry entry names: a closing parenthesis ends it unless the URL opened one, and its entities are unescaped.
 pub fn url_of(entry_html: &str) -> String {
     let Some(found) = URL.find(entry_html).ok().flatten() else {
         return String::new();
     };
-    // the archive's trim, one implementation (`l7r_base::cited_url`, feature 449 T144)
+    // the archive trims a pointer by the same function, so both name a page alike
     l7r_base::cited_url::trimmed(&unescape(found.as_str())).to_owned()
 }
 
-// The one registry file of a key: its four-digit prefix and the key, nothing between.
+// The one registry file of a key, a cited source's or an uncited one's: its number and the key, nothing between.
 #[must_use]
 pub fn registry_entry(root: &Path, key: &str) -> Option<PathBuf> {
     let exact = pyre(&format!(r"^\d+-{}\.html\z", fancy_regex::escape(key)));
@@ -135,7 +139,7 @@ fn kind_key(root: &Path, name: &str) -> Result<String, Fail> {
     Ok(modal_named(&found, name).map_or_else(String::new, |m| m.key.clone()))
 }
 
-// (start, end, whole, own) of each block; a list item holding a nested list is one block judged by its OWN words (feature 352).
+// (start, end, whole, own) of each block; a list item holding a nested list is one block, judged by its OWN words.
 fn blocks(html: &str) -> Vec<(usize, usize, String, String)> {
     let mut out = Vec::new();
     for c in BLOCK.captures_iter(html).map_while(Result::ok) {
@@ -183,7 +187,7 @@ pub(crate) fn notes_subset(notes_html: &str, keys: &HashSet<String>) -> String {
         .collect()
 }
 
-// The question's heading and only the blocks carrying a mark for one of the keys; with `bare`, every unmarked block too (feature 314).
+// The question's heading and only the blocks carrying a mark for one of the keys; with `bare`, every unmarked block too.
 pub(crate) fn excerpt(fragment_html: &str, keys: &HashSet<String>, bare: bool) -> String {
     let heading = HEADING.find(fragment_html).ok().flatten();
     let marks: Vec<String> = keys.iter().map(|k| format!("data-note=\"{k}\"")).collect();
@@ -214,7 +218,8 @@ pub(crate) fn excerpt(fragment_html: &str, keys: &HashSet<String>, bare: bool) -
     )
 }
 
-// Every copy written into the MANIFEST under its origin, so a check reads ONE file in ONE turn (feature 250, recommendation 1).
+// Every copy written into the MANIFEST under its origin, so that a check reads ONE file in ONE turn; the variant index and the saved
+// pages are left out, being files to grep, and so is the quotation report's JSON.
 fn inline(out: &Path, rows: &[(String, String, String)]) -> Result<String, Fail> {
     let mut parts = Vec::new();
     for (name, origin, _) in rows {
@@ -236,7 +241,7 @@ fn inline(out: &Path, rows: &[(String, String, String)]) -> Result<String, Fail>
     Ok(parts.join("\n"))
 }
 
-// An empty bundle directory; an existing one is cleared only if it is a bundle (its refusal the `SystemExit` the Python raised).
+// An empty bundle directory. An existing one is cleared only if it is a bundle, so that a wrong OUT deletes nothing.
 //
 // # Errors
 //
@@ -254,8 +259,8 @@ pub fn fresh(out: &Path) -> Result<(), Fail> {
     std::fs::create_dir_all(out).map_err(fail)
 }
 
-// The MANIFEST's head and every copy inlined; refused, the bundle removed, where the tree lacks `develop`'s tip for a file it
-// copies (`behind.rs`, 477 T550).
+// The MANIFEST's head and every copy inlined; refused, and the bundle removed, where the tree lacks `develop`'s tip for a file it copies
+// (`behind.rs`).
 //
 // # Errors
 //
@@ -289,11 +294,11 @@ pub fn manifest(
     Ok(lines.join("\n"))
 }
 
-// The MANIFEST's account of THE CHANGE (feature 375, FR-006): each page's blocks and notes whose words differ from the merge base.
+// The MANIFEST's account of THE CHANGE: each page's blocks and notes whose words differ from the merge base.
 fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
     let base = merge_base(root);
-    // every page as it stood at the base read by one `git cat-file --batch`, where a `git show` each took a process a page - three a
-    // question bundle, against FR-008's tenth of a second in its tests (feature 449 T167); a page the base lacks reads empty, as before
+    // every page as it stood at the base is read by one `git cat-file --batch`, since a `git show` each would start a process a page; a
+    // page the base lacks reads empty
     let mut then = if base.is_empty() {
         Vec::new()
     } else {
@@ -346,8 +351,8 @@ fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
     Ok(format!("\n## The change (feature 375, FR-006)\n\nThe blocks and notes this delta wrote or rewrote. A finding on anything NOT listed here is not fixed in this change; it is filed as a row only where it names a wrong outcome its reader meets, or a tool's user - under a closing `OUTSIDE THE CHANGE` heading, one line each, `- <origin file> | <the block, a few words> | <the finding> | effect: <map|sheet|page|tool> - <that outcome>` - and otherwise listed under `NOTED, NOT FILED` and dropped (451 T219).\n\n{body}\n"))
 }
 
-// A MANIFEST with the earlier rounds of the checks it owes (feature 393), its scope said under its title where a later round kept no
-// snapshot (451 T249).
+// A MANIFEST with the earlier rounds of the checks it owes, its scope said under its title where a later round's last round kept no
+// snapshot.
 //
 // # Errors
 //
@@ -356,8 +361,7 @@ pub fn with_earlier(root: &Path, out: &Path, text: &str) -> Result<String, Fail>
     earlier::headed_in(&l7r_base::env::Rooted::process(root), out, text)
 }
 
-// A helper's output and exit, each run in this process (feature 383 D6): `translation-owed`, and since feature 449 T145 the four
-// `record::helpers`, which `scripts/bundle_door.py`'s `run` verb ran before.
+// A helper's output and exit, each run in this process: `translation-owed` and the four of `record::helpers`.
 //
 // # Errors
 //
@@ -377,8 +381,8 @@ pub fn run_script(name: &str, args: &[String], root: &Path) -> Result<(i32, Stri
 
 #[cfg(test)]
 thread_local! {
-    // The bundle tests' stand-in for the four helpers - the runner stub they were written against, which tests the assembly of a
-    // bundle apart from what each helper says; a test turns it off to run the helpers themselves (feature 449 T145).
+    // Whether the bundle tests' stand-in answers for the four helpers, which tests the assembly of a bundle apart from what each helper
+    // says; a test turns it off to run the helpers themselves.
     pub(crate) static STUBBED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
@@ -477,7 +481,7 @@ fn copies(
     Ok(())
 }
 
-// One question's bundle (`entry_bundle`).
+// One question's bundle.
 //
 // # Errors
 //
@@ -541,7 +545,7 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
     Ok(0)
 }
 
-// `make notes`: the named notes of one question and the blocks carrying them, and nothing else (feature 250, recommendation 4).
+// `make notes`: the named notes of one question and the blocks carrying them, and nothing else.
 fn print_notes(run: &mut Run, root: &Path, q: &str, keys: &HashSet<String>) -> Result<i32, Fail> {
     let found = fragments_for(q, root);
     if found.is_empty() || keys.is_empty() {
@@ -567,13 +571,13 @@ fn print_notes(run: &mut Run, root: &Path, q: &str, keys: &HashSet<String>) -> R
     Ok(0)
 }
 
-// The quote-verbatim report cut to the notes being re-checked (whitespace-collapsed both sides, feature 250 2d).
+// Text with its whitespace collapsed, so that a passage is found whatever its line breaks.
 #[must_use]
 pub fn flat(text: &str) -> String {
     collapse(text)
 }
 
-// The tag-stripped text (`re.sub(r"<[^>]+>", "", text)`).
+// The text without its tags.
 pub fn untagged(text: &str) -> String {
     TAG.replace_all(text, "").into_owned()
 }
@@ -587,7 +591,8 @@ pub fn report_lines(full_text: &str) -> Vec<String> {
         .collect()
 }
 
-// A split bundle's closing word: each batch's MANIFEST, and NO top-level one (feature 374, round arbiter hour 4).
+// A split bundle's closing word: each batch's MANIFEST. A top-level one is removed, so that none left by an earlier bundle is dispatched
+// in place of the batches.
 fn batched_manifests(out: &Path, nums: &[usize]) -> String {
     let _ = std::fs::remove_file(out.join(MANIFEST));
     let mut lines = vec![format!("check-bundle: {} batches - dispatch each MANIFEST below, one agent each (there is no top-level one):", nums.len())];
@@ -600,7 +605,7 @@ fn batched_manifests(out: &Path, nums: &[usize]) -> String {
     lines.join("\n")
 }
 
-// The question's note keys in runs of at most `NOTES_BUDGET` bytes each, in note order.
+// The question's note keys in runs of at most `NOTES_BUDGET` bytes each, in note order, a longer note alone in its run.
 fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
     let (mut batches, mut size): (Vec<Vec<String>>, usize) = (vec![Vec::new()], 0);
     for rel in fragments_for(q, root) {
@@ -741,7 +746,7 @@ fn source_main(run: &mut Run, root: &Path, p: &Parsed) -> Result<Option<i32>, Fa
 // One batch of a split quote-check bundle: its number, its notes, the units it can answer.
 type Batch = (usize, HashSet<String>, Vec<Unit>);
 
-// A large question's quote-check bundles, each batch only where it owes something (feature 385 T02, plan D12).
+// A large question's quote-check bundles: only the batches that owe something, or every batch where none does.
 fn batched<'a>(
     run: &mut Run,
     root: &Path,
@@ -786,7 +791,7 @@ fn batched<'a>(
     Ok(codes.into_iter().max().unwrap_or(0))
 }
 
-// ONE modal's entry-drift units (feature 319, G4), and the refusal where none is owed and no reason is given.
+// ONE modal's entry-drift units, and the refusal where none is owed and no reason is given.
 fn kind_rows(
     root: &Path,
     kind: &str,
@@ -889,7 +894,7 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
     entry_bundle(run, root, &entry(out, wanted, owed, bare))
 }
 
-// A quotation report as JSON: `json.dumps(data, ensure_ascii=False, indent=1) + "\n"`.
+// A quotation report as JSON, indented by one space, its characters not escaped to ASCII.
 #[must_use]
 pub fn dumps(data: &Value) -> String {
     pyjson::dumps(data, Some(1), false) + "\n"

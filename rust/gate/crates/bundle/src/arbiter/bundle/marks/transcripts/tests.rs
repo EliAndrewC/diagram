@@ -1,4 +1,4 @@
-// Where a dispatch's transcript is found (502 T83): the file it names first, else one listing for the whole run.
+// Where a dispatch's transcript is found: the file it names first, else one listing for the whole run.
 
 use serde_json::json;
 

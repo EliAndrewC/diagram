@@ -1,4 +1,6 @@
-// A source's bundles, the intro-check bundle and the parts a question bundle borrows (from `check_bundle.py`): a key's registry entry and its saved page (feature 250 D19), several keys for source-applicability (feature 312), the intro-check batch (feature 311 D4), the residue pages and the scoped quotation report (feature 288), the page images (feature 395) and what changed since a source-reader's last round.
+// A source's bundles, the intro-check bundle and the parts a question bundle borrows: a key's registry entry and its saved page, several
+// keys for source-applicability, the intro-check batch, the residue pages and the scoped quotation report, the page images, and what
+// changed since a source-reader's last round.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -27,7 +29,7 @@ use crate::record::units::{re, read_notes, Unit, QUESTIONS};
 
 type Rows = Vec<(String, String, String)>;
 
-// What a `record source-pages` run printed before its manifest: the page's earlier reads on the ledger (feature 288).
+// What a `record source-pages` run printed before its manifest: the page's earlier reads on the ledger.
 fn ledger_part(saved: &str) -> &str {
     saved
         .split_once("pointer | file | state")
@@ -35,7 +37,8 @@ fn ledger_part(saved: &str) -> &str {
         .trim_matches('\n')
 }
 
-// Every passage the record quotes from `key` - the ORIGINAL where a quote is translated - across every notes file.
+// Every passage of twenty characters or more that the record quotes from `key`, a URL left out - the ORIGINAL where a quote is translated
+// - across every notes file.
 fn quoted_passages(root: &Path, key: &str) -> Result<Vec<String>, Fail> {
     let li = re(&format!(
         r#"(?s)<li data-note="{}(?:-\d+)?">(.*?)</li>"#,
@@ -56,7 +59,6 @@ fn quoted_passages(root: &Path, key: &str) -> Result<Vec<String>, Fail> {
             let body = comment
                 .replace_all(c.get(1).map_or("", |g| g.as_str()), "")
                 .into_owned();
-            // `quote_verbatim.passages`, in process since feature 449 T145 (the runner's `passages` verb before)
             for p in l7r_gate_research::verbatim::passages(&body) {
                 out.push(if p.original.is_empty() {
                     p.quote
@@ -79,7 +81,7 @@ fn quoted_passages(root: &Path, key: &str) -> Result<Vec<String>, Fail> {
     Ok(seen)
 }
 
-// Every file under `dir`, recursively (`rglob("*")`'s files).
+// Every file under `dir`, recursively.
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let p = e.path();
@@ -91,7 +93,8 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// The cached text of every page a quotation was not found VERBATIM on, saved under `out/pages/` from the host's page cache only (feature 288 FR-010, FR-011); the count of pages named.
+// The cached text of every page a quotation was not found VERBATIM on, saved under `out/pages/` from the host's page cache alone, nothing
+// fetched; the count of pages named.
 pub fn residue_pages(out: &Path) -> Result<usize, Fail> {
     let report = out.join("quote-verbatim.json");
     let data: Value = if report.is_file() {
@@ -133,7 +136,6 @@ pub fn residue_pages(out: &Path) -> Result<usize, Fail> {
     if urls.is_empty() {
         return Ok(0);
     }
-    // the residue save in process since feature 449 T145 (the runner's `save_cached` verb before)
     crate::record::helpers::save_cached(&urls, &out.join("pages"))?;
     Ok(urls.len())
 }
@@ -201,7 +203,7 @@ pub fn scoped_verbatim(out: &Path, full_text: &str) -> Result<String, Fail> {
         + &format!("\n  (scoped to the {n} footnote(s) of the notes being re-checked)\n"))
 }
 
-// The claims a WHOLE read is owed for: each owed note and the blocks carrying its mark, per question (feature 319).
+// The claims a WHOLE read is owed for: each owed note and the blocks carrying its mark, per question.
 fn claims_read(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     let mut wanted: BTreeMap<String, HashSet<String>> = BTreeMap::new();
     for u in rows.iter().filter(|u| u.check() == "source-reader") {
@@ -246,10 +248,10 @@ fn claims_read(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     Ok(parts.join("\n") + "\n")
 }
 
-// The page images a scanned source is read from, copied into `images/` and listed BY NAME (feature 395), each named by its source
-// key as well as its page (477 T68): an entry `<key>=<file|dir>` names its key, a source bundle's own key names an entry without
-// one, and two images left one name are refused with the fix before any is copied - two sources' `pdf-p2-02.png` overwrote each
-// other in 454 C3's quote-check bundle (2026-12-07).
+// The page images a scanned source is read from, copied into `images/` and listed BY NAME, each named by its source key as well as its
+// page: an entry `<key>=<file|dir>` names its key, and a source bundle's own key names an entry without one. Two sources' scans often
+// share a file name, and one copied over the other would be read as the wrong source, so two images left one name are refused, with the
+// fix, before any is copied.
 pub fn images_section(out: &Path, images: &[String], key: Option<&str>) -> Result<String, Fail> {
     let mut files: Vec<(String, PathBuf)> = Vec::new();
     for i in images {
@@ -305,7 +307,7 @@ pub fn images_section(out: &Path, images: &[String], key: Option<&str>) -> Resul
     ))
 }
 
-// Each owed source-reader note's words now against the last commit before its latest round (feature 395).
+// Each owed source-reader note's words now against the last commit before its latest round.
 fn since_last_round(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     let state = state_path(&root.to_string_lossy())
         .filter(|p| p.is_file())
@@ -453,8 +455,9 @@ fn key_rows(
     Ok(rows)
 }
 
-// The source tags and what each label tells the reader, by which `source-applicability` judges a registered source's tags and whether
-// its write-up restates them: out of the agent's file, since an unregistered source has none (500 T66). `make source-tags-contract` writes it.
+// The source tags and what each label tells the reader, by which `source-applicability` judges a registered source's tags and whether its
+// write-up restates them. They come in the bundle and not in the agent's file, since the agent also judges sources not yet registered,
+// which have no tags. `make source-tags-contract` writes the page.
 fn tags_row(root: &Path, out: &Path) -> Result<(String, String, String), Fail> {
     Ok((
         copy(&root.join(CONTRACT), out, Some("tags.md"))?,
@@ -463,7 +466,7 @@ fn tags_row(root: &Path, out: &Path) -> Result<(String, String, String), Fail> {
     ))
 }
 
-// A source's bundle (`key_bundle`): its entry and its page, the claims a whole read is owed for.
+// A source's bundle: its entry and its page, and the claims a whole read is owed for.
 #[expect(clippy::too_many_arguments, reason = "the Python's own parameters")]
 pub fn key_bundle(
     run: &mut Run,
@@ -502,7 +505,7 @@ pub fn key_bundle(
     Ok(0)
 }
 
-// A source-applicability bundle over several keys (feature 312), refused for a key nothing owes unless a reason is given.
+// A source-applicability bundle over several keys, refused for a key nothing owes unless a reason is given.
 pub fn keys_bundle(
     run: &mut Run,
     root: &Path,
@@ -565,7 +568,7 @@ pub fn keys_bundle(
     Ok(0)
 }
 
-// An intro-check bundle over one question or a batch (plan D4, D10), refused for a question nothing owes it on unless a reason is given.
+// An intro-check bundle over one question or a batch, refused for a question nothing owes it on unless a reason is given.
 pub fn intro_bundle(
     run: &mut Run,
     root: &Path,

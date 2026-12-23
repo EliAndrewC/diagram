@@ -1,11 +1,11 @@
-// A BUNDLE FROM A TREE BEHIND `develop` (477 T550): `make check-bundle` refuses when a file it bundles differs from `develop`'s tip
-// where `develop` moved it since this tree's base. WHY: on 2026-12-14 two 0359 bundles were built before the coordinator's tree took
-// 480 T10's edits, and their quote-check and record-format answers, judged on the old text, had to be redone.
+// A bundle from a tree behind `develop`: `make check-bundle` refuses when a file it bundles differs from `develop`'s tip and `develop`
+// changed it since this tree's base. Without it a check judges text `develop` has already replaced, and its answer has to be asked for
+// again.
 //
-// A DECISION: a file is behind only where BOTH hold - `develop` changed it since the merge base of `HEAD` and `develop`, and the
-// working tree's copy is not `develop`'s - so a tree that took `develop`'s words some other way (a cherry-pick, a copy) bundles, and
-// a tree's own edits to a file `develop` never touched are its work, not staleness. It refuses rather than syncs: a merge in a
-// session's tree is that session's act. No `develop` branch, or no common base, and nothing is asked.
+// A file is behind only where BOTH hold: `develop` changed it since the merge base of `HEAD` and `develop`, and the working tree's copy
+// is not `develop`'s. So a tree that took `develop`'s words some other way (a cherry-pick, a copy) bundles, and a tree's own edits to a
+// file `develop` never touched are its work, not staleness. It refuses and does not merge, because a merge in a session's tree is that
+// session's act. With no `develop` branch, or no common base, nothing is asked.
 
 use std::path::Path;
 
@@ -30,7 +30,7 @@ fn paths(rows: &[(String, String, String)]) -> Vec<&str> {
     out
 }
 
-// `git diff --name-only <revs> -- <paths>`, one name a line.
+// The files among `paths` that `git diff` says differ over `revs`.
 fn names(root: &Path, revs: &[&str], paths: &[&str]) -> Vec<String> {
     let mut args = vec!["diff", "--name-only"];
     args.extend(revs);
