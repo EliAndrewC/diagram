@@ -9,7 +9,7 @@ section it joins the run list or is held from it.
 In `src/task_add/`:
 
 - What the box gets: `id.rs` (the next free id, over every tree and branch), `kind.rs`, `procedure.rs` (also a conversion's queue entry),
-  `rank.rs`, `waits.rs`, `checklist.rs` (what a measurement or a documents task answers).
+  `rank.rs`, `priority.rs` (its place on the priority's list), `waits.rs`, `checklist.rs` (what a measurement or a documents task answers).
 - What refuses a filing: `cap.rs` and `closed.rs` (a full or closed feature), `trivial.rs`, `carried.rs` (a batch's finding already filed),
   `held.rs` (a tree whose hand-in would not carry the box).
 - After it is written: `checked.rs` and `quick.rs` run `make quick`'s checks over it and take it out again on a new red.

@@ -55,8 +55,8 @@ bar split before the conversion rollout). Every builder reads both.
   open for 5 h 26 min on 2026-12-19.
 <!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->
-- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> TITLE="<title,
-  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
+- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> PRIORITY=no TITLE="<title,
+  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (`PRIORITY=no`: the GM's words do not call it a priority; where they do, `first`, 511 T22) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
   tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan

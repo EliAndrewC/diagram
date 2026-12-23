@@ -80,25 +80,13 @@
    "declared": "spec-fidelity"
   },
   "### T22 a task on the priority list goes ahead at every wait": {
-   "sha256": "bc9aabec66ddf7e95fe532eab66ab3abc630f4b1c36b0fd72a5fc2891b1e5647",
+   "sha256": "8774c9877bc4349954c36988e8608bc2d21cb9643734674601d5a3613aa98bfb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T22 Approach (checklist part A)": {
-   "sha256": "dc833577c646d32a1dc4dac9480dfef6fe9723c194006720de8c40580aeff081",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-23",
-   "declared": "spec-fidelity"
-  },
-  "### T23 the scheduler's own order is the only way a builder starts": {
-   "sha256": "314c13ddbbdad1c62db287ff8365c6f88d3380a1bd72962ad2965dba1c3f9172",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-23",
-   "declared": "spec-fidelity"
-  },
-  "### T23 Approach (checklist part A)": {
-   "sha256": "5c5f45cddcba1a7198e0d236817b4b43b0c757b9dd7f85df88a13f29d37f69d0",
+   "sha256": "af5121b9e4fe9c96591766342876b3e4efb5b2439833e78fec6d2b139e009306",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -2364,6 +2352,170 @@
      "why": "The tooling_fix asks for no change to the cap, the threshold or wording; the plan states the other sites have no home feature."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T22 Approach (checklist part A)",
+    "### T22 a task on the priority list goes ahead at every wait"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-split",
+     "summary": "Part (5) and the first half of part (1), the kept place, are T23's; T22 lands after it",
+     "class": "within",
+     "why": "The parts are assigned to a named task and none is dropped; T23's own section is judged on its own record."
+    },
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet; make builder-next names it with why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A task that cannot start gains nothing from an empty place, so the rule has nothing to act on, and his words of 2026-12-23 (RN-241) make throughput the goal. It is named with its reason, so it is not passed over silently."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names of the list go ahead at the compile places, not all of a list of over 100",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied to the whole list the rule defeats its purpose: when over 100 names are first, none is. A task his words name enters at the head, inside the 8, and landed names leave the list so the later ones move up."
+    },
+    {
+     "id": "T22-reader-tick",
+     "summary": "A hand-in that ticks a task takes its name off the list",
+     "class": "within",
+     "why": "Keeps landed names from filling the 8; no open task loses its place."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "(1), a tree that only waits to hand in: nothing to build, as no hand-in waits any more and an ended builder's tree counts nothing",
+     "class": "within",
+     "why": "The outcome asked for, that such a tree does not count against the place, is stated to hold already since 516 T01 and 501 T09. Nothing asked for is left undone."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once where a promotion is needed; a listed task is offered from its filing and its tree starts at staging's tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose of promoting at once was that the start not wait. This removes the wait itself, also where the promotion cannot be merged, which was the 502 T44 case and which promoting at once could not have served."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "(3), the hand-in line: nothing to build, no order put back among the hand-ins, and a page filing does not wait for a prioritized one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no line left to be at the front of, so the literal rule has no object. What remains is a lost swap, now retried without a fresh check and compile, and item 9 does not count the task done if a prioritized hand-in loses one to another hand-in or a page filing."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark and a ticket of its own kind, for the first token only, behind critical builds and promotion's kept tokens",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A listed tree's long build goes ahead of every other waiting long build, which is the front of the line. A further token only widens a build already running, and critical builds and promotion are what every task, a prioritized one included, needs in order to go live."
+    },
+    {
+     "id": "T22-3-running",
+     "summary": "A build already running is not paused or stopped for a prioritized one",
+     "class": "within",
+     "why": "What was asked is the front of the compile places, an order among those waiting, not preemption."
+    },
+    {
+     "id": "T22-3-small",
+     "summary": "A small-lane build of a listed tree gets no new precedence over other small-lane builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already goes ahead of every long build, so all that can precede it is another short one. That wait cannot leave a named task unworked, the failure he described, and item 9 reads each listed task's wait for a token."
+    },
+    {
+     "id": "T22-3-prewarm",
+     "summary": "The precedence is never given to a pre-warm",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pre-warm is no wait of the task's own work; ranking it first could hold back the real build of another listed task, against the rule's purpose."
+    },
+    {
+     "id": "T22-3-backout",
+     "summary": "The standing gate-first off switch turns this off too",
+     "class": "within",
+     "why": "A back-out that already stands for the class; on by default and it excepts no task."
+    },
+    {
+     "id": "T22-4",
+     "summary": "Every filing must answer PRIORITY=first, last or no, or is refused; no is refused where the title quotes the GM calling it a priority",
+     "class": "within",
+     "why": "What (4) asks, a place on the list or a refusal, and wider, since a filing that says nothing is refused too."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing tool holds only the text it is given and cannot know of words not quoted there. The filer must still state that his words do not call it a priority, so the silent omission of 502 T26 is refused."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "last is taken only with a reason, that the word is said of something else, and the output repeats it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By its own condition it covers only a task his words do not call a priority; without a reason it is refused, and the reason is shown."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note folded under another box is asked too, and its answer places that box, never moving it down",
+     "class": "within",
+     "why": "The rule reaches the fold as well; round 1's finding stays answered."
+    },
+    {
+     "id": "T22-4-file",
+     "summary": "A task filed as a file of its own is asked too, but first and last are refused there, nothing written, naming the line form",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "(4) itself gives the two outcomes, a place or a refusal, and this is the refusal: a priority is never filed without its place, and the message names the form that gives it one. No list can hold a task of the file form yet."
+    },
+    {
+     "id": "T22-4-fixround",
+     "summary": "A close-out's fix round is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by the tool from a review's findings, so (4)'s condition, a task filed from the GM's words, does not hold."
+    },
+    {
+     "id": "T22-4-carry",
+     "summary": "The lane's own carry is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the fix round: the lane files it by itself from its own state, with no words of his and no filer to ask, so (4)'s condition does not hold here either."
+    },
+    {
+     "id": "T22-9",
+     "summary": "Done is read over two working days per listed task, promotion measured but given no order",
+     "class": "within",
+     "why": "Measures the outcome he asked about, named work done ahead of the rest. A promotion takes what is on staging together, and the five parts asked for no order in it."
+    },
+    {
+     "id": "T22-retire",
+     "summary": "The six stopgap scripts are retired once this is live, their outputs saved first",
+     "class": "within",
+     "why": "His own words ask that the correct way be the only way; they go only after the replacement is live."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-removed",
+     "summary": "T23's two sections left the open plan for archive/plan-done/012-T23-T23.md and 013-T23-T23.md",
+     "class": "within",
+     "why": "Filed away, not dropped: T23 is ticked (7df0a1e489), e7a5f77e47 archived its sections, and its commits are in HEAD - 73bf44aee1 (counts from the record alone, SCHED_OK for one named start with T22 (5) in it, make prioritize named by the refusals, 502 T53) and 1d1b48ef5c (promotion's runner starts the ranking's pick, RN-247). The lane's log shows it starting builders. What the plan left waiting stands in open tasks: 519 T20 (keys, memory settings, a repair's memory, the quiet wait) and 516 T50 (documents' builders). This rules on the removal alone. It does not approve the tick coming before those items, which the archived plan put first, nor the text archived: the CLEAR digests on record (314c13dd, 5c5f45cd) are of T23's text before e60bb3458f rewrote step 4, and this record holds no review of the rewrite."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3167,6 +3319,152 @@
      "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
      "class": "within",
      "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "2966c1bdae2e34d40d98fc477b4de5be226a8ba058fd9f57ded930b250142d12",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-split",
+     "summary": "Part (5) and the first half of part (1), the kept place, are T23's; T22 lands after it",
+     "class": "within",
+     "why": "The parts are assigned to a named task and none is dropped; T23's own section is judged on its own record."
+    },
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet; make builder-next names it with why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A task that cannot start gains nothing from an empty place, so the rule has nothing to act on, and his words of 2026-12-23 (RN-241) make throughput the goal. It is named with its reason, so it is not passed over silently."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names of the list go ahead at the compile places, not all of a list of over 100",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied to the whole list the rule defeats its purpose: when over 100 names are first, none is. A task his words name enters at the head, inside the 8, and landed names leave the list so the later ones move up."
+    },
+    {
+     "id": "T22-reader-tick",
+     "summary": "A hand-in that ticks a task takes its name off the list",
+     "class": "within",
+     "why": "Keeps landed names from filling the 8; no open task loses its place."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "(1), a tree that only waits to hand in: nothing to build, as no hand-in waits any more and an ended builder's tree counts nothing",
+     "class": "within",
+     "why": "The outcome asked for, that such a tree does not count against the place, is stated to hold already since 516 T01 and 501 T09. Nothing asked for is left undone."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once where a promotion is needed; a listed task is offered from its filing and its tree starts at staging's tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose of promoting at once was that the start not wait. This removes the wait itself, also where the promotion cannot be merged, which was the 502 T44 case and which promoting at once could not have served."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "(3), the hand-in line: nothing to build, no order put back among the hand-ins, and a page filing does not wait for a prioritized one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no line left to be at the front of, so the literal rule has no object. What remains is a lost swap, now retried without a fresh check and compile, and item 9 does not count the task done if a prioritized hand-in loses one to another hand-in or a page filing."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark and a ticket of its own kind, for the first token only, behind critical builds and promotion's kept tokens",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A listed tree's long build goes ahead of every other waiting long build, which is the front of the line. A further token only widens a build already running, and critical builds and promotion are what every task, a prioritized one included, needs in order to go live."
+    },
+    {
+     "id": "T22-3-running",
+     "summary": "A build already running is not paused or stopped for a prioritized one",
+     "class": "within",
+     "why": "What was asked is the front of the compile places, an order among those waiting, not preemption."
+    },
+    {
+     "id": "T22-3-small",
+     "summary": "A small-lane build of a listed tree gets no new precedence over other small-lane builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already goes ahead of every long build, so all that can precede it is another short one. That wait cannot leave a named task unworked, the failure he described, and item 9 reads each listed task's wait for a token."
+    },
+    {
+     "id": "T22-3-prewarm",
+     "summary": "The precedence is never given to a pre-warm",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pre-warm is no wait of the task's own work; ranking it first could hold back the real build of another listed task, against the rule's purpose."
+    },
+    {
+     "id": "T22-3-backout",
+     "summary": "The standing gate-first off switch turns this off too",
+     "class": "within",
+     "why": "A back-out that already stands for the class; on by default and it excepts no task."
+    },
+    {
+     "id": "T22-4",
+     "summary": "Every filing must answer PRIORITY=first, last or no, or is refused; no is refused where the title quotes the GM calling it a priority",
+     "class": "within",
+     "why": "What (4) asks, a place on the list or a refusal, and wider, since a filing that says nothing is refused too."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing tool holds only the text it is given and cannot know of words not quoted there. The filer must still state that his words do not call it a priority, so the silent omission of 502 T26 is refused."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "last is taken only with a reason, that the word is said of something else, and the output repeats it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By its own condition it covers only a task his words do not call a priority; without a reason it is refused, and the reason is shown."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note folded under another box is asked too, and its answer places that box, never moving it down",
+     "class": "within",
+     "why": "The rule reaches the fold as well; round 1's finding stays answered."
+    },
+    {
+     "id": "T22-4-file",
+     "summary": "A task filed as a file of its own is asked too, but first and last are refused there, nothing written, naming the line form",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "(4) itself gives the two outcomes, a place or a refusal, and this is the refusal: a priority is never filed without its place, and the message names the form that gives it one. No list can hold a task of the file form yet."
+    },
+    {
+     "id": "T22-4-fixround",
+     "summary": "A close-out's fix round is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by the tool from a review's findings, so (4)'s condition, a task filed from the GM's words, does not hold."
+    },
+    {
+     "id": "T22-4-carry",
+     "summary": "The lane's own carry is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the fix round: the lane files it by itself from its own state, with no words of his and no filer to ask, so (4)'s condition does not hold here either."
+    },
+    {
+     "id": "T22-9",
+     "summary": "Done is read over two working days per listed task, promotion measured but given no order",
+     "class": "within",
+     "why": "Measures the outcome he asked about, named work done ahead of the rest. A promotion takes what is on staging together, and the five parts asked for no order in it."
+    },
+    {
+     "id": "T22-retire",
+     "summary": "The six stopgap scripts are retired once this is live, their outputs saved first",
+     "class": "within",
+     "why": "His own words ask that the correct way be the only way; they go only after the replacement is live."
     }
    ],
    "verdict": "CLEAR"

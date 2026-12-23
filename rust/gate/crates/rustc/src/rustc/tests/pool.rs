@@ -40,6 +40,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         lent: None,
         kept: 0,
         ninth: false,
+        first: false,
     }
 }
 
@@ -310,6 +311,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 4)),
         kept: 2,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 8, 4)
     };
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
@@ -317,6 +319,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 4)),
         kept: 0,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 8, 0)
     };
     assert_eq!(Pool::of(&none, &dir, true), Some(critical));
@@ -330,6 +333,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 2)),
         kept: 2,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 3, 2)
     };
     assert_eq!(Pool::of(&set, &dir, false), Some(last));

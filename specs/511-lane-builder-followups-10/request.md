@@ -75,3 +75,9 @@ The same evening, 04:36Z:
 And 04:39Z:
 
 > Is this a case where, as is often the case when I step away, you just kind of spent the whole evening just going in circles and not actually making progress? Or, like... I'm just kind of unclear on what happened. I mean, basically, while I was here, it felt like we were making good progress, and I kept pointing out the things that were wrong, and then you were fixing them and scheduling them. But there's still stuff, it looks like, that you haven't even gotten to yet that I thought had been queued to be next. For example: `running PostToolUse hooks` still takes many seconds, even though I thought that was a high priority.
+
+## 2026-12-22: why a task prioritization system was not enough (511 T22)
+
+From the coordinating session's transcript, 2026-12-23T04:56Z (the GM, 11:56 PM ET on 2026-12-22), one passage of his message:
+
+> So can you, like, step back a minute and explain how our scheduler works to me? Because I thought that we had the ability to kind of set priorities on tasks. Is that just, like, not the case? When we talk about high-priority tasks and when you talk about marking tasks as a high priority, were you just saying that to mean, like, that you would remember to do something, which is against every core piece of our project guidelines and processes? Or is there some notion of priority, and for some reason, this notion of priority is insufficient to handle what we're talking about? Like, I guess I just don't understand why it is that a basic task prioritization system would not have been enough to cause tasks identified as high priority from getting worked.

@@ -1,0 +1,15 @@
+04:54:04 ('T86', '502') 2049487 without a turn 23 s held
+05:10:25 ('T86', '502') 2049487 took a ticket or ended 120 s held
+05:11:47 ('T51', '502') 2600186 took a ticket or ended 5 s held
+05:14:01 ('T51', '502') 2642646 without a turn 28 s held
+05:17:41 ('T86', '502') 2716419 without a turn 21 s held
+06:53:03 ('T09', '511') 1492982 without a turn 30 s held
+06:54:47 ('T09', '511') 1534750 without a turn 23 s held
+07:25:09 ('T86', '502') 2459360 without a turn 14 s held
+07:25:09 ('T86', '502') 2459391 took a ticket or ended 0 s held
+07:34:20 ('T09', '511') 2628441 took a ticket or ended 15 s held
+07:34:20 ('T09', '511') 2628624 took a ticket or ended 0 s held
+07:34:44 ('T09', '511') 2650333 took a ticket or ended 11 s held
+07:36:05 ('T09', '511') 2729391 took a ticket or ended 11 s held
+07:41:13 ('T09', '511') 2991644 without a turn 23 s held
+07:51:04 ('T44', '502') 3209919 without a turn 23 s held

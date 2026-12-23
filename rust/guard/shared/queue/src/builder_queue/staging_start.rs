@@ -11,6 +11,7 @@
 // - it names another task (`T27`, `468 T58`, `468-T58`) whose done commit is so held ([`staging_task`]), found by its done ref, a task
 //   branch, or its hand-in's subject (`<feature> T<n>[, T<m>]: ...`).
 // Or where something beside its line does:
+// - it is one of the first names of the priority (`l7r_lane::pool_hold::first`): it waits for no promotion of its own filing;
 // - its queue entry's `waits=` names such a task ([`waited`]), or its brief's `WAITS=` does ([`staging_start_waiting`]), the only place
 //   beside its line where a task with no queue entry can say it;
 // - its queue entry names a crate that the hand-in of another task of its feature changed on `develop..staging` ([`sibling`]): a step's
@@ -69,6 +70,9 @@ pub fn staging_start_waiting(
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
             return Some(format!("{t}'s line is [blocking]"));
+        }
+        if l7r_lane::pool_hold::first::holds(&super::common_of(clone), f, id) {
+            return Some(format!("{t} is among the first of the priority, make prioritize"));
         }
         staging_only(clone, &line)
             .map(|sha| format!("{t}'s line names {sha}, which staging holds and develop lacks"))

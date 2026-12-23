@@ -56,6 +56,7 @@
 # A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `slot/pool.rs` says why): a builder tree's `l7r-gate` tool build
 # (`_build_slot_gate`) marks its wait for a first token on `token-want-gate`, which a long build's first gives way to, and while it
 # is short of a further token it holds `token-want-gate-more`, which every other build's growth but a critical one's gives way to.
+# So does any tool build of a tree held by one of the priority's first (511 T22; `slot/first.rs`), which `l7r-rust first` answers.
 # Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first` (or `L7R_BUILD_GATE_FIRST=off` on one run).
 
 # WHOSE CARGO (497 T54): build_slot_cargo <cargo> sets BUILD_SLOT_REAL - 1 where <cargo> is the machine's own, the account's
@@ -326,12 +327,14 @@ build_slot_ahead_of() {
 }
 
 # _build_slot_gate <dir> <tree> <name> <step>: true where this build is a builder's gate build that goes first (499 T57) - an
-# `l7r-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), unless the word `off` stands in `L7R_BUILD_GATE_FIRST`
+# `l7r-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), or any tool build BUILD_SLOT_FIRST marks (511 T22), unless the word `off` stands in `L7R_BUILD_GATE_FIRST`
 # or, without it, in `gate-first` beside the slots. It takes no token or slot kept for promotion
 _build_slot_gate() {
   local word=${L7R_BUILD_GATE_FIRST:-}
   [ -n "${word//[[:space:]]/}" ] || { read -r word < "$1/gate-first"; } 2>/dev/null
-  [ "${word//[[:space:]]/}" != off ] && [ "$3" = l7r-gate ] && [ "$4" = tool-build ] || return 1
+  [ "${word//[[:space:]]/}" != off ] && [ "$4" = tool-build ] || return 1
+  [ -n "${BUILD_SLOT_FIRST:-}" ] && return 0
+  [ "$3" = l7r-gate ] || return 1
   case ${2%/} in */.worktrees/b[0-9]|*/.worktrees/b[0-9][0-9]) return 0 ;; esac
   return 1
 }
@@ -342,11 +345,13 @@ _build_slot_gate() {
 # holder's mark, and empty where that build is missing or too old to know the word. The caller hands it to `build_slot_take` alone.
 # Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `l7r-rust nice`,
 # its build inheriting it - asked only of a build that knows the word (its knob's name in the binary), never of an older one.
+# It sets BUILD_SLOT_FIRST too: 1 where no such mark stands and the tree is held by one of the priority's first (`first`, 511 T22).
 build_slot_critical_of() {
   local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
-  BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-}
+  BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
   [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
   [ "${2:-}" != prewarm ] && L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  [ "${2:-}" != prewarm ] && [ -z "$BUILD_SLOT_CRITICAL" ] && L7R_GATE_TREE=$1 "$ask" first < /dev/null > /dev/null 2>&1 && BUILD_SLOT_FIRST=1
   [ -z "$BUILD_SLOT_CRITICAL" ] && grep -q L7R_BUILDER_NICE "$ask" 2>/dev/null \
     && L7R_GATE_TREE=$1 "$ask" nice "$$" "${2:-tool-build}" < /dev/null > /dev/null 2>&1
   return 0

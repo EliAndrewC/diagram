@@ -340,3 +340,20 @@ fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_st
     assert_eq!(staging_start_waiting(&root, "9001", &tasks, "GM"), None);
     assert_eq!(staging_start_waiting(&root, "9001", &tasks, "T11"), None);
 }
+
+// A task filed onto `staging` alone and put first waits for no promotion; one past the first of the list, or off it, does.
+#[test]
+fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
+    let (_dir, root) = world("staging-start-first");
+    three(&root, "- [ ] T01 plain\n- [ ] T02 plain\n");
+    let common = root.join(".git");
+    let mut list: Vec<String> = (10..18).map(|n| format!("9001 T{n}")).collect();
+    list.push("9001 T02".to_owned());
+    list[0] = "9001 T01".to_owned();
+    l7r_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
+    let start = |t: &str| staging_start(&root, "9001", &[t.to_owned()]);
+    let why = start("T01").unwrap();
+    let first = why.starts_with("T01 is among the first of the priority");
+    assert!(first, "{why}");
+    assert_eq!(start("T02"), None);
+}

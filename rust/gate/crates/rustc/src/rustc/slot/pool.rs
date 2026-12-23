@@ -59,6 +59,10 @@
 // critical build's alone excepted, which still grows first. A pre-warm reads both as asked ([`Pool::asked`]). The count stands; a
 // token given there is one another compile waits for. Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first`.
 //
+// SO DOES A PRIORITIZED TASK'S (`first.rs`): a long build of its tree marks [`GATE`] for its wait too and does not give way to that mark
+// itself. Its tickets are of a kind of their own, so it stands behind no longer waiter off the list, only behind an older one on it. It
+// marks no wait for a further token.
+//
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on each of `WANTS` whose tokens it may take, for the
 // wait, and no broker takes a further token of that kind meanwhile, so every call runs one rustc before any runs a second. (One
 // mark for all three, as at `places`, stops every build's growth while one long build waits, the tokens it may not take idle.) A
@@ -171,6 +175,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) kept: usize,
     // Whether the policy gives the lane the ninth token (`QUICK`).
     pub(in crate::rustc) ninth: bool,
+    // Whether its tree is held by a task that goes first (`first.rs`), which a long build alone reads ([`Pool::goes_first`]).
+    pub(in crate::rustc) first: bool,
 }
 
 impl Pool {
@@ -199,6 +205,7 @@ impl Pool {
                 super::policy::kept(env, dir)
             },
             ninth: super::policy::ninth(env, dir),
+            first: false,
         })
     }
 
@@ -232,6 +239,11 @@ impl Pool {
         } else {
             0
         }
+    }
+
+    // Whether its first token goes before every other long build's: a prioritized task's long build, where tokens are lent.
+    const fn goes_first(&self) -> bool {
+        self.first && self.rank() == 0 && self.lent.is_some()
     }
 
     // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
@@ -292,7 +304,7 @@ impl Pool {
     }
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth. Where tokens are lent,
-    // none for a long build while a short or critical one, or a builder's gate build, waits for its own; and for a short one the
+    // none for a long build while a short or critical one, or a builder's gate build, or a prioritized task's, waits for its own; and for a short one the
     // ninth alone, which no critical build takes, while a critical one waits for its own. None at all while one of its kind that
     // has waited longer than the call, whose ticket is `own`, still waits.
     fn first_free(&self, own: Option<&Ticket>) -> Option<File> {
@@ -300,7 +312,8 @@ impl Pool {
             return None;
         }
         if self.lent.is_some() {
-            if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE)) {
+            let gate = !self.goes_first() && self.waited_on(GATE);
+            if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || gate) {
                 return None;
             }
             if self.rank() == LANE && self.waited_on(WANTS[CRITICAL]) {
@@ -315,7 +328,8 @@ impl Pool {
     // How the tickets of the calls that may start on the same tokens as this one begin (`ticket.rs`).
     pub(in crate::rustc) fn kind(&self) -> String {
         format!(
-            "wait-{}-{}-{}-{}-{}{}{}-",
+            "wait-{}{}-{}-{}-{}-{}{}{}-",
+            if self.goes_first() { "first-" } else { "" },
             self.rank(),
             self.from,
             self.express,
@@ -336,8 +350,10 @@ impl Pool {
     // The waiter's marks taken: a shared lock on each of `WANTS` to its rank, held while the files are (blocking: a broker's look
     // holds one exclusively for an instant); none of one that cannot be opened.
     pub(in crate::rustc) fn want(&self) -> Vec<File> {
+        let gate = self.goes_first().then_some(&GATE);
         WANTS[..=self.rank()]
             .iter()
+            .chain(gate)
             .filter_map(|w| self.open(w).filter(|f| locked(f, LOCK_SH)))
             .collect()
     }

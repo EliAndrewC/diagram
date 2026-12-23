@@ -31,6 +31,7 @@ mod critical_wait;
 mod dead_across;
 mod drain;
 mod failed;
+mod first;
 mod fmtfile;
 mod fn_length;
 mod fn_split;

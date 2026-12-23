@@ -27,6 +27,8 @@
 // coordinator's watchdog says a marked task that stands still an hour, on the list or off it. `T=` and `F=` with `CLEAR=1` take the
 // mark off.
 //
+// A task may be put first, or last, as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
+//
 // Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -41,7 +43,7 @@ use l7r_lane::tiers;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
 use l7r_records::features::tasks::id_key;
 
-use crate::builder_tree::{feature_key, pool, refused};
+use crate::builder_tree::{feature_key, pool, refused, Pool};
 use crate::reply;
 
 fn re(pattern: &str) -> Regex {
@@ -165,6 +167,52 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
         }
         Mark::Open | Mark::Absent => {}
     }
+    first(&p, &key, task, &|k| feature(&p.clone, k), utc)
+}
+
+// The task `task` of the feature keyed `key`, just filed from the tree at `cwd` with the box `line` (or folded into), given its place at
+// `utc`: at the list's head as `make prioritize` gives it, or with `last` at its end, a name that stands on it already unmoved.
+// Its box may stand in the filing tree alone, so `line` is read in its place where no box is.
+#[must_use]
+pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc: &str) -> Reply {
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("prioritize: {no}\n")),
+    };
+    if last {
+        return at_end(&p.common, format!("{key} {task}"), utc);
+    }
+    let load = |k: &str| {
+        let read = feature(&p.clone, k);
+        if k != key {
+            return read;
+        }
+        let (mut open, queue) = read.unwrap_or_default();
+        if !open.iter().any(|(id, _)| id_key(id) == id_key(task)) {
+            open.push((task.to_owned(), line.to_owned()));
+        }
+        Some((open, queue))
+    };
+    first(&p, key, task, &load, utc)
+}
+
+// `name` put at the end of the list under `common`.
+fn at_end(common: &Path, name: String, utc: &str) -> Reply {
+    match pool_hold::run::last(common, &name, utc) {
+        Ok(at) => {
+            let mut out =
+                format!("prioritize: {name} stands at place {at} of the priority's list\n");
+            lift(common, &[name], &mut out);
+            reply(out, String::new(), 0)
+        }
+        Err(e) => reply(String::new(), format!("prioritize: not written - {e}\n"), 1),
+    }
+}
+
+// `task` of the feature keyed `key` put at the head of the list of `p`'s clone with its block, the features read through `load`.
+fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
+    let name = format!("{key} {task}");
+    let standing = pool_hold::run::read(&p.common);
     // the features whose lines may name the task's follow-ups: its own, the run list's and the priority's
     let earlier = pool_hold::run::standing_priority(&p.common);
     let mut keys: BTreeSet<String> = standing
@@ -173,11 +221,10 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
         .chain(&earlier)
         .filter_map(|n| n.split_once(' ').map(|(k, _)| k.to_owned()))
         .collect();
-    keys.insert(key.clone());
-    let load = |k: &str| feature(&p.clone, k);
-    let mut reader = Reader::new(&load);
+    keys.insert(key.to_owned());
+    let mut reader = Reader::new(load);
     let mut out = String::new();
-    let ids = reader.block(&key, task, &keys, &mut out);
+    let ids = reader.block(key, task, &keys, &mut out);
     let knob = |n: &str| tiers::whole(&p.common, n);
     let (depth, cap) = match (knob(tiers::RUN_FOLLOW_DEPTH), knob(tiers::RUN_FOLLOW_CAP)) {
         (Ok(d), Ok(c)) => (d, c),

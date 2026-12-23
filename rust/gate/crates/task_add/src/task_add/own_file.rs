@@ -297,6 +297,7 @@ pub(super) fn cli(
     let root = repo_root(cwd);
     no_line_words(&tagged, env)?;
     let (title, wrapped) = marked(&tagged, &root, performance, env, need_kind)?;
+    super::priority::none_for_a_file(&super::priority::asked(&title, env, need_kind)?)?;
     let (home, section_path) = home(&root, cwd, args.first(), &title, &section, env)?;
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     let list = super::checklist::asked((&root, &root), &title, &section_path, env, need_kind)?;

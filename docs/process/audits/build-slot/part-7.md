@@ -101,3 +101,16 @@ Price: 7.8 GB at the busiest, against 3.5. All three values are guesses, fitted 
 tree at once, with no commit: `echo '6 8 64' > ~/.cache/l7r-tools/store/keep` (the newest, the hours, the most). A tree prunes by its own copy of the script, so the rule holds in full only once
 every tree has this commit. Falsifier, read by that record's `keep.py` over the days after: more than two rebuilds a day of a key kept
 before, or the store past 12 GB.
+
+## A prioritized task's build, on the gate-first mark (511 T22)
+
+A long build of a tree held by one of the first 8 names of `make prioritize`'s list takes its first token ahead of every other long build:
+it marks its wait on `token-want-gate`, as a builder's gate build does, does not give way to that mark, and stands in a line of tickets of
+its own (`slot/first.rs`). So does each tool build of such a tree (`build-slot.sh`, asked of `l7r-rust first`). It takes none kept for
+promotion, gives way to critical and short builds, marks no wait for a further token, and the pre-warm never does it.
+
+**No class of its own.** While `let-first.py` paused other builds for prioritized ones, 494 waits of prioritized trees ran 10,750 s, and only
+30 of them (3,965 s) found another builder's build in line to hold back; the rest waited on builds already running
+(`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`). One mark more would have moved nothing else.
+
+**Back-out**: `echo off > ~/.cache/l7r-build-slots/gate-first`, which turns the gate build's off with it.

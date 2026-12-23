@@ -43,6 +43,7 @@ mod merge_back;
 mod moved;
 mod onto_staging;
 mod parked;
+mod priority;
 mod promotion;
 mod repair;
 mod replay;

@@ -447,6 +447,10 @@ fn cli_into(
         Err(refused) => return refused,
     };
     let title = estimated.as_str();
+    let place = match priority::asked(title, env, need_kind) {
+        Ok(place) => place,
+        Err(refused) => return refused,
+    };
     let (d, section_path) = match placed(&root, cwd, &args[0], title, &section, env) {
         Ok(placed) => placed,
         Err(refused) => return refused,
@@ -482,14 +486,8 @@ fn cli_into(
     let quick = (lines.as_slice(), quick_ok.as_str());
     // the finding goes as a note under an open task's box, with no box of its own
     if let Some(into) = into {
-        return after(fold::into::file(
-            at,
-            &into,
-            title,
-            quick,
-            released.as_ref(),
-            env,
-        ));
+        let folded = fold::into::file(at, &into, title, quick, released.as_ref(), env);
+        return after(priority::put((&root, &d), (&into, ""), &place, folded));
     }
     // asked under the lock, so that no other filing takes the last place meanwhile
     if let Some(refused) = cap::refusal(&d) {
@@ -505,7 +503,10 @@ fn cli_into(
             physical,
             &format!("{}{list}", if performance { PERFORMANCE } else { "" }),
         ) {
-            Ok(filed) => kept(at, quick, title, released.as_ref(), env, filed, wrote),
+            Ok(filed) => {
+                let box_ = (title, &place);
+                kept(at, quick, box_, released.as_ref(), env, filed, wrote)
+            }
             Err((err, why)) => raised("task-add", String::new(), &err, &why),
         },
     )
@@ -516,7 +517,7 @@ fn cli_into(
 fn kept(
     at: (&Path, &Path, &str),
     (lines, quick_ok): (&[String], &str),
-    title: &str,
+    (title, place): (&str, &priority::Place),
     released: Option<&released::Released>,
     env: Env,
     (out, err, filing, placed): (String, String, Filing<'_>, Placed),
@@ -538,6 +539,7 @@ fn kept(
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
     let ended = paused(root, d, &filing.tid, ended, env);
+    let ended = priority::put((root, d), (&filing.tid, title), place, ended);
     let waits = env("TASK_WAITS").unwrap_or_default(); // `make task-add WAITS=`
     procedure::queued(at, (&filing.tid, &waits), title, (ended, wrote)) // a conversion queued
 }
@@ -858,6 +860,7 @@ pub mod in_flight;
 mod kind;
 mod own_file;
 mod parents;
+mod priority;
 mod procedure;
 mod quick;
 mod rank;
