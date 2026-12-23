@@ -107,3 +107,75 @@ NDL number, frame: archive path of the image (a check must see the image, since 
 - 3432458: 104 `830edfac2fb4`, 105 `07e9a5858beb`, 119 `645e266c5744`, 120 `3ed809c72220`
 - 9640906: 326 `5a21f70188b8`
 - Not archived as an image: none
+
+## Session S1b
+
+SECTION lines (added to, no new question; both under the prose cap):
+- SECTION=0517/what-did-a-tatami-mat-cost-new-and-re-covered (mat-new, mat-interval)
+- SECTION=0518/what-did-a-futon-cost-and-re-papering-a-shoji-screen (bedding-price, bedding-china)
+
+### Verdicts changed or added (the rest stand as S1 gave them; every SILENT is still PROVISIONAL)
+
+| part or figure | verdict | what stands |
+|---|---|---|
+| Q1 new mat, edged, Edo 1855 | ATTESTED (a contract) | 9 monme, beside a carpenter at 4 and a scaffolder at 3 |
+| Q1 before 1603 | ATTESTED ONLY FOR one Kyoto temple, 1439 | newly stitched 500 mon (best small pattern) and 1,000 (large), THE MATTING APART (sheets 66 to 100 mon); re-covered 800, 350, 180 and 90. So 500 is NOT a whole mat's price, as the pass had it |
+| Q1 years between, a guard post, ward office, hospital | ATTESTED, yearly, in their budgets | Edo 1792 (contract, one sum with oil and candles); Shinagawa-cho, year not named; the hospital, 1838 |
+| Q1 a townsman's HOME; a whole mat in the 1600s; in a village | SILENT | - |
+| Q2 a set at one price | ATTESTED ONLY FOR one village headman's household, Musashi 1795 | 2 ryo for making a robe and futon (a receipt; found this session on the web, not in the brief). S1's SILENT is lifted; a shop's price for a set stays SILENT |
+| Q2 a futon by the lot | ATTESTED ONLY FOR Akita 1836-37 | 14 monme each (351 for 4,914), a domain's cargo valuation; the brief's 7 monme is the WADDING alone |
+| Q2 the army's futon, about 1867 (undated budget) | ATTESTED as an allowance, on its own line | 2 5/8 ryo, 157.5 monme |
+| Q2 bedding kept clean | beside the question | 36.5 ryo a year for 117 patients' 351 pieces, read as washing and mending, not a price of bedding |
+| Q2 a futon of the 1600s | SILENT | nearest: Takada 1679, a duty of 0.5 monme on a used cotton futon and 1 on a cotton robe, no price (NDL 950757 frame 199, not cited) |
+| Q2 China, market worth of a quilt | ATTESTED ONLY FOR one official's word, 1489 | He Qiaoxin: no more than 0.7 to 0.8 tael; the stuffing not named. Cited from his own collected works, juan 33: the brief's page title does not exist on Wikisource |
+| Q2 China, a shop's price, a set, window paper | SILENT | one more web search each, nothing |
+
+### Grid, what these add
+
+- Q1 Japan before 1603: Kyoto 1439 beside 1394 and 1602. 1800-1867: Edo 1838 and 1855. The 1700s: Edo 1792 (an interval). Still empty: a farmhouse, a town dwelling's own bill, a whole mat of the 1600s.
+- Q2 Japan 1700s: Musashi 1795 beside Kashimo. 1800-1867: Akita. Still empty: before 1603, 1603-1700. China: the Ming now has a stated worth beside its table.
+
+### Canon beside the history (handoff only)
+
+At about 13 sen a laborer's day: E0405 (new mat 30-80 sen): the edged mat of 1855 is about 45 by the building-site man's day and 127 by Mitsui's, so the range holds the first alone, as with the plain mats. E0406 (re-covering 15-35): unchanged, no new price a mat. E0407 (futon set 150-400): the Akita futon is about 100 sen for ONE by the lot; the set of 1795 is about 1,830 by a Kyoto laborer's day, far over the range, but a village headman's wife's; the army's futon about 1,730. The range still fits a plain set at trade prices and not a well-to-do household's. No contradiction of the canon.
+
+### Searches and keys
+
+- Archive searches still OWED (hold ON): KEY=517a-1, KEY=517a-2.
+- Web searches, one more try each, 2026-12-23: a set from a shop (found the receipt of 1795), a futon of the 1600s (nothing), China's quilt and window paper (nothing).
+- New keys, all ten: toji-mat-diary-1439-ndl-2551150, edo-temple-hall-1855-ndl-2548110, koishikawa-hospital-1838-ndl-2548432, ruiju-senyo-27-ndl-2571674, machi-nyuyo-kakiage-6-ndl-2587561, akita-enkakushi-3-ndl-763199, rikugun-rekishi-3-ndl-988906, rono-sawa-ndl-2536172, hirayama-bedding-receipt-1795, he-qiaoxin-jiaoqiu-33.
+- Read and not used: NDL 2587561 frames 99-100 (a block's ward huts, repair and re-covering in one sum with rebuilding after a fire). Shinagawa-cho's return does not name its year.
+- Leads not followed: other receipts of the Hirayama house; the headings of the other blocks in NDL 2587561.
+- Read and not used: NDL 950757 frame 199 (Takada 1679, a duty and no price); a rakugo fan page at 9rakugo-fan.seesaa.net refused the fetch (403).
+
+FOR THE MERGE: none new beyond S1's.
+
+FOR A CORRECTION TASK: none.
+
+WAITS ON (beside S1's list, whose keys all stay held):
+- `shichu-torishimari-ndl-2588427` (`pages7`), its sister volume NDL 2588428 (市中取締類集 236, call 812-3), READ on the images: a contractor's yearly costs. Frame 8, five mats, 「琉球表一枚弐匁五分ツヽ」 12.5 monme and stitching 4, so 3.3 a mat; frame 12, seven mats, facings 17.5, edging and stitching 「一畳ニ付壱匁九分ツヽ」 13.3, so 4.4; frame 16, nine mats, 22.5 and 17.1, so 4.4. For 0517, re-covering and interval.
+- `suo-fudoki-ndl-2560879` (`pages2`, entry 46610), frames 62-65: Suo about 1842, facings in domain note silver, one facing a house a year (machine text, not read here).
+- `choho-kaisei-1868-ndl-2571811` (`pages7`, entry 46660), frame 130: a battalion's futon, 1867-68, 97.5 monme (not read here).
+
+### Checks of S1b
+
+- source-reader, 0518: DONE on two bundles (`517a-0518-s1b-1`, `-2`): 11 claims, 3 statements contradicted, every edit applied (the army's budget is about 1867 and not 1865; He's memorial is of 1489 and he headed the Board; Akita's 14 monme fits if the 351 are futons and not kan).
+- source-reader, 0517: OWED, NOT READ. The hook refused it as round 3 (cap 2), though toji-1439, toji-sheets, hall-1855, guard-posts, ward-office and hospital-mats are first readings. `round-arbiter` ruled CONTINUE, one round on both ready bundles, reading only those six notes, but `make arbiter-ruled` would not record it: seven triggers of other queues are owed and want ONE batch ruling, and that batch refuses until someone says why the replies of rounds 3-4 of q:0409 and 12-13 of q:0415 are gone (MISSING_OK). The ruling's text is `/tmp/l7r-check/arbiter-round-source-reader-q-0517-3/ruling.json`. Then dispatch `/tmp/l7r-check/517a-0517-s1b-1-source-reader/MANIFEST.md` and `-2-` (rebuild if they say stale). Its writer looked again at the Toji images and mended two wordings; that is not the independent reading.
+- To ask there: whether 更指 is newly stitched and where 「同」 (matting besides) applies; that the guard posts' sums are for one year; that nothing says more than one year for the ward office and hospital.
+- OWED on both pages: quote-check, record-format, intro-check, translation-check, and source-applicability on the ten new write-ups.
+- quote-verbatim: NOT-CHECKED for every NDL note (scans); a check must see the images.
+
+IMPLEMENTATION-CHECK LINES (searched again, 2026-12-23; the hits are "recovery" and a glossary entry on Mino paper):
+- 0517: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tatami price|re-?cover|omote-?gae' l7r pool
+- 0518: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'futon|bedding price|re-?paper' l7r pool
+
+### Archived page images of S1b
+
+- 2551150: 10 `38d015bca6cf`, 11 `73f02e495bca`
+- 2548110: 32 `d5adc6af5607`, 34 `c434f81a0321`
+- 2548432: 80 `27c0d9134014`, 81 `8ba50d7fe998`, 82 `52f06270e57b`, 86 `1f730761ddda`
+- 2571674: 58 `cd8d5fd9db4d`, 59 `3d6428521689`, 61 `e0253d1150e9`
+- 2587561: 42 `b3efb8e11907`, 49 `1a7e312290d3`
+- 763199: 194 `f4ea39930fbe`, 198 `e61fd2c2162d`, 199 `53be3c5389d3`
+- 988906: 534 `5ff70a854040`, 555 `de1978505ade`
+- 2536172: 21 `9226b358255c`
