@@ -12,7 +12,6 @@
 - `plan/11-t31-to-t32.md`
 - `plan/12-t34-to-t36.md`
 - `plan/13-t23-to-t39.md`
-- `plan/15-t28.md`
 - `plan/16-t44-to-t45.md`
 - `plan/17-t46.md`
 - `plan/18-t47-to-t41.md`

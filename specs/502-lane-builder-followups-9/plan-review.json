@@ -394,6 +394,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T28 (a shell's exported builder counts turned tests, and with them check-3590, red)": {
+   "sha256": "8b7de496b35976093b55a2dd0f18c13b8dc9af8eec9aa9a8e2771460dee8a04d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "4cfe7f7933ecc17f85355eeda2ecc48eff213733329be8f4a3b2e3aaa1618fb6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -919,6 +931,65 @@
      "summary": "record-edit-hooks, which queued on the same lock, is counted with the two guards named",
      "class": "within",
      "why": "Same cause and same change; it widens the benefit and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T28 (a shell's exported builder counts turned tests, and with them check-3590, red)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "The mend is made where the environment is handed down, in the one function every crate's test and coverage run goes through, which removes L7R_BUILDERS, L7R_BUILDER_POOL and L7R_BUILDERS_LIGHT; the failing tests are not edited",
+     "class": "within",
+     "why": "The task line (FR-001) asks that the test run unset the lane's variables once for every crate; this is that place."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "L7R_BUILD_TOKENS is left set in a test run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read widely, 'the lane's variables' could take in the tokens, so it is ruled on as a narrowing. The task line reports the red from the builder counts and names the tokens only for the runner's start. Dropping them from cargo alone under a make that has them would make the split-pool finding report a split, against the one token pool a machine the plan holds to (499 T83). The three tests the task is about do not read it, by the plan's statement, so the purpose is met."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "The runner's starts (lane, tier, supervisor) drop all four variables",
+     "class": "within",
+     "why": "The four the task line names, at the place it names."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "The runner's own replacement drops the four too, so a runner already started from such a shell sheds them at its next replacement",
+     "class": "within",
+     "why": "Widens the mend to the same cause; takes nothing away."
+    },
+    {
+     "id": "T28-D5",
+     "summary": "tests/hooks/hookrun.sh unsets the three counts for the guard suites",
+     "class": "within",
+     "why": "Same cause in a second test runner; an extension, not a narrowing."
+    },
+    {
+     "id": "T28-D6",
+     "summary": "lane_watch's token-split line now says to restart the side that sets the variable with it unset",
+     "class": "within",
+     "why": "The old advice becomes impossible once the runner drops the tokens; follows from the mend the task asks for."
+    },
+    {
+     "id": "T28-D7",
+     "summary": "A command's own L7R_BUILDERS= still stands over the recorded count for that command",
+     "class": "within",
+     "why": "The task asks for the test run and the runner's start to shed the variables, not for the override to go."
+    },
+    {
+     "id": "T28-D8",
+     "summary": "The red is shown from kept logs, and the measure_time test's red is not rerun on the old code",
+     "class": "within",
+     "why": "A choice of evidence, disclosed as such; all three tests the task names are shown green with the variables exported."
     }
    ]
   }
