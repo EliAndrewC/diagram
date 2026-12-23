@@ -6,7 +6,7 @@ Load this file when: you are about to start one of 507's page queues (`make page
 |---|---|---|---|
 | A | diagram#36, dues, suits, licenses, fines | `s1-write.md` (with `s1-sources.md`), `c1-check.md` | READY: in any free page tree, whatever the others do |
 | B | diagram#37, repairs and upkeep | `s2-write.md` (with `s2-sources.md`), `c2-check.md` | READY: in any free page tree, whatever the others do |
-| C | diagram#38, services in a town | `s3-write.md` (with `s3-sources.md`), `c3-check.md` | READY; start it LAST of the three: seven sources it needs stand in `pages5`, `pages7`, `pages8` and `pages10` until those queues land, Sakai's list of 1842 the first of them |
+| C | diagram#38, services in a town | `s3-write.md` (with `s3-sources.md`), `c3-check.md` | NOT READY: its briefs are written and under review. Then start it LAST of the three: seven sources it needs stand in `pages5`, `pages7`, `pages8` and `pages10` until those queues land, Sakai's list of 1842 the first of them |
 
 All read `shared.md` first. Each queue is expected to run several continuations (A: five or more; B: three or more; C: four or more) before its checks (the ten-key cap); the runner starts them.
 
