@@ -1,6 +1,6 @@
-// What every lane crate reads (494 T35, split from `l7r_gate_lane` by its module graph): the lane's log and its repairs, the runners'
-// locks and the tree's, a standing hold, the names and counts on a batch's lines, a red's attribution, and the round arbiter's ruling.
-// Nothing here starts, gates or lands anything, and it names no other lane crate, so an edit of a piece above it never rebuilds it.
+// What every lane crate reads: the lane's log and its repairs, the runners' locks and the tree's, a standing hold, the names and
+// counts on a batch's lines, what a red run is red in, and the round arbiter's ruling. Nothing here starts, gates or lands
+// anything, and nothing here names another lane crate, so an edit of one of those never rebuilds this one.
 
 pub mod ask;
 pub mod attribute;

@@ -1,4 +1,4 @@
-// The place's one reading of the disk, and what it answers from memory (491 T12).
+// The place's one reading of the disk, and what it answers from memory.
 
 use std::path::Path;
 
