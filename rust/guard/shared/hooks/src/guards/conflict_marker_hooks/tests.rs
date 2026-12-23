@@ -123,11 +123,10 @@ fn git_is_asked_what_would_be_staged() {
     assert!(run("/tmp/mygit add -A", &at).is_empty());
     assert!(run("git add sub/ok.md", &at).is_empty());
     assert!(run("cd sub && git add .", &at).is_empty());
+    // a commit of two files or more asks a `git grep`, which the git in memory does not know: `e2e.rs` holds that case
     git(&at, &["add", "a.md"]);
-    std::fs::write(format!("{at}/b.md"), triple()).unwrap();
-    git(&at, &["add", "b.md"]);
-    let got = run("git commit -m \"a.md named here\" && echo done", &at);
-    assert!(refused(&got, "a.md") && refused(&got, "b.md"));
+    let got = run("git commit -m \"b.md named here\" && echo done", &at);
+    assert!(refused(&got, "a.md") && !refused(&got, "b.md"));
 }
 
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
