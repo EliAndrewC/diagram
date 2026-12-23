@@ -23,6 +23,9 @@ acanthopanax	acanthopanax
 across the beams	ridge span
 adept	adept
 adepts	adept
+adit	adit
+adit's	adit
+adits	adit
 adlittoral	adlittoral
 administrative village	administrative village
 administrative villages	administrative village
@@ -354,6 +357,8 @@ board-clapper	clapper-board
 board-wages	board wages
 boat wholesaler	boat wholesaler
 boat wholesalers	boat wholesaler
+boatswain	boatswain
+boatswains	boatswain
 bobana	bobana
 bochi	bochi
 bocho	Bocho
@@ -442,6 +447,7 @@ bunroku	Bunroku
 bunroku era	Bunroku
 bunryo-hi	division flume
 bunsei	Bunsei
+bunsei nenkan manroku	Bunsei nenkan manroku
 bunsui	bunsui
 bunsuiguchi	bunsuiguchi
 bunto house	bunto house
@@ -454,6 +460,8 @@ burgage plot	burgage plot
 burgage plots	burgage plot
 burial grave	burial grave
 burial graves	burial grave
+burn lime	lime burner
+burning lime	lime burner
 bursaries	rent bursary
 bursary	rent bursary
 burthen	burthen
@@ -588,6 +596,8 @@ charity graveyard	charity graveyard
 charity graveyards	charity graveyard
 charity ground	charity graveyard
 charity grounds	charity graveyard
+chaser boat	chaser boat
+chaser boats	chaser boat
 chaya	chaya
 chazuke	chazuke
 che-kiang	Zhejiang
@@ -773,6 +783,7 @@ contour	contour
 contour canal	contour canal
 contour canals	contour canal
 contours	contour
+contractor's store	contractor's store
 convection column	convection column
 coolie	coolie
 coolies	coolie
@@ -1190,6 +1201,7 @@ eel's-bed plot	eel's bed
 egress	egress
 egune	igune
 egune's	igune
+ei money	ei money
 ei-sen	ei-sen
 eight trigrams	eight trigrams
 eighty-eighth night	eighty-eighth night
@@ -1242,6 +1254,8 @@ enpo	Enpo era
 enpo era	Enpo era
 enpō	Enpo era
 enpō era	Enpo era
+enrolled man	enrolled man
+enrolled men	enrolled man
 enshrinement	enshrinement
 enshrinement's	enshrinement
 enshrinements	enshrinement
@@ -1792,6 +1806,7 @@ guandong	Guandong
 guangdong	Kwangtung
 guangdong xinyu	Guangdong xinyu
 guangfu	Guangfu
+guangxi	Guangxi
 guangxu	Guangxu
 guangxu era	Guangxu era
 guangxu-era	Guangxu
@@ -2157,6 +2172,7 @@ hulled	hulling
 huller	hulling
 hullers	hulling
 hulling	hulling
+hunan	Hunan
 hundred articles	hundred articles
 hundred poets	Hundred Poets
 hundredweight	hundredweight
@@ -2367,6 +2383,7 @@ jiandao	archery strip
 jiangnan	Lower Yangzi
 jiangren	Jiangren
 jiangsu	Kiangsu
+jiangxi	Jiangxi
 jiaochang	jiaochang
 jiaqing	Jiaqing
 jiashen	jiashen
@@ -2694,6 +2711,10 @@ kirizuma	gabled roof
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
+kiso	Kiso
+kiso forests	Kiso
+kiso mountains	Kiso
+kiso valley	Kiso
 kitamae ship	Kitamaebune
 kitamae ships	Kitamaebune
 kitamaebune	Kitamaebune
@@ -2791,6 +2812,8 @@ koxinga's	Koxinga
 koya	koya
 koyasan	Kōyasan
 kozashi	kozashi
+kozuke	Kozuke
+kozuke province	Kozuke
 kuai	kuai
 kublai	Qubilai
 kuchi-agariya	agariya
@@ -2969,6 +2992,8 @@ lighters	lighters
 lijia	lijia
 lijin	lijin
 likin	likin
+lime burner	lime burner
+lime burners	lime burner
 limner	limner
 limners	limner
 lineage	lineage
@@ -3164,6 +3189,7 @@ meisho zue	meisho zue
 meisho-zue	meisho zue
 meiwa	Meiwa
 meiwa era	Meiwa
+mejika	mejika
 melon on the vine	melon-on-the-vine
 melon-on-the-vine	melon-on-the-vine
 memorial	memorial
@@ -3579,6 +3605,7 @@ nuisance trade	nuisance trade
 nuisance trades	nuisance trade
 nukimon	nukimon
 numajiro	numajiro
+numazu	Numazu
 numeraire	numeraire
 nuptiality	nuptiality
 nure-en	nure-en
@@ -3935,6 +3962,8 @@ purchasing power parity	PPP
 purlin	purlin
 purlins	purlin
 purple robe	purple robe
+purser	purser
+pursers	purser
 purveyor merchant	purveyor merchant
 purveyor merchants	purveyor merchant
 put-out	put-out
@@ -4009,6 +4038,7 @@ rations for 6	rations for two
 rations for six	rations for two
 rations for three	men's rations
 rations for two	rations for two
+raw silk	raw silk
 ray skin	ray-skin
 ray-skin	ray-skin
 reach	reach
@@ -4016,6 +4046,7 @@ reaches	reach
 reaction	reaction
 reactions	reaction
 readjustment	kochi seiri
+real earnings	real earnings
 real wage	real wage
 real wages	real wage
 recension	recension
@@ -4031,6 +4062,7 @@ red packets	red packet
 red pine	red pine
 red pine wood	red pine
 red pine woods	red pine
+red rice	red rice
 red-seal letter	red-seal letter
 red-seal letters	red-seal letter
 reducing atmosphere	reducing firing
@@ -4061,6 +4093,8 @@ relay offices	toiyaba
 relay town	relay town
 relay towns	relay town
 relief	relief
+relief work	relief works
+relief works	relief works
 reliquaries	reliquary
 reliquary	reliquary
 remand	remand
@@ -4623,6 +4657,7 @@ shūson	shuson
 si	SI
 siam	Siam
 siberian high	Siberian high
+sichuan	Sichuan
 side range	main range
 side ranges	main range
 siege mining	siege mining
@@ -4830,6 +4865,7 @@ stuiver	stuiver
 stuivers	stuiver
 stupa	stupa
 stupas	stupa
+su, song, chang and tai	Su, Song, Chang and Tai
 sub-branch hall	branch hall
 sub-branch halls	branch hall
 sub-commentaries	sub-commentary
@@ -4926,6 +4962,7 @@ swing bucket	hudou
 sword hunt	sword hunt
 sword hunts	sword hunt
 sycee	sycee
+szechwan	Sichuan
 sōchinju	sōchinju
 sōja	soja
 sōtō	Sōtō
@@ -5726,6 +5763,7 @@ yakudana	yakudana
 yakugashira	yakugashira
 yakuimon	yakuimon
 yakushi	Yakushi
+yakushima	Yakushima
 yam	yam
 yamada	yamada
 yamahannoki	yamahannoki

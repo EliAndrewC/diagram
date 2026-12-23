@@ -3458,7 +3458,7 @@
   ]
  },
  "shaku": {
-  "def": "A Japanese foot of about 30 centimeters; ten to a jo, six to a ken.",
+  "def": "A Japanese foot of about 30 centimeters; ten to a jo, six to a ken. In measuring capacity, as in 7 go 7 shaku of rice, it is a tenth of a go.",
   "variants": [
    "shaku"
   ]
@@ -3482,7 +3482,8 @@
   "def": "A Chinese measure of grain, roughly a hundred liters - the unit tribute rice was counted in.",
   "variants": [
    "shi"
-  ]
+  ],
+  "cased": true
  },
  "shibai-goya": {
   "def": "A playhouse shed: the boarded, temporary theater a touring troupe raised on shrine or temple ground, as against a city's licensed permanent theater.",
@@ -20644,7 +20645,7 @@
   "cased": true
  },
  "Tango": {
-  "def": "The Double Fifth festival, on the 5th day of the 5th month, one of the seasons at which lords presented robes to the shogun.",
+  "def": "The Double Fifth festival, on the 5th day of the 5th month, one of the seasons at which lords presented robes to the shogun. As a place, a province on the Sea of Japan coast north of Kyoto, where Miyazu stands.",
   "variants": [
    "Tango"
   ]
@@ -21537,6 +21538,159 @@
    "metropolitan graduate",
    "metropolitan graduates",
    "jinshi"
+  ]
+ },
+ "Hunan": {
+  "def": "A province of south-central China, west of Jiangxi and north of Guangdong and Guangxi.",
+  "variants": [
+   "Hunan"
+  ]
+ },
+ "Jiangxi": {
+  "def": "A province of south-central China, between Hunan on the west and Fujian on the east.",
+  "variants": [
+   "Jiangxi"
+  ]
+ },
+ "Guangxi": {
+  "def": "A province of far southern China, west of Guangdong and governed together with it in the Qing.",
+  "variants": [
+   "Guangxi"
+  ]
+ },
+ "Bunsei nenkan manroku": {
+  "def": "A Japanese book of notes on the Bunsei years (1818-1830), the source of the often-quoted daily takings of an Edo vegetable peddler.",
+  "variants": [
+   "Bunsei nenkan manroku"
+  ]
+ },
+ "chaser boat": {
+  "def": "A fast rowed boat of a Japanese whaling group, which ran down the whale and drove it toward the nets and the harpooners.",
+  "variants": [
+   "chaser boat",
+   "chaser boats"
+  ]
+ },
+ "Numazu": {
+  "def": "A castle town and port on the Pacific coast of Japan, at the neck of the Izu peninsula and west of Edo.",
+  "variants": [
+   "Numazu"
+  ]
+ },
+ "mejika": {
+  "def": "A local Japanese name for a small tuna, the fish on which the villages of west Izu reckoned their shares in 1750.",
+  "variants": [
+   "mejika"
+  ]
+ },
+ "ei money": {
+  "def": "A money of account in Edo-period Japan that counted gold in mon, 1,000 mon to the ryo; it is not the ordinary copper mon, of which a ryo bought several thousand.",
+  "variants": [
+   "ei money"
+  ]
+ },
+ "contractor's store": {
+  "def": "The store kept at a fishery in Ezo by the merchant who held the right to run it; hired hands bought food and goods there on credit, and the debt was taken out of their pay.",
+  "variants": [
+   "contractor's store"
+  ]
+ },
+ "Yakushima": {
+  "def": "A mountainous, forested island off the southern tip of Kyushu, held by the Satsuma domain, which shipped timber from it.",
+  "variants": [
+   "Yakushima"
+  ]
+ },
+ "red rice": {
+  "def": "Rice with a reddish grain, ranked below ordinary rice; in a Satsuma reckoning of 1746 the captain was fed ordinary rice and the sailors red.",
+  "variants": [
+   "red rice"
+  ]
+ },
+ "purser": {
+  "def": "The officer of a trading ship who kept its accounts and saw to the cargo and the money.",
+  "variants": [
+   "purser",
+   "pursers"
+  ]
+ },
+ "boatswain": {
+  "def": "The senior hand of a ship, who directed the ordinary sailors at their work and had charge of the sails, ropes and anchors.",
+  "variants": [
+   "boatswain",
+   "boatswains"
+  ]
+ },
+ "enrolled man": {
+  "def": "On the Qing grain fleet, a man of the hereditary military households bound to carry the tax grain to the capital, as against the sailors hired for the trip.",
+  "variants": [
+   "enrolled man",
+   "enrolled men"
+  ]
+ },
+ "adit": {
+  "def": "A tunnel driven into a hillside to reach a mine's ore or to drain its water. One mine could have several, each with its own name, crew and accounts.",
+  "variants": [
+   "adit",
+   "adits",
+   "adit's"
+  ]
+ },
+ "Kozuke": {
+  "def": "An old province of Japan in the hills northwest of Edo, today's Gunma, also called Joshu. It was silk country, where farmhouses raised silkworms and reeled raw silk.",
+  "variants": [
+   "Kozuke",
+   "Kozuke province"
+  ]
+ },
+ "raw silk": {
+  "def": "Silk thread as it is reeled from the cocoons, before it is dyed or woven. One dealer's bag of about 8 kg of cocoons came back from the reelers as about 1.9 kg of it.",
+  "variants": [
+   "raw silk"
+  ]
+ },
+ "relief works": {
+  "def": "Building or digging that a government starts in a time of want so that the poor can earn a wage by it, as at the Sado silver mine in 1655, where men and women of the town were hired for works along the river.",
+  "variants": [
+   "relief works",
+   "relief work"
+  ]
+ },
+ "Su, Song, Chang and Tai": {
+  "def": "Short names for four neighboring districts of the Lower Yangzi delta: the prefectures of Suzhou, Songjiang and Changzhou, and the department of Taicang.",
+  "variants": [
+   "Su, Song, Chang and Tai"
+  ]
+ },
+ "real earnings": {
+  "def": "Earnings measured by what they buy rather than in coin, so that pay from years when prices differed can be compared.",
+  "variants": [
+   "real earnings"
+  ]
+ },
+ "Kiso": {
+  "def": "A mountain valley in Shinano province, in central Japan, whose forests the Owari domain felled for timber.",
+  "variants": [
+   "Kiso",
+   "Kiso valley",
+   "Kiso mountains",
+   "Kiso forests"
+  ]
+ },
+ "Sichuan": {
+  "def": "A province of southwest China, on the upper Yangzi, whose chief city is Chengdu.",
+  "variants": [
+   "Sichuan",
+   "Szechwan"
+  ]
+ },
+ "lime burner": {
+  "def": "A worker who heats limestone in a kiln until it turns to lime, the white powder used in mortar and plaster and spread on fields.",
+  "variants": [
+   "lime burner",
+   "lime burners",
+   "burn lime",
+   "burning lime"
   ]
  }
 }
