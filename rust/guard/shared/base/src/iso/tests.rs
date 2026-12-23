@@ -1,8 +1,8 @@
-// Each form the Python's parser takes, and each it refuses.
+// Each form Python's parser takes, and each it refuses.
 
 use super::parse;
 
-// 2026-10-11T00:00:00Z.
+// 2026-10-11T00:00:00Z, the day most cases name.
 const MIDNIGHT: f64 = 1_791_676_800.0;
 
 fn same(a: &str, want: f64) {
@@ -156,7 +156,7 @@ fn a_long_digit_run_after_a_week_date_is_told_by_its_parity() {
 
 #[test]
 fn a_date_that_could_not_start_is_no_offset_and_no_moment_never_utc() {
-    // RED FIRST: the old read took a `date` that did not start as offset 0, so a naive time read as UTC, hours off (462 T649)
+    // a `date` that did not start gives no offset, never an offset of 0, which would read a naive time as UTC
     let unstarted = Err(std::io::Error::from_raw_os_error(14));
     assert_eq!(super::offset_of(1_791_676_800, unstarted), None);
     let none = |_: i64| None;

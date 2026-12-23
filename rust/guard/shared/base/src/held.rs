@@ -1,11 +1,9 @@
-// ONE READ OF EACH FILE A CALL, ACROSS CRATES (462 T564): inside [`held`], a file read through this module is read from disk once
-// and served from memory after; outside it every read goes to disk. A hold inside a hold joins it, so a caller holding a whole call
-// shares one reader between the crates it asks. WHY: `make decide` runs the checks crate's spec lint and then the plan crate's
-// decide, each with a reader of its own, so it read 451's ten tasks-done parts and `archive/index.json` twice a call (1,215,848
-// bytes of 607,924), and the lint, holding none, read spec.md three times and research.md twice (observed 2026-11-28 and again
-// 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records).
+// Each file read once in a call, across crates: inside [`held`], a file read through this module is read from disk once and
+// served from memory after; outside it every read goes to disk. A hold inside a hold joins it, so a caller that holds a whole
+// call shares one reader between the crates it asks. `make decide` is why: it runs the checks crate's spec lint and then the plan
+// crate's own reading over the same spec files, some of them large.
 //
-// Hold only a call that writes none of the files it reads while held: a text served from memory is the one read first.
+// Hold only a call that writes none of the files it reads: a text served from memory is the one read first.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

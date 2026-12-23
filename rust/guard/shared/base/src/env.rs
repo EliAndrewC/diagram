@@ -1,9 +1,8 @@
-// The process environment as the guard's code reads it (feature 451 T32). A normal build reads the process's own; a test build
-// reads the test thread's own map, empty until the test names a variable - so a session's exports (a page session's
-// `L7R_FEATURE_DIRECTORY`, a `make land`'s `L7R_LAND_TICKS`) never reach a test, and a test that names one never races another
-// (T24's defect in the guard's own tests: 17 tests turned red with `L7R_FEATURE_DIRECTORY` exported, observed 2026-11-20). `HOME`
-// stays the process's: a test's world is built under the real temp directory and home. The guard log's `GUARD_LOG_DIR` is the
-// test's own where it names one, else the process's, the crate's shared log (`log::dir`, 451 T207).
+// The process environment as the guards' code reads it. A normal build reads the process's own; a test build reads a map of the
+// test's own thread, empty until the test names a variable. So what a session has exported (`L7R_FEATURE_DIRECTORY`, say) never
+// reaches a test, and a test that names a variable never races another. Two variables are exceptions: `HOME` is the process's
+// where the test names none, because a test's world is built under the real home and temp directory, and the guard log's
+// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`).
 
 #[cfg(any(test, feature = "test-env"))]
 thread_local! {
@@ -45,14 +44,14 @@ pub fn unset(name: &str) {
     VARS.with(|v| v.borrow_mut().remove(name));
 }
 
-// An environment reader, as the guard's `_in` functions take one (feature 451 T38): [`opt`] the process's own (a test build of the
-// guard, the test thread's map), [`Rooted::with`] a dependent's test's own map.
+// An environment reader, as the guards' `_in` functions take one: [`opt`] for a real run, [`Rooted::reader`] for a root that
+// carries its own.
 pub type Reader = dyn Fn(&str) -> Option<String> + Send + Sync;
 
-// A tree's root and the environment read beside it, carried together (feature 451 T38): a gate crate hands [`Rooted::reader`] to
-// each guard read it makes, so a dependent's test - which the guard's `cfg(test)` map never reaches - reads its own environment,
-// never a session's export (49 tests of 7 gate crates turned red with `L7R_FEATURE_DIRECTORY` and `L7R_EVENTS_DIR` exported,
-// observed 2026-11-20), and no test mutates the process's. It derefs to the root, so a `&Rooted` goes where a `&Path` went.
+// A tree's root and the environment read beside it, carried together. A gate crate hands [`Rooted::reader`] to each guard
+// function it calls, so that its tests, which the thread's map above does not reach, read an environment of their own and never
+// what the session exported, and no test changes the process's. It derefs to the root, so a `&Rooted` goes wherever a `&Path`
+// does.
 #[derive(Clone)]
 pub struct Rooted {
     path: std::path::PathBuf,
@@ -69,8 +68,8 @@ impl Rooted {
         }
     }
 
-    // `path` read with `vars` alone - a test's own environment; `HOME`, where it names none, the process's (a test's world is
-    // built under the real home, as the guard's own test map reads it).
+    // `path` read with `vars` alone, a test's own environment; `HOME`, where it names none, is the process's, as in the test
+    // build's map.
     #[must_use]
     pub fn with(path: impl Into<std::path::PathBuf>, vars: &[(&str, &str)]) -> Self {
         let map: std::collections::HashMap<String, String> = vars
@@ -140,9 +139,9 @@ impl std::fmt::Debug for Rooted {
     }
 }
 
-// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
-// environment still over the record - else the count `recorded` in the clone (`l7r_lane::tiers::builders_at`, which the caller reads:
-// 494 T39, so this module names none above it), else `default`.
+// A builder count, as every reader takes it: `var`, an environment knob's value, where it is a number, else the count `recorded`
+// in the clone, else `default`. The caller reads the record (`l7r_lane::tiers::builders_at`), because this crate stands below the
+// one that holds it.
 #[must_use]
 pub fn count(var: &str, recorded: Option<usize>, default: usize) -> usize {
     var.parse().unwrap_or_else(|_| recorded.unwrap_or(default))

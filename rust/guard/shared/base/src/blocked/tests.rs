@@ -11,7 +11,7 @@ fn dir_with(text: Option<&str>) -> TempDir {
     d
 }
 
-// Each answer is `blocked.domains` / `blocked.host` on the same input (observed 2026-11-16, `CPython` 3.13).
+// The expected answers are those Python gave on the same input.
 // Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 // Asserts PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain.
 #[test]

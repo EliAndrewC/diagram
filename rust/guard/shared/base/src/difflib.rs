@@ -1,5 +1,6 @@
-// Python's `difflib.unified_diff`, exactly (feature 449 T045 decision (c)): `SequenceMatcher` with its default `autojunk`, which is not a minimal diff, so which lines carry a `+` is its own.
-// `difflib_cases.json`, generated from `CPython`'s `difflib`, pins it byte for byte.
+// Python's `difflib.unified_diff`, exactly: `SequenceMatcher` with its default `autojunk`. That is not a minimal diff, so a
+// common diff library would put the `+` on other lines. `difflib_cases.json`, generated from `CPython`'s `difflib`, pins it byte
+// for byte.
 
 use std::collections::HashMap;
 use std::fmt::Write;

@@ -59,8 +59,8 @@ fn arenas_in_a_child(mode: &str) -> usize {
         .count()
 }
 
-// 477 T732, RED FIRST: threads allocating at once beside a cap share ARENA_MAX arenas; with no cap each took its own (the
-// control, so the count is seen to see arenas at all).
+// Threads allocating at once under a cap share at most ARENA_MAX arenas. The run with no cap is the control: it shows that the
+// count sees more arenas where there are more.
 #[test]
 fn the_runner_s_threads_share_at_most_its_capped_arenas() {
     if let Some((mode, note)) = std::env::var(CHILD)
@@ -88,8 +88,8 @@ fn a_trim_gives_freed_memory_back() {
     assert_eq!(pin.len(), 64);
 }
 
-// 502 T26: a child started through the shared spawn finds its parent's freed memory given back while the parent waits on it: 64 MB
-// allocated and freed below a live block, then the parent's own `RssAnon` read by the child.
+// A child started through the shared spawn finds its parent's freed memory already given back: 64 MB is allocated and freed below
+// a live block, then the child reads the parent's own `RssAnon`.
 #[test]
 fn a_wait_on_a_child_gives_freed_memory_back_first() {
     let held: Vec<Vec<u8>> = (0..65_536).map(|_| vec![1; 1000]).collect();

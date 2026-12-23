@@ -1,11 +1,12 @@
-// Python's `html.unescape`, whole (moved from `rust/gate/src/record/money.rs` by feature 449 T86): the guards' reading of a research page and the gate's money check share one table of `CPython`'s entities.
+// Python's `html.unescape`, exactly, over `CPython`'s own entity tables, and its `html.escape`: one implementation for the crates
+// that read or write HTML text.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-// `CPython`'s own entity tables, generated once from `html.entities.html5`, `html._invalid_charrefs` and `html._invalid_codepoints`: `html.unescape`, whole.
+// `CPython`'s own entity tables, generated from `html.entities.html5`, `html._invalid_charrefs` and `html._invalid_codepoints`.
 const HTML5: &str = include_str!("../../../../gate/crates/record/src/record/html5_entities.tsv");
 
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| {
@@ -106,8 +107,7 @@ pub fn unescape(text: &str) -> String {
         .into_owned()
 }
 
-// `html.escape(text, quote)`: `&`, `<` and `>`, and with `quote` both quotation marks (moved here by feature 449 T144 from the private
-// copies in the gate's `bundle::depiction` and `cohort::make_docs`, which the research record's port needs a third time; one implementation).
+// `html.escape(text, quote)`: `&`, `<` and `>`, and with `quote` both quotation marks.
 #[must_use]
 pub fn escape(text: &str, quote: bool) -> String {
     let out = text
@@ -132,7 +132,7 @@ mod tests {
         assert_eq!(escape("a&<b>\"c'", false), "a&amp;&lt;b&gt;\"c'");
     }
 
-    // Each answer is `CPython`'s `html.unescape` on the same text (observed 2026-11-10).
+    // Each answer is `CPython`'s `html.unescape` on the same text.
     #[test]
     fn entities_are_read_as_html_unescape_reads_them() {
         let cases = [
