@@ -1,5 +1,5 @@
-// The font set a Mode A sheet's picture is drawn with (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`: the
-// Mode A raster loads the system's fonts, so their identity is part of a sheet's key - each font directory and font file a row of the read
+// The font set a building sheet's picture is drawn with (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`: the
+// building-map raster loads the system's fonts, so their identity is part of a sheet's key - each font directory and font file a row of the read
 // table, held by its stat alone, a directory listed again only when its own stat moved).
 //
 // WHERE THE RASTER LOOKS: `resvg`'s font database scans the directories fontconfig names, and the system's `/etc/fonts/fonts.conf` names

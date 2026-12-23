@@ -27,9 +27,10 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   minutes, measured from the lane's log) and nothing alive works it - no running check, no held repair; a stall whose fix-up
   builder's transcript stands silent past the bound names that builder, its tree and pid; a batch awaiting its fix-up builder is
   waiting - neither dead nor stalled, its runner idle on purpose - and is said once at 3 hours (GUESS, no fix-up time yet
-  measured). Past every line, the heartbeat: the Stop holds, and the wait writes a line each ceiling, while `origin/main` has
-  not moved for an hour (GUESS, the period of the hourly check it replaced) with work on the lane - `develop` ahead, a batch
-  open, a hand-in waiting. It counts from the later of main's move and the arrival of the oldest work waiting, so a main idle
+  measured). Past every line, the heartbeat: the Stop holds, and the wait writes a line each ceiling, while the
+  lane's work has waited an hour (GUESS, the period of the hourly check it replaced) to reach `develop` - `staging` ahead of it, a
+  batch open, a hand-in it lacks. `origin/main` unmoved behind `develop` holds nothing, since it blocks no further work. It counts
+  from the later of the correctness tier's last move of `develop` and the arrival of the oldest work waiting, so a lane idle
   because nothing was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the
   stall's 45 minutes (a backup push, a knob or a hold line is no move), wakes no one. A running wait is a lane-wait or watchdog
   of this session's tree (by `-C` or working directory; one of another tree neither passes the Stop nor is refused, unexplained)

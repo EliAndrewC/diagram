@@ -1,28 +1,25 @@
-# `rust/gate/crates/core/` - the `core` crate
+# `core` - what every crate of the gate reads
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+Every crate of the gate builds on it, so an edit here rebuilds them all. Look here before writing a helper.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
+line here.
 
-| crate | look here when | builds on |
-|---|---|---|
-| `core` | the shared helpers under their old module names (`checks::py_repr`, `cohort::git`, `record::repo`, `record::args`, `record::units`, `record::bundle`'s helpers (its runner of `scripts/bundle_door.py`, `door.rs`, left with its last verb, T158); the doors' loop left with `owed-door`, T149), `codeid` (a file's content id, T062: a `.rs` file's its comment-free tokens, any other's its blob id - a `.py` file's too since T247 deleted `scripts/gates/codeid.py`, its docstring-blind AST id, with the last `.py` file outside `specs/`), `measure::tool_inventory` (the project's tools listed from the code, which `check tool-signals` and `measure tool-yield` share, T120), `difflib` (its `paired`, a later round's before-and-after pairs, shared by `bundle::earlier` and `reviews::prereq::scoped`, 451 T199), `build` (the build an answer was judged by - the launcher's `L7R_GATE_BUILD`, its HEAD and uncommitted sources by blob - and a landing alone's test of it, 451 T197; an answer is mixed only by a dirty file its own verbs can run, `runs_in` over the tables `RECORD` and `CLAIMS`, each held to its crates' `Cargo.toml` path dependencies and `include_str!` lines by `closure::gaps`, so a dependency added to `owed`, `bundle` or `claims` fails core's test until its table names it, 451 T224, `ask:mixed-build-53-record-answers`; a stamped blob is another builder's only where no commit holds it - HEAD, a commit of the landing's delta (`merge-base HEAD origin/main`..HEAD), the delta's base, or a commit made since the stamp's own - `Own`, and `current()` drops each dirty file HEAD of the launcher's tree now holds, `refreshed`, 451 T225, `ask:stamp-reads-committed-code-as-mixed`), `logs` (`log run`, `log bypass`, `json-field`, T069; | - |
-|  | `ruff-toml` left with land-tooling's ruff lint, T247; |  |
-|  | `logs/usage.rs`: `log usage`, `log goals` and `escape reason-ok`, the shell's and Python's door to the guard's `l7r_base::usage` and `l7r_base::escape`, T129; |  |
-|  | `logs/guard.rs`: `log guard`, `guardlog.sh`'s `guard_log` over the guard's `l7r_base::log` and `l7r_base::session`, T143), `spawn` (re-exported from `l7r_base::spawn` since 462 T640: a child's start made again where it failed for a passing reason - EINTR, EAGAIN, ENOMEM, EFAULT - at most `SPAWN_TRIES`, never its wait, 462 T638; the test fixture's git, the lane's, land's `unfinished::git`, the task crate's git and the lane and task tests' own, `marks::places` and `tasks::all_text_at`; |  |
-|  | `docs/process/audits/spawn-tries.md`), `Reply`; the `testkit` feature: `record::testkit`, `ci::fixtures`, `record::bundle::tests`, `write_executable` |  |
-|  | `quoted.rs` (479 T26): `flat`, the GM's quoted words with each line's blockquote marks dropped and the whitespace closed up - `check process-coverage`'s reading of a notes passage, a concern and a split child's anchor, and `make coverage-checked`'s of a DISTINCT concern against its item's words, one function so the two agree |  |
-|  | `quoted.rs`'s `pointer`, `words`, `block` (484 T53): a pointer line of the process reviewer notes (`The GM's words: `<path>`, "<heading>", from "<opening>".`) and the GM's words it finds at their home - to the closing of the block they stand in, else the blockquote, else the paragraph - read as the block by `check process-coverage` and `make coverage-bundle` |  |
-|  | `quoted.rs`'s `unsplit` (483 T43): a pointer into a `request.md` that `make request-split` cut is read against the whole request - the index, each part it lists, then what follows its end mark - so the notes' pointers outlive the split |  |
-|  | `own_tool.rs` (489 T66, T65): `run`, around the whole run of `l7r-gate` and `l7r-rust` - a refusal by develop's kept build repeats the launcher's line last: that build's commit and `L7R_GATE_OWN_BUILD=1`, which runs the tree's own (`scripts/hooks/lib/tool-source.sh`'s `tools_beside`, `tools_paperwork`) |  |
-|  | `page_queue.rs` (477 T154): a running page-session queue's mark, `page-queue.running` in its tree's own git directory (pid and run log), held by the runner from its start to its end and read by `land --file-pages`, which refuses a hand filing while it names a live runner |  |
-|  | `split_doc.rs` (484 T36): a document split within the 20,000-byte bar and read whole - `split` (a head keeping the path and its opening, then `<stem>/part-N.md`, each with a four-line header, its links one `../` deeper, cut at level-2 then level-3 headings, then blank lines, then free line starts, packed to 18,500 bytes), `stitch`/`whole` (the original back byte for byte), `head_of` a part's head; read by the claims tools, `check gm-attributions` and `make building-programs` |  |
-|  | `split_doc.rs`'s `line_spans` (484 T44): where each file's lines fall in the whole `stitch` gives, `(first, count, at)` a file, head first, its other lines (the parts list, a part's header) in none |  |
-|  | `change_kind.rs` (477 T343): the kind tag `[kind: <kind>/<domain>]` - the tasks files' readers `lines` and `carried` (a carried finding's tag) here, the kinds, the tag's reading and writing and each kind's follow limits re-exported from `l7r_base::change_kind` (moved down by 477 T348) - read by `make task-add KIND=` and `make pre-review-figures`'s rows by kind |  |
-|  | `comment_form.rs` (477 T576, the GM 2026-12-15): the one Rust comment form, plain `//` - `text` (a comment line's words past its `//`), `module_header` (the top-of-file comment block a blank line, a `#![` or the end follows), `item_doc` (the comment run directly above an item through its attributes, a blank line ending it; the old forms' arms removed once 477 T580 swept the workspace), `doc_marks` (each real `///`/`//!`, never one in a literal or block comment) and `plain` (rewritten to `//`), read by `claims`' units, `checks`' `process_idents/tested.rs` and `check comment-form`, `task`'s `builder_done/delta.rs` and `rustc`'s `times.rs` |  |
-|  | `comment_form/opener.rs` (495 T92): `opener`, the one table of which files have a comment form and what opens it (by extension, or a `#!` line where a name has none), read by the close-out's scope (`plan`'s `procedure/close/scope.rs`, `procedure/apply.rs`) and by `comment_form/only.rs`, the comments-alone rule of `rust comments` and a light tree's hand-in (`land`'s `hand_in/light.rs`) |  |
-|  | `test_files.rs` (485 T169): `of`, a code file's test files (its own `#[test]`s, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's suite) in the working tree, read by `checks`' `process_idents/tested.rs`; `at` (490 T72), the same at a commit |  |
-|  | `ident_scope.rs` (490 T72): `files`, the files citing an ident at a commit, their tests and the files stating a rule of it in an `Asserts` line (`asserts`, 495 T60) - the scope a conversion's brief (`task`'s `builder_brief/procedure.rs`) and its close-out (`plan`'s `procedure/close/scope.rs`) each build when asked; `cites`, the one reading of a `PROCESS:` line both use |  |
+| open (under `src/`) | when you need |
+|---|---|
+| `lib.rs` | `Reply`, what every command returns |
+| `record.rs`, `record/` | git and files read (`repo.rs`), command-line arguments (`args.rs`), which record checks a change owes (`units.rs`), a bundle's helpers (`bundle.rs`), an outside-the-change note's named effect (`effect.rs`) |
+| `checks.rs`, `checks/` | git's text, a scratch directory, what counts as a figure; files only moved (`moves.rs`); the label of a figure seen once (`one_shot.rs`) |
+| `cohort.rs`, `plan.rs`, `measure.rs` | a record's value or JSON; a median, an ISO time |
+| `measure/tool_inventory.rs` | the project's tools listed from the code |
+| `comment_form.rs`, `comment_form/` | a comment read or taken out of a source; which files have comments (`opener.rs`); whether a change is comments alone (`only.rs`) |
+| `split_doc.rs`, `quoted.rs` | a document split into parts, read whole; the GM's quoted words, found and compared |
+| `change_kind.rs`, `regresses.rs` | the `[kind: ...]` and `[regresses: ...]` tags of a task line |
+| `spec_dir.rs` | a feature's directory: never build `specs/<name>` by hand |
+| `test_files.rs`, `ident_scope.rs` | a file's tests; the files that cite a process decision |
+| `delta_base.rs`, `pending_message.rs` | the base a change is read from at a hand-in, and the message its commit will carry |
+| `codeid.rs`, `build.rs`, `own_tool.rs` | a file's id less its comments; which build gave an answer; a refusal by `develop`'s kept build and not the tree's own |
+| `difflib.rs` | two texts compared |
+| `logs.rs`, `logs/` | the logs the shell writes through the gate |
+| `page_queue.rs`, `checks_door.rs` | a page-session queue's mark; the pop-up batches the dispatch guard reads |
+| `record/testkit.rs`, `ci/` | a scratch repository for a test, and one in the branch layout (the `testkit` feature) |

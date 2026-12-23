@@ -32,7 +32,7 @@ fn a_change_asked_ejected_on_the_ruling_is_held_out_and_filed_as_its_repair_and_
         &format!("{ruled}\n"),
     );
     let reason = format!("the round arbiter ruled {TRIGGER}");
-    let asked = crate::eject_ask::eject(
+    let asked = l7r_gate_lane_batch::eject_ask::eject(
         &w.common,
         &w.clone,
         Some("lane-1"),

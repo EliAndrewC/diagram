@@ -266,7 +266,9 @@
     "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/measurement-report-bounds.md",
     "docs/process/claims-index.json",
+    "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -451,15 +453,39 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
-      "name": "docs/records/measurements/2026-11-27/t515-prune/t515-measure.sh"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
       "name": "451 T246"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
       "name": "473 T04"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md",
+      "name": "rust/gate/crates/registry/src/lib.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md",
+      "name": "462 T278"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/results.md",
+      "name": "462 T301"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/t278-build.sh",
+      "name": "rust/gate/crates/rustc/src/rustc/cover.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t278-variants/t278-count.py",
+      "name": "462 T278"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t515-prune/results.md",
+      "name": "451 T515"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t515-prune/results.md",
+      "name": "451 T518"
     }
   ],
   "rules": [

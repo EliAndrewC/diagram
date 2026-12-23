@@ -26,7 +26,7 @@ pub const STRIPPED: [&str; 14] = [
     ACROSS,
     // the critical slot's mark (477 T676): set on the correctness tier's `make`s (`snapshot::command`) and the lane gate's (`in_tree`,
     // 477 T700) alone, never inherited by a builder or a tool build
-    l7r_gate_rustc::rustc::BUILD_CRITICAL,
+    l7r_gate_rustc_base::BUILD_CRITICAL,
 ];
 
 // The attempts' directory, in the lane's directory.
@@ -44,7 +44,7 @@ pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     c.env("LINT_OWN", branches::MAIN);
     // the lane gate's builds, on the critical path, take the critical slot and the token pool's reserved tokens (477 T700, which
     // took 477 T685 in: `l7r_gate_rustc`'s `slot/pool.rs`)
-    c.env(l7r_gate_rustc::rustc::BUILD_CRITICAL, "1");
+    c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
     c.envs(env.iter().copied());
     c
 }

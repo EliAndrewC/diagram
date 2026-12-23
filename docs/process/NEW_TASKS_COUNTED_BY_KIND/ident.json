@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "New tasks are counted by where they came from, never as one number set against the tasks closed",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process review building its own metrics, or a mark at filing for an old defect or a planned task"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the regression rate of make task-time and make feature-report (rust/gate/crates/measure_time/src/measure/regressions.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the task lines that carry each mark, counted by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/measure_time/src/measure/regressions/tests.rs::a_prefix_two_commits_share_is_nowhere_and_none_landed_is_said",
+      "why": "a commit's short name read, and an empty window's wording"
+    }
+  ]
+}

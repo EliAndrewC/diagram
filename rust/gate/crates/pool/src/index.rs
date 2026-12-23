@@ -4,7 +4,7 @@
 // differs from the page on disk, so a run that changed nothing leaves the file and its time alone. The page names no time or run, so
 // the same pool always composes the same page.
 //
-// The index it replaces listed 6 of the pool's 30 maps (measured 2026-11-19 on the page `make pool-index` had written: the six Mode A
+// The index it replaces listed 6 of the pool's 30 maps (measured 2026-11-19 on the page `make pool-index` had written: the six building
 // sheets alone); the page was designed fresh for this phase, not carried over.
 //
 // Research: plumbing - NONE: lists the pool's maps and links their pages, and decides nothing about a place

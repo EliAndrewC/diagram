@@ -28,6 +28,10 @@ as `process-measurer`'s does; medium is a GUESS, not measured.
 - Run each command your prompt names, in its order, exactly as written: every one opens `cd <TREE> &&`, every git call is
   `git -C <TREE>`. Never in `/diagram`, the one checkout. A command that fails stops the step: return `ok: false` and its
   first error line, verbatim, in `line`. Add no command, retry none, and answer no refusal - the script decides what follows.
+- A command the harness moved to the background is waited on by ITS OWN pid, read from the output file the harness names:
+  `timeout 170 tail --pid=$(fuser <output file> 2>/dev/null | awk '{print $1}') -f /dev/null`, repeated until `fuser <output file>`
+  finds none, then the output file read. Never by a `pgrep` or `pidof` of a check's name, which finds every other tree's: 500 T59's
+  naming step waited 596 s on theirs.
 - A reply to write: write the `text` your prompt carries to the path it names with the Write tool, EXACTLY - every character, no
   line added, cut, reworded or reformatted, since the record commands parse it line by line.
 - Return what the prompt asks in its fields: `ok`, `line` (the one line it names - a command's printed line verbatim), `prompt`

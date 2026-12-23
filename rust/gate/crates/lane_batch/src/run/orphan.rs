@@ -52,6 +52,7 @@ fn ended(text: &str) -> (bool, bool) {
 
 // The early `fixup` line of batch `b` whose attempt a runner other than `me` started and left (the module's doc), among the whole
 // lane log `all`, with that runner's pid (0 where no `start` line names one) and whether its gate was beside the review.
+#[must_use]
 pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     let i = all
         .iter()

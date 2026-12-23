@@ -42,7 +42,7 @@ pub const RACY_SECS: u64 = 2;
 // The common directory's files the ranking reads (the trace's, and the readers' names).
 // GUARD_EDIT_OK: feature 486 T22 - arbiter-fix-landing.json no longer read (a fix's pending row is read at staging and develop,
 // which the print's refs hold)
-pub const COMMON: [&str; 13] = [
+pub const COMMON: [&str; 14] = [
     "builder-pool.json",
     "builder-pool.log",
     "pool-clone-refused.json",
@@ -56,6 +56,7 @@ pub const COMMON: [&str; 13] = [
     "l7r-lane/hold.json",
     "l7r-lane/findings.jsonl",
     "logs/refs/remotes/origin/main",
+    "worktrees", // a paperwork tree made or dropped (`closing`, 500 T62)
 ];
 
 // The clone's directories read whole, one level down.

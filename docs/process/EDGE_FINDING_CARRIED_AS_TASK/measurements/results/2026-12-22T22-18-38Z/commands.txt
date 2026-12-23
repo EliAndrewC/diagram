@@ -1,0 +1,8 @@
+# the log is in the common git directory and not versioned; its last finding is of 2026-12-09T13:14:44Z
+L=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/findings.jsonl
+jq -r 'select(.event=="deferred") | .id' $L | sort -u > /tmp/deferred
+for c in edge prose scope redo interface; do
+  jq -r "select(.event==\"finding\" and .class==\"$c\" and .utc>=\"2026-12-05T04:10:00Z\") | .id" $L | sort -u > /tmp/found
+  echo "$c $(wc -l < /tmp/found) $(comm -12 /tmp/found /tmp/deferred | wc -l)"
+done
+# edge 125 121; prose 40 0; scope 16 4; redo 10 2; interface 6 1

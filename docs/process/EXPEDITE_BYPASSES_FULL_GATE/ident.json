@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "A fix the GM calls urgent lands on its own tests, and the full gate runs on `main` afterwards",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the next change the GM calls an expedite, or EXPEDITE_OK used without his naming one"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the gated push excuses its two green conditions on EXPEDITE_OK alone (rust/gate/crates/ci/src/ci/gated.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the commits whose message names the escape, found by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "why": "the push's route and its conditions with no expedite asked"
+    }
+  ]
+}

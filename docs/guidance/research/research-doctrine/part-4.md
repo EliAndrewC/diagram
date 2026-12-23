@@ -18,6 +18,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
   decision is drawn UNRESEARCHED, a port stage's end lists the items it touched (`make research-backlog STAGE=`) without
   searching them, and a search pass or page session runs only with `RESEARCH_OK="<reason>"`.
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 - The search pass looks in the ARCHIVE before the web (feature 309): `make archive-inbox` first (the GM's downloads in
   `academic-sources/` archived, then removed - what is left there is unprocessed), then `make archive-find` for each
   source. Every cited page is archived in the PRIVATE repository `EliAndrewC/diagram-research`; never

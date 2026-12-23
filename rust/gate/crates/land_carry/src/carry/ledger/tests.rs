@@ -193,3 +193,17 @@ fn the_pulls_driver_reports_a_ledger_it_cannot_write() {
         got.stderr
     );
 }
+
+// 500 T97: a part both sides started has no base - a row both hold is kept once there, the opening once, each side's own rows kept;
+// sides whose openings differ are left to git's union.
+#[test]
+fn a_part_both_sides_started_keeps_its_opening_and_each_row_once() {
+    let head = "# Part 2\n\n| date | check |\n|---|---|\n";
+    let merged = super::merged(
+        "",
+        &format!("{head}| a |\n| b |\n"),
+        &format!("{head}| b |\n| c |\n"),
+    );
+    assert_eq!(merged, Ok(format!("{head}| a |\n| b |\n| c |\n")));
+    assert!(super::merged("", &format!("{head}| a |\n"), "# Other\n| b |\n").is_err());
+}

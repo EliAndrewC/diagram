@@ -81,8 +81,8 @@ In its own parts, under the 20,000-byte md-size bar:
 - **FR-010**: Every servant's wage says whether board and lodging came with it, as its source says; where the source does not say, that is
   recorded. (#32, the GM's words above.)
 - **FR-011**: Each question of #33 and #39 gives the RANGE, "cheapest to dearest, by class of customer", and how the figure "moved OVER
-  TIME - early Edo (1600s), mid (1700s), late (1800-1860s), and Muromachi or Sengoku where a figure survives", each figure beside the same
-  place and period's day wage. A period or a class for which nothing is found is named as empty in the question and in the reply. #32
+  TIME": early Edo (the seventeenth century), middle (the eighteenth), late (1800 to the Restoration), "and Muromachi or Sengoku where a
+  figure survives", each figure beside the same place and period's day wage. A period or a class for which nothing is found is named as empty in the question and in the reply. #32
   carries neither sentence; its questions are given by period and by employer in the same way where the sources allow (this spec's
   choice, from the session's dispatch: the GM's reason for asking, "what these things cost in different time periods", is a general one),
   and an empty period there is no gap in the answer.

@@ -1,4 +1,4 @@
-// A Mode A stage's first budget, per pool sheet, and its counts compared per sheet (feature 449 T201).
+// A building-map stage's first budget, per pool sheet, and its counts compared per sheet (feature 449 T201).
 
 use l7r_gate_core::checks::scratch;
 

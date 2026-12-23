@@ -79,6 +79,10 @@ fn gated(inside: &[Span], ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Re
 
 // What a prefix's gate reads: the batch, its tree, its set, the prefix, its place and attempt's count, the fix-up's units and the
 // batch's red.
+#[expect(
+    clippy::struct_field_names,
+    reason = "the prefix's own rev is what its readers call it"
+)]
 pub(super) struct Prefix<'a> {
     pub id: &'a str,
     pub tree: &'a Path,
@@ -191,12 +195,20 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
         &json!({"batch": id, "n": p.n, "prefix": p.prefix, "k": p.k, "code": code, "minutes": minutes,
                 "attempt": attempt, "reverted": applied, "gate": "done", "red": red}),
     )?;
-    let ran = match step::judged(code, &output, &red, p.fixed) {
-        Judged::Green(green) => Ran::Green(green || another(p.red, &output, &red)),
-        Judged::Lock(line) => Ran::Lock(line.to_owned()),
-        Judged::Floor(line) => Ran::Floor(line.to_owned()),
+    let ran = match as_ran(&step::judged(code, &output, &red, p.fixed)) {
+        Ran::Green(green) => Ran::Green(green || another(p.red, &output, &red)),
+        stopped => stopped,
     };
     Ok(Outcome::Ran { ran, attempt })
+}
+
+// A gate's reading kept past its output: what the decider reads.
+fn as_ran(judged: &Judged) -> Ran {
+    match judged {
+        Judged::Green(green) => Ran::Green(*green),
+        Judged::Lock(line) => Ran::Lock((*line).to_owned()),
+        Judged::Floor(line) => Ran::Floor((*line).to_owned()),
+    }
 }
 
 #[cfg(test)]

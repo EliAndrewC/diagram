@@ -71,6 +71,7 @@ impl Clock for Wall {
     }
 
     fn sleep(&self, d: Duration) {
+        l7r_base::arena::settle();
         std::thread::sleep(d);
     }
 }

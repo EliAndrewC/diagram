@@ -45,7 +45,7 @@ about one time in ten - then the clues or the defaults are wrong.
 **Question.** A feature's plan review ran before any task started, and the session waited on it. May
 the first task be built while it runs, once the spec review is FAITHFUL (the talk's item 6)?
 
-**Decided** - adopted. The GM, 2026-11-25, raising it, `docs/gm-rulings.md`, "Building begins before a new feature's plan review returns (2026-11-25)"; and pre-approving the item on its measurement, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)"
+**Decided** - adopted. The GM, 2026-11-25, raising it, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "Building begins before a new feature's plan review returns (2026-11-25)"; and pre-approving the item on its measurement, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)"
 
 **Reasoning.** The wait buys nothing unless a plan review's verdict throws built work away, and it rarely does: three plan reviews in
 four are CLEAR on their first round, and a BLOCKED round mostly asks for a measurement, for wording, or for code that builds on
@@ -99,15 +99,15 @@ each cured by correcting the task line - accepted against a round of minutes for
 
 **How it was measured.** 2026-11-26, from the coordinating session's `spec-fidelity` subagent transcripts for feature 451,
 2026-11-24 to 26 (135 rounds over 79 units), each later round classed by hand from the round before it; each candidate rule replayed
-over the sections those reviews read. The record, its scripts and every round's row: `docs/records/measurements/2026-11-26/plan-review-rounds/`
-(`t308-results.md`).
+over the sections those reviews read. The record, its scripts and every round's row:
+`docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/` (`t308-results.md`).
 
 ### The builders' context cap stays at 300k, builders stay, and briefs are sized (decided 2026-11-25)
 
 **Question.** Builders kept hitting the 300k context cap and handing off, each handoff a fresh builder's re-read (the talk's
 item 12). Raise the cap, drop builders for the coordinating session's own hands, or change what a builder is given?
 
-**Decided** - the cap stays at 300k, builders stay, and a builder's brief is sized. The GM, 2026-11-25, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)" (item
+**Decided** - the cap stays at 300k, builders stay, and a builder's brief is sized. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item
 12 as pre-approved: the cap stays at 300k; builders stay unless the coordinator doing the work itself costs fewer minutes and
 tokens per landed task). Raising the cap to 600k is the declined entry above ("Declined so far").
 

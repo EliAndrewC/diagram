@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "The guards that hooks run come from `develop`, with `main`'s own guard as the fallback",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process review ruling on which branch the guards run from, or a develop guard's wrong block locking sessions out"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/l7r-guard.sh runs develop's good guard for a hook's call and main's where it crashes or its build failed"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's develop-crashed entries, counted by the command in a run's commands.txt"
+    }
+  ]
+}

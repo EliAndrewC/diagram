@@ -2,6 +2,8 @@
 
 Part 3 of [research-doctrine.md](../research-doctrine.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T37).
 
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told -->
 ## What enforces each citation rule (feature 312, FR-005) (continued)
 
 | # | rule | stated in | enforced by | mechanical |

@@ -1,0 +1,113 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
+    }
+  ],
+  "named_by": [
+    "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
+      "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "specs/449-rust-codebase/request.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "specs/451-time-retro-and-efficiency/request.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "451 T233"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "503 T63"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/gm_attributions.rs"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-22T22-18-38Z/commands.txt",
+      "name": "docs/settings/gm-attribution-baseline.jsonl"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
+    }
+  ]
+}

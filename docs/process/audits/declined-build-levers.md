@@ -15,3 +15,5 @@ cadence-days: 30
 Declined under the GM's pre-approval of 2026-11-25 for the talk's item 9 (`docs/process/process-decisions.md`, "Declined so far"). The
 measurement's caveats: a shared machine (load 5 to 86), one quiet cold baseline for the gate family, sccache tried on the guard
 family only. Its finding acted on: stale incremental variants under the coverage builds, 451 T278.
+
+The GM's words on it, 2026-11-26: `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Three build levers for disk and time (2026-11-26)".

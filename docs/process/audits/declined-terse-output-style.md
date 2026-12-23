@@ -14,3 +14,5 @@ cadence-days: 30
 
 Not adopted on 2026-11-25. The saving was small on the measurement, and the style is the GM's preference. Agenda item 14 (the
 conversation's own token cost) is where a later measurement of reply tokens would come from.
+
+The GM's words on it, 2026-11-26: `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "A terse output style for the main session (2026-11-26)".

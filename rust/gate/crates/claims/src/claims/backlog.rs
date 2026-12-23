@@ -195,7 +195,7 @@ fn in_module(path: &str, stage: &str) -> bool {
 }
 
 // A stage's scope: its own module in the crates that define a `stage_<name>` function (the stages' crates; never `rust/mode_a`'s
-// `labels/`, measured 2026-11-25: the stage `labels` matched eight Mode A files), and every file of those crates no stage's module
+// `labels/`, measured 2026-11-25: the stage `labels` matched eight building-map files), and every file of those crates no stage's module
 // holds - the driver, which defines every `stage_<name>` and draws for several (`driver.rs::draw_field`), so a stage's end sees the
 // shared code it touched. Not the work budget's `stage_files`, which names the driver alone (`seat`'s was `rust/phases/src/driver.rs`,
 // its `seat/fords.rs` left out).

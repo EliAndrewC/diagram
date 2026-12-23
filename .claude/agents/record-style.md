@@ -7,6 +7,8 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE -->
+
 ## When to dispatch this agent
 
 Judges how a research section READS to a newcomer (feature 292, GM 2026-09-29) - not whether its footnotes quote
@@ -26,16 +28,16 @@ guide cuts, terms left to the glossary. Use on every section rewritten in the st
 
 A check BUNDLE: its `MANIFEST.md` lists the files. Read them from the bundle; open nothing else.
 
-- The section (`NNN-<id>.html`) and its notes (`.notes.html`). A reference in the prose is
+- The section (`NNNN-<id>.html`), and for a merge its notes (`.notes.html`). A reference in the prose is
   `<sup class="fn" data-note="<key>"></sup>`; the note is the `<li data-note="<key>">` of that key. HTML comments are
   notes for a session and not seen by the reader - judge the visible text only.
 - `STYLE.md` - the style guide. **It is your rulebook: every rule you judge is a rule in it, and you judge no rule
   it does not state.** Each rule is marked **GM** (the GM said it) or **inferred** (awaiting the GM's confirmation);
   judge both, and say which a finding rests on.
-- `style-prepass.txt` - what a pattern found (each list but the lead lines is a FAIL list): every paragraph or bullet
-  over 150 words, every visible "GM", and every METRIC figure in the section's own prose with no conversion to feet
-  (each one is a FAIL of the guide's units rule - report it with the converted figure), and every LEAD LINE, marked `Q`
-  or `S`, which you rule on one by one.
+- `style-prepass.txt` - what a pattern found, each list headed with what it asks. The FAIL lists: every METRIC figure in the
+  section's own prose with no conversion to feet (report it with the converted figure), every visible "GM", every paragraph
+  or bullet over 150 words, every absence note in its old form, every kanji without its gloss. The lists you rule on one by
+  one: the sentences resting on an absence note, the years in lead lines, and every LEAD LINE, marked `Q` or `S`.
 - `glossary-variants.txt` - every word the glossary defines, one per line; grep it before saying a term needs a tooltip
   (a word on it is ALREADY a tooltip on the page).
 - Optionally `extra/`: the OLD sections a merge replaced, with their notes. When they are there, you also audit the

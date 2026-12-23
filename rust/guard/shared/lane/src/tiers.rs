@@ -35,7 +35,7 @@ pub enum Takes {
     Seconds,
     // Make targets, in order, a space between.
     Targets,
-    // A whole number of builders, at least one (461 T161).
+    // A whole number, at least one (461 T161): of builders, searches or research queues.
     Count,
     // A whole number, 0 or more (477 T344).
     Whole,
@@ -143,18 +143,28 @@ pub const VALIDATION: &str = "validation";
 pub const SESSION_RESTART: &str = "session-restart";
 
 // GUARD_EDIT_OK: feature 499 T20 - adding an operation, the bar over which a pool builder's whole read of a file is refused
-// The bytes over which a pool builder's whole read of a file is refused before it runs (499 T20, from 499 T16's estimate):
+// The bytes of files one call of a pool builder may read, all its reads together (499 T20's bar, 501 T84's sum):
 // [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
 // GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
 // The account the lane's runner starts a builder on (499 T26, the GM 2026-12-20): [`builder_account`].
 pub const BUILDER_ACCOUNT: &str = "builder-account";
+
+// GUARD_EDIT_OK: feature 501 T97 - adding an operation, the archive search's and the research trees' counts
+// How many archive searches hold the embedder's model at once, machine-wide (501 T97): [`embed_places_at`]. The GM's 1 (2026-12-22:
+// "only one of them can be doing an archive search at any given time").
+pub const EMBED_PLACES: &str = "embed-places";
+// How many research queues run at once, each in a pages tree of its own (501 T97): [`research_trees`]. Three, the GM's "several",
+// unmeasured, a GUESS.
+//
+// PROCESS: GUESS
+pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
 
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 25] = [
+pub const KNOBS: [Knob; 27] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -333,7 +343,7 @@ pub const KNOBS: [Knob; 25] = [
         name: BUILDER_READ_BAR,
         takes: Takes::Whole,
         default: "8000",
-        sets: "the bytes over which a pool builder's whole read of a file (a cat whose output it sees, a Read with no offset or limit) is refused before it runs, naming the file's bytes and lines and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) is read whole; 0 refuses none",
+        sets: "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
     },
     // GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
     // 499 T26, the GM 2026-12-20 ("when we launch builders we can specify whether they should inherit the currently logged in
@@ -344,10 +354,24 @@ pub const KNOBS: [Knob; 25] = [
         default: INHERIT,
         sets: "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
     },
+    // GUARD_EDIT_OK: feature 501 T97 - adding an operation, the archive search's and the research trees' counts
+    // 501 T97, measured 2026-12-22: a loaded model holds 1.13 GB for a question, 1.34 GB for a batch of 8 passages, on 4 threads
+    Knob {
+        name: EMBED_PLACES,
+        takes: Takes::Count,
+        default: "1",
+        sets: "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
+    },
+    Knob {
+        name: RESEARCH_TREES,
+        takes: Takes::Count,
+        default: "3",
+        sets: "the research queues (make page-session) that run at once, each in a pages tree of its own (pages, pages2, pages3), made as it is first taken; one past the count is refused",
+    },
 ];
 
 // GUARD_EDIT_OK: feature 499 T20 - adding an operation, the whole-read bar's read
-// The bytes over which a pool builder's whole read is refused ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
+// The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
 #[must_use]
 pub fn read_bar(common: &Path) -> Option<u64> {
@@ -361,6 +385,27 @@ pub fn read_bar(common: &Path) -> Option<u64> {
 #[must_use]
 pub fn builder_account(common: &Path) -> String {
     value(&clone_of(common), BUILDER_ACCOUNT).unwrap_or_else(|_| INHERIT.to_owned())
+}
+
+// GUARD_EDIT_OK: feature 501 T97 - adding an operation, the two research counts read
+// The archive searches at once ([`EMBED_PLACES`]) in the repository holding `at`; its default where `at` is in no git tree or the
+// record does not read.
+#[must_use]
+pub fn embed_places_at(at: &Path) -> usize {
+    common_of(at).map_or(1, |common| count(&common, EMBED_PLACES, 1))
+}
+
+// The research queues at once ([`RESEARCH_TREES`]) in the clone whose git common directory is `common`; its default where the record
+// does not read.
+#[must_use]
+pub fn research_trees(common: &Path) -> usize {
+    count(common, RESEARCH_TREES, 3)
+}
+
+// The count the knob `name` records, `unread` where the record does not read.
+fn count(common: &Path, name: &str, unread: usize) -> usize {
+    let state = value(&clone_of(common), name).ok();
+    state.and_then(|v| v.parse().ok()).unwrap_or(unread)
 }
 
 // Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
@@ -408,7 +453,7 @@ impl Knob {
             Takes::Words(words) => words.join(", "),
             Takes::Seconds => "a whole number of seconds".to_owned(),
             Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
-            Takes::Count => "a whole number of builders, at least 1".to_owned(),
+            Takes::Count => "a whole number, at least 1".to_owned(),
             Takes::Whole => "a whole number, 0 or more".to_owned(),
         }
     }

@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    }
+  ],
+  "named_by": [
+    "rust/gate/crates/ci/src/ci/gated.rs",
+    "rust/gate/crates/ci/src/ci/gated/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "specs/461-landing-lane/request.md"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-28/part-2.md"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    }
+  ]
+}

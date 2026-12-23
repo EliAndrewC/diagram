@@ -120,13 +120,20 @@ expect_allow "" Bash "$(b 'sleep 150')"
 jq -nc '{type:"user",message:{content:"<task-notification>\n<task-id>abc123</task-id>\n"}}' >> "$W/s/subagents/agent-a1.jsonl"
 expect_allow a1 Bash "$(b 'sleep 150')"
 
-# --- 499 T20: a whole read of a file over the bar (builder-read-bar, 8,000 bytes) names its size and the ranged read; a part passes
+# --- 499 T20, 501 T84: a call's reads over the bar together (builder-read-bar, 8,000 bytes) name each file's bytes and the ranged
+# read; a part under it passes
 head -c 9000 /dev/zero | tr '\0' 'x' > "$T/big.txt"
-expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '9000 bytes, 0 lines'
+expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '9000 of its 9000 bytes, 0 lines'
 expect_block a1 Bash "$(b "cd $T && cat big.txt")" "sed -n '<a>,<b>p'"
 expect_block a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK")" 'with no reason'
 expect_allow a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK: the whole fixture compared")"
-expect_allow a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f,offset:1,limit:20}')"
+expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f,offset:1,limit:20}')" 'this one reads 9000'
+for i in 1 2 3 4 5 6 7; do seq -f '%099g' 1 30 > "$T/part$i.txt"; done
+expect_allow a1 Read "$(jq -nc --arg f "$T/part1.txt" '{file_path:$f,offset:1,limit:20}')"
+expect_allow a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,30p' part2.txt")"
+expect_block a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,30p' part2.txt; head -25 part3.txt")" '2500 of its 3000 bytes'
+expect_block a1 Bash "$(b "cd $T && for f in 1 2 3 4 5 6 7; do cat part\$f.txt; done")" 'and 2 more'
+rm -f "$T"/part?.txt
 expect_allow a1 Bash "$(b "cd $T && cat big.txt | wc -c")"
 expect_allow "" Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')"
 rm -f "$T/big.txt"

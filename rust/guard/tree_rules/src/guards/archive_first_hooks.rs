@@ -1,4 +1,4 @@
-// PROCESS: `ARCHIVE_READ_BEFORE_WEB`
+// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first
 //
 // `archive-first-hooks` (feature 376 FR-006; ported from the shell of the same name and `lib/hm_archive_first.py`, feature 449 T030): THE FIRST
 // WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH (the GM, 2026-10-10: "search our existing research
@@ -62,6 +62,7 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         .then(|| (text.to_string_lossy().into_owned(), captured))
 }
 
+// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live
 // Has this actor been refused this URL already, so this fetch is the deliberate second? Records it if not.
 fn seen_before(state: &Path, actor: &str, url: &str) -> bool {
     let _ = std::fs::create_dir_all(state);
@@ -124,6 +125,7 @@ pub(crate) fn judge(
     let Some((text, when)) = held(url, root, store) else {
         return Vec::new();
     };
+    // PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first
     let agent = Some(field(&event.input, "agent_id"))
         .filter(|a| !a.is_empty())
         .unwrap_or("main");

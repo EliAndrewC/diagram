@@ -32,7 +32,9 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // append rolls over. Each side's copy within the bar, their merge holds at most both: twice the bar. A part already over the bar
 // at the base is grown no more, so a tool that stopped rolling is still refused on its second change. A part the base lacks is one
 // both sides may have appended to since it was born, so it is read as within the bar there (500 T45: 2026-12-48.md, 20,561 bytes at
-// merge 8bf8939a3d and absent on origin/main, was red in every tree judged against main until the next promotion).
+// merge 8bf8939a3d and absent on origin/main, was red in every tree judged against main until the next promotion). Since 500 T97 the
+// carry's merges and the filing onto `staging` roll such a part over themselves (`carry/ledger.rs`, `rolled`), so what is let through
+// is a pull's merge in a clone, whose driver writes one path alone, until its next filing.
 // PROCESS: GUESS
 const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";

@@ -554,3 +554,36 @@ fn a_triage_owing_nothing_records_every_citation_it_read_even_those_never_judged
     assert_eq!(data["checked"], serde_json::json!([]));
     assert_eq!(data["cited"], serde_json::json!([WAIT, WAITS]));
 }
+
+// 500 T97: with no OUT= each tree's bundles stand in a directory of its own, so one tree's triage or bundle leaves another's recorded
+// NONE reply standing - as one close-out's did not leave 500 T61's.
+#[test]
+fn two_trees_default_bundles_never_share_a_directory() {
+    let (one, two) = (world("process-default-one"), world("process-default-two"));
+    in_step(&one);
+    let triaged = |root: &Path| {
+        let (code, said) = run(root, &["triage"]);
+        assert_eq!(code, 0, "{said}");
+        let reply = said.trim_end().rsplit_once("TRIAGE=").unwrap().1;
+        std::path::PathBuf::from(reply)
+    };
+    let (first, second) = (triaged(&one), triaged(&two));
+    assert_ne!(first, second);
+    let (code, said) = run(&two, &["bundle", "--owed"]);
+    assert_eq!(code, 0, "{said}");
+    assert_eq!(std::fs::read_to_string(&first).unwrap(), "NONE\n");
+    for name in [
+        "process-triage",
+        "process-claims",
+        "claims-triage",
+        "claims-owed",
+    ] {
+        let of = |root: &Path| crate::claims::commands::default_out(root, name);
+        assert_ne!(of(&one), of(&two));
+        assert!(of(&one)
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with(name));
+    }
+}

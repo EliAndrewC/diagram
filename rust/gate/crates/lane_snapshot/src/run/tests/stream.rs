@@ -64,7 +64,7 @@ fn seen(w: &World) -> String {
 fn record(w: &World, id: &str, reply: &str) {
     let file = w.dir.path().join(format!("reply-{id}.md"));
     std::fs::write(&file, reply).unwrap();
-    let said = crate::review::cli(
+    let said = l7r_gate_lane_dispatch::review::cli(
         &["record", id, &file.to_string_lossy()],
         &w.common,
         &w.clone,

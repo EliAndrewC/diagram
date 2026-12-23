@@ -1,0 +1,116 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.filed_same_turn -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.fixed_here -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.known_first -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.redesign_deferred -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.fixed_here -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
+    "docs/process/approach-checklist.md",
+    "docs/process/feature-work/part-2.md",
+    "scripts/container/builder-report-format.md",
+    "scripts/container/builder/common.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/449-rust-codebase/request.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-1.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "468 T165"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "scripts/container/builder-report-format.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.end_named"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.filed_same_turn"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.fixed_here"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.known_first"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.redesign_deferred"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.end_named"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "DEFECTS_FIXED_WHERE_FOUND.fixed_here"
+    }
+  ]
+}

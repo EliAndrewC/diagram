@@ -1,0 +1,12 @@
+When the thing being fixed is what slows everything down, each hour the fix waits is lost to all the other work as well. The first
+expedite skipped the queue and still sat through the full gate, over two hours from finished code to `main`.
+
+- **`named_expedite`: the route takes a check off `main`**, so it is the GM's to open. Its bound was that session because he took
+  the day for a one-time thing.
+- **`own_tests_first`: the change's own tests are the quick part of the gate** and the part likeliest to catch its own fault. What is
+  put off is the rest of the workspace.
+- **`gate_excused`: those two conditions are the full gate seen from the push.** The others ask different things: whether the feature is
+  done, and whether the merge can be made at all.
+  - The stamp check in the sync script is a separate one with an escape of its own, `GATE_STAMP_OK`; an expedite needs both.
+- **`gate_owed_after`: the gate is put off, not dropped.** Nothing records that it is owed but the line the push prints, so a session
+  that does not read it leaves `main` unchecked: a gap.

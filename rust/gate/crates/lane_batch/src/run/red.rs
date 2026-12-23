@@ -64,6 +64,7 @@ pub enum Fin {
 }
 
 // THE DECIDER: the next call after `outs`, or the step's end.
+#[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
         return Action::Do(Do::Flaky);

@@ -897,7 +897,7 @@ mod cap;
 pub mod carried;
 mod checked;
 mod checklist;
-mod close_out;
+pub mod close_out;
 mod closed;
 pub mod coordinator;
 mod fold;

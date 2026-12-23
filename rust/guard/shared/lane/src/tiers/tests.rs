@@ -115,7 +115,10 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // 499 T20: the whole-read bar, 499 T16's 8,000 bytes
             "8000",
             // 499 T26: the builders' account, the login
-            "inherit"
+            "inherit",
+            // 501 T97: the archive searches and the research queues at once
+            "1",
+            "3",
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
@@ -216,7 +219,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, research-trees");
 }
 
 #[test]
@@ -305,8 +308,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account; 499 T89: tree-spare
-    assert_eq!(lines.len(), 51);
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account; 499 T89: tree-spare; 501 T97: embed-places, research-trees
+    assert_eq!(lines.len(), 55);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -445,7 +448,7 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     }
     assert_eq!(
         k.takes("0").unwrap_err(),
-        "builders takes a whole number of builders, at least 1, not \"0\""
+        "builders takes a whole number, at least 1, not \"0\""
     );
     assert_eq!(k.takes("5"), Ok(()));
     let (t, _common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
@@ -706,4 +709,23 @@ fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
         let (_repo, common) = recorded("tiers-builder-account", &record);
         assert_eq!(super::builder_account(&common), account, "{record}");
     }
+}
+
+// 501 T97: the archive searches and the research queues at once are the record's counts, one and three where it says none or does
+// not read.
+#[test]
+fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
+    let set = |name: &str, state: &str| json!({name: {"state": state}});
+    for (record, places, trees) in [
+        (json!({}), 1, 3),
+        (set("embed-places", "2"), 2, 3),
+        (set("research-trees", "5"), 1, 5),
+        (set("embed-places", "0"), 1, 3),
+        (set("research-trees", "many"), 1, 3),
+    ] {
+        let (repo, common) = recorded("tiers-research", &record);
+        assert_eq!(super::embed_places_at(repo.path()), places, "{record}");
+        assert_eq!(super::research_trees(&common), trees, "{record}");
+    }
+    assert_eq!(super::embed_places_at(Path::new("/no/such/tree")), 1);
 }

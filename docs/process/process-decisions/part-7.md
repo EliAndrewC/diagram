@@ -6,7 +6,8 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-11-26
 
-- `docs/records/measurements/2026-11-26/builder-brief-replay/` - 451 T334's replay of briefs. **Adopted**: make builder-brief and its guard.
+- `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/` - 451 T334's replay of briefs. **Adopted**: make
+  builder-brief and its guard.
 - `docs/records/measurements/2026-11-26/cargo-hashes/` - 451 T301 part 1: a crate's 20 to 31 hashes are live build configurations, nothing
   rebuilt needlessly. **No decision** in part 1 (the task stayed open; its later parts are in 451's and 462's plan-done records).
 - `docs/records/measurements/2026-11-26/carry-replay/` - 451 T300 part 1: 24 of 30 conflicting carries pass where 16 did. **Adopted**: make
@@ -22,26 +23,27 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-11-27
 
-- `docs/records/measurements/2026-11-27/461-t03-land-alone-callers/` - 461 T03: only a session's own clone lands alone, confirmed by reading.
+- `2026-11-27/461-t03-land-alone-callers` (deleted) - 461 T03: only a session's own clone lands alone, confirmed by reading.
   **No decision**: a confirmation (closing 451 T302 part 1).
 - `docs/records/measurements/2026-11-27/461-t10-phase1/` - 461 T10: the lane's phase 1 on real work (27 hand-ins, 0 of 7 landings refused
   before a gate against 17 of 39). **Adopted** (phase 1 kept); 461 T59 and T60 filed.
 - `docs/records/measurements/2026-11-27/agent-hook/` - 451 T388: an Agent call's hooks, 153 to 344 ms PreToolUse. **Left for more data**:
   451 T491-T494 filed.
-- `docs/records/measurements/2026-11-27/builder-brief-clone/` - 451 T353/T360. **Adopted**: the builder-brief guard holds a hand-written
-  STOP POINT brief to the marker; a brief with no STOP POINT line still passes, measured and stated.
-- `docs/records/measurements/2026-11-27/carry-heads/` - 451 T419/T404. **Adopted**: make carry merges plan.md by heading line; both stopped
+- `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/` - 451 T353/T360. **Adopted**: the builder-brief
+  guard holds a hand-written STOP POINT brief to the marker; a brief with no STOP POINT line still passes, measured and stated.
+- `2026-11-27/carry-heads` (deleted) - 451 T419/T404. **Adopted**: make carry merges plan.md by heading line; both stopped
   carries of 2026-11-27 replay through.
 - `docs/records/measurements/2026-11-27/checks-start/` - 451 T364/T341. **Adopted**: a test run ends at its program's exit; the code-views
   cache survives the launcher's touch (first build 7.5 s to 0.3 s); 451 T434 filed.
 - `docs/records/measurements/2026-11-27/clone-sync-name/` - 451 T384: 630.6 to 94.9 ms median. **Adopted**; lever F (diff-index before
   status) **declined**, as it changes verdicts.
-- `docs/records/measurements/2026-11-27/clone-sync-sessions/` - 451 T386: a clean Edit's reads 12,728 to 1,818. **Adopted**.
-- `docs/records/measurements/2026-11-27/guard-detached-build/` - 451 T452: a guard build past its limit finishes detached (the next call
+- `2026-11-27/clone-sync-sessions` (deleted) - 451 T386: a clean Edit's reads 12,728 to 1,818. **Adopted**.
+- `2026-11-27/guard-detached-build` (deleted) - 451 T452: a guard build past its limit finishes detached (the next call
   uses it 10 of 10 times). **Adopted**.
 - `docs/records/measurements/2026-11-27/hook-floor/` - 451 T439: the staleness walk as one find -newer, 4.1 ms a call less. **Adopted**; a
   kept stamp **declined** (it could miss an edit made through Bash, a fast-forward or another session); 451 T456 filed.
-- `docs/records/measurements/2026-11-27/hung-test-runs/` - 451 T445: the four long test runs were pre-warm tests, already bounded.
+- `docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/` - 451 T445: the four long test runs were pre-warm tests,
+  already bounded.
   **Left for more data**: 451 T454 and T455 filed.
 - `docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/` - 451 T455: the land crate's 61 to 102 s green runs not reproduced in 70 runs.
   **Left for more data**: catching one alive filed as 451 T463.
@@ -49,32 +51,33 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   a modify-only carry filed as 451 T447.
 - `docs/records/measurements/2026-11-27/message-delivery/` - 451 T297's second half: 14 mid-work messages all delivered. **No decision**: it
   found nothing to change; `scripts/container/builder-brief.md` states the delivery as measured.
-- `docs/records/measurements/2026-11-27/plan-reads/` - 451 T499: 3.68 MB of plan text in builders' tool results. **Adopted**, as the case for
-  make plan-section (451 T501; `rust/gate/crates/plan/src/plan/show.rs` cites it).
-- `docs/records/measurements/2026-11-27/pool-follow-ups/` - 451 T296's four pool follow-ups. **Declined**, all four: a cache seed (260.1 s cold
+- `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/` - 451 T499: 3.68 MB of plan text in builders' tool results.
+  **Adopted**, as the case for make plan-section (451 T501; `rust/gate/crates/plan/src/plan/show.rs` cites it).
+- `2026-11-27/pool-follow-ups` (deleted) - 451 T296's four pool follow-ups. **Declined**, all four: a cache seed (260.1 s cold
   against 187.9 s seeded, for one cold tree in 35 h), a hold command and a range carry (covered by that night's tooling), the message
   re-render (left to 451 T338).
-- `docs/records/measurements/2026-11-27/prewarm-keys/` - 451 T367/T411: a first test build told wide 28 of 29 times before. **Adopted**: the
-  pre-warm keeps the small lane's key and runs the lint passes (17.3 s nobody waits on).
+- `docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/` - 451 T367/T411: a first test build told wide 28 of 29 times
+  before. **Adopted**: the pre-warm keeps the small lane's key and runs the lint passes (17.3 s nobody waits on).
 - `docs/records/measurements/2026-11-27/slot-waits/` - 451 T420: no real wide wait reached 5 s; 87.4 s of small-lane waiting with a wide slot
   free. **Left for more data**: 451 T425 and T426 filed.
-- `docs/records/measurements/2026-11-27/t387-hold-writes/` - 451 T387: the check state saved only where a call changed it (0 of 22 writes
-  where 22). **Adopted**; 451 T488-T490 filed.
-- `docs/records/measurements/2026-11-27/t488-wave-marks/` and `docs/records/measurements/2026-11-27/t489-dead-hold/` - 451 T488/T489: a dead hold
-  purged (95.4 to 7.8 ms), a wave's marks applied once. **Adopted**; 451 T496 filed.
+- `docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/` - 451 T387: the check state saved only where a call
+  changed it (0 of 22 writes where 22). **Adopted**; 451 T488-T490 filed.
+- `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/measurements/2026-11-27/t488-wave-marks/` and
+  `docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t489-dead-hold/` - 451 T488/T489: a dead hold purged (95.4 to 7.8 ms), a
+  wave's marks applied once. **Adopted**; 451 T496 filed.
 - `docs/records/measurements/2026-11-27/t490-part-read/` - 451 T490: the hot hooks read the check state in part (37 to 18 ms). **Adopted**;
   451 T505 and T506 filed.
-- `docs/records/measurements/2026-11-27/t505-wave-wait/` - 451 T505/T506: a check-wave row waits at most 6 h (a GUESS knob). **Adopted**; the
-  looser scan **declined** (it saves about 1 ms, not 5 to 8); 451 T507 filed.
+- `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/measurements/2026-11-27/t505-wave-wait/` - 451 T505/T506: a check-wave row waits at most 6 h (a
+  GUESS knob). **Adopted**; the looser scan **declined** (it saves about 1 ms, not 5 to 8); 451 T507 filed.
 - `docs/records/measurements/2026-11-27/t507-part-cost/` - 451 T507: the Bash prefilters' whole-state read is 54% of a hot hook's gap.
   **Left for more data**, then built as 451 T508 (the next line).
 - `docs/records/measurements/2026-11-27/t508-prefilter-stream/` - 451 T508: both Bash prefilters stream the state (7.3 to 3.4 ms). **Adopted**;
   451 T509 filed.
-- `docs/records/measurements/2026-11-27/t515-prune/` - 451 T515: the cache sweep prunes inside live build directories (about 83 GB of
-  246.8 GB). **Adopted**; 451 T517 filed, T518 priced.
+- `docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t515-prune/` - 451 T515: the cache sweep prunes inside live build directories
+  (about 83 GB of 246.8 GB). **Adopted**; 451 T517 filed, T518 priced.
 - `docs/records/measurements/2026-11-27/t520-cache-working-set/` - 451 T520 (T518 inside): the per-tree working set priced. A shared
   third-party cache **declined** (sccache hit 0 across target directories); the rest as 451 T520's plan-done section records.
-- `docs/records/measurements/2026-11-27/t533-scratchpad-take/` - 462 T533: a one-off take of landed scratch (14.61 GB). **No decision**: a
+- `2026-11-27/t533-scratchpad-take` (deleted) - 462 T533: a one-off take of landed scratch (14.61 GB). **No decision**: a
   one-off clean-up; 462 T550 filed.
 - `docs/records/measurements/2026-11-27/t536-record-readers/` - 451 T536: who reads 451's large records whole, the before figure. **Adopted**,
   as the case for the records' split (`rust/guard/shared/records/src/features/archive.rs` and `rust/gate/crates/plan/src/plan/once.rs` cite it).
@@ -90,7 +93,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   D16 to D25 (`specs/461-landing-lane/archive/plan-done/010-T126-T126.md`), built as 461 T130-T142.
 - `docs/records/measurements/2026-11-28/461-t23-lane-first-batches/` - 461 T23: the lane's first 8 batches. **Adopted** as recorded: D1 stands,
   D9 no limit to 27.4 min, D11 the clone's target kept; 461 T99-T101 filed.
-- `docs/records/measurements/2026-11-28/long-task-minutes/` - where nine long tasks' minutes went, six ranked changes. **No decision** recorded
+- `2026-11-28/long-task-minutes` (deleted) - where nine long tasks' minutes went, six ranked changes. **No decision** recorded
   against this file: which of its six changes were taken is not tied to it in the record (its change 5 names 462 T586 as building it).
 - `docs/records/measurements/2026-11-28/small-task-floor/` - the floor of a small task, six ranked cuts. Cuts 3 and 5 **adopted** (cited by
   `rust/gate/crates/land_run/src/phase.rs`, `rust/gate/crates/checks/src/checks/file_scale.rs`, `rust/gate/crates/rustc/src/rustc/fmtfile.rs`);
@@ -99,27 +102,27 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   test fixtures filed as 462 T563.
 - `docs/records/measurements/2026-11-28/t563-fsync-tmpfs/` - 462 T563: tests' git without fsync, trialled against a tmpfs TMPDIR.
   **Adopted** (core.fsync=none in every Rust test runner); the tmpfs filed as 462 T565.
-- `docs/records/measurements/2026-11-28/t565-tmpfs-wrap/` - 462 T565: the tests' TMPDIR on a tmpfs in a user and mount namespace. **Adopted**.
-- `docs/records/measurements/2026-11-28/t567-lane-drop-flake/` - 462 T567: the lane-drop test failed at load behind a forked child's copy of
+- `2026-11-28/t565-tmpfs-wrap` (deleted) - 462 T565: the tests' TMPDIR on a tmpfs in a user and mount namespace. **Adopted**.
+- `2026-11-28/t567-lane-drop-flake` (deleted) - 462 T567: the lane-drop test failed at load behind a forked child's copy of
   the lock's descriptor. **Adopted**: the lock let go by flock -u.
 - `docs/records/measurements/2026-11-28/t568-hooks-fsync/` - 462 T568: the hook suites' git without fsync. **Adopted** (hookrun.sh appends
   core.fsync=none) though four suites timed off and on showed no gain the sample can show; the record gives no further reason.
 - `docs/records/measurements/2026-11-28/t573-guard-wait/` - 462 T573: a hook's call beside a good guard binary no longer waits for its build
   (L7R_GUARD_STALE_SECS, a GUESS knob). **Adopted**.
-- `docs/records/measurements/2026-11-28/t575-load-flakes/` - 462 T575: a closing test browser waited for under a minute's ceiling (2 of 8 red
-  runs before, 0 of 16 after); four guard tests wait on the sweep's lock. **Adopted**.
+- `docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/` - 462 T575: a closing test browser waited for under a
+  minute's ceiling (2 of 8 red runs before, 0 of 16 after); four guard tests wait on the sweep's lock. **Adopted**.
 - `docs/records/measurements/2026-11-28/t579-lint-placement/` - 462 T579: lint's placement and the shared compile. **Declined** for now
   ("build neither now"); the landing tier's lint, the lint's text and its slot waits filed (462 T580-T582).
-- `docs/records/measurements/2026-11-28/t584-cover-step/` - 462 T584: a red coverage run names its failing step. **Adopted**.
+- `2026-11-28/t584-cover-step` (deleted) - 462 T584: a red coverage run names its failing step. **Adopted**.
 
 ### 2026-11-29
 
-- `docs/records/measurements/2026-11-29/461-closeout/` and `docs/records/measurements/2026-11-29/464-closeout/` - close-out records of boxes whose work
+- `2026-11-29/461-closeout` (deleted) and `2026-11-29/464-closeout` (deleted) - close-out records of boxes whose work
   stands on develop or main (461 T91, T99, T105, T106, T112, T119, T154, T158, T98 and T118 withdrawn; 464 T18, T23, T26, T34, T39,
   T47, T49). **No decision**: evidence for ticks.
 - `docs/records/measurements/2026-11-29/461-t162-builds/` - 461 T162: the builds the slots do not bound traced. **Left for more data**:
   461 T207-T209 filed.
-- `docs/records/measurements/2026-11-29/461-t177/` - 461 T177: none of four fix-forwards stands on develop. **No decision**: a check.
+- `2026-11-29/461-t177` (deleted) - 461 T177: none of four fix-forwards stands on develop. **No decision**: a check.
 - `docs/records/measurements/2026-11-29/461-t207-tool-slots/` - 461 T207: the tool-profile builds take a wide build slot. **Adopted**.
 - `docs/records/measurements/2026-11-29/461-t83-us6/` - 461 T83: US6 (SC-007) measured NOT LIKE (1.51 trees). **Left for more data**: 461
   T200-T202 filed.

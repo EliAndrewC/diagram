@@ -172,14 +172,24 @@ impl Work {
     }
 }
 
+// `done`, its error the refusal of the step named `what`.
+fn failed<T, E: std::fmt::Display>(
+    what: impl std::fmt::Display,
+    done: Result<T, E>,
+) -> Result<T, Refused> {
+    match done {
+        Ok(v) => Ok(v),
+        Err(e) => Err(Refused::Failed(format!("{what}: {e}"))),
+    }
+}
+
 // The library root of each package named, from `cargo metadata`.
 fn library_roots(work: &Work) -> Result<Vec<(String, PathBuf)>, Refused> {
     let text = output(
         work.cargo()
             .args(["metadata", "--no-deps", "--format-version", "1"]),
     )?;
-    let meta: Value =
-        serde_json::from_str(&text).map_err(|e| Refused::Failed(format!("cargo metadata: {e}")))?;
+    let meta: Value = failed("cargo metadata", serde_json::from_str(&text))?;
     let packages = meta["packages"].as_array().cloned().unwrap_or_default();
     work.crates
         .iter()
@@ -218,16 +228,15 @@ fn clean(work: &Work, roots: &[(String, PathBuf)]) -> Result<(), Refused> {
             .iter()
             .any(|(c, _)| name.starts_with(&format!("{c}-")))
         {
-            std::fs::remove_dir_all(entry.path())
-                .map_err(|e| Refused::Failed(format!("{name}: {e}")))?;
+            failed(&name, std::fs::remove_dir_all(entry.path()))?;
         }
     }
     for (_, root) in roots {
-        std::fs::File::options()
+        let touched = std::fs::File::options()
             .append(true)
             .open(root)
-            .and_then(|f| f.set_modified(std::time::SystemTime::now()))
-            .map_err(|e| Refused::Failed(format!("{}: {e}", root.display())))?;
+            .and_then(|f| f.set_modified(std::time::SystemTime::now()));
+        failed(root.display(), touched)?;
     }
     Ok(())
 }
@@ -243,14 +252,13 @@ pub fn edited(text: &str, stamp: u64) -> Option<String> {
 // An edit pass's first step: the body edit of `path`, under the workspace.
 fn edit(work: &Work, path: &str) -> Result<(), Refused> {
     let file = work.workspace.join(path);
-    let text = std::fs::read_to_string(&file)
-        .map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))?;
+    let text = failed(file.display(), std::fs::read_to_string(&file))?;
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos() as u64);
+        .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX));
     let new = edited(&text, stamp)
         .ok_or_else(|| Refused::Usage(format!("{path} has no top-level fn to edit")))?;
-    std::fs::write(&file, new).map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))
+    failed(file.display(), std::fs::write(&file, new))
 }
 
 // The first figure of `/proc/loadavg`.
@@ -271,14 +279,10 @@ fn run(work: &Work, pass: &Pass, roots: &[(String, PathBuf)]) -> Result<String, 
         Before::Edit(path) => edit(work, path)?,
     }
     let log = work.dir.join(format!("build-{}.log", pass.name));
-    let file = std::fs::File::create(&log)
-        .map_err(|e| Refused::Failed(format!("{}: {e}", log.display())))?;
+    let file = failed(log.display(), std::fs::File::create(&log))?;
+    let beside = failed(log.display(), file.try_clone())?;
     let mut cmd = work.pass(pass);
-    cmd.stdout(Stdio::from(
-        file.try_clone()
-            .map_err(|e| Refused::Failed(e.to_string()))?,
-    ))
-    .stderr(Stdio::from(file));
+    cmd.stdout(Stdio::from(beside)).stderr(Stdio::from(file));
     let (l0, start) = (load(), std::time::Instant::now());
     let ok = cmd.status().is_ok_and(|s| s.success());
     let line = format!(
@@ -302,12 +306,12 @@ fn run(work: &Work, pass: &Pass, roots: &[(String, PathBuf)]) -> Result<String, 
 // `line` appended to `file`.
 fn append(file: &Path, line: &str) -> Result<(), Refused> {
     use std::io::Write as _;
-    std::fs::File::options()
+    let written = std::fs::File::options()
         .create(true)
         .append(true)
         .open(file)
-        .and_then(|mut f| writeln!(f, "{line}"))
-        .map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))
+        .and_then(|mut f| writeln!(f, "{line}"));
+    failed(file.display(), written)
 }
 
 // The copy of the tree at `rev` unpacked into `<work>/src`, where it is not there yet.
@@ -315,10 +319,10 @@ fn copy(repo: &Path, rev: &str, src: &Path) -> Result<(), Refused> {
     if src.is_dir() {
         return Ok(());
     }
-    let fail = |e: String| Refused::Failed(format!("the copy of {rev}: {e}"));
+    let what = format!("the copy of {rev}");
     let part = src.with_extension("part");
     let _ = std::fs::remove_dir_all(&part);
-    std::fs::create_dir_all(&part).map_err(|e| fail(e.to_string()))?;
+    failed(&what, std::fs::create_dir_all(&part))?;
     // its own index beside it, so the repository's index and working tree are never touched (an archive's symlinks refused tar's chmod)
     let index = src.with_extension("index");
     for step in [&["read-tree", rev][..], &["checkout-index", "-a", "-f"][..]] {
@@ -329,21 +333,20 @@ fn copy(repo: &Path, rev: &str, src: &Path) -> Result<(), Refused> {
             .arg(&part)
             .args(step)
             .env("GIT_INDEX_FILE", &index);
-        output(&mut git).map_err(|e| fail(format!("{e:?}")))?;
+        output(&mut git).map_err(|e| Refused::Failed(format!("{what}: {e:?}")))?;
     }
     let _ = std::fs::remove_file(&index);
-    std::fs::rename(&part, src).map_err(|e| fail(e.to_string()))
+    failed(&what, std::fs::rename(&part, src))
 }
 
 // Every pass not done yet run in order, the copy and the wrapper made first; each pass's line, then the report.
 fn build(work: &Work, repo: &Path, rev: &str, passes: &[Pass]) -> Result<String, Refused> {
     copy(repo, rev, &work.dir.join("src"))?;
     let wrap = work.dir.join("wrap");
-    std::fs::write(&wrap, WRAP)
-        .and_then(|()| {
-            std::fs::set_permissions(&wrap, std::os::unix::fs::PermissionsExt::from_mode(0o755))
-        })
-        .map_err(|e| Refused::Failed(format!("{}: {e}", wrap.display())))?;
+    let made = std::fs::write(&wrap, WRAP).and_then(|()| {
+        std::fs::set_permissions(&wrap, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+    });
+    failed(wrap.display(), made)?;
     let roots = library_roots(work)?;
     let done_file = work.dir.join("done");
     let done: HashSet<String> = std::fs::read_to_string(&done_file)
@@ -404,7 +407,9 @@ pub fn cli(args: &[String]) -> Result<String, Refused> {
         dir,
         cargo,
         crates: p.list("--crates").to_vec(),
-        root: p.has("--root").then(|| PathBuf::from(p.text("--root", ""))),
+        root: p
+            .has("--root")
+            .then_some(PathBuf::from(p.text("--root", ""))),
     };
     build(&work, Path::new(repo), rev, &passes(warm, &edits))
 }
@@ -457,6 +462,7 @@ pub fn report(rss: &str, runs: &str) -> String {
         "---|".repeat(cols.len())
     );
     for (name, kind) in &rows {
+        #[expect(clippy::cast_precision_loss, reason = "a peak in KiB, far under 2^52")]
         let cells: Vec<String> = cols
             .iter()
             .map(|c| {

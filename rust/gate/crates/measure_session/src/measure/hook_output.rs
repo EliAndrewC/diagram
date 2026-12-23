@@ -2,8 +2,9 @@
 // `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `docs/records/measurements/2026-12-03/468-t116-owed-after/replay.py`;
 // the method: that directory's `results.md`): `make hook-output`.
 //
-// WHY: 461 T211's hand-in flag named the script the same shape as `2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis
-// is a `measure` subcommand, never another scratch copy.
+// WHY: 461 T211's hand-in flag named the script the same shape as
+// `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis is a `measure`
+// subcommand, never another scratch copy.
 //
 // THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `l7r-hook`
 // `UserPromptSubmit` `hook_success` attachment; a NOTE is the first match of `--note` in its text (`stdout`, else `content`). A HOLD is

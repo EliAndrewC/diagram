@@ -66,6 +66,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    finding it breaks. Asked where written: a section that writes a `12.` line answers it, and one written before this item was
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,
    2026-11-19, `specs/449-rust-codebase/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
+   <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
 
 ## B. When the work resists
 
@@ -111,3 +112,6 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 5. **A tripwire is read before it is obeyed.** When a round cap fires, check first that the owing diff changed visible words of
    this unit and that the rounds counted are this feature's: of 106 round-cap accepts, 27 were owed only by a later
    edit and 13 by a counting or bundle error (audit #13). A tripwire that fired on tooling error is a tooling fix, made then.
+9. **Every defect seen has an end.** Each one met on the way is fixed here with its test, or filed as a task in the same turn, and is
+   named in the final report either way. Which were met, and where did each go?
+   <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->

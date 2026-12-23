@@ -1,28 +1,33 @@
 # `docs/process/` - how the work is run, and why
 
-Look here when you change how work is organized, a guard or check names an ident, or you need the rule behind a step.
+**Process decisions**
 
-- `<IDENT>/` (upper snake case) - one process decision: its rule and ruling (`decision.md`, or a `CLAUDE.md` card and
-  `why.md`), `ident.json`, `history.md`, its cited measurements; format: `process-idents.md`; checked by `check process-idents`.
-- `process-decisions.md` - the decisions with their reasoning and numbers: before changing how work is organized.
-- `process-idents.md` - the ident format and the citation rule: when you write a check, setting, checklist or agent file.
-- `process-format.md` - the GM's format standards for a new-layout ident, one named rule each, checked or judged: when you write
-  or change one, or review it as `process-format`.
-- `procedures/` - a kind of task's own procedure, one file a kind (opening check, working checklist, close-out; 485): when
-  your task line carries `[procedure: <name>]`.
-- `conversion-sites.md` - how a conversion finds, cites and notes its decision's rule sites: at that procedure's site step.
-- `conversion-reading.md`, `conversion-content-rules.md`, `conversion-figures.md` - that procedure's reading rules, its content
-  check before the hand-in and the session's run figures, moved out of it whole (500 T10): at the step that names each.
-- `audits/` - the audit register: each adopted or declined decision, its falsifier and audit cadence (`make audits`).
-- `guards/` - what the guards enforce and where their rulings stand (its own index).
-- `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and the ledger of what covers each.
-- `worktrees.md` - the trees, branches and tiers: starting work, a sync or pool block, a push conflict.
-- `container.md` - the dev container: a missing program, a new dependency, the memory limit lowered by the GM.
-- `feature-work.md` - feature work: the route from claim to tasks, the GM's rulings on it, a review subagent's new rule.
-- `reviews.md` - which review check is owed, and when.
-- `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measured evidence behind them.
-- `measurement.md` - how the project measures its own work.
-- `approach-checklist.md`, `performance-checklist.md` - a task's approach block; a speed task's checklist.
-- `diff-run.md` - a port's differential run.
+- `<IDENT>/` (capitals and underscores) - one decision. Newer ones open with a `CLAUDE.md`, the rules one a line, with the reasons in
+  `why.md`; the rest have both in `decision.md`. Each has `ident.json` (what the checker reads) and `history.md`. `make guards`
+  prints which files enforce which.
+- `process-decisions.md` - decisions with their reasoning and numbers: before changing how work is organized.
+- `process-idents.md` - what an ident is, its files and how code cites it: when you write a check, setting, checklist or agent
+  file, or `check process-idents` refuses something.
+- `process-format.md` - the GM's standards for how an ident's `CLAUDE.md` and `why.md` are written.
+- `audits/` - one file for each mechanism that costs time or tokens: what would show it is not worth its cost, and when it was last
+  audited (`make audits`).
+- `guards/` - where to look when a guard blocked you.
+- `claims-index.json`, `claims-blocks.json` - each process citation's last verdict and the text it was judged against; written by
+  `make claims-checked KIND=process`, never by hand.
+- `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and which decision covers each.
+
+**Doing the work**
+
+- `worktrees.md` - the trees, branches and tiers: starting work, a blocked sync or pool tree, a push conflict.
+- `container.md` - the dev container: a missing program, a new dependency, the memory limit.
+- `feature-work.md` - a feature from its claim to its tasks, and adding a rule to a review agent.
+- `reviews.md` - which review a change to a map owes, and how to start it.
+- `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measurements behind them.
+- `measurement.md` - how to measure the project's own work.
+- `approach-checklist.md`, `performance-checklist.md` - a task's approach block; a task whose goal is speed.
 - `switches.md` - the iteration switches (`make switches`).
-- `work-budget-rubric.md` - a hamlet stage's work-budget derivation (the `work-budget` agent's rubric).
+- `diff-run.md` - comparing a port's output with the original's.
+- `work-budget-rubric.md` - deriving a hamlet stage's work budget.
+- `procedures/` - a task whose line says `[procedure: <name>]` follows the file of that name.
+- `question-lists/` - the questions worth asking of each type of work (its own index): when you answer, attach or write one.
+- `conversion-*.md` - parts of the procedure `process-decision-conversion`, which names each at its step.

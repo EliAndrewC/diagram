@@ -1,0 +1,10 @@
+task	crate	files	comment lines	kB of files	kB of comments	paths
+T03	rust/gate/crates/archive	23	615	250	49	rust/gate/crates/archive/
+T04	rust/gate/crates/pool	26	679	212	60	rust/gate/crates/pool/
+T05	rust/gate/crates/uncited	22	506	208	36	rust/gate/crates/uncited/
+T06	rust/gate/crates/task_tick	42	1072	401	105	rust/gate/crates/task_tick/
+T07	rust/gate/crates/record, rust/gate/crates/author	34	692	411	69	rust/gate/crates/author/ rust/gate/crates/record/
+T08	rust/gate/crates/arbiter, rust/gate/crates/ci, rust/gate/crates/land	44	764	431	77	rust/gate/crates/arbiter/ rust/gate/crates/ci/ rust/gate/crates/land/
+T09	rust/guard/shared/tree_walk	48	1953	664	210	rust/guard/shared/tree_walk/
+T10	rust/gate/crates/measure_time (its sampler, where_time, feature_report and task_phases)	48	1911	657	180	rust/gate/crates/measure_time/src/measure/feature_report.rs rust/gate/crates/measure_time/src/measure/feature_report/ rust/gate/crates/measure_time/src/measure/sampler.rs rust/gate/crates/measure_time/src/measure/sampler/ rust/gate/crates/measure_time/src/measure/task_phases.rs rust/gate/crates/measure_time/src/measure/task_phases/ rust/gate/crates/measure_time/src/measure/where_time.rs rust/gate/crates/measure_time/src/measure/where_time/
+T11	rust/phases (all but its driver)	45	2908	641	292	rust/phases/src/bin/ rust/phases/src/counts.rs rust/phases/src/course.rs rust/phases/src/field.rs rust/phases/src/field/ rust/phases/src/hem.rs rust/phases/src/hem/ rust/phases/src/lib.rs rust/phases/src/pyrand.rs rust/phases/src/seat.rs rust/phases/src/seat/ rust/phases/src/sink.rs rust/phases/src/sink/ rust/phases/src/spec_check.rs rust/phases/src/spec_check/ rust/phases/src/water_frame.rs rust/phases/src/waterward.rs rust/phases/src/waterward/

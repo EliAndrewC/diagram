@@ -152,6 +152,7 @@ fn a_page_is_stored_and_read_back_while_it_is_young() {
     );
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts.
 #[test]
 fn the_archive_behind_a_page() {
     let d = TempDir::new("research-archived");
@@ -201,6 +202,7 @@ impl Transport for Answers {
     }
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts.
 #[test]
 fn the_cache_before_the_network_and_the_archive_behind_it() {
     let d = TempDir::new("research-cached-pages");
@@ -273,6 +275,7 @@ fn the_cache_before_the_network_and_the_archive_behind_it() {
 
 // A host's bot-check page (an Anubis challenge, 449 T345: journals.openedition.org served one for tajima-2007-night-soil) is not the
 // page: a cached one is passed over, a fetched one is never stored, and the archive's capture is read behind it.
+// Asserts ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts.
 #[test]
 fn a_bot_check_page_is_not_the_page_and_the_archive_is_read_behind_it() {
     const ANUBIS: &[u8] = b"<p>Loading... Anubis could not load its JavaScript. This site uses Anubis, a tool which filters out harmful bots. We\xe2\x80\x99re currently verifying that you\xe2\x80\x99re not a robot.</p>";

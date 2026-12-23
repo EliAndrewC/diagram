@@ -114,10 +114,10 @@ struct Hold<'a> {
 
 impl HandHold for Hold<'_> {
     fn place(&self, _reason: &str) {
-        eprint!("{}", NOT_A_LANDING);
+        eprint!("{NOT_A_LANDING}");
     }
     fn lift(&self) {
-        eprint!("{}", NOT_A_LANDING);
+        eprint!("{NOT_A_LANDING}");
     }
     // 468 T143: a repair's builder that found it already built answers it moot from its own tree (`make builder-done ALREADY_BUILT=`)
     fn moot(&self, repair: &str, reason: &str) -> Reply {
