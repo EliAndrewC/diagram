@@ -454,7 +454,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       # line says whose build judges - said once a make where the recipe sets `L7R_GATE_KEPT_SAID`, and handed to the program, which
       # repeats it under a refusal (`rust/gate/crates/core/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A
       # print-fresh call names the tree's own: what a suite is to test. No L7R_GATE_FRESH is handed on: a later call asks again, so an
-      # edit of l7r-rust's own crates made meanwhile is built.
+      # edit made meanwhile is seen.
+      # AN EDIT OF l7r-rust'S OWN CRATES BUILDS NONE EITHER (`tools_kept_rust`): the nearest kept build runs, its line saying so, but for a
+      # command or flag the kept one lacks.
       # A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64, `tools_command_same`) goes before it: a kept build that holds them
       # runs, nothing said, being the same code. Both kept answers are asked before any compare, or each call would hold every kept
       # build's sources against the tree again; no L7R_GATE_FRESH here either, another command's crates being perhaps the edited ones.
@@ -482,17 +484,19 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
         elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
         elif same; then :
         elif mine; then how=mine
-        elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside; fi
+        elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
+        elif [ -n "$stamp" ] && [ "$SHARED" = l7r-rust ] && tools_kept_rust "$TREE" "$TOOLS_CLONE" "$@"; then how=any; fi
       fi
       if [ "$how" = mine ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
-      elif [ "$how" = beside ]; then
+      elif [ -n "$how" ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
         L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
+        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: l7r-rust is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change, and promotion builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
         [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
