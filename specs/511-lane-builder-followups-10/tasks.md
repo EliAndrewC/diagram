@@ -81,3 +81,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T85 [bugfix] [kind: local/tooling] rust/gate/crates/task_brief/src/builder_brief/handoffs.rs compares a handoff's last write with its hold's start by a bare >=, without the clock slack of run_held::not_before (rust/gate/crates/task_base/src/run_held.rs), so a handoff written just after a second turned can read as older than a hold of that second and be missed; the comment on not_before says that every site asks there (found while the comments were read, 505 T47)
       research: rendering
+- [ ] T82 [bugfix] [kind: local/tooling] a source whose site no name server answered is tagged bot-refused, not down: get.rs in rust/browser/src writes getaddrinfo EAI_AGAIN for it, and the DOWN pattern in rust/gate/crates/downloads/src/record/access_tags.rs (line 50) names ENOTFOUND and ECONN but not EAI_AGAIN; found by reading in 505 T46, not seen happen
+      research: rendering
+- [ ] T86 [kind: local/tooling] a 10 ms sleep that nothing waits for in rust/browser/src/get/tests.rs, in the test a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways: the refused port after it comes from a listener bound and dropped later; found by reading in 505 T46
+      research: rendering

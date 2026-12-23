@@ -1,5 +1,4 @@
-// A URL as Playwright's request read it (feature 449 T146): each expected value the one Playwright 1.62 reported as `response.url`
-// for the same input (observed 2026-11-16, method: the T146 differential's `url_probe.py` against its loopback server).
+// A URL as Playwright's request reads it: each expected value is the one Playwright 1.62 reports as `response.url` for the same input.
 
 use super::{parse, punycode};
 
