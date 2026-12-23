@@ -148,3 +148,4 @@ A sum in florins takes the florin's rate of its own year and city, then the sold
 | 1820 | Amsterdam: 691 g, 9.23 g (19.2 stuivers), 75 days, on 1815's rate carried | Strasbourg: 803 g, 8.55 g (1.90 francs), 94 days, summer | 0509 north-grid; Amsterdam's day ATTESTED ONLY as an estimate |
 
 Amsterdam alone has basket, day and coin at all four dates; the page gives the grounds and leaves the choice to the reader. This ranking by date is this session's judgment, from how each wage was recorded.
+## Session S2b: its section is in `qb-handoff-2.md` beside this file, with a table of what it changed in the tables above (Krakow's coin, Madrid, Florence's month and year, Toulon)
