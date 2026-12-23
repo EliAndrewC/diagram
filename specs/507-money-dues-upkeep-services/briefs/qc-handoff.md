@@ -346,7 +346,7 @@ Every SILENT is PROVISIONAL (KEY=507c-1 to 507c-3 never run; the hold was ON at 
 
 - source-reader, on all ten new keys and on `xingshi-yinyuan-zhuan` in 0516. The faults found are mended in the pages and the entries.
 - Recording that last read also marked `xingshi-yinyuan-zhuan` in 0393 and `-2` in 0394 as answered again, though the reader was asked for 0516's notes alone: both had been answered before, and nothing in them changed.
-- OWED, source-reader: `hongloumeng-gutenberg` and the three `jin-ping-mei-cihua` notes (0516), and `jin-ping-mei-cihua` (0497). Their bundles carry units of 0417 and 0442, whose rounds are at their cap, so the guard refused the dispatch until a round arbiter rules (`make arbiter-bundle BATCH=1`). `fortune-1843` (0496): its bundle is refused until this tree takes develop. S3d read each passage itself, and matched every Chinese quotation to the saved text by a script.
+- OWED, source-reader: `hongloumeng-gutenberg` and the three `jin-ping-mei-cihua` notes (0516), and `jin-ping-mei-cihua` (0497). Their bundles carry units of 0394, 0417 and 0442, which the round arbiter has closed (accept; the rulings are in the tree `coordinator`), so the guard refuses the dispatch, before and after the ruling. Both dispatches are recorded dropped. The notes have had no reader: quote-check, on bundles built by question, is their first. `fortune-1843` (0496): its bundle is refused until this tree takes develop. S3d read each passage itself, and matched every Chinese quotation to the saved text by a script.
 - OWED too: `doolittle-1865-social-life-1` (0516), the passage 0365 cites; `yangzhou-huafang-lu-1-2` (0496, 0497), the preface, which a reader confirmed before the note was made; the arithmetic notes `doctor-china-arithmetic`, `bath-china-arithmetic`, `massage-china-arithmetic`; and the notes whose words the mending changed (`make record-owed Q=<n>` names them).
 - NOT run, all owed: quote-check, record-format, intro-check (0495, 0496, 0497, 0516), source-applicability (ten new write-ups), translation-check, `make page-check`.
 - `docs/records/review-ledger/2026-12-77.md` is still modified and uncommitted in this tree, as it was at the start: a guard refuses the commit for two short rows, lines 30 and 31, which this queue did not write.
@@ -367,6 +367,14 @@ Every SILENT is PROVISIONAL (KEY=507c-1 to 507c-3 never run; the hold was ON at 
 ### FOR T08:
 
 - none
+
+### FOR A CORRECTION TASK:
+
+The round arbiter's report on 2026-12-23 names three edits left open, on other queues' questions. S3d has not tested them:
+
+- 0417: the 50-tael passage of *Jin Ping Mei*, its translation and original, to be added to the note `jin-ping-mei-cihua`, and the Ming sentence reworded so that the 20 taels are the bride-price promised, with the steward's 50 taels of gift money beside them.
+- 0394: "to save his dying wife is offered" to become "to save one of his wives, who is dying, is offered".
+- 0483 (not in this tree): "some ten tailors are called in".
 
 ### FOR THE MERGE:
 
