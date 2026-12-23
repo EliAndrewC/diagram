@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)": {
+   "sha256": "8cdc3cc81695d1e1cf9dd22654c1a1aab551da732cfc00b41ecdff8d961b7c6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "1136202ff6f27030148926c2b754fc5aacbd2e9c64756ac11dce92180c388de6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2516,6 +2528,161 @@
      "why": "Filed away, not dropped: T23 is ticked (7df0a1e489), e7a5f77e47 archived its sections, and its commits are in HEAD - 73bf44aee1 (counts from the record alone, SCHED_OK for one named start with T22 (5) in it, make prioritize named by the refusals, 502 T53) and 1d1b48ef5c (promotion's runner starts the ranking's pick, RN-247). The lane's log shows it starting builders. What the plan left waiting stands in open tasks: 519 T20 (keys, memory settings, a repair's memory, the quiet wait) and 516 T50 (documents' builders). This rules on the removal alone. It does not approve the tick coming before those items, which the archived plan put first, nor the text archived: the CLEAR digests on record (314c13dd, 5c5f45cd) are of T23's text before e60bb3458f rewrote step 4, and this record holds no review of the rewrite."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "This is the task line's ask, by the means the line names."
+    },
+    {
+     "id": "Keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is read, never written as 2",
+     "class": "within",
+     "why": "The line asks for the child of process 1 read from /proc; this says which child when an orphan was reparented to 1."
+    },
+    {
+     "id": "Every site",
+     "summary": "Patterns as pkill matches, names as killall matches, a pid or its group given to kill, a value through a name, and $(pgrep ...) or $(pidof ...)",
+     "class": "within",
+     "why": "Covers the line's four commands and further forms of a kill by name or pid."
+    },
+    {
+     "id": "Over-refusal",
+     "summary": "A match narrowed by user, age or -n is refused though it might miss the sleep; the way out is one's own pid",
+     "class": "within",
+     "why": "Refuses more, not less, than the line asks, and a kill of one's own process by pid still passes."
+    },
+    {
+     "id": "Not read: xargs",
+     "summary": "A search piped to xargs kill (pgrep sleep | xargs kill) is not refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It is a kill that reaches the keep-alive by name, which the line says is refused, and it breaks the section's own goal (no session's kill ends the container, whether it names a pid, a program or a pattern). It is not impossible: the search stands in the command, and the section already evaluates the same search inside $(pgrep ...). The reason given is rarity, which is no ground, and its own count shows the form in use. T37's limit does not carry over: nobody pipes a literal 1 to xargs, but piping a pgrep to it is an ordinary way to kill by name."
+    },
+    {
+     "id": "Not read: shell string",
+     "summary": "A kill inside a string another shell runs (bash -c 'pkill sleep') is not refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Where the string is written out in the command, the kill and its name are there to read, so it is not impossible, and it stops the container as the bare command does. The only reason given is that T37 states the same limit of 1, which keeps existing behavior and is no ground against a line that says a kill by name or pid is refused. A string or script whose text is not in the command cannot be read from it, and leaving that unread would be legitimate."
+    },
+    {
+     "id": "Not read: ps | grep",
+     "summary": "A pid found by ps | grep is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What an arbitrary text pipeline prints is known only by running it, so the guard cannot tell whether the sleep is reached; refusing every such kill would refuse ordinary kills of other processes, which the line does not ask."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both, a search held to another parent, a probe (-0), a mention and a pgrep that kills nothing all pass",
+     "class": "within",
+     "why": "None of these is a kill that reaches the keep-alive."
+    },
+    {
+     "id": "The decision",
+     "summary": "A rule keep_alive in docs/process/CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "The line puts the work under CONTAINER_KILL_REFUSED."
+    },
+    {
+     "id": "Tests",
+     "summary": "Module tests over a made /proc and cases in the guard's suite; no test sends a signal",
+     "class": "within",
+     "why": "How the ask is shown to work, narrowing nothing."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "The task line asks for this refusal, by this reading, under this decision."
+    },
+    {
+     "id": "The keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is never hard-coded",
+     "class": "within",
+     "why": "The task line says to read the child of process 1 from /proc; this says which child."
+    },
+    {
+     "id": "Every site of the cause",
+     "summary": "Patterns as pkill matches them, names as killall does, pids and groups given to kill, values through a name, and pgrep/pidof substitutions",
+     "class": "within",
+     "why": "Covers the task line's four commands and their variants."
+    },
+    {
+     "id": "Through a pipe",
+     "summary": "What pgrep, pidof or echo prints is followed to xargs kill, xargs pkill and while read, past filtering programs",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on xargs: a search piped to a kill is now refused."
+    },
+    {
+     "id": "Through another shell",
+     "summary": "A string given to bash -c, sh -c or eval, a heredoc or an echo on a shell's input is read as a command; both also hold for T37's 1 and -1",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on shell strings; reaching T37's targets is the same cause in the same guard."
+    },
+    {
+     "id": "Refused though it might miss",
+     "summary": "A match narrowed by user, age or -n is refused without judging the narrowing",
+     "class": "within",
+     "why": "It errs toward the refusal asked for, and a kill by one's own pid still passes."
+    },
+    {
+     "id": "Not read: script file",
+     "summary": "The contents of a script's file the command runs are not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task extends a guard that judges the command it is given. What a program on disk will signal is settled by its run (arguments, branches, programs it calls, a file the same command writes first), so the guard cannot know it in general. The four commands and every form the command itself holds stay refused."
+    },
+    {
+     "id": "Not read: computed string",
+     "summary": "A string computed as the command runs is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text does not exist before the command runs, so a guard that acts before it cannot read it."
+    },
+    {
+     "id": "Not read: other pipelines",
+     "summary": "A pid from the output of any other pipeline (ps | grep) is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pid is known only by running an arbitrary pipeline; ruled the same in round 1. The search tools whose match the guard can reproduce, pgrep and pidof, are now followed."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both processes, a search under another parent, a -0 probe, a mention, and a pgrep that kills nothing pass",
+     "class": "within",
+     "why": "None of these stops the container, so none is a kill the task line asks to refuse."
+    },
+    {
+     "id": "The decision and tests",
+     "summary": "A keep_alive rule in CONTAINER_KILL_REFUSED; tests over a made /proc and the hook suite, no signal sent",
+     "class": "within",
+     "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3465,6 +3632,83 @@
      "summary": "The six stopgap scripts are retired once this is live, their outputs saved first",
      "class": "within",
      "why": "His own words ask that the correct way be the only way; they go only after the replacement is live."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "7396e0981bc93621a0917dd353be1efd8456107b928cb26c8fa0d0eef8686223",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "The task line asks for this refusal, by this reading, under this decision."
+    },
+    {
+     "id": "The keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is never hard-coded",
+     "class": "within",
+     "why": "The task line says to read the child of process 1 from /proc; this says which child."
+    },
+    {
+     "id": "Every site of the cause",
+     "summary": "Patterns as pkill matches them, names as killall does, pids and groups given to kill, values through a name, and pgrep/pidof substitutions",
+     "class": "within",
+     "why": "Covers the task line's four commands and their variants."
+    },
+    {
+     "id": "Through a pipe",
+     "summary": "What pgrep, pidof or echo prints is followed to xargs kill, xargs pkill and while read, past filtering programs",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on xargs: a search piped to a kill is now refused."
+    },
+    {
+     "id": "Through another shell",
+     "summary": "A string given to bash -c, sh -c or eval, a heredoc or an echo on a shell's input is read as a command; both also hold for T37's 1 and -1",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on shell strings; reaching T37's targets is the same cause in the same guard."
+    },
+    {
+     "id": "Refused though it might miss",
+     "summary": "A match narrowed by user, age or -n is refused without judging the narrowing",
+     "class": "within",
+     "why": "It errs toward the refusal asked for, and a kill by one's own pid still passes."
+    },
+    {
+     "id": "Not read: script file",
+     "summary": "The contents of a script's file the command runs are not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task extends a guard that judges the command it is given. What a program on disk will signal is settled by its run (arguments, branches, programs it calls, a file the same command writes first), so the guard cannot know it in general. The four commands and every form the command itself holds stay refused."
+    },
+    {
+     "id": "Not read: computed string",
+     "summary": "A string computed as the command runs is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text does not exist before the command runs, so a guard that acts before it cannot read it."
+    },
+    {
+     "id": "Not read: other pipelines",
+     "summary": "A pid from the output of any other pipeline (ps | grep) is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pid is known only by running an arbitrary pipeline; ruled the same in round 1. The search tools whose match the guard can reproduce, pgrep and pidof, are now followed."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both processes, a search under another parent, a -0 probe, a mention, and a pgrep that kills nothing pass",
+     "class": "within",
+     "why": "None of these stops the container, so none is a kill the task line asks to refuse."
+    },
+    {
+     "id": "The decision and tests",
+     "summary": "A keep_alive rule in CONTAINER_KILL_REFUSED; tests over a made /proc and the hook suite, no signal sent",
+     "class": "within",
+     "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
     }
    ],
    "verdict": "CLEAR"
