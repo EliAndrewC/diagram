@@ -32,4 +32,6 @@ is paid for.
 - **`stop_names_cure`**: a stop made at once but printed as "did not finish in 20 min" reads as a 20-minute wait, so "did not
   finish" is said only of a wait that ran out.
 - **`hand_in_asks_too`**: the builder can answer for the claims its work left owed or wrongly written before the work reaches a
-  landing. A check already in flight is left to the landing because the landing is what waits; a hand-in does not.
+  landing. A check already in flight is left to the landing because the landing is what waits; a hand-in does not. The code falls
+  short of the rule: a claim written in a wrong form, printed beside an owed claim with a check in flight, is left to the landing
+  with it, unsaid. It is part of the same filed fault.
