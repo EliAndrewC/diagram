@@ -1,7 +1,6 @@
-// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for
-// promotion's ejected commits"): a snapshot ejecting two unrelated changes files ONE repair entry - the second ejection joins the
-// first's open entry, its units appended - whose brief names both tasks; each task's hand-in answers its own task, the entry open
-// until both are in; and once it is closed a later ejection opens a new one.
+// One repair for promotion's ejections: a snapshot ejecting two unrelated changes files one repair entry, for one builder. The
+// second ejection joins the first's open entry, its units appended, and the brief names both tasks; each task's hand-in answers its
+// own task, the entry open until both are in; and once it is closed a later ejection opens a new one.
 
 use super::*;
 

@@ -1,6 +1,6 @@
-// A RED THE HAND-INS LEFT BEHIND A RED MERGE OF MAIN (477 T79; check-1594, 2026-12-07): the bisection stops at the first red
-// prefix, the merge that took main, and the snapshot's reds that prefix is not red in - the hand-ins' - are filed as their own
-// repair, at `staging`'s tip; and where the merge's own repair was already handed in, nothing claims it was filed again.
+// A red the hand-ins left behind a red merge of main: the bisection stops at the first red prefix, the merge that took main, and
+// the snapshot's reds that prefix is not red in - the hand-ins' - are filed as their own repair, at `staging`'s tip; and where the
+// merge's own repair was already handed in, nothing claims it was filed again.
 
 use std::fmt::Write as _;
 
@@ -71,8 +71,7 @@ fn step_while(w: &World, m: &Suites, meanwhile: &dyn Fn()) -> bool {
     step(&tier, &mut None).unwrap()
 }
 
-// check-1594's chain: main (red in `l7r-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha
-// and the hand-ins'.
+// Main (red in `l7r-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha and the hand-ins'.
 fn merged_first(w: &World, files: &[&str]) -> (String, Vec<String>) {
     let side = w.root.with_file_name("merge");
     git(
@@ -102,7 +101,7 @@ fn suites(bad: &'static str) -> Suites {
     }
 }
 
-// `sha` handed in as 479 `task`: its pool log's `done` line.
+// `line` appended to the pool's log: a hand-in's `done` line.
 fn done(w: &World, line: &Value) {
     let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
@@ -136,7 +135,7 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
             "utc": l7r_gate_core::record::repo::utc_now()}),
     );
     assert!(step_with(&w, &suites(SUITE)));
-    // the merge's own red, as before
+    // the merge's own red
     let main = entries(&w, "main");
     assert_eq!(main.len(), 1, "{main:?}");
     assert_eq!(main[0]["batch"], format!("main-{merge}").as_str());
@@ -169,7 +168,8 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     assert!(last["line"].as_str().unwrap().contains(id), "{last}");
 }
 
-// 489 T77: the hand-ins' repair handed in on `staging` while a later snapshot's same red is read - joined, as develop's is.
+// The hand-ins' repair is handed in on `staging` after a later snapshot was cut and before its same red is owed: the red joins that
+// repair, as develop's red joins develop's.
 #[test]
 fn a_red_whose_hand_ins_repair_was_handed_in_since_the_snapshot_joins_it() {
     let w = World::new("check-hand-ins-since");
@@ -208,7 +208,7 @@ fn a_red_two_hand_ins_could_hold_names_both() {
     assert!(said[0].contains(&both), "{}", said[0]);
 }
 
-// check-1591's r315: the merge `merge`'s repair `r1`, filed, and handed in as `commit`.
+// The merge `merge`'s repair `r1`, filed, and handed in as `commit`.
 fn handed_in(w: &World, merge: &str, commit: &str) {
     let first = format!(
         r#"{{"utc": "2026-12-07T08:51:45Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{merge}", "why": "main", "units": ["hooks-test"], "attempt": "/a/check-0.log"}}"#
@@ -223,8 +223,8 @@ fn handed_in(w: &World, merge: &str, commit: &str) {
     );
 }
 
-// The merge's repair `r1` not in the snapshot's chain after the merge: main's red is filed as before, onto `r1` (filed once), and
-// the hand-ins' entry holds only the red the merge's prefix lacks.
+// The merge's repair `r1` not in the snapshot's chain after the merge: main's red is filed onto `r1` (filed once), and the
+// hand-ins' entry holds only the red the merge's prefix lacks.
 fn main_red_filed_again(w: &World, hand_ins: &[&str]) {
     assert!(step_with(w, &suites("bad.txt")));
     let said: Vec<String> = of(w, "owed")
@@ -274,7 +274,7 @@ fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins(
 
 #[test]
 fn a_repair_handed_in_after_the_snapshot_was_cut_does_not_answer_its_merge() {
-    // 477 T83 (f342): the done line's commit is in no chain - the repair came after this snapshot was cut
+    // the done line's commit is in no chain: the repair came after this snapshot was cut
     let w = World::new("check-hand-ins-later");
     let (merge, _) = merged_first(&w, &["a.txt", "bad.txt"]);
     handed_in(&w, &merge, &"f".repeat(40));
@@ -283,7 +283,7 @@ fn a_repair_handed_in_after_the_snapshot_was_cut_does_not_answer_its_merge() {
 
 #[test]
 fn a_merge_last_in_the_chain_is_never_answered() {
-    // 477 T83 (f342): the merge is the snapshot's last change (`whole`), so no hand-in after it holds its repair
+    // the merge is the snapshot's last change (`whole`), so no hand-in after it holds its repair
     let w = World::new("check-hand-ins-whole");
     let (merge, _) = merged_first(&w, &[]);
     handed_in(&w, &merge, &merge);

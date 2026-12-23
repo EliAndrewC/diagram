@@ -1,7 +1,6 @@
-// A PICKED HAND-IN WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in whose task line a spec-only filing put on `develop` (468
-// T192) is picked onto main without that filing. Since 486 T06 (plan D3) the route makes no tick of it anywhere: its hand-in's own
-// commit holds its tick (486 T05), main takes the box with the filing at the next develop-to-main batch, and `develop` stays at the
-// move. Before it the route ticked such a task on `develop`'s tip and carried that commit there (468 T278, T280).
+// A picked hand-in whose box main lacks: a blocking hand-in whose task line a spec-only filing put on `develop` is picked onto main
+// without that filing. The route makes no tick of it anywhere: the hand-in's own commit holds its tick, main takes the box with the
+// filing at the next develop-to-main batch, and `develop` stays at the move.
 
 use super::*;
 
@@ -46,9 +45,8 @@ fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
     sha
 }
 
-// 468 T278's case (check-1384, 2026-12-06): 468 T275's box came onto `develop` by a spec-only filing, a measurement sat between
-// them, and the route picked T275's change alone onto main. Now the pick is pushed and nothing is ticked: no tick commit on main
-// or `develop`, no `carried` and no `owed` line.
+// T01's box came onto `develop` by a spec-only filing, another change sits between them, and the route picks T01's change alone
+// onto main. The pick is pushed and nothing is ticked: no tick commit on main or `develop`, no `carried` and no `owed` line.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
