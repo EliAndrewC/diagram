@@ -85,3 +85,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T86 [kind: local/tooling] a 10 ms sleep that nothing waits for in rust/browser/src/get/tests.rs, in the test a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways: the refused port after it comes from a listener bound and dropped later; found by reading in 505 T46
       research: rendering
+- [ ] T93 [bugfix] [kind: local/tooling] every heavy record subcommand takes a place, record site first: 511 T04's HEAVY names check-bundle, record-owed, apply-edits and modal-bundle alone, and on 2026-12-23 at 8:51 AM ET two runs of l7r-gate record site at 354 and 353 MB stood beside a check-bundle (228) and a record-checked (220), memory reached 8.4 GB of 10 and memguard killed 511 T04's own test run; since 8:55 AM the research sessions' make wrapper limits every record target from outside (two at once), which this replaces. Measure each subcommand's peak and name the ones past about 150 MB, or hold a place for all but the ones shown small
+      research: rendering
