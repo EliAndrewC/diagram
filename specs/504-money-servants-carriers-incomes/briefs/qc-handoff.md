@@ -167,3 +167,4 @@ FOR THE MERGE:
 
 - Chiu Pengsheng's paper on Chongqing's boats (https://leghist.project.sinica.edu.tw/word/10chou.pdf, PDF p. 18) is held by tree pages9 as `chiu-pengsheng-chongqing-boats`, for its question 0397. It has a boat hauler's pay in 1821: 2.4 taels from Chongqing to Lueyang, Chaotian or Guangyuan, in the haulers' own plea, 「議有身工銀兩，自渝開船，至略陽、朝天、廣元三處，議身工銀二兩四錢」. 0425 does not use it; once merged, its China sailors should point to 0397 or cite it.
 - 0311 and 0312 hold Allen's 14.61 taels: 0427's China is now written, so each may point to `0427-what-did-a-woman-earn-at-piecework.html`.
+- Correction to S3b's checks owed: its three source-reader passes ARE recorded (`make record-checked`, 2026-12-22); of source-reader only 0427 huzhou-place and huzhou-manual and 0426 coal-sample are still owed, with the other checks named above.
