@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T75 (two checks cited COVERAGE_FLOOR_FULL with no rule of its card naming what they do; found by 500 T61)": {
+   "sha256": "77a28434f5fc7714b210e0e49f02dc21b625d9d8378b8ec6f6c90070d5a33d83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "a42f7ad2b4b122c09b82a207853e19c6a4b5c00d874fb7b7e13615928bc3364c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2603,6 +2615,52 @@
      "summary": "The open copy of T97's original section that the eject left is taken out, its archived copy kept",
      "class": "within",
      "why": "The section's text stands in the archive, so the record D21 step 3 keeps is not lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T75 (two checks cited COVERAGE_FLOOR_FULL with no rule of its card naming what they do; found by 500 T61)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "Both behaviors are ruled COVERAGE_FLOOR_FULL's own and named on its card as unrun_message_named and documents_tell_floor; another decision as owner is rejected",
+     "class": "within",
+     "why": "The task line offers exactly this choice (name them on the card, or rule another decision's), and the plan takes the first and gives its reason for not taking the second."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "Comments and documents alone: neither check's behavior changes",
+     "class": "within",
+     "why": "The task asks for the behaviors to be named, not changed; feature 174 FR-011's check goes on enforcing all it enforced."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "Each rule takes sourced reasons, history, citations and Asserts comments, and ident.json stops naming those test files as untested by design",
+     "class": "within",
+     "why": "Completes the naming the task asks for and removes an exemption rather than adding one."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "No GM source is claimed: the origins are 174 FR-011, 451 T114 and 468 T04",
+     "class": "within",
+     "why": "FR-011 says of itself that the session added it, so claiming no GM ruling is accurate and narrows nothing."
+    },
+    {
+     "id": "T75-D5",
+     "summary": "snapshot/tests/contested.rs is listed in TASK_TICK_BRANCH's untested_by_design, as its sibling files are, to clear a red process check",
+     "class": "within",
+     "why": "Beyond the task's line but takes nothing from it: a fault found on the way is fixed alongside, as the GM approved for the rollout, and no request or spec requirement is about that file's tests."
+    },
+    {
+     "id": "T75-D6",
+     "summary": "The docs_mechanism.rs refusal that tells an author to describe a Makefile flag that is gone is left to open task T72, and why.md says so meanwhile",
+     "class": "within",
+     "why": "The task is to name the behavior, not to repair the refusal; the fault is already filed once in an open task of the same feature, which is how the GM's batches treat faults, so it is scheduled and not dropped."
     }
    ]
   }
