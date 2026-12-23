@@ -83,7 +83,7 @@ impl Kind {
 //   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;
 // - `watchdog_down` the H:MM since when the coordinator's watchdog has been down while the lane runs, or `watchdog_stopped` that
 //   of the `make watchdog-stop` that stands.
-pub(super) const NAMES: [(&str, Kind); 45] = [
+pub(super) const NAMES: [(&str, Kind); 47] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),

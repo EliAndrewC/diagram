@@ -39,7 +39,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     worktree(&root, &land);
     let adopted = run(&words(&["adopt", &land_text]), &root, &e);
     assert_eq!(adopted.code, 0, "{}", adopted.stderr);
-    assert_eq!(adopted.stdout, format!("builder-tree-adopt: {land_text} joins the pool as the lane's tree, held by lane: no handout takes it and the cap (L7R_BUILDER_POOL) does not count it, its build cache as it is\n"));
+    assert_eq!(adopted.stdout, format!("builder-tree-adopt: {land_text} joins the pool as the lane's tree, held by lane: no handout takes it and the cap does not count it, its build cache as it is\n"));
     assert!(registry(&root).contains("\"lane\""));
     // the builders' reading of the registry leaves the lane out: the queue, the idle rule and the sampler count builders
     assert!(pool_of(&root).is_empty());
@@ -91,7 +91,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     assert!(
         listed
             .stdout
-            .starts_with("builder-trees: 2 of 2 (the cap, L7R_BUILDER_POOL), and the lane's tree"),
+            .starts_with("builder-trees: 2 of 2 (the cap), and the lane's tree"),
         "{}",
         listed.stdout
     );
@@ -109,7 +109,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     // the correctness tier's tree beside the lane's: the listing names both
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     let both = run(&words(&["list"]), &root, &e).stdout;
-    let said = "(the cap, L7R_BUILDER_POOL), and the lane's and the correctness tier's trees, of ";
+    let said = "(the cap), and the lane's and the correctness tier's trees, of ";
     assert!(both.contains(said), "{both}");
 }
 

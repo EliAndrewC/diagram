@@ -752,7 +752,7 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     // a stopped builder's task is briefed again before any new pick
     made.extend(stopped::again(common, env, (now, retry_s), keyed));
     // the light builders' places too, whose trees are made as they are first taken
-    let most = l7r_base::builder_pool::read(common).len() + l7r_base::builder_pool::lights();
+    let most = l7r_base::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
     made.extend(dispatch_all(
         common,
         env,
@@ -766,7 +766,7 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     made.extend(dry::said(
         common,
         now,
-        l7r_base::builder_pool::lights(),
+        l7r_lane::tiers::lights(common),
         keyed,
     ));
     // a listed task the ranking sets aside for its size, which no brief of the runner's reaches

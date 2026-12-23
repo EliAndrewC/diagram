@@ -256,7 +256,7 @@ fn over(
             "light builders",
             shown.light,
             asked.lights,
-            "L7R_BUILDERS_LIGHT",
+            "make tiers SET=builders-light=",
         ),
     ] {
         if n <= max {

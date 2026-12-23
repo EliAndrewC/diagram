@@ -1,0 +1,38 @@
+   6675.1 min    3542.7 stated     738.7 GB-min    243 times  builder-done: end
+   3449.2 min    3441.7 stated     270.3 GB-min    158 times  builder-done: part turn
+   2175.3 min    3950.7 stated     638.4 GB-min   2586 times  builder-checks: rust test --reaching
+   1573.3 min    1471.4 stated     321.0 GB-min    201 times  builder-done: waits and builds
+   1338.5 min    1511.5 stated     242.8 GB-min   4242 times  builder-checks: waits and builds
+    191.3 min     401.7 stated      18.9 GB-min    164 times  builder-done: first-pass
+    181.0 min      10.1 stated      12.6 GB-min    248 times  builder-done: found
+    177.7 min     177.7 stated       7.4 GB-min    642 times  builder-done: keep
+    128.8 min     103.5 stated      27.9 GB-min    443 times  builder-checks: rust check --dependents
+    100.4 min     118.3 stated      19.0 GB-min     28 times  builder-done: compile
+     85.3 min      94.2 stated       7.4 GB-min    176 times  builder-done: apply
+     62.7 min      52.6 stated       9.3 GB-min    288 times  builder-done: commit
+     55.1 min      56.6 stated       5.0 GB-min    176 times  builder-done: part scratch
+     40.2 min      56.6 stated       5.0 GB-min    522 times  builder-done: carry
+     30.0 min      19.1 stated      14.3 GB-min   8117 times  builder-checks: rust format
+     27.9 min      72.7 stated       6.4 GB-min    941 times  builder-done: tick
+     25.0 min      32.0 stated       2.9 GB-min    333 times  builder-done: part pick
+     15.8 min      42.6 stated       2.3 GB-min    392 times  builder-done: settle
+     13.3 min      51.5 stated       2.2 GB-min    289 times  builder-done: part stage
+     12.1 min      16.1 stated       1.8 GB-min    333 times  builder-done: part detach
+     11.7 min      26.8 stated       1.5 GB-min    247 times  builder-done: ready
+      8.4 min      14.8 stated       1.0 GB-min    176 times  builder-done: part sweep
+      7.4 min       7.5 stated       0.8 GB-min    141 times  builder-done: resume
+      2.0 min       4.4 stated       0.0 GB-min    107 times  builder-done: lane-start
+      1.5 min       1.0 stated       0.7 GB-min    317 times  builder-done: swap
+      1.4 min       1.2 stated       0.4 GB-min    191 times  builder-done: base
+      1.1 min       2.1 stated       0.5 GB-min    289 times  builder-done: part index
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-checks: check file-scale
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-checks: check spec-lint
+      0.0 min      40.0 stated       0.0 GB-min      0 times  builder-checks: check process-idents
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-checks: check comment-form
+      0.0 min       0.0 stated       0.0 GB-min      0 times  builder-done: fetch
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-done: ask spec_lint
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-done: ask comment_form
+      0.0 min      20.0 stated       0.0 GB-min      0 times  builder-done: ask process_idents
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-done: ask audit_register
+      0.0 min       5.0 stated       0.0 GB-min      0 times  builder-done: ask md_size
+      0.0 min       0.0 stated       0.0 GB-min      0 times  builder-done: direct

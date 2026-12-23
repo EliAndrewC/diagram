@@ -481,3 +481,21 @@ fn a_world_dropped_with_its_runner_alive_leaves_none_behind() {
     let ended = crate::locks::within(WAIT_S, || !runs(pid));
     assert!(ended, "pid {pid} outlived its test");
 }
+
+// Asserts BUILDER_STEP_WEIGHED.asked_at_promotion
+// The list of a builder's steps is asked last at every promotion, whatever the knob names, and once.
+#[test]
+fn the_builders_steps_are_asked_after_the_knob_s_checks() {
+    use super::{knobs, STEPS};
+    let w = world("check-steps", true);
+    let (_, checks) = knobs(&w.common).unwrap();
+    assert!(checks.len() > 1, "{checks:?}");
+    assert_eq!(checks.last().unwrap(), STEPS);
+    let switches = l7r_base::layout::Layout::from_common(&w.common)
+        .switch_home()
+        .join("docs/settings/switches.json");
+    std::fs::create_dir_all(switches.parent().unwrap()).unwrap();
+    let set = r#"{"check-tier-checks": {"state": "builder-steps rust-test"}}"#;
+    std::fs::write(&switches, set).unwrap();
+    assert_eq!(knobs(&w.common).unwrap().1, [STEPS, "rust-test"]);
+}

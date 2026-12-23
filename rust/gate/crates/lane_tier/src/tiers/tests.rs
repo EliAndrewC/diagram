@@ -213,6 +213,9 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
     let noting = format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display());
     std::fs::write(&stub, noting).unwrap();
     std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
+    let green = root.join("scripts/gates/builder-green.sh");
+    l7r_gate_core::write_executable(&green, "#!/bin/sh\nexit 0\n");
     for (target, cover, left) in [
         ("builder-checks", "", false),
         ("builder-checks", "BUILDER_COVER=0", false),

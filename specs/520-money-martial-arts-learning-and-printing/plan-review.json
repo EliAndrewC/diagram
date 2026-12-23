@@ -1,0 +1,250 @@
+{
+ "feature": "520-money-martial-arts-learning-and-printing",
+ "blocks": {
+  "preamble": {
+   "sha256": "8d20ee8b8eceb6e91deb2fee6556e0044dca7e78472853216566f0a77288a97b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "a848ede7037f2342d7577ae556e08ee457a4f82e2d4635c51128965c04ed5904",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "2d0b680254a30d10fdabdb20e9e445182fd1bed18c2f396971ea4d705e073644",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "3647145db018cbfeed58e32b20bbba0f7362852f5bde5e6425c3dbbc66d8e9c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "c4a2418bf8bdbf902cfa0d47e94095342e32e25363f6662a67b7d55fcc590e98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "1481232cf31c1e804f849acf457f31775ef8a0a564ae769ed615f2a56f63dc6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "302460bce8dc030b91d95c8b8a2bea2787bb837f3bd72c6e4cd717a24a23b767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "0babcc93dd173b4a2e74b9593ad1c0417d291067722a012ac485ddfb75db3d41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "a765b7d20c09a5eaf8149cabe6d7d791d945577fe8a0e8590df08dae8cf07aa1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "d836696b1c8281b33bfca94fd2dfb5a6410f087b52474c4bf98939c00e719270",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "6fd7db2fe0da2cc6af2b5945f10a6febdaf8a199b5a68c98ae1b336606ef7ed7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "2aa7a50000057d032c43b39aaa72584682d99c8ff9e2030d4d49e90a7702a327",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "8d7e42f9a92ddc043b1ab0bdf7ad9b9ab8be202f486e1a37af8ad8d2ba020ef1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "8299f6856a0aedf0168705a54c0d130b0597865827bab74872542e273c8f350b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "### T10 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "queues",
+     "summary": "Three queues, one an issue, each search, two write sessions, check; each reply follows its own queue",
+     "class": "within",
+     "why": "FR-004 and FR-002; all twelve issue questions are assigned to S1-S6"
+    },
+    {
+     "id": "no-code",
+     "summary": "No code, map or canon change",
+     "class": "within",
+     "why": "FR-007; the request asks for research only"
+    },
+    {
+     "id": "search-first",
+     "summary": "The search is each queue's first session; its passes are leads, and a write session reads each passage before citing it",
+     "class": "within",
+     "why": "FR-004 puts the search first; dropping no part asked for"
+    },
+    {
+     "id": "by-reference",
+     "summary": "What the record and other features' trees hold is named by file and not rewritten",
+     "class": "within",
+     "why": "FR-009; the part is still answered"
+    },
+    {
+     "id": "provisional-silent",
+     "summary": "An archive search still owed makes a SILENT verdict provisional",
+     "class": "within",
+     "why": "FR-006: a gap stays SILENT and open, not presented as final"
+    },
+    {
+     "id": "question-shape",
+     "summary": "One question per issue question, at most one comparative question a queue, one over 20,000 bytes splits",
+     "class": "within",
+     "why": "FR-003 and FR-011; the split keeps findings, and comparative figures are welcome, not owed"
+    },
+    {
+     "id": "write-cap",
+     "summary": "Sessions stay within FR-004's bounds, each pass ranks its own sources",
+     "class": "within",
+     "why": "FR-004; T01-T03 send the overflow to continuations, so ranking orders sources and drops none"
+    },
+    {
+     "id": "T01-T03-done",
+     "summary": "Queue tasks: independent order, day wage beside each sum or the nearest named, empties named, per-issue detail",
+     "class": "within",
+     "why": "FR-008, FR-010, FR-012 to FR-014, SC-002, SC-003"
+    },
+    {
+     "id": "T04-T06-T08-waits",
+     "summary": "A part waiting on another file is written in when it lands, or searched and answered here if silent or not landing",
+     "class": "within",
+     "why": "FR-009; nothing asked is left to another feature"
+    },
+    {
+     "id": "T05-T07-T09-replies",
+     "summary": "One reply an issue after its own queue and its waiting parts, whatever the other queues do",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-009, SC-001"
+    },
+    {
+     "id": "T10-close",
+     "summary": "Close after queues and waits, no archive search owed or its reason said, impl-check clean",
+     "class": "within",
+     "why": "FR-005; an unsearched lead stays named as open under FR-006"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A search session opens each queue and cites nothing; twelve archive searches are owed but held while the container's memory hold is on; a SILENT or NOT ATTESTED is provisional until its search runs; machine text is read on the image",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for an archive search. The hold drops no question or part: all twelve stay owed and each affected verdict is marked provisional and named under what is still open, as FR-001 and FR-006 require. Search first is FR-004; the image reading is the spec's edge case (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D2",
+     "summary": "#59: four new questions in two write sessions, 0374 named and only what it lacks written, held files, leads and what is tested first",
+     "class": "within",
+     "why": "All four of #59's questions are written, one each (FR-003, FR-004). Naming 0374 is FR-009 and acceptance scenario 5. The leads are not a closed list, and FR-006 to FR-012 are cited whole, China for Q2 to Q4 (FR-010) among them (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D3",
+     "summary": "#60: four new questions in two write sessions, held files, leads and what is tested first",
+     "class": "within",
+     "why": "All four of #60's questions are written. 0367, 0271 and 0518 are scenario 5's overlaps; a guild rank kept apart from a pupil's license and a price list from a sum paid are the spec's edge cases. No art, grade or region is dropped (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D4",
+     "summary": "#61: four new questions in two write sessions, held files, leads, two keys of other trees, and what is tested first",
+     "class": "within",
+     "why": "All four of #61's questions are written. The held files and the two standing cost sources are scenario 5's; the characters-to-a-leaf and double-faced block tests serve FR-014 and the edge cases. No tool, material or region is dropped (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D5",
+     "summary": "The write sessions sort the searches' hits; parts resting on unlanded questions or another tree's keys go under WAITS ON and are written by T04, T06 and T08",
+     "class": "within",
+     "why": "The spec leaves the sorting to the plan and the plan assigns it, every hit still classified. The waiting is FR-009's own, and its fallback is kept: what a file is silent on, or one that will not land, is searched and answered here (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D6",
+     "summary": "Three queues, one an issue and one landing each; A at once, B and C as page trees come free; one queue takes a shared source; work past the key cap goes to continuations",
+     "class": "within",
+     "why": "Three queues are FR-004's, and starting as trees come free is the GM's 'as you have research slots for them'. The cap moves work to a continuation and drops none; a shared source is used later by the other queue, not lost (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    },
+    {
+     "id": "D7",
+     "summary": "Implementation-check lines joined by T10; one reply an issue after its queue and its waiting task; the canon quoted in the replies alone, contradictions sent through escalation-check",
+     "class": "within",
+     "why": "FR-005, FR-002, FR-001, FR-007 and acceptance scenario 4 as written. No reply waits for another issue's, and a search still owed is named in it. Leaving the conversion to gm-assistant is the issues' 'so it converts at the laborer-day' (judged on plan/decisions-01-d1-to-d7.md, sha256 9d60a1acbdea86f30b1ca31b7d2c5e9f3605f79447e2b09cdf5c83d219c3c997)"
+    }
+   ]
+  }
+ ]
+}

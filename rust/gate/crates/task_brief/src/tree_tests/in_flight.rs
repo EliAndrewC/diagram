@@ -29,7 +29,9 @@ fn a_repair_the_run_list_started_holds_no_place_of_the_count() {
     let (flying, said) = crate::builder_queue::in_flight(&common, &pool_of(&root), 2);
     assert_eq!(flying, 1, "{said}");
     let name = repair.stdout.trim().rsplit('/').next().unwrap().to_owned();
-    let holds = said.contains(&format!("1 of 2 builders in flight (L7R_BUILDERS) (+1 repairs and fix-ups, outside the count: {name} repair r1)"));
+    let holds = said.contains(&format!(
+        "1 of 2 builders in flight (+1 repairs and fix-ups, outside the count: {name} repair r1)"
+    ));
     assert!(holds, "{said}");
     // the handout: one ordinary builder more, then the count is full
     let more = take("T02");
@@ -57,7 +59,6 @@ fn the_count_s_line_says_the_light_builders_apart() {
     let trees = [tree("b1", "T01"), tree("light1", "T02")];
     let (flying, said) = crate::builder_queue::in_flight(&common, &trees, 6);
     assert_eq!(flying, 1);
-    let holds =
-        said.contains("1 of 6 builders in flight (L7R_BUILDERS) (+1 light, by their own count)");
+    let holds = said.contains("1 of 6 builders in flight (+1 light, by their own count)");
     assert!(holds, "{said}");
 }

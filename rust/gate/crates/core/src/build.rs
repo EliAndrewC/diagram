@@ -417,17 +417,11 @@ pub mod closure {
     // table but `dev-dependencies`.
     #[must_use]
     pub fn deps(dir: &str, text: &str) -> Vec<String> {
-        paths(dir, text, false)
-    }
-
-    // [`deps`], the `dev-dependencies` table's too where `dev`.
-    fn paths(dir: &str, text: &str, dev: bool) -> Vec<String> {
         let mut out = Vec::new();
         let mut linked = false;
         for line in text.lines().map(str::trim) {
             if line.starts_with('[') {
-                linked =
-                    line.contains("dependencies") && (dev || !line.contains("dev-dependencies"));
+                linked = line.contains("dependencies") && !line.contains("dev-dependencies");
             } else if linked {
                 if let Some(rel) = line
                     .split("path = \"")
@@ -439,21 +433,6 @@ pub mod closure {
             }
         }
         out
-    }
-
-    // Every crate the manifest of the crate at `dir` in the tree at `root` names by `path`, its tests' too.
-    #[must_use]
-    pub fn named(root: &Path, dir: &str) -> Vec<String> {
-        let text = std::fs::read_to_string(root.join(dir).join("Cargo.toml")).unwrap_or_default();
-        paths(dir, &text, true)
-    }
-
-    // The crates a build of every target of the crate at `dir` compiles, itself and its tests' among them.
-    #[must_use]
-    pub fn compiled(root: &Path, dir: &str) -> BTreeSet<String> {
-        let mut roots = named(root, dir);
-        roots.push(dir.to_owned());
-        reached(root, &roots.iter().map(String::as_str).collect::<Vec<_>>())
     }
 
     // The `.rs` files under `dir`, as repository paths.
@@ -558,23 +537,6 @@ pub fn same(build: Option<&Value>, now: Option<&Value>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    // A crate's build of every target compiles its tests' crates and theirs, itself among them.
-    #[test]
-    fn a_crate_s_every_target_compiles_its_tests_crates_too() {
-        let d = l7r_base::tempdir::TempDir::new("core-build-compiled");
-        for (dir, needs) in [
-            ("rust/a", "[dependencies]\nb = { path = \"../b\" }\n[dev-dependencies]\nc = { path = \"../c\" }\n"),
-            ("rust/b", ""),
-            ("rust/c", ""),
-        ] {
-            put(&d, &format!("{dir}/Cargo.toml"), needs);
-        }
-        assert_eq!(super::closure::named(&d, "rust/a"), ["rust/b", "rust/c"]);
-        let compiled: Vec<String> = super::closure::compiled(&d, "rust/a").into_iter().collect();
-        assert_eq!(compiled, ["rust/a", "rust/b", "rust/c"]);
-        assert!(super::closure::named(&d, "rust/none").is_empty());
-    }
-
     use serde_json::json;
 
     use super::{

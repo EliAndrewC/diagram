@@ -6,12 +6,12 @@
 //   rekey` against the hand-in's base. The claims gate reads the index's keys to say what a change owes. Its reply is passed over,
 //   since what it wrote is the record.
 //
-// Both are done in this process, nothing built, but where the work changes a source of the crates that hold the lists' writer
-// (`own_check.rs`): there the tree's own tools write them, as they answer its checks. The hand-in runs on the coordinator's built
-// tool, which would write the lists by the rule the work replaces, and no check would refuse them.
+// Both are done in this process, but where the work changes a source of the crates that hold the lists' writer (`own_check.rs`):
+// there the tree's own tools write them, as they stand built. The hand-in's own tool would write the lists by the rule the work
+// replaces.
 //
 // A lost swap's carry writes again only what `staging`'s move reaches ([`Owed`]). Writing both whole each time takes a scan of the
-// tree and sometimes a build, minutes in which `staging` moves again and the next swap is lost too.
+// tree, a time in which `staging` moves again and the next swap is lost too.
 
 use std::path::Path;
 
@@ -28,22 +28,13 @@ const LISTS: &str = "rust/gate/crates/process_checks/src/";
 // What was written: the lines to say of each `refs.json`, "" where there is none, and each as its line of the hand-in's resolved
 // list. The list needs them because a first pass that refuses leaves them written, and the resume's end (`verified`) holds a file
 // the work changed only where the list names it: one written back to the base's own text would read as the work's change lost. `at`
-// is the base this run last wrote them on, "" where it has not; `tool` is the program the tree's own build made, kept for a carry
-// (`own_check::named`).
-pub fn written(
-    tree: &Path,
-    base: &str,
-    at: &str,
-    tool: &mut String,
-) -> Result<(String, Vec<String>), String> {
+// is the base this run last wrote them on, "" where it has not.
+pub fn written(tree: &Path, base: &str, at: &str) -> Result<(String, Vec<String>), String> {
     let owed = owed(tree, base, at)?;
     if !owed.lists && !owed.rows {
         return Ok((String::new(), Vec::new()));
     }
     let own = own_check::writer(tree, base);
-    if let Some(land) = &own {
-        own_check::named(land, tool, owed.stands)?;
-    }
     let root = tree.to_string_lossy().into_owned();
     let rekey = [
         "--root".to_owned(),
@@ -60,7 +51,7 @@ pub fn written(
         _ if !owed.rows => {}
         Some(land) => {
             let gate = land.gate();
-            // the checks' own program answers it, so one program is built and not two
+            // the checks' own program answers it
             let mut cmd = vec![gate.as_str(), "check", "claims-rekey"];
             cmd.extend(rekey.iter().map(String::as_str));
             let _ = land.run(&cmd, &[]);
@@ -86,12 +77,9 @@ pub fn written(
 struct Owed {
     lists: bool,
     rows: bool,
-    // Whether a program built from the work on the last base stands for this one ([`own_check::named`]).
-    stands: bool,
 }
 
 // Both, where this run has written neither (`at` empty). On a carry from `at` to `base`:
-// - both, where the work changes their writer and the move changes it too;
 // - the lists, where an ident is touched by the work and by the move, or where the work changes the lists' own crate, whose newer
 //   rule of what touches one this process cannot ask;
 // - the rows, where the move changes a file they stand in.
@@ -100,7 +88,6 @@ fn owed(tree: &Path, base: &str, at: &str) -> Result<Owed, String> {
         return Ok(Owed {
             lists: true,
             rows: true,
-            stands: false,
         });
     }
     let diff = ["diff", "--no-renames", "--name-only"];
@@ -108,20 +95,10 @@ fn owed(tree: &Path, base: &str, at: &str) -> Result<Owed, String> {
     let placed = [&diff[..], &["--diff-filter=AD", at, base]].concat();
     let placed = lines(&must(tree, &placed)?);
     let work = wording::against(tree, base);
-    if own_check::writer_changed(tree, &work, base)
-        && own_check::writer_moved(tree, moved.clone(), at, base)
-    {
-        return Ok(Owed {
-            lists: true,
-            rows: true,
-            stands: false,
-        });
-    }
     Ok(Owed {
         lists: work.iter().any(|p| p.starts_with(LISTS))
             || refs_shared(tree, &work, &moved, &placed),
         rows: moved.iter().any(|p| REKEYED.contains(&p.as_str())),
-        stands: true,
     })
 }
 
@@ -164,7 +141,7 @@ mod tests {
         let fx = fx("hand-in-generated");
         let base = git(&fx.root, &["rev-parse", "HEAD"]);
         assert_eq!(
-            super::written(&fx.root, &base, "", &mut String::new()),
+            super::written(&fx.root, &base, ""),
             Ok((String::new(), Vec::new()))
         );
         // the work: an ident and a file naming it, applied uncommitted on the base as a hand-in leaves it
@@ -177,7 +154,7 @@ mod tests {
         put(&fx.root, "docs/named.md", "under FLOW_RULE\n");
         git(&fx.root, &["add", "-A"]);
         assert_eq!(
-            super::written(&fx.root, &base, "", &mut String::new()),
+            super::written(&fx.root, &base, ""),
             Ok((
                 "hand-in: docs/process/FLOW_RULE/refs.json regenerated into the hand-in's commit (486 T10, plan D7)\n".to_owned(),
                 vec!["docs/process/FLOW_RULE/refs.json (regenerated by the hand-in, 485 T115)".to_owned()]
@@ -192,7 +169,7 @@ mod tests {
     }
 
     // Where the tree's own tool is a stand-in, the log of its calls: each call's words, `check` answered with `said` and `code`; a
-    // call that asks the program's path logged `built`; any other that is not handed that path logged `unnamed` before its words.
+    // call that may ask a build of its own logged `builds` before its words.
     const ASKED: &str = "gate-asked.log";
 
     fn own_gate(root: &std::path::Path, said: &str, code: i32) {
@@ -201,8 +178,7 @@ mod tests {
         put(
             root,
             "scripts/gates/l7r-gate.sh",
-            &format!("#!/bin/sh\nlog={}\n[ -n \"$L7R_GATE_PRINT_FRESH\" ] && {{ echo built >> $log; echo building >&2; echo /the/program; exit 0; }}\n\
-                 [ \"$L7R_BUILD_HAND_IN$L7R_GATE_FRESH\" = 1/the/program ] || echo unnamed >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
+            &format!("#!/bin/sh\nlog={}\n[ \"$L7R_GATE_AS_BUILT\" = 1 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
         );
         std::fs::set_permissions(&gate, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -227,7 +203,7 @@ mod tests {
             "fn writes() {}\n",
         );
         // no tool in the tree: refused, naming why
-        let why = super::written(&fx.root, &base, "", &mut String::new()).unwrap_err();
+        let why = super::written(&fx.root, &base, "").unwrap_err();
         let run = "the tree's own build could not be run to write the lists: ";
         assert!(why.starts_with(run), "{why}");
         let path = "docs/process/FLOW_RULE/refs.json";
@@ -237,7 +213,7 @@ mod tests {
             0,
         );
         assert_eq!(
-            super::written(&fx.root, &base, "", &mut String::new()),
+            super::written(&fx.root, &base, ""),
             Ok((
                 format!(
                     "hand-in: {path} regenerated into the hand-in's commit (486 T10, plan D7)\n"
@@ -248,35 +224,20 @@ mod tests {
         let root = fx.root.display();
         assert_eq!(
             std::fs::read_to_string(fx.root.join(ASKED)).unwrap(),
-            format!("built\ncheck process-idents --refresh-work {base} {root}\ncheck claims-rekey --root {root} --delta-base={base} rekey\n")
+            format!("check process-idents --refresh-work {base} {root}\ncheck claims-rekey --root {root} --delta-base={base} rekey\n")
         );
         own_gate(&fx.root, "no such mode", 2);
-        let why = super::written(&fx.root, &base, "", &mut String::new()).unwrap_err();
+        let why = super::written(&fx.root, &base, "").unwrap_err();
         assert_eq!(
             why,
             "the tree's own build could not write the lists (exit 2): no such mode"
-        );
-        // a program that does not build, said the same; one whose launcher names none, asked as before
-        let failing = "#!/bin/sh\necho error: broken\nexit 1\n";
-        put(&fx.root, "scripts/gates/l7r-gate.sh", failing);
-        let why = super::written(&fx.root, &base, "", &mut String::new()).unwrap_err();
-        assert_eq!(
-            why,
-            "the tree's own build could not write the lists (exit 1): error: broken"
-        );
-        put(&fx.root, "scripts/gates/l7r-gate.sh", "#!/bin/sh\nexit 0\n");
-        let none = (String::new(), Vec::new());
-        assert_eq!(
-            super::written(&fx.root, &base, "", &mut String::new()),
-            Ok(none)
         );
     }
 
     // What a lost swap's carry writes again. The work changes the lists' writer and a file naming FLOW_RULE, and each move of the
     // base is committed under it: a filing, a comment in the writer or another crate's code owes nothing; a file naming the ident
-    // owes the lists; the claims' index owes the rows; the writer's code owes both. Would catch a carry that builds or scans for a
-    // move that reaches neither, and one that skips a list or a row the move changed. Only the writer's code has the program built
-    // again: a comment moved in it leaves the one there answering.
+    // owes the lists; the claims' index owes the rows; the writer's own code owes nothing, since no hand-in builds it. Would catch a carry that scans for a
+    // move that reaches neither, and one that skips a list or a row the move changed.
     #[test]
     fn a_carry_writes_again_only_what_the_base_s_move_reaches() {
         let fx = fx("hand-in-generated-carry");
@@ -320,13 +281,8 @@ mod tests {
                 own,
                 &["claims-rekey"],
             ),
-            (
-                writer,
-                "fn reads_more() {}\n",
-                own,
-                &["built", "process-idents", "claims-rekey"],
-            ),
-            // work in the lists' own crate has its own tool asked for them, whatever moved
+            (writer, "fn reads_more() {}\n", own, &[]),
+            // a work of the lists' own crate has its own tool asked for them, whatever moved
             (
                 "specs/9001-x/tasks.md",
                 "- [ ] T02\n",
@@ -347,7 +303,7 @@ mod tests {
             put(&fx.root, own, "fn own() {}\n");
             put(&fx.root, by, "fn own() {}\n");
             put(&fx.root, "docs/work.md", "FLOW_RULE, the work's\n");
-            super::written(&fx.root, &base, &at, &mut "/the/program".to_owned()).unwrap();
+            super::written(&fx.root, &base, &at).unwrap();
             let log = std::fs::read_to_string(fx.root.join(ASKED)).unwrap_or_default();
             let words: Vec<&str> = log
                 .lines()

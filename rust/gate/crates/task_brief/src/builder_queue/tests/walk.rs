@@ -53,7 +53,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         "{said}"
     );
     assert!(
-        said.contains("\n  make builder-brief T=T02 F=9002 KIND=fix CRATE=\"rust/gate\" ENTRY=1 SCHED_OK=\"9001 T01 refused by the handout\"\n"),
+        said.contains("\n  make builder-brief T=T02 F=9002 KIND=fix CRATE=\"rust/gate\" ENTRY=1 SCHED_OK=\"9002 T02 past 9001 T01: refused by the handout\"\n"),
         "{said}"
     );
     assert!(

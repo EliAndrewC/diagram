@@ -1,0 +1,437 @@
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+use l7r_base::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::*;
+
+// A repository whose Makefile, hand-in, brief and builder files hold one step or more each, its list on `develop` with a row for
+// every one and one step the GM had taken out.
+struct World {
+    dir: TempDir,
+}
+
+const MAKEFILE: &str = "builder-checks:\n\t@g=scripts/gates/l7r-gate.sh; \"$$g\" rust format $(if $(filter 1,$(BUILDER_LINT)),; \"$$g\" rust lint)\n";
+
+fn git(root: &Path, args: &[&str]) {
+    let set = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(set)
+        .args(args)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&done.stderr);
+    assert!(done.status.success(), "{args:?}: {said}");
+}
+
+fn answered(step: &str, minutes: f64) -> Value {
+    json!({"step": step, "does": "d", "catches": "c", "seen": "s", "minutes_day": minutes, "measured": "m", "later": "l", "approved": "a", "waited": "blocking", "gb_min_day": 0,
+           "logged": [], "commands": [], "bytes": 0})
+}
+
+impl World {
+    fn new(tag: &str) -> Self {
+        let w = Self {
+            dir: TempDir::new(tag),
+        };
+        w.put("Makefile", MAKEFILE);
+        w.put(
+            "rust/gate/crates/land_hand_in/src/hand_in.rs",
+            "stepped(&f, \"apply\", began, 0);\n",
+        );
+        w.put(
+            "rust/gate/crates/land_hand_in/src/hand_in/turn.rs",
+            "f.part(\"turn\", began);\n",
+        );
+        w.put(
+            "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
+            "f.part(\"of a test\", began);\n",
+        );
+        w.put(
+            "rust/gate/crates/task_brief/src/builder_brief.rs",
+            "// `make unsaid`\n\"HAND IN: `make builder-done`\"\n",
+        );
+        w.put(
+            "rust/gate/crates/task_brief/src/builder_brief/more.rs",
+            "\"\"\n",
+        );
+        for f in [
+            "scripts/container/builder/common.md",
+            ".claude/agents/builder.md",
+            "scripts/container/builder-report-format.md",
+        ] {
+            w.put(f, "short\n");
+        }
+        let mut rows: Vec<Value> = [
+            "builder-checks: rust format",
+            "builder-done: apply",
+            "builder-done: part turn",
+            "brief",
+        ]
+        .iter()
+        .map(|s| answered(s, 1.0))
+        .collect();
+        rows[0]["logged"] = json!(["builder-checks:format"]);
+        rows[3]["commands"] = json!(["builder-done"]);
+        rows.extend(
+            [
+                "scripts/container/builder/common.md",
+                ".claude/agents/builder.md",
+                "scripts/container/builder-report-format.md",
+            ]
+            .iter()
+            .map(|f| answered(&format!("read: {f}"), 0.0)),
+        );
+        let mut lint = answered("builder-checks: rust lint", 0.0);
+        lint["state"] = json!("out");
+        rows.push(lint);
+        w.list(&rows);
+        git(w.root(), &["init", "-q", "-b", "develop"]);
+        git(w.root(), &["add", "-A"]);
+        git(w.root(), &["commit", "-qm", "base"]);
+        w
+    }
+
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn put(&self, name: &str, text: &str) {
+        let at = self.root().join(name);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+
+    fn list(&self, rows: &[Value]) {
+        self.put(LIST, &json!({ "steps": rows }).to_string());
+    }
+
+    fn rows(&self) -> Vec<Value> {
+        list::read(self.root()).unwrap()
+    }
+
+    fn ask(&self, more: &[&str]) -> Outcome {
+        let mut args = vec![self.root().display().to_string()];
+        args.extend(more.iter().map(|m| (*m).to_owned()));
+        cli(&args)
+    }
+
+    // The one problem said, holding each of `words`.
+    fn refused(&self, words: &[&str]) {
+        let got = self.ask(&[]);
+        assert_eq!(got.code, 1, "{}", got.stdout);
+        assert!(got.stderr.contains(" 1 problem(s)"), "{}", got.stderr);
+        for w in words {
+            assert!(got.stderr.contains(w), "{w}: {}", got.stderr);
+        }
+    }
+
+    fn lane(&self) -> PathBuf {
+        self.root().join(".git/l7r-lane")
+    }
+}
+
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_step_with_no_row_is_refused_until_a_reader_adopts_its_row() {
+    let w = World::new("steps-new");
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    w.put(
+        "Makefile",
+        &MAKEFILE.replace("rust format", "rust format; \"$$g\" check extra ."),
+    );
+    w.refused(&["builder-checks: check extra", "has no row"]);
+    let mut rows = w.rows();
+    rows.push(answered("builder-checks: check extra", 3.0));
+    w.list(&rows);
+    w.refused(&["no reader has adopted", "builder-step-check"]);
+    let step = "builder-checks: check extra";
+    assert_eq!(w.ask(&["--judge", step, "refuse", "r1"]).code, 0);
+    w.refused(&["was refused by its reader (r1)"]);
+    assert_eq!(w.ask(&["--judge", step, "adopt", "r2"]).code, 0);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    // an answer changed after the verdict is not the one adopted
+    let mut rows = w.rows();
+    rows.last_mut().unwrap()["minutes_day"] = json!(1);
+    w.list(&rows);
+    w.refused(&["no reader has adopted"]);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_step_asked_through_a_function_of_the_recipe_is_read_as_one() {
+    let w = World::new("steps-function");
+    let through = "; q() { L7R=1 \"$$g\" \"$$@\"; }; q check extra --delta . || rc=1\n";
+    w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
+    w.refused(&["\"builder-checks: check extra\"", "has no row"]);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.taken_out_stays_out
+#[test]
+fn a_step_the_gm_had_taken_out_runs_again_only_on_his_word() {
+    let w = World::new("steps-out");
+    w.put("Makefile", &MAKEFILE.replace("$(BUILDER_LINT)", "1"));
+    w.refused(&["builder-checks: rust lint", "the GM had it taken out"]);
+    // its row given back as any other, judged, but with no word of his
+    let mut rows = w.rows();
+    rows.last_mut().unwrap()["state"] = json!("in");
+    w.list(&rows);
+    w.ask(&["--judge", "builder-checks: rust lint", "adopt", "r1"]);
+    w.refused(&["its row no longer says so"]);
+    let mut rows = w.rows();
+    rows.last_mut().unwrap()["returned"] = json!("the GM 2026-12-30: \"lint them again\"");
+    w.list(&rows);
+    w.ask(&["--judge", "builder-checks: rust lint", "adopt", "r1"]);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    // the row dropped, with the step
+    w.put("Makefile", MAKEFILE);
+    rows.pop();
+    w.list(&rows);
+    w.refused(&["its row no longer says so"]);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
+    let w = World::new("steps-told");
+    w.put(
+        "scripts/container/builder/common.md",
+        "First `make new-thing`.\n",
+    );
+    w.refused(&["make new-thing", "commands lack"]);
+    w.put(
+        "scripts/container/builder/common.md",
+        &"a rule\n".repeat(200),
+    );
+    w.refused(&["is 1400 bytes, and its row says 0"]);
+    let mut rows = w.rows();
+    rows[4]["bytes"] = json!(1400);
+    w.list(&rows);
+    w.refused(&["asks more than it did"]);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.waits_apart
+#[test]
+fn a_step_said_to_run_beside_the_work_shows_it_and_is_told_of_as_such() {
+    let w = World::new("steps-beside");
+    let mut rows = w.rows();
+    rows[0]["waited"] = json!("parallel");
+    w.list(&rows);
+    let bare = w.ask(&[]).stderr;
+    assert!(bare.contains("does not say its shown"), "{bare}");
+    // a changed answer is judged again
+    assert!(bare.contains("no reader has adopted"), "{bare}");
+    rows[0]["shown"] = json!("s");
+    w.list(&rows);
+    w.ask(&["--judge", "builder-checks: rust format", "adopt", "r1"]);
+    assert_eq!(w.ask(&[]).code, 0);
+    let long = phase("2026-12-22", "builder-checks", "format", 20);
+    w.put(".git/l7r-events/516-x.jsonl", &long);
+    let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &sample.to_string(),
+    );
+    let told = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
+    let want = "(parallel) took 20 min, stated 1 and 10 GB-min, stated 0";
+    assert!(told.contains(want), "{told}");
+    rows[0]["waited"] = json!("perhaps");
+    w.list(&rows);
+    let said = w.ask(&[]).stderr;
+    assert!(said.contains("does not say its waited"), "{said}");
+}
+
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_row_must_say_all_it_is_asked_once_and_an_idle_one_is_only_noted() {
+    let w = World::new("steps-rows");
+    let mut rows = w.rows();
+    rows[0]["catches"] = json!(" ");
+    rows[0]["minutes_day"] = json!("ten");
+    rows[0]["gb_min_day"] = json!(null);
+    w.list(&rows);
+    w.refused(&["does not say its catches, minutes_day (a number), gb_min_day (a number)"]);
+    let mut rows = w.rows();
+    rows[0] = rows[1].clone();
+    w.list(&rows);
+    let twice = w.ask(&[]);
+    assert!(
+        twice
+            .stderr
+            .contains("\"builder-done: apply\" has two rows"),
+        "{}",
+        twice.stderr
+    );
+    w.put("rust/gate/crates/land_hand_in/src/hand_in/turn.rs", "");
+    git(w.root(), &["checkout", "-q", "--", LIST]);
+    let noted = w.ask(&[]);
+    assert_eq!(noted.code, 0);
+    assert!(
+        noted
+            .stdout
+            .contains("\"builder-done: part turn\" is listed and no longer runs"),
+        "{}",
+        noted.stdout
+    );
+}
+
+#[test]
+fn what_cannot_be_read_is_refused() {
+    let w = World::new("steps-unread");
+    assert_eq!(cli(&[]).code, 2);
+    assert!(w
+        .ask(&["--judge", "no such", "adopt", "r"])
+        .stderr
+        .contains("has no row"));
+    w.put("rust/gate/crates/land_hand_in/src/hand_in.rs", "");
+    w.put("rust/gate/crates/land_hand_in/src/hand_in/turn.rs", "");
+    assert!(w.ask(&[]).stderr.contains("no step was found"));
+    w.put("Makefile", "other:\n");
+    assert!(w.ask(&[]).stderr.contains("make -n builder-checks failed"));
+    w.put(LIST, "{}");
+    assert!(w.ask(&[]).stderr.contains("is not {"));
+    std::fs::remove_file(w.root().join(LIST)).unwrap();
+    assert!(w
+        .ask(&["--daily"])
+        .stderr
+        .contains("the day's costs were not read"));
+    let nowhere = TempDir::new("steps-nowhere");
+    assert!(cost::common(nowhere.path())
+        .unwrap_err()
+        .contains("in no git repository"));
+}
+
+// A log's line: a step of `make`, `mins` long, ending at 10:30 on `day`.
+fn phase(day: &str, make: &str, step: &str, mins: u32) -> String {
+    let from = 30 - mins;
+    json!({"ev": "Phase", "step": step, "make": make, "task": "T07", "t0": format!("{day}T10:{from:02}:00.000Z"), "t1": format!("{day}T10:30:00.000Z")}).to_string()
+}
+
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() {
+    let w = World::new("steps-cost");
+    let day = "2026-12-22";
+    let log = [
+        phase(day, "builder-checks", "format", 20),
+        phase(day, "builder-done", "unheard", 2),
+        phase("2026-12-21", "builder-checks", "format", 20),
+        phase(day, "land", "gate", 20),
+        "{\"ev\":\"Other\",\"note\":\"\\\"Phase\\\" builder-done\",\"t1\":\"2026-12-22\"}"
+            .to_owned(),
+    ];
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let sample =
+        json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 6e9, "516 T0": 9e9}});
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &sample.to_string(),
+    );
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    assert_eq!(took.len(), 2, "{took:?}");
+    assert_eq!(
+        took["builder-checks:format"],
+        cost::Took {
+            min: 20.0,
+            gb_min: 1.0,
+            times: 1
+        }
+    );
+    let table = w.ask(&["--cost", day]).stdout;
+    let first = table.lines().next().unwrap();
+    let listed = first.contains("20.0 min") && first.ends_with("builder-checks: rust format");
+    assert!(listed, "{table}");
+    assert!(table.contains("unlisted"), "{table}");
+
+    let now = "2026-12-23T09:00:00Z";
+    let told = daily(w.root(), now);
+    assert_eq!(told.code, 0, "{}", told.stderr);
+    assert!(told.stdout.contains("\"builder-checks: rust format\" (blocking) took 20 min, stated 1; the log holds steps no row names: builder-done:unheard"), "{}", told.stdout);
+    let owed =
+        std::fs::read_to_string(l7r_lane::lane_log::write::path(&w.root().join(".git"))).unwrap();
+    let named = owed.contains("\"owed\"") && owed.contains("builder-steps");
+    assert!(named, "{owed}");
+    // the same day again: nothing more is told
+    assert!(!daily(w.root(), now).stdout.contains("took"));
+    assert_eq!(
+        std::fs::read_to_string(w.lane().join("builder-steps-cost.jsonl"))
+            .unwrap()
+            .lines()
+            .count(),
+        1
+    );
+    // a day with nothing over is kept and tells nothing, and a red check still tells its day
+    w.put("Makefile", &MAKEFILE.replace("rust format", "rust other"));
+    let next = daily(w.root(), "2026-12-25T09:00:00Z");
+    assert_eq!(next.code, 1);
+    assert!(!next.stderr.contains("took"), "{}", next.stderr);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_command_builders_are_told_of_is_timed_by_their_calls_alone() {
+    let w = World::new("steps-calls");
+    let call = |sid: &str, make: &str, id: &str, ms: u64| {
+        json!({"t": "2026-12-22T10:30:00.000Z", "sid": sid, "ev": "PostToolUse", "id": id, "make": make, "ms": ms}).to_string()
+    };
+    let mut held =
+        serde_json::from_str::<serde_json::Value>(&phase("2026-12-22", "builder-done", "apply", 1))
+            .unwrap();
+    held["sid"] = json!("a");
+    let log = [
+        held.to_string(),
+        call("a", "builder-done", "1", 1000),
+        call("a", "decide", "2", 600_000),
+        // moved to the background at two minutes, ended after twenty
+        call("a", "decide", "3", 120_000),
+        json!({"t": "2026-12-22T10:48:00.000Z", "ev": "BgEnd", "id": "3", "make": "decide", "t0": "2026-12-22T10:28:00.000Z"}).to_string(),
+        call("a", "tiers", "4", 60_000),
+        call("a", "untold", "5", 900_000),
+        // no builder: it called neither command
+        call("b", "decide", "6", 900_000),
+    ];
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let sample = json!({"utc": "2026-12-22T10:25:00Z", "tree_pss": {"516 T07": 6e9}});
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &sample.to_string(),
+    );
+    let mut rows = w.rows();
+    rows[4]["commands"] = json!(["decide", "tiers", "builder-done"]);
+    w.list(&rows);
+    let told: BTreeSet<String> = ["decide", "tiers"].map(str::to_owned).into();
+    let took = cost::day(&w.root().join(".git"), "2026-12-22", &told);
+    let decide = cost::Took {
+        min: 30.0,
+        gb_min: 1.0,
+        times: 2,
+    };
+    assert_eq!(took["make decide"], decide);
+    assert_eq!(took.len(), 3, "{took:?}");
+    // told beside the refusal of the changed row, which no reader has adopted
+    let said = daily(w.root(), "2026-12-23T09:00:00Z").stderr;
+    let named = said.contains("no row names: builder-done:apply, make decide - for each");
+    assert!(named, "{said}");
+}
+
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_step_past_twice_its_memory_alone_is_told_of() {
+    let w = World::new("steps-memory");
+    let mut rows = w.rows();
+    rows[0]["minutes_day"] = json!(20);
+    w.list(&rows);
+    let long = phase("2026-12-22", "builder-checks", "format", 20);
+    w.put(".git/l7r-events/516-x.jsonl", &long);
+    let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &sample.to_string(),
+    );
+    let said = daily(w.root(), "2026-12-23T09:00:00Z").stderr;
+    let told = said.contains("rust format\" (blocking) took 10 GB-min, stated 0");
+    assert!(told, "{said}");
+}

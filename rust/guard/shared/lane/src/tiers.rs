@@ -68,6 +68,9 @@ pub const BUILDER_COUNT: &str = "builders";
 
 // The trees the pool holds past the builder count: its cap is [`BUILDER_COUNT`] plus this, read by [`tree_spare_at`].
 pub const TREE_SPARE: &str = "tree-spare";
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the light builders' count on the record
+// The light builders at once, the documents' and measurements' (497 T07, 511 T23): counted beside [`BUILDER_COUNT`], never in it.
+pub const BUILDERS_LIGHT: &str = "builders-light";
 
 // Whether the session keeps a builder warm across tasks or dispatches a fresh one a task: [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
@@ -157,7 +160,7 @@ pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
 pub const FOREGROUND_S: u64 = 5;
 
 // The record's knobs.
-pub const KNOBS: [Knob; 29] = [
+pub const KNOBS: [Knob; 30] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -209,7 +212,7 @@ pub const KNOBS: [Knob; 29] = [
         name: BUILDER_COUNT,
         takes: Takes::Count,
         default: "4",
-        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm; L7R_BUILDERS still over the count and L7R_BUILDER_POOL over the cap (make builders-set N=)",
+        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
     },
     // Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees
     // would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still
@@ -218,7 +221,17 @@ pub const KNOBS: [Knob; 29] = [
         name: TREE_SPARE,
         takes: Takes::Whole,
         default: "3",
-        sets: "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor (L7R_BUILDER_POOL over the cap)",
+        sets: "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor",
+    },
+    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the light builders' count on the record
+    // 511 T23: an environment variable before it, which a runner and a session each read differently. Its default is
+    // `builder_pool::LIGHT`, 2 - a test pins the two equal.
+    // PROCESS: GUESS
+    Knob {
+        name: BUILDERS_LIGHT,
+        takes: Takes::Whole,
+        default: "2",
+        sets: "the light builders at once, those of documents and measurements alone, each in a light tree that compiles nothing: counted beside the builders, never in their count; 0 gives no task a light tree",
     },
     // `fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context
     // may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value
@@ -726,6 +739,20 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
     value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
+}
+
+// The light builders at once ([`BUILDERS_LIGHT`]) in the clone whose git common directory is `common`; its default,
+// `builder_pool::LIGHT`, where the record does not read. The sampler's stepped count does not lower it: a light builder compiles
+// nothing, which is what the sampler steps the Rust count for.
+#[must_use]
+pub fn lights(common: &Path) -> usize {
+    count(common, BUILDERS_LIGHT, l7r_base::builder_pool::LIGHT)
+}
+
+// [`lights`] in the clone holding `at`, any tree of it; the default where `at` is in no git tree.
+#[must_use]
+pub fn lights_at(at: &Path) -> usize {
+    common_of(at).map_or(l7r_base::builder_pool::LIGHT, |common| lights(&common))
 }
 
 // The pool's spare trees ([`TREE_SPARE`]) recorded in the clone holding `at`, read as [`builders_at`] reads its count: None where

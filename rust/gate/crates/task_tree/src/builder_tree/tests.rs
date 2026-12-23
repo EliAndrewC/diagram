@@ -77,9 +77,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     assert_eq!(pool_of(&root).len(), 1);
     let listed = run(&words(&["list"]), &root, &e);
     assert!(
-        listed
-            .stdout
-            .starts_with("builder-trees: 1 of 2 (the cap, L7R_BUILDER_POOL)"),
+        listed.stdout.starts_with("builder-trees: 1 of 2 (the cap)"),
         "{}",
         listed.stdout
     );

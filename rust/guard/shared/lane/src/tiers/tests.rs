@@ -14,6 +14,8 @@ use super::{
     LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
+// the light builders' count
+use super::{lights, lights_at, BUILDERS_LIGHT};
 // the pool's spare trees
 use super::{tree_spare_at, TREE_SPARE};
 // the run list's dispatch knob
@@ -90,6 +92,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "develop-to-main",
             "4",
             "3",
+            // 511 T23: the light builders' own count
+            "2",
             "fresh",
             "session",
             "off",
@@ -218,7 +222,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees, coordinator-foreground-s");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builders-light, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees, coordinator-foreground-s");
 }
 
 #[test]
@@ -307,13 +311,13 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
-    assert_eq!(lines.len(), 59);
+    assert_eq!(lines.len(), 61);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
     );
     assert_eq!(
-        lines[19],
+        lines[21],
         "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
@@ -486,6 +490,29 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
     write(t.path(), &json!({TREE_SPARE: {"state": "x"}}).to_string());
     assert_eq!(tree_spare_at(t.path()), None);
     assert_eq!(tree_spare_at(TempDir::new("tiers-spare-none").path()), None);
+}
+
+// The light builders' count is a knob of the record - 2 by default, the pool's own `LIGHT`, 0 taken - read from any tree of
+// the clone and whatever the environment says, its default where the record does not read or there is no clone.
+#[test]
+fn the_light_count_is_the_record_s() {
+    let light = l7r_base::builder_pool::LIGHT;
+    let k = knob(BUILDERS_LIGHT).unwrap();
+    assert_eq!(k.default.parse::<usize>(), Ok(light));
+    assert_eq!((k.takes("0"), k.takes("9")), (Ok(()), Ok(())));
+    let (t, common) = recorded("tiers-light", &json!({}));
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "15");
+    assert_eq!((lights(&common), lights_at(t.path())), (light, light));
+    set(t.path(), BUILDERS_LIGHT, "9", BY).unwrap();
+    let b1 = t.checkout.join(".worktrees/b1");
+    assert_eq!((lights(&common), lights_at(&b1)), (9, 9));
+    write(
+        t.path(),
+        &json!({BUILDERS_LIGHT: {"state": "x"}}).to_string(),
+    );
+    assert_eq!(lights_at(t.path()), light);
+    assert_eq!(lights_at(TempDir::new("tiers-light-none").path()), light);
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
 }
 
 // A builder kept warm across tasks or a fresh one a task is one recorded setting: each word read, its word given back for the

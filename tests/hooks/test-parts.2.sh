@@ -27,10 +27,6 @@ check "a directory of the form before T101 stays" '[ -d "$H/tmp/l7r-hooks-suite-
 check "the run removes its own" '[ "$(ls -A "$H/tmp" | wc -l)" -eq 3 ] && [ "$(cat "$H/w/ok.rc")" = ok ]'
 # feature 451 T153: each suite leaves its span and exit, `<t0> <t1> <rc>`, for make hooks-test's one Phase-writer call
 check "a suite leaves its span for the Phase line" 'read -r a b c < "$H/w/ok.span" && [ "$c" = 0 ] && awk -v a="$a" -v b="$b" "BEGIN { exit !(b >= a && a > 1e9) }"'
-# 502 T28: a suite takes none of its caller's builder counts, which stand over the count a fixture records
-printf '#!/bin/sh\n[ -z "$L7R_BUILDERS$L7R_BUILDER_POOL$L7R_BUILDERS_LIGHT" ]\n' > "$H/counts.sh"; chmod +x "$H/counts.sh"
-L7R_BUILDERS=15 L7R_BUILDER_POOL=16 L7R_BUILDERS_LIGHT=9 TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" counts counts.sh sha
-check "a suite takes none of its caller's builder counts" '[ "$(cat "$H/w/counts.rc")" = ok ]'
 TMPDIR="$H/tmp2" bash "$H/hookrun.sh" "$H/w" "$H/g" slow slow.sh sha &
 pid=$!
 for _ in $(seq 100); do [ -n "$(ls -A "$H/tmp2")" ] && break; timeout 0.05 tail -f /dev/null; done
