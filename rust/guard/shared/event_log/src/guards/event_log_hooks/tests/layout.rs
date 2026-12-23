@@ -1,13 +1,9 @@
-// 463 T007 (unit G5), 476 T07: the common directory and a feature's log in the develop branch layout.
-
 use super::none;
 use l7r_base::layout::common_git_dir;
 use l7r_base::layout::log_path_in;
 
-// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case built in the develop branch layout alone
-// 463 T007 (unit G5, FR-008), 476 T07: the common directory and the log a line is filed in, from the layout resolver - the
-// checkout's `.git` from the checkout and from every tree under its `.worktrees/` (the coordinator's registered) - and a tree with
-// no `.git` of its own keeps its `.git`, never walked up.
+// The common directory, and the log that a line is filed in, are the checkout's `.git` from the checkout and from every tree under
+// its `.worktrees/`. A directory with no `.git` of its own is not walked up from.
 #[test]
 fn the_common_dir_and_the_log_resolve_from_every_tree() {
     let m = l7r_base::testkit::new_layout("guard-events-layout", true);

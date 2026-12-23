@@ -1,6 +1,5 @@
-// 451 T156: A BUILDER'S BRIEF, READ AS THE SESSION WRITES IT. The five descriptions the Stop hook's free-slot check misread on
-// 2026-11-22 (a landing agent with no task id, a word between the feature and the first id, a range, a range inside a list); the
-// brief's reader stays for `builder_stop_hooks` and the event log after the free slot itself went (451 T183's MODE 4, D10).
+// A builder's brief, read in each form the session writes one: a list of ids, a range, a range inside a list, words between the
+// feature and the first id, and the description of an agent that has no task.
 
 use std::path::Path;
 
@@ -54,7 +53,7 @@ fn every_task_id_before_the_colon_is_read_words_between_and_ranges_expanded() {
     );
 }
 
-// 451 T183: the session's own dispatch is depth 1; a sub-agent's, or an agent with no meta, is not.
+// An agent at depth 2 is another agent's dispatch, and one with no meta file is nobody's that can be told.
 #[test]
 fn only_an_agent_at_depth_one_is_the_session_s_dispatch() {
     let d = l7r_base::tempdir::TempDir::new("guard-session-dispatched");

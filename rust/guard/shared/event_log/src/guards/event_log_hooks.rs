@@ -1,34 +1,33 @@
 // PROCESS: `HOOK_EVENTS_LOGGED`
 //
-// `event-log-hooks` (feature 375 FR-008; ported from the shell of the same name and the hook half of
-// `scripts/measure/event_log.py`, feature 449 T012): ONE LINE A HOOK EVENT into the feature's event log, so where a feature's time
-// went is counted, not remembered (`make feature-report` reads it). It never refuses and never prints: a hook that adds a line to
-// every tool call must not be able to stop one. Its reading half - a log's lines, a session transcript turned into the same events,
-// the reversals - is `read.rs`, ported from `event_log.py`'s other half by T119 (`ask:449-T83-scope`), which deleted the `.py`.
+// `event-log-hooks`: one line for each hook event in the feature's event log, so that where a feature's time went is counted and
+// not remembered (`make feature-report` and `make where-time` read it). It never refuses and never prints: a hook that adds a line
+// to every tool call must not be able to stop one. `read.rs` is the reading half.
 //
-// WHY (the GM, 2026-10-10): *"maybe the actual solution here is that we have hooks built into our tooling which will save off
-// timestamps that allow us to mechanically and trivially calculate these numbers"*. THE LINE (feature 375 plan D7): one JSON line a
-// `PreToolUse`, `PostToolUse`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit` and Stop payload, to `<git common dir>/l7r-events/<feature
-// dir>.jsonl` (`_unassigned.jsonl` with no feature) of the session's clone, else of the tree the call's cwd stands in (451 T74, `tree_of`). Fields: `t` (UTC), `sid`, `ev`, and where they apply `tool`, `id` (`tool_use_id`),
-// `cat` (`category`; a Bash call's by the category table, `BUCKETS`, feature 451 D2), `make` (a Bash call's first make target), `makes` (every target, where it runs more than one - 451 T14) and `task`
-// (the task a tick, task-start, decide or land names, else the dispatch's brief's, its builder's or its page session's, else - the main
-// session's own line alone - its feature's start in force; 451 D2, T161), `fallback`
-// (the line's feature was only the session's or feature.json's, nothing on the line naming one - 451 T26, `filed.rs`, which also says
-// which feature's log a line goes to), `path`, `old`/`new`
-// (digests of an Edit's strings - the reversal wire) and `heading`, `agent`/`aid`/`manifest`/`unit`/`waiver` (an agent's type, id, the
-// MANIFEST its prompt names, its unit, a round on the GM's waiver), `by` (the subagent whose tool call it is, feature 385 amendment 4),
-// `tree` (the tree a builder's brief named, on its agent's lines, 492 T02, `dispatches.rs`), `ms` (`PostToolUse`'s duration), `gm` (a prompt the GM typed, not a notification), `verdict` (a returned agent's verdict word, or
-// `clean` / `findings`), `bg` (a backgrounded call's `PostToolUse`: its run's task id) and `inflight` (a `Stop` or `SubagentStop`: the
-// background runs in flight, 451 T04, `fields.rs`), `tok` and `ctx` (a `SubagentStop`: the agent's tokens, each call once, and its last
-// call's context, 451 T07, `fields::agent_cost`). Two line kinds are no hook event's own: `BgEnd`, a background shell's end, written
-// beside the `UserPromptSubmit` of the main session's completion notice and filed beside its launch (`bg_end`: `id`, `bg`, `status`,
-// `exit`, `t0`, the launch's `make`, `cat`, `task`, `fallback`; 451 T04, plan D3), and `Phase`, a gate tool's step ([`append_row`], plan D4); the
-// readers set both aside from the time-gap stream (`measure::events::load_all`). The gap from one `PostToolUse` to the next `PreToolUse`
-// is the model's own time. A clone's git dir outlives its sessions and any compaction, and the report reads every clone's log for the
-// feature.
+// A line is one JSON object, written to `<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature) of
+// the session's clone, or of the tree the call ran in where the session has none ([`tree_of`]). A clone's git directory outlives
+// its sessions, and `make feature-report` reads every clone's log for the feature. `filed.rs` says which feature's log a line goes
+// to, and its task. The fields:
 //
-// Plan T012's decisions: (a) the line, the log's path and the append are in-process; (b) the reversal test runs here, and the
-// trigger it owes is recorded by `hm_arbiter.py`, asked by path; (c) the event is the payload's; (d) the digests are SHA-1's.
+// - `t` (UTC), `sid` (the session) and `ev` (the event), on every line.
+// - `tool`, `id` (the `tool_use_id`), `cat` ([`category`]) and `ms` (how long the call took, on its `PostToolUse`).
+// - `by`: the subagent whose tool call it is. `tree`: the tree that agent's builder brief named (`dispatches.rs`).
+// - `make`: a Bash call's first make target. `makes`: every target, where it runs more than one.
+// - `task`: the task the line is booked to. `names`: the tasks that a main session's own call names itself.
+// - `fallback`: nothing on the line named its feature, which is only feature.json's.
+// - `path`, and the digests `old` and `new` of an Edit's strings, by which a reversal is seen; `heading`: the Edit wrote a heading
+//   alone.
+// - `agent`, `aid`, `manifest`, `unit` and `waiver`: an agent's type and id, the MANIFEST and the unit its prompt names, and a
+//   check round that its prompt says was waived.
+// - `gm`: whether a prompt is one the GM typed, and not a notification.
+// - `verdict`: a returned agent's verdict word, or `clean` or `findings`.
+// - `bg`: the task id of a run sent to the background. `inflight`: the background runs still going at a stop.
+// - `tok`, `adv` and `ctx`: what an agent cost, on its `SubagentStop` ([`fields::agent_cost`]).
+//
+// `fields.rs` writes a few more, each said there. Two kinds of line are no hook event's own: `BgEnd`, the end of a background run
+// ([`bg_end`]), and `Phase`, a step of a gate tool ([`append_row`]) or something a guard records in the same form, such as the soft
+// cap's stop (`soft_cap.rs`). The readers set both aside from the stream of events, in which the gap from one `PostToolUse` to the
+// next `PreToolUse` is the model's own time.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -46,7 +45,6 @@ use l7r_base::sha1;
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "event-log-hooks",
     events: &[
@@ -121,14 +119,14 @@ pattern!(
     VERDICT_LINE,
     r"(?mi)^\s*VERDICT:\s*(pass|fail|needs-work|not-reviewable)\b"
 );
-// a message-check unit's own verdict (477 T98): a word after its 16-hex key (`128dbdc56a2276e4 FAIL`, `KEY 4b1b7f2cb23ee16e PASS.`)
-// or after a FIDELITY or BREVITY label (`- **BREVITY:** FAIL`, `FIDELITY PASS, BREVITY PASS`), never a word the reply only quotes
+// the verdict of one unit in a message-check's reply: a word after the unit's 16-digit hex key (`128dbdc56a2276e4 FAIL`) or after a
+// FIDELITY or BREVITY label (`- **BREVITY:** FAIL`), never a word that the reply only quotes
 pattern!(
     UNIT_VERDICT,
     r"(?:\b[0-9a-f]{16}\b`?|\b(?:FIDELITY|BREVITY))[*:\s]*(PASS|FAIL)\b"
 );
 pattern!(NUMBER, r"\b\d+\b");
-// a command's `T=`, quoted or not (`T="T05"`); a list's first only - `T="T1,T2"` read whole is T18's
+// a command's `T=`, quoted or not; of a list (`T="T1,T2"`), the first task only
 pattern!(TASK, r#"\bT=["']?(T\d+[a-z]?)\b"#);
 // the `T<n>` an agent's brief names (`451 T07: ...`)
 pattern!(TASK_NAMED, r"\b(T\d+[a-z]?)\b");
@@ -147,7 +145,7 @@ fn first_group(p: &Regex, text: &str) -> Option<String> {
         .map(|m| m.as_str().to_owned())
 }
 
-// The first `n` characters of `text` (Python's `text[:n]`).
+// The first `n` characters of `text`.
 fn head(text: &str, n: usize) -> &str {
     text.char_indices().nth(n).map_or(text, |(i, _)| &text[..i])
 }
@@ -160,11 +158,11 @@ fn numbers(text: &str) -> Vec<String> {
         .collect()
 }
 
-// The verdict a returned agent's reply leads with, or `clean`/`findings` from its counts, or "" (`verdict_of`).
+// The verdict of a returned agent's reply, else `clean`, `findings` or `empty bundle` from what it says and counts, else "".
 #[must_use]
 pub fn verdict_of(text: &str) -> String {
-    // 477 T93: a reply's first failing `VERDICT:` line wins over every passing word before it (a message-check's `FIDELITY: PASS`
-    // over its `VERDICT: FAIL`, a several-unit reply's first unit over a later one's FAIL)
+    // a failing `VERDICT:` line wins over every passing word before it: a message-check's reply can hold `FIDELITY: PASS` above its
+    // `VERDICT: FAIL`, and a reply on several units can pass the first and fail a later one
     if let Some(v) = VERDICT_LINE
         .captures_iter(text)
         .map_while(Result::ok)
@@ -173,8 +171,8 @@ pub fn verdict_of(text: &str) -> String {
     {
         return v;
     }
-    // 477 T98: with no failing `VERDICT:` line, any unit's FAIL reads FAIL, whatever line comes first (a lead's `FIDELITY: PASS` over
-    // 11 units' `BREVITY: FAIL`); units that all pass read PASS over a quoted `BLOCKED:` or the unit count in the first line
+    // then a FAIL of any unit, whatever the first line says. Where every unit passes it is PASS, even where the reply quotes a word
+    // like `BLOCKED:` or opens with a count of its units
     let units: Vec<String> = UNIT_VERDICT
         .captures_iter(text)
         .map_while(Result::ok)
@@ -196,8 +194,7 @@ pub fn verdict_of(text: &str) -> String {
     if let Some(v) = first_group(&VERDICT, lead) {
         return v;
     }
-    // Python's `text.strip().splitlines()` and `ln.strip()`: its whitespace and line ends, not Rust's (feature 449 T83, where the ledger
-    // write reads a reply's verdict through this)
+    // whitespace and line ends are Python's here, which are not quite Rust's
     let first = l7r_base::py_text::py_lines(l7r_base::py_text::strip(text))
         .into_iter()
         .find(|l| !l7r_base::py_text::strip(l).is_empty())
@@ -235,8 +232,8 @@ pub fn verdict_of(text: &str) -> String {
     String::new()
 }
 
-// The first make target a Bash command runs, or "" (`make_target`): `l7r_base::make::invoked`'s first, the one detector the guards
-// read too (feature 451 D1 - the writer's own pattern took no `timeout N` or `flock F`, so a timed run logged no target).
+// The first make target a Bash command runs, or "", by the detector that the guards read too, so that a target behind `timeout N`
+// or `flock F` is seen.
 #[must_use]
 pub fn make_target(command: &str) -> String {
     l7r_base::make::invoked(command)
@@ -245,7 +242,7 @@ pub fn make_target(command: &str) -> String {
         .unwrap_or_default()
 }
 
-// What kind of subagent this is (`agent_category`).
+// What kind of subagent this is, for the line's `cat`.
 #[must_use]
 pub fn agent_category(agent_type: &str, prompt: &str) -> &'static str {
     if agent_type == "impl-drift" || prompt.contains("claims-triage") {
@@ -272,7 +269,7 @@ fn text_of(v: Option<&Value>) -> String {
     }
 }
 
-// Python's truthiness of a JSON value.
+// Whether a JSON value counts as given: null, false, zero, and an empty string, list or object do not.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -284,22 +281,22 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-// The value, or "" where it is not truthy (`payload.get(k) or ""`).
+// The value, or "" where it does not count as given ([`truthy`]).
 fn or_empty(v: Option<&Value>) -> Value {
     v.filter(|x| truthy(x))
         .cloned()
         .unwrap_or_else(|| Value::String(String::new()))
 }
 
-// The category of one tool call (`category`).
+// The category of one tool call.
 #[must_use]
 pub fn category(tool: &str, ti: &Map<String, Value>) -> &'static str {
     if EDIT_TOOLS.contains(&tool) {
         return "edit";
     }
     match tool {
-        // a Bash call by the table (D2); its `other` stays the line's `other tool`, the one word every tool with nothing more specific
-        // carries, which the readers' `other tool` tables read
+        // a Bash call by its make target's bucket; `other` becomes `other tool`, the one word that every tool with nothing more
+        // specific carries and that the readers' tables look for
         "Bash" => match bucket_of(&make_target(&text_of(ti.get("command")))) {
             "other" => "other tool",
             bucket => bucket,
@@ -316,13 +313,13 @@ fn digest(text: &str) -> String {
     sha1::hex(text.as_bytes())[..12].to_owned()
 }
 
-// One Markdown heading line and nothing else (`heading_only`).
+// Whether the text is one Markdown heading line and nothing else.
 fn heading_only(text: &str) -> bool {
     let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
     lines.len() == 1 && lines[0].trim_start().starts_with('#')
 }
 
-// Whether a user message is a prompt the GM typed (`_typed_prompt`).
+// Whether a user message is a prompt the GM typed, and not a tool's result or a message from the harness.
 fn typed_prompt(content: &Value) -> bool {
     let text = match content {
         Value::Array(blocks) => {
@@ -366,7 +363,8 @@ pub fn now_stamp(at: SystemTime) -> String {
     )
 }
 
-// The log line for one hook payload (`line`).
+// The log line for one hook payload, before it is filed: its feature is not known yet, and its task only where the command names
+// one.
 #[must_use]
 pub fn line(payload: &Value, t: &str) -> Map<String, Value> {
     let ev = text_of(payload.get("hook_event_name"));
@@ -411,8 +409,7 @@ pub fn line(payload: &Value, t: &str) -> Map<String, Value> {
     out
 }
 
-// Whether a check type has a round cap: the record checks, the claims check and the review checks (`feature_report.tripwires`' `capped`,
-// feature 449 T119).
+// Whether an agent's type is one whose check rounds are capped: the record checks, the claims check and the review checks.
 #[must_use]
 pub fn round_capped(agent_type: &str) -> bool {
     agent_type == "impl-drift"
@@ -420,7 +417,7 @@ pub fn round_capped(agent_type: &str) -> bool {
         || REVIEW_CHECKS.contains(&agent_type)
 }
 
-// The working tree holding `cwd`, walked up to its `.git` (`clone_root`).
+// The working tree holding `cwd`: the nearest directory upward that holds a `.git`.
 fn clone_root(cwd: &Path) -> Option<PathBuf> {
     let p = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
     p.ancestors()
@@ -428,9 +425,9 @@ fn clone_root(cwd: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// The git dir of the working tree at `root` alone (`own_git_dir`): `<root>/.git`, or the directory a linked worktree's `.git` file
-// names (`<clone>/.git/worktrees/<name>`), where git keeps that tree's own HEAD and index - the place for state that is the tree's,
-// never its clone's (451 T441).
+// The git directory of the working tree at `root` alone: `<root>/.git`, or the directory that a linked worktree's `.git` file names
+// (`<clone>/.git/worktrees/<name>`), where git keeps that tree's own HEAD and index. It is the place for state that is the tree's
+// and not its clone's.
 #[must_use]
 pub fn own_git_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
@@ -443,7 +440,7 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
     std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()))
 }
 
-// The active feature's directory name, or "" (`feature_of`).
+// The active feature's directory name, or "": the environment's, else the one in the tree's feature.json.
 fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     let own = env("L7R_FEATURE_DIRECTORY").unwrap_or_default();
     let own = own.trim().trim_end_matches('/');
@@ -476,22 +473,16 @@ fn cwd_of(payload: &Value, here: &Path) -> PathBuf {
         .map_or_else(|| here.to_path_buf(), PathBuf::from)
 }
 
-// The tree a payload's line is filed in (451 T74): the SESSION'S CLONE - `l7r_base::session`'s resolve, as `context_cap_hooks`' `seat`
-// reads a builder's handoff (451 T60) - where it is a work tree, else the tree the call's cwd stands in; None outside any tree, as
-// before: the cwd still gates, so a call from `/` or `/tmp` writes nothing. WHY: builders whose shells were reset to the mirror filed
-// their lines under the MIRROR's `.git/l7r-events/` - 364 lines of 451's log, 361 a builder's and 3 the main session's, none of them in
-// the clone's, so `make where-time F=451` in the clone booked none of them (observed 2026-11-21, method: a Python count of the mirror's
-// log by session and key, matched to the clone's by `t`, `ev`, agent and tool).
+// The tree in whose clone a payload's line is filed: the session's clone where it is a working tree, else the tree the call ran in.
+// None where the call ran outside any tree (`/`, `/tmp`), whatever the session's clone. The session's clone comes first because a
+// builder's shell may be reset to another clone, and its lines filed there would stand apart from the rest of the session's, where
+// a report made in the session's clone misses them.
 //
-// THE CLAIM MAP ALONE (a deliberate deviation from `seat`, which also reads the session's name): the session's transcript and sessions
-// directory are blanked, so its name - the transcript's last `/rename`, else the sessions json - is never read. WHY: this runs on every
-// hook event, and the name step reads the whole transcript: 142.7 ms a call for a session with no claim map and a 122 MB transcript,
-// against 1.8 ms before (medians of 15, a build reading the name); the claim map alone, 1.7 ms against 1.7 ms, and a claimed session's
-// call from the mirror 2.6 ms against 1.9 ms (medians of 31) - measured 2026-11-21, the guard's binary `--only event-log-hooks`
-// before and after, `L7R_EVENTS_DIR` a scratch directory. What it costs: a session with no
-// claim map but a name naming a clone keeps the cwd's tree, today's answer - 17 of the mirror's 5,296 `_unassigned` lines and 0 of
-// the clone's 82,580 hook lines since 2026-11-14 came from a session with no claim map (measured 2026-11-21, a Python count against
-// `.clones/.session-clones/`), since `clone_sync_hooks` writes the map as a session works in its clone.
+// The clone is the coordinator's tree that the pool's registry names, else the one that the map of sessions to clones holds. A
+// session's clone can also be told from its name, but the transcript and the sessions directory are blanked here so that the name
+// is never read: this runs on every hook event, and finding the name reads the whole transcript, which took 143 ms a call on one of
+// 122 MB against 2 ms without. The cost is that, where the registry names no coordinator, a session with no entry in the map is
+// filed by the tree its call ran in.
 fn tree_of(payload: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let cwd = cwd_of(payload, here);
     let tree = clone_root(&cwd)?;
@@ -508,9 +499,9 @@ fn tree_of(payload: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -
     )
 }
 
-// Where a payload's line is filed - its clone, its feature, that feature's log and its task - as [`append`] files it, nothing written (feature 451
-// T14: `static_runs_hooks` counts a task's runs in the log its call's own line goes to, under the task that line carries, so the main
-// session and its builders share one count) - in the session's clone, as `append` writes it ([`tree_of`], 451 T74). None outside any clone.
+// Where [`append`] would file a payload's line: its clone, its feature, that feature's log and its task, with nothing written. A
+// guard that counts a task's runs asks this, so that it reads the log and the task that the call's own line has and the main
+// session and its builders share one count. None outside any clone.
 pub fn filed_at(
     payload: &Value,
     here: &Path,
@@ -530,17 +521,16 @@ pub fn filed_at(
     Some((root, to.feature, log, to.task))
 }
 
-// Append the payload's line to its feature's log - the feature of the task it carries, feature.json's only where nothing else says
-// (451 T26, [`filed`]), in the log of the session's clone (451 T74, [`tree_of`]); None outside any clone (`append`). A file missing or
-// unreadable is no task, never an error: the hook never refuses.
+// Append the payload's line to its feature's log ([`filed`]) in the session's clone ([`tree_of`]); None outside any clone. A file
+// that is missing or unreadable is no task, never an error: the hook never refuses.
 pub fn append(
     payload: &Value,
     t: &str,
     here: &Path,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Option<PathBuf> {
-    // A PAYLOAD NAMING NO HOOK EVENT IS NO HOOK'S (T207): a test's empty input (and on 11-08 `--self-check`'s fixed one) wrote
-    // `{"sid": "", "ev": ""}` rows into the clone's real log on every `make static` and `make rust-test`, which `make where-time` booked as idle
+    // a payload that names no event is no hook's but a test's, and its line would stand in the clone's real log, where the reports
+    // would book it as idle time
     if text_of(payload.get("hook_event_name")).is_empty() {
         return None;
     }
@@ -551,12 +541,13 @@ pub fn append(
     let path = log_path_in(&root, &to.feature, env);
     let base = path.parent().map_or_else(PathBuf::new, Path::to_path_buf);
     std::fs::create_dir_all(&base).ok()?;
-    // an Agent call's halves kept for its agent's first start, filed before its meta file exists (451 T53, `dispatches.rs`)
+    // an agent's first start comes before its meta file exists, so the Agent call that started it is kept for that start to be
+    // filed by
     dispatches::record(&base, payload, t);
     if let Some(task) = to.task {
         row.insert("task".into(), Value::from(task));
     }
-    // the tree a builder's brief named, so the status line counts an in-process builder by its tree (492 T02, `dispatches.rs`)
+    // the tree a builder's brief named, by which the status line counts a builder that runs inside the session
     if let Some(tree) = dispatches::agent_tree(&base, payload) {
         row.insert("tree".into(), Value::from(tree));
     }
@@ -577,11 +568,10 @@ pub fn append(
         && reversal::has_rounds(&root, &text_of(Some(field("path"))))
     {
         let p = text_of(Some(field("path")));
-        // owed by the session and builder whose Edit put it back, and held against only their dispatches (449 arbiter fix,
-        // 451's rulings on `reversal:<file>` of 2026-11-22: it held every builder in the clone)
+        // owed by the session and builder whose Edit put the text back, so that it holds only their dispatches and not every
+        // builder's in the clone
         let (sid, by) = (text_of(row.get("sid")), text_of(row.get("by")));
-        // ...filed under the feature this line is filed under where the root names none (451 T179: the mirror's feature "" row held
-        // every builder for days)
+        // filed under this line's feature where the root names none: owed under no feature, it would hold every builder for days
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
         let _ = checks::arbiter::trip_as(
             &root,
@@ -593,8 +583,8 @@ pub fn append(
             &to.feature,
         );
     }
-    // GUARD_EDIT_OK: feature 477 T278 - a builder's own reversals swept at its hand-in; they held its dispatches alone
-    // a builder's hand-in returned: its own reversal rows, which hold only its dispatches, are swept (477 T278: 43 left by ended builders)
+    // a builder's hand-in has returned: its own reversals, which hold only its own dispatches, are swept at once, since the builder
+    // has ended and nobody will ask for a ruling on them
     let by = text_of(row.get("by"));
     if row.get("ev") == Some(&Value::from("PostToolUse"))
         && row.get("tool") == Some(&Value::from("Bash"))
@@ -605,8 +595,7 @@ pub fn append(
         let common = checks::common_dir(&root);
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
         let _ = checks::arbiter::sweep_own(&common, checks::arbiter::Who { sid: &sid, by: &by });
-        // GUARD_EDIT_OK: feature 477 T312 - an ended builder's reversal rows swept; they hold only its own dispatches, which have ended
-        // ...and every ended builder's, whose own hand-in never came (477 T312: a context-cap handoff, a killed run)
+        // and those of every builder that ended with no hand-in, stopped at its context cap or killed
         if let Some(home) = env("HOME") {
             let _ = checks::arbiter::sweep_ended(
                 &common,
@@ -621,7 +610,7 @@ pub fn append(
         .and_then(fields::notice_end);
     let sid = row.get("sid").cloned().unwrap_or(Value::Null);
     let task = row.get("task").and_then(Value::as_str).map(str::to_owned);
-    // the soft cap's stop and raise, read at a main session's turn edges (471 T15, `soft_cap.rs`)
+    // a main session's turn begins or ends: the soft cap's stop and raise are read then (`soft_cap.rs`)
     let edge = matches!(text_of(row.get("ev")).as_str(), "Stop" | "UserPromptSubmit");
     let written = write_line(&path, row)?;
     if edge && !payload.get("agent_id").is_some_and(truthy) {
@@ -633,13 +622,14 @@ pub fn append(
     Some(written)
 }
 
-// A background run's END (feature 451 T04, FR-002, plan D3): the `BgEnd` line a shell's completion notice writes, filed BESIDE ITS
-// LAUNCH - in the log holding the launching call's line, whose `make`, `cat`, `task` and `fallback` mark it copies and whose `t` is its `t0`, so the
-// run's span is one pair of lines in one log. WHY beside the launch, not where the prompt's line goes: a notice payload names no
-// command, agent or task, so `filed` gives it the fallback feature (feature.json's), while the launch was filed by its own `F=` or
-// brief (T26) - with two features worked in one clone the end would sit in the other feature's log, and the launch's readers would
-// book the run open to the window's end. A launch no log holds (a run from before this writer, or another clone's) ends beside the
-// prompt, under its feature, task and mark. A notice whose launch line is an Agent call writes none: its `SubagentStop` is its end.
+// The end of a background run: the `BgEnd` line written when a run's completion notice arrives. It is filed beside its launch, in
+// the log that holds the launching call's line, whose `make`, `cat`, `task` and `fallback` it copies and whose `t` is its `t0`, so
+// that a run's span is one pair of lines in one log.
+//
+// It does not go where the notice's own line goes, because a notice names no command, agent or task and so falls to feature.json's
+// feature. With two features worked in one clone the end could then stand in the other feature's log, and the readers of the launch
+// would count the run as never ended. Only where no log holds the launch is the end filed beside the notice, under its feature and
+// task. A notice whose launch is an Agent call writes nothing, since its `SubagentStop` is its end.
 fn bg_end(
     mut end: Map<String, Value>,
     t: &str,
@@ -695,27 +685,27 @@ fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
     Some(path.to_path_buf())
 }
 
-// A line a gate tool writes in process (feature 451 D4: a make run's `Phase` lines, T05 and T06), through the writer the hooks use: filed
-// by the task it carries as a hook's line is (T26's chain; a line naming none goes to the session's feature, marked), stamped now where
-// it has no `t`, and given the session's id from the process's `CLAUDE_CODE_SESSION_ID` where it names none - a gate tool's line has no
-// hook payload, and a subagent's Bash holds its session's id but no agent's (research R2). A row naming no `ev` writes nothing (T207:
-// a line of no event is no event); None outside a clone the log can be made in.
+// A line that a gate tool writes from its own process, such as a make run's `Phase` lines. It is filed as a hook's line is: by the
+// task it carries, else as a line of the main session, marked where only feature.json gave the feature. It is stamped now where it
+// has no `t`. Where it names no session it takes the process's `CLAUDE_CODE_SESSION_ID`, since it has no hook payload. In a
+// subagent's shell too that is the session's id, and nothing there names the agent, so such a line has no `by`. A row that names no
+// `ev` writes nothing. None where nothing was written.
 #[must_use]
 pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
     append_row_with(root, None, row, &l7r_base::env::opt)
 }
 
-// [`append_row`] for a tool that knows the line's feature (feature 451 T06: a landing's `F=`): filed in the feature `feature` names - a
-// `specs/` directory, or the one `specs/<feature>-*`, read as a make command's `F=` is - before T26's chain asks a task's start, so a
-// landing of a task never started in the clone is filed in its own feature's log, not the session's (where T13 and T14, reading a
-// feature's log for its landings, would not see it). A word naming no one feature leaves the chain as it was.
+// [`append_row`] for a tool that knows the line's feature, such as a landing by its `F=`. `feature` is a directory of `specs/` or
+// the number of one, read as a make command's `F=` is, and it comes before the feature of the task's start: the landing of a task
+// never started in this clone would otherwise be filed in the session's feature, where no reader of its own feature's log sees it.
+// A word that names no one feature changes nothing.
 #[must_use]
 pub fn append_row_for(root: &Path, feature: &str, row: Map<String, Value>) -> Option<PathBuf> {
     append_row_with(root, Some(feature), row, &l7r_base::env::opt)
 }
 
-// [`append_row`] (`feature` None) or [`append_row_for`] with its environment given (feature 451 T38): a gate crate's line read through
-// the reader its root carries, so a test's line never reaches a session's exported `L7R_EVENTS_DIR`.
+// [`append_row`] (`feature` None) or [`append_row_for`] with its environment given, so that a test's line never reaches the
+// `L7R_EVENTS_DIR` that a session exports.
 #[must_use]
 pub fn append_row_with(
     root: &Path,
@@ -726,10 +716,9 @@ pub fn append_row_with(
     append_row_in(root, feature, row, &now_stamp(SystemTime::now()), env)
 }
 
-// One `Phase` line (feature 451 T153: the ONE form every phase writes, the checks' T05 and the landing's T06 built it by hand): `src` the
-// tool, `step` its step, `span` its start and end, `code` its exit, `make` the run's make target (`l7r_base::make::outermost_goal`), and
-// `clone` the tree it ran in - `t` its end, as the readers order it. A writer adds its own fields (a check's `crates`, a landing's
-// `task`, a suite's or a map's `name`) and appends it with [`append_row_with`].
+// One `Phase` line, in the one form every gate tool writes: `src` the tool, `step` its step, `span` its start and end, `code` its
+// exit, `make` the run's make target and `clone` the tree it ran in. `t` is its end, since the readers order lines by it. A writer
+// adds its own fields and appends the row with [`append_row_with`].
 //
 // `run` is the pid of the outermost make it ran under, absent where there is none: steps of one run go side by side, so their minutes
 // overlap, and a reader needs to know which steps share a run to tell the time they took from their sum.
@@ -789,15 +778,14 @@ pub(crate) fn append_row_in(
     write_line(&log_path_in(root, &to.feature, env), row)
 }
 
-// The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object, which the
-// Python's `payload.get` raised on and its hook swallowed (`event_log.py hook`, feature 449 T119).
+// The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object.
 pub fn record(payload: &Value) {
-    // `l7r_base::env`, here and in the writers above: a test reads its own environment, so a session's exported
-    // `L7R_EVENTS_DIR` never takes a test's lines into its real log (feature 451 T32, observed 2026-11-20)
+    // the environment is read through `l7r_base::env`, here and in the writers above, so that a test reads its own and a session's
+    // exported `L7R_EVENTS_DIR` never takes a test's lines into the real log
     record_in(payload, &l7r_base::env::opt);
 }
 
-// [`record`] with its environment given (feature 451 T38: the gate's `measure event-log hook`, whose test reads its own).
+// [`record`] with its environment given.
 pub fn record_in(payload: &Value, env: &dyn Fn(&str) -> Option<String>) {
     if payload.is_object() {
         let here = std::env::current_dir().unwrap_or_default();
@@ -805,7 +793,8 @@ pub fn record_in(payload: &Value, env: &dyn Fn(&str) -> Option<String>) {
     }
 }
 
-// the process's shared session is not asked: its resolve reads the session's name, the whole transcript, on every call (`tree_of`, 451 T74)
+// the session that the process shares is not asked: where neither the registry nor the map gives its clone, it reads the whole
+// transcript for its name ([`tree_of`])
 fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
     record(&event.input);
     Vec::new()
@@ -815,7 +804,7 @@ mod buckets;
 mod dispatches;
 mod fields;
 mod filed;
-mod launch; // GUARD_EDIT_OK: 501 T08 - the launch line's search moved to its own module, bounded
+mod launch;
 pub mod read;
 mod reversal;
 mod soft_cap;

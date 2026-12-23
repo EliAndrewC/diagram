@@ -315,11 +315,14 @@
       "T59": [
         "tasks-done/033-T59-T59.md"
       ],
+      "T60": [
+        "tasks-done/035-T60-T60.md"
+      ],
       "T65": [
-        "tasks-done/034-T65-T65.md"
+        "tasks-done/036-T65-T65.md"
       ],
       "T61": [
-        "tasks-done/035-T61-T61.md"
+        "tasks-done/037-T61-T61.md"
       ]
     }
   },
@@ -357,8 +360,9 @@
       "tasks-done/031-T82-T82.md",
       "tasks-done/032-T90-T90.md",
       "tasks-done/033-T59-T59.md",
-      "tasks-done/034-T65-T65.md",
-      "tasks-done/035-T61-T61.md"
+      "tasks-done/035-T60-T60.md",
+      "tasks-done/036-T65-T65.md",
+      "tasks-done/037-T61-T61.md"
     ]
   },
   "bound": 20000

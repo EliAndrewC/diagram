@@ -1,12 +1,12 @@
-// The line and its log against a temporary clone; the verdicts against today's are the suite's
-// (`tests/hooks/test-event-log-hooks.sh`, replayed through the shim).
+// The line and its log against a temporary clone. The guard run whole, as the harness runs it, is tested by
+// `tests/hooks/test-event-log-hooks.sh`.
 
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-// the two-features fixture its siblings share, split into `two_features.rs` (477 T726)
+// the clone with two features in work, which several of the test modules here share
 use two_features::{want, Builders, Filed};
 
 use super::{
@@ -136,13 +136,13 @@ fn each_events_line_carries_its_fields() {
             Some("ag")
         )
     );
-    // 464 T85: a lane review bundle the prompt names is the line's `bundle`, the durable mark of the dispatch
+    // the mark by which the lane knows that a review was dispatched
     let review = line(
         &json!({"tool_name": "Agent", "tool_input": {"prompt": "MODE 4, batched: read `/c/.git/l7r-lane/reviews/lane-27.md` and reply"}}),
         t,
     );
     assert_eq!(review["bundle"], "/c/.git/l7r-lane/reviews/lane-27.md");
-    // 464 T93: 464 T84's dispatch prompt names the bundle as `BUNDLE=<file>`; the mark is the path alone, not its `KEY=`
+    // a prompt that names the bundle as `BUNDLE=<file>` gives the path alone, without its key
     for prompt in [
         "MODE review: CLONE=/c BATCH=lane-28 BUNDLE=/c/.git/l7r-lane/reviews/lane-28.md",
         "MODE check: CLONE=/c BATCH=lane-28 COMMIT=abc123 BUNDLE=/c/.git/l7r-lane/reviews/lane-28-fixup.md",
@@ -247,7 +247,7 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
     std::fs::create_dir_all(&wt).unwrap();
     std::fs::write(wt.join(".git"), "gitdir: ../.git/worktrees/wt\n").unwrap();
     std::fs::write(d.join(".git/worktrees/wt/commondir"), "../..\n").unwrap();
-    // 451 T441: the tree's own git dir is the one its `.git` file names; a plain clone's is its `.git`; a dangling name is kept
+    // the tree's own git directory is the one its `.git` file names, even where that is missing; a plain clone's is its `.git`
     let own = std::fs::canonicalize(d.join(".git/worktrees/wt")).unwrap();
     assert_eq!(super::own_git_dir(&wt), own);
     assert_eq!(super::own_git_dir(&d), d.join(".git"));
@@ -371,10 +371,8 @@ fn a_features_log_is_named_for_it() {
     );
 }
 
-// T207: a payload that names no hook event is no hook's - the measure crate's test of an empty input (`l7r-gate measure event-log hook`
-// given nothing) wrote a `{"sid": "", "ev": ""}` row into the clone's real log on every `make static` and `make rust-test` of that crate,
-// 348 of them 2026-11-12 to 11-19 (18 more on 11-08 carried `--self-check`'s `"tool": "Bash"`), and `make where-time` read them as a
-// session whose gaps were 379 minutes of "idle".
+// A payload that names no event is no hook's. A test that runs the hook on an empty input would otherwise write a row into the
+// clone's real log at each run, and `make where-time` would read those rows as a session that sat idle.
 #[test]
 fn a_payload_naming_no_event_writes_no_line() {
     let d = clone("no-event");
@@ -389,9 +387,7 @@ fn a_payload_naming_no_event_writes_no_line() {
     assert!(!d.join(".git/l7r-events").exists());
 }
 
-// Feature 451 T03 (FR-001, D2): the old categorizer knew `quick`, `test-file`, `done` and three feature targets, so `make static`,
-// `make rust-test`, `make hooks-test` and the gate's own `l7r-gate.sh rust test` were all "other tool" - 210 of the window's tool-minutes
-// (research R1). One table books a target by its bucket; a target it does not know is `other`, never dropped.
+// One table books a target by its bucket; a target that it does not know is `other`, never dropped.
 #[test]
 fn the_category_table_books_a_target_by_its_bucket() {
     for (target, want) in [
@@ -411,7 +407,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
         ("render-sync", "docs"),
         ("tick", "feature step"),
         ("open-features", "feature step"),
-        // its name in the rows of past logs (496 T22)
+        // its name in the rows of past logs
         ("speckit-todo", "feature step"),
         ("rust-hamlet", "other"),
         ("frobnicate", "other"),
@@ -441,7 +437,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
     }
 }
 
-// Feature 451 T03 (D2): a line carries `task` where one is known - a `tick`, `task-start`, `decide` or `land` command's `T=` first.
+// A line's `task` is first the `T=` of its own `tick`, `task-start`, `decide` or `land` command.
 #[test]
 fn a_commands_task_is_its_t() {
     for (command, want) in [
@@ -459,8 +455,8 @@ fn a_commands_task_is_its_t() {
     }
 }
 
-// 451 T286: a `make closing-checks` call that names its own `T=` says so (`own_t`), so the static-run count reads its run by the
-// line its script writes under that task, and a call with none by its own line.
+// A `make closing-checks` call that names its own `T=` says so (`own_t`), since the static-runs guard counts its run by the line
+// that its script writes under that task, and a call with none by its own line.
 #[test]
 fn a_closing_run_with_its_own_t_says_so() {
     for (command, want) in [
@@ -501,9 +497,9 @@ fn last_line(log: &Path) -> Value {
     serde_json::from_str(text.lines().last().unwrap()).unwrap()
 }
 
-// Feature 451 T03 (D2): no `T=` - a subagent's line carries the `T<n>` its meta file's `description` names; else, and for the main
-// session, the clone's last `task-starts.jsonl` entry for the log's feature. Nothing found, no field; a file that is missing or does not
-// parse is no error.
+// With no `T=`, a subagent's line carries the `T<n>` that its meta file's `description` names, and the main session's the clone's
+// last start for the log's feature. Where nothing is found there is no field, and a file that is missing or does not parse is no
+// error.
 #[test]
 fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     let d = clone("task");
@@ -530,7 +526,7 @@ fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
         let log = append(p, "T", &d, &none).unwrap();
         last_line(&log).get("task").cloned()
     };
-    // no task-starts.jsonl yet: a main-session call names none
+    // no `task-starts.jsonl` yet: a main session's call names none
     assert_eq!(task(&call(None)), None);
     assert_eq!(task(&call(Some("ab1"))), Some(json!("T07")));
     std::fs::write(
@@ -546,25 +542,25 @@ fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     .unwrap();
     assert_eq!(task(&call(None)), Some(json!("T03")));
     assert_eq!(task(&call(Some("ab1"))), Some(json!("T07")));
-    // the last start undone (`make task-unstart`, 451 T359): the start in force is the one before it
+    // the last start taken back by `make task-unstart`: the one before it is in force
     let starts = d.join(".git/task-starts.jsonl");
     let written = std::fs::read_to_string(&starts).unwrap();
     let undo = json!({"unstart": {"feature": "999-a", "task": "T03"}, "tree": "/t", "utc": "2026-11-20T02:30:00Z"});
     std::fs::write(&starts, format!("{written}{undo}\n")).unwrap();
     assert_eq!(task(&call(None)), Some(json!("T02")));
     std::fs::write(&starts, written).unwrap();
-    // an agent whose brief names no task carries none, never the clone's mark (451 T161: the mark is the main session's own)
+    // an agent whose brief names no task carries none, never the clone's last started task, which is the main session's alone
     for aid in ["nodesc", "bad", "missing"] {
         assert_eq!(task(&call(Some(aid))), None, "{aid}");
     }
-    // a subagent's own stop is its line too (D10 reads an agent's first line)
+    // a subagent's own stop is its line too
     let stop = json!({"hook_event_name": "SubagentStop", "cwd": cwd, "transcript_path": transcript, "agent_id": "ab1", "agent_type": "general-purpose"});
     assert_eq!(task(&stop), Some(json!("T07")));
     // a command's own T= wins
     let mut land = call(Some("ab1"));
     land["tool_input"]["command"] = json!("make land F=999 T=T09");
     assert_eq!(task(&land), Some(json!("T09")));
-    // no transcript path: no brief, and an agent's line takes no mark (451 T161)
+    // with no transcript path there is no brief to read, and an agent's line does not take the clone's last started task
     let mut bare = call(Some("ab1"));
     bare.as_object_mut().unwrap().remove("transcript_path");
     assert_eq!(task(&bare), None);
@@ -589,7 +585,7 @@ mod two_features;
 mod verdict;
 mod writes;
 
-// Where a line is filed, nothing written, is where `append` writes it (451 T14's `filed_at`); a call that runs two targets names both.
+// `filed_at`, which writes nothing, names the place where `append` then writes the line; a call that runs two targets names both.
 #[test]
 fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
     let d = clone("filed-at");
@@ -603,14 +599,10 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
     assert_eq!(line(&both, "T")["makes"], json!(["rust-test", "static"]));
 }
 
-// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the mirror's case built in the develop branch layout, the claim map's gone
-// A CALL FROM THE MAIN CHECKOUT IS FILED IN THE COORDINATOR'S TREE (451 T74, 476 T07): a builder whose shell was reset to the mirror
-// wrote its lines to the mirror's `.git/l7r-events/` - 364 lines of 451's log, none in the clone's (observed 2026-11-21) - so
-// `make where-time` in the clone missed them. In the develop branch layout every tree shares the checkout's `.git`, so the log's
-// directory is one; what the session's tree (the registry's coordinator, `Session::clone_dir`) settles is the FEATURE the line is
-// filed under - the coordinator's, never the checkout's - `append` and `filed_at` alike. A call naming no session keeps the cwd's
-// tree, and one outside any tree still writes nothing. The session's NAME is never read (`tree_of`): a transcript renaming the
-// session moves nothing.
+// A call from the main checkout is filed under the coordinator's feature. A builder's shell may be reset to the checkout, whose
+// feature is another. Every tree shares the checkout's `.git`, so the log's directory is one, and what the session's tree settles
+// is the feature, for `append` and `filed_at` alike. A call that names no session keeps the feature of the tree it ran in, and one
+// outside any tree writes nothing. The session's name is never read, so a transcript that renames the session moves nothing.
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     let m = l7r_base::testkit::new_layout("guard-events-t74", true);
@@ -645,7 +637,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
         let got = append(&call("s74", &cwd), "T", Path::new("/"), &none);
         assert_eq!(got.as_ref(), Some(&theirs), "{cwd:?}");
     }
-    // no session: the cwd's tree, its own feature
+    // no session: the feature of the tree the call ran in
     let ours = m.join(".git/l7r-events/999-a.jsonl");
     assert_eq!(
         append(&call("", &m), "T", Path::new("/"), &none),
@@ -665,7 +657,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     assert!(filed_at(&call("s74", Path::new("/")), Path::new("/"), &none).is_none());
 }
 
-// Feature 451 T153: every Phase line is one form - the checks' (T05) and the landing's (T06) keys, `t` its end.
+// Every `Phase` line has one form, with `t` its end.
 #[test]
 fn a_phase_line_is_one_form() {
     let span = (
@@ -684,8 +676,7 @@ fn a_phase_line_is_one_form() {
 #[test]
 fn a_dispatch_or_a_command_carries_its_blocks_clue() {
     let t = "T";
-    // the Blocks clue (451 T243, the GM 2026-11-25: "pass that kind of context clues to our tooling when the data is collected"): a
-    // dispatch's `Blocks:` line, a command's `L7R_BLOCKS=`, each normalized; none written where none is given
+    // a dispatch's `Blocks:` line and a command's `L7R_BLOCKS=` come out in one form; nothing is written where neither is given
     let clue =
         |tool: &str, input: &Value| line(&json!({"tool_name": tool, "tool_input": input}), t);
     for (tool, input, want) in [
@@ -715,8 +706,8 @@ fn a_dispatch_or_a_command_carries_its_blocks_clue() {
     assert_eq!(super::blocks_line("x\nBlocks: T3"), Some("T3".to_owned()));
 }
 
-// 451 T254: a tree's starts pass over a row another worktree's builder wrote; a row naming this tree, or none, is read, and
-// `make events-refile`'s reading takes every row.
+// A tree's starts pass over a row that another tree's builder wrote; a row that names this tree, or none, is read. `make
+// events-refile`'s reading takes every row.
 #[test]
 fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     let d = clone("starts-tree");
@@ -737,7 +728,7 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     assert_eq!(tasks(super::filed::every_start(&d)), ["T1", "T2", "T3"]);
 }
 
-// Feature 451 T02's command cases (`l7r_base::testkit`), the event log's reading: each command's first target.
+// The guards' shared command cases (`l7r_base::testkit`), as the event log reads them: each command's first target.
 #[test]
 fn t02_every_form_s_first_target_is_the_event_s() {
     for (cmd, want) in l7r_base::testkit::T02_CASES {
