@@ -188,6 +188,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
+    "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane/src/pool_run.rs",
@@ -213,9 +214,12 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/room.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/sized.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/twice.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
+    "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
@@ -1625,6 +1629,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane/src/flow/tests/last_check.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1733,6 +1741,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/room.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/sized.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1742,6 +1754,14 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
