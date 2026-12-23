@@ -93,6 +93,9 @@
 - [x] T34 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T35 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T35 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T38 [kind: docs/tooling] the comments of part of rust/phases to the comment standard of spec 505, comments alone: row T38 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

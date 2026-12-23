@@ -1,5 +1,5 @@
-// The sheet reader's own tests (feature 449 T202: its old tests went with the placer they tested): transforms, path steps and curves,
-// dash patterns, paint inherited, and the shapes each drawn element is read as.
+// The sheet reader's own tests: transforms, path steps and curves, dash patterns, paint inherited, and the shapes each drawn element is
+// read as.
 //
 // Research: the sheet reader's tests - NONE: the reader's reading pinned, deciding nothing about where a caption stands
 
@@ -32,7 +32,7 @@ fn a_transform_list_multiplies_out_in_order() {
     ));
 }
 
-// A transform short of its values is Python's `IndexError`; a value that is no number its `ValueError`.
+// A transform short of its values is an `IndexError`; a value that is no number a `ValueError`.
 #[test]
 fn a_transform_short_of_its_values_or_no_number_is_refused() {
     assert_eq!(
@@ -203,7 +203,7 @@ fn a_caption_reads_its_tspans_and_its_anchor() {
     assert!((left - 50.0).abs() < 1e-9, "{left}");
 }
 
-// A view box short of its four numbers is Python's `IndexError`; a coordinate that is no finite number is refused.
+// A view box short of its four numbers is an `IndexError`; a coordinate that is no finite number is refused.
 #[test]
 fn a_sheet_with_no_view_or_an_infinite_coordinate_is_refused() {
     let short = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10"/>"#;

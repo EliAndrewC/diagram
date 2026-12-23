@@ -1,8 +1,10 @@
-// A render read as PIL read it for the two diagnostics (feature 449 T150): its pixels as `Image.open(...).convert("RGB")` makes them,
-// and the class id map a page carries as `page_lit.decode_idmap` decoded it. Every PNG form is read here - a palette expanded, a
-// low-depth gray scaled to 8 bits, a 16-bit sample cut to its high byte except 16-bit gray, which PIL reads as `I;16` and clips at
-// 255, alpha dropped and never composited; every other format HEAD's PIL read that the `image` crate reads goes through that crate,
-// held to PIL's own reading of a PIL-written file of each format and mode (`image/pil.json`, the tests).
+// A render read as RGB for the two diagnostics, and the class id map a page carries ([`decode_idmap`]). The pixels are meant to be those
+// that PIL, Python's image library, gives for `Image.open(...).convert("RGB")`; the tests hold each format and mode in `image/pil.json` to
+// PIL's own reading, exactly but for JPEG, whose decoders round differently.
+//
+// Every PNG form is read here: a palette expanded, a low-depth gray scaled to 8 bits, alpha dropped and never composited, and a 16-bit
+// sample cut to its high byte, except 16-bit gray, which PIL reads as `I;16` and clips at 255. Every other format goes through the `image`
+// crate, but for the TIFF and icon forms it refuses ([`tiff_past_the_crate`], [`ico_png`]).
 //
 // Research: the diagnostics' images - NONE: decoding, no map decision
 
@@ -22,7 +24,7 @@ static STEP: LazyLock<Regex> = LazyLock::new(|| py(r#""step":\s*(\d+)"#));
 // `bytes` (the file at `path`) as RGB.
 //
 // # Errors
-// Bytes that are no image this port reads (PIL's `UnidentifiedImageError`), or an image that does not decode.
+// Bytes that are no image read here (`PIL.UnidentifiedImageError`), or an image that does not decode.
 pub fn rgb(bytes: &[u8], path: &str) -> Result<Rgb, Error> {
     if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return other(bytes, path);
@@ -78,7 +80,7 @@ fn other(bytes: &[u8], path: &str) -> Result<Rgb, Error> {
             ),
         )
     };
-    // a format with no magic of its own (TGA) is known by its name, as PIL's openers try each in turn
+    // a TGA has no magic number of its own, so it is known by its name
     let format = image::guess_format(bytes)
         .or_else(|_| {
             image::ImageFormat::from_path(path)
@@ -120,11 +122,13 @@ fn other(bytes: &[u8], path: &str) -> Result<Rgb, Error> {
     })
 }
 
-// The TIFF forms PIL read that the `image` crate refuses, read as PIL read them (FIXED, feature 449 T183, T150's finding: both were
-// refused): gray with an unassociated alpha (`LA`), its gray replicated and its alpha dropped; and an 8-bit palette (`P`), its indices
-// decoded by the `tiff` crate - the `image` crate's own decoder - as gray from a copy whose first image says it is gray, each looked up
-// in the color map at its high byte, as PIL's `b // 256` read it. Any other palette form (PIL's `P;1` to `P;4`, `PA`) is refused naming
-// it; every other TIFF is the `image` crate's (`None`).
+// The TIFF forms that PIL reads and the `image` crate refuses; `None` for every other TIFF, which is the crate's to read.
+//
+// - Gray with an unassociated alpha (PIL's `LA`): its gray replicated, its alpha dropped.
+// - An 8-bit palette (PIL's `P`): its indices are decoded as gray levels by the `tiff` crate, the `image` crate's own decoder, from a copy
+//   that says it is gray ([`said_gray`]), and each is looked up in the color map at its high byte, as PIL reads it.
+//
+// Any other palette form (PIL's `P;1` to `P;4`, `PA`) is refused, its bits a sample named.
 fn tiff_past_the_crate(bytes: &[u8]) -> Result<Option<Rgb>, Error> {
     use tiff::tags::Tag;
     let broken =
@@ -219,8 +223,8 @@ fn said_gray(bytes: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-// The largest image of an icon when it is a PNG (PIL's `IcoFile` takes the largest size, then the deepest): read as any PNG is here -
-// the `image` crate refuses a PNG in an icon that is not RGBA, which PIL itself writes for an RGB image.
+// The largest image of an icon, by its area and then its depth as PIL picks it, where that image is a PNG: it is then read as any PNG is
+// here, because the `image` crate refuses a PNG in an icon that is not RGBA, and PIL writes such a one for an RGB image.
 fn ico_png(bytes: &[u8]) -> Option<&[u8]> {
     let n = usize::from(u16::from_le_bytes([*bytes.get(4)?, *bytes.get(5)?]));
     let entry = |i: usize| -> Option<(u32, u16, usize, usize)> {
@@ -243,7 +247,7 @@ fn ico_png(bytes: &[u8]) -> Option<&[u8]> {
         .filter(|d| d.starts_with(b"\x89PNG\r\n\x1a\n"))
 }
 
-// `base64.b64decode`: the standard alphabet; data that does not pad out refused as `binascii` refuses it.
+// Base64 in the standard alphabet, as Python's `base64.b64decode` reads it.
 //
 // # Errors
 // Incorrect padding.
@@ -282,16 +286,12 @@ pub fn b64decode(text: &str) -> Result<Vec<u8>, Error> {
 // A palette entry's key as the attribution sorts and reads it: `(green, red)` - the palette's row, then its red value.
 pub type Key = (i64, i64);
 
-// A palette key as the page writes it: `"red"` on the palette's first row, `"red,green"` past it (feature 264: past 63 kinds the green
-// channel counts the rows, `raster.rs`'s `palette_key`).
-//
-// FIXED, NOT REPRODUCED (feature 449 T150; `docs/process/feature-work/part-2.md` and FR-002's exception for a check that refuses correct work): the Python
-// read each key with `int()`, which refused `"4,4"` - so `page_lit`, and `picture_diff --page` whenever anything differed, refused every
-// page past 63 kinds, Hayakawa's and Ubame's among the pool's. Both halves are read here, and the attribution answers by both channels,
-// as `page.js keyAtPoint` does.
+// A palette key as the page writes it: `"red"` on the palette's first row, `"red,green"` past it, where the page has more than 63 kinds
+// and the green channel counts the rows (`palette_key` in `raster.rs`). Both halves are read, because a page of that many kinds answers
+// by both channels (`keyAtPoint` in `page.js`).
 //
 // # Errors
-// A key of neither form, refused in `int()`'s words.
+// A key of neither form, in the words of Python's `int()`.
 pub fn palette_key_of(k: &str) -> Result<Key, Error> {
     let bad = || {
         Error::new(
@@ -318,8 +318,8 @@ pub struct IdMap {
     pub step: i64,
 }
 
-// The page's id map decoded (`page_lit.decode_idmap`): the first `"idmap"`, `"palette"` and `"step"` in its text, none where any is
-// missing (a page rendered without its raster).
+// The page's id map decoded: the first `"idmap"`, `"palette"` and `"step"` in its text, none where any is missing (a page rendered
+// without its raster).
 //
 // # Errors
 // The id map no PNG or no base64, the palette no JSON object, or a key of neither form ([`palette_key_of`]).

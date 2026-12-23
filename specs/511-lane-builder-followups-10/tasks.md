@@ -56,3 +56,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [x] T70 [kind: local/map] the hamlet spec's own JSON reader misreads two inputs without a word: Reader::string in rust/phases/src/driver/spec.rs turns a \u escape into its letters (\u00e9 becomes u00e9), and object() passes over any text after the closing brace; found by reading in 505 T38, not seen happen, no pool spec holds either Withdrawn 2026-12-23: the same finding filed twice by one builder, T68 holds it
       research: rendering
+- [ ] T65 [kind: local/tooling] rust/mode_a/src/diagnostics/image.rs reads two rare images otherwise than its comments say PIL does (found by 505 T35's reader, PIL 12.1.1): ico_png takes the deepest of equal areas where PIL takes the shallowest (two 16 x 16 PNGs, 8 and 32 bpp: PIL gave the 8 bpp one in both directory orders), and other() rounds a 16-bit RGB sample by to_rgb8 where PIL cuts a TIFF's to its high byte (0x00FF: 1 against 0); settle each and its comment, a 16-bit RGB case added to pil.json
+      research: rendering
+      folded in: VACANT_N (3) in rust/mode_a/src/grids.rs is used nowhere: audit/report.rs passes its own REPORT_VACANT_N (4); take the constant and its comment out
+- [x] T66 [kind: local/tooling] VACANT_N (3) in rust/mode_a/src/grids.rs is used nowhere: audit/report.rs passes its own REPORT_VACANT_N (4); take the constant and its comment out Withdrawn 2026-12-23: folded into T65
+      research: rendering

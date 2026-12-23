@@ -1,13 +1,9 @@
-// Two renders of a map compared: how many pixels differ, by how much, where, and on which class's ink (`tools/picture_diff.py`, feature
-// 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
+// Two renders of a map compared: the share of pixels that differ, the largest channel delta, the bounding box and, given the map's page or
+// an SVG with class groups, the share of the differing pixels on each class's ink, read from its id map. It does what a reviewer of a
+// rendering change would otherwise do by hand. A render is an image, or an SVG that is drawn here by the engine's own `resvg` at the
+// other's width.
 //
-// WHY THIS EXISTS (feature 231, the GM 2026-09-12): the other half of what a settlement-review of a rendering change does by hand - on
-// feature 228 the reviewer rendered main's SVG and the clone's at full size, diffed them, and measured how far every differing pixel
-// lay from a pond outline, eight of its eighteen minutes. Two renders (a PNG, or an SVG rendered here by the engine's own `resvg` at
-// the other's width), the share of differing pixels, the largest channel delta, the bounding box, and - when the map's PAGE is given -
-// the share of differing pixels on each class's ink, read from the id map the page carries. MEASUREMENT, NEVER VERDICT (feature 193):
-// the reviewer decides whether 0.14% at the pond's edge is antialiasing or a defect. The counts and figures are the numpy statistics'
-// exactly, the same pixels counted the same way and printed in the same words.
+// It gives a measurement and never a verdict: whether 0.14% at a pond's edge is antialiasing or a defect is the reviewer's to decide.
 //
 // Research: the picture measure - NONE: a measurement for a reviewer, no map decision
 
@@ -22,7 +18,7 @@ use super::image::{decode_idmap, palette_key_of, rgb, Key};
 use crate::raster::encode::Rgb;
 use crate::raster::Host;
 
-// A channel must move by MORE than this for a pixel to count as differing (see `page_lit`'s threshold).
+// A channel must move by more than this for a pixel to count as differing; [`super::page_lit`] counts by it too.
 pub const THRESHOLD: i64 = 6;
 // Where a differing pixel on no class's ink is counted.
 pub const OFF_CLASS: &str = "off any class";
@@ -48,7 +44,7 @@ pub struct Stats {
     pub mask: Vec<bool>,
 }
 
-// The largest channel delta of each pixel (`np.abs(a - b).max(axis=2)`).
+// The largest channel delta of each pixel.
 #[must_use]
 pub fn deltas(a: &Rgb, b: &Rgb) -> Vec<u8> {
     a.data
@@ -58,7 +54,7 @@ pub fn deltas(a: &Rgb, b: &Rgb) -> Vec<u8> {
         .collect()
 }
 
-// `diff_stats`: the pixels whose largest channel delta is over `threshold`.
+// The statistics of two renders; a pixel differs where its largest channel delta is over `threshold`.
 //
 // # Errors
 // Renders of different sizes.
@@ -91,10 +87,10 @@ pub fn diff_stats(a: &Rgb, b: &Rgb, threshold: i64) -> Result<Stats, Error> {
     })
 }
 
-// The class each `(red, green)` answers, at `red * 256 + green`: for each palette entry in order, `lut[max(0, r - 1) : min(256, r + 2)] = i`
-// with Python's slice bounds - the page answers a red value within 1 of an entry's as that class (`page.js keyAtPoint`) - and, where the
-// palette has rows past its first (more than 63 kinds), a green value within 1 of the entry's row too; on a palette of one row the green
-// channel is not read, as the Python never read it.
+// The class each `(red, green)` answers, as an index into `keys` at `red * 256 + green`, -1 for none. A red value within 1 of an entry's
+// answers as that class, as it does on the page (`keyAtPoint` in `page.js`). Where the palette has rows past its first (more than 63
+// kinds) the green value must be within 1 of the entry's too; on a palette of one row the green channel is not read. A range is cut to
+// the table as a Python slice is, so a negative stop counts back from the end.
 #[must_use]
 pub fn lookup(keys: &[Key]) -> Vec<i64> {
     let mut lut = vec![-1_i64; 256 * 256];
@@ -122,13 +118,13 @@ pub fn lookup(keys: &[Key]) -> Vec<i64> {
     lut
 }
 
-// `{key: class}` with a repeated key's last class, as a Python dict keeps it, in sorted order (row, then red).
+// The palette in sorted order (row, then red), a repeated key taking its last class.
 #[must_use]
 pub fn sorted_palette(palette: &[(Key, String)]) -> BTreeMap<Key, String> {
     palette.iter().cloned().collect()
 }
 
-// `(name, count)` pairs set as a dict sets them: a repeated name keeps its first place and takes the last count.
+// Sets the count of `name`: a repeated name keeps its first place and takes the last count.
 pub fn set(out: &mut Vec<(String, usize)>, name: &str, n: usize) {
     match out.iter_mut().find(|(k, _)| k == name) {
         Some(slot) => slot.1 = n,
@@ -136,8 +132,8 @@ pub fn set(out: &mut Vec<(String, usize)>, name: &str, n: usize) {
     }
 }
 
-// `by_class`: the differing pixels on each class's ink, a picture pixel read at its map coordinate (`scale` picture px per map px), the
-// rest under [`OFF_CLASS`].
+// The differing pixels on each class's ink, a picture pixel read at its map coordinate (`scale` picture px per map px), the rest under
+// [`OFF_CLASS`].
 #[must_use]
 pub fn by_class(
     stats: &Stats,
@@ -181,7 +177,6 @@ pub fn by_class(
     out
 }
 
-// The report's lines (`report`).
 #[must_use]
 pub fn report(stats: &Stats, classes: Option<&[(String, usize)]>) -> String {
     let share = super::f(stats.differing) / super::f(stats.pixels);
@@ -214,7 +209,8 @@ pub fn report(stats: &Stats, classes: Option<&[(String, usize)]>) -> String {
     lines.join("\n")
 }
 
-// `load`: a PNG as it is; an SVG rendered by resvg at `width` px (at 1 px per map px when none), with the page's font mapping.
+// A render's pixels: an SVG drawn by resvg at `width` px (at 1 px per map px when none), with the page's font mapping; any other file
+// read as an image.
 //
 // # Errors
 // The file unreadable or no image, or the render's own failure.
@@ -230,11 +226,10 @@ pub fn load(host: &Host, path: &str, width: Option<usize>) -> Result<Rgb, Error>
         None => vec!["--zoom".into(), "1".into()],
     };
     args.extend(crate::raster::RESVG_FONT_ARGS.map(str::to_owned));
-    // (the Python's refusal where resvg was not installed has no case left: the renderer is the crate, feature 449 T150)
     rgb(&host.resvg_png(&text, &args)?, path)
 }
 
-// The Python's `path.endswith(".svg")`: a `.SVG` was read as an image, not rendered.
+// Whether `path` is drawn as an SVG: by its lower-case ending alone, so a `.SVG` is read as an image.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's own test, case and all"
@@ -246,7 +241,7 @@ fn is_svg(path: &str) -> bool {
 // An id map read for the attribution: its red and green channels, its width and its palette.
 type Ids = (Vec<u8>, Vec<u8>, usize, BTreeMap<Key, String>);
 
-// The id map of a document carrying class groups (`id_map_of`): none where it carries no class group.
+// The id map of a document carrying class groups; none where it carries no class group.
 fn id_map_of(host: &Host, svg_text: &str) -> Result<Option<Ids>, Error> {
     let keys = crate::raster::class_keys(svg_text);
     if keys.is_empty() {
@@ -266,7 +261,6 @@ fn id_map_of(host: &Host, svg_text: &str) -> Result<Option<Ids>, Error> {
     )))
 }
 
-// The measure the arguments ask for: its report, or the Python's refusal.
 fn measure(
     host: &Host,
     a: &str,
@@ -302,7 +296,7 @@ fn measure(
     Ok(report(&stats, classes.as_deref()) + "\n")
 }
 
-// `make picture-diff`: the command line read as the Python's argparse read it, and the measure.
+// `make picture-diff`: the command line read and the measure taken.
 #[must_use]
 pub fn main(args: &[String], host: &Host) -> Reply {
     let opts = [
@@ -326,7 +320,7 @@ pub fn main(args: &[String], host: &Host) -> Reply {
         Err(e) => return super::usage(USAGE, "picture-diff", &e),
     };
     let (pos, options) = parsed;
-    // an empty `--page` or `--svg` is no source, as the Python's `args.page or args.svg` reads it
+    // an empty `--page` or `--svg` is no source
     let get = |n: &str| {
         options
             .iter()

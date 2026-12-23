@@ -1,8 +1,7 @@
-// A hand-drawn building map's sheet READ (feature 449 T151, `labels/hand_sheet.py`'s reader; the placer it fed deleted by T202, which rebuilt the
-// placement from its derivation as [`crate::caption_place`]). A sheet's SVG is the drawing and, for each caption, its declaration - its
-// text, its face and what it names - never where it stands (feature 286, the GM: *"There is no point in having an automated check run
-// against an automated process"*). [`read_sheet`] reads the sheet's drawn shapes ([`read`]) as [`Shape`]s, the input
-// [`crate::caption_place::placed`] seats the captions from; [`render`] draws a placed sheet's text as its picture.
+// A hand-drawn building map's sheet read. Its SVG is the drawing and, for each caption, a declaration: its text, its face and what it
+// names, never where it stands. The placer alone decides that, so there is no hand-set place to check. [`read_sheet`] reads the sheet's
+// drawn shapes ([`read`]) as [`Shape`]s, from which [`crate::caption_place::placed`] seats the captions; [`render`] draws a placed sheet
+// as its picture.
 //
 // Research: the hand sheet's reading - NONE: a sheet read as drawn, its captions measured at their face, deciding nothing about where a caption stands
 
@@ -22,10 +21,10 @@ pub mod read;
 
 pub use read::{read_sheet, Affine, IDENTITY};
 
-// An element's attributes, as `ElementTree` keyed them.
+// An element's attributes, keyed as [`crate::etree`] keys them.
 pub type Attrs = BTreeMap<String, String>;
 
-// Fills a name cannot be read on even as nested ground: a worked bed's rows run through the letters (feature 283).
+// Fills a name cannot be read on even as nested ground: a worked bed's rows run through the letters.
 //
 // Research: busy fills - CONVENTION: a vegetable bed's rows take no name, however light its ground
 pub const BUSY_FILLS: [&str; 1] = ["url(#vegetable-rows)"];
@@ -36,12 +35,12 @@ pub const BUSY_FILLS: [&str; 1] = ["url(#vegetable-rows)"];
 pub const DARK: f64 = 0.3;
 
 // How far a disc's drawn curve, sampled as a polygon, may stand inside the true curve (px): a leader's end on it lands within its 1 px trim
-// and this of the curve (feature 449 T192).
+// and this of the curve.
 //
 // Research: a disc's sampled curve - CONVENTION: a disc's drawn curve sampled finely enough that no chord stands more than 0.05 px inside it - a drawn size on the sheet, not in the world; the sample count is the least whose chord sag R(1 - cos(pi / n)) is within it, R bounding the curve's half-axes (the pool's largest disc half-axis is 45 px, 80 samples at the bound)
 pub const DISC_SAG_PX: f64 = 0.05;
 
-// Width per character of a hand sheet's ALL-CAPS captions (feature 267).
+// Width per character of a hand sheet's all-caps captions.
 //
 // Research: caps caption width - NONE: a hand sheet's all-caps captions run about 0.70 em per character, a text-measuring figure.
 pub const CAPS_W_EM: f64 = 0.70;
@@ -60,8 +59,8 @@ pub const PITCH_EM: f64 = 1.15;
 // Research: block center above the baseline - CONVENTION: 0.275 em
 pub const CENTER_ABOVE_BASELINE_EM: f64 = 0.275;
 
-// How a stroke ends (the Python's `cap` string, SVG's `stroke-linecap`, feature 449 T193): flat at its end point (`butt`, SVG's
-// default), drawn on past it by the half-width (`square`), or rounded (`round`).
+// How a stroke ends, SVG's `stroke-linecap`: flat at its end point (`butt`, SVG's default), drawn on past it by the half-width
+// (`square`), or rounded (`round`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Cap {
     #[default]
@@ -71,8 +70,7 @@ pub enum Cap {
 }
 
 impl Cap {
-    // The cap a `stroke-linecap` value draws: "butt", "square" or "round"; None for a value SVG does not know, which SVG ignores, so the
-    // cap inherited stands (feature 449 T194; T193 drew such a stroke butt).
+    // The cap a `stroke-linecap` value draws; None for a value SVG does not know, which SVG ignores, so the cap inherited stands.
     #[must_use]
     pub fn of(value: &str) -> Option<Self> {
         match value {
@@ -84,9 +82,8 @@ impl Cap {
     }
 }
 
-// How a stroke's corners are drawn (the Python's `join` string, SVG's `stroke-linejoin`, feature 449 T194): the two outer edges drawn on
-// until they meet (`miter`, SVG's default, a bevel past the miter limit), a disc of the half-width (`round`), or the two outer corners
-// joined straight (`bevel`).
+// How a stroke's corners are drawn, SVG's `stroke-linejoin`: the two outer edges drawn on until they meet (`miter`, SVG's default, a bevel
+// past the miter limit), a disc of the half-width (`round`), or the two outer corners joined straight (`bevel`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Join {
     #[default]
@@ -109,10 +106,9 @@ impl Join {
     }
 }
 
-// One drawn element, in sheet coordinates (the Python's `Shape`): its tag and kind, its outline (or polyline and stroke half-width), and
-// for a `<text>` the caption it carries - its words, size, lines, its parent's matrix, its place in the document, its declared names and
-// whether it continues the caption before. `attrs` are its element's attributes. (The Python's `angle`, `center` and `within` were
-// written and never read, and are not carried.)
+// One drawn element, in sheet coordinates: its tag and kind, its outline (or polyline and stroke half-width), and for a `<text>` the
+// caption it carries - its words, size, lines, its parent's matrix, its place in the document, its declared names and whether it
+// continues the caption before.
 #[derive(Debug, Clone)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -140,22 +136,22 @@ pub struct Shape {
     pub ids: BTreeSet<String>,
     pub names: Vec<String>,
     pub cont: bool,
-    // A stroke's `stroke-linecap`, inherited as SVG inherits it (feature 449 T193).
+    // A stroke's `stroke-linecap`, inherited as SVG inherits it.
     pub cap: Cap,
-    // A stroke's `stroke-linejoin`, inherited (feature 449 T194).
+    // A stroke's `stroke-linejoin`, inherited.
     pub join: Join,
-    // A stroke's `stroke-miterlimit`, inherited (SVG's default 4): a sharper corner's miter is drawn as a bevel (T194).
+    // A stroke's `stroke-miterlimit`, inherited (SVG's default 4): a sharper corner's miter is drawn as a bevel.
     pub miter: f64,
-    // A stroke a path's `Z` closed: drawn with a join at its start, no caps (T194).
+    // A stroke a path's `Z` closed: drawn with a join at its start, no caps.
     pub closed: bool,
-    // A stroke's `stroke-dasharray` in sheet px, an even count (empty: solid), inherited (T194).
+    // A stroke's `stroke-dasharray` in sheet px, an even count (empty: solid), inherited.
     pub dash: Vec<f64>,
-    // A stroke's `stroke-dashoffset` in sheet px, inherited (T194).
+    // A stroke's `stroke-dashoffset` in sheet px, inherited.
     pub offset: f64,
 }
 
 impl Default for Shape {
-    // The Python's `Shape` defaults: nothing drawn, SVG's stroke defaults (a butt cap, a miter join, a miter limit of 4, solid).
+    // Nothing drawn, and SVG's stroke defaults (a butt cap, a miter join, a miter limit of 4, solid).
     //
     // Research: its drawn sizes - NONE: SVG's default `stroke-miterlimit`, 4
     fn default() -> Self {
@@ -200,7 +196,6 @@ static LETTER: LazyLock<Regex> = LazyLock::new(|| py(r"\A\p{L}\z"));
 #[must_use]
 pub fn luma(fill: Option<&str>) -> f64 {
     let fill = l7r_base::py_text::strip(fill.unwrap_or_default());
-    // `re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", fill)`
     let Some(h) = fill
         .strip_prefix('#')
         .filter(|h| matches!(h.len(), 3 | 6) && h.bytes().all(|c| c.is_ascii_hexdigit()))
@@ -241,8 +236,8 @@ pub fn char_w_of(attrs: Option<&Attrs>, text: &str, size: f64) -> f64 {
     w
 }
 
-// The half-width and half-height of a caption set on `lines` at `size` - the block `label()` records. `char_w` is the width per character
-// in ems, the standard's unless a caller measured its text as wider.
+// The half-width and half-height of a caption's block, set on `lines` at `size`. `char_w` is the width per character in ems
+// ([`char_w_of`]).
 //
 // Research: caption block size - NONE: the text metrics applied, the widest line by its characters and the lines by their pitch
 #[must_use]
@@ -258,7 +253,7 @@ pub fn block_half(lines: &[String], size: f64, char_w: f64) -> (f64, f64) {
     (w / 2.0, h / 2.0)
 }
 
-// The arguments every sheet's picture is drawn with (`resvg --width 2400 --serif-family "DejaVu Serif"`).
+// The arguments every sheet's picture is drawn with, as the `resvg` command takes them.
 //
 // Research: the sheets' face and width - CONVENTION: every sheet's picture is drawn 2400 px wide, its serif lettering in `DejaVu Serif` - a display choice of the sheets, not of the world
 #[must_use]
@@ -268,11 +263,10 @@ pub fn render_args() -> Vec<String> {
         .to_vec()
 }
 
-// Render a sheet's placed text to `png` with resvg, as every sheet's gen does - the `resvg` crate in process (`raster/render.rs`, the
-// binary the Python ran, as a library), where the Python wrote a temporary file beside the picture for the binary to read.
+// Draws a sheet's SVG, its captions placed, as the picture `png`, by the `resvg` crate in process (`raster/render.rs`).
 //
 // # Errors
-// The renderer's refusal, or the picture that could not be written (Python's `OSError`, its class and words).
+// The renderer's refusal, or the picture that could not be written, as Python's `OSError` words it.
 pub fn render(src: &str, png: &std::path::Path) -> Result<(), Error> {
     let bytes = crate::raster::render::png(src, &render_args())?;
     std::fs::write(png, bytes).map_err(|e| crate::py::os_error(&e, &png.to_string_lossy()))
