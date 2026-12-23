@@ -1,9 +1,8 @@
-// The feature's hourly checkpoint: the step-back and every owed review, together (feature 383, plan D10-D13; ported from
-// `scripts/reviews/checkpoint.py`, feature 449 T89). An hour of the feature's time after its start or its last checkpoint, a
-// step-back review of the hour (the round arbiter on an `hour:<feature>@<n>` trigger) and every review unit then owed come due at
-// once, and `make tick` is held until they are answered; `docs/settings/step-back.json` set `off` suspends it (feature 405 T43). The clock is
-// the glyph clock's file, under the feature: `checkpoint_at`, `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`,
-// `checkpoint_units`, `units_since`.
+// The feature's hourly checkpoint: the step-back and every owed review, together. After an hour of the feature's time since its start or
+// its last checkpoint, a step-back review of the hour (the round arbiter on an `hour:<feature>@<n>` trigger) and every review unit then
+// owed come due at once. `make tick` is held until the step-back is ruled on and each unit is dispatched, answered or no longer owed.
+// `docs/settings/step-back.json` set `off` suspends it. Its state is in the glyph clock's file, under the feature: `checkpoint_at`,
+// `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`, `checkpoint_units`, `units_since`.
 //
 // `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
 
@@ -32,7 +31,7 @@ const ADMITTED: &str = "checkpoint-admitted";
 
 #[cfg(test)]
 thread_local! {
-    // The event log's whole reads on this thread, for the test that holds `state_in` to one (451 T498).
+    // How often this thread read the whole event log, for the test that holds `state_in` to one read.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -92,8 +91,8 @@ fn throw(
     Ok(sw)
 }
 
-// The feature's event log, each event with its time; an unreadable line skipped, and a line no hook wrote passed over before its time
-// is read (`glyph::ASIDE`, feature 451 T05).
+// The feature's event log, each event with its time. An unreadable line is skipped, and so is one that marks no event of the session
+// (`glyph::ASIDE`).
 fn events(root: &Path, feature: &str) -> Vec<(f64, Value)> {
     #[cfg(test)]
     READS.with(|c| c.set(c.get() + 1));
@@ -116,7 +115,7 @@ fn ev(e: &Value) -> &str {
     e.get("ev").and_then(Value::as_str).unwrap_or("")
 }
 
-// Seconds between `since` and `now` the session spent waiting on the GM: each gap from a Stop to the GM's next prompt, clipped.
+// Seconds between `since` and `at` the session spent waiting on the GM: each gap from a Stop to the GM's next prompt, clipped.
 fn gm_waits(events: &[(f64, Value)], since: f64, at: f64) -> f64 {
     let (mut waited, mut stop): (f64, Option<f64>) = (0.0, None);
     for &(t, ref e) in events {
@@ -135,7 +134,8 @@ fn gm_waits(events: &[(f64, Value)], since: f64, at: f64) -> f64 {
     waited
 }
 
-// Seconds between `since` and `now` the feature was not worked on: each gap longer than `IDLE_S`, less `IDLE_S`, unless it opens with a Stop.
+// Seconds between `since` and `at` the feature was not worked on: each gap longer than `IDLE_S`, less `IDLE_S`, unless it opens with a
+// Stop.
 fn idle(events: &[(f64, Value)], since: f64, at: f64) -> f64 {
     let (mut gone, mut last, mut stopped): (f64, Option<f64>, bool) = (0.0, None, false);
     for &(t, ref e) in events {
@@ -160,13 +160,13 @@ pub fn state(root: &Path, at: Option<f64>) -> Map<String, Value> {
     state_in(&Rooted::process(root), at)
 }
 
-// [`state`] with the root's environment carried (feature 451 T38).
+// [`state`] with the environment its root is read with, so that a test reads its own and never a session's exports.
 #[must_use]
 pub fn state_in(root: &Rooted, at: Option<f64>) -> Map<String, Value> {
     state_by(root, at, &Readings::of(root))
 }
 
-// [`state_in`] with what it reads by command handed in (491 T44).
+// [`state_in`] with what it reads by command handed in.
 fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value> {
     let at = at.unwrap_or_else(now);
     let feature = active_feature(root, by);
@@ -187,7 +187,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
     };
     let since = start.max(as_float(mine.get("checkpoint_at")));
     let off = !suspended(root).is_empty();
-    // the log read once for the waits and the idle gaps (451 T498: twice, 50 MB each in the clone), and not at all while off
+    // the log can be tens of megabytes, so it is read once for the waits and the idle gaps, and not at all while off
     let due = !off && {
         let log = events(root, &feature);
         at - since - gm_waits(&log, since, at) - idle(&log, since, at) >= GLYPH_HOUR_S
@@ -361,8 +361,8 @@ fn nowhere(root: &Path) -> PathBuf {
     gitdir(root).unwrap_or(PathBuf::from("/nonexistent"))
 }
 
-// Does the unit's verdict record answer it at `key` - PASS or NEEDS-WORK at the engine key the tree has now, or at another key while
-// its sheet `on` hashes as the review read it (`prereq::carried`, 451 T176)?
+// Does the unit's verdict record answer it at `key`: PASS or NEEDS-WORK at the engine key the tree has now, or at another key while its
+// sheet `on` still hashes as the review read it (`prereq::carried`)?
 fn answered(root: &Path, slug: &str, on: &str, key: &str) -> bool {
     let rec = read_object(Some(
         &nowhere(root)
@@ -386,7 +386,7 @@ fn undispatched(root: &Path, units: &[String], since: f64, by: &Readings) -> Vec
     if units.is_empty() {
         return Vec::new();
     }
-    // each owed unit and the sheet it is judged on, which a verdict at another key is carried to (451 T176)
+    // each owed unit and the sheet it is judged on, by which a verdict at another key may still stand
     let owed_now: BTreeMap<String, String> =
         (by.owed)().into_iter().map(|u| (u.slug(), u.on)).collect();
     let pairing = read_object(Some(&nowhere(root).join(PAIRING)));
@@ -412,16 +412,16 @@ pub fn hold(root: &Path, at: Option<f64>) -> String {
     hold_in(&Rooted::process(root), at)
 }
 
-// [`hold`] with the root's environment carried (feature 451 T38).
+// [`hold`] with the environment its root is read with, as [`state_in`] takes it.
 #[must_use]
 pub fn hold_in(root: &Rooted, at: Option<f64>) -> String {
     hold_by(root, at, &Readings::of(root))
 }
 
-// [`hold_in`] with what it reads by command handed in (491 T44).
+// [`hold_in`] with what it reads by command handed in.
 fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
-    // the switch first, as [`due`] asks it (477 T716): off, the hold is "" whatever the state says, and `state_in` would walk the
-    // feature's start to say so - its reopening walk, up to 200 commits each read file by file, held 477's hand-ins' tick 315-341 s
+    // the switch first: off, the hold is "" whatever the state says, and finding the state would walk the feature's commits for its
+    // start, which has taken over five minutes
     if !suspended(root).is_empty() {
         return String::new();
     }
@@ -471,8 +471,8 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
         return String::new();
     }
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
-    // the switch first (451 T491): off, the answer is "not due" whatever the clock says, and `state_in` would read the feature's whole
-    // start (its event log, its reopening walk) to say so - 50 ms of every Agent call while the step-back has been off since 2026-10-21
+    // the switch first: off, the answer is "not due" whatever the clock says, and finding the state would read the feature's start (its
+    // event log, its commits) at every Agent call for nothing
     let moved = l7r_base::settings::missing(root, SWITCH);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_by(root, Some(at), by)
@@ -496,23 +496,23 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     }
     let up = "the feature's hour is up and its step-back is not open: run `make step-back` and dispatch `round-arbiter` on the bundle it \
               builds, then carry on (feature 383; the round arbiter's tooling fix on hour:374@2)";
-    // A SWITCH MISSING FROM A TREE OF THIS PROJECT (477 T174): read as on, the hour's refusal alone hid that the layout had moved it
+    // with the switch's file missing it reads as on, so the refusal says that first: else the reader looks for the fault in the hour
     match moved {
         Some(why) => format!("{why}; so the step-back reads on, and {up}"),
         None => up.to_owned(),
     }
 }
 
-// How long the judged tree's own build is given to say its step-back's state before the switch reads on: a GUESS (its `status`
-// reads the feature's event log, about 50 ms measured by 451 T491).
+// How long the judged tree's own build is given to say its step-back's state before the switch reads on: a GUESS (its `status` reads the
+// feature's event log, about 50 ms where it was measured).
 // PROCESS: GUESS - a margin far past the one measured read; no process decision sets it.
 const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 
-// THE JUDGED TREE'S OWN BUILD ASKED (477 T174, review f388): where this build finds no switch at its path in `root`, the tree's
-// layout may have moved it, so the build made from `root` - the binary its `scripts/gates/l7r-gate.sh` runs, already built, never
-// built here - is asked `reviews checkpoint status` and its `suspended` read. No such build, this build itself, or an answer
-// that is not a suspension: the switch reads on, and the refusal says the file is missing.
-// The build asked is the newer of `l7r-gate` and the reviews program, which is all a tree of the split builds for this verb (502 T64).
+// Whether the judged tree's own build says the step-back is suspended. Where this build finds no switch at its path in `root`, that
+// tree's layout may have moved it, so the build made from `root` is asked `reviews checkpoint status` and its `suspended` read. Only a
+// build that already stands is asked; none is made here. With no such build, with this build itself, or with any other answer, the
+// switch reads on and the refusal says the file is missing.
+// The build asked is the newer of `l7r-gate` and the reviews program, since a tree may have built only the second for this verb.
 fn own_build_suspends(root: &Rooted) -> bool {
     let script = root.join("scripts/gates/l7r-gate.sh");
     let Some(bin) = l7r_base::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
@@ -552,19 +552,19 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-// `checkpoint.py`'s command line.
+// The command line, its verbs in the opening comment.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with, `base`'s, so that a test reads its own and never a session's exports.
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     cli_by(args, base, &|root| Readings::of(root))
 }
 
-// [`cli_in`] with what its verbs read by command handed in: `by` gives the readings of the root the line names (491 T44).
+// [`cli_in`] with what its verbs read by command handed in: `by` gives the readings of the root the line names.
 fn cli_by(args: &[String], base: &Rooted, by: &dyn for<'a> Fn(&'a Path) -> Readings<'a>) -> Reply {
     let specs = [
         Spec::value("--why"),

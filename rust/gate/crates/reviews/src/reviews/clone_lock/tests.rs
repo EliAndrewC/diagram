@@ -10,7 +10,7 @@ fn the_lock_is_the_tree_s_own_and_names_its_holder_to_a_writer_that_waits_past_i
     let why = held(&d, "ledger-owed", 0.0).unwrap_err();
     let named = why.contains("is held past 0 s by make file-staged (pid ");
     assert!(named, "{why}");
-    // a linked worktree's lock is its own, another file than the clone's (491 T44: until then `git rev-parse --absolute-git-dir`)
+    // a linked worktree's lock is its own, another file than the clone's
     let wt = crate::reviews::tests::linked_files(&d);
     assert_eq!(
         path(&wt).unwrap(),
@@ -34,9 +34,8 @@ fn a_tree_in_no_repository_or_an_unopenable_lock_is_refused() {
     assert!(why.contains(NAME), "{why}");
 }
 
-// 477 T228, RED FIRST: a child another thread forked before its exec holds a copy of the lock's descriptor a moment, and a lock let
-// go by the close alone stayed held through it (f79d35b7cd's "lock held past 0 s", passing on rerun). Dropped, the lock is free
-// whoever still holds a copy: the child here holds one for its whole life.
+// A child that another thread forked holds a copy of the lock's descriptor until its exec, so a lock let go by the close alone would
+// stay held through it. Dropped, the lock is free whoever still holds a copy: the child here holds one for its whole life.
 #[test]
 fn a_dropped_lock_is_free_while_a_child_still_holds_a_copy_of_its_descriptor() {
     let d = bare("clone-lock-copy");

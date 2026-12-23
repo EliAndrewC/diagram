@@ -1,20 +1,20 @@
-// AN ITEM'S ORIGINAL WORDS (479 plan D3), as the coverage bundle gives them to its agent:
+// An item's original words, as the coverage bundle gives them to its agent:
 //
-// - a PASSAGE of the notes (its id line immediately before a `<!-- SOURCE: GM NOTES -->` opening): from the line after its id line
-//   to the next item's id line or the next `##`/`###` heading, whichever comes first - its block and the session's text after it;
-//   a section's FIRST passage begins at the line after the section's heading, so the session's text before the block joins it;
-// - a SECTION of the notes (its id line immediately after a heading, no block after it): its heading to the next heading;
-// - a SPLIT CHILD (`split_from`): its anchor, which quotes the words of its concern whole (D3);
-// - an item OUTSIDE the notes (D2): its anchor read in its source - `line N: "..."` the paragraph holding line N in a Markdown file,
-//   that line alone in any other (a `.jsonl` record, a code comment); a heading's text the section it opens, to the next heading
-//   of its level or above; quoted first words the paragraph (or line) holding them. The plan's choice where D3 names no rule for
-//   these: the smallest unit that holds the anchor's concern whole.
+// - a passage of the notes (its id line immediately before a `<!-- SOURCE: GM NOTES -->` opening): from the line after its id line to
+//   the next item's id line or the next `##`/`###` heading, whichever comes first, so its block and the session's text after it. A
+//   section's first passage begins at the line after the section's heading, so the session's text before the block joins it;
+// - a section of the notes (its id line immediately after a heading, no block after it): its heading to the next heading;
+// - a split child (`split_from`): its anchor, which quotes the words of its concern whole;
+// - an item outside the notes: its anchor read in its source. `line N: "..."` is the paragraph holding line N in a Markdown file, that
+//   line alone in any other (a `.jsonl` record, a code comment). A heading's text is the section it opens, to the next heading of its
+//   level or above. Quoted first words are the paragraph (or line) holding them. Each is the smallest unit that holds the anchor's
+//   concern whole.
 //
-// Id lines are left out of the words: they are the ledger's markers, not the GM's or the session's text. An anchor not found is
-// said so in the words' place, never guessed.
+// Id lines are left out of the words: they are the ledger's markers, not the GM's or the session's text. Where an anchor is not found,
+// that is said in the words' place, and nothing is guessed.
 //
-// A POINTER LINE of the notes (484 T53, `l7r_gate_core::quoted::pointer`), left where a block stood when the GM's words moved to
-// their home, is given as the block it points to, his words read there; a pointer that finds none leaves the item no words, and why.
+// A pointer line of the notes (`l7r_gate_core::quoted::pointer`) stands where the GM's words themselves are kept in another file. It is
+// given as the block it points to, his words read there; a pointer that finds none leaves the item no words, and why.
 
 use std::path::Path;
 
@@ -22,7 +22,7 @@ use l7r_gate_core::quoted;
 
 use super::Row;
 
-// The notes' id line of an item, as T02 writes it.
+// The item an id line of the notes names.
 fn id_line(line: &str) -> Option<&str> {
     line.trim()
         .strip_prefix("<!-- item: ")?
@@ -37,7 +37,7 @@ fn heading(line: &str) -> Option<(usize, &str)> {
     (level > 0).then_some((level, text.trim()))
 }
 
-// A heading of the notes' sections (`##` or `###`, D3's "either level").
+// A heading of the notes' sections, at either level they use (`##` or `###`).
 fn section_heading(line: &str) -> bool {
     heading(line).is_some_and(|(level, _)| level == 2 || level == 3)
 }
@@ -59,7 +59,7 @@ pub struct Words {
     pub text: Result<String, String>,
 }
 
-// An item of the notes by its written id line (D3); `read` a file's text by its path from the root, for a pointer's words.
+// An item of the notes by its written id line; `read` gives a file's text by its path from the root, for a pointer's words.
 pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<String>) -> Words {
     let lines: Vec<&str> = notes.lines().collect();
     let Some(at) = lines.iter().position(|l| id_line(l) == Some(id)) else {
@@ -141,7 +141,7 @@ fn around(lines: &[&str], at: usize, markdown: bool) -> String {
     joined(lines, from, to)
 }
 
-// An item outside the notes, by its anchor in its source (D2, D3).
+// An item outside the notes, by its anchor in its source.
 pub(super) fn of_source(root: &Path, row: &Row) -> Words {
     let none = |why: String| Words {
         under: None,
