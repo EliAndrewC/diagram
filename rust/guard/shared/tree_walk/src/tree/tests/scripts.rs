@@ -1,5 +1,5 @@
-// 467 T02 (found by 451 T33, 2026-11-20): a Python program run from a script file is read by `walk_scripts` as one run from stdin
-// is - the command's own `cat > P <<EOF` before the run, else the file at the call - and by no other walk.
+// A Python program run from a script file is read by `walk_scripts` as one run from stdin is, and by no other walk. Its text is
+// what the command's own `cat > P <<EOF` wrote before the run, else the file as it stands at the call.
 
 use super::super::{walk_judged, walk_scripts};
 
@@ -77,9 +77,9 @@ fn targets(cmd: &str, here: &str) -> Vec<(Option<String>, &'static str, Option<S
         .collect()
 }
 
-// 467 T33 (found by T02): a script written by `tee P <<EOF` is read as `cat > P <<EOF`'s is, its every file and `-a` alike; one
-// appended to (`cat >> P <<EOF`, `tee -a P <<EOF`) is the text before it - the command's own earlier heredoc, else the file at the
-// call - and the body after.
+// A script written by `tee P <<EOF` is read as one written by `cat > P <<EOF` is, whichever of tee's files is run, and with `-a`
+// too. One appended to (`cat >> P <<EOF`, `tee -a P <<EOF`) is the text before it - the command's own earlier heredoc, else the
+// file at the call - and then the body.
 #[test]
 fn a_script_teed_or_appended_is_read_whole() {
     let d = l7r_base::tempdir::TempDir::new("guard-tree-t33");
@@ -126,8 +126,8 @@ fn a_script_teed_or_appended_is_read_whole() {
     }
 }
 
-// 467 T33 (found by T02): a script that writes only through `sys.argv[N]` writes the command's N-th word after the script, placed as
-// 451 T89 places a `-c` program's; one that writes otherwise stays a write where the shell stands.
+// A script that writes only through `sys.argv[N]` writes the command's N-th word after the script, placed as a `-c` program's is.
+// One that writes otherwise is a write where the shell stands.
 #[test]
 fn a_script_writes_the_word_its_argv_names() {
     let d = l7r_base::tempdir::TempDir::new("guard-tree-t33-argv");
@@ -160,8 +160,8 @@ fn a_script_writes_the_word_its_argv_names() {
     );
 }
 
-// 467 T34: a script file's program reads a root it binds from its own arguments as the word the command passes (467 T06's
-// reading, before it given only to a `-c` program and a stdin `-` one).
+// A script file's program reads a root it binds from its own arguments as the word the command passes, as a `-c` program and a
+// stdin `-` one do.
 #[test]
 fn a_script_reads_a_root_from_its_own_arguments() {
     let d = l7r_base::tempdir::TempDir::new("guard-tree-t34");
@@ -188,10 +188,10 @@ fn a_script_reads_a_root_from_its_own_arguments() {
     );
 }
 
-// 477 T46 (2026-12-07, four refusals): a script at rest in the home directory's `.claude/hooks/` - the GM's own installed hooks and
-// tools, `issue_watch.py` among them - is run, not read: its text names what its subcommands may write (`install` registering hooks
-// in `~/.claude/settings.json`), which a run of another subcommand never touches. The command's own heredoc into that place is
-// still the text run.
+// A script at rest in the home directory's `.claude/hooks/`, where a user's own hooks and tools are installed (`issue_watch.py`
+// among them), is run and its text not read. The text names what any of its subcommands may write (`install` registers hooks in
+// `~/.claude/settings.json`), which a run of another subcommand never touches. A script the command's own heredoc writes there is
+// still read.
 #[test]
 fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
     let d = l7r_base::tempdir::TempDir::new("guard-tree-t46");
@@ -224,9 +224,8 @@ fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
     }
 }
 
-// 477 T52 (T46's widening): an installed script run with a subcommand documented as writing the settings (`issue_watch.py
-// install` registers its hooks in `~/.claude/settings.json`) is read as before, so its write stays a write; its read and post
-// subcommands are run, not read.
+// An installed script run with a subcommand that writes the settings is read, so its write stays a write: `issue_watch.py
+// install` registers its hooks in `~/.claude/settings.json`. With any other subcommand it is run and not read.
 #[test]
 fn an_installed_script_run_with_a_writing_subcommand_is_read() {
     let d = l7r_base::tempdir::TempDir::new("guard-tree-t52");

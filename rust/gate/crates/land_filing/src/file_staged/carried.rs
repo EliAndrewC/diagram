@@ -1,11 +1,12 @@
-// THE SESSION'S UNCOMMITTED EDITS CARRIED ONTO THE TIP (468 T139; lane-144, 2026-12-03 15:22Z): the headless tier-cycle's
-// `COMMITTED=1` filing moved `staging`, but the session held uncommitted lines in a tasks.md and a plan.md the tip had changed too,
-// so the clone's plain checkout of the tip stopped and the clone stayed behind `staging` until the session committed by hand.
-// Where each such file's change - HEAD's text to the tree's - lays onto the tip's text (`lay`), the file is put back to HEAD's
-// text, the tip checked out, and the laid text written: the clone at the tip, the edits still uncommitted. A file staged, gone
-// from the tree, the tip or HEAD, or one that does not lay leaves everything as it stands, and the caller says so. An error once a
-// file was put back to HEAD's text (a write, or the checkout's start) writes each file's own text back, as far as it can, before it
-// is returned (review f206) - the laid text once the checkout moved the clone, the error then saying it moved (review f207).
+// A session's uncommitted edits carried onto the tip a filing moved to. Where the session edited a file that the tip changed too, a
+// plain checkout of the tip stops, and the tree would stay behind `staging` until the session committed by hand. Where each such file's
+// change - HEAD's text to the tree's - lays onto the tip's text (`lay`), the file is put back to HEAD's text, the tip checked out, and
+// the laid text written: the tree stands at the tip, the edits still uncommitted.
+//
+// A file staged, gone from the tree, the tip or HEAD, or one that does not lay leaves everything as it stands, and the caller says so.
+// An error after a file was put back to HEAD's text (a write, or the checkout's start) would lose the edit, so each file's own text is
+// written back, as far as it can be, before the error is returned. Once the checkout has moved the tree, it is the laid text that is
+// written, since the session's own would undo the tip's change, and the error says that the tree moved.
 
 use std::path::Path;
 
@@ -13,7 +14,7 @@ use super::super::common_dir;
 use super::super::lay::lay;
 use super::super::unfinished::{git, lines};
 
-// The clone at `tree` moved from `head` to `to`, its uncommitted edits of the files both changed carried (the module's doc):
+// The clone at `tree` moved from `head` to `to`, its uncommitted edits of the files both changed carried (the file's opening comment):
 // whether it moved.
 //
 // # Errors
@@ -54,8 +55,8 @@ pub fn carried(tree: &Path, head: &str, to: &str) -> Result<bool, String> {
             .map(|()| moved)
     });
     put.map_err(|e| {
-        // an error once the first base was written gives each file its own text back, as far as it can (review f206): the
-        // session's where the clone stayed, the laid text where it moved, so no file undoes the tip's change (review f207)
+        // each file gets its text back, as far as it can: the session's where the clone stayed, the laid text where it moved, so that
+        // no file undoes the tip's change
         for (p, ours, _, text) in &laid {
             let _ = write(p, if at_to { text } else { ours });
         }

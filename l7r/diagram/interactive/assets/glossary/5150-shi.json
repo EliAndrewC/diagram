@@ -3,5 +3,6 @@
  "def": "A Chinese measure of grain, roughly a hundred liters - the unit tribute rice was counted in. In Japanese reckonings of silver, a tenth of a mo, as in 2 mo 8 shi.",
  "variants": [
   "shi"
- ]
+ ],
+ "cased": true
 }
