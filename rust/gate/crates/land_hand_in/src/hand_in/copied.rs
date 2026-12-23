@@ -1,20 +1,16 @@
-// A COPIED MEASUREMENT SCRIPT IS FLAGGED AT HAND-IN (461 T211; the GM 2026-11-29: "measurement / review tasks should default to
-// producing reusable metrics-gathering scripts, even if those scripts are rarely used"): a hand-in whose commit ADDS a `.py` or
-// `.sh` under `docs/records/measurements/` that repeats an earlier record's script, or is named for a measure subcommand, is told to promote
-// the analysis to `rust/gate/crates/measure/` - a NOTICE beside the hand-in's line, never a refusal: the measurement still lands.
-// WHY: 249 scripts were saved under `docs/records/measurements/` in November 2026 and none was reused as a tool (461 T210's count).
+// A copied measurement script is flagged at the hand-in: a script saved beside one record is not found again, so a repeated
+// analysis belongs in the measure tool. A hand-in whose commit adds a `.py` or `.sh` under `docs/records/measurements/` that
+// repeats an earlier record's script, or is named for a measure subcommand, is told to promote the analysis to
+// `rust/gate/crates/measure/`. It is a notice beside the hand-in's line, never a refusal: the measurement still lands.
 //
-// CHEAP on purpose (the task's line: names and a content hash, no diff of every script): three git calls and one file read - the
-// scripts the commit adds (`git diff --name-only --diff-filter=A`), their blob ids at the commit and every earlier script's at the base
-// (`git ls-tree -r`, the blob id IS the content hash, so no script is read), and the measure subcommands from the dispatch's
-// `Some("<name>") =>` arms ([`DISPATCH`]). Each added script gets ONE reason, the first that holds:
-// 1. a COPY: its blob id is an earlier script's;
-// 2. the SAME NAME: its name past a `t<n>-` prefix, without its extension, is an earlier script's (`t214-census.py` after
+// It is kept cheap: a few git calls and one file read, with no script's text read, since a blob id is its content's hash. Each
+// added script gets one reason, the first that holds:
+// 1. a copy: its blob id is an earlier script's;
+// 2. the same name: its name past a `t<n>-` prefix, without its extension, is an earlier script's (`t214-census.py` after
 //    `t162-census.py`);
-// 3. a SUBCOMMAND'S NAME: the words of that name hold a measure subcommand's words in a row (`t300-task-time.sh`, `task-time`).
+// 3. a subcommand's name: the words of that name hold a measure subcommand's words in a row (`t300-task-time.sh`, `task-time`).
 //
-// A decision (the algorithmically easier route, the task line silent): "repeats an analysis" is read from the name and the bytes
-// alone; a script that repeats one under a new name and new bytes goes unflagged, the price of reading nothing.
+// A decision, the easier route: a script that repeats an analysis under a new name and with new bytes goes unflagged.
 
 use std::path::Path;
 
@@ -24,7 +20,6 @@ use super::RECORDS;
 // The measure crate's dispatch, whose `Some("<name>") =>` arms are the subcommands a script's name is held to.
 pub const DISPATCH: &str = "rust/gate/crates/measure/src/measure.rs";
 
-// A script: `.py` or `.sh`.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the repository names its scripts in lower case; a `.PY` file is no script of its tooling"
@@ -51,7 +46,6 @@ pub(super) fn stem(path: &str) -> &str {
     }
 }
 
-// The words of a name, split at `-`, `_` and `.`.
 fn words(name: &str) -> Vec<&str> {
     name.split(['-', '_', '.'])
         .filter(|w| !w.is_empty())

@@ -1,7 +1,5 @@
-// A BACKGROUND TASK'S SHELL HANDED TO INIT IS STILL THE HARNESS'S (499 T64): the harness daemon's background shell stands with init
-// for its parent (2026-12-20, the coordinator's stand-in dispatcher `key-dispatch.sh` under `bash -c` pid 1284277, ppid 1, its fd 1
-// the session's `tasks/bbpb61m07.output`), so the `make builder-brief` it ran every 120 s, its output the script's own log, read as
-// an unwatched run and refused the coordinator's Stop 17 times that night (the GM: "Why do I keep seeing" it).
+// A background task's shell handed to init is still the harness's. The shell that the harness's daemon starts has init for its
+// parent, so a make run under it, its output a script's own log, would read as an unwatched run and refuse the session's Stop.
 
 use std::path::{Path, PathBuf};
 
@@ -9,8 +7,9 @@ use super::super::with;
 use super::{refused, world, World};
 
 impl World {
-    // The stand-in dispatcher: the task's shell (pid 60) under init writing `tasks/<task>.output`, its script (61) writing `kd.log`,
-    // and `make builder-brief` (100) under the script in the clone, writing the script's log; the task's output.
+    // A background task that runs a make from a script: the task's shell (pid 60) under init writing `tasks/<task>.output`, its
+    // script (61) writing `kd.log`, and `make builder-brief` (100) under the script in the clone, writing the script's log. Returns
+    // the task's output.
     fn dispatcher(&self, task: &str) -> PathBuf {
         let tasks = self.root.join("tmp/-diagram/t/tasks");
         std::fs::create_dir_all(&tasks).unwrap();

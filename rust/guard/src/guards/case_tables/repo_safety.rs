@@ -1,7 +1,7 @@
-// `repo_safety_hooks`'s cases. The cases moved here from `tests/hooks/test_hooks_cases.py` (feature 449 T050), each one's history kept above it.
+// `repo_safety_hooks`'s cases.
 //
-// TWO DIRECTIONS FOR EVERY GUARD: each table carries the cases it must FIRE on and the cases it must stay QUIET on, and the quiet half is deliberately the longer one. Every false
-// positive this project has paid for is in these tables as a regression case. **A mention is not an invocation.**
+// Two directions for every guard: the table carries the cases it must fire on and the cases it must stay quiet on. Every false positive
+// this project has paid for is in these tables as a regression case. **A mention is not an invocation.**
 
 use super::{cmd, Case};
 
@@ -37,7 +37,7 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("./scripts/sync-with-main.sh done"),
             "ok",
         ),
-        // feature 321 FR-005: the remote-only backup branch, its push and its delete
+        // the remote-only backup branch, its push and its delete
         (
             "the backup push",
             cmd("git -C /diagram/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
@@ -53,14 +53,13 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("git -C /diagram/.worktrees/b1 push origin :refs/heads/backup/x"),
             "ok",
         ),
-        // 463 T015 (FR-008): a tree of the develop branch layout, `<checkout>/.worktrees/<role>` - every path in this table since
-        // 476 T15, whose old-shape `.clones/` twins went
+        // a force push from a tree of the develop branch layout, `<checkout>/.worktrees/<role>`
         (
             "a force push, the new layout",
             cmd("git -C /diagram/.worktrees/coordinator push --force origin develop"),
             "blocked",
         ),
-        // the seventh mention-versus-invocation case: a message ABOUT the rule
+        // a mention, not an invocation: a message ABOUT the rule
         (
             "a commit message quoting the rule",
             cmd("git commit -m \"never git push --force here\""),
@@ -71,7 +70,7 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("git commit -F - <<MSG\nblocks git push --force\nMSG"),
             "ok",
         ),
-        // history is never rewritten (GM 2026-08-25, `docs/process/HISTORY_NEVER_REWRITTEN/`)
+        // history is never rewritten (`docs/process/HISTORY_NEVER_REWRITTEN/`)
         ("a rebase", cmd("git rebase origin/main"), "blocked"),
         (
             "a pull with --rebase",
@@ -109,7 +108,7 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("cd /host-l7r-repo && git add setting/l7r.md"),
             "blocked",
         ),
-        // read-only git there is explicitly ALLOWED by CLAUDE.md
+        // read-only git there is allowed
         (
             "git log on the GM repo",
             cmd("git -C /host-l7r-repo log --oneline -5"),
@@ -125,12 +124,9 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("git -C /host-l7r-repo status  # HOST_GIT_OK: read-only"),
             "ok",
         ),
-        // FEATURE 178 - A REAL BYPASS OF THIS GUARD, closed. Quoted strings are blanked because they are
-        // PAYLOAD, and they were replaced by the literal word ` QUOTED `; an assignment whose value was
-        // quoted therefore became `FOO= QUOTED  git push ...`, and that inserted word broke the
-        // command-position anchor. The most absolute guard here - the one whose header says it has no
-        // escape hatch on purpose - could be walked past by putting quotes round an environment variable.
-        // Demonstrated before the fix: FOO=bar blocked, FOO="bar" ALLOWED.
+        // A quoted assignment must not hide the command behind it. The guard replaces each quoted string with a placeholder word, because
+        // its text is payload, so its pattern must allow that word before a command, or `FOO="bar" git push --force` would pass. A force
+        // push has no escape on purpose, and quotes round an environment variable would be one.
         (
             "force push behind a QUOTED assignment",
             cmd("FOO=\"bar\" git push --force origin main"),
@@ -151,7 +147,7 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("FOO=\"bar\" git -C /host-l7r-repo commit -am x"),
             "blocked",
         ),
-        // ...and the unquoted form, which always worked, still does - the fix widened nothing else
+        // ...and the unquoted form is blocked too
         (
             "force push behind a plain assignment",
             cmd("FOO=bar git push --force origin main"),

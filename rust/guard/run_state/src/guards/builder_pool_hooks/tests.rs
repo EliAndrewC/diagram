@@ -1,6 +1,6 @@
-// The guard on a main checkout in the develop branch layout (463 T013, FR-008; step 11's world, 476 T13): its `.git` the one
-// registry, naming the coordinator's tree and a pool tree at `<checkout>/.worktrees/<role>` - a hand-made worktree refused, the
-// pool's trees and caches kept, a mention and a scratch worktree passed.
+// The guard on a main checkout in the develop branch layout: its `.git` is the one registry, naming the coordinator's tree and a
+// pool tree under `.worktrees/`. A worktree made by hand is refused, the pool's trees and caches are kept, and a mention and a
+// scratch worktree pass.
 
 use std::path::{Path, PathBuf};
 
@@ -28,8 +28,8 @@ fn register(main: &Path, trees: &[Tree]) {
     write(&main.join(".git"), &all).unwrap();
 }
 
-// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache; its
-// `.clones/` holds only an old-shape leftover with a live reader (`.tools/`), no clone.
+// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache. Its
+// `.clones/` holds a tools directory and no clone.
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = l7r_base::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
     let main = dir.join("m");
@@ -40,8 +40,8 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     (dir, main)
 }
 
-// 490 T83: the add refusal names the directory the layout refuses, `.worktrees/`, and sends a scratch tree outside both, so
-// one moved elsewhere under `.worktrees/` is not refused again; the old text named the clones directory alone.
+// The add refusal names `.worktrees/`, a directory the guard refuses, and sends a scratch tree outside it and the clones directory,
+// so that one moved elsewhere under `.worktrees/` is not refused again.
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn the_add_refusal_names_the_worktrees_directory_and_a_scratch_place_outside_both() {
@@ -171,8 +171,8 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
     ));
 }
 
-// 461 T45: the lane's tree, held by `lane` (461 T13), is the registry's too: a hand removal or move of it, or an `rm` of its warm
-// cache, is refused as a builder's tree is - `pools` leaves it out of the builders' counting, the guard reads the registry whole.
+// The lane's tree is the registry's too: a removal or move of it by hand, or an `rm` of its warm cache, is refused as a builder's
+// tree is. `pools` leaves it out of the builders' count; the guard reads the registry whole.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
@@ -190,9 +190,9 @@ fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     assert_eq!(ask("rm -rf ~/.cache/l7r-cargo-target/b1", &main), None);
 }
 
-// 490 T89: git takes a worktree by the last whole components of its path before it reads the operand as a path from where it
-// runs (`find_worktree_by_suffix`; `git worktree remove b1` from the main checkout removed a worktree at another path, exit 0,
-// 2026-12-18), so a pool tree named so is refused wherever the call is made; a move's destination is read as a path alone.
+// Git takes a worktree by its path's last whole components before it reads the operand as a path from where it runs
+// (`find_worktree_by_suffix`), so `git worktree remove b1` removes a pool tree from any directory. A pool tree named so is refused
+// wherever the call is made; a move's destination is read as a path alone.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_pool_tree_named_by_its_last_components_is_not_removed_by_hand() {
@@ -237,9 +237,8 @@ fn a_head_is_read_by_its_verb() {
     assert_eq!(super::verb("ls"), None);
 }
 
-// 451 T295: git and rm are read by name however the command spells them - `/usr/bin/git worktree add` passed (the walk read git
-// by its bare name alone), `command git` too (the head keeps its wrapper, read as the program) - and a program whose name only
-// ends in git is another program.
+// Git and rm are read by name however the command spells them, by a path (`/usr/bin/git`) or behind a wrapper (`command git`), and
+// a program whose name only ends in git is another program.
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
@@ -277,9 +276,9 @@ fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
     }
 }
 
-// 490 T82: a hand command that leaves the next builder as cold as a removal does - a plain `mv` of a pool tree, its cache or a
-// directory holding either, and an `rm` or `mv` of what the cache holds: a directory in it, or a glob taking one or every file of
-// one. A single file of it, a glob of some files, and an `mv` whose destination alone is the pool's lose nothing warm.
+// What leaves the next builder as cold as a removal does: a plain `mv` of a pool tree, its cache or a directory holding either, and
+// an `rm` or `mv` of what the cache holds: a directory in it, or a glob taking one or every file of one. A single file of it, a
+// glob of some files, and an `mv` whose destination alone is the pool's lose nothing warm.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_hand_move_and_an_emptied_cache_are_refused_as_a_removal_is() {

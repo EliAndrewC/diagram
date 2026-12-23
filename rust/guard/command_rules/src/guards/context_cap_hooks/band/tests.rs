@@ -1,4 +1,4 @@
-// The band's verdict on each kind of call (451 T417): each stop-point step let through, each other kind refused.
+// The band's verdict on each kind of call: each stop-point step let through, each other kind refused.
 
 use serde_json::json;
 
@@ -42,7 +42,7 @@ fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
         "make decide > \"/tmp/t1 decide.log\" 2>&1",
         "D=/tmp/x; grep x a > \"$D/h.txt\"",
         "make task-add F=451 TITLE=\"x -> y.rs, found by T1\"",
-        // 451 T460: a `>& FILE` and a `cd`'s or `pushd`'s redirect are judged by where the walk places them (451 T433, T436)
+        // A `>& FILE` and a `cd`'s or `pushd`'s redirect are judged by where the walk places them.
         "tail -n 0 x >& /tmp/t460-x.log",
         "grep x a >&/tmp/t460-y.log",
         "cd /t > /tmp/t460-cd.log && make decide",
@@ -104,10 +104,10 @@ fn each_stop_point_step_is_let_through() {
         "make builder-checks CRATE=\"rust/guard\" 2>&1 | grep -E 'FAILED|result' | head -20",
         "make task-add F=451 TITLE=\"the band; found by T1, see `make decide`\"",
         "make decide F=451 T=T1 # then the review",
-        // 494 T77: the wait for that review's reply, bare and as the brief's foreground rule spells a wait
+        // The wait for that review's reply, bare and as the brief's foreground rule spells a wait.
         "make wait-reply FORM=plan-review OUTPUT=/tmp/claude-1/tasks/a.output REPLY=/tmp/claude-1/t1-review.md",
         "cd /t; timeout 170 make -s wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md 2>&1 | tail -3",
-        // 461 T43: a fix or closing half hands in itself, the stop point's last step
+        // The hand-in, the stop point's last step.
         "cd /t && make builder-done T=T1 F=451 MSG=\"451 T1: the band\" GUARD=\"451 T1 the band edit\"",
         "T=T1",
     ] {
@@ -179,10 +179,8 @@ fn every_other_kind_is_refused_naming_it() {
     }
 }
 
-// 497 T82: the programs that only read pass the band, as the 54 refusals of 2026-12-19 (494 T88) asked - `cut`, `cat`, `awk`,
-// `echo`, `sed` and `ls` first among them - their redirects judged by place as before; each word that writes or runs a program
-// (`sed -i`, sed's `w` and `e`, an awk `print > f`, a pipe or `system`, `sort -o`, `date -s`) or that this reading does not know
-// is refused, naming the command.
+// The programs that only read pass the band, their redirects judged by place; each word that writes or runs a program,
+// or that this reading does not know, is refused, naming the command.
 #[test]
 fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
@@ -249,9 +247,9 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
     );
 }
 
-// 497 T82: an Edit of the builder's own plan section - its unfilled stub or its written section, in its feature's open plan.md or a
-// part it lists, in the tree its brief holds - passes; a source file, another task's section, a text standing in both, text not
-// there, another feature's plan, a part no plan lists and a brief with no marker stay refused.
+// An Edit of the builder's own plan section - its unfilled stub or its written section, in its feature's open plan.md
+// or a part it lists, in the tree its brief holds - passes; a source file, another task's section, a text standing in
+// both, text not there, another feature's plan, a part no plan lists and a brief with no marker stay refused.
 #[test]
 fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
@@ -312,7 +310,7 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
         let want = no(&format!("an Edit of {}", file.display()));
         assert_eq!(edit(file, old), want, "{} {old:?}", file.display());
     }
-    // the feature moved to the new layout (498 T05): its plan and its part are its own still, another's is not
+    // The feature under `specs/open/features`: its plan and its part are its own still, another's is not.
     let open = tree.join("specs/open/features");
     std::fs::create_dir_all(&open).unwrap();
     for f in ["497-x", "498-y"] {
@@ -326,8 +324,8 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     assert_eq!(own.tasks, ["T82", "T84"]);
 }
 
-// Would catch an escaped delimiter read as the end of a sed script's part: `s/a\/b/c/` reads, and its `w` flag past the escape still
-// writes.
+// An escaped delimiter must not be read as the end of a sed script's part: `s/a\/b/c/` only reads, and a `w` flag past
+// the escape still writes.
 #[test]
 fn a_sed_part_is_read_past_an_escaped_delimiter() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.

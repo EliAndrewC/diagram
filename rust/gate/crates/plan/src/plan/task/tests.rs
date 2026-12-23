@@ -218,9 +218,8 @@ fn the_archive_moves_ticked_cleared_sections_byte_for_byte() {
     assert_eq!(archive(&dir, None), Vec::<String>::new());
 }
 
-// 484 T60: 477's plan.md stood at its md-size row (25,108 bytes) with ten markers at its end; T237's section, filed after them,
-// was archived by its tick and a marker of 92 bytes added beside them - the file 92 bytes past its row, `make static` red. A
-// marker written beside a run of markers (blank lines aside) takes the run into one line, so a moved section never grows plan.md.
+// A marker written beside a run of markers (blank lines aside) takes the run into one line, so that moving a section out never grows a
+// plan.md that stands at its size limit.
 #[test]
 fn a_marker_written_beside_a_run_of_markers_takes_them_into_one_line() {
     let mark = |a: &str, b: &str, day: &str| {
@@ -277,9 +276,8 @@ fn nothing_ticked_stays() {
 
 #[test]
 fn a_ticked_section_moves_whatever_its_review() {
-    // 464 T141 (2026-11-30): under review-tier develop-to-main a builder writes no plan section and asks no plan review, so a ticked
-    // task's stub was never CLEAR and never moved - 461's plan.md held 110 task sections with 5 tasks open (323 KB), 464's 124 with 10
-    // (240 KB). The tick is the gate: its line moves to tasks-done.md unasked, and its section now moves with it.
+    // past review-tier builder a builder asks no plan review, so a ticked task's section carries no CLEAR verdict; the tick is the gate,
+    // and the section moves with the task's line all the same
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     std::fs::write(dir.join("tasks.md"), "- [x] T05 x\n- [ ] T06 y\n").unwrap();
@@ -411,7 +409,7 @@ fn a_range_heading_and_its_tasks_own_blocks_are_archived_once_each() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_task_archived_in_tasks_done_is_ticked_for_the_archive_and_the_push() {
-    // feature 449 T142: the ticked task moved to tasks-done.md, its section moves with it...
+    // the ticked task moved to tasks-done.md, its section moves with it...
     let dir = ticked_feature(PLAN_TASKS, "- [ ] T06 the wells\n");
     std::fs::write(dir.join("tasks-done.md"), "# h\n\n- [x] T05 the bath\n").unwrap();
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T05"]);
@@ -435,8 +433,8 @@ fn a_task_archived_in_tasks_done_is_ticked_for_the_archive_and_the_push() {
 
 #[test]
 fn a_bundle_block_stays_while_any_task_it_lists_is_open() {
-    // 449's batch landing (2026-11-22): ticking T197 archived its section, joined with the shared `### T158, T197, ... part B`
-    // block every listed task owned (451 T141), so the 35 still open lost the part B their red-gate trigger owed and every tick refused
+    // the shared `### T01, T02 part B` block is every listed task's: archived with the first one ticked, it would be missing for the one
+    // still open, whose tick asks for it
     let plan = "# p\n\n### T01 Approach\n\nfirst\n\n### T02 Approach\n\nsecond\n\n### T01, T02 part B (2026-01-01T00:00Z)\n\n1. shared\n";
     let dir = ticked_feature(plan, "- [x] T01 a\n- [ ] T02 b\n");
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T01"]);
@@ -451,10 +449,9 @@ fn a_bundle_block_stays_while_any_task_it_lists_is_open() {
 
 #[test]
 fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
-    // 451 T487 (2026-11-27, 11:29Z and 11:36Z): T475's heading named 451 T451, ticked and with no section of its own, so T451's
-    // "section" was T475's heading block alone; it was taken first, T475's whole section starting at the same byte was skipped as
-    // inside it, and the archive left `### T475 Approach` in plan.md - judged alone, by a block verdict a carry had made stale, it
-    // refused every later tick of the landing while `make plan-delta` (T475's section current) owed nothing
+    // T02's heading names T01, ticked and with no section of its own, so T01's "section" is T02's heading block alone; taken first, it must
+    // not hide T02's whole section, which starts at the same byte, or the archive leaves `### T02 Approach` behind in plan.md, a finished
+    // task's block that can still be owed a review
     let plan = "# p\n\n### T02 (filed from T01's finding)\n\nwhy\n\n### T02 Approach (checklist part A)\n\n1. The well by the lane (FR-002).\n\n## T03 open\n\nlater\n";
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
@@ -473,7 +470,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
         None,
     )
     .unwrap();
-    // the block's own entry made stale, as T310's carry made T475's: a same-day verdict on the unfilled stub's text won the merge
+    // the block's own entry made stale, as a merge that keeps an older verdict on the unfilled stub's text makes it
     let path = dir.join(RECORD);
     let mut review: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
@@ -491,7 +488,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
 mod push;
 mod unreviewed;
 
-// In the new layout a feature resolves, is named by its path from the root and is found touched, as in today's (498 T04).
+// In the new layout a feature resolves, is named by its path from the root and is found touched, as in the old one.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_held: the features a push touches, in the new layout.
 #[test]
 fn a_feature_in_the_new_layout_is_found_and_named() {

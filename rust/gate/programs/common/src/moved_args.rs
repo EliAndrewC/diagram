@@ -1,10 +1,9 @@
-// MAKE'S TASK ARGUMENTS READ THROUGH THE TASK MAP (489 T06, plan D10 (b), spec FR-005): a command naming a task by `F=` and `T=`
-// - the tick, `task-start`, `task-unstart`, `task-withdraw`, `task-tag`, `builder-brief`, `builder-tree take`, the hand-in (`land
-// --hand-in`, `make builder-done`), `plan section` and `plan decide` - names a task moved out of a closing feature (`make
-// task-move`, 489 T05) by its old reference, and is run on the task it moved to, resolved once here where the binary reads its
-// arguments, before any command looks a directory up (`l7r_records::features::moved::resolve_args`). WHY: after 477's and 485's
-// close their directories are read by no live work (FR-008); a session or a brief written before the move still says `F=477
-// T=T241`. The command's reply says what it read.
+// MAKE'S TASK ARGUMENTS READ THROUGH THE TASK MAP: a command naming a task by `F=` and `T=` - the tick, `task-start`, `task-unstart`,
+// `task-withdraw`, `task-tag`, `builder-brief`, `builder-tree take`, the hand-in (`land --hand-in`, `make builder-done`), and `plan
+// section`, `plan decide` and `plan record-task` - may name a task moved out of a closing feature (`make task-move`) by its old
+// reference, and is run on the task it moved to, resolved once here where the binary reads its arguments, before any command looks a
+// directory up (`l7r_records::features::moved::resolve_args`). WHY: no live work reads a closed feature's directory, but a session or a
+// brief written before the move still names the task by its old feature and number. The command's reply says what it read.
 
 use std::path::Path;
 

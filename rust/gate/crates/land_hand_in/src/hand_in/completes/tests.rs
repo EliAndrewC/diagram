@@ -1,5 +1,5 @@
-// 464 T69 (3) on 2026-11-29's shapes: 461 T92 and T148 handed in by one measurement, T148 ARISEN and its build owed; 461 T83 alone,
-// its window NOT LIKE.
+// A measurement's account of its tasks: two handed in together, one of them only finding that something must be built, and one task
+// alone.
 
 use super::refusal_of;
 use l7r_queue::builder_queue::policy::completes::Task;
@@ -14,7 +14,7 @@ const M: &str = "measurement";
 fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     let open = |(_, t): &Task| t == "T206";
     let both = tasks(&["T92", "T148"]);
-    // the 2026-11-29 message: a Decisions list and no account - refused, naming both
+    // a Decisions list and no account: refused, naming both tasks
     let bare = refusal_of(
         M,
         "461",
@@ -25,7 +25,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     .unwrap();
     assert!(bare.contains("accounts for no task of T92, T148"), "{bare}");
     assert!(bare.contains("make builder-done again"), "{bare}");
-    // T92 completed, T148 left open to its filed build
+    // one task completed, the other left open to its filed build
     let fine = "s\n\nCompletes: T92\nLeaves open: T148 (ARISEN) -> T206\n\nDecisions: none";
     assert_eq!(refusal_of(M, "461", &both, fine, &open), None);
     // left open to nothing filed, or to a task not open
@@ -66,7 +66,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     assert!(said.contains("accounts for no task of T83"), "{said}");
 }
 
-// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_queue`'s `policy/completes/tests.rs`).
+// The hand-in ticks by the reading the queue uses (its cases are in `l7r_queue`'s `policy/completes/tests.rs`).
 #[test]
 fn the_landing_ticks_by_the_shared_reading() {
     let both = tasks(&["T92", "T148"]);
@@ -105,9 +105,8 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     assert!(super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T207")).is_some());
 }
 
-// 477 T217 on 484 T05's shape (d85b193ce5): a fix whose message says its rest was filed as other tasks, with no account, was
-// taken as completing its task; it is asked the same account a measurement is. One that names only a found defect it filed
-// answers with a `Completes:` line.
+// A fix whose message says its rest was filed as other tasks, with no account, would be taken as completing its task, so it is
+// asked the account a measurement is. One that names only a defect it found and filed answers with a `Completes:` line.
 #[test]
 fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     let open = |(_, t): &Task| t == "T32" || t == "T39";
@@ -135,7 +134,7 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     }
 }
 
-// 477 T275: a spanning measurement (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
+// A hand-in spanning two features (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
 #[test]
 fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
     // no open task is asked of: the refusal stands on the `Completes:` line alone
@@ -152,8 +151,8 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
     assert!(said.contains("accounts for no task of 464:T5"), "{said}");
 }
 
-// 499 T49 on 497 T51's shape (2026-12-20): its rest filed in the successor feature, as `make task-add` prints it (`499 T46`) or
-// prefixed (`499:T46`), is looked for open in 499's tasks.md, never 497's; one open in 497's alone is refused.
+// A rest filed in another feature, written as `make task-add` prints it (`499 T46`) or prefixed (`499:T46`), is looked for in that
+// feature's tasks.md; one open only in the hand-in's own feature is refused.
 #[test]
 fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
     let t = l7r_base::tempdir::TempDir::new("completes-successor");

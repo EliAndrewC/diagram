@@ -1,8 +1,9 @@
-// What each workspace crate's manifest asks for (501 T89), read for the dead builds' rule (`dead.rs`, its (d)): the crates its
-// `[dependencies]` name as cargo writes them in a build's fingerprint, and when any of the tree's manifests was last written.
+// What each workspace crate's manifest asks for, read for the dead builds' rule (`dead.rs`, its (d)): the crates its `[dependencies]`
+// name as cargo writes them in a build's fingerprint, and when any of the tree's manifests was last written.
 //
-// READ BY LINE, the build naming no TOML crate: sections, keys and values whole, a value over several lines joined. A manifest with a
-// form this does not read (a `"""` string, a bracket left open) asks for nothing, so none of its crate's builds is judged by it.
+// It is read by line, since the guard takes in no TOML crate: sections, keys and values whole, a value over several lines joined. A
+// manifest with a form this does not read (a `"""` string, a bracket left open) asks for nothing, so none of its crate's builds is
+// judged by it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

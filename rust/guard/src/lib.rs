@@ -1,24 +1,22 @@
-// The guards on Claude Code's tool calls (feature 449 phase 1): one process for a hook event, every guard's check in it, their
-// answers merged by the hook protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). Every guard is here, the
-// shell ones moved a task at a time (T006-T049); `guards.rs` names the crate that holds each.
+// The guards on Claude Code's tool calls: one process for a hook event, every guard's check in it, their answers merged by the hook
+// protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
 
 pub mod guards;
-// the hook protocol and what every guard reads live in the nine crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
-// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`; feature 451 T58, split by
-// 494 T40 and since), so the gate's crates build on them and not on the hooks; a guard names
-// the piece it reads, and the protocol alone is re-exported under its old name, so `l7r_hooks::protocol::...` reads as before
+// The hook protocol and what every guard reads live in the nine crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
+// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`), so that the gate's crates
+// can build on them and not on this crate. A guard names the piece it reads; the protocol alone is re-exported here.
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
-// the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the
-// coverage build, whose instrumentation and parallel load measured it 1.737 s (1.120 CPU, lane-565's r593); ignored in the plain run
-// too since a loaded tier measured it 4.656 s (477 T711), it runs by hand with `-- --include-ignored stop_budget`
+// The Stop's guards together held to the one-second budget, as a process of their own. It is a time bar, so it is left out of the
+// coverage build, whose instrumentation slows it past the bar, and ignored in the plain run, where a loaded machine does the same;
+// it is run by hand with `-- --include-ignored stop_budget`.
 #[cfg(all(test, not(coverage)))]
-mod stop_budget; // GUARD_EDIT_OK: 477 T648 - adding an operation, the stop budget's test
+mod stop_budget;
 
 use protocol::{run, Answer, Event, Guard, Reply};
 
-// The guards, in their fixed order (plan D2).
+// The guards, in their fixed order.
 #[must_use]
 pub fn guards() -> Vec<Guard> {
     vec![
@@ -72,26 +70,21 @@ pub fn guards() -> Vec<Guard> {
         guards::builder_stop_hooks::GUARD,
         guards::static_runs_hooks::GUARD,
         guards::research_switch_hooks::GUARD,
-        // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check
         guards::pool_idle_hooks::GUARD,
-        // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
         guards::coordinator_hooks::GUARD,
-        // GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
         guards::spec_commit_hooks::GUARD,
-        // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
         guards::builder_confine_hooks::GUARD,
-        // GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
         guards::last_run_hooks::GUARD,
-        // GUARD_EDIT_OK: feature 470 T60 - adding a guard, the coordinator's calls per wake
         guards::wake_calls_hooks::GUARD,
-        // last, so no guard reads its rewrite of a commit message (T035 decision (d)): a guard ported later goes before it
+        // last, so that no guard reads its rewrite of a commit message: a new guard goes before it
         guards::shell_check_hooks::GUARD,
     ]
 }
 
-// The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard
-// (its suite's entry point, plan D4); `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the
-// last good one (plan D7); `--version`. An input that is not JSON runs no guard and lets the call go on (T012).
+// The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard, its
+// suite's entry point; `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the last good one;
+// `--version`. The other forms are a guard's own command or the suites' tooling. An input that is not JSON runs no guard and lets the
+// call go on.
 #[must_use]
 pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
     let say = |stderr: String, code: i32| Reply {
@@ -139,18 +132,18 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
             if one.is_empty() {
                 return say(format!("l7r-guard: no guard named {name}"), 1);
             }
-            // an event no guard of this binary takes is an unknown mode, an error and not a pass (T041 decision (c)); "" is the payload's own
+            // an event no guard of this binary takes is an unknown mode, an error and not a pass; "" is the payload's own
             if !event.is_empty() && !all.iter().any(|g| g.events.contains(&event.as_str())) {
                 return say(format!("l7r-guard: unknown event {event}"), 1);
             }
             decide(event, stdin, &one)
         }
-        // the detached timer and the printed stagger, the guard's two entries that are not a hook event (T014 decision (a))
+        // the detached timer and the printed stagger: the guard's two entries that are not a hook event
         Some("--idle-tests") => guards::idle_tests_hooks::cli(&args[1..]),
-        // the Stop's background idle check (451 T183): exit 2 wakes an idle session with the block on stderr, anything else is silent
+        // the Stop's background idle check: exit 2 wakes an idle session with the block on stderr, anything else is silent
         Some("--idle-check") => {
             let input = serde_json::from_str(stdin).unwrap_or_default();
-            // GUARD_EDIT_OK: 477 T129 - its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
+            // its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
             guards::set_down_hooks::idle_check_with(&input, &guards::finished_run_hooks::idle_procs()).map_or_else(
                 || say(String::new(), 0),
                 |t| {
@@ -159,9 +152,10 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
                 },
             )
         }
-        // GUARD_EDIT_OK: 477 T488 - adding an operation: the coordinator's watchdog run at session start, an asyncRewake entry
+        // the coordinator's watchdog, run at session start and again at each Stop by `asyncRewake` hook entries, whose exit 2 wakes the
+        // session
         Some("--watchdog-start") => guards::pool_idle_hooks::autostart::cli(stdin),
-        // the status probe (451 T193): each builder of an open task working or stalled, by the idle check's own reading
+        // the status probe: each builder of an open task working or stalled, by the idle check's own reading
         Some("--builder-status") => {
             let transcript = std::path::Path::new(args.get(1).map_or("", String::as_str));
             let input = serde_json::json!({
@@ -181,13 +175,13 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("--stall-watchdog") => guards::stall_watchdog_hooks::cli(&args[1..]),
         Some("--scratch-sweep") => guards::scratch_sweep_hooks::cli(&args[1..]),
         Some("--finished-run") => guards::finished_run_hooks::cli(&args[1..]),
-        // the suites' own tooling (T050)
+        // the suites' own tooling, `messages` below included, and the guards' own commands
         Some("permit") => guards::guard_file_hooks::cli(&args[1..]),
         Some("dropped") => guards::pair_hooks::dropped::cli(&args[1..]),
         Some("deps") => suite_tools::deps::cli(&args[1..]),
         Some("trace") => suite_tools::trace::cli(&args[1..]),
         Some("bench") => suite_tools::bench::cli(&args[1..]),
-        // every guard message the suites render, held to its budget and its review (451 T170)
+        // every guard message the suites render, held to its budget and its review
         Some("messages") => suite_tools::messages::cli(&args[1..]),
         Some(event) => decide(event, stdin, all),
         None => say(
@@ -200,7 +194,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
 fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
     match serde_json::from_str::<serde_json::Value>(stdin) {
         Ok(input) => {
-            // no event named: the payload's own (`hook_event_name`), as a hook called with no mode reads it (T012 decision (c))
+            // no event named: the payload's own (`hook_event_name`), as a hook called with no mode reads it
             let name = if event.is_empty() {
                 input
                     .get("hook_event_name")
@@ -212,9 +206,8 @@ fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
             };
             run(&mut Event { name, input }, guards)
         }
-        // AN INPUT THAT IS NOT JSON IS NOTHING TO JUDGE: no guard runs and the call goes on, as every shell guard read it (each
-        // found no command in it) - a guard run on a guessed empty input would act on it, as the event log would write a line
-        // the Python never wrote (T012, its suite's `garbage` case)
+        // An input that is not JSON is nothing to judge: no guard runs and the call goes on. A guard run on a guessed empty input
+        // would act on it, as the event log would write a line for a call nobody can name.
         Err(_) => Reply {
             stdout: String::new(),
             stderr: String::new(),
@@ -242,7 +235,8 @@ mod tests {
         a.iter().map(|s| (*s).to_owned()).collect()
     }
 
-    // The idle check's block reaches the command line as exit 2 and its words on stderr (451 T183: asyncRewake wakes the session).
+    // The idle check's block reaches the command line as exit 2 and its words on stderr, which is how an `asyncRewake` hook wakes the
+    // session.
     #[test]
     fn the_idle_check_s_block_is_exit_2() {
         let g: [Guard; 0] = [];
@@ -257,21 +251,21 @@ mod tests {
         std::fs::write(d.join("tr.jsonl"), "").unwrap();
         l7r_base::env::set("SET_DOWN_ROOT", &c);
         l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
-        // the real process table's stale waiters are asked of this tree's stand-in, never the mirror's `writer-alive.sh`, whose
-        // wrapper detached a build of a stale guard that outlived the run (463 T145's repair r163, batch check-783)
+        // the idle check runs `writer-alive.sh` on each stale waiter it finds in the real process table: here a stand-in, since the main
+        // checkout's script can start a detached build of a stale guard that outlives the run
         let lib = d.join("tree/scripts/hooks/lib");
         std::fs::create_dir_all(&lib).unwrap();
         std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
         l7r_base::env::set("L7R_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
-        // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is (477 T129)
+        // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is
         l7r_base::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
         l7r_base::env::unset("L7R_MESSAGE_CORPUS");
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
         let line = serde_json::json!({"guard": "set-down-hooks", "event": "Stop", "kind": "refuse", "text": said.stderr});
         assert_eq!(kept, format!("{line}\n"));
-        // the status probe reads the list that Stop kept (451 T193)
+        // the status probe reads the list that Stop kept
         let status = cli(
             &args(&["--builder-status", &d.join("tr.jsonl").to_string_lossy()]),
             "",
@@ -290,8 +284,8 @@ mod tests {
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 
-    // EVERY GUARD HAS ITS SUITE (496 T31): `make hooks-test` finds a ported guard by its link in `tests/hooks/`, so a guard with no link
-    // ran no suite and got no GUARD WITHOUT A TEST line - scratch-sweep-hooks until 2026-12-19, its suite red unseen.
+    // Every guard has its suite: `make hooks-test` finds a guard by its link in `tests/hooks/`, so a guard with no link runs no suite
+    // and is not named as one without a test.
     #[test]
     fn every_guard_has_its_link_and_its_suite() {
         let hooks = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/hooks"));
@@ -304,7 +298,7 @@ mod tests {
         assert_eq!(bare.collect::<Vec<_>>(), Vec::<&str>::new());
     }
 
-    // The guards' fixed order, by name (moved out of the test below when it passed its line limit, 451 T285).
+    // The guards' fixed order, by name: kept outside the test below, which would be longer than its line limit with it.
     const ORDER: &[&str] = &[
         "pair-hooks",
         "gate-hooks",
@@ -356,12 +350,9 @@ mod tests {
         "builder-stop-hooks",
         "static-runs-hooks",
         "research-switch-hooks",
-        // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check
         "pool-idle-hooks",
-        // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
         "coordinator-hooks",
         "spec-commit-hooks",
-        // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
         "builder-confine-hooks",
         "last-run-hooks",
         "wake-calls-hooks",
@@ -379,7 +370,7 @@ mod tests {
         let input = r#"{"tool_name": "Bash", "tool_input": {"command": "ls"}}"#;
         assert_eq!(cli(&args(&["--version"]), "", &g).stdout, "l7r-guard 0.1.0");
         assert_eq!(cli(&args(&["messages"]), "", &g).code, 64);
-        // the idle check: a sub-agent's stop is silent at once (451 T183)
+        // the idle check: a sub-agent's stop is silent at once
         assert_eq!(
             cli(&args(&["--idle-check"]), r#"{"agent_id": "a1"}"#, &g).code,
             0

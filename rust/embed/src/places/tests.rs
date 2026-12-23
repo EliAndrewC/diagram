@@ -1,4 +1,4 @@
-// The machine's places (501 T97): one search holds the model, the next waits and says for whom, and an ended holder's place is free.
+// The machine's places: one search holds the model, the next waits and says for whom, and an ended holder's place is free.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};

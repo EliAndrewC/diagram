@@ -84,8 +84,8 @@ fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktre
     assert!(idle_scratch(&other, ago(24), ago(0)).is_empty());
 }
 
-// 462 T301 part 3 and T374: every other name of this uid's goes once idle past the sessions' threshold (four days here, past three),
-// but the root, the directories later steps read, and an entry holding a socket or a pipe.
+// Every other name of this uid's goes once idle past the sessions' threshold (four days here, past three), but the root, the
+// directories later steps read, and an entry holding a socket or a pipe.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay(
@@ -116,8 +116,8 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
     put(&t.join("c12/fresh"), 48);
     let sock = t.join("tmux-4242/default");
     std::fs::create_dir_all(sock.parent().unwrap()).unwrap();
-    // bound through its directory's descriptor: the fixture's own path grows with TMPDIR, the pid and the TempDir's sequence, and
-    // reached SUN_LEN (108 bytes) under the lane's gate (462 T301, batch 462-1's red), while `/proc/self/fd/N/default` stays short
+    // bound through its directory's descriptor: the fixture's own path grows with TMPDIR, the pid and the TempDir's sequence, and can
+    // reach SUN_LEN (108 bytes), while `/proc/self/fd/N/default` stays short
     let dir = File::open(sock.parent().unwrap()).unwrap();
     let short = format!("/proc/self/fd/{}/default", dir.as_raw_fd());
     let _held = std::os::unix::net::UnixListener::bind(short).unwrap();
@@ -223,14 +223,14 @@ fn a_landed_task_s_own_scratch_goes_unless_another_feature_started_that_number_w
     // no record at all: every landed number's own goes
     let (gone, shared) = landed(&c, "451", &[160], &base.join("none"), now);
     assert!(names(&gone, t) == ["t160"] && shared.is_empty());
-    // a start undone (`make task-unstart`, 451 T359) is no start: the number is shared with nobody
+    // a start undone (`make task-unstart`) is no start: the number is shared with nobody
     let undo = r#"{"unstart": {"feature": "449-rust", "task": "T160"}, "tree": "/t", "utc": "u"}"#;
     std::fs::write(&starts, format!("{}\n{undo}\n", lines[1])).unwrap();
     let (gone, shared) = landed(&c, "451", &[160], &starts, now);
     assert!(names(&gone, t) == ["t160"] && shared.is_empty());
 }
 
-// 497 T81: the place the brief names. Catches a landed builder's scratch left behind, and another task's or feature's taken.
+// The place the builder's brief names. Catches a landed builder's scratch left behind, and another task's or feature's taken.
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_started() {

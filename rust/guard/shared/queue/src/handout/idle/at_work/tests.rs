@@ -1,5 +1,4 @@
-// 501 T68: a builder is at work in a tree by a live `claude` in it, or by an in-process builder's recent event-log line carrying it.
-// GUARD_EDIT_OK: feature 501 T68 - the live builders' tests
+// A builder is at work in a tree by a live `claude` in it, or by an in-process builder's recent event-log line carrying it.
 
 use std::time::UNIX_EPOCH;
 
@@ -52,7 +51,7 @@ fn only_a_claude_process_s_directory_is_read() {
     assert!(dirs(&proc.join("none")).is_empty());
 }
 
-// Catches a tree counted for a line of its task elsewhere, an old line, or a builder whose end is recorded (the four trees of 03:52Z).
+// Catches a tree counted for a line of its task elsewhere, an old line, or a builder whose end is recorded.
 #[test]
 fn a_tree_is_worked_in_by_its_process_or_a_recent_line_carrying_it() {
     let dir = TempDir::new("at-work-lines");

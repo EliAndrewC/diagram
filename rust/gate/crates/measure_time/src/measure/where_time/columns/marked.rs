@@ -1,14 +1,12 @@
-// A transcript's lines that write one of the words [`super::read_subagents`] reads for, found once over its text (462 T621).
+// A transcript's lines that write one of the words [`super::read_subagents`] reads for, found once over its text.
 //
-// WHY. `make task-time` over 2026-11-27T02:00Z-05:00Z (`--back 6h`) split each transcript into lines three times (its usage rows, its
-// enqueue rows, its tool rows) and searched every line by `str::contains` up to five times - `"usage"`, then the four tool words: the
-// tool words' `contains` 4.2 G instructions and the splits' `memchr` 2.1 G of `read_subagents`' 14.0 G (callgrind, measured
-// 2026-11-29). Here each word is found by a `memmem` finder in one pass over the whole text, the matches merged in the text's order;
-// only a line holding one is cut out, and a line holding none is never split or searched again.
+// WHY. Splitting a transcript into lines once for each kind of row and searching every line by `str::contains` for each word took nearly
+// half the instructions of the whole read. Here each word is found by a `memmem` finder in one pass over the whole text, the matches
+// merged in the text's order; only a line holding one is cut out, and a line holding none is never split or searched again.
 //
-// WHY NOT AHO-CORASICK: one automaton of the six words was tried first. Every quoted word opens with `"`, so its prefilter stopped at
-// each `"` of the text (8.1 G instructions); the words without that quote took a one-rare-byte prefilter on the closing `"`, 35 G -
-// both worse than the `contains` they replaced (callgrind, same window, 2026-11-29).
+// WHY NOT AHO-CORASICK: one automaton of the six words measured slower than the `contains` calls. Every quoted word opens with `"`, so
+// its prefilter stops at each `"` of the text; the words without that quote get a prefilter on the closing `"`, which measured several
+// times slower still.
 
 use std::sync::LazyLock;
 
@@ -101,7 +99,7 @@ fn cut(text: &str, (start, end, marks): (usize, usize, u8)) -> (&str, u8) {
 mod tests {
     use super::{lines, ENQUEUE, TOOL, USAGE, WORDS};
 
-    // What the separate passes gave: each line of `text.lines()` with the marks of the words it contains, lines with none left out.
+    // The reference the finders are held to: each line of `text.lines()` with the marks of the words it contains, lines with none left out.
     fn by_contains(text: &str) -> Vec<(&str, u8)> {
         text.lines()
             .map(|l| {

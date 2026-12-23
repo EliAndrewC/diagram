@@ -1,4 +1,4 @@
-// `F=` and `T=` read as groups (461 T101).
+// `F=` and `T=` read as groups.
 
 use std::path::PathBuf;
 
@@ -63,9 +63,9 @@ fn a_task_of_no_named_feature_and_a_feature_of_no_task_are_refused_with_the_form
     );
 }
 
-// 464 T129: a landing of one feature reads a `<feature>:<task>` as that feature's task - another feature's (a repair spanning
-// features, `make land F=462 T="T621 464:T82"`) its own group after `F=`'s, `F=`'s own qualified as its plain id - so its tick
-// looks in its own tasks.md.
+// A landing of one feature reads a `<feature>:<task>` as that feature's task: another feature's (a repair spanning features,
+// `make land F=462 T="T621 464:T82"`) makes its own group after `F=`'s, and `F=`'s own qualified is its plain id, so each is
+// looked for in its own tasks.md.
 #[test]
 fn one_feature_reads_a_qualified_task_as_its_own_feature_s() {
     assert_eq!(

@@ -1,4 +1,4 @@
-// The decider over a real checkout (`tests/hooks/test-phase-source-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real checkout. `tests/hooks/test-phase-source-hooks.sh` runs the guard as a hook.
 
 use serde_json::{json, Value};
 
@@ -172,11 +172,11 @@ fn nothing_held_or_nowhere_to_look_passes() {
     );
     assert_eq!((parent_of("a/b.py"), parent_of("b.py")), ("a", "."));
     assert_eq!(stamp().len(), 20);
-    // The default glob names this host's checkouts, so what it answers is the host's; the seam's cases above are the verdict.
+    // the default glob names this host's checkouts, so what it answers is the host's and nothing is asserted of it
     let _host_answer = decide(&e, &s);
 }
 
-// The state's `derivation` set to `path` (`make task-start` records it from the block's `derivation:` line, T204).
+// The state's `derivation` set to `path`, as `make task-start` records it from the block's `derivation:` line.
 fn with_derivation(at: &str, path: &str) {
     let state = json!({"feature": "444-x", "task": "T9", "phase": "water", "derivation": path, "files": [OLD], "allow": []});
     std::fs::write(format!("{at}/.git/phase-sources.json"), state.to_string()).unwrap();
@@ -195,8 +195,7 @@ fn fix_of(got: &[Answer]) -> String {
 
 #[test]
 fn a_search_over_a_parent_of_the_held_code_is_refused_unless_it_leaves_it_out() {
-    // T204: during T202 `grep -rn X rust/mode_a/src` printed lines of the held labels/placer.rs - the guard looked for the held
-    // file or its directory, never a recursive search of a parent
+    // a recursive search of a parent prints the held file's lines while naming neither the file nor its directory
     let at = world("search", &json!([]));
     for input in [
         json!({"pattern": "x", "path": "l7r"}),
@@ -330,7 +329,7 @@ fn the_form_a_search_refusal_names_passes() {
 
 #[test]
 fn the_prescribed_command_and_a_listing_are_not_reads() {
-    // T204: T202's deletion step was refused the `make phase-read` the refusal prescribes, piped into tail, and a `git diff --stat`
+    // a task deleting the old module needs the `make phase-read` the refusal prescribes, piped or not, and a `git diff --stat`
     let at = world("listing", &json!([]));
     for cmd in [
         format!("make phase-read FILE={OLD} WHY=\"to grep its callers\""),
@@ -356,7 +355,7 @@ fn the_prescribed_command_and_a_listing_are_not_reads() {
 
 #[test]
 fn the_refusal_names_the_derivation_the_task_recorded_or_none() {
-    // T204: during T202 it named specs/449-rust-codebase/phases/placer_greenfield.derivation.md, which does not exist
+    // a path guessed from the stage's name would send the reader after a file that does not exist
     let at = world("derivation", &json!([]));
     let read = || run("Read", &json!({"file_path": OLD}), &at);
     let none = read();
@@ -378,7 +377,7 @@ fn the_refusal_names_the_derivation_the_task_recorded_or_none() {
     let gone = read();
     let missing = "specs/444-x/derivations/gone.md, which is not in the checkout";
     assert!(refused(&gone, missing) && !refused(&gone, "Write it from:  "));
-    // feature 444's form, where the stage's derivation is there
+    // the stage's greenfield derivation, where the feature has one and the task recorded none
     std::fs::create_dir_all(format!("{at}/specs/444-x/phases")).unwrap();
     std::fs::write(
         format!("{at}/specs/444-x/phases/water_greenfield.derivation.md"),
@@ -449,8 +448,8 @@ fn each_form_of_a_search_is_read() {
 
 #[test]
 fn what_a_search_or_listing_hides_is_still_judged() {
-    // the T204 review's cases: a listing that prints content, a search the parser cannot place, a glob a tool reads literally or
-    // without case, and a search inside quotes - each passed by the first fix
+    // a listing that prints content, a search the parser cannot place, a glob a tool reads literally or without case, and a search inside
+    // quotes
     let at = world("hidden", &json!([]));
     for cmd in [
         "git show --stat HEAD:l7r/diagram/old/stage.py",
@@ -489,8 +488,8 @@ fn what_a_search_or_listing_hides_is_still_judged() {
 
 #[test]
 fn a_find_whose_results_feed_a_reader_is_a_read() {
-    // T204, the plan review's condition: a find feeding a reader through xargs (whatever sits between), through `$(...)` or
-    // backticks, or by -exec printed the held code past the whole-command rule, which never saw the held file's name
+    // a find feeding a reader through xargs (whatever sits between), through `$(...)` or backticks, or by -exec prints the held code
+    // without the held file's name in the command, so the whole-command rule cannot see it
     let at = world("find-feeds", &json!([]));
     for cmd in [
         "find l7r -name '*.py' | sort | xargs grep -n x",
@@ -523,8 +522,8 @@ fn a_find_whose_results_feed_a_reader_is_a_read() {
 
 #[test]
 fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
-    // T204, the plan review's second round: a reader fed by a lister other than find, by a list nobody can read here, or by a
-    // shell glob into the held directory printed the held code
+    // a reader fed by a lister other than find, by a list nobody can read here, or by a shell glob into the held directory prints the
+    // held code too
     let at = world("producers", &json!([]));
     for cmd in [
         "ls -R l7r | xargs cat",
@@ -751,7 +750,7 @@ fn the_gm_s_words_resume_a_stage_and_are_recorded() {
         tr,
     );
     assert!(refused(&start, "in no message the GM wrote"));
-    // his words: the move passes, recorded, and the stage's lib.rs line then passes with no words
+    // words the GM wrote: the move passes, recorded, and the stage's lib.rs line then passes with no words
     let start_ok = parked_run(
         "Bash",
         &json!({"command": "GM_RESUMED=\"go ahead with the homesteads\" make task-start F=444 T=T30"}),
@@ -786,11 +785,11 @@ fn the_gm_s_words_resume_a_stage_and_are_recorded() {
     assert!(refused(&track, "`track`"));
 }
 
-// 451 T453: a reader is read by its name however it is spelled - by its path, past a `\` or a wrapper - as its bare name is.
+// A reader spelled by its path, or past a `\` or a wrapper, is read as its bare name is.
 #[test]
 fn a_reader_is_read_however_it_is_spelled() {
     let at = world("spelled", &json!([]));
-    // 467 T39: `flock <lock>` and `time -f FMT` too
+    // `flock <lock>` and `time -f FMT` carry words of their own before the command
     for s in [
         "\\",
         "/usr/bin/",
@@ -821,8 +820,8 @@ fn a_reader_is_read_however_it_is_spelled() {
 
 #[test]
 fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
-    // 463 T021 (FR-008): a tree of the develop branch layout has a `.git` FILE; the hold `make task-start` wrote is in the common
-    // directory the layout resolver names from the files alone, and the task's box is read in the tree itself
+    // a tree of the develop branch layout has a `.git` FILE; the hold `make task-start` wrote is in the common directory the layout
+    // resolver names from the files alone, and the task's box is read in the tree itself
     l7r_base::log::quiet();
     let checkout = l7r_base::testkit::new_layout("guard-phase-layout", true);
     let tree = checkout.join(".worktrees/b1");
@@ -862,7 +861,7 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     .is_empty());
 }
 
-// 498 T05: the task's box, and a derivation recorded before its feature moved, are read where the feature stands now.
+// The task's box, and a derivation recorded before its feature moved, are read where the feature stands now.
 #[test]
 fn a_moved_feature_s_derivation_is_named_where_it_stands() {
     let at = world("derivation-moved", &json!([]));

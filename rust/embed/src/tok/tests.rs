@@ -1,4 +1,4 @@
-// The tokenizer as `fastembed` set it up (feature 449 T138).
+// The tokenizer, set up as `fastembed` sets it up.
 
 use l7r_base::tempdir::TempDir;
 use tokenizers::{PaddingDirection, TruncationDirection};

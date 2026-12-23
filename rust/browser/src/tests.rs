@@ -1,4 +1,4 @@
-// The command line (feature 449 T146).
+// The command line.
 
 use l7r_base::tempdir::TempDir;
 
@@ -27,8 +27,7 @@ fn serve_and_crop_through_the_command_line() {
     assert_eq!(reply.code, 0);
 }
 
-// The crop half of what was one test with the serve half above: four starts of the fake browser together ran at FR-008's tenth of
-// a second, two each apart (feature 449 T167).
+// `crop` in a test of its own: every start of the fake browser counts against the tenth of a second a unit test may take.
 #[test]
 fn crop_through_the_command_line() {
     let dir = TempDir::new("browser-cli-crop");
@@ -88,7 +87,7 @@ fn a_command_line_it_cannot_run_is_refused() {
     assert!(reply.stderr.contains("install-chromium.sh"));
 }
 
-// The lit page through the command line (feature 449 T150): both shots written and the page's answers printed; each refusal.
+// The lit page through the command line: both shots written and the page's answers printed; each refusal.
 #[test]
 fn lit_through_the_command_line() {
     let dir = TempDir::new("browser-cli-lit");
@@ -131,7 +130,8 @@ fn lit_through_the_command_line() {
         "",
     );
     assert_eq!(reply.code, 2);
-    // (a page that fails to load is refused as any other failure: `lit::tests`; one start fewer here, FR-008's bar)
+    // a page that fails to load is refused as any other failure (`lit::tests` holds that); not started again here, to keep this test
+    // short
     let (reply, _) = run(
         &[
             "lit",

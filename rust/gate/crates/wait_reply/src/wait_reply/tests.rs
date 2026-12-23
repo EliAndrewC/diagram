@@ -1,6 +1,6 @@
-// An agent's reply awaited by its form (468 T33), red first: lane-71's interim stop ("I'll wait for the background task's
-// completion notification.") is no reply in any form; each form's closing line is; and the agent files that dispatch or reply
-// name the wait (T33) and the rule against ending a turn on one's own background work (T34).
+// An agent's reply awaited by its form: an interim stop ("I'll wait for the background task's completion notification.") is no reply in
+// any form, and each form's closing line is one. The agent files that dispatch or reply must name the wait, and the reviewers' the rule
+// against ending a turn on one's own background work.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -215,10 +215,9 @@ fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
     }
 }
 
-// 477 T390: a later round RESUMES the round-1 spec-amend (`SendMessage`), whose transcript - the launch's `output_file`, a link to
-// `subagents/agent-<id>.jsonl` - already ends in round 1's `COMMIT:` reply, and the resume's own prompt lands there 0.2 s to
-// 19.3 s after the send (451 T297's record, 130 resumes). Waited on as before, that stale reply came back at once; given the
-// reply saved for the previous prompt (`PRIOR`), only a new one is the reply.
+// A later round resumes the round-1 spec-amend (`SendMessage`), whose transcript already ends in round 1's `COMMIT:` reply; the resume's
+// own prompt lands there up to about 20 s after the send. Without the reply saved for the previous prompt (`PRIOR`), that stale reply
+// would come back at once as the new one.
 #[test]
 fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
     let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-resumed");
@@ -243,7 +242,7 @@ fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
             said("m5", INTERIM)
         ),
     ];
-    // each owed stage asked with no wait: `cli`'s real WAIT, 160 s a call, made this test 480 s of the crate's 482 (477 T622)
+    // each owed stage is asked with no wait: `cli` would wait its real 160 s on each
     let zero = Duration::ZERO;
     for stage in &stages {
         std::fs::write(&out, stage).unwrap();
@@ -252,7 +251,7 @@ fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
         assert_eq!(code, 3, "{said_}");
         assert!(!reply.exists());
     }
-    // without PRIOR, the old wait: round 1's reply is taken at once as round 2's
+    // without PRIOR, round 1's reply is taken at once as round 2's
     std::fs::write(&out, &stages[1]).unwrap();
     let stale = cli(&args[..3]);
     assert_eq!(stale.code, 0, "{}{}", stale.stdout, stale.stderr);
@@ -303,10 +302,8 @@ fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
     assert!(!fresh, "spec-cycle.md: each round's spec-amend fresh");
 }
 
-// 477 T407: a builder's plan review (`spec-fidelity` MODE 4) replies `CLEAR` or `BLOCKED`, a form `wait-reply` did not know, so a
-// builder had no wait that ended on it and slept a fixed timer instead (`timeout 160 tail -f /dev/null`, `sleep 150`, `tail
-// --pid=$$`): over 151 plan reviews in the builders' transcripts to 2026-12-12, 48 waits outlasted the reply, 4,636 s idle, median
-// 116 s. `FORM=plan-review` closes on the verdict line and the call ends the moment it lands, the read step's 2 s after it.
+// Without a form for a plan review (`spec-fidelity` MODE 4, which replies `CLEAR` or `BLOCKED`), a builder could only sleep a fixed time,
+// which often runs on well after the reply has come. `FORM=plan-review` ends the wait as soon as the verdict line is read.
 #[test]
 fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
     let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-plan-review");
@@ -349,10 +346,10 @@ fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     assert!(sleep, "common.md lost the fixed sleep's refusal (477 T407)");
 }
 
-// 477 T445: a plan review's final message names its verdict in the middle of a sentence as often as it opens a line with it, and
-// `FORM=plan-review` saw only the second, so 477 T413's wait ran its full 160 s on "I recorded **CLEAR** for all 4 blocks". Each
-// wording below is one seen in the reviewers' final messages to 2026-12-13: a bold verdict word anywhere in a line, or the line
-// `make plan-verdict` prints, quoted. A line that names both words, or one not bold, is still no verdict.
+// A plan review's final message names its verdict in the middle of a sentence as often as it opens a line with it, and a wait that saw
+// only the second would run its full time on a finished review. Each wording below is one reviewers used: a bold verdict word anywhere in
+// a line, or the line `make plan-verdict` prints, quoted. A line with both words in bold, or with a plain one in mid-sentence, is still
+// no verdict.
 #[test]
 fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
     let form = Form::named("plan-review").expect("plan-review is a form");
@@ -376,9 +373,8 @@ fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
     }
 }
 
-// 477 T508: on 2026-12-13 486's spec and plan cycles stopped six times on a drafter's open item a reviewer could rule. Its
-// `FOR REVIEW:` items now go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the reply
-// is still the one its verdict word closes, and the drafter's report with them is still its form.
+// A drafter's open items (`FOR REVIEW:`) go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the
+// reviewer's reply is still closed by its verdict word alone, and the drafter's report that holds such items is still in its form.
 #[test]
 fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     let ruled = "RULED 1: the record's page says 12; FR-003 keeps it.\nNOT RULABLE 2: the GM's words are silent on the rate.";
@@ -408,10 +404,9 @@ fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     assert!(!stops, "disputed item stops it (477 T508)");
 }
 
-// 485 T56: a close-out run by hand waits on each agent of a conversion's close-out by its own reply's form (the saved
-// workflow, 485 T133, waits on none) - `process-format`'s count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE`
-// lines, the round arbiter's JSON ruling, the decision quiz's report line and a fix round builder's `STATE:` headline - so an
-// interim stop of any of them is no reply.
+// Agents waited on by hand, a close-out's and a decision quiz's, are each known by their own reply form (the saved workflow waits on
+// none): `process-format`'s count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling,
+// the decision quiz's report line and a fix round builder's `STATE:` headline. An interim stop of any of them is no reply.
 #[test]
 fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     let cases = [
@@ -452,10 +447,9 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ));
 }
 
-// 485 T56: the quiz agents open their report line as a hand run's wait on them closes on. 485 T133: the close-out is the saved
-// workflow `.claude/workflows/close-out.js`, which waits on no reply - each agent() returns its structured verdict - so it
-// dispatches each of the close-out's types by its literal name, takes the task in first, runs no decision quiz (485 T130), and
-// the close-out-cycle agent it replaces is gone.
+// The quiz agents' files must name the report line that a hand run's wait on them closes on. The saved workflow
+// `.claude/workflows/close-out.js` waits on no reply, since each agent() returns its structured verdict: it dispatches each of the
+// close-out's types by its literal name, takes the task in first and runs no decision quiz.
 #[test]
 fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report_line() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -477,7 +471,7 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
     assert!(!script.contains("decision-quiz"));
     let take = script.find("make procedure-take F=${F} T=${T}").unwrap();
     assert!(take < script.find("make process-format-bundle").unwrap());
-    // 485 T131: runs 2 and 3 are built from the last run's verdict, judging the diff since and its BROKEN items alone
+    // a run after the first is built from the last run's verdict, so that it judges the changes since and that verdict's BROKEN items alone
     assert!(script.contains(" PREVIOUS=${verdictFile(runNo - 1)}"));
     assert!(!root.join(".claude/agents/close-out-cycle.md").exists());
     for name in [
@@ -490,8 +484,8 @@ fn the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report
     }
 }
 
-// 485 T132: the close-out cycle waits on the verdict-apply step by its report line, `verdict-apply: <IDENT> - ...`, and the
-// agent's file names that line; a sentence naming it in passing closes nothing.
+// A close-out run by hand waits on the verdict-apply step by its report line, `verdict-apply: <IDENT> - ...`, which the agent's file must
+// name; a sentence naming it in passing closes nothing.
 #[test]
 fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
     let form = Form::named("verdict-apply").expect("the apply step's form (485 T132)");
@@ -506,7 +500,7 @@ fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
     assert_eq!(final_reply(&transcript(musing), form), None);
     assert!(Form::NAMES.ends_with("|verdict-apply"));
     assert!(agent("verdict-apply.md").contains("`verdict-apply: <IDENT> - "));
-    // 485 T133: the close-out is the saved workflow, which dispatches the apply step as its own typed stage, waiting on no reply
+    // the saved workflow dispatches the apply step as a typed stage of its own
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
     assert!(script.contains("agentType: 'verdict-apply'"));

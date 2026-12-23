@@ -1,18 +1,14 @@
-// WHETHER ONE AGENT STILL RUNS, KEPT BY THE TRANSCRIPT'S GROWTH (477 T373): finished-run-hooks and the pool-idle Stop ask it of an
-// agent or a background task at a Stop. [`read_in_order`] read the session's whole transcript for each - the coordinator's 765 MB
-// one took that Stop 1.5 to 22 s (2026-12-09) - and 477 T288's reading from its end still read back to each asked id's last word
-// every Stop (223M of a 1.93G-instruction pool-idle Stop, callgrind 2026-12-10). The in-order reading's facts - each id's last word
-// and its time - are now kept (`transcript::grown`) and folded over only the bytes appended since, a line parsed only where it can
-// say a word. The first reading of a session's transcript folds it whole, once.
+// Each id's last word in a transcript, by which an agent or a background task is read as running or ended. Finished-run-hooks and
+// the pool-idle guard ask it at a Stop.
 //
-// AN ID'S LAST WORD IS ITS LATEST BY ITS RECORD'S OWN TIME (477 T299): the harness writes a queued notice's dequeue and its
-// mid-turn delivery when it delivers it, after a resume that came since the notice was enqueued - on 2026-12-09 a spec-cycle agent
-// resumed at 13:51:18.813 read as finished by its "finished" of 13:50:53.452, delivered at 13:51:21 (an `attachment` stamped with
-// the enqueue's time, beside a `queue-operation` `remove`), and finished-run-hooks refused the coordinator's Stop five times over the
-// `make wait-reply` runs the running agent started. A queue's bookkeeping (any operation but `enqueue`) is read as no line, and a word
-// whose record is older than the one kept for its id is stale; a record with no time is read in file order, as before.
-// GUARD_EDIT_OK: 477 T288 - still_running's reading from the transcript's end, no decision changed
-// GUARD_EDIT_OK: 477 T299 - a notice delivered after a resume ends nothing the resume started
+// The reading of a session's transcript is kept (`transcript::grown`) and folded over only the bytes appended since, because a
+// transcript can reach hundreds of megabytes and reading it whole took seconds at each Stop. The first reading folds it whole,
+// once. A line is parsed only where it can say a word.
+//
+// An id's last word is its latest by its record's own time and not by its place in the file. The harness writes a queued notice
+// when it delivers it, which can be after a resume that came since the notice was queued, and in file order that stale "finished"
+// would end the resumed agent. So a word whose record is older than the one kept for its id is stale, and a queue's bookkeeping
+// (any operation but `enqueue`) is not read at all. A record with no time is read in file order.
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -23,14 +19,13 @@ use std::sync::LazyLock;
 use serde_json::Value;
 
 use super::{alive, events, subagents, Said, BLOB, HOPS, TEXT_BLOCK, TURN_END};
-use l7r_base::transcript::grown::{self, Kept}; // GUARD_EDIT_OK: 477 T373 - the kept fold
+use l7r_base::transcript::grown::{self, Kept};
 
-// A queue's operation line opens so (the coordinator's transcript, 2026-12-09: 17,103 `enqueue`, 11,809 `remove`, 5,214 `dequeue`,
-// 23 `popAll`, every one of 34,149 opening the line).
+// How the line of a queue's operation opens. Every such line seen in a long session's transcript opened so.
 const QUEUED: &[u8] = br#"{"type":"queue-operation","operation":""#;
 
-// A line no reading reads: a request blob (451 T65), or a queue's bookkeeping - each written when a queued notice is delivered, never
-// when it was said (477 T299).
+// Whether a line is passed over by every reading: a request blob, or a queue's bookkeeping, which is written when a queued notice
+// is delivered and not when it was said.
 fn unread(raw: &[u8]) -> bool {
     raw.starts_with(BLOB)
         || raw
@@ -47,23 +42,23 @@ fn stamp(line: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// Whether a word of time `at` is older than the word of time `kept`: stale where both have one (477 T299).
+// Whether a word of time `at` is older than the word of time `kept`, and so stale. False where either has no time.
 fn older(at: Option<&str>, kept: Option<&str>) -> bool {
     at.zip(kept).is_some_and(|(at, kept)| at < kept)
 }
 
-// A transcript read in order (451 T65): each id's last word, launched (or resumed) or interim, an id a final notice or a stop ended
-// dropped. `me` is the agent whose own transcript it is, its every line naming it; `woken`, whether an end of its own work came after
-// its last turn's end (read for an agent's own transcript alone); `at`, the time of each id's word kept (477 T299).
-#[derive(Clone, Default)] // GUARD_EDIT_OK: 477 T373 - kept facts are cloned for an unended last line
+// What a transcript says, read in order. `ids` holds each id's last word, launched (or resumed) or interim; an id that ended, by
+// a final notice, a stop or a foreground agent's result, is dropped. `woken` says whether an end of its own work came after its
+// last turn's end, and is read for an agent's own transcript alone. `at` holds the time of each id's kept word.
+#[derive(Clone, Default)]
 pub(super) struct Read {
     pub(super) ids: HashMap<String, Said>,
     pub(super) woken: bool,
     at: HashMap<String, String>,
 }
 
-// What every word's match holds ([`events`]' patterns: a launch's quoted key, a notice's `<task-id>`, a `TaskStop`), each searched
-// with a finder built once: a line holding none says no word, and is passed unparsed where its turn's end is not asked (477 T373).
+// Every line that says a word of an id - a launch, a notice or a stop - holds one of these, by the patterns of [`events`]. Each
+// is searched for with a finder built once. A line that holds none is passed unparsed where no turn's end is asked for.
 static NAMES: LazyLock<[memchr::memmem::Finder<'static>; 6]> = LazyLock::new(|| {
     [
         &br#""backgroundTaskId""#[..],
@@ -77,8 +72,8 @@ static NAMES: LazyLock<[memchr::memmem::Finder<'static>; 6]> = LazyLock::new(|| 
 });
 
 impl Read {
-    // One line folded in, in the transcript's order; a word older than its id's kept one is passed (477 T299).
-    // GUARD_EDIT_OK: 477 T373 - read_in_order's step, the session transcript's kept fold the same one
+    // Folds one line in, in the transcript's order. `me` is the agent whose own transcript it is, since every line there names
+    // it, and is empty for a session's. A word older than its id's kept one is passed over.
     fn line(&mut self, raw: &[u8], me: &str) {
         if unread(raw) || (me.is_empty() && NAMES.iter().all(|n| n.find(raw).is_none())) {
             return;
@@ -109,9 +104,9 @@ impl Read {
     }
 }
 
-// The session transcript's reading kept (477 T373): a line an id, `<id> <L|I|-> <time|->` - its word launched, interim or none
-// (an end), and the time of its word kept. `woken` is its own transcript's alone, never kept.
-// GUARD_EDIT_OK: 477 T373 - a slow guard: the in-order reading's facts kept by the transcript's growth
+// How the reading of a session's transcript is kept: a line for each id, `<id> <L|I|-> <time|->`, with its word (launched,
+// interim, or none for an end) and the time of that word. `woken` is not kept, since it is read for an agent's own transcript
+// alone.
 impl Kept for Read {
     fn save(&self, out: &mut String) {
         use std::fmt::Write as _;
@@ -161,11 +156,12 @@ pub(super) fn read_in_order(path: &Path, me: &str) -> std::io::Result<Read> {
     Ok(read)
 }
 
-// The kept reading's version: a change to [`Read::line`] or to its kept lines reads every kept file as foreign.
+// The version of the kept reading. It must change with [`Read::line`] or the form of the kept lines, so that every file kept
+// before is read as foreign.
 const VERSION: &str = "last-words-1";
 
-// `answer` of the session transcript's [`read_in_order`] reading (`me` none), kept by the transcript's growth
-// (`transcript::grown`, 477 T373), and the bytes folded for it.
+// Asks `answer` of the session transcript's reading, kept by the transcript's growth (`transcript::grown`), and gives the bytes
+// folded for it beside the answer.
 pub(super) fn kept_read<R>(
     path: &Path,
     answer: impl FnOnce(&Read) -> R,
@@ -180,9 +176,8 @@ pub(super) fn kept_read<R>(
     )
 }
 
-// [`super::still_running`]'s answer and the bytes of the session's transcript folded for it: the kept reading's (477 T373), which
-// folds only the bytes appended since the last - where 477 T288 read back from the end to each asked id's last word every Stop.
-// GUARD_EDIT_OK: 477 T373 - a slow guard: the reading from the end replaced by the in-order reading kept, its rule the same
+// The answer of [`super::still_running`], and the bytes of the session's transcript folded for it, which are only those appended
+// since the last reading.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 pub(super) fn still_running(path: &Path, id: &str) -> std::io::Result<(bool, u64)> {
     let dir = subagents(path);

@@ -1,5 +1,5 @@
-// Whole worlds reused through a run (feature 449 T179): each case still starts from a fresh world's state, `--fresh-worlds` keeps none,
-// and no world outlives the run - nor one whose checkout failed.
+// Whole worlds reused through a run: each case still starts from a fresh world's state, `--fresh-worlds` keeps none, and no world
+// outlives the run, not even one whose checkout failed.
 
 use serde_json::{json, Value};
 
@@ -8,14 +8,14 @@ use super::Fx;
 use crate::cases::load;
 use crate::runner::{execute, Opts};
 
-// The named cases, each the same step - it reads and lists the checkout, then writes in it and beside it, and leaves the listing of
-// the worker's worlds (`work/`) in the root, where no comparison reads it - every side on a whole world at `old` (the working tree's overlay is
-// `reuse.rs`'s tests').
+// The named cases, each the same step: it reads and lists the checkout, then writes in it and beside it, and leaves the listing of the
+// worker's worlds (`work/`) in the root, where no comparison reads it. Every side runs on a whole world at `old` (`reuse_tests.rs` covers
+// the working tree's changes).
 fn writing(old: &str, names: &[&str]) -> Value {
     let cases: Vec<Value> = names
         .iter()
         .map(|n| {
-            // the shell's builtins alone: a program started was about 3 ms of a 13 ms step (FR-008's tenth of a second)
+            // the shell's builtins alone, since each program started would add milliseconds to every side
             let step = format!(
                 "read -r t < top.txt; read -r x < a/x.txt; echo \"$t $x\"; echo *; \
                  echo more > top.txt; : > made.txt; : > ../out; echo ../../* > \"$ROOTDIR/work-{n}-$DIFF_RUN_SIDE\""
@@ -33,7 +33,7 @@ fn writing(old: &str, names: &[&str]) -> Value {
     v
 }
 
-// Each kept result's steps of `case`, its name put in for the case's own.
+// The steps of each kept result of `case`.
 fn steps_of(run: &(Value, Vec<String>), case: &str) -> Vec<String> {
     let rows = run.0[1].as_array().unwrap().iter();
     rows.filter(|r| r[0] == case)
@@ -84,7 +84,7 @@ fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>) {
 fn a_reset_world_gives_the_fresh_world_s_results_and_none_outlives_the_run() {
     let fx = Fx::new();
     let (_repo, sha) = repo(&fx);
-    // the worlds' clones without git's sample hooks, a dozen files fewer a world to write and copy (FR-008's tenth of a second)
+    // the worlds' clones without git's sample hooks, a dozen files fewer a world to write and copy, which keeps the test fast
     std::fs::create_dir_all(fx.root().join("templates")).unwrap();
     let reused = run(&fx, &writing(&sha, &["one", "two"]), &Opts::default());
     assert_eq!(steps_of(&reused, "one"), steps_of(&reused, "two"));

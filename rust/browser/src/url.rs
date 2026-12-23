@@ -1,12 +1,11 @@
-// An http(s) URL as Playwright's request client read it (feature 449 T146): parsed and serialized by the WHATWG URL rules Node's
-// `new URL()` follows - the scheme and host lowercased, a default port dropped, an empty path made `/`, dot segments resolved, and
-// the characters each part may not hold percent-encoded - because that form is what the request sent and what `response.url`
-// reported, and `archive.py` wrote that report into a capture's record and its manifest row (`final_url`). Observed 2026-11-16 on
-// Playwright 1.62: `http://WWW.Site-A.test:80/a/../p` became `http://www.site-a.test/p`, a space in the path `%20`, `|` kept and
-// `^` encoded in a path, `'` encoded in a query, a fragment kept (method: the T146 differential's `url_probe.py`).
+// An http(s) URL as Playwright's request client reads it: parsed and serialized by the WHATWG URL rules that Node's `new URL()` follows -
+// the scheme and host lowercased, a default port dropped, an empty path made `/`, dot segments resolved, and the characters each part may
+// not hold percent-encoded. That form is what the request sends, and what the archive writes into a capture's record and its manifest row
+// (`final_url`). For example `http://WWW.Site-A.test:80/a/../p` becomes `http://www.site-a.test/p`, a space in the path becomes `%20`,
+// `|` is kept and `^` encoded in a path, `'` is encoded in a query, and a fragment is kept.
 //
-// Only what a citation can hold is handled: no IPv4 renumbering, no IPv6 zone, a host's non-ASCII labels lowercased and punycoded
-// without UTS 46's full mapping.
+// Only what a citation can hold is handled: no IPv4 renumbering, no IPv6 zone, a host's non-ASCII labels lowercased and punycoded without
+// UTS 46's full mapping.
 
 use std::fmt::Write as _;
 
@@ -188,14 +187,14 @@ pub struct Url {
     pub port: Option<u16>,
     // `scheme://[user@]host[:port]path[?query]`, the form a request sends (no fragment).
     pub target: String,
-    // The whole serialization, the fragment included: what `response.url` reported where no redirect happened.
+    // The whole serialization, the fragment included: what Playwright's `response.url` reports where no redirect happened.
     pub href: String,
 }
 
 // `new URL(text)` for an http(s) URL.
 //
 // # Errors
-// Playwright's words for a URL it would not request: another scheme, or no host.
+// Playwright's words for a URL it will not request: another scheme, or no host.
 pub fn parse(text: &str) -> Result<Url, String> {
     let trimmed: String = text
         .trim_matches(|c: char| c <= ' ')
@@ -207,8 +206,7 @@ pub fn parse(text: &str) -> Result<Url, String> {
     };
     let scheme = scheme.to_ascii_lowercase();
     if scheme != "http" && scheme != "https" {
-        // Node's own words: Playwright handed a URL of any other scheme to `http.request`, which refuses it so (observed 2026-11-16 for
-        // `ftp:`, the T146 differential)
+        // Node's own words: Playwright hands a URL of any other scheme to `http.request`, which refuses it so
         return Err(format!(
             "Protocol \"{scheme}:\" not supported. Expected \"http:\""
         ));

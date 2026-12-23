@@ -1,26 +1,18 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-// A `SCHED_OK` PASS, KEPT UNTIL ITS PICK CHANGES (470 T158, the tier review of lane-221's finding f284 on 470 T151): a pass kept here
-// holds the line and the pick's STATE - a task's handout command and its hand-ins, a lane repair's command, ejected changes and its
-// feature's open tooling fixes - and the scheduling policy passes its pick over while the pick reads the same ([`standing`]); a
-// changed pick ends it, as does `make pool-hold CLEAR=1` naming it. NO STOP RECORDS A PASS NOW (490 T66): the Stop's writer was
-// reached by no live path once the turn-end demand retired and is deleted; a pass already kept is
-// read until it ends or lapses, and [`record`] is the tests' writer of one.
+// A `SCHED_OK` PASS, KEPT UNTIL ITS PICK CHANGES: a pass kept here holds the line and the pick's STATE - a task's handout command and
+// its hand-ins, or a lane repair's command, ejected changes and its feature's open tooling fixes - and the scheduling policy passes its
+// pick over while the pick reads the same ([`standing`]); a changed pick ends it, as does `make pool-hold CLEAR=1` naming it. No live
+// path records a pass: one already kept is read until it ends or lapses, and [`record`] is the tests' writer.
 //
-// WHY KEPT: 468 T163 (the GM 2026-12-05: "I keep seeing this stop hook error over and over again, which looks like it is costing us a
-// lot of extra turns and tokens") - a line satisfying one Stop alone named two unworkable picks at alternate Stops (463 T151's repair
-// r224 and 470 T115 from ~04:10Z), each a forced turn; and the GM's amendment to 470 T133 counts "a `SCHED_OK` pass naming why" as a
-// recorded decision. WHY ITS OWN FILE, `sched-pass.json` of the git common directory: 468 T163 kept it in `pool-hold.json`
-// (`l7r_lane::pool_hold`), so at 2026-12-05T23:33:41Z 468 T228 and 470 T136 read as "held for the GM's go" until the session lifted them
-// by hand (470 T151, which retired the memory whole). A pass is no hold and is never said as one.
+// WHY KEPT: a line that passed a pick over once alone would have the same unworkable pick named again at the next asking, a turn of the
+// session's each time. WHY ITS OWN FILE: a pass is no hold and must never be said as one, and in `pool-hold.json`
+// (`l7r_lane::pool_hold`) it would read as held until someone lifted it by hand.
 //
-// A PASS LAPSES AFTER A BOUND (477 T240, [`LAPSE_SECS`]): 477 T193, T197 and T206, set aside at 15:07Z, 16:03Z and 18:12Z on
-// 2026-12-08, sat passed over for hours after their briefs could run - the reason each line gave (a tree in use, a job running) had
-// ended, but the pick's state never showed it - until the session found them at ~03:30Z and cleared them by hand. A line naming a
-// held pool tree or its task waits on that tree (`builder_queue::remember::Waits`), and `make builder-next` lists the passes kept
-// over [`STALE_SECS`] ([`stale`]).
+// A PASS LAPSES AFTER A BOUND ([`LAPSE_SECS`]): the reason its line gives (a tree in use, a job running) can end without the pick's state
+// showing it, and the pick would then be passed over for good. A line naming a held pool tree or its task waits on that tree
+// (`builder_queue::remember::Waits`), and `make builder-next` lists the passes kept over [`STALE_SECS`] ([`stale`]).
 //
-// A FILE THAT DOES NOT PARSE KEEPS NOTHING ([`read`]): a pass only silences a nudge, so failing open costs one block naming the pick.
-// GUARD_EDIT_OK: feature 470 T158 - adding an operation, a SCHED_OK's pass kept until its pick changes, outside pool-hold.json
+// A FILE THAT DOES NOT PARSE KEEPS NOTHING ([`read`]): a pass only silences a nudge, so losing one costs a pick named once more.
 
 use std::path::{Path, PathBuf};
 
@@ -29,14 +21,12 @@ use serde_json::{json, Value};
 // The record's file, in the git common directory.
 pub const FILE: &str = "sched-pass.json";
 
-// GUARD_EDIT_OK: feature 477 T240 - a SCHED_OK's pass lapses after a bound, and builder-next lists the ones over an hour
-// GUARD_EDIT_OK: 477 T240 repair r415 - the two bounds cite PROCESS: GUESS, as check-process-idents asks; no behavior changes
-// THE BOUND A PASS LAPSES AT (477 T240), in seconds since its `utc`: 4 hours, a GUESS knob - longer than a builder's usual task,
-// so a pass on a job in flight is seldom named again before it ends, and a third of the ~12 hours 477 T193 sat passed over.
+// How long a pass stands, in seconds since its `utc`: a guess, longer than a builder's usual task, so a pass on a job in flight is seldom
+// named again before it ends.
 // PROCESS: GUESS
 pub const LAPSE_SECS: u64 = 4 * 3600;
 
-// The age past which `make builder-next` lists a standing pass (477 T240, the task's own hour; a GUESS knob).
+// The age past which `make builder-next` lists a standing pass, in seconds: a guess.
 // PROCESS: GUESS
 pub const STALE_SECS: u64 = 3600;
 
@@ -54,7 +44,6 @@ pub struct Pass {
 }
 
 impl Pass {
-    // GUARD_EDIT_OK: feature 477 T240 - a pass said with the time it lapses at, its age read for the lapse and builder-next's list
     // How a reader of the passed-over list says it: with the time it lapses at ([`LAPSE_SECS`]) where its `utc` reads.
     #[must_use]
     pub fn said(&self) -> String {
@@ -89,9 +78,8 @@ impl Pass {
         self.at().map(|at| now.saturating_sub(at))
     }
 
-    // LAPSED at `now` (477 T240): kept [`LAPSE_SECS`] or longer, so it stands no more though its pick reads the same - a set-aside
-    // whose reason ended without changing the pick's state (a tree freed, a job ended) is named again at the bound. A `utc` that
-    // does not read never lapses.
+    // Whether it has lapsed at `now`: kept [`LAPSE_SECS`] or longer, so it stands no more though its pick reads the same (the module's doc).
+    // One whose `utc` does not read never lapses.
     #[must_use]
     pub fn lapsed(&self, now: u64) -> bool {
         self.age(now).is_some_and(|a| a >= LAPSE_SECS)
@@ -108,7 +96,7 @@ fn now() -> u64 {
     l7r_base::iso::now() as u64
 }
 
-// The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists (477 T240), so a set-aside
+// The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists, so a set-aside
 // outliving its reason is seen before its bound.
 #[must_use]
 pub fn stale(passes: &[Pass], now: u64) -> Vec<&Pass> {
@@ -156,7 +144,7 @@ pub fn read(common: &Path) -> Vec<Pass> {
         .unwrap_or_default()
 }
 
-// The pass over the pick named `name` that stands while it reads `state`, if any; a lapsed one stands no more (477 T240).
+// The pass over the pick named `name` that stands while it reads `state`, if any; a lapsed one stands no more.
 #[must_use]
 pub fn standing<'a>(passes: &'a [Pass], name: &str, state: &str) -> Option<&'a Pass> {
     let now = now();
@@ -165,8 +153,7 @@ pub fn standing<'a>(passes: &'a [Pass], name: &str, state: &str) -> Option<&'a P
         .find(|p| p.name == name && p.state == state && !p.lapsed(now))
 }
 
-// The record written whole through a scratch file and a rename (a Stop reading it never meets a torn file); removed where none
-// stands.
+// The record written whole through a scratch file and a rename, so a reader never meets a torn file; removed where no pass stands.
 fn write(common: &Path, passes: &[Pass]) -> Result<(), String> {
     let p = path(common);
     if passes.is_empty() {
@@ -188,9 +175,8 @@ fn write(common: &Path, passes: &[Pass]) -> Result<(), String> {
 }
 
 // `picks`, each a name and its state, passed over by the `SCHED_OK` line `line` at `utc`, beside the passes kept; a name kept
-// already takes the new line and state. The tests' alone (490 T66): no live path records a pass now (the module's doc); the gate's
-// tests of the passes' readers write theirs with it, so it stays public.
-// GUARD_EDIT_OK: feature 490 T66 - the pass writer kept for the tests of its readers, no live caller
+// already takes the new line and state. Only tests call it, here and in the gate, whose tests of the passes' readers write theirs with
+// it, so it stays public.
 //
 // # Errors
 // The record's path and the write's error, where it cannot be written.
@@ -202,7 +188,7 @@ pub fn record(
 ) -> Result<(), String> {
     let mut kept = read(common);
     kept.retain(|p| !picks.iter().any(|(n, _)| *n == p.name));
-    // 477 T240: a pick named twice is kept once, at its last state
+    // a pick named twice is kept once, at its last state
     let last = picks
         .iter()
         .enumerate()

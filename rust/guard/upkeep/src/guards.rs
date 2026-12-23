@@ -1,4 +1,4 @@
-// This family's guards, one module each (501 T46).
+// The upkeep guards, one module each.
 
 pub mod clone_sync_hooks;
 pub mod idle_tests_hooks;

@@ -1,6 +1,6 @@
-// The pairing's own state (plan T006 decision (c)): what the shell guard kept through inline Python, ported over the same files and
-// formats - the pairing state (`.git/pairing-state.json`), the review rounds (`.git/review-rounds.json`), the dispatch record, the
-// bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
+// The pairing's own state: the pairing state with its dispatch record (`.git/pairing-state.json`), the review rounds
+// (`.git/review-rounds.json`), the bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key's
+// cache (`.git/pairing-key`) and the gate's freshness.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -12,7 +12,7 @@ use l7r_base::sha256;
 use l7r_base::tool::{ask, ask_gate};
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 
-// A JSON object read from `p`, or an empty one (`except Exception: d = {}`).
+// A JSON object read from `p`, or an empty one where the file is missing or holds none.
 fn object(p: &Path) -> Map<String, Value> {
     std::fs::read_to_string(p)
         .ok()
@@ -21,7 +21,7 @@ fn object(p: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// `v` written as Python's `json.dumps(v, indent=n)` writes it (n spaces, `": "` and `","` at line ends).
+// `v` as JSON, one entry a line, each level indented by `indent` spaces.
 fn dumps(v: &Value, indent: usize) -> String {
     let mut out = Vec::new();
     let pad = vec![b' '; indent];
@@ -37,11 +37,11 @@ fn dumps(v: &Value, indent: usize) -> String {
 // The pairing state file of `clone`.
 #[must_use]
 pub fn pairing_file(clone: &Path) -> PathBuf {
-    // the clone's review state, read there by the reviews crate (451 T275), from any tree of it (451 T441)
+    // in the clone's common git directory, so that the reviews crate reads the same file from any tree of it
     common_git_dir(clone).join("pairing-state.json")
 }
 
-// Set `field` to `value` in the pairing state (`write_pairing`).
+// Set `field` to `value` in the pairing state, its other fields kept.
 pub fn write_pairing(clone: &Path, field: &str, value: &str) {
     let p = pairing_file(clone);
     let mut d = object(&p);
@@ -49,13 +49,13 @@ pub fn write_pairing(clone: &Path, field: &str, value: &str) {
     let _ = std::fs::write(&p, dumps(&Value::Object(d), 2));
 }
 
-// The clock, injectable only in a fixture (`pair_now`): `PAIR_NOW` where the clone is a temporary tree.
+// The clock, which a test can set: `PAIR_NOW`, read only where the clone is a temporary tree.
 #[must_use]
 pub fn now(clone: &Path) -> i64 {
     let c = clone.to_string_lossy();
     let fixture = c.contains("/test-") || c.contains("/tmp.") || c.starts_with("/tmp/");
     if fixture {
-        // `l7r_base::env`: a test's own environment, so its seamed clock never reaches another test's (feature 451 T32)
+        // `l7r_base::env`: a test's own environment, so the clock it sets never reaches another test's
         if let Some(n) = l7r_base::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
             return n;
         }
@@ -63,8 +63,8 @@ pub fn now(clone: &Path) -> i64 {
     wall()
 }
 
-// A parallel span's bound (`PARALLEL_SPAN_S`): a definition, not a measurement - parallel calls land within seconds, a sequential one
-// is a model turn later.
+// The span, in seconds, under which the owed dispatches count as sent together. A definition, not a measurement: calls sent in one
+// message land within seconds, and one sent after another's answer is a model turn later.
 const PARALLEL_SPAN_S: i64 = 60;
 
 // Record `map`'s dispatch at `key`; "parallel <span>" or "serialized <span>" when the last of the `owed` maps was just dispatched.
@@ -123,8 +123,8 @@ fn feature(clone: &Path) -> String {
         .to_owned()
 }
 
-// The round this dispatch of `unit` at `key` would be (`round_number`): the rounds recorded since the feature's tasks last landed,
-// plus this one when its key is new.
+// The round this dispatch of `unit` at `key` would be: the rounds recorded since the feature's tasks last landed, plus this one when
+// its key is new.
 #[must_use]
 pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
     let f = feature(clone);
@@ -141,7 +141,7 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
             "origin/main",
             "--",
             &format!("{f}/tasks.md"),
-            // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts land with it
+            // where a long tasks.md is split, its parts land in its place
             &format!("{f}/{}/", l7r_records::features::archive::tasks_parts::DIR),
         ],
         "",
@@ -169,7 +169,7 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
     keys.len() + usize::from(!keys.contains(&key))
 }
 
-// Count this dispatch's round of `unit` at `key` (`record_round`).
+// Count this dispatch's round of `unit` at `key`, a key once.
 pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
     let p = common_git_dir(clone).join("review-rounds.json");
     let f = feature(clone);
@@ -196,8 +196,7 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
     let _ = std::fs::write(&p, dumps(&Value::Object(d), 1));
 }
 
-// The override's reason, where `make audit` reads it (`log_bypass`): the run records' store (462 T595), only where the tree has a
-// git directory to keep it in.
+// An override's reason, kept where `make audit` reads it, the run records' store; nothing where the tree has no git directory.
 pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
     if !l7r_check_rounds::checks::common_dir(clone).is_dir() {
         return;
@@ -218,14 +217,14 @@ pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
     let _ = std::fs::write(dir.join(name), dumps(&rec, 2));
 }
 
-// The working tree's engine key, or "" (`engine_key`): the cached key while no `.py` under `l7r/` or `pool/` is newer than it, else
-// `make engine-key REF=worktree` asked and kept. Asked only on the branches that read it (plan T006 decision (b)).
+// The working tree's engine key, or "": the cached key while no `.py` under `l7r/` or `pool/` is newer than it, else `make engine-key
+// REF=worktree` asked and its answer kept. Asked only on the branches that read it, since it can start `make`.
 #[must_use]
 pub fn engine_key(clone: &Path) -> String {
     if !clone.is_dir() {
         return String::new();
     }
-    // the TREE's cache (451 T441): the key is of its working files, so a linked worktree keeps its own
+    // the TREE's cache: the key is of its working files, so a linked worktree keeps its own
     let cache = own_git_dir(clone).join("pairing-key");
     let kept = std::fs::read_to_string(&cache).unwrap_or_default();
     let stamp = std::fs::metadata(&cache).and_then(|m| m.modified()).ok();
@@ -245,7 +244,7 @@ pub fn engine_key(clone: &Path) -> String {
     key
 }
 
-// A `.py` under `dir` modified after `t` (`find <dir> -name '*.py' -newer <cache>`).
+// Whether a `.py` under `dir` was modified after `t`.
 fn newer_py(dir: &Path, t: SystemTime) -> bool {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return false;
@@ -261,9 +260,9 @@ fn newer_py(dir: &Path, t: SystemTime) -> bool {
     })
 }
 
-// The engine key of `unit`'s snapshot where the review tree took it (feature 451 T164, `.git/review-snapshot/<unit>/tree.json`, written
-// by `l7r-gate reviews snapshot --commit`), or None: such a unit is keyed and gated by its snapshot, never the clone's working tree,
-// which every builder's edit moves.
+// The engine key of `unit`'s snapshot where the review tree took it (`.git/review-snapshot/<unit>/tree.json`, written by `l7r-gate
+// reviews snapshot --commit`), or None. Such a unit is keyed and gated by its snapshot, never by the clone's working tree, which every
+// builder's edit moves.
 #[must_use]
 pub fn snapshot_key(clone: &Path, unit: &str) -> Option<String> {
     if unit.is_empty() {
@@ -280,7 +279,7 @@ pub fn snapshot_key(clone: &Path, unit: &str) -> Option<String> {
     has("key").map(str::to_owned)
 }
 
-// The clock, unseamed: the seconds since the epoch.
+// The seconds since the epoch, by the true clock.
 #[must_use]
 pub fn wall() -> i64 {
     SystemTime::now()
@@ -288,8 +287,8 @@ pub fn wall() -> i64 {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
-// The clone's gate stamp says the gate is fresh (`l7r-gate stamp --fresh diagram`, run whether or not the wrapper is there), asked
-// through the shared gate asker (451 T504). A gate not built (489 T01, `tool::UNBUILT`) is read as fresh: the check is skipped.
+// Whether the clone's gate stamp says the gate is fresh (`l7r-gate stamp --fresh diagram`), asked by `ask_gate`, which shares one walk
+// of the sources among this process's gate calls. A gate not built (`tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
 pub fn stamp_fresh(clone: &Path) -> bool {
     let gate = clone.join("scripts/gates/l7r-gate.sh");
@@ -297,7 +296,8 @@ pub fn stamp_fresh(clone: &Path) -> bool {
     said.ok() || said.unbuilt()
 }
 
-// A green gate has seen exactly this content (`gate_green`): the clone's gate stamp, else its recorded verification key.
+// Whether a green gate has seen exactly this content: by the clone's gate stamp where it holds the launcher, else by the engine key its
+// last verification recorded.
 #[must_use]
 pub fn gate_green(clone: &Path, key: &str) -> bool {
     if key.is_empty() {
@@ -306,7 +306,7 @@ pub fn gate_green(clone: &Path, key: &str) -> bool {
     if clone.join("scripts/gates/l7r-gate.sh").is_file() {
         return stamp_fresh(clone);
     }
-    // the tree's own record, where `tree::state` writes it (451 T441)
+    // the tree's own record, where the gate's `tree` crate writes it
     object(&own_git_dir(clone).join("verification-state.json"))
         .get("engine_key")
         .and_then(Value::as_str)

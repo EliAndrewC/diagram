@@ -1,5 +1,5 @@
-// 495 T67: the close-out's last steps - trial 9 (495 T62) ended `recorded` though its filing was refused, its figures directory named by
-// no audit entry, and trials 9 and 10 left the claims records and plan-review.json uncommitted.
+// The close-out's last steps: it may not end `recorded` where its filing was refused, its figures must be named by an audit entry, and
+// the claims records and plan-review.json must be committed.
 
 use std::path::Path;
 use std::process::Command;
@@ -40,8 +40,8 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     }
 }
 
-// 500 T89: 500 T58's and T59's close-outs each put a paragraph at one place of the shared entry, and the second's filing stopped on it.
-// Catches a figures step that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
+// Two close-outs that each write a paragraph at one place of a shared entry conflict, and the second's filing stops. Catches a figures step
+// that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
 #[test]
 fn two_trials_figures_steps_write_no_file_in_common() {
     let dir = l7r_base::tempdir::TempDir::new("gate-reviews-two-trials");
@@ -71,9 +71,9 @@ fn two_trials_figures_steps_write_no_file_in_common() {
     git(&["merge", "-q", "--no-edit", "T58"]);
 }
 
-// 500 T06: make procedure-take holds the pool tree the close-out runs in (task_tree's `builder_tree/close_out.rs`), so the
-// close-out's last step drops the hold, after its filing - a handout evicted 495 T97's close-out from light2 at 04:11Z on
-// 2026-12-21. Catches a hold left after the record, one dropped before the filing, or a refused free said recorded.
+// `make procedure-take` holds the pool tree the close-out runs in, so that no handout takes the tree from under it, and the close-out's
+// last step drops the hold, after its filing. Catches a hold left after the record, one dropped before the filing, or a refused free said
+// recorded.
 #[test]
 fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it() {
     let (result, calls) = dry_run(&json!({}), "");
@@ -92,9 +92,9 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
     assert!(stop, "{result}");
 }
 
-// 500 T62: in the pool tree held for it, a close-out task's run commits, ticks and files nothing - its builder's hand-in does - while the
-// run in a tree of its own keeps every one of them. Catches a commit, `make tick` or `make file-staged` sent in a pool tree, each
-// refused there (trials 13 and 14, 2026-12-21), and a verdict-apply sent without `HELD=1`, which would commit.
+// In the pool tree held for it, a close-out task's run commits, ticks and files nothing: its builder's hand-in does. The run in a tree of
+// its own keeps every one of them. Catches a commit, `make tick` or `make file-staged` sent in a pool tree, where each is refused, and a
+// verdict-apply sent without `HELD=1`, which would commit.
 #[test]
 fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
     let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
@@ -125,7 +125,7 @@ fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
     assert!(!calls.iter().any(|c| applied(&c.to_string())), "{sent}");
 }
 
-// 500 T62: a pool tree without the close-out task, that task named in another tree, or a malformed id: refused before any step runs.
+// A pool tree without the close-out task, that task named in another tree, or a malformed id is refused before any step runs.
 #[test]
 fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
     for (tree, own) in [
@@ -151,12 +151,12 @@ fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
     }
 }
 
-// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+// The tests kept on real programs, each saying why nothing stands in for them.
 mod e2e {
     use super::*;
 
-    // The records step's own command, run in a repository of its own as the script sends it. KEPT ON REAL
-    // `git` and `bash` (491 T44, `kept-slow/T44.tsv`): the command's own text is what it tests.
+    // The records step's own command, run in a repository of its own as the script sends it, on real `git` and `bash`: the command's own text
+    // is what it tests.
     #[test]
     fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
         let d = l7r_gate_core::ci::fixtures::scratch("close-out-records");

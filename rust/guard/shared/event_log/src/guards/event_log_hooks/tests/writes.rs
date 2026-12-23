@@ -1,5 +1,5 @@
-// Feature 451 T93: a Bash call's write targets on its `PostToolUse` line (`writes`), from `shared::tree`'s walk, so T86's closing
-// checks set another task's shell-written files aside as they do its Edit and Write lines (`scripts/gates/closing-checks.sh`).
+// A Bash call's write targets on its `PostToolUse` line (`writes`), from the tree walk's reading of the command, so the closing checks
+// set another task's shell-written files aside as they do its Edit and Write lines (`scripts/gates/closing-checks.sh`).
 
 use std::path::Path;
 
@@ -81,11 +81,11 @@ fn a_target_the_walk_cannot_place_names_nothing() {
     );
 }
 
-// 451 T96: a Python program run from a heredoc or `-c` names the files its literals write, resolved where it runs - T84's
-// `p='...status.rs'; s=open(p).read() ... open(p,'w').write(s)`, a `cd` before a `-c` `write_text`, a `Path('a') / 'b'` join - each
-// an existing file at the call's end; not a literal it only reads (`open('read.rs').read()`), one naming no file (`'w'`, `'utf-8'`)
-// or a directory, one joined onto a base the program computes (`Path(sys.argv[1]) / 'plan.rs'`), nor any literal of a program
-// `py_c` judges a read. The walk's own writes keep their place: a redirect's file before the program's.
+// A Python program run from a heredoc or `-c` names the files its literals write, resolved where it runs (a name bound to a path and
+// opened to write, a `cd` before a `-c` `write_text`, a `Path('a') / 'b'` join), each an existing file at the call's end. Not named: a
+// literal it only reads (`open('read.rs').read()`), one naming no file (`'w'`, `'utf-8'`) or a directory, one joined onto a base the
+// program computes (`Path(sys.argv[1]) / 'plan.rs'`), nor any literal of a program the tree walk judges to write nothing
+// (`py_c`). The walk's own writes keep their place: a redirect's file before the program's.
 #[test]
 fn a_python_programs_literal_writes_are_named() {
     let d = clone("writes-python");
@@ -133,8 +133,8 @@ fn the_logged_line_carries_the_writes() {
     assert_eq!(last_line(&log)["writes"], json!([format!("{c}/rust/x.rs")]));
 }
 
-// 468 T02: an Edit's end names the full lines it added and cut, read from the file as it left it - never its start, a
-// `replace_all`, a file it cannot read or a text found twice.
+// An Edit's end names the full lines it added and cut, read from the file as it left it - never its start, a `replace_all`, a file it
+// cannot read or a text found twice.
 #[test]
 fn an_edits_end_names_the_full_lines_it_added_and_cut() {
     use l7r_records::features::touch::line_digest;

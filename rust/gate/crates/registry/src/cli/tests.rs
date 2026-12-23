@@ -1,4 +1,4 @@
-// `l7r-gate registry dump | silent` (feature 449 T149): the library's reading of a tree, refusals named where the Python raised.
+// `l7r-gate registry dump | silent`: a tree read whole, each part that cannot be read named as an error.
 
 use serde_json::Value;
 
@@ -14,7 +14,7 @@ fn args(list: &[&str]) -> Vec<String> {
 fn the_dump_reads_both_registries_and_each_map_s_knobs() {
     let root = scratch("registry-dump");
     let r = root.to_string_lossy().into_owned();
-    // nothing there: every part names the refusal the Python raised
+    // nothing there: every part names its refusal
     let empty: Value = serde_json::from_str(&cli(&args(&["dump", "--root", &r])).stdout).unwrap();
     assert!(empty["classes"]["error"]
         .as_str()
@@ -107,7 +107,7 @@ fn the_silences_are_listed_and_a_registry_that_does_not_load_refused() {
     let root = scratch("registry-silent");
     let r = root.to_string_lossy().into_owned();
     crate::testkit::modals(&root, "research/questions/x.html");
-    // the hamlet's line as before, then the building-map kinds' own, since the check they are listed for covers both (feature 449 T164)
+    // the hamlet's line, then the building-map kinds' own
     let silent = cli(&args(&["silent", "--root", &r]));
     assert_eq!((silent.code, silent.stdout.as_str()), (0, "  0 of 61 entries name no section; the other 61 must RESOLVE, checked at the gate and the push.\n  0 of 101 Mode A entries name no section; the other 101 must RESOLVE, checked at the gate and the push.\n"));
     std::fs::remove_file(root.join(crate::about::modal_rel(

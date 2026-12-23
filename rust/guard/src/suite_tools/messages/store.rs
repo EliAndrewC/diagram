@@ -1,20 +1,16 @@
-// THE RENDERINGS, A TREE AT A TIME (feature 451 T281). The store of rendered messages sat in the git COMMON directory beside the
-// suites' stamps, so every worktree of a clone read and wrote one set: a tree's run replaced another's renderings (its
-// `make guard-messages BUNDLE=1` then said "nothing owed" for the wordings its own red `make hooks-test` had just named), and a
-// tree's check read the renderings of a guard only another tree holds (both reproduced with two worktree fixtures, 2026-11-26:
-// `tests/hooks/test-parts.3.sh`). Now two places:
+// The rendered messages, kept a tree at a time. One store for all the worktrees of a clone would let a tree's run replace another's
+// renderings, and would judge a tree on a guard only another tree holds. So they are in two places:
 //
-// - THE TREE'S STORE, `<the tree's own git dir>/hooks-test/messages/<job>.jsonl` ([`store`]; a linked worktree's `.git` is a
-//   file, so git is asked for the directory, as 451 T254 and T267 did): what this tree's last `make hooks-test` held for each
-//   suite of ITS roster. Every reader reads it - the hooks-test check, `make guard-messages` and its bundle.
-// - THE KEYED RENDERINGS, `<common dir>/hooks-test/rendered/<job>@<key>.jsonl`, beside the shared stamps: a green job's
+// - The tree's store, `<the tree's own git dir>/hooks-test/messages/<job>.jsonl` ([`store`]; a linked worktree's `.git` is a file,
+//   so git is asked for the directory): what this tree's last `make hooks-test` held for each suite of its roster. Every reader
+//   reads it - the hooks-test check, `make guard-messages` and its bundle.
+// - The keyed renderings, `<common dir>/hooks-test/rendered/<job>@<key>.jsonl`, beside the stamps the worktrees share: a green job's
 //   rendering named by the suite key it ran at (`hookrun.sh` writes it, one a job).
 //
-// WHY the second, where the task asked only for a store keyed by tree: the stamps STAY shared - a fresh worktree off main
-// reran 5 suites of 46 where it had rerun all (83 s against 151 s, measured 2026-10-12, commit d7456c4c8d) - and a suite
-// skipped on another tree's stamp has rendered nothing here. [`gather`] fills the tree's store for such a suite from the
-// rendering at the stamp's key, which is what this tree's own run would render (the key is the suite's inputs); a tree store
-// alone would have rerun every suite in a fresh tree, or kept a stale rendering where another tree stamped this tree's new key.
+// The second is there because the stamps are shared, so that a fresh worktree reruns only the suites it changed: a suite skipped on
+// another tree's stamp has rendered nothing here. [`gather`] fills the tree's store for such a suite from the rendering at the
+// stamp's key, which is what this tree's own run would render (the key is the suite's inputs). A tree store alone would have to
+// rerun every suite in a fresh tree, or keep a stale rendering where another tree stamped this tree's new key.
 //
 // ```text
 // l7r-guard messages store <dir>                                   the store of the tree holding <dir>
@@ -33,8 +29,8 @@ pub fn store(dir: &Path) -> Option<PathBuf> {
     (!own.is_empty()).then(|| Path::new(&own).join("hooks-test/messages"))
 }
 
-// The clone's keyed renderings seen from `dir` (a tree's store): `hooks-test/rendered` under the COMMON git directory, every
-// tree's green suites at their keys; none outside a repository (474 T33).
+// The clone's keyed renderings seen from `dir` (a tree's store): `hooks-test/rendered` under the common git directory, every
+// tree's green suites at their keys; none outside a repository.
 #[must_use]
 pub fn rendered(dir: &Path) -> Option<PathBuf> {
     let common = l7r_check_rounds::checks::git_stdout(
@@ -82,12 +78,12 @@ fn jobs(dir: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-// `messages gather`: the tree's store made this run's. `list` holds a line a suite of the run's roster - `<guard> <key>` for a
-// suite SKIPPED as unchanged, the key its stamp holds, and `<guard>` alone for one that ran (its green job wrote the store
-// itself; a red one keeps its last green rendering, as before T281). A skipped suite's files are replaced by the renderings at
-// its key; a file of no suite on the list is removed, so a guard this tree does not hold - another tree's, or one deleted - is
-// never judged here. A skipped suite with no rendering at its key (another tree's run replaced it since the skip was decided)
-// fails the run by name: its store would be stale, and the next run reruns it.
+// `messages gather`: the tree's store made this run's. `list` holds one line for each suite of the run's roster - `<guard> <key>`
+// for a suite skipped as unchanged, the key its stamp holds, and `<guard>` alone for one that ran (its green job wrote the store
+// itself; a red one keeps its last green rendering). A skipped suite's files are replaced by the renderings at its key; a file of no
+// suite on the list is removed, so a guard this tree does not hold - another tree's, or one deleted - is never judged here. A
+// skipped suite with no rendering at its key (another tree's run replaced it since the skip was decided) fails the run by name: its
+// store would be stale, and the next run reruns it.
 pub(super) fn gather(rendered: &Path, tree: &Path, list: &Path) -> Reply {
     let text = std::fs::read_to_string(list).unwrap_or_default();
     let lines: Vec<(&str, Option<&str>)> = text

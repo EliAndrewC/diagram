@@ -1,5 +1,5 @@
-// The tests' model (feature 449 T138): a small tokenizer in BGE-M3's form (a Unigram vocabulary under Metaspace, `<s> A </s>`) and a
-// stand-in network, so every path of the crate but ONNX Runtime itself runs without the model.
+// The tests' model: a small tokenizer in BGE-M3's form (a Unigram vocabulary under Metaspace, `<s> A </s>`) and a stand-in network, so
+// every path of the crate but ONNX Runtime itself runs without the model.
 
 use std::path::Path;
 use std::process::Command;
@@ -35,7 +35,8 @@ pub fn model_dir(dir: &Path, config: &str, map: &str) {
     }
 }
 
-// BGE-M3's own config and map, cut to what `fastembed` reads.
+// A config and a special tokens map in the form of BGE-M3's, with a bare string, a list and an entry that is no token among them, so that
+// each form [`crate::tok`] reads is met.
 pub const CONFIG: &str = r#"{"model_max_length": 8192, "pad_token": "<pad>"}"#;
 pub const MAP: &str = r#"{"bos_token": {"content": "<s>", "lstrip": false, "normalized": false, "rstrip": false, "single_word": false},
  "mask_token": {"content": "<mask>", "lstrip": true, "normalized": false, "rstrip": false, "single_word": false},

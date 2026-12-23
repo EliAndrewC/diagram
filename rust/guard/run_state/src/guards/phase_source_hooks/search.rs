@@ -1,22 +1,22 @@
-// A search that prints the held code (feature 449 T204). During T202 a `grep -rn X rust/mode_a/src` printed lines of the held
-// `labels/placer.rs`: the guard looked for a read aimed at a held file or its directory, never a search of a parent that reaches
-// one - a check passing the bad (`docs/process/feature-work/part-2.md`). Here a search - the Grep tool, a shell `grep`, `egrep`, `fgrep`, `ugrep`, `rg`,
-// `ag`, `git grep`, a `find` whose results reach a reader (its `-exec`, an `xargs` later in its pipeline, a `$(...)` or backtick
-// filling a reader's arguments - T204's plan review) - is judged by the files it reaches: refused while
-// one of them is held, unless its own flags leave that file out, and the refusal names the flags that do.
+// A search that prints the held code. A search of a parent directory (`grep -rn X rust/mode_a/src`) prints a held file's lines without
+// naming the file or its directory, so a rule that looks for those names alone lets it pass. Here a search is judged by the files it
+// reaches: the Grep tool, a shell `grep`, `egrep`, `fgrep`, `ugrep`, `rg`, `ag`, `git grep`, a `find` or any other command whose
+// output names files for a reader (a `find`'s `-exec`, an `xargs` later in the pipeline, a `$(...)` or backtick filling a reader's
+// arguments), and a reader handed a shell glob. It is refused while one of those files is held, unless its own flags leave that file
+// out, and the refusal names the flags that do.
 //
-// WHAT LEAVES A FILE OUT is what each tool was measured doing on 2026-11-19 (GNU grep 3.11, ripgrep 14, ag 2.2, git 2.43), never what
-// its manual suggests: GNU grep's `--exclude`/`--include` match a found file's base name (a path in them matches nothing), and an
-// `--exclude` wins over any `--include`; ripgrep's `-g` matches a glob holding a `/` against the path from the working directory,
-// the last matching glob winning, and a file named on the command line is searched whatever the globs say (as the Grep tool, which
-// is ripgrep); ag's `--ignore` matches a base name, a directory's name or a path's tail, never a `**`. A form this module cannot read
-// leaves nothing out, so the search is refused: a wrong refusal costs one rewritten command, a wrong pass prints the code.
+// WHAT LEAVES A FILE OUT is what each tool was measured doing (GNU grep 3.11, ripgrep 14, ag 2.2, git 2.43), never what its manual
+// suggests: GNU grep's `--exclude`/`--include` match a found file's base name (a path in them matches nothing), and an `--exclude` wins
+// over any `--include`; ripgrep's `-g` matches a glob holding a `/` against the path from the working directory, the last matching glob
+// winning, and a file named on the command line is searched whatever the globs say (as the Grep tool, which is ripgrep); ag's
+// `--ignore` matches a base name, a directory's name or a path's tail, never a `**`. A form this module cannot read leaves nothing out,
+// so the search is refused: a wrong refusal costs one rewritten command, a wrong pass prints the code.
 //
-// WHAT IS NOT A READ (T204, T202's deletion step): `make phase-read`, the escape the refusal prescribes, and `git status` or a `git
-// diff` or `log` that prints names and counts only. Those segments, and every search that reached a held file and left each out,
-// are blanked before the guard's whole-command rule looks for a read verb beside a held file's name; a search that reached none stays
-// for that rule, so a form misread here is still held to the rule the guard had before T204. A search inside a `$(...)` kept whole
-// by quotes, or in a shell's `-c` script, is judged too.
+// WHAT IS NOT A READ: `make phase-read`, the escape the refusal prescribes; `rg --files` or `ag -g`, which list names; and `git status`
+// without `-v`, or a `git diff` or `log` that prints names and counts only. Those segments, and every search that reached a held file
+// and left each out, are blanked before the guard's whole-command rule looks for a read verb beside a held file's name. A search that
+// reached none stays for that rule, so a form misread here still meets it. A search inside a `$(...)` kept whole by quotes, or in a
+// shell's `-c` script, is judged too.
 
 use std::path::Path;
 
@@ -111,9 +111,9 @@ fn end_word(seg: &mut Seg, word: &mut String, started: &mut bool) {
     }
 }
 
-// A segment's command and arguments: leading `VAR=value` words and wrappers with their options dropped, the command word by its
-// name however it is spelled (451 T453: `/usr/bin/grep`, `\cat` and `nice -n 5 cat` were no reader), redirections and their targets
-// left out. `xargs` stays the command word: what it runs is its reader (`xargs_reader`).
+// A segment's command and arguments: leading `VAR=value` words and wrappers with their options dropped, the command word by its name
+// however it is spelled (`/usr/bin/grep`, `\cat` and `nice -n 5 cat` are readers too), redirections and their targets left out.
+// `xargs` stays the command word: what it runs is its reader (`xargs_reader`).
 fn command(words: &[String]) -> Vec<&str> {
     let assignment = |w: &str| {
         w.split_once('=').is_some_and(|(k, _)| {
@@ -125,7 +125,7 @@ fn command(words: &[String]) -> Vec<&str> {
         let name = spelled::name_of(w);
         let next = words.get(start + 1).map(String::as_str);
         if name != "xargs" && spelled::WRAPPERS.contains(&name) && !spelled::lookup(name, next) {
-            // its options, `timeout`'s duration and `flock`'s lock file (467 T39)
+            // its options, `timeout`'s duration and `flock`'s lock file
             start += 1 + spelled::own_words(name, &words[start + 1..]);
         } else if assignment(w) {
             start += 1;
@@ -165,8 +165,7 @@ pub(super) enum Tool {
     Narrow,
 }
 
-// A search refused: the held files it reaches (relative to the checkout), each with its path below the search's root, the root as
-// written, and the flags that would leave them out.
+// A search refused: the held files it reaches (relative to the checkout), the root as written, and the flags that would leave them out.
 #[derive(Debug)]
 pub(super) struct Found {
     pub files: Vec<String>,
@@ -183,8 +182,8 @@ struct Search {
 
 const GREPS: &[&str] = &["grep", "egrep", "fgrep", "ugrep"];
 
-// The commands that print what the files they are handed hold: the searches and the guard's read verbs (T204, the plan review: a
-// `find` feeding one of these is a read of every held file it finds).
+// The commands that print what the files they are handed hold: the searches, the guard's read verbs, and others that print a file
+// (`strings`, `od`, `xxd`, `perl`). A `find` feeding one of these is a read of every held file it finds.
 const READERS: &[&str] = &[
     "grep", "egrep", "fgrep", "ugrep", "rg", "ag", "cat", "head", "tail", "sed", "awk", "less",
     "more", "bat", "nl", "strings", "od", "xxd", "python", "python3", "perl",
@@ -194,7 +193,7 @@ const READERS: &[&str] = &[
 type Fed = (String, Vec<String>);
 
 fn reader_at(words: &[&str], at: usize, end: &[&str]) -> Option<Fed> {
-    // the reader behind its own wrappers (451 T453: `xargs command cat` was no reader)
+    // the reader behind its own wrappers (`xargs command cat`)
     let at = at + spelled::command_at(words.get(at..).unwrap_or_default());
     let cmd = words
         .get(at)
@@ -249,8 +248,8 @@ fn xargs_fed(segs: &[Seg], k: usize, fed: &Fed, here: &str, top: &str) -> Search
     search
 }
 
-// A reader's own arguments that are shell globs, each judged as the paths bash would hand it (a literal path is the whole-command
-// rule's): `cat <held dir>/*` read the held code (T204, the plan review's second round).
+// A reader's own arguments that are shell globs, each judged as the paths bash would hand it (`cat <held dir>/*` reads the held code);
+// a literal path is the whole-command rule's.
 fn glob_args(w: &[&str], here: &str, top: &str) -> Option<Search> {
     let roots: Vec<Root> = w[1..]
         .iter()
@@ -264,9 +263,9 @@ fn glob_args(w: &[&str], here: &str, top: &str) -> Option<Search> {
     })
 }
 
-// The held files the search reaches that its flags do not leave out (Err), or whether it reached any (Ok): a search that reached a
-// held file and left each out is blanked for the whole-command rule, one that reached none is left to it (T204 review: a form this
-// module misreads, such as `git grep x HEAD:<held dir>`, must still meet the rule the guard had before).
+// The held files the search reaches that its flags do not leave out (Err), or whether it reached any (Ok). A search that reached a held
+// file and left each out is blanked for the whole-command rule. One that reached none is left to that rule, which still catches a form
+// this module misreads.
 fn reached(search: &Search, cwd: &str, top: &str, held: &[&str]) -> Result<bool, Found> {
     let mut any = false;
     let real_top = realpath(Path::new(top)).to_string_lossy().into_owned();
@@ -322,8 +321,8 @@ fn reached(search: &Search, cwd: &str, top: &str, held: &[&str]) -> Result<bool,
     })
 }
 
-// Whether the Grep tool's `glob` is one glob ripgrep reads as written: none holding whitespace or a comma outside braces, which a
-// caller may split into several (T204 review: not confirmed either way, so not credited).
+// Whether the Grep tool's `glob` is one glob ripgrep reads as written. One holding whitespace, or a comma outside braces, may be split
+// into several before ripgrep sees it; whether it is was not confirmed, so it is not credited with leaving anything out.
 fn one_glob(glob: &str) -> bool {
     let mut depth = 0i32;
     glob.chars().all(|c| {
@@ -405,8 +404,8 @@ pub(super) fn grep_tool(input: &Value, cwd: &str, top: &str, held: &[&str]) -> O
     reached(&search, cwd, top, held).err()
 }
 
-// A shell command judged: the first search that reaches a held file, or the command with every segment that is not a read blanked
-// (`make phase-read`, a listing, a search judged and passed), for the whole-command rule to read.
+// A shell command judged: the first search that reaches a held file and does not leave it out, or the command with every segment that is
+// not a read blanked (`make phase-read`, a listing, a search judged and passed), for the whole-command rule to read.
 pub(super) fn shell(line: &str, cwd: &str, top: &str, held: &[&str]) -> Result<String, Found> {
     shell_in(line, cwd, top, held, None)
 }
@@ -481,8 +480,8 @@ fn shell_in(
     Ok(text.into_iter().collect())
 }
 
-// The commands a segment runs inside one of its words: a `$(...)` or backtick span kept whole by its quotes, and the script a
-// shell's `-c` runs (T204 review: `echo "$(grep -rn X <parent>)"` and `bash -c '...'` were never judged).
+// The commands a segment runs inside one of its words: a `$(...)` or backtick span kept whole by its quotes, and the script a shell's
+// `-c` runs (`echo "$(grep -rn X <parent>)"`, `bash -c '...'`).
 fn inner(words: &[String], w: &[&str], here: &str, top: &str, held: &[&str]) -> Result<(), Found> {
     for word in words.iter().filter(|x| x.contains("$(") || x.contains('`')) {
         shell_in(word, here, top, held, w.first().copied())?;
@@ -535,7 +534,7 @@ fn git_segment(w: &[&str], cwd: &str, top: &str) -> Kind {
         "--numstat",
         "--shortstat",
     ];
-    // every flag that prints a patch beside the names (T204 review: `--cc`, `-c`, `--binary`, `-L` each do)
+    // every flag that prints a patch beside the names
     let patch = |a: &&str| {
         matches!(
             *a,

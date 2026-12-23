@@ -1,6 +1,5 @@
-// 477 T698: a held tree whose run-list builder ended, briefed no more and with no launched builder alive, is held idle; the
+// A held tree whose run-list builder ended, briefed no more and with no launched builder alive, is held idle; the
 // reader's words name it.
-// GUARD_EDIT_OK: feature 477 T698 - the held-idle trees' tests
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -180,7 +179,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     assert_eq!(said(&[]), "");
 }
 
-// The pool-idle Stop's count (`builder_queue::held_at`) passes a held-idle tree over as the handout's count does.
+// The idle rule's count (`builder_queue::held_at`) passes a held-idle tree over as the handout's count does.
 #[test]
 fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     let t = TempDir::new("handout-idle-stop");
@@ -217,7 +216,7 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 1), Some(1));
 }
 
-// A restart move of the builder whose output is `/l/a.log` (497 T21), as the lane's runner writes it.
+// A restart move of the builder whose output is `/l/a.log`, as the lane's runner writes it.
 fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
     let mut l =
         json!({"utc": utc, "event": "move", "move": m, "task": "497 T07", "of": "/l/a.log"});
@@ -227,9 +226,8 @@ fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
     l
 }
 
-// 497 T21: on 2026-12-19 at 22:08:07Z 497 T07's builder ended a fourth time, its restart review began with b7 held, and 31 s later
-// the runner briefed a sixth builder into the place b7's idle hold left. A restart under review keeps its place until its verdict
-// is STOP or SPLIT; a NONE or a brief again that did not start leaves it to the session's override, and keeps it.
+// A restart under review keeps its place until its verdict is STOP or SPLIT, or the runner would brief another builder into it and the
+// resume would make one past the count. A NONE or a brief again that did not start leaves it to the session's override, and keeps it.
 #[test]
 fn a_restart_under_review_keeps_its_place_until_its_verdict_gives_it_away() {
     let t = tree("/p/b7", &["T07"], "2026-12-19T17:57:00Z");
@@ -277,7 +275,7 @@ fn a_restart_under_review_keeps_its_place_until_its_verdict_gives_it_away() {
 }
 
 // The handout's count read from the logs (`builder_queue::held_at`): six held with one under review is the count reached, and its
-// STOP frees a place (497 T21's test: no new brief while it is reviewed, the place filled on a STOP).
+// STOP frees a place.
 #[test]
 fn the_count_holds_a_tree_under_review_and_frees_it_on_a_stop() {
     let t = TempDir::new("handout-idle-restart");

@@ -1,5 +1,5 @@
-// The decider over a real tree and a fixture transcript (`tests/hooks/test-feature-approval-hooks.sh`, replayed through the shim, is the
-// verdict).
+// The decider over a tree on disk and a fixture transcript. `tests/hooks/test-feature-approval-hooks.sh` tests the hook as a
+// session runs it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -14,7 +14,7 @@ use l7r_base::tool::ask;
 
 const QUOTE: &str = "please file the widget cache";
 
-// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
+// The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
     assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
@@ -34,8 +34,8 @@ fn repo(tag: &str) -> (l7r_base::tempdir::TempDir, String, String) {
     repo_with(tag, &[])
 }
 
-// `repo` with more specs in its first commit and `origin/main` at it: the push tests' base in one commit rather than two, to keep each
-// under FR-008's tenth of a second (feature 449 T167).
+// `repo` with more specs in its first commit and `origin/main` at it. One commit rather than two for a push test's base keeps
+// each test under the tenth of a second a unit test may take.
 fn based(tag: &str, specs: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, String, String) {
     let made = repo_with(tag, specs);
     git(&made.1, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -123,7 +123,7 @@ fn every_reason_has_its_words() {
     ] {
         assert!(why(kind, "p").contains(words), "{kind}");
     }
-    // 477 T15: a feature closed only because its one open box was the GM review is not the pusher's to close again
+    // a feature closed only because its one open box was the GM review is not the pusher's to close again
     for kind in ["reopened-gm-box", "reopened-gm-box-unasked"] {
         let said = why(kind, "p");
         assert!(said.contains("the GM's to tick") && !said.contains("finish"));
@@ -178,8 +178,8 @@ fn only_a_new_feature_at_or_above_the_first_number_is_judged() {
     assert!(decide(&no_cmd, &Session::from_input(&no_cmd.input)).is_empty());
 }
 
-// RED FIRST (477 T284): a commit or push that stages no new feature never reads the transcript - the GM's messages were read before
-// any spec was found, 4.2 to 6.9 s a commit on the coordinator's 763 MB transcript (2026-12-09); a new spec still reads them.
+// A commit or push that stages no new feature never reads the transcript, which takes seconds on a long session's. A new spec
+// still reads it.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 #[test]
 fn a_commit_staging_no_new_feature_reads_no_transcript() {
@@ -274,7 +274,7 @@ fn mapped(at: &str, line: &str) {
     std::fs::write(format!("{at}/specs/task-map.tsv"), line).unwrap();
 }
 
-// RED FIRST (489 T53): the successor `make task-move` claimed is committed on its overflow line, the transcript never read.
+// The successor that `make task-move` claimed is committed on its overflow line, the transcript never read.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 #[test]
 fn a_successor_the_move_claimed_needs_no_words_of_the_gm() {
@@ -307,7 +307,7 @@ fn a_successor_the_move_claimed_needs_no_words_of_the_gm() {
     assert!(refused(&run("git add -A", &at, &tr), "is no successor"));
 }
 
-// RED FIRST (489 T53): so is the one claimed at the cap, which its predecessor's **Successors**: line names.
+// A successor claimed at the cap, which its predecessor's **Successors**: line names, is committed on its overflow line too.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 #[test]
 fn a_successor_claimed_at_the_task_cap_needs_no_words_of_the_gm() {
@@ -381,8 +381,9 @@ fn a_feature_landed_open_or_with_a_hidden_task_is_refused_at_a_push() {
     );
 }
 
-// The reopening's approval, split from `a_feature_landed_open_or_with_a_hidden_task_is_refused_at_a_push` onto its own base to keep
-// each under FR-008's tenth of a second (feature 449 T167): words the GM never wrote are refused, his own pass.
+// The approval of a reopening: words the GM never wrote are refused, his own pass. It is apart from
+// `a_feature_landed_open_or_with_a_hidden_task_is_refused_at_a_push` so that each test stays under the tenth of a second a unit
+// test may take.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_reopened_feature_needs_the_gm_s_own_words_at_a_push() {
@@ -432,8 +433,9 @@ fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
     ));
 }
 
-// The GM review box, split from `a_task_hidden_under_a_closed_status_and_the_gm_review_box` onto its own base to keep each under
-// FR-008's tenth of a second (feature 449 T167): the one unticked box a closed feature may carry is its review by the GM.
+// The one unticked box that a closed feature may carry is its review by the GM. It is apart from
+// `a_task_hidden_under_a_closed_status_and_the_gm_review_box` so that each test stays under the tenth of a second a unit test may
+// take.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.hidden_task.
 #[test]
 fn the_gm_review_box_under_a_closed_status_passes_a_push() {
@@ -468,7 +470,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(format!("{at}/specs/305-pending/gm-review.jsonl"), "").unwrap();
     commit(&at, "reviewed");
-    // 477 T15: its one open box was a task, not the GM's, so the refusal still says to finish the work
+    // its one open box was a task, not the GM's, so the refusal still says to finish the work
     let got = run_push(&at, &tr);
     assert!(refused(&got, "finish the work and close") && !refused(&got, "the GM's to tick"));
     assert!(refused(&got, "305-pending/spec.md: closed before"));
@@ -487,13 +489,13 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     assert!(run("echo sync-with-main.sh", &at, &tr).is_empty());
 }
 
-// 477 T04: the GM's box alone open reads pending while a row waits on him and closed once none does (none filed, or every row
-// reviewed), so his reviewing the last row reopens nothing.
+// With the GM's box alone open, a feature reads pending while a row waits for him and closed once none does (none filed, or every
+// row reviewed), so that his reviewing the last row reopens nothing.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed() {
     let (_dir, at, tr) = repo("gm-box");
-    launcher(&at); // its close check passes (477 T10)
+    launcher(&at); // its close check passes
     spec(&at, "305-pending", "**Status**: Filed\n");
     std::fs::write(
         format!("{at}/specs/305-pending/tasks.md"),
@@ -567,7 +569,7 @@ fn the_push_reads_the_form_of_the_approval_line() {
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
-    // feature 449 T142: tasks-done.md is read beside tasks.md at the revision, so the archive closes nothing and reopens nothing
+    // tasks-done.md is read beside tasks.md at the revision, so archiving closes nothing and reopens nothing
     let (_dir, at, _tr) = repo("archived");
     let d = format!("{at}/specs/376-older");
     std::fs::write(format!("{d}/tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
@@ -585,7 +587,7 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
         super::at_rev(&at, "HEAD", "376-older").unwrap().state,
         "closed"
     );
-    // 451 T537: split into parts at the revision, it reads closed as it did flat
+    // split into parts at the revision, it reads closed as it did in one file
     l7r_records::features::archive::fold(std::path::Path::new(&d), true).unwrap();
     assert!(!std::path::Path::new(&format!("{d}/tasks-done.md")).exists());
     commit(&at, "split");
@@ -595,9 +597,9 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
     );
 }
 
-// A stand-in for the tree's gate launcher (477 T10): its `close-check --reasons-json specs/<dir> specs` owes one entry where the
-// feature's `close-owed` file is there, and nothing where it is not - the same fixture `features`'s tests hand the state rule as the
-// gate's close check, so a feature reads alike whichever this test process asks.
+// A stand-in for the tree's gate launcher: its `close-check --reasons-json specs/<dir> specs` owes one entry where the feature's
+// `close-owed` file is there, and nothing where it is not. The tests of `features` hand the state rule the same fixture as the
+// gate's close check, so a feature reads alike whichever of the two this process asks.
 fn launcher(at: &str) {
     let d = format!("{at}/scripts/gates");
     std::fs::create_dir_all(&d).unwrap();
@@ -609,9 +611,8 @@ fn launcher(at: &str) {
     .unwrap();
 }
 
-// 477 T10: a feature whose only open box is the GM review reads closed only when its close check passes, as `make open-features`
-// reads it (477 T07): one that owes it reads open, so a task added to it (385 and 413, owing implementation-check entries) reopens
-// nothing, while one whose check passes is still refused as reopened.
+// A feature whose only open box is the GM review reads closed only when its close check passes, as `make open-features` reads it.
+// One that owes the check reads open, so a task added to it reopens nothing, while one whose check passes is refused as reopened.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_nothing() {
@@ -626,7 +627,7 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
         .unwrap();
     }
     std::fs::write(format!("{at}/specs/385-owes/close-owed"), "385 owes one\n").unwrap();
-    // 477 T15: a row waits on the GM, so 387 reads pending at the base
+    // a row waits for the GM, so 387 reads pending at the base
     std::fs::write(
         format!("{at}/specs/387-pending/gm-review.jsonl"),
         "{\"row\": 1}\n",
@@ -647,7 +648,7 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     commit(&at, "a task added to each");
     let got = run_push(&at, &tr);
     assert!(refused(&got, "386-passes/spec.md: closed before"));
-    // 477 T15: closed by a passing check over the GM's one box, the refusal says that box is the GM's, and no check went unasked
+    // closed by a passing check over the GM's one box: the refusal says that the box is the GM's, and no check went unasked
     assert!(refused(
         &got,
         "386-passes/spec.md: closed before only because its one open box"
@@ -659,9 +660,8 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     assert!(matches!(&got[..], [Answer::Refuse(t)] if !t.contains("385-owes")));
 }
 
-// 477 T10, T14: the close check asked by the check the process was handed, else by the tree's launcher - an answered empty list
-// passes, an answered list or the check's own raise owes, and a launcher that fails, answers no list or outlasts its limit leaves it
-// unasked.
+// The close check is asked by the check the process was handed, else by the tree's launcher. An empty list passes, a list with
+// entries or the check's own error owes, and a launcher that fails, answers no list or outlasts its limit leaves it unasked.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_passes() {
@@ -684,7 +684,8 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
     std::fs::remove_file(format!("{at}/specs/376-older/close-owed")).unwrap();
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
-    // what the launcher answered, each read for the same check (491 T58: stood in for, its limit the asker's, held in `tool`)
+    // each answer the launcher can give, asked of the same feature; the launcher is a stand-in, and `tool`'s own tests hold its
+    // time limit
     let script = std::path::PathBuf::from(format!("{at}/scripts/gates/l7r-gate.sh"));
     let says = |code: i32, out: &'static str, err: &'static str| {
         launcher_says(&script, move |_| l7r_base::tool::Said {
@@ -693,12 +694,12 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
             err: err.to_owned(),
         });
     };
-    // the check's own raise, as `close-check` reports one, owes
+    // the check's own error, as `close-check` reports one, owes
     let raise = "Traceback (most recent call last):\n  l7r-gate close-check\nboom";
     says(1, "", raise);
     assert_eq!(ask("377-new", None), Owes);
-    // a launcher that fails, or answers what is no list, never answered - nor one stopped at its limit (-1), as a stale gate
-    // rebuilding inside the push's hook can be
+    // a launcher that fails, answers what is no list, or is stopped at its limit (-1), as one rebuilding a stale gate can be,
+    // leaves the check unasked
     for (code, out, err) in [
         (101, "", "building"),
         (0, "not json", ""),
@@ -710,9 +711,8 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     }
 }
 
-// 477 T14: a launcher that never answers - one that answers nothing, fails, or (below) outlasts its limit - leaves the close check
-// unasked, and the arm reads as 477 T04 did, closed: a task added to the feature is refused as reopened, the refusal saying its one open
-// box was the GM's (477 T15; until then that the check could not be asked); a raise the close check itself reports still owes.
+// A launcher that never answers leaves the close check unasked, and the feature reads closed: a task added to it is refused as
+// reopened, the refusal saying that its one open box was the GM's. An error that the close check itself reports still owes.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
@@ -746,7 +746,7 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
         &got,
         "431-quiet/spec.md: closed before only because its one open box"
     ));
-    // 477 T15: its one open box is the GM's, so the advice is to tick or remove the task added, never to close it
+    // its one open box is the GM's, so the advice is to tick or remove the task added, never to close it
     assert!(
         refused(&got, "tick or remove the task it adds")
             && !refused(&got, "finish the work and close")
@@ -754,8 +754,8 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     assert!(!refused(&got, "Reopening a feature"));
 }
 
-// 498 T05: a feature moved to the new layout is no new one, is read there at a revision that holds it so, and one the push reopens is
-// named where it stands; a new feature filed there still owes its approval.
+// A feature moved to the new layout is no new one, is read there at a revision that holds it so, and is named where it stands
+// when the push reopens it. A new feature filed there still owes its approval.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
@@ -786,7 +786,7 @@ fn a_feature_of_the_new_layout_is_read_where_it_stands() {
     assert!(refused(&run("git commit -m x", &at, &tr), new));
 }
 
-// 498 T05: an overflow line's predecessor is read where it stands, its **Successors** line there.
+// An overflow line's predecessor is read where it stands, its **Successors** line there.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 #[test]
 fn a_moved_predecessor_names_its_successor() {

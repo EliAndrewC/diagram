@@ -1,8 +1,8 @@
-// THE SESSION CLONE'S OWN RULES (476 T12, step 11's unit R-H2): the cases of the code only the old shape reaches - a session's name
-// routed to `.clones/<name>`, the forbidden names, the unnamed-session notice, a claim naming the clone at the prompt, a clone's
-// own objects and its sync-in against main alone - on the template's clone with no registry. In the develop branch layout the
-// registry names the coordinator's tree before any of them is asked (`tests.rs` holds that shape's cases), so each answers nothing
-// there; R0, last, deletes this file with the code it covers. Do not add a case here for a rule the new shape reaches.
+// The session clone's own rules: the cases only that shape reaches - a session's name routed to `.clones/<name>`, the forbidden names,
+// the unnamed-session notice, a claim naming the clone at the prompt, a clone's own objects and its sync-in against main alone - on the
+// template's clone with no registry. In the develop branch layout none of them is asked of the coordinator's tree, which the registry
+// names. Do not add a case here for a rule the layout reaches (`tests.rs` holds that shape's cases): this file goes when the session
+// clones do.
 
 use serde_json::json;
 
@@ -70,8 +70,8 @@ fn edit_reads(w: &World, transcript: &str) -> u32 {
     session.reads.get()
 }
 
-// 451 T384: a dirty clone's Edit is let through without the session's name, so it reads no transcript (the name was asked first:
-// one read, the whole transcript where it holds no `/rename`); a clean clone's still asks it, to judge where the edit is routed.
+// A dirty clone's Edit is let through without the session's name, so it reads no transcript, which is long; a clean clone's asks for the
+// name, to judge where the edit is routed.
 #[test]
 fn a_dirty_clones_edit_reads_no_transcript() {
     let w = World::clones("lazy-name");
@@ -132,7 +132,7 @@ fn a_pool_tree_of_a_clone_is_no_sessions_tree() {
     assert!(!super::super::home(&w.main.join(".clones/ghost")));
 }
 
-// 463 T100: the clone is judged against main alone - its sync-in takes main, never `develop`.
+// The clone is judged against main alone: its sync-in takes main, never `develop`.
 #[test]
 fn a_clone_is_not_judged_against_develop() {
     let w = World::clones("clone-develop");

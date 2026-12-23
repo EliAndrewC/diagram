@@ -1,4 +1,4 @@
-// The world's checkout (feature 449 T169): a sparse clone at a revision, or at the working tree, made by the runner.
+// The world's checkout: a sparse clone at a revision, or at the working tree, made by the runner.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -36,7 +36,8 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// A repository of a root file and four directories, committed, with its working tree changed in and out of the cone `a`, `c/sub`.
+// A repository of a root file and three directories, some nested, committed, with its working tree changed in and out of the cone `a`,
+// `c/sub`.
 pub(super) fn repo(fx: &Fx) -> (std::path::PathBuf, String) {
     for (name, text) in [
         ("repo/top.txt", "top\n"),
@@ -219,8 +220,7 @@ fn a_checkout_needs_no_setup_and_moves_both_keys() {
     );
     assert_eq!(report["differing"], json!(["ls"]));
     assert!(r.stdout.contains("x changed"), "{}", r.stdout);
-    // the declaration is the world's, so a narrower cone moves both keys (read here, not by a second run: two worlds fewer, feature 449
-    // T169's FR-008 measure)
+    // the declaration is the world's, so a narrower cone moves both keys (read here, which is quicker than a second run)
     let keys_of = |v: &serde_json::Value, worlds: Worlds| {
         let cases = load(&fx.cases_file(v)).unwrap();
         keys(&cases, &cases.cases[0], &mut Hasher::default(), worlds).unwrap()
@@ -282,8 +282,8 @@ fn a_checkout_needs_no_setup_and_moves_both_keys() {
     }
 }
 
-// The plan review's case (feature 449 T169): a path list too narrow for what a case reads fails both sides alike, which an incremental
-// run reads as SAME; a verify builds whole worlds, so the real difference shows, and it never reuses a side kept from a sparse world.
+// A path list too narrow for what a case reads makes both sides fail alike, which an incremental run reads as SAME; a verify builds whole
+// worlds, so the real difference shows, and it never reuses a side kept from a sparse world.
 #[test]
 fn a_too_narrow_cone_passes_sparse_but_a_verify_on_whole_worlds_tells_the_truth() {
     let fx = Fx::new();
@@ -316,7 +316,7 @@ fn a_too_narrow_cone_passes_sparse_but_a_verify_on_whole_worlds_tells_the_truth(
     // both sides ran on whole worlds: the old side's sparse result was not reused
     assert_eq!(report["sides_rerun"].as_u64(), Some(2));
     // the whole worlds' results are kept apart: the sparse runs still keep their own, and the verify's old side stands for the next
-    // verify (a second verify left out of this test, a world over FR-008's tenth of a second)
+    // verify (which this test, to stay short, does not run)
     assert_eq!(fx.run(&v, &[]).1["sides_rerun"].as_u64(), Some(0));
     let results = fx.root().join("cases.diff-run/results");
     let mut kept: Vec<String> = std::fs::read_dir(results)

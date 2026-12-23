@@ -1,4 +1,4 @@
-// The decider; the verdicts against today's are the suite's (`tests/hooks/test-gate-hooks.sh`, replayed through the shim).
+// The decider alone; the suite (`tests/hooks/test-gate-hooks.sh`) drives the binary.
 
 use serde_json::json;
 

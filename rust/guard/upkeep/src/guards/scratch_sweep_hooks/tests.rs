@@ -34,14 +34,14 @@ fn world(tag: &str) -> (TempDir, Config) {
     c.sessions = base.join("sessions");
     c.state = base.join("state");
     c.lock_wait = 60.0;
-    // never the machine's own (451 T158): a sweep here once removed a real clean scratch worktree and walked the real build cache
+    // never the machine's own: a sweep here would remove a real clean scratch worktree and walk the real build cache
     c.cargo = base.join("cargo");
     c.clones = base.join("clones");
     c.mirror = base.join("diagram");
     c.tmp = base.join("tmp");
     c.exe = PathBuf::from("/bin/true");
     c.keep = "current".to_owned();
-    // the disk well above the low-disk share (451 T245): no prompt here starts an eviction
+    // the disk well above the low-disk share: no prompt here starts an eviction
     c.space = Some((100, 100));
     (base, c)
 }
@@ -185,9 +185,7 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     let mut fd = hold(&base, Some(&c.root.join("-proj/fd-held/tasks/out")));
     // no fixed wait, but `/proc` asked that it shows what the two hold, and that nothing else holds a file of the fixture: a process
     // another test thread forks holds, until it execs, a copy of every file this thread had open - the planting's, a walk's - and the
-    // sweep keeps what a live process holds (observed 2026-11-17: about 1 run in 50 at six copies at once failed so, here and in
-    // `nothing_is_swept...`, which never slept). The fixed 0.2 s sleep, which hid it only for the first judgment, was this test's time
-    // against FR-008's tenth of a second (feature 449 T167).
+    // sweep keeps what a live process holds, so without this the test fails now and then under load
     shows(&cwd, "cwd", &c.root.join("-proj/cwd-held/scratchpad"));
     shows(&fd, "fd/1", &c.root.join("-proj/fd-held/tasks/out"));
     only_held_by(&base, &[cwd.id(), fd.id()]);
@@ -196,14 +194,14 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
         "-not-a-dir",
         "-proj/idle",
         "-proj/orphan-old",
-        // its transcript recent, its process gone: its scratchpad's idle entry goes, the session stays (451 T246); the running
-        // session's and the prompting one's (`current`) are never judged
+        // its transcript recent, its process gone: its scratchpad's idle entry goes, the session stays; the running session's and the
+        // prompting one's (`current`) are never judged
         "-proj/recent/scratchpad/a",
         "old.log",
         "trials",
     ];
     // and again before each judgment: the run before it walked the fixture, and a process another test thread forks meanwhile holds
-    // what that walk had open until it execs (feature 449 T167)
+    // what that walk had open until it execs
     only_held_by(&base, &[cwd.id(), fd.id()]);
     assert_eq!(names(&plan(&c, now(), 0), &c), gone);
     assert!(dry.stdout.contains("would remove") && dry.stdout.contains("6 entries"));
@@ -269,10 +267,10 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
         input: json!({"session_id": "sid"}),
     };
     assert!(judge(&e, &c, now()).is_empty());
-    // polled every 2 ms, the 5 s ceiling kept: the detached sweeper is a shell's start away (feature 449 T167)
+    // polled every 2 ms, the 5 s ceiling kept: the detached sweeper is a shell's start away
     assert!((0..2500).any(|_| {
         std::thread::sleep(Duration::from_millis(2));
-        // a session's first prompt: `now`, however recent the day's (451 T158)
+        // a session's first prompt: `now`, however recent the day's
         std::fs::read_to_string(&marker).is_ok_and(|t| t.contains("now --keep sid"))
     }));
     std::fs::remove_file(&marker).unwrap();
@@ -280,7 +278,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(ran.stdout.contains("1 entries") && !c.root.join("old.log").exists());
     put(&c.root.join("old.log"), false);
     assert!(judge(&e, &c, now()).is_empty());
-    // a prompt within the day starts nothing: asked of the step itself, where the test slept 0.3 s to see no marker (feature 449 T167)
+    // a prompt within the day starts nothing: asked of the step itself, so that no sleep is needed to see that no marker appears
     assert!(!start(&e, &c, now()), "within the day");
     let again = with(&args(&["run"]), &mut c, now());
     // once a day
@@ -288,7 +286,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(!marker.exists(), "a prompt within the day starts nothing");
     let tomorrow = now() + Duration::from_secs(DAY + 1);
     let held = File::create(c.state.join("lock")).unwrap();
-    // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
+    // waited for under a ceiling, never tried against a clock
     assert!(flock(&held, "-w60"));
     c.lock_wait = 0.0;
     let busy = with(&args(&["now"]), &mut c, tomorrow);
@@ -303,7 +301,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(!start(&e, &off, now()), "switched off, no sweep starts");
     let back = now() - Duration::from_secs(10 * DAY);
     assert!(c.due(back), "a stamp from the future is a clock set back");
-    // a new session's first prompt sweeps within the day; its second does not (451 T158); a mark a month old goes with the sweep
+    // a new session's first prompt sweeps within the day; its second does not; a mark a month old goes with the sweep
     let e2 = Event {
         name: "UserPromptSubmit".to_owned(),
         input: json!({"session_id": "sid2"}),
@@ -311,8 +309,8 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(start(&e2, &c, now()), "a session's first prompt");
     assert!(!start(&e2, &c, now()), "its second, within the day");
     let mark = c.state.join("seen/sid2");
-    // its time set by path, with no descriptor of it open in this process (451 T207): a child another test forks copies every open
-    // descriptor until it execs, and the plan, reading `/proc`, keeps a file a live process holds - red 3 times in 280 loaded runs
+    // its time set by path, with no descriptor of it open in this process: a child another test forks copies every open descriptor
+    // until it execs, and the plan, reading `/proc`, keeps a file a live process holds
     let old = (now() - Duration::from_secs(40 * DAY))
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap()
@@ -335,7 +333,7 @@ fn nothing_is_swept_where_the_tree_or_the_process_table_cannot_be_read() {
     // the running sessions cannot be listed: no session directory is judged, a loose entry still is
     put(&c.root.join("-proj/idle/scratchpad/a"), false);
     c.sessions = base.join("no-sessions");
-    // no process another test thread forked still holding what the planting had open (feature 449 T167; see the test above)
+    // no process another test thread forked still holding what the planting had open (see the test above)
     only_held_by(&base, &[]);
     assert_eq!(names(&plan(&c, now(), 0), &c), ["old.log"]);
     c.proc = base.join("no-proc");
@@ -408,7 +406,7 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
         },
         1,
     );
-    // the pool's count read through the seam (451 T526), and a value that does not parse taking the default
+    // the pool's count read through `from_env`'s `env`, and a value that does not parse taking the default
     assert_eq!(set.builders, Some(5));
     let junk = Config::from_env(&|k| (k == "L7R_BUILDERS").then(|| "many".to_owned()), 1);
     assert_eq!(junk.builders, None);
@@ -420,7 +418,7 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
     assert!(set.age == Duration::from_secs(3 * DAY) && !set.off);
     assert_eq!(cli(&args(&["bogus"])).code, 2);
     assert_eq!(size(12_345_678), "12.3 MB");
-    l7r_base::env::set("L7R_SELF_CHECK", "1"); // the test thread's own (feature 451 T32)
+    l7r_base::env::set("L7R_SELF_CHECK", "1"); // the test thread's own
     let e = Event {
         name: "UserPromptSubmit".to_owned(),
         input: json!({}),
@@ -433,7 +431,7 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
 fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_idle_output() {
     let (base, mut c) = world("trees");
     let tree = super::sweep::fixture::clean(&c.clones, &base.join("tmp/t7/wt"), 9);
-    // the current session is kept whole, but its idle task output goes (451 T158)
+    // the current session is kept whole, but its idle task output goes
     put(&c.root.join("-proj/current/tasks/a.output"), false);
     // a stand-in process table with no build in it, so the cache's share is planned too whatever runs this test
     std::fs::create_dir_all(base.join("proc/1")).unwrap();
@@ -454,9 +452,10 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
 
 #[test]
 fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
-    // 473 T07: a suite's part moves HOME (tests/hooks/parts.sh) and sets no SCRATCH_SWEEP_ROOT or SCRATCH_SWEEP_TMP; its sweep judged
-    // the real /tmp, the real session root and the real clones with the fixture's empty session registry. The account's home, from
-    // the password database, is the real one; any other HOME is a fixture's, and the machine-wide paths go under it.
+    // a hook suite runs in parts, each with a HOME of its own (`tests/hooks/parts.sh`), and sets no SCRATCH_SWEEP_ROOT or
+    // SCRATCH_SWEEP_TMP; its sweep would otherwise judge the real /tmp, the real session root and the real clones by the fixture's
+    // empty session registry. The account's home, from the password database, is the real one; any other HOME is a fixture's, and the
+    // machine-wide paths go under it.
     let me = super::uid();
     let passwd = std::fs::read_to_string("/etc/passwd").unwrap();
     let real = passwd
@@ -504,8 +503,8 @@ fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
     }
 }
 
-// A process another thread forks holds a copy of the lock until its exec, so a sweep started the instant after another ended met it held
-// and swept nothing (497 T29's repair, check-3343): both sweeps wait for the lock, as every other mode does.
+// A process another thread forks holds a copy of the lock until its exec, so a sweep started the instant after another ended would
+// meet it held and sweep nothing: both sweeps wait for the lock, as every other mode does.
 // Asserts DISK_SWEPT_BY_AGE.swept_at_prompt.
 #[test]
 fn a_sweep_waits_for_a_lock_about_to_be_let_go() {

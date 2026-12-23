@@ -1,8 +1,8 @@
-// EACH TASK'S MEMORY (501 T12; the GM, 2026-12-21, RN-226: a per-builder cap "as a decision based on measurements"): the peak and the
-// mean of its tree's PSS over the samples that name its holder (`tree_pss`, the sampler's `pss.rs`), read from every samples file
-// the sampler keeps (a week, `sampler::KEEP_S`), so a task's figure is its whole, the samples before the window too. A task no sample
-// names - one built before 501 T12, or a subagent of the coordinating session's process whose tree held no process - is a dash.
-// The table's last section is the percentiles of those figures over the window's tasks, the figures a cap is set from.
+// EACH TASK'S MEMORY, the figures a memory cap for a builder is set from: the peak and the mean of its tree's PSS over the samples that
+// name its holder (`tree_pss`, the sampler's `pss.rs`). Every samples file the sampler keeps is read (a week, `sampler::KEEP_S`), so a
+// task's figure covers its samples before the window too, as far back as the files are kept. A task no sample names is a dash: it is
+// older than the samples, or it ran inside the coordinating session's own process, so that its tree held none.
+// A section of the report gives the percentiles of those figures over the window's tasks.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -31,7 +31,7 @@ pub(super) fn read(common: &Path) -> BTreeMap<String, Mem> {
     of(texts.iter().flat_map(|t| t.lines()))
 }
 
-// The figures of the sample `lines`, a line without `tree_pss` (most of them, before 501 T12) skipped unparsed.
+// The figures of the sample `lines`. A line without `tree_pss` is skipped unparsed, for speed.
 #[expect(
     clippy::cast_precision_loss,
     reason = "bytes and counts of samples, far under 2^52"

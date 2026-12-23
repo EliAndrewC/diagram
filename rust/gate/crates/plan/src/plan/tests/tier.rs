@@ -1,5 +1,5 @@
-// The review tier at the push and at `make decide` (461 T173): past the builder's, no plan review is owed at the push and no
-// section of a task at `make decide`; at `builder` both as before.
+// The review tier at the push and at `make decide`: past the builder's, no plan review is owed at the push and no section of a task at
+// `make decide`; at `builder` both are.
 
 use super::{feature_at, git, repo, repo_at, run, PLAN, TASKS};
 
@@ -48,8 +48,8 @@ fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_sec
     assert_eq!(run(&root, &["decide", "001", "T77"]).code, 2);
 }
 
-// 464 T09: at the push the lane makes for a snapshot batch, its tier review owed or red is a row; green, an `origin` batch, no
-// batch named, the builder's tier or the hand-in base not `staged` owe nothing.
+// At the push the lane makes for a snapshot batch, its tier review owed or red is a row; green, an `origin` batch, no batch named, the
+// builder's tier or the hand-in base not `staged` owe nothing.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
@@ -115,10 +115,8 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     assert!(owed(Some("lane-1")).is_empty());
 }
 
-// 464 T138 (batch lane-41 on 2026-11-30, attempt log `lane-41-2.log`): the lane ejected the change the review's one finding was on
-// (f71 on 464 T129, repair r77), and the rest ran again - but the push's plan gate still read the batch's review red and refused
-// `lane batch lane-41 (tier-review-red)`, so the runner stopped. A finding on a change the batch ejected is answered by the
-// ejection: with every finding so answered the push owes nothing; a finding on a change still in the batch is still a row.
+// A finding on a change the batch ejected is answered by the ejection: with every finding so answered the push owes nothing, or the rest of
+// the batch could never land; a finding on a change still in the batch is still a row.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing() {
@@ -156,7 +154,7 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing
         serde_json::json!({"batch": "lane-40", "change": faulted, "repair": "r1", "why": "red"}),
     );
     assert_eq!(owed()[0].1, "tier-review-red");
-    // the batch's own ejection of it, as lane-41's attempt 1 wrote it: answered, the push owes nothing
+    // the batch's own ejection of it: answered, the push owes nothing
     line(
         "eject",
         serde_json::json!({"batch": "lane-41", "change": faulted, "repair": "r77", "why": "red"}),
@@ -177,8 +175,8 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing
     assert!(rows[0].2.contains("(review f2 scope)"), "{}", rows[0].2);
 }
 
-// 483 T55: at `staged-to-develop` a snapshot batch's push owes the review of the correctness tier's snapshot that moved `develop` to
-// its tip - a row while that review is owed or red, none once green, and none for a tip no reviewed move names.
+// At `staged-to-develop` a snapshot batch's push owes the review of the correctness tier's snapshot that moved `develop` to its tip - a row
+// while that review is owed or red, none once green, and none for a tip no reviewed move names.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop() {
@@ -234,9 +232,8 @@ fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_deve
     assert!(owed("lane-1").is_empty(), "{:?}", owed("lane-1"));
 }
 
-// 485 T78 (485 T57's close-out, process-drift DRIFTED on plan.rs's door): a push's honored `PLAN_REVIEW_OK` is recorded with what
-// the push held at its review tier - past the builder's the tier review's rows, never `push_held`'s plan-review rows the push
-// never applied; at the builder's, `push_held`'s rows as before.
+// A push's honored `PLAN_REVIEW_OK` is recorded with what the push held at its review tier - past the builder's the tier review's rows,
+// never `push_held`'s plan-review rows, which the push did not apply; at the builder's, `push_held`'s rows.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {

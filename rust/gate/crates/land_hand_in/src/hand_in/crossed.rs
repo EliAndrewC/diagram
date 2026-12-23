@@ -1,24 +1,20 @@
-// A HAND-IN WHOSE CODE CROSSED ANOTHER'S ON `staging` IS COMPILED BEFORE IT GOES THERE (501 T42). WHY: the hand-in lays its work onto
-// `staging`'s tip as text and compiled nothing, and two changes can lie side by side as text and not build together: 501 T07
-// (98a8f0d6c3) imported from `l7r_records::checks::arbiter` two functions 499 T97 (249fd3924a) had moved to another crate two hours
-// before, no line of theirs touching, and on 2026-12-21 every tree started from `staging` could not build `l7r-gate` until f828ad34b3.
+// A hand-in whose code crossed another's on `staging` is compiled before it goes there. The hand-in lays its work onto `staging`'s
+// tip as text, and two changes can lie side by side as text and not build together: one imports a function from the crate it always
+// stood in, the other has moved it. Every tree started from `staging` would then fail to build.
 //
-// What is compared is what changed on each side since the base the work was last built on ([`meet`], `crossed/meet.rs`): a declaration
-// one side took out or altered, met by code the other side added that names it. Only the crates holding such code are compiled, on
-// the tip with the work applied, by the tree's own `scripts/gates/rust-compiles.sh` (`cargo check --all-targets`, tests too); a red
-// refuses the hand-in with the errors, the work left applied on that tip for its builder to mend and run again.
+// What is compared is what changed on each side since the base the work was last built on ([`meet`]): a declaration one side took
+// out or altered, met by code the other side added that names it. Only the crates holding such code are compiled, on the tip with
+// the work applied, by the tree's own `scripts/gates/rust-compiles.sh` (`cargo check --all-targets`, tests too). A red refuses the
+// hand-in with the errors, the work left applied on that tip for its builder to mend and run again.
 //
-// WHY NOT EVERY HAND-IN BEHIND ON A CRATE IT DEPENDS ON: that is nearly all of them - 373 of 404 Rust hand-ins from 2026-12-18 to
-// 2026-12-21, median 2 crates and p90 6, a crate's check 48 to 75 s cold in a warm pool tree - and minutes a builder to save
-// validation time is almost never right (RN-232). By the declarations met, 14 of a sample of 105 are compiled, 31 crates in all,
-// 499 T97's own 11 the most, and both of that day's breaks (499 T46's the other) are among them, each its one broken crate
-// (observed 2026-12-21, method: [`meet::met`] run on each hand-in's commit against develop as it stood at its handout).
+// Why not every hand-in that is behind on a crate it depends on: that is nearly all of them, and a crate's check takes about a
+// minute cold, so every builder would wait minutes for a rare break. The declarations met pick about one hand-in in eight.
 //
-// THE BASE LAST BUILT ON is the first scratch commit's parent - where the tree's builder ran its checks - through every stop, resume
+// The base last built on is the first scratch commit's parent, where the tree's builder ran its checks, through every stop, resume
 // and moved base, until a hand-in's own check passes; a lost swap's carry is then asked only over what the new tip brought.
 //
-// Asked where the commit moves `staging`: a builder's hand-in ([`asked`]) and an integrate repair carried off the base it was built
-// on ([`owe`], [`owed`]). A build half stays off `staging`, and a batch's fix-up stands on its batch.
+// It is asked where the commit moves `staging`: of a builder's hand-in ([`asked`]) and of an integrate repair carried off the base
+// it was built on ([`owe`], [`owed`]). A build half stays off `staging`, and a batch's fix-up stands on its batch.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;

@@ -1,11 +1,11 @@
-// 490 T80, T91: the close-out workflow's process-drift step on a dry run - what it files, applies, names and lists.
+// The close-out workflow's process-drift step on a dry run: what it files, applies, names and lists.
 
 use serde_json::{json, Value};
 
 use super::{ends, of_type, prompt_of, scene_run, set_aside, BRIEF, CLAIMS};
 
-// RED FIRST (490 T80): a drift claim whose fix is code is filed as an ordinary task, never built inside the close-out - 490 T73's two
-// guard faults cost 86 of trial 3's 140 active minutes and 6.2 of its 11.5 M tokens; the fix round is the ident's text alone
+// A drift claim whose fix is code is filed as an ordinary task, never built inside the close-out, where two guard faults have cost more
+// than all the rest of it; the fix round is the ident's text alone.
 const UNSURE: &str = "rust/guard/shared/tree_walk/src/tree/unsure.rs::(file)#X";
 const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
 const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
@@ -14,8 +14,8 @@ const NAMED: &str = "runner drift1 naming";
 const APPLY: &str = "verdict-apply applydrift1";
 const FIX_ROUND: &str = "builder process-drift fix round";
 
-// A process-drift reply of `lines`, each a key, its verdict and its note. A note recorded before 500 T98 names no `decided:`, which a
-// conversion's `fix: code` owes since: it is given one here, but a fault filed already (`known (`).
+// A process-drift reply of `lines`, each a key, its verdict and its note. A conversion's `fix: code` note must say what decided it
+// (`decided: `), so a note without one is given one here, but for a fault filed already (`known (`).
 pub(super) fn drifted(lines: &[(&str, &str)]) -> Value {
     let grounded = |ruled: &str| match ruled.split_once("; fix: code") {
         Some((what, then)) if !what.contains("decided: ") && !what.contains("- known (") => {
@@ -93,7 +93,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     let detection = "KIND=local/tooling DETECTION=1 TITLE=";
     assert!(urgent.contains(detection), "{urgent}");
 
-    // the text is verdict-apply's, the two tasks named by the runner: no builder (490 T91)
+    // the text is verdict-apply's, the two tasks named by the runner: no builder
     assert_eq!(of_type(&calls, "builder"), 0);
     let kept = prompt_of(&calls, "runner drift1 text verdict");
     let one = kept.contains("process-format: X - 1 finding(s)") && kept.contains(CARD);
@@ -139,8 +139,8 @@ fn a_code_fault_alone_owes_a_round_that_names_its_task() {
     assert!(!prompt_of(&calls, "runner drift1 code 1 file").is_empty());
 }
 
-// 495 T84: 495 T77's fault as recorded, whose example quotes a made-up requirement id. Filed whole, spec-lint read the id as one the
-// feature's spec must define, task-add refused the line and the close-out stopped at `drift1 code 2 file`
+// A fault whose example quotes made-up requirement ids. Filed whole, the ids would be read by spec-lint as ones the feature's spec must
+// define, task-add would refuse the line and the close-out would stop there.
 const STALE: &str = r#"DRIFTED - NAMED_ELSEWHERE (`\b\d{3}(?:'s)?\s+$`) also matches the digits of a preceding FR or SC id, where why.md passes only "an id written after another feature's number"; fix: code; effect: a wrong write passes, as in `FR-001 FR-404` the undefined FR-404 is taken for another feature's and not reported"#;
 
 #[test]
@@ -184,8 +184,8 @@ fn a_code_fault_s_filing_refused_stops_at_that_step() {
     }
 }
 
-// RED FIRST (490 T91): 490 T81's two drift replies, their findings as recorded, shortened. They cost two builders, 22.3 minutes and
-// 2.65M tokens; the text is verdict-apply's and the filed faults are named by the runner, in the close-out's tree
+// Two drift replies of a real close-out, shortened. Neither owes a builder: the text is verdict-apply's to mend, and the filed faults are
+// named by the runner, in the close-out's tree.
 const ROLLBACK: &str = "Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2";
 const RULES: &str =
     "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL@2";
@@ -235,7 +235,7 @@ fn a_drift_finding_with_effect_none_is_listed_and_starts_no_second_round() {
     assert!(prompt_of(&calls, NAMED).contains("485 T901"));
 }
 
-// What verdict-apply and the fix-reader leave of the text, and a MISLABELED citation, are the builder's, which changes no code
+// What verdict-apply and the fix-reader leave of the text, and a MISLABELED citation, are the builder's, which changes no code.
 #[test]
 fn a_drift_text_fix_left_over_goes_to_the_builder() {
     let text = "DRIFTED - the card omits it; fix: claim; effect: a reader is misled";
@@ -265,7 +265,7 @@ fn a_drift_text_fix_left_over_goes_to_the_builder() {
     // an apply refused leaves its whole verdict
     let sent = prompt_of(&run(&found, -1, &json!({})).1, FIX_ROUND);
     assert!(sent.contains("verdict-apply refused"), "{sent}");
-    // the runner's two new steps stop by name
+    // a refused step, the text verdict's or the naming's, stops the close-out by its name
     let fault = "DRIFTED - x; fix: code; effect: a safe write is refused";
     let fault = drifted(&[(UNSURE, fault)]);
     let no = json!([{"ok": false, "line": "disk full"}]);
@@ -278,8 +278,8 @@ fn a_drift_text_fix_left_over_goes_to_the_builder() {
     }
 }
 
-// RED FIRST (495 T20): 490 T92's five drift claims as recorded. Pasted whole into the Weighed bullet they made a line of over 3,000
-// bytes with an escape outside backticks, refused by check process-idents; the entry had no Rejected, and its Reopens was the fix.
+// Five drift claims of a real close-out, whole. Pasted as they stand into the history entry's Weighed bullet they would make a line of
+// over 3,000 bytes with a guard's exemption token (`CONFLICT_MARKERS_OK=`) outside backticks, which check process-idents refuses.
 const MARKERS: &str = "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs";
 const T92: [(&str, &str); 5] = [
     (
@@ -370,7 +370,7 @@ fn the_entry_of_t92_s_five_claims_holds_the_history_format() {
     assert!(ok, "{reopens}");
 }
 
-// 500 T99: the entry's Reopens was one stock line for every decision, which the closing format run ruled BROKEN (500 T50, T60)
+// Each entry's Reopens says what would overturn its own rule: one stock line for every decision is ruled BROKEN by the closing format run.
 #[test]
 fn the_entry_s_reopens_is_what_the_judge_said_would_overturn_each_rule() {
     let told = "DRIFTED - ADD names the old directory; fix: code; effect: a session is sent to the wrong path; reopens: the lane's tree moves out of the pool; decided: \"in the pool\"";
@@ -410,8 +410,9 @@ fn a_drift_note_of_an_odd_shape_still_makes_a_short_entry() {
     assert_eq!(bullet(&entry, "Rejected"), rejected);
 }
 
-// 500 T98: 500 T60's tmp.rs claims, shortened. Its judge had the conversion's text alone and ruled all of them the code's; the file's header
-// states them as chosen, so they are the text's, and only what the old decision says is filed.
+// Two drift claims on one file, judged with the decision as it stood before the conversion. The first is behavior the file's header states
+// as chosen, so the text is mended; the second breaks what the old decision says, so it alone is filed. A judge given the conversion's text
+// alone would rule both the code's.
 const TMP: &str = "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs";
 
 #[test]

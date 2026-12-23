@@ -1,5 +1,5 @@
-// The shared case tables of four guards (feature 449 T050, from `tests/hooks/test_hooks_cases.py`, the 2026-08-24 enforcement audit): structured payloads - file paths, edit anchors,
-// whole file contents - read better as a table than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry the guard's replayed suite uses.
+// The shared case tables of four guards: structured payloads - file paths, edit anchors, whole file contents - read better as a table
+// than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry the guard's suite uses.
 
 mod house_style_cases;
 mod repo_safety;
@@ -26,10 +26,9 @@ pub(super) fn write(path: &str, content: &str) -> String {
     json!({"tool_name": "Write", "tool_input": {"file_path": path, "content": content}}).to_string()
 }
 
-// THE TABLES' MESSAGES REACH THE BUDGET CHECK (451 T174): a table's suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs
-// this crate's tests, whose environment is the test thread's own (`l7r_base::env`, 451 T32), so the corpus `hookrun.sh` exports never
-// reached `protocol::keep`: repo-safety's, shell-check's, source-block's and house-style's tables rendered none of their messages
-// (observed 2026-11-23, 451 T170: their corpus files empty). The process's corpus, where a suite names one, is named in the thread's.
+// A table's messages reach the budget check only through this: its suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs this
+// crate's tests, whose environment is the test thread's own (`l7r_base::env`), so the corpus directory that `hookrun.sh` exports to
+// the process is named in the thread's too. Without it the tables' messages would be kept nowhere and never judged.
 fn kept(corpus: Option<std::ffi::OsString>) {
     if let Some(dir) = corpus {
         l7r_base::env::set("L7R_MESSAGE_CORPUS", dir);
@@ -128,7 +127,7 @@ fn source_block_cases() {
     let keep = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\nnew tail\n");
     let (path, none) = (doc.to_str().unwrap(), dir.join("none.md"));
     std::fs::write(&none, "no blocks here\n").unwrap();
-    // 479 T16 (plan D27): a block left open, met by the next opening, is its opening and its quoted lines alone
+    // a block left open, met by the next opening, is its opening and its quoted lines alone
     std::fs::create_dir(dir.join("open")).unwrap();
     let open_doc = dir.join("open").join("doc.md");
     std::fs::write(
@@ -140,7 +139,7 @@ fn source_block_cases() {
     replay(
         "source-block-hooks",
         &[
-            // the exact interaction that makes this guard necessary: house style WANTS to fix these
+            // the case that makes this guard necessary: the house-style guard would correct the GM's spelling
             (
                 "editing the GM's words",
                 edit(path, &held, "The color was gray."),
@@ -194,8 +193,8 @@ fn source_block_cases() {
     );
 }
 
-// 496 T27: the two routes the guard let through - an Edit that only partly lies in a block, and the shell's writes. Its name opens as
-// the first table's, so the suite's one filter runs both.
+// The two routes round the block that are not a plain Edit inside it: an Edit that only partly lies in a block, and the shell's
+// writes. Its name opens as the first table's, so the suite's one filter runs both.
 #[test]
 fn source_block_cases_of_the_two_open_routes() {
     let dir = l7r_base::tempdir::TempDir::new("guard-case-routes");
@@ -210,7 +209,7 @@ fn source_block_cases_of_the_two_open_routes() {
     replay(
         "source-block-hooks",
         &[
-            // 496 T27: an anchor that begins outside a block and runs into it, or out of it, changes its bytes as one inside does
+            // an anchor that begins outside a block and runs into it, or out of it, changes its bytes as one inside does
             (
                 "an Edit that runs into a block from our text",
                 edit(
@@ -234,7 +233,7 @@ fn source_block_cases_of_the_two_open_routes() {
                 ),
                 "ok",
             ),
-            // 496 T27: the shell's writes
+            // the shell's writes
             (
                 "sed -i on a file holding a block",
                 cmd(&format!("sed -i s/sky/sea/ {path}")),
@@ -276,8 +275,9 @@ fn source_block_cases_of_the_two_open_routes() {
     );
 }
 
-// Every Bash command the motivating session ran, through the guard (SC-002): its false-positive rate, measured rather than asserted, and the reason the parse is
-// `bash -O extglob -n` rather than `bash -n`. A false positive is a PARSE refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
+// Every Bash command one real session ran, and one written by hand that plain `bash -n` would refuse, through the guard: its
+// false-positive rate, measured rather than asserted, and the reason the parse is `bash -O extglob -n`. A false positive is a PARSE
+// refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
 #[test]
 fn the_r6_corpus_replayed() {
     let file = concat!(
@@ -287,10 +287,10 @@ fn the_r6_corpus_replayed() {
     let data: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let (expected, rows) = (&data["expected"], data["commands"].as_array().unwrap());
     let rule = l7r_base::regex::build(r#"rule "([a-z-]+)""#).unwrap();
-    // Each of the 239 commands still goes through the guard and its real `bash -O extglob -n`, eight at a time: one after another they
-    // took 0.39 s against FR-008's tenth of a second, the bash starts being the whole of it. An ordinary test, not the guard's one
-    // end-to-end test (feature 449 T167, `ask:449-T167-realtree` item 4): it replays a recorded corpus, not the live tree, and it is not
-    // the only test that drives the real bash - `shell_check_cases` and the parse tests of `shell_check_hooks` do too.
+    // Each of the 239 commands goes through the guard and its real `bash -O extglob -n`, eight at a time: one after another they
+    // take 0.39 s, the bash starts being the whole of it, where a test may take a tenth of a second. It is not declared as the one
+    // end-to-end test that a crate may have over that limit: it replays a recorded corpus, not the live tree, and it is not the only
+    // test that drives the real bash - `shell_check_cases` and the parse tests of `shell_check_hooks` do too.
     let chunk = rows.len().div_ceil(8);
     let refused: Vec<(&Value, String)> = std::thread::scope(|s| {
         let lanes: Vec<_> = rows
@@ -302,7 +302,7 @@ fn the_r6_corpus_replayed() {
                             let reply =
                                 drive("shell-check-hooks", &cmd(row["command"].as_str().unwrap()));
                             (reply.code != 0).then(|| {
-                                // 497 T83: the heredoc-prompt rule's whole message names no rule
+                                // the heredoc-prompt rule's whole message names no rule
                                 let named =
                                     rule.captures(&reply.stderr).ok().flatten().map_or_else(
                                         || HEREDOC_PROMPT.to_owned(),
@@ -363,10 +363,11 @@ fn the_r6_corpus_replayed() {
     assert!(!parse.contains(&rows.last().unwrap()),);
 }
 
-// The rule `shell_check_hooks/prompt.rs` refuses by (497 T83).
+// The rule `shell_check_hooks/prompt.rs` refuses by.
 const HEREDOC_PROMPT: &str = "heredoc-prompt";
 
-// One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
+// One make-only row of the refusal corpus, which holds every such refusal found in two weeks of transcripts, with the verdict expected
+// of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
     use l7r_guard_command_rules::guards::make_only_hooks::{classify_at, wrapped};
     let (command, want) = (row["command"].as_str().unwrap_or_default(), &row["expect"]);
@@ -389,7 +390,7 @@ fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
     }
 }
 
-// The corpus holds no entry-point rewrite since its pytest rows turned to permits (feature 449 T213), so the rewrite arm is held here.
+// The corpus holds no entry-point rewrite, so the rewrite arm is held here.
 #[test]
 fn a_rewrite_row_holds_on_its_rewritten_command_alone() {
     let makefile = "ci-status:\n\t$(RUN).ci status\n";

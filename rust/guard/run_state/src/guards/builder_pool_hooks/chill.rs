@@ -1,9 +1,9 @@
 // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 //
-// What an `rm` or `mv` operand takes from a pool tree's warmth (490 T82): the tree or its build cache, named, globbed or held by a
-// directory above, or what the cache holds. WHY the cache's inside: `rm -rf <cache>/*` and `<cache>/debug` leave the next builder as
-// cold as the cache's own removal, and passed. A single file of the cache passes, and a glob of some of its files: a builder heals a
-// stale record so (`rm -f <cache>/tool/l7r-gate.build.json`, the one such form in the sessions' transcripts to 2026-12-20).
+// What an `rm` or `mv` operand takes from a pool tree's warmth: the tree or its build cache, named, globbed or held by a directory
+// above, or what the cache holds. The cache's inside counts because `rm -rf <cache>/*` and `<cache>/debug` leave the next builder
+// as cold as removing the cache itself. A single file of the cache passes, and so does a glob of some of its files: a builder heals
+// a stale record that way (`rm -f <cache>/tool/l7r-gate.build.json`).
 
 use std::path::Path;
 

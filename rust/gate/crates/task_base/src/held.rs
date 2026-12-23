@@ -1,11 +1,11 @@
-// THE ONE RULE OF "CARRIED": a commit is held by a history that holds its author's time and subject, which a cherry-pick keeps
-// (497 T92: out of `builder_done.rs`, so the lane's base, which asks it of a batch, does not build on the hand-in).
+// When a commit counts as carried: a history holds it where it holds a commit with the same author's time and subject, which a
+// cherry-pick keeps.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-// Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end (the land crate's
-// `carry.rs`, `spent`).
+// Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end
+// (`rust/gate/crates/land_carry/src/carry.rs`, `spent`).
 pub const REFS: &str = l7r_base::names::DONE_REFS;
 
 // `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
@@ -14,8 +14,8 @@ pub const REFS: &str = l7r_base::names::DONE_REFS;
     reason = "its callers run many a git step for its effect alone"
 )]
 pub fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
-    // its start retried (462 T640); a start that still failed is no success, its error said where git's stderr would be (462 T647: a
-    // commit that did not start was refused with nothing after "git commit failed")
+    // a start that fails for a passing reason is tried again; one that still fails has its error where git's stderr would be, so that a
+    // refusal never ends at "git commit failed" with nothing after it
     let done = l7r_gate_core::spawn::output(crate::git_command().arg("-C").arg(dir).args(args));
     answered(done)
 }
@@ -42,18 +42,14 @@ pub fn keys_since(clone: &Path, rev: &str, oldest: u64) -> BTreeSet<String> {
     held.lines().map(str::to_owned).collect()
 }
 
-// THE ONE RULE OF "CARRIED" (the module's doc) asked of any `rev`: of `commits`, those whose author's time and subject `rev`'s
-// history holds. The lane asks it of `origin/main` for a hand-in's `landed` (461 T11, plan D8); a commit the object store no
-// longer holds is in none.
+// Of `commits`, those that `rev`'s history holds by the module's rule. A commit that the object store no longer has is not among them.
 #[must_use]
 pub fn held_by(clone: &Path, rev: &str, commits: &[String]) -> BTreeSet<String> {
     held_and_subjects(clone, rev, commits).0
 }
 
-// [`held_by`], and beside it each of `commits`' subject under its full sha (`%H`, as `git log --no-walk` names it), from the same
-// two git calls (470 T97: `make lane` asked `held_by` twice and the subjects a third time, three `git log`s and two walks of
-// origin/main, about 0.8 s of its 1.4 s in git at load 32, 2026-12-04, `GIT_TRACE2_PERF`). A commit two asked names (a sha and its
-// prefix) is held under each.
+// [`held_by`], and beside it the subject of each of `commits` under its full sha, read by the same two git calls: `make lane` needs both,
+// and each further walk of `origin/main` is time it waits. A commit asked under two names (a sha and its prefix) is held under each.
 #[must_use]
 pub fn held_and_subjects(
     clone: &Path,
