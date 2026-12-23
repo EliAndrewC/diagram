@@ -48,6 +48,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T26 a filing's `check process-idents` reads what a filing can turn red": {
+   "sha256": "a08697ad814d4e82a06acec971fa48328da10150b0a1a4f8488302134c2d8494",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "40c39d6a8cc37169755aa35a915be1b0a09d9bf445ca30f1ba7167f18c3d5402",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "db9a2b3679802d94e9441e424e10e70419f1c8792ddbd2dc4fbcad547d5fca47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -362,6 +380,53 @@
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 Approach (checklist part A)",
+    "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)",
+    "### T26 a filing's `check process-idents` reads what a filing can turn red"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -417,6 +482,50 @@
      "summary": "The live after-figure is taken a day after landing, under T60, and stands as NOT MEASURED until then.",
      "class": "within",
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "3abfa872e8a84c61a56e1b87302b394d1e06ee101bef3370684dc89fcbb8564c",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
     }
    ],
    "verdict": "CLEAR"
