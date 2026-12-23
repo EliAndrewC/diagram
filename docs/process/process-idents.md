@@ -4,9 +4,13 @@ Load this file when: you write or change a setting, a check, a checklist or an a
 write an ident's directory under `docs/process/`; or `l7r-gate check process-idents` or `make process-owed` names something.
 
 Feature 479 (spec FR-007 to FR-012, FR-018, FR-019; plan D8 to D12, D16). A process decision is a choice about how the project's
-work is done - how many builders run at once, when a review is asked, what a check refuses - as distinct from what the map draws.
+work is done - how many builders run at once, when a review is asked, what a check refuses, how a map is drawn - as distinct from
+what the history was, which is the research record's.
 Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
 says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
+
+**Decisions about maps.** A decision about how maps are drawn carries `"about": "maps"` in its `ident.json` (503 FR-019); one
+without the field is about the tooling. When the tooling moves to a repository of its own, the marked ones stay behind with the maps.
 
 **Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
 the decisions are, in the GM's words (2026-12-18, `specs/496-retire-spec-kit/request.md`), "the canonical place for all of that".

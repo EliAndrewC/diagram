@@ -1,0 +1,2 @@
+{"check": "record-format", "units": "record-format:0370", "note": "The `supervising secretary` tooltip says \"A Ming official\", while note `qingshigao-124-qianfa` names one of 1685, under the Qing.", "utc": "2026-12-22T18:52:03Z"}
+{"check": "record-format", "units": "record-format:0372", "note": "The `shukuba` tooltip on \"post stations\" describes a post town in Japanese terms, but the term already lists `yizhan` as a variant, so it reads close enough for the Qing sense.", "utc": "2026-12-22T18:52:05Z"}

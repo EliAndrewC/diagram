@@ -1,0 +1,283 @@
+{
+ "feature": "508-money-boats-boatmen-fisheries",
+ "blocks": {
+  "preamble": {
+   "sha256": "2785665e1aa8121017a8bae3da38e46bf5f7a27a02190ec8eb0e655b1028edd3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "7d01aa3e67f8d21ff4dbdd291d6cc4ff08b536fdf11e666584b08705e41daad6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "60f2e20e67e30b1705b066d3ff79edb7affab7d21ee07c13720d9325b15a17a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "48006886f3029ac928a76cb21d9bbbcded34568a992a78ffc936feeaa8700fa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "96810167931da54d46e9bd937e45506c9269b78ae1dda85d841108a25f4cc9dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "2d344684a8cd20e880d9eaee087695dc35fe1fe9182374b6092b1be66015601e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "ff3652e9150553e869a36bbbd7a527d78da3bc90cb759861a23fbe3deb9a8d67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "cfd38aaee6a451a7a4b82912e44e4354dc4252d93f6c88430e0329ba35bfbb98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "ed2cc10276bec323fd5d8ad0fc0a1760e07d11bb61a84f68e28e9d88513850d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "c80ca1d34d2022d07e73d50d7363d9f2843dba18bc97bdacbd2038b8764eee7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "4e90e04f311984f325204b45b4d5b8a767b70679b675022b5ffcc1d9491d71a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "fc58d3d63570d7d6d592af3cd5d4ad7b0ed363ce0fa01341b2762a45b6f6d18f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "e3f44aaa1e39e98af105d2904092b56b30f559abd1284b51bbc589a1f8d169a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "summary-queues",
+     "summary": "One write/continuation/check queue an issue; each reply follows its own queue",
+     "class": "within",
+     "why": "FR-002 and FR-004 as accepted; no issue waits on another."
+    },
+    {
+     "id": "summary-t08-t09",
+     "summary": "Two standing record questions (0357, 0301) are corrected beside the issues",
+     "class": "within",
+     "why": "Adds to the record, takes nothing from the asked questions. Judged only as the Summary states it; the bodies of D8 and D9 were not in the bundle."
+    },
+    {
+     "id": "tc-leads",
+     "summary": "Passes are leads; a passage is cited only once read on its page image",
+     "class": "within",
+     "why": "A citation rule (FR-003); it drops no question or figure."
+    },
+    {
+     "id": "tc-provisional",
+     "summary": "A SILENT is provisional while an archive search is owed",
+     "class": "within",
+     "why": "FR-006: the gap stays named as open. The body of D1 was not in the bundle."
+    },
+    {
+     "id": "tc-wages",
+     "summary": "An Edo price of the 1800s stands beside both Edo day wages",
+     "class": "within",
+     "why": "FR-008: disagreeing sources are both given."
+    },
+    {
+     "id": "tc-questions",
+     "summary": "One question an issue question, split along Japan/China or kinds; comparative figures apart",
+     "class": "within",
+     "why": "FR-003 and FR-011. A comparative question is planned for #45 only, where whaling asks for it by name; elsewhere it is welcome, not owed."
+    },
+    {
+     "id": "tc-cap",
+     "summary": "Write sessions stay within FR-004's bounds; source lists are marked GUESS and each brief ranks its own",
+     "class": "within",
+     "why": "What does not fit goes to a continuation (FR-004), so ranking drops no asked part."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Decisions",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC",
+     "summary": "Technical Context: passes are leads read on the page image before citing; one money question per issue question; FR-004's write cap; both Edo wages beside a price; one held source moved to queue B's held column",
+     "class": "within",
+     "why": "Restates FR-003, FR-004, FR-008 and FR-011; the only change since its CLEAR verdict is where the Iwashimizu source is listed."
+    },
+    {
+     "id": "D1",
+     "summary": "The twelve owed archive searches are on hold; queues start without them, every SILENT resting on one is provisional, and the reply names a search still owed",
+     "class": "within",
+     "why": "Nothing asked is dropped: the search stays owed, is settled by its result, and is said under what is still open (FR-001, FR-006); T07 closes only with none owed or the reason said."
+    },
+    {
+     "id": "D2",
+     "summary": "Queue A: four questions on boats, river boats, gear and shipwrights; leads tested first; the pass's SILENTs stand provisionally unless the source is found",
+     "class": "within",
+     "why": "All four parts of #40, Japan then China, are kept; a SILENT is a verdict FR-006 allows, not a part left out."
+    },
+    {
+     "id": "D3",
+     "summary": "Queue B: four questions on boatmen's pay, fares, organization and dues; doubtful accounts and fares tested first; SILENTs provisional",
+     "class": "within",
+     "why": "All four parts of #41 are kept; testing a lead before using it drops nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "Queue C: four questions on fisheries, Q2 on Japan alone, a comparative question on American and European whaling, the pass's fish-against-rice comparison not used, China's fish prices by reference",
+     "class": "within",
+     "why": "#45 Q2's region order is Japan with American and European whaling as comparative; other comparative fisheries are welcome, not owed (FR-011); only the pass's assumed-rate arithmetic is set aside, and the part still owes its verdict (FR-001); reference is FR-009."
+    },
+    {
+     "id": "D5",
+     "summary": "Each write session sorts its scenario 5 hits as held or false and names a held one by file",
+     "class": "within",
+     "why": "Carries out FR-009."
+    },
+    {
+     "id": "D6",
+     "summary": "One queue an issue in any order; parts feature 504 holds are left out and listed, and the reply on #41 and #45 waits for its file or the part is written here; what passes the key cap goes to continuations",
+     "class": "within",
+     "why": "FR-009's own rule for 504 and FR-004's for the cap; every part is still answered before the reply."
+    },
+    {
+     "id": "D7",
+     "summary": "Handoffs' lines joined into one implementation check; one reply an issue; contradictions of the canon go to the reply and the GM, and nothing edits the canon",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005 and FR-007 as written; the sibling issues are answered by the next feature, as request.md says."
+    },
+    {
+     "id": "D8",
+     "summary": "T08 corrects 0357 as its own task, the source read first, once with feature 504's T09",
+     "class": "within",
+     "why": "Takes nothing from the request: it mends a standing page's statement a first-hand source contradicts, where the page bears it, outside the queues; it changes no code, map or canon (FR-007)."
+    },
+    {
+     "id": "D9",
+     "summary": "T09 corrects 0301's two sentences on fish prices as its own task, after queue C, pointing to its question; the baskets stay modeled",
+     "class": "within",
+     "why": "As D8; pointing to queue C's figure keeps it in one place (FR-009)."
+    },
+    {
+     "id": "T01-T09",
+     "summary": "The tasks' order, exits and done measures: each queue, then its reply; T08 and T09 after queues A and C; T07 last",
+     "class": "within",
+     "why": "Follow D1 to D9 and SC-001 to SC-003; no asked part is given an exit without a verdict or a recorded reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-5 order",
+     "summary": "The reply on #40 follows queue A's landing and also waits for the questions of queues B and C it names (was: after queue A, whatever the others do)",
+     "class": "within",
+     "why": "FR-009 says an answer by reference waits until the file it names exists, and D6 has queue A leave some of #40's figures to B and C, written in or named by file before the reply. The wait covers only the questions the reply names, so FR-002's rule that a written issue does not wait for the others still holds for everything else. It drops no part or figure of #40; it only changes when the reply is posted. If a named file does not land, FR-009, which the block cites, has the part answered here."
+    },
+    {
+     "id": "T02-2/3 constraints",
+     "summary": "Works under D2, D7 and FR-001, 002, 006, 009, 010, 011",
+     "class": "within",
+     "why": "These are the requirements that govern a reply; FR-007 and FR-008 bind the questions themselves. None is limited by the block."
+    },
+    {
+     "id": "T02-6 exits",
+     "summary": "Green is the reply posted on #40; red is the failure recorded and the task set down, a cannot-be-done claim ruled by the arbiter",
+     "class": "within",
+     "why": "One reply on its own issue is FR-002; the red exit drops nothing without a ruling."
+    },
+    {
+     "id": "T02-8 budget",
+     "summary": "One landing",
+     "class": "within",
+     "why": "Sets the size of the work, not its content."
+    },
+    {
+     "id": "T02-9 done",
+     "summary": "Done is SC-001 for #40: every part and figure with file, verdict and what is still open, an archive search still owed named, the setting's lines beside the history",
+     "class": "within",
+     "why": "Carries SC-001 and FR-001 whole and the issue's 'Canon beside it' lines; naming an owed search states an open item and excuses none."
+    }
+   ]
+  }
+ ]
+}

@@ -94,6 +94,9 @@ over candidate cuts, nothing compiled. Decided: `l7r_gate_reviews` (32.5k lines)
 not recompiled); `l7r_gate_plan` (28.0k) gives its procedures' verbs to one above it (6.23M); `l7r_guard_session` (29.1k) is cut in three by
 its guards (1.35M, but its builders wait 3,840 s a day on its own builds, the most of the four). Declined: a split of `l7r_gate_rustc`
 (35.7k), whose modules are one knot; three names the lane reads move below it instead, so 2 crates build on it, not 11 (6.50M).
+501 T98 moved them, with the manifest readers they
+call, to `l7r_gate_rustc_base` (`docs/records/measurements/2026-12-22/501-t98-rustc-base/results.md`: an edit of `rustc` rebuilds 36.7k lines,
+not 150.6k).
 What would reopen it: a week in which `rustc`'s own builds cost its builders more than `session`'s. Compile seconds and memory after a
 cut are modeled.
 

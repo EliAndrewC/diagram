@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "A rule said to be the GM's names the file that holds his own words",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a rule found under the GM's name that he did not make"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check gm-attributions (rust/gate/crates/checks/src/checks/gm_attributions.rs), in make quick and at the push"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the rows left in docs/settings/gm-attribution-baseline.jsonl, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs::a_bad_command_line_and_an_unwritable_baseline_are_told",
+      "why": "the command line's own refusals, no attribution read"
+    }
+  ]
+}

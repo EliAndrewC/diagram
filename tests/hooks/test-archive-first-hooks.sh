@@ -26,6 +26,9 @@ fetch() {  # fetch <url> <agent_id> [tool]
 }
 
 echo "1. the first fetch of a held page is refused with the archived text's path"
+# Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
+# Asserts ARCHIVE_READ_BEFORE_WEB.second_fetch_live.
+# Asserts ARCHIVE_READ_BEFORE_WEB.each_actor_first.
 fetch "$URL" agent-a
 [ "$RC" -eq 2 ] && seen OUT -q "captured 2026-10-02" && seen OUT -q "20261002T120000Z/text.txt" && ok "refused, naming the text and its capture date" || no "the held page was fetched" "(rc=$RC) $OUT"
 seen OUT -q "fetch the same URL again" && ok "...and saying how to get the live page" || no "the second-fetch route is not named"
@@ -35,6 +38,7 @@ fetch "$URL" agent-b
 [ "$RC" -eq 2 ] && ok "another agent's first fetch is refused for itself" || no "another actor rode on the first's second fetch" "(rc=$RC)"
 
 echo "2. what the archive does not hold, and other tools, pass"
+# Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 fetch "https://example.org/not-kept" agent-a
 [ "$RC" -eq 0 ] && ok "a page the archive does not hold is fetched" || no "an unheld page was refused" "(rc=$RC)"
 fetch "$URL" agent-c WebSearch
@@ -42,6 +46,7 @@ fetch "$URL" agent-c WebSearch
 ls "$LOGROOT"/*.json >/dev/null 2>&1 && grep -q '"guard": "archive-first"' "$LOGROOT"/*.json && ok "a refusal writes a guard-log entry" || no "no guard-log entry"
 
 echo "3. it fires only through its decider"
+# Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 # the same property on the Rust guard (feature 449 T030 decision (c)): another guard, whose decider this is not, answers the same call
 SANS="$HERE/no-branch-hooks.sh"
 OUT=$(jq -nc '{"session_id":"s2","tool_name":"WebFetch","tool_input":{"url":$ARGS.positional[0]}}' --args -- "$URL" | ( cd "$FIX/repo" && "$SANS" pretool 2>&1 )); RC=$?

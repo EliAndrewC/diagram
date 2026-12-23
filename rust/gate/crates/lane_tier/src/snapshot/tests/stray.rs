@@ -13,6 +13,17 @@ fn suite_red(case: &str) -> String {
 // Four plain changes on `staging`, then one step of the tier whose `hooks-test` runs answer `runs` in turn (output, exit), green past
 // them; `rust-test` is green. The snapshot runs first, its prefix of two next (the bisection's first probe).
 fn bisected(tag: &str, runs: &[(String, i32)]) -> (World, Vec<String>) {
+    let (w, shas, ended) = ended(tag, runs, &|_| ());
+    ended.unwrap();
+    (w, shas)
+}
+
+// [`bisected`] with how the step ended, `ran` told each attempt file as its run is written.
+fn ended(
+    tag: &str,
+    runs: &[(String, i32)],
+    ran: &dyn Fn(&Path),
+) -> (World, Vec<String>, Result<bool, String>) {
     let w = World::new(tag);
     let shas: Vec<String> = (0..4).map(|i| w.hand_in(&format!("f{i}.txt"))).collect();
     let n = std::cell::Cell::new(0);
@@ -25,6 +36,7 @@ fn bisected(tag: &str, runs: &[(String, i32)]) -> (World, Vec<String>) {
         let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
         text.push_str(&said);
         std::fs::write(attempt, text).unwrap();
+        ran(attempt);
         code
     };
     let checks = checks();
@@ -41,8 +53,8 @@ fn bisected(tag: &str, runs: &[(String, i32)]) -> (World, Vec<String>) {
         refresh: &refreshed,
         env: &no_env,
     };
-    step(&tier, &mut None).unwrap();
-    (w, shas)
+    let ended = step(&tier, &mut None);
+    (w, shas, ended)
 }
 
 // The `owed` lines of the tier but the unplaced red's wake (489 T99).
@@ -138,4 +150,18 @@ fn a_prefix_red_on_the_snapshot_s_own_case_is_bisected_as_ever() {
     let eject = of(&w, "eject");
     assert_eq!(eject.len(), 1);
     assert_eq!(eject[0]["change"], shas[1].as_str());
+}
+
+// A run again whose attempt file cannot be made is the step's error, naming the file.
+#[test]
+fn a_run_again_with_no_attempt_file_is_an_error() {
+    let runs = [suite_red("case 1"), suite_red("case 12")].map(|s| (s, 1));
+    // a directory stands where the run again would write
+    let blocked = |attempt: &Path| {
+        let _ = std::fs::create_dir(attempt.with_file_name("check-1-again.log"));
+    };
+    let (w, _, ended) = ended("check-stray-unwritten", &runs, &blocked);
+    let why = ended.unwrap_err();
+    assert!(why.contains("check-1-again.log"), "{why}");
+    assert!(of(&w, "rerun").is_empty());
 }

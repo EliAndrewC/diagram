@@ -1,6 +1,6 @@
 # `rust/guard/` - the shared crates
 
-These are the rows of the guard crate's file table for the five crates under `shared/`, split out of
+These are the rows of the guard crate's file table for the crates under `shared/`, split out of
 `rust/guard/CLAUDE.md` (481 T04) so that the whole table is not attached to every agent that reads a file under `rust/guard/`.
 The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this part. It lists every part and holds
 the crate's preamble, the one-entry-a-line rule and how the suites run.

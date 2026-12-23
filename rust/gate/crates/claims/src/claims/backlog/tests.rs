@@ -33,7 +33,7 @@ fn tree(root: &Path) {
         "docs/settings/work-budget.json",
         r#"{"stages": {"seat": {}, "field.polder": {}, "labels": {}}}"#,
     );
-    // a stage's name is matched only in the stages' crate: Mode A's `labels/` is no stage's
+    // a stage's name is matched only in the stages' crate: the building-map crate's `labels/` is no stage's
     put(
         root,
         "rust/mode_a/src/labels/place.rs",
@@ -109,7 +109,7 @@ fn a_stage_or_a_path_glob_narrows_it_and_anything_else_is_refused() {
     assert!(!stage.stdout.contains("#gate"), "{}", stage.stdout);
     let shared = "rust/phases/src/driver.rs (shared: no stage's own module - its stage's entries among them)\n  claim  rust/phases/src/driver.rs::stage_seat#the grave";
     assert!(stage.stdout.contains(shared), "{}", stage.stdout);
-    // Mode A's `labels/` is not the stage `labels`
+    // the building-map crate's `labels/` is not the stage `labels`
     let labels = run(&root, &["--stage", "labels"]);
     assert!(!labels.stdout.contains("mode_a"), "{}", labels.stdout);
     assert!(

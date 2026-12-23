@@ -97,6 +97,40 @@ fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate()
     assert_eq!(builds(&alone).len(), 1);
 }
 
+// TWO CRATES OF ONE DIRECTORY NAME in one family (batch lane-648, 2026-12-22: `rust/gate/crates/lane` beside `rust/gate/programs/lane`)
+// keep their profiles and their red logs apart: each run's report directory and log are named by the crate's path. Under the bare
+// name the two, run side by side, cleared each other's profiles and one's report was read as the other's.
+#[test]
+fn two_crates_of_one_directory_name_share_no_report_directory() {
+    let (root, _, _, low) = nested_crates();
+    let twin = root.join("rust/g/programs/low/Cargo.toml");
+    std::fs::create_dir_all(twin.parent().unwrap().join("src")).unwrap();
+    std::fs::write(&twin, "[package]\nname = \"g_program_low\"\n").unwrap();
+    std::fs::write(twin.parent().unwrap().join("src/lib.rs"), "").unwrap();
+    let cargo = format!(
+        r#"d="$(dirname "$0")"
+[ "$1 $2" = 'test --no-run' ] || exit 0
+exe="$CARGO_TARGET_DIR/debug/deps/x-keep"; mkdir -p "${{exe%/*}}"
+printf '#!/bin/sh\necho "$LLVM_PROFILE_FILE" >> "%s/profiles"\nexit 1\n' "$d" > "$exe"; chmod +x "$exe"
+for m in '{}' '{}'; do echo '{{"executable":"'"$exe"'","manifest_path":"'"$m"'"}}'; done"#,
+        low.display(),
+        twin.display()
+    );
+    let world = world_with(&root, &cargo);
+    let (got, _) = uncovered_each(&world, &[&low, &twin]);
+    assert_eq!(got.len(), 2);
+    let work = super::super::cover::cover_dir(&world, &low);
+    let profiles = std::fs::read_to_string(world.target.join("profiles")).unwrap();
+    let mut profiles: Vec<&str> = profiles.lines().collect();
+    profiles.sort_unstable();
+    let names = ["g-crates-low", "g-programs-low"];
+    let at = |n: &str| work.join("view").join(n).join("rust-%p-%22m.profraw");
+    assert_eq!(profiles, names.map(|n| at(n).display().to_string()));
+    for name in names {
+        assert!(work.join(format!("red-{name}.log")).is_file(), "{name}");
+    }
+}
+
 // A COVERAGE BUILD'S LINK ON A MIXED SESSION, healed once (feature 462 T206, the test build's heal of 451 T336, `stale.rs`): the
 // family's build directory holds a crate's sessions and fingerprints the linker names; they are dropped and the group asked once
 // more, a `link-heal` line beside its `cover-build` line. Where that build fails too, the crate-by-crate builds heal nothing again,

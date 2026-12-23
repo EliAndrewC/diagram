@@ -1,0 +1,2 @@
+- The review ledger's rows of `escalation-check` that name test 4 or test 5: a run's `commands.txt`.
+- The bound: a row is a short account of the reply, so a cut under these tests that the row does not name is missed.

@@ -1,0 +1,36 @@
+{
+  "label": "RULED",
+  "summary": "A batch review's finding on an edge case becomes a task and does not hold up the batch",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the trial's figures of after its start taken, or a carried finding that a later change was built on"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make tier-review DO=record files and defers each finding of a class CARRIED names (rust/gate/crates/reviews/src/reviews/tier_review.rs, rust/gate/crates/lane_dispatch/src/review.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the findings of each class and how many were deferred to a task, counted from the lane's findings log by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/tier_review/tests.rs",
+      "why": "the findings log, its classes and its readings, whichever classes are carried"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs::a_carried_finding_names_its_commit_s_tasks_as_its_parents",
+      "why": "the follow-up's parents, for the run list"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs::a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change",
+      "why": "the kind tag the filed task carries, for the count by kind"
+    }
+  ]
+}

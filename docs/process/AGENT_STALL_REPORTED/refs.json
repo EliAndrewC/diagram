@@ -1,0 +1,234 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "citation": "# PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "citation": "# PROCESS: AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "citation": "# PROCESS: AGENT_STALL_REPORTED.watched_midturn"
+    }
+  ],
+  "named_by": [
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+    "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+    "scripts/hooks/agent-stall-hooks.sh",
+    "tests/hooks/cited-idents.sh",
+    "tests/hooks/test-agent-stall-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/CLAUDE.md",
+      "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "docs/process/iteration-loop/part-2.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "rust/guard/run_state/src/guards/agent_stall_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/001-T001-T033.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/069-T303-T303.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/501-lane-builder-followups-8/archive/plan-done/013-T20-T20.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "143 T21"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "150 T33"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "151 T031"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "449 T015"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "449 T051"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "477 T303"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "501 T20"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "502 T59"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "502 T62"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/guard/run_state/src/guards/agent_stall_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/why.md",
+      "name": ".claude/settings.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "scripts/hooks/agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "tests/hooks/test-agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "tests/hooks/test-agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "tests/hooks/test-agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "tests/hooks/test-agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "tests/hooks/test-agent-stall-hooks.sh",
+      "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    }
+  ]
+}

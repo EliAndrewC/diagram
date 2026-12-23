@@ -4,11 +4,10 @@
 
 ## Summary
 
-T01 rewrites the comments of four files as a trial. T02 is the GM's answer to it. The rest is phase 2: 85 batches, each one builder's,
-listed in "The batches" below and filed as tasks once this plan is reviewed (D8). None can be handed out until T02 is ticked. No code
-changes, so every task but T02, the session's own, is built in a light tree.
-
-**The before-and-after examples for the GM are written to `specs/505-code-comments/trial-examples.md`** (D4).
+T01, the trial, is handed in. T02, the GM's answer, came on 2026-12-22: go on with the rest, no rule changed. The rest is phase 2, in batches
+of one builder each. T03 to T11 are its first wave: three batches each of about 220, 440 and 660 kB of files, a row each in
+`batch-files.tsv`. What they cost sizes the others, which a later pass packs and files (D8). No code changes, so every batch is built in a
+light tree.
 
 ## Rules Check
 
@@ -18,241 +17,128 @@ changes, so every task but T02, the session's own, is built in a light tree.
 
 ## Decisions
 
-### D1 What holds phase 2 until the GM has answered
+### D1 What a batch waits for
 
-- Each phase 2 task's box line opens `(waits: T02 lands)`. The scheduler reads that clause for a task with no queue line
-  (`rust/guard/shared/queue/src/builder_queue/readings.rs`) and adds it to a queue line's own waits
-  (`rust/guard/shared/queue/src/builder_queue/lined.rs`), so it holds either way while T02's box is open.
-- Its queue line says `waits=T02` too, which holds until T02's tick has reached `develop`, where a builder's tree starts
-  (`rust/guard/shared/queue/src/builder_queue.rs`). The changed standard is then in that tree as well.
-- T02's own queue line says `waits=T01,session`: `session` is never handed to a builder. The coordinating session ticks the box, by
-  T02's section below.
-- Not `waits=GM`: that ends as soon as the question is marked reviewed, whatever he answered, and holds nothing while no question is
-  open (`rust/guard/shared/queue/src/builder_queue/gm.rs`). Not `make pool-hold`: it is kept outside git and ends when a tree is taken.
-- While `spec.md`'s Status reads Draft, the scheduler offers no task of this feature that has no queue line
-  (`rust/guard/shared/queue/src/builder_queue/unqueued.rs`). So T01 needs its queue line to start, and T02's is written before that
-  Status is opened, or a builder could be handed T02.
+Nothing. T02 is ticked before the batches are filed, and no batch needs another's work. A batch's box line names its crates, and the
+scheduler holds a task back while a builder's tree is held for another on the same crate
+(`rust/guard/shared/queue/src/builder_queue/policy/held.rs`). The first wave's nine are of different crates, none of them changed in a
+builder's tree when they were chosen, so all nine can run at once. A crate's own batches, filed later, go out one after another. None needs
+a queue line.
 
 ### D2 A batch: what its builder does
 
-1. Reads the standard in `spec.md` as it stands at the start, then its files: those its task line names. In a line, `src/x` is the
-   file `src/x.rs` and everything under `src/x/`; `src/x.rs` is that file alone.
-2. Counts FR-010's lines with the search T01 wrote down, unchanged (D4), and counts the markers of the spec's table.
-3. Keeps, rewrites or removes each comment; writes each reason that leaves the code where S14 says.
-4. Runs `make builder-checks`, which compiles nothing for a change of comments alone. Its reading of the change, and the light tree's
+1. Reads, in the spec of 505, "The standard" and FR-002, FR-003, FR-006, FR-009 and FR-010 as they stand at the start; and D3, D4 and D7 here
+   (`make plan-section F=505 HEADING=D3`). The rest of the spec and `request.md` are not needed. `trial-examples.md` shows the standard applied.
+2. Lists its files: its row's last column, given to `git ls-files --`, the `.rs` files of what that prints. The row's folders are whole, so a
+   file added to one since is in the batch; a file gone is not.
+3. Counts FR-010's lines and the markers with T01's two searches, unchanged (`batches/T01.md`).
+4. Reads each file whole and keeps, rewrites or removes each comment, a file at a time; writes each reason that leaves the code where S14
+   says. A process decision is opened only where a reason is about to leave the code for it, or a comment's claim rests on it.
+5. Runs `make builder-checks`, which compiles nothing for a change of comments alone. Its reading of the change, and the light tree's
    hand-in after it, refuse a `.rs` file whose code differs once its comments are taken out (SC-004).
-5. Has the batch read (D3), mends or answers each finding, counts again, writes its record (D4) and hands in.
+6. Has the batch read (D3), mends or answers each finding, counts again, writes its record (D4) and hands in.
+7. Too large: a builder past about 230,000 tokens of context (GUESS: what is left holds steps 5 and 6) with files still unread finishes the
+   file in hand and goes on to step 5 with what it has done. That much is handed in, and its box ticked. Its record is the handoff: it
+   lists the files done and the files left, by path. The builder files no task for those left; the later packing takes them up (D8).
 
 ### D3 The reader
 
-FR-006's reader is dispatched by the batch's builder before the hand-in: read-only, given the change, the code and the spec's
-standard, and asked for the three faults FR-006 names. `rust/guard/command_rules/src/guards/context_cap_hooks/split.rs` refuses a
-builder any agent that is no defined check, unless its prompt states `SPLIT_OK="<reason>"`; its process decision keeps that for a
-dispatch the session or the GM has asked of that builder. The session asked for this reader when it ordered this plan; the marker is
-for that one dispatch in each batch. CHOICE: no defined reader agent, which needs a compiled change first.
+FR-006's reader is dispatched by the batch's builder before the hand-in: a read-only `general-purpose` agent, given the change as a diff, the
+new files and the spec's standard, and asked for the three faults FR-006 names. The old files are not given whole: the diff holds every old
+comment that changed, and T01's reader spent about 189,000 tokens on both versions of the trial's files (measured 2026-12-22 (the usage lines
+of its transcript)). `rust/guard/command_rules/src/guards/context_cap_hooks/split.rs` refuses a builder any agent that is no defined check, unless its
+prompt states `SPLIT_OK="<reason>"`; its process decision keeps that for a dispatch the session or the GM has asked of that builder. The
+session asked for this reader when it ordered this plan; the marker is for that one dispatch in each batch, and what else the prompt must hold
+is at the end of `batches/T01.md`. CHOICE: no defined reader agent, which needs a compiled change first.
 
 ### D4 Where the records go
 
-- `specs/505-code-comments/trial-examples.md`, by T01: for each of the four files a chosen set of comments, easy and hard, as they
-  were and as they are; what was removed; and where each reason that left the code now stands (FR-005).
-- `specs/505-code-comments/batches/T<nn>.md`, or `<feature>-T<nn>.md` there for a batch filed in a successor (T02, step 4), one for
-  each task, T01 included: the files read; the count before and after, with each counted line left standing and the rule that allows
-  it (FR-010); the marker counts before and after; the reader's report and the answer to each finding. T01's also holds the search every later batch counts with, written out as one command.
+`batches/T<nn>.md` in the batch's own feature, one for each task: every file read, by path; the count before and after, with each counted line
+left standing and the rule that allows it (FR-010); the marker counts before and after; each reason that left the code and where it stands;
+the reader's findings and the answer to each; what was noticed and where it was filed (D7).
+
+A batch of the first wave opens its record with the figures the rest are packed from:
+
+- the builder's context when the record is written, as `make task-progress` gives it, and once its files were all read and rewritten;
+- the bytes of the files done and of their comments, before the change, and the comment bytes after it;
+- the comment lines before and after;
+- the files left, with their bytes, or that none is left.
 
 ### D5 A crate too large for one batch
 
-FR-007 has the parts of a split crate land together. Each part is a task. Every part but the last is
-queued as a `build-half`, whose hand-in is kept off `staging` until a closing half takes it
-(`rust/gate/crates/land_hand_in/src/hand_in/staged.rs`). The last is queued as the `closing-half` of all the crate's parts: its tree
-starts with the others' work applied, its builder does the last part, and the crate lands as one commit. The other parts name
-separate files, so they can be built side by side. Here `build-half` means only that: a part's one handoff is its D4 record.
+It is several batches, each landing by itself (FR-007 as amended). Until this amendment a split crate's parts were held off `staging` and landed
+as one commit. If a batch is as small as T01's figures say (D6), most crates are several batches, and one crate's would be held off
+`staging` for hours while other work changes the same files.
 
-The last part is every file of the crate that no other part's record names as read. So a file added meanwhile, or left unread, is still read.
-
-### D6 The batches
-
-Counted 2026-12-22 on commit e1f6020b2e, method: over the `.rs` files `git ls-files` lists, less `docs/records/measurements/`, the bytes
-of each file and of its lines whose first characters are `//`, each file placed in the nearest directory above it that holds a
-`Cargo.toml` (`rust/parked/` as one). It finds 111,237 comment lines, 10.8 MB of 39.1 MB, in 3,729 files: T01 has four, the 85 batches the rest.
-
-- A batch has two bounds, both GUESSES: 180 kB of comments, which its builder rewrites, and 600 kB of whole files, which it reads, since
-  S11 and FR-009 ask whether each comment matches its code. At about 4 bytes a token, itself a GUESS, 600 kB is 150,000 tokens, half of
-  the 300,000 at which a builder is stopped.
-- A crate over either bound is split, 26 with `rust/parked/`; smaller ones share a batch with crates near them.
-- T02 corrects both bounds from what T01's builder used, before anything of phase 2 starts (its step 4).
-- `rust/parked/` is last: its two tasks wait on every other batch by their box lines.
-- The queue lines name their files, so the queue hands no batch out while a builder holds a task on the same files, nor the reverse.
-
+<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
 ### D7 What is noticed on the way
 
-A possible bug (FR-009) is filed with `make task-add` in the open follow-ups feature, not here, and named in the batch's record. CHOICE:
-this feature's own ids are nearly all taken (D8). A part queued as a `build-half`, 34 of the 85 batches, is refused that command
-(`rust/gate/crates/task_add/src/task_add/held.rs`): it puts the bug in its report as `NOT filed: <line>` and in its batch record, and the
-coordinating session files it.
+A possible bug (FR-009) is filed with `make task-add` in the open follow-ups feature, not here, and named in the batch's record.
 
-### D8 Filing the batches
+### D8 The batches and their filing
 
-`make task-add` in a paperwork tree puts each box onto `staging` and `develop` at once (477 T542), so the batches are filed once this plan
-is FAITHFUL, not before. CHOICE. Each row is one task, `KIND=docs/tooling`, its title `(waits: T02 lands) the comments of <the row, its
-paths in full> made to follow spec 505's standard as it then stands (plan D2)`; the two of `rust/parked/` open
-`(waits: T02-T<the last other batch> land)`, and row 85's ends "and, last, every `.rs` file no batch record names read or filed (plan,
-'The batches', row 85)".
-
-A feature may hold 99 ids, withdrawn ones counted (`rust/gate/crates/task_add/src/task_add/cap.rs`). T01, T02 and the batches take 87. The
-12 left are for T02's correction, a task for the trial's files where a rule changes, and any batch row 85 adds.
-
-`make queue-add` runs only in the coordinator's tree, so the lines are the coordinating session's:
-
-- T01, at once: `make queue-add F=505 T=T01 KIND=fix FILES="<its four files>"`.
-- T02, at once: `make queue-add F=505 T=T02 KIND=fix WAITS="T01 session"`.
-
-The batches' lines are written between T02's steps 4 and 5, since a line's tasks and kind cannot be changed once it stands. Until
-then each batch's box line holds it (D1).
-
-- a row that is no part: `KIND=fix FILES="<its paths>" WAITS=T02`.
-- a part but the last: `KIND=build-half FILES="<its paths>" WAITS=T02`.
-- a crate's last part: `T=<all the crate's parts> KIND=closing-half CRATE=<the crate> WAITS=T02` (D5).
-
-## The batches
-
-Files, kB of comments and kB of whole files, by D6's count; each path is under `rust/`, but for `tests/fixtures/`. `1/3` is
-part 1 of 3, its paths under the crate's `src/`, and `the rest` every other file of the crate.
-
-| | what it reads | files | comments | whole |
-|---|---|---:|---:|---:|
-| 1 | guard/shared/base, 1/2: builder_pool.rs, layout, session, testkit, tool.rs, wait | 16 | 80 | 262 |
-| 2 | guard/shared/base, 2/2: the rest | 70 | 149 | 468 |
-| 3 | guard/shared/queue, 1/3: builder_queue/policy/tests, builder_queue/repairs | 41 | 155 | 499 |
-| 4 | guard/shared/queue, 2/3: builder_queue.rs, builder_queue/policy.rs, builder_queue/readings, builder_queue/tests, handout | 30 | 138 | 367 |
-| 5 | guard/shared/queue, 3/3: the rest | 45 | 179 | 418 |
-| 6 | guard/shared/lane, 1/2: lane_log, lane_wake | 30 | 147 | 360 |
-| 7 | guard/shared/lane, 2/2: the rest | 49 | 165 | 428 |
-| 8 | guard/shared/records, 1/2: features/archive | 21 | 77 | 248 |
-| 9 | guard/shared/records, 2/2: the rest | 33 | 112 | 409 |
-| 10 | guard/shared/tree_walk, 1/2: tree/program, tree/tests | 18 | 89 | 302 |
-| 11 | guard/shared/tree_walk, 2/2: the rest | 30 | 121 | 362 |
-| 12 | guard/shared/event_log, guard/shared/hooks (less T01's file) | 45 | 172 | 537 |
-| 13 | guard/shared/set_down, guard/src | 38 | 128 | 465 |
-| 14 | guard/shared/check_rounds | 32 | 94 | 450 |
-| 15 | guard/session, 1/3: guards/builder_confine_hooks, guards/pool_idle_hooks | 37 | 139 | 383 |
-| 16 | guard/session, 2/3: guards/coordinator_hooks, guards/escalation_hooks | 39 | 140 | 477 |
-| 17 | guard/session, 3/3: the rest | 35 | 123 | 477 |
-| 18 | guard/command_rules, 1/2: guards/context_cap_hooks, guards/gate_write_hooks | 15 | 91 | 277 |
-| 19 | guard/command_rules, 2/2: the rest | 29 | 121 | 446 |
-| 20 | guard/tree_rules | 52 | 92 | 428 |
-| 21 | guard/run_state | 41 | 131 | 588 |
-| 22 | guard/upkeep | 44 | 172 | 546 |
-| 23 | gate/crates/lane, 1/2: segment | 31 | 83 | 255 |
-| 24 | gate/crates/lane, 2/2: the rest | 61 | 114 | 478 |
-| 25 | gate/crates/lane_batch, 1/2: fixup_carry, run/fixup, run/stream, run/unowned | 50 | 179 | 506 |
-| 26 | gate/crates/lane_batch, 2/2: the rest | 65 | 169 | 479 |
-| 27 | gate/crates/lane_dispatch, 1/2: dispatch/run, moot | 53 | 140 | 493 |
-| 28 | gate/crates/lane_dispatch, 2/2: the rest | 39 | 159 | 526 |
-| 29 | gate/crates/lane_snapshot, 1/2: run/snapshot/red, run/tests | 37 | 103 | 352 |
-| 30 | gate/crates/lane_snapshot, 2/2: the rest | 40 | 117 | 326 |
-| 31 | gate/crates/lane_tier | 58 | 165 | 541 |
-| 32 | gate/crates/lane_watch (less T01's file), gate/crates/wait_reply | 47 | 145 | 543 |
-| 33 | gate/crates/lane_runner, gate/crates/pool | 51 | 149 | 512 |
-| 34 | gate/crates/lane_base, gate/crates/land_base, gate/crates/land, gate/crates/ci | 96 | 159 | 495 |
-| 35 | gate/crates/land_carry (less T01's file), 1/2: carry/tests, eject_revert | 35 | 86 | 356 |
-| 36 | gate/crates/land_carry (less T01's file), 2/2: the rest | 59 | 150 | 430 |
-| 37 | gate/crates/land_hand_in, 1/2: hand_in/tests | 34 | 61 | 317 |
-| 38 | gate/crates/land_hand_in, 2/2: the rest | 66 | 164 | 433 |
-| 39 | gate/crates/land_filing | 64 | 172 | 582 |
-| 40 | gate/crates/land_run | 51 | 170 | 540 |
-| 41 | gate/crates/task_tree, 1/2: builder_tree/layout, builder_tree/tests | 47 | 113 | 539 |
-| 42 | gate/crates/task_tree, 2/2: the rest | 52 | 155 | 432 |
-| 43 | gate/crates/task_brief, 1/2: builder_brief | 36 | 125 | 423 |
-| 44 | gate/crates/task_brief, 2/2: the rest | 60 | 133 | 487 |
-| 45 | gate/crates/task_tick, gate/crates/task_base | 59 | 142 | 513 |
-| 46 | gate/crates/task_add, gate/crates/task | 65 | 141 | 514 |
-| 47 | gate/crates/plan, 1/3: plan/bundle, plan/procedure | 27 | 99 | 383 |
-| 48 | gate/crates/plan, 2/3: plan/lint, plan/status, plan/tests | 25 | 84 | 346 |
-| 49 | gate/crates/plan, 3/3: the rest | 41 | 134 | 525 |
-| 50 | gate/crates/reviews, 1/3: reviews/owed, reviews/prereq | 26 | 111 | 403 |
-| 51 | gate/crates/reviews, 2/3: reviews/gm_review, reviews/ledger_passes | 29 | 100 | 404 |
-| 52 | gate/crates/reviews, 3/3: the rest | 35 | 121 | 442 |
-| 53 | gate/crates/owed | 40 | 107 | 494 |
-| 54 | gate/crates/arbiter, gate/crates/uncited | 47 | 94 | 550 |
-| 55 | gate/crates/process_checks, 1/2: checks/process_idents/tests, checks/process_self_assessment | 33 | 56 | 379 |
-| 56 | gate/crates/process_checks, 2/2: the rest | 54 | 127 | 517 |
-| 57 | gate/crates/checks, 1/2: checks/audit_register, checks/documents, checks/spec_lint | 28 | 72 | 297 |
-| 58 | gate/crates/checks, 2/2: the rest | 45 | 73 | 401 |
-| 59 | gate/crates/claims, 1/2: claims/commands, claims/ports, claims/process, claims/triage | 25 | 75 | 400 |
-| 60 | gate/crates/claims, 2/2: the rest | 54 | 123 | 542 |
-| 61 | gate/crates/research, 1/2: record | 44 | 64 | 371 |
-| 62 | gate/crates/research, 2/2: the rest | 46 | 68 | 409 |
-| 63 | gate/crates/bundle, gate/crates/author, gate/crates/downloads | 39 | 81 | 542 |
-| 64 | gate/crates/record, gate/crates/archive | 49 | 100 | 585 |
-| 65 | gate/crates/pages, gate/crates/tree, browser | 59 | 143 | 584 |
-| 66 | gate/crates/registry, gate/crates/cohort, gate/crates/semantic, embed | 69 | 116 | 569 |
-| 67 | gate/crates/rustc, 1/3: rustc/kept, rustc/lint, rustc/slot, rustc/tests/prewarm.rs | 30 | 177 | 422 |
-| 68 | gate/crates/rustc, 2/3: rustc.rs, rustc/alive, rustc/changed.rs, rustc/cover, rustc/fn_length, rustc/phase.rs, rustc/prewarm, rustc/run.rs, rustc/runlock.rs, rustc/stale.rs, rustc/tests.rs, rustc/tests/alive.rs, rustc/tests/alone.rs, rustc/tests/alone_units.rs, rustc/tests/cover.rs, rustc/tests/fmtfile.rs, rustc/tests/kept.rs, rustc/tests/lint.rs, rustc/tests/lint_fix.rs, rustc/tests/reach.rs, rustc/tests/readers.rs, rustc/tests/slot.rs, rustc/under_load | 34 | 178 | 570 |
-| 69 | gate/crates/rustc, 3/3: the rest, and tests/fixtures/rust/fixture/src/lib.rs | 83 | 145 | 571 |
-| 70 | gate/crates/measure_time, 1/3: measure/sampler, measure/where_time | 40 | 160 | 541 |
-| 71 | gate/crates/measure_time, 2/3: measure/feature_report, measure/task_time/book, measure/task_time/progress, measure/usage_log | 52 | 140 | 578 |
-| 72 | gate/crates/measure_time, 3/3: the rest | 64 | 143 | 557 |
-| 73 | gate/crates/measure_session | 60 | 119 | 586 |
-| 74 | gate/crates/measure_lane (less T01's file) | 46 | 116 | 581 |
-| 75 | gate/crates/measure, gate/crates/diffrun | 46 | 108 | 528 |
-| 76 | gate/crates/trials | 36 | 90 | 589 |
-| 77 | gate/crates/core, gate/src, the crates of gate/programs | 98 | 118 | 479 |
-| 78 | mode_a, 1/3: audit/shared, caption_place/index.rs, caption_place/search, compound/layout.rs, diagnostics, labels, page/held, parse, raster | 39 | 179 | 595 |
-| 79 | mode_a, 2/3: audit/armory, audit/checks, audit/mapmatch, audit/program_rules.rs, audit/sun.rs, caption_place/captions.rs, caption_place/tests, census, compound/emit.rs, compound/gen_tests_seat.rs, compound/parts.rs, place, sheet, size_table, types | 37 | 179 | 544 |
-| 80 | mode_a, 3/3: the rest | 59 | 179 | 597 |
-| 81 | phases, 1/3: driver | 15 | 115 | 300 |
-| 82 | phases, 2/3: field/build.rs, field/dry, field/polder, seat | 12 | 133 | 274 |
-| 83 | phases, 3/3: the rest | 33 | 159 | 366 |
-| 84 | parked, 1/2: homesteads/fixtures.rs, homesteads/rows.rs, law, ways | 32 | 126 | 398 |
-| 85 | parked, 2/2: the rest | 48 | 167 | 569 |
-
-**Row 85, the last to run, also closes FR-001 and SC-006.** The rows were counted at one commit, and files are added and moved while
-the batches run. Its builder compares `git ls-files '*.rs'`, less `docs/records/measurements/`, with the files the records in `batches/`
-name as read. It reads each file no record names, or, where they are more than its context holds, files them as a further batch.
+- Now: nine batches, T03 to T11, in one filing with this plan. They hold 332 files and 11,100 comment lines of phase 2's 3,740 files and 111,176
+  lines (observed 2026-12-22, method: on commit d26e7ba93c, the lines whose first characters are `//`). Phase 2 covers every `.rs` file `git ls-files`
+  lists, less T01's four and those under `docs/records/measurements/` (FR-001).
+- The rest: once all nine are handed in, a later pass amends D6 with their figures, packs every file no record names as done, and files those
+  batches. The files a first batch left are among them. No file is in two batches; a crate that fits is one batch, one too large is several, small
+  ones share.
+- Their order: the crates of `rust/guard/`, then the gate's for the lane and the landing, then the others, and `rust/parked/` last (FR-007).
+- Where the ids of this feature do not suffice, the later pass files the others in its successor.
+- The last batch the later pass files closes FR-001 and SC-006: it reads what no record names, a file added or moved meanwhile among them.
 
 ## The tasks
 
-### T01 The trial
+<!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
+### T03, T04, T05, T06, T07, T08, T09, T10, T11 Approach (checklist part A)
 
-- **Approach**: D2 on the four files of FR-004, with D3's reader and both of D4's files. The hand-in is the end of it: showing the
-  GM is T02.
+One block for the nine batches of the first wave: they differ only in their files, a row each in `batch-files.tsv`.
 
-### T01 Filing checklist (in place of the plan review)
+1. **The goal, in the world.** Someone who opens a file of the batch reads why its code is as it is, and nothing of how it came to be.
+2. **The constraints.** The spec's standard, S1 to S16, and its marker table; FR-002 (comments alone), FR-003, FR-006 (the reader), FR-009 and FR-010.
+3. **Where each comes from.** G: the GM's words of 2026-12-22 that the spec quotes, and "just proceed with the rest of the rollout". O: each
+   point the spec marks CHOICE, and the three sizes of a batch (D6).
+4. **Do they describe the world here?** The trial says so: its reader's findings were mended and no rule had to change.
+5. **The order.** D2's. No batch waits on another; the scheduler does not hand out two of one crate at once.
+6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: D2, step 7. Red: what failed recorded and the task
+   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: each comment is read once and kept, rewritten or removed.
+8. **The budget.** One landing a batch.
+9. **Done, measured.** Its record in `batches/`: every file of its row named as read or as left (D2, step 7), the figures D4 asks, the count before
+   and after with the rule that allows each line left, the markers unchanged, the reader's findings answered; and `make builder-checks`, which reads the change as comments alone.
+10. **Before moving a constant.** N/A: no code changes.
+11. **Before fitting things into room.** N/A.
 
-1. **Every figure the line names.** The count before and after for the four files, in `batches/T01.md`; the examples in `trial-examples.md`.
-2. **The population and the share sampled.** Every comment of the four files is read; the examples are a chosen set of them.
-3. **What it must run before.** T02 waits for it, and through T02 every other task; it waits for nothing.
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+What a batch notices goes into its record (D7), never into this block: one block serves every batch, and a change to it would owe them all a
+new review.
 
-### T02 The GM's answer to the trial
+### T12 The rest packed and filed
 
-- **Approach**: the coordinating session's own, no builder's. In order:
-  1. It shows the GM `trial-examples.md`, with the four files at hand.
-  2. It writes his answer into `request.md`, in his words.
-  3. A rule he changes is changed in `spec.md` first, through the spec's review; the trial's four files are then made to follow it, by a
-     task filed for that.
-  4. It corrects D6's two bounds from T01's transcript: the tokens each kB of whole file took to read, and each kB of comments to
-     rewrite. Where a bound falls, the rows over it are split again. A task keeps its id with a smaller share, and only an added part
-     takes a new one, of those left (D8). Each added batch of any other crate, here or in a successor, joins the queue waits of every
-     `rust/parked/` task, as `T<n>` or `<feature>:T<n>`, so that they stay last: their box lines name only the batches first filed. A
-     part added to `rust/parked/` is not added to those waits: it takes the same box clause and queue waits as the other `rust/parked/`
-     tasks, and is named in the `T=` of the crate's closing line (D5, D8). Once the ids left are used up and do not suffice, whole
-     crates go to a successor feature, all of it before step 5's tick:
-     - the session claims the successor (`make claim`) and records it on a `**Successors**:` line of `spec.md`, through the spec's review;
-     - it withdraws those crates' boxes here and files all their parts there with `make task-add`, by D8's title without the
-       `(waits: T02 lands)` clause, saying "(505's plan D2)" and ending "its record at
-       `specs/505-code-comments/batches/<feature>-T<nn>.md`", so that none is written over a record of 505's and row 85 reads them all;
-     - it gives each a queue line by D8's forms, but with `WAITS="505:T02"`, since a bare T02 is the successor's own task. No other hold
-       covers them, so the successor's Status stays Draft until every line is written.
-  5. It ticks this task once he has said to go on and, where he changed a rule, the changed spec is FAITHFUL and step 3's task has
-     landed. Nothing else ticks it (D1).
+- **Approach**: the coordinating session's own, D8's later pass. D6's two rates are set again from the nine records; then the files are packed, a
+  crate at a time in D8's order, each file no record names as done in one batch; the plan and the batch list are amended, reviewed, and the
+  batches filed in one filing.
 
-### T02 Filing checklist (in place of the plan review)
+### T12 Approach (checklist part A)
 
-1. **Every figure the line names.** None is asked for; the two bounds of D6 are confirmed or corrected.
-2. **The population and the share sampled.** No figures: the GM reads the examples chosen from T01's four files.
-3. **What it must run before.** Every phase 2 task waits for it; it waits for T01.
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+1. **The goal, in the world.** Every Rust file of the repository is read by a batch, not only the first wave's.
+2. **The constraints.** FR-001, FR-007 and SC-006.
+3. **Where each comes from.** G: "literally all of it, just going file by file". O: the size of a batch.
+4. **Do they describe the world here?** The nine records say what a batch costs.
+5. **The order.** After T03 to T11 are handed in, since their figures and the files they left are its input.
+6. **The exits.** (e) conform as the rules stand. Ids that do not suffice: the successor (D8).
+7. **The search smell.** None: one packing by the measured rates.
+8. **The budget.** One filing.
+9. **Done, measured.** Every `.rs` file FR-001 covers is named as done in a record or stands in one row of the batch list, by a command that
+   compares the two with `git ls-files`.
+10. **Before moving a constant.** N/A: no code changes.
+11. **Before fitting things into room.** N/A.
+
+### T12 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** None but the nine tasks it waits for.
+2. **The population and the share sampled.** No figures of its own.
+3. **What it must run before.** Nothing stands behind it yet: it files what comes after.
+4. **What is left and where filed.** Nothing is left once its batches are filed.
 
 ## Review history
 
@@ -261,3 +147,4 @@ name as read. It reads each file no record names, or, where they are more than i
 - 2026-12-22, round 3: CHANGES REQUIRED, 2 items (successor's titles, added batches before parked), applied.
 - 2026-12-22, round 4: CHANGES REQUIRED, 1 item (parts added to parked), applied.
 - 2026-12-22, round 5: FAITHFUL.
+- 2026-12-22, round 6: not held. The round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12 (`arbiter.jsonl`).

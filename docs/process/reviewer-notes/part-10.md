@@ -5,10 +5,10 @@ Part 10 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; sp
 ## His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer
 
 <!-- item: RN-061 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-061: His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer", from "you're telling me that only 2 builders can compile".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-30.md`, "RN-061: His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer", from "you're telling me that only 2 builders can compile".
 
 <!-- item: RN-062 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-062: His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer", from "Okay, these are good example figures and tweaks to".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-30.md`, "RN-062: His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer", from "Okay, these are good example figures and tweaks to".
 
 The figures (each from 461 T249's measurement, report `.git/l7r-reports/461-T249.md` and its files under docs/records/measurements/2026-11-30/, unless named otherwise):
 
@@ -38,14 +38,14 @@ A second correction to the forty-fourth entry (461 T259's measurement, 979c462f3
 ## The session's own entry (2026-11-30, evening): TWELVE SILENT HOURS - a lane held by a fix-up that would never come, and a coordinator woken only by events
 
 <!-- item: RN-064 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-064: The session's own entry (2026-11-30, evening): TWELVE SILENT HOURS - a lane held by a fix-up that would never come, and a coordinator woken only by events", from "did you do that move and close the features?".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-30.md`, "RN-064: The session's own entry (2026-11-30, evening): TWELVE SILENT HOURS - a lane held by a fix-up that would never come, and a coordinator woken only by events", from "did you do that move and close the features?".
 
 The case (the session's reading, 2026-12-01 ~00:55Z): at ~13:30Z lane-43's fix-up builder (repair r80, 54 coverage units in seven crates) stopped at its context cap; the session landed the batch's changes by the direct route and had the coverage fixed separately (464 T155), but never ended the batch. The lane's runner, alive, waited on refs/l7r/batch/lane-43 from 12:26Z until the GM asked at ~00:50Z; the correctness tier idled out at 15:12Z; nothing landed for ~12 h. The session had told the GM that morning that the features would close "well before you're home" and "if they aren't done when you get back, that means something went wrong" - and it was the GM, not the session, who found it. Every wake the session relied on was an event (a builder's notification, a runner's line); a stall emits none, and the session ended each turn with "both runners wake this session" as a claim it never checked. For the reviewer: a coordinator that waits must wait on progress, not on events - a heartbeat that asks "did main move, did a batch move, in N minutes, while work is handed in" and wakes the session when not (464 T158 [blocking]); and a lane state no live actor can advance (an owed fix-up with no builder, a batch whose changes are all on main) must end itself or shout, never wait silently.
 
 ## His forty-sixth message (2026-12-01, afternoon): A CHECK PASSED STAYS PASSED - split the gate, and do not re-run what a fix cannot plausibly have broken
 
 <!-- item: RN-065 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-065: His forty-sixth message (2026-12-01, afternoon): A CHECK PASSED STAYS PASSED - split the gate, and do not re-run what a fix cannot plausibly have broken", from "Okay, and it sounds like what you're saying is".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-01.md`, "RN-065: His forty-sixth message (2026-12-01, afternoon): A CHECK PASSED STAYS PASSED - split the gate, and do not re-run what a fix cannot plausibly have broken", from "Okay, and it sounds like what you're saying is".
 
 The sensibility, for the reviewer to carry (the session's reading, 2026-12-01): a check is a separable claim, so it should be runnable and iterable on its own. A check that has passed on a landing stays passed for that landing, even after later fixes, unless the fix plausibly bears on what the check judges. The test of "plausibly bears" is cost against risk. A lint fix almost never breaks a unit test, and a test fix almost never introduces a lint error. The residual risk is caught by the next landing's gate, and it never touches the project's correctness on main for longer than one batch. So re-running every phase after every fix buys almost nothing and costs a whole gate each time. What the reviewer should ask of any gate: which phases are independent; what each one costs (measured, per phase); which fixes could plausibly invalidate which passed phases (a small matrix, not "all of them"); and what one missed regression costs when the next landing catches it. The decision is then priced, not assumed. It generalizes past lint: format, coverage, the static checks, hooks-test and the reference map are separate claims in the same way, and where they really are independent they should iterate separately.
 

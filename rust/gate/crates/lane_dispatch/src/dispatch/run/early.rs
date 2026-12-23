@@ -23,6 +23,7 @@ const STOPPED: &str = "stopped before building";
 const WHY_CHARS: usize = 240;
 
 // The hold report `text` makes of task `name` (the module's doc), logged under `common` at `now`; whether one was.
+#[must_use]
 pub fn held(common: &Path, now: &str, name: &str, text: Option<&str>) -> bool {
     let Some(mv) = of(name, text) else {
         return false;

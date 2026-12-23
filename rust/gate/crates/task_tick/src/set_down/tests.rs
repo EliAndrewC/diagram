@@ -160,6 +160,7 @@ fn capped(tag: &str) -> (TempDir, std::path::PathBuf, TempDir) {
     (dir, root, cap)
 }
 
+// Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 #[test]
 fn under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling() {
     let (_dir, root, cap) = capped("set-down-cap");
@@ -379,6 +380,7 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
 
 // The stop before the parked stages (feature 449 T244): under the cap, with no ruling, a feature whose open tasks are all a parked
 // stage's is set down, naming the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
+// Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 #[test]
 fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     let (_dir, root, cap) = capped("set-down-parked");

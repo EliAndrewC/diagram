@@ -1,18 +1,16 @@
-# `rust/gate/crates/task_base/` - the `task_base` crate
+# `task_base`: what every task crate reads
 
-One of the six crates `task` was split into (497 T92), its rows moved out of `task`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `task_<x>/src/...` another of the six's.
+It names no other task crate. A file's head comment says how it works and why. Under `src/`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `task_base` | what every crate of the task gate reads (497 T92): git and file helpers, the repository root (`place.rs`), the open tasks, the rule of a carried commit (`held.rs`), the run's holds, a paperwork tree; its tests' fixture `testkit.rs` | core |
-|  | `lacked.rs` (477 T215, moved from the land crate's `file_staged/` by 477 T219): the clone's commits whose change `staging` lacks by content (`lacking`, each with its lacked paths and whether it is a merge), counted for `make file-staged`'s reply (`lacked`) and, the spec drafts among them left out, for a handout off a `develop` start (`task_tree/src/builder_tree/settled.rs`'s `drafts`) - not `staging..HEAD`, which a held filing grows by its commit and its merge each time (the clone 2026-12-08: 14, by content 1) |  |
-|  | `open_tasks.rs` (477 T330): the open tasks read whole across tasks.md and its rolled-over `tasks/` parts (`l7r_records`'s `archive::tasks_parts`), and an edited whole written back into the files it came from - the tick's, task-withdraw's; `task_add/src/task_add.rs`'s `rolled` rolls tasks.md over before its box as it rolls the plan before its section |
-|  | `paperwork_tree.rs` (477 T656): `make paperwork-tree FOR=<dispatch>`, `paperwork-tree-drop`, `paperwork-trees` (`l7r-gate paperwork-tree` make, drop, list) - a spec-cycle, spec-amend, verdict-apply or close-out dispatch's own tree, `.worktrees/paperwork-<dispatch>` off `staging`'s tip, marked `l7r-paperwork` in its own git directory (`mark`, `of`), no pool entry and no build cache (`scripts/gates/l7r-gate.sh` runs the coordinator's build there); the drop refused while it holds an uncommitted path, a commit `staging` lacks (`lacked`) or a kept ref, `REASON=` past it; its tests `paperwork_tree/tests.rs` |  |
-|  | `run_held.rs` (477 T484): a hand brief (no `L7R_LANE_AGENT`) of a task whose run-list builder still lives - a `run-dispatch` move of the lane's log naming it, no `run-ended` move for its output file, its pid living with its marker (`l7r_lane::lane_wake::agent::lives`) - is refused before the take, naming that builder's marker, pid, output and tree; the runner's run-list brief is an ordinary one its pool log line marks no runner's, so 468 T153's rule missed it (477 T480's b5, 2026-12-13); the lane's `dispatch::run::DISPATCHED` and `ENDED` read its constants; its test `task_brief/src/builder_brief/tests/runner.rs` |  |
-|  | `run_held.rs`'s `enter`, `locked` and `handed` (497 T72): a hand brief holds its tasks' briefing locks to its end and marks its pool log line `hand`; the run list's own brief of a task whose held tree a hand brief handed out last is refused until a report or handoff of the task is written since (495 T55's two builders in light1, 2026-12-20); its tests `tests/runner.rs` |  |
-|  | `run_held.rs`'s `not_before` (499 T43's repair r691): the one reading of a file's last write against a log line's stamp, with a slack for the kernel's coarse file clock; the reap, the end, the restart, the resume and the watchdog ask it through `lane_dispatch`'s `reap` |  |
+| open | for |
+|---|---|
+| `lib.rs` | the git and file helpers |
+| `place.rs` | the repository's root and a feature's directory |
+| `open_tasks.rs` | a feature's open tasks, read and written whole over `tasks.md` and its `tasks/` parts |
+| `insert.rs` | the text a filing puts into a file, and the form of a task's box line |
+| `held.rs` | whether a history holds a commit, by its author's time and subject |
+| `carried.rs` | a batch's fix-up that `make lane-end` carried |
+| `lacked.rs` | which of the main checkout's commits `staging` lacks, by content and not by `staging..HEAD` |
+| `run_held.rs` | one builder a task, whether the run list or a hand brief started it; and whether a report was written since a start |
+| `paperwork_tree.rs` | `make paperwork-tree`, `paperwork-tree-drop`, `paperwork-trees` |
+| `testkit.rs` | the repository the task crates' tests stand on |

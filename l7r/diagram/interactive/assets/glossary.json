@@ -207,7 +207,8 @@
   "def": "The Kyoho era, 1716-1736, of the shogunate's reforms and of many surviving village registers.",
   "variants": [
    "Kyoho",
-   "Kyōhō"
+   "Kyōhō",
+   "Kyôhô"
   ]
  },
  "Lower Yangzi": {
@@ -2207,7 +2208,7 @@
   ]
  },
  "kashi": {
-  "def": "A Japanese riverbank landing: a public quay, often specialized by cargo, with the warehouses, wholesalers and markets along the top of the bank. (The same romanization also names the evergreen kashi oaks; in a list of trees that is the sense.)",
+  "def": "A Japanese riverbank landing: a public quay, often specialized by cargo, with the warehouses, wholesalers and markets along the top of the bank. (The same romanization also names the evergreen kashi oaks; in a list of trees that is the sense. Of food it means sweets.)",
   "variants": [
    "kashi"
   ]
@@ -3279,7 +3280,8 @@
   "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon.",
   "variants": [
    "ryo",
-   "ryō"
+   "ryō",
+   "ryô"
   ]
  },
  "ryobosei": {
@@ -7659,7 +7661,8 @@
   "variants": [
    "SI",
    "Simpson index"
-  ]
+  ],
+  "cased": true
  },
  "calibrated liberty": {
   "def": "A choice the map makes by chance for each feature, within a range the record supports, rather than a setting the user chooses.",
@@ -10125,7 +10128,7 @@
   ]
  },
  "senzai": {
-  "def": "the planting of a Japanese garden - its shrubs, trees and flowers; in a Kyoto town house, the planting of the back garden behind the main rooms (the zashiki garden).",
+  "def": "the planting of a Japanese garden - its shrubs, trees and flowers; in a Kyoto town house, the planting of the back garden behind the main rooms (the zashiki garden). Of a peddler it means vegetables: in Edo a senzai seller carried only one or two kinds, such as melons or eggplants.",
   "variants": [
    "senzai"
   ]
@@ -13930,7 +13933,8 @@
   "def": "One of the twelve hours into which the Edo period divided the day and night, about two hours long; a time bell was struck once each toki, twelve times a day.",
   "variants": [
    "toki"
-  ]
+  ],
+  "cased": true
  },
  "extensive agriculture": {
   "def": "Farming that spreads its work thinly over much land, leaving some ground to rest and choosing each year which plots to crop, as the early medieval estates did where water or soil could not carry every plot every year. The opposite of intensive farming.",
@@ -14561,7 +14565,7 @@
   ]
  },
  "Pacification Commission": {
-  "def": "A Song-dynasty government office; in Hangzhou it ran a bureau that sold prepared medicine.",
+  "def": "A Song-dynasty government office; in Hangzhou it ran a bureau that sold prepared medicine. Under the Qing, a pacification commissioner was a high official sent to win over a newly conquered region.",
   "variants": [
    "Pacification Commission",
    "pacification commissioner",
@@ -15448,7 +15452,8 @@
   "def": "The rate a paddy grade was assessed to yield, counted in to of rice per tan: a middle-grade paddy with a mori of 13 was assessed at 1 koku 3 to a tan.",
   "variants": [
    "mori"
-  ]
+  ],
+  "cased": true
  },
  "ash hut": {
   "def": "A small farm outbuilding where a household kept the ash from its hearth and stove, saved to spread on its fields as fertilizer.",
@@ -16849,7 +16854,8 @@
   "def": "The large gold coin of Edo-period Japan; the record meets one as the price of a box at a fund-raising noh.",
   "variants": [
    "oban",
-   "obans"
+   "obans",
+   "ôban"
   ]
  },
  "Hui ink": {
@@ -16936,7 +16942,7 @@
   ]
  },
  "kin": {
-  "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul.",
+  "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul. In older European books on China, kin is the Chinese catty (jin).",
   "variants": [
    "kin"
   ]
@@ -17825,7 +17831,7 @@
   ]
  },
  "supervising secretary": {
-  "def": "A Ming official attached to one of the six ministries to examine its business, who could memorialize the throne on it.",
+  "def": "An official of Ming and Qing China attached to one of the six ministries to examine its business, who could memorialize the throne on it.",
   "variants": [
    "supervising secretary",
    "supervising secretaries"
@@ -20737,6 +20743,435 @@
    "Ministry of War"
   ]
  },
+ "katana": {
+  "def": "The long, curved sword a samurai wore edge up at the waist, usually with a shorter wakizashi beside it; its blade was a little over 2 shaku (about 61 cm, 24 in) or longer.",
+  "variants": [
+   "katana"
+  ]
+ },
+ "cuirass": {
+  "def": "The part of a suit of armor that covers the chest and back.",
+  "variants": [
+   "cuirass",
+   "cuirasses"
+  ]
+ },
+ "yatai": {
+  "def": "A movable street stall of wood, such as those that sold sushi and tempura in Edo. When not in use it was hooked to a pole and carried away on the shoulder.",
+  "variants": [
+   "yatai",
+   "yatai stall",
+   "yatai stalls"
+  ]
+ },
+ "loquat": {
+  "def": "A small yellow-orange fruit with large smooth seeds, borne in clusters on an evergreen tree of China and Japan and ripe in early summer.",
+  "variants": [
+   "loquat",
+   "loquats"
+  ]
+ },
+ "zenzai": {
+  "def": "A sweet soup of red beans, sold hot by the bowl; Morisada lists its street sellers with those of shiruko, at 16 mon a bowl at night in Edo, Osaka and Kyoto.",
+  "variants": [
+   "zenzai"
+  ]
+ },
+ "shiruko": {
+  "def": "A sweet red-bean soup, sold by the bowl from night stands in the Edo period; a close kin of zenzai.",
+  "variants": [
+   "shiruko"
+  ]
+ },
+ "Kinryuzan": {
+  "def": "The formal \"mountain name\" of Sensoji, the great Buddhist temple at Asakusa in Edo.",
+  "variants": [
+   "Kinryuzan"
+  ]
+ },
+ "arbutus": {
+  "def": "In older English books on China, the yangmei or Chinese bayberry: a round, dark red, sweet-sour fruit of the south and the Yangzi country, not the arbutus of European gardens.",
+  "variants": [
+   "arbutus"
+  ]
+ },
+ "tokomise": {
+  "def": "A board-built street stall of a Japanese town, let by the month. Most were taken apart and moved away when not in use; some, like those at Yokkaichi in Edo, stayed standing.",
+  "variants": [
+   "tokomise",
+   "tokomise stall",
+   "tokomise stalls"
+  ]
+ },
+ "dashimise": {
+  "def": "A stall set out in the street in a Japanese town, selling goods such as cloth scraps and sandals; Morisada describes it together with the tokomise.",
+  "variants": [
+   "dashimise",
+   "dashimise stall",
+   "dashimise stalls"
+  ]
+ },
+ "Moto": {
+  "def": "A family of the Unicorn clan in Rokugan, in whose lands horses are plentiful and cheap.",
+  "variants": [
+   "Moto"
+  ]
+ },
+ "Miharu": {
+  "def": "A castle town and small domain in the north of Japan, in today's Fukushima prefecture, known for its horses and its horse fairs.",
+  "variants": [
+   "Miharu"
+  ]
+ },
+ "Koko-nor": {
+  "def": "The great salt lake now called Qinghai, on the northeastern edge of the Tibetan plateau, and the grazing country of the herders around it.",
+  "variants": [
+   "Koko-nor",
+   "Kokonor",
+   "Koko-Nor"
+  ]
+ },
+ "Dinghai": {
+  "def": "The chief town of Zhoushan (Chusan), an island off the coast of Zhejiang in eastern China, held by British troops for part of the 1840s.",
+  "variants": [
+   "Dinghai",
+   "Tinghae"
+  ]
+ },
+ "Shaanxi": {
+  "def": "A province of northwestern China, whose northern edge lay along the Great Wall and the Mongolian frontier.",
+  "variants": [
+   "Shaanxi"
+  ]
+ },
+ "Keian era": {
+  "def": "The Japanese era of 1648-1652, early in the Edo period; Keian 2 is 1649.",
+  "variants": [
+   "Keian era",
+   "Keian 2"
+  ]
+ },
+ "tea bureau": {
+  "def": "A Chinese government office on the northwestern frontier that traded the state's tea for horses at set rates.",
+  "variants": [
+   "tea bureau",
+   "tea bureaus",
+   "tea bureaus'"
+  ]
+ },
+ "native chieftain": {
+  "def": "A hereditary local ruler on China's frontiers, recognized by the emperor, who governed his own population and owed the state tribute such as horses.",
+  "variants": [
+   "native chieftain",
+   "native chieftains",
+   "native chieftains'"
+  ]
+ },
+ "camp horse": {
+  "def": "A horse kept by the garrison camps of a Chinese province's army, as against a post horse kept for the relay stations.",
+  "variants": [
+   "camp horse",
+   "camp horses"
+  ]
+ },
+ "Zassho": {
+  "def": "The office diary kept by the elders of the Morioka domain, which records among much else the horses sold there and their prices.",
+  "variants": [
+   "Zassho"
+  ]
+ },
+ "Green Standard": {
+  "def": "The Qing dynasty's army of Chinese troops, garrisoned through the provinces, as distinct from the banners.",
+  "variants": [
+   "Green Standard",
+   "Green Standard Army"
+  ]
+ },
+ "grand secretary": {
+  "def": "One of the highest officials of the Ming and Qing courts, who handled the emperor's state papers; their office was the Grand Secretariat.",
+  "variants": [
+   "grand secretary",
+   "grand secretaries",
+   "Grand Secretariat"
+  ]
+ },
+ "Board of Punishments": {
+  "def": "One of the six ministries of China's imperial government, in charge of criminal justice.",
+  "variants": [
+   "Board of Punishments",
+   "Ministry of Punishments"
+  ]
+ },
+ "Uma no kami": {
+  "def": "A Japanese court title, head of one of the imperial stables; by the Sengoku period it was an honor granted to warriors, with no stables to run.",
+  "variants": [
+   "Uma no kami"
+  ]
+ },
+ "Pianyuan": {
+  "def": "The early Qing governorship that covered Hunan.",
+  "variants": [
+   "Pianyuan"
+  ]
+ },
+ "mo": {
+  "def": "The smallest step in Japanese reckonings of silver, a tenth of a rin: a thousandth of a monme, as in 21 monme 1 bu 5 rin 2 mo.",
+  "variants": [
+   "mo"
+  ]
+ },
+ "Bungo": {
+  "def": "An old province of Japan in northeastern Kyushu; the Oka domain lay in it.",
+  "variants": [
+   "Bungo",
+   "Bungo province"
+  ]
+ },
+ "amban": {
+  "def": "A Qing imperial resident, the official the court posted to oversee a border region, as at Xining.",
+  "variants": [
+   "amban",
+   "ambans"
+  ]
+ },
+ "Tls": {
+  "def": "An old English abbreviation for taels, the Chinese unit of silver: Tls. 24 is 24 taels.",
+  "variants": [
+   "Tls"
+  ]
+ },
+ "Shibata domain": {
+  "def": "A domain in Echigo, on the Sea of Japan coast of northern Honshu, ruled by the Mizoguchi house from the castle town of Shibata.",
+  "variants": [
+   "Shibata domain"
+  ]
+ },
+ "Draft History of Qing": {
+  "def": "The history of the Qing dynasty compiled by scholars of the Chinese Republic after the dynasty fell and printed in the late 1920s; it is called a draft because it was never finished as an official history.",
+  "variants": [
+   "Draft History of Qing",
+   "Qing draft history",
+   "Qingshigao"
+  ]
+ },
+ "Kalgan": {
+  "def": "A trading town on the Mongolian frontier about 100 miles northwest of Beijing, now Zhangjiakou, where the caravan road across the Gobi began and Mongolian ponies were sold.",
+  "variants": [
+   "Kalgan"
+  ]
+ },
+ "Chahar": {
+  "def": "A region of grassland in Inner Mongolia, beyond the Great Wall north of Beijing, where the Qing army's horses were driven to pasture in spring and summer.",
+  "variants": [
+   "Chahar"
+  ]
+ },
+ "guilder": {
+  "def": "The main Dutch unit of money, 20 stuivers or 320 penningen. The Dutch East India Company kept its accounts in guilders; in its trade with Japan in 1615, 10 monme of silver were counted as 2.9375 guilders.",
+  "variants": [
+   "guilder",
+   "guilders"
+  ]
+ },
+ "Banten": {
+  "def": "A port and sultanate at the western end of Java, where the Dutch East India Company had a trading post in the early seventeenth century.",
+  "variants": [
+   "Banten"
+  ]
+ },
+ "nagasa": {
+  "def": "The length of a Japanese sword's blade, measured in a straight line from the tip to the notch where the tang begins.",
+  "variants": [
+   "nagasa"
+  ]
+ },
+ "horimono": {
+  "def": "A carving cut into the blade of a Japanese sword as decoration or for devotion. A smith could charge for it separately: one bill of 1840 has 2 ryo for the blade and 2 ryo 1 bu for the carving.",
+  "variants": [
+   "horimono"
+  ]
+ },
+ "bonji": {
+  "def": "Characters of the Sanskrit script as used in Japanese Buddhism, each often standing for a Buddha or other deity; they were carved on sword blades, among other things.",
+  "variants": [
+   "bonji"
+  ]
+ },
+ "saya": {
+  "def": "The scabbard of a Japanese sword. A shirasaya is a plain one of undecorated wood, for storing a blade that has no mountings.",
+  "variants": [
+   "saya",
+   "shirasaya"
+  ]
+ },
+ "juyo-token": {
+  "def": "\"Important sword\": a modern grade given to fine old blades by the Japanese society for the preservation of art swords. It is not a rating of the Edo period.",
+  "variants": [
+   "juyo-token",
+   "jūyō-tōken"
+  ]
+ },
+ "Osaka-Shinto": {
+  "def": "The \"new swords\" (shinto) made by the smiths of Osaka in the earlier Edo period, mostly the seventeenth century. The word has nothing to do with the Shinto religion.",
+  "variants": [
+   "Osaka-Shinto",
+   "Ôsaka-Shintô"
+  ]
+ },
+ "Shinshinto": {
+  "def": "\"New-new swords\": sword collectors' name for the blades of the late Edo period, from about the 1780s, when smiths such as Suishinshi Masahide led a revival of older ways of making swords.",
+  "variants": [
+   "Shinshinto",
+   "Shinshintô"
+  ]
+ },
+ "body-tested": {
+  "def": "Of a sword blade: proved by a trial cut on a human body, usually that of an executed criminal. A blade so tested sold for more.",
+  "variants": [
+   "body-tested",
+   "tested on a body"
+  ]
+ },
+ "bloomery": {
+  "def": "A furnace that smelts iron ore or iron sand with charcoal into a solid, spongy lump of iron or steel instead of melting it to run out as a liquid. The Japanese tatara is one.",
+  "variants": [
+   "bloomery",
+   "bloomeries"
+  ]
+ },
+ "habaki": {
+  "def": "The metal collar fitted around the base of a Japanese sword's blade, just above the guard; it holds the blade snug in the scabbard.",
+  "variants": [
+   "habaki",
+   "hon-habaki"
+  ]
+ },
+ "seppa": {
+  "def": "The thin metal washers fitted on each side of a Japanese sword's guard.",
+  "variants": [
+   "seppa"
+  ]
+ },
+ "fuchi": {
+  "def": "On a sword, the metal collar around the hilt where it meets the guard. In a retainer's pay, a different word of the same sound: the rice ration paid as a stipend.",
+  "variants": [
+   "fuchi"
+  ]
+ },
+ "shakudo": {
+  "def": "A Japanese alloy of copper with a little gold, treated to turn a deep blue-black; used for sword fittings.",
+  "variants": [
+   "shakudo"
+  ]
+ },
+ "shibuichi": {
+  "def": "A Japanese alloy of copper and silver, treated to turn a soft gray or brown; used for sword fittings.",
+  "variants": [
+   "shibuichi"
+  ]
+ },
+ "ray-skin": {
+  "def": "The rough, pebbled skin of a ray, used to cover sword hilts and scabbards; on a scabbard it was often lacquered and polished smooth.",
+  "variants": [
+   "ray-skin",
+   "ray skin"
+  ]
+ },
+ "see-through finish": {
+  "def": "A lacquer finish for a scabbard in which the coat is clear enough to show what lies under it. The price register of 1665 lists see-through tame and chu-tame scabbards beside the ray-skin ones, without explaining how they differed.",
+  "variants": [
+   "see-through finish",
+   "see-through tame",
+   "chu-tame"
+  ]
+ },
+ "rations for two": {
+  "def": "A retainer's stipend counted in daily rice rations. One ration was 5 go of brown rice a day, about 1.8 koku a year, so rations for two were twice that and rations for six, six times.",
+  "variants": [
+   "rations for two",
+   "rations for six",
+   "rations for 6"
+  ]
+ },
+ "kurikara": {
+  "def": "A dragon coiled around an upright sword, an emblem of the Buddhist deity Fudo Myoo, carved on sword blades; shin no kurikara is its fully detailed form.",
+  "variants": [
+   "kurikara",
+   "shin no kurikara"
+  ]
+ },
+ "gomabashi": {
+  "def": "A pair of parallel grooves carved on a sword blade, standing for the chopsticks used in the Buddhist fire ritual (goma).",
+  "variants": [
+   "gomabashi"
+  ]
+ },
+ "omote side": {
+  "def": "The front face of a sword blade: the side turned away from the wearer's body when the sword is worn.",
+  "variants": [
+   "omote side"
+  ]
+ },
+ "ura side": {
+  "def": "The back face of a sword blade: the side turned toward the wearer's body when the sword is worn.",
+  "variants": [
+   "ura side"
+  ]
+ },
+ "war hat": {
+  "def": "A hat worn in battle in place of a helmet, part of the plain armor a Japanese lord lent to foot soldiers; such gear was of iron, leather or paper, mostly lacquered.",
+  "variants": [
+   "war hat",
+   "war hats"
+  ]
+ },
+ "munitions armor": {
+  "def": "Plain armor that a lord had made in quantity and lent to foot soldiers, who did not own it: the least equipment that would serve, a helmet or hat, a cuirass, shin guards and sleeves.",
+  "variants": [
+   "munitions armor",
+   "loan armor"
+  ]
+ },
+ "shoshidai": {
+  "def": "The shogunate's governor-general in Kyoto, who represented the shogun there and kept watch on the imperial court.",
+  "variants": [
+   "shoshidai",
+   "Kyoto shoshidai"
+  ]
+ },
+ "black ships": {
+  "def": "The American warships whose arrival in Japan in 1853 raised the alarm of war and drove up the price of arms.",
+  "variants": [
+   "black ships"
+  ]
+ },
+ "cotton armor": {
+  "def": "Armor made of padded cotton cloth, issued to Qing soldiers as a cheaper alternative to iron armor.",
+  "variants": [
+   "cotton armor",
+   "cotton-armor",
+   "padded cotton armor"
+  ]
+ },
+ "roundel": {
+  "def": "A round ornamental design. On a Qing officer's armor the number of embroidered dragon roundels showed the grade: fifteen, eleven or six.",
+  "variants": [
+   "roundel",
+   "roundels"
+  ]
+ },
+ "Morimitsu": {
+  "def": "The name of a swordsmith of Bizen province. A sword called \"a Morimitsu\" is a blade made by, or credited to, that smith.",
+  "variants": [
+   "Morimitsu"
+  ]
+ },
+ "pooled replacement silver": {
+  "def": "Money withheld from the officers' and cavalrymen's pay in a Qing garrison and pooled to buy new horses for those that died.",
+  "variants": [
+   "pooled replacement silver"
+  ]
+ },
  "kaimyo": {
   "def": "The posthumous name (戒名) a temple gives a dead parishioner, written on the grave and the memorial tablet; its grade showed the household's standing.",
   "variants": [
@@ -20750,6 +21185,46 @@
   "def": "Money brought to a house in mourning by kin, neighbors and colleagues (koden, 香典), which helped to pay for the funeral.",
   "variants": [
    "incense money"
+  ]
+ },
+ "mori soba": {
+  "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
+  "variants": [
+   "mori soba"
+  ]
+ },
+ "Tottori": {
+  "def": "A castle town on the Sea of Japan coast of western Honshu, the seat of the Tottori domain in the Edo period; today a city and a prefecture.",
+  "variants": [
+   "Tottori"
+  ]
+ },
+ "men's rations": {
+  "def": "Part of a retainer's or craftsman's stipend, counted as the daily rice of so many men. One ration was 5 go of brown rice a day, about 1.8 koku a year, so five rations were about 9 koku a year.",
+  "variants": [
+   "men's rations",
+   "five men's rations",
+   "three rations",
+   "five rations",
+   "rations for three"
+  ]
+ },
+ "earnest money": {
+  "def": "A first payment handed over when an order is placed, to show that the buyer means it; the rest is paid later.",
+  "variants": [
+   "earnest money"
+  ]
+ },
+ "Tsukiji": {
+  "def": "A district of Edo on the shore of the bay, built on reclaimed ground.",
+  "variants": [
+   "Tsukiji"
+  ]
+ },
+ "yuzu": {
+  "def": "A small, sour citrus fruit of Japan, used for its juice and rind.",
+  "variants": [
+   "yuzu"
   ]
  },
  "bier": {

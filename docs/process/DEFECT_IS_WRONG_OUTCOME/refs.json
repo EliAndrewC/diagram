@@ -1,0 +1,114 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.claim_restated -->"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.difference_stands -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.ported_check_works -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/impl-drift.md",
+    "docs/process/approach-checklist.md",
+    "docs/process/feature-work/part-2.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/criteria.md",
+      "name": ".claude/agents/impl-drift.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "specs/449-rust-codebase/request.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "449 T150"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "449 T180"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "449 T181"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "449 T188"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "449 T196"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/measurements/results/2026-12-22T22-18-38Z/commands.txt",
+      "name": "docs/generated/claims-index.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.claim_restated"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.difference_stands"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.ported_check_works"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
+    }
+  ]
+}

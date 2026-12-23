@@ -1,0 +1,52 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map draws each thing at its true size, and nothing is enlarged for legibility but the marks named here",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a mark drawn larger than life that none of the decision's exceptions covers, found on a landed map; or the GM asked for one more exception"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "Nothing on a settlement map is drawn larger or smaller than life",
+      "agent": "settlement-review"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Nothing on a building map is drawn larger or smaller than life",
+      "agent": "building-review"
+    },
+    {
+      "kind": "reviewer",
+      "what": "A kind new to a building map is drawn at its real size",
+      "agent": "size-audit"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the marks the research pages and the drawing code say are drawn larger than life, found by the searches of a run's commands.txt and each set against the decision's exceptions, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/phases/src/field.rs::one_field_until_the_cap_then_several_each_at_most_it",
+      "why": "how many fields the paddy is split into, no size drawn"
+    },
+    {
+      "tests": "rust/phases/src/driver/svg.rs",
+      "why": "the SVG document's own plumbing: its census, its clipped mottles and its crop"
+    },
+    {
+      "tests": "rust/mode_a/src/size_table/tests.rs::a_figure_past_a_float_is_written_as_json_writes_it",
+      "why": "the JSON writer's corner, no size read"
+    },
+    {
+      "tests": "rust/mode_a/src/size_table/tests.rs::what_the_python_refused_is_refused_in_its_order",
+      "why": "the parser's refusals, no size read"
+    }
+  ]
+}

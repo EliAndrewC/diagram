@@ -154,6 +154,7 @@ fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
 
 // The GM's expedite (2026-11-28): a failed condition passes on a reason of two words or more and says what it excused; one word, no
 // reason, or a condition that already holds changes nothing.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.gate_excused.
 #[test]
 fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {
     let refused = excused(green_since_edit(None, "h"), Some("the staging chain"));

@@ -201,6 +201,7 @@ fn say(l: &Lane, w: &Watch, held: &Held) -> Result<(), String> {
 // whether `origin/main` holds every change of `todo` by the lane's one rule of carried (`builder_done::held_by`, as a batch awaiting
 // its fix-up is read superseded, `fixup/stuck.rs`) - fetched first in `fetch` where one is given, since the runner, inside the gate,
 // fetches nothing else meanwhile. None of an empty set.
+#[must_use]
 pub fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
     if let Some(tree) = fetch {
         let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
@@ -229,6 +230,7 @@ fn stop(pid: u32) {
 // At rust-only make done keeps static's output until the tests end, so a cover red's files reached the attempt's file only then
 // (lane-71.beside-2.log: `== static ==` after `hooks-test` and `counters-inert`); a crate's lint and format lines were the event
 // log's already as each crate ended.
+#[must_use]
 pub fn steps(
     common: &Path,
     events: &[serde_json::Value],

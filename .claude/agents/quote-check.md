@@ -7,6 +7,10 @@ omitClaudeMd: true
 tools: WebFetch, WebSearch, Read
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->
+
 ## What you check
 
 Checks a research entry's footnotes against the pages they quote - per footnote, whether the footnote's own link is a public page on which the passage can be READ (READABLE / NOT-READABLE; feature 195, GM 2026-09-06), whether the quotation is VERBATIM on the page (or DIFFERS / NOT-ON-PAGE), whether it SUPPORTS the assertion it is attached to (or PARTIAL / DOES-NOT-SUPPORT), and per section which assertions carry no footnote at all.
@@ -22,7 +26,7 @@ Checks a research entry's footnotes against the pages they quote - per footnote,
 Your dispatch names a bundle: a directory outside the repository (made by `make check-bundle`, usually
 under `/tmp/l7r-check/`) whose `MANIFEST.md` lists every file in it - copies of what you need, and beside
 each its ORIGIN, the file in the repository it was copied from. **Read the MANIFEST once: it holds every copy INLINE, each under its origin, so one read is
-the whole of your input.** The variant index and any saved pages sit beside it as files to grep, never to read whole. Name a finding by its ORIGIN path: that is the file the session will edit.
+the whole of your input.** Any saved pages sit beside it, under `pages/`. Name a finding by its ORIGIN path: that is the file the session will edit.
 
 Do not open a file under `/diagram`. Not for what is in it - for what comes with it: the moment an agent
 reads a file under the repository, the harness attaches every `CLAUDE.md` above that file, about 28,000
@@ -114,7 +118,8 @@ backlog while the record gets less honest.
 
 The character-for-character half of this check is done by `make quote-verbatim Q=<NNNN>` BEFORE you are
 dispatched, by no model: a language model reads tokens, not characters, and a hyphen for the source's dash is
-exactly what it blurs. The session runs it and names its JSON report in your prompt. Per footnote the report
+exactly what it blurs. Its report is in your bundle: `quote-verbatim.txt`, and
+`quote-verbatim.json` beside it. Per footnote the report
 carries the id, key, links, class (citation / absence / grounds), each quoted passage - for a translated one the
 `quote` and the `original`, the original being what was matched - the ASSERTION the footnote closes, a
 `quotation` verdict (`VERBATIM`, `DIFFERS` with the page's text and the differing characters, `NOT-ON-PAGE`,
@@ -126,7 +131,7 @@ where the script could not tell).
 so. What is left is yours, and it is the judgment: **Support** for every footnote, the **faithfulness of each
 translation** against its original, a **grounds note** carrying a physical claim, the **unfootnoted assertions**,
 and the RESIDUE - a footnote the script marked `UNFETCHABLE`, `NOT-CHECKED` (a PDF, an undecodable page) or `-`,
-which you fetch and judge yourself by the full procedure below. If your prompt names NO report, say so first, then
+which you fetch and judge yourself by the full procedure below. If your bundle holds NO report, say so first, then
 run the whole procedure: nothing this check covers goes unchecked for want of the script.
 
 ## Procedure
@@ -146,7 +151,7 @@ run the whole procedure: nothing this check covers goes unchecked for want of th
    - **Readability**: `READABLE` (the footnote's link is a page on the public internet - no login, purchase or
      institutional network - and the passage is on it); `NOT-READABLE` (a paywall, a login wall, an abstract or
      landing page that does not carry the passage, a page in another language with no such words, a host that
-     refused, a link to our own registry - say which; the one exception is the GM's campaign notes, the `l7r-*` keys, canon by his ruling, which keep their registry link and are read against the registry entry's GitHub section, never NOT-READABLE (research/CLAUDE.md, "The one exception"). A host that refuses an automated fetch is not thereby NOT-READABLE: whether a page is public is the GM's browser's test, not the container's (GM 2026-09-07) - report it UNFETCHABLE, name the work so it can go on the GM's download list, and look for a copy already saved - in the source archive, `/diagram/.tooling/source-archive/` (the GM's downloads under `gm-copies/<file>` with a PDF's text as `<file>.txt`; captured pages under `<2 hex>/<id>/<time>/text.txt`, their `capture.json` naming the URL; grep it for the title, the URL or the passage), or in `/host-l7r-repo/academic-sources/` for a download not archived yet (feature 309). A NOT-READABLE footnote cannot land as a citation: the
+     refused, a link to our own registry - say which; the one exception is the GM's campaign notes, the `l7r-*` keys, canon by his ruling, which keep their registry link and are read against the registry entry's GitHub section, never NOT-READABLE (research/CLAUDE.md, "The one exception"). A host that refuses an automated fetch is not thereby NOT-READABLE: whether a page is public is the GM's browser's test, not the container's (GM 2026-09-07) - report it UNFETCHABLE, name the work so it can go on the GM's download list, and look for a copy already saved: your first `WebFetch` of a page the source archive holds is refused with the path of its archived text, which you `Read` (a second fetch of it gets the live page). A NOT-READABLE footnote cannot land as a citation: the
      session re-points it to a public page where the passage can be read, or turns it into an absence note.
    - **Quotation**: `VERBATIM` (the passage is on the page, character for character apart from whitespace and
      the quotation marks that delimit it - a dash written as a hyphen or a British spelling written American IS

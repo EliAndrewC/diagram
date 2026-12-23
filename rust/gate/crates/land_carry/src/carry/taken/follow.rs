@@ -1,25 +1,24 @@
-// A FILE A PICK ADDS FOLLOWS ITS DIRECTORY (499 T27): after [`super::pick_copy`]'s `cherry-pick -n -m 1`, each file the pick added
-// whose directory HEAD lacks but the pick's base (its first parent) holds - its siblings moved off since, a held-out change's renames
-// taken back - is moved to where those siblings went: the one directory every rename of a file under it from the base to HEAD names,
-// its path below kept. A directory renamed to no one place, or a file already standing at the new path, is left as git laid it.
+// A file a pick adds follows its directory. The lane picks a merge onto a chain that may lack an earlier change, one held out of
+// the batch. Where that earlier change moved a whole directory, git takes the picked merge's edits back to the files' old places by
+// their renames, but a file the merge adds in a subdirectory of its own is covered by no rename and is laid at the new path. If that
+// path is in a crate the held-out change created, the crate stands there with no `Cargo.toml`, cargo cannot load the workspace, and
+// every check of the batch fails with a red that names none of its changes.
 //
-// WHY: lane-628 (2026-12-20) held out 497 T92 (e669a92ae9, `land` split into six crates) and picked the merge 6fe654eb50 onto the
-// chain without it. Git followed the edit to `land_filing/src/fast_track/spec_files/rolled_parts.rs` back to `land/src/land/...` by
-// the file's rename, but the merge's NEW `rolled_parts/tests.rs` sits in a directory the base never held, so no directory rename
-// covered it: it was laid at `rust/gate/crates/land_filing/...`, a crate directory with no `Cargo.toml`, and every full run of the
-// batch failed cargo's workspace load. Its red named no unit, so the batch was halved, and the half's prefix (staging 0c350f4286,
-// T78's and T79's stubs laid twice there by fa63228f1e) was refused at the first pass, which stopped the runner (attempts 3 to 11).
+// So after [`super::pick_copy`]'s `cherry-pick -n -m 1`, each added file whose directory the pick's base (its first parent) holds
+// and HEAD does not is moved to where the rest of that directory went: the one directory that the renames from the base to HEAD
+// give for the files under it, the path below it kept. Where they give none or several, or a file already stands at the new path,
+// the file is left where git laid it.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::super::super::unfinished::git;
 
-// The files the pick of `sha` added in `root` that were moved to follow their directory, each `moved: <from> -> <to> (499 T27)`.
+// Moves the files that the pick of `sha` added in `root` to follow their directory, and returns one line for each file moved.
 //
 // # Errors
 //
-// git that cannot be run, or a directory that cannot be made.
+// git that cannot be run, a directory that cannot be made, or a move that git refuses.
 pub(super) fn follow(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     let base = format!("{sha}^1");
     if git(root, &["rev-parse", "--verify", "-q", &base])?.0 != 0 {
@@ -65,8 +64,8 @@ fn has(root: &Path, rev: &str, path: &str) -> Result<bool, String> {
     Ok(git(root, &["cat-file", "-e", &format!("{rev}:{path}")])?.0 == 0)
 }
 
-// The directory of `p`, or the nearest above it, that `base` holds and HEAD does not; none where HEAD holds the first that either
-// holds (a directory new to both is the pick's own).
+// The directory of `p`, or the nearest above it, that `base` holds and HEAD does not. None where HEAD holds the first one that
+// either of them holds: a directory new to both is the pick's own.
 fn left_dir(root: &Path, base: &str, p: &str) -> Result<Option<String>, String> {
     let mut dir = p;
     while let Some((up, _)) = dir.rsplit_once('/') {
@@ -81,7 +80,8 @@ fn left_dir(root: &Path, base: &str, p: &str) -> Result<Option<String>, String> 
     Ok(None)
 }
 
-// Every rename from `base` to HEAD, `(from, to)`, read with no limit (a split moves hundreds of files).
+// Every rename from `base` to HEAD, as `(from, to)`. `-l0` lifts git's limit on how many it looks for, since splitting a crate moves
+// hundreds of files.
 fn renamed(root: &Path, base: &str) -> Result<Vec<(String, String)>, String> {
     let args = [
         "diff",
@@ -102,7 +102,8 @@ fn renamed(root: &Path, base: &str) -> Result<Vec<(String, String)>, String> {
         .collect())
 }
 
-// The one directory the files under `dir` were renamed into, their paths below it kept; none where they went to none or several.
+// The one directory that the files under `dir` were renamed into with their paths below it kept; none where they went to several, or
+// none was.
 fn went(dir: &str, renames: &[(String, String)]) -> Option<String> {
     let under = format!("{dir}/");
     let to: BTreeSet<&str> = renames

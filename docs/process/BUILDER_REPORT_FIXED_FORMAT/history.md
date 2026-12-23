@@ -1,0 +1,30 @@
+## Free reports, or fixed fields (2026-11-26, 451)
+
+- **Weighed**: reports as each builder wrote them, a median of 4,415 characters, against a fixed short form.
+- **Taken**: `fields_fixed`, `unused_left_out` and `caps_held`: fourteen reports put into the form came to 55% to 98% of their length with
+  nothing used lost (`docs/records/measurements/2026-11-26/report-format/m14r-results.md`). The GM had approved it in advance, if it
+  proved shorter with nothing lost: `specs/503-top-level-tidy/rulings-2026-11-25.md`.
+- **Rejected**: the form pasted into every brief, which would cost about half of what it saves.
+- **Reopens**: one report among twenty from which the session lacked something it needed.
+
+## The report in the chat, or in a file (2026-11-30, 464 T104)
+
+- **Weighed**: each report of 40 to 80 lines as the final message, against a file and a headline.
+- **Taken**: `headline_only`: over 30 reports that day were the largest share of the session's tokens.
+- **Reopens**: the session opening most of the files it is given.
+
+## A gap told in the plan, or in the report (2026-12-20, 494 T42)
+
+- **Weighed**: a part not built explained wherever the builder chose, against a field for it.
+- **Taken**: `unbuilt_named`: 5 of 40 reports were silent on such a part (489 T92).
+- **Rejected**: a refusal at the hand-in for now, until the field has run and the silent parts are counted again.
+- **Reopens**: that count.
+
+## A format file with an audit entry, or a decision (2026-12-22, 503 T42)
+
+- **Weighed**: the format standing with its audit entry alone, against a decision it cites.
+- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Reopens**: 503 T43, which brings the ruling of 2026-11-26 on the same format.
+- **Measurements**: whether the reports keep the form
+  - `2026-12-22T22-18-38Z`: of 2,887 reports, median 2,818 bytes, longest 10,530; each older field stands in 2,876 or more,
+    `NOT BUILT`, two days old, in 301

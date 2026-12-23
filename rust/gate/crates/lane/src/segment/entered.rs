@@ -37,7 +37,7 @@ pub(super) fn since<'a>(
     changes(set)
         .filter_map(|c| entry.get(c).copied())
         .min()
-        .or_else(|| set["utc"].as_str())
+        .or(set["utc"].as_str())
 }
 
 // A set line's changes, by their commits.

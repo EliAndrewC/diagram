@@ -33,6 +33,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 - A citation is a footnote at the assertion quoting the passage verbatim from a public page a reader can open, in
   English translation marked as one (the original after). A source that cannot be read is not cited. A source only
   the GM can fetch is appended with `make download-add FILE=<draft>` to `research/to-download/` (never the GM's copy).
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 - Look in the archive before the web (feature 309): start the pass with `make archive-inbox` (the GM's downloads
   archived and moved out of `academic-sources/`; a NEW download is listed WAITING until you read its first page and give
   its keys - `MATCH='<file>=<key>'`, or `NONE='<file>'` if it copies no cited source), then `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` for every
@@ -63,7 +64,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 ## Working in the tree
 
-- Work only in the tree you were started in (the pages worktree, `/diagram/.worktrees/pages`). Commit there as you finish
+- Work only in the tree you were started in (your queue's own pages worktree: `pages`, `pages2` or `pages3` under `/diagram/.worktrees/`). Commit there as you finish
   each part; never push, never run `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no
   branches.
 - `git -C <path>` for every git call; no bare `cd`. Never run git against `/host-l7r-repo`.
@@ -98,6 +99,9 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   (`make apply-edits`) before the next check is bundled; `make modal-bundle` refuses a check while one before it is owed,
   naming it. A round's applied EDITs settle the checks before it, so form is not owed again by research's fixes (feature 375
   amendment 3: run together, each check's edits re-owed the others, and pop-ups reached the round cap).
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->
 - An ad-hoc agent always states its model: `model: sonnet` to read, fetch, translate or extract; for anything that
   judges or builds, no `model` and a line of the prompt `SESSION_MODEL: <what it judges or builds>` - it runs on the
   session's model (the GM 2026-11-24). The line works on `general-purpose`, `Plan` and `claude` only: an `Explore` names

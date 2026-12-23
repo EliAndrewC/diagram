@@ -34,7 +34,7 @@ fix that applies a check's findings is owed its second round; a `NOT_OWED_OK`, `
 
 ## A question's findings changing owes the CODE's claims too (feature 316)
 
-The engine and the Mode A procedures cite the record claim by claim (`Research:` docstring lines, `<!-- Research: ... -->`
+The engine and the procedures for building and compound maps cite the record claim by claim (`Research:` docstring lines, `<!-- Research: ... -->`
 in a procedure). `make claims-owed` names every claim whose cited question's findings (its words less its intro) moved,
 and the push (`scripts/gates/claims-gate.sh`) refuses it until `impl-drift` has judged it (`make claims-bundle`, then `make
 claims-checked`); a page edit re-owes only the claims resting on the blocks it changed, the rest go through one `make

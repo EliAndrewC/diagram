@@ -84,6 +84,8 @@
 //
 // A BUILDER'S SCRATCH (`.scratch/`, a root `*.out`) is set aside for the whole run, said and put back at its end (497 T13, `hand_in/scratch.rs`).
 //
+// THE WORK IS A COMMIT FIRST, AND HAND-INS TAKE TURNS (501 T91): `hand_in/kept_work.rs`, `turn.rs` and `past_filing.rs`.
+//
 // No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again
 // on the base.
 
@@ -491,6 +493,8 @@ struct Hand<'a> {
     carried: bool,
     // `MOVED=` and `RULED=`: the files its resolver named as held (477 T90, T537).
     named: Named<'a>,
+    // Its turn among the hand-ins, from the base's reading to the won swap (501 T91, `turn.rs`).
+    turn: Option<turn::Turn>,
 }
 
 impl Hand<'_> {
@@ -521,6 +525,15 @@ impl Hand<'_> {
             return Ok(());
         }
         self.ruled(&list)
+    }
+
+    // A hand-in that moves `staging` waits its turn (501 T91), before it reads the base; one that brings the work there alone, none.
+    fn wait(&mut self) {
+        if staged::onto(self.f, self.knob) && !self.named.bring {
+            let began = SystemTime::now();
+            self.turn = turn::taken(self.f.common());
+            self.f.part("turn", began);
+        }
     }
 
     // The hand-in undone where nothing of it is to resume: the tree back at the scratch commit's content, HEAD at its old base,
@@ -593,6 +606,7 @@ pub(super) fn run_named(
     };
     // 494 T79: what its tasks' CLEAR plan sections name as built here, ticked with them as `ALSO=`'s are
     section_built::named(&mut f);
+    closing::named(&mut f);
     stepped(&f, "found", began, 0);
     // a make task-add still running in the tree: its text set aside for the whole run, named, and put back at its end (468 T36)
     let aside = match l7r_gate_task_add::task_add::in_flight::left_out(f.tree()) {
@@ -604,6 +618,18 @@ pub(super) fn run_named(
         Ok(scratch) => scratch,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
+    // 501 T91: the work a commit before anything is done with it, whatever stops this run
+    let work = match kept_work::keep(&f) {
+        Ok(work) => work,
+        Err(why) => {
+            return said(
+                format!(
+                    "hand-in: refused - nothing done, the work not yet kept as a commit: {why}\n"
+                ),
+                2,
+            )
+        }
+    };
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
     let stays = named.bring.then(|| onto_staging::refused(&f)).flatten();
     let done = if let Some(refusal) = stays {
@@ -614,6 +640,7 @@ pub(super) fn run_named(
         fixup::handed(&f, followed(&f, base), first)
     } else if integrate::is(&f) {
         // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
+        let _turn = turn::taken(f.common());
         integrate::handed(&f)
     } else {
         handed(&f, base, first, named)
@@ -624,8 +651,12 @@ pub(super) fn run_named(
     drop(scratch);
     if done.code == 0 {
         done.stdout.insert_str(0, &told);
+        if !named.bring {
+            kept_work::spent(&f);
+        }
     } else {
         done.stderr.insert_str(0, &told);
+        done.stderr += &kept_work::said(&f, work.as_deref());
     }
     stepped(&f, "end", began, done.code);
     done
@@ -653,6 +684,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         tries: 0,
         carried: false,
         named,
+        turn: None,
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);
@@ -674,6 +706,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         since_base::unfold(&hand.tree, folded.as_deref())?;
         return Ok(said(why, 2));
     }
+    hand.wait();
     let now = base_now(f, &hand.tree, base);
     if !matches!(now, Ok(Ok(_))) {
         since_base::unfold(&hand.tree, folded.as_deref())?;
@@ -818,6 +851,7 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     }
     // 461 T146: the work stands resolved and verified on the base this hand-in stopped on - and a commit there is stale on arrival
     // where the base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.
+    hand.wait();
     let now = match base_now(hand.f, &hand.tree, hand.knob)? {
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
@@ -880,6 +914,7 @@ use already_built::{built, Close};
 mod audit_register;
 mod based;
 mod claims_owed;
+mod closing;
 pub use based::followed_base;
 #[cfg(test)]
 use based::followed_base_of;
@@ -898,9 +933,11 @@ pub use fixup::lane_pass;
 mod generated;
 mod integrate;
 mod kept_times;
+mod kept_work;
 mod late;
 mod light;
 mod page;
+mod past_filing;
 pub(super) mod plan;
 mod procedure;
 mod process_exits;
@@ -923,6 +960,7 @@ mod section_built;
 mod since_base;
 mod spec_lint;
 mod staged;
+mod turn;
 mod unreviewed;
 mod used;
 mod waived;

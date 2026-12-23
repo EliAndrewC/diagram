@@ -67,7 +67,7 @@ fn every_path_kind_is_pinned() {
         "rust/phases/src/field.rs",
         "rust/phases/Cargo.toml",
         "rust/phases/Cargo.lock",
-        // the building types' declaration, which the Mode A engine draws every compound from and the pool walk classifies every sheet's
+        // the building types' declaration, which the building-map engine draws every compound from and the pool walk classifies every sheet's
         // tier by (449 T231: an edit to it landed DIRECT, judged by no `make done` and no sweep, its drawings left not current)
         "l7r/diagram/buildings/types.json",
     ] {

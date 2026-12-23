@@ -223,9 +223,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
     // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
     // GUARD_EDIT_OK: feature 495 T75 - read once, for the handover note and the hold's reminder alike
-    let here = root
-        .clone()
-        .or_else(|| own_tree(field(&event.input, "cwd")));
+    let here = root.clone().or(own_tree(field(&event.input, "cwd")));
     part("handover", || handover_stop(event, here.as_deref(), clone));
     // GUARD_EDIT_OK: feature 477 T750 - the stale-hold rule (461 T152) gives way to a reminder said once a hold, no LANE_HOLD_OK
     // asked; its stale bound unread under a pause, which silences that rule (468 T140)

@@ -1,0 +1,18 @@
+# What the lane reads of the Rust checks (501 T98, out of `l7r_gate_rustc`): the crates' manifests and sources, the reads they declare,
+# and the critical slot's mark - its own crate, so an edit of the checks rebuilds no crate of the lane.
+[package]
+name = "l7r_gate_rustc_base"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_base = { path = "../../../guard/shared/base" }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+
+[lints]
+workspace = true

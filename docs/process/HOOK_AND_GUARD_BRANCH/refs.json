@@ -1,0 +1,82 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.wrapper_from_main"
+    }
+  ],
+  "named_by": [
+    "docs/gm-rulings/part-12.md",
+    "docs/process/coverage-sources/part-1.md",
+    "docs/process/coverage.jsonl",
+    "docs/process/process-decisions.md",
+    "docs/process/process-decisions/part-10.md",
+    "docs/process/reviewer-notes/part-15.md",
+    "scripts/hooks/l7r-guard.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "docs/process/process-decisions/part-10.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-07.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "464 T62"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "477 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "477 T45"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/l7r-guard.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.wrapper_from_main"
+    }
+  ]
+}
