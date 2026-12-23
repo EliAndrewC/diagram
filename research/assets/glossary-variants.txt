@@ -357,6 +357,7 @@ bengal presidency	Bengal Presidency
 benjo	kawaya
 benten	Benten
 benten's	Benten
+bentwood	bentwood
 berenjaws	brinjal
 berm	berm
 berms	berm
@@ -1118,6 +1119,8 @@ daijokan	Daijokan
 daikan	daikan
 daikansho	daikansho
 daikoku	Daikoku
+daikoku umbrella	Daikoku umbrella
+daikoku umbrellas	Daikoku umbrella
 daikoku's	Daikoku
 daikon	daikon
 daiku-machi	Daikumachi
@@ -1745,6 +1748,8 @@ fixed courier house	fixed courier house
 fixed courier houses	fixed courier house
 fixed rate	fixed-rate
 fixed-rate	fixed-rate
+flat grain	flat grain
+flat-grained	flat grain
 fletched	fletcher
 fletcher	fletcher
 fletchers	fletcher
@@ -4488,6 +4493,8 @@ passage boats	passage boat
 patrol strip	patrol strip
 patrol strips	patrol strip
 paul pelliot	Pelliot
+paulownia	paulownia
+paulownias	paulownia
 pawned service	pawned service
 pearl ash	pearl ash
 pearl delta	Pearl delta
@@ -5773,6 +5780,8 @@ stoplogs	stoplog gate
 storehouse style	dozo-zukuri
 storehouse-built	storehouse-built
 storehouse-built machiya	storehouse-built
+straight grain	straight grain
+straight-grained	straight grain
 straw rick	rick
 straw ricks	rick
 stream order	stream order
@@ -6639,6 +6648,7 @@ war office	war office
 war offices	war office
 wara-nio	warazuka
 waraguro	waraguro
+waraji	waraji
 warazuka	warazuka
 warazukas	warazuka
 ward gate	kido
@@ -6776,6 +6786,8 @@ willow association	plant association
 willow palisade	Willow Palisade
 windlass	windlass
 wine lees	lees
+wingnut	wingnut
+wingnuts	wingnut
 wingwall	wingwall
 wingwalls	wingwall
 winter cherry	winter cherry

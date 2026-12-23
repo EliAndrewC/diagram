@@ -41,6 +41,10 @@ money-candidates` reads every part.
 - `backfill/18-0458-to-0478.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0522-what-did-chests-and-umbrellas-cost | * | feature 517: the tables' declared and lowered prices of 1842 (Edo, Sakai, Yamagata), each with its place and date in the table's heading or row; Mimasaka's charges of 1665, the 1736 list's rates beyond the headline ones and Qimen's 30 cash of 1802 (no era for 1665 or 1802), and this project's arithmetic; the headline sums are marked
+- 0522-what-did-chests-and-umbrellas-cost.notes | * | feature 517: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
+- 0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last | * | feature 517: the clog table's prices of Edo 1842, the lowered prices beside the declared ones, the diaries' averages in the table, Nara's prices of 1550-1583 and the 3 mon of 1771 (no era), the Suzhou song's three coins (no era), the Mexican cents of 1911 (no era) and this project's arithmetic, each with its place and date beside it; the headline sums are marked
+- 0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes | * | feature 517: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0512-what-did-timber-cost-near-the-forest-in-japan | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
 - 0512-what-did-timber-cost-near-the-forest-in-japan.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0492-what-did-iron-nails-cost | * | feature 515: sums of 1665 and 1845, dated outside every era, sums restated from a marked figure or from another question, and this project's arithmetic; the headline prices are marked
