@@ -595,6 +595,15 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     // the land doors' words (461 T134)
     assert_eq!(super::land_words(gate()), words(&["/x/l7r-gate", "land"]));
     assert!(super::land_words(None).is_empty());
+    // the task program, which every handout runs as, has neither verb: each goes through the launcher (502 T64)
+    let task = || Some(std::path::PathBuf::from("/x/l7r-gate-task"));
+    for asked in [
+        super::sampler_words(task(), ""),
+        super::land_words(task()),
+        super::apply_words(task()),
+    ] {
+        assert!(asked[0].ends_with("/scripts/gates/l7r-gate.sh"));
+    }
 }
 
 #[test]

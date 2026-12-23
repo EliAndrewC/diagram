@@ -15,6 +15,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_gate_core::program::{answering, LAND};
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::wrote::Wrote;
 
@@ -28,7 +29,8 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let (said, wrote) = l7r_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
     let root = l7r_gate_task_base::place::repo_root(cwd);
     let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
-    let gate = std::env::current_exe().unwrap_or_default();
+    // the lane's program, which answers the task program's `lane-step` here, has no `land` (502 T64)
+    let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
     filed(&root, (said, wrote), staged, &gate)
 }
 

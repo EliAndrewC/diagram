@@ -468,6 +468,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "3c6a302abb077aecec4923d4297ac484a9e3b9475ebfe7eb4e5b3de7fb8a84ff",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One helper, l7r_gate_core::program, answers which program to run: this one where it is l7r-gate or the area's own program, else the tree's launcher",
+     "class": "within",
+     "why": "The task line asks that land be run through the program that holds it; this is how, and it narrows nothing."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven sites are put onto the helper: land_words, apply_words, sampler_words, released.rs, at_once.rs, runner/work.rs, land_base backup.rs",
+     "class": "within",
+     "why": "The task line asks for the handout and every other place that runs its own executable with another program's command. The three it names are all here, with four more found by reading."
+    },
+    {
+     "id": "D3",
+     "summary": "The other current_exe sites are left as they are: sampler worker and re-exec, page queue start and record call, lane runner, supervisor and status line, rust's re-run, self-test key and site-stale stamp, tools_look, the guard binary's children",
+     "class": "within",
+     "why": "The task line covers only a program asked for another program's command; each of these is stated to ask its own program's verb, to be only read, or to pick by area already, so none is a case left out. Judged on the plan's stated survey, not on the code, which a bundle review does not read."
+    },
+    {
+     "id": "D4",
+     "summary": "The split stays: no program takes another area's crates, so the verb is asked of the program that has it",
+     "class": "within",
+     "why": "The task line itself says 'through the program that holds land'."
+    },
+    {
+     "id": "D5",
+     "summary": "The backup push, started only from l7r-gate by name, is started from any area's program that swaps a ref",
+     "class": "within",
+     "why": "Same cause, the opposite symptom (silently not run); inside 'every other place ... put right'."
+    },
+    {
+     "id": "D6",
+     "summary": "The review checkpoint's question to a judged tree's build (own_build_suspends) asks the newer of l7r-gate and l7r-gate-reviews, fixed here with its test",
+     "class": "within",
+     "why": "A defect of the same split, fixed in the task that found it rather than carried forward; it adds to the task and leaves nothing out."
+    },
+    {
+     "id": "D7",
+     "summary": "Done is held by tests of the helper, the word lists, stand-in launchers and each area's NAME and VERBS; one landing; a red exit is recorded and any cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown and ended; no part of the asked work is dropped by it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -605,6 +655,12 @@
   },
   "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "e1617c4e0bccfca56c86cbd48a6abb9c74d605e268c137646b376a1ca29b964a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "c5a5aac52929ee40eccc86e8a05a30b2d3cde6dc169b78f07099ffe29b19bcdf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1506,6 +1562,58 @@
      "summary": "The after measure (minutes from start to filing, tool builds a hand-in) is taken over a working day after landing",
      "class": "within",
      "why": "The task line's own after measure, both quantities kept."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T64 (why: 14 documentation launches refused on 2026-12-22 by `no subcommand land`, a handout running its own program with another program's verb)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One helper, l7r_gate_core::program, answers which program to run: this one where it is l7r-gate or the area's own program, else the tree's launcher",
+     "class": "within",
+     "why": "The task line asks that land be run through the program that holds it; this is how, and it narrows nothing."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven sites are put onto the helper: land_words, apply_words, sampler_words, released.rs, at_once.rs, runner/work.rs, land_base backup.rs",
+     "class": "within",
+     "why": "The task line asks for the handout and every other place that runs its own executable with another program's command. The three it names are all here, with four more found by reading."
+    },
+    {
+     "id": "D3",
+     "summary": "The other current_exe sites are left as they are: sampler worker and re-exec, page queue start and record call, lane runner, supervisor and status line, rust's re-run, self-test key and site-stale stamp, tools_look, the guard binary's children",
+     "class": "within",
+     "why": "The task line covers only a program asked for another program's command; each of these is stated to ask its own program's verb, to be only read, or to pick by area already, so none is a case left out. Judged on the plan's stated survey, not on the code, which a bundle review does not read."
+    },
+    {
+     "id": "D4",
+     "summary": "The split stays: no program takes another area's crates, so the verb is asked of the program that has it",
+     "class": "within",
+     "why": "The task line itself says 'through the program that holds land'."
+    },
+    {
+     "id": "D5",
+     "summary": "The backup push, started only from l7r-gate by name, is started from any area's program that swaps a ref",
+     "class": "within",
+     "why": "Same cause, the opposite symptom (silently not run); inside 'every other place ... put right'."
+    },
+    {
+     "id": "D6",
+     "summary": "The review checkpoint's question to a judged tree's build (own_build_suspends) asks the newer of l7r-gate and l7r-gate-reviews, fixed here with its test",
+     "class": "within",
+     "why": "A defect of the same split, fixed in the task that found it rather than carried forward; it adds to the task and leaves nothing out."
+    },
+    {
+     "id": "D7",
+     "summary": "Done is held by tests of the helper, the word lists, stand-in launchers and each area's NAME and VERBS; one landing; a red exit is recorded and any cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown and ended; no part of the asked work is dropped by it."
     }
    ]
   }
