@@ -1,5 +1,5 @@
-// The backup push (461 T145), on a scratch repository with a bare origin: no push under the bound, one past it, none again until
-// another bound's worth, a failing origin holding nothing, the entry cleared once main holds the branch.
+// The backup push, on a scratch repository with a bare origin: no push under the bound, one past it, none again until another bound's
+// worth, a failing origin holding nothing, the entry cleared once main holds the branch.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -30,7 +30,7 @@ fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     git(&root, &["fetch", "-q", "origin"]);
     let main = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &main]);
-    // the develop branch layout (476 T82): the clone is the coordinator's tree the registry names
+    // the clone is the coordinator's tree the registry names
     crate::testkit::coordinator(&root);
     (dir, root, origin)
 }
@@ -176,7 +176,7 @@ fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["ok"], false);
     let last = lines[0]["last"].as_str().unwrap_or_default().to_owned();
-    // the line that names the cause, not git's last "failed to push" (497 T27)
+    // the line that names the cause, not git's last "failed to push"
     assert!(last.starts_with("! [remote rejected]"), "{last}");
     assert!(last.contains("pre-receive hook declined"), "{last}");
     // that bound's push: no retry until another bound's worth
@@ -239,9 +239,8 @@ fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
     (dir, root, t, file)
 }
 
-// 477 T403: the flake of the test above (1 of 703 under load, 2026-12-12) - the cleanup took the lock with no wait, and a copy of
-// the push's freed lock that a fork from another test thread holds until its exec read as held, so the entry stayed. A lock free a
-// moment after the call is waited for, as the push's own is (464 T22).
+// A freed lock whose open file a fork from another test thread holds until its exec reads as held. A cleanup that did not wait would
+// then leave the entry, so a lock free a moment after the call is waited for, as the push's own is.
 #[test]
 fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleared() {
     let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-moment");
@@ -258,8 +257,8 @@ fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleare
     child.wait().unwrap();
 }
 
-// 477 T403: the child asks [`due`] holding the lock, so a cleanup that took it again read the child's own hold as another's and
-// never cleared: under its own lock the entry is cleared.
+// The child asks [`due`] while it holds the lock, so a cleanup that took it again would read the child's own hold as another's and
+// never clear the entry.
 #[test]
 fn the_child_clears_the_entry_under_its_own_lock() {
     let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-own");
@@ -288,9 +287,8 @@ fn a_second_child_that_finds_the_lock_held_exits() {
     drop(held);
 }
 
-// 464 T22: the correctness tier's check-40 (2026-11-29, load average 50 on 22 cores) read `Busy` on this scratch repository's own
-// lock, which nothing else names: a process forked by another test thread holds a copy of the lock's file until its exec, and a
-// `flock` child that could not be started reads as held. A lock free a moment after the call is waited for, never read as busy.
+// A lock can read as held a moment after its holder let it go: a process forked by another test thread holds a copy of its file until
+// its exec. A lock free a moment after the call is waited for, never read as busy.
 #[test]
 fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
     let (_dir, root, _origin) = with_origin("backup-moment");
@@ -327,8 +325,8 @@ fn a_lock_file_that_cannot_be_opened_is_an_error_not_busy() {
     assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
 }
 
-// 464 T30: the cleanup's lock folded a lock that could not be taken (its file unopenable, its `flock` child never started) into
-// "another holds it", so the entry stayed with nothing said; it is the error, the entry left for a later swap.
+// A cleanup whose lock could not be taken (its file unopenable, its `flock` child never started) is an error, not a lock another holds:
+// the entry is left for a later swap, and that is said.
 #[test]
 fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
     let (_dir, root, _origin) = with_origin("backup-cleanup-nolock");
@@ -373,7 +371,7 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
         &format!("#!/bin/sh\necho \"$@ $(pwd -P)\" > {}\n", mark.display()),
     );
     assert!(!start_from(&bin.join("other"), &exe, &root, "staging"));
-    // started from a scratch tree a filing removes at its end (499 T60): the child runs in the clone's main tree
+    // started from a scratch tree a filing removes at its end: the child runs in the clone's main tree
     let scratch = dir.join("scratch");
     git(
         &root,
@@ -385,7 +383,7 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
             &scratch.to_string_lossy(),
         ],
     );
-    // the lane program's swap starts it too, by the program that answers the verb (502 T64)
+    // the lane program's swap starts it too, by the program that answers the verb
     assert!(start_from(
         &bin.join("l7r-gate-lane"),
         &exe,

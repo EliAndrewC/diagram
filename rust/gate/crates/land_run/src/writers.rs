@@ -1,21 +1,12 @@
-// ANOTHER WRITER IN THE CLONE (451 T242). WHY: on 2026-11-25 451 T238 landed from the clone while the coordinating session started
-// T240's builder there (its dispatch 12:28:29, nine seconds into the first pass). The gate ran green, the tick was written and staged,
-// and its commit made nothing: the clone's reflog holds no commit between the escape records (12:29:13) and the tick committed by hand
-// (12:29:39), and the exit of the landing's `git commit` was never read. `scripts/sync-with-main.sh done` then refused the dirty
-// clone ("uncommitted changes - commit first"), and the revert, aimed at HEAD - the escape records' commit, not a tick - was refused by
-// the staged tick ("your local changes would be overwritten"). Why the commit made nothing is not measured (a concurrent git's
-// `index.lock` is the likely cause: a held lock fails a commit with exit 128 and leaves what was added staged, observed 2026-11-25 on a
-// scratch repository).
+// Another writer in the clone. A session or a builder may write there while a landing's gate runs, and `scripts/sync-with-main.sh
+// done` would then refuse the dirty clone after a green gate, without saying whose changes they are.
 //
-// So: the changes in the clone that are not the landing's own are named, with an open builder handoff that names the clone, among the
-// first pass's refusals AND again just before the push, where a writer that arrived during the gate is met before anything is pushed
-// (the commit of the fixes' rows the landing checked, a tick's until 486 T07, went with 486 T16: a landing writes nothing).
-// A dirty clone at the start still lands alone (451 T88, [`super::alone`]); its worktree's own run asks the same, where nobody
-// else writes.
+// So the changes in the clone that are not the landing's own are named, with any open builder handoff that names the clone, among
+// the first pass's refusals and again just before the push, where a writer that arrived during the gate is met before anything is
+// pushed.
 //
-// A builder's linked worktree (today's parallel trial: builders in worktrees, their commits carried into the clone by cherry-pick)
-// bears on none of this: its files and its index are its own, never in the clone's `git status`, and a handoff naming the worktree
-// (`<clone>-t235`) does not name the clone.
+// A builder's linked worktree bears on none of this: its files and its index are its own, never in the clone's `git status`, and a
+// handoff naming the worktree (`<clone>-t235`) does not name the clone.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -29,13 +20,14 @@ const SHOWN: usize = 6;
 // The handoffs' directory under the common git directory (`context_cap_hooks.rs`'s `HANDOFFS`).
 const HANDOFFS: &str = "l7r-handoffs";
 // A handoff older than this is no open builder's (a knob, a CONVENTION: a builder's handoff is read by the fresh builder dispatched
-// after it, within the session's hour or so). WHY: task numbers repeat across features - measured 2026-11-25, 26 of the clone's 538
-// handoffs named the clone, carried a task open in some other feature's tasks.md, and were 2 to 5 days old; none was younger.
+// after it, within an hour or so). Without it an old handoff would be taken for an open one, since task numbers repeat across
+// features: of those measured (`docs/process/audits/landing-waits-and-reserves.md`), each that wrongly matched was at least two
+// days old.
 const HANDOFF_FRESH_S: u64 = 24 * 3600;
 
 impl Land {
-    // The changes in the clone that are not this landing's own - each `git status --porcelain` line, stripped: the landing's own
-    // escape records are written to the run records' store, outside the tree (462 T595), so what is here is another writer's.
+    // The changes in the clone that are not this landing's own, each `git status --porcelain` line, stripped. The landing's own
+    // escape records are written to the run records' store, outside the tree, so what is here is another writer's.
     fn foreign(&self) -> Result<Vec<String>, String> {
         let out = self.run(&["git", "status", "--porcelain"], &[])?.1;
         Ok(out
@@ -70,7 +62,7 @@ impl Land {
         let open: Vec<String> = self
             .each_spec("tasks.md")
             .iter()
-            // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
+            // the open tasks read whole, a rolled-over tasks.md's parts too
             .filter_map(|rel| {
                 Some(l7r_records::features::archive::tasks_parts::full(
                     self.root.join(rel).parent()?,
@@ -129,10 +121,10 @@ fn fresh(p: &Path) -> bool {
         .is_ok_and(|t| t.elapsed().is_ok_and(|age| age.as_secs() < HANDOFF_FRESH_S))
 }
 
-// A handoff's task: its file name's `T<n>` before the first `-`. A FINISHED handoff is none (451 T352): a build half's
-// `<feature>-<task>-build.md` (a bundle's `<feature>-<a>-<b>-build.md`; `<task>-build.md` before 477 T171), which
-// `make builder-brief` names for a builder that ended as briefed and its closing half reads - its writer has stopped, so it names no writer in the clone; `done-pending-<task>.md`, which a brief names for
-// a builder that stops early, opens with no `T<n>` and is none already. Open is the context cap's own `T<n>-<agent id>.md`.
+// A handoff's task: its file name's `T<n>` before the first `-`. A finished handoff is none: a build half's
+// `<feature>-<task>-build.md`, a bundle's `<feature>-<a>-<b>-build.md` or a `<task>-build.md`, which its closing half reads. Its
+// writer has stopped, so it names no writer in the clone. `done-pending-<task>.md`, which a brief names for a builder that stops
+// early, opens with no `T<n>` and is none either. An open one is the context cap's own `T<n>-<agent id>.md`.
 fn handoff_task(p: &Path) -> Option<String> {
     if p.extension().is_none_or(|e| e != "md") {
         return None;

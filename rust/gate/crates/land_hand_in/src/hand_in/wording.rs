@@ -1,9 +1,11 @@
-// A WORDING-ONLY SECTION ASKED AT THE HAND-IN ONTO `staging` (483 T49): the tick's wording check (`l7r_gate_task_tick::wording`, 385
-// D138) asked of each task whose plan section declares `**Wording only.**`, the tree's changed paths against the base read in place
-// of the commits since its `make task-start` - a path beyond the feature's records and a glossary entry, or no start for the tick
-// to read its commits from, refuses it, nothing committed. WHY: at `staged` no first pass is asked (462 T592), so 483 T47's hand-in
-// (6db4007da4, five history entries under `docs/process/`) went onto `staging` and only the lane's tick refused it, ejected at
-// lane-427 as repair r466 (2026-12-12). Asked at `staged` alone: at the other bases the first pass asks the tick's own refusal.
+// Asks at the hand-in what the tick would refuse later. Two kinds of task owe no plan review for what their section says: one that
+// declares `**Wording only.**`, which may change only its records and a glossary entry, and one with a filing checklist, which may
+// change no code. Each is refused where its work changed any other file, or where it has no start for the tick to read its commits
+// from. The check is the tick's (`l7r_gate_task_tick::wording`), with the tree's changed paths against the base in place of the task's
+// commits.
+//
+// It is asked at `staged` alone. There no first pass is asked, so only the lane's tick would refuse the work, once it is on `staging`.
+// At the other bases the first pass asks the tick's own refusal.
 
 use l7r_base::plan_text::task_sections;
 use l7r_records::features::archive::plan_parts;
@@ -29,8 +31,8 @@ pub fn against(tree: &std::path::Path, base: &str) -> Vec<String> {
     out
 }
 
-// Each task's refusal of the hand-in in the feature's spec directory `d` of the applied tree; a check that cannot say is a
-// refusal too, never a clear.
+// Each task's refusal of the hand-in, its feature's spec directory `d` read in the applied tree. A check that cannot answer refuses
+// too, and never clears.
 pub fn refusals(asked: &Asked, d: &std::path::Path) -> Vec<String> {
     let mut sections = task_sections(&plan_parts::full(d));
     let paths = changed(asked);

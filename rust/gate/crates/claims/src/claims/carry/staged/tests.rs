@@ -1,4 +1,4 @@
-// 486 T25: `staging`'s carry record, tasks.md and gm-review rows read; none where there is no `staging`.
+// `staging`'s carry record, tasks.md and gm-review rows read; none where there is no `staging`.
 
 use super::{carried, gm_reviews};
 use crate::claims::tests::fixture;

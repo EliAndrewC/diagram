@@ -1,5 +1,5 @@
-// An unresolved merge conflict committed (feature 241; feature 449 T067, from `hm_conflict.py`): the guard's one detector, over every
-// tracked file, for the gate and the push. The history here is never rewritten, so a conflict that lands is only fixed by a commit.
+// An unresolved merge conflict that was committed: the guard's own detector (`conflict_marker_hooks.rs`) over every tracked file, for the
+// gate and the push. The history here is never rewritten, so a conflict that lands can only be fixed by a further commit.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -93,7 +93,7 @@ fn tracked_check(root: &str) -> Outcome {
             files.len()
         ));
     }
-    // A path joined to "." reads as the bare name, as the Python's `Path` wrote it.
+    // a path under the root `.` is shown as the bare name
     let names: Vec<String> = bad
         .iter()
         .map(|p| format!("{root}/{p}").trim_start_matches("./").to_owned())
@@ -180,7 +180,8 @@ fn wrong_cases<'a>(rows: &'a [(&'a str, String, bool)]) -> Vec<&'a str> {
 // (the command, where it runs, does it stage a conflict, a name).
 type Shape = (String, String, bool, &'static str);
 
-// The command half: the recorded incident's own shape, which the first implementation missed.
+// The command half: commands that would stage the conflict, and ones that would not. The first keeps the tree's path in a shell variable, a
+// form that a reader of the command's words alone misses.
 fn shapes(at: &str) -> Vec<Shape> {
     vec![
         (

@@ -1,6 +1,6 @@
-// The claims INDEX and what a tree owes it (`scripts/record/claims.py`'s rows and fingerprints and `claims_owed.py`, ported by feature
-// 449 T82): each claim of each unit in scope, its code and research fingerprints, the committed index (`docs/generated/claims-index.json`), the page
-// snapshots (`docs/generated/claims-pages.json`), and which claims a change owes a check, and why.
+// The claims index, and what a tree owes it: each claim of each unit in scope, the fingerprints of its code and its research, the
+// committed index (`docs/generated/claims-index.json`), the page snapshots (`docs/generated/claims-pages.json`), and which claims a
+// change owes a check, and why.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -49,7 +49,7 @@ impl Row {
     }
 }
 
-// key -> Row, in the Python dict's order: a key set again keeps its place.
+// The claims by key, in the order first inserted: a key set again keeps its place.
 #[derive(Default, Debug)]
 pub struct Cur {
     rows: Vec<Row>,
@@ -89,13 +89,13 @@ impl Cur {
         v
     }
 
-    // Every unit's uid.
+    // The uid of every unit that carries a claim.
     pub fn uids(&self) -> HashSet<String> {
         self.rows.iter().map(Row::uid).collect()
     }
 }
 
-// Python's truth of a JSON value.
+// Does a JSON value hold anything: not null, false, zero or empty?
 pub fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => false,
@@ -107,17 +107,17 @@ pub fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-// `row.get(key) == text`.
+// Is the field `key` of `row` the text `text`?
 pub fn is(row: &Value, key: &str, text: &str) -> bool {
     row.get(key).and_then(Value::as_str) == Some(text)
 }
 
-// `row.get(key, "")` as text (a non-string as its JSON).
+// The field `key` of `row` as text, empty where it is absent or no string.
 pub fn field<'a>(row: &'a Value, key: &str) -> &'a str {
     row.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-// The name a pointer names: `ptr.rsplit("/", 1)[1]`.
+// The file name at the end of a pointer.
 pub fn page_name(ptr: &str) -> &str {
     ptr.rsplit_once('/').map_or(ptr, |p| p.1)
 }
@@ -127,8 +127,7 @@ pub fn findings_of(page_text: &str) -> String {
     findings_of_page(&read_page(page_text))
 }
 
-// [`findings_of`] of a page already read, so a reader that keeps its blocks reads it once (462 T620: [`page_blocks`] read each page
-// twice, once for the digest and once for the blocks).
+// [`findings_of`] of a page already parsed, so that a caller which also needs its blocks parses it once.
 fn findings_of_page(page: &l7r_check_rounds::checks::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
@@ -198,7 +197,7 @@ pub fn page_blocks<'a>(
     Ok(&memo.pages[name])
 }
 
-// The research fingerprint of one claim's pointers (empty for a class claim); a missing file is `missing`.
+// The research fingerprint of one claim's pages, empty where it cites none; a missing file is `missing`.
 pub fn research_fp(
     pointers: &[String],
     qdir: &Path,
@@ -226,17 +225,16 @@ pub fn research_fp(
     ))
 }
 
-// key -> Row for every claim of every unit in scope at `skill`, its questions under `qdir`.
+// Every claim of every unit in scope at `skill`, its questions under `qdir`.
 pub fn current(skill: &Path, qdir: &Path) -> Result<Cur, Fail> {
     rows_of(all_units(skill, true)?, qdir)
 }
 
-// key -> Row for every claim of `pairs`, their research read under `qdir`.
+// Every claim of `pairs`, its research read under `qdir`.
 pub fn rows_of(pairs: Vec<super::units::Pair>, qdir: &Path) -> Result<Cur, Fail> {
     let mut memo = HashMap::new();
-    // the research fingerprint of each set of cited pages, worked out once a run: claims citing the same pages are most of them, and
-    // each read and scanned its pages for pointers again (462 T619: 3,697 claims, 40M instructions of `read_pages` and 12M of their
-    // digests in `claims triage-owed`'s 2,208M, callgrind 2026-11-29)
+    // the research fingerprint of each set of cited pages, worked out once a run: most claims cite the same pages as another, and
+    // working it out anew for each would scan those pages for pointers thousands of times over
     let mut by_cited: HashMap<Vec<String>, String> = HashMap::new();
     let mut out = Cur::default();
     for (unit, _errors) in pairs {
@@ -246,8 +244,7 @@ pub fn rows_of(pairs: Vec<super::units::Pair>, qdir: &Path) -> Result<Cur, Fail>
             let research = if let Some(fp) = by_cited.get(&cited) {
                 fp.clone()
             } else {
-                // every page the claim cites, its account's too, as its bundle reads them (`read_pages`): an edit of one owes the claim
-                // (449 T249)
+                // every page that the claim's check reads (`read_pages`), its account's included, so that an edit of any owes the claim
                 let fp = research_fp(&follow_names(&cited, qdir), qdir, &mut memo)?;
                 by_cited.insert(cited, fp.clone());
                 fp
@@ -278,14 +275,13 @@ pub fn load_map(path: &Path) -> Result<Map<String, Value>, Fail> {
     }
 }
 
-// Writes `text` to `path`, its directory made first: the records under `docs/records/` (feature 484 T11) are read where git keeps no
-// empty directory, so a fresh tree or fixture has none until a record is written.
+// Writes `text` to `path`, making its directory first: git keeps no empty directory, so a fresh tree has none until a record is written.
 pub(crate) fn write(path: &Path, text: &str) -> Result<(), Fail> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).map_err(fail)?;
     std::fs::write(path, text).map_err(fail)
 }
 
-// Appends `line` to `path`, its directory made first, as [`write`] does.
+// Appends `line` to `path`, making its directory first as [`write`] does.
 pub(crate) fn append(path: &Path, line: &str) -> Result<(), Fail> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).map_err(fail)?;
     let mut f = std::fs::OpenOptions::new()
@@ -296,7 +292,7 @@ pub(crate) fn append(path: &Path, line: &str) -> Result<(), Fail> {
     std::io::Write::write_all(&mut f, line.as_bytes()).map_err(fail)
 }
 
-// The index, sorted, as `json.dumps(indent=1, sort_keys=True, ensure_ascii=False)` writes it.
+// Writes the index as JSON, its keys sorted and characters outside ASCII kept as themselves.
 pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
     write(
         path,
@@ -304,8 +300,8 @@ pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
     )
 }
 
-// The snapshots, as `json.dumps(indent=0, sort_keys=True, ensure_ascii=False)` writes them: a block's curly quotation kept as itself,
-// as the index's is, so the house-style delta check reads it as a quotation, not a `\u201c` beside a quoted British word (500 T03).
+// Writes the snapshots as JSON, as [`save_index`] does. A curly quotation mark is kept as itself so that the house-style check sees the
+// words inside it as a quotation; escaped as `\u201c`, it would leave a quoted British spelling looking like ours.
 pub fn save_store(path: &Path, store: &Store) -> Result<(), Fail> {
     write(
         path,
@@ -313,7 +309,7 @@ pub fn save_store(path: &Path, store: &Store) -> Result<(), Fail> {
     )
 }
 
-// The index rows that still speak of something: a claim in scope, or an UNCLAIMED row whose unit still exists.
+// The index rows that still speak of something: a claim in scope, or an UNCLAIMED row whose unit still carries a claim.
 pub fn live_rows(cur: &Cur, index: &Index) -> Index {
     let uids = cur.uids();
     index
@@ -327,7 +323,7 @@ pub fn live_rows(cur: &Cur, index: &Index) -> Index {
         .collect()
 }
 
-// {new key: old key} for every claim of a unit moved to another file with its code intact (405 T53, T58).
+// {new key: old key} for every claim of a unit that moved to another file with its code unchanged.
 pub fn moved(cur: &Cur, index: &Index) -> BTreeMap<String, String> {
     let mut gone: HashMap<&str, Vec<&String>> = HashMap::new();
     for k in index.keys() {
@@ -358,7 +354,7 @@ pub fn moved(cur: &Cur, index: &Index) -> BTreeMap<String, String> {
     out
 }
 
-// Each moved claim's row carried to its new key and the old one dropped; how many moved.
+// Carries each moved claim's row to its new key and drops the old one; returns how many moved.
 pub fn rekey(cur: &Cur, index: &mut Index) -> usize {
     let moves = moved(cur, index);
     for (new, old) in &moves {
@@ -371,7 +367,7 @@ pub fn rekey(cur: &Cur, index: &mut Index) -> usize {
     moves.len()
 }
 
-// The owed keys `impl-drift` must judge: every owed key but those owed only a triage.
+// The owed keys that `impl-drift` must judge: every one but those owed only a triage.
 pub fn judged(due: &[(String, String)]) -> Vec<String> {
     due.iter()
         .filter(|(_, why)| !TRIAGED.contains(&why.as_str()))
@@ -381,13 +377,13 @@ pub fn judged(due: &[(String, String)]) -> Vec<String> {
 
 static RESEARCH_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?ms)^[ \t]*(?:"""|''')?Research:.*?(?="""|'''|^[ \t]*$)"#));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, listed so that the command's start can compile them side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 1] = [&RESEARCH_BLOCK];
 
-// A file's text split on `\n`; None where it cannot be opened (Python's `OSError`), the failure where it is not UTF-8.
+// A file's lines; `None` where it cannot be opened, an error where it is not UTF-8.
 fn lines_of(root: &Path, path: &str) -> Result<Option<Vec<String>>, Fail> {
     let split = |t: &str| t.split('\n').map(str::to_owned).collect();
-    // a procedure document is shown whole, its section's lines where its units put them (484 T36)
+    // a procedure document can be split into parts, and its units' line numbers count through the whole of it
     if super::units::PROCEDURES.iter().any(|(d, _)| *d == path) {
         return Ok(super::units::procedure_text(root, path)?.map(|t| split(&t)));
     }
@@ -411,7 +407,7 @@ fn indent(line: &str) -> usize {
     line.chars().count() - lstripped(line).chars().count()
 }
 
-// (the 1-based line the unit's text starts at, the text): its lines, with the comment block directly above it.
+// (the 1-based line at which the unit's text starts, the text): its lines, with the `#` and `@` lines directly above it.
 pub fn source_span(root: &Path, unit: &Unit) -> Result<Option<(usize, String)>, Fail> {
     let Some(lines) = lines_of(root, &unit.path)? else {
         return Ok(None);
@@ -457,25 +453,27 @@ pub fn body_of(root: &Path, unit: &Unit) -> Result<String, Fail> {
     Ok(sha256::hex(RESEARCH_BLOCK.replace_all(&text, "").as_bytes())[..16].to_owned())
 }
 
-// Is a claim whose code fingerprint moved changed in its `Research:` lines alone (the body as last judged)?
+// Does a claim whose code fingerprint moved need no check for it? It needs none where its unit's body, without the `Research:` lines, and
+// the constants it reads are as last judged, and the claim is unchanged, only names its items, or answers a MISLABELED verdict by
+// changing its backing alone.
 pub fn relabeled_only(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail> {
     if !truthy(was.get("body"))
         || was.get("body").and_then(Value::as_str) != Some(&body_of(root, &row.unit)?)
     {
         return Ok(false);
     }
-    // a Rust unit's core holds the values of the constants it reads (feature 449 T166): where its row recorded them, a value changed
-    // since is code changed, though the unit's own text is not - before T166 this test passed any change its body did not show
+    // a Rust unit's core holds the values of the constants it reads, so where the row recorded them, a changed value is changed code,
+    // though the unit's own text is as it was
     if was
         .get("reads")
         .is_some_and(|r| r.as_str() != Some(&row.unit.reads))
     {
         return Ok(false);
     }
-    // a claim that only named its items, its class word kept, is as it was judged (feature 451 T204): the row stored the claim with
-    // its class, which `normalized` drops once the claim names an item, so the stored claim is read against the claim unanchored
-    // a MISLABELED verdict is answered mechanically by the relabel it prescribed - the backing alone changed, its account word for
-    // word - never by a restated account, which is owed its check (feature 451 T213: before it, any rewrite passed once the body held)
+    // the row may have stored the claim before it named its items, with the class word that `normalized` drops once it does, so the
+    // stored claim is also compared with the claim unanchored
+    // a MISLABELED verdict is answered by the relabel it asked for, the backing alone changed and the account word for word; a
+    // restated account is a new statement and is owed its check
     Ok(is(was, "claim", &row.claim.normalized())
         || is(was, "claim", &row.claim.unanchored())
         || (is(was, "verdict", "MISLABELED")
@@ -485,26 +483,25 @@ pub fn relabeled_only(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail>
                 .is_some_and(|c| account_of(c) == account_of(&row.claim.normalized()))))
 }
 
-// A stored or normalized claim line's account, read as [`super::grammar::parse_claim`] splits it: after its first ` - `, after the
-// backing's first `: `; "" where it states none.
+// The account of a stored or normalized claim line, split as [`super::grammar::parse_claim`] splits it: what follows the first `: ` after
+// the first ` - `; empty where there is none.
 fn account_of(line: &str) -> &str {
     let (_, _, rest) = super::grammar::partition(line, " - ");
     l7r_base::py_text::strip(super::grammar::partition(rest, ": ").2)
 }
 
-// `was.get("claim") not in (None, text)`.
+// Does `was` hold a claim, and one that is not `text`?
 pub fn claim_rewritten(was: &Value, text: &str) -> bool {
     was.get("claim")
         .is_some_and(|c| !c.is_null() && c.as_str() != Some(text))
 }
 
-// A MISLABELED verdict answered by the relabel it prescribed (385 T23, plan D45): the backing alone changed since the verdict.
+// Has a MISLABELED verdict been answered by the relabel it asked for: only the backing changed since the verdict?
 //
-// The backing is read from the claim as its finding's row kept it said, class word and all (`said`, feature 451 T221): a claim on a
-// tagged item leaves its class word out of its fingerprint, so the shrine-tree trio's relabel - a page cited as a finding, then as a
-// `GUESS` on that page's item - moved nothing a row held, and their MISLABELED verdicts printed in `make claims-report` after the
-// correction. A row recorded before T221 keeps no such line: it is answered only where its stored claim differs from the claim with
-// and without its anchors - before T221 a MISLABELED claim that only named its item read as rewritten, and so as answered.
+// The backing is read from `said`, the claim as its finding's row kept it, class word and all. The fingerprint cannot show the change,
+// since a claim on a tagged item leaves its class word out of it, and an answered verdict would stay in `make claims-report`. A row
+// with no `said` is answered only where its stored claim differs from today's both with and without its class word, so that merely
+// naming an item does not pass for a relabel.
 pub fn relabel_answered(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail> {
     if !is(was, "verdict", "MISLABELED") {
         return Ok(false);
@@ -517,7 +514,8 @@ pub fn relabel_answered(was: &Value, row: &Row, root: &Path) -> Result<bool, Fai
     Ok(moved && relabeled_only(was, row, root)?)
 }
 
-// The keys of the findings a relabel answered ([`relabel_answered`]): what the push's carry, the report and the clean gate leave out.
+// The keys of the findings that a relabel has answered ([`relabel_answered`]). The push's carry, the report and the clean gate leave
+// them out.
 pub fn answered(cur: &Cur, index: &Index, root: &Path) -> Result<HashSet<String>, Fail> {
     let mut out = HashSet::new();
     for (k, v) in index {
@@ -530,12 +528,11 @@ pub fn answered(cur: &Cur, index: &Index, root: &Path) -> Result<HashSet<String>
     Ok(out)
 }
 
-// Why a finding is owed again once its unit's claims are not the ones it was judged beside.
+// The reason given when a finding is owed again because its unit's claims are no longer the ones it was judged beside.
 pub const SIBLINGS: &str = "its unit's claims changed since the finding";
 
-// A unit's claim labels, fingerprinted: what a finding's row keeps (`siblings`, feature 451 T221). `audit/palette.rs`'s MISLABELED
-// asked for claims of their own on three of its table's rows; they were written beside the judged claim, which did not move, so its
-// verdict stood in the report with nothing owed.
+// A unit's claim labels, fingerprinted; a finding's row keeps it as `siblings`. A finding can be answered by writing another claim beside
+// the judged one, which itself does not move, so without this the verdict would stand with nothing owed.
 pub fn siblings_of(unit: &Unit) -> String {
     let mut labels: Vec<&str> = unit.claims.iter().map(|c| c.label.as_str()).collect();
     labels.sort_unstable();
@@ -566,7 +563,8 @@ pub fn standing(
     Ok(out)
 }
 
-// Why a claim whose cited research moved is owed: in full where a block it rested on is gone, its row predates the snapshots or it cites a page its check never read; else the triage.
+// Why a claim whose cited research moved is owed: a full check where a block it rested on is gone, where its row records no pages or
+// the store has no snapshot of one, or where it cites a page its check never read; else a triage.
 pub fn research_why(
     row: &Row,
     was: &Value,
@@ -580,8 +578,8 @@ pub fn research_why(
     let unsnapped = pages
         .values()
         .any(|d| d.as_str().is_none_or(|d| !store.contains_key(d)));
-    // a page only a split's pointer reaches, never read by the claim's check, owes no full round: the split shows on the cited page,
-    // its moved blocks as moved (451 T196)
+    // a page reached only by a split's pointer owes no full check though the claim's check never read it: the triage shows the
+    // blocks that left the cited page as moved
     let unread = cited_pages(&row.claim)
         .iter()
         .any(|p| !pages.contains_key(p.as_str()));
@@ -590,7 +588,7 @@ pub fn research_why(
     }
     if let Some(rests) = was.get("rests").and_then(Value::as_array) {
         let now = standing(&read_pages(&row.claim, qdir), qdir, memo)?;
-        // a rest stands where its page left it, or verbatim on a page that page's pointers reach: moved by a split (451 T196)
+        // a block still stands where it is on its own page, or word for word on a page that page's pointers reach, moved there by a split
         let stands = |r: &str| {
             now.contains(r)
                 || r.split_once(':').is_some_and(|(p, d)| {
@@ -606,7 +604,7 @@ pub fn research_why(
     Ok("triage".to_owned())
 }
 
-// (key, why) for every claim with no row, whose code moved, or whose research moved.
+// (key, why) for every claim owed a check, by key.
 pub fn owed(
     cur: &Cur,
     index: &Index,
@@ -637,10 +635,10 @@ pub fn owed(
     Ok(out)
 }
 
-// A landing alone's reading of the builds its clears were made by (feature 451 T197): a clear by a build holding uncommitted code
-// other than the landing's own is not the landing's answer; outside a landing, and with no tree to read the landing's blobs from,
-// every clear stands. The index a landing reads has each such row at its last clean answer ([`super::landing::read`], T223), so the
-// one this still finds mixed has none, and is owed in full.
+// How a landing reads the builds that answered the rows. An answer by a build that held uncommitted code other than the landing's own,
+// among the code that a claims answer can run, is no answer for the landing; outside a landing, or with no tree to read the landing's
+// code from, every answer stands. The index that a landing reads already has each such row at its last clean answer
+// ([`super::landing::read`]), so a row still found mixed here has none in the history searched, and is owed in full.
 pub(super) struct Landing<'a> {
     own: l7r_gate_core::build::Own<'a>,
 }
@@ -650,15 +648,15 @@ impl<'a> Landing<'a> {
         Self::at(qdir.and_then(Path::parent).and_then(Path::parent)?)
     }
 
-    // The landing at `root`, or `None` outside a landing alone.
+    // The landing at `root`, or `None` where this run is not a landing's.
     pub(super) fn at(root: &'a Path) -> Option<Self> {
         l7r_gate_core::build::landing().then(|| Self {
             own: l7r_gate_core::build::Own::at(root),
         })
     }
 
-    // The uncommitted files the build that answered `was` held that no commit of the landing, or since that build, holds
-    // ([`l7r_gate_core::build::Own`], T225); none for a clean or unrecorded build.
+    // The uncommitted files, among those a claims answer can run, that the build which answered `was` held and that no commit of the
+    // landing, or since that build, holds ([`l7r_gate_core::build::Own`]); none for a clean or unrecorded build.
     pub(super) fn paths(&mut self, was: &Value) -> Vec<String> {
         let own = &mut self.own;
         l7r_gate_core::build::mixed(
@@ -679,10 +677,10 @@ impl<'a> Landing<'a> {
     }
 }
 
-// Has the claim of `row` the code its row `was` was judged at? Its fingerprint, or the one it had before it named its items, its class
-// word kept (feature 451 T204: a doc section's claim stores no body for `relabeled_only` to read, its code the claim alone). The one
-// reading of "did this claim's code move" that `claims-owed` and the triage's code hunks both ask (451 T211: the triage compared the
-// fingerprint alone, and forced every claim T192's `#item` anchors renamed).
+// Is the claim's code as it was when its row `was` was judged? It is where the fingerprint matches, or the one the claim would have had
+// before it named its items, its class word kept. A procedure section's claim needs the second here: the claim stands inside the
+// section's text, so naming an item moves the body that `relabeled_only` compares, and some rows store no body. `claims-owed` and the
+// triage both ask this, so that they cannot disagree on whether a claim's code moved.
 pub fn code_kept(was: &Value, row: &Row) -> bool {
     is(was, "code", &row.code) || is(was, "code", &row.unit.code_unanchored(&row.claim))
 }
@@ -695,7 +693,7 @@ fn owed_one(
     memo: &mut PageMemo,
 ) -> Result<Option<String>, Fail> {
     if was.get("ported").is_some() && !is(was, "code", &row.code) {
-        // carried across a port (feature 449 T166, Q10): the code changed language, so a full check of the new code, never a triage
+        // carried across a port: the code is in another language now, so it owes a full check and never a triage
         return Ok(Some(super::ports::PORTED.to_owned()));
     }
     let relabeled = |q: &Path| -> Result<bool, Fail> {
@@ -728,7 +726,7 @@ fn owed_one(
     if siblings_moved(was, row) {
         return Ok(Some(SIBLINGS.to_owned()));
     }
-    // a section's `fix: code` drift is judged again once the code that draws it moves (feature 451 T220)
+    // a section's `fix: code` finding is judged again once the code that draws it moves
     let root = qdir.and_then(Path::parent).and_then(Path::parent);
     Ok(root
         .is_some_and(|r| super::drawn::moved(was, r))

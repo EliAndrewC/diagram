@@ -1,25 +1,21 @@
-// THE LANDING WRITES NO LEDGER ROW (486 T09; plan D7, spec US2 scenarios 1 and 3, FR-008, SC-002): a task's rows ride in its hand-in
-// (`hand_in/rows.rs`), and the landing's first pass and its claims wait check them and write none onto main. `cheap.rs`'s
-// `write_ledger`, which wrote and committed them in the landing's own commit, is gone.
+// The landing writes no ledger row: a task's rows ride in its hand-in (`rust/gate/crates/land_hand_in/src/hand_in/rows.rs`), and
+// the landing's first pass and its claims wait check them and write none onto main.
 //
-// A ROW OWED AT LANDING FOR A HAND-IN MADE BEFORE 486 T09 IS FILED ONTO `staging` (D7: "a row owed at landing for a hand-in made
-// before this phase"), its plan reviews' rows and its traced passes' alike, and a later hand-in's is not. THE CUTOFF, HOW IT IS
-// RECOGNIZED: a task of the landing is an earlier hand-in where its newest hand-in in the pool's log (`builder-pool.log`'s `done`
-// line, `lane_log::hand_ins`) names a commit whose message lacks the hand-in's mark (`hand_in/rows.rs`'s `MARK`), the trailer a
-// hand-in puts there only where its writes ran - so a hand-in made before T09, T09's own, and one made by a binary built before
-// T09 (at `staged` `make builder-done` runs the coordinator's, until that tree takes T09) are all earlier, by what each did. A task
-// with no hand-in in the log, or whose commit is gone, is no earlier hand-in. Where the ledger's check would refuse, the landing's
-// two writes of old, `--write-plan-reviews` and `--write specs/<f>/`, both `--landing <f> --tasks <earlier>`, run in a scratch tree
-// at `staging`'s tip (never the landing's tree), and of what they append only the rows naming `feature <f>` and an earlier task are
-// kept: a pass traced to the feature alone may be a later hand-in's (a task ticked on `staging` is no "open task" to `left.rs`), and
-// the session's block review goes by `make file-staged` (`file_staged/plan_rows.rs`). Every row a later hand-in owes, and every row
-// naming no earlier task, is refused as D7 says.
+// One case is left: a row owed at landing for a hand-in that wrote no rows, which is filed onto `staging`, its plan reviews' rows
+// and its traced passes' alike. A task is such an earlier hand-in where its newest hand-in in the pool's log (`builder-pool.log`'s
+// `done` line, `lane_log::hand_ins`) names a commit whose message lacks the hand-in's mark ([`super::MARK`]), the trailer a hand-in
+// puts there only where its writes ran. A task with no hand-in in the log, or whose commit is gone, is none. Where the ledger's
+// check would refuse, the two writes, `--write-plan-reviews` and `--write specs/<f>/`, both `--landing <f> --tasks <earlier>`, run
+// in a scratch tree at `staging`'s tip, never the landing's tree. Of what they append only the rows naming `feature <f>` and an
+// earlier task are kept: a pass traced to the feature alone may be a later hand-in's, and the session's block review goes by `make
+// file-staged` (`rust/gate/crates/land_filing/src/file_staged/plan_rows.rs`). Every other row is left owed, and the check refuses
+// it.
 //
-// THE ROUTE IS THE FILING'S OWN: the rows' one commit goes under `staging` by `make file-staged`'s steps 3 and 4
-// (`file_staged::file_rows`, its scratch tree, swap and one retry constant `TAKE_TRIES`), never a ref moved here. The ledger's check
-// of a landing or of the lane reads `staging`'s rows beside its own (`reviews`' `ledger_passes/on_staging.rs`), so the landing goes
-// on and the rows reach main with the next batch. A landing with no `staging`, or a hand-in's first pass, files nothing: the check
-// refuses as it always did; a filing that stops is said, and the check refuses.
+// The rows' one commit goes under `staging` by `make file-staged`'s own steps (`file_staged::file_rows`, its scratch tree, its swap
+// and its retries), never by a ref moved here. The ledger's check of a landing or of the lane reads `staging`'s rows beside its own
+// (`rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs`), so the landing goes on and the rows reach main with the
+// next batch. A landing with no `staging`, or a hand-in's first pass, files nothing and the check refuses; a filing that stops is
+// said, and the check refuses.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -40,7 +36,7 @@ enum Filing {
 }
 
 impl Land {
-    // The rows owed for the tasks of this landing (of feature directory `d`) handed in before 486 T09, written and filed onto
+    // The rows owed for the tasks of this landing (of feature directory `d`) whose hand-ins wrote none, written and filed onto
     // `staging` by the filing's own route; a line said where any was, or where the filing stopped.
     pub(super) fn file_owed_rows(&self, d: &Path, tasks: &[String]) -> Result<(), String> {
         if self.hand_in.borrow().is_some() {
@@ -71,8 +67,8 @@ impl Land {
         Ok(())
     }
 
-    // The tasks of `tasks` (of the feature directory named `feature`) handed in before 486 T09: each whose newest hand-in in the
-    // pool's log names a commit standing in the repository whose message lacks the hand-in's mark (`hand_in/rows.rs`'s `MARK`).
+    // The tasks of `tasks` (of the feature directory named `feature`) whose hand-in wrote no rows: each whose newest hand-in in the
+    // pool's log names a commit standing in the repository whose message lacks the hand-in's mark ([`super::MARK`]).
     fn handed_in_earlier(&self, feature: &str, tasks: &[String]) -> Result<Vec<String>, String> {
         use l7r_lane::lane_log;
         let common = super::common_dir(&self.root)?;
@@ -117,7 +113,7 @@ impl Land {
         let ledger = scratch.join(dir);
         let before = texts(&ledger)?;
         let (at_ledger, ticks) = (path(&ledger), earlier.join(" "));
-        // where the scratch tree holds the feature, either layout (498 T03)
+        // where the scratch tree holds the feature, in either layout of `specs/`
         let home = l7r_gate_core::spec_dir::rel(scratch, feature);
         let at_records = format!("{home}/ (the records its checks wrote; make land)");
         for first in [
@@ -195,9 +191,9 @@ fn texts(dir: &Path) -> Result<BTreeMap<PathBuf, String>, String> {
     Ok(out)
 }
 
-// Of the rows the writes appended to `dir`'s files since `before`, only those naming `feature` and one of `tasks` kept - a row
+// Of the rows the writes appended to `dir`'s files since `before`, only those naming `feature` and one of `tasks` kept. A row
 // naming no earlier task (a pass traced to the feature alone, which a later hand-in's may be, or the session's block review) is
-// left owed, refused as D7 says; a file the writes made that keeps none removed.
+// left owed, and the check refuses it. A file the writes made that keeps none is removed.
 fn kept_only(
     dir: &Path,
     before: &BTreeMap<PathBuf, String>,

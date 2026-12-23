@@ -1,21 +1,22 @@
-// AT A HAND-IN, THE OWED CLAIMS ARE THE BUILDER'S OWN (feature 461 T40). WHY: the claims gate refuses every claim owed a check with no
-// row, or whose code or research moved since its row, and none of that reads a base (`index::owed`). At a builder's hand-in in phase 1
-// the base is the clone's HEAD, every staged batch below it; a claim another task's staged code left owed refused the builder's
-// hand-in, a refusal only that task's claims round can cure. So at a hand-in that names its base (`delta_base::named`), an owed claim
-// the work leaves exactly as the base held it is the landing's to ask, not the builder's.
+// Which owed claims a builder must answer for at a hand-in, and which are the landing's.
 //
-// The ruling it holds to: spec-fidelity's MODE 1 exception, 2026-11-27, LEGITIMATE with three bounds. (1) A claim whose unit's code,
-// claim text or cited research page the work touches, or one it adds or moves, is the builder's, never excused as "owed at the base
-// too": the test is the fingerprints `owed` itself compares, base row against the row now, so whatever would owe the claim from the
-// work owes it here; no base row under the key (added, or moved to a new key) is the builder's. (2) With no base named, or one that
-// names no commit, nothing is scoped. (3) Only the owed refusal is scoped: introduced findings, form problems and carries are not, and
-// a landing names no base, so it asks every owed claim.
+// The claims gate refuses every claim that `index::owed` names. A builder's work is
+// applied on top of staged work that has not landed, so a claim that another task left owed would refuse this builder's hand-in, and
+// only that other task's claims round can cure it. So at a hand-in that names its base (`delta_base::named`), an owed claim that the
+// work leaves exactly as the base held it is left for the landing to ask.
+//
+// Three bounds keep this from excusing a builder's own claims:
+// - A claim whose unit's code, claim text or cited page the work touches, or one that it adds or moves, is the builder's, even where it
+//   was owed at the base too. The test compares the fingerprints that `index::owed` itself compares, the base's against today's; a
+//   claim with no row at the base is the builder's.
+// - With no base named, or one that names no commit, every owed claim is asked. A landing names none.
+// - Only the refusal of owed claims is divided so. New findings, faults of form and carried findings are not.
 
 use std::path::Path;
 
 use super::index::{siblings_of, Cur, Index, Row};
 
-// What the hand-in's base held: its claim rows, its index and its tree.
+// What the hand-in's base held: its claims, its index and its tree.
 pub(super) struct Base<'a> {
     pub rows: &'a Cur,
     pub index: &'a Index,
@@ -23,9 +24,10 @@ pub(super) struct Base<'a> {
     pub tree: &'a Path,
 }
 
-// Is the claim of `now` as the base held it, in everything an owed reason reads? Its code (the unit's core and the claim's own text),
-// its research (every page it cites, as followed), the constants its unit reads, its unit's other claims and its index row; `engine`
-// says whether the building-map engine is as the base held it, asked only of a section's finding owed because the engine moved.
+// Is the claim of `now` as the base held it, in everything that can make a claim owed: its code (the unit's core and the claim's own
+// text), its research (every page it cites, and those their pointers reach), the constants its unit reads, its unit's other claims
+// and its index row? `engine` says whether the building-map engine is as the base held it. It is asked only where the claim is owed
+// because the engine moved.
 fn kept(
     now: &Row,
     at_now: &Index,
@@ -48,7 +50,7 @@ fn kept(
 // Owed claims, each (key, why).
 type Owed = Vec<(String, String)>;
 
-// `due` split at a hand-in: (the builder's, the landing's). `root` is the tree now; `due` every owed (key, why).
+// Divides `due`, every owed claim, into (the builder's, the landing's). `root` is the tree as it is now.
 pub(super) fn split(
     root: &Path,
     due: Owed,

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T08:30:52+00:00",
+ "final_url": "https://www.stat.go.jp/english/data/cpi/pdf/2020base6.pdf",
+ "first": "50/5099c0d00025/20261223T083036Z",
+ "gm_copies": [],
+ "keys": [
+  "statjp-cpi-history"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "50/5099c0d00025/20261223T083050Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "17a8fc5446b4490d67dddceab82d5c71810c6cb30ee16b67bf4b2acf082334ab",
+ "url": "https://www.stat.go.jp/english/data/cpi/pdf/2020base6.pdf"
+}

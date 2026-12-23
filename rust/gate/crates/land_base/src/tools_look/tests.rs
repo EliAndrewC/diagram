@@ -1,5 +1,5 @@
-// The look at the shared tools as a branch moves (464 T71, 501 T73): the coordinator's script, asked at `staging`'s moves alone and by the
-// gate's programs alone.
+// The look at the shared tools as a branch moves: the coordinator's script, asked at `staging`'s moves alone and by the gate's programs
+// alone.
 
 use std::path::{Path, PathBuf};
 
@@ -47,7 +47,7 @@ fn a_clone_with_no_script_is_no_stop() {
 }
 
 // The script is the coordinator's tree's, given that tree - the switch home whose record `tools_check` reads - never the main
-// checkout's (463 T068).
+// checkout's.
 #[test]
 fn the_look_runs_the_coordinator_s_script_for_the_coordinator() {
     let (_dir, root, old, _) = world("look-coordinator");

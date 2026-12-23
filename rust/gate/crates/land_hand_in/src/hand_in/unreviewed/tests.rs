@@ -1,5 +1,5 @@
-// 497 T71 (3): the hand-in's notice of a feature with no plan review its work changes - one line a feature, saying whether the plan
-// gate will hold the batch for it, and nothing where the work brings none.
+// The hand-in's notice of a feature with no plan review that its work changes: one line a feature, saying whether the plan gate will
+// hold the batch for it, and nothing where the work brings none.
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 

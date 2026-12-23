@@ -38,8 +38,8 @@ fn a_question_bundle_is_owed_refused_or_escaped() {
     assert!(why.starts_with("NOT_OWED_OK needs a REASON"));
 }
 
-// What was one test of a question bundle owed, refused or escaped is four, each on a scratch record of its own: its nine owed
-// computations together were past FR-008's tenth of a second (feature 449 T167).
+// A question bundle escaped with a reason is owed every check but entry-drift. The owed computations of this file are spread over many
+// tests, each on a scratch record of its own, because a test may take a tenth of a second at most and a few of them together take longer.
 #[test]
 fn a_question_bundle_escaped_with_a_reason_is_owed_every_check() {
     let root = scratch("bundle-owed-q-escaped");
@@ -120,8 +120,7 @@ fn a_key_bundle_is_owed_refused_or_escaped() {
     );
 }
 
-// An edited write-up owes its applicability check and edited notes their reader: apart from the refusals above, on a scratch record of
-// its own - the seven owed computations together were at FR-008's tenth of a second (feature 449 T167).
+// An edited write-up owes its applicability check, and edited notes their reader.
 #[test]
 fn an_edited_key_is_owed_its_checks() {
     let root = scratch("bundle-owed-key-edited");
@@ -176,7 +175,7 @@ fn the_intro_bundle_text() {
     assert!(named.contains("- The named one"));
     std::fs::write(root.join("research/questions/0095-other.html"), [0xff]).unwrap();
     assert!(intro_bundle_text(&root, "0095", &mut None).is_err());
-    // a modal file that cannot be read (a class module that did not lex, before feature 449 T149)
+    // a modal file that cannot be read
     std::fs::write(
         root.join("l7r/diagram/interactive/assets/modals/hamlet/privy.md"),
         [0xff],

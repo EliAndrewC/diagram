@@ -1,4 +1,4 @@
-// What the landing crates' tests share (497 T92): a needle asked of a text, the fixture's registry, and a hook that acts once.
+// What the landing crates' tests share: a needle asked of a text, the fixture's registry, and a hook that acts once.
 
 use std::path::{Path, PathBuf};
 
@@ -6,23 +6,22 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_gate_core::write_executable;
 
-// The registry's word for a fixture, under the name each piece's tests ask it by.
+// The registry's entry for a fixture, under the module name the tests ask it by.
 pub mod layout {
     pub use super::coordinator;
 }
 
-// `hay` holds `needle`, else the test fails saying what it held. One line, so the message a pass never prints is no line of its own
-// for the cover to miss (an `assert!` rustfmt splits leaves it on one, 451 T101).
+// `hay` holds `needle`, else the test fails saying what it held. One line, so the message a pass never prints is no line of its own for
+// the coverage to miss.
 pub fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "{needle:?} is not in:\n{hay}");
 }
 
-// The develop branch layout's word for the fixture (476 T32): the registry's entry naming `root` under the reserved holder
-// [`COORDINATOR`](l7r_base::builder_pool::COORDINATOR), beside any other the registry holds, so the resolver answers
-// [`Shape::Layout`](l7r_base::layout::Shape::Layout) and never its old-shape fallback (the common directory's parent, which step
-// 11's R0 deletes). `root` is the coordinator's tree because it is the tree these tests land and carry in, where the switch record
-// is read and a done ref is spent - the one a landing by hand, `make land` or `make carry`, runs in; it keeps the common directory
-// in itself, the main checkout and the coordinator's tree being one here.
+// The registry's entry naming `root` as the coordinator's tree ([`COORDINATOR`](l7r_base::builder_pool::COORDINATOR)), beside any other
+// the registry holds, so the layout resolver answers [`Shape::Layout`](l7r_base::layout::Shape::Layout) and never falls back to the
+// common directory's parent. `root` is the coordinator's tree because it is the tree these tests land and carry in, where the switch
+// record is read and a done ref is spent. It keeps the common directory in itself, the main checkout and the coordinator's tree being
+// one here.
 pub fn coordinator(root: &Path) {
     let common = root.join(".git");
     let entry = l7r_base::builder_pool::Tree {
@@ -73,7 +72,7 @@ pub fn repo(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
-// T270's carry-over (2026-11-26): a builder's commit - its Occasions line and its code - on a branch, the tree's own Occasions line
+// A carry-over stopped halfway: a builder's commit - its Occasions line and its code - on a branch, the tree's own Occasions line
 // committed after the same line, and the cherry-pick of the one onto the other, stopped: tasks.md unmerged, the code staged.
 pub fn t270_state(root: &Path) {
     git(root, &["checkout", "-q", "-b", "builder"]);

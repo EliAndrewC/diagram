@@ -1,10 +1,8 @@
-// `scripts/take-tip.sh`'s tests (feature 461 T30, plan D11): the coordinator's tree takes a tip with its uncommitted work kept - the
-// one step of the retired `land-alone.sh` (its step 7) that tree still needs, run now by `sync-with-main.sh`'s `sync-in` where
-// `git pull` would stop on a dirty sectioned file. The take gave up three times on 2026-11-21, each needing a hand merge (451 T105) - the
-// review ledger's rows written on both sides, plan.md and tasks.md after the same landing, and at T113's landing an archived section
-// beside the tree's new ones - and twice on 2026-11-23 on an archive mark the tree changed only by a blank line (451 T202). Each
-// shape is taken; only a piece both sides changed otherwise still gives up, named, nothing moved. Kept in this crate, whose tests ran
-// the take inside land-alone's since 451 T88 (its `Cargo.toml` declares the read).
+// `scripts/take-tip.sh`'s tests: the coordinator's tree takes a tip with its uncommitted work kept, run by
+// `scripts/sync-with-main.sh`'s `sync-in` where `git pull` would stop on a dirty sectioned file. Each shape a tree and a tip come
+// to by ordinary work is taken - the review ledger's rows written on both sides, plan.md and tasks.md after the same landing, an
+// archived section beside the tree's new ones, an archive mark the tree changed only by a blank line; only a piece both sides
+// changed otherwise gives up, named, nothing moved. The crate's `Cargo.toml` declares that its tests read the script.
 
 use std::path::{Path, PathBuf};
 
@@ -33,19 +31,19 @@ fn sh(cwd: &Path, line: &str) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// The stub gate's answer to the lookup (`find --paths`, 498 T05): each path of a feature on stdin as its name, directory and file.
+// The stub gate's answer to the lookup (`find --paths`): each path of a feature on stdin as its name, directory and file.
 const FIND: &str = "if [ \"$1\" = find ]; then sed -nE 's#^(specs/((open|closed)/features/)?([^/]+))/(.+)$#\\4\\t\\1\\t\\5#p'; exit; fi";
 
 // A bare origin, the coordinator's tree `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and
-// pushed from the main checkout before `o` clones it. THE DEVELOP BRANCH LAYOUT (476 T57, step 11's R-S4): `c` is the linked tree
+// pushed from the main checkout before `o` clones it. The develop branch layout: `c` is the linked tree
 // `diagram/.worktrees/coordinator` of the main checkout `diagram`, whose `.git` is the common directory, and the pool's registry
-// names it the coordinator's (D3), where sync-in runs the take; the origin is named by its absolute path, which a linked tree's
-// fetch reads from where it stands.
+// names it the coordinator's, where sync-in runs the take. The origin is named by its absolute path, which a linked tree's fetch
+// reads from where it stands.
 fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = l7r_gate_core::ci::fixtures::scratch(tag);
     let (m, o) = (dir.join("diagram"), dir.join("o"));
     let c = m.join(".worktrees/coordinator");
-    // the checkout's own identity: the take's `git commit-tree` read the machine's `~/.gitconfig` before (451 T312)
+    // the checkout's own identity, so that the take's `git commit-tree` does not read the machine's `~/.gitconfig`
     sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main diagram && git -C diagram config user.name t && git -C diagram config user.email t@t");
     // its gate, which answers the lookup alone: not executable, so no archive merge is asked of it
     put(
@@ -103,7 +101,7 @@ fn unblank(text: &str) -> Vec<&str> {
     text.lines().filter(|l| !l.trim().is_empty()).collect()
 }
 
-// The line the tick leaves where T1's section was (`plan/sections.rs`'s archive mark).
+// The line the tick leaves where T1's section was (the archive mark of `rust/gate/crates/plan/src/plan/sections.rs`).
 const MARK: &str =
     "<!-- plan-archive: T1 to T1 moved to plan-done.md, 2026-11-21 (feature 375 FR-044) -->\n";
 
@@ -115,10 +113,10 @@ fn row(check: &str, wall: &str, at: &str) -> String {
     format!("| 2026-11-21 | {check} | MODE 4: PLAN REVIEW | CLEAR | words | nothing | - | applied or filed as {at} records | {wall} | 1k in (0k cached) / 1k out |\n")
 }
 
-// Shapes 1 and 2, the T82-T101 landing: the session's `make ledger-owed` and the landing wrote rows for the same passes (their
-// `applied or filed as` cells differ), and the tick archived T1's section and line between the tree's edits of the next ones. The
-// tip's rows answer the passes, the tree's other row kept; the tree's text kept, T1's dropped, the tick's mark in its place; and in
-// a file no merge knows, the tree's lines that hold the tip's same added line.
+// The session's `make ledger-owed` and the landing wrote rows for the same passes (their `applied or filed as` cells differ), and
+// the tick archived T1's section and line between the tree's edits of the next ones. The tip's rows answer the passes, the tree's
+// other row kept; the tree's text kept, T1's dropped, the tick's mark in its place; and in a file no merge knows, the tree's lines
+// that hold the tip's same added line.
 #[test]
 fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     let plan = "### T0 the section before\n\nT0's words.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words.\n";
@@ -192,10 +190,10 @@ fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     has(&said, "the tree already holds");
 }
 
-// Shape 3, T113's landing (its sides as they were, `take_tip/fixtures/t113-take/`, each piece cut to its first lines): the tick
-// archived T113's section and line, its marks left at the end of T112's text, which the tree had rewritten, with T114's new section
-// after. Taken as the hand resolution was: the tree's text, T113's section and line dropped, the tick's marks kept - but for one
-// blank line the hand resolution put after the marks, where the tick puts none.
+// A real landing's sides (`take_tip/fixtures/t113-take/`, each piece cut to its first lines): the tick archived T113's section and
+// line, its marks left at the end of T112's text, which the tree had rewritten, with T114's new section after. Taken as the hand
+// resolution was: the tree's text, T113's section and line dropped, the tick's marks kept - but for one blank line the hand
+// resolution put after the marks, where the tick puts none.
 #[test]
 fn t113_s_landing_is_taken_beside_the_tree_s_new_sections() {
     let side = |name: &str, which: &str| match (name, which) {
@@ -239,10 +237,10 @@ fn t113_s_landing_is_taken_beside_the_tree_s_new_sections() {
     );
 }
 
-// T184+T196's landing (`take_tip/fixtures/t196-take/`, the sides as they were, each section cut to its first lines; T187+T191's had
-// the same shape on T188-T190's mark): the tick archived T196's section and rewrote the marks after T186's, and the tree's one change
-// to T186's mark was the blank line it put after it, before T193's new section. A piece changed only in its blank lines is no change
-// of the tree's: taken as the tip has it, T196's section dropped, T193's kept.
+// A real landing's sides (`take_tip/fixtures/t196-take/`, each section cut to its first lines): the tick archived T196's section
+// and rewrote the marks after T186's, and the tree's one change to T186's mark was the blank line it put after it, before T193's
+// new section. A piece changed only in its blank lines is no change of the tree's: taken as the tip has it, T196's section dropped,
+// T193's kept.
 #[test]
 fn an_archive_mark_the_tree_changed_only_by_a_blank_line_is_taken_from_the_tip() {
     let side = |which: &str| match which {
@@ -379,9 +377,9 @@ fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     assert_eq!(sh(&c, "git rev-parse HEAD"), before);
 }
 
-// The directories the tip's moves and deletions emptied go with their files (496 T30), each up to the first that holds anything: on
-// 2026-12-18 a take over 494 T40's crate split left `rust/guard/shared/src` with no `Cargo.toml`, a member to the workspace's
-// `guard/shared/*`, and every cargo build in the tree failed. A directory holding a file git does not track stays, that file kept.
+// The directories the tip's moves and deletions emptied go with their files, each up to the first that holds anything. One left
+// behind can break a build: a crate's old directory with no `Cargo.toml` is still a member to a workspace glob over its parent. A
+// directory holding a file git does not track stays, that file kept.
 #[test]
 fn a_directory_the_tip_emptied_goes_with_its_files() {
     let base = [
@@ -409,8 +407,8 @@ fn a_directory_the_tip_emptied_goes_with_its_files() {
     assert_eq!(sh(&c, "git status --porcelain"), "?? mine/");
 }
 
-// A file the tree had deleted itself, uncommitted, that the tip deletes too: gone on both sides, so gone, its emptied directory with
-// it - the take merged the two absences and wrote the file back empty (496 T30).
+// A file the tree had deleted itself, uncommitted, that the tip deletes too: gone on both sides, so gone, its emptied directory
+// with it, never written back empty as a merge of the two absences.
 #[test]
 fn a_file_both_sides_deleted_stays_deleted() {
     let base = [("a.md", "a\n"), ("old/b.md", "b\n")];
@@ -468,12 +466,12 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
     assert_eq!(take(&dir.join("bare"), &["origin/main"]).0, 2);
 }
 
-// THE ARCHIVE MERGE'S SCRATCH TREE IN THE DEVELOP BRANCH LAYOUT (463 T072, plan D2; today's-clone case removed by 476 T57): where the
-// coordinator's commits and the tip's conflict only in a feature's done file, take-tip makes its scratch worktree in the git common
-// directory the tree's `l7r-gate layout common` names (asked, never derived): the take run in the linked tree under `.worktrees/`,
-// whose common directory is the main checkout's `.git`. The tree's gate is a stub that logs each call, answers `layout common` as
-// git does (the resolver's own answers are `rust/gate/programs/rest/src/layout/tests.rs`'s) and refuses `land --merge-archive`, so the take
-// stops, nothing moved, and the scratch tree is gone after.
+// The archive merge's scratch tree in the develop branch layout: where the coordinator's commits and the tip's conflict only in a
+// feature's done file, take-tip makes its scratch worktree in the git common directory the tree's `l7r-gate layout common` names
+// (asked, never derived), here for a take run in the linked tree under `.worktrees/`, whose common directory is the main checkout's
+// `.git`. The tree's gate is a stub that logs each call, answers `layout common` as git does (the resolver's own answers are
+// `rust/gate/programs/rest/src/layout/tests.rs`'s) and refuses `land --merge-archive`, so the take stops, nothing moved, and the
+// scratch tree is gone after.
 #[test]
 fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {
     let (dir, tree, o) = world(
@@ -523,9 +521,9 @@ fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {
     assert!(!stray, "{names:?}");
 }
 
-// A feature in the new layout (498 T05) is merged as one in today's: its tasks.md, edited on both sides, piece by piece, and its
-// done file's conflict between commits by the archive's rule, in a scratch tree that holds that feature and no other. The stub's
-// `land --merge-archive` lists what the scratch tree holds and settles the file with both sides' ticks.
+// A feature under `specs/open/features/` is merged as one directly under `specs/` is: its tasks.md, edited on both sides, piece by
+// piece, and its done file's conflict between commits by the archive's rule, in a scratch tree that holds that feature and no
+// other. The stub's `land --merge-archive` lists what the scratch tree holds and settles the file with both sides' ticks.
 #[test]
 fn a_feature_in_the_new_layout_is_taken_as_one_in_today_s() {
     let (tasks, done) = (
@@ -571,7 +569,7 @@ fn a_feature_in_the_new_layout_is_taken_as_one_in_today_s() {
     assert_eq!(held, format!("{done}\n{tasks}\n"));
 }
 
-// A gate that cannot say which files are a feature's moves nothing, and its words are shown (498 T05).
+// A gate that cannot say which files are a feature's moves nothing, and its words are shown.
 #[test]
 fn a_gate_that_does_not_answer_the_lookup_moves_nothing() {
     let tasks = "specs/open/features/498-x/tasks.md";

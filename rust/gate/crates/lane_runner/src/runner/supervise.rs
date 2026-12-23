@@ -1,40 +1,37 @@
-// A DEAD RUNNER RESTARTS ITSELF (feature 486 T12, plan D9, US4, FR-010): each runner - the lane's (`lane --work`) and the
-// correctness tier's (`lane --work --tier check`) - is started under a SUPERVISOR, one parent process a runner, `l7r-gate lane
-// --supervise <lane|check> <launcher> <common>`, which [`super::start`] and [`super::check::start`] spawn through `setsid` in
-// place of the runner itself. The supervisor spawns the runner's own words (`<launcher> lane --work <common>`, [`super::argv`] or
-// [`super::check::argv`], so the stall watchdog's `runs_lane` still matches it) as its child, in a process group of the child's
-// own - so `NOW=1`'s kill of the runner's group leaves the supervisor - and waits on it.
+// A dead runner is started again by its supervisor: one parent process for each of the two runners, `l7r-gate lane --supervise
+// <lane|check> <launcher> <common>`, which [`super::start`] and [`super::check::start`] spawn through `setsid` in place of the
+// runner. The supervisor spawns the runner's own words as its child and waits on it. The words are unchanged so that the stall
+// watchdog still knows the runner by them, and the child has a process group of its own so that `NOW=1`, which kills the runner's
+// group, does not kill the supervisor with it.
 //
-// It never takes the runner's lock, whose `flock` stays the truth of whether the runner lives; it holds its own,
-// `l7r-lane/supervise-<lane|check>.lock` ([`lock_path`]), which the lane's wait reads (`wake.rs`'s `wait_cli`): while it is held
-// the wait writes no dead-runner line, so a restart and a death line never both wake the session. A supervisor that finds that
-// lock held as it starts (a hand-in's start while an older supervisor waits out its grace) runs its child all the same and takes
-// the lock when its child ends, waiting for it; the older one, finding another runner holding the runner's lock, ends.
+// The supervisor never takes the runner's lock, which tells whether the runner lives. It holds one of its own,
+// `l7r-lane/supervise-<lane|check>.lock` ([`lock_path`]). `make lane-wait` writes no line about a dead runner while that lock is
+// held, so a restart and a death never both wake the session. A supervisor that finds the lock taken as it starts, by an older one
+// waiting out its grace, runs its child all the same and waits for the lock when the child ends. The older one sees another runner
+// hold the runner's lock and ends.
 //
-// WHEN THE CHILD EXITS it waits the grace - `LANE_DEAD_GRACE_S` (30 s, a GUESS knob, `wake.rs`), never past `restart-s` - so a
-// stopper's `stop` line, written after its kill, is read, and judges it by US4 scenario 1 ([`judge`]):
+// When the child exits, the supervisor waits out the grace (`LANE_DEAD_GRACE_S`, never longer than `restart-s`), because a stopper
+// writes the `stop` line only after its kill. Then it judges the exit ([`judge`]):
 //
-// - a stop by design ([`BY_DESIGN`]: `make lane-stop`, `NOW=1`, the idle exit, the hold's), a leave under a standing hold
-//   (`work_cli`'s; `hold::release` starts the runner again), or another runner holding the lock ends the supervisor with it;
-// - a death (no `stop` line after its `start`, or a `stop` on an error) with work waiting ([`lane_work`], [`check_work`])
-//   starts the runner again as its child - its Recovery resuming an open batch (US4's edge case 4) - with one `restart` line on
-//   the lane's log (when, which runner, the pid that died, why it was judged dead);
-// - a death with no work waiting ends it: the next hand-in starts both runners, as before.
-//   An open batch stopped at its repeat or its bar (499 T36, `lane_batch`'s `run::stopped_before`) is no work: a restart there stopped
-//   at once, no gate run, again and again till the cap's `gave-up` line (499 T47).
+// - a stop by design ([`BY_DESIGN`]), a standing hold, or another runner that holds the lock: the supervisor ends too. The release
+//   of a hold starts the runner again where work waits;
+// - a death with work waiting ([`lane_work`], [`check_work`]): the runner is started again as its child, with one `restart` line in
+//   the lane's log, and takes up an open batch as any start does. A death is an end with no `stop` line, or with a `stop` on an
+//   error;
+// - a death with no work waiting: the supervisor ends, and the next hand-in starts the runner. An open batch that was stopped
+//   because it had run red too often or for too long, or because its next attempt would only repeat a refused one, is no work: a
+//   restarted runner would stop on it at once, again and again until the cap.
 //
-// PAST THE CAP: a runner restarted `restart-max` times within `restart-window-s` (GUESS knobs, `l7r_lane::tiers`; its
-// `restart` lines of the log counted, so a new supervisor counts the old one's too) is not restarted again - the supervisor
-// writes one `gave-up` line naming the runner and its restarts and exits, which the lane's wait reads as owed once
-// (`wake.rs`'s `gave_up`). The coordinator watchdog restarts nothing.
+// A runner restarted `restart-max` times within `restart-window-s` is not started again. The supervisor writes one `gave-up` line
+// and ends, and `make lane-wait` wakes the session with it once. The restarts are counted in the log, so a new supervisor counts
+// the old one's too. Both bounds and the grace are unmeasured guesses.
 //
-// A CHILD BUILDS NOTHING BEFORE IT RUNS (a decision, 486 T12): every child is spawned with [`super::UNBUILT`] set - the tool
-// there is runs, and the runner rebuilds and replaces itself once it holds its lock (461 T115, T153) - so a restart never builds
-// in the lane's tree outside the tree's lock; the first child's tool the start built under that lock already.
+// Every child is spawned with [`super::UNBUILT`] set, so that a restart never builds in the lane's tree without that tree's lock.
+// The start built the first child's tool under that lock where it could take it, and any child rebuilds its tool, and replaces
+// itself where the build moved, once it holds that lock.
 //
-// LABELS: the bounds are GUESSes (US4's, unmeasured); a supervisor, over the runners restarting each other, is the plan's
-// choice (D9). A supervisor itself killed (the OOM killer, a reboot) leaves its runner unsupervised until the next hand-in or `make lane-start` - the exception ruled by `spec-fidelity`
-// (2026-12-13, round 3) - and the wait's dead-runner line stands for it as before.
+// A supervisor that is killed itself leaves its runner without one until the next start that finds no runner. If the runner dies
+// too, `make lane-wait` says so.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -50,11 +47,10 @@ use crate::locks::holder_at;
 use crate::log;
 use crate::supervised::{lock_path, Which, GAVE_UP, RESTART};
 
-// The `why`s of a runner's `stop` line that end it by design (US4 scenario 1): `make lane-stop`, `NOW=1`, the idle exit, the
-// hold's. Any other - an error, a failed `exec` - is a death.
+// The `why`s of a `stop` line by which a runner ends by design. Any other, such as an error or a failed `exec`, is a death.
 pub const BY_DESIGN: [&str; 4] = ["make lane-stop", "make lane-stop NOW=1", "idle", HELD];
 
-// The supervisor's command line: `exe lane --supervise <which> <launcher> <common>`.
+// The supervisor's command line.
 #[must_use]
 pub fn argv(exe: &Path, which: Which, launcher: &Path, common: &Path) -> Vec<String> {
     vec![
@@ -67,10 +63,10 @@ pub fn argv(exe: &Path, which: Which, launcher: &Path, common: &Path) -> Vec<Str
     ]
 }
 
-// The supervisor's bounds: its grace after a death, and the cap.
+// The supervisor's bounds: its grace after a death, and its cap on restarts.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Limits {
-    // Seconds after the child's exit before it is judged: `LANE_DEAD_GRACE_S`, at most `restart-s`.
+    // How many seconds after the child's exit it is judged: `LANE_DEAD_GRACE_S`, at most `restart-s`.
     pub grace_s: f64,
     // `restart-max`.
     pub max: usize,
@@ -78,7 +74,8 @@ pub struct Limits {
     pub window_s: f64,
 }
 
-// The bounds of `common`'s clone: the record's knobs (their defaults where it does not read) and `LANE_DEAD_GRACE_S` from `env`.
+// The bounds of `common`'s clone, from its switch record (the defaults where that cannot be read) and from `LANE_DEAD_GRACE_S` in
+// `env`.
 //
 // # Errors
 //
@@ -106,14 +103,14 @@ pub fn limits(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Lim
 // What a supervisor makes of its child's exit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verdict {
-    // It ends, saying why.
+    // It ends too, saying why.
     End(String),
-    // It starts the runner again, saying why the runner was judged dead.
+    // It starts the runner again, saying why it took the runner for dead.
     Restart(String),
 }
 
-// US4 scenario 1 over this runner's lines `own` (the lane's log, [`Which::own`]): `hold` a standing hold, `other` the pid of
-// another runner holding the lock, `work` what waits for the runner.
+// The judgment, by the rules at the top of this file. `own` is this runner's lines of the lane's log, `hold` whether a hold stands,
+// `other` the pid of another runner that holds the lock, and `work` what waits for the runner.
 #[must_use]
 pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>) -> Verdict {
     if hold {
@@ -122,7 +119,7 @@ pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>
     if let Some(pid) = other {
         return Verdict::End(format!("another runner holds its lock (pid {pid})"));
     }
-    // the runner's own start and stop lines: a stop naming a batch is the batch's, never the runner's end
+    // Only the runner's own lines count: a `stop` that names a batch is that batch's end, never the runner's.
     let last = own
         .iter()
         .rev()
@@ -143,7 +140,7 @@ pub fn judge(own: &[Value], hold: bool, other: Option<u32>, work: Option<String>
     }
 }
 
-// This supervisor's `restart` lines of `own` written within `window_s` before `now`.
+// This supervisor's `restart` lines among `own` written within `window_s` before `now`.
 #[must_use]
 pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Value> {
     own.iter()
@@ -157,12 +154,13 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
         .collect()
 }
 
-// What the lane's runner has waiting: its open batch, the hand-ins it has not landed, or `develop` ahead of `origin/main`.
+// What waits for the lane's runner: its open batch, hand-ins not landed, or `develop` ahead of `origin/main`.
 #[must_use]
 pub fn lane_work(common: &Path) -> Option<String> {
     let lane = crate::tier::lane_only(&log::read(common));
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
-        // stopped at its repeat or its bar (499 T36), the batch is the session's: a restart would stop at once (499 T47)
+        // A batch stopped because it had run red too often or for too long, or because its next attempt would only repeat a refused
+        // one, is the session's to answer: a restarted runner would stop on it at once.
         return l7r_gate_lane_batch::run::stopped_before(&lane, &b.id)
             .is_none()
             .then(|| format!("batch {} open", b.id));
@@ -188,14 +186,14 @@ pub fn lane_work(common: &Path) -> Option<String> {
     (ahead > 0).then(|| format!("develop {ahead} commit(s) ahead of origin/main"))
 }
 
-// What the correctness tier's runner has waiting: a hand-in or filing on `staging` not promoted to `develop`.
+// What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`.
 #[must_use]
 pub fn check_work(common: &Path) -> Option<String> {
     let (_, changes) = crate::waiting::ahead(common)?;
     (!changes.is_empty()).then(|| format!("{} change(s) on staging not promoted", changes.len()))
 }
 
-// What one supervisor reads and calls, handed in so a test drives it with a child and a clock of its own.
+// What one supervisor reads and calls, handed in so that a test drives it with a child and a clock of its own.
 pub struct Sup<'a> {
     pub common: &'a Path,
     pub which: Which,
@@ -203,25 +201,27 @@ pub struct Sup<'a> {
     // Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
-    // The runner spawned and waited on: its pid once it has exited, or why it could not be spawned.
+    // Spawns the runner and waits for its end: its pid, or why it could not be spawned.
     pub run_child: &'a mut dyn FnMut() -> Result<u32, String>,
-    // The supervisor's lock held, waiting for it where another holds it: false where it never came.
+    // Takes the supervisor's lock, waiting where another holds it; true once it is held, false where it never came.
     pub take_lock: &'a mut dyn FnMut() -> bool,
-    // Whether a hold stands (the lane's runner alone).
+    // Whether a hold stands. It is asked for the lane's runner alone, since a hold does not stop the correctness tier.
     pub hold: &'a dyn Fn() -> bool,
-    // Another runner's pid holding the runner's lock.
+    // The pid of another runner that holds the runner's lock.
     pub other: &'a dyn Fn() -> Option<u32>,
-    // What waits for the runner ([`lane_work`], [`check_work`]).
+    // What waits for the runner.
     pub work: &'a dyn Fn() -> Option<String>,
 }
 
-// The supervisor's loop (the module's doc): the why it ended.
+// The supervisor's loop. It returns why it ended.
+//
+// A restart that cannot be spawned is no end: just after a death for lack of memory a spawn may fail as well, and the runner is
+// still dead. So the death is judged again after the grace, and the next try has its own `restart` line, which names the spawn's
+// error and counts toward the cap.
 //
 // # Errors
 //
-// The first child that could not be spawned, or a line that could not be written. A RESTART that cannot be spawned (EAGAIN or
-// ENOMEM just after an OOM death) is no end (the plan review of 2026-12-14): the runner is still dead, so it is judged again after
-// the grace and tried again with its own `restart` line, counted toward the cap, its `why` naming the spawn's error.
+// The first child that could not be spawned, or a line that could not be written.
 pub fn supervise(s: &mut Sup) -> Result<String, String> {
     let mut last = None;
     loop {
@@ -270,7 +270,7 @@ pub fn supervise(s: &mut Sup) -> Result<String, String> {
     }
 }
 
-// The runner's words spawned as the supervisor's child, in a process group of its own, and waited on: its pid.
+// Spawns the runner's words as the supervisor's child, in a process group of its own, and waits for its end: its pid.
 fn spawn_and_wait(words: &[String]) -> Result<u32, String> {
     use std::os::unix::process::CommandExt as _;
     let mut child = super::spawn_unbuilt(&words[0], &words[1..], true)
@@ -282,8 +282,8 @@ fn spawn_and_wait(words: &[String]) -> Result<u32, String> {
     Ok(pid)
 }
 
-// `l7r-gate lane --supervise <which> <launcher> <common>`: the supervisor itself (the module's doc). Exit 0 where it ended; 1
-// where its child could not be spawned or a line not written; 2 where a knob is no number.
+// `l7r-gate lane --supervise <which> <launcher> <common>`: the supervisor itself. Exit 0 where it ended; 1 where its first child
+// could not be spawned or a line not written; 2 where a knob is no number.
 #[must_use]
 pub fn supervise_cli(
     which: Which,
@@ -311,7 +311,7 @@ pub fn supervise_cli(
         *mine.borrow_mut() = Some(f);
         true
     };
-    // tried once as it starts: an older supervisor in its grace holds it, and this one's child runs all the same
+    // Tried once: an older supervisor in its grace may hold it, and this one's child runs all the same.
     take(TAKE_S);
     let words = which.words(launcher, common);
     let mut run_child = || spawn_and_wait(&words);
@@ -355,14 +355,14 @@ pub fn supervise_cli(
     }
 }
 
-// The pid of `which`'s live supervisor, where one holds its lock (written there as it took it).
+// The pid of `which`'s live supervisor, where one holds its lock.
 #[must_use]
 pub fn holder(common: &Path, which: Which) -> Option<u32> {
     holder_at(&lock_path(common, which))
 }
 
-// `make lane`'s line of each runner's supervisor (486 T12, the task line's `make lane-status` reader): its pid where one watches,
-// and its last `restart` or `gave-up` line - when, the pid that died, why; none for a runner with neither.
+// `make lane`'s line of each runner's supervisor: its pid, where one watches, and its last `restart` or `gave-up` line. None for a
+// runner with neither.
 #[must_use]
 pub fn status_line(common: &Path) -> String {
     let all = log::read(common);
@@ -399,7 +399,8 @@ fn text(v: &Value) -> &str {
     v.as_str().unwrap_or_default()
 }
 
-// `NOW=1`'s end of `which`'s supervisor, before its runner's group is ended, so it restarts nothing: TERM to its pid.
+// Ends `which`'s supervisor with a TERM to its pid. `NOW=1` does this before it ends the runner's group, so that nothing is
+// restarted.
 pub fn end(common: &Path, which: Which) {
     if let Some(pid) = holder(common, which) {
         crate::dispatch::builder::signal(
@@ -409,14 +410,13 @@ pub fn end(common: &Path, which: Which) {
     }
 }
 
-// THE WORDS A START SPAWNS (486 T12, the module's doc): the runner's `words` (`exe` the launcher, over `common`) under its
-// supervisor, `<supervisor> lane --supervise <which> <exe> <common>`, where this process is the gate's own
-// binary ([`crate::gate::exe`], kept loaded for the supervisor's life); the runner's own words in a test harness, which is none.
+// What a start spawns: the runner under its supervisor, where this process is the gate's own binary. In a test harness, which
+// cannot serve as a supervisor, it is the runner's own `words`.
 pub(super) fn supervised(which: Which, words: &[String], exe: &Path, common: &Path) -> Vec<String> {
     supervised_by(crate::gate::exe().as_deref(), which, words, exe, common)
 }
 
-// [`supervised`] by the supervisor program `sup`.
+// [`supervised`] with the supervisor's program given as `sup`.
 pub(super) fn supervised_by(
     sup: Option<&Path>,
     which: Which,

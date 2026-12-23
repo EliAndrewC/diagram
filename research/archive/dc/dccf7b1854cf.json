@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T09:13:03+00:00",
+ "final_url": "https://webapps.ilo.org/ilostat-files/SSM/SSM1/E/CN.html",
+ "first": "dc/dccf7b1854cf/20261223T091302Z",
+ "gm_copies": [],
+ "keys": [
+  "ilo-china-workers-cost-of-living"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "dc/dccf7b1854cf/20261223T091302Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "4512837fa2d47e5d373e9b9910a4ea0f7136f8cdf6ae55420ab00b1aa954f0a4",
+ "url": "https://webapps.ilo.org/ilostat-files/SSM/SSM1/E/CN.html"
+}

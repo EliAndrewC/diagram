@@ -122,7 +122,7 @@ fn replies_files_and_edits() {
         ]
     );
     assert!(transcripts().ends_with(".claude/projects"));
-    // 451 T312: a test reads no machine's transcripts - red with an `agent-none-such.jsonl` planted under a scratch HOME before
+    // the test build's base is empty, so a test reads no transcript of the machine it runs on
     assert_eq!(transcripts_base(), PathBuf::new());
 }
 
@@ -142,8 +142,8 @@ fn a_reply_from_the_agents_own_transcript() {
 
 #[test]
 fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
-    // 449 T349: the inner-court round's kept reply was a request blob (a truncated manifest view); its wave agent's transcript, under the
-    // session's subagents/workflows/<run>/, holds the reply it gave through StructuredOutput
+    // the kept reply is the request sent to the agent; the transcript of an agent of a workflow, under its session's
+    // subagents/workflows/<run>/, holds the reply it gave through StructuredOutput
     let root = crate::checks::scratch("marks-wave");
     put(&root, "kept.md", "[Truncated: PARTIAL view - MANIFEST.md");
     put(
@@ -174,8 +174,8 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
     );
 }
 
-// 451 T196: a subject's files reach the pages its pages' split pointers name, a question's with its notes and originals, a pop-up's
-// the page as its Entry: names pages (`modals::followed`).
+// A subject's files reach the pages its pages' split pointers name: a question's with its notes and originals, a pop-up's the page alone,
+// as its Entry: names pages (`modals::followed`).
 #[test]
 fn a_subject_s_files_follow_its_pages_pointers() {
     let root = crate::checks::scratch("marks-follow");

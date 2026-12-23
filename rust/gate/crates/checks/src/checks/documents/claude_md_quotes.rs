@@ -1,9 +1,8 @@
-// Every phrase a hook, a gate or a script quotes from a CLAUDE.md is still in that CLAUDE.md (feature 383 amendment 6, FR-040, plan
-// D44) - the port of `tests/test_claude_md_quotes.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+// Every phrase that a guard, a script, an agent file, the settings or the Makefile quotes from a CLAUDE.md is still in that CLAUDE.md. The
+// gate's own crates (`rust/gate/`) are not read.
 //
-// CLAUDE.md is kept to an always-on core plus an index (the GM 2026-10-17), its detail moved verbatim into topic docs; a refusal that
-// sends a session to `CLAUDE.md "Session clones"` must still find that section there. Three such pointers were already stale when the
-// Python test was written - two copied from gm-assistant's hooks and one naming a heading the root no longer had.
+// CLAUDE.md is kept to a core that is always loaded and an index, its detail moved into topic documents, so a section can leave it while a
+// refusal still sends a session to `CLAUDE.md "Session clones"`. The session would then look for a section that is not there.
 
 use std::path::{Path, PathBuf};
 
@@ -92,7 +91,7 @@ fn a_quote_whose_phrase_moved_out_is_caught() {
         "rust/guard/src/a.rs",
         "// tests/CLAUDE.md \"Running it\"\n",
     );
-    // a family crate of the guard's is read too (494 T41)
+    // a crate of the guard's own family is read too
     crate::checks::tests::put(
         &dir,
         "rust/guard/session/src/b.rs",

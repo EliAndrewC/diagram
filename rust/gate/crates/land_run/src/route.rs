@@ -1,25 +1,21 @@
 // PROCESS: `LANDING_ONLY_IN_LANE`
 //
-// THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; FR-001, FR-003): `make land` runs only in the landing lane's tree - the
-// tree the pool's registry holds under the reserved holder `lane` (`builder_pool::LANE`, 461 T13), matched by its canonical path - so
-// no gate runs in the coordinator's clone (FR-001, by where gates run: plan D10) and every landing is the lane's (FR-003). Anywhere
-// else it is refused before anything runs, naming the route: the work handed in by `make builder-done`, the lane started by
-// `make lane-start`. WHY a tree and not a variable: `L7R_LANE_BATCH` and `L7R_LAND_ALONE` are plain exports anyone can set, so
-// letting either through would be an unrecorded escape (as the red-gate tripwire's stand-down reads the tree too, `tree/src/state.rs`'s
-// `lane_run`). The lane's runner (`lane_batch/src/run.rs`, step 3) runs in that tree (`<clone>-land`, the tree D1 adopted as the lane's) and
-// passes unasked.
+// The one route to land: `make land` runs only in the landing lane's tree - the tree the pool's registry holds under the reserved
+// holder `lane` (`builder_pool::LANE`), matched by its canonical path - so no gate runs in the coordinator's clone and every
+// landing is the lane's. Anywhere else it is refused before anything runs, naming the route: the work handed in by `make
+// builder-done`, the lane started by `make lane-start`. It asks the tree and not a variable because `L7R_LANE_BATCH` and
+// `L7R_LAND_ALONE` are plain exports anyone can set, so letting either through would be an unrecorded escape. The lane's runner
+// (`rust/gate/crates/lane_batch/src/run.rs`) runs in that tree and passes unasked.
 //
-// THE ESCAPE, `LAND_HERE_OK="<reason>"`, for the lane's own failure (D11: on 2026-11-28 the coordinator landed by hand while the lane
-// was learning to handle failures - halving, T25's conflict repair, T90's build-half rule): read first, held to the reason floor
-// (`escape::enough`), and recorded either way in the guard log as `land-here` (`make guard-log GUARD=land-here`). A landing let
-// through outside the lane goes on as before, from a clean tree: since T30 retired land-alone a dirty one is refused by the first pass,
-// naming each change (`writers.rs`).
+// The escape, `LAND_HERE_OK="<reason>"`, is for the lane's own failure. It is read outside the lane's tree alone, before the
+// refusal, held to the reason floor (`escape::enough`), and recorded there, accepted or not, in the guard log as `land-here` (`make
+// guard-log GUARD=land-here`). A landing let through goes on as any other, from a clean tree: a dirty one is refused by the first
+// pass, naming each change (`writers.rs`).
 //
-// A LANDING LET THROUGH HOLDS THE LANE ITSELF (461 T160, [`HandHold`]): it places the lane's hold (461 T152) at its start where none
-// stands and lifts what it placed at its end, red or green - where the coordinator ran `make lane-hold` before it and `make
-// lane-release` after, a forgotten hold caught only by the pool-idle Stop rule past `LANE_HOLD_STALE_S` and a forgotten placing by
-// nothing. A hold already standing (placed by hand, on purpose) is left standing. The hold's writers are the lane crate's, which builds
-// on this one, so the binary hands them in.
+// A landing let through holds the lane itself ([`HandHold`]): it places the lane's hold at its start where none stands and lifts
+// what it placed at its end, red or green. Were that left to the hand that lands, a hold forgotten afterwards would be caught only
+// late, and one never placed not at all. A hold already standing (placed by hand, on purpose) is left standing. The hold's writers
+// are the lane crate's, which builds on this one, so the binary hands them in.
 // PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 
 use std::path::{Path, PathBuf};
@@ -37,17 +33,18 @@ pub(super) const ESCAPE: &str = "LAND_HERE_OK";
 // PROCESS: LANDING_ONLY_IN_LANE.firings_recorded
 pub(super) const GUARD: &str = "land-here";
 
-// The lane's hold as a hand landing places and lifts it (461 T160): the lane crate's `hold::Hand`, handed in by the binary.
+// The lane's hold as a hand landing places and lifts it: the lane crate's `hold::Hand`, handed in by the binary.
 pub trait HandHold {
     // At the landing's start: the hold placed for `reason` where none stands, a standing one left as it is.
     fn place(&self, reason: &str);
     // At its end, red or green: the hold [`HandHold::place`] placed lifted, and nothing else.
     fn lift(&self);
-    // After `make land-stop` stopped this tree's landing and it ended (461 T186): the hold standing lifted where a hand landing
-    // of this tree placed it ([`HAND_HOLD`] its reason's start), and nothing else; nothing where no hold is placed.
+    // After `make land-stop` stopped this tree's landing and it ended: the hold standing lifted where a hand landing of this tree
+    // placed it ([`HAND_HOLD`] its reason's start), and nothing else; nothing where no hold is placed.
     fn lift_stopped(&self) {}
-    // A lane repair answered moot on `reason`, as `make repair-moot R=<repair> REASON=` answers it (468 T143: `make builder-done
-    // ALREADY_BUILT=` from a repair's tree): the lane's verb, which this crate cannot reach (the lane depends on it); refused here.
+    // A lane repair answered moot on `reason`, as `make repair-moot R=<repair> REASON=` answers it, for `make builder-done
+    // ALREADY_BUILT=` from a repair's tree. It is the lane's verb, which this crate cannot reach (the lane depends on it); refused
+    // here.
     fn moot(&self, repair: &str, _reason: &str) -> l7r_gate_core::Reply {
         l7r_gate_core::Reply {
             stdout: String::new(),
@@ -96,7 +93,7 @@ fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
 // PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only
 // PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
-    // the common directory by the layout resolver, from the files (463 T048): a worktree's `.git` is a FILE
+    // the common directory by the layout resolver, from the files: a worktree's `.git` is a file
     let lane = l7r_base::layout::common_dir(root).and_then(|c| lane_tree(&c));
     if in_lane(root, lane.as_deref()) {
         return Route::Lane;

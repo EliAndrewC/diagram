@@ -1,6 +1,4 @@
-// THE RUNNER'S LOOP (461 T12; moved whole out of `runner.rs` by 489 T08, which took that file past the 1,000-line bar): [`work`],
-// from the runner's `start` line to its `stop` line, and [`awaits_session`], the open batch's wait on the session that holds its
-// idle clock. The module's doc in `runner.rs` says the runner whole.
+// The lane runner's loop. What the runner is and why it works as it does is said at the top of `runner.rs`.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -11,16 +9,15 @@ use super::parked::{self, park, unpark};
 use super::{moved_stop, remaining, requested, stop_path, Run, HELD};
 use crate::log::{self, Batch};
 
-// What a resume or a step came to (499 T39, [`parked`]): it went on with its value, the wind-down held it (477 T751), or the batch
-// was parked on its error at these heads.
+// What a resume or a step came to.
 enum Went<T> {
     On(T),
     Held,
     Parked(String),
 }
 
-// The resume's or step's result `r` of the runner `pid` read: a wind-down's park held; an error parked where the runner
-// dispatches ([`parked::parks`]: `parks`), else the runner's end.
+// Reads the result `r` of a resume or a step. An error that says the batch was parked for a wind-down is [`Went::Held`]. Any other
+// error parks the batch where the runner parks (`parks`), and else is the runner's end.
 //
 // # Errors
 //
@@ -36,11 +33,11 @@ fn went<T>(common: &Path, pid: u32, parks: bool, r: Result<T, String>) -> Result
     }
 }
 
-// The runner's loop, from its `start` line to its `stop` line: the why it stopped (`idle`, `make lane-stop`).
+// The runner's loop, from its `start` line to its `stop` line. It returns why it stopped.
 //
 // # Errors
 //
-// A step or the resume that failed, or a log line that could not be written; the `stop` line names it where it can be written.
+// A step or the resume that failed, or a line that could not be written. The `stop` line names the error where it can be written.
 pub fn work(run: &mut Run) -> Result<String, String> {
     let (common, pid) = (run.common, run.pid);
     let stamp = || l7r_gate_core::record::repo::utc_now();
@@ -52,8 +49,8 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     if requested(common).is_some_and(|p| p != pid.to_string()) {
         let _ = std::fs::remove_file(stop_path(common));
     }
-    // 489 T08: validation switched off, an open batch is parked, not resumed - the runner runs for the run list's builders alone,
-    // and its step takes the batch up once the switch is `on` again
+    // With the `validation` switch off an open batch is left as it stands and not resumed. The runner runs for the run list's
+    // builders alone, and takes the batch up once the switch is on again.
     let last_open = || log::batches(&log::read(common)).pop().filter(Batch::open);
     let mut parked = l7r_lane::validation::off(common);
     let open = last_open().filter(|_| !parked);
@@ -66,9 +63,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         started["built"] = json!(run.built);
     }
     log::append(common, &stamp(), "start", &started)?;
-    // 477 T751 (`run::park`): a resume or step parked for the wind-down ends the loop as the hold does, the batch left open
+    // A resume or step held for a wind-down ends the loop as a hold does, the batch left open.
     let held = || end(HELD).map(|()| HELD.to_owned());
-    // 499 T39: a batch parked on its error, at these heads - no step runs while it stands, the runner dispatching on
+    // `stalled` holds the commits at which a batch was parked on its error; no step runs while it is set.
     let parks = parked::parks(common);
     let mut stalled = None;
     if let Some(b) = open {
@@ -82,7 +79,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     let mut seen = BTreeSet::new();
     let mut last = (run.now)();
     loop {
-        // THE HOLD (461 T152): read between batches, as the stop request is, so the batch in flight finished first
+        // The hold is read between batches, as the stop request is, so the batch in flight has finished.
         if crate::hold::standing(common).is_some() {
             end(HELD)?;
             return Ok(HELD.to_owned());
@@ -92,14 +89,14 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             end("make lane-stop")?;
             return Ok("make lane-stop".to_owned());
         }
-        // 489 T08: the switch read each poll - off, a batch open is parked; on again under this runner, the parked batch is resumed
-        // here as a start resumes it (the step runs an open batch only by its resume)
+        // The switch is read at each poll. When it comes on again, the batch it had parked is resumed here as a start would resume
+        // it, because a step runs an open batch only through its resume.
         let off = l7r_lane::validation::off(common);
         let back = (!off && std::mem::take(&mut parked))
             .then(last_open)
             .flatten();
         parked |= off;
-        // 499 T39: a parked batch taken up (`make lane-start`, the heads moved) is resumed as a start resumes it
+        // A batch parked on its error and now taken up is resumed the same way.
         let back = match back {
             Some(b) => Some(b),
             None => taken_up(common, pid, &mut stalled, off).map_err(fail)?,
@@ -116,9 +113,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             last = (run.now)();
             seen.extend(now_on);
         }
-        // 464 T59: a batch held for the session (its tier review, its fix-up or the fix-up's check) holds the clock, so the reply
-        // recorded after LANE_IDLE_S is still taken at the next poll (lane-23 idled out 3600 s after its check was owed, 2026-11-29)
-        // 477 T416: a run-list builder the runner started holds the clock too, so its end is read and said
+        // These hold the idle clock beside a hand-in and a batch run. A batch that waits for the session (its tier review, its
+        // fix-up or the fix-up's check) does, so that a reply recorded after `LANE_IDLE_S` is still taken at the next poll. A
+        // run-list builder this runner started does, so that its end is read and said.
         let run_builder = crate::dispatch::run::in_flight(common, Path::new("/proc"));
         let stepped = if stalled.is_some() {
             false
@@ -132,7 +129,8 @@ pub fn work(run: &mut Run) -> Result<String, String> {
                 Went::On(s) => s,
             }
         };
-        // 499 T39: a parked batch holds the clock too - the runner lives on for its sweeps until it is taken up or stopped
+        // So does a batch parked on its error: the runner lives on for its sweeps until the batch is taken up or the runner is
+        // stopped.
         if stepped || awaits_session(common) || run_builder || stalled.is_some() {
             last = (run.now)();
         }
@@ -147,8 +145,8 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
-// Batch `b` resumed by `run` with the changes its lines leave: true where the wind-down held it; parked on its error where the
-// runner parks (`parks`), `stalled` then the heads it parked at.
+// Resumes batch `b` with the changes its lines leave: true where a wind-down held it. Where it was parked on its error, `stalled`
+// is then the commits it was parked at.
 //
 // # Errors
 //
@@ -170,8 +168,9 @@ fn resumed(
     }
 }
 
-// The open batch the runner `pid` parked at heads `stalled` takes up now ([`unpark`]), `stalled` cleared; none while it stands
-// or the switch `validation` is `off` (`off`: its own resume takes the batch up once the switch is `on`).
+// The open batch that the runner `pid` had parked at the commits `stalled`, where it is taken up now ([`unpark`]); `stalled` is
+// then cleared. None while it stays parked, or while the `validation` switch is off (`off`): the loop takes the batch up itself
+// when that switch comes on.
 //
 // # Errors
 //
@@ -192,8 +191,8 @@ fn taken_up(
     Ok(log::batches(&log::read(common)).pop().filter(Batch::open))
 }
 
-// Whether the lane's open batch waits on the session ([`log::BatchState::Fixing`], [`log::BatchState::Reviewing`]): read from the log as
-// `make lane` reads it, the reply's arrival left to the step that takes it.
+// Whether the lane's open batch waits for the session, read from the log as `make lane` reads it. A reply that has arrived is left
+// to the step that takes it.
 fn awaits_session(common: &Path) -> bool {
     log::batches(&log::read(common)).iter().any(|b| {
         b.open()

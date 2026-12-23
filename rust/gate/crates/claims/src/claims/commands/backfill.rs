@@ -77,7 +77,7 @@ pub(super) fn backfill(
     Ok(n)
 }
 
-// `claims backfill` and `claims backfill-sections`: rows recorded before their pages, or before their sections, were.
+// Runs either backfill, and writes the index and the snapshots.
 pub(super) fn backfill_cmd(
     cmd: &str,
     root: &Path,
@@ -97,7 +97,7 @@ pub(super) fn backfill_cmd(
     save_index(&root.join(INDEX), &rows)?;
     save_store(&root.join(STORE), &store)?;
     if cmd != "backfill" {
-        // the snapshots it took kept with their words, as a bundle's are (451 T210), in the repository (T215)
+        // the snapshots it took kept with their words, as a bundle's are, in the repository
         let keys: Vec<String> = cur.iter().map(|r| r.key.clone()).collect();
         let texts = json!({SECTION_TEXTS: section_texts(cur, &keys)});
         keep_sections(root, &texts, &rows, &store)?;

@@ -1,9 +1,8 @@
-// The research backlog (feature 451 T236; the GM 2026-11-25, request.md "a research backlog": *"have some kind of research backlog.
-// Where we make a best guess about what to render, and then note it as being something that is unresearched"*): every decision
-// recorded UNRESEARCHED - not yet searched, a guess drawn meanwhile - as a claim of the code (`<label> - UNRESEARCHED[ <file>#<id>]`)
-// or an item tagged on a page (`data-label="UNRESEARCHED"`), listed by the code file it belongs to, so a port stage's end works the
-// items that stage touched. A page item belongs to the files of the claims that name it; one no claim names is listed under its page.
-// `make claims-report`'s UNRESEARCHED list is this list's claims, unscoped.
+// The research backlog: every decision recorded UNRESEARCHED - not yet searched, a guess drawn meanwhile - listed by the code
+// file it belongs to, so the work on a stage can end with the items that stage touched. An entry is a claim of the code (`<label>
+// - UNRESEARCHED[ <file>#<id>]`) or an item tagged on a page (`data-label="UNRESEARCHED"`). A page item belongs to the files of
+// the claims that name it; one no claim names is listed under its page. `make claims-report`'s UNRESEARCHED list is this list's
+// claims, unscoped.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -194,11 +193,11 @@ fn in_module(path: &str, stage: &str) -> bool {
         || parts.last() == Some(&format!("{stage}.rs").as_str())
 }
 
-// A stage's scope: its own module in the crates that define a `stage_<name>` function (the stages' crates; never `rust/mode_a`'s
-// `labels/`, measured 2026-11-25: the stage `labels` matched eight building-map files), and every file of those crates no stage's module
-// holds - the driver, which defines every `stage_<name>` and draws for several (`driver.rs::draw_field`), so a stage's end sees the
-// shared code it touched. Not the work budget's `stage_files`, which names the driver alone (`seat`'s was `rust/phases/src/driver.rs`,
-// its `seat/fords.rs` left out).
+// A stage's scope: its own module and the shared files, in the crates that define a `stage_<name>` function. Those crates alone,
+// because another crate can have a module of a stage's name: `rust/mode_a`'s `labels/` is building-map code, not the stage
+// `labels`. The shared files are those no stage's module holds, the driver among them: it defines every `stage_<name>` and draws
+// for several (`driver.rs::draw_field`), so a stage's end sees the shared code it touched. The work budget's `stage_files` would
+// not do: it can name the driver alone and leave out a stage's own module.
 fn stage_scope(root: &Path, stage: &str, stages: &[String]) -> Scope {
     let files = sources(root);
     let crates: Vec<&str> = files

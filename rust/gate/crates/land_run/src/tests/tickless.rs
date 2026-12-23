@@ -1,5 +1,5 @@
-// A TICKLESS LANDING (461 T262): a lane batch whose every hand-in completes nothing (each task on a `Leaves open:` line) lands its
-// work with `T=` empty under `L7R_LANE_BATCH` - gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
+// A tickless landing: a lane batch whose every hand-in completes nothing (each task on a `Leaves open:` line) lands its work with
+// `T=` empty under `L7R_LANE_BATCH`, gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
 
 use super::*;
 

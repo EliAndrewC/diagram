@@ -22,7 +22,7 @@ fn an_m14_without_the_pointer_clause_is_named_with_its_fix() {
     assert!(bad.iter().all(|b| b.contains("class=\"moved\"")));
 }
 
-// 451 T234: a D5, and modal-depiction's LINKS contract, without the split's clause are named; with it, clean.
+// A D5, and `modal-depiction`'s LINKS contract, without the split's clause are named; with it, clean.
 #[test]
 fn a_d5_or_links_without_the_split_clause_is_named() {
     let d5 = "**D5. The drawing pages, linked.** The tab ends with the pages.\n\n";
