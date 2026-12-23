@@ -1,5 +1,5 @@
-// A running gate's verdict on a SHELL write: a redirect, a copy, a git write and a Python program's write into the tree (451 T33,
-// T118; 467 T01), split out of `tests.rs` at the 1,000-line bar.
+// A running gate's verdict on a shell write: a redirect, a copy, a git write and a Python program's write into the
+// tree.
 
 use std::path::Path;
 
@@ -9,9 +9,9 @@ use super::super::{file_named, own_args};
 use super::{refused, world};
 use l7r_base::tool::ask;
 
-// 451 T33: a SHELL write into the tree is refused while its gate runs, as an Edit and a commit are - on 2026-11-20 a builder's
-// `git apply` and `cp` of guard files under T34's `make land` put unfinished code under its gate - asked of the same tree check;
-// a write outside the tree, into `.git` or a path git ignores, and every read, pass.
+// A shell write into the tree is refused while its gate runs, as an Edit and a commit are, asked of the same tree
+// check: a `git apply` or a `cp` would put unfinished code under the gate. A write outside the tree, into `.git` or to
+// a path git ignores, and every read, pass.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_refuses_a_shell_write_into_the_tree() {
@@ -56,13 +56,13 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
             "l7r/x/a.py",
         ),
         ("sed -i s/a/b/ l7r/x/a.py".to_owned(), "l7r/x/a.py"),
-        // a real write behind more than 120 characters of prefixes is still refused (451 T90)
+        // A write behind more than 120 characters of prefixes is still refused, though the walk cuts its segment there.
         (
             format!("A={} cp /tmp/x l7r/x/a.py", "a".repeat(130)),
             "l7r/x/a.py",
         ),
         (format!("A={} git apply /tmp/p.patch", "a".repeat(130)), "."),
-        // a loop's body writes as its command does (451 T79)
+        // A loop's body writes as its command does.
         (
             "for f in l7r/x/a.py; do sed -i s/a/b/ $f; done".to_owned(),
             "l7r/x/a.py",
@@ -87,17 +87,15 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
         "cp l7r/x/a.py /tmp/b".to_owned(),
         "python3 -c \"print(open('l7r/x/a.py').read())\"".to_owned(),
         "make verify-wait".to_owned(),
-        // a make or a touch led by a keyword or `timeout N` is still the make or the touch (451 T79's third round: 38 of the ux
-        // replay's commands, and `timeout 60 make task-add` at HEAD, were refused as a shell write of `.`, measured 2026-11-21)
+        // A make or a touch led by a keyword or `timeout N` is still the make or the touch, not a shell write of `.`.
         "for F in a.md; do make append FILE=$F LINE=b; done".to_owned(),
         "if true; then touch l7r/x/a.py; fi".to_owned(),
         "timeout 60 make append LINE=x".to_owned(),
-        // 467 T39: behind `flock <lock>` and `time -f FMT`, still the make
+        // Behind `flock <lock>` and `time -f FMT`, still the make.
         "flock /tmp/heavy.lock make append LINE=x".to_owned(),
         "flock -w 10 /tmp/x make append LINE=x".to_owned(),
         "time -f %e make append LINE=x".to_owned(),
-        // a make behind more than the segment's 120 kept characters of prefixes is still the make (451 T90: T79's
-        // `L7R_FEATURE_DIRECTORY=... make rust-test` was refused as a shell write of `.`, measured 2026-11-21)
+        // A make behind more prefixes than the 120 characters the segment keeps is still the make.
         format!("A={} B={} make append LINE=x", "a".repeat(80), "b".repeat(80)),
         format!("env A={} timeout 60 make append LINE=x", "a".repeat(130)),
         "git status --porcelain".to_owned(),
@@ -119,10 +117,9 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     assert!(w.bash("cp /tmp/x l7r/x/a.py").is_empty());
 }
 
-// 451 T33's round-3 gate replay (1,134 rows under a stand-in `make done` in the replay mirror, measured 2026-11-20): of the 104
-// rows the shell-write check newly refused, these shapes write OUTSIDE the tree and were refused for a word that is not where
-// they write - a mode read as a file, the text between two string literals, an f-string's placeholder, a URL, an anchor, and a
-// literal joined onto a base the guard cannot resolve (`sys.argv[1]`, a temporary directory, a constant imported).
+// Shapes that write outside the tree and hold a word that would name a file in it: a mode read as a file, the text
+// between two string literals, an f-string's placeholder, a URL, an anchor, and a literal joined onto a base the guard
+// cannot resolve (`sys.argv[1]`, a temporary directory, a constant imported).
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_what_writes_outside_the_tree() {
@@ -135,42 +132,42 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     );
     let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
     for cmd in [
-        // refusals#124, #132, window#256
+        // A mode, not a file.
         "chmod +x /tmp/t33-gate-x.sh".to_owned(),
         "chmod 755 /tmp/t33-gate-x.sh".to_owned(),
-        // main-tree#169, window#71, #275: the placeholder's base is a shell variable naming another tree
+        // The placeholder's base is a variable naming another tree.
         py("C = '/tmp/c'\nopen(f\"{C}/l7r/x/a.py\", 'w').write('x')"),
         py("import glob\nfor f in glob.glob(f\"{SK}/pool/*/*.json\"):\n    open(f, 'w').write('x')"),
-        // refusals#144, window#29, #280, #299: the text between two literals
+        // The text between two literals.
         py("a = s.split(\",\")[0].split(\".\")\nopen('/tmp/t33-o', 'w').write(a)"),
         py("t = re.sub(r'<b>', \"\", s).replace(\".join(u[\", \"\")\nopen('/tmp/t33-o', 'w').write(t)"),
-        // window#170, main-tree#43: a URL and an anchor
+        // A URL and an anchor.
         py("u = 'https://doi.org/10.1002/x.html'\nopen('/tmp/t33-o', 'w').write(u)"),
         py("a = 'vegetation.md#fn-3'\nopen('/tmp/t33-o', 'w').write(a)"),
-        // window#175, #176, #298: joined onto argv
+        // Joined onto argv.
         "python3 - /tmp/d <<'EOF'\nimport pathlib, sys\np = pathlib.Path(sys.argv[1]) / \"spec.md\"\np.write_text('x')\nEOF"
             .to_owned(),
         "python3 - /tmp/d <<'EOF'\nimport pathlib, sys\npathlib.Path(sys.argv[1], 'scripts', 'a.sh').write_text('x')\nEOF"
             .to_owned(),
-        // window#68, #69: joined onto a temporary directory
+        // Joined onto a temporary directory.
         py("import pathlib, tempfile\nd = pathlib.Path(tempfile.mkdtemp())\n(d / \"a.py\").write_text('x')"),
         // ... past 200 characters of program before it (the context `joined_on` reads)
         py(&format!(
             "import pathlib, tempfile\n# {}\nd = pathlib.Path(tempfile.mkdtemp())\n(d / \"a.py\").write_text('x')",
             "x".repeat(250)
         )),
-        // window#358: joined onto a constant imported
+        // Joined onto a constant imported.
         py("import pathlib\nfrom m import RESEARCH_DIR\nsrc = pathlib.Path(RESEARCH_DIR, \"SOURCES.html\").read_text()\nopen('/tmp/t33-o', 'w').write(src)"),
-        // window#280, #358 (round 4): a regex's or a string method's text
+        // A regex's or a string method's text.
         py("import re\nn = len(re.findall(r\"summary.only\", s))\nopen('/tmp/t33-o', 'w').write(str(n))"),
         py("for f in fs:\n    if f.endswith(\".html\"):\n        open('/tmp/t33-o', 'a').write(f)"),
         py("t = s.replace('l7r/x/a.py', 'l7r/x/b.py')\nopen('/tmp/t33-o', 'w').write(t)"),
-        // window#358 (after5): a literal compared
+        // A literal compared.
         py("for f in fs:\n    if f == \"SOURCES.html\" or f != 'a.py':\n        open('/tmp/t33-o', 'a').write(f)"),
-        // window#53: a module loaded from a file is read; the program writes its stdout elsewhere
+        // A module loaded from a file is read; the program writes its stdout elsewhere.
         "python3 - > /tmp/t33-ctx.txt <<'EOF'\nimport importlib.util\ns = importlib.util.spec_from_file_location('m', 'l7r/x/a.py')\nprint(s)\nEOF"
             .to_owned(),
-        // parse#171, #173, refusals#88: the commit-or-add rule reads git's subcommand, not the word `add` anywhere in the segment
+        // The commit-or-add rule reads git's subcommand, not the word `add` anywhere in the segment.
         "git notes add -m x".to_owned(),
         "git worktree add --detach /tmp/t33-gate-wt".to_owned(),
         "git remote add t33 /tmp/t33-src".to_owned(),
@@ -180,8 +177,8 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
         "git stash show -p".to_owned(),
         // a ref's write past git's own options, as push, tag and branch are let through
         "git --no-pager push origin main".to_owned(),
-        // window#72: a literal handed to a function of the program's own is placed where the function puts it, which the gate
-        // does not read - here onto a base of its own, outside the tree - so it fails open (round 2's NOT LEGITIMATE ruling)
+        // A literal handed to a function of the program's own is placed where the function puts it, which the gate does
+        // not read - here onto a base of its own, outside the tree - so it fails open.
         py("R = \"/tmp/t33-r\"\ndef edit(rel, old, new, regex=False):\n    p = f\"{R}/{rel}\"; s = open(p, encoding=\"utf-8\").read()\n    open(p, \"w\", encoding=\"utf-8\").write(s.replace(old, new, 1))\nedit(\"vegetation.html\", 'a (b) \\'c\\'', \"d\")\nedit(\"citations/buildings.html\",\n     '<a href=\"x\">', f'<a href=\"{R}\">')"),
     ] {
         let got = w.bash(&cmd);
@@ -192,9 +189,9 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
         let got = w.bash(cmd);
         assert!(!got.is_empty(), "{cmd}: {got:?}");
     }
-    // still refused: a literal the program writes where it stands, joined or bare, one handed to a library's function, one
-    // outside the call of a function the program defines, and one after a `def` or a call named only in a string or a comment
-    // (window#220's `s.index("def brook_skirt(")`, a heredoc patching Python source)
+    // Still refused: a literal the program writes where it stands, joined or bare, one handed to a library's function,
+    // one outside the call of a function the program defines, and one after a `def` or a call named only in a string or
+    // a comment, as in a heredoc that patches Python source.
     for cmd in [
         py("s = open('/tmp/a').read()\ni = s.index(\"def f(\")\nopen('l7r/x/b.py', 'w').write(s)"),
         py("def f(p):\n    pass\n# f(\nopen('l7r/x/b.py', 'w').write('x')"),
@@ -210,11 +207,10 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     }
 }
 
-// 467 T01 (462 T49, found by 451 T33's after8 gate replay, 2026-11-20): a literal handed to a function of the program's own is
-// refused where the function writes it - the parameter written as given (window#172's `def edit(p): open(p, 'w')`, T93's 45
-// literals) or joined onto a module-level root (window#170's `R = pathlib.Path(..)`, `p = R / path`) - and every other literal of
-// such a call stays blanked: one only read, one that is text the function writes, one the function rebinds its parameter onto
-// a base outside the tree (window#72's class).
+// A literal handed to a function of the program's own is refused where the function writes it, the parameter written as
+// given (`def edit(p): open(p, 'w')`) or joined onto a module-level root (`R = pathlib.Path(..)`, `p = R / path`).
+// Every other literal of such a call stays blanked: one only read, one that is text the function writes, one whose
+// parameter the function rebinds onto a base outside the tree.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
@@ -247,10 +243,9 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-// 451 T118 (T51's probes, `/tmp/t51/probe-stdin.jsonl`, refused here on 2026-11-21): a running gate lets through a program that
-// reads through a join (window#306), runs a hook's argv list bound to a name (t67's `corpus.py`), tests a dotted word (window#305,
-// t46's `resid.py`) or names a directory (t79's `stream.py`) - and still refuses one that writes through a join, writes a new
-// file it names by its extension, or writes each literal a `for` iterates.
+// A running gate lets through a program that reads through a join, runs a hook's argv list bound to a name, tests a
+// dotted word or names a directory, and still refuses one that writes through a join, writes a new file it names by its
+// extension, or writes each literal a `for` iterates.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
@@ -266,7 +261,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
         py("if 'plan.md' in cmd and 'static.log' not in t and s.endswith(('.log', '.out')): pass\nAB = {\"e.g\", \"i.e\"}\nif w in {\"e.g\", \"i.e\"}: pass\nopen('/tmp/t118-o', 'w')"),
         py(&format!("import json\nFX = '{fx}'\nd = json.load(open(f\"{{FX}}/a.json\"))\nopen('/tmp/t118-o', 'w').write(d)")),
         py("import os\nd = 'tests/hooks/fixtures'\nn = len(os.listdir(d))\nopen('/tmp/t118-o', 'w').write(str(n))"),
-        // window#63: a directory beside no write the program computes
+        // A directory beside no write the program computes.
         py("import sys\nsys.path.insert(0, 'scripts')\nopen('/tmp/t118-o', 'w').write('x')"),
     ] {
         let got = w.bash(&cmd);
@@ -282,7 +277,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
             py("for f in ['l7r/x/a.md', 'l7r/x/b.md']:\n    open(f, 'w')"),
             "l7r/x/a.md",
         ),
-        // window#170 and refusals#144: a directory beside a write the program computes, which can land under it
+        // A directory beside a write the program computes, which can land under it.
         (
             py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('x/a.py')"),
             "l7r/x/a.py",
@@ -298,8 +293,8 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
     }
 }
 
-// 451 T118: gate-write's file test takes a file - one there, or a name with an extension it would make - and a directory only
-// beside a write the program computes; never a word with no extension that is not there.
+// The file test takes a file - one there, or a name with an extension it would make - and a directory only beside a
+// write the program computes; never a word with no extension that is not there.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_file_test_takes_a_file_not_a_directory() {
@@ -325,8 +320,8 @@ fn the_file_test_takes_a_file_not_a_directory() {
     }
 }
 
-// 451 T33 (window#72): `own_args` blanks the strings of a call to a function the program defines, to its closing parenthesis
-// past nested calls, comments, escapes and triple quotes, and leaves every other literal - a method of the same name, a string
+// `own_args` blanks the strings of a call to a function the program defines, to its closing parenthesis past nested
+// calls, comments, escapes and triple quotes, and leaves every other literal - a method of the same name, a string
 // outside the call - as it was; with no `def` the program is untouched.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
@@ -345,7 +340,7 @@ fn a_literal_handed_to_the_programs_own_function_is_blanked() {
     assert_eq!(own_args(named), named);
 }
 
-// 451 T295: a head's command is read past its wrappers and their options, by its name however spelled.
+// A head's command is read past its wrappers and their options, by its name however spelled.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_head_is_read_past_its_wrappers_and_their_options() {
@@ -361,11 +356,10 @@ fn a_head_is_read_past_its_wrappers_and_their_options() {
     assert_eq!(head_of("env"), ("", ""));
 }
 
-// 467 T02 (found by 451 T33, 2026-11-20; measured by T51 2026-11-21): a Python program run from a SCRIPT FILE (`python3 <path>.py`)
-// is judged as one run from stdin is - its text the command's own heredoc that writes that path before the run (`cat > P
-// <<'EOF'`, 38 of T33's 48 script-and-writer pairs), else the file there at the call - so a running gate refuses a script that
-// rewrites a tracked file, and lets through one that reads, writes elsewhere, reads through a join (window#306), or whose path is
-// computed or absent (window#302's `$S/walk.py`), which fails open.
+// A Python program run from a script file (`python3 <path>.py`) is judged as one run from stdin is. Its text is the
+// command's own heredoc that writes that path before the run, else the file there at the call. So a running gate
+// refuses a script that rewrites a tracked file, and lets through one that reads, writes elsewhere, reads through a
+// join, or whose path is computed or absent, which fails open.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
@@ -424,8 +418,8 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     }
 }
 
-// 467 T36 (467 T11's flaw in the shared reader): a running gate reads a Python program's code, not its strings or comments - a
-// tracked file's path quoted inside another string, or in a comment, is no write of it; the same path written stays refused.
+// A running gate reads a Python program's code, not its strings or comments: a tracked file's path quoted inside
+// another string, or in a comment, is no write of it; the same path written stays refused.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
@@ -454,12 +448,11 @@ fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
     assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
 }
 
-// 467 T17 (found by 451 T118, measured 2026-11-21: t79's stdin probe, the three names T118's readings left): a running gate lets
-// through a directory only read through an f-string join beside the program's computed writes (`FX`'s `open(f"{FX}/x.json")`), a
-// copy's source (`shutil.copytree("scripts", d)`, T33's window#68 and #69), a tempfile's dotted affix (`prefix="run."`) and an
-// argument of a local wrapper of subprocess (`git = lambda *a: subprocess.run(["git", *a])`, `git(.., "add", ".gitignore")`) - and
-// still refuses the directory's f-string written, a copy's literal destination, a literal opened by that name, and a lambda that
-// writes its argument.
+// A running gate lets through a directory only read through an f-string join beside the program's computed writes
+// (`open(f"{FX}/x.json")`), a copy's source (`shutil.copytree("scripts", d)`), a tempfile's dotted affix
+// (`prefix="run."`) and an argument of a local wrapper of subprocess (`git = lambda *a: subprocess.run(["git", *a])`,
+// `git(.., "add", ".gitignore")`). It still refuses the directory's f-string written, a copy's literal destination, a
+// literal opened by that name, and a lambda that writes its argument.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_lets_through_t79s_three_names() {
@@ -513,12 +506,10 @@ fn a_running_gate_lets_through_t79s_three_names() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-// 467 T45 (lane-73's review of 467 T02): T02's script route landed before 467 T17, so a script file carried the stdin route's known
-// false refusals; replayed 2026-12-02 over the shapes T17, 451 T118 and T02 pinned from stdin (the corpora of T33's window, T93 and
-// T51's `/tmp` stand-ins are gone), each run as a script on disk and as one the command writes - window#68 and #69's copy into a
-// temporary directory, window#305 and #309's read through a join and `"gm-request.md" in path`, t67's argv list run, a dotted word
-// tested, a directory listed or read through an f-string, a tempfile's affix and a lambda wrapping git - each let through, and their
-// writing twins refused.
+// The shapes the tests above pin from stdin, each run as a script on disk and as one the command writes: a copy into a
+// temporary directory, a read through a join, a word tested in a path, an argv list run, a dotted word tested, a
+// directory listed or read through an f-string, a tempfile's affix and a lambda wrapping git. Each is let through, and
+// four that write are refused, as from stdin.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
@@ -542,16 +533,16 @@ fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
     };
     let mut wrong = Vec::new();
     let through = [
-        // window#68, #69 (467 T17)
+        // A copy into a temporary directory.
         format!("{head}d = pathlib.Path(tempfile.mkdtemp())\nshutil.copytree(\"scripts\", d / 's')\n(d / \"hm_house.py\").write_text('x')"),
-        // window#305, #309 (451 T118, 467 T02's baseline)
+        // A read through a join, and a word tested in a path.
         "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nfor path in ['a']:\n    if \"gm-request.md\" in path:\n        pass\nopen('/tmp/t45-o', 'w').write(hook)".to_owned(),
-        // T93's t67 `corpus.py`, `resid.py`, the fixtures (451 T118)
+        // An argv list run, a dotted word tested, a directory listed.
         "import subprocess\nold = ['scripts/gates/l7r-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/l7r-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t45-o', 'w').write(a)".to_owned(),
         "if 'plan.md' in cmd and 'static.log' not in t and s.endswith(('.log', '.out')): pass\nAB = {\"e.g\", \"i.e\"}\nopen('/tmp/t45-o', 'w')".to_owned(),
         "import os\nd = 'tests/hooks/fixtures'\nn = len(os.listdir(d))\nopen('/tmp/t45-o', 'w').write(str(n))".to_owned(),
         format!("import json\nFX = '{fx}'\nd = json.load(open(f\"{{FX}}/a.json\"))\nopen('/tmp/t45-o', 'w').write(d)"),
-        // t79's three names (467 T17)
+        // An f-string's directory read, a tempfile's affix, a lambda wrapping git.
         format!("{head}FX = 'tests/hooks/fixtures'\nd = json.load(open(f\"{{FX}}/x.json\"))\nopen(f\"{{MAIN}}/.gitignore\", \"w\").write('x')\nopen(out, \"w\").write(str(d))"),
         format!("{head}t = tempfile.mkdtemp(prefix=\"run.\", dir=\"/tmp/t79\")\nopen(out, 'w').write(t)"),
         format!("{head}git = lambda *a: subprocess.run([\"git\", *a], check=True)\ngit(\"-C\", MAIN, \"add\", \".gitignore\")\nopen(out, 'w').write('x')"),

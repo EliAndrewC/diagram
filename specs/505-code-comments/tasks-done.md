@@ -129,6 +129,9 @@
 - [x] T48 [kind: docs/tooling] the comments of rust/guard/src to the comment standard of spec 505, comments alone: row T48 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T49 [kind: docs/tooling] the comments of part of rust/guard/command_rules to the comment standard of spec 505, comments alone: row T49 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T51 [kind: docs/tooling] the comments of part of rust/guard/run_state to the comment standard of spec 505, comments alone: row T51 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
