@@ -77,3 +77,5 @@
       research: rendering
 - [ ] T38 [kind: local/tooling] an ended batch's fix-up handed in as two commits parks both at one ref: fixup_ended in rust/gate/crates/lane_dispatch/src/moot.rs calls folded::park for each commit, and park (rust/gate/crates/land_carry/src/folded.rs) update-refs the one ref refs/l7r/fixup-ended/<batch>, so the second overwrites the first, whose done refs are deleted, and the first commit stands on no ref
       research: rendering
+- [ ] T39 [bugfix] [kind: local/tooling] the correctness tier's stop (rust/gate/crates/lane_runner/src/runner/check.rs, stop) says 'no correctness tier's runner' and exits 0 where the lock is still held but the file names no live holder after SETTLE_S (2 s), the runner left alive; the lane's stop (runner.rs, stop) asks held() there and says so
+      research: rendering
