@@ -1,6 +1,5 @@
-// 477 T248: a snapshot batch's change the round arbiter holds ends in a `stop` line marked open (`lane_log::OPEN_FIELD`, 477
-// T244) - it holds the change, not the batch, and the rest runs again. The segment read any `stop` as the batch's end and said
-// `validation queue empty` while the batch ran on.
+// A `stop` line marked open (`lane_log::OPEN_FIELD`) holds one change for the round arbiter and not the batch, whose rest runs
+// again. Read as the batch's end, it would make the line say `validation queue empty` while the batch ran on.
 
 use serde_json::json;
 

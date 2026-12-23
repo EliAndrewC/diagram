@@ -1,6 +1,7 @@
-// `make status-line [DRAFT=<file>]` (502 T02): THE LINE A DRAFT OF THE FORMAT WOULD GIVE NOW, printed and nothing changed, its errors
-// named on stderr with exit 1 - each name no field has, and each error it would meet in a state the lane is not in now
-// ([`format::faults`]) -, so that the file is tried before the status line shows it. With no draft, the switch home's own file.
+// `make status-line [DRAFT=<file>]`: the line that a draft of the format would give now, so that a change can be tried before the
+// status line shows it. Nothing is changed. What is wrong with the draft is said on stderr with exit 1: why it does not parse,
+// each name that no field has, and each error it would meet in a state the lane is not in now ([`format::faults`]). With no draft
+// it reads the switch home's own file.
 
 use std::path::Path;
 

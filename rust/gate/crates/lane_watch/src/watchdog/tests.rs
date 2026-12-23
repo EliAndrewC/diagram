@@ -1,6 +1,6 @@
-// RED FIRST (477 T398; the GM, 2026-12-12, RN-188 and the additions after it): the coordinator watchdog wakes the session only
-// where a condition holds AND the session has been inactive its bound - never on every check, never over work it has begun - each
-// wake and stop recorded; the session's stop with a reason ends it; one a clone.
+// The coordinator's watchdog wakes the session only where a condition holds and the session has been inactive for its bound:
+// never on every check, and never over work it has begun. The lane's owed lines are the exception and wake it at once. Each wake
+// and stop is recorded, the session's stop with a reason ends it, and a clone has one.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -168,8 +168,8 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let second = cli(&common, &env);
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
-    // let go by `flock -u`, not the drop alone: a child another test's thread forked before its exec keeps a copy of the descriptor,
-    // so the zero-wait take below read it held (lane-428's cover run, 461 T14's reason)
+    // let go by `flock -u` and not by the drop alone: a child that another test's thread forked before its exec keeps a copy of
+    // the descriptor, and the zero-wait take below would read the lock as held
     assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     let woke = cli(&common, &env);
@@ -295,9 +295,9 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     assert!(zero, "{none:?}");
 }
 
-// RED FIRST (486 T23): the report names each runner restart and give-up the lane's log holds since the watch's last start - a
-// supervisor's (486 T12) or the tier's revive (470 T39) - the runner, the pid that died and why; one before the start, or none, is
-// said as none since it; and with no start recorded, no line.
+// The report names each runner restart and give-up that the lane's log holds since the watch's last start, a supervisor's or the
+// tier's revive, with the runner, the pid that died and why. One before the start is not named, and with none since it the report
+// says so. With no start recorded there is no line.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -355,13 +355,14 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
     assert_eq!(later.last().map(String::as_str), Some(head));
 }
 
-// RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
-// moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
-// at a later check for the other condition.
-// 477 T548: the wait's step polled every `poll_s` between the checks every `every_s`: its lines wake the watch at once, the
-// session at work or not, recorded as a wake of kind `lane-owed`; a step that errs is the watch's error.
-// RED FIRST (477 T558): the lines open `lane:`, so a session reading the wake's `watchdog: ` lines saw its restart line alone
-// (2026-12-15 08:50Z, 09:25Z): the wake heads them with a `watchdog: ` line naming them.
+// The lane's owed lines are a finding whose wake prints the lines that the take returns, and the mark moves as the wait moves it.
+// Where another reader took them first, the take is empty and wakes nothing, and the watch goes on.
+//
+// The wait's step runs every `poll_s`, between the checks every `every_s`. Its lines wake the watch at once, whether the session
+// is at work or not, recorded as a wake of kind `lane-owed`, and a step that errs is the watch's error.
+//
+// The lines open with `lane:`, so a session that reads only the wake's `watchdog: ` lines would miss them; the wake therefore
+// heads them with a `watchdog: ` line that names them.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -410,7 +411,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
             RESTART
         ]
     );
-    // 477 T558: a read of its `watchdog: ` lines alone names the finding, never the restart alone
+    // a read of its `watchdog: ` lines alone names the finding, never the restart alone
     let heads: Vec<&String> = said
         .iter()
         .filter(|l| l.starts_with("watchdog: "))
@@ -460,8 +461,8 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
     );
 }
 
-// 477 T547: each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the
-// watch goes on - waking only at a finding.
+// Each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the watch goes
+// on, waking only at a finding.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
@@ -514,7 +515,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
     );
 }
 
-// 477 T547: the release is `make builder-tree-release`'s own call, from the coordinator's tree - with no pool there, its refusal.
+// The release is `make builder-tree-release`'s own call, from the coordinator's tree; with no pool there, its refusal.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_release_is_builder_tree_release_s_own_call() {
@@ -530,8 +531,8 @@ fn the_release_is_builder_tree_release_s_own_call() {
     assert!(said.stderr.contains("builder-tree"), "{said:?}");
 }
 
-// 477 T548: ONE WAKE-UP A SESSION - the watchdog runs `make lane-wait`'s own step, so what the wait writes and wakes on (here a
-// dead runner over an open batch, its line written after the grace) wakes the watchdog, no lane-wait running beside it.
+// A session has one wake-up: the watchdog runs `make lane-wait`'s own step, so what the wait writes and wakes on (here a dead
+// runner over an open batch, its line written after the grace) wakes the watchdog, with no lane-wait running beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -549,7 +550,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
     .unwrap();
     let batch = json!({"batch": "461-1", "changes": ["a1b2c3d4e5", "f6a7b8c9d0"]});
     crate::log::append(&common, at, "batch", &batch).unwrap();
-    // an owed item due: the old watchdog's one finding here, so a watch that never takes the wait's step still ends
+    // an owed item due is a finding of its own, so a watch that never takes the wait's step still ends
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
@@ -591,10 +592,9 @@ fn the_command_refuses_a_wait_knob_that_is_no_number() {
     );
 }
 
-// RED FIRST (477 T570): the runner that stops on its own `owed` line (`"stopped": true`) writes a `stop` line whose `why` is that
-// line, and the wait's step says it again as `lane: the runner stopped (error: <line>) - ...`. Where a watchdog's wake already
-// said that line - lane-508's plan-gate refusal said at 13:27:37Z and again, as the stop, by the restarted watchdog at 13:28:18Z
-// on 2026-12-15 (`l7r-lane/watchdog.jsonl`) - the restatement wakes no one, and the watch goes on to the next line that does.
+// A runner that stops on its own `owed` line (`"stopped": true`) writes a `stop` line whose `why` is that line, and the wait's
+// step says it again as `lane: the runner stopped (error: <line>) - ...`. Where a watchdog's wake already said that line, the
+// restatement wakes no one, and the watch goes on to the next line that does.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -642,10 +642,10 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
     assert_eq!(crate::wake::step::restated("lane: r4 filed"), None);
 }
 
-// RED FIRST (485 T163): the wait's step sums the lines owing nothing into one `lane: meanwhile, owing nothing: ` line ahead of a
-// line that owes (`l7r_lane::lane_wake::wake_lines`); where [`super::unsaid`] drops that owing line as a restatement a wake
-// already said, the summary was left alone and woke the session over nothing it owed (the coordinator's complaint, 2026-12-16).
-// A step left with only such lines wakes no one: they are held and said ahead of the next line that owes.
+// The wait's step sums the lines that owe nothing into one `lane: meanwhile, owing nothing: ` line ahead of a line that owes
+// (`l7r_lane::lane_wake::wake_lines`). Where [`super::unsaid`] drops the owing line, as a restatement of what a wake already
+// said, the summary is left alone and would wake the session for nothing. A step left with only such lines wakes no one: they are
+// held and said ahead of the next line that owes.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -706,7 +706,8 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
     );
 }
 
-// 489 T78: the command's live reader of `/proc`: a command of the harness's shell standing in the clone, past a bound of 0, wakes it.
+// The command's live reader of `/proc`: a command of the harness's shell standing still in the clone, past a bound of 0, wakes
+// it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
@@ -734,7 +735,7 @@ fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
     assert!(woke.stdout.contains(&said), "{}", woke.stdout);
 }
 
-// 501 T34: the command names an orphaned hold with its report's STATE line, and a slow run of the tier with what its attempt log says.
+// The command names an orphaned hold with its report's STATE line, and a slow run of the tier with what its attempt log says.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -794,8 +795,8 @@ fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
     }
 }
 
-// 502 T36: the stall watchdog's stand-in wakes no one - what it finds is an `owed` line of the lane's log and it watches on - and it
-// ends once a session's own asks for its lock.
+// The stall watchdog's stand-in wakes no one: what it finds becomes an `owed` line of the lane's log and it watches on. It ends
+// once a session's own watchdog asks for its lock.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {

@@ -1,7 +1,6 @@
-// THE VALIDATION SWITCH SAID BY `make lane` (489 T08; the switch and its reader are `l7r_lane::validation`): where `validation`
-// is `off`, `make lane` opens with one line naming it, its reason and age, the batch it parks and what still goes on - a deliberate
-// stop, said once as a hold is (`crate::hold::status_line`; 477 T750's form), so the reader of `make lane` never takes main not
-// moving for a stall.
+// What `make lane` says of the `validation` switch (`l7r_lane::validation`). While it is `off`, `make lane` opens with one line
+// that names it, with its reason and age, the batch it parks and what still goes on, so that nobody takes a main that does not
+// move for a stall.
 
 use std::path::Path;
 

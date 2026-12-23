@@ -1,12 +1,12 @@
-// The status segment with the validation switch off (489 T08).
+// The status segment with the validation switch off.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
 use serde_json::json;
 
 use super::{lines, segment, AT, BATCH_AT};
 
-// RED FIRST (489 T08): validation switched off reads `validation off`, a batch open parked, never `validating`; hand-ins waiting
-// are counted beside it, the parked batch's own among them (511 T19).
+// Validation switched off reads `validation off`, with an open batch parked and never `validating`; the hand-ins waiting are
+// counted beside it, the parked batch's own among them.
 #[test]
 fn validation_switched_off_reads_off_and_its_queue() {
     let dir = repo("lane-segment-validation-off");

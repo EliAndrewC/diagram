@@ -1,5 +1,6 @@
-// 470 T162: the status line's redraw shows the line kept and never waits for one made (`segment/kept.rs`) - a fresh line shown with
-// no refresh, an older one shown with a refresh started, none past `STALE`, and the refresh making the line under its lock.
+// The status line's redraw shows the line kept and waits for one to be made only where it has none to show (`segment/kept.rs`): a
+// fresh line is shown with no refresh, an older one with a refresh started, none past `STALE`, and the refresh makes the line
+// under its lock.
 
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
@@ -44,7 +45,7 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     exe
 }
 
-// A stand-in refresh that runs until [`ended`] stops it, or its test is gone (501 T41).
+// A stand-in refresh that runs until [`ended`] stops it, or its test is gone.
 fn slow(dir: &Path) -> std::path::PathBuf {
     let exe = dir.join("slow");
     let d = dir.display();
@@ -62,7 +63,7 @@ fn ended(dir: &Path) {
     assert!(appears(&dir.join("gone")));
 }
 
-// Whether `mark` stands within 20 s (`poll::until`: every line covered whatever the timing, 477 T679).
+// Whether `mark` stands within 20 s. It asks by `poll::until`, so that every line is covered whatever the timing.
 fn appears(mark: &Path) -> bool {
     l7r_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
         mark.exists()
@@ -179,8 +180,8 @@ fn blanks(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// A cause line with the kept line's age read back as the 600 s it was kept at, once that age is at least 600 s and under 660 s: the
-// age is the wall clock's since `keep`, so a loaded run reads 605 s (477 T500's builder-checks, 2026-12-13; filed as T510).
+// A cause line with the kept line's age put back to the 600 s it was kept at, once that age is at least 600 s and under 660 s.
+// The age runs on the wall clock from `keep`, so a loaded machine reads a few seconds more.
 fn aged(line: &str) -> String {
     let Some(rest) = line.strip_prefix("the line kept is ") else {
         return line.to_owned();
@@ -193,7 +194,7 @@ fn aged(line: &str) -> String {
 
 #[test]
 fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
-    // 470 T169: a blank segment reached `usage_cap.py`'s failures log as `exit 0, empty` and its cause was written nowhere
+    // without this log a blank segment leaves no cause anywhere: `usage_cap.py` sees only an empty answer
     let dir = repo("lane-segment-kept-blank");
     let root = dir.path();
     let bin = scratch("lane-segment-kept-blank-bin");

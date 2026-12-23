@@ -1,26 +1,19 @@
-// THE LINE KEPT, MADE BESIDE THE REDRAW (470 T162; the GM 2026-12-06: "our job status ... will disappear temporarily, and then I
-// will only see ... the cap and the percentage ... after, like, a few seconds, they will come back"). The status line runs
-// `scripts/statusline-segment` with a 0.5 s timeout (`usage_cap.py`'s `SEGMENT_TIMEOUT`) and shows no segment for a run past it.
-// Its failures log (`~/.cache/usage-cap-segment/failures.log`, 2026-12-06 03:49Z-04:02Z) held 26 timeouts and 1 exit (a test's
-// scratch repository), no empty line: every dropout in the coordinator's tree a run past 0.5 s. Measured at load 15 that evening:
-// the segment 92 to 429 ms over 20 runs, each of its child processes (`git rev-parse`, `for-each-ref`, `rev-list`, `date`) 11 to
-// 95 ms and a bare `/bin/true` 16 to 37 ms - the wait is the machine's process starts under builder compile load, one run making
-// six or more in turn, so at load 30 (03:50Z) a run passed 0.5 s. And `make lane`'s reading of the hand-ins (`<m> waiting`, which
-// the validation queue now reads) is itself 0.6 s at load 15.
+// The line kept in a file and made beside the redraw. The status line runs `scripts/statusline-segment` with a timeout of 0.5 s
+// (`SEGMENT_TIMEOUT` of `usage_cap.py`) and shows no segment for a run that passes it. Making the line starts six or more
+// processes in turn (`git`, `date`), and while builders compile, each start is slow enough that the whole can pass the timeout,
+// so the segment would keep disappearing.
 //
-// So the redraw (`lane segment --cached`, the script's) reads ONE FILE and starts no process but a refresh: it prints the line last
-// made (`<git common dir>/l7r-lane/segment.txt`) and, where that line is older than [`FRESH`], starts `lane segment --refresh` in a
-// process group of its own, its streams closed, which makes the line under a lock (one refresh at a time, the rest end at once) and
-// puts it in place by a rename. The line shown is the one made at the redraw before: it lags the lane by up to one redraw (15 s).
-// Where no line is kept yet, or the one kept is older than [`STALE`], the redraw waits up to [`WAIT`] for its refresh; a line
-// older than [`STALE`] is never shown, so a refresh that keeps failing shows no segment rather than an old one.
+// So the redraw (`lane segment --cached`) reads one file and starts nothing but a refresh. It prints the line last made and,
+// where that is older than [`FRESH`], starts `lane segment --refresh` as a detached process, which makes the line under a lock
+// (one refresh at a time, any other ends at once) and puts it in place by a rename. The line shown is therefore usually up to one
+// redraw old, about 15 s. Where no line is kept yet, or the one kept is older than [`STALE`], the redraw waits up to [`WAIT`] for
+// its refresh. A line older than [`STALE`] is never shown, so a refresh that keeps failing gives no segment rather than an old
+// one.
 //
-// A BLANK REDRAW SAYS WHY (470 T169, the tier review of lane-225's finding f294): `usage_cap.py`'s failures log reads a blank one
-// only as `exit 0, empty`, and the detached refresh's streams are closed, so its cause was written nowhere. Each blank redraw
-// appends one line to [`BLANK_LOG`] beside the kept line: the kept line's age (or none kept) and its refresh's end - not started,
-// still running at the wait's end (slow or hung), or ended with no line kept, by its exit: [`LOCKED`] (another refresh holds the
-// lock, as a hung one does), [`UNWRITTEN`], a panic's 101, a signal. Kept to [`BLANK_LOG_BOUND`] bytes, the older half once
-// rolled to `.old`. Logged here, not on stderr: the script holds its stderr back (470 T163), and `usage_cap.py` needs no edit.
+// A blank redraw says why. `usage_cap.py` logs it only as empty, and the streams of the detached refresh are closed, so its cause
+// would be written nowhere. Each blank redraw therefore adds one line to [`BLANK_LOG`]: the age of the kept line, and how its
+// refresh ended (not started, still running, or an exit such as [`LOCKED`] or [`UNWRITTEN`]). It is not said on stderr, because
+// the script holds that back.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -32,23 +25,23 @@ use l7r_gate_core::Reply;
 pub(crate) const FILE: &str = "segment.txt";
 pub(crate) const LOCK: &str = "segment.lock";
 
-// A kept line younger than this is shown with no refresh started. GUESS knob: under the status line's 15 s redraw, so each redraw
-// asks one refresh; a redraw between (a message's) asks none.
+// A kept line younger than this is shown and no refresh started. GUESS knob: it is under the status line's 15 s redraw, so each
+// regular redraw asks for one refresh and an extra one between them, as a message causes, for none.
 const FRESH: Duration = Duration::from_secs(10);
 
-// A kept line older than this is never shown. GUESS knob: eight redraws, past any one refresh under load; the status line's own
-// fallback (`usage_cap.py`'s `SEGMENT_KEEP`, 60 s) then ends its segment too.
+// A kept line older than this is never shown. GUESS knob: eight redraws, longer than any one refresh should take under load. The
+// status line's own fallback (`SEGMENT_KEEP` of `usage_cap.py`, 60 s) has ended by then too.
 const STALE: Duration = Duration::from_secs(120);
 
-// How long a redraw with no line to show waits for its refresh. GUESS knob: inside the 0.5 s timeout with the script's and this
-// binary's own starts beside it.
+// How long a redraw with no line to show waits for its refresh. GUESS knob: it leaves room within the 0.5 s timeout for the
+// script and this binary to start.
 const WAIT: Duration = Duration::from_millis(200);
 
 // The blank redraws' log, beside the kept line.
 pub(crate) const BLANK_LOG: &str = "segment-blank.log";
 
-// The blank log's size past which it is rolled to `.old` before the next line. GUESS knob: some 600 lines, a blank redraw every
-// 15 s for over two hours in one tree.
+// The size past which the blank log is rolled to `.old` before the next line. GUESS knob: some 600 lines, which is over two hours
+// of blank redraws in one tree.
 pub(crate) const BLANK_LOG_BOUND: u64 = 64 * 1024;
 
 // The refresh's exit where another refresh holds the lock, and where its line could not be put in place.
@@ -79,7 +72,7 @@ pub fn cached(cwd: &Path, exe: &Path, begun: Instant) -> Reply {
 pub(super) fn shown(kept: &Path, cwd: &Path, exe: &Path, begun: Instant, wait: Duration) -> String {
     let showable = |age: Duration| age <= STALE;
     let age = age_of(kept);
-    // read before the refresh starts: the line this redraw found, never one its refresh puts in place under it
+    // read before the refresh starts, so that this is the line the redraw found and not one put in place under it
     let found = read(kept);
     if age.is_some_and(|a| a < FRESH) {
         return found;
@@ -137,8 +130,8 @@ pub(crate) fn blank_log(kept: &Path) -> PathBuf {
     kept.with_file_name(BLANK_LOG)
 }
 
-// `cause` appended to the blank log with its UTC time, the log rolled to `.old` first past [`BLANK_LOG_BOUND`]; never fails the
-// redraw.
+// `cause` added to the blank log with its UTC time, the log first rolled to `.old` where it is past [`BLANK_LOG_BOUND`]. An error
+// here is ignored: a log that cannot be written must not fail the redraw.
 fn log_blank(kept: &Path, cause: &str) {
     use std::io::Write as _;
     let log = blank_log(kept);
@@ -182,9 +175,9 @@ fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
     )
 }
 
-// `l7r-gate lane segment --refresh` from `cwd`: the line made ([`super::line`]) and put in place by a rename, under the lock; nothing
-// outside a repository. Prints nothing; exits [`LOCKED`] where another refresh holds the lock and [`UNWRITTEN`] where the line could
-// not be put in place, so a blank redraw that waited for it can say why (470 T169).
+// `l7r-gate lane segment --refresh` from `cwd`: the line made ([`super::line`]) and put in place by a rename, under the lock;
+// nothing outside a repository. It prints nothing. Its exit is [`LOCKED`] where another refresh holds the lock and [`UNWRITTEN`]
+// where the line could not be put in place, so that a blank redraw that waited for it can say why.
 #[must_use]
 pub fn refresh(cwd: &Path) -> Reply {
     let code = match crate::git::common_dir(cwd) {

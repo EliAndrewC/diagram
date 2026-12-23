@@ -1,11 +1,12 @@
-// PROMOTION HELD FOR AN EJECTED CHANGE'S REPAIR, SAID (494 T52; the wait itself is `lane_tier/src/snapshot/waits.rs`, 470 T36): a hand-in
-// on `staging` was built on a change ejected since, and `develop` stands at the commit before it until that change's repair is handed
-// in. The status line reads `promotion: 19 queued (stuck - ejected change: r634 running)`, in the stuck causes' form (`stuck.rs`), and
-// `make lane` names the hand-in, the ejected change, the repair and its builder's tree. WHY: from 02:08Z 2026-12-19 no check
-// started for nearly an hour and both said the count alone.
+// Promotion held for the repair of an ejected change, as the status line and `make lane` say it; the wait itself is
+// `rust/gate/crates/lane_tier/src/snapshot/waits.rs`. A hand-in on `staging` was built on a change that has been ejected since,
+// and `develop` stays at the commit before that hand-in until the ejected change's repair is handed in. A red change that could
+// not be reverted waits for its own repair in the same way. With only the count of the queue shown, that would look like a stall
+// with no cause.
 //
-// HELD ([`held`]): a wait stands and `develop` has reached the commit it is cut to (`promotion::held_short`), and `staging` holds more. Before
-// that the tier still runs what stands short of the cut, and its snapshot's own state is said. A DECISION.
+// It counts as held once `develop` has reached the wait's `cut`, the last commit before the waiting hand-in
+// (`promotion::held_short`), and `staging` holds more. Before that the tier still runs what stands short of the cut, and its
+// snapshot's own state is said.
 
 use std::path::Path;
 
@@ -43,7 +44,7 @@ pub fn status_line(common: &Path, cwd: &Path) -> String {
             .unwrap_or_default();
         format!("repair {repair} ({state}{tree})")
     };
-    // 497 T61: a red change whose revert could not be made waits on itself, for its repair fixed on top
+    // a red change whose revert could not be made waits on itself, until a repair built on top of it is handed in
     if wait["change"] == wait["on"] {
         return format!(
             "lane: promotion waits: hand-in {} is red and could not be reverted; it waits for {on}\n",
