@@ -35,7 +35,7 @@ fn word(words: &[&str], here: &Path) -> String {
     path(words, here).display().to_string()
 }
 
-// Today's shape: the clone `<mirror>/.clones/diagram-backlog` holds the common directory; a builder's tree stands beside it.
+// The clone shape: the clone `<mirror>/.clones/diagram-backlog` holds the common directory, and a builder's tree stands beside it.
 #[test]
 fn every_name_in_today_s_clone_shape() {
     let dir = TempDir::new("gate-layout-clone");
@@ -65,7 +65,8 @@ fn every_name_in_today_s_clone_shape() {
     }
 }
 
-// The new layout: `/diagram/.git` the common directory, every tree under `.worktrees/`; the registry's coordinator entry decides.
+// The layout shape: `/diagram/.git` is the common directory and every tree is under `.worktrees/`; the registry's coordinator entry
+// decides between the shapes.
 #[test]
 fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present() {
     let dir = TempDir::new("gate-layout-new");
@@ -77,11 +78,11 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
     worktree(&common, &coord, "coordinator");
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
-    // the entry absent: today's answers, the checkout its own coordinator
+    // the entry absent: the clone shape's answers, the checkout its own coordinator
     assert_eq!(word(&["shape"], &b1), "clone");
     assert_eq!(path(&["coordinator"], &b1), checkout);
     assert_eq!(path(&["role-tree", "land"], &b1), root.join("diagram-land"));
-    // the entry present (step 8's switch)
+    // the entry present: the layout shape's
     let entry = Tree {
         tree: coord.clone(),
         feature: String::new(),

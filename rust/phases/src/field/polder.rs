@@ -1,9 +1,8 @@
-// The polder (feature 444 T16 D8): the block of modules the households' paddy fills, its lattice bowed and nudged (the rice
-// polder) or drifted (the dike-pond mosaic), its plots - strips on the rice polder, ponds' parcels on the dike-pond - the ring
-// canal at the dike's inside foot, a channel in each column corridor (a field ditch, or a dike-pond's creek), the two sluices and the wild pond that feeds it.
-// Written from `phases/polder_greenfield.derivation.md` and `phases/field.md`'s "The polder's design, next"; the old code unread.
-// The dike and its trees are `dike.rs`'s, the dike-pond's ponds `landuse.rs`'s; the thin Python draws them and fills the reed
-// fringe (`marsh`).
+// The polder: the block of modules the households' paddy fills, its lattice bowed and nudged (the rice polder), drifted (a dike-pond
+// block's mosaic) or straight (its chessboard). Laid here are its plots - strips on the rice polder, ponds' parcels on the dike-pond -
+// the ring canal at the dike's inside foot, a channel in each column corridor (a field ditch, or a dike-pond's creek) and across a
+// dike-pond's rows, the two sluices, and the wild pond that feeds it, with its reed fringe. The dike and its trees are `dike.rs`'s, the
+// dike-pond's ponds `landuse.rs`'s; `driver::polder` draws them all.
 //
 // Research:
 //     the rice polder's grid - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a rice polder is drawn on a surveyed grid
@@ -60,7 +59,7 @@ pub const WHOLE_IN: u32 = 5;
 // Research:
 //     merged modules - research/questions/0022-parcels-and-bunds-inside-a-polder-aze.drawing.html: a few merge along the fall of the ground; most merged in pairs; the shares a GUESS, one in eight and one in six
 pub const MERGE_IN: (u32, u32) = (8, 6);
-// How far outside the plots the ring canal runs, and the dike's inner face outside it (feet).
+// How far outside the plots the ring canal's middle line runs, and how far outside them the dike's inner face stands (feet).
 //
 // Research:
 //     the ring canal - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a ring canal round the inside foot of the dike, on the field side; the offsets a GUESS, 6 and 12 ft
@@ -89,7 +88,8 @@ pub struct Plot {
     pub low: bool,
 }
 
-// One of the polder's channels: its role and its piece of the ring (`seg`), its course and its widths.
+// One of the polder's channels: its role, which channel it is (`seg`: a trunk of the ring, a sluice's join, a column's or a row's), its
+// course and its widths.
 //
 // Research:
 //     a channel's record - NONE: the record's type, holding what `ditches` decides
@@ -117,14 +117,15 @@ pub struct Polder {
     pub fringe: Vec<Pt>,
     pub feeder: Vec<Pt>,
     pub shape: (usize, usize),
-    // The share of the lattice's deformation the block keeps: 1 but on a mosaic eased to give its creeks room (`eased`).
+    // The share of the lattice's deformation the block keeps: 1 but on a mosaic eased to give its creeks and its parcels' banks room, 0
+    // where no share does (`eased`).
     pub ease: f64,
-    // The distances `eased` measured across the block's corridors, for the counters.
+    // The corridor distances and the parcels' banks `eased` tested, counted for the work budget.
     pub corridor_tests: u64,
 }
 
-// The block's rows and columns of modules: the shape whose row count is nearest the square root of the modules times `aspect`
-// (the block's length down the fall over its breadth), and its neighbor, the one wasting fewer modules kept.
+// The block's rows and columns of modules. Two counts of rows are tried, the one nearest the square root of the modules times `aspect`
+// (the block's length down the fall over its breadth) and that plus one; the one that lays fewer modules past the count asked for is kept.
 //
 // Research:
 //     whole modules - research/questions/0022-parcels-and-bunds-inside-a-polder-aze.drawing.html: square modules about 190 ft on a side; at or above the households' paddy of research/questions/0017-how-much-farmland-a-settlement-works-and-in-what-tracts.drawing.html, the shape a CONVENTION of the block
@@ -250,7 +251,7 @@ impl Warp {
         }
     }
 
-    // The deformation at (`u`, `x`).
+    // How far the lattice's point at (`u`, `x`) is moved, down the fall and across it.
     //
     // Research:
     //     the rice polder's deformation - research/questions/0022-parcels-and-bunds-inside-a-polder-aze.drawing.html: each row and column line takes its own gentle bow and each crossing is nudged a few feet, while the block's edge stays put - each line's bow a single arch along it, nothing at its ends, interpolated between lines; the crossings' nudges interpolated between crossings, so both sides of one bund move together
@@ -512,7 +513,7 @@ fn plots(
         let mut r = 0;
         while r < rows {
             let mut rng = knob_rng(seed, &format!("polder_plot:{r}:{c}"));
-            // the chessboard's ponds are its squares, never paired (0019: its dikes the black lines, its ponds the squares)
+            // the chessboard's ponds are its squares, never paired
             let pair = if chessboard {
                 false
             } else if dikepond {
@@ -532,8 +533,8 @@ fn plots(
                 2 + rng.randbelow(2)
             };
             let w = (module - f64::from(strips - 1) * row_gap) / f64::from(strips);
-            // a merged parcel keeps a corner on each side where its middle row line crosses, the column ditch's own station
-            // (`ditches`), so the warp cannot bow the ditch across a straight parcel side (the glyph check of Kuwabata, feature 444 T16)
+            // a merged parcel keeps a corner on each side where its middle row line crosses, the column ditch's own station (`ditches`),
+            // so the warp cannot bow the ditch across a straight parcel side
             #[expect(clippy::cast_precision_loss, reason = "a small count")]
             let um = (r + 1) as f64 * (module + row_gap) - row_gap / 2.0;
             for k in 0..strips {
@@ -618,19 +619,20 @@ fn ditches(
         },
     ];
     let (row_n, creek) = rows;
-    // on a dike-pond block the ring canal is no narrower than the creeks that open on it (0019 drawing, 449 T427): every reach
-    // of its four trunks at least the block's one creek width, the rice rungs kept where they are wider; a rice polder's untouched
+    // on a dike-pond block the ring canal is no narrower than the creeks that open on it: every reach of its four trunks is at least
+    // the block's one creek width, the rice polder's widths kept where they are wider; a rice polder's trunks are untouched
     if let Some(c) = creek {
         for d in &mut out {
             (d.w, d.w_tail) = (d.w.max(c), d.w_tail.max(c));
         }
     }
-    // THE CHANNEL'S STATIONS ARE THE PARCELS' OWN (the glyph check of Kuwabata, feature 444 T16): every row's start and end and the
-    // middle of every gap between rows, where the parcels beside it keep their corners (`plots`) - so between two stations the
-    // channel and the parcels' sides are straight runs, and the channel stays in its gap; sampled finer, the mosaic's drift bowed
-    // it up to 24 ft into the banks. At each station it stands midway between the two sides (`Lattice::midway`, 449 T420): a
-    // merged pair keeps no corner at a row's end, so the lattice's own line there stood up to 4.6 ft off the corridor's middle
-    // a creek's rounded end is half its width long: it stops that far short of the ring canal's middle line (`creek_width`)
+    // The channel's stations are the parcels' own: every row's start and end and the middle of every gap between rows, where the parcels
+    // beside it keep their corners (`plots`). Between two stations the channel and the parcels' sides are then straight runs, and the
+    // channel stays in its gap; sampled finer, the mosaic's drift would bow it up to 24 ft into the banks. At each station it stands
+    // midway between the two sides (`Lattice::midway`): a merged pair keeps no corner at a row's end, so the lattice's own line there can
+    // stand up to 4.6 ft off the corridor's middle.
+    //
+    // A creek's rounded end is half its width long, so its course stops that far short of the ring canal's middle line.
     let short = creek.map_or(0.0, |w| w / 2.0);
     let stations = stations(
         row_n,
@@ -645,7 +647,7 @@ fn ditches(
         // the head canal's width where the column leaves it: 4.5 ft at the inlet's corner (x = breadth), its 1.5 ft tail at the far one
         let local = 1.5 + (4.5 - 1.5) * (x / size.1).clamp(0.0, 1.0);
         let head = 2.5_f64.min(0.8 * local);
-        // a rice polder's delivery tapers down its column; a dike-pond's creek holds the block's one width (449 T420)
+        // a rice polder's delivery tapers down its column; a dike-pond's creek holds the block's one width
         let (w, w_tail) = creek.map_or((head, 1.2_f64.min(head)), |w| (w, w));
         out.push(Ditch {
             role: "lateral",
@@ -780,9 +782,9 @@ pub fn outfall(sluice: Pt, down_deg: f64, canvas: Pt) -> Vec<Pt> {
     vec![sluice, bend, (bend.0 + dx * run, bend.1 + dy * run)]
 }
 
-// The polder's resting plots on an `unsettled` paddy: 2 to 4 rolled from the seed's `polder_rest` stream, a plot's weight its
-// row from the head (the far end of the water's run likeliest), none sharing a bund with another (the same column, their rows
-// touching or overlapping, a merged plot's span counted). Returns the plots' indices.
+// The polder's resting plots on an `unsettled` paddy: a count of 2 to 4 is rolled from the seed's `polder_rest` stream, and fewer rest
+// where the tries run out first. A plot's weight is its row from the head (the far end of the water's run likeliest), and none shares a
+// bund with another (the same column, their rows touching or overlapping, a merged plot's span counted). Returns the plots' indices.
 //
 // Research:
 //     resting plots - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: an unsettled settlement rests two to four whole plots (`states::REST_PLOTS`), no two sharing a bund, likelier down the slope
@@ -815,7 +817,7 @@ pub fn rest(plots: &[Plot], seed: i64, unsettled: bool) -> Vec<usize> {
             let o = &plots[j];
             a.col == o.col && a.row <= o.row + o.span && o.row <= a.row + a.span
         };
-        // ...never a low plot: its wet tint marks the ground, not the season (0007)
+        // never a low plot: its wet tint marks the ground, not the season
         if !a.low && !chosen.contains(&i) && !chosen.iter().any(|&j| shares(j)) {
             chosen.push(i);
         }

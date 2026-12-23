@@ -1,26 +1,31 @@
-// `l7r-gate measure reads --rank` - which `.md` files every transcript of the window read most, how often, by which agent types and
-// at what token cost, ranked (477 T113, replacing 477 T102's one-off `md_reads.py`; 461 T211: a repeat analysis is a `measure`
-// subcommand).
+// `l7r-gate measure reads --rank`: which `.md` files every transcript of the window read most, how often, by which agent types and at
+// what token cost, ranked.
 //
-// STREAMED (477 T113; T102's first script read each transcript whole and was killed at 6.8 GB): one transcript at a time, line by
-// line, each record parsed and dropped; what a transcript keeps is a pending call's file names and its events' byte counts, never a
-// result's text, and what the run keeps is counts by file, plus each line-matched file's lines as 64-bit hashes.
+// STREAMED, because reading each transcript whole took gigabytes of memory: one transcript at a time, line by line, each record parsed
+// and dropped. What is kept of a transcript is a pending call's file names and its events' byte counts, never a result's text; what
+// the run keeps is counts by file, and each line-matched file's lines as 64-bit hashes.
 //
-// THE METHOD is T102's (`docs/records/measurements/2026-12-07/477-t102-md-reads/results.md`): every `*.jsonl` transcript under a `-diagram*`
-// project of `--projects`, a session or a subagent, with a record timestamped in [`--since`, `--until`) (a file last written
-// before `--since` is not opened); a record timestamped outside it is skipped, one with no timestamp read. A READ OF A `.md` FILE
-// is a Read whose `file_path` ends `.md`; a Grep whose path or glob names one; a Bash naming one and running cat, head, tail, sed,
-// awk, less, grep, egrep, rg, wc or nl, its result split equally among the files it names; a Bash `make plan-section`, counted to
-// `<plan.md via plan-section>`; and a `nested_memory` attachment (a folder `CLAUDE.md` attached when a file under it is read), its
-// content's bytes. Paths are made repository-relative by stripping `/diagram/`, `/diagram/.worktrees/<tree>/` and
-// `/diagram/.clones/<clone>/`. A Bash or Grep result's ENTRY bytes for a file `--root` (else the path itself) holds now are only
-// its LINE-MATCHED bytes, by `measure reads`' own rule (`super::matched_by`) over that file's lines: a lower bound.
+// WHAT IS READ: every `*.jsonl` transcript under a `-diagram*` project of `--projects`, a session's or a subagent's, with a record
+// timestamped in [`--since`, `--until`). A file last written before `--since` is not opened; a record timestamped outside the window is
+// skipped, and one with no timestamp is read.
 //
-// COSTS (bytes are UTF-8 bytes of the text; tokens an ESTIMATE at 4 bytes a token): ENTRY tokens, what a read adds to the context
-// once; CARRIED token-calls, entry tokens times the transcript's later model calls (distinct assistant message ids after it), each a
-// cache read - an upper bound, since a compaction drops them. The AGENT TYPE is a subagent's `.meta.json` `agentType`; a transcript
-// whose first prompt holds `BUILDER-BRIEF` is a builder - `builder`, `builder(<type>)` under another type, `builder(headless)` as a
-// session - and any other session `session`.
+// A READ OF A `.md` FILE is one of these:
+// - a Read whose `file_path` ends `.md`;
+// - a Grep whose path or glob names one;
+// - a Bash that names one and runs one of the `READERS`, its result split equally among the files it names;
+// - a Bash `make plan-section`, counted to `<plan.md via plan-section>`;
+// - a `nested_memory` attachment (a folder's `CLAUDE.md`, attached when a file under it is read), counted at its content's bytes.
+//
+// Paths are made repository-relative by stripping `/diagram/`, `/diagram/.worktrees/<tree>/` and `/diagram/.clones/<clone>/`. For a
+// file that `--root` (else the path itself) holds now, a Bash or Grep result's ENTRY bytes are only its LINE-MATCHED bytes, by
+// `measure reads`' own rule (`super::matched_by`) over that file's lines: a lower bound.
+//
+// COSTS (bytes are UTF-8 bytes of the text; tokens are an estimate at 4 bytes a token): ENTRY tokens are what a read adds to the context
+// once. CARRIED token-calls are entry tokens times the transcript's later model calls (distinct assistant message ids after it), each
+// a cache read; they are an upper bound, since a compaction drops them.
+//
+// The AGENT TYPE is a subagent's `.meta.json` `agentType`. A transcript whose first prompt holds `BUILDER-BRIEF` is a builder:
+// `builder`, `builder(<type>)` under another type, or `builder(headless)` as a session. Any other session is `session`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -51,7 +56,7 @@ static PLANSEC: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\s+plan-section\b"
 // What `make plan-section` is counted to: it prints plan.md's text without naming the file.
 pub const PLAN_SECTION: &str = "<plan.md via plan-section>";
 
-// The classes of files reported together: generated bundles and per-feature files (T102's).
+// The classes of files reported together: generated bundles, the files every feature has, folders' `CLAUDE.md` and the builders' rules.
 const CLASSES: [(&str, &str); 8] = [
     (
         "lane tier-review bundles .git/l7r-lane/reviews/*.md",
@@ -61,7 +66,7 @@ const CLASSES: [(&str, &str); 8] = [
         "check bundles /tmp/l7r-check/*/MANIFEST.md",
         r"^/tmp/l7r-check/.*MANIFEST\.md$",
     ),
-    // a rolled-over tasks.md's parts read as it is (477 T330)
+    // the parts of a rolled-over tasks.md are counted with it
     (
         "specs/*/tasks.md",
         r"^specs/(?:(?:open|closed)/features/)?[^/]+/tasks(\.md|/[^/]+\.md)$",
