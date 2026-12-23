@@ -41,6 +41,27 @@ money-candidates` reads every part.
 - `backfill/18-0458-to-0478.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0495-what-did-a-doctor-his-medicine-and-a-midwife-cost | * | feature 507: sums restated from a marked figure, a tariff's lesser items, a gift from a story and this project's arithmetic; the headline prices are marked
+- 0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0496-what-did-a-haircut-and-a-public-bath-cost | * | feature 507: sums restated from a marked figure, a cut or a tip given beside it, wages restated from 0250 and this project's arithmetic; the headline prices are marked
+- 0496-what-did-a-haircut-and-a-public-bath-cost.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost | * | feature 507: prices after an ordered cut beside the marked price before it, a wage restated from 0402 and this project's arithmetic; the headline prices are marked
+- 0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0498-what-did-borrowing-money-cost | * | feature 507: the sums are loans and coins of interest on them, stated to give a rate in percent, not prices
+- 0498-what-did-borrowing-money-cost.notes | * | feature 507: the sums are loans and coins of interest on them, quoted from the source to give a rate in percent
+- 0511-what-did-borrowing-money-cost-in-china | * | feature 507: the sums are loans and coins of interest on them, stated to give a rate in percent, not prices
+- 0511-what-did-borrowing-money-cost-in-china.notes | * | feature 507: the sums are loans and coins of interest on them, quoted from the source to give a rate in percent
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china.notes | * | feature 507: the sums are quoted from the source; each is marked where the page itself states it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 0.6 tael | feature 507: a sum in a novel dated only to the Qing dynasty
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1 tael | feature 507: a sum in a novel dated only to the Qing dynasty
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1.2 taels | feature 507: a sum in a novel dated only to the Qing dynasty
+- 0521-what-did-a-haircut-and-a-public-bath-cost-in-china | * | feature 507: sums restated from a marked figure, wages restated from 0288 and this project's arithmetic; the headline prices are marked
+- 0521-what-did-a-haircut-and-a-public-bath-cost-in-china.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 93 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 22.76 taels | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 4,616 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 723 cash | feature 507: from the same household's book as the marked year's total, or this project's division of it
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 0.05 dollar | feature 507: the marked 5 fen restated in dollars
 - 0522-what-did-chests-and-umbrellas-cost | * | feature 517: the tables' declared and lowered prices of 1842 (Edo, Sakai, Yamagata), each with its place and date in the table's heading or row; Mimasaka's charges of 1665, the 1736 list's rates beyond the headline ones and Qimen's 30 cash of 1802 (no era for 1665 or 1802), and this project's arithmetic; the headline sums are marked
 - 0522-what-did-chests-and-umbrellas-cost.notes | * | feature 517: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last | * | feature 517: the clog table's prices of Edo 1842, the lowered prices beside the declared ones, the diaries' averages in the table, Nara's prices of 1550-1583 and the 3 mon of 1771 (no era), the Suzhou song's three coins (no era), the Mexican cents of 1911 (no era) and this project's arithmetic, each with its place and date beside it; the headline sums are marked
