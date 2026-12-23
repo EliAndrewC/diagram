@@ -1,9 +1,10 @@
-// The buildings seated (derivation T208, "The algorithm"): the court spine and the gates' approaches filed first; then the buildings in
-// tiers - the north and south rows, which own the corners, then the east and west columns, which flow below them, then the divider -
-// within a tier the highest order and then the largest first, each by one span search along its wall's band from its row's first
-// long-enough gap; a house's ell at one of its ends; the middle gate fixed once the office hall stands; and each door at its seat on
-// its face, its mouth and step asked clear. Every rule is asked before a thing is placed; nothing is placed and then moved, and a
-// building with no room on its wall is reported, never squeezed (the GM, 2026-10-12: room first).
+// The buildings seated. The court spine and the gates' approaches are filed first. The buildings follow in tiers: the north and south
+// rows, which own the corners, then the east and west columns, which flow below them, then the divider. Within a tier the highest order
+// comes first, then the largest, each seated by one span search along its wall's band. A house's ell goes at one of its host's ends, the
+// middle gate is fixed once the office hall stands, and each door takes its seat on its face with the ground before it asked clear.
+//
+// Every rule is asked before a thing is placed, and nothing is placed and then moved. A building with no room on its wall is refused and
+// never squeezed: the envelope or the program gives way, not the building's size.
 //
 // Research: the seating's plumbing - NONE: the layout's records, keys and box helpers; each rule claimed on the unit that asks it
 
@@ -48,7 +49,7 @@ pub const CART_LANE: f64 =
 //
 // Research: a gate's held approach - GUESS: 12 ft, about the passage's own scale (the derivation's assumption 6); nothing stands in a gateway (docs/guidance/maps/buildings.md checklist, itself a GUESS of the project)
 pub const APPROACH: f64 = 12.0;
-// A gate post's side (feet), drawn outside the passage.
+// A gate post's width along its wall (feet), drawn outside the passage.
 //
 // Research: gate posts - CONVENTION: a gate's posts drawn outside its passage, each post's inner face on the passage, 2 ft along the wall and about 4.3 ft across it on the generated plans, past the wall's ink on both faces (0093's drawing page; 449 T349, T365)
 pub const POST: f64 = 2.0;
@@ -71,23 +72,21 @@ pub const GENKAN: (f64, f64) = (12.0, 9.0);
 // Research: compound shrine tree - GUESS research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html#shrine-tree: every compound shrine in a corner of its grounds beside one tree; its ground held as the shrine is seated, the crown's 20 ft and its 3.5 ft off the hall (the tree's GUESSES, `fixtures::TREE`)
 pub const TREE_ROOM: f64 = 2.0 * super::fixtures::TREE.0 + super::fixtures::TREE.1;
 
-// A door seated: its building, face, block and step.
+// A door seated.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Door {
     // The building's index.
     pub b: usize,
-    // The face it opens through.
     pub face: Face,
-    // Its block, inside the building.
+    // Its block, inside the building, or inside the porch of a formal entrance.
     pub bx: Bx,
-    // The step before it.
+    // The step before it, held clear.
     pub step: Bx,
     // A formal entrance's porch, built out from the face, the door at its outer edge; None for a plain door.
     pub porch: Option<Bx>,
 }
 
 impl Door {
-    // The door's middle.
     #[must_use]
     pub fn mid(&self) -> (f64, f64) {
         (
@@ -100,7 +99,7 @@ impl Door {
 // A wall's row: its seated intervals along the wall, grown by their fire gaps, and its deepest building.
 type Row = (Vec<(f64, f64)>, f64);
 
-// The seated layout: the grid, each building's box, the seat order, the doors, and the openings in the walls.
+// The seated layout: the grid, each building's box, the seat order, the doors, and the middle gate's opening.
 pub struct Layout {
     // The grid every thing is filed in.
     pub grid: Grid,
@@ -108,7 +107,6 @@ pub struct Layout {
     pub seats: Vec<Option<Bx>>,
     // The order the buildings were seated in.
     pub order: Vec<usize>,
-    // The doors.
     pub doors: Vec<Door>,
     // The middle gate's opening along the divider.
     pub middle: Option<(f64, f64)>,
@@ -130,7 +128,7 @@ pub fn court_face(b: &Building) -> Face {
     }
 }
 
-// The wall's face a building backs.
+// The face a building turns to its wall.
 //
 // Research:
 //     a building backs its wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: each building that backs onto the wall
@@ -198,7 +196,8 @@ fn row_key(b: &Building) -> (u8, u8) {
     (c, w)
 }
 
-// The tier a building is seated in: 0 the north and south rows, 1 the east and west columns, 2 the divider.
+// The tier a building is seated in (0 the north and south rows, 1 the east and west columns, 2 the divider) and its rank, so that a
+// second-rank store comes after its tier's first rank.
 //
 // Research: perimeter-first tiers - GUESS: the north and south rows first (they own the corners), then the east and west columns flowing below them, then the divider hall; within a tier the highest order, then the largest, first; a rank-2 store after its wall's row (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
 #[must_use]
@@ -211,7 +210,8 @@ pub fn tier(b: &Building) -> (u8, u8) {
     (t, b.rank)
 }
 
-// The buildings' seat order: by tier and rank, then highest order, then largest; an ell after its host, not in a tier.
+// The buildings' seat order: by tier and rank, then highest order, then largest. An ell comes straight after its host, not in a tier of
+// its own.
 //
 // Research:
 //     perimeter-first tiers - GUESS: the seating order - the tier, then the highest order, then the largest, each ell straight after its host (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
@@ -248,7 +248,7 @@ pub fn seat_order(p: &Program) -> Vec<usize> {
 pub fn building_rule(e: &super::grid::Ent) -> Option<(f64, f64)> {
     match e.what {
         What::Building(_) => Some((FIRE_GAP, 0.0)),
-        // a held part's ground kept a step clear, so the part seated on it later keeps its own clearance
+        // a building keeps CLEAR off held ground, so a part seated there later has its own clearance
         What::Held(_) => Some((CLEAR, 0.0)),
         What::Part(..) | What::Wall => None,
         What::Zone(_) | What::Gate | What::Door(_) => Some((0.0, 0.0)),
@@ -295,10 +295,12 @@ impl Layout {
         }
     }
 
-    // Every building seated in its tier, the ells beside their hosts and the middle gate behind the office hall.
+    // Every building seated in its tier, the ells against their hosts and the middle gate beside the office hall.
     //
     // # Errors
-    // A building with no room on its wall, outside its size band, or an ell with no free end: the program is refused, nothing squeezed.
+    // Grounds of the spine that overlap, a building with no room on its wall, outside its size band or outside its court, a second rank
+    // that holds no store, an ell with no free end, or no stretch of the divider for the middle gate: the program is refused, nothing
+    // squeezed.
     //
     // Research:
     //     the divider's first building centered - GUESS: only the divider's first building takes the centered seat, the later ones the free span nearest the middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns, a value of the project's); the rest orchestration
@@ -371,9 +373,9 @@ impl Layout {
             b.inset
         };
         let (strip, len) = band(p, b, inset);
-        // a cart-route door on an end along the row: the span sought holds the lane's extra ground on that end, and is kept
-        // FIRE_GAP - CLEAR off the row's end there, so the wall or divider past the strip's CLEAR stands as far off as a neighbor's fire
-        // gap would - a whole lane at a row's end too, whichever way the building is seated
+        // A cart-route door on an end along the row needs a lane past that end. The search already keeps a fire gap to any neighbor, so
+        // the span sought is longer by what the lane needs beyond that gap. At the row's end the strip keeps only CLEAR to the wall or
+        // divider, so it is shortened there by the rest of a fire gap, and the lane is whole at a row's end too.
         let (lo_lane, hi_lane) = door_lane(p, i, strip.along_x).unwrap_or_default();
         let end_off = FIRE_GAP - CLEAR;
         let on = |door: bool, v: f64| if door { v } else { 0.0 };
@@ -433,8 +435,8 @@ impl Layout {
                 b.name, b.w, b.h
             )));
         };
-        // the building past the low lane's extra, and each door end's lane held from it, so a neighbor seated later keeps its CLEAR past
-        // the held ground and stands the whole lane off
+        // The building stands past the low lane's extra ground. Each door end's lane is held CLEAR short of its width: a neighbor seated
+        // later on a wall of its own keeps CLEAR off held ground, and so stands the whole lane off.
         let (b0, b1) = (s + lo_extra, s + lo_extra + len);
         let hold = CART_LANE - CLEAR;
         if lo_lane {
@@ -446,7 +448,8 @@ impl Layout {
         Ok(strip.bx(b0, b1, 0.0))
     }
 
-    // The ell at one of its host's ends, the program's end or the one toward the middle of the wall first, one query each.
+    // The ell at one of its host's ends, tried first at the end the program names, or else at the one toward the middle: of the
+    // compound's width, or of its court's depth where the host backs an east or west wall.
     //
     // Research:
     //     kitchen abuts the house - research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.html: the kitchen projects from one side of the house as an ell, no corridor, keeping its fire gap from every other building
@@ -497,8 +500,9 @@ impl Layout {
         )))
     }
 
-    // The building's rules asked and the building filed: its size band and its court (its wall's band holds it to its wall; the coverage
-    // band is the audit's to measure); its row where it touches the wall's face.
+    // The building held to its size band and its court, then filed, and added to its wall's row where it is of the first rank and stands
+    // as near the wall as a building may. That it stands by its wall needs no check, its search having kept it there, and the coverage
+    // band is left to the audit to measure.
     //
     // Research:
     //     the buildings seated - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: each building held to its size band and kept in its court, its row grown by the fire gap
@@ -573,11 +577,11 @@ impl Layout {
         Ok(())
     }
 
-    // Every seated building's doors: the program's, or one to each dwelling at its middle, or one at the middle of its court face; each
-    // door's step asked clear of every other building and door and filed.
+    // Every seated building's doors, as [`door_specs`] gives them, each filed once its step and porch are asked clear of every other
+    // building and door.
     //
     // # Errors
-    // A door whose step another building or door stands in.
+    // A door whose step or porch another building or door stands in.
     //
     // Research:
     //     a door at each dwelling's middle - GUESS: no page seats a dwelling's door along its face; each at its dwelling's middle (feature 449 T187)
@@ -699,9 +703,9 @@ fn behind_gate(grid: &mut Grid, ask: &Ask, g: &super::spec::Gate) -> Option<f64>
     }
 }
 
-// The ground a building holds along its row past its fire gap for the lanes its doors open on, at its low and its high end: a granary
-// or stable that takes a tub, a door on an end of the building along the row, so the door's tub stands in the gap between it and its
-// neighbor - each end a door is on, so a building with doors on both ends holds a lane at both (449 T397).
+// Whether a building holds a cart's lane at its low and at its high end along its row; None where it holds none. A granary or stable
+// that takes a tub holds one at each end a door is on, since the door's tub stands in the gap between it and its neighbor there and a
+// fire gap alone leaves no room for a cart past it.
 //
 // Research: a cart's lane past a door's tub - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: the lane for the cart route's doors (`ground::CART_KINDS`), the cart's width past the tub (`CART_LANE`), at every end door; a door on the court or rear face opens on open ground and holds none
 fn door_lane(p: &Program, i: usize, along_x: bool) -> Option<(bool, bool)> {
@@ -734,12 +738,12 @@ pub fn door_specs(b: &Building) -> Vec<super::spec::DoorSpec> {
         return b.doors.clone();
     }
     if b.interior.as_deref() == Some(super::emit::OPEN_SHED) {
-        // an open-sided shed is entered between its posts: no door (449 T359)
+        // an open-sided shed is entered between its posts: no door
         return Vec::new();
     }
     let face = court_face(b);
     if b.interior.as_deref() == Some(super::emit::STABLES) {
-        // gable-entered, into the earth passage behind the grooms' room (449 T388): its middle measured from the court face
+        // gable-entered, into the earth passage behind the grooms' room: its middle measured from the court face
         let (grooms, passage) = super::emit::STABLE_DEPTHS;
         let deep = if face.along_x() { b.h } else { b.w };
         let from_court = (grooms + passage / 2.0) / deep;

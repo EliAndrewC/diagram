@@ -1,9 +1,9 @@
-// `l7r-mode-a caption-counts <sheet.svg>`: the caption placer's counted work on one hand sheet, per caption (feature 449 T198; wired to
-// the placer rebuilt from its derivation by T202, [`crate::caption_place`]) - a command of the counting build alone (the crate's
-// `counters` feature), so no drawing build carries it. The sheet is read and seated as [`crate::caption_place::placed`] seats it; the
-// counts are the run's ([`crate::work_counts::ops`]), the build's (the scope `build`: the grid filed, the captions read) and each
-// caption's (the scope `place <head>`), with each caption's text, how it was seated and where. `by_kind` sums the run's counts by the
-// derivation's kinds, the figure `make budget-sheets` compares with each sheet's budget. One JSON object.
+// `l7r-mode-a caption-counts <sheet>`: the caption placer's counted work on one sheet, per caption, as one JSON object. It is a command
+// of the counting build alone (the crate's `counters` feature), so that no drawing build carries the counters. The sheet is read and
+// seated as [`crate::caption_place::placed`] seats it. The counts are the run's ([`crate::work_counts::ops`]), the build's (the scope
+// `build`: the grid filed, the captions read) and each caption's (the scope `place <head>`), with each caption's text, how it was seated
+// and where. `by_kind` sums the run's counts by the kinds of the placer's budget, the figure `make budget-sheets` compares with each
+// sheet's.
 //
 // Research: the placer's counted work - NONE: it counts, and decides nothing about the place
 
@@ -84,8 +84,7 @@ pub fn report(src: &str) -> Result<String, Error> {
 mod tests {
     use super::report;
 
-    // A sheet of one caption naming one tub: its search counted under its own scope, the run's counts holding it and summed by kind
-    // (T198, T202).
+    // A sheet of one caption naming one tub: its search counted under its own scope, the run's counts holding it and summed by kind.
     #[test]
     fn a_caption_is_counted_under_its_own_scope() {
         let src = concat!(
@@ -95,7 +94,7 @@ mod tests {
         let got: serde_json::Value = serde_json::from_str(&report(src).unwrap()).unwrap();
         let cap = &got["captions"][0];
         assert_eq!(cap["text"], "tub");
-        // the tub's 10 px disc holds its 6 px name: named on itself (0242)
+        // the tub's 10 px disc holds its 6 px name, so it is named on itself
         assert_eq!(cap["how"], "inside");
         assert!(cap["counts"]["seat@inside"].as_u64().unwrap() >= 1);
         assert!(got["by_kind"]["seat"].as_u64().unwrap() >= 1);

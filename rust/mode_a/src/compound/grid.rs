@@ -1,6 +1,6 @@
-// The placement grid (derivation T208, "Indexes"): uniform cells over the envelope, each thing filed by its box in every cell the box
-// overlaps as it is seated, a query reading the cells its box overlaps and every entry in them once (a visit stamp), comparing each
-// entry's box with its own. Built once, filed as things are seated, never rebuilt.
+// The placement grid: uniform cells over the envelope. Each thing is filed as it is seated, in every cell its box overlaps, so a query
+// reads the few cells its own box overlaps and not everything on the sheet. An entry in several of those cells is read once, by a
+// visit stamp. The grid is built once and never rebuilt.
 //
 // Research: the grid - NONE: an index, deciding nothing about a building
 
@@ -21,11 +21,12 @@ pub enum What {
     Gate,
     // A wall's ink: no part stands on it.
     Wall,
-    // A building (its index in the program).
+    // A building, or the porch of its formal entrance (the building's index in the program).
     Building(usize),
-    // A door's mouth and step (the building's index).
+    // The step before a door (the building's index).
     Door(usize),
-    // Ground held for a building's part as the building is seated (the building's index): no other building stands on it.
+    // Ground held, as a building is seated, for a part of it or for the lane its door opens on (the building's index): no other building
+    // stands on it.
     Held(usize),
     // A part: its kind, and its circle where it is one (center and radius).
     Part(&'static str, Option<(f64, f64, f64)>),
@@ -34,13 +35,10 @@ pub enum What {
 // One thing filed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ent {
-    // Its box.
     pub bx: Bx,
-    // What it is.
     pub what: What,
 }
 
-// The grid: its cells over the envelope and every entry filed.
 pub struct Grid {
     cols: usize,
     rows: usize,

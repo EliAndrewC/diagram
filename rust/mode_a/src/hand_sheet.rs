@@ -1,8 +1,4 @@
-// What the size table reads of the old `l7r/diagram/labels/hand_sheet.py` (feature 449 T174): [`start_tags`], one function; the rest
-// of that module, the hand sheet's caption placer, is rebuilt in `caption_place.rs` (T202).
-//
-// THE PYTHON IS DELETED: `hand_sheet.py` went with T152, and the lockstep that held this to it with the Python audit (T212); this
-// module's own tests pin it.
+// Where each element's start tag lies in a sheet's text ([`start_tags`]), by which an element of the XML tree is found again in the source.
 //
 // Research:
 //     the hand sheet's start tags - NONE: where each element's start tag lies in a sheet's text, deciding nothing about a building
@@ -14,13 +10,13 @@ use l7r_gate_research::pyre::py;
 
 use crate::sheet::Offsets;
 
-// FEATURE 449 T182: the sheet reader's own tokens ([`crate::sheet::TOKENS`]), so a CDATA section's tag-like run is no element, an element
-// named outside [A-Za-z] is one, and a `>` in a quoted attribute value does not end its tag - each had shifted the index every later
+// The sheet reader's own tokens ([`crate::sheet::TOKENS`]). A plainer pattern for a tag would count a tag-like run in a CDATA section, miss
+// an element named outside [A-Za-z], or end a tag at a `>` in a quoted attribute value, and each of these shifts the index that every later
 // element is paired by.
 static TAG: LazyLock<Regex> = LazyLock::new(|| py(crate::sheet::TOKENS));
 
-// Where each element's start tag lies in the source, in document order - the order `ET` iterates in, so a Shape's `at` is its index
-// here. Comments, declarations and end tags are not elements. Each span is the Python's `m.span()`, in code points.
+// Where each element's start tag lies in the source, in document order - the order of `Element::elements` in `etree.rs`, so a Shape's
+// `at` is its index here. Comments, declarations and end tags are not elements. Each span is in code points.
 #[must_use]
 pub fn start_tags(src: &str) -> Vec<(usize, usize)> {
     let offsets = Offsets::new(src);
@@ -40,7 +36,7 @@ mod tests {
 
     #[test]
     fn a_start_tag_is_an_element_s_and_its_span_is_in_code_points() {
-        // the spans are `CPython`'s, in code points; a tag-like run in a CDATA section is no element (T182: it counted, after a `>`)
+        // the spans are in code points; a tag-like run in a CDATA section is no element
         let src = "<?xml version=\"1.0\"?><!-- <a> --><svg>\u{6c34}<rect x=\"1\"/></svg><![CDATA[ a > <b> ]]>";
         assert_eq!(start_tags(src), [(33, 38), (39, 52)]);
     }

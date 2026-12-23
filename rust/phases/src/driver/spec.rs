@@ -1,5 +1,4 @@
-// A pool hamlet's spec, read from its `<name>.spec.json` (feature 444 T42, plan D5): the fields the deleted `HamletSpec` took
-// that the stages through the cut read, nothing else.
+// A pool hamlet's spec, read from its `<name>.spec.json`: only the fields the driver's stages read; any other key is passed over.
 //
 // Research:
 //     the spec - NONE: the driver's input, each value the GM's or the pool map's own
@@ -15,8 +14,6 @@ pub enum Value {
     Obj(BTreeMap<String, String>),
 }
 
-// The spec.
-//
 // Research:
 //     the spec - NONE: the record's type
 #[derive(Debug, Clone, Default)]
@@ -212,7 +209,8 @@ fn int(v: Option<&Value>) -> Option<i64> {
 // The spec from its JSON text.
 //
 // # Errors
-// When the text is not an object, or `name` or `seed` is missing, or `households` lies outside 10-20.
+// When the text is not an object `object` reads, `name` or `seed` is missing, `households` lies outside 10-20, or a declared water
+// bearing runs 90 degrees or more off a declared fall.
 //
 // Research:
 //     households at a hamlet's size - GUESS: the hamlet tier's ten to twenty households, the deleted `HamletSpec`'s bounds, 15 unless the spec says; no page sets the tier's bounds
