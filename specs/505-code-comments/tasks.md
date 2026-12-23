@@ -7,8 +7,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [kind: docs/tooling] the comments of part of rust/gate/crates/land_filing to the comment standard of spec 505, comments alone: row T15 of batch-files.tsv
       research: rendering
-- [ ] T17 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_tier to the comment standard of spec 505, comments alone: row T17 of batch-files.tsv
-      research: rendering
 - [ ] T19 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_snapshot, rust/gate/programs/lane to the comment standard of spec 505, comments alone: row T19 of batch-files.tsv
       research: rendering
 - [ ] T20 [kind: docs/tooling] the comments of rust/gate/crates/lane_base, rust/gate/programs/land to the comment standard of spec 505, comments alone: row T20 of batch-files.tsv
