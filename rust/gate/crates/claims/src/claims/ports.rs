@@ -1,54 +1,39 @@
-// A claim carried across a port (feature 449 T166, `ask:449-phase4-slices` Q10: "claims stay keyed to .py units until the cut that
-// deletes those units, and are re-keyed there with claims carry. That cut's landing runs the claims check and lands no claim still
-// keyed to a deleted unit. A claim that carry cannot map is a new ask, never a hand rewrite."). `claims rekey` carries a row whose unit
-// moved with its code intact by an equal code fingerprint ([`super::index::moved`]), which a deleted `.py` unit and its Rust port never
-// share: before T166 a slice that ported and deleted Python stranded its 367 claims' rows, and the next record dropped them.
+// Carries claims across the port of their code from Python to Rust.
 //
-// THE PORT MAP, `docs/settings/claims-ports.json` (one shared file beside the index, the deferred list and the page snapshots it re-keys): a slice
-// declares under `ports` which `.py` unit (`path::qualname`) became which unit (`to`, a Rust item's `path::qualname`) and in which task
-// (`by`). One file and not one a slice under `specs/449-rust-codebase/`: the claims tools read a fixed path at every tree (the merge
-// base's too) and the push's claims gate judges it, as they do the index; a port of another feature uses the same map; and `by` names
-// each entry's slice.
+// A claim is keyed by its unit's file, so when a `.py` unit is deleted and its Rust port stands elsewhere, the claim's row has no unit.
+// [`super::index::moved`] carries a row by an equal code fingerprint, which a unit and its port in another language never share. Without
+// this module the rows of a ported unit would be dropped the next time the index was recorded, and the record of what was checked with
+// them.
 //
-// THE CARRY (`claims rekey`, which `make land` runs before its gate): each index row of a claim on a mapped unit the tree no longer has
-// is re-keyed onto the same label of its `to` unit, provided that unit carries the claim's own text (its `Research:` line carried by
-// the port, read from the row or, for a row recorded before the index held the text, from the merge base's unit) - else the row stays
-// and the carry says what to fix. The row keeps its verdict, note and pages as the record of what was checked, and `ported`, its old
-// key; its code is still the Python's, so the claim is OWED a fresh check of the new code (`ported`, a full check, never a triage or a
-// counter clear), which the landing's claims round gives it. A claim of NONE research whose `to` is in a tooling crate the walk prunes
-// is dropped, as `ask:449-T148-claims` ruled; one citing research there is a new ask. The deferred list follows its units.
+// The port map is `docs/settings/claims-ports.json`. It is one file and not one for each task, because the claims tools and the push's gate
+// read it at a fixed path. Its `ports` name, for a `.py` unit (`path::qualname`), the unit that it became (`to`) and the
+// task that ported it (`by`).
 //
-// THE REFUSAL ([`unported`], at the push's claims gate): a claim of the merge base on a `.py` unit the tree no longer has, carried by no
-// move and no port, is refused with the fix - so no claim is dropped by a record that prunes rows of units gone.
+// `claims rekey`, which `make land` runs before its gate, applies the map ([`carry`]). It moves each row whose mapped unit is gone to the
+// same label of the `to` unit, provided that unit carries the claim's text word for word; else the row stays, and the message says what to
+// mend. A row that moves keeps its verdict, note and pages as the record of what was checked, and its old key as `ported`. The claim is
+// then owed a full check, never a triage or a counter clear, since what was checked was code in another language. The deferred list
+// follows its units.
 //
-// A RETIRED UNIT (feature 449 T184, `ask:449-T184-elongated-retired`, `ask:449-T184-elongated-retired-2`): a `.py` unit deleted because
-// the research overruled its rule has no port to go to, so the map's `retired` names it with the task that removed it (`by`), the
-// research page that overrules it (`page`, a file in the tree), why, and the claims round's finding against it (`finding`, a claim key
-// of the same label). The push lets its claims go only where the unit is gone and the merge base's row of that `finding` reads DRIFTED
-// or MISLABELED - the evidence an ask would read; the unit's own rows may read any verdict, and anything else is a new ask. `claims
-// rekey` drops its rows and its deferred entries.
+// Some claims have no port to go to:
+// - A claim of NONE research whose `to` is in a tooling crate, which holds no claims, is dropped. One that cites research is not.
+// - A retired unit (`retired`) was deleted because research overruled its rule. The entry names the page that overrules it, why, and the
+//   claims round's finding against it (`finding`, the key of a claim of the same label). [`unported`] accepts it only where the merge
+//   base's row of that finding reads DRIFTED or MISLABELED; the unit's own rows may read any verdict. [`carry`] drops its rows unasked.
+// - A rebuilt file (`rebuilt`) was deleted after its job was built anew from a derivation: see [`rebuilt`].
+// - A relabeled claim ([`settle`]): the port wrote the correction that a claims round had asked for, so its text differs on purpose. Where
+//   the entry says `"relabeled": true`, the old row reads MISLABELED and a target carries a claim of the same label that has been
+//   checked, the old row is dropped.
+// - A claim left behind ([`orphans`]): one of NONE research, about something that only the Python had, such as a regex's group, in a file
+//   that a port deleted. It is dropped where every other claim of its file is carried or dropped.
 //
-// A REBUILT FILE (feature 449 T152, `ask:449-T152-rebuilt-claims`): a third outcome beside a port and a retirement, so "a claim that
-// carry cannot map" names it before it becomes a new ask. A `.py` file a phase task deleted after rebuilding its job from a SOUND
-// derivation, blind to the old code ("An algorithm is rebuilt, never ported"), has no port by design and was not overruled by
-// research; the map's `rebuilt` names the FILE with that task (`by`), the Rust module or directory doing its job now (`as`) and the
-// task's derivation - the file on the task's `old-code:` line, the derivation its `derivation:` line and in the tree. A unit with its
-// own `ports` or `retired` entry is handled there; `rebuilt` covers the file's other units. The push refuses a rebuilt file still in
-// the tree and lets the old claims go only once nothing under `as` is owed; `claims rekey` drops their rows and deferred entries.
-// No old claim is matched to the new code: its own `Research:` lines, each checked fresh, are the bar ([`rebuilt`]).
+// A split unit, whose claims went to several Rust items, gives `to` a list, and each claim goes to the target that carries its text.
 //
-// THREE MORE OUTCOMES OF A PORT (feature 449 T212, the round arbiter's `ask:449-T212-stranded-claims`), each gated exactly so:
-// - A RELABELED claim ([`settle`]): a ports entry marked `"relabeled": true` lets a claim its port does not carry word for word go -
-//   dropped, not carried - only where the merge base's row of that Python claim reads MISLABELED and a target carries a claim of the
-//   same label with a checked row: the port wrote the claims round's correction, and the corrected line was itself checked.
-// - A SPLIT unit ([`fate`]): a ports entry's `to` may be a list - a Python unit whose claims went to several Rust items - and each claim
-//   is carried to the one target whose unit carries its own text.
-// - A NONE claim LEFT BEHIND ([`orphans`]): a claim of NONE research whose unit is gone and whose file a port's cut deleted (no unit of
-//   the file in the tree, a ports entry on one of its units) is dropped only when every other claim of that file is carried or dropped
-//   by these rules - the Python's own literals (a regex group, a memo's size) that no port has. One citing research is never dropped,
-//   nor one a target of its port carries under its own label (a relabel, rule A's under A's gate); either holds its whole file.
+// Whatever the map cannot carry is a question for the round arbiter (`make arbiter-ask`), and is never rewritten by hand to fit.
 //
-// Anything else is still a new ask: a Python row not MISLABELED, a claim text on no listed target, a stranded claim citing research.
+// [`unported`], asked by the push's claims gate, refuses a claim of the merge base whose `.py` unit is gone and that nothing above
+// accounts for. But the gate reads no `.py` unit at the merge base, so it never finds such a claim. The one refusal that can arise from it
+// is that of a rebuilt file still in the tree, and `claims rekey` alone carries or drops the rows.
 
 pub mod rebuilt;
 
@@ -64,11 +49,11 @@ use crate::record::repo::{fail, read_text, Fail};
 
 // The port map's path.
 pub const PORTS: &str = "docs/settings/claims-ports.json";
-// Why a carried row is owed: its code changed language, so its check is a full one (Q10: "That cut's landing runs the claims check").
+// Why a carried row is owed: its code is in another language now, so its check is a full one.
 pub const PORTED: &str = "ported";
 
-// One entry of the map: the unit a `.py` unit became (`to`, the first of a list `to` names, the rest in `also`), the task that ported
-// it, and whether its port wrote a claims round's correction of a claim's label (`relabeled`, `ask:449-T212-stranded-claims`).
+// One entry of the map: the unit that a `.py` unit became (`to`, the first where the map gives a list, the rest in `also`), the task that
+// ported it, and whether its port corrected a claim that a claims round had found MISLABELED (`relabeled`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Port {
     pub to: String,
@@ -90,7 +75,7 @@ impl Port {
 // `.py` uid -> its port.
 pub type Ports = BTreeMap<String, Port>;
 
-// One `retired` entry: a `.py` unit deleted, not ported, because the research overruled its rule (`ask:449-T184-elongated-retired`).
+// One `retired` entry: a `.py` unit deleted, not ported, because research overruled its rule.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Retired {
     pub by: String,
@@ -122,20 +107,18 @@ impl From<Ports> for Map {
     }
 }
 
-// The verdicts of a retirement's `finding` row at the merge base that let its claims go: the claims round found the research against the
-// rule, DRIFTED or MISLABELED, read off that row alone - never the retired unit's own rows, which may read any verdict
-// (`ask:449-T184-elongated-retired`, `ask:449-T184-elongated-retired-2`; any other verdict is a new ask).
+// The verdicts of a retirement's `finding` at the merge base that let its claims go: either says that the claims round found the
+// research against the rule. The retired unit's own rows are not asked.
 pub const RETIRABLE: &[&str] = &["DRIFTED", "MISLABELED"];
 
-// The map at `root` (none where there is no file); a malformed entry is an error naming the form.
+// The map at `root`, empty where there is no file; a malformed entry is an error that names the right form.
 //
 // # Errors
 //
-// Where the file is not JSON, or an entry is not `"<path>.py::<qualname>": {"to": "<path>::<qualname>", "by": "<feature> <task>"}`,
-// or a `retired` entry is not `"<path>.py::<qualname>": {"by": ..., "page": "research/questions/<file>.html", "why": ..., "finding":
-// "<path>::<qualname>#<label>"}`, names a
-// page the tree does not hold, or retires a unit `ports` also maps; or a `rebuilt` entry is not of its form or not tied to its phase
-// task ([`rebuilt`]).
+// Where the file is not JSON, or an entry is not `"<path>.py::<qualname>": {"to": "<path>::<qualname>", "by": "<feature> <task>"}`;
+// where a `retired` entry is not `"<path>.py::<qualname>": {"by": ..., "page": "research/questions/<file>.html", "why": ..., "finding":
+// "<path>::<qualname>#<label>"}`, names a page the tree does not hold, or retires a unit that `ports` also maps; or where a `rebuilt`
+// entry is not of its form or not tied to its task ([`rebuilt`]).
 pub fn load(root: &Path) -> Result<Map, Fail> {
     let path = root.join(PORTS);
     if !path.is_file() {
@@ -151,7 +134,7 @@ pub fn load(root: &Path) -> Result<Map, Fail> {
         .unwrap_or(&empty)
     {
         let by = field(v, "by");
-        // `to` one unit or a list of them (a split unit, `ask:449-T212-stranded-claims`)
+        // `to` is one unit, or a list of them for a split unit
         let to: Vec<&str> = match v.get("to") {
             Some(Value::Array(list)) => list
                 .iter()
@@ -236,17 +219,16 @@ fn load_retired(root: &Path, doc: &Value, ports: &Ports) -> Result<Retirements, 
     Ok(out)
 }
 
-// What becomes of one claim's row on a mapped unit gone from the tree.
+// What becomes of one claim's row whose unit is mapped and gone from the tree.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Fate {
     // Re-keyed to this key.
     Carried(String),
-    // Dropped: a claim of NONE research whose code is now tooling (`ask:449-T148-claims`).
+    // Dropped: a claim of NONE research whose code is now tooling.
     Dropped,
-    // Dropped, not carried: a MISLABELED claim its `relabeled` port corrected, the corrected claim's checked key here
-    // (`ask:449-T212-stranded-claims`).
+    // Dropped, not carried: a MISLABELED claim that its `relabeled` port corrected. This is the key of the corrected claim, checked.
     Relabeled(String),
-    // Left as it stands, and why, with the fix.
+    // Left as it stands: why, and how to mend it.
     Stuck(String),
 }
 
@@ -254,13 +236,14 @@ fn uid_of(key: &str) -> &str {
     key.rsplit_once('#').map_or(key, |p| p.0)
 }
 
-// Is `path` code the claims walk prunes - a tooling crate's, which holds no claim (feature 449 T146, T165)?
+// Is `path` in a crate that the claims walk passes over: a tooling crate's, which holds no claims?
 fn tooling(path: &str) -> bool {
     path.strip_prefix("rust/")
         .is_some_and(|inner| !walked(inner))
 }
 
-// The fate of the row `key` on a unit gone from `cur`, ported as `port`; `text` the claim's normalized line, where it can be read.
+// The fate of the row `key`, whose unit is gone from `cur` and ported as `port`. `text` is the claim's normalized line, where it can be
+// read.
 #[must_use]
 pub fn fate(key: &str, port: &Port, cur: &Cur, text: Option<&str>) -> Fate {
     let label = key.rsplit_once('#').map_or("", |p| p.1);
@@ -275,7 +258,7 @@ pub fn fate(key: &str, port: &Port, cur: &Cur, text: Option<&str>) -> Fate {
         }
         return Fate::Stuck(format!("unported: {key} - mapped to {}, a tooling crate the claims walk prunes, and it cites research: a new ask (`make arbiter-ask`), never a hand rewrite (ask:449-T148-claims drops only a claim of NONE research)", port.to));
     }
-    // a split unit's claim goes to the one target carrying its own text (`ask:449-T212-stranded-claims`)
+    // a split unit's claim goes to the one target that carries its text
     let mut carrying = port
         .targets()
         .into_iter()
@@ -294,9 +277,9 @@ pub fn fate(key: &str, port: &Port, cur: &Cur, text: Option<&str>) -> Fate {
     }
 }
 
-// [`fate`], and where it leaves a claim stuck on a port marked `relabeled`, rule A (`ask:449-T212-stranded-claims`): the claim goes, not
-// carried, only where `verdict` - the merge base's row of it - reads MISLABELED and one of its targets carries a claim of its label
-// whose row in `index` is checked; else the stuck claim names which of the three failed.
+// [`fate`], and for a claim it leaves stuck on a port marked `relabeled`, whether the claim may go instead. It may only where `verdict`,
+// that of its old row (in the tree's index for [`carry`], the merge base's for [`unported`]), is MISLABELED, and one of its targets
+// carries a claim of its label whose row in `index` is checked. Otherwise it stays stuck, and the message names which of these failed.
 #[must_use]
 pub fn settle(
     key: &str,
@@ -335,14 +318,15 @@ pub fn settle(
     Fate::Relabeled(at)
 }
 
-// One claim of a gone `.py` unit as the two passes read it: its key, what its port made of it (None: no port names its unit) and its
-// claim's text where it can be read.
+// One claim of a gone `.py` unit, between the two passes that settle it: its key, what its port made of it (`None` where no port names its
+// unit), and its text where that can be read.
 pub type Settled = (String, Option<Fate>, Option<String>);
 
-// Rule C (`ask:449-T212-stranded-claims`): the keys of the claims of NONE research left on no unit - stuck, or on no port - whose file
-// a port's cut deleted (no unit of it in `cur`, a ports entry on one of its units), where every other claim of the file in `settled`
-// is carried or dropped. A claim one of its port's targets carries under its own label is no claim left on no unit - its label went
-// with the port, so it is rule A's to let go, under A's gate, or a new ask - and like a claim citing research it holds its whole file.
+// The claims left behind: the keys of those of NONE research that are stuck, or on no port, in a file that a port deleted (no unit of it
+// in `cur`, a ports entry on one of its units) and whose every other claim in `settled` is carried or dropped.
+//
+// A claim whose label one of its port's targets carries is not left behind: its label went with the port, so it may go only as a relabel
+// ([`settle`]). It holds its whole file, as a stuck claim that cites research does.
 #[must_use]
 pub fn orphans(settled: &[Settled], cur: &Cur, map: &Map) -> HashSet<String> {
     let file_of = |k: &str| k.split_once("::").map_or(k, |p| p.0).to_owned();
@@ -380,8 +364,8 @@ pub fn orphans(settled: &[Settled], cur: &Cur, map: &Map) -> HashSet<String> {
         .collect()
 }
 
-// What `claims rekey` did with the ports: the keys carried, the keys dropped, the rows left with their fix, the keys of a retired
-// unit dropped with the pages that overrule them, and the keys of a rebuilt file's units dropped with the derivations rebuilt from.
+// What `claims rekey` did with the map: the keys carried, the keys dropped, the rows left with how to mend them, the keys of retired units
+// dropped with the pages that overrule them, and the keys of rebuilt files' units dropped with the derivations they were rebuilt from.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Rekeyed {
     pub carried: Vec<String>,
@@ -391,15 +375,15 @@ pub struct Rekeyed {
     pub retired_pages: BTreeSet<String>,
     pub rebuilt: Vec<String>,
     pub rebuilt_derivations: BTreeSet<String>,
-    // Rule A's keys, dropped (`ask:449-T212-stranded-claims`).
+    // The keys of claims that their port relabeled, dropped ([`settle`]).
     pub relabeled: Vec<String>,
-    // Rule C's keys, dropped.
+    // The keys of claims left behind, dropped ([`orphans`]).
     pub orphaned: Vec<String>,
 }
 
-// Each claim row on a mapped unit gone from `cur` carried onto its port, or dropped, or left with its fix, and each on a retired unit
-// or on a unit of a rebuilt file (one no longer in the tree) gone dropped, and rule C's NONE claims left behind dropped ([`orphans`]);
-// `text_of` gives a key's claim text from the merge base, for a row that does not hold it.
+// Applies `map` to `index`. Each claim row on a mapped unit gone from `cur` is carried onto its port, dropped, or left with how to mend
+// it. The rows of gone retired units, those of units in rebuilt files that are no longer in the tree, and the claims left behind
+// ([`orphans`]) are dropped. `text_of` gives the text of a claim whose row does not hold it.
 pub fn carry(
     cur: &Cur,
     index: &mut Index,
@@ -430,7 +414,7 @@ pub fn carry(
                 out.rebuilt.push(key);
                 continue;
             }
-            // an unmapped unit is rule C's business only in a file a port's cut deleted
+            // a unit on no port matters only as a claim left behind, in a file that a port deleted
             if !uid.contains(".py::") || !ported.contains(file_part(uid)) {
                 continue;
             }
@@ -456,7 +440,7 @@ pub fn carry(
             None => {}
             Some(Fate::Carried(new)) => {
                 let mut row = index.shift_remove(&key).unwrap_or_default();
-                // a row the port's own check already wrote stands: it judged the new code
+                // a row that the port's own check already wrote stands: it judged the new code
                 if !index.contains_key(&new) {
                     row["ported"] = json!(key);
                     index.insert(new, row);
@@ -477,13 +461,14 @@ pub fn carry(
     out
 }
 
-// A key's or uid's file: what precedes its `::`.
+// The file of a key or of a uid: what precedes its `::`.
 fn file_part(key: &str) -> &str {
     key.split_once("::").map_or(key, |p| p.0)
 }
 
-// The deferred list (`docs/settings/claims-deferred.json`'s `units` and `keys`) re-keyed with its units' ports: a unit to its port, a key to its
-// port's same label, one ported into a tooling crate, retired or of a rebuilt file dropped; whether it changed.
+// Re-keys the deferred list (the `units` and `keys` of `docs/settings/claims-deferred.json`): a unit to its port, a key to the same label
+// on its port, for a split unit always the first target; one ported into a tooling crate, retired, or of a rebuilt file is dropped.
+// Returns whether the list changed.
 pub fn carry_deferred(deferred: &mut Value, map: &Map, cur: &Cur) -> bool {
     let uids = cur.uids();
     let mut changed = false;
@@ -516,7 +501,7 @@ pub fn carry_deferred(deferred: &mut Value, map: &Map, cur: &Cur) -> bool {
     changed
 }
 
-// The deferred list written back as it is kept: `json.dumps(indent=1)`, its keys in their order.
+// Writes the deferred list back in the form it is kept in: JSON indented by one space, its keys in their order.
 //
 // # Errors
 //
@@ -526,8 +511,8 @@ pub fn save_deferred(root: &Path, deferred: &Value) -> Result<(), Fail> {
     std::fs::write(root.join(super::index::DEFERRED), text).map_err(fail)
 }
 
-// `claims rekey`'s ports at `root`: [`carry`] over `index`, and the deferred list re-keyed and written where it moved. A row without its
-// claim's text took it from the merge base's `.py` units, which since feature 449 T158 are read no more: such a row has none.
+// Applies the port map at `root` for `claims rekey`: [`carry`] over `index`, and the deferred list, written back where it changed. A row
+// that does not hold its claim's text has none, since the `.py` units it could be read from are no longer read.
 //
 // # Errors
 //
@@ -548,7 +533,7 @@ pub fn rekey_ports(root: &Path, cur: &Cur, index: &mut Index) -> Result<Rekeyed,
     Ok(done)
 }
 
-// What `claims rekey` says of its ports, printed only where it did something; its exit: 1 where a row is left stuck, else 0.
+// Says what `claims rekey` did with the map, where it did anything. Returns its exit code: 1 where a row is left stuck, else 0.
 pub fn say(done: &Rekeyed, o: &mut super::commands::Out) -> i32 {
     if !done.carried.is_empty() || !done.dropped.is_empty() {
         o.say(&format!("claims-rekey: {} claim row(s) carried to their port ({PORTS}), each owed a full check of its new code ({PORTED}); {} dropped, a claim of NONE research ported into a tooling crate (ask:449-T148-claims)", done.carried.len(), done.dropped.len()));
@@ -577,22 +562,23 @@ pub fn say(done: &Rekeyed, o: &mut super::commands::Out) -> i32 {
     i32::from(!done.stuck.is_empty())
 }
 
-// What the push's claims gate reads of the merge base for [`unported`], and the claims the tree owes.
+// What [`unported`] reads of the merge base, and the claims that the tree owes.
 pub struct Before<'a> {
     pub index: &'a Index,
-    // Every unit's uid at the merge base (its claims or none).
+    // The uid of every unit at the merge base, with claims or without.
     pub uids: &'a HashSet<String>,
     // key -> its claim's normalized line, for every claim at the merge base.
     pub texts: &'a HashMap<String, String>,
-    // The keys the tree owes a check (`make claims-owed`): a rebuilt file's old claims wait on those under its `as` paths.
+    // The keys that the tree owes a check: a rebuilt file's old claims wait on those under its `as` paths.
     pub owed: &'a [String],
 }
 
-// The refusal for each claim of the merge base on a `.py` unit this tree no longer has (`gone` decides, the units of every scope)
-// that no move, no port, no retirement and no rebuild carried; `index` the tree's. A retired unit is refused while it is still in the
-// tree, and its claim where its `finding` is not a merge-base row of the same label the claims round found DRIFTED or MISLABELED
-// (`ask:449-T184-elongated-retired-2`); a rebuilt file while it is still in the tree, and its units' claims while a claim under its
-// `as` paths is owed ([`rebuilt::refusals`], `ask:449-T152-rebuilt-claims`).
+// A refusal for each claim of the merge base on a `.py` unit that this tree no longer has and that no move, port, retirement or rebuild
+// accounts for. `index` is the tree's, and `gone` says whether a unit is gone from every scope.
+//
+// Refused too are a claim whose old row `make claims-rekey` has yet to carry or drop, a retired unit or a rebuilt file still in the tree,
+// a retired unit's claim whose `finding` does not bear it out ([`retired_refusal`]), and a rebuilt file's claims while a claim under its
+// `as` paths is owed ([`rebuilt::refusals`]).
 pub fn unported(
     cur: &Cur,
     index: &Index,
@@ -604,11 +590,11 @@ pub fn unported(
     let moved: HashSet<String> = super::index::moved(cur, before.index)
         .into_values()
         .collect();
-    // each refusal in the merge base's order: a line already written, or a claim of a gone unit settled in two passes (rule C reads
-    // the whole file first, `ask:449-T212-stranded-claims`)
+    // the refusals in the merge base's order: a line already written, or a claim to settle in a second pass, since whether a claim is
+    // left behind depends on every other claim of its file
     let mut lines: Vec<Result<String, Settled>> = Vec::new();
     let mut stranded: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    // a retired unit still in the tree: `gone` is asked only where its claims are not (it answers for every scope's units)
+    // the retired units still in the tree; `gone` is asked only of those with no claims here, since it answers for every scope's units
     let mut present: BTreeSet<&str> = map
         .retired
         .keys()
@@ -685,8 +671,8 @@ pub fn unported(
         let uid = uid_of(&key);
         let rekey = format!("unported: {key} - its port is mapped but its row not yet carried: `make claims-rekey` (make land runs it)");
         match found {
-            // the old row still in the index is what `rekey` carries or drops; one already gone (a record pruned it, or rekey dropped
-            // it) leaves nothing to run - a carried claim's port owed as new, which the claims round checks in full
+            // where the old row is still in the index, `rekey` will carry or drop it; where it is gone there is nothing to run, and a claim
+            // whose carried row is gone too is owed as new, which the claims round checks in full
             _ if orphaned.contains(&key) && index.contains_key(&key) => out.push(rekey),
             _ if orphaned.contains(&key) => {}
             Some(Fate::Carried(_) | Fate::Dropped | Fate::Relabeled(_)) if index.contains_key(&key) => out.push(rekey),
@@ -707,9 +693,9 @@ pub fn unported(
     out
 }
 
-// The refusal, if any, of the merge-base claim `key`, whose unit `gone_by` retired and the tree no longer has: a new ask where its
-// `finding` is not in the merge base's index (`base`), reads no verdict of [`RETIRABLE`] or names another label; else `make
-// claims-rekey` while its row stands in the tree's `index`, and none once it is dropped (`ask:449-T184-elongated-retired-2`).
+// The refusal, if any, of the merge-base claim `key`, whose unit `gone_by` retired and the tree no longer has. It is refused where its
+// `finding` is not in the merge base's index (`base`), reads no verdict of [`RETIRABLE`] or names another label, and else asked to run
+// `make claims-rekey` while its row still stands in the tree's `index`.
 fn retired_refusal(key: &str, gone_by: &Retired, base: &Index, index: &Index) -> Option<String> {
     let label = |k: &str| k.rsplit_once('#').map_or("", |p| p.1).to_owned();
     let why = match base.get(&gone_by.finding) {

@@ -1,14 +1,14 @@
-// A STEP THAT DECLINES TO FORM A BATCH SAYS WHY (feature 477 T314): each state of the batch step that forms no batch while
-// hand-ins wait - the lane's tree held by another, every waiting hand-in put off or cut short of a change it is built on, the
-// runner's build behind the tree's tool, `develop` with no tip, the snapshot's quiet rule, a taking of main in flight - writes ONE
-// `declines` line naming it (`why`, and `at` on the runner's clock), once a state: none where the last `declines` line since the
-// last `batch` line names the same state, not ended. A step that declines no more where one stood writes one `declines` line
-// `cleared`. A state that has stood [`OWED_S`] is ONE `owed` line the session wakes on (`why` [`OWED`]), said once a state.
+// A batch step that forms no batch while hand-ins wait says why. Without that a runner that declines for an hour looks the same as
+// one that is forming a batch, and someone stops and restarts it by hand.
 //
-// WHY: on 2026-12-09 from 14:35Z to 15:39Z the runner (pid 1747620) formed no batch with 18 hand-ins waiting and wrote no reason
-// line: a taking of main in flight held the step to 15:15Z (468 T136, T150: develop did not hold main c08b459c9a until check-2131
-// promoted take-main repair r430's merge), then six restarts on a moved tool (`bring::current`'s doc); `make lane` said only
-// "forming a batch", and the session stopped and started the runner by hand.
+// The states that decline are: the lane's tree held by another, every waiting hand-in put off or cut short of a change it is built
+// on, the runner's build behind the tree's tool, `develop` with no tip, the snapshot's quiet rule, a taking of main in flight, and
+// a last batch that ended on files no change holds, until that check is answered at `develop`'s tip.
+//
+// - A state writes one `declines` line, with its `why` and with `at` on the runner's clock. It writes no second one while the last
+//   `declines` line since the last `batch` line names the same state and has not been cleared.
+// - A step that no longer declines where a state stood writes one `declines` line marked `cleared`.
+// - A state that has stood [`OWED_S`] writes one `owed` line (`why` [`OWED`]), which wakes the session, once a state.
 
 use serde_json::{json, Value};
 
@@ -19,9 +19,9 @@ use crate::log;
 pub const EVENT: &str = "declines";
 // The `why` of the `owed` line a decline past [`OWED_S`] writes.
 pub const OWED: &str = "declines";
-// GUESS knob: the seconds a declining state may stand before it is the session's `owed` line. WHY 15 minutes: a batch forms 1.5 to
-// 2.4 minutes after the step can (lane.jsonl, 2026-12-09), and the correctness tier's slowest run of that day took 15.4 minutes
-// (check-2130) - a wait on the tier is said once it outlasts one such run, where the 60-minute heartbeat said nothing until 15:35Z.
+// GUESS knob: the seconds a declining state may stand before the session is woken for it. The longest honest wait is on a run of
+// the correctness tier, and 15 minutes is about the slowest of those measured (15.4 minutes); a batch that can form does so in 1.5
+// to 2.4 minutes.
 // PROCESS: GUESS
 pub const OWED_S: f64 = 15.0 * 60.0;
 
@@ -46,8 +46,8 @@ fn first<'a>(lines: &'a [Value], why: &str) -> Option<(usize, &'a Value)> {
         .last()
 }
 
-// The runner's clock when the declining state `why` began, where it stands in `lane` (477 T476, `snapshot/stalled.rs`); none
-// where no line of the stretch names it.
+// The runner's clock when the declining state `why` began, where it stands in `lane` (`snapshot/stalled.rs` asks); none where no
+// line of the stretch names it.
 #[must_use]
 pub fn since(lane: &[Value], why: &str) -> Option<f64> {
     first(stretch(lane), why).and_then(|(_, x)| x["at"].as_f64())
@@ -83,7 +83,7 @@ pub fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
     let lane = log::read(l.common);
     let lines = stretch(&lane);
     let first = first(lines, why);
-    // none only were the line just written not read back: read as a state standing no time, owing nothing
+    // none only if the line just written could not be read back: then the state has stood no time and owes nothing
     let (i, since, utc) = first.map_or((lines.len(), now, ""), |(i, x)| {
         (
             i,

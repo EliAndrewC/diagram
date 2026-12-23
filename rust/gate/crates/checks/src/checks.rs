@@ -1,10 +1,11 @@
-// The checks the gate runs over text (feature 449 T065, from `scripts/gates/check-*.py`; `ask:449-T065-scope` says which of the twelve are here). `l7r-gate check <name> ...`; each is one module and records its run.
+// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs` and
+// `claims-rekey` are no checks of their own, and record none here.
 
 use std::path::Path;
 
 pub use l7r_gate_tree::checks::*;
 
-// The process checks, their own crate since 499 T91 (`l7r_gate_process_checks`): asked by name here, as every check is.
+// The process checks are a crate of their own (`l7r_gate_process_checks`), and are asked by name here as every other check is.
 use l7r_gate_process_checks::checks::{
     decision_quiz, process_coverage, process_idents, process_self_assessment,
 };
@@ -68,16 +69,17 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("process-self-assessment") => (process_self_assessment::USAGE_LOG_TOOL, process_self_assessment::cli(rest)),
         Some("procedures") => (procedures::USAGE_LOG_TOOL, procedures::cli(rest)),
         Some("decision-quiz") => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
-        // the registry's half of feature 234, ported with it by feature 449 T149 (`ask:449-T065-scope` placed it in phase 4)
+        // whether each map feature's `Entry:` names research questions that exist, checked in the `registry` crate
         Some("entry-headings") => {
             let (said, recorded) = l7r_gate_registry::headings::cli(rest, root);
             if !recorded {
-                // the Python raised before it recorded its run: a failed assertion or a registry that does not load records none
+                // a run whose registry did not load, or whose self-test failed, is not recorded
                 return said;
             }
             (l7r_gate_registry::headings::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
         }
-        // the claims index's moved rows, asked here by a hand-in that builds its own checks, so it builds this one program (502 T86)
+        // the claims index's moved rows: asked here too, so that a hand-in, which builds this program for its checks, need not build
+        // another
         Some("claims-rekey") => return l7r_gate_claims::claims::cli(rest),
         Some("needs") => {
             let code = needs(rest.first().map_or("", String::as_str), root);

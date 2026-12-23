@@ -333,7 +333,6 @@
     "rust/gate/crates/lane_watch/src/watchdog/still.rs",
     "rust/gate/crates/lane_watch/src/watchdog/still/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
-    "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
     "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",

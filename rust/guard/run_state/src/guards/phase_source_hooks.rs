@@ -1,11 +1,11 @@
-// `phase-source-hooks` (feature 444; ported from the shell of the same name and `lib/hm_phase_source.py`, feature 449 T046): A STAGE BEING REBUILT
-// IS WRITTEN FROM ITS DERIVATION, NEVER READ FROM ITS OLD CODE (the GM, 2026-10-30: "we are not trying to re-implement the same algorithms, because
-// the old algorithms were computationally inefficient"). While `make task-start` holds a phase task's old modules, a read of one is refused: a Read,
-// a Glob aimed at it or its directory, a shell command naming it with a read verb, and (T204) a search - the Grep tool, a shell grep, rg, ag, git
-// grep or a find running one - whose path reaches it and whose flags do not leave it out (`search.rs`). A mention is not a read, nor is `make
-// phase-read` or a git listing of names and counts (T204). The refusal names the derivation the task recorded (its block's `derivation:` line, or
-// the derivation its prose cites), only where that file is in the checkout, never an invented path (T204). `PHASE_SOURCE_OK` with a reason is the
-// escape.
+// `phase-source-hooks`: A STAGE BEING REBUILT IS WRITTEN FROM ITS DERIVATION, NEVER READ FROM ITS OLD CODE. The rebuild is there to
+// replace the old algorithms, which were too slow, and a stage written with the old code in view would bring them back. While `make
+// task-start` holds a phase task's old modules, a read of one is refused: a Read, a Glob aimed at it or its directory, a shell command
+// naming it with a read verb, and a search - the Grep tool, a shell grep, rg, ag, git grep or a find running one - whose path reaches
+// it and whose flags do not leave it out (`search.rs`). A mention is not a read, nor is `make phase-read` or a git listing of names and
+// counts. The refusal says to write from the derivation the task recorded (its block's `derivation:` line, or the derivation its prose
+// cites), or from its feature's greenfield derivation, only where that file is in the checkout; a recorded path that is not there is
+// named as missing, and no path is invented. `PHASE_SOURCE_OK` with a reason is the escape.
 
 mod search;
 
@@ -38,8 +38,8 @@ pub const GUARD: Guard = Guard {
 const DEFAULT_GLOB: &str =
     "/diagram/.git/phase-sources.json /diagram/.clones/*/.git/phase-sources.json";
 
-// a read verb by its name however spelled - past a `\`, and by its quotes or its path at a command position, where such a word is a
-// program and not an argument (451 T453: `\cat <held>` and `/usr/bin/git show` passed; `ls rust/cat <held>` stays a mention)
+// a read verb by its name however spelled: past a `\`, or by its quotes or its path at a command position, where such a word is a
+// program and not an argument (`\cat <held>` and `/usr/bin/git show` read; `ls rust/cat <held>` is a mention)
 const VERBS: &str = r"cat|sed|head|tail|less|more|grep|rg|ugrep|awk|nl|bat|python3?";
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(&format!(
@@ -50,7 +50,7 @@ static VERB: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// Whether a pattern with at most one `*` path component matches a file (`compgen -G`, for the shapes this guard is given).
+// Whether any of the blank-separated `patterns`, each with at most one `*` path component, names an existing path.
 fn any_match(patterns: &str) -> bool {
     patterns
         .split_whitespace()
@@ -63,10 +63,9 @@ fn any_match(patterns: &str) -> bool {
         })
 }
 
-// GUARD_EDIT_OK: feature 463 T021 - the tree and its common directory from the files, the layout resolver's, no git started
 // The held state, and the checkout it is for: `make task-start` wrote it and the task's box is still open. The checkout is the tree
-// holding `cwd` (its nearest `.git`, a directory or a worktree's file), the state its git common directory's, which the layout
-// resolver reads from the files alone (463 T021: a tree of the new layout has a `.git` FILE; no git is started).
+// holding `cwd` (its nearest `.git`, a directory or a worktree's file), the state its git common directory's. The layout resolver
+// names that directory from the files alone, so no git is started.
 fn state_for(cwd: &str) -> Option<(String, Value)> {
     let real = std::fs::canonicalize(cwd).ok()?;
     let top = real
@@ -78,7 +77,7 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
     let state: Value =
         serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
             .ok()?;
-    // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
+    // a long tasks.md is split into parts, and the task's open box may stand in one of them, so they are read too
     let dir = l7r_records::features::spec_dir::dir(Path::new(&top), field(&state, "feature"));
     std::fs::read_to_string(dir.join("tasks.md")).ok()?;
     let tasks = l7r_records::features::tasks::open_text(&dir).ok()?;
@@ -181,16 +180,16 @@ fn verdict(event: &Event, cwd: &str, now: &str) -> Option<(Hit, Value, String)> 
     Some((hit, state, top))
 }
 
-// Where to write the stage from: the derivation the task recorded, or feature 444's `phases/<stage>_greenfield.derivation.md`, only
-// where the file is in the checkout - otherwise where to look, never an invented path (T204: T202's refusal named a `phases/` file
-// that never existed, where its derivation was `derivations/T198-placer.md`).
+// Where to write the stage from: the derivation the task recorded, or its feature's `phases/<stage>_greenfield.derivation.md`, only
+// where the file is in the checkout. Where neither is, it says where to look and names a recorded path as missing, since an invented
+// path sends the reader after a file that never existed.
 fn derivation_line(top: &str, state: &Value) -> String {
     let (phase, feature, task) = (
         field(state, "phase"),
         field(state, "feature"),
         field(state, "task"),
     );
-    // where the feature stands now: a derivation recorded before its feature moved is read where it moved to (498 T05)
+    // where the feature stands now: a derivation recorded before its feature moved is read where it moved to
     let spec = l7r_records::features::spec_dir::rel(Path::new(top), feature);
     let named = l7r_records::features::spec_dir::found(Path::new(top), field(state, "derivation"));
     let greenfield = format!("{spec}/phases/{phase}_greenfield.derivation.md");
@@ -254,12 +253,12 @@ fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     }
 }
 
-// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-// first"): a write moving a parked stage into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless
-// `parked-resumed.jsonl` names the stage (a `make task-start` resumed it) or the command carries `GM_RESUMED="<the GM's words>"`. Those
-// words, on a move or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval
-// line's test): a session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in
-// `parked-resumed.jsonl`. None lets the call go on to the read hold.
+// THE PARKED STAGES WAIT FOR THE GM (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"): a write moving a parked stage
+// into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless `parked-resumed.jsonl` names the stage,
+// which a `make task-start` or an earlier move resumed, or the command carries `GM_RESUMED="<the GM's words>"`. Those words, on a move
+// or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval line's test): a
+// session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in `parked-resumed.jsonl`.
+// None lets the call go on to the read hold.
 fn parked_verdict(event: &Event, session: &Session, base: &str) -> Option<Vec<Answer>> {
     let cmd = event
         .input

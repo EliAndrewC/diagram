@@ -1,7 +1,7 @@
 // PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
 //
 // A review check's dispatch (the pair-hooks guard's Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
-// prerequisites met, under the round cap, and a green gate for the content it reviews - each refusal in the shell's words.
+// prerequisites met, under the round cap, and a green gate for the content it reviews.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -58,7 +58,7 @@ impl Drop for PromptFile {
     }
 }
 
-// The units a tool named, one a line, as the shell's `tr '\n' ' '` read them.
+// The words of a tool's answer: the units it named, one a line.
 fn words(text: &str) -> Vec<String> {
     text.split_whitespace().map(str::to_owned).collect()
 }
@@ -68,7 +68,7 @@ fn owed(cx: &Ctx) -> Vec<String> {
     words(&reviews(cx, &["owed", "--root", &cx.clone.to_string_lossy()]).out)
 }
 
-// One agent asked for several units: refused, naming each unit's own prompt file (feature 248 D1, no escape).
+// One agent asked for several units: refused, naming each unit's own prompt file.
 fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
     let mut text = format!(
         "\n\x1b[1mBLOCKED: this {atype} asks for {} units in ONE agent - one unit per agent, all in this same message.\x1b[0m\n\
@@ -120,7 +120,8 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         Ok(escaped) => escaped,
         Err(refused) => return vec![refused],
     };
-    // THE REVIEW TREE'S UNIT (451 T164): keyed and gated by its snapshot, so another builder's edit to the clone neither blocks nor colors it
+    // a unit the review tree snapshotted is keyed and gated by its snapshot, so another builder's edit to the clone neither blocks it
+    // nor moves its key
     let unit = if named.len() == 1 {
         named[0].as_str()
     } else {
@@ -180,10 +181,9 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
     vec![Answer::Refuse(text)]
 }
 
-// A review beside a RED paired gate is thrown away (the 449 arbiter's fix on round:building-review|building-review--county-magistracy-example@3):
-// `reviews prereq verdict` records any verdict NOT-REVIEWABLE while `gate-state` reads red, so `PAIR_OK` - one-sided beside a gate
-// that is running - lets no review go on a red one, unless `GATE_RED_OK="<why>"`. On 2026-11-22 two building-reviews dispatched with
-// `PAIR_OK` and `REVIEW_PREREQ_OK` ran 687 s and 558 s on a red gate and were both recorded NOT-REVIEWABLE.
+// A review beside a RED paired gate is thrown away: `reviews prereq verdict` records any verdict NOT-REVIEWABLE while `gate-state`
+// reads red. So `PAIR_OK`, which lets a review go without a green gate, lets none go on a red one unless `GATE_RED_OK="<why>"` stands
+// beside it.
 fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     if ptext.contains("GATE_RED_OK=") {
         let why = match reasoned(cx, atype, &GATE_RED_OK, "GATE_RED_OK", ptext, "gate-red") {
@@ -213,7 +213,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     )))
 }
 
-// DECIDE FIRST (feature 375): a check's dispatch waits for the plan's decisions to be ruled, unless `DECIDE_OK="<reason>"`.
+// A check's dispatch waits for the plan's decisions to be ruled on, unless `DECIDE_OK="<reason>"` says why it need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
     if why.split_whitespace().count() >= 2 && why.chars().count() >= 8 {
@@ -255,7 +255,7 @@ fn reasoned(
     Ok(why)
 }
 
-// A glyph unit goes out at its hour, with the others (feature 294), unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
+// An owed glyph unit waits for the hour and goes out with the others, unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
 fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, Answer> {
     if atype != "glyph-check" || named.is_empty() {
         return Ok(false);
@@ -282,7 +282,7 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
                 m,
             ],
         );
-        // a gate not built (489 T01, `tool::UNBUILT`): the hour's check is skipped, as every check of this dispatch is
+        // a gate not built (`tool::UNBUILT`): the hour's check is skipped, as every check of this dispatch is
         if !early.ok() && !early.unbuilt() {
             cx.log("blocked", &format!("{atype}:{m}"), "glyph-not-due");
             return Err(Answer::Refuse(format!(
@@ -295,8 +295,8 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     Ok(false)
 }
 
-// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164);
-// `green` where the gate is not built (489 T01, `tool::UNBUILT`), so neither the green check nor the red one holds the dispatch.
+// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's; `green`
+// where the gate is not built (`tool::UNBUILT`), so neither the green check nor the red one holds the dispatch.
 fn snap_gate(cx: &Ctx, unit: &str) -> String {
     let clone = cx.clone.to_string_lossy();
     let mut args = vec!["prereq", "gate-state", "--clone", &clone];
@@ -310,7 +310,7 @@ fn snap_gate(cx: &Ctx, unit: &str) -> String {
     said.out.trim().to_owned()
 }
 
-// The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
+// The refusal of a round that would be spent on unverified work (`reviews prereq check`), unless `REVIEW_PREREQ_OK="<why>"`.
 fn prerequisites(
     cx: &Ctx,
     atype: &str,
@@ -368,7 +368,7 @@ fn prerequisites(
             green,
         ],
     );
-    // a gate not built (489 T01, `tool::UNBUILT`) skips the check, never refusing on the launcher's own words
+    // a gate not built (`tool::UNBUILT`) skips the check, never refusing on the launcher's own words
     if said.ok() || said.unbuilt() {
         return None;
     }
@@ -386,8 +386,7 @@ fn prerequisites(
     )))
 }
 
-// The prerequisites' refusal: each problem - the first few and the file holding them all (451 T170: a refusal's items reached a
-// session at 1,870 characters, 2026-11-23) - and the escape.
+// The prerequisites' refusal: its problems, or the first few and the file that holds them all where there are more, and the escape.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
@@ -400,7 +399,7 @@ pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     )
 }
 
-// A review unit's sheet as it reads now (`l7r-gate reviews prereq content-key`), or "" where it has none.
+// The content key of a review unit's sheet as it reads now (`l7r-gate reviews prereq content-key`), or "" where it has none.
 fn unit_content_key(cx: &Ctx, unit: &str) -> String {
     let bare = unit.split_once('|').map_or(unit, |(_, b)| b);
     reviews(
@@ -419,7 +418,8 @@ fn unit_content_key(cx: &Ctx, unit: &str) -> String {
     .to_owned()
 }
 
-// `(closed, ...)`, `(owed, ...)` or `(continue, )`: the round arbiter's check on a third round, in-process.
+// Whether a round past the cap may go, asked of the round arbiter's record in-process: `closed\t<why>`, `owed\t<refusal>` or
+// `continue\t`.
 fn arbiter_verdict(cx: &Ctx, unit: &str, n: usize) -> String {
     let (root, prefix) = (&cx.clone, format!("round:{unit}@"));
     let ck = if checks::arbiter::closed(root, &prefix, None).is_empty() {
@@ -451,7 +451,7 @@ fn arbiter_verdict(cx: &Ctx, unit: &str, n: usize) -> String {
     "continue\t".to_owned()
 }
 
-// The round cap, two a feature (feature 294 FR-009), past which the round arbiter rules.
+// The round cap: two of a unit in a feature, past which the round arbiter rules.
 fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> {
     if named.is_empty() || key.is_empty() {
         return None;
@@ -499,7 +499,7 @@ fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped:
             let _ = reviews(cx, &args);
         }
         let span = state::record_dispatch(&cx.clone, m, key, state::now(&cx.clone), &owed);
-        state::record_round(&cx.clone, m, key, state::wall()); // the shell's `time.time()`: the fixture clock is the dispatch record's alone
+        state::record_round(&cx.clone, m, key, state::wall()); // the true clock: a fixture sets the dispatch record's alone
         cx.log("permitted", &format!("{atype}:{m}"), "review-dispatched");
         if let Some(s) = span.strip_prefix("parallel ") {
             cx.log("permitted", &format!("{atype}:{s}s"), "reviews-parallel");

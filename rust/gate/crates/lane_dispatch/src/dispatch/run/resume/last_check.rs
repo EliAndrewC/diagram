@@ -1,16 +1,16 @@
-// THE LAST CHECK A HELD TREE KEEPS (497 T38), told to the builder briefed again in it: its exact command, exit, end and output, and, for
-// a green of the first tier whose code stands, that the hand-in is next - or, where its builder left work open (497 T66,
-// `super::last_words`), that the work is. WHY: 494 T63's second builder was green over five crates at
-// 17:29Z on 2026-12-19 and its third, told nothing of it, ran the same code whole again for 130 minutes.
+// THE LAST CHECK A HELD TREE KEEPS, told to the builder briefed again in it, which would otherwise run a green check of the same
+// code whole again. It is given the check's exact command, exit, end and output. For a green of the first tier whose code stands,
+// it is also told that the hand-in is next or, where the builder before it left work open (`super::last_words`), that the work
+// is.
 //
-// The tree's own `scripts/gates/last-run.sh --last` reads it, since it alone knows what a kept output answers for. Asked from when the
-// task took the tree: an earlier task's check is another's.
+// The tree's own `scripts/gates/last-run.sh --last` reads it, since that script alone knows what a kept output answers for. It is
+// asked only for checks since the task took the tree: an earlier one is another task's.
 
 use std::path::Path;
 use std::process::Command;
 
-// The `LAST CHECK:` line of `tree`, held since `since`, its builder having left work `open` or not; empty where it keeps no check, or
-// cannot say.
+// The `LAST CHECK:` line of `tree`, held since `since`, where the builder before left work `open` or not; empty where the tree
+// keeps no check or cannot say.
 pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
     let since = l7r_base::iso::parse(since).unwrap_or(0.0);
     let script = tree.join("scripts/gates/last-run.sh");

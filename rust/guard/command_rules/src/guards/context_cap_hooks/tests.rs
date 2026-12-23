@@ -1,5 +1,5 @@
-// The cap against a temporary tree of the develop branch layout and a builder's transcript; the payloads are the real ones pinned in `payloads.json`. The suite
-// (`tests/hooks/test-context-cap-hooks.sh`, replayed through the shim and, for the handoff, the whole chain) drives the binary.
+// The cap against a temporary checkout, its coordinator's tree and a builder's transcript; `payloads.json` holds real
+// payloads. The suite (`tests/hooks/test-context-cap-hooks.sh`) drives the binary.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -39,10 +39,10 @@ fn call(tokens: u64) -> Value {
         "input_tokens": 2, "cache_read_input_tokens": tokens - 102, "cache_creation_input_tokens": 100, "output_tokens": 50}}})
 }
 
-// The develop branch layout from the files alone (463 T014): a checkout `diagram/` whose `.git` is the common directory and the one
-// registry, its coordinator's entry naming the session's tree `diagram/.worktrees/coordinator` (`tree`), which holds a defined
-// agent `review-x`; and the session's transcript directory holding the builder's own transcript of `rows`. `task` puts a started
-// task in force for feature 451-x (its start in the common directory).
+// A checkout `diagram/` whose `.git` is the common directory and holds the registry, whose coordinator's entry names
+// the session's tree `diagram/.worktrees/coordinator` (`tree`), which holds a defined agent `review-x`; and the
+// session's transcript directory holding the builder's own transcript of `rows`. `task` puts a started task in force
+// for feature 451-x.
 struct Fixture {
     dir: TempDir,
 }
@@ -84,7 +84,7 @@ impl Fixture {
         f
     }
 
-    // The main checkout, `/diagram`'s place.
+    // The main checkout.
     fn checkout(&self) -> PathBuf {
         std::fs::canonicalize(self.dir.join("diagram")).unwrap()
     }
@@ -99,8 +99,9 @@ impl Fixture {
         self.checkout().join(".git")
     }
 
-    // The coordinator's tree made one git reads (a permit's store is found by `git rev-parse --absolute-git-dir`): the checkout's
-    // repository initialized and the tree's own git directory given its `HEAD` and `gitdir`, as `git worktree add` writes them.
+    // Makes the coordinator's tree one git itself reads, as a permit's store is found by `git rev-parse
+    // --absolute-git-dir`: the checkout's repository initialized, and the tree's own git directory given its `HEAD` and
+    // `gitdir` as `git worktree add` writes them.
     fn git(&self) {
         let said = l7r_base::tool::ask(
             Path::new("/"),
@@ -129,7 +130,8 @@ impl Fixture {
         std::fs::write(d.join(format!("agent-{aid}.jsonl")), text).unwrap();
     }
 
-    // The builder's transcript: its brief's marker naming 451's `task` (the one task it serves, 494 T59), then a call at `tokens`.
+    // The builder's transcript: its brief's marker naming 451's `task`, the one task it serves, then a call at
+    // `tokens`.
     fn briefed(&self, task: &str, tokens: u64) {
         self.transcript(AID, &[marker_row(&format!("451 {task}")), call(tokens)]);
     }
@@ -158,8 +160,8 @@ fn verdict(input: &Value) -> Option<Said> {
     judge(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_tree)
 }
 
-// THE PINNED PAYLOADS (D8's first step): a builder's call carries `agent_id` and `agent_type` `general-purpose`, a defined agent's
-// its own name, the main session's neither; the transcript path is the session's, the builder's own derived beside it.
+// A builder's call carries `agent_id` and `agent_type` `general-purpose`, a defined agent's its own name, the main
+// session's neither; the transcript path is the session's, the builder's own derived beside it.
 #[test]
 fn the_pinned_payloads_carry_the_fields_the_guard_reads() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
@@ -217,8 +219,8 @@ fn the_context_is_the_last_assistant_rows_usage() {
     assert_eq!(usage_of(b"{\"type\": \"assistant\"}"), None);
 }
 
-// RED FIRST, the five cases: a builder past the cap refused, naming its handoff; its handoff's Write passing; a builder under the
-// cap passing; the main session passing; the escape passing, a bare one refused. And a defined agent past the cap passing.
+// Past the cap a builder is refused, the refusal naming its handoff, and its handoff's Write passes; a builder under
+// the cap, the main session and a defined agent past the cap pass; the escape passes, and a bare one is refused.
 #[test]
 fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
@@ -277,7 +279,7 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     let mut defined = f.bash("builder", "make quick");
     defined["agent_type"] = json!("review-x");
     assert_eq!(verdict(&defined), None);
-    // 470 T103: the builder's own defined agent is a builder whatever its file, held to the cap
+    // A builder that launches as the defined agent `builder` is still a builder, held to the cap.
     std::fs::write(f.tree().join(".claude/agents/builder.md"), "---\n").unwrap();
     defined["agent_type"] = json!("builder");
     assert!(matches!(verdict(&defined), Some(Said::Refused { .. })));
@@ -292,8 +294,8 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     ));
 }
 
-// A row carrying an advisor call: the top level sums the builder's own two iterations, `before` and `after` the call; the
-// advisor's own iteration is in neither (451 T68, measured 2026-11-21 on 581 such rows).
+// A row carrying an advisor call: the top level sums the builder's own two iterations, `before` and `after` the call;
+// the advisor's own iteration is in neither.
 fn advisor_call(before: u64, after: u64) -> Value {
     let own = |n: u64| json!({"type": "message", "input_tokens": 2, "cache_read_input_tokens": n - 1002, "cache_creation_input_tokens": 1000, "output_tokens": 50});
     json!({"type": "assistant", "message": {"id": "msg_a", "usage": {
@@ -304,8 +306,8 @@ fn advisor_call(before: u64, after: u64) -> Value {
             own(after)]}}})
 }
 
-// RED FIRST (451 T68): the cap's first refusal of the window, a builder at 149,686 and 151,198 either side of its advisor call,
-// read 300,884 and was refused; it passes on its own context. One past the cap on its own last iteration is still refused at it.
+// A builder either side of an advisor call is judged on its own last iteration: read from the row's top level, two
+// iterations of 150k would look like 300k and be refused. One past the cap on its own last iteration is still refused.
 #[test]
 fn a_builder_just_past_an_advisor_call_is_judged_on_its_own_context() {
     // Asserts BUILDER_CONTEXT_CAP.own_iteration.
@@ -333,8 +335,8 @@ fn marker_row(served: &str) -> Value {
     json!({"type": "user", "message": {"role": "user", "content": brief}})
 }
 
-// 494 T59: the handoff is named for the task the builder's own brief names, the tree's start in force (T08 here) never standing in;
-// a repair's brief (`main r635`), or none, names it by the agent alone.
+// The handoff is named for the task the builder's own brief names, never the tree's started one (T08 here); a repair's
+// brief, or none, names it by the agent alone.
 #[test]
 fn the_handoff_is_named_for_the_task_its_brief_names() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
@@ -380,9 +382,9 @@ fn brief_row(dir: &Path, files: &[&str]) -> Value {
     json!({"type": "user", "message": {"role": "user", "content": format!("BUILDER-BRIEF 451 T12 KIND=fix\nSTOP POINT (fix): ...\n{ends}If your context passes 200k, stop with a handoff at {}.", dir.join("done-pending-T12.md").display())}})
 }
 
-// RED FIRST (451 T352): past the cap the exit takes any `.md` of the handoffs directory the builder's own brief names - a build
-// half's `<task>-build.md`, a bundle's, a `done-pending-<task>.md` - and the refusal names the brief's first such file; a file there
-// the brief does not name, or the brief's name in another directory, stays refused. The `<agent>.md` rule stands beside it.
+// Past the cap the exit takes any `.md` of the handoffs directory that the builder's own brief names, and the refusal
+// names the brief's first such file; a file there the brief does not name, or the brief's name in another directory,
+// stays refused. The `<agent>.md` rule stands beside it.
 #[test]
 fn the_exit_takes_the_handoff_the_brief_names() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
@@ -421,9 +423,9 @@ fn the_exit_takes_the_handoff_the_brief_names() {
     ));
 }
 
-// 451 T417, THE WRAP-UP BAND: from the cap to the ceiling (both edges: 300,001 and 340,000 in it, 340,001 past it) a stop point's
-// steps pass and every other kind is refused naming what and the handoff; past the ceiling the cap's own refusal; the handoff, the
-// escape and the permit judged before the band as before.
+// From the cap to the ceiling, both edges tried, a stop point's steps pass and every other kind is refused naming what
+// and the handoff; past the ceiling the refusal is the cap's own. The handoff, the escape and the permit are judged
+// before the band.
 #[test]
 fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
@@ -441,7 +443,7 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
             f.input("builder", "Read", json!({"file_path": "/t/x.rs"})),
             f.input("builder", "Grep", json!({"pattern": "x"})),
             f.input("builder", "Agent", review.clone()),
-            // 451 T427: an append to the handoff is the exit's file
+            // An append to the handoff writes the exit's own file.
             f.bash("builder", &format!("grep -c x a >> {}", handoff.display())),
         ] {
             assert!(matches!(verdict(&input), Some(Said::Band(_))), "{input}");
@@ -494,8 +496,8 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
     }
 }
 
-// The band's answers and records: a step passes recorded `wrap-up`, a refusal's text says the band, what was refused, what is
-// still allowed and the handoff (451 T417).
+// A step passes recorded `wrap-up`; a refusal's text says the band, what was refused, what is still allowed and the
+// handoff.
 #[test]
 fn the_bands_answers_and_records() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
@@ -550,9 +552,8 @@ fn what_it_cannot_read_it_passes() {
     assert!(plain("a1-b_2") && !plain("") && !plain("a/b") && !plain(".."));
 }
 
-// 464 T104: a builder's report file, `<git common dir>/l7r-reports/<feature>-<task>.md`, is the exit's too - past the ceiling and
-// in the band - so a builder near the cap still leaves the report its final message points at; a file beside it, or a report's
-// name elsewhere, is not.
+// A builder's report file is the exit's too, past the ceiling and in the band, so a builder near the cap still leaves
+// the report its final message points at; a file beside it, or a report's name elsewhere, is not.
 #[test]
 fn the_report_file_passes_as_the_handoff_does() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
@@ -647,7 +648,7 @@ fn the_answers_and_their_records() {
     assert!(
         text.contains("Stop, and reply with that path") && text.contains("CONTEXT_OK=\"<reason>\"")
     );
-    // 451 T177 (message-check): the why is one clause, its figures and its feature the code's
+    // The reason is one clause.
     assert!(text.contains("Long contexts slow model calls, so the task goes on in a fresh builder:\n\n1. Write the handoff file"), "{text}");
     let kept = [
         "Stop, and reply with that path; the main session dispatches a fresh builder from it.",
@@ -673,7 +674,7 @@ fn the_answers_and_their_records() {
     assert!(ask(f.bash("main", "ls")).is_empty());
 }
 
-// ---- D10: a builder resumed (451 T13) ----
+// ---- a builder resumed ----
 
 const DISPATCH: &str = "toolu_dispatch";
 
@@ -732,8 +733,8 @@ impl Fixture {
     }
 }
 
-// A resume fixture: a builder at `tokens`, dispatched at 10:05 by the Agent call `DISPATCH`, its brief's marker naming 451's `task`
-// (none: no brief), 451-x's T05 and T06 open in tasks.md.
+// A resume fixture: a builder at `tokens`, dispatched at 10:05 by the Agent call `DISPATCH`, its brief's marker naming
+// 451's `task` (none: no brief), 451-x's T05 and T06 open in tasks.md.
 fn resumed(tag: &str, tokens: u64, task: Option<&str>) -> Fixture {
     let f = Fixture::new(tag, &[call(tokens)], Some("T05"));
     f.meta(AID, "general-purpose", "a builder");
@@ -761,13 +762,13 @@ fn landed(task: &str) -> Said {
     }
 }
 
-// RED FIRST, D10's cases: a `SendMessage` to a builder past the cap, or to one whose task has landed since its dispatch or is ticked,
-// refused; a landing refused or before the dispatch, an open task, a defined agent, passing.
+// A `SendMessage` to a builder past the cap, or to one whose task has landed since its dispatch or is ticked, is
+// refused; one whose task's landing was refused or came before the dispatch, an open task's and a defined agent's pass.
 mod resume;
 
-// THE NEW LAYOUT (463 T016, plan D2): a builder's tree `<checkout>/.worktrees/b1` beside the coordinator's, each `.git` a gitdir
-// FILE, the checkout's `.git` the common directory. Its handoff and its report are the common directory's, from either seat - the
-// call's own tree or the session's coordinator tree - and never a path under a tree's `.git` file.
+// A builder's tree `<checkout>/.worktrees/b1` beside the coordinator's, each `.git` a file pointing into the checkout's
+// `.git`, the common directory. Its handoff and its report are the common directory's, asked from either tree, and
+// never a path under a tree's `.git` file.
 #[test]
 fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
@@ -811,7 +812,7 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
     }
 }
 
-// lane-72's fix-up r112 (463 T016's resolver): a tree with no `.git` of its own is never resolved upward - its common directory is
+// A tree with no `.git` of its own is never resolved upward: its common directory is
 // `event_log_hooks::common_git_dir`'s answer.
 #[test]
 fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
@@ -825,11 +826,11 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
     );
 }
 
-// THE HEADLESS BUILDER (468 T92): the lane runner's fix-up builder is a top-level `claude -p` - no `agent_id`, its transcript the
-// session's, its brief the first prompt after rows that carry no message - started with `L7R_LANE_AGENT`. Past the cap it is held
-// as a dispatched builder is, its handoff named for its brief's task and its session id (494 T59: the tree's T08 start never stands in); in the band it finishes its stop point; its dispatch of a claims
-// agent is refused. The same session without the marker (the main session), or a lane agent whose prompt holds no `BUILDER-BRIEF`
-// marker (the tier-cycle agent), passes.
+// The lane runner's builder is a top-level `claude -p`: no `agent_id`, its transcript the session's, its brief the
+// first prompt after rows that carry no message. Past the cap it is held as a dispatched builder is, its handoff named
+// for its brief's task and its session id; in the band it finishes its stop point; its dispatch of a claims agent is
+// refused. The same session without the runner's variable (the main session), or a lane agent whose prompt holds no
+// `BUILDER-BRIEF` marker (the tier-cycle agent), passes.
 #[test]
 fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
@@ -873,10 +874,10 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
         at(&exit, &lane),
         Some(Said::Handoff(handoff.display().to_string()))
     );
-    // a child session (`claude -p --agent builder`, no lane marker, 500 T25) is held the same
+    // A session another session started (`claude -p --agent builder`, no lane marker) is held the same.
     let child = |k: &str| (k == "CLAUDE_CODE_CHILD_SESSION").then(|| "1".to_owned());
     assert_eq!(at(&quick, &child), at(&quick, &lane));
-    // not the runner's (the main session), or no marker in its first prompt (the tier-cycle agent): nothing read, nothing said
+    // The main session, for which nothing is read, and a lane agent whose first prompt holds no marker: both pass.
     assert_eq!(at(&quick, &none), None);
     write("Run the tier review of lane-9", 350_000);
     assert_eq!(at(&quick, &lane), None);

@@ -1,6 +1,5 @@
-// The numbers that are OURS (`scripts/record/tunables.py`, ported by feature 449 T82; feature 417 T28, D31): every claim whose value no
-// source states, and with `--inline` every number inside the map code its unit's claims never state - the Rust read here (a `.py`
-// file's numbers, read by Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
+// The numbers that are OURS: every claim whose value no source states, and with `--inline` every non-trivial number in the body of a
+// function of the map code that its claims never state.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -29,12 +28,12 @@ static RUST_NUMBER: LazyLock<Regex> = LazyLock::new(|| {
 static CFG_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#\[cfg\(test\)\]"));
 static LINE_COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"//.*"));
 static STRING: LazyLock<Regex> = LazyLock::new(|| re(r#""(?:[^"\\]|\\.)*""#));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 5] =
     [&FIGURE, &RUST_NUMBER, &CFG_TEST, &LINE_COMMENT, &STRING];
 
-// `f"{v:g}"`: the guard's `py_text::fmt_g` since feature 449 T135, where `make set-down`'s and `make claim`'s refusals write a figure
-// as Python's `:g` did and the crates below `claims` could not reach this copy (`ask:449-phase3-remainder`, one implementation, FR-003).
+// A figure as Python's `:g` writes it. It lives in the guard's `py_text`, where the crates below `claims`, which write figures too, can
+// reach it.
 pub use l7r_base::py_text::fmt_g;
 
 fn stated(value: f64, text: &str) -> bool {
@@ -111,8 +110,7 @@ pub fn unstated_rust(
 // One audit line: (file, line, function, value).
 pub type Found = (String, usize, String, f64);
 
-// Every number `unstated` finds in the map code under `root` (and `path`): the Rust (the `.py` files' arm, by the Python, left with
-// the engine's Python, feature 449 T158).
+// Every number [`unstated_rust`] finds in the map code under `root` (and `path`).
 pub fn inline(root: &Path, cur: &Cur, path: &str) -> Result<Vec<Found>, Fail> {
     let mut text: HashMap<String, HashMap<String, String>> = HashMap::new();
     for row in cur.iter() {
@@ -128,8 +126,7 @@ pub fn inline(root: &Path, cur: &Cur, path: &str) -> Result<Vec<Found>, Fail> {
     }
     let empty = HashMap::new();
     let mut out = Vec::new();
-    // the Rust half audits every crate the claims walk reads (feature 449 T165), where it named `rust/phases/src/`: the engine's
-    // slices port into new crates beside it, and a number one of them hard-codes is as much ours as one in `rust/phases`
+    // every crate the claims walk reads is audited: a number any of them hard-codes is as much ours as one in `rust/phases`
     let base = root.join("rust");
     for p in rglob(&base, ".rs") {
         let r = rel(&p, root);

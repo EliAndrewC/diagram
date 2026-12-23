@@ -100,8 +100,8 @@ fn a_tree_with_nothing_to_read_reads_nothing() {
     assert!(classified(&empty, &at).unwrap().0.is_empty());
 }
 
-// The bare tree: a claims feature all done, its carried rows read, no `origin/main`, and an active feature with nothing filed (feature 449 T167 split the test of it, over FR-008's tenth of a second, into
-// two, each on a tree of its own).
+// The bare tree: a claims feature all done, its carried rows read, no `origin/main`, and an active feature with nothing filed.
+// Each test of it builds its own, to keep each under the tenth of a second a test may take.
 fn bare(tag: &str) -> l7r_base::tempdir::TempDir {
     assert!(filed(None).unwrap().is_empty());
     assert_eq!(
@@ -152,9 +152,9 @@ fn an_index_that_is_no_table_or_no_json_raises() {
         .contains("JSONDecodeError"));
 }
 
-// The introduced finding's tree: every claim recorded on `origin/main`, then `Thing.m` changed and checked DRIFTED, `reach` relabeled
-// and its index row answering a MISLABELED verdict, a row of a gone unit; Python-free, its Python half answering nothing (feature 449
-// T167 split the test of it, over FR-008's tenth of a second, into three, each on a tree of its own); the units now.
+// The introduced finding's tree: every claim recorded on `origin/main`, then `Thing.m` changed and checked DRIFTED, `reach`
+// relabeled and its index row answering a MISLABELED verdict, a row of a gone unit; the units now. Each test of it builds its
+// own, to keep each under the tenth of a second a test may take.
 fn introduced(tag: &str) -> (l7r_base::tempdir::TempDir, Cur) {
     let root = fixture(tag);
     put(&root, "specs/405-claims/tasks.md", "- [x] T01 done\n");
@@ -213,7 +213,7 @@ fn an_introduced_finding_refuses_and_an_answered_relabel_does_not() {
     assert!(!got.stdout.contains("reach#reach"));
 }
 
-// 461 T34: at a hand-in whose base holds the finding's code - another task's staged batch - the finding is not the work's.
+// At a hand-in whose base holds the finding's code - another task's staged batch - the finding is not the work's.
 #[test]
 fn at_a_hand_in_a_finding_below_its_base_is_not_introduced() {
     let (root, _) = introduced("claims-carry-hand-in");

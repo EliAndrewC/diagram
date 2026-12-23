@@ -1,0 +1,9 @@
+{
+ "term": "interpolation",
+ "def": "Filling a gap in a series of figures by estimating the missing years from the known ones on either side. It smooths the ups and downs from year to year but keeps the general level.",
+ "variants": [
+  "interpolation",
+  "interpolated",
+  "interpolate"
+ ]
+}

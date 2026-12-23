@@ -1,5 +1,5 @@
-// The early fix-up's `owed` line and the wakes after it (491 T07, plan D4): who is told, and which builder is started, on a scratch
-// clone with no repository. The early ask's ref is the kept end-to-end test's (`run::tests::stream::e2e`).
+// The early fix-up's `owed` line and the wakes after it: who is told, and which builder is started, on a scratch clone with no
+// repository. The early ask's ref is tested end to end (`lane_snapshot/src/run/tests/stream/e2e.rs`).
 
 use super::*;
 
@@ -32,7 +32,7 @@ fn the_early_line_says_the_gate_still_runs_and_wakes_the_session_at_the_knob_s_s
     assert!(owed.get("moved").is_none() && owed.get("deferred").is_none());
 }
 
-// 468 T206, T227: the head start made nothing here (no tree), so the builder starts at the early red.
+// The head start makes nothing here (no tree), so the builder starts at the early red.
 #[test]
 fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_start_is_the_gate_s_end_s(
 ) {
@@ -54,7 +54,7 @@ fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_sta
     assert!(l7r_lane::lane_wake::take_unread(&d.common).is_empty());
 }
 
-// 468 T30: a red reply recorded while the fix-up owed beside its review is still waited for joins that one repair, with one wake.
+// A red reply recorded while the fix-up owed beside its review is still waited for joins that one repair, with one wake.
 #[test]
 fn a_red_reply_joins_the_early_fix_up_still_waited_for_with_one_wake_and_no_other() {
     let t = TempDir::new("lane-reply-after");
@@ -87,7 +87,7 @@ fn a_red_reply_joins_the_early_fix_up_still_waited_for_with_one_wake_and_no_othe
     );
 }
 
-// 468 T87: a wake for reds appended before the runner's builder starts is held for its one brief; once it started, said as before.
+// A wake for reds appended before the runner's builder starts is held for its one brief; once it started, the wake rides its line.
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {
     let w = dispatching(
@@ -112,8 +112,8 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
         .unwrap()
         .get("moved")
         .is_none());
-    // 468 T92: once the runner's builder started (its line moved, its pid, output and tree) and its hand-in is in - here no `fixup`
-    // line names a ref still at its base - a later wake rides its line, no session woken (468 T100: else it restarts, below)
+    // once the runner's builder started (its line moved, with its pid, output and tree) and its hand-in is in - here no `fixup`
+    // line names a ref still at its base - a later wake rides its line and wakes no session
     let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": "/pool/t1", "moved": true, "pid": 4242, "agent_log": "/a/lane-1.log"});
     log::append(&w.common, "2026-12-03T12:01:00Z", "owed", &fields).unwrap();
     wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
@@ -134,10 +134,9 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     assert_eq!(last["appended"], json!(added));
 }
 
-// 468 T228 (468 T100's restart retired): reds appended to the repair while the runner's builder is at work RIDE its line - no
-// builder stopped, none started, no session woken - and its hand-in names them (the land crate's `hand_in/fixup/later.rs` refuses
-// a hand-in that leaves them), so the one fix-up still mends them; on 2026-12-05 the restart threw away 10.5 builder minutes in 6
-// stops (`docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`).
+// Reds appended to the repair while the runner's builder is at work ride its line: no builder is stopped, which would throw away
+// its work, none is started and no session is woken. Its hand-in names them (the hand-in crate's `hand_in/fixup/later.rs` refuses
+// one that leaves them), so the one fix-up still mends them.
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = dispatching(
@@ -193,7 +192,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     ));
     assert_ne!(lines.last().unwrap()["move"], "dispatch");
     assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
-    // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands (468 T100)
+    // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands
     let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         !l7r_lane::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")

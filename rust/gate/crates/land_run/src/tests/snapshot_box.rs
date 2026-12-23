@@ -1,8 +1,6 @@
-// A TASK'S BOX READ FROM THE BATCH'S SNAPSHOT (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): a lane batch's
-// task whose box the landing tree's tasks.md lacks, but the snapshot its `batch` line names holds open, lands, its first-pass checks
-// read against the snapshot's line. WHY: lane-325 (2026-12-08) refused 484 T24 "no open task T24 in tasks.md", its box open in
-// the snapshot cfb9230686, on develop and on staging but not on origin/main, where T24 was filed after; 4 runs, 20.9 minutes,
-// nothing landed. Since 486 T07 a landing ticks nothing and a lane batch asks no tick check at all.
+// A task's box read from the batch's snapshot: a lane batch's task whose box the landing tree's tasks.md lacks, but the snapshot
+// its `batch` line names holds open, lands, its first-pass checks read against the snapshot's line. Such a task was filed on
+// `staging` after main, and the candidate is built on `origin/main`.
 
 use super::*;
 
@@ -30,8 +28,7 @@ fn under_batch(fx: &mut Fx, snapshot: Option<&str>) {
     fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
 }
 
-// T7 filed in the snapshot alone is landed beside T1, neither ticked (486 T07: a landing ticks nothing) - the first pass refused it
-// before 477 T187. RED FIRST (486 T07): the snapshot's owed-tick note is gone, and the batch says each box left open once.
+// T7, filed in the snapshot alone, is landed beside T1, neither ticked, and the batch says each box left open once.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
@@ -60,9 +57,8 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     assert!(!open.contains("T7"), "{open}");
 }
 
-// RED FIRST (486 T07): a lane batch asks no tick check, so a task no box holds - no `snapshot` on the batch line, or a snapshot that
-// never filed it - lands unticked (the old first pass refused `no open task T7`); a hand landing still asks it and is refused. One
-// the snapshot holds ticked (its promotion's tick) is dropped from the landing's tasks (477 T480).
+// A lane batch asks no tick check, so a task no box holds - no `snapshot` on the batch line, or a snapshot that never filed it -
+// lands unticked; a hand landing still asks it and is refused. One the snapshot holds ticked is dropped from the landing's tasks.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
@@ -89,7 +85,7 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     let (rc, err) = landed("land-snapshot-box-no-batch", Some(FILED), false, true);
     assert_eq!(rc, Ok(2));
     has(&err, "T7: no open task T7 in tasks.md");
-    // 477 T480: a box the snapshot holds ticked was ticked at its promotion - dropped from the tick, never refused, T1 landing
+    // a box the snapshot holds ticked is dropped from the tick, never refused, T1 landing
     let mut fx = fx("land-snapshot-box-ticked");
     let snap = snapshot(&fx, "- [x] T7 seven\n");
     under_batch(&mut fx, Some(&snap));
@@ -103,9 +99,8 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     );
 }
 
-// RED FIRST (477 T192, the tier review's f393 on lane-328): a task let through on the snapshot's box still answers the first pass's
-// checks, read against the snapshot's tasks.md - here 451 T294's, for a file its snapshot line names that the candidate lacks. The
-// old `continue` skipped them all, and T7 landed without the file.
+// A task let through on the snapshot's box still answers the first pass's checks, read against the snapshot's tasks.md - here the
+// one that asks for each file a task's line names: its snapshot line names a file the candidate lacks.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
@@ -122,8 +117,8 @@ fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
     has(&fx.said().1, "T7: its Occasions line or plan section names `rust/gate/seven.rs` that the landing tree's HEAD does not hold");
 }
 
-// RED FIRST (486 T07): a lane batch asks no tick refusal of a task let through on the snapshot's box - here a research box left
-// unticked, which 477 T200 refused (exit 2): the tick is its hand-in's, which asked it, so the landing lands it.
+// A lane batch asks no tick refusal of a task let through on the snapshot's box, here a research box left unticked: the tick is its
+// hand-in's, which asked it, so the landing lands it.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_snapshot_task_with_a_research_box_unticked_lands() {

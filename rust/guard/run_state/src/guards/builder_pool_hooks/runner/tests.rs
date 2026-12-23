@@ -57,6 +57,19 @@ fn a_kill_of_either_runner_is_refused() {
     }
 }
 
+// The lane's runner by its area's own program, `l7r-gate-lane` (501 T45), read as no runner before; `pkill lane` reaches that one's name.
+#[test]
+fn a_kill_of_a_runner_by_the_lane_s_own_program_is_refused() {
+    let p = proc("area");
+    std::fs::create_dir_all(p.join("500")).unwrap();
+    let argv = "/x/l7r-gate-lane\0lane\0--work\0/c/.git\0";
+    std::fs::write(p.join("500/cmdline"), argv).unwrap();
+    std::fs::write(p.join("500/comm"), "l7r-gate-lane\n").unwrap();
+    for cmd in ["kill 500", "killall l7r-gate-lane", "pkill lane"] {
+        assert_eq!(ask(cmd, &p).as_deref(), Some(KILL), "{cmd}");
+    }
+}
+
 #[test]
 fn a_kill_of_anything_else_or_a_mention_passes() {
     let p = proc("passed");

@@ -1,6 +1,5 @@
-// The reversal tripwire's Edit wire (`append`'s `reversal:<file>` rows, 449 arbiter fix): a put-back owes the arbiter, stamped with
-// its author, only on a file some check has rounds on (477 T726), and a builder's own rows are swept at its hand-in (477 T278).
-// Split out of `tests.rs` at the 1,000-line bar by 477 T726.
+// The reversal tripwire's Edit wire (`append`'s `reversal:<file>` rows): a put-back owes the arbiter, stamped with its author, only on a
+// file some check has rounds on, and a builder's own rows are swept at its hand-in.
 
 use std::path::Path;
 
@@ -9,7 +8,7 @@ use serde_json::{json, Value};
 use super::super::append;
 use super::{clone, none};
 
-// A check state holding one dispatch on each of `subjects`: the rounds a reversal on their files is owed a ruling for (477 T726).
+// A check state holding one dispatch on each of `subjects`: the rounds a reversal on their files is owed a ruling for.
 pub(super) fn rounds_on(d: &Path, subjects: &[&str]) {
     std::fs::write(
         d.join(".git/checks-open.json"),
@@ -30,7 +29,7 @@ fn an_edit_that_puts_back_replaced_text_owes_the_arbiter() {
     let owed = std::fs::read_to_string(d.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("reversal:/research/questions/0001-f.html"));
     std::fs::remove_file(d.join(".git/arbiter-owed.json")).unwrap();
-    // the put-back's author is stamped on the trigger, so only its own dispatches are held (449 arbiter fix)
+    // the put-back's author is stamped on the trigger, so only its own dispatches are held
     let by = |old: &str, new: &str| json!({"hook_event_name": "PreToolUse", "session_id": "s1", "agent_id": "b1", "cwd": d.to_string_lossy(), "tool_name": "Edit", "tool_input": {"file_path": "/research/questions/0002-g.html", "old_string": old, "new_string": new}});
     append(&by("A", "B"), "4", &d, &none).unwrap();
     append(&by("B", "A"), "5", &d, &none).unwrap();
@@ -49,8 +48,8 @@ fn an_edit_that_puts_back_replaced_text_owes_the_arbiter() {
     assert!(!d.join(".git/arbiter-owed.json").exists());
 }
 
-// 477 T278: a builder's own reversal rows are swept when its `make builder-done` returns - the rows hold only its dispatches, which
-// end there, so nothing else rules or sweeps them (43 such rows in arbiter-owed.json, 2026-12-09). Another builder's row stays.
+// A builder's own reversal rows are swept when its `make builder-done` returns: they hold only its dispatches, which end there, so no
+// ruling is needed. The row of another builder still at work stays.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: the row holds only its builder, and goes with its hand-in.
 #[test]
 fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
@@ -114,9 +113,9 @@ fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
     assert!(rows().contains_key("reversal:/research/questions/0002-g.html"));
 }
 
-// 477 T726 (ask:b4-facts-reversal): a reversal owes the arbiter only on a file some check has dispatched rounds on - the rounds
-// `make arbiter-bundle` puts to the ruling. A file with none (a builder's own code, a page no check has read) owes nothing: its
-// bundle is refused as empty, and the owed row held the coordinator 17 minutes on 2026-12-17.
+// A reversal owes the arbiter only on a file some check has dispatched rounds on - the rounds `make arbiter-bundle` puts to the ruling.
+// A file with none (a builder's own code, a page no check has read) owes nothing: its bundle would be refused as empty, and the owed
+// row would hold its author's dispatches with no ruling to come.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: no rounds, no trip.
 #[test]
 fn a_reversal_owes_the_arbiter_only_where_a_check_has_rounds() {

@@ -103,6 +103,7 @@
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
+    "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
@@ -307,6 +308,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

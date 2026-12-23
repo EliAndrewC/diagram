@@ -1,6 +1,6 @@
-// 451 T305's pin, 2026-11-26's case as it stood: a message-check round the builder of T295 ran from its pool tree, T295 holding the
-// tree and started nowhere, refused the landing of T281. The landing of T281 is not refused on it and does not write its row; the
-// landing of T295 owes it and writes it; a pass no task can be tied to refuses as before.
+// A message-check round that the builder of T295 ran from its pool tree, T295 holding the tree and started nowhere. The landing of
+// T281 is not refused on it and does not write its row; the landing of T295 owes it and writes it; a pass no task can be tied to
+// refuses.
 
 use serde_json::json;
 
@@ -9,14 +9,13 @@ use super::super::super::cli;
 use super::super::super::tests::{args, pass, transcript, world};
 
 const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
-// The subject every message-check pass of the day was logged under (cut at 100 characters), which names no task and no tree.
+// A message-check's logged subject (cut at 100 characters), which names no task and no tree.
 const JUDGE: &str =
     "Judge the guard message unit(s) in the bundle: read /tmp/l7r-check/guard-messages/MANIFEST.md and th";
 
-// The day's world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by
-// T295 at 15:42, released at 16:54 and taken by T303 at 17:13 (the clone's own log's lines); the builders `ba` (T295) and `bc`
-// (T303), each briefed into that tree with a description that opens "Build" (so `builder_brief` reads neither); and the passes
-// `(agent, when its transcript opens, its meta)`.
+// The world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by T295 at
+// 15:42, released at 16:54 and taken by T303 at 17:13; the builders `ba` (T295) and `bc` (T303), each briefed into that tree with a
+// description that opens "Build" (so `builder_brief` reads neither); and the passes `(agent, when its transcript opens, its meta)`.
 fn day(
     tag: &str,
     log: &[String],
@@ -88,11 +87,11 @@ fn by(builder: &str) -> serde_json::Value {
     json!({"description": "Message check static-runs", "spawnDepth": 2, "parentAgentId": builder})
 }
 
-// The nine passes of the day's world, in order, with what ties each (or does not):
-// - m1: T295's builder's round, 16:19, as logged that day; m2: a round T303's builder ran from the same tree once it was handed on;
+// The nine passes of the world, in order, with what ties each (or does not):
+// - m1: T295's builder's round, 16:19; m2: a round T303's builder ran from the same tree once it was handed on;
 // - m3: the main session's own round, tied to no task;
 // - m4, m5: rounds of T295's builder's while the tree was free (17:00) and before the pool's log begins (14:00);
-// - m6: a pass whose own words name the tree and its feature, 16:20 - the feature's trace reaches it, and T295 holds its tree;
+// - m6: a pass whose own words name the tree and its feature (16:20): the feature's trace reaches it, and T295 holds its tree;
 // - m7: a tree beside the pool's (`pool-t270-old`), which is not the pool's; m8: under a hold naming no feature (18:40);
 // - m9: a pass whose transcript's first record carries no time.
 fn nine(
@@ -157,7 +156,7 @@ const T295_S: [bool; 9] = [true, false, true, true, true, true, true, true, true
 fn a_builder_s_pass_from_its_pool_tree_is_its_task_s_landing_s_and_no_other_s() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let (_d, env) = nine("pool");
-    // THE LANDING OF T281 (2026-11-26's refusal): T295's two passes and T303's one are their own landings'; the untied refuse as before
+    // the landing of T281: T295's two passes and T303's one are their own landings'; the untied refuse
     let b = landing(&env, "T281");
     assert_eq!((b.code, owed(&b)), (1, UNTIED), "{}", b.stderr);
     let said = b.stdout.contains("the passes of 2 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 451-y T295, 451-y T303");
@@ -165,7 +164,7 @@ fn a_builder_s_pass_from_its_pool_tree_is_its_task_s_landing_s_and_no_other_s() 
     // the push (no landing) leaves them the same way
     let push = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert_eq!(owed(&push), UNTIED);
-    // THE LANDING OF T295 owes its own two, m1 by its builder's tree though T303 holds that tree now; T303's stays T303's
+    // the landing of T295 owes its own two, m1 by its builder's tree though T303 holds that tree now; T303's stays T303's
     let a = landing(&env, "T295");
     assert_eq!((a.code, owed(&a)), (1, T295_S), "{}", a.stderr);
     // a bundle's landing (T303 with the ticked T284) owes its builder's pass
@@ -187,14 +186,14 @@ fn a_landing_s_write_leaves_another_open_task_s_row_and_writes_its_own_tasks() {
         ];
         cli(&args(&[&L[..], &asked[..]].concat()), &env).stdout
     };
-    // T281'S LANDING WRITES NEITHER: m6 is traced to the feature, and is T295's
+    // T281's landing writes neither: m6 is traced to the feature, and is T295's
     assert!(write("T281").starts_with("ledger-owed: 0 row(s) written for feature 451"));
     assert_eq!(owed(&landing(&env, "T295")), T295_S);
-    // T295'S LANDING WRITES ITS OWN - m1, which no trace of the feature reaches, and m6 - and no other task's
+    // T295's landing writes its own - m1, which no trace of the feature reaches, and m6 - and no other task's
     assert!(write("T295").starts_with("ledger-owed: 2 row(s) written for feature 451"));
     assert_eq!(owed(&landing(&env, "T295")), UNTIED);
     assert!(owed(&landing(&env, "T303"))[1]);
-    // a write no landing asks (a feature's by hand) is the trace's alone, as before: m6 is written, m1 is not
+    // a write no landing asks (a feature's by hand) goes by the trace alone: m6 is written, m1 is not
     let (_d2, env2) = nine("pool-hand");
     let hand = cli(
         &args(&[&L[..], &["--write", "specs/451-y/ (by hand)"]].concat()),

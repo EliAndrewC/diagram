@@ -1,13 +1,13 @@
-// THE HEAD START BEHIND THE SEAM (feature 491 T07; plan D1, D6): the lane's lint head start ([`super`]'s doc) as [`crate::run::seam`]'s
-// loop - the reader's [`Desc`], the decider [`next`], the actor [`super::Making::act`]. The order is the one it had inline, unchanged:
+// The lane's lint head start ([`super`]'s doc) as [`crate::run::seam`]'s loop: the reader's [`Desc`], the decider [`next`] and the
+// actor [`super::Making::act`]. The order:
 //
-// 1. nothing where no crate is red in lint or format, or the tree holds uncommitted tracked changes;
-// 2. `make lint-fix` over each red crate up to the cap, one a call, a failing one named and the rest still run;
-// 3. the tree and the repair read - nothing changed, no head start (491 T19: decided here, not inside the commit's git calls) - and
-//    whether the commit may be taken whole ([`Whole`]) - the landing's first pass asked only where every other condition holds and
-//    neither the tooling's crates nor whitespace alone settles it (468 T209);
-// 4. what changed committed, its message saying why where it is whole;
-// 5. a whole one taken at the batch's ref - or held, beside the review (468 T207) - and any other the builder's first pick.
+// 1. Nothing where no crate is red in lint or format, or where the tree holds uncommitted tracked changes.
+// 2. `make lint-fix` over each red crate up to the cap, one a call; a failing one is named and the rest still run.
+// 3. The tree and the repair are read. Where nothing changed there is no head start, which is decided here and not inside the
+// commit's git calls. Else it is asked whether the commit may be taken whole ([`Whole`]); the landing's first pass is asked only
+// where every other condition holds and neither the tooling's crates nor whitespace alone settles it.
+// 4. What changed is committed, the message saying why where it is whole.
+// 5. A whole one is taken at the batch's ref, or held where its gate still runs; any other is the builder's first pick.
 
 use serde_json::{json, Value};
 
@@ -16,8 +16,8 @@ use super::{Lint, EVENT, HELD, KEPT, WHOLE};
 use crate::run::seam::Action;
 use crate::run::short;
 
-// THE DESCRIPTION the reader reads before the fixes: the batch and its repair, the tree's uncommitted changes and its HEAD, the
-// attempt's red crates, the cap on them, whether no builder can be at work (`free`) and whether a whole commit is taken now or held.
+// What the reader reads before the fixes: the batch and its repair, the tree's uncommitted changes and its HEAD, the attempt's red
+// crates, the cap on them, whether no builder can be at work (`free`) and whether a whole commit is taken now or held (`take`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Desc {
     pub batch: String,
@@ -38,9 +38,8 @@ impl Desc {
     }
 }
 
-// What the fixes left: whether they changed any tracked file (491 T19: read here, so nothing changed ends the head start before a
-// commit is asked), whether whitespace alone changed, the repair's units as its entry now holds them, and whether the batch's
-// `fixup` line is at this base and its ref.
+// What the fixes left: whether they changed any tracked file, whether whitespace alone changed, the repair's units as its entry now
+// holds them, and whether the batch's `fixup` line is at this base and its ref.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Left {
     pub changed: bool,
@@ -70,7 +69,7 @@ pub enum Outcome {
     Fixed(String, bool),
     Read(Left),
     Passed(bool),
-    // none where nothing changed or a step failed
+    // none where a step failed
     Committed(Option<String>),
     Took(bool),
 }
@@ -91,8 +90,8 @@ pub struct Made {
     pub end: End,
 }
 
-// Why a head start is taken whole ([`super`]'s doc): every crate the tooling's (468 T93), a format red alone fixed by whitespace alone
-// in any crate (468 T207), or the landing's first pass clear of the fixes (468 T209).
+// Why a head start is taken whole ([`super`]'s doc): every crate is the tooling's, a format red alone was fixed by whitespace
+// alone, or the landing's first pass is clear of the fixes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Whole {
     Tooling,
@@ -116,10 +115,10 @@ fn tooling(dir: &str) -> bool {
     })
 }
 
-// Whether the head start over `d`, its fixes leaving `left` and the crates `failed`, may be taken whole ([`super`]'s doc, TAKEN WHOLE):
-// every call exited 0 over every red crate, no builder at work, the repair's every unit among the attempt's red lint and format
-// lines and the batch's `fixup` line at that base and its ref - then every crate the tooling's, or every unit a format's and
-// whitespace alone changed, else the first pass's to say.
+// Whether the head start over `d`, its fixes leaving `left` and the crates `failed`, may be taken whole ([`super`]'s doc). Every
+// call must have exited 0 over every red crate, no builder be at work, the repair's every unit be among the attempt's red lint and
+// format lines, and the batch's `fixup` line be at that base and its ref. Then it is settled where every crate is the tooling's, or
+// where every unit is a format's and whitespace alone changed; else it is the first pass's to say.
 fn may(d: &Desc, failed: &[String], left: &Left) -> May {
     let (now, past) = d.split();
     let among = |of: &[String]| left.units.iter().all(|u| of.contains(u));
@@ -158,7 +157,7 @@ fn whole(d: &Desc, outs: &[Outcome]) -> Option<Whole> {
     }
 }
 
-// THE DECIDER: the next call after `outs`, or the head start's end - none where none was made ([`super`]'s doc, 1 to 5 above).
+// The next call after `outs`, or the head start's end, none where none was made (the order is the module's doc, 1 to 5).
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Option<Made>> {
     let (now, _) = d.split();
     let made = |commit: &str, end: End| {

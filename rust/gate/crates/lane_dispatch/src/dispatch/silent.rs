@@ -1,17 +1,18 @@
-// THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS TASK AGAIN (477 T515), on its thread of the ends (`crate::moves::ended`): each builder the runner started - a run-list builder or a
-// batch's fix-up builder - that lives but whose transcript has stood unwritten past the bound (`l7r_lane::lane_wake::silent`,
-// `LANE_RUN_SILENT_S`, 600 s, a GUESS knob; [`MAKING_S`] more while a `make` runs under it, [`HANDING_IN_S`] more while a
-// hand-in does - bounded, so a hand-in hung on the outage is ended too) is ended by `super::reap::Sweep::end` (TERM, KILL a minute
-// on), its `reap` move's `why` [`SILENT`]. Its end is then read as any end is, and its work briefed again in the tree it held, its
-// edits kept there: a run-list builder's task by `super::run::ended` as any owing end is (477 T522's `run/resume.rs`, its bound
-// `RESUMES`), its end's line saying [`ENDED_SILENT`]; a fix-up builder's repair on its `owed` line as it stands, by the brief its
-// `dispatch` move recorded ([`restart_fixups`]), at most [`RESTARTS`] such ends a batch - past them its end wakes the session as
-// an end with nothing handed in does.
+// THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS WORK AGAIN: a `claude -p` that cannot reach its API, as in a DNS outage,
+// retries in silence and never ends. The runner otherwise learns of a builder by its end alone, so such a builder would hold its
+// tree for hours. This runs on the runner's thread of the ends (`crate::moves::ended`).
 //
-// WHY: on 2026-12-14 from about 04:10Z DNS failed (`Temporary failure in name resolution`), and three runner builders (lane-469's
-// fix-up r515, 477 T513, 487 T08) lived 5+ hours with no transcript write, holding their trees; lane-469 owed its fix-up 320
-// minutes. A `claude -p` that cannot reach its API retries in silence and never ends, so its end - the only signal the runner
-// read - never came.
+// A builder the runner started, for the run list or for a batch's fix-up, is silent when it lives but its transcript has not been
+// written for longer than the bound (`l7r_lane::lane_wake::silent`, `LANE_RUN_SILENT_S`). [`MAKING_S`] is added while a `make`
+// runs under it and [`HANDING_IN_S`] while a hand-in does; both are bounded, so that a hand-in hung on the outage is ended too.
+// `super::reap::Sweep::end` ends it (TERM, then KILL a minute later), with [`SILENT`] as the `why` of its `reap` move.
+//
+// Its work is then briefed again in the tree it held, its edits kept there:
+//
+// - A run-list builder's task by `super::run::ended`, as after any end that owes something (`run/resume.rs`, bounded by its
+//   `RESUMES`); its end's line says [`ENDED_SILENT`].
+// - A fix-up builder's repair on its `owed` line as it stands, by the brief its `dispatch` move recorded ([`restart_fixups`]),
+//   for at most [`RESTARTS`] such ends a batch. Past them its end wakes the session, as an end with nothing handed in does.
 
 use std::path::Path;
 
@@ -23,24 +24,24 @@ use super::builder::{descendants, handing_in, making, FIELD};
 use super::reap::{Sweep, REAP};
 use crate::{log, moves};
 
-// Why a builder whose transcript stood silent is reaped, its `reap` move's `why`.
+// The `why` of the `reap` move of a builder whose transcript stood silent.
 pub const SILENT: &str = "its transcript stood silent";
 // The words a run-list builder's end line adds where the runner ended it for its silence (`super::run::ended`).
 pub const ENDED_SILENT: &str = "its transcript stood silent past its bound and the runner ended it";
-// GUESS knob (unresearched): the silent ends a batch's fix-up is briefed again after - an outage of more than three bounds (half
-// an hour) is the session's to see.
+// GUESS knob: how many silent ends of one batch's fix-up builders are answered with a new brief. An outage longer than three
+// bounds, half an hour, is the session's to see.
 // PROCESS: GUESS
 pub const RESTARTS: usize = 2;
 // The field of a fix-up builder's `dispatch` move holding the brief that started it.
 pub const BRIEF: &str = "brief";
-// GUESS knob (unresearched): the seconds added to the bound while a hand-in (`make builder-done`) runs under the builder - its
-// apply, first pass and commit write no transcript, and a builder ended mid-hand-in leaves its tree half handed in; half an
-// hour, three times a guard-held `make`'s most, so a hand-in hung on an outage is still ended (477 T515's plan review).
+// GUESS knob: the seconds added to the bound while a hand-in (`make builder-done`) runs under the builder. Its apply, first pass
+// and commit write no transcript, and a builder ended in the middle of them leaves its tree half handed in. Half an hour is three
+// times the ten minutes a guard lets a builder's foreground `make` run, and it is bounded so that a hand-in hung on an outage is
+// still ended.
 // PROCESS: GUESS
 pub const HANDING_IN_S: f64 = 1800.0;
 
-// The seconds a silent builder's bound grows by for what runs under it (`below`, processes in `proc`): [`HANDING_IN_S`] for a
-// hand-in, [`MAKING_S`] for any other `make`, none otherwise.
+// The seconds a silent builder's bound grows by for what runs under it (`below`, processes in `proc`).
 #[must_use]
 pub fn extra(proc: &Path, below: &[u32]) -> f64 {
     if handing_in(proc, below) {
@@ -52,8 +53,8 @@ pub fn extra(proc: &Path, below: &[u32]) -> f64 {
     }
 }
 
-// THE REAP (the module's doc) of the lane under `common` at `now` (`proc` the `/proc` read, `home` where the transcripts are,
-// `bound` the seconds of silence): each silent builder ended, a `reap` move logged for each signal sent; the move lines written.
+// Ends each silent builder of the lane under `common` at `now`, one `reap` move logged for each signal sent; the move lines
+// written. `proc` is the `/proc` read, `home` where the transcripts are and `bound` the seconds of silence.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {
@@ -94,10 +95,10 @@ pub fn reaped_silent(lines: &[Value], out: &str) -> bool {
     })
 }
 
-// THE FIX-UP BRIEFED AGAIN (the module's doc): each stranded fix-up builder (`super::builder::stranded`: ended, nothing at its
-// batch's ref) whose end was a [`SILENT`] reap - at most [`RESTARTS`] such ends a batch, and its start's move recording its
-// brief - started again on its `owed` line as it stands, in the tree it held (`super::builder::owe_with`), the line saying why;
-// the `owed` lines written (its builder's start logged beside each). The rest are left to `super::builder::wake`.
+// Starts again each stranded fix-up builder (`super::builder::stranded`: it ended with nothing at its batch's ref) that was ended
+// for its silence, on its `owed` line as it stands and in the tree it held (`super::builder::owe_with`), the line saying why. It
+// does so for at most [`RESTARTS`] such ends a batch, and only where the move that started the builder records its brief; the
+// rest are left to `super::builder::wake`. The `owed` lines written.
 #[must_use]
 pub fn restart_fixups(
     common: &Path,
@@ -129,7 +130,8 @@ pub fn restart_fixups(
         else {
             continue;
         };
-        // a stranded builder's line is a log line, an object: its fields, the move's own taken out
+        // the line is a log line, so an object; its own stamp and event and the ended builder's fields are taken out, since it is
+        // written again for a new one
         let mut m = x.as_object().cloned().unwrap_or_default();
         for k in ["utc", "event", MOVED, PID, LOG, FIELD] {
             m.remove(k);

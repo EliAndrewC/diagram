@@ -32,13 +32,13 @@ use crate::checks::Outcome;
 mod refresh;
 use refresh::settle;
 pub use refresh::Refreshed;
-pub(super) use refresh::{refresh, regenerate, shared, stands};
+pub(super) use refresh::{placed_named, refresh, regenerate, shared, stands};
 
 // The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
 
 // The features' directory at the tree's top, whose files' references to an ident are not collected (495 T45).
-const SPECS: &str = "specs/";
+pub(super) const SPECS: &str = "specs/";
 
 // The four lists, in the file's order.
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];

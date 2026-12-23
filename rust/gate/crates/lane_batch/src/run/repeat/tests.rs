@@ -1,5 +1,5 @@
-// 499 T36: no refused set run again on the same content, and a batch past its bar stops with the round arbiter asked once.
-// The content's decision is tested here on values; its reading from a repository is `e2e`'s (491 T20).
+// No refused set runs again on the same content, and a batch past its bar stops with the round arbiter asked once. What is made of
+// the content's reading is tested here on values; its reading from a repository is in `tests/e2e.rs`.
 
 use std::cell::Cell;
 
@@ -8,7 +8,7 @@ use super::*;
 
 mod e2e;
 
-// A `run` line of lane-1's attempt `n` over `set`, red on `content` where given, at `utc`.
+// A `run` line of `lane-1`'s attempt `n` over `set`, red on `content` where given, at `utc`.
 fn run(n: u64, set: &[&str], content: Option<&str>, utc: &str) -> Value {
     let mut x = json!({"utc": utc, "event": "run", "batch": "lane-1", "n": n, "set": set, "code": 2, "minutes": 2.0,
         "attempt": format!("/a/lane-1-{n}.log")});
@@ -26,7 +26,7 @@ fn names(set: &[&str]) -> Vec<String> {
     set.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// lane-628's shape: the full set red, its first half refused and the runner stopped.
+// The lines of a batch whose full set was red, its first half refused and the runner stopped.
 fn lane_628() -> Vec<Value> {
     vec![
         json!({"event": "batch", "batch": "lane-1", "changes": FULL}),
@@ -77,7 +77,7 @@ fn a_set_moved_content_unknown_content_or_another_batch_runs() {
         let got = before(&lines, id, &set, content, now());
         assert_eq!(got, Before::Run, "{set:?} {content}");
     }
-    // no refusal yet, or the red run after the refusal: within one runner's life a set runs again (a flake, a ledger row)
+    // no refusal yet, or the red run after the refusal: within one runner's life a set may run again, for a flake or a ledger row
     let unrefused = &lines[..3];
     assert_eq!(
         before(unrefused, "lane-1", &names(&FULL), "t1", now()),
@@ -91,8 +91,8 @@ fn a_set_moved_content_unknown_content_or_another_batch_runs() {
     );
 }
 
-// The bar counts from the batch's start whatever it pushes, ejects, holds out or fixes up (499 T36's plan review, D3d), and again
-// only from the first `eject` after a bar's stop - the round arbiter's ruling acted on (D3c).
+// The bar counts from the batch's start, whatever it pushes, ejects, holds out or fixes up, and again only from the first `eject`
+// after a stop at the bar, which is the round arbiter's ruling acted on.
 #[test]
 fn only_an_ejection_after_a_bar_s_stop_starts_the_count_again() {
     for event in ["push", "eject", "held-out", "fixed", crate::lines::EVENT] {
@@ -123,7 +123,7 @@ fn only_an_ejection_after_a_bar_s_stop_starts_the_count_again() {
     assert!(fresh, "{again:?}");
 }
 
-// A stop after green gates is answered by a runner started by hand, never by the supervisor's restart (D1b-d).
+// A stop after green gates is answered by a runner started by hand, never by the supervisor's restart.
 #[test]
 fn a_refusal_the_session_answers_stands_until_a_runner_started_by_hand() {
     let start = json!({"event": "start", "pid": 2});
@@ -190,7 +190,8 @@ fn a_batch_past_its_runs_or_its_minutes_meets_its_bar() {
     assert!(asked, "{past:?}");
 }
 
-// An unjudged run (the lock's, the floor's, a prefix gated alone) is not counted, nor an earlier batch of the same id.
+// A run that judged nothing (refused by the lock or the disk floor, or a prefix gated alone) is not counted, nor an earlier batch
+// of the same id.
 #[test]
 fn only_this_batch_s_red_runs_count_toward_its_bar() {
     let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
@@ -310,7 +311,7 @@ fn a_refusal_writes_its_line() {
     assert_eq!(line[crate::lines::STOPPED], true);
 }
 
-// 491 T20: git's reading of HEAD's tree decided on values - a tree read is the content, trimmed; a failed or unstarted git none.
+// A tree that git read is the content, trimmed; a git that failed or did not start gives none.
 #[test]
 fn content_is_the_tree_read_and_none_where_git_failed() {
     let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
@@ -319,8 +320,8 @@ fn content_is_the_tree_read_and_none_where_git_failed() {
     assert_eq!(content_of(None, ""), "");
 }
 
-// 491 T21 (D5's branch figure): a restart by another supervisor is no restart of the lane's runner, so a start after it was made by
-// hand; a line of no runner between the lane's restart and its start leaves that start the supervisor's.
+// A restart by another supervisor is no restart of the lane's runner, so a start after it was made by hand. A line of no runner
+// between the lane's restart and its start leaves that start the supervisor's.
 #[test]
 fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_between_changes_nothing()
 {
@@ -333,12 +334,12 @@ fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_betwee
     assert!(!answered(&[at, lane, batch, start], 0));
 }
 
-// 499 T47: a batch whose last line is the guard's stop - its bar's, or a repeat's no hand start has answered - stands stopped, so the
-// lane runner's supervisor reads it as no work; a line of the batch after it, or a refusal answered by hand, is work again.
+// A batch whose last line is the guard's stop, at the bar or at a repeat that no start by hand has answered, stands stopped, so
+// the lane runner's supervisor reads it as no work. A line of the batch after it, or a refusal answered by hand, is work again.
 #[test]
 fn a_batch_stopped_at_its_repeat_or_its_bar_stands_until_a_line_of_it_or_a_hand_start() {
     let mut lines = lane_628();
-    // a refusal alone: its restart's attempt may meet moved content, so it is not yet stopped
+    // a refusal alone is not yet a stop: the attempt after a restart may meet moved content
     assert_eq!(stopped_before(&lines, "lane-1"), None);
     let repeat =
         json!({"event": "owed", "batch": "lane-1", "stopped": true, "line": "x", REPEAT: 1});

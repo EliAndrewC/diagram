@@ -1,7 +1,5 @@
-// 464 T59: the runner's idle clock held while the open batch awaits the session - its tier review, or its fix-up (and so the
-// fix-up's check) - so a reply recorded an hour after the batch was held is still taken at the next poll. Measured: lane-23 held
-// for its fix-up's check from 18:22:28Z, its runner stopped `idle` at 19:22:32Z (`LANE_IDLE_S`), the check recorded after it taken
-// by nobody until `make lane-start` at 19:27:43Z (lane.jsonl, 2026-11-29).
+// The runner's idle clock is held while the open batch waits for the session, for its tier review or its fix-up. Without that the
+// runner would idle out, and a reply recorded later would be taken by nobody until the next start.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -11,8 +9,8 @@ use serde_json::{json, Value};
 use super::{work, Run};
 use crate::log::{self, BatchState};
 
-// The loop over the open batch `lane-5` held by `held` (its lines after the `batch` line), a step that closes the batch at its
-// sixth tick (t = 1050) and a 30 s idle on a 10 s poll: the clock when the runner stopped, and the steps it ran.
+// The loop over the open batch `lane-5`, held by the lines `held`, with a step that closes the batch at its sixth tick (t = 1050)
+// and an idle of 30 s on a 10 s poll. It returns the clock when the runner stopped, and how many steps it ran.
 fn held_until_landed(common: &Path, held: &[(&str, Value)], state: &BatchState) -> (f64, u32) {
     log::append(
         common,
@@ -62,7 +60,8 @@ fn a_batch_awaiting_its_tier_review_keeps_the_runner_until_it_closes() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-held-review");
     let owed = json!({"batch": "lane-5", "line": "waits", l7r_lane::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
     let (stopped, steps) = held_until_landed(dir.path(), &[("owed", owed)], &BatchState::Reviewing);
-    // held to the tick that landed it (t = 1050), idle 30 s after the tick before it: 1070, not 1030
+    // The clock was held to the tick before the one that landed the batch (t = 1050), and ran 30 s from there: the stop is at 1070,
+    // not 1030.
     assert!((stopped - 1070.0).abs() < 1e-9, "stopped at {stopped}");
     assert_eq!(steps, 8);
 }

@@ -82,7 +82,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
     assert!(bad(json!({"path": "/gone", "cells": [1]}))
         .unwrap_err()
         .contains("TypeError"));
-    // no path is the working directory, which stands, but no stat matches it: costed again, as the Python did
+    // an entry with no path reads as the working directory, which stands but whose stat matches nothing: the pass is costed again
     assert_eq!(
         bad(json!({"cells": {"wall": "here"}})).unwrap()[0]["wall"],
         json!("12 s")
@@ -144,7 +144,7 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
         p.remove("segment");
     }
     assert_eq!(distinct(&legacy).len(), 2);
-    // 477 T336's borrowed key: a segment that is no string (a pass made in process) is still its own key, apart from its string
+    // a segment that is no string (a pass made in process) is its own key, apart from the same segment as a string
     let mut numbered = ps[0].clone();
     numbered.insert("segment".to_owned(), json!(0));
     assert_eq!(
@@ -164,8 +164,7 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
 #[test]
 fn a_row_answers_one_pass_of_its_cells_not_every_one() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
-    // 477 T80: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s, 16k in (11k cached) / 0.5k out) went unrowed beside two
-    // older rows of the same check and cells; each row answers one pass, oldest first
+    // passes of one check with the same cells: each row of those cells answers one pass, oldest first, never all of them
     let cost = json!({"wall": "6 s", "tokens": "16k in (11k cached) / 0.5k out"});
     let ps = passes(&[
         pass("message-check", "a1", "s", &cost),
@@ -199,8 +198,8 @@ fn a_row_answers_one_pass_of_its_cells_not_every_one() {
 #[test]
 fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
-    // 477 T212: lane-331's two tier-review passes (870 s and 993 s) logged the whole prompt, their rows its 80-character head;
-    // the 993 s one stayed owed because its row's commit (27c441fab1) was stranded on no ref (477 T211), not for the cut
+    // a row holds its pass's subject cut at 80 characters, where the pass logged the whole prompt: it answers the pass of its cost
+    // cells all the same, and the other pass of that subject stays owed
     let subject =
         "MODE 4, batched: read /diagram/.git/l7r-lane/reviews/lane-331.md and reply as it says";
     let cost =
@@ -229,7 +228,7 @@ fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
 #[test]
 fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
-    // 461 T149: the carry's merge of the ledger asks the writer's own identity of a row, line by line
+    // a merge of two ledgers asks the writer's own identity of a row, line by line
     let row = |acted: &str, cost: &str| {
         format!("| 2026-11-28 | spec-fidelity | a plan | CLEAR | words | judgment | - | {acted} | {cost} |")
     };
@@ -259,8 +258,8 @@ fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
 
 #[test]
 fn a_pass_whose_transcript_was_not_found_is_not_looked_up_again() {
-    // 477 T322: 377 of the clone's 7,186 logged passes have no transcript where the costing looks (wave units, transcripts gone), so
-    // every run of a commit's notice listed every subagent transcript (22,620) to find them again; the miss is kept, under its root
+    // a pass whose transcript is not where the costing looks (a wave unit's, one that is gone) would have every run list every subagent
+    // transcript to find it again, so the miss is kept, under its root
     let (_d, env) = world("settle-absent", &[]);
     let root = projects(&env);
     let kept_file = env.cwd.join(".git/l7r-cache/ledger-settled.json");
@@ -286,8 +285,8 @@ fn a_pass_whose_transcript_was_not_found_is_not_looked_up_again() {
     assert_eq!(there[0]["wall"], json!("12 s"));
 }
 
-// 502 T83: every wave unit's transcript is found by one listing a run - the directory gone, the next ask is answered all the same - the
-// last run by path where two hold one id, and `any` takes a wave's before a hand-dispatched agent's.
+// Every wave unit's transcript is found by one listing a run: with the directory gone, the next ask is answered all the same. Where two
+// runs hold one id the last by path is taken, and `any` takes a wave's before a hand-dispatched agent's.
 #[test]
 fn the_wave_transcripts_are_listed_once_a_run() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.

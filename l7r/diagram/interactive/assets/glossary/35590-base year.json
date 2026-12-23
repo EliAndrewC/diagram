@@ -1,0 +1,10 @@
+{
+ "term": "base year",
+ "def": "The year a price index is measured from. Its prices are set at a round figure, usually 100, and every other year is given in proportion to it.",
+ "variants": [
+  "base year",
+  "base years",
+  "1951 base",
+  "prewar-base"
+ ]
+}

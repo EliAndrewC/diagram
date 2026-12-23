@@ -1,15 +1,16 @@
-// The checklist tag (feature 479 T07; spec FR-013, SC-006; plan D15): a checklist carries `<!-- PROCESS: <IDENT> -->` for the
-// process it encapsulates, and one with no tag is refused, but for those standing untagged when T07 landed, listed in the baseline.
+// The checklist tag: a checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates, and one with no tag is
+// refused, but for those listed in the baseline, which stood untagged when the rule was made.
 //
 // A checklist, for the check: a file named `*checklist*.md` under `docs/` or `.tooling/`, or a `self-assessment.md` anywhere, every
-// tracked file and every untracked one git does not ignore, but no link: the file it names is judged where it stands (496 T18). A tag is any citation the file's Markdown form reads (`cite.rs`): an
-// ident, `GUESS` or `NONE`. A checklist outside `CITED` (one under `.tooling/`, an ident's `self-assessment.md`) has its citations
-// handed back to be judged as every other citation is, so its tag cannot dangle where the walk does not reach.
+// tracked file and every untracked one git does not ignore, but no link: the file it names is judged where it stands. A tag is any
+// citation the file's Markdown form reads (`cite.rs`): an ident, `GUESS` or `NONE`. A checklist outside `CITED` (one under
+// `.tooling/`) has its citations handed back to be judged as every other citation is, so its tag cannot dangle where the walk does
+// not reach.
 //
-// THE BASELINE (`docs/settings/process-citation-baseline.jsonl`, D13's, shared with the settings' rows of T06): a checklist's row is
-// `{"kind": "checklist", "file": <path>}`; a row of any other kind is not this module's. It only shrinks: a row whose checklist is
-// now tagged or gone is refused (take the line out), and so is a row the merge base's copy lacks (at a hand-in, the base it names,
-// `l7r_gate_core::delta_base`, as `gm_attributions` reads it); a baseline the base has none of is the first one, free.
+// The baseline (`docs/settings/process-citation-baseline.jsonl`, shared with the settings' rows): a checklist's row is `{"kind":
+// "checklist", "file": <path>}`; a row of any other kind is not this module's. It only shrinks: a row whose checklist is now tagged
+// or gone is refused (take the line out), and so is a row the merge base's copy lacks (at a hand-in, the base it names,
+// `l7r_gate_core::delta_base`); a baseline the base has none of is the first one, free.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -17,9 +18,8 @@ use std::path::Path;
 use super::cite::{self, Citation, CITED};
 use crate::checks::git_text;
 
-// The baseline of what stood uncited when its rule landed (plan D13), its checklist rows T07's.
+// The baseline of what stood uncited when its rule was made: checklists here, settings in `settings.rs`.
 pub(super) const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
-// A checklist row's `kind`.
 const KIND: &str = "checklist";
 // The fix an untagged checklist is told.
 const FIX: &str = "tag it with an HTML comment naming the ident of the process it encapsulates, or GUESS where no ident stands yet (docs/process/process-idents.md, \"Checklists\")";
@@ -34,7 +34,7 @@ pub(super) struct Checklists {
     pub baselined: usize,
 }
 
-// Whether `path` is a checklist (plan D15).
+// Whether `path` is a checklist, as the module's header says.
 fn is_checklist(path: &str) -> bool {
     let base = path.rsplit('/').next().unwrap_or(path);
     base == "self-assessment.md"
@@ -63,7 +63,7 @@ fn rows(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// The merge base's checklist rows, where the base has a baseline; at a hand-in, the base it names (461 T37).
+// The merge base's checklist rows, where the base has a baseline; at a hand-in, the base it names.
 fn base_rows(root: &Path) -> Option<BTreeSet<String>> {
     let base = l7r_gate_core::delta_base::of(root);
     let spec = format!("{}:{BASELINE}", base.trim());

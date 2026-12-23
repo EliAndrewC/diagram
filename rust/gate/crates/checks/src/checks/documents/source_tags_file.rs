@@ -1,5 +1,5 @@
-// The source tags' file, which `source-applicability`'s bundle carries, is in step with the vocabulary it is derived from (500 T66: the
-// file said a test held it and none did since the Python's went).
+// The source tags' file, which `source-applicability`'s bundle carries, is in step with the vocabulary it is derived from: the file says
+// that a test holds it, and this is that test.
 
 use super::root;
 

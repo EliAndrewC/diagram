@@ -1,4 +1,7 @@
-// No bundle for a check nothing owes, and the `intro-check` bundle's text (from `bundle_owed.py`, feature 311, plan D4, D9): a bundle for a check and subject the delta does not owe (`make record-owed`) is refused with the owed list, unless a reason of two words or more is given; every question or source bundle's MANIFEST carries `owed-checks:` and one `unit:` line per unit, at the content copied.
+// No bundle for a check nothing owes, and the `intro-check` bundle's text. A bundle for a check and subject the delta does not owe (`make
+// record-owed`) is refused, a question's with the list of what is owed, unless a reason of two words and eight characters is given,
+// because it would run a check again on words it has already passed. Every question or source bundle's MANIFEST carries `owed-checks:`
+// and one `unit:` line per unit, at the content copied.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -9,11 +12,11 @@ use l7r_base::escape::enough;
 use l7r_check_rounds::checks::pages::read_page;
 
 use crate::record::modals;
-use crate::record::owed::{read_at, units as owed_units, FAMILIES};
+use crate::record::owed::{read_questions, units as owed_units, units_asked, FAMILIES};
 use crate::record::repo::{read_text, Fail};
 use crate::record::units::{self, fingerprint, re, Unit, QUESTIONS};
 
-// The checks a question bundle is owed for; `record-style` is owed by a declared sweep (feature 292), never by a delta.
+// The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
 pub const GATED: [&str; 5] = [
     "intro-check",
     "record-format",
@@ -29,7 +32,6 @@ static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{1,4})"));
 // (the units a bundle carries, its `owed-checks:` value, a refusal or "").
 pub type Owed = (Vec<Unit>, String, String);
 
-// `hm_escape.reason_is_enough`.
 #[must_use]
 pub fn reason_ok(text: &str) -> bool {
     enough(text)
@@ -79,12 +81,14 @@ pub fn owed_for_question(
     let scoped = if let Some(rows) = every {
         rows.to_vec()
     } else {
-        let families: &[&str] = if drift {
-            &["record", "translation", "entry-drift"]
-        } else {
-            &["record", "translation"]
+        // a check's own family alone: a quote-check's bundle read every translated pair of the record twice over (511 T04)
+        let families: &[&str] = match for_ {
+            "entry-drift" => &["entry-drift"],
+            "translation-check" => &["translation"],
+            "all" => &["record", "translation", "entry-drift"],
+            _ => &["record"],
         };
-        owed_units(root, None, None, families, "")?
+        units_asked(root, families, &HashSet::from([qn.clone()]))?
     };
     let mut rows: Vec<Unit> = scoped
         .into_iter()
@@ -147,9 +151,10 @@ pub fn owed_for_question(
     ))
 }
 
-// The units a `NOT_OWED_OK` bundle carries: every unit of those checks on the question, at today's content.
+// The units a `NOT_OWED_OK` bundle carries, at today's content: every intro-check, record-format and quote-check unit on the question, of
+// the checks asked. A translation-check or an entry-drift bundled this way carries none.
 fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> {
-    let rec = read_at(root, None, Some(&HashSet::new()))?;
+    let rec = read_questions(root, None, &HashSet::from([q.to_owned()]))?;
     let mut slugs: Vec<String> = Vec::new();
     for check in checks {
         if matches!(*check, "intro-check" | "record-format") {
@@ -192,7 +197,8 @@ pub fn owed_for_key(
         None => owed_units(root, None, None, &["record"], "")?,
     };
     let (rows, check): (Vec<Unit>, &str) = if whole {
-        let record = read_at(root, None, Some(&HashSet::new()))?;
+        let asked: HashSet<String> = every.iter().map(|u| units::question(u.subject())).collect();
+        let record = read_questions(root, None, &asked)?;
         let cited = |u: &Unit| {
             let (stem, note) = u.subject().split_once('#').unwrap_or((u.subject(), ""));
             record
@@ -283,7 +289,7 @@ pub(crate) fn batch_units(rows: &[Unit], batch: &HashSet<String>, first: bool) -
         .collect()
 }
 
-// The owed units ONE modal's entry-drift bundle can answer: that modal's own (feature 319, G4).
+// The owed units with every other modal's entry-drift taken out: what ONE modal's bundle can answer.
 #[must_use]
 pub fn kind_units(rows: &[Unit], key: &str) -> Vec<Unit> {
     rows.iter()

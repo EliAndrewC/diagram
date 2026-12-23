@@ -1,5 +1,5 @@
-// A Rust unit's core holds the constants it reads (feature 449 T166): a changed constant moves every reader's core, a constant moved
-// between files moves none, a unit reading none keeps the core it had, and the walk without reads is the fingerprint before T166.
+// A Rust unit's core holds the constants it reads: a changed constant moves every reader's core, a constant moved between files moves
+// none, and a unit reading none has the core of its tokens alone.
 
 use super::{core, values};
 use crate::claims::context::Tables;
@@ -52,7 +52,7 @@ fn a_units_core_holds_the_value_of_each_constant_it_reads() {
 
     let before = cores(&root, true);
     let old = cores(&root, false);
-    // a unit that reads no constant keeps the core it had before T166; a reader's moves
+    // a unit that reads no constant has the same core with the reads as without; a reader has not
     assert_eq!(before["plain"], old["plain"]);
     assert_eq!(before["GAP"], old["GAP"]);
     assert_ne!(before["reach"], old["reach"]);
@@ -69,7 +69,7 @@ fn a_units_core_holds_the_value_of_each_constant_it_reads() {
     assert_eq!(after["TWICE"], before["TWICE"]);
     assert_eq!(after["plain"], before["plain"]);
 
-    // its type or visibility changed, or it moved to another file: no reader owes (the Python dumps the value alone, by name)
+    // its type or visibility changed, or it moved to another file: no reader owes, since the value alone is read, by name
     put(&root, "rust/eng/src/far.rs", "const FAR: f32 = 2.5;\n");
     assert_eq!(cores(&root, true)["reach"], after["reach"]);
     std::fs::remove_file(root.join("rust/eng/src/far.rs")).unwrap();
@@ -99,8 +99,8 @@ fn a_rows_reads_are_set_dropped_or_left() {
     assert!(row.get("reads").is_none());
 }
 
-// Every claim of `root` recorded IN-STEP as a check records it, in process: under the fingerprint before T166 (`reads` off: no
-// constant reads, as rows were before the migration), or the current one with the body and the reads a check records.
+// Every claim of `root` recorded IN-STEP as a check records it, in process: under the current fingerprint, with the body and the reads a
+// check records, or with `reads` off under the older one that holds no constant reads, as a row not yet migrated stands.
 fn recorded(root: &std::path::Path, reads: bool) -> serde_json::Value {
     let mut pairs = all_rust_units(root, "", reads).unwrap();
     for (doc, tops) in crate::claims::units::PROCEDURES {
@@ -133,8 +133,8 @@ fn no_python(tag: &str) -> l7r_base::tempdir::TempDir {
 
 const READER: &str = "rust/phases/src/lib.rs::reach#reach";
 
-// The migration (feature 449 T166): a row recorded before T166 - its code the old scheme's, no reads - is carried to the new one with
-// its reads, the run recorded, and nothing is owed.
+// The migration: a row recorded under the older fingerprint, with no reads, is carried to the current one with its reads, the run
+// recorded, and nothing is owed.
 #[test]
 fn the_migration_carries_an_unchanged_reader_owing_nothing() {
     use crate::claims::tests::claims;
@@ -159,7 +159,7 @@ fn the_migration_carries_an_unchanged_reader_owing_nothing() {
     );
 }
 
-// A constant a checked unit reads changed: the unit is owed, though its own text - its row's body - is unchanged (feature 449 T166).
+// A constant a checked unit reads changed: the unit is owed, though its own text - its row's body - is unchanged.
 #[test]
 fn a_changed_constant_owes_each_reader() {
     use crate::claims::tests::claims;
@@ -179,9 +179,9 @@ fn a_changed_constant_owes_each_reader() {
     assert!(got.contains(&format!("code triage      {READER}")));
 }
 
-// The walk with reads tokenizes each unit's body once and each constant it reads once, and reads each source file once (462 T560):
-// before, a body was tokenized three times (its core, its references, its core again with the values) and each crate file read twice
-// (the walk, then the crate's table), most of `make plan-delta`'s claims hint.
+// The walk with reads tokenizes each unit's body once and each constant it reads once, and reads each source file once, though a body
+// serves its core, its references and its core with the values, and a file both the walk and its crate's table. Done over for each use,
+// that work would be most of what `make plan-delta`'s claims hint costs.
 #[test]
 fn the_walk_tokenizes_each_body_once_and_reads_each_file_once() {
     use crate::claims::units::{SOURCE_READS, TOKENIZED};

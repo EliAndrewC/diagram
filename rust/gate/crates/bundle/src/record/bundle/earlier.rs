@@ -1,4 +1,6 @@
-// The EARLIER ROUNDS of a record or pop-up check, handed to its next round in the bundle (from `earlier_rounds.py`, feature 393, the GM 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops"). Reads the check state and the rulings and never writes them; it keeps what each round was bundled, so the next round is handed the change since (451 T189).
+// The EARLIER ROUNDS of a record or pop-up check, handed to its next round in the bundle, so that a round does not judge afresh what an
+// earlier one settled. It reads the check state and the rulings and never writes them; it keeps what each round was bundled, so that the
+// next round is handed the change since.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -19,8 +21,9 @@ use crate::record::repo::{git, Fail};
 pub const HEAD: &str = "## Earlier rounds (feature 393)";
 const DIR: &str = "earlier";
 const INTRO: &str = "Earlier rounds of this check on this subject in this feature, oldest first, with the round arbiter's rulings; each round's whole reply is the file named under it.";
-// The later round's rules, read on this occasion alone: ten agent files each carried them, 2,226 bytes on every dispatch, first round or
-// not, until 500 T66 moved them here whole (an agent under a bundle opens no file of the repository, feature 250).
+// The later round's rules, handed over with the earlier rounds because they are needed on that occasion alone: in the agents' own files
+// every dispatch would carry them, a first round's too. They are whole here, since an agent under a bundle opens no file of the
+// repository.
 const RULE: &str = r#"**The rules of a later round.** A round of this check has already read this page or pop-up in this feature: read this section before the artifact, and the whole reply it names where a finding needs its reasoning. A finding an earlier round raised and the session APPLIED is settled - confirm it holds; do not raise it again, reworded or not. What an earlier round passed stays passed while its text stands: where your MANIFEST lists THE CHANGE, re-open only the blocks and notes it lists; where it lists none, an earlier pass settles only the text that reply quoted and that still stands word for word, and all other text is judged as in a first round. A NOT APPLIED finding is judged against the text as it stands now - its EDIT's words are absent, but the session may have fixed it in other words: if the defect is gone it is settled; if it still stands, report it again, opening `REPEATS round <n>:`, with its EDIT. A round arbiter's `continue` names what this round looks at: stay inside it, and put anything else under OUTSIDE THE CHANGE. To reverse an earlier round's verdict - asking back for words an earlier fix took out, or undoing its EDIT - open the finding with `REVERSES round <n>:` and say why that round was wrong - and where its EDIT puts back words an earlier round's EDIT replaced, name the factual error and its evidence on that line, `REVERSES round <n>: <the factual error> - evidence: <the page or source and its words, quoted>`: `make apply-edits` refuses a put-back without them, and a wording finding never reverses a settled wording (451 T190). Where your MANIFEST has `### The change since round <n> (451 T189)`, judge ONLY whether those pairs made something wrong - each is a run of lines changed since that round was bundled, by an EDIT or by hand, before and after; the rest of the unit is context - and re-open nothing they did not touch; with no such section, judge the whole unit as before. Nothing here widens or narrows what you judge; it stops a later round from judging afresh what an earlier one settled (the GM, 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops")."#;
 
 static OWED: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?m)^owed-checks: (.+)$"));
@@ -146,11 +149,11 @@ fn ruling_lines(
 
 const CHANGE_INTRO: &str = "This is a later round: judge ONLY whether this change made something wrong. Each pair is a run of lines changed since that round was bundled - by an EDIT or by hand - its text before and after; the whole unit is in the bundle for context. Re-open nothing the change did not touch - a finding on other text goes under OUTSIDE THE CHANGE - and raise no wording preference against words a round settled (451 T189, a rule the GM approved 2026-11-23).";
 
-// Where what each round of `check` on `subject` was bundled is kept (451 T189): `<git dir>/record-checks/seen/<check>-<subject>.json`,
-// `{"<round>": {"<file>": "<text>"}}`, the bundle for round `n` written under `n`, a regeneration before its dispatch overwriting
-// it, and the rounds before the last kept dropped.
+// Where what each round of `check` on `subject` was bundled is kept: `<git dir>/record-checks/seen/<check>-<subject>.json`, `{"<round>":
+// {"<file>": "<text>"}}`. The bundle for round `n` is written under `n`, a regeneration before its dispatch overwriting it, and every
+// round before `n - 1` is dropped.
 fn seen_path(root: &Path, check: &str, subject: &str) -> std::path::PathBuf {
-    // `section_in` reads the check state first, so its git directory is there whenever this is asked
+    // `parts_in` reads the check state first, so its git directory is there whenever this is asked
     let state = state_path(&root.to_string_lossy()).unwrap_or_default();
     let name = dash_runs(&format!("{check}-{subject}"), char::is_ascii_alphanumeric);
     state
@@ -194,11 +197,11 @@ fn keep_seen(
 }
 
 // The pairs of what changed in `files` since `was` (each file's text as the last round was bundled): every run of lines that differs,
-// whoever changed it - an EDIT or a hand edit (451 T189).
+// whoever changed it, an EDIT or a hand edit.
 //
-// A file the last round was not bundled - a split's target (451 T196) - is diffed against the pages whose pointers reach it as they
-// were then: a line moved verbatim is no change, a line moved with an edit pairs with its old self, and what left those pages is
-// theirs to show, so no deletion is shown here.
+// A file the last round was not bundled - a split's target - is diffed against the pages whose pointers reach it as they were then: a
+// line moved verbatim is no change, a line moved with an edit pairs with its old self, and what left those pages is theirs to show, so no
+// deletion is shown here.
 fn pairs_since(root: &Path, was: &serde_json::Map<String, Value>, files: &[String]) -> Vec<String> {
     let read = |f: &str| std::fs::read_to_string(root.join(f)).unwrap_or_default();
     let mut out = Vec::new();
@@ -240,8 +243,8 @@ fn change_lines(n: usize, pairs: Vec<String>) -> Vec<String> {
     lines
 }
 
-// The lines for one check on one subject, its replies written beside the MANIFEST; none with no earlier round or ruling. And whether
-// it is a later round whose last round was bundled with no snapshot kept, so it reads the whole unit (451 T249).
+// The lines for one check on one subject, its replies written beside the MANIFEST; none with no earlier round or ruling. And whether it
+// is a later round whose last round was bundled with no snapshot kept, so that it reads the whole unit.
 #[expect(clippy::too_many_arguments, reason = "the Python's own parameters")]
 fn unit_section(
     root: &Path,
@@ -300,8 +303,8 @@ fn unit_section(
         }
         lines.push(String::new());
     }
-    // what the last round was bundled, where it was kept, against the files now: every change since it, by an EDIT or by hand; a
-    // subject whose last round was bundled before the keeping gets none, and its round reads the whole unit, unscoped as before
+    // what the last round was bundled, where it was kept, against the files now: every change since it, by an EDIT or by hand; with no
+    // snapshot kept there is no change section, and the round reads the whole unit
     let n = mine.len();
     let was = seen_at(root, check, subject, n);
     let unscoped = n > 0 && was.is_none();
@@ -325,7 +328,7 @@ pub fn section(root: &Path, out: &Path, manifest: &str) -> Result<String, Fail> 
     section_in(&Rooted::process(root), out, manifest)
 }
 
-// [`section`] with the root's environment carried (feature 451 T38): the active feature and its rulings read through it.
+// [`section`] with the root's environment carried: the active feature and its rulings are read through it.
 //
 // # Errors
 //
@@ -334,11 +337,9 @@ pub fn section_in(root: &Rooted, out: &Path, manifest: &str) -> Result<String, F
     Ok(parts_in(root, out, manifest)?.0)
 }
 
-// A MANIFEST `text` with its Earlier rounds section after it (feature 393), and, where a later round's last round kept no snapshot,
-// one line under its title saying the round judges the whole unit (451 T249). Measured 2026-11-25 (451 T232): the guest-quarters
-// round of 2026-11-24 10:56 had no change section, its last round bundled before 451 T189 kept one, and with nothing saying so it
-// judged only "the bullet that changed", missing the alcove gap the next round found - against the later round's rules ([`RULE`]), which
-// says a round with no change section judges as a first round.
+// A MANIFEST `text` with its Earlier rounds section after it, and, where a later round's last round kept no snapshot, one line under its
+// title saying that the round judges the whole unit. A check told nothing takes a missing change section to mean that only what an
+// earlier round named is open, and misses a fault elsewhere; the later round's rules ([`RULE`]) say that it judges the whole unit.
 //
 // # Errors
 //
@@ -391,7 +392,7 @@ fn parts_in(root: &Rooted, out: &Path, manifest: &str) -> Result<(String, Vec<St
             if whole {
                 unscoped.push(format!("{c} on {s}"));
             }
-            // this bundle is the next round's: what it was bundled is kept for the round after (451 T189)
+            // this bundle is the next round's: what it was bundled is kept for the round after
             let n = rounds(&state, c, s, since, &notes).len() + 1;
             keep_seen(root, c, s, n, &subject_files(root, s))?;
         }

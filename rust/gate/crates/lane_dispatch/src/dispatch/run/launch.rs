@@ -1,22 +1,21 @@
-// A LAUNCH THAT STARTED NO BUILDER (477 T613): the run list's dispatch ([`super::next`], [`super::resume`]) runs `make
-// builder-brief`, which takes a pool tree for the task, and then launches its builder there (`super::super::alone::start`). Where
-// the launch failed - the start itself, or a live builder the runner launched still working the tree - the tree stayed held by
-// the task with no process in it and no report, and the walk passed the task over as in flight: 485 T147 held b1 from 08:25:58Z
-// on 2026-12-16 (its launch refused for 477 T586's builder, handed in but still running there) until the watchdog named it and
-// the session briefed it by hand. Now the dispatch's refusal names its STEP ([`BRIEF`] or [`LAUNCH`]), the launch is TRIED ONCE
-// MORE, and a launch that still starts nothing FREES THE TREE its brief took, by `make builder-tree-release`'s own command
-// ([`release`]), so the next sweep picks the task again; its lane line says so. A tree the task held before the brief (a fix-up
-// or a hand brief of it, 477 T556's r530) and a resume's (it holds the task's work, 477 T522) are kept, and said kept.
+// A LAUNCH THAT STARTED NO BUILDER: the run list's dispatch ([`super::next`], [`super::resume`]) runs `make builder-brief`, which
+// takes a pool tree for the task, and then launches the builder there (`super::super::alone::start`). The launch can fail: the
+// start itself, or a live builder the runner launched is still working the tree. Left alone, the tree would stay held with no
+// process in it and no report, and the walk would pass the task over as in flight until someone noticed.
 //
-// AND ONE A LIVE BUILDER WORKS UNDER THIS VERY HOLD (489 T60, [`own_hold`]): another path took the tree for the same task while this
-// brief ran, so the hold is that builder's - on 2026-12-18 at 15:10:33Z r621's second dispatch, refused for the first's builder
-// (launched 15:10:33Z, the hold taken 15:10:18Z), freed b2 under it; its first edit was refused and the tree stood open to another
-// handout until it was held again by hand. A builder launched BEFORE the hold began is an earlier holder's, lingering past its
-// hand-in (485 T147's b1, above), and its tree is released as before.
+// So the refusal names the step it stopped at ([`BRIEF`] or [`LAUNCH`]), a failed launch is tried once more, and one that still
+// starts nothing frees the tree its brief took, by `make builder-tree-release` ([`release`]), so that the next sweep picks the
+// task again. The lane's line says what was done. Three trees are kept, and said to be kept ([`kept`]):
 //
-// LABELS: the one retry at once, with no wait, is the task's own (the GM's words through 477 T613); the release's `RELEASE_OK`
-// ground is a DECISION (unmeasured): the builder `make builder-tree-release` reads as at work there is another task's, whose own
-// hold its hand-in already gave up; "taken by this brief" is read as no hold on that tree before the brief, a DECISION.
+// - One the task held before the brief, which is another launch's or a hand brief's.
+// - A resume's, which holds the task's work.
+// - One a live builder works under this very hold ([`own_hold`]): another path took the tree for the same task while this brief
+//   ran, and freeing it would take the tree from under that builder. A builder launched before the hold began is an earlier
+//   holder's, lingering past its hand-in, and does not keep the tree.
+//
+// That a launch is tried again once and at once is a decision that no measurement backs. So is freeing a tree in which `make
+// builder-tree-release` still reads a builder at work (`RELEASE_OK`): that builder is another task's, whose own hold ended at its
+// hand-in. A tree counts as taken by this brief where nothing held it before.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -31,10 +30,10 @@ use super::super::builder::SHELL;
 pub const BRIEF: &str = "brief";
 // The step a run-list dispatch stopped at: its brief took a tree, its builder's launch started nothing, twice.
 pub const LAUNCH: &str = "launch";
-// How many times a launch is tried before its tree is released: 477 T613's "retries it once".
+// How many times a launch is tried before its tree is released.
 // PROCESS: NONE
 pub const TRIES: u32 = 2;
-// The ground the release gives for freeing a tree a builder may still stand in (`RELEASE_OK`).
+// The reason given for freeing a tree a builder may still stand in (`RELEASE_OK`).
 pub const GROUND: &str = "the lane runner's launch into it started no builder, twice (477 T613)";
 
 // Why a run-list dispatch started no builder: the step, its words, and the tree it released.
@@ -49,7 +48,7 @@ pub struct Unlaunched {
 }
 
 impl Unlaunched {
-    // A refused brief's, its words `why`.
+    // A refused brief, `why` its words.
     #[must_use]
     pub fn brief(why: String) -> Self {
         Self {
@@ -72,8 +71,8 @@ pub fn said(tree: &Path, u: &Unstarted) -> String {
     }
 }
 
-// Whether the launch `u` into `tree` was refused for a live builder that works there under the hold standing now in `common`'s pool:
-// launched no earlier than that hold began (both `utc` stamps of one form). A tree no task holds has no hold to keep.
+// Whether the launch `u` into `tree` was refused for a live builder that works there under the hold standing now in `common`'s
+// pool: one launched no earlier than that hold began (both `utc` stamps have one form). A tree no task holds has no hold to keep.
 #[must_use]
 pub fn own_hold(common: &Path, tree: &Path, u: &Unstarted) -> bool {
     let Unstarted::Worked(_, at) = u else {
@@ -84,9 +83,8 @@ pub fn own_hold(common: &Path, tree: &Path, u: &Unstarted) -> bool {
         .any(|t| t.tree == tree && !t.free() && *at >= t.since)
 }
 
-// Why the tree a launch that started nothing ran in is kept, where it is: a resume's (`resume`) holds its task's work, one its task
-// held before the brief (`before`) is another launch's or a hand brief's, and one a live builder works under this hold (`own`,
-// [`own_hold`]) is that builder's; none where this brief took it.
+// Why the tree is kept after a launch that started nothing: `resume`, it holds its task's work; `before`, its task held it before
+// the brief; `own`, a live builder works it under this hold ([`own_hold`]). None where this brief took it, so it is released.
 #[must_use]
 pub fn kept(resume: bool, before: bool, own: bool) -> Option<&'static str> {
     match (resume, before, own) {
@@ -107,8 +105,8 @@ pub fn held(common: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// THE LAUNCH'S END (the module's doc): the two failed launches `(first, second)` into `tree`, which the brief's block `block` named;
-// the tree released where `ours` (taken by this brief, not a resume) by [`release`], else kept, and said.
+// The end of the two failed launches `(first, second)` into `tree`, which the brief's block `block` named: the tree released by
+// [`release`], or kept for the reason `kept` gives, and which of the two said.
 #[must_use]
 pub fn unlaunched(
     common: &Path,
@@ -146,7 +144,7 @@ pub fn unlaunched(
     }
 }
 
-// The tasks (comma-joined) and feature holding `tree` in `common`'s pool, else the block's marker's.
+// The tasks (comma-joined) and feature holding `tree` in `common`'s pool; where none holds it, those the block's marker names.
 fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
     l7r_base::builder_pool::read(common)
         .into_iter()
@@ -156,8 +154,8 @@ fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
         .unwrap_or_default()
 }
 
-// `hand` (`make builder-tree-release T= F=`, a `RELEASE_OK` with it where one is given) run under the shell (`env`'s [`SHELL`], else `sh`)
-// in the coordinator's tree of `common`, as the brief was run (`super::super::builder::brief_as`).
+// Runs `hand` (`make builder-tree-release T= F=`, with a `RELEASE_OK` where one is given) under the shell (`env`'s [`SHELL`],
+// else `sh`) in the coordinator's tree of `common`, as the brief was run (`super::super::builder::brief_as`).
 //
 // # Errors
 //

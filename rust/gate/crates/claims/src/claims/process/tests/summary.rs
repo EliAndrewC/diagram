@@ -1,6 +1,6 @@
-// A citation's summary and its place on its line (feature 483 T02; spec US2, FR-007, FR-008; plan D5, D6): the words after its
-// names, a leading ` - ` dropped and trimmed, none where the line ends at the names; for HTML the words before `-->`; and the comment
-// marker, the words' and the names' spans the rewrite (`check process-idents --cite`) edits by.
+// A citation's summary and its place on its line: the words after its names, a leading ` - ` dropped and trimmed, none where the line
+// ends at the names; for HTML the words before `-->`; and the comment marker, the words' and the names' spans the rewrite
+// (`check process-idents --cite`) edits by.
 
 use super::P;
 use crate::claims::process::cite::{of, Citation};
@@ -71,8 +71,8 @@ fn the_spans_name_the_words_and_the_list_on_the_line() {
     assert_eq!(&html[h.place.words.end..], "-->");
 }
 
-// A citation of one of its decision's rules, `<IDENT>.<rule>` (483 T11; spec US6 scenario 6, FR-022; plan D11): the decision is
-// cited, the rule kept as written, and the summary follows the rule, bare or backticked.
+// A citation of one of its decision's rules, `<IDENT>.<rule>`: the decision is cited, the rule kept as written, and the summary follows
+// the rule, bare or backticked.
 #[test]
 fn a_rule_s_citation_cites_its_decision_and_keeps_the_rule() {
     for (written, rule) in [

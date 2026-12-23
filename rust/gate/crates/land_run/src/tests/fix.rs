@@ -1,7 +1,7 @@
-// A round-arbiter tooling fix pending on the task being landed (feature 451 T182; read from its tracked row since 486 T16, plan D8):
-// `make arbiter-fix-done ... LANDING=<task>` writes a `pending` row naming the task, which holds no first pass of that task, and
-// the landing settles nothing - no row of its own, no commit of its own (until 486 T16 it wrote the fix's done row in a commit before
-// the push): the fix is done where the task's hand-in carries its tick, and that commit reaches main with its work.
+// A round-arbiter tooling fix pending on the task being landed, read from its tracked row: `make arbiter-fix-done ...
+// LANDING=<task>` writes a `pending` row naming the task, which holds no first pass of that task. The landing settles nothing, with
+// no row and no commit of its own: the fix is done where the task's hand-in carries its tick, and that commit reaches main with its
+// work.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
@@ -78,7 +78,7 @@ fn a_landing_that_closes_its_feature_carries_its_fix() {
     );
 }
 
-// A failed push lands nothing and has nothing of its own to put back (486 T16: no fix rows' commit).
+// A failed push lands nothing and has nothing of its own to put back.
 #[test]
 fn a_landing_that_does_not_push_says_nothing_landed() {
     let push = fx("land-fix-push");

@@ -1,6 +1,7 @@
-// The reap (477 T05): an agent the runner started, alive past its grace after its work is done, ended and logged - TERM first,
-// KILL a minute on where it ignores it, then nothing more; an agent whose work is not done, or done within its grace, left. Every
-// process signalled is one the test started itself (fix.md, 468 T190), the real `/proc` read.
+// The reap: an agent the runner started, alive past its grace after its work is done, is ended and logged - TERM first, KILL a
+// minute on where it ignores it, then nothing more; an agent whose work is not done, or done within its grace, is left. The real
+// `/proc` is read, so every process signalled is one the test started itself: a pid from anywhere else could be a process of the
+// machine's.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -17,8 +18,7 @@ use crate::log;
 
 const PROC: &str = "/proc";
 const LATE: &str = "2026-12-06T14:55:00Z";
-// The stderr line `claude -p` writes within seconds of every start (477 T12, f310: the opening of 235 of the 236 files in
-// `l7r-lane/agents/` on 2026-12-06).
+// A stderr line `claude -p` writes within seconds of its start, whatever its work.
 const STARTUP: &str = "Plugin \"frontend-design\" is enabled in project settings but isn't installed. Run /plugin install frontend-design to install it, or disable it in settings.\n";
 
 // Agent output file `out` as `start_in` leaves it seconds after a start: itself empty, its stderr file beside it holding the
@@ -54,7 +54,8 @@ impl Agent {
             batch: batch.to_owned(),
             waiter: Some(waiter),
         };
-        // the marker readable, and the `sleep` under it forked, before any reap is asked (a whole-crate run read it unforked)
+        // the marker readable, and the `sleep` under it forked, before any reap is asked: under load it can be read before the
+        // fork
         assert!(within(|| agent.alive()));
         assert!(within(|| !crate::dispatch::builder::descendants(
             Path::new(PROC),
@@ -83,8 +84,8 @@ impl Drop for Agent {
     }
 }
 
-// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
-// never reads a timeout's own line as unreached (lane-242's r286).
+// Whether `done` holds within 5 s, asked every 20 ms. Each line is reached on the passing path too, so that line coverage never
+// finds a timeout's own line unreached.
 fn within(done: impl Fn() -> bool) -> bool {
     let start = Instant::now();
     let mut held = false;
@@ -250,7 +251,7 @@ fn a_fix_up_builder_is_reaped_once_its_commit_arrives_and_left_before() {
         // a line with no process (a deferred one) is passed over
         json!({"utc": "2026-12-06T04:06:00Z", "event": "owed", "batch": "lane-7", "line": "held", "moved": true, "deferred": true}),
         json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": "lane-7", "line": "fix-up", "moved": true, "pid": a.pid, "agent_log": "/no/such.log", "builder": "/t/b1"}),
-        // a later red riding the builder's line names the same process: it is read once
+        // the line of a later red added to the builder's repair names the same process: it is read once
         json!({"utc": "2026-12-06T04:08:00Z", "event": "owed", "batch": "lane-7", "line": "more reds", "moved": true, "pid": a.pid, "agent_log": "/no/such.log", "builder": "/t/b1"}),
     ];
     let common = lane_at(root, &lane, &[]);
@@ -327,7 +328,7 @@ fn ended_builder(id: &str, repair: &str, pid: u32, out: &str) -> [Value; 3] {
 
 #[test]
 fn a_fix_up_builder_of_an_ended_batch_is_left_until_its_repair_is_answered() {
-    // 477 T11 (f307): lane-78's r124 handed in 10 min after its batch ended - a builder at work then is not reaped
+    // a builder still at work after its batch ended may hand in yet, so it is not reaped
     let t = TempDir::new("477-t11-reap-ended-builder");
     let a = Agent::lingering("lane-12");
     let common = lane_at(
@@ -378,8 +379,8 @@ fn a_fix_up_builder_of_an_ended_batch_whose_repair_is_moot_is_reaped() {
 
 #[test]
 fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
-    // 477 T12 (f308): `claude -p` writes its output only at its end, so an output that holds its final message while the process
-    // lives means only its process tree is left (a Stop hook's waiter) - in an open batch, its reply never recorded
+    // `claude -p` writes its output only at its end, so an output that holds its final message while the process lives means only
+    // what holds it open is left (a Stop hook's waiter) - in an open batch, its reply never recorded
     let t = TempDir::new("477-t12-reap-ran-out");
     let a = Agent::lingering("lane-14");
     let out = t.path().join("agent.log");
@@ -388,7 +389,7 @@ fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
         &review("lane-14", a.pid, &out.to_string_lossy()),
         &[],
     );
-    // f310: its startup stderr line written (beside its output, which is still empty) is a run still under way
+    // with only its startup stderr line written, beside an output still empty, its run is under way
     started(&out);
     assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
     assert!(a.alive());
@@ -404,7 +405,7 @@ fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
 
 #[test]
 fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
-    // 477 T12: the builder's own arm - its batch open, its commit never arrived, its run ended
+    // a builder's case: its batch open, its commit never arrived, its run ended
     let t = TempDir::new("477-t12-reap-builder-ran-out");
     let a = Agent::lingering("lane-15");
     let out = t.path().join("agent.log");
@@ -414,7 +415,7 @@ fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
         json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": "lane-15", "line": "fix-up", "repair": "r7", "moved": true, "pid": a.pid, "agent_log": out.to_string_lossy(), "builder": "/t/b1"}),
     ];
     let common = lane_at(t.path(), &lane, &[]);
-    // f310: quiet past any grace with only its startup stderr line written, a builder at work
+    // quiet past any grace with only its startup stderr line written, it is a builder at work
     assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
     assert!(a.alive());
     std::fs::write(&out, "nothing handed in\n").unwrap();
@@ -426,8 +427,8 @@ fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
 
 #[test]
 fn a_fix_up_builder_of_an_ended_batch_at_work_past_the_grace_is_left() {
-    // 477 T12 (f310): its repair unanswered, `recorded` says nothing, so `done` falls to `ran_out` - its startup stderr line
-    // written 900 s and more ago does not end its run (30 of 220 runs on 2026-12-06 went silent past 900 s mid-work)
+    // its repair unanswered, `recorded` says nothing, so `done` falls to `ran_out`; a startup stderr line written longer ago than
+    // the grace does not end its run, since a builder can go silent that long in the middle of its work
     let t = TempDir::new("477-t13-reap-ended-builder-at-work");
     let a = Agent::lingering("lane-16");
     let out = t.path().join("agent.log");
@@ -443,7 +444,7 @@ fn a_fix_up_builder_of_an_ended_batch_at_work_past_the_grace_is_left() {
 
 #[test]
 fn an_agent_whose_stderr_shares_its_output_is_not_read_as_ended() {
-    // 477 T12 (f310): an agent started before stderr was kept apart holds its startup line in its output, no `.err` beside it
+    // an agent with no `.err` file may hold its startup line in its output, so that output says nothing of its end
     let t = TempDir::new("477-t13-reap-shared-stderr");
     let a = Agent::lingering("lane-17");
     let out = t.path().join("agent.log");

@@ -1,5 +1,6 @@
-// A refused brief of the runner's is said only once the same task has been refused past the bound (497 T16), once; a builder started
-// for it begins the count again; and what tells the watchdog that the runner hands out, or is briefing now.
+// A refused brief of the runner's is said once: only when the same task has been refused past the bound, or at its first where no
+// time clears the refusal. A builder started for the task begins the count again. Also what tells the watchdog that the runner
+// hands out the list, or is making a brief now.
 
 use l7r_lane::lane_wake::take_unread_split;
 use serde_json::json;
@@ -138,8 +139,8 @@ fn a_brief_under_way_is_a_fresh_lock_held() {
     assert!(!briefing(&common, now(), 600.0));
 }
 
-// 499 T17: a refusal no time clears is said at its first, once, and held back past its minute until the heads move, so the runner
-// briefs the next task in its place.
+// A refusal no time clears is said at once and only once, and holds the task back past its minute until the heads move, so that
+// the runner briefs the next task in its place.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refusal_no_time_clears_is_said_at_once_and_passed_over_until_the_heads_move() {

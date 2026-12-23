@@ -1,10 +1,9 @@
-// MAIN MERGED ONTO A COMMIT, NO BRANCH MOVED ([`merge_onto`], in a clean tool-owned tree): where `main` holds commits `<onto>` lacks
-// it is merged onto it by the taking's own rules ([`super::merge`]: the carry's resolutions, the review record's form, the union files
-// by their rows, the verified end) and the merge committed; where `<onto>` already holds `main` the tree is detached at `<onto>` and
-// nothing is made. The lane's batch asks it of a candidate holding main's copies (`lane_batch`'s `snapshot/red.rs`, 489 T84). It was
-// made for a builder's own base (461 T134, plan D18), which takes nothing of main since 494 T83.
+// Merges main onto a commit and moves no branch ([`merge_onto`], in a clean tool-owned tree). Where `main` holds commits that `<onto>`
+// lacks, it is merged by the taking's own rules ([`super::merge`]) and committed; where `<onto>` already holds `main`, the tree is
+// detached at `<onto>` and nothing is made. The lane's batch asks it where a snapshot of `develop` is brought onto main (`lane_batch`'s
+// `snapshot_base/onto.rs`).
 //
-// A MERGE THE RULES CANNOT FINISH is aborted, the tree back at `<onto>`, and FILED AS NOTHING: its caller says what it stops.
+// A merge the rules cannot finish is aborted, the tree back at `<onto>`, and nothing is filed: the caller says what it stops.
 
 use std::path::Path;
 
@@ -22,12 +21,12 @@ pub enum Based {
     Conflict { files: Vec<String> },
 }
 
-// `main`, any commit name, merged onto the commit `onto` names in the clean tool-owned tree `tree` (the module's doc).
+// Merges `main`, any commit name, onto the commit `onto` names in the clean tool-owned tree `tree`.
 //
 // # Errors
 //
-// A tree that is not clean, `onto` or `main` naming no commit, a checkout git refuses, or a merge whose end did not verify - each a
-// line saying which, no branch moved.
+// A tree that is not clean, `onto` or `main` naming no commit, a checkout git refuses, or a merge whose end did not verify: each a line
+// saying which, no branch moved.
 pub fn merge_onto(tree: &Path, main: &str, onto: &str) -> Result<Based, String> {
     let stops = refusals(tree)?;
     let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;

@@ -1,17 +1,19 @@
-// A RED THE FIX-UP FIXED IS NO CHANGE'S (468 T119): the units a snapshot batch's fix-up FIXED - those its repair entry asked it to
-// fix (the first red's and every red appended to it) less those red again on the first run after its commit arrived - and the
-// readings that keep such a red off a change. A bisection's prefix red only in them is no red prefix (the fix-up's hunk for it did
-// not apply there: the prefix lacks code the hunk's context holds), and a set red only in them, once the fix-up is spent, ejects
-// nothing: the batch ends with what landed and its fix-up goes onto `staging` by the batch's end (`crate::fixup_carry::at_end`), so
-// develop's next snapshot holds it. WHY: batch lane-125 (2026-12-03) ran its halves without its fix-up r177 (48c4a2da2d), met the
-// lint r177 had fixed in six crates again, and the bisection blamed it on 468 T93 (1160ebd1a2), whose code was fine - ejected as
-// r179, 1 of 28 landed after 13 runs and 41.6 minutes.
+// A red that the fix-up fixed is no change's. A snapshot batch is bisected by prefix. A prefix that lacks the code around one of
+// the fix-up's hunks takes only the hunks that apply, or none, so a lint the fix-up fixed is red again there, and the bisection
+// would blame a change whose code is sound. The units a fix-up fixed are those its repair entry asked it to fix (the first red's
+// and every red appended to it) less those red again on the first run after its commit arrived. They are kept off a change in two
+// readings:
 //
-// NOT where the fix-up was DROPPED (a `fixed` line, code not 0: its own red, 461 T156, or a cut that could not commit even its hunks
-// that apply, 464 T21): its commit no longer rides, nor is carried at the batch's end, and the red that
-// asked it is read by the rules before it, as those tasks decided. Label: "fixed" read from the first run after the arrival, not from
-// a run of each unit alone - a unit that run did not reach (a first pass that refused before the gate, as lane-125's attempt 1) is
-// taken as fixed on the fix-up builder's own checks: the easier route, the record silent.
+// - A bisection's prefix red only in them is no red prefix.
+// - A set red only in them, once the fix-up is spent, ejects nothing. The batch ends with what landed, and its fix-up goes onto
+//   `staging` by the batch's end (`crate::fixup_carry::at_end`), so that develop's next snapshot holds it.
+//
+// Not where the fix-up was dropped (a `fixed` line, code not 0): its commit no longer rides, nor is it carried at the batch's end,
+// so the red that asked for it stands and is read as if there were no fix-up.
+//
+// "Fixed" is read from the first run after the arrival, not from a run of each unit alone, which is the easier way. So a unit that
+// run did not reach, as when the first pass refused before the gate, is taken as fixed on the word of the fix-up builder's own
+// checks.
 
 use serde_json::Value;
 
@@ -62,8 +64,8 @@ pub fn only(fixed: &[String], units: &[String]) -> bool {
     !units.is_empty() && units.iter().all(|u| fixed.contains(u))
 }
 
-// THE SET'S RED THE FIX-UP FIXED (the module's doc): batch `id` red, its fix-up spent, only in units (`red`) its fix-up fixed - the batch's
-// end line, nothing ejected; none where the red holds any other unit.
+// The batch's end line where batch `id` is red, its fix-up spent, only in units (`red`) that its fix-up fixed (the module's doc):
+// nothing is ejected. None where the red holds any other unit.
 #[must_use]
 pub fn unblamed(l: &Lane, id: &str, d: &str, red: &[String], attempt: &str) -> Option<String> {
     only(&units(l, id), red).then(|| {

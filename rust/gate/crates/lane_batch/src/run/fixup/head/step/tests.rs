@@ -1,5 +1,4 @@
-// The lint head start's decisions on descriptions held in memory (491 T07, plan D1, D4): no `git`, no `make`. The real-git tests
-// these stand in for are the rows of `specs/491-fast-tests/plan/map-runner-run.tsv`.
+// The lint head start's decisions on descriptions held in memory: no `git`, no `make`.
 
 use super::super::super::tests::{phase, reds, strings};
 use super::*;
@@ -133,7 +132,6 @@ fn each_red_crate_is_fixed_up_to_the_cap_a_failing_one_named_and_the_rest_left()
     assert!(said.contains(&want), "{said}");
 }
 
-// 468 T93.
 #[test]
 fn a_tooling_crate_s_lint_fixed_clean_is_taken_whole_and_the_first_pass_is_not_asked() {
     let d = desc(&[("lint", TOOL)]);
@@ -150,7 +148,7 @@ fn a_tooling_crate_s_lint_fixed_clean_is_taken_whole_and_the_first_pass_is_not_a
     assert!(tooling("rust/gate") && !tooling("rust/gateway"));
 }
 
-// Each condition of TAKEN WHOLE missing: the builder's first pick.
+// Each condition of taking it whole missing: the builder's first pick.
 #[test]
 fn a_head_start_is_the_builder_s_where_any_condition_of_taking_it_whole_is_missing() {
     let units = ["rust/gate/crates/x lint"];
@@ -190,7 +188,7 @@ fn a_head_start_is_the_builder_s_where_any_condition_of_taking_it_whole_is_missi
     assert_eq!(ended(&d, &moved).0, Some(End::Pick));
 }
 
-// 468 T207: outside the tooling a format red alone whose fix is whitespace alone.
+// Outside the tooling, a format red alone is taken whole where its fix changed whitespace alone.
 #[test]
 fn a_format_red_alone_fixed_by_whitespace_alone_is_taken_whole_in_any_crate() {
     let d = desc(&[("format", "lib")]);
@@ -210,7 +208,7 @@ fn a_format_red_alone_fixed_by_whitespace_alone_is_taken_whole_in_any_crate() {
     }
 }
 
-// 468 T209: outside the tooling the landing's first pass settles it.
+// Outside the tooling the landing's first pass settles it.
 #[test]
 fn a_lint_outside_the_tooling_is_taken_whole_only_where_the_first_pass_is_clear() {
     let d = desc(&[("lint", "lib")]);
@@ -225,7 +223,7 @@ fn a_lint_outside_the_tooling_is_taken_whole_only_where_the_first_pass_is_clear(
     assert!(!message.contains("taken whole"), "{message}");
 }
 
-// 468 T207: beside the review a whole one moves no ref, its line naming the reds it answers.
+// Beside the review a whole one moves no ref, its line naming the reds it answers.
 #[test]
 fn a_whole_head_start_beside_the_review_is_held_and_one_not_whole_is_the_builder_s() {
     let d = Desc {
@@ -280,7 +278,7 @@ fn a_held_line_taken_names_the_ref_and_holds_no_more() {
     );
 }
 
-// 491 T21 (D5's branch figure): a held line that is no object has no hold to drop and is taken as it stands.
+// A held line that is no object has no hold to drop and is taken as it stands.
 #[test]
 fn a_held_line_that_is_no_object_is_taken_as_it_stands() {
     assert_eq!(

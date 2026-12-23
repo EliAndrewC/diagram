@@ -1,29 +1,26 @@
-// How many research questions a page-session brief ASSIGNS (feature 274 D1): the one count the write cap rests on. Ported whole from
-// `scripts/pages/brief_load.py` by feature 449 T137 (`ask:449-phase3-remainder`); the runner asks it in process, and its command form
-// stays as `l7r-gate brief-load <record dir> <brief> ...` (T119's rule: no form vanishes unannounced).
+// How many research questions a page-session brief ASSIGNS: the one count the write cap rests on. The runner asks it in process, and
+// `l7r-gate brief-load <record dir> <brief> ...` prints it.
 //
-// WHY (feature 274, research R1). After feature 250 the cost per thing checked held, but the largest context doubled, and it was the
-// write sessions: a write session's cost follows its turn count (r = 0.92), groups had grown to twice R11's size, and because every
-// turn re-reads the context so far a session's cost grows roughly with the square of its length. One 272 write session cost 24.5 M over
-// 109 turns. So a WRITE session takes at most four questions ([`CAP`]), and the runner counts every brief before it starts one,
-// whatever generator wrote it (spec, round 3: a required declaration would have broken the other features' generators until each
-// changed).
+// WHY A CAP. Every turn re-reads the context so far, so a session's cost grows roughly with the square of its length, and a write
+// session's length grows with the questions it is given. So a WRITE session takes at most four ([`CAP`]). The runner counts every brief
+// itself before it starts one, whatever generator wrote it, so no generator has to declare a count.
 //
-// WHAT IS COUNTED - only what the brief assigns (spec, round 4): the `## Your items` section (to the next `## `), and the `**Your
-// questions:**` and `**Your pairs**` lines or blocks. Never a "do not edit" paragraph, which names other sessions' sections and would
-// count them. Since feature 303 a question is named by its stem number, which is unique across the record
-// (`questions/NNNN-<slug>.html` under the record):
-//   - in the check-brief form, `Q=NNNN` (or `Q=NNNN, NNNN`) counts one each; a pair (`KIND=X (Q=NNNN)`) one per question;
-//   - in an item line, every four-digit number inside a backtick span (`0412`, `0215, 0221`) that is a stem on disk; code and
-//     fact-check references (`file.py:195-304`, `fc:2113`) are stripped first;
-//   - a line naming no question counts one question per distinct item id (`B30`, `D52`), and at least one.
+// WHAT IS COUNTED - only what the brief assigns: the `## Your items` section (to the next `## `), and the `**Your questions:**` and
+// `**Your pairs**` lines or blocks. Never a "do not edit" paragraph, which names other sessions' sections and would count them. A
+// question is named by its stem number, which is unique across the record (`questions/NNNN-<slug>.html` under the record):
+//   - `Q=NNNN` (or `Q=NNNN, NNNN`), in either place, names each question it lists;
+//   - in an item line, so does every four-digit number inside a backtick span (`0412`, `0215, 0221`); code and fact-check references
+//     (`file.py:195-304`, `fc:2113`) are stripped first;
+//   - an item line naming no question counts one question for each distinct item id that leads it (`B30`, `D52`; a range counts as its
+//     two ends), and at least one.
 //
-// It errs toward over-counting, the safe side for a cap. Prototyped on the real briefs of 269, 271 and 272 (plan D1).
+// In an item line a number that is no stem on disk is dropped, however it is written; in a block it is kept. A question named twice by
+// its number counts once; an item id repeated on another line counts again.
 //
-// THE EXEMPT KINDS (spec, Edge Cases). A brief that is not a group's writing declares one line, `<!-- page-load: kind=<kind> -->`:
-// `check` (a check-and-apply session, which the cap does not cover), `assertions` (feature 250's FR-002 briefs, many assertions inside
-// existing questions), `split` (splitting an over-cap question) or `handover` (a group handed to another feature). Any other kind is
-// refused, and so is a brief that assigns nothing countable and declares no kind: the count never fails open.
+// THE EXEMPT KINDS. A brief that is not a group's writing declares one line, `<!-- page-load: kind=<kind> -->`: `check` (a
+// check-and-apply session), `assertions` (many assertions inside existing questions), `split` (splitting an over-cap question) or
+// `handover` (a group handed to another feature). Any other kind is refused, and so is a brief that assigns nothing countable and
+// declares no kind: the count never fails open.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -44,7 +41,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// `re.match` anchors at the start, `re.fullmatch` at both ends: `^` and `\z` stand for them; `\Z` is the regex crate's `\z`
+// A pattern that must match from the start or to the end says so itself, by `^` and `\z`, the regex crate's word for the end of the text.
 static KIND_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"<!--\s*page-load:\s*kind=([\w-]+)\s*-->"));
 static STEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{4})-[^.]+(?:\.drawing)?\.html\n?\z"));
@@ -63,7 +60,7 @@ static BLOCK_END: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\*\*|#|\d+\.\s)"))
 static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`]*)`"));
 static ID_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Z]{1,2}\d+\z"));
 
-// Every match of `rx` in `text`, as `re.findall` gives them (the first group where there is one).
+// Group `group` of every match of `rx` in `text`, the whole match for 0; a match without that group is left out.
 fn findall(rx: &Regex, text: &str, group: usize) -> Vec<String> {
     rx.captures_iter(text)
         .map_while(Result::ok)
@@ -71,7 +68,8 @@ fn findall(rx: &Regex, text: &str, group: usize) -> Vec<String> {
         .collect()
 }
 
-// `int()` of a run of digits (`\d` is any decimal digit, as Python's is; one no `u32` reads is skipped, a case no brief reaches).
+// The numbers the texts spell. `\d` also matches digits that are not ASCII, which `parse` refuses: such a text is skipped, a case no
+// brief reaches.
 fn numbers(texts: &[String]) -> Vec<u32> {
     texts.iter().filter_map(|t| t.parse().ok()).collect()
 }
@@ -147,7 +145,7 @@ fn q_lists(text: &str) -> Vec<u32> {
         .collect()
 }
 
-// `re.split(r"\n(?=- )", items)`: the items cut at each newline that a `- ` follows.
+// The items cut at each newline that a `- ` follows.
 fn item_lines(items: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
@@ -161,12 +159,11 @@ fn item_lines(items: &str) -> Vec<&str> {
     out
 }
 
-// (questions assigned, what was counted: `NNNN` for a question, the item id for a new question). An item line of nothing but `- `
-// is the Python's `IndexError` (`line[2:].split()[0]`), which the runner's caller met as a crash.
+// (questions assigned, what was counted: `NNNN` for a question, for a line that names none its item ids or its first word).
 //
 // # Errors
 //
-// The Python's raise on such a line.
+// An item line of nothing but `- `, which has no first word to count.
 pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> {
     let on_disk = stems(record);
     let (items, blocks) = assignment_lists(text);
@@ -183,10 +180,11 @@ pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> 
         }
         got.retain(|n| on_disk.contains(n));
         if got.is_empty() {
-            // The ids that LEAD the line are its questions ("- A133 A135 D49 D52-D56 ..." assigns each); an id later in its prose is a
-            // citation ("B16's finding"), and counting those made 269's FX1 six where it had four (feature 347's measurement).
+            // The ids that LEAD the line are its questions ("- A133 A135 D49 ..." assigns each; of a range, `D52-D56`, its two ends are
+            // counted); an id later in its prose is a citation ("B16's finding"), and counting it would take the brief over a cap it is
+            // within.
             if let Some(head) = LEAD_IDS.find(rest).ok().flatten() {
-                // `list(dict.fromkeys(...))`: one line's ids deduplicated, first seen first; a repeat across lines still counts twice
+                // one line's ids deduplicated, first seen first; a repeat across lines still counts twice
                 let mut ids: Vec<String> = Vec::new();
                 for id in findall(&ITEM_ID, head.as_str(), 0) {
                     if !ids.contains(&id) {
@@ -274,15 +272,14 @@ pub fn refusal(brief: &Path, text: &str, record: &Path) -> Result<String, String
     Ok(String::new())
 }
 
-// `str.isdigit()`: every character a digit, and at least one (a Unicode digit read as `char::is_numeric`, which also takes a fraction
-// or a Roman numeral that Python's does not - a first word no brief carries).
+// Whether the word is all digits, and at least one. `char::is_numeric` also takes a fraction or a Roman numeral, a first word no brief
+// carries.
 fn isdigit(word: &str) -> bool {
     !word.is_empty() && word.chars().all(char::is_numeric)
 }
 
-// The tip when the count fell back to a line's first word: those lines named no question and led with no item id, so each was counted
-// one question - which is right for a new question but wrong for the parts of one (feature 404's brief: five bold bullets of 0260
-// counted five).
+// The tip when the count fell back to a line's first word: those lines named no question and led with no item id, so each was counted one
+// question - right for a new question but wrong for the parts of one, where five bullets about one question count five.
 fn parts_tip(detail: &[String]) -> String {
     let words: Vec<&str> = detail
         .iter()
@@ -300,7 +297,7 @@ fn parts_tip(detail: &[String]) -> String {
 }
 
 // `l7r-gate brief-load <record dir> <brief> ...`: `<kind or write> <count> <brief>: <what was counted>` for each, and why it is refused
-// beneath one the cap refuses; exit 1 when one is. A brief that cannot be read strictly as UTF-8 is the Python's raise.
+// beneath one the runner would refuse; exit 1 when one is. A brief that cannot be read strictly as UTF-8 ends the command with an error.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     if args.len() < 2 {

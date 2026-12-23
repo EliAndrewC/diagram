@@ -1,4 +1,4 @@
-// The numbers that are ours: the list, its counts, the inline audit over the Rust (a `.py` file read no more, feature 449 T158).
+// The numbers that are ours: the list, its counts, and the inline audit over the Rust.
 
 use std::collections::HashMap;
 
@@ -31,7 +31,7 @@ fn the_list_and_the_inline_audit() {
     let root = fixture("claims-tunables");
     put(&root, "l7r/diagram/tools/pack_audit/x.py", "4.5\n");
     put(&root, "l7r/diagram/other.py", "4.5\n");
-    // a crate new under `rust/` is audited, a tooling crate is not (feature 449 T165)
+    // a crate new under `rust/` is audited, a tooling crate is not
     put(
         &root,
         "rust/mode_a/src/lib.rs",

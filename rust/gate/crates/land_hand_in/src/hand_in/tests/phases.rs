@@ -1,6 +1,6 @@
-// The hand-in's Phase lines (feature 462 T586): `make builder-done` held a builder 39 to 157 foreground seconds a task with nothing
-// in the record saying on what (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step writes one line, `src`
-// `hand-in` - never `land`, which the readers count as a landing - and each check of the first pass one `pass:<name>` line.
+// The hand-in's Phase lines, which say what a builder held in the foreground by `make builder-done` was waiting on. Each step writes
+// one line whose `src` is `hand-in` - never `land`, which the readers count as a landing - and each check of the first pass writes one
+// `pass:<name>` line.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -40,8 +40,8 @@ pub(super) fn steps(root: &Path) -> Vec<(String, i64)> {
     steps_of(root, None)
 }
 
-// [`steps`] of `task`'s hand-ins alone, where one is named: the steps and the first pass's checks, a step's parts (462 T604,
-// [`parts`]) left out.
+// [`steps`] of `task`'s hand-ins alone, where one is named: the steps and the first pass's checks, without the parts of a step
+// ([`parts`]).
 pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
     every(root, task)
         .into_iter()
@@ -49,7 +49,7 @@ pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
         .collect()
 }
 
-// The parts `step` wrote of itself (`<step>:<part>`, 462 T604), each by its part's name, in the order written.
+// The parts `step` wrote of itself (`<step>:<part>`), each by its part's name, in the order written.
 fn parts(root: &Path, step: &str) -> Vec<String> {
     let head = format!("{step}:");
     every(root, None)
@@ -97,16 +97,15 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
             ("end", 0)
         ])
     );
-    // 462 T604: apply and keep each say their parts, so a long one says which part ran long
+    // apply and keep each say their parts, so that a long one says which part ran long
     assert_eq!(
         parts(&root, "apply"),
         ["sweep", "scratch", "detach", "pick"]
     );
     let keep = ["refs", "log", "release", "marks", "next"];
     assert_eq!(parts(&root, "keep"), keep);
-    // 477 T623: the tick says its parts too - its staging, its index and its tree's root here, where 9001 has no spec directory to
-    // tick in (the closing report's ask and each task's tick: `own_tick`'s tests) - as 477's hand-ins spent 200-490 s in `tick`
-    // that no run of the tick alone repeats (3-6 s)
+    // the tick says its parts too: its staging, its index and its tree's root. 9001 has no spec directory to tick in here; the closing
+    // report's ask and each task's tick are in `own_tick`'s tests
     assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);
     let all = lines(&root);
     assert!(all.iter().all(|l| l["src"] != "land"));
@@ -158,7 +157,7 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
 
 #[test]
 fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
-    // 462 T610: a resume's reading of its stop and the asks before the scratch commit wrote no line (3.86 s unlined, T43)
+    // a resume's reading of its stop, and the asks before the scratch commit, have lines too, so that no time goes unaccounted for
     let (_dir, root, tree) = pool("hand-in-phases-resume");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
@@ -200,7 +199,7 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
         steps(&root),
         named(&[("found", 0), ("ready", 0), ("resume", 2), ("end", 2)])
     );
-    // today's refusals asked before any base: the `ready` line's code 2
+    // the refusals asked before any base: the `ready` line's code is 2
     let (_dir, root, tree) = pool("hand-in-phases-unready");
     nothing_done(&root, &handed(&tree, "clone", &clear), 2, "nothing");
     assert_eq!(

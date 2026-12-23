@@ -1,5 +1,5 @@
-// WHICH BASE A HAND-IN GOES ONTO (step 2 of the hand-in; split from `hand_in.rs` at 497 T09, the 1,000-line bar): the base as it is
-// now, and the one the tree's recorded start names over the knob `hand-in-base`.
+// Which base a hand-in goes onto (step 2 of the hand-in): the base as it is now, and the one the tree's recorded start names over
+// the knob `hand-in-base`.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -12,9 +12,9 @@ use l7r_gate_task_tree::builder_tree;
 use super::super::unfinished::git;
 use super::{base_of, common_of, lined, must, said, staged, stepped};
 
-// THE HAND-IN BASE AS IT IS NOW (step 2; 461 T146), the one reading a fresh hand-in and a resume share: `origin/main` after `git
-// fetch origin`, the clone's HEAD as the tree was just found, or (461 T133) `staging`'s tip - a build half's own HEAD
-// ([`staged::base`]). A fetch that fails is the refusal to say, nothing done; so is a `staging` that does not exist.
+// The hand-in base as it is now, the one reading a fresh hand-in and a resume share: `origin/main` after `git fetch origin`, the
+// clone's HEAD as the tree was just found, or `staging`'s tip (a build half's own HEAD, [`staged::base`]). A fetch that fails, or a
+// `staging` that does not exist, is the refusal to say, nothing done.
 pub(super) fn base_now(
     f: &Found,
     tree: &Path,
@@ -38,15 +38,14 @@ pub(super) fn base_now(
             }
             must(tree, &["rev-parse", "origin/main"]).map(Ok)
         }
-        // 461 T133, plan D17 step 2: no fetch - `staging` is the clone's own ref, and nothing here reads `origin/main`
+        // no fetch: `staging` is the clone's own ref, and nothing here reads `origin/main`
         Base::Staged => lined(f, "base", || staged::base(f, tree)),
     }
 }
 
-// THE BASE THE TREE'S START NAMES (461 plan D18, D24's way-back row; 464's tier review f5): a tree the registry records started at
-// `develop` rests on work develop holds and `origin/main` may lack, so it hands in onto `staging` whatever the knob `hand-in-base`
-// says - and one started at `staging`'s tip (468 T49) rests on `staging` itself, so it does too; any other tree, or one the
-// registry records no start for, hands in where the knob names.
+// The base the tree's start names. A tree the registry records started at `develop` or `staging` rests on work `origin/main` may
+// lack, so it hands in onto `staging` whatever the knob `hand-in-base` says. Any other tree, or one the registry records no start
+// for, hands in where the knob names.
 pub(super) fn followed(f: &Found, knob: Base) -> Base {
     from_start(builder_pool::started(f.common(), f.tree()), knob)
 }
@@ -59,11 +58,10 @@ fn from_start(started: Option<builder_pool::Started>, knob: Base) -> Base {
     }
 }
 
-// THE BASE A HAND-IN GOES TO, READ BEFORE IT RUNS (464 T40): the binary's runner start (`land_or_hand_in`) asks this, not
-// [`base`] alone, so a tree started at `develop` - handed in onto `staging` whatever the knob says ([`followed`]) - starts the
-// correctness tier's runner as the knob `staged` would. `args` the landing's (`--hand-in <tasks> <feature>`): the tree held by
-// those tasks in the clone's registry, read before the hand-in releases it; a landing's arguments, or tasks that hold no tree,
-// read the knob.
+// The base a hand-in goes to, read before it runs. The binary's runner start (`land_or_hand_in`) asks this and not [`base`] alone,
+// so that a tree handed in onto `staging` against the knob ([`followed`]) starts the correctness tier's runner as the knob `staged`
+// would. `args` are the landing's (`--hand-in <tasks> <feature>`): the tree is the one those tasks hold in the clone's registry,
+// read before the hand-in releases it. A landing's arguments, or tasks that hold no tree, read the knob.
 //
 // # Errors
 // [`base`]'s.

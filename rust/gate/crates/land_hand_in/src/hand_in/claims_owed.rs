@@ -1,12 +1,11 @@
-// A HAND-IN THAT OWES A CLAIMS CHECK SAYS SO ON THE LANE'S OWED LINE AT ONCE (497 T59): where the work's commit bears on a claim the
-// claims gate would refuse as owed (`l7r_gate_claims::claims::owed_in`: the gate's own reading, by the claim's unit file or a question
-// page its check reads), the hand-in writes one
-// `owed` line of the lane's log - not `info`, so `make lane-wait` and the prompt hook show it to the session as soon as it is written,
-// as they show a repair's - naming the change, its claims and the round's commands, and tells its builder in a NOTICE, never a
-// refusal: the claims round is the session's (a builder's STOP POINT holds it off it). The lane's batch holds the change out before
-// its gate while the claims stay owed (`lane_batch`'s `run/snapshot/claims_owed.rs`). WHY: 496 T12 (3663bb8b34) was handed in owing
-// impl-drift on 2 claims, said only in its report; the session put the round off to the landing, and lane-621's first attempt ended
-// after 14.3 minutes at claims-gate.sh with 11 changes in it (2026-12-20T05:54Z).
+// A hand-in that owes a claims check says so on the lane's owed line at once. Where the work's commit bears on a claim the claims
+// gate would refuse as owed (`l7r_gate_claims::claims::owed_in`, the gate's own reading), the hand-in writes one `owed` line to the
+// lane's log, which `make lane-wait` and the prompt hook show the session as soon as it is written, naming the change, its claims
+// and the round's commands.
+//
+// Its builder is told in a notice and never refused: the claims round is the session's to run. The lane's batch holds the change
+// out before its gate while the claims stay owed (`rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs`). Said only in
+// the builder's report, an owed claim could be put off until it stopped a whole batch at the claims gate.
 
 use std::path::Path;
 

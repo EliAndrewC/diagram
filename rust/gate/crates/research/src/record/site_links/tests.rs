@@ -1,6 +1,3 @@
-// Where a link in the record goes once the record is a site (feature 449 T148): each expected value `site_links.py`'s and `posixpath`'s on
-// the same input (`CPython` 3.14.4, observed 2026-11-16).
-
 use super::{
     asset_href, dirname, ids_in, normpath, relpath, rewrite, single_href, site_file, site_href,
     Index, Loc, Target,

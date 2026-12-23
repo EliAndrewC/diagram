@@ -1,5 +1,4 @@
-// The site's registry pages, its home page and the single page (`record/site.py`'s `_registry`, `_home` and `_single`, features 301,
-// 303, 307, 312; ported by feature 449 T148, `ask:449-phase4-slices`).
+// The site's registry pages, its home page and the single page.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -23,7 +22,7 @@ use crate::record::source_tags::{self as st, kind_anchor, kind_heading, section_
 use crate::sources::linkify;
 use crate::Result;
 
-// A registry entry's heading, which the one-page record sets a level below its works section's.
+// A registry entry's heading, which the one-page record sets two levels down, below its works section's and its kind's.
 static ENTRY_H3: LazyLock<Regex> = LazyLock::new(|| py(r#"(?s)<h3( id="[^"]+">.*?)</h3>"#));
 static HEADING_END: LazyLock<Regex> = LazyLock::new(|| py(r"</h[1-4]>"));
 static FIRST_P: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)<p>.*?</p>"));
@@ -46,7 +45,7 @@ fn works_list(items: &[Item]) -> String {
 }
 
 // A works section's line in the one-page record's contents: its kinds nested beneath it, the works beneath each kind - or beneath the
-// section, for the canon (feature 307 FR-004); `pre` scopes the anchors to the uncited group.
+// section, for the canon; `pre` scopes the anchors to the uncited group.
 fn toc_section(section: &st::Section, kinds: &[(Option<Label>, Vec<Item>)], pre: &str) -> String {
     let subs: String = kinds
         .iter()
@@ -78,8 +77,8 @@ fn toc_section(section: &st::Section, kinds: &[(Option<Label>, Vec<Item>)], pre:
     )
 }
 
-// A works section on the home page: its kinds and their works beneath it, each in a block that opens on a click (feature 307 FR-004); a
-// node holding sections (the uncited sources, feature 312) nests them the same way.
+// A works section on the home page: its kinds and their works beneath it, each in a block that opens on a click; a node holding sections
+// (the uncited sources) nests them the same way.
 fn home_source(node: &Value) -> String {
     let rows: Vec<&Value> = node["items"].as_array().into_iter().flatten().collect();
     let works = if rows.is_empty() {
@@ -151,8 +150,8 @@ impl Build {
         }
     }
 
-    // The Sources group of the sidebar: each works section, its kinds beneath it, the works beneath those (feature 307 FR-001..FR-003);
-    // the uncited sources as one node holding the same sections (feature 312 FR-013).
+    // The Sources group of the sidebar: each works section, its kinds beneath it, the works beneath those; the uncited sources as one node
+    // holding the same sections.
     pub(super) fn source_nodes(&self) -> Vec<Value> {
         let index = format!("{REGISTRY_DIR}/index.html");
         let (mut nodes, mut uncited) = (Vec::new(), Vec::new());
@@ -204,8 +203,8 @@ impl Build {
         nodes
     }
 
-    // A registry entry as the reader sees it: its marker gone, its labels under its heading, the URLs of its citation line made links
-    // (feature 307 FR-006), and under it the line linking each of its URLs' archived copies (feature 309 FR-010).
+    // A registry entry as the reader sees it: its marker gone, its labels under its heading, the URLs of its citation line made links,
+    // and under it the line linking each of its URLs' archived copies.
     pub(super) fn entry_html(&self, it: &Item) -> String {
         let text = st::strip_marker(&it.html);
         let Some(m) = HEADING_END.find(&text).ok().flatten() else {
@@ -431,7 +430,7 @@ impl Build {
     }
 
     // The whole record on one page: contents, both halves in table-of-contents order, the citations, the sources. The page is handed to
-    // the shell in its pieces, each linked on its own, as the Python handed them (features 323, 327).
+    // the shell in its pieces, as [`sp::shell_pieces`] takes it.
     pub(super) fn single(&mut self) -> Result<()> {
         let mut count = sn::Numbering::new();
         let mut toc = vec!["<nav class=\"toc\"><h2 id=\"contents\">Contents</h2>\n<ul>".to_owned()];

@@ -1,5 +1,3 @@
-// Saving pages for `source-reader` (feature 449 T145; the excerpt, the names and the numbers `source_pages.py`'s on the same input, 2026-11-16).
-
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 
@@ -369,7 +367,7 @@ fn what_save_refuses() {
     .is_err());
 }
 
-// A page saved from the archive's capture says so in its manifest row (feature 449 T345: a link that answered with a bot check).
+// A page saved from the archive's capture, its link having given none, says so in its manifest row.
 #[test]
 fn a_page_from_the_archive_says_so() {
     let (d, root) = world("research-source-pages-archived");

@@ -1,26 +1,33 @@
-// A RUN-LIST TASK BRIEFED AGAIN IN ITS HELD TREE (477 T522): a run-list builder that ends owing the session something, its task
-// still holding the tree it worked in - it stopped with the work uncommitted, at a BLOCKED plan review or at its context cap - is
-// briefed again by the runner as the session briefed one by hand: its brief command, kept on its dispatch line (`cmd`), run again
-// (`make builder-brief` hands back the tree a task holds), and a headless builder started there on the block, the task and a
-// RESUME line naming its report and its handoffs, never starting over, the last check its tree keeps said under it (497 T38). Its report is moved aside first (`<feature>-<task>-ended-
-// <n>.md`), so the next builder's report is its own (its end read from it, the reap of 477 T509 never timing it from the old one).
-// WHY: on 2026-12-14 486 T09 (a BLOCKED review) and 486 T16 (its context cap) stopped so, and `make builder-next` said only `holds
-// a tree and the queue lists no entry in flight` - each needed the session to brief a fresh builder from the handoff by hand.
+// A RUN-LIST TASK BRIEFED AGAIN IN ITS HELD TREE: a run-list builder can end owing the session something while its task still
+// holds the tree it worked in, as when it stops with uncommitted work at a BLOCKED plan review or at its context cap. The runner
+// then briefs the task again itself, or it would wait for the session to brief a fresh builder by hand. It runs the brief command
+// kept on the dispatch line (`cmd`) again, since `make builder-brief` hands back the tree a task holds, and starts a headless
+// builder there on the block, the task and a RESUME line. That line names the earlier report and handoffs, so that the work does
+// not start over, and under it stands the last check the tree keeps. The report is moved aside first
+// (`<feature>-<task>-ended-<n>.md`), so that a report at the usual path is the next builder's own and neither its end nor its
+// reap is read from the old one.
 //
-// NOT AGAIN where: its report says a hand-in was REFUSED (a refusal the builder could not answer - an owed claims round - is the
-// session's, `common.md`); its tree is no longer its task's (handed in, or taken since); the run list it was dispatched under no
-// longer stands; its dispatch line keeps no brief command (one from before 477 T522); or the session HOLDS the task (`make
-// pool-hold`, 494 T49, [`hold`]: 496 T21, held and its builder killed on 2026-12-19, was briefed again four minutes on). A held
-// task's tree is freed where git lists no change in it, else kept with its work (494 T76, [`set_aside`]), whatever run list stands,
-// the end's line saying which. The brief is made under the task's briefing lock, which a release, a hold and a stop of it
-// take too (`run_held::turn`), and both are asked again once it is held. Past [`super::RESUMES`] such briefs a
-// reviewer decides each further one (489 T98, `super::restart`), the end waking no one while it reads. A re-brief that does not
-// start puts the report back and says why in the end's waking line; the session briefs it by hand, as before.
+// The task is not briefed again where:
 //
-// LABELS: the bound is a GUESS knob ([`super::RESUMES`]); the handoffs named are a DECISION (unmeasured): every `.md` of
-// `l7r-handoffs/` named for one of the task's ids (`T16-<agent id>.md`, the context cap's exit; `477-T16-build.md`, a build
-// half's) written since its last dispatch, and the one its builder left under its session's id alone, found by its last words or that id
-// (497 T66, `last_words`).
+// - Its report says a hand-in was refused: a refusal the builder could not answer, such as an owed claims round, is the
+//   session's.
+// - Its tree is no longer its task's (handed in, or taken since).
+// - The run list it was dispatched under no longer stands.
+// - Its dispatch line keeps no brief command.
+// - Its builder stopped before building, too early (`super::early`): the ranking holds the task off instead.
+// - The environment names no program to start.
+// - The session holds the task (`make pool-hold`, [`hold`]). Its tree is then freed where git lists no change in it and kept with
+//   its work where it does ([`set_aside`]), whatever run list stands, and the end's line says which.
+//
+// The brief is made under the task's briefing lock, which a release, a hold and a stop of the task take too (`run_held::turn`),
+// and the tree and the hold are asked again once the lock is held. Past [`super::RESUMES`] such briefs a reviewer decides each
+// further one (`super::restart`), and the end wakes no one while it reads. A brief that starts no builder puts the report back
+// and says why in the end's waking line, and the session briefs the task by hand.
+//
+// Which handoffs are named is a decision that no measurement backs: every `.md` of `l7r-handoffs/` written since the task's last
+// dispatch and named for one of its ids (`T16-<agent id>.md`, as the context cap's exit names one, or `477-T16-build.md`, as a
+// build half does), and the one its builder left under its session's id alone, found by its last words or by that id
+// (`last_words`).
 
 use std::path::{Path, PathBuf};
 
@@ -31,30 +38,30 @@ use super::{dispatched, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::finished;
 
-// 497 T38: the last check its tree keeps
+// the last check its tree keeps
 mod last_check;
-// 497 T66: the handoff its last words name, and whether they leave work open
+// the handoff its last words name, and whether they leave work open
 mod last_words;
 
 // What the runner did with an ended run-list builder's task.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Again {
-    // Not its to brief again: its end said as ever.
+    // Not the runner's to brief again: its end is said as any other.
     No,
-    // The session holds its task (494 T49): the hold's words and what became of its tree ([`set_aside`]).
+    // The session holds its task: the hold's words and what became of its tree ([`set_aside`]).
     Held(String),
-    // Briefed [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output (489 T98).
+    // Briefed again [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output.
     Reviewing(usize, String),
-    // Briefed [`RESUMES`] times already and no reviewer started: why, and the override's command.
+    // Briefed again [`RESUMES`] times already and no reviewer started: why, and the override's command.
     Unreviewed(String),
-    // Its brief again did not start a builder, and why.
+    // Its new brief started no builder, and why.
     Unstarted(String),
     // Started: the resume's number and the path its report was moved to.
     Started(usize, String),
 }
 
 impl Again {
-    // Whether the end it follows wakes no one (a builder took the task on), and the words its end's line adds.
+    // Whether the end it follows wakes no one (a builder or a reviewer took the task on), and the words its end's line adds.
     #[must_use]
     pub fn said(&self) -> (bool, String) {
         match self {
@@ -80,8 +87,8 @@ impl Again {
     }
 }
 
-// THE BRIEF AGAIN (the module's doc) of the ended dispatch `d` of the lane's `lines`, its report's `text`, at `now`; `env` names
-// the program. Its [`DISPATCHED`] move written where it starts, `resumes` naming `d`'s output.
+// Briefs again the ended dispatch `d` of the lane's `lines`, whose report reads `text`, at `now`; `env` names the program. Where
+// a builder starts, its [`DISPATCHED`] move is written, `resumes` naming `d`'s output.
 #[must_use]
 pub fn again(
     common: &Path,
@@ -123,8 +130,9 @@ pub fn again(
     }
 }
 
-// How many builders the task of dispatch `d` has had in `lines`: its dispatches ([`restart::attempts`]) and the briefs of its hold before
-// the first, a hand builder's that stopped (501 T68, [`super::stopped`]), so its restart's review comes at the same total.
+// How many builders the task of dispatch `d` has had in `lines`: its dispatches ([`restart::attempts`]) and those its hold had
+// before the first of them, where the runner took over from a builder that stopped ([`super::stopped`]). Counting both, the
+// restart review comes at the same total whoever briefed them.
 pub(super) fn attempted(lines: &[Value], d: &Value) -> usize {
     let tries = restart::attempts(lines, d);
     let before = tries
@@ -133,8 +141,8 @@ pub(super) fn attempted(lines: &[Value], d: &Value) -> usize {
     tries.len() + usize::try_from(before.unwrap_or(0)).unwrap_or(0)
 }
 
-// The ended dispatch `d` briefed again in its held tree as `program`, its task's `n`th resume, under the run list set at `run`: its
-// report moved aside, `on` closing its RESUME line; where the report was moved to.
+// Briefs the ended dispatch `d` again in its held tree as `program`, its task's `n`th resume, under the run list set at `run`.
+// Its report is moved aside and `on` closes its RESUME line; where the report was moved to is returned.
 //
 // # Errors
 //
@@ -150,11 +158,11 @@ pub(super) fn brief(
     let name = d["task"].as_str().unwrap_or_default();
     let cmd = d["cmd"].as_str().unwrap_or_default();
     let report = d["report"].as_str().unwrap_or_default();
-    // 489 T60: a repair's turn held too, its re-brief one path's
+    // a repair's turn is held too, so that the path that filed it does not brief it meanwhile
     let _turn = super::repair_of(name).map(|r| one_path::turn(common, r, one_path::WAIT_S));
-    // 477 T611: the task's briefing lock held to its dispatch line, as `super::next` holds it
+    // the task's briefing lock is held until its dispatch line is written, as `super::next` holds it
     let briefing = run_held::briefing(common, name, std::process::id());
-    // 494 T49: what a release, a hold or a stop of the task did before this had the lock
+    // asked under the lock: a release, a hold or a stop of the task may have come just before it was taken
     if briefing.missed() {
         return Err(MISSED.to_owned());
     }
@@ -198,7 +206,7 @@ pub(super) fn hold_names(name: &str) -> Vec<String> {
     ids.split(',').map(|i| format!("{feature} {i}")).collect()
 }
 
-// The session's hold of the task of dispatch `d` (494 T49): its words, and how it is lifted; none where none stands.
+// The session's hold of the task of dispatch `d`: its words, and how it is lifted; none where none stands.
 fn hold(common: &Path, d: &Value) -> Option<String> {
     let held = l7r_lane::pool_hold::read(common);
     let names = hold_names(d["task"].as_str().unwrap_or_default());
@@ -217,8 +225,8 @@ fn hold(common: &Path, d: &Value) -> Option<String> {
 pub(super) const MISSED: &str =
     "another command holds its briefing lock (a hand brief, its tree's release, a hold or a stop of it)";
 
-// THE HELD TASK SET ASIDE (494 T76) at the end of its dispatch `d`: the hold's words and what became of its tree, under the task's
-// briefing lock; none where the hold was lifted before this had the lock, so the task is briefed again as any.
+// Sets a held task aside at the end of its dispatch `d`, under the task's briefing lock: the hold's words and what became of its
+// tree. None where the hold was lifted before the lock was taken, so that the task is briefed again as any other.
 fn set_aside(common: &Path, env: &dyn Fn(&str) -> Option<String>, d: &Value) -> Option<String> {
     let name = d["task"].as_str().unwrap_or_default();
     let by = (std::process::id(), run_held::SETS_ASIDE);
@@ -281,9 +289,9 @@ fn final_message(d: &Value) -> String {
     read(d["agent_log"].as_str().unwrap_or_default())
 }
 
-// The handoffs the builders of `tries`, one task's dispatches oldest first, left, sorted: each `.md` of `l7r-handoffs/` written since the
-// first was sent and named `<id>-...` or `<feature>-<id>-...` for one of the task's ids, or for the session that last worked in
-// its tree; and the one each builder's final message names last (497 T66).
+// The handoffs left by the builders of `tries`, one task's dispatches oldest first, sorted. They are each `.md` of
+// `l7r-handoffs/` written since the first was sent and named `<id>-...` or `<feature>-<id>-...` for one of the task's ids, or for
+// the session that last worked in its tree; and the one each builder's final message names last.
 pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
     let common = at.common;
     let of = |d: Option<&&Value>, k: &str| {
@@ -326,8 +334,8 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
     found
 }
 
-// The RESUME line a builder briefed again reads after its task: the builder before it, its report `kept`, its `handoffs`, and the
-// resume's number `n` with what it was made on (`on`: the runner's own count, or a review's words, 489 T98).
+// The RESUME line a builder briefed again reads after its task: the report `kept` and the `handoffs` of the builder before it,
+// and the resume's number `n` with what it rests on (`on`: the runner's own count, or a review's words).
 fn resume_line(
     d: &Value,
     kept: Option<&str>,

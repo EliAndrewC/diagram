@@ -1,6 +1,5 @@
-// A new-layout ident's process claims (feature 483 T01; spec US3 scenario 4, SC-006; plan D3): fingerprinted on its CLAUDE.md's and
-// why.md's blocks in that order, folded as decision.md's are; the judging bundle copying both under `idents/<IDENT>/`; the triage
-// bundle naming both and showing a why.md block's change.
+// A new-layout ident's process claims: fingerprinted on its CLAUDE.md's and why.md's blocks in that order, folded as decision.md's are;
+// the judging bundle copying both under `idents/<IDENT>/`; the triage bundle naming both and showing a why.md block's change.
 
 use std::path::Path;
 

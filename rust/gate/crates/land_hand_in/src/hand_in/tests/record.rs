@@ -1,8 +1,8 @@
-// 468 T06 (462 T542), RED FIRST: a hand-in stopped on a conflict no rule resolves left the plan review record unmerged holding the
-// BASE'S side only - the pick fails the record's driver so the merge runs in process, and git keeps ours' text for a failed driver, no
-// markers - so a builder who resolved the code and `git add`ed the tree dropped its own verdicts without a sign (451 T531/T532's
-// hand-in, 2026-11-27, merged it by hand with `plan merge-record` on stages 1-3). At the stop the record now holds its rule's
-// three-way merge in the working tree, left unmerged for the resume to merge again beside the plan as resolved.
+// A hand-in stopped on a conflict no rule resolves leaves the plan review record unmerged, and it must not leave it holding the base's
+// side only. The pick makes the record's driver fail so that the merge runs in process, and for a failed driver git keeps the base's
+// text (`ours`, in a pick) with no markers, so a builder who resolved the code and added the tree would drop its own verdicts without a
+// sign. At the stop the working tree therefore holds the record's three-way merge, left unmerged for the resume to merge again beside
+// the plan as resolved.
 
 use super::{commit, done, handed, handed_out, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -61,7 +61,7 @@ fn a_stopped_hand_in_leaves_the_record_holding_both_sides_verdicts() {
         &said.stderr,
         "specs/451-x/plan-review.json (its rule would resolve it",
     );
-    // left unmerged for the resume, but holding both sides' verdicts: the base's alone was the defect
+    // left unmerged for the resume, but holding both sides' verdicts
     assert_eq!(
         git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
         "rust/lib.rs\nspecs/451-x/plan-review.json"

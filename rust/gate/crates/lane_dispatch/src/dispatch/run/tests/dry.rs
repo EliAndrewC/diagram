@@ -1,5 +1,5 @@
-// 489 T73: a run list with fewer tasks to start than trees free under the count is said once, waking, with the tasks only the GM's
-// hold keeps back; on 2026-12-17/18 2,700 free tree-minutes passed with nothing said.
+// A run list with fewer tasks to start than trees free under the count is said once, waking the session, with the tasks that only
+// the GM's hold keeps back; otherwise free trees stand empty with nothing said.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -102,7 +102,7 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
     pool_hold::pause(&common, "the GM's pause", NOW).unwrap();
     assert!(said(&common, NOW, 0, false).is_empty());
     pool_hold::resume(&common).unwrap();
-    // 499 T40: a soft cap's pause quiets it but where the runner's builders run on an API key with budget left
+    // a soft cap's pause quiets it, but not where the runner's builders run on an API key with budget left
     let soft = pool_hold::Pause {
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: NOW.to_owned(),

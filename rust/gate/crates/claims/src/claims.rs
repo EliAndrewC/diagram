@@ -1,11 +1,8 @@
 // PROCESS: `RESEARCH_CLAIMS_CHECKED`
 //
-// The research claims' tools (feature 316; `scripts/record/claims.py` and its satellites, `tunables.py`, `pager.py` and
-// `l7r/diagram/tools/claims_rust.py`, with the grammar, the section reader and `doc_units` of `l7r/diagram/tools/claims.py`, ported by
-// feature 449 T82 under `ask:449-T82-claims`): `l7r-gate claims <command>` behind `make claims-*`, `l7r-gate tunables` behind
-// `make tunables`, and `l7r-gate impl-check` behind `make impl-check` and the closing check (`impl_check.py`'s port, feature 449 T132, which
-// took `l7r-gate claims-door` with its last caller). The units are the Rust's and the procedure sections ([`scope`]): the `.py` half,
-// read through `scripts/bundle_door.py`, left with the engine's Python (feature 449 T158).
+// The research claims' tools: `l7r-gate claims <command>` behind `make claims-*`, `l7r-gate tunables` behind `make tunables`, and
+// `l7r-gate impl-check` behind `make impl-check` and the closing check. A claim belongs to a unit: a Rust item of the crates the
+// claims walk reads, or a section of a procedure document ([`scope`]).
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -48,20 +45,20 @@ mod triage;
 mod tunables;
 mod units;
 
-// The files `claims rekey` carries rows in and by: the index, the deferred list and the port map (501 T75: a hand-in's carry asks the
-// rekey again only where one of them moved).
+// The files `claims rekey` carries rows in and by: the index, the deferred list and the port map. A hand-in's carry asks the
+// rekey again only where one of them moved.
 pub const REKEYED: [&str; 3] = [index::INDEX, index::DEFERRED, ports::PORTS];
 
-// Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl` block's
-// items inside it, a `mod` block and a function's body not entered: the reader `check process-idents` asks of the tooling crates, which
-// the walk itself prunes (feature 479 T06, plan D14).
+// Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl`
+// block's items inside it, a `mod` block and a function's body not entered. `check process-idents` reads the tooling crates with
+// it, which the claims walk itself leaves out.
 #[must_use]
 pub fn rust_items(source: &str) -> Vec<units::Item> {
     units::items(source, 0, "", false)
 }
 
-// Every path the claims tools read at a tree: the base read's (the engine, the procedures, the questions) and the records (the push
-// gate's test holds each judged).
+// Every path the claims tools read at a tree: the engine, the procedures and the questions, and the claims' own records. A test
+// of the push gate holds that each is judged.
 #[must_use]
 pub fn read_paths() -> Vec<&'static str> {
     let mut out = report::BASE_PATHS.to_vec();
@@ -75,7 +72,7 @@ pub fn read_paths() -> Vec<&'static str> {
     out
 }
 
-// What the round arbiter's bundle reads of the claims at `root` (`arbiter_bundle.claims_section`): each claim's backing and line by key, and the index.
+// What the round arbiter's bundle reads of the claims at `root`: each claim's backing and line by key, and the index.
 //
 // # Errors
 //
@@ -100,15 +97,14 @@ pub fn rows_and_index(
     ))
 }
 
-// The open findings a Rust stage's landing answers for, and the rest in the files it changes (feature 444 FR-021): `make land`'s
-// question, in process since feature 449 T121 (`ask:449-T83-scope`), where `land.py` asked the door.
+// The open findings a Rust stage's landing answers for, and the rest in the files it changes: `make land`'s question.
 //
-// `_root` and `_seam` (the Python modules the stage's seam imports) are read no more since feature 449 T158 deleted the engine's
-// Python, kept for the land's call.
+// `_root` and `_seam` are not read. They and the result type stand because the landing's call has that form
+// (`rust/gate/crates/land_run/src/inproc.rs`).
 //
 // # Errors
 //
-// None since T158; the result is kept for the land's call, made while the seam's Python reads could fail.
+// None.
 pub fn scope_split(
     _root: &Path,
     report: &str,
@@ -118,8 +114,8 @@ pub fn scope_split(
     Ok(seam::split(report, changed))
 }
 
-// `keys` filed as a carry into feature directory `d` - a new open box where `task` is "", its row in the carry record
-// (`carry::file_keys`): the landing's replay of a carry onto `staging` (486 T25, `land`'s `carry_filed.rs`).
+// `keys` filed as a carry into feature directory `d` - a new open box where `task` is "", its row in the carry record: the
+// landing's replay of a carry onto `staging` (`rust/gate/crates/land_run/src/carry_filed.rs`).
 //
 // # Errors
 //
@@ -128,7 +124,7 @@ pub fn carry_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result
     carry::file_keys(d, task, keys, ruling)
 }
 
-// The claims bundles in flight now (`claims_flight.live`).
+// The claims bundles in flight now.
 //
 // # Errors
 //
@@ -137,8 +133,7 @@ pub fn flight_live(root: &Path) -> Result<Vec<String>, crate::record::repo::Fail
     flight::live(root, flight::now())
 }
 
-// A temporary directory no other run of this process or another takes, removed when it is dropped - on a `?` and a panic too
-// (feature 449 T101): `tempfile.TemporaryDirectory`'s.
+// A temporary directory no other run of this process or another takes, removed when it is dropped - on a `?` and a panic too.
 pub fn temp_dir(tag: &str) -> l7r_base::tempdir::TempDir {
     l7r_base::tempdir::TempDir::new(&format!("claims-{tag}"))
 }
@@ -172,7 +167,7 @@ fn usage(what: &str, why: &str) -> Reply {
     }
 }
 
-// The subcommands and the flags each takes, as `claims_cli._parser` declares them; the required ones.
+// The flags each subcommand takes, and those it requires.
 fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     let v = Spec::value;
     Some(match cmd {
@@ -244,11 +239,11 @@ fn split_top(args: &[String]) -> Result<Top<'_>, String> {
     Err("the following arguments are required: cmd".to_owned())
 }
 
-// `--delta-base=<commit>`: the base a hand-in reads its delta from, given to a call in `make land`'s own process (461 T38). WHY: the
-// first pass's in-process claims calls (the carry, the known drifts, the report) never saw `L7R_DELTA_BASE`, which the hand-in hands
-// its child processes alone (461 T34), so they read the merge base with origin/main and judged every staged batch. Given, it stands in
-// for the variable for the one call ([`l7r_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base
-// even where the variable is exported. Only the `=` form: an empty value is a value.
+// `--delta-base=<commit>`: the base a hand-in reads its delta from, given to a call in `make land`'s own process. Such a call
+// does not see `L7R_DELTA_BASE`, which the hand-in hands its child processes alone; without the flag it would read the merge base
+// with origin/main and judge every staged batch. Given, it stands in for the variable for the one call
+// ([`l7r_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base even where the variable is
+// exported. Only the `=` form is read, so that an empty value is a value.
 const DELTA_BASE: &str = "--delta-base=";
 
 // The top level's root, its base given (None: none given), the subcommand and its arguments.
@@ -261,17 +256,14 @@ fn toplevel(root: &str) -> PathBuf {
     PathBuf::from(l7r_base::py_text::strip(&top))
 }
 
-// THE PATTERNS COMPILED SIDE BY SIDE, ONCE A PROCESS (feature 449 T167): the crate's 48 patterns and core's took 25 ms to compile one
-// after another, the longest 3-5 ms (observed 2026-11-17, method: each compiled in the crate's test build), and a command compiled the ones it
-// read as it reached them, 15 ms of its first run; here each is compiled on a thread of its own while the command asks git for the
-// tree, a pattern the command reaches first waiting on its thread as it would on its own compiling. A test of a command took over
-// FR-008's tenth of a second with it.
+// The patterns are compiled side by side, once a process: each on a thread of its own while the command asks git for the tree, a
+// pattern the command reaches first waiting on its thread as it would on its own compiling. Compiled one after another as a
+// command reached them, they took 15 ms of its first run, and a test of a command took over the tenth of a second a test may
+// take.
 //
-// THE WALK'S ALONE FOR `owed` AND `triage-owed` (462 T619): the claims hints `make plan-delta` and `make decide` ask read only the
-// walk's patterns (`all_units`, `rows_of`, `owed`), 14 of the 51 - context's, index's, units' and five of grammar's six, observed
-// 2026-11-29, method: each command run with nothing warmed and every pattern's `LazyLock` read for `<uninit>` at its end - and the
-// other 37 took 91M of `claims triage-owed`'s 2,119M instructions (callgrind 2026-11-29, all warmed against the walk's alone) for nothing. Every
-// other command warms them all, as before. A pattern a command reads that its sets leave out is compiled where it is first read.
+// `owed` and `triage-owed` warm the walk's patterns alone. `triage-owed`, which the hints of `make plan-delta` and `make decide`
+// ask, reads no others, and compiling the rest was about 4% of its instructions, for nothing. A pattern a command reads that its
+// sets leave out, as `owed` reads those of the labels and the stale figures, is compiled where it is first read.
 static WALK: [&[&LazyLock<Regex>]; 4] =
     [&context::WARM, &grammar::WARM, &index::WARM, &units::WARM];
 static REST: [&[&LazyLock<Regex>]; 11] = [
@@ -350,12 +342,12 @@ pub fn cli(args: &[String]) -> Reply {
             ),
         );
     }
-    // `--kind process`: the process claims, through the same verbs (feature 479 T15, plan D14)
+    // `--kind process`: the process claims, through the same verbs
     let kind = match process::asked(&parsed) {
         Ok(kind) => kind,
         Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
     };
-    // 485 T28: an ident's citations are process claims; a research claim cites a page, never an ident (nor one converted, 500 T98)
+    // these two flags name a process ident, now and before its conversion: a research claim cites a page, never an ident
     let of_process = ["--ident", "--old"].into_iter().find(|f| parsed.has(f));
     if let Some(flag) = of_process.filter(|_| !kind) {
         return usage(

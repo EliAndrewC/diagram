@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-23T08:37:15+00:00",
+ "final_url": "https://www.thegazette.co.uk/London/issue/17266/page/1513/data.pdf",
+ "first": "27/271792f50b3d/20261223T083657Z",
+ "gm_copies": [],
+ "keys": [
+  "london-gazette-1817-sovereign"
+ ],
+ "notes": [
+  "0456-what-did-a-years-goods-a-days-labor-and-a-roof-cost-in-london-and-southern-england-in-the-1820s.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "27/271792f50b3d/20261223T083712Z",
+ "reason": "HTTP 403",
+ "revision": "",
+ "sha256": "d058c2df810d376247cb7c7e1656d29166c89f85d19092b805ae21c4fd85de13",
+ "url": "https://www.thegazette.co.uk/London/issue/17266/page/1513/data.pdf"
+}

@@ -95,7 +95,7 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
     assert_eq!(tried, Ok(None));
 }
 
-// 484 T04: each month file's rows committed alone, a month file HEAD lacks committed with its opening, and the tree's other rows
+// Each month file's rows are committed alone, a month file HEAD lacks is committed with its opening, and the tree's other rows are
 // left after it.
 // Asserts WHO_MAY_WRITE_WHERE.ledger_by_tool.
 #[test]
@@ -140,8 +140,8 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     assert!(commit_each(&[(d.join("../nowhere/x.md"), "r".to_owned())], "m").is_err());
 }
 
-// 477 T211, RED FIRST: ledger-owed committed 27c441fab1 on the merge a `make file-staged` had made in the clone itself, and the
-// next filing left it on no ref. The commit waits on the tree's commit lock a filing holds.
+// The commit waits on the tree's commit lock that a filing holds: a commit made on the merge of a filing at work could end on no
+// ref.
 #[test]
 fn a_commit_waits_on_the_tree_s_commit_lock() {
     let d = dir("own-commit-locked");

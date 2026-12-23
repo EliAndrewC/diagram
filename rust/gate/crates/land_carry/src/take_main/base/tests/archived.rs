@@ -1,7 +1,7 @@
-// A section one side ARCHIVED at its tick while the other edited it (477 T501): the shape of 477 T457 and 483 T58 on
-// 2026-12-13 - `develop` adc24c1342 ticked each task and moved its section to an archive part, `origin/main` 17054e3ccb held it
-// open with a builder's change - which stopped every handout's base ("the builder changed the section ..., which the clone
-// removed"). The archived section wins and the open side's words are carried into its archive part; the merge never stops.
+// A section that one side archived at its tick while the other edited it: `develop` ticked a task and moved its section to an archive
+// part, and main held the section open with a builder's change. A merge that stopped here would keep a snapshot of `develop` from being
+// brought onto main. So the archived section wins, the open side's words are carried into its archive part, and the merge does not
+// stop.
 
 use super::super::super::super::branches::DEVELOP;
 use super::{commit_to, git, merged, world, Based, MAIN_REF};
@@ -35,7 +35,6 @@ fn read(tree: &std::path::Path, rel: &str) -> String {
 
 #[test]
 fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried_into_the_part() {
-    // RED FIRST (477 T501): the old merge stopped here, Conflict on the plan, the handout refused
     let (_dir, _root, tree) = world("base-archived");
     let base = commit_to(
         &tree,
@@ -79,7 +78,8 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried
         panic!("{:?}", merged(&tree, DEVELOP));
     };
     assert!(resolved.iter().any(|r| r.starts_with(PLAN)), "{resolved:?}");
-    // both archived sections out of the open plan, the clone's marker kept (a plan's markers are the clone's, 461 T74)
+    // both archived sections out of the open plan, and `develop`'s marker kept, since a plan's markers are those of the side merged
+    // onto
     assert_eq!(
         read(&tree, PLAN),
         format!("# Plan\n\n{T1}{}", marker("T2 to T2"))

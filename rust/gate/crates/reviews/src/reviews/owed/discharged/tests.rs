@@ -1,5 +1,5 @@
-// A glyph unit the round arbiter's accept discharged (449 T377): recorded bound to its kind's marks, and read so by the owed lookup
-// until they move.
+// A glyph unit the round arbiter's accept discharged: recorded bound to its kind's marks, and read so by the owed lookup until they
+// change.
 
 use std::path::{Path, PathBuf};
 
@@ -47,8 +47,8 @@ fn glyphs(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// RED FIRST (449 T377): an accept named only a unit's discharge in its words, so the unit stayed owed and the push refused it with
-// no verdict record; recorded, it is owed by nothing - the push, `make verify`, the glyph hour - until its kind's marks move.
+// Once an accept is recorded as a unit's discharge, the unit is owed by nothing - not the push, `make verify` or the glyph hour - until
+// its kind's marks change.
 // Asserts REVIEW_OWED_ON_OCCASION.ruling_discharges.
 #[test]
 fn an_accept_discharges_a_glyph_unit_until_its_marks_move() {
@@ -150,9 +150,8 @@ fn a_record_that_does_not_stand_discharges_nothing() {
     assert_eq!(glyphs(&r), [WEIR]);
 }
 
-// 463 T062: in the develop branch layout a tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common
-// directory, found from the files (a worktree's `.git` is a file); where no repository stands above the root there is no record.
-// (476 T47: 451 T442's case of a linked worktree of the session clone folded in, the registry named by the crate's world.)
+// A tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common directory, found from the files (a worktree's
+// `.git` is a file); where no repository stands above the root there is no record.
 // Asserts REVIEW_OWED_ON_OCCASION.ruling_discharges.
 #[test]
 fn a_develop_branch_layout_tree_records_its_discharge_in_the_common_dir() {
