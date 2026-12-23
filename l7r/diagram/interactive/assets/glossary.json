@@ -25175,5 +25175,43 @@
   "variants": [
    "renyin"
   ]
+ },
+ "futon": {
+  "def": "A padded quilt or mattress of cloth, usually stuffed with cotton, laid out on the mats of a Japanese room to sleep on. Poor households might fill one with worked straw instead.",
+  "variants": [
+   "futon",
+   "futons"
+  ]
+ },
+ "widths of cloth": {
+  "def": "Strips of cloth, each as wide as it came off the loom, sewn side by side. The count gives the size of a piece of bedding: a futon of five widths is broader than one of four.",
+  "variants": [
+   "widths of cloth",
+   "five widths",
+   "four widths"
+  ]
+ },
+ "Takamiya cloth": {
+  "def": "A cloth sold for edging tatami mats. In Edo in 1845 it cost less than half as much as edging with a large crest.",
+  "variants": [
+   "Takamiya cloth",
+   "Takamiya edging",
+   "Takamiya"
+  ]
+ },
+ "Shichito": {
+  "def": "Another name for Ryukyu matting, the rough, cheap matting put on tatami floor mats.",
+  "variants": [
+   "Shichito",
+   "Shichito facing",
+   "Shichito mat",
+   "Shichito mats"
+  ]
+ },
+ "Korean edging": {
+  "def": "A patterned edging for tatami mats, made with a small or a large pattern. In one account of 1439 the best grade cost about twice as much to put on as the grade in plain cloth.",
+  "variants": [
+   "Korean edging"
+  ]
  }
 }
