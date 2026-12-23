@@ -3,7 +3,7 @@ CHECK quote-check, round 1: 0387 38 notes (19 SUPPORTS, 16 PARTIAL, 3 DIFFERS), 
 CHECK record-format, round 1: vocabulary 13, 12, 16, 12 and 6 (0387, 0388, 0389, 0390, 0416), no session note, no history. Round 2: 0, 3, 2, 1, 0; all answered but `danka` (below).
 CHECK translation-check, round 1: 262 pairs, 18 LOOSE, 2 WRONG, 7 CANNOT-TELL. Round 2: 320 pairs, 1 WRONG (a fun read as a bu, 0387), 5 LOOSE, 1 CANNOT-TELL, settled by the source reader (kin, and a stack of cakes); all answered.
 CHECK intro-check: 5 of 5 INTRO-OK.
-CHECK source-applicability: 32 write-ups, all APPLICABLE-WITH-LIMITS; 46 edits applied.
+CHECK source-applicability: 32 write-ups, all APPLICABLE-WITH-LIMITS; 46 edits applied. Round 2 on five write-ups the source reader had changed: all APPLICABLE-WITH-LIMITS, one limit added (how few temples stand behind the 1776 shares); 2 edits applied.
 CHECK source-reader: round 1 on bassino-2006 and coin-walk; round 2 on 13 sources whose notes gained passages, 74 claims, 70 READ; 3 CONTRADICTED (one temple's gifts "swung", an English title, a year range on a standing entry) and 1 NOT-FOUND (a comment); 23 edits applied, 1 kept for the correction task. Five more dispatches were refused, below.
 CHECK round-arbiter: accept on source-reader for 0387 and 0388 at round 3.
 CHECK built: make record CHECK=1, make glossary, make question-sizes (0387 at 19,997 of 20,000 bytes: the next addition splits it) and make money-candidates CHECK=1 pass. 22 new glossary terms; variants added to kaimyo, kumigashira and gun-bugyo.
