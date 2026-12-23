@@ -6,7 +6,7 @@
   review went back (451 T84's line). The brief alone: 27 of 205 builders had dispatched a review themselves, 35 calls, none
   refused, so nothing but the briefs had stood in the way (its plan section). The report's text: its brief asked for the
   verdict store, and no reason is recorded.
-- **Taken**: `not_ready_held`, with `review_awaited`, `cap_passes` (451 T12's cap leaves a builder its handoff alone),
+- **Taken**: `not_ready_held`, with `review_awaited`, `cap_passes` (at 451 T12's cap),
   `gate_unanswered` at `ASK_LIMIT`, 40 s, a GUESS, and the escape `STOP_OK` (`escapes_apart`).
 - **Reopens**: `STOP_OK` taken in more than 5 of the last 50 landed tasks (10%, a GUESS), each escape counted as a task of its own,
   an upper bound; it replaces the old trigger, an escape taken on most of a week's holds.

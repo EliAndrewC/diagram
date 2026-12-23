@@ -4,13 +4,14 @@ running check costs twice more: the stop wakes the session for nothing, and the 
 
 - **`background_held`: the shell is looked up, not remembered.** The agent's transcript names each shell it launched, by a
   background call or by a foreground one the harness moved, and `/proc` says whether a live process still writes its output file.
-  The completion notice is not read, since it comes after the shell ends. The wait named is
+  The wait named is
   `timeout 170 tail --pid=<pid> -f /dev/null`, repeated: the harness moves an agent's foreground call to the background at 180 s
   whatever its timeout (measured, 93 moves of 93), so `WAIT_S`, 170 s, keeps the wait itself from being moved. The `kill` names
   the shell's whole tree, since killing the shell alone leaves what hangs under it. It holds every agent, not builders alone,
-  because any agent's hung command goes unseen once its agent has ended. An agent it launched is no shell and is not held here;
+  because any agent's hung command goes unseen once its agent has ended. A command that hangs while its agent is still at work
+  is not this rule's but `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s. An agent it launched is no shell and is not held here;
   a plan review is `review_awaited`'s. It comes before the other hold; no source says why.
-- **`not_ready_held`: the verdict store is read, never the report's words**, as its task asked, no reason given. The gate
+- **`not_ready_held`: the verdict store is read.** The gate
   answers for the one task (`l7r-gate plan decided <root> <feature> <task>`). The deferral's form is `PLAN_LINTED_BEFORE_REVIEW`'s
   (`docs/process/PLAN_LINTED_BEFORE_REVIEW/`), asked again here so that a section decided under an escape is held until its
   deferral is filed. A builder is an agent of no defined type but `builder`, launched by the session itself, its brief naming a
@@ -26,7 +27,7 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   task landing no code answers a filing checklist when it is filed. A tag naming no procedure file, or one that cannot be read,
   is held as any other task.
 - **`handed_in_passes`: the hand-in has judged the section already.** The gate is asked of the session's tree, which may stand
-  behind the hand-in and still hold the task's unfilled stub, so a builder with everything done was told to ask for a review. A
+  behind the hand-in and still hold the task's unfilled stub, so its answer there is out of date. A
   later start, a repair's, is work the hand-in never judged, so it is held again.
 - **`review_awaited`: the wait costs nothing.** The builder has done its part, and the notification brings it back to a stop
   judged afresh. Only a `spec-fidelity` launch counts, the type of the plan review.
