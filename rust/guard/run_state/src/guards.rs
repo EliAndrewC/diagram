@@ -1,4 +1,4 @@
-// This family's guards, one module each (494 T41).
+// This family's guards, one module each.
 
 pub mod agent_stall_hooks;
 pub mod blocked_fetch_hooks;
