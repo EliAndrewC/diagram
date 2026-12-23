@@ -1,5 +1,5 @@
-// What each review check yields for its cost (feature 375 amendment 8, FR-037; feature 449 T76, from `review_yield.py`): each check's passes, what
-// became of its findings, its hours and findings acted on per hour, read from the review ledger's measured rows.
+// What each review check yields for its cost: its passes, what became of its findings, its hours and its findings acted on per hour,
+// read from the review ledger's measured rows.
 
 use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -26,7 +26,7 @@ const DISMISSED: [&str; 11] = [
     "left",
 ];
 const DEFERRED: [&str; 3] = ["put to the gm", "left for", "not applied"];
-// FR-037 counts a finding filed as acted on, whatever the cell opens with.
+// A deferred finding whose cell holds one of these was filed as a task, and counts as acted on.
 const FILED: [&str; 3] = ["filed", "carried", "follow-up"];
 const NOT_AN_ACT: [&str; 3] = ["", "-", "re-dispatched"];
 const COLUMNS: [&str; 11] = [
@@ -56,8 +56,8 @@ fn number_in(re: &Regex, text: &str) -> Option<f64> {
     re.captures(text).ok()??.get(1)?.as_str().parse().ok()
 }
 
-// The measured rows from `since` on, each its ten cells; a row with another count, or no wall time, is not one; a row repeating an
-// earlier one but for its `acted on` cell is that row's pass written twice and is not counted again (461 T166, `census::finding_key`).
+// The measured rows from `since` on, each its ten cells. A row with another count of cells, or with no wall time, is not one. A row that
+// repeats an earlier one in every cell but `acted on` is the same pass written twice, and is not counted again (`census::finding_key`).
 fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
     let mut findings = HashSet::new();
     text.lines()
@@ -74,7 +74,7 @@ fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
-// A row that records a finding; a CLEAR pass's row written from its reply records none (489 T88, `census::class_of`).
+// Whether a row records a finding. The row of a clean pass that was written from its agent's reply records none (`census::class_of`).
 fn has_finding(c: &[String]) -> bool {
     !["nothing", "-", ""].contains(&class_of(c).to_lowercase().as_str())
         && !c[4].starts_with("- ")
@@ -221,7 +221,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         || root.join(l7r_records::ledger::folder::DIR),
         std::path::PathBuf::from,
     );
-    // a file as it is, the folder's month files joined (484 T04)
+    // a ledger file is read as it is, a ledger folder as its month files joined
     let rs = rows(
         &l7r_records::ledger::folder::read(&ledger).unwrap_or_default(),
         since,

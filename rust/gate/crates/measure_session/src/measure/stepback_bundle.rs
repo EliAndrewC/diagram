@@ -1,15 +1,11 @@
-// The bundle the round arbiter steps back over at the feature's hourly checkpoint (feature 383, plan D11; feature 449 T120, from
-// `stepback_bundle.py`, under `ask:449-T83-scope`).
+// The bundle that the round arbiter reads at a feature's hourly checkpoint, stepping back over the hour's work.
 //
-// WHY (the GM 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically"*). The
-// hourly check one session ran by hand over another's log found loops, guards misfiring and slow steps the working session could not
-// see from inside. Its reading is mechanical, so this does it; the judging is the round arbiter's, from outside, on what this writes.
+// A look from outside at another session's hour finds loops, guards that misfire and slow steps which the working session cannot see
+// from inside. The reading is mechanical, so this module does it; the judging is the round arbiter's, on what this writes.
 //
 // It writes, under `/tmp/l7r-check/step-back-<feature>-<n>/`: `time.md` (where the hour went), `dispatches.md`, `refusals.md`,
-// `task.md`, `words.md` (`stepback_bundle/words.rs`), `fix-yield.md` (`fix_yield.rs`, in process) and `MANIFEST.md`, each in the order
-// the Python wrote them, so a raise part-way leaves the same files. The checkpoint's window and the repository's git directory come
-// from the reviews crate in process (`reviews::gitdir`, `git`, `checkpoint::state`), where the Python reached them through
-// `scripts/reviews_door.py`'s three verbs, which leave with this port (`ask:449-T89-reviews`).
+// `task.md`, `words.md` (`stepback_bundle/words.rs`), `fix-yield.md` (`fix_yield.rs`) and `MANIFEST.md`, in that order, so an error
+// part-way leaves the files before it. The checkpoint's window and the repository's git directory come from the reviews crate.
 //
 // `l7r-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
 
@@ -38,15 +34,15 @@ type Row = Map<String, Value>;
 pub struct Env {
     pub home: PathBuf,
     pub now: f64,
-    // The environment the tree is read with (feature 451 T38: a test's own, never a session's exports); its path unused.
+    // The environment the tree is read with, so that a test gives its own and no session's exports reach it; its path is not used.
     pub base: l7r_base::env::Rooted,
 }
 
-// `_lines`: a JSONL file's objects read with `errors="replace"`, none where it is no file.
+// A JSONL file's objects, its bytes that are not UTF-8 replaced; none where the path is no file.
 //
 // # Errors
 //
-// A file that cannot be read: the Python's `OSError`.
+// The file cannot be read.
 pub fn lines(path: &Path) -> Result<Vec<Row>, Raised> {
     let mut out = Vec::new();
     each_object(path, |m| {
@@ -56,7 +52,7 @@ pub fn lines(path: &Path) -> Result<Vec<Row>, Raised> {
     Ok(out)
 }
 
-// `_iso`: `datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d %H:%M UTC")`, the microseconds rounded half to even first.
+// `t` as `YYYY-MM-DD HH:MM UTC`, its microseconds rounded half to even first, as Python's `datetime` rounds them.
 fn iso(t: f64) -> String {
     let mut whole = t.trunc();
     let us = ((t - whole) * 1e6).round_ties_even();
@@ -74,7 +70,7 @@ fn iso(t: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02} UTC")
 }
 
-// `time.strftime("%Y%m%dT%H%M%S", time.gmtime(t))`: `gmtime` floors the seconds.
+// `t` in UTC as `YYYYMMDDTHHMMSS`, its seconds floored: the form that a guard-log file's name opens with.
 fn compact(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -85,7 +81,7 @@ fn compact(t: f64) -> String {
     format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}")
 }
 
-// `_ts(str(e["t"]))`.
+// An event's time, in seconds since the epoch.
 fn t_of(e: &Row) -> Result<f64, Raised> {
     ts(&py_str(&e["t"]))
 }
@@ -94,9 +90,9 @@ fn t_of(e: &Row) -> Result<f64, Raised> {
 //
 // # Errors
 //
-// An event time `fromisoformat` cannot read.
+// An event time that cannot be read.
 pub fn dispatches(events: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
-    // a dict: a restarted id keeps its first place
+    // in the order they started; an id that starts again keeps its first place
     let mut started: Vec<(String, (f64, String, String))> = Vec::new();
     let mut out = Vec::new();
     for e in events {
@@ -135,8 +131,8 @@ pub fn dispatches(events: &[Row], since: f64, until: f64) -> Result<Vec<String>,
     Ok(out)
 }
 
-// One line per guard refusal of these sessions in the window (the guard log: a file per firing, named by its UTC time, and the days
-// the host's nightly tidy packed into its `archive/`, 483 T66); no session named, every refusal.
+// One line per guard refusal of these sessions in the window; where no session is named, every refusal. The guard log holds a file per
+// firing, named by its UTC time, and in its `archive/` the days that the host's nightly tidy packed.
 #[must_use]
 pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<String> {
     let (lo, hi) = (compact(since), compact(until + 1.0));
@@ -155,7 +151,7 @@ fn window_entries(log: &Path, lo: &str, hi: &str) -> Vec<(String, Option<String>
         .flatten()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        // `glob("*.json")`: the suffix as written, case and all, a bare `.json` too
+        // the suffix as written, its case too; a bare `.json` is an entry
         .filter(|n| n.as_bytes().ends_with(b".json"))
         .collect();
     let mut found: Vec<(String, Option<String>)> = live
@@ -173,8 +169,8 @@ fn window_entries(log: &Path, lo: &str, hi: &str) -> Vec<(String, Option<String>
     found
 }
 
-// A refusal's line where the entry `text` named `name` is one of these sessions' (`refused` too: the pair guard's hour refusal logs
-// so, the round arbiter's tooling fix on hour:385-approach-checklist@10).
+// A refusal's line, where the entry `text` named `name` is one of these sessions'. The event `refused` counts beside `blocked`: the pair
+// guard logs its hour refusal so.
 fn refusal(sids: &[String], name: &str, text: &str) -> Option<String> {
     let Ok(Value::Object(r)) = serde_json::from_str::<Value>(text) else {
         return None;
@@ -202,12 +198,12 @@ fn refusal(sids: &[String], name: &str, text: &str) -> Option<String> {
     ))
 }
 
-// Every session that worked the feature in the window, busiest first: the `sid`s of its events there - EVERY ONE, NOT THE BUSIEST
-// (the round arbiter's tooling fix on hour:385-approach-checklist@16).
+// Every session that worked the feature in the window, busiest first: the `sid`s of its events there. All of them, not the busiest
+// alone, since the bundle reads each one's transcript.
 //
 // # Errors
 //
-// An event time `fromisoformat` cannot read.
+// An event time that cannot be read.
 pub fn sessions_of(events: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     let mut sids: Tally<String> = Tally::default();
     for e in events {
@@ -222,8 +218,8 @@ fn busiest(sids: &Tally<String>) -> Vec<String> {
 
 // One event counted to its session where it falls in the window.
 fn session_event(sids: &mut Tally<String>, e: &Row, since: f64, until: f64) -> Result<(), Raised> {
-    // a line no hook wrote (feature 451 T05: a gate tool's `Phase`, a background run's `BgEnd`) is no session's event: its `sid`
-    // is the process's, and it would add a session, or rank one, by a run's steps
+    // a line that marks no hook event (`events::ASIDE`: a `Phase` span, a background run's `BgEnd`) is not counted: a gate's many steps
+    // would rank a session by its runs, and a `sid` found on such lines alone would add one
     if super::events::ASIDE.contains(&super::events::or_s(e, "ev").as_str()) {
         return Ok(());
     }
@@ -255,9 +251,8 @@ fn transcript_of(sid: &str, projects: &Path) -> Result<Option<PathBuf>, Raised> 
     Ok(hits.pop().map(|h| h.1))
 }
 
-// (the records, merged by time, the sessions read, the sessions whose transcript was not found). A replay's `transcript` is read
-// alone (SC-008); else every session's, each record tagged `_sid` when there is more than one.
-// The records, the sessions read and the sessions not found.
+// The records merged by time, the sessions read, and the sessions whose transcript was not found. A replay's `transcript` is read alone;
+// otherwise every session's is, and each record is tagged `_sid` when more than one session is asked for.
 type Records = (Vec<Row>, Vec<String>, Vec<String>);
 
 fn records_of(
@@ -309,8 +304,8 @@ fn window_times(records: &[Row], since: f64, until: f64) -> Result<Vec<f64>, Rai
     Ok(out)
 }
 
-// The stretches of the window, five minutes or longer, in which no record read has a timestamp (the round arbiter's tooling fix on
-// hour:395@2).
+// The stretches of the window, five minutes or longer, in which no record read has a timestamp: minutes the arbiter must judge as
+// unseen, not as idle.
 fn silent_minutes(records: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     let mut marks = window_times(records, since, until)?;
     marks.sort_by(|a, b| cmp_f(*a, *b));
@@ -337,8 +332,8 @@ fn model_time(records: &[Row], since: f64, until: f64) -> Result<f64, Raised> {
     Ok(turns(&kept)?.iter().fold(0.0, |s, p| s + p.1))
 }
 
-// The bundle's `MANIFEST.md`: the four questions, the two rulings and how to record one; `{trigger}`, `{feature}`, `{since}` and
-// `{until}` filled in one pass, as `str.format` fills them.
+// The bundle's `MANIFEST.md`: the four questions, the two rulings and how to record one. `{trigger}`, `{feature}`, `{since}` and
+// `{until}` are filled in one pass, so that a filled-in value is never itself read for a placeholder.
 const MANIFEST: &str = r#"# Step-back bundle - {trigger}
 
 The feature's hourly checkpoint (feature 383): you are the round arbiter, stepping back over one hour of a session's work on
@@ -421,17 +416,15 @@ fn or_none(lines: &[String]) -> String {
     }
 }
 
-// The sessions of every feature's log in the clone (`sessions_of`), or of this feature's events where there is no log directory:
-// each event counted as its line is read and kept no longer (497 T18: every log held at once was the 628 MB that ran `make
-// tool-yield` to 2.8 GB).
+// The sessions of every feature's log in the clone (`sessions_of`), or of this feature's events where there is no log directory. Each
+// event is counted as its line is read and kept no longer: the logs held at once take gigabytes of memory.
 fn clone_sessions(
     g: Option<&Path>,
     events: &[Row],
     since: f64,
     until: f64,
 ) -> Result<Vec<String>, Raised> {
-    // EVERY SESSION OF THE CLONE IN THE WINDOW (the round arbiter's tooling fix on hour:395-shrine-building-costs@2): sessions come
-    // from every feature's log in the clone
+    // every feature's log is read, not this feature's alone, so that no session of the clone in the window is left out
     match g {
         Some(g) if g.join("l7r-events").is_dir() => {
             let mut logs =
@@ -454,7 +447,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
         return Ok(Vec::new());
     }
     super::events::read_text(&tasks)?;
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    // read whole, with the parts of a rolled-over tasks.md
     let text = l7r_records::features::archive::tasks_parts::full(dir);
     Ok(splitlines(&text)
         .into_iter()
@@ -515,7 +508,7 @@ fn words_md(
 //
 // # Errors
 //
-// Any raise of the readers, or a file that cannot be written: the files written before it stay, as the Python's did.
+// Whatever stops one of the readers, or a file that cannot be written. The files written before it stay.
 pub fn build(
     trigger: &str,
     root: &Path,
@@ -555,7 +548,7 @@ pub fn build(
             or_none(&refusals(&sids, since, until, &guard_log))
         ),
     )?;
-    // where it stands, in either layout (498 T04)
+    // where the feature's directory stands, in either layout of `specs/`
     let home = l7r_records::features::lookup::dir_named(root, feature)
         .unwrap_or_else(|| root.join(l7r_records::features::lookup::old_path(feature, "")));
     let open = open_tasks(&home)?;
@@ -568,7 +561,7 @@ pub fn build(
         &out.join("words.md"),
         &format!("# The sessions' own words\n\n{top}\n\n{said}\n"),
     )?;
-    // EACH FIX'S YIELD (feature 385 T119, D141; the GM's change 3 of 2026-10-19): a fix that does nothing is retired
+    // each fix's yield is in the bundle so that a fix that does nothing can be retired
     let yields = fix_yield::report(root, &home, env.now, &guard_log)?;
     write(
         &out.join("fix-yield.md"),
@@ -634,7 +627,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-// `float(checkpoint_state(root).get("since") or time.time() - 3600)`: the open checkpoint's start, else the last hour.
+// The open checkpoint's start, else an hour ago.
 fn checkpoint_since(state: &Map<String, Value>, now: f64) -> f64 {
     match state.get("since") {
         Some(v) if super::events::truthy(v) => v.as_f64().unwrap_or(0.0),
@@ -664,8 +657,8 @@ fn run(
         .map_or("", |(_, n)| n)
         .replace('@', "-");
     let out = match p.text("--out", "") {
-        // the bundles' root, core's (feature 449 T160): `/tmp/l7r-check`, and in a test build the run's own directory - a test of the default
-        // OUT wrote into the real root, outside the run's TMPDIR and its leak check, and one removed that root where it was empty
+        // the bundles' root is core's: `/tmp/l7r-check`, and in a test build the run's own directory, so that a test of the default
+        // neither writes into the real root nor removes it
         "" => l7r_gate_core::record::bundle::default_root().join(format!("step-back-{name}")),
         o => py_path(o),
     };
