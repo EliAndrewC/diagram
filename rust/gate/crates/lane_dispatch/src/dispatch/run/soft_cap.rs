@@ -1,26 +1,23 @@
-// THE RUNNER PAUSES THE POOL AT THE WEEKLY SOFT CAP (499 T10; the GM 2026-12-20: "I want existing promotions and validations and
-// builders to complete, but no new tasks to start"): each sweep of the run list's handouts (`super::handouts`) reads the account's
-// 7-day figure - the newest live reading under the soft cap's directory (`~/.claude/usage-cap`, [`newest`]: the `latest-<session>.json`
-// last written whose week has not reset and that names its account, as `l7r_base::soft_cap::reading` reads one) - and where it is at
-// or above that account's cap in force, writes the soft cap's pause itself ([`at_cap`]), as `make pool-pause SOFT_CAP=1` writes it
-// (477 T401): its record lifts it once the cap is raised above the figure. One `move` line [`PAUSED`] and one `owed` line, written
-// [`INFO`] (the pause owes the session nothing; it is summed up at its next wake), say so, ONCE for a run list, account and cap: a
-// session's `make pool-resume` ends the run list too, and a new list set at the same cap is paused again once.
+// THE RUNNER PAUSES THE POOL AT THE WEEKLY SOFT CAP: work under way finishes, and no new task starts. Nothing else would hold the
+// run list's builders to the cap, since they are headless and have no usage reading of their own.
 //
-// UNDER THE PAUSE the runner briefs no run-list task (`crate::offer::free_verdict`, the walk passing every pick but a lane repair),
-// while what is running finishes: a builder at work, its resume in its held tree (`super::resume`), the lane repairs and the batch
-// fix-ups that promotion and validation owe (`super::super::builder`), and the batches themselves. WHY: until now only a session
-// that typed `make pool-pause SOFT_CAP=1` paused the run list; the runner briefed it past the cap, and its builders, headless with
-// no usage reading of their own, were never refused by the user's `usage_cap.py`.
+// Each sweep of the run list's handouts (`super::handouts`) reads the account's 7-day figure from the newest live reading under
+// the soft cap's directory (`~/.claude/usage-cap`, [`newest`]). Where it is at or above that account's cap in force, the runner
+// writes the soft cap's pause ([`at_cap`]), as `make pool-pause SOFT_CAP=1` does, and the pause's record lifts it once the cap is
+// raised above the figure. One `move` line [`PAUSED`] and one `owed` line say so, the second written [`INFO`] because the pause
+// owes the session nothing. They are written once for a run list, account and cap, so a pause that the session lifted is not
+// written again until a new list or a new cap stands.
 //
-// ON AN API KEY NO PAUSE (499 T40, the GM 2026-12-20, of builders on API keys while Julie's weekly subscription usage stood at 95%):
-// the cap is the login's, so where the knob `builder-account` (499 T26) names a key with budget left ([`keyed`]) the runner writes no
-// pause at the cap, and one already standing - a session's `make pool-pause SOFT_CAP=1`, or the runner's own at `inherit` - holds
-// none of its builders (`crate::offer::runner_pause`): it dispatches on the key. At `inherit`, or with every key past its budget, it
-// pauses as above.
+// Under the pause the runner briefs no run-list task (in `crate::offer::free_verdict` the walk passes over every pick but a lane
+// repair). What is running goes on: a builder at work, its resume in its held tree (`super::resume`), the lane repairs and batch
+// fix-ups that promotion and validation owe (`super::super::builder`), and the batches themselves.
 //
-// LABELS: the cap's reading is the user's hook's own (`l7r_base::soft_cap`); a reading from any session of the container counts,
-// the newest first - a decision (unmeasured): the container is logged in to one account, and every session's reading is of it.
+// The cap is the login's, so it does not hold builders that run on an API key. Where the knob `builder-account` names a key with
+// budget left ([`keyed`]), the runner writes no pause at the cap, and a soft cap's pause already standing holds none of its
+// builders (`crate::offer::runner_pause`). At `inherit`, or with every key past its budget, it pauses.
+//
+// A reading from any session of the container counts, the newest first. That is a decision no measurement backs: the container is
+// logged in to one account, so every session's reading is of it.
 
 use std::path::Path;
 
@@ -57,9 +54,9 @@ pub fn newest(dir: &Path, now: f64) -> Option<Reading> {
         .find_map(|(_, sid)| soft_cap::reading(dir, sid, now))
 }
 
-// THE PAUSE AT THE CAP (the module's doc) at `now`, the cap's directory from `env` (`USAGE_CAP_DIR`, else the home's): where a run
-// list stands, no pause does, and the newest reading is at its account's cap, the soft cap's pause written and said once for that
-// run list, account and cap; the lines written.
+// Writes the soft cap's pause at `now`, and says it, where a run list stands, no pause does, the newest reading is at its
+// account's cap, the runner's builders run on no key with budget left, and the pause was not said before for that run list,
+// account and cap. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). The lines written.
 #[must_use]
 pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
     let Some(run) = pool_hold::run::read(common) else {
@@ -105,14 +102,15 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     super::said(common, now, &owed, &mv)
 }
 
-// Whether the runner's builders would run on an API key with budget left now (499 T40): the account `builder-account` names chosen
-// as a dispatch chooses it (`super::super::account::at_dispatch`), keyed and not refused.
+// Whether the runner's builders would run on an API key with budget left now: the account `builder-account` names is chosen as a
+// dispatch chooses it (`super::super::account::at_dispatch`), and it is a key's and not refused.
 #[must_use]
 pub fn keyed(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     super::super::account::at_dispatch(common, env).is_ok_and(|c| c.keyed())
 }
 
-// [`keyed`], asked only where a soft cap's pause stands (the cap's directory from `env`), so a sweep reads the keys' spend only then.
+// [`keyed`], but asked only where a soft cap's pause stands (the cap's directory comes from `env`), so that a sweep reads the
+// keys' spending only then.
 #[must_use]
 pub fn passes(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let dir = soft_cap::cap_dir(env);

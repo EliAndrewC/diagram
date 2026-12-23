@@ -1,8 +1,8 @@
-// RED FIRST (477 T522): a run-list builder that ended with its work uncommitted in the tree it still holds (486 T09 at a BLOCKED
-// plan review, 486 T16 at its context cap, 2026-12-14) is briefed again by the runner in that tree, on a RESUME line naming its
-// report (moved aside, so its successor's report is its own) and its handoffs - its end then writing no wake. Not where its report
-// says the hand-in was refused (the session's), its tree is no longer its task's, or the list moved on: there its end
-// wakes as ever. Past [`super::super::RESUMES`] restarts a reviewer decides (489 T98, [`restart`]).
+// Would catch a run-list task waiting on a hand brief after its builder ended with uncommitted work in the tree it still holds,
+// as at a BLOCKED plan review or its context cap. The runner briefs it again in that tree, on a RESUME line naming its report
+// (moved aside, so that its successor's report is its own) and its handoffs, and its end wakes no one. It does not where the
+// report says the hand-in was refused (that is the session's), where the tree is no longer its task's, or where the list moved
+// on: there its end wakes. Past [`super::super::RESUMES`] restarts a reviewer decides ([`restart`]).
 
 use std::path::{Path, PathBuf};
 
@@ -15,15 +15,15 @@ use super::{moves_named, repo, run_list, within, BY, PROGRAM};
 use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
 
-// 494 T49: a task held, or its tree freed, as its builder ended
+// a task held, or its tree freed, as its builder ended
 mod held;
-// 494 T49: `make run-stop`
+// `make run-stop`
 mod stop;
-// 497 T38: the last check its tree keeps, named to the builder after it
+// the last check its tree keeps, named to the builder after it
 mod last_check;
-// 497 T66: the handoff its last words name, and the work they leave open
+// the handoff its last words name, and the work they leave open
 mod last_words;
-// 489 T98: the restarts past the runner's own, a reviewer's to decide
+// the restarts past the runner's own, a reviewer's to decide
 mod restart;
 
 const RUN: &str = "2026-12-14T08:00:00Z";
@@ -106,7 +106,8 @@ fn swept(h: &Held) -> Vec<Value> {
     )
 }
 
-// The lines that wake, but the list's own running dry (489 T73), which a world that frees its one tree earns beside its builder's end.
+// The lines that wake, except the line that the list is running dry, which a world that frees its one tree earns beside its
+// builder's end.
 fn woke(common: &Path) -> Vec<String> {
     take_unread_split(common)
         .into_iter()
@@ -208,7 +209,7 @@ fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
         assert_eq!(woke(&h.common).len(), 1);
     }
-    // a dispatch line from before 477 T522 (no brief command kept), or under a list set again since
+    // its run list set again since
     let h = held("t522-old", "477 T16; NOT met: plan review BLOCKED");
     run_list(&h.common, &["477 T16"], "2026-12-14T08:30:00Z");
     let _ = swept(&h);
@@ -251,8 +252,8 @@ fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_chang
     assert!(woke(&h.common).is_empty());
 }
 
-// 489 T60: a repair's builder is briefed again under the repair's turn, so no path that filed it dispatches it meanwhile: the
-// brief fails where it can take the turn's lock itself.
+// A repair's builder is briefed again under the repair's turn, so that the path that filed it does not dispatch it meanwhile. The
+// brief here fails where it can take the turn's lock itself.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_s_builder_is_briefed_again_under_its_turn() {
@@ -270,8 +271,8 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
-// 499 T10: under the weekly soft cap's pause, which briefs no new run-list task, a stopped builder's task is still briefed again
-// in its held tree - the work at hand runs to its end.
+// Under the weekly soft cap's pause, which briefs no new run-list task, a stopped builder's task is still briefed again in its
+// held tree, since the work at hand runs to its end.
 #[test]
 fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
     let h = held("499-t10-resume", "477 T16; NOT met: its context cap");
@@ -292,8 +293,8 @@ fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
     assert_eq!(d[1]["resumes"], "/a/1.log");
 }
 
-// A dispatch line that keeps no brief command (one from before 477 T522), and an environment with no program to start: the
-// session's, the report where it was.
+// A dispatch line that keeps no brief command, or an environment with no program to start: the end is the session's, and the
+// report stays where it was.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn an_end_with_no_brief_command_or_no_program_is_the_session_s() {
@@ -310,7 +311,7 @@ fn an_end_with_no_brief_command_or_no_program_is_the_session_s() {
     assert!(h.report.is_file());
 }
 
-// 501 T68: a hand builder's briefs in the hold count too, so a task the runner took over from two of them is reviewed at its next stop.
+// A hand builder's briefs in the hold count too, so a task the runner took over from two of them is reviewed at its next stop.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_briefs_of_a_hold_before_the_runner_s_count_to_the_restart_review() {

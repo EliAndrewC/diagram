@@ -1,9 +1,8 @@
-// A BRIEF OF THE RUNNER'S REFUSED, AND FOR HOW LONG (497 T16): the runner tries a refused run-list task again itself within a minute
-// ([`super::held_back`]), so one refusal asks nothing of the session. It is said - the lane's line of it, and the watchdog's finding
-// of the free tree it leaves (`l7r_gate_lane_watch`'s `watchdog::pick`) - only once the same task has been refused past
-// [`FREE_S`]. WHY: on 2026-12-19 from about 19:46Z to 20:10Z the watchdog woke the session for 495 T40, 495 T41, 497 T08 and 489
-// T66, each a task the runner was briefing or briefed within about two minutes, held only by its tree's ending builder; each wake
-// re-reads the session's whole context.
+// A BRIEF OF THE RUNNER'S REFUSED, AND FOR HOW LONG: the runner tries a refused run-list task again itself within a minute
+// ([`super::held_back`]), so one refusal asks nothing of the session, and each wake makes the session read its whole context
+// again. A refusal is said only once the same task has been refused for longer than [`FREE_S`], both by the lane's line of it and
+// by the watchdog's finding of the free tree it leaves (`l7r_gate_lane_watch`'s `watchdog::pick`). The lane's line comes at once
+// for a refusal that waiting does not clear ([`STANDS`]), and for a launch that started no builder ([`super::launch`]).
 
 use std::path::Path;
 
@@ -13,18 +12,17 @@ use serde_json::Value;
 use super::{DISPATCHED, REFUSED};
 use crate::moves;
 
-// GUESS knob (`LANE_RUN_FREE_S`, 497 T16): how long the runner has to fill a free tree, or to start a task it was refused, before
-// the session is told. Ten minutes, read from how long a builder's tree stood free between two builders from 2026-12-13T08:20Z to
-// 2026-12-20T08:20Z (`builder-pool.log`, each `release` to the same tree's next `take`): 844 gaps, the median 267 s, 538 of them
-// (64%) ended by ten minutes, the rest mostly with nothing to hand out; and of that week's 94 wakes naming a pick, 85 were
-// followed by a tree taken within ten minutes.
+// GUESS knob (`LANE_RUN_FREE_S`): how long the runner has to fill a free tree, or to start a task it was refused, before the
+// session is told. Of a week's 844 gaps between two builders in one tree the median was 267 s and 64% had ended by ten minutes,
+// the rest mostly with nothing to hand out; and of the 94 wakes naming a pick that week, 85 were followed by a tree taken within
+// ten minutes, so they told the session nothing it had to act on.
 // PROCESS: GUESS
 pub const FREE_S: f64 = 600.0;
 // The knob's variable.
 pub const FREE_KNOB: &str = "LANE_RUN_FREE_S";
-// The field of a [`REFUSED`] move whose refusal the lane said for standing past [`FREE_S`].
+// The field of a [`REFUSED`] move whose refusal the lane has said, for standing past [`FREE_S`].
 pub const TOLD: &str = "told";
-// The field of a [`REFUSED`] move whose refusal no time clears (499 T17, `l7r_lane::builder_brief::stands`).
+// The field of a [`REFUSED`] move whose refusal no time clears (`l7r_lane::builder_brief::stands`).
 pub const STANDS: &str = "stands";
 
 // A task's refusals since the runner last started a builder for it.
@@ -66,8 +64,9 @@ pub fn standing(lines: &[Value], run: &str, ours: &dyn Fn(&str) -> bool) -> Opti
     out
 }
 
-// The minutes the task `name` has been refused under the run list set at `run` as of `now`, where the lane's line of it is owed
-// ([`overdue`]); the bound from `env`, none where the refusal `stands` (499 T17: no wait clears it, so its first is said).
+// The minutes the task `name` has been refused under the run list set at `run` as of `now`, where the lane owes its line of it
+// ([`overdue`]). The bound comes from `env`; there is none where the refusal `stands`, since waiting does not clear it and its
+// first is said at once.
 #[must_use]
 pub fn minutes_owed(
     common: &Path,
@@ -92,15 +91,15 @@ pub fn minutes_owed(
     overdue(Some(&before.unwrap_or(first)), clock, bound)
 }
 
-// The minutes the refusals `s` have stood at `now` where they are owed the lane's line: past `bound` and not said yet.
+// The minutes the refusals `s` have stood at `now` where the lane owes its line of them: they are past `bound` and not said yet.
 #[must_use]
 pub fn overdue(s: Option<&Standing>, now: f64, bound: f64) -> Option<f64> {
     s.filter(|s| !s.told && now - s.since >= bound)
         .map(|s| ((now - s.since) / 60.0).floor())
 }
 
-// The run list the lane's runner hands out itself: the `run-dispatch` knob `runner`, the runner alive or its supervisor restarting
-// it, a list standing; none where the session hands the work out.
+// The run list the lane's runner hands out itself: the `run-dispatch` knob is `runner`, the runner is alive or its supervisor is
+// restarting it, and a list stands. None where the session hands the work out.
 #[must_use]
 pub fn hands_out(common: &Path) -> Option<Run> {
     let serves =
@@ -109,8 +108,9 @@ pub fn hands_out(common: &Path) -> Option<Run> {
 }
 
 // Whether a brief of the runner's is under way at `now`: a briefing lock (`builder_brief::run_held`, a task's or a repair's turn)
-// held by another process and stamped within `bound` - one older is a brief that hangs, and filling no tree. Asked only of the
-// stamped files that fresh, since a lock file stays for each task ever briefed (494 on 2026-12-20).
+// that another process holds and that was stamped within `bound`. One stamped earlier is a brief that hangs and fills no tree.
+// The lock is asked only of files stamped that recently, because a lock file stays for each task ever briefed and there are
+// hundreds.
 #[must_use]
 pub fn briefing(common: &Path, now: f64, bound: f64) -> bool {
     let any = l7r_gate_task_base::run_held::briefing_path(common, "", "");

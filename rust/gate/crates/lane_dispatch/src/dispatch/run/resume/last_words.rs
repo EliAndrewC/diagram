@@ -1,12 +1,13 @@
-// WHAT A STOPPED BUILDER'S LAST WORDS SAY (497 T66), read for the builder briefed again in its tree: the handoff they name, and whether
-// they leave work open. WHY: 494 T74's first builder, 2026-12-20, stopped at its context cap with a green check and a handoff named by
-// its session id alone (`877e6b34-....md`, as the cap's exit names a headless builder's), its final message ending with that path and
-// `STOP POINT NOT met`; its second was told `it left no report or handoff` and `hand in next`, with a call site, a flow case and the
-// plan section still owed.
+// WHAT A STOPPED BUILDER'S LAST WORDS SAY, read for the builder briefed again in its tree: the handoff they name, and whether
+// they leave work open. A headless builder stopped at its context cap names its handoff by its session's id alone
+// (`877e6b34-....md`), so the file's name does not tie it to the task, and the final message, which ends with its path, does.
+// Without these words the next builder could be told that no handoff was left, and after a green check that the hand-in is next,
+// with work still owed.
 
 use std::path::{Path, PathBuf};
 
-// The handoff under `common` the words `said` name last, by whatever path they reach it; none where they name none on file.
+// The handoff under `common` that the words `said` name last, whatever path they give for its folder; none where they name none
+// on file.
 pub(super) fn named(common: &Path, said: &str) -> Option<PathBuf> {
     let dir = common.join("l7r-handoffs");
     said.split_whitespace()
@@ -16,14 +17,15 @@ pub(super) fn named(common: &Path, said: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-// Whether the stopped builder left work open: as the first of its `words` (its final message, then its report) to state its stop point
-// says; where none does, whether it left a handoff (`handed`), which is written for work to be done.
+// Whether the stopped builder left work open. The first of its `words` (its final message, then its report) that [`unmet`] can
+// read decides. Where it can read neither, a handoff left (`handed`) means that the builder did, since one is written for work
+// still to be done.
 pub(super) fn open(words: [&str; 2], handed: bool) -> bool {
     words.into_iter().find_map(unmet).unwrap_or(handed)
 }
 
-// Whether `text` says its stop point is not met: by its `STATE:` line, or with none by the words `STOP POINT NOT met` anywhere; none
-// where it says neither.
+// Whether `text` says its stop point is not met: by its `STATE:` line, which reads as met where it lacks `not met`, or with no
+// such line by the words `STOP POINT NOT met` anywhere. None where the text has neither.
 fn unmet(text: &str) -> Option<bool> {
     let bare = text.replace(['*', '`'], "").to_lowercase();
     let state = bare

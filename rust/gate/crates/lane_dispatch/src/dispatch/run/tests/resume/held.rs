@@ -1,7 +1,6 @@
-// RED FIRST (494 T49): a task the session holds (`make pool-hold`) is never briefed again in its tree, and a resume and a release
-// of one tree take the same lock. 496 T21 was held at 2026-12-19T01:43:01Z and its builder killed; the runner read it as ended with
-// no report and briefed it again at 01:47:13Z, twelve seconds before the tree's hand release, so a builder worked in a tree the
-// registry read as free.
+// Would catch a builder at work in a tree the registry reads as free: a task the session holds (`make pool-hold`), its builder
+// killed, was briefed again just before the tree's release by hand. A held task is never briefed again in its tree, and a resume
+// and a release of one tree take the same lock.
 
 use l7r_gate_task_base::run_held::{briefing, briefing_path, SETS_ASIDE};
 use l7r_lane::pool_hold;
@@ -117,8 +116,8 @@ fn a_resume_that_cannot_take_the_briefing_lock_starts_no_builder() {
     );
 }
 
-// 494 T76: a held task's tree is freed at its builder's end where it holds no change, the run list it was dispatched under gone or
-// not; one the release refuses, or with changes, stays held, the end's line saying which.
+// A held task's tree is freed at its builder's end where it holds no change, whether or not the run list it was dispatched under
+// still stands. One with changes, or one the release refuses, stays held, and the end's line says which.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
@@ -141,7 +140,7 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
             pool_hold::run::clear(&h.common).unwrap();
         }
         assert_eq!(swept_freeing(&h, answer), release, "{tag}");
-        // 494 T78: the set-aside names itself in the lock it takes, no brief
+        // the set-aside names itself in the lock it takes, not as a brief
         let stamp = std::fs::read_to_string(briefing_path(&h.common, "477", "T16")).unwrap();
         assert_eq!(stamp, format!("{} {SETS_ASIDE}", std::process::id()));
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1, "{tag}");
@@ -155,8 +154,8 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
     assert!(swept_freeing(&h, "exit 0").is_empty());
 }
 
-// 494 T76: what the command holding the briefing lock did before the held task's end had it: the hold lifted, the task is briefed
-// again; its tree freed, nothing more is; the lock never let go, nothing is freed.
+// What the command holding the briefing lock did before the held task's end had it: where it lifted the hold, the task is briefed
+// again; where it freed the tree, nothing more is freed; where it never let the lock go, nothing is freed.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_held_task_s_end_reads_the_hold_and_the_tree_again_under_the_lock() {

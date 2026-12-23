@@ -1,7 +1,6 @@
-// RED FIRST (497 T22): a run-list builder whose report is a draft is at work, never finished. The runner ended 497 T07's twice on
-// 2026-12-19 in the middle of its checks (22:08:07Z, 909 s after its report's write, and 22:40:50Z, 915 s), each report saying its
-// checks and its hand-in were open. A report counts where its task was handed in or it says it stops; a live `make` of the
-// builder's, under it or standing in its tree, holds its end up to `CHECKING_S` of that make's own run.
+// Would catch the runner ending a builder in the middle of its checks because a draft of its report is on file. A report counts
+// only where its task was handed in or it says it stops; a live `make` of the builder's, under it or standing in its tree, holds
+// its end until that make has run `CHECKING_S`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -18,12 +17,12 @@ use crate::dispatch::reap::REAP_S;
 use crate::{log, moves};
 
 const MARK: &str = "run-497-T07";
-// 497 T07's report as its fifth end left it, cut to what is read.
+// A draft as a builder really left it, cut to what is read.
 const DRAFT: &str = "STATE: 497 T07 (part A). NOT met: the first tier's checks and the hand-in are still open; tree /diagram/.worktrees/b7; nothing staged or committed.\n\nCHECKS: open.\n\nCOMMIT: open.\n\nFOR THE SESSION: none\n";
 const HANDED: &str = "STATE: 497 T07; STOP POINT met; handed in: refs/heads/task/497-T07 6b2664addf\nCHECKS: GREEN\nFOR THE SESSION: nothing owed\n";
 const STOPPED: &str = "STATE: 497 T07; STOP POINT NOT met: stopped at the context cap before any test was written\nCHECKS: none run\nCOMMIT: none\nFOR THE SESSION: a fresh builder\n";
 
-// A clone, a tree, and 497 T07's builder alive in it.
+// A clone, a tree, and the builder of 497 T07 alive in it.
 struct World {
     t: TempDir,
     common: PathBuf,
@@ -77,8 +76,9 @@ impl World {
     }
 }
 
-// A check of the builder's that went on without its call (489 T68): a process named `make` standing in the tree, the builder's marker
-// on it, in a group of its own, under no process of the builder's; a second `make` under it, as a recipe's own. Killed when dropped.
+// A check of the builder's that went on without the call that started it: a process named `make` standing in the tree with the
+// builder's marker on it, in a group of its own, under no process of the builder's; and a second `make` under it, as a recipe's
+// own. Killed when dropped.
 struct Check(std::process::Child);
 
 impl Check {
@@ -215,16 +215,15 @@ fn a_make_that_ended_as_it_was_read_is_no_live_check() {
     assert_eq!(checking(&proc, &d, 1006.0), Checking::No);
 }
 
-// The reports of the 22 reaps to 2026-12-19, cut to what is read: six were drafts, each in words of its own.
+// Reports that real builders left when the runner ended them, cut to what is read: the drafts among them each say so in words of
+// their own.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_report_s_own_words_tell_a_stop_from_a_draft() {
     for text in [
         STOPPED,
-        // 491 T05, 496 T18
         "STATE: 491 T05 - NOT BUILT; NOT met: all of it\nCHECKS: `make builder-checks` not run\nCOMMIT: none; tree b4\n",
         "STATE: 496 T18; NOT met: one test red\nCHECKS: `make builder-checks` RED. No run of it finished\nCOMMIT: none\n",
-        // 477 T468, 489 T06
         "STATE: 477 T468, third dispatch. Stopped before building because it was already built.\nCHECKS: not run\nCOMMIT: none\n",
         "STATE: 486 T17; STOP POINT met; refused: it holds no pool tree\nCHECKS: GREEN\nCOMMIT: every open entry waits\n",
         "STATE: 486 T17; STOP POINT met; conflict: a.rs\n",
@@ -235,7 +234,6 @@ fn a_report_s_own_words_tell_a_stop_from_a_draft() {
         DRAFT,
         HANDED,
         "",
-        // 496 T28, 495 T22, 494 T83, 494 T63
         "STATE: 496 T28; STOP POINT met; tree b6; HANDIN_PENDING\nCHECKS: GREEN, 3 runs\nCOMMIT: HANDIN_PENDING\n",
         "STATE: 495 T22; STOP POINT NOT met: the final `make builder-checks` is running; DRAFT\nCHECKS: PENDING\nCOMMIT: PENDING\n",
         "STATE: 494 T83: @@STATE@@\nCHECKS: @@CHECKS@@\nCOMMIT: @@COMMIT@@\n",
