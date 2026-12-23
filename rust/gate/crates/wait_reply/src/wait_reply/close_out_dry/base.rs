@@ -1,0 +1,81 @@
+// The text checks a close-out runs in its tree are told the base of work not yet checked, HEAD's merge base with `staging`.
+
+use std::path::Path;
+use std::process::Command;
+
+use l7r_gate_core::ci::fixtures::{git, repo};
+use serde_json::json;
+
+use super::drift::{drift_run, drifted, CARD, NAMED};
+use super::prompt_of;
+
+const OPENS: &str = "make process-refs IDENT=";
+
+// The checks' command as `text` gives it: from its `make process-refs` to the end of the checks' subshell.
+fn checks_of(text: &str) -> String {
+    let from = &text[text.find(OPENS).unwrap()..];
+    let last = "check md-size )";
+    let to = from.find(last).unwrap() + last.len();
+    from[..to].replace("<IDENT>", "X")
+}
+
+// What `command` asks in `root`, each check a line `<name> <the base it is told>`, then the base left in the shell after it.
+fn asked(root: &Path, command: &str) -> Vec<String> {
+    let ran = Command::new("sh")
+        .args([
+            "-c",
+            &format!("make() {{ :; }}; {command}; echo \"after ${{L7R_DELTA_BASE-unset}}\""),
+        ])
+        .env_remove("L7R_DELTA_BASE")
+        .current_dir(root)
+        .output()
+        .unwrap();
+    let said = String::from_utf8(ran.stdout).unwrap();
+    said.lines().map(str::to_owned).collect()
+}
+
+// Without the base each check reads everything main lacks, 1,847 commits on 2026-12-23. The base must not outlive the checks: the
+// commit or the hand-in that follows them in the same shell would read it.
+#[test]
+fn a_close_out_s_checks_read_what_staging_lacks() {
+    let passes = json!([
+        drifted(&[(
+            CARD,
+            "DRIFTED - it stops; fix: code; effect: a wrong write passes"
+        )]),
+        drifted(&[(CARD, "IN-STEP - ok")])
+    ]);
+    let (_, calls) = drift_run(&passes, &json!({}));
+    let agent =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents/verdict-apply.md");
+    let agent = std::fs::read_to_string(agent).unwrap();
+
+    let dir = repo("close-out-base");
+    let root: &Path = &dir;
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    let gate = root.join("scripts/gates/l7r-gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\necho \"$2 $L7R_DELTA_BASE\"\n");
+    let commit = || {
+        git(root, &["commit", "-q", "--allow-empty", "-m", "more"]);
+        git(root, &["rev-parse", "HEAD"])
+    };
+    let told = |base: &str| {
+        let line = |check: &str| format!("{check} {base}");
+        let mut all = ["process-idents", "house-style-delta", "md-size"]
+            .map(line)
+            .to_vec();
+        all.push("after unset".to_owned());
+        all
+    };
+    let commands = [prompt_of(&calls, NAMED), agent].map(|text| checks_of(&text));
+    // with no `staging` the base is empty, which each check reads as none named
+    for command in &commands {
+        assert_eq!(asked(root, command), told(""), "{command}");
+    }
+    let staging = commit();
+    git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    commit();
+    for command in &commands {
+        assert_eq!(asked(root, command), told(&staging), "{command}");
+    }
+}

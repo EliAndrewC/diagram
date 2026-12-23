@@ -573,7 +573,9 @@ const fileCode = async (pass, code) => {
   }
   return {}
 }
-const CHECKED = `make process-refs IDENT=${ID} && scripts/gates/l7r-gate.sh check process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`
+// the delta's base is HEAD's merge base with staging, as a filing's is (delta_base::unchecked, 511 T09): what stands there was checked at its own
+// hand-in, and main lacked 1,847 commits on 2026-12-23 (511 T27). In a subshell, so no later hand-in reads it; empty with no staging: main's.
+const CHECKED = `make process-refs IDENT=${ID} && ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size )`
 // the claims whose fix is the text: verdict-apply's, then the fix-reader's, then a builder's for what is left
 const driftText = async (pass, dfile, text) => {
   const left = text.filter(c => c.verdict === 'MISLABELED').map(c => `${c.key} (MISLABELED: its citation comment)`)

@@ -174,6 +174,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T27 (511 T09's finding on a filing's checks, met again in a close-out's)": {
+   "sha256": "4262f19ba03a0c110b7464cdff7b3fc5f7b00a4120f33bc2be5abff7bd379c35",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "1f362d6b3bb63369459f7ef20179a654f667336519ac7bd86b5930123fb2a1a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1642,6 +1654,58 @@
      "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T27 (511 T09's finding on a filing's checks, met again in a close-out's)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three text checks are told L7R_DELTA_BASE = HEAD's merge base with staging, in CHECKED of close-out.js and step 4 of verdict-apply.md, with the procedure document saying the same",
+     "class": "within",
+     "why": "It is what the task line asks, at the two sites it names; the procedure document is kept in step with the agent file."
+    },
+    {
+     "id": "D2",
+     "summary": "The base is set in a subshell for those checks alone, so a commit or hand-in after them does not read it",
+     "class": "within",
+     "why": "It keeps the change to the three checks the task names and leaves every later check judging what it did."
+    },
+    {
+     "id": "D3",
+     "summary": "With no staging the value is empty and the checks fall back to main's merge base",
+     "class": "within",
+     "why": "The fallback is the present, wider delta; nothing goes unjudged by it."
+    },
+    {
+     "id": "D4",
+     "summary": "A close-out no longer judges what staging already holds, nor process-idents' landings triggers, which stay with make process-owed, make quick and validation",
+     "class": "within",
+     "why": "It is the direct effect of naming the base the task line orders, by the rule it cites (511 T09, delta_base::unchecked). The plan states it openly and names where each is still judged; no words in the request ask a close-out to judge them."
+    },
+    {
+     "id": "D5",
+     "summary": "make quick by hand keeps its whole-branch delta, and make builder-checks is unchanged as it already names its base",
+     "class": "within",
+     "why": "The task line names a close-out's checks only; make quick by hand is the check of the whole branch, so leaving it drops nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No process decision's refusal or setting moves",
+     "class": "within",
+     "why": "The checks refuse the same faults, over the delta the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "Shown done by a test running both commands in a scratch repository: staging's commit told to each check, none left in the shell, empty with no staging",
+     "class": "within",
+     "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2173,6 +2237,56 @@
      "summary": "The saving is left unmeasured after the change and said to be a guess",
      "class": "within",
      "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "dfeda12b0344f07cb7eec1809a8773852532013369646276d8969b23fa0546bc",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three text checks are told L7R_DELTA_BASE = HEAD's merge base with staging, in CHECKED of close-out.js and step 4 of verdict-apply.md, with the procedure document saying the same",
+     "class": "within",
+     "why": "It is what the task line asks, at the two sites it names; the procedure document is kept in step with the agent file."
+    },
+    {
+     "id": "D2",
+     "summary": "The base is set in a subshell for those checks alone, so a commit or hand-in after them does not read it",
+     "class": "within",
+     "why": "It keeps the change to the three checks the task names and leaves every later check judging what it did."
+    },
+    {
+     "id": "D3",
+     "summary": "With no staging the value is empty and the checks fall back to main's merge base",
+     "class": "within",
+     "why": "The fallback is the present, wider delta; nothing goes unjudged by it."
+    },
+    {
+     "id": "D4",
+     "summary": "A close-out no longer judges what staging already holds, nor process-idents' landings triggers, which stay with make process-owed, make quick and validation",
+     "class": "within",
+     "why": "It is the direct effect of naming the base the task line orders, by the rule it cites (511 T09, delta_base::unchecked). The plan states it openly and names where each is still judged; no words in the request ask a close-out to judge them."
+    },
+    {
+     "id": "D5",
+     "summary": "make quick by hand keeps its whole-branch delta, and make builder-checks is unchanged as it already names its base",
+     "class": "within",
+     "why": "The task line names a close-out's checks only; make quick by hand is the check of the whole branch, so leaving it drops nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No process decision's refusal or setting moves",
+     "class": "within",
+     "why": "The checks refuse the same faults, over the delta the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "Shown done by a test running both commands in a scratch repository: staging's commit told to each check, none left in the shell, empty with no staging",
+     "class": "within",
+     "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
     }
    ],
    "verdict": "CLEAR"

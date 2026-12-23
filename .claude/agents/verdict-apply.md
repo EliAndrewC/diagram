@@ -76,10 +76,11 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      these words, `terse_card at <file> (every cut its FIX names is made; the card is <n> bytes)` - the workflow reads them and
      owes it no builder. One with a cut not made says so instead.
    - House style: hyphens only, American spellings, and the directory's own words where the FIX quotes them.
-4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> && scripts/gates/l7r-gate.sh check
-   process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`; a red
-   on your own text is fixed and the checks run again. Then hand in by the docs route,
-   the directory's paths, each file you cited a rule in and each other ident's `refs.json` process-refs says it `wrote ... too`
+4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> &&
+   ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents . &&
+   scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size )` (the
+   base: what `staging` holds was checked at its own hand-in, 511 T27); a red on your own text is fixed and the checks run again.
+   Then hand in by the docs route, the directory's paths, each file you cited a rule in and each other ident's `refs.json` process-refs says it `wrote ... too`
    (both `<CITED>` below, left out where there is none) alone:
    - the coordinator's tree: `git -C <TREE> add -- docs/process/<IDENT> <CITED> && git -C <TREE> commit -m "<FEATURE> <TASK>: <IDENT>
      format fix round <ROUND> applied (<the verdict file's name>)" -- docs/process/<IDENT> <CITED>`, with `-m "GUARD_EDIT_OK: PROCESS:

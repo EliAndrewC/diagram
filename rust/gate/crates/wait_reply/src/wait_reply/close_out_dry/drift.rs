@@ -8,9 +8,9 @@ use super::{ends, of_type, prompt_of, scene_run, set_aside, BRIEF, CLAIMS};
 // than all the rest of it; the fix round is the ident's text alone.
 const UNSURE: &str = "rust/guard/shared/tree_walk/src/tree/unsure.rs::(file)#X";
 const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
-const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
+pub(super) const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
 const NAMING: &str = "runner drift2 naming";
-const NAMED: &str = "runner drift1 naming";
+pub(super) const NAMED: &str = "runner drift1 naming";
 const APPLY: &str = "verdict-apply applydrift1";
 const FIX_ROUND: &str = "builder process-drift fix round";
 
