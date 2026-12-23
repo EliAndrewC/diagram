@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map that fails to draw stops neither the other maps nor the index nor the record's site",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "an index or a site found old because a map had failed before it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the render-sync recipe of the Makefile runs its three steps and exits 1 at the end"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the steps of the render-sync recipe that carry on past a failure, counted by the search in a run's commands.txt"
+    }
+  ]
+}

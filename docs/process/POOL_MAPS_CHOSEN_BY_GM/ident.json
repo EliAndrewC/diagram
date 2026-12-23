@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Which maps the pool holds is the GM's decision",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a map found in the pool that no request of the GM's asked for"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 12 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the commits that added a map to the pool, each to be set against the request it names, listed by the search in a run's commands.txt"
+    }
+  ]
+}

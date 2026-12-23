@@ -16,7 +16,7 @@ covers: rule: landing engine work owes a 48-seed landing cohort with no newly fa
 covers: rule: re-read the whole diff before the first test run, and fix everything a failing run lists before re-running (l7r/diagram/CLAUDE.md)
 covers: rule: every found defect, GM-named or not, becomes a test written first and seen red on the unfixed artifact (l7r/diagram/CLAUDE.md, docs/guidance/maps/usage.md)
 covers: rule: read the draw order before moving anything, and the paths before changing an ordering (l7r/diagram/CLAUDE.md, docs/process/iteration-loop.md)
-covers: rule: check docs/guidance/engine/decisions.md and the time-traded-for-memory record before building on or undoing an engine property (l7r/diagram/CLAUDE.md)
+covers: rule: check docs/process/TASK_APPROACH_ANSWERED/ and the time-traded-for-memory record before building on or undoing an engine property (l7r/diagram/CLAUDE.md)
 covers: rule: a speed change is planned with the performance checklist (l7r/diagram/CLAUDE.md, docs/process/performance-checklist.md)
 covers: rule: unit tests are updated in the same edit, and new Rust code owes 100% line coverage, the floor run last (l7r/diagram/CLAUDE.md, CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: a feature-444 phase task lands only with every phase-checklist box ticked (docs/process/guards/CLAUDE.md)

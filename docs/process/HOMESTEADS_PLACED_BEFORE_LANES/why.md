@@ -8,3 +8,5 @@ place things shows on the map.
   village as villages were not made.
 - **`order_asked`: the generator stops before its homestead stages today**, so nothing in code holds the order until they are built
   again.
+
+The border: this is about houses and lanes alone. The order of every other stage is `PLACEMENT_STAGE_ORDER`'s.

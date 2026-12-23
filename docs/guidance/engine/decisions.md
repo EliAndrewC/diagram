@@ -1,9 +1,8 @@
-# Recording decisions: what was actually decided, and what is still open
+# What was decided, and what only came to be
 
-**Load this file when:** You are about to build on a property of the engine nobody decided, or you are leaving a decision open for a later session.
+**Load this file when:** you are about to build on a property of the engine nobody decided.
 
-Split out of [`l7r/diagram/CLAUDE.md`](../../../l7r/diagram/CLAUDE.md) so it is not in every diagram session's
-context. The text is verbatim; the short always-on version of each rule stays in the index.
+What is here joins `docs/process/TASK_APPROACH_ANSWERED/` once that decision is converted, and stays here until then.
 
 ## A side effect is not a rule - check what was actually DECIDED before you build on it
 
@@ -33,50 +32,3 @@ Second, and more expensive: when you are about to build on a property of the eng
 anyone decided it. Two of the four connector re-routes it caused were pure waste - restored to their
 original routes the same day, once the width was right - and they were re-routes of the GM's own
 maps, each with a review pass spent on it.
-
-## An OPEN DECISION carries an implementation sketch, not just the question
-
-When a session deliberately leaves a rule undecided ("no bank-margin rule exists; if the GM wants
-one, that is its own rule with its own research entry"), the entry recording the open decision
-MUST also record the 2-3 line implementation sketch the deciding session would execute: WHERE the
-change lands (the call site), WHAT holds it (the check or test to extend), and the deliberate
-exclusions. The open decision's author has all three in their head at zero marginal cost; the
-follow-up session re-derives them at full cost. Measured 2026-08-16: the cut-bank follow-up spent
-its single largest LLM turn (75s) plus part of its diagnosis re-deriving exactly what the
-open-decision author knew - the commons scatter's `wat_b` grid was the landing site, the
-drawn-channels margin test was the one to extend, streams/marsh were the exclusions.
-`research/questions/0073-scrub-and-rough-grass-at-the-edges-of-fields-and-channels.drawing.html` carries the retro-fitted worked example.
-
-## Before asking the GM
-
-Do not ask the GM what our own documentation answers, nor what history can answer (two answers make a KNOB): both rules
-are repository-wide and live with the research ladder in
-[`docs/guidance/research/research-doctrine.md`](../research/research-doctrine.md) ("Do not put a question to the GM that our documentation or
-history already answers"). The engine-side corollary follows.
-
-## WHEN A FORM IS A KNOB, CHECK THAT BOTH FORMS CAN ACTUALLY DO THE JOB
-
-Feature 123 rolled a `lane_web` knob over two attested forms - `alleys` (laterals off a spine) and
-`back_lane` (ways parallel to the field margin behind the plots) - and shipped a first version in
-which one of them could not possibly work.
-
-**Parallel lanes never meet.** That is arithmetic, not a bug to tune around, and it means the
-back-lane form was disconnected BY CONSTRUCTION: an alley crosses the spine it branches from, a back
-lane runs beside its neighbor forever. Three settlement-reviews independently reported the maps
-rolling `back_lane` as two and three separate lane components while the `alleys` maps came out fine,
-and the knob is exactly why the defect landed on some maps and not others.
-
-The source had already said what was missing, in the same sentence the form was taken from: the
-planned form is back lanes "which, **together with the main street itself, provides a rectangular
-FRAMEWORK** for the development of the village". A framework is the parallels PLUS the ties. Only the
-parallels were being drawn.
-
-**Two transferable rules.**
-
-- **A knob multiplies your test surface, and the halves are not symmetric.** Both values need the
-  same functional property demonstrated - here, "the ways form one network" - and a green cohort
-  proves it only for the values that happened to roll. Ask what each form makes STRUCTURALLY
-  impossible before trusting the rate.
-- **Re-read the source sentence the form came from, in full, when the form misbehaves.** The clause
-  that fixed this was in the same quotation the feature was built on, and had been skimmed past as
-  scene-setting. A form taken from a source usually arrives with its own constraints attached.

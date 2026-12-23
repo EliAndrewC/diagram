@@ -2,27 +2,18 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.built_road_first -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.not_for_speed -->"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked -->"
     }
   ],
   "named_by": [
-    "docs/guidance/engine/placement/part-1.md",
     "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
     "docs/process/HOMESTEAD_PLACED_WHOLE/refs.json",
-    "docs/process/approach-checklist.md"
+    "docs/process/PLACEMENT_STAGE_ORDER/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/why.md",
+    "docs/process/approach-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "rust/parked/CLAUDE.md"
   ],
   "names": [
     {
@@ -55,18 +46,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEADS_PLACED_BEFORE_LANES.built_road_first"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEADS_PLACED_BEFORE_LANES.lanes_follow_houses"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "HOMESTEADS_PLACED_BEFORE_LANES.not_for_speed"
-    },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "HOMESTEADS_PLACED_BEFORE_LANES.order_asked"

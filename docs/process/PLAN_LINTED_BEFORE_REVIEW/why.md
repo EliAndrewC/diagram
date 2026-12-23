@@ -55,6 +55,9 @@ judgment.
   was moved is read where it went, and a closed feature's tasks are not read. Instead: fix it in the task, or `make task-add` and
   write the form. The form has no words for a follow-up that no task waits on or that has no order, which is what most of the
   escape's reasons say, matched by words: filed (history.md).
+- **`open_decision_sketched`: whoever leaves a decision open has all three in mind**, and the next session has to work them out again. One
+  such follow-up spent its longest turn, 75 seconds, on what the one before it already knew. It is a question, since no script can
+  tell a decision left open from one not thought of.
 - **`deferral_open`: deferring to a finished task defers nothing.** It is asked once, as the section is decided, and not at
   `make plan-delta` (history.md). Instead: file an open task and order it before one. A builder's stop asks it again, and honors no
   escape: `BUILDER_STOPS_READY_TO_LAND` (`docs/process/BUILDER_STOPS_READY_TO_LAND/`).

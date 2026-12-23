@@ -1,0 +1,3 @@
+# at 15663200ac
+ls -d legacy-hand-authored-pool/*/*/ | wc -l    # 19
+git log --since=2026-08-31 --format=%h -- "legacy-hand-authored-pool/**/*.json" | wc -l    # 3

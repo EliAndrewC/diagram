@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "What the pool holds is asked of the one pool walk, and nothing lists the pool for itself",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a reader found that lists the pool's folders for itself, or a map skipped in silence"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate pool list names each folder the walk cannot classify"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 14 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the Rust files outside the pool crate that name a pool tree's tiers in a path, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pool/src/walk/tests.rs",
+      "why": "the rest are the walk's own reading: a declaration missing, a linked folder, a folder that cannot be listed, and its counted work"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- The page's style rules that can cut text short, listed by the search in a run's commands.txt.
+- The bound: a rule that can cut text does so only where the text is long, so each is looked at on a page.

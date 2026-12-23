@@ -71,6 +71,31 @@ the time, and it costs readability. Combining functions to lower the count is po
    `[perf]` task as its checklist's question 7.
    This holds for a tooling or process tweak as for engine speed work.
 
+## Shapes to look for
+
+Each cost a pass over a slow stage to learn. What a check or a placer owes its scans is `docs/process/OVERLAP_SCAN_INDEXED_ONCE/`.
+
+- **The scan inside a chosen shape.** An index picks the outline, and then every edge of it is walked for each candidate. Put the edges of
+  a long outline in a grid too.
+- **An index standing unused beside the scan.** Look at every caller for the one that passes none, and search a file for distance and
+  crossing tests inside a loop over candidates. Use one grid for a scatter, not one for each kind of obstacle, and share an index by what
+  it holds.
+- **A search with a shape you can predict.** Work out the answer from the curve, try the far end once, and stop when what is left is
+  narrower than what is being placed.
+- **A generate-and-test search for a seat.** Start from the ground that is free, ask the cheapest exact question first and the dearest, a
+  route, last, and settle a seat when it is offered.
+- **A search that seldom succeeds.** The lever is the room it searches in, not its order (`docs/process/ROOM_GIVEN_BEFORE_PACKING/`). A bar
+  above what the ground offers makes it try everything.
+- **A cheap test whose refusals each cost another search.** It shows as nothing in a profile. Time the stage with the test forced true.
+- **A check called far too often may be a wrong answer**, not a slow one.
+- **The same result worked out twice.** Judge what was added against a kept account of what stands, and build once what does not change.
+- **A memo whose key reads everything is the scan it was meant to save.** Key it on a version the registry counts up at each write, and
+  have the tests work the full key out again at each hit, so a write that forgot to count is caught. An index keyed by a value the caller
+  varies is an index for each value.
+- **A search for the nearest.** Take the candidates in widening bands and stop when no nearer one can win.
+- **An index is not free.** Measure it against the scan, and count the work beneath a function's entry as well as its calls: a named count
+  that falls while the total stands is work that moved.
+
 ## Tools
 
 | question | command |

@@ -1,0 +1,2 @@
+# at 15663200ac
+git grep -lE "\"(seconds|elapsed|took|duration|generated_at)[a-z_]*\":" -- "pool/**/*.json" | wc -l    # 0

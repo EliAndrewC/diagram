@@ -1,0 +1,62 @@
+# The map work checklist
+<!-- PROCESS: TASK_APPROACH_ANSWERED -->
+
+Load this file when: you add a kind of thing to a map, a rule of placement, a check, a probe or a new file the engine reads; or you
+change a page, the pool, or a test that draws a map; or you leave a decision open.
+
+Answer the questions of your occasion in the task's plan section, a line each. Each names the decision it holds; `make process-rule
+RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these questions.
+
+## A new kind of thing on a map
+
+1. **What may it lie over, and what may lie over it?** Name the one place that says so, the footprint recorded for it (every part, as
+   drawn), where the ground it lays is entered, and what its caption may cover.
+   <!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.new_kind_questioned -->
+2. **What kind does the page call it?** Every mark of it carries that key, and the key has its account.
+   <!-- PROCESS: DRAWN_INK_HAS_A_KIND.new_mark_questioned -->
+
+## A rule of placement, new or changed
+
+3. **Which one test keeps it, and which placer asks it, of the shape as it will finally stand?** A check of the finished map calls the
+   same test. <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.rule_named_in_plan -->
+4. **Does its stage keep ground clear, or fill what is left?** So does it run before the houses or after them? A change of order is
+   settled here before any edit, and the commit names the stage that moved. <!-- PROCESS: PLACEMENT_STAGE_ORDER.order_on_paper -->
+5. **What does it measure from?** A gap: from outline to outline, asked of both shapes. A district or a reach: from the center. Which
+   test holds two things at the distance where the two measures disagree?
+   <!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.measure_named -->
+6. **What does it read again for each candidate that does not change between them?** Name the index asked instead, and look for one that
+   stands already. <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.scan_questioned -->
+7. **What gets more room when nothing passes?** <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
+8. **Which one map shows it, and which seeds are its cohort, run on the unchanged engine too?** Of a knob: how is each value shown to do
+   the job, and what does each make impossible? <!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.each_value_shown -->
+
+## A check, a test, a filter or a probe
+
+9. **On which known fault was it seen to fire, and what right thing did it pass?** What does it count, and does it fail when it found
+   nothing to judge? <!-- PROCESS: CHECK_PROVEN_TO_FIRE.new_check_questioned -->
+10. **Whose answer does it print?** The engine's own test, called; or a copy of the rule, which is refused here.
+    <!-- PROCESS: DIAGNOSTIC_OBSERVES_NEVER_RESTATES.probe_questioned -->
+
+## A page, a map's or the research site's
+
+11. **Was it looked at in Chrome at 200%, about 925 x 525 CSS pixels, and at 100%, about 1850 x 1050, with nothing cut short or
+    clipped?** A guide to sizes: a target to click at least 32 x 32 CSS pixels, body text at least 1rem, a small-caps label at least
+    0.7rem, and a bar that stays on screen no more than about a quarter of the height at 200%.
+    <!-- PROCESS: PAGE_SEEN_AS_GM_READS_IT.page_questioned -->
+
+## The pool and its files
+
+12. **Is a map added or taken out?** Quote the GM's request for it. **Is a frozen map touched?** Its record may be read by a test, never
+    run, mended or expected to pass. <!-- PROCESS: POOL_MAPS_CHOSEN_BY_GM.request_named -->
+    <!-- PROCESS: LEGACY_MAPS_FROZEN.file_read_only -->
+13. **Does a test or a tool draw a live map for its own ends?** Say how it puts the committed files back, byte for byte.
+    <!-- PROCESS: COMMITTED_MAP_FILES_STEADY.files_left_as_found -->
+14. **How does new code find its maps?** Through the pool walk, naming the trees and the kinds it means.
+    <!-- PROCESS: POOL_SHAPE_ASKED_OF_WALK.reader_questioned -->
+15. **Does the engine read a new file?** Name the line that reports it through `reads::note`, a file looked for and not found too.
+    <!-- PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.new_read_reported -->
+
+## A decision left open
+
+16. **What would the next session do?** Two or three lines: where the change lands, what holds it (the check or test to extend), and what
+    is left out on purpose. <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched -->

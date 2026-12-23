@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A change to the engine is proven on one map first, and is not done until its whole tier has run",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a rule landed on one map's evidence and found to break its tier"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pool/src/maps.rs draws each tier's reference map first; make cohort runs the seeds"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 8 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the tiers with a reference map of their own, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pool/src/maps/tests.rs",
+      "why": "the rest are the command line, the tier table and where a run's record is kept"
+    }
+  ]
+}

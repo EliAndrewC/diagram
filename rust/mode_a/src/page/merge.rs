@@ -68,6 +68,7 @@ pub const SKIP_CAP: usize = 400;
 // part of the gain back (specs/199 research R3).
 //
 // Research: the merged scatter's cell - CONVENTION: a big same-styled bucket is written one path per 400 px cell, measured to keep the ink unchanged (0-17 pixels of 1,400,000 at the cell seams, specs/199 research R4) while a hover repaints less; nothing physical is behind the size
+// PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.scatter_in_cells
 pub const TILE: f64 = 400.0;
 // The bucket size below which one path is kept.
 //
