@@ -79,3 +79,4 @@ Out: 502's own tasks, which stay in 502; the cap and its refusal (489's).
   count; a filing silent on priority; page filings against T06; T19's condition; the Input's words of his), applied.
 - 2026-12-23, the plan of T22 and T23, round 2: FAITHFUL.
 - 2026-12-23, the plan of T22 and T23, round 3 (the keys' place, the memory settings, the quotes carried): FAITHFUL.
+- 2026-12-23, the plan of T22 and T23, round 4 (the plan review's two items, T23's clarifications): FAITHFUL; the plan review CLEAR.
