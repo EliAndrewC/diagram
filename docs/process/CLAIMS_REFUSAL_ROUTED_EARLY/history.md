@@ -53,6 +53,32 @@
 - **Taken**: `unported_stops`, whatever check is in flight (its reason in `why.md`).
 - **Reopens**: 1 or more of the last 50 landed tasks stopped on such a claim that a check in flight then answered (a GUESS).
 
+## 2026-11-18: a retired unit's claim goes
+
+- **Weighed**: what lets a claim go when its `.py` unit was deleted, not ported, because the research overruled its rule (449 T184;
+  the arbiter's rulings `ask:449-T184-elongated-retired` and `ask:449-T184-elongated-retired-2`). The stop knew only a port, so it
+  refused T184's removal of such a rule.
+- **Taken**: `unported_stops` lets the claim go where the unit is gone and the port map names it under `retired`, with the research
+  page that overrules it and the key of the claims round's finding against the rule. That finding has the claim's own label and reads
+  DRIFTED or MISLABELED at the merge base.
+- **Rejected**: a port to a unit that does not keep the rule, a hand rewrite, which Q10 forbids, and an ask for every retirement: the
+  finding and the page are the evidence such an ask would read, and the gate can check both.
+- **Rejected**: the verdict read off the retired unit's own row, as the first ruling had it. That row read IN-STEP for T184's unit,
+  and the finding stood on another unit's claim of the same label.
+- **Reopens**: a retirement whose finding reads any other verdict, which is a new ask.
+
+## 2026-11-19: a rebuilt file's claims go
+
+- **Weighed**: what lets the claims go when a phase task deleted a `.py` file after rebuilding its job from a derivation judged SOUND,
+  blind to the old code (449 T152; the arbiter's ruling `ask:449-T152-rebuilt-claims`). 128 claims sat on the units T152 deleted. No new
+  unit carries the old text, and no research overruled the rules, so neither a port nor a retirement fits.
+- **Taken**: `unported_stops` lets them go where the port map names the file under `rebuilt`, tied to its task's `old-code:` and
+  `derivation:` lines, the file is gone, and nothing under the new code's paths is owed a check. A unit with its own port or
+  retirement is handled there.
+- **Rejected**: a hand rewrite or a fake port, and matching each old claim to the new code, which would carry the old code's mistakes
+  into the new. The new code's own `Research:` lines, each checked fresh, are the bar.
+- **Reopens**: a claim on a deleted unit that no port, retirement or rebuild accounts for, which is a new ask.
+
 ## 2026-11-27: the hand-in asks it too
 
 - **Weighed**: which of the first pass's refusals a builder can answer at the hand-in, and which are the lane's (461 T06; 461's plan
