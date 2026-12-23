@@ -111,7 +111,6 @@
     }
   ],
   "named_by": [
-    "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -176,38 +175,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.fork_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.other_names_refused"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.undecided_refused"
-    },
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"

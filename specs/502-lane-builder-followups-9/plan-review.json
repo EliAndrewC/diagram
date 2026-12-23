@@ -135,6 +135,15 @@
     ],
     "verdict": "CLEAR"
    }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:31:07Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T58-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T58-triage2/reply.md"
+   }
   }
  },
  "blocks": {
