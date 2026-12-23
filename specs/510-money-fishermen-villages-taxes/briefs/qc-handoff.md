@@ -219,7 +219,7 @@ ehime-kenshiko-2-ndl-925916, fukagawa-kushi-1-ndl-1020207, shishikui-sonshi-ndl-
 - 3450622 (Yodo): koma 49 `7a/7ae5bf7de777`
 - 2587566 (the contractor, CURSIVE): koma 16 `8a/8a1c1f3a2a49`, 17 `01/01f214d913a1`
 - Haruta 2010 `e0/e0cec46e09fb`: printed p. 59 is file page 9, vertical text its text layer breaks
-- Ota 2008 `9b/9b4b99b8ba78`: pp. 69 and 74 are file pages 7 and 12. THE ARCHIVE COPY MAY BE AN ERROR PAGE: the museum answered the archiver HTTP 406; see "Checks run and owed"
+- Ota 2008 `9b/9b4b99b8ba78`: pp. 69 and 74 are file pages 7 and 12. THE ARCHIVE COPY IS AN ERROR PAGE: the museum answered the archiver HTTP 406 twice, so a check reads the PDF from its address, where a plain fetch follows the redirect and opens it; the archiver's request wants a fix, or the PDF a place on the GM's list
 - The NDL archive copies are the viewer's page, not the picture: render from `https://dl.ndl.go.jp/api/iiif/<PID>/R<koma, 7 digits>/full/2000,/0/default.jpg`.
 
 NOT-CHECKED or NOT-ON-PAGE by `make quote-verbatim`, to be read on the image: every passage of the seven NDL scans above and Haruta 2010's.
