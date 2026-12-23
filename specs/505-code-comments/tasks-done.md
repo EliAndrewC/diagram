@@ -12,6 +12,9 @@
 - [x] T04 [kind: docs/tooling] the comments of rust/gate/crates/pool made to follow the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T06 [kind: docs/tooling] the comments of rust/gate/crates/task_tick made to follow the comment standard of spec 505, comments alone: row T06 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T07 [kind: docs/tooling] the comments of rust/gate/crates/record and rust/gate/crates/author made to follow the comment standard of spec 505, comments alone: row T07 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

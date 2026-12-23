@@ -1,21 +1,21 @@
-// `l7r-gate task-unstart <feature> <task>` - `make task-unstart F= T=` (feature 451 T359, the second half of T343's line): the undo
-// of `make task-start`. On 2026-11-26 a task started by mistake in a tree held every landing that carried its edits, and the only
-// way out was moving its mark file by hand.
+// `l7r-gate task-unstart <feature> <task>` - `make task-unstart F= T=`: the undo of `make task-start`. Without it a task started by mistake
+// in a tree holds every landing that carries its edits, until somebody moves its mark file by hand.
 //
-// It removes THIS TREE'S mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, 451 T369 - another tree's
-// mark of the same task stays; or the main worktree's one-mark file of before 451 T254 where that names it) and appends one `unstart` row a task the mark names to `task-starts.jsonl` -
-// `{"unstart": {"feature", "task"}, "tree", "utc"}` - which every reader of that file reads, with every earlier start of that task
-// in that tree, as no start (`l7r_records::features::marks::live_starts`, the one filter: a task started twice here and unstarted
-// once has no mark, and reads as not started). The row names its feature and task under `unstart`, never at its top:
-// a reader that has not met the filter then reads it as no task's row, not as a second start.
+// It removes this tree's mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, so another tree's mark of the same
+// task stays; or the main worktree's `active-task`, [`marks::LEGACY`], the older form that held one mark for the whole repository, where
+// that names it). It appends to `task-starts.jsonl` one
+// `unstart` row for each task the mark names, `{"unstart": {"feature", "task"}, "tree", "utc"}`. Every reader of that file then reads every
+// earlier start of that task in that tree as no start (`l7r_records::features::marks::live_starts`, the one filter), so a task started
+// twice here and unstarted once reads as not started, as it has no mark. The row names its feature and task under `unstart` and never at
+// its top: a reader that does not use the filter then reads it as no task's row, not as a second start.
 //
-// A MARK OF A TREE THAT NO LONGER EXISTS (a pool tree dropped, a worktree removed: `marks::gone`, 451 T437) is removed from any
-// tree, its `unstart` row naming the tree the mark named; before T437 it was refused with a `make -C` that could not run.
+// A mark of a tree that no longer exists (a pool tree dropped, a worktree removed: `marks::gone`) is removed from any tree, since nothing
+// can be run in its own; its `unstart` row names the tree the mark named.
 //
-// REFUSED: a mark another tree wrote (run there: the command is printed), a task with no mark, and a bundle's member that is not
-// its first task - the bundle's one mark is its first task's (451 T141), and unstarting that unstarts every member. A phase task's
-// hold on its stage's old code (`phase-sources.json`) goes with its start. `.tooling/feature.json` stays: it names the tree's
-// feature, which the next start writes again.
+// Refused: a mark another tree wrote (run it there: the command is printed), a task with no mark, and a bundle's member that is not its
+// first task, since the bundle's one mark is its first task's, and unstarting that unstarts every member. A phase task's hold on its
+// stage's old code (`phase-sources.json`) goes with its start. `.tooling/feature.json` stays: it names the tree's feature, which the next
+// start writes again.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -46,12 +46,12 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
     let common = PathBuf::from(common_text(cwd)?);
     let all = marks::all(&common);
     let ours = |m: &&Value| m["feature"].as_str() == Some(name.as_str());
-    // THIS TREE'S mark of the task first: a task started in two trees has a mark in each (451 T369)
+    // this tree's mark of the task first: a task started in two trees has a mark in each
     let here =
         |m: &&Value| marks::same_tree(Path::new(m["tree"].as_str().unwrap_or_default()), &root);
     let exact = |m: &&Value| m["task"].as_str() == Some(task);
     let found = all.iter().filter(ours).filter(exact).find(here);
-    // ...else a mark of a tree that no longer exists, any tree's to remove (451 T437), before a live tree's, which is refused
+    // else a mark of a tree that no longer exists, any tree's to remove, before a live tree's, which is refused
     let gone = |m: &&Value| marks::gone(&common, m);
     let found = found.or_else(|| all.iter().filter(ours).filter(exact).find(gone));
     let Some(mark) = found.or_else(|| all.iter().filter(ours).find(exact)) else {
@@ -71,8 +71,8 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
     if !marks::same_tree(Path::new(tree), &root) && !marks::gone(&common, mark) {
         return Ok(Err(format!("task-unstart: refused - {name} {task} was started in {tree}, not in this tree ({}): its mark is that tree's to remove - make -C {tree} task-unstart F={number} T={task}\n", root.display())));
     }
-    // the mark's own tree's file of the task (this tree's, or a gone tree's), else the one-mark file of before T254, which
-    // `marks::all` reads as the main worktree's
+    // the mark's own tree's file of the task (this tree's, or a gone tree's), else `active-task`, which `marks::all` reads as the main
+    // worktree's
     let file = marks::own_file(&common, &name, task, Path::new(tree))
         .unwrap_or_else(|| common.join(marks::LEGACY));
     std::fs::remove_file(&file).map_err(|e| format!("{}: {e}", file.display()))?;

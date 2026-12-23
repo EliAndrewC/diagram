@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T93 [bugfix] [kind: local/tooling] make uncited DO=requeue removes only the entry of the page it requeues: entries.rs requeue (rust/gate/crates/uncited/src/entries.rs) removes every file of research/sources/040-uncited-works whose name ends in -<key>.html, so requeuing the key suitengu-jawiki also deletes okinohata-suitengu-jawiki; 3 such pairs of names stand on 2026-12-22 (liubu-zhwiki and nanjing-liubu-zhwiki, chinese-buddhism-enwiki and history-of-chinese-buddhism-enwiki the others); lib.rs entry_files matches the whole key and is what it should ask
       research: rendering
+- [ ] T95 [kind: local/tooling] possible bug, seen in reading (505 T06): the wording-only check's FREE pattern (rust/gate/crates/task_tick/src/wording.rs) lets dev/ through, which is gone, and not docs/records/, where the run records now are, so a wording-only task that adds a run record is refused; and git quotes a name that is not ASCII, so such a file under specs/ would not match ^specs/ either (none stands there on 2026-12-22)
+      research: rendering

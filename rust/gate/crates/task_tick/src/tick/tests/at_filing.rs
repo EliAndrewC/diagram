@@ -1,4 +1,4 @@
-// 477 T588: a tick whose commit `land --tick` files onto `staging` writes the box alone; the archive move is the filing's.
+// A tick whose commit `land --tick` files onto `staging` writes the box alone; the archive move is the filing's.
 
 use super::super::{tick, ARCHIVED_AT_FILING};
 use crate::ask::ask;
