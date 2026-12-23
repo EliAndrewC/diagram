@@ -119,3 +119,50 @@ ARCHIVE: seven rows are of `github.com/kanripo/.../blob/` pages, whose copies ho
 FOR THE MERGE: none.
 WAITS ON: none.
 FOR A CORRECTION TASK: none.
+
+## Session S3c (2026-12-23): goods that spoil, additions to 0467 and 0469; nine keys, no new question
+
+SECTIONS CHANGED:
+- SECTION=0467/how-far-were-fresh-fish-and-other-goods-that-spoil-carried (reach-limit: the lower Ina valley; reach-instead: days to Takayama and Shinano, who could buy, Lake Biwa; reach-price: the yellowtail rate, the figure of about 1886)
+- SECTION=0469/how-far-were-fresh-fish-and-other-goods-that-spoil-carried-in-china (reach-china-sea-fish: Hangzhou, Suzhou and Songjiang, the ban on going to sea, Sha Tau Kok; reach-china-instead: Hong Kong's dried fish, the mountains)
+
+VERDICTS CHANGED OR STRENGTHENED (every SILENT stays PROVISIONAL: launch.md read "HOLD: ON", so 512c-1 and 512c-2 were not run and are still OWED):
+- China, distance of unsalted sea fish by land: ATTESTED ONLY FOR Sha Tau Kok to Sham Chun, about 7 miles in a morning (Hase; no source or date for the hours, ice never mentioned; fresh fish traded there by 1853).
+- China, iced croaker on sale: ATTESTED, now also Hangzhou (Wanli) and Suzhou (1821-1850).
+- China's mountains: SILENT still. Huizhou's stinking fish is given as a told story only.
+- Japan, a limit: the lower Ina valley, no raw fish in summer and very little at any time before the railway (Tanaka 1957, a geographer's account, no period rule).
+- Japan, preserved inland against fresh at the coast: SILENT inside the period. After it, about 1886: yellowtail bought at 0.27-0.28 yen for 2.2 kan sold at retail for 1.40-1.50, about 5 times; places not stated. The 4 times in rice now has a second writer (Ichikawa), also undated.
+- Days of salted yellowtail: Toyama to Takayama 3, or 3 to 4; on to Shinano 7 to 8 more.
+- River and lake fish at Kyoto: Lake Biwa's, about the 1400s and 1821. No distance, no days.
+
+GRID, cells filled: Hangzhou 1573-1620; Suzhou 1821-1850; the early Qing ban; Canton's coast 1853 to about 1925; Shinano's valleys; Lake Biwa 1821. Still empty: Huizhou, Jiangxi, Huguang and Sichuan; any dated pair of prices inside the period; hours for greens; fruit, tofu, seaweed. Missing wage, open: Shinano about 1886.
+
+WHERE THE BRIEF READ WRONG:
+- 夢粱錄 12 does not say that sea fish went up to Huizhou: the line on seafood ends at "Jiang and Zhe", and the boats of the upper river come after a "but". 上憚 is a slip for 上潬, over the sandbar.
+- The Hase article opens in the Internet Archive's copy of the university library's scan; the library's own address now leads to a new front page.
+- Hase gives no source for the hours.
+
+CANON BESIDE: unchanged, in 0467. No contradiction found.
+
+SEARCHES: 17 on the web (Hase, 4; Huizhou and the hills, 6; the yellowtail road, 2; the books of 1767, 1850 and 1855, one each; Arai; Canton's salted fish). The three books' own words were not found on a page that opens. Kurumisawa 2008 was read only in the extract Hayashi prints.
+
+NEW KEYS (nine): hayashi-2021-toshitori-buri, takayama-rekimachi-buri, azuma-2013-biwa, hase-1993-sha-tau-kok, mengliang-lu-12, zhejiang-tongzhi-101, jiangnan-tongzhi-086, qiu-zhonglin-2026-excerpt, cheng-lei-2019-stinking-fish.
+
+IMPLEMENTATION-CHECK LINES: as above for 0467 and 0469, unchanged.
+
+CHECKS RUN: source-reader on all nine sources, 15 notes: 14 READ, 1 CONTRADICTED in part (`hayashi-2021-toshitori-buri-4`: "usual rate" is the beach price only). Findings applied by hand. `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`. Written at the readers' word and not read again: `azuma-2013-biwa-2`, `azuma-2013-biwa#3`, the 1925 passage of `hase-1993-sha-tau-kok-2`, the last sentence of `-3`.
+
+CHECKS OWED: quote-check, record-format, intro-check and translation-check on 0467 and 0469; source-applicability on the nine write-ups.
+
+PASSAGES FOR A CHECK TO READ ON THE PAGE:
+- Hayashi, archive 88/8804d8bb5bef: Table 1 has columns, so the saved text mixes them; PDF p. 6 (Tanaka, Mukaiyama) and p. 7 (Imamura, Ichikawa), printed pages the same.
+- Hase, 27/27f98b7ef81f: a scan with a faulty text layer; pp. 165, 166 and 168 are PDF pp. 19, 20 and 22. P. 166 was read on its image.
+- Azuma, printed p. 9 is PDF p. 3, p. 13 PDF p. 7. Takayama, printed p. 115 is PDF p. 20.
+- The three Kanripo texts: the sign at each line's end is left out, as in S3b's.
+
+LEADS NOT FOLLOWED: in Hayashi's Table 1, Etchu to Akaho took about 15 to 22 days (left the 4th or 5th of the 12th month, there by the 20th to 26th), and raw fish to Iida came barely in winter, by a run day and night; Hase p. 167, in 1904 nearly half of 600 travelers a day over the Sha Tin Pass carried goods, mostly fresh fish for Kowloon; Robert Antony on Canton and the Lianyang hills (ResearchGate refused the fetch); Shimizu 2022 on Edo's vegetable districts (https://shumei-u.repo.nii.ac.jp/record/67/files/019-kiyou20220304.pdf).
+ROOM: 0467 stands at about 19,440 bytes of its 20,000; an addition there means a split (its reach-other-goods first).
+
+FOR THE MERGE: none.
+WAITS ON: none.
+FOR A CORRECTION TASK: none.
