@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:06:51+00:00",
+ "final_url": "https://web.archive.org/web/20250429052623id_/https://mie-u.repo.nii.ac.jp/record/1056/files/10C16118.pdf",
+ "first": "d9/d98ede7c063e/20261222T210647Z",
+ "gm_copies": [],
+ "keys": [
+  "yoshida-mie-medieval-funerals"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "d9/d98ede7c063e/20261222T210647Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "fed96d6808081bbead909254ca58882d6f172a6ab596257b490b16ce40c1aa90",
+ "url": "https://mie-u.repo.nii.ac.jp/record/1056/files/10C16118.pdf"
+}

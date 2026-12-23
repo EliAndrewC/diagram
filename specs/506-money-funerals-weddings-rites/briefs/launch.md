@@ -58,3 +58,5 @@ make research-search LIMIT=500 RECORD_LIMIT=200 KEY=506b-2 Q="What did a bride b
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=506b-3 Q="What did birth, naming, first shrine visit, coming of age and the sixtieth birthday cost a household?" Q_JA="出産、七夜、宮参り、髪置、袴着、元服、還暦の祝いの費用はいくらか" Q_ZH="滿月、洗三、冠禮、做壽的花費多少" TERMS="七夜|祝;宮参り;袴着;髪置;帯解;七五三;元服|両;元服|祝儀;加冠;烏帽子親;前髪執;還暦|祝;六十賀;年賀|祝儀;内祝;初幟;赤飯|祝;滿月|銀;洗三;添盆;做壽;genpuku;birthday|feast"
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=506b-4 Q="What did a prayer, an amulet, an exorcism or a diviner's reading cost?" Q_JA="祈祷料、護摩料、御札、御守、初穂、狐憑き落とし、占いの見料、山伏への布施はいくらか" Q_ZH="祈禳、符籙、驅邪、算命、卜卦的價錢多少" TERMS="祈祷料;祈禱料;祈祷|布施;護摩料;護摩|両;初穂|文;御札|文;御守|文;御祓|初穂;狐憑;狐を付;能勢|黒札;百座祓;千巻|読経;七日詣;修験|布施;山伏|祈祷;陰陽師|銀;見料;売卜;易者;八卦見;観相;卦金;命金;算命|錢;符籙;打醮;經錢;kito;amulet|price;diviner|fee;exorcism"
 ```
+
+**HOLD: ON since 2026-12-22, 1:47 PM Eastern** (the coordinating session; it overrides anything above that says the archive searches may run): the container hit its memory cap and searches were killed. No session starts one until the coordinating session writes OFF here; go on without, the verdicts that rest on one provisional.
