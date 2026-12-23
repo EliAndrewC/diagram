@@ -54,7 +54,7 @@ fn the_lines_a_delta_changed_are_marked() {
 fn a_context_reference_is_a_rust_item_and_a_gone_unit_fails() {
     let root = fixture("claims-bundle-ctx");
     let o = root.join("b").to_string_lossy().into_owned();
-    // a `.py` reference's source was the Python's (feature 449 T158): it is refused, naming the form
+    // a reference that is no Rust item is refused, naming the form
     let got = claims(
         &root,
         &[
@@ -114,7 +114,7 @@ pub fn gone() {}
 
 #[test]
 fn every_page_a_claim_cites_is_in_its_bundle_or_the_bundle_refuses_naming_it() {
-    // 449 T241: off_the_dike's claims cited 0027 in their accounts, and its bundle held only the pages its backings named
+    // a page only a claim's account or guess names is one its figures can come from, so the bundle holds it too
     let root = crate::claims::tests::fixture_with("claims-bundle-cited", &|r| {
         put(r, "rust/phases/src/dike.rs", DIKE);
     });
@@ -188,8 +188,8 @@ fn a_cannot_tell_verdict_s_backticked_names_are_chased() {
     assert_eq!(got.code, 0, "{}", got.stderr);
 }
 
-// A split procedure document's changed lines are the whole document's, the one file its units show (484 T44): a part's line moved
-// past the head's opening and the parts before it, the head's parts list and a part's header dropped.
+// A split procedure document's changed lines are the whole document's, the one file its units show: a part's line moved past the
+// head's opening and the parts before it, the head's parts list and a part's header dropped.
 #[test]
 fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
     const DOC: &str = "docs/guidance/maps/buildings.md";
