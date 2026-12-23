@@ -19,8 +19,8 @@ const HOLD_KEYS: [&str; 2] = ["plan_holds", "plan_snaps"];
 pub const ENDED: &str = "checks-ended.jsonl";
 // The directory of each page's last texts, a file a page.
 pub const VERSIONS: &str = "check-versions";
-// How long an ended check's record stays in the state, for a late return of its agent: two days, a knob never measured, past the 5 h a
-// wave row waits.
+// How long an ended check's record stays in the state, for a late return of its agent: two days, a knob never measured, past the
+// `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
 // PROCESS: GUESS
 pub const KEPT_S: f64 = 2.0 * 86400.0;
 

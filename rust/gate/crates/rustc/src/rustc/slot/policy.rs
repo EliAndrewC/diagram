@@ -1,5 +1,5 @@
 // THE POLICY: how a build waits, one word for the whole machine - the file [`FILE`] beside the slot files, read by each run at its
-// start, or `L7R_BUILD_POLICY` in a run's own environment over it. `build-slot.sh`'s `_build_slot_policy` reads the same.
+// start, or `L7R_BUILD_POLICY` in a run's own environment over it. `build-slot.sh`'s `_build_slot_word` reads the same.
 //
 // - `tokens`, the default: NO PLACES. A build waits for its first compiler token alone; the wide places stand at 16, past every
 //   first token the pool gives, so none is waited for. IDLE TOKENS ARE LENT (`pool.rs`): a build grows by the lane's tokens while

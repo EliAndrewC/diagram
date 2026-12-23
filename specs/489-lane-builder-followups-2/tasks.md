@@ -16,7 +16,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/02-t38-to-t41.md`
 - `tasks/03-t40-to-t56.md`
 - `tasks/04-t58-to-t59.md`
-- `tasks/06-t75-to-t76.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T91 [kind: local/tooling] make builder-checks never runs the tests that declare they read a file the delta changed in a crate CRATE= does not name: 489 T61 changed the Makefile's crate-checks recipe, its builder checked rustc and lane, and rust/gate/crates/task's crate_checks test (Cargo.toml reads = [Makefile], its one reader named) reached staging red and ejected the commit at check-3146 (r626); 'test --dependents' (rust/gate/crates/rustc/src/rustc/dependents.rs, kept/reach.rs) selects by Rust names alone - run the declared readers (kept/readers.rs) of each changed path in every crate too

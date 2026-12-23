@@ -41,6 +41,8 @@ money-candidates` reads every part.
 - `backfill/18-0458-to-0478.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0512-what-did-timber-cost-near-the-forest-in-japan | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0512-what-did-timber-cost-near-the-forest-in-japan.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0479-how-did-a-creditor-collect-a-debt-in-japan | * | feature 514: the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
 - 0479-how-did-a-creditor-collect-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0480-what-happened-in-japan-when-a-debtor-could-not-pay | * | feature 514: sums of silver in kanme from novels and a merchant's book, dated only to within years, and shares of them

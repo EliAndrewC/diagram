@@ -159,6 +159,9 @@ applied by hand; feature 412 round 5 sent `OLD:`/`NEW:` in a code fence):
     the text that should replace it
     >>>
 
+Most items carry no EDIT and need no line about it. A misstated wording that you cannot reword from the passage - a source to
+find, a choice for the GM - ends with `EDIT: none - <why>`, in that form alone: `make apply-edits` can refuse another.
+
 ## Model
 
 Opus at high effort, both pinned in the frontmatter (the tier table in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM

@@ -1,0 +1,163 @@
+// What a hand-in confirms of the builder's checks before it does anything, each green written by the script make builder-checks runs.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use l7r_base::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::write_executable;
+
+use super::super::super::tests::has;
+use super::super::none as clear;
+use super::super::tests::staged::{second, two};
+use super::super::tests::{handed, landed, nothing_done};
+use super::{named, shown, WRITER};
+
+fn script() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../..")
+        .join(WRITER)
+}
+
+fn run(tree: &Path, args: &[&str]) -> (bool, String) {
+    let out = Command::new(script())
+        .args(args)
+        .current_dir(tree)
+        .output()
+        .unwrap();
+    let said = [out.stdout, out.stderr].concat();
+    (
+        out.status.success(),
+        String::from_utf8(said).unwrap().trim().to_owned(),
+    )
+}
+
+// `make builder-checks`' record of a green naming `crates`, `make crate-checks`' where the first is `--tests`.
+pub fn green(tree: &Path, crates: &[&str]) {
+    let (_, held) = run(tree, &["tree"]);
+    let (ok, said) = run(tree, &[&["record", held.as_str()][..], crates].concat());
+    assert!(ok, "{said}");
+}
+
+// Two trees at `staging`'s tip, which holds the script and two crates.
+fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+    let (dir, root, t01, t02) = two(tag);
+    for krate in ["one", "two"] {
+        let manifest = format!("[package]\nname = \"{krate}\"\n");
+        put(&root, &format!("rust/{krate}/Cargo.toml"), &manifest);
+        put(
+            &root,
+            &format!("rust/{krate}/src/lib.rs"),
+            "fn first() {}\n",
+        );
+    }
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    write_executable(&root.join(WRITER), "#!/bin/sh\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the crates"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    for tree in [&t01, &t02] {
+        git(tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
+    }
+    (dir, root, t01, t02)
+}
+
+// Would catch a hand-in that goes on with a crate nobody tested, or one that asks for a build where only a document moved.
+#[test]
+fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
+    let (_dir, root, t01, _t02) = world("confirmed");
+    put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
+    put(&t01, "rust/two/src/lib.rs", "fn two() {}\n");
+    let refused = |why: &str| {
+        let said = handed(&t01, "staged", &clear);
+        nothing_done(&root, &said, 2, why);
+        // refused before anything was applied
+        assert!(!said.stderr.contains("the work applied onto"));
+    };
+    refused("run `make builder-checks CRATE=\"rust/one rust/two\"` to its green");
+    green(&t01, &["one"]);
+    refused("run `make builder-checks CRATE=\"rust/two\"` to its green");
+    // each crate's own green counts, whichever run it was of
+    green(&t01, &["rust/two/"]);
+    // the code moved: the greens before it are of other code
+    put(&t01, "rust/one/src/lib.rs", "fn one() { more() }\n");
+    refused("CRATE=\"rust/one rust/two\"");
+    green(&t01, &["one", "two"]);
+    // a comment and a document since: the quick checks alone
+    put(&t01, "rust/one/src/lib.rs", "// why\nfn one() { more() }\n");
+    put(&t01, "specs/9002-y/notes.md", "a note\n");
+    refused("since the last one these moved: rust/one/src/lib.rs, specs/9002-y/notes.md), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=");
+    green(&t01, &[]);
+    // the crates' tests alone are no green of the quick checks
+    put(&t01, "docs/b.md", "b\n");
+    green(&t01, &["--tests", "one", "two"]);
+    refused("since the last one these moved: docs/b.md)");
+    green(&t01, &[]);
+    // a builder's scratch is no part of what is handed in
+    put(&t01, "note.out", "scratch\n");
+    landed(&handed(&t01, "staged", &clear));
+}
+
+// Work of documents alone in a tree that never ran the checks, and one whose last green git has dropped.
+#[test]
+fn a_tree_with_no_green_says_so() {
+    let (_dir, root, t01, _t02) = world("confirmed-none");
+    put(&t01, "docs/a.md", "a\n");
+    let none = "(none stands in this tree)";
+    nothing_done(&root, &handed(&t01, "staged", &clear), 2, none);
+    let gone = "0123456789012345678901234567890123456789 one\n";
+    let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
+    std::fs::write(Path::new(&at).join("builder-green"), gone).unwrap();
+    nothing_done(&root, &handed(&t01, "staged", &clear), 2, none);
+    put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
+    let crates = "CRATE=\"rust/one\"";
+    nothing_done(&root, &handed(&t01, "staged", &clear), 2, crates);
+}
+
+// A conflict resolved by hand in code is code nobody tested: asked again until its green, and then not of the whole tree.
+#[test]
+fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
+    let (_dir, root, t01, t02) = world("confirmed-resume");
+    let file = "rust/one/src/lib.rs";
+    put(&t01, file, "fn ours() {}\n");
+    green(&t01, &["one"]);
+    put(&t02, file, "fn theirs() {}\n");
+    green(&t02, &["one"]);
+    landed(&second(&t02));
+    nothing_done(&root, &handed(&t01, "staged", &clear), 2, "STOPPED");
+    put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
+    git(&t01, &["add", "--", file]);
+    for _ in 0..2 {
+        let said = handed(&t01, "staged", &clear);
+        nothing_done(&root, &said, 2, "CRATE=\"rust/one\"");
+    }
+    green(&t01, &["one"]);
+    put(&t01, "docs/since.md", "a\n");
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    has(&said.stdout, "refs/heads/staging moved to it");
+}
+
+// The checks read the files as they went: a file moved meanwhile leaves no green, but for the lock their own builds write.
+#[test]
+fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
+    let (_dir, _root, t01, _t02) = world("confirmed-moved");
+    let (_, held) = run(&t01, &["tree"]);
+    put(&t01, "rust/Cargo.lock", "# written by the build\n");
+    assert!(run(&t01, &["record", &held, "one"]).0);
+    put(&t01, "docs/a.md", "a\n");
+    let (ok, said) = run(&t01, &["record", &held, "one"]);
+    assert!(!ok);
+    has(&said, "these moved while the checks ran");
+    has(&said, "docs/a.md");
+    assert!(!run(&t01, &["other"]).0);
+    // the index stands as it was
+    assert_eq!(git(&t01, &["diff", "--cached", "--name-only"]), "");
+}
+
+#[test]
+fn a_crate_and_the_paths_shown_are_named_one_way() {
+    assert_eq!(named("rust"), "rust");
+    let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
+    assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
+}

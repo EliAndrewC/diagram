@@ -140,6 +140,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T01": {
+   "section_sha256": "1d29420f6756f8284b414e828e8a3f96e648405d94504207c74e04084f15b759",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T01@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T01's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -187,6 +200,48 @@
   },
   "### T27 Approach (checklist part A)": {
    "sha256": "17c5784e0a782c6c8d21101cde9c04b936833c37474dff4b56f3dcf8dfe3dda7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (two wrong texts found by reading in 505 T75: a missing no-edit form, a stale figure in a comment)": {
+   "sha256": "9f89fadd104b0491a6429cf7e070dd0a78277512451c74b31e45361d9b884ba3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "55c7e5bb7d4bdbb844e4cc565b25e71fa8d54da795729b7a19b12f63734daadc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (a hand-in checked, compiled and waited in line for what its builder had already answered)": {
+   "sha256": "2a80fb444981430c4448b898cac249b7e5209ab568b305372377060a2c2208e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "e7239f6d6ba1c98364d0ee2ab8b453be0c9c44771edb5541c6daed47262ebce1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
+  },
+  "### T01 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "e2a32c0ce235334d1ab3673501d3d33b2b433e50b16650ccdff6553cc80b314f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
+  },
+  "### T54 (23 of the 40 promotions that waited for or built tools had not changed l7r-rust's own crates)": {
+   "sha256": "b20aeecdc8d12401c79efbe0067c5b2481861a81dc4a974ce815fbbad97cd3b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "722fa67e44078537817a389d287465865652904dc41e6a0e90a98524472e6cda",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -480,6 +535,321 @@
      "summary": "A builder step's own row is T08's, worked after this task",
      "class": "within",
      "why": "An order of work inside the same feature, stated in the task line; nothing asked for is dropped"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T70 (two wrong texts found by reading in 505 T75: a missing no-edit form, a stale figure in a comment)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-a",
+     "summary": "source-reader.md gains the no-edit form: most items need no line; a misstated wording the agent cannot reword ends with EDIT: none - <why>",
+     "class": "within",
+     "why": "It supplies exactly the form the task line says is missing, in the wording the parser reads."
+    },
+    {
+     "id": "T70-b",
+     "summary": "The comment over KEPT_S names WAVE_WAIT_S and gives no figure; KEPT_S keeps its value",
+     "class": "within",
+     "why": "The task reports the comment's 5 h against the constant's 6 h; naming the constant removes the wrong figure. Nothing asked for KEPT_S to change."
+    },
+    {
+     "id": "T70-b-rest",
+     "summary": "store.rs missing from 505's batch-files.tsv: no row added, because open task 509 T34 reads every .rs file no record names as done",
+     "class": "within",
+     "why": "The observation is answered, not dropped: the reading of the file is owed by a named open task. The task line asks for no row. That 509 T34 covers it is the plan's statement; the bundle does not hold that task's text."
+    },
+    {
+     "id": "T70-tests",
+     "summary": "No test added, since only text changes; the existing test holds the no-edit line's wording",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a new test on a text correction."
+    },
+    {
+     "id": "T70-left",
+     "summary": "source-reader.md is not added to the test's list of files that must keep the line; reported to the session, since make task-add refused at the cap",
+     "class": "within",
+     "why": "A further guard against a later removal, asked for by neither the task nor the GM; no wrong outcome is left today, and the plan states the gap openly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T01 (a hand-in checked, compiled and waited in line for what its builder had already answered)",
+    "### T01 Approach (checklist part A)",
+    "### T01 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-confirm-green",
+     "summary": "builder-checks records a green for the tree; the hand-in is refused at once, naming the command, unless one stands",
+     "class": "within",
+     "why": "This is what the GM described: confirm the testing happened, quickly reject if it did not."
+    },
+    {
+     "id": "D2-what-may-move",
+     "summary": "specs/, docs/ (not docs/settings/) and comments may move after a crate's green; the quick checks are still asked on the exact tree",
+     "class": "within",
+     "why": "It avoids a rebuild or retest with no strong reason, and the final tree is still confirmed."
+    },
+    {
+     "id": "D3-checks-builds-line-gone",
+     "summary": "The five checks, the crossing compile, the line and the hand-in's own builds are removed; HAND_IN_TRIES 3 to 10",
+     "class": "within",
+     "why": "The GM asked why any testing happens at hand-in, said tool rebuilds should not happen there, and called waiting in line crazy."
+    },
+    {
+     "id": "D4-crossing-to-promotion",
+     "summary": "A clean merge onto staging is compiled nowhere before promotion",
+     "class": "within",
+     "why": "The GM named promotion or validation as the place for work that need not be done per builder; the plan states the consequence."
+    },
+    {
+     "id": "D5-refs-writer",
+     "summary": "The refs.json writer is not rebuilt after a lost swap; promotion's process-idents reads the result",
+     "class": "within",
+     "why": "No recompile at hand-in, as asked."
+    },
+    {
+     "id": "D6-resolved-conflict",
+     "summary": "A conflict resolved by hand in code is asked for a green; a resume only for crates edited since the stop",
+     "class": "within",
+     "why": "New hand-written code has not been tested, so the confirmation rightly finds no answer for it."
+    },
+    {
+     "id": "D7-own-fresh-build",
+     "summary": "builder-checks builds the tree's own checks only where it edits a crate that holds them",
+     "class": "within",
+     "why": "The GM's own exception: rebuild a tool only when the builder is modifying that tool."
+    },
+    {
+     "id": "D8-md-size-refs-into-builder-checks",
+     "summary": "md-size and the refs.json write move into builder-checks",
+     "class": "within",
+     "why": "The hand-in's run moves to before the hand-in, where the GM expects testing to have happened. No ruling against it is cited."
+    },
+    {
+     "id": "D9-audit-register-back",
+     "summary": "audit-register is put back into builder-checks, which the GM's ruling of 2026-11-29 (462 T592) had taken out",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan reverses a GM ruling on the authority of T01's own line, which is the session's text and not his words. Nothing in request.md asks for it: he asks that the hand-in stop testing, and complains in the same request of a check he had ruled out of the builder level being added back. The rule is not impossible to keep: the check can go to promotion, the place he names."
+    },
+    {
+     "id": "D10-fixups-and-repairs-unconfirmed",
+     "summary": "Fix-ups and integrate repairs are not asked for a green",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's rule is that a hand-in confirms testing was done and rejects it if not. For these two kinds the plan drops the confirmation, giving only that their checks and tiers stand as they were, which is keeping existing behavior and not an impossibility. It does not say where those checks run or how the hand-in knows they were green; if they run inside the hand-in, that is the retest he objected to."
+    },
+    {
+     "id": "D11-older-trees",
+     "summary": "A tree started before the script exists is not asked for a green",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a tree has nothing that can record a green, so the rule is impossible there; the case ends when those trees do."
+    },
+    {
+     "id": "D12-after-unmeasured",
+     "summary": "The after is measured two days after landing; the extra quick run's frequency and minutes are stated as not measured",
+     "class": "within",
+     "why": "Nothing asked for is reduced and the gap is stated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T01 (a hand-in checked, compiled and waited in line for what its builder had already answered)",
+    "### T01 Approach (checklist part A)",
+    "### T01 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-green-kept-and-confirmed",
+     "summary": "builder-checks and crate-checks keep a green for the content they checked; the hand-in confirms it and refuses with the command to run",
+     "class": "within",
+     "why": "It is the GM's own proposal: confirm that the testing happened and quickly reject the hand-in if it was not run."
+    },
+    {
+     "id": "D2-md-size-into-builder-checks",
+     "summary": "md-size moves from the hand-in into builder-checks, with the refs.json lists, about 3.4 s a run by the plan's measurement, building nothing",
+     "class": "within",
+     "why": "The check already ran in every builder, at its hand-in; it moves to where the hand-in can confirm it, and compiles nothing."
+    },
+    {
+     "id": "D3-no-build-T21",
+     "summary": "The delta checks are asked of an l7r-gate there is; where the tree edits process-idents its red passes and promotion asks it of a fresh build",
+     "class": "within",
+     "why": "The GM: rebuilding tools should mostly not happen in the builders at all, and what can be done at promotion should be. The changed check is still judged by itself, at promotion. Only the session's task line said otherwise."
+    },
+    {
+     "id": "D4-crate-green-over-code",
+     "summary": "The quick checks' green must stand for exactly this tree; a crate's green may predate changes to specs/, docs/ but docs/settings/, and comments",
+     "class": "within",
+     "why": "The testing did happen over the same code; asking for it again would be the retest the GM objects to."
+    },
+    {
+     "id": "D5-line-checks-and-builds-gone",
+     "summary": "The five checks, the compile where two changes meet, the line and the hand-in's own builds are removed; HAND_IN_TRIES goes from 3 to 10",
+     "class": "within",
+     "why": "The GM called the line crazy and asked that nothing be compiled or tested at hand-in; the retry count is the means of doing without the line."
+    },
+    {
+     "id": "D6-crossed-compile-to-promotion",
+     "summary": "A clean merge onto staging's tip is compiled nowhere before promotion",
+     "class": "within",
+     "why": "The GM asked that cost be moved from builders to promotion where it can be; the plan gives the figures and states the consequence."
+    },
+    {
+     "id": "D7-refs-writer-never-built",
+     "summary": "refs.json is written by the build there is; a list written wrongly by an older build is refused at promotion",
+     "class": "within",
+     "why": "Reusing what is already compiled is what the GM asked for, and promotion's fresh build checks the result."
+    },
+    {
+     "id": "D8-conflict-and-resume",
+     "summary": "A conflict resolved in code is asked for a green; a resume is asked only for crates whose code was edited since the stop",
+     "class": "within",
+     "why": "Confirms the testing of what was newly written and does not ask again for what already has its green."
+    },
+    {
+     "id": "D9-audit-register-stays-out",
+     "summary": "audit-register stays out of builder-checks and leaves the hand-in; the promotion's push table asks it",
+     "class": "within",
+     "why": "Keeps to the GM's ruling of 2026-11-29 (462 T592), which round 1 found the plan had reversed. The departure is from the session's task line only, and the check is still asked."
+    },
+    {
+     "id": "D10a-fixup-and-repair-green",
+     "summary": "A batch's fix-up and an integrate repair are refused unless a green stands for each crate whose code they change; crate-checks keeps one; the hand-in runs no test",
+     "class": "within",
+     "why": "Corrects round 1's finding on the crates' tests: these hand-ins now confirm as the others do. In a merge of main only the repair's own files are its work, so asking nothing for main's is no exemption of the builder's work."
+    },
+    {
+     "id": "D10b-fixup-first-pass-kept",
+     "summary": "A fix-up's hand-in still runs its first pass, the checks over the whole batch's delta, because no builder's check has read that delta",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'I'm unclear why any testing is happening at hand-in at all ... shouldn't we merely be confirming that it did and quickly rejecting the hand-in if it wasn't run'. The plan's ground, that the pass is not a repeat, answers only the narrower complaint about repeats; the GM's answer to a check that has not been run is to refuse and name the command, not to run it in the hand-in. His 'strong reason' allowance is closed for this place by 'certainly not at builder hand-in'. The plan shows no impossibility: it does not say why the pass cannot be run by the fix-up's builder before the hand-in and confirmed by a kept green, or be left to the promotion the batch is in. It also gives no time for the pass."
+    },
+    {
+     "id": "D11-older-trees",
+     "summary": "A tree started before the script exists is not asked for a green",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a tree has no script to keep a green with, so confirming one is impossible there, not merely awkward; the case ends with those trees and promotion still checks their work."
+    },
+    {
+     "id": "D12-measured-after-landing",
+     "summary": "The after is measured by steps.sh two days after the coordinator's tool holds the change; the extra quick run's frequency and cost are stated as not measured",
+     "class": "within",
+     "why": "No hand-in has run on the new code yet; the plan says so and leaves nothing the GM asked for undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T01 (a hand-in checked, compiled and waited in line for what its builder had already answered)",
+    "### T01 Approach (checklist part A)",
+    "### T01 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T01@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T01's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T01"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T54 (23 of the 40 promotions that waited for or built tools had not changed l7r-rust's own crates)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54-1",
+     "summary": "Part (1): the check tree runs develop's kept l7r-rust, for that program alone, where the snapshot leaves its own crates as develop has them; other commands keep their builds",
+     "class": "within",
+     "why": "The task line's part (1) is about l7r-rust alone, and it applies the GM's 'we never recompile or retest our tooling unless there's a strong reason'."
+    },
+    {
+     "id": "T54-2",
+     "summary": "The own crates are read as including rustc_base, core and tree, so fewer than the 23 runs may be served",
+     "class": "within",
+     "why": "A snapshot that changes a crate the program is built from has changed the tool, which is the strong reason to recompile the GM allows; running the kept build there would judge the snapshot by code it does not hold. The lower count is stated, not hidden."
+    },
+    {
+     "id": "T54-3",
+     "summary": "Part (2): a snapshot that changes those crates builds at once with no tools_staging_wait",
+     "class": "within",
+     "why": "The task line's part (2) as written."
+    },
+    {
+     "id": "T54-4",
+     "summary": "Parts (1) and (2) were built by hand with no plan review before the build",
+     "class": "within",
+     "why": "The GM's words of 2026-12-23 ask that small, easy fixes be expedited, by size and not by what they affect, for the rest of that day."
+    },
+    {
+     "id": "T54-5",
+     "summary": "Part (3): an overtaken staging build ends at its next crate, frees its tokens and keeps finished crates; a cut tip is neither kept nor marked failed",
+     "class": "within",
+     "why": "This is the line's 'gives its compiler tokens up while compiling'; the crate boundary is how it is done."
+    },
+    {
+     "id": "T54-6",
+     "summary": "No cut where staging's new tip holds the same tool sources",
+     "class": "within",
+     "why": "The build is then still the one the new tip needs, so it is not overtaken in the line's sense; a cut would only cause a recompile."
+    },
+    {
+     "id": "T54-7",
+     "summary": "A builder's tree standing at the left tip counts as waiting for it, so its build is not cut, though the line says only 'no tree waits for'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line itself says the staging builds are 'to be weighed against the builders' trees they serve'. The GM calls builders the most time-sensitive part of the system and says tools should mostly not be rebuilt in them; cutting this build would make that builder's next gate call compile its own, defeating the purpose. It holds back 3 of 15 overtaken builds."
+    },
+    {
+     "id": "T54-8",
+     "summary": "A build is not cut when the build before it was cut",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a staging that moves faster than a build ends would never get a finished shared build, and each tree would compile its own: the recompiling the GM's words are against. The limit is one build in a row, no wider than that needs."
+    },
+    {
+     "id": "T54-9",
+     "summary": "Each waiting tip gets its own file (staging/wait.<tip>), and tools_staging_next reads it too",
+     "class": "within",
+     "why": "Part (3) needs a true answer to whether a tree waits for a tip; a fault in that answer is fixed at both of its readers."
+    },
+    {
+     "id": "T54-10",
+     "summary": "Not changed: a build waiting on another tree's compile is not cut; a promotion that meets an older tip compiling builds its own at once",
+     "class": "within",
+     "why": "The first holds no token, so there is nothing to give up; the second is the no-wait behavior the line asks for."
+    },
+    {
+     "id": "T54-11",
+     "summary": "The gain is not measured after the change; the audit entry names first_test.py over two days as the falsifier",
+     "class": "within",
+     "why": "Neither the request nor the line asks for a measurement after the change before the task closes, and the plan says plainly that it is not measured."
     }
    ]
   }

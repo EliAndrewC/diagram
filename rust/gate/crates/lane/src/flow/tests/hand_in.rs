@@ -229,47 +229,6 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
 }
 
-// A hand-in whose work first names an ident's rule in a test file - its older tests stating no rule, its `refs.json` as the base held it -
-// is refused, nothing committed; its tests stated, it goes on to `staging`. The hand-in regenerates the `refs.json` after the builder's
-// checks have read it, so without a second look there the unstated tests would first be refused at the batch.
-#[test]
-fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
-    let w = World::new("flow-hand-in-idents");
-    let own = "docs/process/FLOW_RULE";
-    let card = "the summary\n\n- `bites`: it bites.\n";
-    put(&w.root, &format!("{own}/CLAUDE.md"), card);
-    put(&w.root, &format!("{own}/why.md"), "Why.\n");
-    put(&w.root, &format!("{own}/ident.json"), "{}\n");
-    let tests = "rust/a/src/q/tests.rs";
-    let older = "#[test]\nfn an_older_case() {}\n";
-    put(&w.root, tests, older);
-    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
-        .unwrap();
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the ident"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let was = w.tip(STAGING);
-    let new = "\n// Asserts FLOW_RULE.bites.\n#[test]\nfn a_new_case() {}\n";
-    put(&w.tree, tests, &format!("{older}{new}"));
-    let said = w.hand_in();
-    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
-    assert!(
-        said.stderr.contains(&format!(
-            "{tests}: 1 test of the code citing FLOW_RULE names no rule of its card: an_older_case"
-        )),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(w.tip(STAGING), was);
-    // answered: the older test states its rule
-    let stated = format!("// Asserts FLOW_RULE.bites.\n{older}{new}");
-    put(&w.tree, tests, &stated);
-    handed(&w.hand_in());
-    let changed = w.changed(&w.tip(STAGING));
-    assert!(changed.contains(&tests.to_owned()), "{changed:?}");
-}
-
 // A repair spanning features (`T=T01,901:T03 F=900`) hands in: both features' boxes ticked on `staging` in its one commit. A qualified
 // task's `:` may not reach the scratch ref's name, where git refuses it.
 #[test]
@@ -380,36 +339,9 @@ const STATED: &str = "rust/a/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn an_older_case() {}\n";
 const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
 
-// The tree's own build, refusing the one check a hand-in asks of it only where the work changes a check.
+// The tree's own program, refusing whatever it is asked of the process idents.
 const REFUSES: &str =
     "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
-
-// A hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the hand-in's older reader.
-#[test]
-fn a_hand_in_that_changes_a_check_is_passed_by_its_own_tree_s_build() {
-    let w = with_checks("flow-hand-in-own-check", "#!/bin/sh\nexit 0\n");
-    let new = "\n// Asserts FLOW_RULE.bites.\n#[test]\nfn a_new_case() {}\n";
-    put(&w.tree, STATED, &format!("{OLDER}{new}"));
-    put(&w.tree, CHECK, "fn reads_more() {}\n");
-    handed(&w.hand_in());
-    let changed = w.changed(&w.tip(STAGING));
-    assert!(changed.contains(&CHECK.to_owned()), "{changed:?}");
-}
-
-// ...and refused by it where it refuses, nothing committed, though the hand-in's own reader finds nothing; a hand-in that changes no check
-// never asks that build.
-#[test]
-fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
-    let w = with_checks("flow-hand-in-own-refusal", REFUSES);
-    let was = w.tip(STAGING);
-    put(&w.tree, CHECK, "fn reads_more() {}\n");
-    let said = w.hand_in();
-    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
-    let why = "the own build refuses it";
-    assert!(said.stderr.contains(why), "{}", said.stderr);
-    assert_eq!(w.tip(STAGING), was);
-    handed(&with_checks("flow-hand-in-no-check", REFUSES).hand_in());
-}
 
 // A hand-in whose work changes the lists' writer (a source of the `checks` crate) has its idents' `refs.json` written by its own tree's
 // build, and its commit carries them as that build wrote them: the hand-in's older writer would put back what the work changed.
@@ -850,8 +782,10 @@ fn a_docs_task_briefed_and_never_started_hands_in() {
 // by name alone, T02's work would be lost and the next handout would do it again.
 #[test]
 fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
-    let w = World::new("flow-hand-in-beside");
     let branch = "refs/heads/task/900-T02";
+    // T02's hand-in, landing while T01's has its lists written: the gate's stand-in moves the branch
+    let tool = format!("#!/bin/sh\n[ \"$3\" = --refresh-work ] || exit 0\ngit -C \"$5\" update-ref {branch} refs/l7r/test/half\n");
+    let w = with_checks("flow-hand-in-beside", &tool);
     let start = w.tip("HEAD");
     git(&w.root, &["update-ref", branch, &start]);
     let msg = "900 T02: its build half";
@@ -859,13 +793,8 @@ fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
         &w.root,
         &["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", msg],
     );
-    // T02's hand-in, landing in T01's first pass: the gate's stand-in moves the branch
-    let root = w.root.display();
-    let script = format!("#!/bin/sh\ngit -C '{root}' update-ref {branch} {half}\n");
-    l7r_gate_core::write_executable(&w.root.join(super::TOOL), &script);
-    git(&w.root, &["commit", "-qam", "the gate's stand-in"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    git(&w.root, &["update-ref", "refs/l7r/test/half", &half]);
+    put(&w.tree, CHECK, "fn writes_otherwise() {}\n");
     handed(&w.hand_in());
     assert_eq!(w.tip(branch), half);
 }

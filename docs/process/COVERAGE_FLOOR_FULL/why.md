@@ -92,3 +92,26 @@ decided to let off.
   reach main with no gate and no review. Where it cannot be taken without that other change, main does not move and the batch
   lands both. Nothing fires on an uncovered line until the next batch's gate, which names it as the base's own and owes one
   repair. No escape is needed.
+
+## `unrun_message_named`
+
+- The formatter splits an assert too long for one line, and its message then stands on a line that runs only when the assert fails.
+  A builder's checks measure no coverage, so without this the landing would be the first to refuse the line.
+- `make format` names only a message the pass itself put there, `make builder-checks` any that the last commit did not have, written
+  by hand too. The file is formatted all the same, and the run is red with the file, the line and the rewrite: bind the values to
+  locals first so that the assert fits one line. There is no escape.
+- Only shapes seen unrun on a test crate are named (16 cases, measured 2026-11-21). Outside it: a file under a `tests/` directory,
+  which the coverage report leaves out; code behind a feature, which the coverage build leaves out; the `debug_` asserts, never
+  measured; and a closure no test calls, which no format pass causes.
+
+## `documents_tell_floor`
+
+- A session acts on what these documents say: one told that the floor is a key of the coverage configuration would put it there, where it
+  fires on every partial run, and one told that a plain `make done` defers the floor would take its green for less than it is.
+- It reads eight documents, listed in the test, and the parts each was split into; any other may be a historical record. A listed
+  file that is gone fails too: point the list at its new place. Why these eight is unexplained beyond their being read before acting.
+- What fires names the document and the line; correct the line. There is no escape, but a line that says the thing is not so, or no
+  longer so, passes: for the key, those words may stand up to two lines away (a GUESS), since a sentence wraps.
+- It knows only the two false accounts above, by their wording, so another false account passes.
+- A fault of the code, its task in `history.md`: its refusal of the key tells the author to describe a flag in the Makefile, the
+  retired Python floor's. Describe `make static`'s `rust cover` step instead.

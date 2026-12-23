@@ -18,6 +18,13 @@
   code and kept dead code.
 - **Reopens**: a line that no test can reach and that cannot be deleted or lifted out.
 
+## 2026-08-31: the documents are checked against the floor there is (174 FR-011)
+
+- **Weighed**: reviewers reading the documents for a false account of the floor; a test that asks the configuration.
+- **Taken**: the test (`documents_tell_floor`), added by the session and not asked for by the GM, who may strike it.
+- **Rejected**: the readers - six rounds each missed instances, and the test found one that thirteen had not.
+- **Reopens**: the test refuses a document that tells the floor truly.
+
 ## 2026-09-02: new code owes it with no opt-in (174 FR-010)
 
 - **Weighed**: a kept roster of what is measured; the surface derived from the tree.
@@ -74,6 +81,14 @@
 - **Rejected**: keeping it - 8.9 s alone and 15-16 s beside the others, the floor of a core edit's coverage step.
 - **Reopens**: a line that only such a test reaches.
 
+## 2026-11-21: an assert message no test runs is named by the format (451 T114)
+
+- **Weighed**: `make format` naming the lines it made; the crate's coverage run again after each format; `make static` reordered.
+- **Taken**: the format names them (`unrun_message_named`), 0.16 s a file. Of 191 refused lines whose text was recovered, 70 were such
+  messages.
+- **Rejected**: the second coverage run - it costs a coverage build. The reordering - `make static` already checks the format first.
+- **Reopens**: the coverage tool comes to count such a line as run.
+
 ## 2026-11-28: a clean result is kept by its instrumented binary (462 T572, T574)
 
 - **Weighed**: rerunning every crate built on the edited one; rerunning the plain tests and keeping the coverage; a crate's result kept
@@ -110,6 +125,14 @@
 - **Rejected**: covering all again - a lint-only fix re-ran the tests and coverage of its crate. Keeping all after a test or coverage
   fix - such a fix changes the code the count is over.
 - **Reopens**: a coverage red reaching main that a kept result hid.
+
+## 2026-12-01: a message written so by hand is named too (468 T04)
+
+- **Weighed**: naming only what the format pass made, as 451 T114 had it; naming what the builder wrote as well.
+- **Taken**: both, in a builder's checks (`unrun_message_named`): three batch gates in a row had failed on such a line, two minutes and
+  a gate run again each.
+- **Rejected**: the format pass's alone - it let those lines through, the files being formatted already.
+- **Reopens**: as the entry of 2026-11-21 says.
 
 ## 2026-12-05: only the blocking change skips the gate (468 T199)
 
@@ -167,3 +190,11 @@
 - **Weighed**: a function inside another left there and tested through a long setup, against moving it out to where a test can call it.
 - **Taken**: `nothing_marked_out`, its second half. The GM's words: `specs/503-top-level-tidy/rulings-2026-08-28.md`.
 - **Reopens**: a function lifted out for its test that other code then came to depend on, to its harm.
+
+## 2026-12-23: two checks that serve the floor are named here (500 T75)
+
+- **Weighed**: the format's naming of an unrun message and the test of the documents as rules of this decision; as another's.
+- **Taken**: this one's (`unrun_message_named`, `documents_tell_floor`): each exists only because the floor does. What the test's
+  refusal says of the Makefile is a fault of the code, 500 T72's.
+- **Rejected**: another decision's - none is about what the coverage run counts or what the documents say of it.
+- **Reopens**: 500 T72 leaves the test nothing to read for.

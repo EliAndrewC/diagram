@@ -83,7 +83,7 @@ line comes when the limit is raised.
 | | at 10 GiB | at 8 GiB |
 |---|---|---|
 | builders | the recorded count | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
-| wide build slots | 2 and the 2 room slots | 1 |
+| wide build slots | 2 and the 14 room slots (2 at the build policy `places`) | 1 |
 | compiler tokens | 8 | 4 |
 
 A builder at work keeps its tree and a build under way its place, so memory falls as they end. If no sampler runs (`make sampler`),

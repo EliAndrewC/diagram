@@ -65,7 +65,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         },
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // the coordinator watchdog, its stop with the session's reason, and the share of its wakes acted on
-        ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env)),
+        ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env, &crate::segment::shown)),
         ["watchdog", "stop"] => {
             in_clone(&|c| crate::watchdog::stop(c, env("REASON").as_deref(), hold::now()))
         }

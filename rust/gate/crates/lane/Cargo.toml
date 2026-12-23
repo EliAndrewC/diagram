@@ -10,11 +10,12 @@ publish = false
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
 # reran nothing), and `segment::format`'s test reads the tracked `docs/settings/status-line.jinja` (499 T44)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh", "docs/settings/status-line.jinja"]
+reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "docs/settings/status-line.jinja"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
   "flow::tests::cut_call::",
+  "flow::tests::hand_in_green::",
   "flow::tests::last_check::",
   "segment::tests::script::",
   "segment::format::tests::tracked::",

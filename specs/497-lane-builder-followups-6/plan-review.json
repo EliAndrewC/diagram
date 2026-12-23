@@ -930,6 +930,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T60 (494 T22 moved the room slots' default from 2 to 14 and left four comments and a table behind)": {
+   "sha256": "6f638a48ebd45d362a199afb0b357efc86df8e16b8e106d37ed1617c4c6b77af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "0a25fd9486163b099eca8aba97b2b2f45f475dd4ef3ee30ce4e8039eee16f695",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6710,6 +6722,46 @@
      "summary": "Shown by flow CASE 5d: the open entry names every ejected commit in order and their applies give the ejected tree; no map or pool work.",
      "class": "within",
      "why": "The check enforces what the task line asks for, on the case it names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T60 (494 T22 moved the room slots' default from 2 to 14 and left four comments and a table behind)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-sites",
+     "summary": "Correct the stale default in build-slot.sh line 27, and also in container.md's memory-limit table and the test-l7r-gate.5.sh section 18 comment",
+     "class": "within",
+     "why": "The task line names line 27 alone; the other two are the same stale statement and leave nothing asked for undone."
+    },
+    {
+     "id": "T60-left-slot-rs",
+     "summary": "Leave slot.rs and slot/room.rs, whose develop text says two, because staging's rewrite of both already says fourteen and two at places",
+     "class": "within",
+     "why": "Neither file is in the task line, and the plan states the correction is already written on staging, so no wrong statement is left unowned."
+    },
+    {
+     "id": "T60-left-audits",
+     "summary": "Leave the build-slot audits, specs and measurement records as dated history",
+     "class": "within",
+     "why": "The task is about a live comment; a dated record of what was true then is not a stale default, and nothing in the request asks for history to be rewritten."
+    },
+    {
+     "id": "T60-policy-header",
+     "summary": "Name _build_slot_word in slot/policy.rs's header in place of a function that does not exist",
+     "class": "within",
+     "why": "A comment correction beside the task's own; it narrows nothing and changes no behavior."
+    },
+    {
+     "id": "T60-no-test",
+     "summary": "Comments and one table alone: no code or default moves and no test is added; done is shown by the same git grep run again",
+     "class": "within",
+     "why": "The task line asks for a comment to be corrected, and the default of 14 that the GM's slot requests led to is untouched."
     }
    ]
   }
