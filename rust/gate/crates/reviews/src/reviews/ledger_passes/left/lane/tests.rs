@@ -1,6 +1,6 @@
-// 461 T122's pin, 2026-11-28's case: a lane batch landing 449-x T1 is refused on T1's own plan review and never on the session's
-// escalation-check (a pass naming no task); a hand landing, a push not the lane's, the variable set outside the lane's tree and a
-// batch no longer open each still refuse on the session's pass.
+// A lane batch landing 449-x T1 is refused on T1's own plan review and never on the session's escalation-check (a pass naming no
+// task). A hand landing, a push not the lane's, the variable set outside the lane's tree and a batch no longer open each still
+// refuse on the session's pass.
 
 use serde_json::json;
 
@@ -119,7 +119,7 @@ fn a_run_not_the_lane_s_still_refuses_on_the_session_s_pass() {
             (1, true, false)
         );
     }
-    // the variable set, but the repository not the lane's tree, or the batch landed or stopped: as before
+    // the variable set, but the repository not the lane's tree, or the batch landed or stopped: refused on the session's pass
     let (_e, elsewhere) = lane_world("elsewhere", Some("/nowhere/land"), None);
     let (_f, landed) = lane_world("landed", None, Some("landed"));
     let (_g, stopped) = lane_world("stopped", None, Some("stop"));

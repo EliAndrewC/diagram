@@ -240,3 +240,4 @@
 {"id": "RN-240", "source": "docs/process/reviewer-notes.md", "anchor": "The measure of brittleness is how many new faults a given number of changes introduces, and whether that ratio is getting worse", "status": "UNCOVERED", "returns": []}
 {"id": "RN-241", "source": "docs/process/reviewer-notes.md", "anchor": "Slots, launch bars and limits are judged by throughput, the work finished in an hour before and after, never by stalls, waits or memory alone.", "status": "UNCOVERED", "returns": []}
 {"id": "RN-242", "source": "docs/process/reviewer-notes.md", "anchor": "Whether a step added to every builder was weighed, by whom and on what figures", "status": "UNCOVERED", "returns": []}
+{"id": "RN-243", "source": "docs/process/reviewer-notes.md", "anchor": "Every report, audit and checklist that states a cost in minutes says whether the work waits on it or it runs beside the work, and never adds the two", "status": "UNCOVERED", "returns": []}

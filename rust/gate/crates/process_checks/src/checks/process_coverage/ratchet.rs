@@ -1,7 +1,11 @@
-// The ratchet on items (479 plan D6, spec FR-004): the ledger against its copy at the base. An item `COVERED` or `DECLINED` there
-// and `UNCOVERED` here carries one more `returns` entry than it did there; a row new since the base enters `UNCOVERED`, but a split's
-// child, which may enter with any status - an `UNCOVERED` child of a passage `COVERED` or `DECLINED` at the base only on the passage's
-// `split_ruling` that holds or a `returns` entry of its own; a row removed fails; a return once recorded is never taken out.
+// The ratchet on items: the ledger against its copy at the base, so that no item loses its coverage without a reason, and none
+// loses its row.
+//
+// - An item `COVERED` or `DECLINED` there and `UNCOVERED` here carries one more `returns` entry than it did there.
+// - A row new since the base enters `UNCOVERED`. Only a split's child may enter with another status; an `UNCOVERED` child of a
+//   passage `COVERED` or `DECLINED` at the base needs the passage's `split_ruling`, one that holds, or a `returns` entry of its
+//   own.
+// - A row is never removed, and a return once recorded is never taken out.
 
 use std::collections::BTreeMap;
 

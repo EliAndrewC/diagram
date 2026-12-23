@@ -1,9 +1,8 @@
-// The pieces every page of the record's site is made of (`record/site_pages.py`, features 301, 303; ported by feature 449 T148,
-// `ask:449-phase4-slices`): the page shell, the trail of links at its top, a listing of questions, the pager, and the navigation tree as
-// data. The site's layout (spec 303 plan D6): `index.html` home; `findings/<section>.html` and `drawing/<section>.html` a section in each
-// half; `q/<heading id>.html` a question page of either half, flat so a regrouping moves no URL; `tags/<facet>-<tag>.html`;
-// `sources/<key>.html` and `sources/index.html` the registry; `all.html`, `nav.js`, `assets/`. Its pieces are pinned through the whole
-// site's pages against the Python's (`site/cases.json`).
+// The pieces every page of the record's site is made of: the page shell, the trail of links at its top, a listing of questions, the pager,
+// and the navigation tree as data. The site's layout: `index.html` home; `findings/<section>.html` and `drawing/<section>.html` a section
+// in each half; `q/<heading id>.html` a question page of either half, flat so a regrouping moves no URL; `tags/<facet>-<tag>.html`;
+// `sources/<key>.html` and `sources/index.html` the registry; `all.html` the single page; `nav.js` the navigation; `assets/`. The tests
+// of these pieces are those of the whole site's pages (`site/cases.json`).
 
 use serde_json::{json, Value};
 
@@ -15,7 +14,7 @@ use l7r_base::html_text::escape;
 
 pub const TITLE: &str = "The research record";
 // The two halves of the record, in the order they are read; a section is shown in a half only when it, or a subsection, holds a page of
-// that half (spec 303 FR-012, FR-013).
+// that half.
 pub const HALVES: [(&str, &str); 2] = [
     ("research", "The research"),
     ("drawing", "How our maps draw it"),
@@ -54,7 +53,7 @@ pub fn root_of(here: &str) -> String {
 
 // The text a site page writes before its content and after it: the head, the navigation the script draws, and `<main>` around the
 // content. `open_keys` names the sections of the navigation open on the page; `lazy_glossary` marks the single page, whose glossary
-// hover `record.js` wraps a heading's run at a time (feature 301 research R8).
+// hover `record.js` adds a heading at a time as it is read, since adding it to the whole record at once takes seconds.
 //
 // Research: page frame - NONE: process plumbing
 #[must_use]
@@ -93,8 +92,8 @@ pub fn shell(title: &str, here: &str, open_keys: &str, body: &str) -> String {
     head + &linkify(body) + &tail
 }
 
-// [`shell`] for a page given in PIECES (the single page, feature 323): each piece linked on its own, as the Python linked them, so a
-// piece's bare URL is found as linking the piece finds it.
+// [`shell`] for a page given in PIECES (the single page): the bare URLs of each piece are made links on their own, so that no piece
+// changes what is found in the next. It alone marks the page for the lazy glossary.
 #[must_use]
 pub fn shell_pieces(title: &str, here: &str, open_keys: &str, body: &[String]) -> String {
     let (head, tail) = frame(title, here, open_keys, true);
@@ -213,7 +212,7 @@ pub fn pager(items: &[&Item], at: usize, here: &str, folder: &str) -> String {
     format!("<nav class=\"pager\">{prev}{next}</nav>\n")
 }
 
-// A question's tags, each linking its tag page (spec 303 FR-014).
+// A question's tags, each linking its tag page.
 #[must_use]
 pub fn tags_line(tags: &Tags, vocab: &Vocabulary, here: &str) -> String {
     let root = root_of(here);
@@ -244,7 +243,7 @@ pub fn facet_tags(vocab: &Vocabulary, facet: &str) -> Vec<Tag> {
     }
 }
 
-// The navigation as data: each half's sections nested with their questions, the tags, and the sources (feature 307).
+// The navigation as data: each half's sections nested with their questions, the tags, and the sources.
 #[must_use]
 pub fn nav_tree(
     record: &Record,
@@ -294,7 +293,7 @@ pub fn nav_tree(
     json!({"title": TITLE, "home": "index.html", "all": "all.html", "groups": groups})
 }
 
-// The navigation tree, once, as data, read by `assets/site.js` on every page (feature 301 research R3).
+// The navigation tree as data, in one file that `assets/site.js` reads on every page, so that no page carries a copy of it.
 #[must_use]
 pub fn nav_js(tree: &Value) -> String {
     format!(

@@ -1,7 +1,7 @@
 The coordinating session never ends a turn with work owed and nothing set to wake it
 
-- `coordinator_alone`: the Stop rules pass a subagent and a session the lane's runner started; the watchdog's start skips them and
-  every tree but the coordinator's.
+- `coordinator_alone`: the Stop rules pass a subagent and a session the lane's runner or another session started, told by its
+  own process; the watchdog's start skips them and every tree but the coordinator's.
 - `lane_wait_running`: held over an open batch, a waiting hand-in or lane work an hour (GUESS) short of `develop`, no
   lane-wait or watchdog running.
 - `unwoken_stop`: held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
@@ -13,7 +13,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), a tick on a condition aside, and
   the Stop is held over the coordinator's commits or kept files' edits `staging` lacks, no filing running (`UNFILED_OK: <why>`).
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session
-  on a finding once idle a minute (GUESS), the lane's owed lines at once. `make watchdog-stop REASON=` stops it; no escape.
+  on a finding once idle a minute (GUESS), the lane's owed lines at once. Down 10 minutes while the lane
+  runs, the stall watchdog says so, then hourly, and starts a stand-in, whose findings are owed lines.
+  `make watchdog-stop REASON=` stops it, nothing started over the stop, which is said too; no escape.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
   are others'), nor the watchdog; a soft cap's pause (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts,

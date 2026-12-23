@@ -19,7 +19,7 @@ fn a_reply_is_read_in_each_form() {
     assert_eq!(v["d::e#f"].0, "DRIFTED");
     assert_eq!(u, vec![("a::b".to_owned(), "a choice".to_owned())]);
     // the claims index is a JSON record, whose straight quotes the delta check does not hold: a straight-quoted word is corrected
-    // too, a curly quotation kept (feature 449 T242)
+    // too, a curly quotation kept
     let brit = format!("behavio{}", "ur");
     let (v, u) = parse_reply(&format!(
         "VERDICT a::b#c IN-STEP - the \"{brit}\" \u{2013} \u{201c}{brit}\u{201d}\nUNCLAIMED a::b - a \"{brit}\""
@@ -29,7 +29,7 @@ fn a_reply_is_read_in_each_form() {
         format!("the \"behavior\" - \u{201c}{brit}\u{201d}")
     );
     assert_eq!(u[0].1, "a \"behavior\"");
-    // a DRIFTED note carries its fix and effect inside the note, between the outside tag and the rests (feature 449 T196)
+    // a DRIFTED note carries its fix and effect inside the note, between the outside tag and the rests
     let (v, _) = parse_reply(
         "VERDICT g::h#i DRIFTED - [outside the change] 0.4 px short; fix: claim; effect: none [§2]",
     );
@@ -116,8 +116,8 @@ fn a_reply_writes_its_rows() {
     assert!(out["a::u#plain"].get("outside").is_none());
 }
 
-// Feature 451 T221: a finding's row keeps the claim as it was said and its unit's claim labels, which a later correction is read
-// against; an IN-STEP row keeps neither.
+// A finding's row keeps the claim as it was said and its unit's claim labels, which a later correction is read against; an IN-STEP row
+// keeps neither.
 #[test]
 fn a_finding_s_row_keeps_the_claim_as_said_and_its_unit_s_labels() {
     let unit = json!({"code": "c", "core": "k", "research": "", "uid": "a::b", "said": "c - NONE", "siblings": "s"});
@@ -137,8 +137,7 @@ fn a_finding_s_row_keeps_the_claim_as_said_and_its_unit_s_labels() {
     assert!(out["a::b#d"].get("said").is_none() && out["a::b#d"].get("siblings").is_none());
 }
 
-// Feature 451 T220: a section's finding that the code is to be fixed keeps the engine it was judged against; one the claim answers
-// does not.
+// A section's finding that the code is to be fixed keeps the engine it was judged against; one that the claim is to be fixed does not.
 #[test]
 fn a_section_s_code_fix_drift_keeps_the_engine_it_was_judged_against() {
     let unit = json!({"code": "c", "core": "k", "research": "", "uid": "docs/guidance/maps/buildings.md::Porch", "section": "k", "drawn": "e1"});

@@ -5,8 +5,8 @@
 use serde_json::{json, Value};
 
 use super::{
-    found, green, median, running, slow, spent, split, token_split, unmoved, Bounds, Branch, Seen,
-    Taker, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
+    found, green, median, running, slow, spent, split, token_split, unmoved, Bounds, Branch, Reads,
+    Seen, Taker, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
 };
 
 const TIER: &str = include_str!("fixtures/tier-2026-12-21.jsonl");
@@ -42,6 +42,48 @@ fn woke(f: &super::Finding) -> Vec<Value> {
     vec![json!({"event": "wake", "found": [{"kind": f.kind, "evidence": f.evidence}]})]
 }
 
+// A run read by `attempt` alone, no build slots' log beside it.
+fn reads<'a>(attempt: &'a dyn Fn(&str) -> Option<(String, String)>) -> Reads<'a> {
+    Reads {
+        attempt,
+        built: &|_, _| None,
+    }
+}
+
+// 502 T36: check-3583's own first lines (2026-12-22), a check that picked every crate: its slow line says so, with the crates the
+// build slots' log shows built since its start.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
+    let text = "== make check-tier rust-changed ==\n\
+        rust-checks: map-work off: the Rust checks of rust/mode_a, rust/phases skipped\n\
+        rust-checks: test RUST_OWN=develop: 76 of 76 crate(s) whose own files changed since its merge base - rust/browser\n";
+    assert_eq!(spent(text).picked, Some((76, 76)));
+    assert_eq!(
+        spent("x of y crate(s) whose own files changed\n").picked,
+        None
+    );
+    let lines = tier_before("check-3486");
+    let now = at("2026-12-21T18:12:00Z");
+    let log = |_: &str| Some(("/a/c.log".to_owned(), text.to_owned()));
+    let built = |t: &super::Tier, since: f64| {
+        (t.tree == "check" && since == at("2026-12-21T16:57:06Z")).then_some(31)
+    };
+    let both = Reads {
+        attempt: &log,
+        built: &built,
+    };
+    let f = slow((&lines, &[]), &CHECK, now, &bounds(), &both).unwrap();
+    let want = "its check picked 76 of 76 crate(s), 31 built so far by the build slots' log - its log /a/c.log";
+    assert!(f.line.contains(want), "{}", f.line);
+    let f = slow((&lines, &[]), &CHECK, now, &bounds(), &reads(&|_| None)).unwrap();
+    assert!(
+        f.line.contains("no crate picked or built yet"),
+        "{}",
+        f.line
+    );
+}
+
 // check-3485 (snapshot 16:57:06Z) at 18:12Z, 75 minutes in: past three times the green first runs' median, said with its log's
 // token waits and no test finished, and the tokens' command; once a period; not at 17:05Z; check-3486 standing, not check-3485.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -62,7 +104,7 @@ fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
         &CHECK,
         at("2026-12-21T18:12:00Z"),
         &bounds(),
-        &log,
+        &reads(&log),
     )
     .unwrap();
     assert_eq!(f.kind, SLOW);
@@ -79,7 +121,7 @@ fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
         &CHECK,
         at("2026-12-21T18:12:00Z"),
         &bounds(),
-        &log,
+        &reads(&log),
     );
     assert!(again.is_none());
     assert!(slow(
@@ -87,7 +129,7 @@ fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
         &CHECK,
         at("2026-12-21T17:05:00Z"),
         &bounds(),
-        &log
+        &reads(&log)
     )
     .is_none());
     let all = tier_before("none");
@@ -104,7 +146,7 @@ fn check_3483_is_said_at_forty_minutes_with_no_log() {
         &CHECK,
         at("2026-12-21T14:40:30Z"),
         &bounds(),
-        &|_| None,
+        &reads(&|_| None),
     )
     .unwrap();
     let (line, want) = (&f.line, "check-3483 has run 40 minutes");
@@ -254,11 +296,16 @@ fn found_says_each_in_order_and_the_knobs_read() {
         }),
         takers: vec![taker(1, "make", Some("12")), taker(2, "make", None)],
     };
-    let unlogged = |_: &str| None;
-    let got = found(&seen, &[], at("2026-12-21T18:12:00Z"), &bounds(), &unlogged);
+    let got = found(
+        &seen,
+        &[],
+        at("2026-12-21T18:12:00Z"),
+        &bounds(),
+        &reads(&|_| None),
+    );
     let kinds: Vec<&str> = got.iter().map(|f| f.kind).collect();
     assert_eq!(kinds, [SLOW, DEVELOP, MAIN, SPLIT]);
-    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &unlogged).is_empty());
+    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &reads(&|_| None)).is_empty());
     let env = |k: &str| (k == super::SLOW_KNOB).then(|| "4".to_owned());
     assert_eq!(
         Bounds::of(&env, 60.0),
@@ -283,10 +330,10 @@ fn a_slow_run_says_whether_its_log_is_red() {
     };
     let now = at("2026-12-21T18:12:00Z");
     let clean = |_: &str| Some(("/a.log".to_owned(), "a line\n".to_owned()));
-    let got = found(&seen, &[], now, &bounds(), &clean);
+    let got = found(&seen, &[], now, &bounds(), &reads(&clean));
     assert!(got[0].line.contains("; no red;"), "{}", got[0].line);
     let red = |_: &str| Some(("/a.log".to_owned(), "error: no such file\n".to_owned()));
-    let got = found(&seen, &[], now, &bounds(), &red);
+    let got = found(&seen, &[], now, &bounds(), &reads(&red));
     let said = "; red: error: no such file;";
     assert!(got[0].line.contains(said), "{}", got[0].line);
 }

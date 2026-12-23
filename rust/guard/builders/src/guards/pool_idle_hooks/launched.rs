@@ -222,8 +222,8 @@ fn before(at: &str, since: &str) -> bool {
 // the coordinator's newest background briefs, fewer than [`NEWEST`], had it read its 770 MB transcript to the start every Stop
 // (6-12 s, 2026-12-09 17:30Z, load 41-55).
 pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
-    use super::solo;
-    let pid = solo::session(&solo::chain(own, proc), own)?;
+    // 502 T36: a background session's process, named for its version, is found too
+    let pid = l7r_lane::lane_wake::session_proc::session(proc, own)?;
     let boot: u64 = std::fs::read_to_string(proc.join("stat"))
         .ok()?
         .lines()

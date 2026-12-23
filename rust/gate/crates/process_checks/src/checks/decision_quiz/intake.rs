@@ -1,5 +1,5 @@
-// The question-writer's drafts taken in (483 T16, T30; spec US8 scenario 2, plan D15): a whole set once well formed, about half
-// scenarios keyed outside the decision; or, beside a stored set short of scenarios, more of them, ids of their own, added to it.
+// The question-writer's drafts taken in: a whole set once well formed, about half of it scenarios keyed outside the decision; or,
+// beside a stored set short of scenarios, more of them, with ids of their own, added to it.
 
 use std::path::Path;
 

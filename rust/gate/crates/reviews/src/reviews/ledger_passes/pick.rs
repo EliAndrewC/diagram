@@ -1,7 +1,6 @@
-// A write by hand filtered to the passes it names (464 T87): `--subject <the prompt's head>` and `--agent "<id> ..."`, so a
-// spec-cycle or tier-cycle agent (464 T84) writes its own passes' rows under its words and leaves the session's other owed passes
-// to their own writes. Before it `make ledger-owed WRITE=` wrote every owed pass of the session under one description, and the two
-// agents wrote nothing where another pass was listed.
+// A write by hand filtered to the passes it names, by `--subject <the prompt's head>` and `--agent "<id> ..."`. A cycle agent
+// (spec-cycle, tier-cycle) runs beside other work of its session, and describes what it did in its own words. With the filter it
+// writes its own passes' rows under those words and leaves the session's other owed passes to their own writes.
 
 use super::{text, Pass};
 
@@ -25,17 +24,17 @@ impl Pick {
         !self.head.is_empty() || !self.agents.is_empty()
     }
 
-    // Whether this pass is one the filter names: its subject begins with the head, its agent is one of the ids - each where given.
+    // Whether the filter names this pass: its subject begins with the head and its agent is one of the ids, each where given.
     pub(super) fn takes(&self, p: &Pass) -> bool {
         (self.head.is_empty() || text(p, "subject").starts_with(&self.head))
             && (self.agents.is_empty() || self.agents.iter().any(|a| a == text(p, "agent")))
     }
 }
 
-// A prompt's head as the pass log records its subject, so a whole prompt and its logged cut compare equal: the log's own 100-character
-// cut (`l7r_check_rounds::checks::passes::subject`) of its first non-empty line, a framed prompt read past the harness's frame (495 T51). A
-// general-purpose stand-in's subject is the line after its `Read .claude/agents/<type>.md and act as that agent.` opening, logged
-// under that type (485 T147), so a close-out's HEAD takes a stage run under 485 T145's fallback as it takes a typed one.
+// A prompt's head as the pass log records its subject, so that a whole prompt and its logged cut compare equal. It is the log's own
+// cut (`l7r_check_rounds::checks::passes::subject`) of the first non-empty line, read past the harness's frame where the prompt has
+// one. For a general-purpose agent told to act as a check (`Read .claude/agents/<type>.md and act as that agent.`), the log takes
+// the line after that opening. This does not skip the opening, so for such an agent the head to give is that next line.
 fn logged(prompt: &str) -> String {
     let task = l7r_base::harness::task_text(prompt);
     let first = task

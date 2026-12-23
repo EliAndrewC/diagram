@@ -24713,6 +24713,72 @@
    "extrapolate"
   ]
  },
+ "konnyaku brick": {
+  "def": "The name given to the red brick fired at Nagasaki from 1858 for the shogunate's ironworks, called Japan's first building brick. It is a fired clay brick, not the konjac flour of the same name.",
+  "variants": [
+   "konnyaku brick",
+   "konnyaku bricks"
+  ]
+ },
+ "Obaku": {
+  "def": "A school of Zen Buddhism brought to Japan from Ming China in the 17th century. Its early temples, such as Manpukuji at Uji, were built in the Chinese manner.",
+  "variants": [
+   "Obaku",
+   "Ōbaku",
+   "Obaku school"
+  ]
+ },
+ "round tile": {
+  "def": "A roof tile shaped like a half pipe, laid as a cover over the joint between two rows of flat tiles.",
+  "variants": [
+   "round tile",
+   "round tiles"
+  ]
+ },
+ "eaves tile": {
+  "def": "A roof tile made for the lowest row, along the edge of the roof. It was priced apart from the ordinary tile and cost more.",
+  "variants": [
+   "eaves tile",
+   "eaves tiles",
+   "long eaves tile",
+   "long eaves tiles"
+  ]
+ },
+ "cut pantile": {
+  "def": "A pantile with its corners cut away so that it fits closely against the next tile.",
+  "variants": [
+   "cut pantile",
+   "cut pantiles"
+  ]
+ },
+ "firebrick": {
+  "def": "Brick made of a clay or stone that withstands great heat, used to line furnaces. Ordinary brick clay could melt and mix with the iron.",
+  "variants": [
+   "firebrick",
+   "firebricks"
+  ]
+ },
+ "shakujime": {
+  "def": "A Japanese measure of timber: a log or squared piece 1 shaku (about 30 cm) square and 2 ken (about 4 m) long. A post of that length and 5 sun square is a quarter of one.",
+  "variants": [
+   "shakujime"
+  ]
+ },
+ "scantling": {
+  "def": "A squared stick of timber of small section, thinner than a post; a pine one on an Edo dealer's price list of 1864 was 2.5 sun (about 7.5 cm) square and 2 ken (about 4 m) long.",
+  "variants": [
+   "scantling",
+   "scantlings"
+  ]
+ },
+ "batten": {
+  "def": "A long, narrow, thin strip of sawn timber. The Edo timber dealers' price lists of 1864 sell cedar ones, called onuki, at 40 to 55 for a ryo.",
+  "variants": [
+   "batten",
+   "battens",
+   "onuki"
+  ]
+ },
  "double-hour": {
   "def": "The old Chinese hour, a twelfth of a day and a night, or two hours by a modern clock. Twenty-two of them are 44 hours.",
   "variants": [
@@ -24753,6 +24819,33 @@
    "specie",
    "specie payment",
    "specie payments"
+  ]
+ },
+ "pent eaves": {
+  "def": "A narrow lean-to roof of one slope set against the wall of a building below its main roof. On a storehouse its area was counted in with the main roof's when the tiles were reckoned.",
+  "variants": [
+   "pent eaves"
+  ]
+ },
+ "middle mansion": {
+  "def": "A domain lord's second compound in Edo, ranking between the upper mansion, where the lord's household was centered, and the lower mansion. It often housed the heir or a retired lord.",
+  "variants": [
+   "middle mansion",
+   "middle mansions",
+   "naka-yashiki"
+  ]
+ },
+ "Naikaku Bunko": {
+  "def": "The former library of Japan's cabinet, in Tokyo, now part of the National Archives of Japan. It holds many old Chinese and Japanese books, among them books the Tokugawa shogunate had collected.",
+  "variants": [
+   "Naikaku Bunko"
+  ]
+ },
+ "hip rafter": {
+  "def": "The rafter that runs out to a corner of the eaves, along the line where two slopes of a roof meet. A roof that slopes down on all four sides has one at each corner.",
+  "variants": [
+   "hip rafter",
+   "hip rafters"
   ]
  }
 }

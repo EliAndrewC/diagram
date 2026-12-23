@@ -1,12 +1,13 @@
-// The quiz's three files and their forms (483 T16, plan D14): the question-writer's `questions.md`, each reader's `answers.md` and
-// the grader's `grades.md`. Each is a Markdown file of `## <id>` sections, `<key>: <value>` lines under each heading (a line that
-// is no key continues the field above it); `questions.md` opens with a `sources:` list, the paths its writer read.
+// The quiz's three files and their forms: the question-writer's `questions.md`, each reader's `answers.md` and the grader's
+// `grades.md`. Each is a Markdown file of `## <id>` sections, `<key>: <value>` lines under each heading (a line that is no key
+// continues the field above it); `questions.md` opens with a `sources:` list, the paths its writer read.
 //
 // ```text
 // sources:
 // - specs/461-coordinator/tasks.md
 //
 // ## Q1
+// kind: history
 // question: Why may the coordinating session not edit a file itself?
 // answer: ...
 // source: 461 T129's task line, specs/461-coordinator/tasks.md
@@ -19,7 +20,7 @@ use std::fmt::Write as _;
 
 use super::Reader;
 
-// The grader's three grades (spec US7 scenario 6).
+// The grader's three grades.
 pub const GRADES: [&str; 3] = ["right", "cannot tell", "confidently wrong"];
 
 // One section: its id (the heading's text), its line, its fields in order.
@@ -92,8 +93,8 @@ pub fn read(text: &str, keys: &[&str]) -> Read {
     r
 }
 
-// A question's kind (483 T30, spec US8 scenario 2): a scenario tests a rule itself, history the choices behind it. A question with
-// no `kind:` line is history: the pilot's first fourteen were written before scenarios were asked for.
+// A question's kind: a scenario tests a rule itself, history the choices behind it. A question with no `kind:` line is history,
+// since the pilot's stored set holds questions written before scenarios were asked for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
     Scenario,
@@ -112,7 +113,7 @@ fn names_history(text: &str) -> bool {
     text.to_lowercase().contains("history.md")
 }
 
-// Whether a source is a transcript: read only for the pilot, or where it is an answer's only record (spec US7 scenario 6).
+// Whether a source is a transcript: a source for the pilot alone, or where it is an answer's only record.
 fn transcript(source: &str) -> bool {
     let s = source.to_lowercase();
     s.contains("transcript") || s.contains(".claude/projects")
@@ -174,10 +175,9 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
     }
 }
 
-// The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: plan D15's "about half" (spec US8 scenario 2).
+// The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: the "about half" the writer is asked for, with some slack.
 pub const SHARE: (usize, usize) = (2, 5); // PROCESS: GUESS
 
-// How many of `questions` are scenarios.
 #[must_use]
 pub fn scenarios(questions: &[Question]) -> usize {
     questions
@@ -210,8 +210,8 @@ pub fn short(questions: &[Question]) -> Option<String> {
     ))
 }
 
-// Each scenario question of `text` keyed outside the decision (spec US8 scenario 2, plan D15): its source names no file of
-// `ident`'s directory but `refs.json`, and, where `citing` lists the files citing it, one of them.
+// Each scenario question of `text` that is not keyed outside the decision, as a problem: its source may name no file of `ident`'s
+// directory but `refs.json`, and, where `citing` lists the files citing the ident, must name one of them.
 #[must_use]
 pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
     let own = format!("{}/{ident}/", crate::checks::process_idents::DIR);

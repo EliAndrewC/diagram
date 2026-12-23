@@ -1,31 +1,25 @@
 // PROCESS: `HEADLESS_SESSION_RESUMED`
 //
-// The watch beside each session (`page_session_runner.py`'s `StallWatch` and the transcript readings it rests on, ported by feature 449
-// T137).
+// The watch beside each session, and the transcript readings it rests on.
 //
-// A HEADLESS SESSION THAT HAS GONE QUIET IS RESUMED (feature 295 item 3). `claude -p` is never re-invoked by background work - a
-// backgrounded Bash, a detached make, a background agent (feature 293's measurement) - so a session that ends its turn to wait for its
-// own check agents sits until somebody kills it: R12's check session idled about two and a half hours on 2026-09-30 after all five of its
-// re-checks had returned. Killing it and resuming the same session (`--resume`) is what got it moving that day, and the runner already
-// knows how to resume. So each session runs beside a watch that reads its transcript and every subagent transcript of it; silence past
-// [`STALL_AFTER`], with the process alive, ends the process, and the loop resumes the session at once.
+// A HEADLESS SESSION THAT HAS GONE QUIET IS RESUMED. `claude -p` is never re-invoked by background work - a backgrounded Bash, a detached
+// make, a background agent - so a session that ends its turn to wait for its own check agents sits until somebody kills it, though every
+// one of them has returned. So each session runs beside a watch that reads its transcript and every subagent transcript of it; silence
+// past [`STALL_AFTER`], with the process alive, ends the process, and the loop resumes the session at once.
 //
 // `STALL_AFTER` IS 15 MINUTES because the longest silence a WORKING session shows is one foreground tool call, and the Bash tool's own
-// ceiling is 10 minutes (research R3); 15 is past any legitimate silence and costs at most 16 minutes against the 2.5 hours measured.
-// [`STALL_RESUMES`] caps the resumes so a session that stalls every time it is resumed does not hold the queue for good: eight resumes is
-// two hours of quiet at the outside.
+// ceiling is 10 minutes; 15 is past any legitimate silence. [`STALL_RESUMES`] caps the resumes so a session that stalls every time it is
+// resumed does not hold the queue for good: eight resumes is about two hours of quiet.
 //
-// ...AND HANDED WHAT ITS AGENTS RETURNED (feature 317, 2026-10-03). The agents' reports reach a headless session's transcript only as
-// QUEUED notifications (`queue-operation` / `enqueue`) that its process never takes up, and a resumed session is told by Claude Code that
-// its "background agents didn't finish before the previous session ended" - so feature 317's R1 check session, whose eight checks had
-// all returned within two minutes of its turn's end, was resumed fifteen minutes later, dispatched all eight again, ended its turn and
-// sat again. So the resume names a file holding every report queued since the session last took one up ([`undelivered`]), and a session
-// whose turn has ended with reports waiting is resumed after [`RETURNED_AFTER`] of quiet rather than `STALL_AFTER`: its agents' writes
-// count as activity, so five quiet minutes is every agent finished or stuck, and a session still in a tool call (its last turn not
-// ended) is left alone.
+// ...AND HANDED WHAT ITS AGENTS RETURNED. The agents' reports reach a headless session's transcript only as QUEUED notifications
+// (`queue-operation` / `enqueue`) that its process never takes up, and Claude Code tells a resumed session that its "background agents
+// didn't finish before the previous session ended", so a session resumed with no more than that dispatches them all again. So the resume
+// names a file holding every report queued since the session last took one up ([`undelivered`]), and a session whose turn has ended with
+// reports waiting is resumed after [`RETURNED_AFTER`] of quiet rather than `STALL_AFTER`: its agents' writes count as activity, so five
+// quiet minutes is every agent finished or stuck. A session still in a tool call (its last turn not ended) is left to the longer wait.
 //
-// The transcripts are read line by line as the Python's `_entries` read them (a line that is no JSON object skipped), not through the
-// guard's event-log reader, which keeps only the fields the measure chain reads.
+// The transcripts are read here line by line (a line that is no JSON object skipped), not through the guard's event-log reader, which
+// keeps only the fields the measure chain reads.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -64,7 +58,7 @@ impl Times {
     }
 }
 
-// Seconds since the epoch, as `time.time()`.
+// Seconds since the epoch.
 pub(crate) fn now() -> f64 {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -116,8 +110,8 @@ pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
         .collect()
 }
 
-// Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where
-// that entry's `message` is a value no `.get` reads, the Python's `AttributeError`, which ended its watch's thread.
+// Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where that
+// entry's `message` is a value that is no object and not empty: a transcript of no form known here, which the watch does not judge.
 #[must_use]
 pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
     let rows = entries(&transcript(projects, sid));
@@ -208,8 +202,8 @@ pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
         .collect()
 }
 
-// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_base::signal`:
-// a pid of 1 or under, negative or 0 included, is sent nothing (468 T190).
+// SIGTERM to `pid`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_base::signal`: a pid of 1 or
+// under, negative or 0 included, is sent nothing.
 pub(crate) fn terminate(pid: i32) {
     use l7r_base::signal::{send, Target, SIGTERM};
     send(Target::Process(u32::try_from(pid).unwrap_or(0)), SIGTERM);
@@ -243,9 +237,8 @@ impl Watch {
     }
 }
 
-// The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt,
-// a test's counts its checks, so each path is taken whatever the host's scheduler does (451 T47: the raised transcript's return went
-// unreached once in `make static`'s coverage, its one check beaten by the test's halt).
+// The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt, a
+// test's counts its checks, so each path is taken whatever the host's scheduler does.
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -269,7 +262,7 @@ fn watch(
             match turn_ended(projects, sid) {
                 Some(true) if !undelivered(projects, sid).is_empty() => {}
                 Some(_) => continue,
-                // the Python's thread ended on the raise: it watched no more and stalled nothing
+                // a transcript of no known form: watched no more, and nothing said to have stalled
                 None => return (false, 0),
             }
         }

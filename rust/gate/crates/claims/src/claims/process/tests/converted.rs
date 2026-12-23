@@ -1,5 +1,5 @@
-// A conversion's judging bundle (500 T98): `claims bundle --kind process --old <IDENT>` puts the ident's `decision.md` and `history.md`
-// of before the conversion beside its new text, and the reply's `fix: code` then names what decided it.
+// A conversion's judging bundle: `claims bundle --kind process --old <IDENT>` puts the ident's `decision.md` and `history.md` as they
+// stood before the conversion beside its new text, and the reply's `fix: code` then names what decided it.
 
 use std::path::Path;
 

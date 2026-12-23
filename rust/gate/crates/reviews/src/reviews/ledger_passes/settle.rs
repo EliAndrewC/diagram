@@ -1,5 +1,4 @@
-// The logged passes, read, costed from their transcripts and kept (`load_passes`, `settled`, `distinct`, `unanswered`); their costs are timings gathered in support of
-// the task time breakdown (`make task-time`, 451 T243).
+// The logged passes, read, costed from their transcripts, kept, and matched with the ledger's rows.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -14,17 +13,16 @@ use serde_json::{json, Map, Value};
 use super::{field, norm, py_path, required, text, Pass};
 use crate::record::bundle::py_str;
 
-// Feature 383 (the GM 2026-10-12: "we probably don't need to search the entire session transcript ... if we are keeping track of how
-// far back it is that our most recent search was for"): a pass's cells, once costed, are kept here with its transcript's path, size and
-// mtime - a finished transcript never changes, and a resumed agent's appends change both - so a run where every pass is already costed
-// reads no transcript, and the transcripts are listed once for the passes that are new.
+// Where the costed passes are kept. A pass's cells, once costed, are kept with its transcript's path, size and mtime: a finished
+// transcript never changes, and a resumed agent's appends change both. So a run where every pass is already costed reads no
+// transcript, and the transcripts are listed only for the passes that are new.
 pub const SETTLED: &str = "l7r-cache/ledger-settled.json";
 
-// The logged passes, oldest first; a line that is not a pass is skipped (`load_passes`).
+// The logged passes, oldest first; a line that is not a pass is skipped.
 //
 // # Errors
 //
-// Where the log is not UTF-8 (the Python's raise).
+// Where the log is not UTF-8.
 pub fn load_passes(path: &Path) -> Result<Vec<Pass>, String> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -44,7 +42,7 @@ pub fn load_passes(path: &Path) -> Result<Vec<Pass>, String> {
         .collect())
 }
 
-// `[st_size, st_mtime]` of a path, `[]` where it cannot be read (`_stat`).
+// A path's size and mtime, empty where it cannot be read.
 fn stat(path: &Path) -> Vec<Value> {
     std::fs::metadata(path).map_or_else(
         |_| Vec::new(),
@@ -52,7 +50,7 @@ fn stat(path: &Path) -> Vec<Value> {
     )
 }
 
-// `stat == kept`, as Python compares two lists of numbers: element by element, an int equal to the float of its value.
+// Whether a stat equals a kept one, number by number: the kept one went through JSON, so an integer equals the float of its value.
 fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
     let number = |v: &Value| match v {
         Value::Bool(b) => Some(f64::from(u8::from(*b))),
@@ -66,13 +64,12 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
     })
 }
 
-// The newest transcript of each agent, from ONE listing of every subagent transcript made on the first lookup (a glob per pass was most
-// of this check's time): a later transcript replaces an earlier only when strictly newer, as `_Transcripts` kept the first of a tie.
+// The newest transcript of each agent, from one listing of every subagent transcript, made on the first lookup, because the listing
+// is most of this check's time. Of two transcripts equally new, the first listed stays.
 //
-// AN AGENT THE COSTING PLACED IS NOT LOOKED UP AGAIN (477 T322): [`costed`] notes each pass's transcript from its kept cost (or its
-// kept miss), and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index, so a
-// commit's notice lists nothing where every pass is costed. Before, `left` listed all 22,620 transcripts again and each plan review
-// probed all 501 sessions: 0.4 s and 1.0 s of the notice's 2.2 s (load 77, 2026-12-09).
+// An agent the costing placed is not looked up again. [`costed`] notes each pass's transcript from its kept cost, or its kept miss,
+// and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index. So a commit's
+// notice lists nothing where every pass is costed.
 pub(super) struct Transcripts<'a> {
     root: &'a Path,
     index: Option<BTreeMap<String, (f64, PathBuf)>>,
@@ -80,10 +77,9 @@ pub(super) struct Transcripts<'a> {
     waves: Option<BTreeMap<String, PathBuf>>,
     // where the costing found each agent's transcript; none where it found none
     known: HashMap<String, Option<PathBuf>>,
-    // A PLAN REVIEW'S QUOTED VERDICT IS KEPT WITH ITS COST (477 T336): whether its reply quotes the recorded verdict (`rows`'
-    // `PLAN_RECORDED`) is the finished transcript's, so it is kept in the transcript's entry beside its stat (`"quoted"`) and read
-    // back while the stat holds. Before, every notice read each owed plan review's reply and ran the pattern over it: 226M of the
-    // commit notice's 1.26G instructions for 49 reviews (callgrind, 2026-12-09).
+    // whether each plan review's reply quotes its recorded verdict (`rows`' `PLAN_RECORDED`). A finished transcript's answer cannot
+    // change, so it is kept in the transcript's entry beside its stat (`"quoted"`) and read back while the stat holds; reading
+    // every owed review's reply again was a large share of a commit notice's work.
     said: HashMap<PathBuf, bool>,
     // each plan review transcript's kept entries, which a reading learned this run is written into
     keys: HashMap<PathBuf, Vec<String>>,
@@ -94,7 +90,7 @@ pub(super) struct Transcripts<'a> {
 }
 
 impl<'a> Transcripts<'a> {
-    // The transcripts under `root`, listed on the first lookup; `left`'s reading of whose a pass is (451 T157) shares the one listing.
+    // The transcripts under `root`, listed on the first lookup.
     pub(super) fn new(root: &'a Path) -> Self {
         Self {
             root,
@@ -135,7 +131,7 @@ impl<'a> Transcripts<'a> {
         }
     }
 
-    // `agent`'s transcript is `path` (none: it has none here), as the costing found it; a transcript found is never unsaid by a miss.
+    // `agent`'s transcript is `path` (none: it has none here), as the costing found it. A miss never undoes a transcript found.
     fn know(&mut self, agent: &str, path: Option<PathBuf>) {
         let known = self.known.entry(agent.to_owned()).or_default();
         if path.is_some() {
@@ -171,12 +167,11 @@ impl<'a> Transcripts<'a> {
         index.get(agent).map(|(_, p)| p.clone())
     }
 
-    // A check-wave unit's transcript (451 T151): a Workflow agent's sits under `<session>/subagents/workflows/<run>/`, one level below
-    // where [`Transcripts::find`] looks (measured 2026-11-22: the session's 35 owed impl-drift units, every one under
-    // `workflows/wf_*/`); the last by path where two runs hold one id. The costing still looks only where `find` looks, so a wave pass
-    // keeps its logged cells and the wave rows already written still answer their passes.
+    // A check-wave unit's transcript. A Workflow agent's stands under `<session>/subagents/workflows/<run>/`, one level below where
+    // [`Transcripts::find`] looks; the last by path where two runs hold one id. The costing looks only where `find` does, so a wave
+    // pass keeps its logged cells, which the rows already written for such passes carry.
     //
-    // ONE LISTING A RUN (502 T83): each ask listed every session's runs again, and every owed pass asked - 693 on 2026-12-22.
+    // The runs are listed once for all: many owed passes can ask, and each listing walks every session.
     pub(super) fn wave(&mut self, agent: &str) -> Option<PathBuf> {
         let root = self.root;
         self.waves
@@ -234,8 +229,8 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// The kept costs written whole by a rename, `json.dumps(kept)`; a failure costs the next run its speed, never its answer. The map is
-// lent to the dump and given back, never copied (477 T336: the run keeps it for a second write, `keep_learned`).
+// The kept costs written whole by a rename. A failure is ignored because it costs the next run its speed, never its answer. The map
+// is lent to the dump and given back, not copied: it is large, and the run keeps it for a second write ([`keep_learned`]).
 fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let tmp = kept_file.with_extension("tmp");
     let whole = Value::Object(std::mem::take(kept));
@@ -250,7 +245,7 @@ fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
         .and_then(|()| std::fs::rename(&tmp, kept_file));
 }
 
-// `{**p, **cells}`: the pass with the cells laid over it, a new key after the pass's own.
+// The pass with the cells laid over it, a new key after the pass's own.
 fn merged(mut p: Pass, cells: &Map<String, Value>) -> Pass {
     for (k, v) in cells {
         p.insert(k.clone(), v.clone());
@@ -258,15 +253,15 @@ fn merged(mut p: Pass, cells: &Map<String, Value>) -> Pass {
     p
 }
 
-// Each pass with its cells recomputed from its agent's FINISHED transcript, the segment it logged (its return) - the cells `make
-// review-cost` prints (`settled`). The hook logs at `SubagentStop`, before the agent's last call reaches the disk (measured 2026-10-10: a
-// 13 s check logged as 4 s), so its own cells are provisional; they stand only where the transcript is gone. A pass already costed is
-// served from `kept_file` while its transcript is unchanged (feature 383).
+// Each pass with its cells counted again from its agent's finished transcript, the segment it logged being its return: the cells
+// `make review-cost` prints. The hook logs at `SubagentStop`, before the agent's last call reaches the disk, so its own cells fall
+// short; they stand only where the costing finds no transcript, or not the return in it. A pass already costed is served from
+// `kept_file` while its transcript is unchanged.
 //
 // # Errors
 //
-// Where the Python raised: a kept entry whose path is no string or whose cells are no object, a transcript that cannot be read, or a
-// cost that raises.
+// A kept entry whose path is no string or whose cells are no object, a transcript that cannot be read, or one whose cost cannot be
+// given.
 pub fn settled(
     passes: &[Pass],
     root: &Path,
@@ -275,19 +270,18 @@ pub fn settled(
     costed(passes.to_vec(), &mut Transcripts::new(root), kept_file)
 }
 
-// [`settled`], each pass's transcript noted in `index` as it is placed (477 T322, [`Transcripts`]) for the run's later readers.
+// [`settled`], each pass's transcript noted in `index` as it is placed ([`Transcripts`]) for the run's later readers.
 //
-// A PASS WHOSE TRANSCRIPT IS NOT FOUND IS KEPT AS SUCH (477 T322), under the root it was looked for in (`{"absent": <root>}`), and
-// served its logged cells after as before: 377 of the clone's 7,186 logged passes (wave units under `workflows/`, transcripts gone)
-// were looked up again on every run, each run a listing of all 22,620 transcripts. A pass is logged at its agent's `SubagentStop`,
-// its transcript already written, so one not found then is not found later.
+// A pass whose transcript is not found is kept as such, with the root it was looked for in (`{"absent": <root>}`), and keeps its
+// logged cells: one such pass looked up again would list every transcript on every run. The miss is final, because a pass is logged
+// when its agent stops, with its transcript already written.
+//
+// The passes are taken and given their cells in place: there are thousands, and copying them all took a noticeable share of a
+// commit notice's time.
 //
 // # Errors
 //
 // As [`settled`].
-//
-// The passes are taken and each given its cells in place (477 T336): a copy of each of the 7,186 to merge into was 55M of a commit
-// notice's 0.84G instructions, and their drop beside.
 pub(super) fn costed(
     passes: Vec<Pass>,
     index: &mut Transcripts,
@@ -322,8 +316,8 @@ pub(super) fn costed(
                 Some(Value::String(s)) => s.as_str(),
                 Some(_) => return Err("TypeError: a kept path is no string".to_owned()),
             };
-            // a transcript since deleted (Claude Code removes them after 30 days; 2026-11-10 saw 2026-10-10's go, 70 answered passes
-            // reading as owed again and refusing every landing) keeps the cells it was costed at: it can change no more
+            // a transcript since deleted (Claude Code removes them after 30 days) keeps the cells it was costed at, since it can
+            // change no more; without this its answered pass would read as owed again
             let at = py_path(path);
             let now = stat(&at);
             if now.is_empty() || same_stat(&now, h.get("stat")) {
@@ -353,7 +347,7 @@ pub(super) fn costed(
             }
             None => Vec::new(),
         };
-        // a line logged before the segment was (2026-10-10) is settled only where its agent returned once - it can be no other
+        // a line that logs no segment is settled only where its agent returned once, since its return can then be no other
         let segment = text(p, "segment");
         let n = if !segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()) {
             segment.parse().unwrap_or(usize::MAX)
@@ -366,8 +360,8 @@ pub(super) fn costed(
         if let Some(part) = parts.get(n) {
             let both = cells(&cost(part)?);
             let (wall, tokens) = both.split_once(" | ").unwrap_or((&both, ""));
-            // the logged cells are kept beside: a row written from them before this recompute (every row of 2026-10-10's sessions)
-            // still answers its pass - without them 131 answered passes read as owed again
+            // the logged cells are kept beside the new ones: a row written from them, before the pass was counted again, still
+            // answers its pass
             new_cells.insert("wall".to_owned(), json!(wall));
             new_cells.insert("tokens".to_owned(), json!(tokens));
             new_cells.insert(
@@ -397,15 +391,15 @@ pub(super) fn costed(
     Ok(out)
 }
 
-// What the run learned of its plan reviews' replies (`Transcripts::learn`) written into the kept costs, where it learned any.
+// What the run learned of its plan reviews' replies ([`Transcripts::learn`]) written into the kept costs, where it learned any.
 pub(super) fn keep_learned(index: &mut Transcripts, kept_file: Option<&Path>) {
     if let Some(f) = kept_file.filter(|_| index.learned) {
         write_kept(f, &mut index.kept);
     }
 }
 
-// Each logged line is a pass (plan review 2: a resumed agent's every return is one); an identical repeat of an agent's line - the same
-// return seen by two events - is one (`distinct`).
+// The passes, an agent's identical line only once: each logged line is a pass, since every return of a resumed agent is one, but
+// one return can be seen by two hook events and logged twice.
 #[must_use]
 pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
     passes
@@ -418,8 +412,8 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
 
 // Whether each pass is the first of its kind ([`distinct`]'s key).
 fn firsts(passes: &[Pass]) -> Vec<bool> {
-    // a string borrowed, any other value its JSON (tagged apart, as `"1"` and `1` were two keys): the JSON of every value was 94M of
-    // a commit notice's 1.26G instructions (477 T336, callgrind 2026-12-09)
+    // a string borrowed, any other value its JSON, the two tagged apart so that `"1"` and `1` stay two keys; making JSON of every
+    // value took a noticeable share of a commit notice's time
     fn value_of<'a>(p: &'a Pass, k: &str) -> Option<(bool, std::borrow::Cow<'a, str>)> {
         p.get(k).map(|v| match v {
             Value::String(s) => (true, std::borrow::Cow::Borrowed(s.as_str())),
@@ -449,7 +443,7 @@ fn firsts(passes: &[Pass]) -> Vec<bool> {
     out
 }
 
-// [`distinct`], the passes taken and the first of each kept, none copied (477 T336).
+// [`distinct`], the passes taken and the first of each kept, so that none is copied.
 pub(super) fn distinct_owned(passes: Vec<Pass>) -> Vec<Pass> {
     let firsts = firsts(&passes);
     passes
@@ -462,10 +456,9 @@ pub(super) fn distinct_owned(passes: Vec<Pass>) -> Vec<Pass> {
 // The pass a measured row records: its check and its two cost cells, each normalized.
 pub type RowKey = (String, String, String);
 
-// THE PASS A ROW RECORDS, the one identity of a ledger row (461 T149): a whole row's check, wall and tokens - the table copies its
-// cost from `make review-cost`, so the cells identify the pass (this module's parent, its opening) - and none for a row short of a
-// cell or long of one, which answers no pass. [`unanswered`] asks it of every row; the carry's merge of the ledger asks it by line
-// ([`line_key`]), so a row is one pass to the writer and to the merge alike.
+// The pass a row records, the one identity of a ledger row: a whole row's check, wall and tokens. None for a row short of a cell or
+// with one too many, which answers no pass. [`unanswered`] asks it of every row, and the merge of two ledgers asks it by line
+// ([`line_key`]), so that both take a row for the same pass.
 fn row_key<S: AsRef<str>>(cells: &[S]) -> Option<RowKey> {
     let at = |column: &str| {
         COLUMNS
@@ -477,8 +470,8 @@ fn row_key<S: AsRef<str>>(cells: &[S]) -> Option<RowKey> {
         .then(|| (norm(at("check")), norm(at("wall")), norm(at("tokens"))))
 }
 
-// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row (`measured_rows`); none where the line
-// is no whole row of it (a heading, the table's head or rule, prose, a row short of a cell).
+// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row; none where the line is no whole row
+// of it (a heading, the table's head or rule, prose, a row short of a cell).
 #[must_use]
 pub fn line_key(line: &str) -> Option<RowKey> {
     measured_rows(&format!("{MEASURED_HEADING}\n{line}\n"))
@@ -486,17 +479,14 @@ pub fn line_key(line: &str) -> Option<RowKey> {
         .find_map(|(_, cells)| row_key(&cells))
 }
 
-// The passes no measured row answers - a row of the same check carrying the pass's wall and tokens cells, or the cells it logged
-// (`unanswered`).
+// The passes no measured row answers: a row of the same check carrying the pass's wall and tokens cells, or the cells it logged.
 //
-// ONE ROW ANSWERS ONE PASS (477 T80): the rows are counted by key and each pass, oldest first, spends one of its cells' rows (its own
-// cells first, then its logged ones), so two short passes of one check and the same cost cells owe two rows. A row carries no agent
-// id to match on. Until T80 a row answered every pass of its key: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s,
-// 16k in (11k cached) / 0.5k out) went unrowed beside two older 470 rows of the same cells (477 T78).
+// One row answers one pass. A row carries no agent id, and two short passes of one check can have the same cost cells, so the rows
+// are counted by key and each pass, oldest first, spends one: a row of its own cells first, else one of its logged ones.
 //
 // # Errors
 //
-// Where a pass has no tokens cell (the Python's `KeyError`).
+// Where a pass has no wall, tokens or check cell.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
     let mut rows: HashMap<RowKey, usize> = HashMap::new();

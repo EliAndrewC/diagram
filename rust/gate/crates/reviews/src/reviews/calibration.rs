@@ -1,36 +1,29 @@
-// `l7r-gate reviews calibration [--root CLONE] [--json]` behind `make reviewer-calibration` (479 T13; spec FR-028, SC-021; plan D22):
-// each reviewer's calibration, measured the same way for every reviewer, the one ident `REVIEWER_CALIBRATION` records
-// (`docs/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
+// `l7r-gate reviews calibration [--root CLONE] [--json]`, behind `make reviewer-calibration`: how harsh or lenient each reviewer is,
+// measured the same way for every one, so that it can be tuned on evidence. `docs/process/REVIEWER_CALIBRATION/` is the decision, and
+// each choice below of how a figure is read is pinned by `calibration/tests.rs`.
 //
-// THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
-// (`docs/records/review-ledger/`, feature 294 on; month files since 484 T04) and the reviewer a round arbiter's ruling names:
-// - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. A capped round's `accept`
-//   (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether its reviewer was upheld (its last round clean, its findings
-//   applied or filed) or a standing finding waived - of 8 modal accepts read in full on 2026-12-07, 7 upheld their reviewer
-//   (`calibration/upheld.jsonl` holds two) and one, garden-pond's modal-form, undid an edit it had asked for, said only in its
-//   prose - so since 479 T29 a round's accept names `reviewer` `upheld` or `overturned` (`make arbiter-ruled` refuses one without),
-//   and the overturn share is read from that field alone over the rulings that carry it; an accept before it is counted silent,
-//   never as either. Each reviewer's capped rounds are also counted by ruling (the reviewer the `unit`'s word before `|`, else the
-//   `trigger`'s after `round:`).
-// - TOO LENIENT: a high pass rate while problems surface later in what it passed - a task line's `[regresses: <ref>]` mark (471 T18,
-//   `l7r_gate_core::regresses`) naming a change that a run it passed names.
+// A reviewer is a `check` of the review ledger's measured table (`docs/records/review-ledger/`), or the one a round arbiter's ruling
+// names. Two things are measured:
+// - Too harsh: its findings are often overturned by the round arbiter, or fixed with no visible change. An overturn is read from the
+//   `reviewer` field (`upheld` or `overturned`) of a capped round's ruling (`specs/*/arbiter.jsonl`, `kind` `round`) and never from the
+//   ruling `accept` itself, which closes the unit both where the reviewer was right and where its standing finding is waived. An
+//   accept without the field is counted apart, as silent.
+// - Too lenient: it passes most of what it reads while problems surface later in what it passed, by a task line's
+//   `[regresses: <ref>]` mark (`l7r_gate_core::regresses`) that names a change a passing run also names.
 //
-// THE READERS (the builder's choices, each pinned by `calibration/tests.rs`):
-// - A RUN is the census's (`census::tally`): its rows of one (date, check, subject, wall), each finding read once
-//   (`census::finding_key`). A run PASSES when every row of it is class `nothing`: the verdict cell's words differ by check
-//   (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...), the class column is the one every row carries, read by `census::class_of` (489 T88:
-//   a CLEAR row the writer classed `judgment` before T88 is `nothing`).
-// - A FIX WITH NO VISIBLE CHANGE is a `paperwork` finding (the ledger's class for a wording or record finding, against `geometric`
-//   and `judgment`) whose `acted on` says it was fixed (`FIXED`'s words). The `task` crate's wording check judges a task's commits,
-//   not a finding's fix, so it is not this reader. The ledger's written line `applied or filed as ...` cannot say fixed or filed:
-//   such a finding is counted apart, "cannot tell", never as either.
-// - A REGRESSION PASSED: a mark naming a task `<feature> T<n>` is tied to a passing run whose subject holds those words; one naming
-//   a commit, to a passing run whose subject holds a word of 7 or more hex digits that is a prefix of the sha or has it as one. A
-//   mark tied to no run is listed as untied, and one whose tag cannot be read as unread: the records cannot give their reviewer,
-//   and nothing is guessed.
+// How each is read:
+// - A run is what the census counts as one (`census::tally`): the rows of one (date, check, subject, wall), each finding read once
+//   (`census::finding_key`). It passes when every row of it is of class `nothing`. The class is read (`census::class_of`) and not the
+//   verdict, whose words differ from check to check (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...).
+// - A fix with no visible change is a `paperwork` finding (the ledger's class for a finding on wording or a record, against
+//   `geometric` and `judgment`) whose `acted on` says it was fixed. The line `applied or filed as ...` does not say which of the two
+//   was done, so such a finding is counted apart as "cannot tell".
+// - A mark that names a task `<feature> T<n>` is tied to the passing runs whose subject holds those words; one that names a commit, to
+//   those whose subject holds a word of 7 or more hex digits that begins the sha or is begun by it. A mark tied to no run is listed as
+//   untied and one whose tag cannot be read as unread: the records cannot say whose it is, and nothing is guessed.
 //
-// WHAT IT DOES NOT READ, said in its output with its count: the rows above the measured table (no class a row, no run's cost; counted since 490 T66), the arbiter's `ask`
-// rulings (they name no reviewer in a field), and the seeded-flaw test's record (T14; plan D25 keeps it out).
+// Its output also says what is not read: the ledger's rows above the measured table (they carry no class), the arbiter's `ask` rulings
+// (they name no reviewer in a field), and the record of the seeded-flaw test.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -52,7 +45,7 @@ use crate::Reply;
 // The fewest runs a reviewer is read on; under it the reading is "too few runs".
 // PROCESS: REVIEWER_CALIBRATION.min_runs
 pub const MIN_RUNS: usize = 20;
-// Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
+// Too harsh above this share of `overturned` among the capped-round rulings that say `upheld` or `overturned`.
 // PROCESS: REVIEWER_CALIBRATION.too_harsh
 pub const HARSH_OVERTURNED: f64 = 0.25;
 // Too harsh above this share of its findings fixed with no visible change.
@@ -87,8 +80,8 @@ pub struct Figures {
     pub accepts: usize,
     pub continues: usize,
     pub faults: usize,
-    // Of its capped rounds' rulings, those whose `reviewer` field (479 T29) says `upheld` or `overturned`; an `accept` with neither
-    // (every one before 479 T29) is counted in no overturn share.
+    // Of its capped rounds' rulings, those whose `reviewer` field says `upheld` or `overturned`. A ruling with neither is counted in no
+    // overturn share.
     pub upheld: usize,
     pub overturned: usize,
     // The marks of a change it passed, each `<feature> <id> (<the change>)`.
@@ -157,16 +150,16 @@ pub struct Calibration {
     pub marks: usize,
     // The arbiter's `ask` rulings, not read.
     pub asks: usize,
-    // The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned` (before 479 T29).
+    // The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned`.
     pub silent: usize,
-    // The ledger's data rows above its measured table (490 T66), each a row no class is read from.
+    // The ledger's data rows above its measured table, which carry no class to read.
     pub above: usize,
     pub untied: Vec<String>,
     pub unread: Vec<String>,
 }
 
-// A row's wording-fix reading: `None` for a class other than `paperwork`, else whether its `acted on` says fixed, `Some(None)` for
-// the line that cannot say.
+// Whether a finding of class `paperwork` was fixed: `None` for another class, `Some(None)` where its `acted on` is the line that cannot
+// say, else whether `acted on` says so.
 // PROCESS: REVIEWER_CALIBRATION.too_harsh
 #[must_use]
 pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
@@ -182,8 +175,8 @@ pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
 // A run: its reviewer, its subject, and whether it passed.
 type Run = (String, String, bool);
 
-// The ledger's data rows above its measured table's heading (490 T66; every row where it has none): a table's rows less its header
-// (the row a rule follows) and its rules - the count REVIEWER_CALIBRATION's `unread_said` prints beside the gap.
+// The count of the ledger's data rows above its measured table's heading, or of all its rows where it has no such heading. A table's
+// header (the row a rule follows) and its rules are no data rows.
 // PROCESS: REVIEWER_CALIBRATION.unread_said
 fn above(text: &str) -> usize {
     let rule = |l: &str| l.starts_with('|') && l.chars().all(|c| "|-: ".contains(c));
@@ -356,7 +349,7 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     }
 }
 
-// The feature directories in either layout (498 T03), in name order.
+// The feature directories, open and archived, in name order.
 fn features(root: &Path) -> Vec<PathBuf> {
     let mut out = l7r_gate_core::spec_dir::all(root);
     out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
@@ -370,7 +363,7 @@ fn features(root: &Path) -> Vec<PathBuf> {
 // An unreadable ledger, named.
 // PROCESS: REVIEWER_CALIBRATION.one_ident
 pub fn read(root: &Path) -> Result<Calibration, String> {
-    // the month files joined (484 T04)
+    // the ledger is a file a month, read here as one text
     let path = root.join(l7r_records::ledger::folder::DIR);
     let text =
         l7r_records::ledger::folder::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -390,7 +383,7 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
+        // a tasks.md that has been rolled over continues in part files, which are read with it
         let open = l7r_records::features::archive::tasks_parts::full(d);
         for text in [open, read(d.join("tasks-done.md"))] {
             for line in text.lines().filter(|l| l.starts_with("- [")) {
@@ -420,7 +413,7 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
     }
 }
 
-// The table, the lines, and what the records cannot give.
+// The printed table, the limits it is read against, and what the records cannot give.
 // PROCESS: REVIEWER_CALIBRATION.unread_said
 #[must_use]
 pub fn report(c: &Calibration) -> String {

@@ -1,7 +1,4 @@
-// The detached runner behind `page-session.sh` (feature 250 D7): each brief in a fresh headless session, in order. Ported whole from
-// `scripts/pages/page_session_runner.py` by feature 449 T137 (`ask:449-phase3-remainder`); `page-session.sh` execs it through the gate's
-// wrapper, and the brief count ([`crate::brief_load`]), the escape ([`crate::escape_log`]) and the ledger rows (`reviews ledger-owed`)
-// are asked in process where the Python imported two modules and ran one command.
+// The detached runner behind `scripts/pages/page-session.sh`: each brief in a fresh headless session, in order.
 //
 // ```text
 // l7r-gate page-session <root> <name> <projects dir> [claude args ...] -- <brief | then:<script> | resume:<sid>:<brief>> ...
@@ -10,24 +7,22 @@
 // Prints every known session's id, transcript and log directory at once, then starts ONE detached process (this binary again,
 // `page-session --work ...`, in a session of its own) that works the queue in order: a brief runs as a fresh session; a `then:<script>`
 // runs the script when it is reached and queues the briefs it prints, one path a line - which is how a page's check sessions are planned
-// from the handoff its write session leaves (feature 250 R3, recommendation 2). Every session started is appended to
-// `<root>/.git/page-sessions/index.txt` as `<session id> <brief>`, so the meter can find the ones planned late. The stall watchdog knows
-// a running queue by that argv (`stall_watchdog_hooks/pass.rs`).
+// from the handoff its write session leaves. Every session started is appended to `page-sessions/index.txt` in the git common directory
+// as `<session id> <brief>`, so a reader of the sessions can find the ones planned late. The stall watchdog
+// (`rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs`) knows a running queue by the detached process's command line.
 //
-// THE FLOOR (feature 250 R3, recommendation 1). A page session is launched with only the tools research uses, no MCP servers, no skill
-// listing, and - in a tree - without the main checkout's root CLAUDE.md, which sits above every tree and otherwise loads beside the
-// tree's own copy. Measured on a probe, 2026-09-26: the first turn of a page session fell from 40,280 tokens to 21,267; every turn carries that
-// floor. Feature 274 (D6) lowers it again: the tree's OWN root CLAUDE.md is excluded too (about 5,200 tokens a turn, most of it
-// the feature workflow, the gate and the guard table, which a research session never uses), and `scripts/container/page-session-rules.md` - the
-// rules a research session acts on - is appended after the standing authorizations in one `--append-system-prompt`.
+// THE FLOOR. Every turn of a session carries what it was launched with, so a page session is launched with only the tools research uses,
+// no MCP servers, no skill listing, and neither root CLAUDE.md: the main checkout's, which sits above every tree and otherwise loads
+// beside the tree's own, and the tree's, most of which (the feature workflow, the gate, the guard table) a research session never uses.
+// The rules it does act on, `scripts/container/page-session-rules.md`, are appended after the standing authorizations in one
+// `--append-system-prompt`.
 //
-// THE WRITE CAP (feature 274 D2, D3; research R1: a write session's cost follows its turn count, r = 0.92, and grows roughly with the
-// square of its length). Every brief is counted before its session starts - the ones listed at launch before anything detaches (a
-// refusal exits 2), the ones a `then:` step prints when it runs (a refusal writes `STOPPED <brief>: <reason>` and ends the queue, never
-// a silent skip). `WRITE_CAP_OK='<reason>'` lets a brief through, logged. A write session (a brief declaring no exempt kind, or
-// `assertions`) is told `L7R_KEY_CAP`, which `make reserve` enforces; every session is told its id (`L7R_PAGE_SESSION`) and where to
-// leave a continuation (`L7R_CONTINUE`), and a brief left there is queued next - before the group's `then:` checks step, so the checks
-// see both sessions' handoff.
+// THE WRITE CAP ([`crate::brief_load`] says why). Every new brief is counted before its session starts - the ones listed at launch before
+// anything detaches (a refusal exits 2), the ones a `then:` step prints when it runs (a refusal writes `STOPPED <brief>: <reason>` and
+// ends the queue, never a silent skip). `WRITE_CAP_OK='<reason>'` lets a brief through, logged. A write session (a brief declaring no
+// exempt kind, or `assertions`) is told `L7R_KEY_CAP`, which `make reserve` enforces; every session is told its id (`L7R_PAGE_SESSION`)
+// and where to leave a continuation (`L7R_CONTINUE`), and a brief left there is queued next - before the group's `then:` checks step, so
+// the checks see both sessions' handoff.
 
 pub mod retry;
 pub mod watch;
@@ -47,19 +42,20 @@ use l7r_gate_core::{page_queue, Reply};
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
-// New registry keys a write session may reserve (feature 274 FR-001; `l7r-gate record reserve` enforces it, feature 449 T145).
+// New registry keys a write session may reserve (`l7r-gate record reserve` enforces it).
 pub const KEY_CAP: u32 = 10;
 const PROMPT_FILES: [&str; 2] = [
     "scripts/container/append-system-prompt.md",
     "scripts/container/page-session-rules.md",
 ];
-// The wait the launch prints, with its escape as an invocation: the no-poll guard refused this wait without it (feature 412,
-// 2026-10-24). `{run_log}` is the run log's path; `tests/hooks/test-no-poll-hooks.sh` reads this line from here and fills it.
+// The wait the launch prints, with its escape as an invocation, without which the no-poll guard refuses it. `{run_log}` is the run log's
+// path; `tests/hooks/test-no-poll-hooks.sh` reads this line from here and fills it.
 // PROCESS: `NO_POLLING.busy_waits`
 // PROCESS: `NO_POLLING.slow_waits`
 pub const WAIT: &str = "    POLL_OK='a detached page-session queue the harness cannot track'; until grep -q '^ALL DONE' {run_log}; do sleep 60; done; tail -20 {run_log}";
 
-// Why the runner stopped: a brief the write cap does not admit (exit 2 at launch, `STOPPED` in a queue), or what the Python raised.
+// Why the runner stopped: a brief the write cap does not admit (exit 2 at launch, `STOPPED` in a queue), or an error that ends the launch
+// or the queue.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Stop {
     Refused(String),
@@ -77,7 +73,7 @@ pub struct Ctx<'a> {
     pub escape: &'a escape_log::Env<'a>,
 }
 
-// A new random (version 4) UUID, as `uuid.uuid4()` writes one.
+// A new random (version 4) UUID.
 #[must_use]
 pub fn uuid4() -> String {
     let mut b = [0u8; 16];
@@ -98,9 +94,9 @@ pub fn uuid4() -> String {
     )
 }
 
-// `name` in the git common directory of the tree at `root` - `/diagram/.git/<name>` from a tree of the develop branch layout, whose
-// `.git` is a FILE - as the layout resolver reads it from the files (463 T058, plan D2), where the event
-// log's booking (`set_down_hooks/builders.rs`, `page_session_listed`) and the check passes' log (`checks::passes`) read them.
+// `name` in the git common directory of the tree at `root` (`/diagram/.git/<name>`), not under `<root>/.git`, which is a FILE in a linked
+// worktree. The event log's booking (`l7r_event_log::agents::page_session_listed`) reads the sessions' index there, and the check passes'
+// log is kept there.
 //
 // # Errors
 //
@@ -124,7 +120,7 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     .to_vec();
     let root = root.trim_end_matches('/');
     let mut excludes = vec![format!("{root}/CLAUDE.md")];
-    // the main checkout's, where the tree is not it: `/diagram` above a `.worktrees/` tree (463 T058)
+    // the main checkout's, where the tree is not it: `/diagram` above a `.worktrees/` tree
     if let Some(main) = l7r_base::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
         if main != Path::new(root) {
             excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
@@ -204,7 +200,7 @@ pub fn command(ctx: &Ctx, brief: &str, sid: &str) -> Vec<String> {
 //
 // # Errors
 //
-// The log directory cannot be made: what `os.makedirs` raised.
+// No repository stands above the root, or the log directory cannot be made.
 pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
     let sid = uuid4();
     let log = py_join(
@@ -217,7 +213,7 @@ pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
     )
 }
 
-// The feature's directory from the root (`specs/NNN-slug`, or where the new layout keeps it) for a brief under it, else "" (498 T03).
+// The feature's directory from the root (`specs/NNN-slug` or `specs/open/features/NNN-slug`) for a brief under it, else "".
 #[must_use]
 pub fn brief_feature(brief: &str, cwd: &str) -> String {
     use l7r_gate_core::spec_dir::{read_in, PathRead};
@@ -240,7 +236,7 @@ pub fn brief_feature(brief: &str, cwd: &str) -> String {
 //
 // # Errors
 //
-// A refusal, or what the Python raised, with what had been printed before it.
+// A refusal, or what the count, a directory or a write raised; what had been printed before it stands in `out`.
 pub fn plan(
     ctx: &Ctx,
     projects: &str,
@@ -259,9 +255,8 @@ pub fn plan(
     let mut queue = Vec::new();
     for item in items {
         if let Some(rest) = item.strip_prefix("resume:") {
-            // `resume:<sid>:<brief>` - a session whose runner died with it (feature 271, 2026-09-27: the dispatching session's process
-            // ended and took five queues' runners with it, each mid-way through a write session with its work uncommitted). The same
-            // session is resumed with its own context, never started over.
+            // `resume:<sid>:<brief>` - a session whose runner died under it, mid-way, its work uncommitted. The same session is resumed
+            // with its own context, never started over.
             let (sid, brief) = rest.split_once(':').ok_or_else(|| {
                 Stop::Raised(
                     "ValueError: not enough values to unpack (expected 2, got 1)".to_owned(),
@@ -308,9 +303,8 @@ pub fn plan(
     Ok(queue)
 }
 
-// Every descriptor past the standard three marked close-on-exec, so the detached queue holds none of the caller's (the Python's
-// `close_fds=True`): a caller reading the launch through a pipe would otherwise wait for the QUEUE to end - measured on the first run
-// (feature 250 T18), which held its `make` for the whole session.
+// Every descriptor past the standard three marked close-on-exec, so the detached queue holds none of the caller's: a caller reading the
+// launch through a pipe would otherwise wait for the QUEUE to end, and hold its `make` for as long.
 fn close_inherited() {
     extern "C" {
         fn fcntl(fd: i32, cmd: i32, arg: i32) -> i32;
@@ -331,9 +325,9 @@ fn close_inherited() {
 }
 
 // The queue's process started detached: `exe page-session --work <root> <name> <extra> <queue> <run log>` in a session of its own
-// (`launcher`, `setsid`: the Python's `start_new_session`), its standard streams `/dev/null`, holding no descriptor of the caller's.
+// (`launcher` is `setsid`), its standard streams `/dev/null`, holding no descriptor of the caller's.
 //
-// The queue's pid: `setsid`, started here as no process group's leader, becomes it without a fork.
+// The pid returned is the queue's own: `setsid`, started here as no process group's leader, becomes the queue without a fork.
 //
 // # Errors
 //
@@ -406,9 +400,9 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
         Ok(pid) => pid,
         Err(why) => return raised("page-session", out, &why),
     };
-    // THE TREE IS THE QUEUE'S BEFORE THIS RETURNS (501 T97): marked here with the queue's pid, which it writes again itself as it starts,
-    // so the next start, let in as this one's lock goes, never reads the tree as free. A mark that cannot be written ends the queue
-    // itself, in its own words.
+    // THE TREE IS THE QUEUE'S BEFORE THIS RETURNS: marked here with the queue's pid, so the next start, let in as this one's lock goes,
+    // never reads the tree as free. The queue marks it again as it starts and leaves an equal mark as it stands. A failure here is
+    // ignored, since the queue's own marking would fail too and end it.
     let _ = page_queue::mark(Path::new(root.trim_end_matches('/')), pid, &run_log);
     out += "page-session: started - each result.json is written when its session ends, and the next session begins\n";
     let _ = writeln!(
@@ -437,7 +431,7 @@ pub fn cli(
     };
     match args.first().map(String::as_str) {
         Some("--work") => {}
-        // the queue's own tree, and the trees with none (501 T97)
+        // the tree a queue is given, and the trees with no queue
         Some("--take") => return trees::take_cli(&world, &args[1..]),
         Some("--idle") => return trees::idle_cli(&world),
         _ => return launch(args, exe, escape, "setsid"),

@@ -1,16 +1,14 @@
-// A KIND'S DRAWN MARKS, AT THE BASE AND NOW (feature 449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`). Where a change
-// to the compound's drawing code cannot tell which kinds it redraws - a kind chosen at run time (`emit.rs`'s `building`), or the
-// document every mark is written into (`compound.rs`'s `sheet`) - `redrawn.rs` owed each compound's whole legend: 53 glyph checks on 449
-// T351's bundle, 48 of them on marks byte-identical or only displaced (observed 2026-11-23, method: the review tree's main and clone svgs
-// per data-kind, data-id stripped, every changed line attributed). So the sheet is read as drawn instead: each kind's marks - every tag
-// and text written under it, caption included - at the base and now, and a kind is owed only where they differ.
+// A kind's drawn marks, at the base and now. Where a change to the compound's drawing code cannot tell which kinds it redraws - a kind
+// chosen at run time (`emit.rs`'s `building`), or the document every mark is written into (`compound.rs`'s `sheet`) - owing each
+// compound's whole legend would ask a glyph check for every mark that did not change. So the sheet is read as drawn instead: each
+// kind's marks - every tag and text written under it, caption included - at the base and now, and a kind is owed only where they differ.
 //
 // A token belongs to the kind its own `data-kind` (or `data-part-of`) names, else to the kind of the element it is written inside; a
 // comment draws nothing and whitespace between tags is no mark. `data-id` is stripped: it numbers the marks in document order, so one
 // mark added renumbers every mark after it, which no reader sees. A `<defs>` entry is read by its `id`: a changed one redraws every kind
 // whose marks use it (`url(#id)`, `href="#id"`), and an entry using a changed one is changed with it. What no kind owns - the
-// document's own tags, an entry with no id - redraws what it cannot say, so a difference there is `None`: the caller owes the whole
-// legend, as before.
+// document's own tags, an entry with no id - could redraw anything, so a difference there is `None` and the caller owes the whole
+// legend.
 //
 // Research: plumbing - NONE: reads a drawn sheet's tags by the kind they are written under, deciding nothing about a map
 

@@ -338,6 +338,9 @@ pub(super) fn trees(c: &Config, now: SystemTime) -> Vec<String> {
     let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
     all.iter()
         .filter(|w| sweep::scratch(c, own.as_deref(), w))
+        // a filing's standing tree (511 T29) is kept for the next filing, no task's to remove; the day's sweep takes one left idle.
+        // Its name opens with `STANDING` of `rust/gate/crates/land_base/src/scratch_tree.rs`
+        .filter(|w| !name(&w.tree).is_some_and(|n| n.starts_with("l7r-filing-")))
         .map(|w| {
             let shared = all
                 .iter()

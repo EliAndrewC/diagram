@@ -1,5 +1,5 @@
-// The checklist tag on scratch trees (479 T07's fixtures). A tag is written through [`tag`], never as a literal, so this file holds
-// none of its own for the real tree's run to read.
+// The checklist tag on scratch trees. A tag is written through [`tag`], never as a literal, so this file holds none of its own for
+// the real tree's run to read.
 
 use std::path::Path;
 
@@ -117,7 +117,7 @@ fn a_baselined_checklist_passes_and_its_row_goes_once_it_is_tagged_or_gone() {
     let root = repo("pi-checklist-base");
     put(&root, "docs/old-checklist.md", "- [ ] a step\n");
     put(&root, "docs/gone-checklist.md", "- [ ] a step\n");
-    // a settings row (479 T06's), its knob standing: another kind's, passed over
+    // a settings row, its knob standing: another kind's, passed over
     put(&root, "Makefile", "OTHER_CHECKLIST = 3\n");
     put(
         &root,

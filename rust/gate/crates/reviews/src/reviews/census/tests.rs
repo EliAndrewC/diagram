@@ -1,5 +1,4 @@
-// The census over scratch clones: the table the Python printed for the same files (feature 449 T136's differential fixture), each
-// raise the Python met, and the command line.
+// The census over scratch clones: its table, each input that ends it with an error, and the command line.
 
 use std::fmt::Write as _;
 
@@ -16,7 +15,7 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-// What `review_census.py --root` printed for these two files (observed 2026-11-12, HEAD 51b46a226).
+// The whole table for these two files: a missing agent name, figures written as text, a repeated run and a row of too few cells.
 #[test]
 fn the_table_is_the_pythons_for_the_same_files() {
     let d = dir("census-table");
@@ -101,12 +100,12 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     std::fs::remove_file(d.join("docs/records/review-ledger-r0.json")).unwrap();
     std::fs::write(d.join("docs/records/review-ledger/2026-11.md"), [0xff_u8]).unwrap();
     assert!(census(&d).is_err());
-    // an empty wall cell: `"".split()[0]`
+    // an empty wall cell
     let empty_wall = format!(
         "{HEAD}| 2026-10-04 | fix-check | well | PASS | x | geometric | - | - |  | 1k in |\n"
     );
     assert_eq!(raises(None, Some(&empty_wall)), (1, true, true));
-    // what is not a raise: an empty object or string walks no rows, a falsy figure is zero
+    // what is no error: an empty object or string holds no rows, and an empty figure is zero
     for r0 in [
         "{}",
         "\"\"",
@@ -116,8 +115,7 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     }
 }
 
-// Python's `isdigit` and `\d` take any script's decimal digits, and `float()` reads them (the Python's output for these rows, observed
-// 2026-11-12); a fraction is no digit.
+// The decimal digits of any script are read as numbers; a fraction character is no digit.
 #[test]
 fn any_scripts_decimal_digits_are_read_as_python_reads_them() {
     let d = dir("census-digits");
@@ -166,7 +164,7 @@ fn a_bad_command_line_is_argparses_exit_two() {
     assert!(got.stderr.contains("usage: l7r-gate reviews census"));
 }
 
-// 461 T166: a row repeated under another `acted on` cell (a pass written by two writers) counts its class and author-missed once.
+// A finding repeated under another `acted on` cell, as two writers of one pass leave it, counts its class and author-missed once.
 #[test]
 fn a_pass_written_twice_counts_its_finding_once() {
     let row = |acted: &str| {
@@ -181,7 +179,7 @@ fn a_pass_written_twice_counts_its_finding_once() {
     assert!(report(&t).ends_with("\nspec-fidelity | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0"));
 }
 
-// 489 T88: a CLEAR row written from its reply before T88 says class `judgment`, yet found nothing; a hand-written row's class stands.
+// A CLEAR row filled in from its reply counts as `nothing` though it says class `judgment`; a row written by hand keeps its class.
 #[test]
 fn a_clear_row_written_as_judgment_is_counted_as_nothing() {
     let row = |subject: &str, acted: &str| {

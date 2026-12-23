@@ -1,5 +1,4 @@
-// The write cap's count over the real briefs `brief_load.py`'s tests held (`tests/tooling/fixtures/brief_load/`), each line what the
-// Python printed for it (observed 2026-11-14, `brief_load.py record <brief>` at HEAD), and over scratch briefs for every other branch.
+// The write cap's count over real briefs (`tests/tooling/fixtures/brief_load/`), and over scratch briefs for every other branch.
 
 use std::path::{Path, PathBuf};
 
@@ -145,7 +144,7 @@ fn a_refusal_says_why_and_how_to_split() {
         split_names(Path::new("plain"), 5),
         args(&["plaina", "plainb"])
     );
-    // a first word of digits other than ASCII is a digit to `str.isdigit`, and no tip names it
+    // a first word of digits other than ASCII is a number all the same, and no tip names it
     let digits = "## Your items\n- \u{0663}\u{0664} x\n- A10\n- A11\n- A12\n- A13\n";
     assert!(!refusal(b, digits, &d)
         .unwrap()

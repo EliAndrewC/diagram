@@ -1,4 +1,4 @@
-// Python's own readings, each against what `CPython` 3.14 answers (the values below are its).
+// Python's own readings, each against what `CPython` 3.14 answers.
 
 use std::path::Path;
 

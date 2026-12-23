@@ -1,23 +1,15 @@
-// A HAND-IN IS REFUSED ONLY ON ITS OWN TASKS' PASSES (feature 461 T124). WHY: a builder's hand-in (`make builder-done`, `land`'s
-// `hand_in.rs`) asks the landing's first pass over its pool tree, and that pass's `ledger-owed --refuse --landing --tasks`
-// (`cheap.rs` `ledger_refusal`) refused the builder on the coordinating session's own check passes that had no row yet - passes tied
-// to none of the builder's tasks, which only the session can write: 461 T122's own hand-in was refused on 2026-11-28 (about 15:30Z)
-// on one escalation-check (`Judge this draft item for the GM ... the GM asked "Where did we end up on`, 24 s), Unowned, and went
-// through only once the session had written that row and the builder had run `make builder-done` again. It is the defect T122
-// fixed for a lane batch (`lane.rs`), whose rule read only the lane's tree.
+// A hand-in is refused only on its own tasks' passes. A builder's hand-in (`make builder-done`) asks the landing's first pass over
+// its pool tree. The coordinating session's own check passes, tied to no task, are in the same log, and only the session can write
+// their rows; a builder refused on them could do nothing but wait. So they are left to the session, and the note line says how
+// many.
 //
-// So a `--refuse` that is a HAND-IN'S counts only the passes tied to the tasks handed in (`Side::Own`: a plan review naming one, a
-// pass whose words, builder or pool-tree hold - 451 T305 - name one); another open task's are left as before (451 T147, T157), and
-// the rest - the session's own - are left to the session's own push, which refuses them as it always did, and the note line says
-// how many.
+// A run is a hand-in's where it names its landing (`--landing <feature dir> --tasks "<ids>"`) and the ledger's repository is a tree
+// that the pool's registry holds for that feature and for every task named. A tree held for a bundle that hands in one of its tasks
+// is one too. No variable is read, because an export anyone can set would be an escape that leaves no record; `make builder-tree`
+// alone writes the registry.
 //
-// WHAT MAKES A RUN A HAND-IN'S: it names its landing (`--landing <feature dir> --tasks "<ids>"`), and the ledger's repository is a
-// builder's tree the pool's registry holds (matched by its canonical path, the lane's tree left out) for that feature's number
-// and for every task named - a bundle's tree handing in one of its tasks is one too. NO VARIABLE is read: an export anyone can set
-// would make an unrecorded escape of this refusal (T122's D2), and the registry is written by `make builder-tree` alone. So a hand
-// landing in the session's clone (no registry tree), a tree held for another task or feature, a free tree and the lane's tree
-// without its batch are unchanged, and so is the PUSH from any tree: it names no landing, so a `make land` run by hand in a pool
-// tree is still refused on every pass at its push.
+// A hand landing in the session's clone, a tree held for another task or feature, a free tree and the lane's tree are therefore no
+// hand-in's, and neither is a push from any tree, since it names no landing.
 
 use std::path::Path;
 

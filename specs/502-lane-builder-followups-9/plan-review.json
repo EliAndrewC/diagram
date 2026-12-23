@@ -904,6 +904,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T36 (the lane's watchdog was down 28.8 hours, the coordinator's session at work, and nothing said so)": {
+   "sha256": "ef440eefb7798aa96cbc5b463f36901dc95a65b77c6836956bcd11e8d395fc67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "386cb9295bfa8cc58de2d49d68b3b2e43a1cda8fbf226c161436b84c2fa068a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2283,6 +2295,157 @@
      "summary": "Shown by new suite cases with every common token held, and by a falsifier read after landing; no live figure before landing",
      "class": "within",
      "why": "Neither the task line nor the spec asks for a live measurement before landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T36 (the lane's watchdog was down 28.8 hours, the coordinator's session at work, and nothing said so)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T36-cause",
+     "summary": "The child-session variable is read from the session's own claude process, in the one shared function for all eleven guard files; solo.rs folded into it and deleted; no red run on the old code; T29's seven guards and three more tested",
+     "class": "within",
+     "why": "The task line's own cause and remedy, applied to every site rather than fewer."
+    },
+    {
+     "id": "T36-1",
+     "summary": "A killed watchdog is started again by its entry, up to 3 times, 1 s apart",
+     "class": "within",
+     "why": "Serves 'up again within minutes, unasked'; past 3 tries the stall watchdog's pass takes over, so the bound drops nothing."
+    },
+    {
+     "id": "T36-2",
+     "summary": "The stall watchdog starts a watchdog and writes an owed line, once then hourly, when it is down over 10 min while a lane runner lives",
+     "class": "within",
+     "why": "The task line's own condition, figures and actions."
+    },
+    {
+     "id": "T36-2-stop-start",
+     "summary": "Exception: no watchdog is STARTED from outside while a make watchdog-stop stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Starting it over a recorded stop would undo an explicit order, and the stop command could then do nothing past 10 minutes."
+    },
+    {
+     "id": "T36-2-stop-silence",
+     "summary": "Exception: while a make watchdog-stop stands, the watchdog's absence is not SAID either: no owed line, and nothing on the status line, which uses the same reading",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task is 'up or its absence is said' and the block's own goal is that when nothing watches, that is said. The reason for not restarting (a stop is an order) does not reach saying so: a line naming the stop disobeys nothing. A stop left standing while the lane runs gives the same unsaid absence as the 28.8 hours, and the plan neither labels the exception nor gives a bound on how long a stop stands."
+    },
+    {
+     "id": "T36-3",
+     "summary": "The outside start is a stand-in: takes no owed lines, writes its findings as owed lines, is no wake source, yields its lock to a session's own; an idle coordinator reads the lines at its next prompt or its own watchdog's start, not at once",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A watchdog wakes a session only by ending under that session's own hook, so one started from outside cannot wake it; a plain start would consume the unread lines for nobody, which defeats the alarm. The findings are kept and the session's own watchdog takes over when it asks."
+    },
+    {
+     "id": "T36-4",
+     "summary": "The status line ends 'watchdog down since H:MM'",
+     "class": "within",
+     "why": "Asked for in the task line; its silence under a recorded stop is ruled at T36-2-stop-silence."
+    },
+    {
+     "id": "T36-5",
+     "summary": "The slow-run line reads N of M from the attempt log and K built from the slots' log",
+     "class": "within",
+     "why": "The slots' log holds no pick or total; the asked figure is still given, from another source, and one more with it."
+    },
+    {
+     "id": "T36-cost",
+     "summary": "A turn over 10 min after a wake is said as down, about twice a day at most",
+     "class": "within",
+     "why": "Follows from the task line's 10 minutes; it says more, not less."
+    },
+    {
+     "id": "T36-A9",
+     "summary": "The live check, killed by hand and up again within minutes, is the session's after the landing",
+     "class": "within",
+     "why": "It needs the change installed; it is stated as not done and still owed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T36 (the lane's watchdog was down 28.8 hours, the coordinator's session at work, and nothing said so)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-cause",
+     "summary": "Read CLAUDE_CODE_CHILD_SESSION from the claude process's own environment through one shared reading, mended for all eleven guard files; solo.rs's like fault mended and the file deleted",
+     "class": "within",
+     "why": "The task line's own fix, at every site that shares the fault."
+    },
+    {
+     "id": "T36-tests",
+     "summary": "No red run on the old code; main-session tests with the variable in the hook and not in the session, for T29's seven guards and three more",
+     "class": "within",
+     "why": "The task line asks for exactly this test of each guard T29 changed; the fault itself was observed live."
+    },
+    {
+     "id": "T36-1",
+     "summary": "A killed watchdog is started again by the entry that ran it, up to 3 times, 1 s apart",
+     "class": "within",
+     "why": "Adds to 'up again within minutes, unasked'; past the 3 tries the stall watchdog's start stands."
+    },
+    {
+     "id": "T36-2-say",
+     "summary": "The stall watchdog, at each pass, writes an owed line once and then hourly when the watchdog is down over 10 min while a runner of the lane lives, and starts one",
+     "class": "within",
+     "why": "The task line's trigger, figures and actions as written."
+    },
+    {
+     "id": "T36-2-stop-start",
+     "summary": "Exception: no watchdog is started from outside while a make watchdog-stop stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Starting over it would undo a recorded order, leaving the stop with no effect; the alarm's purpose is kept, since the absence is still said with the stop's reason and time, and a make watchdog or a later soft cap lifts it."
+    },
+    {
+     "id": "T36-2-stop-said",
+     "summary": "Under a standing stop the absence is still said: the owed line names the stop, its reason and time, and the status line reads 'watchdog stopped on purpose since H:MM'",
+     "class": "within",
+     "why": "Round 1's blocked silence is removed: the absence is now said in both places, so a forgotten stop no longer hides an unwatched lane."
+    },
+    {
+     "id": "T36-3",
+     "summary": "The outside start is a stand-in: takes no owed lines, writes its findings as owed lines, is no wake source, yields its lock to a session's own; an idle coordinator reads the lines at its next prompt or its own watchdog's start, not at once",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process outside the session's asyncRewake hook has no session to wake, so waking at once is impossible by this route; a plain start would consume the unread lines for nobody and defeat the alarm. The lane is still watched, findings are kept, and the status line shows the state."
+    },
+    {
+     "id": "T36-4",
+     "summary": "The status line shows 'watchdog down since H:MM' on the same reading, as a template field",
+     "class": "within",
+     "why": "The task line asks that the status line show it."
+    },
+    {
+     "id": "T36-5",
+     "summary": "The slow-run line's N of M is read from the attempt log, and K built so far from the build slots' log",
+     "class": "within",
+     "why": "The asked fact, how many crates picked of how many, is given in full; only the source differs because holds.jsonl holds no pick or total, and nothing asked for is lost."
+    },
+    {
+     "id": "T36-known-cost",
+     "summary": "A long turn after a wake is said as down too, about twice a day at most",
+     "class": "within",
+     "why": "It says more, not less; no case is carved out."
+    },
+    {
+     "id": "T36-A9",
+     "summary": "The live check, killed by hand and up again within minutes, is the session's after the landing, when the change is installed",
+     "class": "within",
+     "why": "The check is kept and assigned, not dropped; it cannot run before the change is installed."
     }
    ]
   }

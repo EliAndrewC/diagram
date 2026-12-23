@@ -754,8 +754,10 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     );
     assert_ne!(w.rev(STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
-    // the scratch tree is removed
-    assert_eq!(git(&w.root, &["worktree", "list"]).lines().count(), 2);
+    // the filing leaves its standing scratch tree alone beside the world's own two
+    let trees = git(&w.root, &["worktree", "list"]);
+    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("l7r-filing-"));
+    assert_eq!((standing.len(), own.len()), (1, 2), "{trees}");
 }
 
 // A path FILES names is named itself or by a directory above it, written with `./` or a trailing `/`; a sibling is not.
