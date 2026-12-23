@@ -25,6 +25,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use l7r_base::log::civil;
+use l7r_base::names::is_gate;
 use l7r_base::tool::{ask_within, Said};
 
 pub(crate) mod leaked;
@@ -312,7 +313,7 @@ pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
     // `/proc/<pid>/cmdline` ends each argument with a NUL, so its split ends with an empty one
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, work, _, _, _, _, at]
-        if exe.rsplit('/').next() == Some("l7r-gate") && verb == "page-session" && work == "--work" && at == log)
+        if is_gate(exe) && verb == "page-session" && work == "--work" && at == log)
 }
 
 // Is `argv` the landing lane's runner of the git common directory `common`? Exactly its own command line, `<dir>/l7r-gate lane
@@ -320,14 +321,14 @@ pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
 pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, work, at]
-        if exe.rsplit('/').next() == Some("l7r-gate") && verb == "lane" && work == "--work" && real(Path::new(at)) == real(common))
+        if is_gate(exe) && verb == "lane" && work == "--work" && real(Path::new(at)) == real(common))
 }
 
 // Is `argv` the landing lane's wake-up, exactly `<dir>/l7r-gate lane wait`?
 #[must_use]
 pub fn waits_on_lane(argv: &[String]) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
-    matches!(argv, [exe, verb, wait] if exe.rsplit('/').next() == Some("l7r-gate") && verb == "lane" && wait == "wait")
+    matches!(argv, [exe, verb, wait] if is_gate(exe) && verb == "lane" && wait == "wait")
 }
 
 // Is `argv` (a make's, its trailing NUL's empty word kept or not) `make lane-wait` - its one target `lane-wait`, past its flags and

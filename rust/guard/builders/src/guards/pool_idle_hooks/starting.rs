@@ -20,6 +20,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use super::process;
+use l7r_base::names::is_gate;
 use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
 use l7r_lane::lane_wake;
 
@@ -39,7 +40,7 @@ const POLL: Duration = Duration::from_millis(50);
 pub(super) fn starts_watchdog(argv: &[String]) -> bool {
     let gate = |w: &String| {
         let name = w.rsplit('/').next().unwrap_or("");
-        name == "l7r-gate" || name == "l7r-gate.sh"
+        is_gate(w) || name == "l7r-gate.sh"
     };
     let hook = |w: &[String]| w[0].rsplit('/').next() == Some("l7r-hook") && w[1] == "Watchdog";
     argv.iter().any(|w| w == "--watchdog-start")
