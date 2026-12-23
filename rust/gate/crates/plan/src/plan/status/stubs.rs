@@ -1,9 +1,6 @@
-// The changes to a plan after its CLEAR that a tool can judge, each a `make task-add` stub's leaving (489 T90): the block removed was
-// the template, whose words decide nothing, and its task's own written section stands.
-//
-// WHY: of the 32 plan reviews a builder asked again after a CLEAR (2026-12-12 to 12-18, every one CLEAR), 5 were asked for nothing but
-// a stub's removal - 477 T443's and 485 T122's second Approach heading, 477 T547's (twice) and 489 T03's first heading - 0.4 M tokens
-// (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`, which says what the other 27 changed).
+// The changes to a plan after its CLEAR that a tool can judge, each the removal of an unfilled `make task-add` stub: the block removed was
+// the template, whose words decide nothing, and its task's own written section stands. WHY: a builder may take the leftover stub out after
+// the review is CLEAR, and a second review of that alone would find nothing to judge.
 
 use serde_json::{Map, Value};
 

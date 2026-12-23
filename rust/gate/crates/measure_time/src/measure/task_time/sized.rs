@@ -1,22 +1,22 @@
-// A landed task's SIZE, COUNTS, TURNS and TOKENS beside its minutes (feature 451 T512; the GM 2026-11-27, request.md: "it is the
-// kind of thing that would make it much easier for me to eyeball how reasonable the times that I'm seeing look", with his caution
-// about Goodhart's Law). The figures are printed raw - no ratio of lines to minutes, no ranking - for the holistic process review
-// to read beside the minutes, never as a target.
+// A landed task's SIZE, COUNTS, TURNS and TOKENS beside its minutes, so that a reader can judge by eye whether the time it took is
+// reasonable. The figures are printed raw - no ratio of lines to minutes, no ranking - and are never a target: a figure that is aimed at
+// stops measuring anything.
 //
-// SIZE is read from git at report time, one `git log --numstat` over the clone's HEAD from the read-back's start (0.2 s over the
-// 2026-11-25T04:30Z to 2026-11-27T15:30Z read-back, measured 2026-11-27, so nothing is cached): every commit whose subject names
-// its tasks the way a builder's done commit is named (`451 T510: ...`, `451 T470 T363: ...`, `451 T363's coverage repair ...`)
-// and the session's coverage repair (`451: T492's and T495's coverage repair ...`). A cherry-picked carry keeps its subject, and
-// a carry finished by hand is that same commit, so it is read once. A BUNDLE's commit is not split: its whole diff is under each
-// task it names, marked shared, since no rule in the record says which of its lines are whose. A landing's tick commit
-// (`<feature>: T507 T508 ticked (make land)`) is the task and plan text moved to the done files, not the task's work, and is left
-// out. A file's lines are TEST under a `tests/` directory, in a `tests.rs` or a `*_tests.rs` sibling module; PROSE under
-// `specs/` or in any `.md`; else NON-TEST. A `#[cfg(test)] mod x { ... }` block inside a source file is not split out (93 of
-// the 1,552 `.rs` files held one on 2026-11-27): its lines are non-test, and the files of a task's diff holding one are counted.
+// SIZE is read from git at report time, one `git log --numstat` over the clone's HEAD from the read-back's start, which is quick enough
+// that nothing is cached. It takes every commit whose subject names its tasks the way a builder's done commit is named (`451 T510: ...`,
+// `451 T470 T363: ...`, `451 T363's coverage repair ...`) and the session's coverage repair (`451: T492's and T495's coverage repair
+// ...`). A cherry-picked carry keeps its subject, and a carry finished by hand is that same commit, so it is read once.
 //
-// A HAND-IN'S DONE COMMIT whose subject names no task this way (`T36: ...`, no feature number; `464 close-out: record that T18, ...`)
-// is read under the feature and tasks of the pool log's `done` row naming that commit (461 T238): five of 464's rows read +0 -0
-// over 2026-11-29T08:46Z-16:46Z without it (T36, and T34, T39, T47, T49 of the close-out bundle). A fix-up's `done` row (its
+// A BUNDLE's commit is not split: its whole diff is under each task it names, marked shared, since no record says which of its lines are
+// whose. A landing's tick commit (`<feature>: T507 T508 ticked (make land)`) only moves task and plan text to the done files, which is
+// not the task's work, and is left out.
+//
+// A file's lines are TEST under a `tests/` directory, in a `tests.rs` or a `*_tests.rs` sibling module; PROSE under `specs/` or in any
+// `.md`; else NON-TEST. A `#[cfg(test)] mod x { ... }` block inside a source file is not split out: few files hold one, its lines are
+// counted non-test, and the files of a task's diff that hold one are counted, so the reader knows.
+//
+// A HAND-IN'S DONE COMMIT whose subject names no task this way (`T36: ...`, with no feature number) is read under the feature and tasks
+// of the pool log's `done` row naming that commit; without this such a task would read as no lines at all. A fix-up's `done` row (its
 // `repair_of`) is left out: it repairs a whole batch, and no record says which of its lines are whose task's.
 
 use std::collections::HashMap;

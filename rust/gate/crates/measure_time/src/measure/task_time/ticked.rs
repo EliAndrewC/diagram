@@ -1,27 +1,21 @@
-// A TASK TICKED ON MAIN BY ANOTHER ROUTE IS A LANDING (461 T245, T246 its duplicate): [`super::landed`] reads only `make land`'s
-// `end` line with `landed`, but under the staged tiers a task reaches main by the lane's tick of a hand-in main holds by another
-// route (461 T235), the correctness tier's direct route (T233), the GM's direct route or a tick by hand - so over
-// 2026-11-29T19:26Z-2026-11-30T03:26Z the report read 0 tasks landed while 82 boxes were ticked on main, and over 2026-11-30
-// 04:43Z-11:43Z 0 against 69, its per-task tables, sizes and tokens empty.
+// A TASK TICKED BY ANOTHER ROUTE THAN `make land` IS A LANDING TOO: [`super::landed`] reads only `make land`'s `end` line with `landed`,
+// and a task's box is also ticked by the lane for a hand-in that reached main by another route, by the direct route to main, or by hand.
+// Read from `make land` alone, a window full of landed tasks can show none.
 //
-// So each commit of the root's HEAD on its FIRST PARENT inside the window (one `git log`, its diff against that parent, so a merge
-// or a fast-forward of develop counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's
-// `specs/<feature>/tasks.md` in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box
-// of that id (`- [x] T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to
-// `tasks-done.md` or an archive part, or the older tick in place. Any commit, not the same one: on 2026-11-29 the tick's archive
-// parts were written untracked and committed later (c5e9c576da removed 26 open boxes, 14bc6f7ee7 added their done lines), and
-// pairing within a commit found 42 of the 82 of 461 T245's window, pairing across it 78 (2026-11-30, over develop's first parent).
-// A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box left) is no tick. Its time is the
-// commit's committer time where the open box left: when a fast-forward brought it to main is in no record git keeps, a labeled
-// deviation.
+// So each commit on the FIRST PARENT of a branch inside the window (one `git log`, its diff against that parent, so a merge or a
+// fast-forward counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's `tasks.md`, or a part it rolled
+// over into, in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box of that id (`- [x]
+// T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to `tasks-done.md` or an archive
+// part, or a tick in place. Any commit, not the same one: the done line can be committed later than the open box is removed, and pairing
+// within a commit would miss those ticks. A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box
+// left) is no tick. Its time is the committer time of the commit where the open box left, which can be earlier than its arrival on the
+// branch: git keeps no record of when a fast-forward brought it there.
 //
-// A TICK ON DEVELOP IS THE LANDING (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop`, and the lane
-// batch that later lands it on main ticks nothing, though its `make land` end line still names it. So `develop`'s first parent is
-// read beside HEAD's (the root's checkout, on main), each task at its EARLIEST tick of either, from the read-back's start, so a task
-// ticked before the window is known as such. A task is landed at its earliest tick where one was read - inside the window, never at
-// a later `make land` end line, and not landed in the window where that tick came before it; a task `make land` landed in the window
-// with no tick read keeps that landing's time. Before 477 T198 a landing's tick commit and its end line were one step apart, so the
-// tick's time moves an older landing by the gate's push alone.
+// A TICK ON DEVELOP IS THE LANDING: a box ticks when its work reaches `develop`, and the lane batch that later lands it on main ticks
+// nothing, though its `make land` end line still names it. So `develop`'s first parent is read beside HEAD's (the root's checkout, on
+// main), each task at its EARLIEST tick of either, from the read-back's start, so a task ticked before the window is known as such. A
+// task is landed at its earliest tick where one was read - inside the window, never at a later `make land` end line, and not landed in
+// the window where that tick came before it; a task `make land` landed in the window with no tick read keeps that landing's time.
 // PROCESS: TASK_TICK_BRANCH.done_on_develop
 
 use std::collections::BTreeSet;
@@ -42,8 +36,8 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
         .then_some(id)
 }
 
-// The feature directory of a path inside a feature, in either layout (498 T04), and whether it is that feature's `tasks.md` or a part it rolled over into
-// (477 T330), where a box is ticked as in tasks.md.
+// The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md` or a part
+// it rolled over into, where a box is ticked as in `tasks.md`.
 fn feature_of(path: &str) -> Option<(&str, bool)> {
     let read = l7r_records::features::lookup::read(path)?;
     let (feature, file) = match read.unit {
@@ -87,7 +81,7 @@ fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
     (left, ticked)
 }
 
-// The branches whose first parent is read for ticks: `develop`, where a box ticks since 477 T198, and the root's HEAD (main).
+// The branches whose first parent is read for ticks: `develop`, where a box ticks when its work reaches it, and the root's HEAD (main).
 const REVS: [&str; 2] = ["develop", "HEAD"];
 
 // (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick
@@ -110,7 +104,7 @@ pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Ke
     Ok(out)
 }
 
-// [`ticks`] on `develop` alone: the tasks done there, for the usage log's report (494 T84).
+// [`ticks`] on `develop` alone: the tasks done there, for the usage log's report.
 //
 // # Errors
 //

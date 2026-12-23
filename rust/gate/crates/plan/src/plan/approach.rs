@@ -1,10 +1,9 @@
 // PROCESS: `TASK_APPROACH_ANSWERED`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 //
-// A task's Approach is answered before it is ticked, and answered again after a trigger (feature 385 T02, plan D8 and D9; feature 449
-// T066, from `approach_gate.py`). The GM, 2026-10-17: sessions hyper-focused because nothing made them ask, in time, where a constraint
-// came from and whether it described the world there. The checklist asks; this makes the asking happen. The cohort's trigger stays in
-// `rust/gate/crates/cohort/src/cohort/known.rs` (T068).
+// A task's Approach is answered before it is ticked, and answered again after a trigger. A session hyper-focuses when nothing makes it ask,
+// in time, where a constraint came from and whether it describes the world there. The checklist asks; this makes the asking happen. The
+// cohort's trigger is in `rust/gate/crates/cohort/src/cohort/known.rs`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -17,13 +16,13 @@ use super::sections::re;
 use super::task::active_task;
 use l7r_base::layout;
 
-// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// The name each run is recorded under in the `usage_log`, for `make tool-yield`.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
 const DEFAULT: &str = "docs/process/approach-checklist.md";
 const OWED: &str = "approach-owed.json";
 const RULED_PREFIXES: [&str; 2] = ["hour:", "red-gate@"];
-// Why an owed block goes beside its task's other sections (451 T419): on 2026-11-27 three part B sections appended at the plan's
-// end stopped two carries, one on a commit's parent, which no later edit can fix; `make decide` refuses one standing apart.
+// Why an owed block goes beside its task's other sections: one appended at the plan's end can stop a carry on a commit's parent, which no
+// later edit can fix.
 const PLACE: &str =
     "a task's sections stand together, and `make decide` refuses a part B standing apart";
 
@@ -33,8 +32,8 @@ static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s+\S"));
 static STAMPED_HEAD: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?im)^#{3,4}\s+T\d+\w*(?:,\s*T\d+\w*)*\s+(?:part B|Approach)\b.*$"));
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
-// A checklist item marked asked where written: owed only by a section that writes its line (feature 449 T196, item 12 - a new item
-// must not refuse the sections written before it, 58 open on 2026-11-19).
+// A checklist item marked asked where written: owed only by a section that writes its line, so that a new item does not refuse the sections
+// written before it.
 static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s.*\(asked where written\)"));
 static WRITTEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.(.*)$"));
 static BOLD_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\A\s*\*\*[^*]*\*\*"));
@@ -170,8 +169,8 @@ fn future_stamps(plan: &str, now: &str) -> Vec<String> {
         .collect()
 }
 
-// The refusal for a plan with a heading stamped in the future (feature 385 T50: a stamp typed ahead of the clock let "written after
-// its trigger" pass without being so), or None.
+// The refusal for a plan with a heading stamped in the future, or None: a stamp typed ahead of the clock would let "written after its
+// trigger" pass without being so.
 pub(super) fn future_refusal(plan: &str, now: Option<&str>) -> Option<String> {
     let clock = now.map_or_else(rfc3339_now, str::to_owned);
     let ahead = future_stamps(plan, &clock);
@@ -209,9 +208,9 @@ fn best(
     )
 }
 
-// Where `approach-owed.json` lives: the repository's COMMON git directory, so a block owed in a builder's pool tree is still owed where
-// the task lands (451 T442) - the main checkout's `.git` in the develop branch layout, every tree's alike, read from the files by the
-// layout resolver (463 T059), no git spawned; `<root>/.git` outside a repository, where no tree stands to hold a `.git` file.
+// Where `approach-owed.json` lives: the repository's common git directory, which every worktree shares, so a block owed in a builder's pool
+// tree is still owed where the task lands. It is read from the files by the layout resolver, no git spawned; `<root>/.git` outside a
+// repository.
 fn git_dir(root: &Path) -> PathBuf {
     layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
@@ -241,8 +240,8 @@ pub(super) fn owe(
     owe_all(root, feature, &[task.to_owned()], trigger, part, now)
 }
 
-// Record that each of `tasks` owes `part` after `trigger`; the message naming the ONE block that answers for them all - a bundle
-// heading, `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's (451 T472) - or "" where `tasks` is empty.
+// Record that each of `tasks` owes `part` after `trigger`; the message naming the one block that answers for them all - a bundle heading,
+// `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where `tasks` is empty.
 fn owe_all(
     root: &Path,
     feature: &str,
@@ -286,8 +285,8 @@ fn owe_all(
 static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### (T\d+)"));
 static PART_B_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### (T\d+)(?:,\s*T\d+)*\s+part B\b"));
 
-// Why `make decide` refuses `tasks` for a part B section of theirs standing apart from its task's other sections (451 T419), or
-// None: the `### T<n>` heading before it names another task (a bundle's part B is its first task's). WHY: [`PLACE`].
+// Why `make decide` refuses `tasks`: a part B section of theirs stands apart from its task's other sections ([`PLACE`]), the `### T<n>`
+// heading before it naming another task or there being none (a bundle's part B is its first task's). None where none does.
 pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
     let first = |r: &Regex, line: &str| {
         r.captures(line)
@@ -317,7 +316,8 @@ pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
     })
 }
 
-// Why `make tick` may not tick `task` (D8 and D9), or None.
+// Why `make tick` may not tick `task`: a heading is stamped in the future, its Approach block is missing or leaves an item unanswered, or a
+// trigger's block is still owed. None where nothing holds it, or the tree has no checklist.
 pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
     let path = checklist(root)?;
@@ -337,7 +337,7 @@ pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String
             joined(&missing)
         ));
     }
-    // a bundle's part B stands with its first task's sections, which that task's tick may archive before the others' (451 T472)
+    // A bundle's part B stands with its first task's sections, which that task's tick may archive before the others'.
     let done = super::once::plan_done(spec_dir);
     let both = format!("{text}\n{done}");
     for row in owed_entries(root) {
@@ -379,7 +379,7 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
             "--grep=ticked",
             "--",
             &dir.join("tasks.md").to_string_lossy(),
-            // a tick of a task in a rolled-over part writes the part (477 T330)
+            // A tick of a task in a rolled-over part writes the part.
             &dir.join(l7r_records::features::archive::tasks_parts::DIR)
                 .to_string_lossy(),
         ],
@@ -388,16 +388,16 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
     .unwrap_or(0)
 }
 
-// Every task a trigger charges: the active task, and each open task of the feature started since its last tick (405, the GM
-// 2026-10-21: the work that resisted may be any of them).
+// Every task a trigger charges: the active task, and each open task of the feature started since its last tick, since the work that
+// resisted may be any of them.
 fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    // Read whole, a rolled-over tasks.md's parts too.
     let tasks = super::once::tasks(dir);
     let since = last_tick(root, dir);
     let path = git_dir(root).join("task-starts.jsonl");
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut out = vec![active.to_owned()];
-    // a start and its `make task-unstart` read as no start (451 T359)
+    // A start and its `make task-unstart` read as no start.
     let starts = l7r_records::features::marks::live_starts(
         &std::fs::read_to_string(path).unwrap_or_default(),
     );
@@ -448,10 +448,10 @@ pub(super) fn owe_in_flight(
     )
 }
 
-// The round arbiter ruled: an `hour:` or `red-gate@` ruling owes part B. A red gate's owes ONE section for the batch (451 T472):
-// the run log keeps a red's failing steps alone (`result: failed: static`, no test or file), so its failures cannot be tied to a
-// task's files, and tonight's 23, 20 and 20 sections each said the same nine answers but its id. A task a `Built here:` line names
-// is left out, judged by its host (451 T307 part 2: a heading naming it fills its stub, as T395's, T416's and T421's did).
+// The round arbiter ruled: an `hour:` or `red-gate@` ruling owes part B. A red gate's owes one section for the batch: the run log keeps a
+// red's failing steps alone (`result: failed: static`, no test or file), so its failures cannot be tied to a task's files, and a section a
+// task would give the same answers over and over. A task a `Built here:` line names is left out, judged by its host: a heading naming it
+// would fill its stub.
 pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<String> {
     if !RULED_PREFIXES.iter().any(|p| trigger.starts_with(p)) {
         return None;
@@ -467,10 +467,9 @@ pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<Str
     Some(owe_all(root, &name, &own, trigger, "B", now))
 }
 
-// [`ruled`] for a ruling filed in `home` (461 T84): a red gate's naming its landing's `tasks` owes ONE part B section, in `home`, for
-// those still open there and not built inside another's - nothing where all have landed - and charges no task of the tree's
-// active feature. WHY: red-gate@2026-11-28T03:47:58Z, tripped by 461 T74/T63's landing, charged 462 T22 - waiting, unrelated -
-// because [`flight`] reads `.tooling/feature.json`. A ruling naming no tasks is [`ruled`]'s.
+// [`ruled`] for a ruling filed in `home`: a red gate's naming its landing's `tasks` owes one part B section, in `home`, for those still
+// open there and not built inside another's - nothing where all have landed. It charges no task of the tree's active feature, which
+// [`flight`] would find and which may have nothing to do with that landing. A ruling naming no tasks is [`ruled`]'s.
 pub(super) fn ruled_for(
     root: &Path,
     trigger: &str,
@@ -497,10 +496,9 @@ pub(super) fn ruled_for(
     Some(owe_all(root, &name, &own, trigger, "B", now))
 }
 
-// Whether the ruling of `trigger` still stands for `task` of feature `name` (461 T87): a ruling row of `dir`'s arbiter.jsonl for the
-// trigger names the task in its `tasks` (461 T84's landing's tasks), or the trigger is an hour ruling of that feature. A red gate's
-// ruling naming no tasks (one filed before T84) cannot be told to stand for any one task - the pointer's active task was charged -
-// so only the withdrawal's recorded reason vouches for it.
+// Whether the ruling of `trigger` still stands for `task` of feature `name`: a ruling row of `dir`'s arbiter.jsonl for the trigger names
+// the task in its `tasks`, or the trigger is an hour ruling of that feature. A red gate's ruling naming no tasks cannot be told to stand
+// for any one task - whichever task was active was charged - so only the withdrawal's recorded reason vouches for it.
 fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
     if trigger.starts_with(&format!("hour:{name}@")) {
         return true;
@@ -516,9 +514,9 @@ fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
         })
 }
 
-// Withdraw the part B `task` of `dir`'s feature owes after `trigger` - an owing a misfiled ruling charged (461 T87: red-gate@
-// 2026-11-28T03:47:58Z, 461's landing, charged 462 T22) - the message naming the row, or why not: no such owing, a trigger no
-// round arbiter's ruling owes (answered by its part B), or a ruling that still stands for the task ([`stands`]).
+// Withdraw the part B `task` of `dir`'s feature owes after `trigger`, an owing a misfiled ruling charged. The message names the row, or why
+// not: no such owing, a trigger no round arbiter's ruling owes (answered by its part B), or a ruling that still stands for the task
+// ([`stands`]).
 pub(super) fn withdraw(
     root: &Path,
     dir: &Path,

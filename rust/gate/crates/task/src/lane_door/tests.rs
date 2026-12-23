@@ -1,4 +1,4 @@
-// The lane's door: each lane step asked where the binary's `task_verb` asked it, in the same order.
+// The lane's door: each verb asks the lane the steps it owes, in order.
 
 use std::cell::RefCell;
 use std::path::Path;

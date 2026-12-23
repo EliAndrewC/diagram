@@ -1,4 +1,4 @@
-// Its unit tests (feature 449 T174).
+// The sized marks, the kinds no row names, and the section as printed.
 //
 // Research:
 //     its tests - NONE: tests, deciding nothing about a building

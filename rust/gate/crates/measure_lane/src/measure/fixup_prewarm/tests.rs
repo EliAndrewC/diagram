@@ -1,4 +1,4 @@
-// `measure fixup-prewarm` (468 T277) over a fixture git common directory, each figure worked by hand below.
+// `measure fixup-prewarm` over a fixture git common directory, each figure worked by hand below.
 
 use super::{cli, read_log, report, Log};
 use l7r_check_rounds::checks::arbiter::epoch_iso;

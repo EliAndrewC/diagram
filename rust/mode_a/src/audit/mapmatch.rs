@@ -1,11 +1,12 @@
-// A sheet on a map matches the map (feature 449 T175, `pack_audit/mapmatch.py` whole; feature 257, spec FR-004; the GM, 2026-09-20: "we
-// shouldn't put any trees or graveyard on the shrine diagram if those are not in correspnding places on the village map").
+// A sheet whose subject stands on a settlement map matches that map: it draws nothing around the subject that the map does not show there,
+// and leaves out nothing that it does.
 //
-// The sheet declares the map ([`super::onmap`]); its RECORDED manifest is read, the sheet's frame and every feature of a corresponding
-// class mapped into map px through the subject's position and the two scales, and disagreement reported in three directions - a sheet
-// feature with no map counterpart within the grain, a map feature in the frame with no sheet counterpart, the subject's footprint per
-// side - and (feature 294 B24) the subject's gate. THE SUBJECT IS A GLYPH ON THE MAP (GM 2026-07-27): what stands inside its footprint
-// is the sheet's own and is not compared.
+// The sheet declares its map ([`super::onmap`]). The map's recorded manifest is read, and the sheet's frame and every feature of a
+// corresponding class are laid on it through the subject's position and the two scales. What is reported is a sheet feature with no map
+// counterpart within the grain, a map feature in the frame with no sheet counterpart, a subject whose footprint is not the size the map
+// records, a main gate that is not where the map records the subject's, and an id on the sheet that is a manifest key and no class. The
+// subject is a glyph on the map, so what stands inside its footprint is the sheet's own and is not compared, except for a feature that the
+// map records as a line or an outline.
 //
 // Research:
 //     the map match - NONE: a sheet laid on its declared map within the grains whose claims stand on them, deciding nothing more
@@ -31,12 +32,13 @@ pub mod features;
 pub use features::{features, json_float, load_map, MapFeature, POLYLINE_KEYS};
 use features::{get, item};
 
-// A POSITION is the same feature within this (m:map-grain, research.md R1: the village map's rings step 12-16 px).
+// A position is the same feature within this. A village map places a shrine's own well on search rings 12 to 16 px apart, and this is their
+// median step.
 //
 // Research:
 //     map position grain - NONE: a position matches the same feature within 15 px, an audit matching tolerance.
 pub const MAP_GRAIN_PX: f64 = 15.0;
-// A SIDE matches within the map's own resolution: the map records a footprint to the px and a sheet draws it exactly.
+// A side matches within the map's own resolution: the map records a footprint to the px and a sheet draws it exactly.
 //
 // Research:
 //     map size grain - NONE: a side matches within 1 px, the map's own resolution.
@@ -45,12 +47,12 @@ pub const SIZE_GRAIN_PX: f64 = 1.0;
 static VIEWBOX: LazyLock<Regex> =
     LazyLock::new(|| py(r#"viewBox="\s*([\-\d.]+)\s+([\-\d.]+)\s+([\d.]+)\s+([\d.]+)\s*""#));
 
-// THE CORRESPONDENCE CLASSES (contracts/on-map.md): a sheet class, the manifest keys it corresponds to - every key a map records a way
-// under among the lane's (feature 294 B24).
+// The correspondence classes: a class of sheet feature, and the manifest keys whose features it answers to. `lane` lists every key under
+// which a map records a way.
 pub const CLASSES: [(&str, &[&str]); 7] = [
     ("tree", &["tree_crowns", "village_groves", "forest_patches"]),
     ("burial_ground", &["cemeteries"]),
-    // a well or a purification basin: the map's shrine well IS the shrine's ablution water
+    // a well or a purification basin on the sheet answers to a well on the map, since the map records a shrine's ablution water as its well
     ("water_point", &["wells"]),
     ("arch", &["torii"]),
     ("water", &["streams", "channels", "pond", "crescent_ponds"]),
@@ -67,7 +69,7 @@ pub const CLASSES: [(&str, &[&str]); 7] = [
         ],
     ),
 ];
-// The kinds a sheet draws a way under that a map can record (no map records a footpath, measured 2026-10-01).
+// The kinds of way on a sheet that a map can record. A `footpath` is left out because no map records one.
 pub const SHEET_WAY_KINDS: [&str; 1] = ["road"];
 // How the sheet marks each class, by element id (trees are known by their drawing).
 pub const SHEET_IDS: [(&str, &str); 7] = [
@@ -86,7 +88,7 @@ fn is_stray_key(ident: &str) -> bool {
         && !SHEET_IDS.iter().any(|(k, _)| *k == ident)
 }
 
-// The skill root a manifest path is read from (`SKILL_ROOT`): an absolute path as it is.
+// Where the manifest is read from: a relative path is taken from `root`, the repository's, and an absolute one as it is.
 #[must_use]
 pub fn manifest_path(on_map: &OnMap, root: &Path) -> PathBuf {
     let p = Path::new(&on_map.manifest);
@@ -150,7 +152,7 @@ pub fn sheet_features(plan: &ParsedPlan) -> Vec<(&'static str, &Rect)> {
     out
 }
 
-// The features of every class a manifest records, all of them (`inventory` before its frame).
+// The features of every class a manifest records, inside the sheet's frame or not.
 fn all_features(m: &Value) -> Result<Vec<(&'static str, Vec<MapFeature>)>, Error> {
     let mut out = Vec::new();
     for (cls, keys) in CLASSES {
@@ -179,8 +181,8 @@ pub fn inventory(
         .collect())
 }
 
-// The subject's footprint on the sheet: the UNION of every rect marked with its id (feature 294 B24 - a walled compound marks each court
-// `precinct`).
+// The subject's footprint on the sheet: the union of every rect marked with its id, since a walled compound marks each of its courts
+// `precinct`.
 #[must_use]
 pub fn subject_box(plan: &ParsedPlan, sheet_id: &str) -> Option<Rect> {
     let rects = plan.by_id(sheet_id);
@@ -222,7 +224,7 @@ pub fn sheet_ways(svg: &Sheet) -> Result<Vec<Vec<(f64, f64)>>, Error> {
 // The polyline's points with more set between them, none farther apart than `step`.
 //
 // # Errors
-// A step's count that is no integer (an infinite or undefined length): Python's `math.ceil` refusal.
+// A count of steps that is no integer, from a length that is infinite or undefined.
 pub fn densify(pts: &[(f64, f64)], step: f64) -> Result<Vec<(f64, f64)>, Error> {
     let mut out = vec![pts[0]];
     for w in pts.windows(2) {
@@ -260,7 +262,7 @@ pub fn side_of(px: f64, py: f64, b: &Rect) -> &'static str {
     first_min(sides, |s| s.1).map_or("N", |s| s.0)
 }
 
-// The side a record's `gate_dir` names (`_SIDES`), its `str().lower()`.
+// The side that a record's `gate_dir` names, given in lower case.
 fn side_named(dir: &str) -> Option<&'static str> {
     match dir {
         "north" | "n" => Some("N"),
@@ -271,7 +273,7 @@ fn side_named(dir: &str) -> Option<&'static str> {
     }
 }
 
-// The records of a manifest list as Python iterated `m.get(key) or []`.
+// The records under a manifest's key, none where the key is missing or empty.
 fn records(m: &Value, key: &str) -> Result<Vec<Value>, Error> {
     let empty = Value::Array(Vec::new());
     crate::py::iterate(get(m, key)?.filter(|v| truthy(v)).unwrap_or(&empty))
@@ -300,8 +302,8 @@ pub fn subject_record(
     Ok(None)
 }
 
-// (e) Where the subject's record carries its gate (`gate`, `gate_dir`, `gate_w` - a town's manor records all three), the sheet's main
-// gate passage stands at it within the grain, on the side it names, and as wide within the map's resolution.
+// Where the subject's record carries its gate (`gate`, `gate_dir`, `gate_w`; a town's manor records all three), the sheet's main gate
+// passage stands at it within the grain, on the side it names, and as wide within the map's resolution.
 //
 // # Errors
 // A gate figure `float()` refuses.
@@ -369,7 +371,7 @@ pub fn gate_agrees(
     Ok(out)
 }
 
-// The map's scale, `float(m.get("meta", {}).get("ftpx", 0) or 0)`.
+// The map's scale in feet to a map px, 0 where the manifest records none.
 fn scale(m: &Value) -> Result<f64, Error> {
     let empty = Value::Object(Map::new());
     let meta = get(m, "meta")?.unwrap_or(&empty);
@@ -387,7 +389,7 @@ fn subject_features(m: &Value, on_map: &OnMap, grain: f64) -> Result<Vec<MapFeat
         .collect())
 }
 
-// Python's `max()` of `(offset, px, py)` triples: a tuple compared item by item, the first greatest kept.
+// The greatest of the `(offset, px, py)` triples, compared item by item, so that equal offsets are settled by the point.
 fn worst(offs: &[(f64, f64, f64)]) -> Option<(f64, f64, f64)> {
     let mut best: Option<(f64, f64, f64)> = None;
     for &o in offs {
@@ -404,11 +406,11 @@ fn worst(offs: &[(f64, f64, f64)]) -> Option<(f64, f64, f64)> {
     best
 }
 
-// Spec FR-004's three directions and FR-005's refusals, and (feature 294 B24) the subject's gate; an empty list on a sheet with no
-// declaration (the report says "on no map" for it - [`skipped`]). `root` is the skill root a relative manifest is read from.
+// Every disagreement between the sheet and its declared map, or why the two could not be compared. Empty on a sheet that declares no map,
+// for which the report prints [`skipped`]'s line. A relative manifest is read from `root`.
 //
 // # Errors
-// The manifest's JSON, a record's figure or the sheet's marks refused, as the Python raised them.
+// The manifest's JSON, a record's figure or the sheet's marks refused.
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's one function, its five steps in its order"
@@ -476,7 +478,8 @@ pub fn matches_map(
         out.push("the sheet has no viewBox, so its frame cannot be laid on the map".to_owned());
         return Ok(out);
     };
-    // a map feature standing inside the subject's own map footprint is the glyph's, as a sheet feature inside it is
+    // a map feature standing inside the subject's own map footprint is the glyph's, as a sheet feature inside it is; one recorded as points
+    // (a lane, an outline) is kept wherever it stands
     let inv: Vec<(&str, Vec<MapFeature>)> = inventory(on_map, frame, root)?
         .into_iter()
         .map(|(cls, fs)| {
@@ -512,7 +515,7 @@ pub fn matches_map(
                 .collect::<Vec<_>>(),
         );
     }
-    // (b) every sheet feature has its map counterpart within the grain
+    // every sheet feature has its map counterpart within the grain
     for (cls, r) in &sheet {
         let (cx, cy) = center(r);
         let (mx, my) = tf.to_map(cx, cy);
@@ -553,7 +556,7 @@ pub fn matches_map(
             }
         }
     }
-    // (c) every map feature inside the frame has its sheet counterpart within the grain
+    // every map feature inside the frame has its sheet counterpart within the grain
     for (cls, feats) in &inv {
         let mut mine: Vec<(f64, f64)> = sheet
             .iter()
@@ -581,7 +584,7 @@ pub fn matches_map(
             }
         }
     }
-    // (d) the subject's footprint, per side
+    // the subject's footprint, per side
     let (sw, sh) = (b.w / FTPX, b.h / FTPX);
     let (mw, mh) = (home.w * ftpx, home.h * ftpx);
     if (sw - mw).abs() > SIZE_GRAIN_PX * ftpx || (sh - mh).abs() > SIZE_GRAIN_PX * ftpx {
@@ -593,18 +596,18 @@ pub fn matches_map(
             fixed(mh, 0)
         ));
     }
-    // (e) the subject's gate, where the map records one
+    // the subject's gate, where the map records one
     if let Some(rec) = subject_record(&m, on_map, grain)? {
         out.extend(gate_agrees(plan, &rec, &tf, &b, grain)?);
     }
     Ok(out)
 }
 
-// Which correspondence classes the declared map shows inside the sheet's frame - what the program check asks a SITE item against; None
-// when the sheet declares no map or the declaration cannot be laid on it (then [`matches_map`] names why).
+// Which correspondence classes the declared map shows inside the sheet's frame, which decides the site items that the program check asks
+// for. None when the sheet declares no map or the declaration cannot be laid on it (then [`matches_map`] names why).
 //
 // # Errors
-// The manifest's JSON or a record's figure refused, as the Python raised them.
+// The manifest's JSON or a record's figure refused.
 pub fn site_classes(
     plan: &ParsedPlan,
     svg: &Sheet,
@@ -647,10 +650,9 @@ pub fn site_classes(
     ))
 }
 
-// The manifests (paths from `root`) that record a subject of the sheet's tier at the sheet's PLACE - the name convention
-// `<place>-<type>` (`ubame-magistracy` -> `ubame`), matched to a map folder `<tree>/<tier>/<place>/<place>.json` whose tier key
-// (`map_keys`, `types.json`) is a non-empty list. The name convention is a GUESS (the scout's, feature 294). The folders are the one pool
-// walk's (feature 449 T220), each folder's manifest asked of its listing, the live pool first, then by tier.
+// The manifests (paths from `root`) that record a subject of the sheet's tier at the sheet's place. GUESS: the place is the sheet's name up
+// to its first hyphen (`ubame-magistracy` -> `ubame`). A manifest is `<tree>/<tier>/<place>/<place>.json`, and it counts where a key of the
+// sheet's tier (`map_keys` in `types.json`) holds a list that is not empty. The live pool's come first, then by tier.
 //
 // # Errors
 // The declaration or a manifest cannot be read, or a pool directory is there but cannot be listed (a partial pool is never read as the
@@ -675,7 +677,7 @@ pub fn maps_recording(stem: &str, tier: &str, root: &Path) -> Result<Vec<String>
     {
         let rel = format!("{}/{place}.json", m.rel());
         let path = root.join(&rel);
-        // the map read once, not once a tier key (impl-drift's note on T220, 2026-11-19), and only when there is a key to ask
+        // the map is read once for all the tier's keys, and not at all where the tier has none
         let mut recorded = false;
         let m = if keys.is_empty() {
             Value::Null
@@ -791,7 +793,7 @@ mod tests {
         assert_eq!(asked, [vec![village.to_owned()], Vec::new()]);
     }
 
-    // A tier with no map keys records no place, and reads no map to say so (T220).
+    // A tier with no map keys records no place.
     #[test]
     fn a_tier_with_no_keys_records_no_place() {
         let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

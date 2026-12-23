@@ -1,15 +1,11 @@
 // PROCESS: `IDLE_SESSION_RUNS_TESTS`
 //
-// `idle-tests-hooks` (feature 136; ported from the shell of the same name, feature 449 T014): AN IDLE SESSION RUNS THE
-// EXPENSIVE TESTS IN THE BACKGROUND. A Stop arms a detached timer; a prompt disarms it, aborts a run in progress (D9) and says the
-// last verdict once. The timer waits 60 to 120 minutes of AWAKE time, staggered by the session's name so a laptop's resume does not
-// start every session at once (the GM, 2026-08-27), a wall-clock jump restarting the wait; then the host-wide lock, never while a
-// make runs in the clone, then `make idle-tests`, its verdict in the store's `idle-log/`. Only a Stop arms, so one idle is at most one run,
-// and a clone unchanged since its last green run is recorded as skipped (D10).
-//
-// Plan T014's decisions: (a) every mode ported, the timer the binary's `--idle-tests timer`; (b) git, `setsid`, `nohup`, `kill`,
-// `pgrep`, `flock` and the run stay theirs, asked by path; (c) the shell's Python and `cksum` are in-process; (d) the suite's
-// `stagger` reaches [`cli`], and its read of the shipped default reads [`DEF_ARM`].
+// `idle-tests-hooks`: an idle session runs the expensive tests in the background. A Stop arms a detached timer, this binary's
+// `--idle-tests timer`; a prompt disarms it, aborts a run in progress and says the last verdict once. The timer waits 60 to 120
+// minutes of awake time, staggered by the session's name so that a laptop's resume does not start every session at once, and a
+// wall-clock jump restarts the wait. It then takes the host-wide lock, holds back while a make runs in the clone, and runs
+// `make idle-tests`, its verdict in the store's `idle-log/`. Only a Stop arms, so one idle is at most one run, and a clone unchanged
+// since its last green run is recorded as skipped.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -23,7 +19,7 @@ use serde_json::{json, Value};
 use l7r_base::log::civil;
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-// GUARD_EDIT_OK: feature 468 T190 - fixing a guard: its kills by kill(2) through the one signal guard, never a pid 0 or 1
+
 use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
 use l7r_base::state::field;
 use l7r_base::tool::{ask, flock};
@@ -36,9 +32,9 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// DISABLED BY THE GM, 2026-09-06 ("disable idle-tests but do not eliminate it"): a Stop arms nothing, so no timer starts and no
-// unattended gate runs. `make idle-tests` still works by hand, and a prompt still disarms a timer armed before the switch. Re-enable
-// by setting this to true; a fixture arms by default, so every case still tests the machinery.
+// Switched off on purpose, and the machinery kept: a Stop arms nothing, so no timer starts and no unattended gate runs. `make
+// idle-tests` still works by hand, and a prompt still disarms a timer that is armed. Set this to true to turn the idle runs on again;
+// a fixture arms by default, so every test still covers the machinery.
 pub const DEF_ARM: bool = false;
 
 static FAILED: LazyLock<Regex> = LazyLock::new(|| {
@@ -49,7 +45,7 @@ static TRIPWIRE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// The configuration (D2, D4), and the seams, which are honored only in a fixture outside this repository's own tree.
+// The configuration, and the test seams, which are honored only in a fixture outside this repository's own tree.
 #[derive(Debug, Clone)]
 pub(crate) struct Config {
     pub tick: f64,
@@ -63,8 +59,7 @@ pub(crate) struct Config {
     pub run: String,
     pub home: PathBuf,
     pub sessions: PathBuf,
-    // A fixture's wait and deferral, in seconds and fractions of one (feature 449 T122: whole seconds held the suite's 34 cases to
-    // real seconds of waiting, 35.0 s of it, the full hook run's longest suite, 2026-11-12).
+    // A fixture's wait and deferral, in seconds and fractions of one, so that a test need not wait whole seconds.
     pub wait_s: Option<f64>,
     pub defer_s: Option<f64>,
     pub busy: String,
@@ -159,7 +154,7 @@ impl Config {
     }
 }
 
-// `IDLE_` and a capital: a name `grep '^IDLE_[A-Z]'` keeps.
+// Whether `n` is a seam's name: `IDLE_` and a capital.
 fn is_seam_name(n: &str) -> bool {
     n.strip_prefix("IDLE_")
         .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_uppercase()))
@@ -171,14 +166,14 @@ fn now_secs() -> i64 {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
-// `date -u +%Y%m%dT%H%M%SZ`.
+// The time in UTC as `YYYYMMDDTHHMMSSZ`, which opens a record's file name.
 fn utc() -> String {
     let (y, mo, d, h, mi, s) = civil(u64::try_from(now_secs()).unwrap_or(0));
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
 }
 
-// POSIX `cksum` of the text: the CRC of its bytes then its length's, inverted - the value the shell's stagger hashed, so every
-// session keeps the stagger it had.
+// POSIX `cksum` of the text: the CRC of its bytes, then of its length's, inverted. The stagger is hashed by it, so another hash would
+// move every session's wait.
 pub(crate) fn cksum(text: &str) -> u32 {
     let step = |crc: u32, byte: u8| {
         (0..8).fold(crc ^ (u32::from(byte) << 24), |c, _| {
@@ -198,7 +193,7 @@ pub(crate) fn cksum(text: &str) -> u32 {
     !crc
 }
 
-// A field of a JSON state file as the shell's `state_of` printed it: nothing for a missing or null one, and a 0 reads as 0.
+// A field of a JSON state file as text: a string bare, any other value as JSON writes it, and nothing for a missing or null one.
 fn state_of(path: &Path, key: &str) -> String {
     let doc: Option<Value> = std::fs::read_to_string(path)
         .ok()
@@ -210,12 +205,10 @@ fn state_of(path: &Path, key: &str) -> String {
     }
 }
 
-// The session clone a directory stands in and that clone's name (`locate`), read by the layout resolver (463 T019, FR-008). Today's
-// shape: its git root inside `<main>/.clones/`, a linked worktree's being its clone's (451 T441: a session in a pool tree, whose
-// `.git` is a file, arms, disarms and runs its clone's idle tests, under the clone's session name). The develop branch layout (the
-// registry names the coordinator's tree): a session in any tree is the COORDINATOR'S tree's, under that tree's name; the main
-// checkout itself, whose `.git` is the common directory, is the mirror's and locates nothing, as today's mirror does.
-// GUARD_EDIT_OK: feature 463 T019 - the idle run's clone derived by the layout resolver in both shapes
+// The session's tree a directory stands in and that tree's name, read by the layout resolver. In the session-clone shape: the clone
+// inside `<main>/.clones/`, a linked worktree's being its clone, so that a session in a pool tree arms, disarms and runs its
+// clone's idle tests. In the develop branch layout (the registry names the coordinator's tree): the coordinator's tree, from any
+// tree. The main checkout itself locates nothing in either.
 fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
@@ -243,15 +236,14 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     Some((top, name))
 }
 
-// A file of the idle run's state in the clone's git common directory (`<clone>/.git` today; in the develop branch layout the
-// coordinator's tree's `.git` is a file, so never joined onto the tree - `/diagram/.git`, 463 T019).
+// A file of the idle run's state in the clone's git common directory, never joined onto the tree: the `.git` of the develop branch
+// layout's coordinator tree is a file.
 fn state_file(clone: &Path, name: &str) -> PathBuf {
     l7r_base::layout::common_dir(clone)
         .unwrap_or_else(|| clone.join(".git"))
         .join(name)
 }
 
-// The seams' warning, as the shell said it on stderr.
 fn warn(c: &Config) {
     c.warning.iter().for_each(|w| eprintln!("{w}"));
 }
@@ -269,7 +261,7 @@ fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
 pub(crate) fn judge(event: &Event, c: &Config, pwd: &str) -> Vec<Answer> {
     warn(c);
     if event.name == "Stop" && !c.arm {
-        return Vec::new(); // the GM's disable, before any look at the tree: a Stop hook runs on every turn end
+        return Vec::new(); // switched off: before any look at the tree, since a Stop hook runs on every turn end
     }
     let cwd = Some(field(&event.input, "cwd"))
         .filter(|s| !s.is_empty())
@@ -287,19 +279,17 @@ pub(crate) fn judge(event: &Event, c: &Config, pwd: &str) -> Vec<Answer> {
         .collect()
 }
 
-// A state file or a record, written WHOLE: beside the file under this process's own name, then renamed over it, so a reader
-// sees the old document or the new and never an empty or cut one (451 T104, a guard that failed correct work).
-// The arming rewrote its state file in place, to add the timer's pid, while the timer it had just started read it; a timer that
-// read it truncated took the arming for gone and exited with no record and no word (4 timers gone so of fewer than 960 armings
-// beside 22 burners with the arming at idle priority, 2026-11-26; the suite's case 4b red 3 of 34 on 2026-11-21 has this shape:
-// no record ever, the next Stop arming afresh over the dead pid). Do not write either file in place again.
+// A state file or a record, written whole: beside the file under this process's own name, then renamed over it, so a reader sees
+// the old document or the new and never an empty or cut one. Do not write either in place: the arming rewrites its state file, to add
+// the timer's pid, while the timer it has just started reads it, and a timer that reads it cut short takes the arming for gone and
+// exits with no record and no word.
 fn write_json(path: &Path, v: &Value) {
     let tmp = path.with_extension(format!("tmp{}", std::process::id()));
     let _ = std::fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default())
         .and_then(|()| std::fs::rename(&tmp, path));
 }
 
-// ARM: the state file and a detached timer; a no-op while one is armed and alive.
+// Arm: the state file and a detached timer; a no-op while one is armed and alive.
 fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
     let sf = state_file(clone, "idle-tests.json");
     if sf.is_file() {
@@ -335,13 +325,12 @@ fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
     write_json(&sf, &state);
 }
 
-// The idle runs' records: the run records' store under the clone's git common directory (moved out of the tree by 484 T12), so a
-// record is never a change in a tree.
+// The idle runs' records: the run records' store under the clone's git common directory, so a record is never a change in a tree.
 fn log_dir(clone: &Path) -> PathBuf {
     l7r_records::records::log_dir(clone, l7r_records::records::IDLE)
 }
 
-// The newest record of this session, as `ls -t ... | head -1` names it.
+// The newest record of this session by its time written; of two written at once, the first by name.
 fn latest_record(clone: &Path, session: &str) -> Option<PathBuf> {
     let suffix = format!("-{session}.json");
     std::fs::read_dir(log_dir(clone))
@@ -360,7 +349,7 @@ fn latest_record(clone: &Path, session: &str) -> Option<PathBuf> {
         })
 }
 
-// DISARM: the state gone (the timer sees that and exits), a run in progress aborted (D9), and the last verdict said once.
+// Disarm: the state gone (the timer sees that and exits), a run in progress aborted, and the last verdict said once.
 fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
     let sf = state_file(clone, "idle-tests.json");
     if sf.is_file() {
@@ -383,7 +372,7 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
     verdict(&latest)
 }
 
-// A run in progress is ABORTED (D9): nothing of the session's ever waits on it.
+// Abort a run in progress: nothing of the session's ever waits on an idle run.
 fn abort(c: &Config, clone: &Path, session: &str, pid: &str, running: &Path) {
     let [group, one] = abort_targets(pid);
     send(group, SIGTERM);
@@ -414,7 +403,7 @@ fn short_head(clone: &Path) -> String {
     .out
 }
 
-// A record's one line, the shell's words.
+// A record as the one line a prompt says of it.
 fn verdict(rec: &Path) -> Option<String> {
     let d: Value = serde_json::from_str(&std::fs::read_to_string(rec).ok()?).ok()?;
     let s = |k: &str| {
@@ -427,7 +416,7 @@ fn verdict(rec: &Path) -> Option<String> {
         d.get(k)
             .is_some_and(|v| !v.is_null() && v.as_str() != Some("") && v != &json!(0))
     };
-    // a skip ran nothing: its run script, zero counts and wall time say nothing (476 T38, message-check 6ec40b0163c3b49d)
+    // a skip ran nothing, so its run script, zero counts and wall time would say nothing
     if truthy("skipped") {
         return Some(format!(
             "idle-tests: ran {} on {}: skipped - {}",
@@ -524,7 +513,7 @@ impl Timer<'_> {
             && self.c.now() - self.armed.parse::<i64>().unwrap_or(0) < self.c.give_up_s
     }
 
-    // Wait `need` milliseconds of AWAKE time; a wall jump past the ticks restarts the count (D2, D3). False: the arming is gone.
+    // Wait `need` milliseconds of awake time; a wall jump past the ticks restarts the count. False: the arming is gone.
     fn wait_ms(&mut self, need: i64) -> bool {
         let tick_ms = i64::try_from(Duration::from_secs_f64(self.c.tick).as_millis())
             .unwrap_or(1)
@@ -586,8 +575,8 @@ impl Timer<'_> {
         }
     }
 
-    // A clone unchanged since its last GREEN run is recorded as skipped (D10, the GM 2026-08-28: "once we've gotten a single set of
-    // results, then our expectation is that that is good enough"). True when it was.
+    // A clone whose newest record is green and at this commit, no tracked file changed, is recorded as skipped: that run's result
+    // still stands. True when it was.
     fn skipped(&self, at: &str, commit: &str, target: &str) -> bool {
         let Some(last) = latest_record(self.clone, self.session) else {
             return false;
@@ -642,12 +631,13 @@ impl Timer<'_> {
                 "suspends": self.suspends, "deferrals": self.deferrals, "failures": failures(&log), "log": log.to_string_lossy()
             }),
         );
-        let _ = std::fs::remove_file(&self.sf); // the arming is consumed: only a Stop arms again (D6)
+        let _ = std::fs::remove_file(&self.sf); // the arming is consumed: only a Stop arms again
         println!("idle-tests: recorded {} (rc {rc})", rec.display());
     }
 }
 
-// Run `target`, its words split as the shell split them, in the clone, its output in `log`: its exit code, 127 when it cannot start.
+// Run `target`, split at its spaces, in the clone, its output in `log`: its exit code, 127 when it cannot start, -1 when a signal
+// ended it.
 fn launch(target: &str, clone: &Path, log: &Path) -> i32 {
     let words: Vec<&str> = target.split_whitespace().collect();
     let Ok(out) = File::create(log) else {
@@ -682,7 +672,7 @@ fn failures(log: &Path) -> Vec<String> {
     out
 }
 
-// A fixture's seconds in milliseconds (T122); Rust's float-to-integer cast saturates, so a huge or negative seam stays in range.
+// A fixture's seconds in milliseconds; Rust's float-to-integer cast saturates, so a huge or negative seam stays in range.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "a fixture's seconds, a cast that saturates by Rust's definition"
@@ -775,13 +765,14 @@ pub fn cli(args: &[String]) -> Reply {
 #[cfg(test)]
 mod tests;
 
-// The timer's pid as its state file holds it: 0, which the signal guard refuses, where it is no pid (468 T190: the `kill` program
-// it was handed to read 4294967295 as -1, every process, and a 1 as init).
+// The timer's pid as its state file holds it, or 0 where it is no number; the signal guard refuses 0, 1 and a number past any pid. Do
+// not hand the text to the `kill` program instead: it reads 4294967295 as -1, which is every process.
 fn timer_pid(pid: &str) -> u32 {
     pid.trim().parse().unwrap_or(0)
 }
 
-// What an abort signals: the group the run leads, then the run itself - each held to a pid above 1 by `l7r_base::signal`.
+// What an abort signals: the group the timer leads, which the run is in, then the timer itself - each held to a pid above 1 by
+// `l7r_base::signal`.
 fn abort_targets(pid: &str) -> [Target; 2] {
     let p = timer_pid(pid);
     [Target::Group(p), Target::Process(p)]

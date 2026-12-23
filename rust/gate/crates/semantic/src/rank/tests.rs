@@ -1,4 +1,4 @@
-// Similarity and its order (feature 449 T138).
+// Similarity and its order.
 
 use super::{order, sims};
 use crate::npz::f32_to_half;

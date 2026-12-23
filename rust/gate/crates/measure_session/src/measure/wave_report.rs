@@ -1,5 +1,5 @@
-// A wave's cost, through `check-wave` against the last wave launched by hand (feature 383 amendment 7, FR-046; feature 449 T76, from
-// `wave_report.py`): each agent's first request's cache read and write, then the main session's notification wakes and the context they re-read.
+// What a wave of agents launched by a workflow run cost, against the last wave launched by hand: each agent's first request's cache read
+// and write, then how often a task notification woke the main session and the context it re-read each time.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

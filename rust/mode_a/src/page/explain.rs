@@ -1,9 +1,8 @@
-// The page's embedded data: one entry per present class and the glossary its words use (`page.explanations`, `rendered_text`,
-// `glossary_for`, features 134, 156, 180, 224, 319; ported by feature 449 T150).
+// The page's embedded data: one entry per present class and the glossary its words use.
 //
-// NO LABEL, NO LEAD, NO CAVEAT (feature 319): the classification is per statement in the modal's own text (`docs/guidance/maps/modals.md` M11-M13) -
-// don't re-add a lead sentence, because a "This is a guess" opening on a modal that is mostly record read as the whole modal being a guess
-// (the GM, 2026-10-03: *"extremely misleading"*).
+// An entry carries no label, lead sentence or caveat: what is a guess is said statement by statement in the modal's own text
+// (`docs/guidance/maps/modals.md`). Do not add a lead, because "This is a guess" opening a modal that is mostly record reads as the whole
+// modal being a guess.
 //
 // Research:
 //     the modal's data - NONE: what each present class's modal carries, read from its registry entry, its conditions and the record
@@ -23,8 +22,8 @@ use super::{on_this_map, stub};
 use crate::notes::MapNotes;
 use crate::tags::PLACE;
 
-// The keys of an entry that are NOT reader-facing words: the cursor flag, the sibling KEYS and the questions - a DENY list, never an allow
-// list (feature 319: an allow list of five keys missed the About form's `about` and `guesses`).
+// The keys of an entry that are not reader-facing words: the cursor flag, the sibling keys and the questions. It is a list of what to leave
+// out and not of what to take, because the latter would silently miss the words of a key added later.
 //
 // Research: plumbing - NONE
 pub const NOT_RENDERED: [&str; 3] = ["plain", "siblings", "questions"];
@@ -46,7 +45,7 @@ fn questions(entry: &str, research: &Path) -> Value {
     )
 }
 
-// An entry line, its conditions applied where it carries any (`shown_entry(...) if entry_conditions(...) else ...`).
+// An entry line, its conditions applied where it carries any.
 fn entry_shown(entry: &str, meta: &Map<String, Value>) -> Result<String, Error> {
     if conditions::entry_conditions(entry)?.is_empty() {
         Ok(entry.to_owned())
@@ -55,8 +54,8 @@ fn entry_shown(entry: &str, meta: &Map<String, Value>) -> Result<String, Error> 
     }
 }
 
-// One present class's entry: its About, Guesses and Depiction items its conditions keep, the questions its entry names (feature 180,
-// read from the record), its siblings present, this map's own sentence (feature 156) and the cursor flag.
+// One present class's entry: its About, Guesses and Depiction items its conditions keep, the questions its entry names (read from the
+// record), its siblings present, this map's own sentence and the cursor flag.
 fn entry_of(
     tree: &Path,
     fc: &FeatureClass,
@@ -79,8 +78,8 @@ fn entry_of(
             .into_iter()
             .map(|(_, c)| Some(c)),
     );
-    // the knobs a condition is checked against: `knobs.json` (which the Python read by `pathlib`, past the cache's spy - noted here, the
-    // safe direction) and the choices table
+    // the page depends on what a condition is checked against, the knobs of `knobs.json` and the choices table, so both are noted for
+    // the generation cache
     crate::reads::note(&tree.join(conditions::KNOBS_FILE));
     crate::reads::note(&tree.join(l7r_gate_registry::choices::TABLE));
     conditions::check(tree, &fc.name, &conds)?;
@@ -104,9 +103,9 @@ fn entry_of(
     }))
 }
 
-// The embedded data (`page.explanations`): one entry per present class in the registry's order, with only the siblings also present; a
-// present key the registry does not know gets a stub that says so. The knob-conditioned items (FR-015) are kept only where `meta`
-// records their value, and every condition is checked against the knob registry.
+// The embedded data: one entry per present class in the registry's order, with only the siblings also present; a present key the
+// registry does not know gets a stub that says so. The knob-conditioned items are kept only where `meta` records their value, and every
+// condition is checked against the knob registry.
 //
 // # Errors
 // A malformed or unknown condition, or the tables unreadable.
@@ -168,8 +167,7 @@ fn boundary(hay: &str, at: usize) -> bool {
     is_word(hay[..at].chars().next_back()) != is_word(hay[at..].chars().next())
 }
 
-// Whether `needle` stands in `hay` as a whole word: `re.search(r"\b" + re.escape(needle) + r"\b", hay)` for the one form no automaton
-// takes, the empty needle - which stands at any boundary.
+// Whether the empty needle stands in `hay` as a whole word, as it does at any boundary: the one needle the automaton cannot take.
 fn empty_word(hay: &str) -> bool {
     hay.char_indices()
         .map(|(i, _)| i)
@@ -177,10 +175,9 @@ fn empty_word(hay: &str) -> bool {
         .any(|i| boundary(hay, i))
 }
 
-// Which of `needles` stand in `hay` as whole words (`re.search(r"\b" + re.escape(v) + r"\b", hay)` for each): every place each stands
-// found in ONE pass, overlapping places among them as the search tries every start, and its boundaries tested there - a pattern compiled
-// per variant, then a substring search per variant, cost the page 6.9 and 0.35 s (feature 449 T150, observed 2026-11-18, method: the
-// page lockstep's cases timed, part A).
+// Which of `needles` stand in `hay` as whole words. Every place each stands is found in one pass, overlapping places among them, and its
+// boundaries are tested there, because the glossary's variants are many: a pattern compiled for each cost the page 6.9 s, and a substring
+// search for each 0.35 s.
 fn whole_words(hay: &str, needles: &[String]) -> Vec<bool> {
     let mut out: Vec<bool> = needles
         .iter()
@@ -209,8 +206,8 @@ fn whole_words(hay: &str, needles: &[String]) -> Vec<bool> {
     out
 }
 
-// The glossary entries whose terms occur in the present explanations (`page.glossary_for`), variants longest first so "head race" wins
-// over "head"; a cased term matched only as written. IT READS WHAT THE PAGE RENDERS ([`rendered_text`]) and nothing else.
+// The glossary entries whose terms occur in the present explanations, variants longest first so "head race" wins over "head"; a cased term
+// matched only as written. It reads what the page renders ([`rendered_text`]) and nothing else.
 //
 // Research: the page's glossary - CONVENTION: a term is defined only where the words the modals show use it as a whole word, a cased term only as written (feature 265)
 #[must_use]

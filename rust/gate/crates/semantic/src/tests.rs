@@ -1,4 +1,4 @@
-// The crate's own helpers (feature 449 T138).
+// The crate's own helpers.
 
 use std::path::Path;
 

@@ -1,4 +1,4 @@
-// Which run in flight each second of a wait goes to (feature 451 T09): by rank, the latest started breaking a tie.
+// Which run in flight each second of a wait goes to: by rank, the latest started breaking a tie.
 
 use serde_json::{json, Value};
 
@@ -99,8 +99,8 @@ fn each_second_goes_to_the_run_of_highest_rank() {
     );
 }
 
-// A `Stop` written before `inflight`: the session's own runs whose span holds the wait, a subagent's own run (`x`, a landing) not
-// among them; a run's compile and a landing's gate split out of its seconds.
+// A `Stop` with no `inflight`, as an old log has: the session's own runs whose span holds the wait, a subagent's own run (`x`, a
+// landing) not among them; a run's compile and a landing's gate split out of its seconds.
 #[test]
 fn a_stop_naming_none_books_the_sessions_own_runs() {
     let mut f = the_flight();
@@ -160,9 +160,8 @@ fn a_resumed_agent_is_in_flight_in_each_of_its_spans() {
     );
 }
 
-// A start no stop follows ends at the agent's last own call before its next start, or the window's end where it made none: an agent
-// cut off (its stop in no log read) is not in flight to the window's end (451 T243: on 2026-11-25 eight such agents held `make
-// task-time`'s "Working at once" at three or more for all 1,440 minutes of a day).
+// A start no stop follows ends at the agent's last own call before its next start; with no such call, at that start or the window's end.
+// Run on to the window's end, an agent that was cut off would count as working for hours.
 #[test]
 fn an_unstopped_agent_ends_at_its_last_own_call() {
     let at = |m: u32| format!("2026-11-01T08:{m:02}:00Z");
@@ -204,10 +203,8 @@ fn an_unstopped_agent_ends_at_its_last_own_call() {
     );
 }
 
-// An agent's own lines outside every span of it are a span too (451 T382): after a stop with no start line logged, before any
-// start, or with no start or stop at all - from the first such line to its next stop, else to its last line before its next start.
-// Before this they were in no span: 60 agents' 4,149 own lines in the logs since 2026-11-21, 557.5 min, measured 2026-11-26 (a
-// Python pass over every log's start, stop and by lines).
+// An agent's own lines outside every span of it are a span too: after a stop with no start line logged, before any start, or with no
+// start or stop at all - from the first such line to its next stop, else to its last line before its next start.
 #[test]
 fn own_lines_outside_every_span_are_a_span() {
     let at = |m: u32| format!("2026-11-01T08:{m:02}:00Z");

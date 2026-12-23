@@ -1,5 +1,5 @@
-// The rest of the parts (derivation T208, "The algorithm"): the privies, the notice board, the shrine's tree, the practice ground's rack
-// and posts, the roji and the kitchen garden's sun - each by its rule against its anchor, one face strip a face tried.
+// The rest of the parts seated, each against the building or ground it belongs to as in [`super::parts`]: the privies, the notice board,
+// the shrine's tree, the practice ground's rack and posts, and the roji. The kitchen garden's sun is checked here too.
 //
 // Research: the fixtures' plumbing - NONE: lookups and the hatch's box; each fixture's rule is claimed on its unit
 
@@ -29,7 +29,7 @@ pub const PRIVY_WELL_FT: f64 = 15.0;
 // Research:
 //     the gate board drawn - GUESS: the bench's board drawn 6 x 1.7 ft, smaller than the measured town frames; no page measures a magistracy's gate board
 pub const BOARD: (f64, f64) = (6.0, 5.0 / 3.0);
-// The shrine tree's crown radius, its clearance off the hall (feet).
+// The shrine tree's crown radius, and the crown's clearance off the hall (feet).
 //
 // Research: shrine tree's crown and seat - GUESS: one 20 ft crown, its trunk within 15 ft of the hall; no source sizes a household god's tree or says how near it stood - the crown 3.5 ft off the hall, clear of a tub and the step before its door, so its trunk stands 13.5 ft off
 pub const TREE: (f64, f64) = (10.0, 3.5);
@@ -68,9 +68,8 @@ fn room_span(p: &Program, i: usize, bx: Bx, kind: &str, face: Face) -> Option<(f
 // family's rooms), and one against a service wall by each building the program names, each at least 15 ft from any well; a privy against
 // the compound wall takes a hatch through it.
 //
-//
 // # Errors
-// No room for a privy by its anchor.
+// A privy whose building is not seated or backs the divider, or no room for a privy by its anchor.
 //
 // Research:
 //     residence privy attached - research/questions/0101-privies-setchin.drawing.html: two, the guests' at the rear of the reception room and the family's at a back corner by the living rooms (a GUESS); each pit toward a service edge, the project's rule
@@ -190,9 +189,8 @@ pub fn board(p: &Program, l: &mut Layout, out: &mut Seated) {
     out.board = Some(bx);
 }
 
-// The shrine's tree beside the compound shrine: its faces in rank order - the end away from the corner, its court face, the other end -
-// the crown 2 ft off the hall and inside the walls.
-//
+// The tree beside the compound shrine, its crown inside the walls and [`TREE`]'s clearance off the hall. The hall's faces are tried in
+// order: the end away from the corner, its court face, the other end.
 //
 // # Errors
 // No face of the shrine with room for its tree.
@@ -265,7 +263,6 @@ pub fn tree(p: &Program, l: &mut Layout, out: &mut Seated) -> Result<(), Error> 
 
 // The practice ground's weapon rack flush inside its edge facing the watch's lodging, and its striking posts.
 //
-//
 // # Errors
 // A rack whose lodging is not seated, or no room for it.
 //
@@ -300,7 +297,7 @@ pub fn practice(p: &Program, l: &mut Layout, out: &mut Seated) -> Result<(), Err
             Face::W => (g.0 - RACK.1, g.1, g.0, g.3),
             Face::E => (g.2, g.1, g.2 + RACK.1, g.3),
         };
-        // the strip just inside the ground's edge: the face of a box one rack deep outside it, turned in
+        // the strip just inside the ground's edge, found as the inward side of a box one rack deep set just outside that edge
         let strip = face_strip(
             inner,
             face.opposite(),
@@ -330,12 +327,11 @@ pub fn practice(p: &Program, l: &mut Layout, out: &mut Seated) -> Result<(), Err
     Ok(())
 }
 
-// The roji: the shoe stone at the reception's garden face and the stepping stones on one line from the middle gate to it, the line's box
-// asked once clear of every building and part.
-//
+// The roji: the shoe stone at the reception's garden face and the stepping stones on one line from the middle gate to it. The box round
+// that line is asked once to be clear of every building, part and vegetable garden.
 //
 // # Errors
-// No middle gate or reception, or a building or part on the line.
+// No house or no middle gate, or something standing on the line.
 //
 // Research:
 //     genkan - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: on the office hall or none with a roji path, a knob; the no-genkan form's middle gate and a stepping-stone path to a stone at the zashiki's veranda
@@ -393,11 +389,9 @@ pub fn roji(p: &Program, l: &mut Layout, out: &mut Seated) -> Result<(), Error> 
     Ok(())
 }
 
-// The kitchen garden's sun: the bed's autumn day walked in half hours as the audit's `garden_sun` walks it, every building, the bath and
-// the privies, the walls and the shrine's tree casting their shadows at the least heights the record gives (a building 20 ft, a small one
-// 6 ft, a wall 5 ft, a tree 33 ft), and the bed held to six lit hours - the one predicate the audit judges the drawn sheet by
-// (`crate::audit::sun`).
-//
+// The kitchen garden held to six lit hours of an autumn day, by the predicate the audit judges the drawn sheet by (`crate::audit::sun`).
+// Every building, the bath, the privies, the walls and the shrine's tree cast shadows: a building, a wall and a tree at the least height
+// the record gives each, a small building at the audit's own 6 ft.
 //
 // # Errors
 // A bed with under six lit hours.

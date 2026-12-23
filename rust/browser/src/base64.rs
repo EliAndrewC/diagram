@@ -1,5 +1,5 @@
-// Base64, the protocol's encoding of a screenshot (feature 449 T146): decoded here rather than by a crate, since nothing else in the
-// workspace needs one.
+// Base64, the protocol's encoding of a screenshot, decoded here rather than by a crate, since the few lines below are all the browser
+// needs of it.
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

@@ -1,15 +1,13 @@
-// A FIX-UP THE LANE'S END CARRIED, FOUND BY THE CARRY'S OWN RECORD (feature 477 T40; lane-254's r299, 2026-12-07). `make lane-end`
-// carried r299's 00a315b30e onto `staging` as bdebc2702d (its `owed` line said so), yet 477 T39's hand-in named 00a315b30e "its
-// batch lane-254 has ended, so none carries it" and owed `make repair-moot`, and the runner's routine moot left it to the session.
-// The lane's end commits the fix-up's DELTA on `staging`'s tip under a subject of its own and a new author's time (the lane crate's
-// `lane_batch::fixup_carry::put`), so the carried rule ([`super::held_by`]: author's time and subject) never meets the copy, and its patch-id
-// differs too wherever `staging` moved in the fix-up's context (r299's 40e04f4db9 against its copy's 2fa34a4553).
+// The fix-ups that the lane's end carried onto `staging`, found by the record that the carry left in its own commit.
 //
-// So the carry is read where the lane recorded it, in the copy's own subject: `lane-end: batch <id>'s fix-up <r> (<short sha>)
-// carried onto staging - ...`, its mark [`mark`] the one form the writer and this reader share. A DECISION (over the `owed` line's
-// words, the other record): the subject travels with the commit, so a revision's history answers it alone, and a copy the
-// correctness tier later ejected still reads as carried - its revert is that tier's own repair's (r299's copy, r300), as an
-// ordinary hand-in reverted on `staging` is still held by its history.
+// When a batch ends without landing, the lane commits its fix-up's changes on `staging`'s tip under a subject of their own and a new
+// author's time (`rust/gate/crates/lane_batch/src/fixup_carry.rs`). So the rule for any other carried commit ([`crate::held::held_by`]:
+// author's time and subject) never matches the copy, and its patch-id differs too wherever `staging` has changed the lines around it.
+//
+// The copy's subject therefore names the commit it carries: `lane-end: batch <id>'s fix-up <r> (<short sha>) carried onto staging - ...`.
+// [`mark`] builds that part for the writer and for this reader. The subject is read, and not the line that the lane logs, because it
+// travels with the commit: a revision's history answers alone. A copy that was reverted on `staging` later still reads as carried, as any
+// other reverted commit is still held by its history; the revert has a repair of its own.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -27,8 +25,8 @@ pub fn mark(commit: &str) -> String {
     format!("({}) {CARRIED}", &commit[..commit.len().min(SHORT)])
 }
 
-// Of `commits`, each a lane-end carry onto `rev`'s history copied, with its copy (`commit -> copy`): one `git log` of `rev`'s lane-end
-// subjects; none where `rev` does not resolve or no commit is asked.
+// Of `commits`, those that the lane's end carried into `rev`'s history, each with its copy (`commit -> copy`). Empty where `rev` does not
+// resolve.
 #[must_use]
 pub fn copies(clone: &Path, rev: &str, commits: &[String]) -> BTreeMap<String, String> {
     if commits.is_empty() {
@@ -54,15 +52,12 @@ pub fn copies(clone: &Path, rev: &str, commits: &[String]) -> BTreeMap<String, S
         .collect()
 }
 
-// THE FIX-UPS ALREADY CARRIED ONTO STAGING THAT A BATCH LACKS (477 T599 (a)): lane-529's fix-up r557 was carried onto `staging` (as
-// 50d88131fa) while lane-530's batch, cut from main without it, went red on the same lints; lane-530's fix-up r558 made the same
-// fix over again, landed it on main, and taking main into `staging` stopped on all five files (integrate repair r560, 2026-12-16).
-// So a batch's fix-up takes these first and runs the red again before it fixes anything.
+// The fix-ups that the lane's end carried onto `clone`'s `staging` and that the batch at `at` does not hold, oldest first, as (commit,
+// subject). Those of `batch` itself are left out. A batch's fix-up takes these first and runs the failing check again before it fixes
+// anything: otherwise two batches mend one fault twice, and taking main into `staging` then conflicts on every file of it.
 //
-// Of `clone`'s `staging`, each lane-end carry the batch at `at` does not hold, oldest first, as (commit, subject): in `at..staging`,
-// its subject not already in `at`'s history (a copy the batch holds by another sha), and not batch `batch`'s own. A label: "since
-// its batch was cut" read as "not held by the batch" - a copy older than the cut that the batch's base lacks collides the same way.
-// None where `staging` or `at` does not resolve.
+// A copy whose subject is in `at`'s history is held, since the batch may have it under another sha. How old the copy is does not matter:
+// one made before the batch was cut, but missing from its base, collides the same way. Empty where `staging` or `at` does not resolve.
 #[must_use]
 pub fn lacked(clone: &Path, at: &str, batch: &str) -> Vec<(String, String)> {
     let grep = format!("--grep={CARRIED}");

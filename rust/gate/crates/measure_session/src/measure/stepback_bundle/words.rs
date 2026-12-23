@@ -1,6 +1,6 @@
-// What the step-back bundle reads of the session transcripts (feature 383, plan D11; feature 449 T120, from `stepback_bundle.py`):
-// the tools' time by command, the session's own words, and the calls a guard refused. Each reads a record as the Python did: a
-// `message`, `input` or `content` the Python called `.get` on, or iterated, raises here where it raised there.
+// What the step-back bundle reads of the session transcripts: the tools' time by command, the session's own words, and the calls a guard
+// refused. A record whose `message` has the wrong shape ends the read with an error that opens with Python's name for the exception. So
+// does a wrong `input` or `content` where it is read, except that `tool_time` skips a `content` that is no list.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -15,13 +15,13 @@ use super::super::turn_time::{or_map, ts_of};
 
 type Row = Map<String, Value>;
 
-// The words' cap: about 40,000 characters, the newest kept.
+// The most characters of the words that are kept, the newest.
 pub const WORDS_CAP: usize = 40_000;
 const CUT: &str = "[... the hour's earlier words cut to the cap ...]\n";
 
 static LEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^(cd \S+ && |[A-Z_]+=\S+ )+"));
 
-// `str(value or default)` of a key.
+// The text of a key's value, or `default` where the value is missing or falsy as Python has it (empty, 0, false, null).
 fn or_text(m: &Row, key: &str, default: &str) -> String {
     m.get(key)
         .filter(|v| truthy(v))
@@ -32,7 +32,7 @@ fn get_str<'a>(m: &'a Row, key: &str) -> Option<&'a str> {
     m.get(key).and_then(Value::as_str)
 }
 
-// `value or []` walked as Python walks it: the `TypeError` for a truthy value that is no list, object or text.
+// The items of a value, none where it is missing or falsy; an error for a truthy value that is no list, object or text.
 fn walk_or_none(value: Option<&Value>) -> Result<Vec<Value>, Raised> {
     match value {
         Some(v) if truthy(v) => py_iter(v),
@@ -43,8 +43,8 @@ fn walk_or_none(value: Option<&Value>) -> Result<Vec<Value>, Raised> {
 // A command's name for the tally: `make <targets>`, else its first program (assignments and a leading `cd` dropped).
 #[must_use]
 pub fn command_key(cmd: &str) -> String {
-    // the targets it RUNS (467 T03: a pattern over the words named 17,992 commands of the transcripts to 2026-12-01 by a heredoc's or
-    // a quoted string's `make x`, or `make -C dir done` by its directory); a goal-less make is named by its program
+    // the targets it RUNS, as the make parser reads them: a pattern over the words would also take the `make x` of a heredoc or a quoted
+    // string, and would name `make -C dir done` by its directory. A make with no target is named by its program
     let mut makes: Vec<String> = Vec::new();
     for t in l7r_base::make::invoked(cmd) {
         if t != l7r_base::make::DEFAULT_GOAL && !makes.contains(&t) {
@@ -69,11 +69,11 @@ pub struct ToolTime {
     pub longest: HashMap<String, (f64, String)>,
 }
 
-// `tool_time`: each `tool_use` paired with its `tool_result`.
+// The time of the tools: each `tool_use` paired with its `tool_result`.
 //
 // # Errors
 //
-// A time that is not one, or a message that is no object: the Python's raise.
+// A time that is not one, or a message, or a Bash call's input, that is no object.
 pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Raised> {
     let mut start: HashMap<String, (f64, String, String)> = HashMap::new();
     let mut spent: Tally<String> = Tally::default();
@@ -96,7 +96,7 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
                 continue;
             };
             if get_str(b, "type") == Some("tool_use") {
-                // the input is read only for a Bash call, as the Python's conditional expression read it
+                // the input is read only for a Bash call, so another tool's input of an unexpected shape is no error
                 let cmd = if get_str(b, "name") == Some("Bash") {
                     let inp = or_map(b.get("input"))?;
                     let cmd = inp.map_or_else(String::new, |i| or_text(i, "command", ""));
@@ -140,11 +140,12 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
     })
 }
 
-// The ids of the tool calls a hook refused: their result is an error that opens with the hook's own words.
+// The ids of the tool calls a hook refused: their result is an error that opens with `PreToolUse:`, or that says `hook error:` in its
+// first 200 characters.
 //
 // # Errors
 //
-// A message that is no object, or content the Python could not iterate.
+// A message that is no object, or content that cannot be walked.
 pub fn refused_calls(records: &[Row]) -> Result<HashSet<String>, Raised> {
     let mut out = HashSet::new();
     for d in records {
@@ -193,7 +194,7 @@ fn call_words(b: &Row, stamp: &str, refused: &HashSet<String>) -> Result<Option<
     let inp = or_map(b.get("input"))?;
     let empty = Row::new();
     let inp = inp.unwrap_or(&empty);
-    // A CALL A GUARD REFUSED never ran (the round arbiter's tooling fix on hour:397@2)
+    // a call a guard refused never ran, and is marked so
     let verb = if get_str(b, "id").is_some_and(|id| refused.contains(id)) {
         "REFUSED "
     } else {
@@ -238,7 +239,7 @@ fn call_words(b: &Row, stamp: &str, refused: &HashSet<String>) -> Result<Option<
 //
 // # Errors
 //
-// A time that is not one, or a message, input or content the Python could not read.
+// A time that is not one, or a message, input or content of the wrong shape.
 pub fn words(records: &[Row], since: f64, until: f64, cap: usize) -> Result<String, Raised> {
     let mut parts: Vec<String> = Vec::new();
     let refused = refused_calls(records)?;
@@ -274,8 +275,8 @@ pub fn words(records: &[Row], since: f64, until: f64, cap: usize) -> Result<Stri
     if text.chars().count() <= cap {
         return Ok(text);
     }
-    // OVER THE CAP, COMMANDS AND EDITS SHRINK FIRST (the round arbiter's tooling fix on hour:383@1): each RAN and EDIT keeps its first
-    // line, every SAID and DISPATCHED stays whole, and only then are the oldest entries dropped
+    // OVER THE CAP, COMMANDS AND EDITS SHRINK FIRST: every entry but a SAID or a DISPATCHED is cut to its first line, 200 characters at
+    // most, and only if that is not enough are the oldest words dropped
     let parts: Vec<String> = parts
         .iter()
         .map(|p| {

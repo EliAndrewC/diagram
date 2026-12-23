@@ -1,10 +1,11 @@
-// `make events-refile RETASK=<session id>` (feature 451 T168): the lines of a named page session re-booked, within their own log, to
-// the task its brief names. WHY: the hook before 451 T167 booked a page session's lines to the clone's mark, so 449 T330's sessions
-// (7e3b, 2647, f1d2) sat under T312 and T328 and `make where-time` credited their minutes there; the refile's two rules move lines
-// across features and never re-task one within a feature (observed 2026-11-23, method: the 449 log's lines of those ids counted by
-// task). The task and feature are the shared reader's (`set_down_hooks::page_session_brief`, 451 T161), the clone's `page-sessions/index.txt`;
-// the log rewritten is the brief's feature's, in `from`. Idempotent: a line already on the brief's task is not changed, so a second run
-// changes nothing. A session the index does not list, or whose brief names no task, is reported and left.
+// `make events-refile RETASK=<session id>`: the lines of a named page session re-booked, within their own log, to the task its brief
+// names.
+//
+// WHY. The hook once booked a page session's lines to the clone's mark, the task started last, and `make where-time` credited their
+// minutes there; the re-file's other rules move lines across features and never re-task such a line within one. The task and the feature
+// come from the guard's own reader (`l7r_event_log::agents::page_session_brief`, over the clone's `page-sessions/index.txt`), and the log
+// rewritten is that feature's, in `from`. A line already on the brief's task is not changed, so a second run changes nothing. A session
+// the index does not list, or whose brief names no task, is reported and left.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

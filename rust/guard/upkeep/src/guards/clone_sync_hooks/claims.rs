@@ -1,5 +1,5 @@
 // The claim map and the sessions directory as `clone-sync-hooks` reads them: a clone forbidden by name, the edit misrouted to
-// another session's clone, and a live session's claim (moved out of `clone_sync_hooks.rs` by 477 T324, at the 1,000-line bar).
+// another session's clone, and a live session's claim.
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use serde_json::Value;
 use super::Ctx;
 use l7r_hooks::protocol::Answer;
 
-// A clone named after a repository, never a session's (`forbidden_clone`).
+// A clone named after a repository, never a session's.
 pub(super) fn forbidden(path: &Path, main: &Path) -> bool {
     let name = path
         .file_name()
@@ -21,13 +21,13 @@ pub(super) fn forbidden(path: &Path, main: &Path) -> bool {
 }
 
 thread_local! {
-    // The listings of the sessions directory made on this thread, for the test that pins them (451 T386).
+    // The listings of the sessions directory made on this thread, for the test that pins them.
     pub(super) static LISTINGS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
-    // The git subcommands asked on this thread, for the test that pins a clean Edit's calls (477 T324).
+    // The git subcommands asked on this thread, for the test that pins a clean Edit's calls.
     // PROCESS: NONE (a test count)
     #[cfg(test)]
     pub(super) static GITS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
-    // The claim files opened on this thread, for the same test (477 T324).
+    // The claim files opened on this thread, for the same test.
     // PROCESS: NONE (a test count)
     #[cfg(test)]
     pub(super) static CLAIMS_READ: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
@@ -35,10 +35,8 @@ thread_local! {
 
 // The sessions directory as one decision reads it: each parsed record with its file's stem, in the listing's order.
 //
-// WHY (451 T386): `pid_of` listed and parsed the directory on each call, and a clean clone's edit called it for the dispatcher's
-// fork, `parked_by` listed it again, and `pid_of` again for each claim of the clone - 131 claims, 9,546 opens, 147 ms a clean
-// edit, measured 2026-11-26 (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`, lever D). One listing a decision, every
-// verdict as before: the first record naming a session still gives its pid. Do not list the directory per claim again.
+// The directory is listed once a decision and never per claim: a listing opens and parses every record, and a decision asks it for
+// the session's dispatcher and again for each claim, which made one edit open thousands of files.
 pub(super) struct Sessions(pub(super) Vec<(String, Value)>);
 
 impl Sessions {
@@ -93,7 +91,7 @@ pub(super) fn args_of(pid: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// Whether a live process backs session `sid` (`sid_is_live`): its sessions json's file name is its pid, and that pid runs claude.
+// Whether a live process backs session `sid`: its record's file name is its pid, and that pid runs claude.
 pub(super) fn sid_is_live(sid: &str, sessions: &Sessions) -> bool {
     sessions
         .pid_of(sid)
@@ -102,8 +100,7 @@ pub(super) fn sid_is_live(sid: &str, sessions: &Sessions) -> bool {
 
 // The session `sid` was forked from, or "": a background job Claude Code starts from an interactive session runs as
 // `--fork-session --resume <the parent's transcript or id>`, and the parent - still live, and claiming the same clone - is its
-// dispatcher, as `L7R_DISPATCHER` names a page session's (feature 449 T162: T147's port agent was refused in its own clone by
-// the interactive session that launched it, which nothing had named).
+// dispatcher, as `L7R_DISPATCHER` names a page session's. Were it not named, its claim would refuse the job in their own clone.
 pub(super) fn forked_from(sid: &str, sessions: &Sessions) -> String {
     let args = sessions
         .pid_of(sid)
@@ -123,11 +120,10 @@ pub(super) fn forked_from(sid: &str, sessions: &Sessions) -> String {
 }
 
 // The session that parked `sid`'s job, or "": a job Claude Code runs in the background (a record of `kind: bg`) runs as `claude
-// bg-spare --bg-spare <socket>`, whose command line names no parent and whose `jobs/<jobId>/state.json` names only itself, and the
-// session it was parked from - still live, and claiming the same clone - names the job as its own record's `parkedJobId` (feature 451
-// T62: the job's builders, its in-process subagents carrying its session id, were refused on the first edit of a clean clone by the
-// interactive session that parked it, measured 2026-11-21). One pass over the records; a `jobId` or `parkedJobId` that is empty
-// matches nothing, or every session that parked nothing would be every other's dispatcher.
+// bg-spare --bg-spare <socket>`, whose command line names no parent and whose `jobs/<jobId>/state.json` names only itself. The
+// session it was parked from - still live, and claiming the same clone - names the job as its own record's `parkedJobId`; were it not
+// found, its claim would refuse the job, and the job's subagents, which carry the job's session id. An empty `jobId` or
+// `parkedJobId` matches nothing, or every session that parked nothing would be every other's dispatcher.
 pub(super) fn parked_by(sid: &str, sessions: &Sessions) -> String {
     let records = || sessions.0.iter().map(|(_, d)| d);
     let jobs: Vec<String> = records()
@@ -141,7 +137,8 @@ pub(super) fn parked_by(sid: &str, sessions: &Sessions) -> String {
         .unwrap_or_default()
 }
 
-// The edit's clone refused where it is forbidden, another session's by name, or another live session's claim.
+// The edit refused where the session's own name or the clone's is forbidden, where the session's name gives another clone, or where
+// another live session claims this one.
 pub(super) fn misrouted(
     cx: &Ctx,
     clone: &Path,
@@ -196,19 +193,16 @@ one session distinctly and use its own clone.   (CLAUDE.md 'Worktrees' - claim b
 
 // The live session, neither `sid` nor its dispatcher, whose claim in the claim map names `clone`; None for a session with no id.
 //
-// WHY (477 T324): the claim map holds every session's claim ever made (2,869 files, 1,289 non-empty, 477 T300's probe) and was
-// read whole, each non-empty claim opened (0.05-0.23 s at load 30-50), where only a live session's claim can refuse - and the
-// sessions directory, listed here anyway for the dispatcher, names every live one. So the claims read are the listed sessions'
-// alone, each opened only once its session is live: the same sessions refused, a dead one's claim never opened.
-// GUARD_EDIT_OK: 477 T324 - fixing a slow guard: only the live sessions' claims read, the same sessions refused
+// Only the claims of the sessions the directory lists are opened, and each only once its session is found live: the claim map holds
+// every claim ever made and is slow to read whole, and only a live session's claim can refuse.
 pub(super) fn live_claim(
     cx: &Ctx,
     clone: &Path,
     sid: &str,
     sessions: &std::cell::OnceCell<Sessions>,
 ) -> Option<String> {
-    // `l7r_base::env`: a test reads its own environment, never a session's export (feature 451 T32)
     let listed = || sessions.get_or_init(|| Sessions::read(&cx.session.sessions_dir));
+    // `l7r_base::env`: a test reads its own environment, never a session's export
     let mut dispatcher = l7r_base::env::var("L7R_DISPATCHER");
     if dispatcher.is_empty() {
         dispatcher = forked_from(sid, listed());

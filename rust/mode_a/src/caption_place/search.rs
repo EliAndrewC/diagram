@@ -1,16 +1,17 @@
-// One caption's seat (feature 449 T202; `specs/449-rust-codebase/derivations/T198-placer.md`, "The algorithm"): tried in the order
-// 0242 ranks the places, each rule asked before the caption is placed, and nothing placed and then moved -
+// One caption's seat, tried in the order research/questions/0242 ranks the places. Every rule is asked before the caption is placed, so
+// nothing is placed and then moved:
 //
-// 1. on its feature, where the block fits the feature's box: over the middle, and failing that the nearest free place to the middle
-//    inside the box, swept outward in the ranked directions;
-// 2. the usual gap: the eight ranked places half the letter height off the feature's drawn box (out to its outline's stroke), the first
-//    clean one that stands nearer its own feature than any other;
-// 3. past the usual gap: a sweep outward from 1.5 gaps off that drawn box per ranked direction, all eight a grid cell at a time, each direction's first
-//    free offset read off the intervals its obstacles cover; the nearest wins, rank breaking ties, and a leader past twice the gap;
-// 4. no clean place within reach: the place that covers least, the highest ranked among equals (cuts into two then three lines are
-//    tried at the usual gap, where one line clears none of its places).
+// 1. On its feature, where the block fits the feature's box, whole or its words cut into two or three lines: over the middle, and
+//    failing that the free place nearest the middle in the first row, counted outward from the middle, that holds one.
+// 2. At the usual gap: the eight ranked places half the letter height off the feature's drawn box (out to its outline's stroke), the
+//    first clean one that stands nearer its own feature than any other. Where one line clears none of them, the words cut into two and
+//    then three lines are tried there, and then the feature itself again, across its own outline.
+// 3. Past the usual gap: a sweep outward from 1.5 gaps off that drawn box, in all eight ranked directions a grid cell at a time, each
+//    direction's first free offset read off the intervals its obstacles cover. The nearest wins, rank breaking ties, and past twice
+//    the gap a leader ties the caption to its feature.
+// 4. With no clean place within reach: the place that covers least, the highest ranked among equals.
 //
-// All of it in the feature's own frame (its angle), so the ranked places are read as the words read.
+// All of it is done in the feature's own frame (turned by its angle), so that "above" and "right" are as the words read.
 //
 // Research: the caption's seat - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: on its feature where it fits, else beside it at the ranked places stepping outward, the nearer free place winning; covering least where nothing is free
 
@@ -65,7 +66,7 @@ pub const CHUNK_PX: f64 = super::index::CELL_PX;
 // Research: no leader within twice the gap - research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html: a caption more than twice the usual gap from its feature is tied to it by a leader line
 pub const LEADER_PAST_GAPS: f64 = 2.0;
 
-// How many of a loose feature's parts are tried, nearest the middle first, for a place at the usual gap.
+// How many of a loose feature's parts are tried, nearest the middle first, for a place on the part or at the usual gap off it.
 //
 // Research:
 //     beside a part - DEVIATION research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: the page seats a block named among loose parts beside the smallest box holding them all; loose parts are tried one by one instead, on and beside each part's own box, nearest the middle of them all first - because the box of parts scattered across a sheet spans the compound, and a name beside it names nothing (`captions::members`)
@@ -113,7 +114,6 @@ pub struct Seat {
 // A layout tried: its width, height and the head's cut lines (`None` the declared block).
 type Layout = (f64, f64, Option<Vec<String>>);
 
-// The middle of a box.
 fn mid(b: Bx) -> Pt {
     (f64::midpoint(b.0, b.2), f64::midpoint(b.1, b.3))
 }
@@ -157,7 +157,6 @@ pub fn interval(c0: Pt, (w, h): (f64, f64), r: (i8, i8), o: Bx) -> Option<(f64, 
     (lo < hi).then_some((lo, hi))
 }
 
-// Is an angle level?
 fn level(deg: f64) -> bool {
     deg.abs() < 1e-12
 }
@@ -265,9 +264,9 @@ impl Placer<'_> {
         })
     }
 
-    // The first step, on the feature: its middle, then a free place on it - a row of the block's height at a time, from the middle row outward (above
-    // before below), each row's free stretches read off the intervals its obstacles cover, the first row holding one taking the free
-    // place nearest the middle along it.
+    // The first step, on the feature: its middle, then a free place on it. The rows are one block's height apart and tried from the
+    // middle outward (above before below), each row's free stretches read off the intervals its obstacles cover; the first row that
+    // holds a free place gives the one nearest the middle along it.
     //
     // Research:
     //     elsewhere on it - CONVENTION: 0242 names an area "over its middle when that is free" and is silent on where the name goes when the middle is taken; this placer fills that silence with the nearest free place on the feature, before the caption goes beside it - a court or a river holds its name off its middle; the derivation's assumption 2 priced the reading that searches elsewhere inside as about neutral
@@ -334,9 +333,9 @@ impl Placer<'_> {
         None
     }
 
-    // The box, in the frame, an obstacle presents to a search's strip (`strip`, a box in the frame): on a level frame an upright box its
-    // own box; any other outline - a concave one, a slanting band such as a leader, or any outline on a turned frame - its part within
-    // the strip, the outline turned into the frame first (`exact_test`, one an edge clipped).
+    // The box, in the frame, that an obstacle presents to a search's strip (`strip`, a box in the frame). On a level frame an upright box
+    // is its own box. Any other outline - a concave one, a slanting band such as a leader, or any outline on a turned frame - is turned
+    // into the frame and gives the box of its part within the strip. Each edge clipped is counted as one `exact_test`.
     //
     // Research: an outline's part in the strip - NONE: an exact reading of the outline's extent within the strip, in the caption's own frame, deciding nothing; read by its box, a garden reaching round a house blocked every place beside it, and a slanting leader the whole granary it crossed a corner of (observed 2026-11-19), and on a turned frame every outline's box covered places beside it its ink does not reach
     fn met_box(fr: &Frame, poly: &[Pt], convex: bool, strip: Bx) -> Bx {
@@ -364,8 +363,7 @@ impl Placer<'_> {
         ))
     }
 
-    // The free center nearest `mx` along one row (center height `y`, centers between `xr`): the row read once, its obstacles'
-    // intervals sorted, and its free stretches walked.
+    // The free center nearest `mx` along one row (center height `y`, centers between `xr`).
     fn free_in_row(
         &mut self,
         fr: &Frame,
@@ -405,9 +403,9 @@ impl Placer<'_> {
         nearest_free(&ivs, xr, mx)
     }
 
-    // The first step's passes: clear of the feature's own lines, then across them where they were met, then - a region holding named
-    // rooms that were met - across the rooms; each on its filled outline, with what lies beneath it hidden. `last`: the one pass after
-    // every place at the usual gap, across the outline's own stroke.
+    // The first step's passes: clear of the feature's own lines; then across them, where the first pass met any; then across its named
+    // rooms, where a pass met any. On a filled feature each pass takes what lies beneath the fill as hidden. With `last` set there is one
+    // pass alone, the one made after every place at the usual gap: across the outline's own stroke.
     //
     // Research: the passes on its feature - CONVENTION: a place on the feature clear of its own inner lines first, then one across them, then - a region holding named parts it met - one across those parts, a line's height off their names; and only after every place at the usual gap, one across the outline's own stroke; 0242 says only "over its middle when that is free", so the cleanest place on the feature is sought before a busier one
     fn on_it(
@@ -434,7 +432,6 @@ impl Placer<'_> {
                 ..*own
             };
             if last {
-                // the feature's very last try, after every place at the usual gap: across its own outline's stroke
                 let found = self.inside(
                     cap,
                     fr,
@@ -482,8 +479,8 @@ impl Placer<'_> {
         None
     }
 
-    // The second step, the eight ranked places at the usual gap, for a block `w` x `h`: the first clean one that stands nearer its own feature; every place's cover kept for
-    // the last resort.
+    // The second step, the eight ranked places at the usual gap, for a block `w` x `h`: the first clean one that stands nearer its own
+    // feature than any other. What each place tried covers is kept in `scored` for the last resort.
     fn at_gap(
         &mut self,
         cap: &Caption,
@@ -551,7 +548,6 @@ impl Placer<'_> {
             }
         }
         count("write@seat", 6);
-        // filed with the usual gap of air around it, so no later caption runs into it
         let quad = block(
             seat.center,
             seat.w + 2.0 * cap.gap,
@@ -573,8 +569,7 @@ impl Placer<'_> {
         seat
     }
 
-    // One caption's seat in 0242's order: on its feature, beside it at the usual gap, a step further out, and failing free ground the
-    // place that covers least.
+    // One caption's seat, by the steps in this file's opening comment.
     //
     // Research:
     //     the caption's seat - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: on its feature where it fits, else beside it at the ranked places stepping outward, the nearer free place winning; only when no free ground is left does it cover something
@@ -606,8 +601,8 @@ impl Placer<'_> {
                 scored.push((cover, 0, m));
             }
         }
-        // beside the feature - or, its parts loose, beside the parts nearest the middle of them all, then swept from the nearest - each
-        // off its drawn edge, its outline's stroke included, as the nearness test measures it
+        // the boxes a caption is set beside: the feature's, or for loose parts those of the parts nearest the middle of them all, the
+        // sweep then starting from the first. Each is the drawn box, its outline's stroke included, as the nearness test measures it.
         let beside: Vec<(Bx, Option<Bx>)> = if cap.members.is_empty() {
             vec![(cap.dbox.unwrap_or(fr.fb), cap.fsheet)]
         } else {
@@ -668,7 +663,7 @@ impl Placer<'_> {
                 return done(c, (cap.w, cap.h, None), How::Swept(d, rank));
             }
         }
-        // 4. the last resort: where it covers least, highest ranked, on one line (cuts having been tried at the usual gap)
+        // the last resort, on one line, since the cuts were tried at the usual gap
         let (cover, _, c) = scored
             .into_iter()
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
@@ -700,7 +695,8 @@ impl Placer<'_> {
     }
 }
 
-// The free point of `span` nearest `mx`, outside every interval of the sorted list (`sweep_compare`, one an interval read).
+// The free point of `span` nearest `mx`, outside every interval of the sorted list. Each interval read is counted as one
+// `sweep_compare`.
 fn nearest_free(ivs: &[(f64, f64)], span: (f64, f64), mx: f64) -> Option<f64> {
     let mut best: Option<f64> = None;
     let mut take = |a: f64, b: f64| {
@@ -727,8 +723,7 @@ fn nearest_free(ivs: &[(f64, f64)], span: (f64, f64), mx: f64) -> Option<f64> {
     best
 }
 
-// A caption's head cut into `k` lines: its block and lines, the width of a character the declared line's own (as the reader measured
-// it).
+// A caption's head cut into `k` lines: its block's size and the lines.
 //
 // Research: the cut block's size - CONVENTION: a cut line's width is its character count times the declared line's average character width, as the reader measured it, and its lines stand 1.15 em apart (`PITCH_EM`), the pitch the caption writer draws them at
 #[must_use]
@@ -752,8 +747,8 @@ pub fn cut_layout(cap: &Caption, k: usize) -> Option<Layout> {
 mod tests {
     use super::{interval, nearest_free, seat_center, Frame, Placer, RANKS};
 
-    // 0242, the true outlines: on a turned frame an outline is read where it meets the strip, not as its whole box in the frame - a
-    // thin band slanting across the frame blocks only the stretch of a row it crosses.
+    // On a turned frame an outline is read where it meets the strip, not as its whole box in the frame: a thin band slanting across the
+    // frame blocks only the stretch of a row it crosses.
     #[test]
     fn a_turned_frame_reads_the_outline_within_the_strip() {
         let fr = Frame {

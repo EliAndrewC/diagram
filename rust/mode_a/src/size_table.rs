@@ -1,28 +1,23 @@
-// Every drawn thing on a building plan, in feet, for `size-audit` (feature 251, FR-006): `scripts/reviews/size_table.py` ported and
-// deleted by feature 449 T174, `make size-table PLAN=<svg>` running [`cli::main`].
+// Every drawn thing on a building plan, in feet, for the `size-audit` agent: `make size-table PLAN=<svg>` runs [`cli::main`].
 //
-// WHY. `size-audit` checks whether the things drawn on a compound plan are the size such things actually were. Its first step was to
-// parse the SVG and convert every rect, gap and stroke from px to feet - arithmetic a model did turn by turn with the whole sheet in
-// context. This does that step exactly and hands the table over; the agent starts from it, checks it against the sheet, adds what it
-// missed, and keeps the part that is judgment.
+// WHY. `size-audit` checks whether the things on a plan are drawn at the size such things really had. Turning every rect, gap and stroke
+// from pixels into feet is arithmetic that the agent would otherwise do turn by turn with the whole sheet in its context. This does it
+// exactly. The agent starts from the table, checks it against the sheet, adds what it missed, and keeps the part that is judgment.
 //
 // WHAT IT LISTS.
 // - every `<rect>` outside `<defs>`/`<pattern>`/`<symbol>`/`<clipPath>`/`<mask>`/`<marker>`, with the `translate(...)` of its ancestors
-//   applied; any other transform (a rotation, a scale) is NOT applied and the row says so, because a wrong number stated plainly is
-//   worse than a flagged one;
+//   applied; any other transform (a rotation, a scale) is NOT applied and the row says so, because a wrong number stated plainly is worse
+//   than a flagged one;
 // - every distinct stroke width on a line, path, polyline, polygon or rect (a wall's thickness is a stroke);
-// - the GAPS between consecutive collinear axis-aligned `<line>` segments of the same stroke - a gate or a door is drawn as the gap
-//   between two wall segments;
-// - and (feature 294 B15c) the sized marks a rect table misses ([`crate::size_marks`]).
+// - the GAPS between consecutive collinear axis-aligned `<line>` segments of the same stroke and width - a gate or a door is drawn as the
+//   gap between two wall segments; a line under a transform other than a translate is left out, and no row says so;
+// - and, from [`crate::size_marks`], the sized marks that a table of rects misses.
 //
-// Each rect is named by its `data-kind` tag - its own or its nearest tagged ancestor's (feature 262) - never by the nearest caption (a
-// hand sheet's captions are placed by the render pipeline, feature 286). THE PAIRING IS THE SHEET'S TAGS (feature 286, D7): the kind
-// comes from [`crate::sheet::element_kinds`], the one rule the audit's band check reads too, keyed by the start tag that
-// [`crate::hand_sheet::start_tags`] lists at the element's place in the XML tree's document order - an index, as the Python paired them,
-// so a sheet where the tag pattern and the XML parser count elements differently reads as the Python read it.
-//
-// The plan is read as XML ([`crate::etree`], `ET.fromstring`'s reading), the tags by the sheet's tokenizer: two readers, as the Python
-// had, each refusing what it refused.
+// Each rect is named by its `data-kind` tag, its own or its nearest tagged ancestor's, and never by the nearest caption, because the
+// render pipeline places a hand sheet's captions. The kinds come from [`crate::sheet::element_kinds`], which the audit's band check reads
+// too, so the two cannot disagree. They are keyed by where each start tag lies in the text, and a rect of the XML tree ([`crate::etree`])
+// finds its start tag by its index in document order ([`crate::hand_sheet::start_tags`]). These are two readers of one text; [`table`]
+// refuses a sheet whose elements they count differently.
 //
 // Research:
 //     the size table - NONE: a plan's drawn sizes converted to feet at the audit's scale, deciding nothing about a building
@@ -42,7 +37,7 @@ use crate::sheet::element_kinds;
 
 pub mod cli;
 
-// The building maps' scale (`size-audit.md`, Inputs).
+// The building maps' scale (`.claude/agents/size-audit.md`, Inputs).
 // PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
@@ -69,7 +64,7 @@ pub struct RectRow {
     pub y_px: f64,
     pub w_ft: f64,
     pub h_ft: f64,
-    // the Python's `round()`, an integer held as the float it equals
+    // a whole number, held as a float
     pub area_sqft: f64,
     pub kind: String,
     pub note: &'static str,
@@ -93,7 +88,7 @@ pub struct Table {
     pub gaps: Vec<Gap>,
 }
 
-// An attribute's leading number (`re.match`), or 0.
+// The number an attribute opens with, or 0.
 fn num(value: Option<&str>) -> Result<f64, Error> {
     let text = value.unwrap_or("");
     match LEAD.captures(text).ok().flatten() {
@@ -209,15 +204,15 @@ type Line = (f64, f64, f64, f64, String, f64);
 // The table of `svg_text`.
 //
 // # Errors
-// The Python's, in its order: a sheet that is not XML (`ParseError`), one the tokenizer refuses (`ValueError`), a rect's area or a
-// segment's axis that is no number (`OverflowError`, `ValueError`), a rect the start tags do not reach (`IndexError`).
+// The first of: a sheet that is not XML (`ParseError`), one the tokenizer refuses (`ValueError`), one whose elements and start tags
+// disagree in number (`ValueError`), a rect's area or a segment's axis that is no number (`OverflowError`, `ValueError`).
 pub fn table(svg_text: &str) -> Result<Table, Error> {
     let root = fromstring(svg_text)?;
     let items = walk(&root)?;
     let kinds = element_kinds(svg_text)?;
     let starts: Vec<usize> = start_tags(svg_text).into_iter().map(|(a, _)| a).collect();
-    // FEATURE 449 T182: a rect is paired with its start tag by its index, so the two lists must be one length - an entity that expands to
-    // markup draws an element the source writes no tag for, and every later rect would take the wrong tag's kind
+    // a rect finds its start tag by its index, so the two lists must be one length: an entity that expands to markup draws an element the
+    // source writes no tag for, and every later rect would take the wrong tag's kind
     if starts.len() != root.elements().len() {
         return Err(Error::new("ValueError", "the sheet's elements and its start tags disagree - an entity that expands to markup draws an element the source does not write; write the element out"));
     }
@@ -227,7 +222,7 @@ pub fn table(svg_text: &str) -> Result<Table, Error> {
         let kind = it.el.tag.as_str();
         if !it.width.is_empty() && STROKED.contains(&kind) {
             let key = ft(num(Some(&it.width))?);
-            // Python's dict: a key equal to one held counts there, a negative zero and a zero one key (the first kept)
+            // a negative zero and a zero are one width, the first kept
             match strokes.iter_mut().find(|(k, _)| order(*k, key).is_eq()) {
                 Some((_, n)) => *n += 1,
                 None => strokes.push((key, 1)),
@@ -272,7 +267,7 @@ pub fn table(svg_text: &str) -> Result<Table, Error> {
             ));
         }
     }
-    // the Python's `sort(key=lambda r: -r["area_sqft"])`: stable, an area always a whole number
+    // stable, so rects of one area stay in document order
     rects.sort_by(|a, b| order(b.area_sqft, a.area_sqft));
     strokes.sort_by(|a, b| order(a.0, b.0));
     Ok(Table {
@@ -282,18 +277,18 @@ pub fn table(svg_text: &str) -> Result<Table, Error> {
     })
 }
 
-// Python's comparison of two floats in a sort: a negative zero equal to zero (a NaN, which no sorted figure here can be, as equal).
+// The order of two figures, a negative zero equal to zero. No figure sorted here can be NaN, which would count as equal.
 fn order(a: f64, b: f64) -> std::cmp::Ordering {
     a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal)
 }
 
-// A run's key: its axis, its fixed coordinate in `ALIGN`s (Python's `round()`, an integer), its stroke and its width.
+// A run's key: its axis, its fixed coordinate in `ALIGN`s, rounded to a whole number, its stroke and its width.
 type RunKey = (&'static str, f64, String, f64);
 
-// The openings between consecutive collinear axis-aligned segments of one stroke.
+// The openings between consecutive collinear axis-aligned segments of one stroke and width.
 //
 // # Errors
-// A fixed coordinate that is no number: Python's `round()` refusal.
+// A fixed coordinate that is no number, which cannot be rounded.
 pub fn gaps(lines: &[Line]) -> Result<Vec<Gap>, Error> {
     let mut runs: Vec<(RunKey, Vec<(f64, f64)>)> = Vec::new();
     for (x1, y1, x2, y2, stroke, width) in lines {
@@ -310,7 +305,7 @@ pub fn gaps(lines: &[Line]) -> Result<Vec<Gap>, Error> {
         } else {
             continue;
         };
-        // `+ 0.0`: Python's `round()` gives the integer 0 for -0.4, never a negative zero
+        // `+ 0.0` makes a negative zero, which -0.4 rounds to, a plain zero: it would print as `-0`
         let key: RunKey = (key.0, round_int(key.1)? + 0.0, stroke.clone(), *width);
         match runs.iter_mut().find(|(k, _)| {
             k.0 == key.0 && order(k.1, key.1).is_eq() && k.2 == key.2 && order(k.3, key.3).is_eq()

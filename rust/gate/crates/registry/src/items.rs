@@ -1,18 +1,19 @@
-// A pop-up's Guesses bullets filled from the record's item tags (feature 451 T187; the GM 2026-11-23, request.md "the convergence
-// talk": *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*).
+// A modal's Guesses bullets filled from the record's item tags, so that what is attested and what is a guess is said once, on the research
+// page, and the modal follows without a review.
 //
-// A Guesses bullet may be a REFERENCE, `- {NNNN#<id>}` (a knob condition before it as on any bullet), naming an item tagged on question
-// NNNN's research or drawing page (`l7r_gate_research::record::items`). At build ([`resolve`], which every reader of a kind's modal
-// goes through: `about::feature` and `choices::modal`) it becomes the tag's own bullet while the tag says GUESS, and is dropped while it
-// says anything else. So a relabel is one edit on the page: the pop-up's file is unchanged and owes nothing, and its Guesses tab follows.
+// A Guesses bullet may be a reference, `- {NNNN#<id>}` (a knob condition before it as on any bullet), to an item tagged on question NNNN's
+// research or drawing page (`l7r_gate_research::record::items`). [`resolve`], which every reader of a built modal goes through
+// (`about::feature` and `choices::modal`), puts the tag's own bullet in its place while the tag says GUESS or UNRESEARCHED, and drops it
+// while the tag says anything else. So relabeling an item is one edit, on the page: the modal's file is unchanged and its Guesses tab
+// follows.
 //
-// A reference's NNNN is the item's HOME, not a bond (451 T200, the gap audit's item 12b): an item moved to another question's page is
-// found there while exactly one other question tags its id, so moving a tagged item breaks no pop-up; two such questions make it
-// ambiguous, refused naming both. Every page read for a reference is told to the building maps' generation cache ([`take_read`], drained by
-// `l7r_mode_a::reads::take`, 451 T200 item 12d), so a relabel regenerates a cached sheet whose Guesses it fills.
+// NNNN is where the item is expected, not a bond: an item moved to another question's page is still found while exactly one other question
+// tags its id, so moving it breaks no modal. Where two do, the reference is refused, naming both. The home question's pages, and the page a
+// moved item is found on, are told to the building maps' generation cache ([`take_read`], drained by `l7r_mode_a::reads::take`), so that a
+// cached sheet is drawn again after a relabel.
 //
-// [`restated`] is the check that keeps the About honest beside it: a GUESS-tagged item of a page the pop-up cites, its bullet's head
-// (the words before the first `: `) appearing in an About sentence that does not call it a guess, states a guess as a fact.
+// [`restated`] keeps the About tab honest beside it. Where a page the modal cites tags an item as a guess, and an About sentence holds the
+// head of that guess's bullet (its words before the first `: `) without calling it a guess, the About states a guess as a fact.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -34,10 +35,11 @@ static PAGE: LazyLock<Regex> =
     LazyLock::new(|| py(r"research/questions/(\d{4})-[a-z0-9-]+?(?:\.drawing)?\.html"));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| py(r"(?<=[.!?])\s+"));
 
-// The question pages a reference read, since the last [`take_read`]: the building-map page writer's reads for the generation cache.
+// The question pages that settled a reference since the last [`take_read`] - its home question's, and the page a moved item was found on -
+// for the building maps' generation cache.
 static READ: LazyLock<Mutex<BTreeSet<PathBuf>>> = LazyLock::new(|| Mutex::new(BTreeSet::new()));
 
-// Every question page a reference read since the last call, the log emptied (`l7r_mode_a::reads::take` drains it into its own).
+// The question pages noted since the last call, the log emptied.
 #[must_use]
 pub fn take_read() -> Vec<PathBuf> {
     std::mem::take(&mut *READ.lock().unwrap_or_else(PoisonError::into_inner))
@@ -48,8 +50,11 @@ pub fn take_read() -> Vec<PathBuf> {
 // A question's research and drawing pages, read once per question.
 #[derive(Default)]
 pub struct Pages {
+    // the record's research and drawing pages in name order, listed once because the folder is large
+    names: Option<Vec<PathBuf>>,
     read: HashMap<String, Vec<Item>>,
-    // every other question's tags, by number, read once and only where a reference missed its home
+    // every question's tags, by number, read once and only when first needed: for a reference that missed its home, or for
+    // [`Pages::tagging`]
     all: Option<BTreeMap<String, Vec<(PathBuf, Item)>>>,
 }
 
@@ -60,7 +65,8 @@ fn is_page(name: &str) -> bool {
             && !name.trim_end_matches(".html").contains('.'))
 }
 
-fn question_files(tree: &Path, number: &str) -> Vec<PathBuf> {
+// Every research and drawing page under `tree`, in name order.
+fn page_files(tree: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(tree.join(QUESTIONS))
         .into_iter()
         .flatten()
@@ -70,11 +76,18 @@ fn question_files(tree: &Path, number: &str) -> Vec<PathBuf> {
             let n = p
                 .file_name()
                 .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-            (number.is_empty() || n.starts_with(&format!("{number}-"))) && is_page(&n)
+            is_page(&n)
         })
         .collect();
     out.sort();
     out
+}
+
+// A page's question number, the four characters its name opens with.
+fn number_of(path: &Path) -> String {
+    path.file_name().map_or_else(String::new, |n| {
+        n.to_string_lossy().chars().take(4).collect()
+    })
 }
 
 fn tags_of(path: &Path) -> Vec<Item> {
@@ -88,18 +101,62 @@ fn note(path: &Path) {
 }
 
 impl Pages {
+    // Question `number`'s research and drawing pages, in name order.
+    pub fn files(&mut self, tree: &Path, number: &str) -> Vec<PathBuf> {
+        let opens = format!("{number}-");
+        self.names
+            .get_or_insert_with(|| page_files(tree))
+            .iter()
+            .filter(|p| {
+                p.file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with(&opens))
+            })
+            .cloned()
+            .collect()
+    }
+
     // Every tagged item of question `number`'s two pages.
     pub fn of(&mut self, tree: &Path, number: &str) -> &[Item] {
-        self.read.entry(number.to_owned()).or_insert_with(|| {
-            question_files(tree, number)
+        if !self.read.contains_key(number) {
+            let found = self
+                .files(tree, number)
                 .iter()
                 .inspect(|p| note(p))
                 .flat_map(|p| tags_of(p))
-                .collect()
+                .collect();
+            self.read.insert(number.to_owned(), found);
+        }
+        self.read.get(number).map_or(&[], Vec::as_slice)
+    }
+
+    // Every page's tags by its question's number, read at the first ask.
+    fn every(&mut self, tree: &Path) -> &BTreeMap<String, Vec<(PathBuf, Item)>> {
+        let names = self.names.get_or_insert_with(|| page_files(tree));
+        self.all.get_or_insert_with(|| {
+            let mut by: BTreeMap<String, Vec<(PathBuf, Item)>> = BTreeMap::new();
+            for p in names {
+                by.entry(number_of(p))
+                    .or_default()
+                    .extend(tags_of(p).into_iter().map(|i| (p.clone(), i)));
+            }
+            by
         })
     }
 
-    // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id` (451 T200).
+    // Every page that tags `id`, in name order.
+    pub fn tagging(&mut self, tree: &Path, id: &str) -> Vec<PathBuf> {
+        let mut out: Vec<PathBuf> = self
+            .every(tree)
+            .values()
+            .flatten()
+            .filter(|(_, i)| i.id == id)
+            .map(|(p, _)| p.clone())
+            .collect();
+        out.dedup();
+        out
+    }
+
+    // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id`.
     //
     // # Errors
     // No question tags `id`, or several besides its home do: the message's tail, after the reference.
@@ -112,19 +169,8 @@ impl Pages {
         if let Some(it) = self.of(tree, number).iter().find(|i| i.id == id) {
             return Ok(it.clone());
         }
-        let all = self.all.get_or_insert_with(|| {
-            let mut by: BTreeMap<String, Vec<(PathBuf, Item)>> = BTreeMap::new();
-            for p in question_files(tree, "") {
-                let n: String = p.file_name().map_or_else(String::new, |n| {
-                    n.to_string_lossy().chars().take(4).collect()
-                });
-                by.entry(n)
-                    .or_default()
-                    .extend(tags_of(&p).into_iter().map(|i| (p.clone(), i)));
-            }
-            by
-        });
-        let found: Vec<(&String, &(PathBuf, Item))> = all
+        let found: Vec<(&String, &(PathBuf, Item))> = self
+            .every(tree)
             .iter()
             .filter(|(n, _)| n.as_str() != number)
             .filter_map(|(n, tags)| tags.iter().find(|(_, i)| i.id == id).map(|t| (n, t)))
@@ -144,22 +190,40 @@ impl Pages {
     }
 }
 
-// The kind's class with each reference bullet filled from its tag, or dropped while the tag is no GUESS or UNRESEARCHED.
+// The kind's class with each reference bullet filled from its tag, or dropped while the tag is neither GUESS nor UNRESEARCHED.
 //
 // # Errors
-// A reference naming an item no page of its question tags.
-pub fn resolve(tree: &Path, mut fc: FeatureClass) -> Result<FeatureClass> {
-    fc.guesses = bullets(tree, &fc.key, std::mem::take(&mut fc.guesses))?;
+// A reference that [`Pages::locate`] cannot settle, or one to a guess whose tag carries no bullet.
+pub fn resolve(tree: &Path, fc: FeatureClass) -> Result<FeatureClass> {
+    resolve_in(&mut Pages::default(), tree, fc)
+}
+
+// [`resolve`], on the pages one caller reads for many kinds.
+pub(crate) fn resolve_in(
+    pages: &mut Pages,
+    tree: &Path,
+    mut fc: FeatureClass,
+) -> Result<FeatureClass> {
+    fc.guesses = bullets_in(pages, tree, &fc.key, std::mem::take(&mut fc.guesses))?;
     Ok(fc)
 }
 
-// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is no GUESS: what
-// [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
+// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is neither GUESS nor
+// UNRESEARCHED: what [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
 //
 // # Errors
-// A reference naming an item no page of its question tags.
+// A reference that [`Pages::locate`] cannot settle, or one to a guess whose tag carries no bullet.
 pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<String>> {
-    let mut pages = Pages::default();
+    bullets_in(&mut Pages::default(), tree, key, guesses)
+}
+
+// [`bullets`], on the pages one caller reads for many kinds.
+fn bullets_in(
+    pages: &mut Pages,
+    tree: &Path,
+    key: &str,
+    guesses: Vec<String>,
+) -> Result<Vec<String>> {
     let mut out = Vec::new();
     for bullet in guesses {
         let Ok(Some(c)) = REFERENCE.captures(&bullet) else {
@@ -174,8 +238,7 @@ pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<Strin
             )
         })?;
         if GUESSED.contains(&item.label.as_str()) {
-            // the bullet is owed from the first reference (451 T192): an unreferenced GUESS tag may carry none; an UNRESEARCHED tag is
-            // a guess to the reader as well (451 T236)
+            // a guess's tag owes its bullet only once a modal refers to it, so one that has none is refused here
             if item.guess.trim().is_empty() {
                 return Err(Error::new(
                     "ValueError",
@@ -205,7 +268,8 @@ fn head(guess: &str) -> String {
     h.strip_prefix("that ").unwrap_or(&h).to_owned()
 }
 
-// Every About sentence of the kind that states a GUESS-tagged item of a page it cites without calling it a guess.
+// Every About sentence of the kind that states an item tagged GUESS or UNRESEARCHED, on a page it cites, without calling it a guess. A
+// bullet's head of fewer than three words is passed over, as too short to match.
 #[must_use]
 pub fn restated(tree: &Path, fc: &FeatureClass, pages: &mut Pages) -> Vec<String> {
     let mut numbers: Vec<String> = PAGE

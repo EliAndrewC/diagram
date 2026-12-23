@@ -1,5 +1,4 @@
-// 501 T68: a task whose builder stopped in its held tree is named to be briefed again, oldest hold first, up to the restart limit.
-// GUARD_EDIT_OK: feature 501 T68 - the stopped tasks' tests
+// A task whose builder stopped in its held tree is named to be briefed again, oldest hold first, up to the restart limit.
 
 use std::path::PathBuf;
 use std::time::{Duration, UNIX_EPOCH};
@@ -90,7 +89,7 @@ impl World {
     }
 }
 
-// The night of 2026-12-22: 491 T35 and T36 stopped at 03:18 and 03:31Z.
+// Two tasks stopped in their held trees: 491 T35 at 03:18 and T36 at 03:31Z.
 fn night(tag: &str) -> World {
     let mut w = World::new(tag);
     w.hold("b2", "T36", "2026-12-22T01:30:00Z");

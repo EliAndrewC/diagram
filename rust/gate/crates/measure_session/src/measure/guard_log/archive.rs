@@ -1,14 +1,12 @@
-// The days the host's nightly tidy packed, read beside today's (483 T62). `claude-tidy`, a host timer set up on 2026-12-17 at the
-// GM's request (the coordinator's handoff of that day), runs at 03:30 each night: it packs every UTC day before today in the guard
-// log into `archive/<YYYY-MM-DD>.tar.gz`, removes that day's entries and deletes what is older than 30 days. So the directory itself
-// held only today's (4,507 entries on 2026-12-21 at 10:37Z, the earliest 00:00:23Z), and `make guard-log GUARD=coordinator`,
-// COORDINATOR_ONLY_ORCHESTRATES's falsifier reader, could not count over its window of the last 50 landed tasks. A listing now reads
-// every archive on or after its `--since` day (every one without it) as well.
+// The days that are packed away, read beside today's. A nightly job on the host, outside this repository, packs every UTC day before
+// today in the guard log into `archive/<YYYY-MM-DD>.tar.gz`, removes that day's entries and deletes what is older than 30 days. The
+// directory itself therefore holds only today's, and a question about more than a day, such as how often a guard has refused over the
+// last tasks, needs the archives. A listing reads every archive on or after its `--since` day, and every one without it.
 //
-// THE ARCHIVE INDEX: an archive is unpacked once, into a scratch directory, and its rows kept in an index of their own beside the live
-// one, each row naming its archive by name and size, so a later listing reads that index alone; an archive whose name and size are
-// not in it (new, or packed again) is unpacked anew. The index is written whole (a temporary renamed over it) to the rows of the
-// archives still there, so the tidy's 30-day deletion shrinks it too. WHY: the 30 archives held 17 MB packed on 2026-12-21.
+// THE ARCHIVE INDEX: an archive is unpacked once, in memory, and its rows are kept in an index of their own beside the live one, each row
+// naming its archive by name and size. A later listing reads that index alone, since unpacking a month of archives takes many seconds. An
+// archive whose name and size are not in it, new or packed again, is unpacked anew. The index is written whole (a temporary renamed over
+// it) with the rows of the archives still there alone, so the job's deletion shrinks it too.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -60,10 +58,10 @@ fn json(name: &str, bytes: &[u8]) -> Option<Value> {
         .then(|| serde_json::from_str(text).ok())?
 }
 
-// Every archived entry of `dir`'s guard log whose archive's day `day` keeps, by file name with its bytes, the names in `live` passed
-// over (an entry still in the directory is read from there) - for the log's other readers (483 T66: `make audit`, `tool-yield`,
-// `fix-yield`, `step-back`), which read each entry whole and so not through the index. The archives oldest first, each read in
-// memory, one at a time.
+// Every archived entry of `dir`'s guard log whose archive's day `day` keeps, by file name with its bytes, the names in `live` passed over
+// (an entry still in the directory is read from there). It is for the log's other readers (`make audit`, `tool-yield`, `fix-yield`,
+// `step-back`), which read each entry whole and so cannot use the index. The archives come oldest first, each read in memory, one at a
+// time.
 pub fn each_archived<S: std::hash::BuildHasher>(
     dir: &Path,
     day: impl Fn(&str) -> bool,

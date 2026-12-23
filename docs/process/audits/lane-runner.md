@@ -74,3 +74,15 @@ the runner on `bce8f27ad7` reads `lane.jsonl` by its appended bytes alone, and i
   unattributed (489 T34).
 - The step thread burst to 889.67 MB and 24.59 s CPU in 16 s at a fix-up's end. By size and code, that is a feature's event log
   (477's is 116 MB), which 6 runner sites parse whole outside the tail (489 T33, likely 489 T29's peak).
+
+THE LOGS HELD THROUGH A WAIT (502 T26, 2026-12-23; `docs/records/measurements/2026-12-23/502-t26-waiting-memory/results.md`): T733's
+kept rows are 185 MB on today's logs.
+
+- The lane's runner held them twice, 372 MB live. Its batch step kept the lane's rows, every batch's lines and a copy of the pool's rows
+  until the batch ended, and a line appended meanwhile copied the lane's rows again. The step now drops all three before it runs a
+  batch. The one kept copy stays, because the runner's sweeps read it every poll.
+- The correctness tier's runner has no sweeps, so nothing reads the logs while a check runs. It drops the kept rows before each check
+  (`tail::release`), 185 MB to 23 in the measurement. The cost is one whole parse of both logs after each check.
+- A red's bisection still holds them (filed as 511 T38).
+- Neither has been measured in a live runner yet. Falsifier: after this lands, the correctness tier's runner above 100 MB `RssAnon`
+  during a check, or the lane's runner above 300 MB during a batch (GUESS, both bars).

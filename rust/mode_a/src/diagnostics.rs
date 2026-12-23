@@ -1,6 +1,5 @@
-// The reviewer's two picture measures (feature 231): [`picture_diff`] (`make picture-diff`) and [`page_lit`] (`make page-lit`), ported
-// from `l7r/diagram/tools/picture_diff.py` and `page_lit.py` by feature 449 T150 (the engine port's step 2) and the Python deleted;
-// their command lines read as argparse read them ([`args`]) and their images as PIL read them ([`image`]).
+// The reviewer's two picture measures, [`picture_diff`] (`make picture-diff`) and [`page_lit`] (`make page-lit`), and what both read
+// with: their command lines ([`args`]) and their images ([`image`]).
 //
 // Research: the reviewer's measures - NONE: measurements for a reviewer, no map decision
 
@@ -29,8 +28,7 @@ fn reply(stdout: String, stderr: &str, code: i32) -> Reply {
     }
 }
 
-// A malformed command line: exit 2, nothing on stdout, the usage and one line naming the tool and the complaint (`ask:449-usage-text`:
-// argparse's own words are not bound).
+// A malformed command line: exit 2, nothing on stdout, and on stderr the usage and one line naming the tool and the complaint.
 fn usage(usage: &str, tool: &str, complaint: &str) -> Reply {
     reply(
         String::new(),
@@ -39,8 +37,8 @@ fn usage(usage: &str, tool: &str, complaint: &str) -> Reply {
     )
 }
 
-// A measure's report, or its refusal: a `SystemExit` message as Python printed one (the message alone, exit 1), any other the last
-// line of the traceback it ended on.
+// A measure's report, or its refusal, exit 1: a `SystemExit` prints its message alone, any other error its class and message, the form
+// of a Python traceback's last line.
 fn answer(done: Result<String, Error>) -> Reply {
     match done {
         Ok(out) => reply(out, "", 0),

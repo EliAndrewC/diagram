@@ -1,42 +1,41 @@
-// A TASK'S WAIT ON A LANDING (feature 451 T510; the GM 2026-11-27: "the denominators should just be totally separate except to the
-// degree that things in one category actually are blocking things in the other category"): the report's window is two sides, the
-// tasks' and the landings' (the second tier), each its own denominator, and this is the one figure that crosses - the minutes a
-// task's work waited because a landing held the session - booked into the tasks' side's blocking.
+// A task's wait on a landing. The report's window has two sides, the tasks' and the landings' (the second tier), each with its
+// own total. A landing's blocking is mostly the session's own clock, and only part of it holds a task back; under one total it
+// would make every task's share look small. This is the one figure that crosses between them: the minutes a task's work waited
+// because a landing held the session, booked into the tasks' side's blocking.
 //
-// WHY. Over 2026-11-27T02:00Z to 14:29Z the window's one table put the second tier at 568.3 of 680.0 working blocking minutes
-// (83.6%), every other row a percentage of the same total, while the pool trees were busy 93%, 98% and 83% of the window: the
-// landings' blocking is the session's own clock, and only part of it held a task back.
+// It has two sources, each read from a record:
+// - A FREE POOL TREE NOT HANDED OUT WHILE A LANDING RAN, from the pool's log (`builder-pool.log`, [`super::held::holds`]) and
+//   the landings' spans (each attempt's `land` `end` line, `t0` to `t1`, or its run's span where it wrote none). In each
+//   second of a landing's span it counts the trees standing free, but no more than the builder places still open: the number
+//   of places less the trees held then.
+//   - A tree is free from its holder's release to its next handout, or, with none logged, to the window's end. Were a span to
+//     count only once its next handout is logged, the figure of a closed window would grow as later handouts reached the log.
+//   - The number of places is the one that the pool's latest handout line at or before that second names (its `builders`).
+//     Before any line names one it is `L7R_BUILDERS`, else the count recorded in the clone, else the pool's own ([`cap_of`]).
+//     So a stretch keeps the count it ran at after the setting is changed, and the row names the counts.
+// - A HANDOUT REFUSED WHILE ITS TASK'S DONE COMMIT WAS NOT CARRIED. `make builder-tree` refuses it and writes nothing to the
+//   pool's log. So it is read from a main session's `make builder-tree` or `make builder-brief` that failed (its
+//   `PostToolUseFailure` line) and whose task (the command's `T=`) has a `done` row in the pool's log before it and no carry
+//   since. It lasts from the refusal to the task's next handout or carry, else to the window's end.
 //
-// THE SOURCES, each read from a record:
-// - A FREE POOL TREE NOT HANDED OUT WHILE A LANDING RAN (the pool's log, `builder-pool.log`, every clone's, [`super::held::holds`];
-//   the landings' spans, each attempt's `land` `end` line, `t0` to `t1`): each second of a landing's span, the trees standing free
-//   from a holder's release to the tree's next handout or, with none logged, the window's end, at most the open builder places
-//   (each second the count the pool's latest handout line at or before it names - its `builders`, written since 461 T189 - and
-//   before any line names one `L7R_BUILDERS`, by default the pool's own settled count `l7r_queue::builder_queue::BUILDERS`; less
-//   the trees held then. 461 T189: read from the knob at report time alone, the stretch at three builders of 2026-11-27 10:00Z to
-//   13:00Z read 81.6 min at the new default 4 against 16.9 at 3; the row names the counts it ran at - 461 T167: a copy of 3 here read 0.0 min at 3.95 trees held by construction, the night of
-//   2026-11-27 02:00Z to 07:00Z, so the row could not compare three builders with four). A span with no later handout counts to the window's end (461 T33): ended
-//   at the next handout alone, a closed window's figure grew as later handouts reached the log (2026-11-27T02:00Z to 14:29Z read
-//   32.3 min at 14:40Z and 53.7 at 17:55Z), so a tree freed and never retaken counts too, held under the places left open.
-// - A HANDOUT REFUSED WHILE ITS TASK'S DONE COMMIT WAS NOT CARRIED (451 T398: `make builder-tree` refuses it and writes nothing to the
-//   pool's log): a main session's `make builder-tree` or `make builder-brief` that failed (its `PostToolUseFailure` line), its
-//   task (the command's `T=`) with a `done` row in the pool's log before it and no carry of it since, from the refusal to the task's
-//   next handout or carry, else the window's end.
+// A clone's worktrees share its git directory and so its pool log, so its holds and its landings are one pool's. A second
+// clone's log, read beside it, is counted the same way.
 //
-// The pool's log is one a clone (its worktrees share the clone's git directory), so its holds and the clone's landings are one
-// pool's; a second clone's log, read beside it, is counted the same way.
+// In each second the larger of the two counts is taken, not their sum: a refused handout and the free tree it would take are
+// one wait.
 //
-// Counted once a second, the larger of the two there (a refused closing half and the tree it would take are one wait).
+// A second inside any main session's soft-cap window (`book/capped.rs`, from its stop to its raise) counts in neither source,
+// since the cap held the handouts and not the landing. What it would have counted is said apart ([`Cross::capped`]). Any
+// session's window does, since the pool is the clone's and the cap the account's.
 //
-// NOT INSIDE A SOFT-CAP WINDOW (471 T20): a second inside any main session's soft-cap window (471 T15, `book/capped.rs`, from its stop
-// to its raise) counts in neither source - the cap held the handouts, not the landing - and what the figure would have counted
-// there is said apart ([`Cross::capped`]). Any session's window, since the pool is the clone's and the cap the account's.
+// What the records do not hold is said on the report's line:
+// - whether the queue held a READY entry while a tree stood free. Its states are worked out when asked and never logged, so a
+//   free tree is taken to have had work waiting, and the first source is an upper bound.
+// - a refusal's reason, which only the transcript's tool result gives.
+// - a builder's resume held by a gate: no record ties a message's delivery to a landing.
 //
-// NOT IN THE RECORDS, said on the report's line: whether the queue held a READY entry while a tree stood free (its states are computed
-// when asked and never logged, so the first source is an upper bound: a free tree is taken to have had work waiting); a
-// refusal's reason (only the transcript's tool result says it); a builder's resume held by a gate (no record ties a message's
-// delivery to a landing); and a builder's wait on a build slot a gate held, booked on the tasks' side already as `waiting on a build
-// slot`, so not counted again.
+// A builder's wait on a build slot that a gate held is already on the tasks' side as `waiting on a build slot`, and is not
+// counted again.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -53,27 +52,26 @@ use super::tiers::{Carry, Take};
 
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 
-// The open builder places when `L7R_BUILDERS` names none: the pool's own settled count, read from it, never a copy (461 T167).
+// The builder places when `L7R_BUILDERS` names none and the clone records none: the pool's own constant. A copy of the number
+// here would go wrong when the pool's changes.
 pub const CAP: usize = l7r_queue::builder_queue::BUILDERS;
 
 // The figure and its sources, in seconds.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Cross {
-    // A free pool tree not handed out while a landing ran.
     pub idle: f64,
     // A handout refused while its task's done commit was not carried.
     pub refused: f64,
-    // How many handouts were refused so.
     pub n_refused: usize,
-    // The row's figure: each second once, the larger source there.
+    // The row's figure: in each second the larger of the two counts.
     pub both: f64,
-    // The builder places read where no handout line names a count (`L7R_BUILDERS` or the settled count).
+    // The builder places used where no handout line names a count ([`cap_of`]).
     pub cap: usize,
-    // The window's seconds at each count of builder places: the count, whether a handout line logged it, the seconds (461 T189).
+    // The window's seconds at each count of builder places: the count, whether a handout line logged it, the seconds.
     pub ran: Vec<(usize, bool, f64)>,
-    // Pool trees held, each second once a tree: the window's tree-seconds (451 T532).
+    // The window's tree-seconds: each second once for each pool tree held.
     pub held: f64,
-    // What [`Cross::both`] would have counted inside a soft-cap window, cut out of it (471 T20).
+    // What [`Cross::both`] would have counted inside a soft-cap window, cut out of it.
     pub capped: f64,
 }
 
@@ -91,7 +89,6 @@ impl Cross {
         }
     }
 
-    // `secs` more at `n` places, `logged` or not.
     fn count(&mut self, n: usize, logged: bool, secs: f64) {
         match self
             .ran
@@ -138,8 +135,7 @@ pub fn places(c: &Cross) -> String {
         .join(", ")
 }
 
-// Each handout line of the pool logs `texts` that names its builder count (`builders`, 461 T189): when, and the count, in time
-// order.
+// Each handout line of the pool logs `texts` that names its builder count (`builders`): when, and the count, in time order.
 #[must_use]
 pub fn places_in(texts: &[String]) -> Vec<(f64, usize)> {
     let mut out = Vec::new();
@@ -169,7 +165,7 @@ pub fn dones(bases: &[PathBuf]) -> Vec<Done> {
     dones_in(&super::held::logs(bases))
 }
 
-// Every `done` row of the pool logs `texts` ([`super::held::logs`]).
+// Every `done` row of the pool logs `texts`.
 #[must_use]
 pub fn dones_in(texts: &[String]) -> Vec<Done> {
     let mut out = Vec::new();
@@ -203,7 +199,7 @@ pub struct Records<'a> {
     pub carried: &'a [Carry],
 }
 
-// Each refused handout's wait, `(from, to)` (the module's doc, its second source), `hi` the window's end.
+// Each refused handout's wait, `(from, to)` (the second source above), `hi` the window's end.
 #[must_use]
 pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
     let failed: HashSet<String> = r
@@ -260,8 +256,8 @@ pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
     out
 }
 
-// Each tree's free spans, `(from, to)`: from a release to the tree's next handout, or open (`to` infinite, clipped at the window's
-// end by [`measure`]) where none follows (461 T33).
+// Each tree's free spans, `(from, to)`: from a release to the tree's next handout, or with no end (`to` infinite, clipped at
+// the window's end by [`measure_at`]) where none follows.
 fn gaps(holds: &[Hold]) -> Vec<(f64, f64)> {
     let mut out = Vec::new();
     let mut trees: Vec<&str> = holds.iter().map(|h| h.tree.as_str()).collect();
@@ -280,7 +276,7 @@ fn gaps(holds: &[Hold]) -> Vec<(f64, f64)> {
     out
 }
 
-// The figure (the module's doc) over the window `(lo, hi)`, `cap` the builder places throughout.
+// The figure over the window `(lo, hi)`, with `cap` builder places throughout and no soft-cap window.
 #[must_use]
 pub fn measure(
     holds: &[Hold],
@@ -295,8 +291,9 @@ pub fn measure(
 // Spans of time `(from, until)`, seconds.
 type Spans<'a> = &'a [(f64, f64)];
 
-// The figure over the window `(lo, hi)`, the builder places each second the count of the latest of `logged` ([`places_in`]) at or
-// before it, else `cap` (461 T189); a second inside one of `capped`, the soft cap's windows, counted in neither source (471 T20).
+// The figure over the window `(lo, hi)`. The builder places in each second are the count of the latest of `logged`
+// ([`places_in`]) at or before it, else `cap`. A second inside one of `capped`, the soft cap's windows, counts in neither
+// source.
 #[must_use]
 pub fn measure_at(
     holds: &[Hold],
@@ -359,7 +356,7 @@ pub fn measure_at(
 }
 
 // The builder places: `L7R_BUILDERS` where it names a number, else the count recorded in the clone holding `at` (`make
-// builders-set`, 461 T161), else [`CAP`].
+// builders-set`), else [`CAP`].
 #[must_use]
 pub fn cap_of(env: Option<&str>, at: Option<&std::path::Path>) -> usize {
     env.and_then(|v| v.trim().parse().ok())

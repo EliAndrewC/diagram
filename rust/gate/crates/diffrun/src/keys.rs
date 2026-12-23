@@ -1,11 +1,10 @@
-// The two keys of a case (feature 449 T161's plan, "Each side of a case is kept on its own key"): a fix to the port reruns what it
-// could change and nothing else.
+// The two keys of a case, one a side, so that a fix to the new side reruns what it could change and nothing else.
 //
-// - THE OLD SIDE'S KEY: the world's definition, the old side's definition, the case's (its `sources` left out), the normalizations that
-//   apply to it, the content of the inputs it declares, and the old side's fingerprint. A fix to the port moves none of these, so the
-//   old side's recorded result stands across every rerun of a task.
-// - THE NEW SIDE'S KEY: the same with the new side's definition, and in place of the whole new fingerprint the content of the source
-//   paths the case declares it exercises; a case that declares none is keyed on the whole new fingerprint, as a rebuild then reruns it.
+// - The old side's key: the runner's result format, the file's `vars`, the world's definition, the old side's definition, the case's (its
+//   `sources` left out), the normalizations that apply to it, the content of the inputs it declares, and the old side's fingerprint. A fix
+//   to the new side moves none of these, so the old side's recorded result stands however often the comparison is run again.
+// - The new side's key: the same with the new side's definition, and in place of the old fingerprint the content of the source paths the
+//   case declares it exercises. A case that declares none is keyed on the whole new fingerprint, so any change to it reruns the case.
 //
 // A declared path that does not exist is refused, not hashed as absent: an absent path's hash never moves, so a misspelled
 // declaration would keep a stale result for good.
@@ -148,9 +147,9 @@ pub fn applying<'c>(cases: &'c Cases, case: &Case) -> Vec<&'c crate::cases::Norm
         .collect()
 }
 
-// The world's definition as a key reads it: where a sparse path list is declared, the worlds the run builds with it (feature 449
-// T169), so no side kept from a sparse world stands in a run on whole ones, nor the reverse - and a whole world's key leaves the list
-// out, since it builds no differently for it. A file with no sparse list keys as before.
+// The world's definition as a key reads it. Where a sparse path list is declared, the kind of world the run builds goes in with it, so
+// that no side kept from a sparse world stands in a run on whole ones, nor the reverse. A whole world's key leaves the list out, since
+// such a world is built the same whatever the list says.
 fn world_key(cases: &Cases, worlds: Worlds) -> Value {
     if !cases.declares_sparse() {
         return cases.world_raw.clone();

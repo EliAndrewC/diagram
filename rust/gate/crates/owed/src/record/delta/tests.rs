@@ -276,3 +276,27 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     assert_eq!(at(&|| crate::record::owed::merge_base(&root)), base);
     assert_eq!(at(&|| Delta::new(&root).merge_base()), base);
 }
+
+// Every path that differs is named, a renamed page's old path with its new one, where the diff that pairs renames names the new alone;
+// files read once are not asked for again (502 T88).
+#[test]
+fn the_touched_paths_hold_a_rename_s_two_sides() {
+    let root = record("delta-touched");
+    let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+    let to = "research/questions/9990-trade.html";
+    git(&root, &["mv", PAGE, to]);
+    let mut delta = Delta::new(&root);
+    let mut both = [PAGE.to_owned(), to.to_owned()];
+    both.sort();
+    let pages = ["research/questions"];
+    assert_eq!(delta.touched(&base, &pages).unwrap(), both);
+    assert_eq!(
+        delta.changed(&base, None, &pages).unwrap(),
+        format!("{to}\n")
+    );
+    assert!(delta.touched(&base, &["rust/gate/"]).unwrap().is_empty());
+    let first = delta.texts(&base, &[PAGE.to_owned()]);
+    let asked = delta.blobs_asked();
+    assert_eq!(delta.texts(&base, &[PAGE.to_owned()]), first);
+    assert_eq!(delta.blobs_asked(), asked);
+}

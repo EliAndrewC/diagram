@@ -1,7 +1,6 @@
-// Reading a hand-drawn sheet (feature 449 T151, `labels/hand_sheet.py`'s `read_sheet` and what it reads with): every drawn element as a
-// [`Shape`] in sheet coordinates - its transforms multiplied out, its stroke and fill inherited as SVG inherits them - read off the tree
-// `ElementTree` built ([`crate::etree`]), each element numbered in `root.iter()` order so a caption's text is found in the source by
-// [`crate::hand_sheet::start_tags`].
+// Reading a hand-drawn sheet: every drawn element as a [`Shape`] in sheet coordinates - its transforms multiplied out, its stroke and
+// fill inherited as SVG inherits them - read off the sheet's XML tree ([`crate::etree`]). Each element is numbered in document order, so
+// that a caption's text is found in the source by [`crate::hand_sheet::start_tags`].
 //
 // Research: the sheet's reading - NONE: SVG geometry and paint read as drawn, deciding nothing about where a caption stands
 
@@ -28,7 +27,7 @@ use crate::py::{hypot, max, min};
 // A point on the sheet.
 pub type Pt = (f64, f64);
 
-// The SVG namespace, `ElementTree`'s `{...}` key of a tag.
+// The SVG namespace, by which a tag is known for SVG's.
 pub const SVG_NS: &str = "http://www.w3.org/2000/svg";
 
 // A rectangle of half-extents `(hw, hh)` centered at `(cx, cy)`, turned by `angle` degrees about its center: a caption's block as drawn.
@@ -83,7 +82,7 @@ static PATH_STEP: LazyLock<Regex> =
     LazyLock::new(|| py(r"([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)"));
 static PATH_NUMBER: LazyLock<Regex> = LazyLock::new(|| py(r"-?\d*\.?\d+(?:e-?\d+)?"));
 
-// `re.split(pattern, text)`: the pieces between the matches, an empty piece kept at either end.
+// The pieces of `text` between the matches, an empty piece kept at either end.
 fn split<'t>(re: &Regex, text: &'t str) -> Vec<&'t str> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -109,7 +108,7 @@ fn index_error() -> Error {
 // An SVG `transform` list as one affine matrix: translate, rotate (about a point too), scale and matrix; any other is passed over.
 //
 // # Errors
-// A value that is no number (Python's `ValueError`), or a transform short of the values it needs (its `IndexError`).
+// A value that is no number (a `ValueError`), or a transform short of the values it needs (an `IndexError`).
 pub fn parse_transform(t: Option<&str>) -> Result<Affine, Error> {
     let mut m = IDENTITY;
     let t = t.unwrap_or_default();
@@ -175,7 +174,7 @@ pub fn angle(m: Affine) -> f64 {
     m.1.atan2(m.0).to_degrees()
 }
 
-// `float(el.get(name))`, or `default` where it is absent or no number.
+// The number the attribute `name` holds, or `default` where it is absent or no number.
 #[must_use]
 pub fn attr_f(attrs: &Attrs, name: &str, default: f64) -> f64 {
     attrs
@@ -183,12 +182,11 @@ pub fn attr_f(attrs: &Attrs, name: &str, default: f64) -> f64 {
         .map_or(default, |v| crate::py::float(v).unwrap_or(default))
 }
 
-// A path's subpaths as SVG draws them (the Python's `_path_points`), each its points and whether a `Z` closed it: absolute and relative
-// move, line, horizontal and vertical steps, and every curve - cubic and quadratic Beziers, their smooth forms reflecting the control
-// point before, and elliptical arcs - flattened finely enough that no chord stands more than `tol` inside it. A move starts a new
-// subpath, and a step after a `Z` starts one at the closed subpath's start (feature 449 T194: a curve was kept by its end points alone, so
-// Hoshigaoka's sacred-tree rope, a ring drawn in two arcs, was read as a 10 px line doubled back, and a second move was joined to the
-// first by a segment nobody drew).
+// A path's subpaths as SVG draws them, each its points and whether a `Z` closed it: absolute and relative move, line, horizontal and
+// vertical steps, and every curve - cubic and quadratic Beziers, their smooth forms reflecting the control point before, and elliptical
+// arcs - flattened finely enough that no chord stands more than `tol` inside it. By its end points alone, a ring drawn in two arcs would
+// read as a line doubled back. A move starts a new subpath, never joined to the one before, and a step after a `Z` starts one at the
+// closed subpath's start.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 6 (SVG C-command argument count); 7 (SVG A-command argument count)
@@ -297,9 +295,9 @@ pub fn path_points(d: &str, tol: f64) -> Result<Vec<(Vec<Pt>, bool)>, Error> {
     Ok(subs)
 }
 
-// A cubic or quadratic Bezier's points after its start (the Python's `_bezier`), in the fewest equal steps of its parameter whose chords
-// stand within `tol` of the curve: Wang's bound, n(n - 1) / 8 times the largest second difference of the control points, over the
-// square of the steps. The audit's path walk reads a curve by it too ([`crate::tagged::path_walk`], feature 449 T195).
+// A cubic or quadratic Bezier's points after its start, in the fewest equal steps of its parameter whose chords stand within `tol` of the
+// curve: Wang's bound, n(n - 1) / 8 times the largest second difference of the control points, over the square of the steps. The audit's
+// path walk reads a curve by it too ([`crate::tagged::path_walk`]).
 pub(crate) fn bezier(cp: &[Pt], tol: f64) -> Vec<Pt> {
     let deg = cp.len() - 1;
     let dd = (0..deg - 1)
@@ -317,11 +315,10 @@ pub(crate) fn bezier(cp: &[Pt], tol: f64) -> Vec<Pt> {
             #[expect(clippy::cast_precision_loss, reason = "a step count, far under 2^52")]
             let t = k as f64 / n as f64;
             let w: Vec<f64> = (0..=deg)
-                // `t ** j` as the Python raises it, the C library's `pow` (feature 449 T195: `powi` multiplies, a rounding off it)
+                // the powers and the sums below are Python's (the C library's `pow`, a compensated sum), so that the points are to the last
+                // bit those of the Python this replaced; nothing drawn depends on so small a difference
                 .map(|j| binom(deg, j) * t.powf(pow(j)) * (1.0 - t).powf(pow(deg - j)))
                 .collect();
-            // summed as the Python's `sum()` sums, compensated (feature 449 T195: a left fold parted from it by a rounding, which the
-            // audit's lockstep test caught - agreeing was cheaper than restating that test; bytes are not a bar, T180)
             (
                 crate::py::sum(w.iter().zip(cp).map(|(wj, p)| wj * p.0)),
                 crate::py::sum(w.iter().zip(cp).map(|(wj, p)| wj * p.1)),
@@ -334,7 +331,7 @@ pub(crate) fn bezier(cp: &[Pt], tol: f64) -> Vec<Pt> {
     out
 }
 
-// `max(1, ceil(sqrt(x)))`: the steps Wang's bound asks for.
+// The steps Wang's bound asks for, at least 1.
 fn steps(x: f64) -> usize {
     #[expect(
         clippy::cast_possible_truncation,
@@ -345,7 +342,7 @@ fn steps(x: f64) -> usize {
     n.max(1)
 }
 
-// `math.comb(n, k)` for a Bezier's degree, 2 or 3.
+// The binomial coefficient, for a Bezier's degree, 2 or 3.
 fn binom(n: usize, k: usize) -> f64 {
     match (n, k) {
         (3, 1 | 2) => 3.0,
@@ -361,11 +358,10 @@ fn pow(j: usize) -> f64 {
     e
 }
 
-// An elliptical arc's points after its start, as SVG draws it (the Python's `_arc`, SVG 1.1 appendix F.6): none where it ends where it
-// starts, a straight step where a radius is 0, its radii scaled up where they cannot reach the end, and its center found from its flags
-// (`large`, `sweep`); flattened in equal steps of its angle whose chords stand within `tol` of the curve, R(1 - cos(half a step)), R its
-// larger radius. `radii` is `(rx, ry, rotation in degrees)`. The audit's path walk reads an arc by it too ([`crate::tagged::path_walk`],
-// feature 449 T195).
+// An elliptical arc's points after its start, as SVG draws it (SVG 1.1 appendix F.6): none where it ends where it starts, a straight step
+// where a radius is 0, its radii scaled up where they cannot reach the end, and its center found from its flags (`large`, `sweep`);
+// flattened in equal steps of its angle whose chords stand within `tol` of the curve, R(1 - cos(half a step)), R its larger radius.
+// `radii` is `(rx, ry, rotation in degrees)`. The audit's path walk reads an arc by it too ([`crate::tagged::path_walk`]).
 pub(crate) fn arc(
     p0: Pt,
     radii: (f64, f64, f64),
@@ -436,7 +432,7 @@ pub(crate) fn arc(
     out
 }
 
-// How far `m` stretches a unit length at most (the Python's `_stretch`) - its linear part's largest singular value.
+// How far `m` stretches a unit length at most - its linear part's largest singular value.
 #[must_use]
 pub fn stretch(m: Affine) -> f64 {
     let (a, b, c, d) = (m.0, m.1, m.2, m.3);
@@ -445,8 +441,9 @@ pub fn stretch(m: Affine) -> f64 {
     f64::midpoint(s, max(0.0, s * s - 4.0 * det * det).sqrt()).sqrt()
 }
 
-// A `stroke-dasharray` as SVG reads it (the Python's `_dasharray`): `none`, or lengths of no sum, solid (empty); an odd count repeated to
-// an even one; a value SVG does not read - a negative or no number, a percentage - ignored, so the inherited pattern `up` stands.
+// A `stroke-dasharray`, read as SVG reads it: `none`, or lengths that sum to 0, is solid (empty), and an odd count is repeated to an even
+// one. A negative length is an error in SVG, and a percentage or a length with a unit is not read here; for each of these the inherited
+// pattern `up` stands.
 fn dasharray(v: Option<&str>, up: &[f64]) -> Vec<f64> {
     let Some(v) = v else {
         return up.to_vec();
@@ -475,7 +472,7 @@ fn dasharray(v: Option<&str>, up: &[f64]) -> Vec<f64> {
 }
 
 // What a walk inherits from the elements around: the matrix, the kind and its group, the stroke's width and whether one is drawn, the
-// (stroke, fill), the texture mark, the `data-id`s and the stroke's cap.
+// (stroke, fill), the texture mark, the `data-id`s, and the stroke's cap, join, miter limit and dashes.
 #[derive(Clone)]
 struct Inherited {
     m: Affine,
@@ -493,8 +490,7 @@ struct Inherited {
     offset: f64,
 }
 
-// The tag as the Python compared it: `el.tag.replace("{SVG}", "")` - an SVG or unprefixed element by its name, any other namespace's
-// kept whole (and so no shape).
+// The tag a shape is read by: an SVG or unprefixed element's name, and any other namespace's with its URI, so that it matches no shape.
 fn tag_of(el: &Element) -> String {
     if el.ns.is_empty() || el.ns == SVG_NS {
         el.tag.clone()
@@ -506,8 +502,8 @@ fn tag_of(el: &Element) -> String {
 // Every drawn element of a sheet as a Shape, and the sheet's view `(x0, y0, x1, y1)`.
 //
 // # Errors
-// The sheet is no XML `ElementTree` reads, its view box or a transform no numbers, or a coordinate that is no finite number, which the
-// placer's grid could not file (the Python raised on a NaN there and spun on an infinity).
+// The sheet is no XML [`crate::etree`] reads, its view box or a transform no numbers, or a coordinate that is no finite number, which the
+// placer's grid could not file.
 pub fn read_sheet(src: &str) -> Result<(Vec<Shape>, View), Error> {
     let root = crate::etree::fromstring(src)?;
     let vb_text = root
@@ -538,7 +534,7 @@ pub fn read_sheet(src: &str) -> Result<(Vec<Shape>, View), Error> {
         dash: Vec::new(),
         offset: 0.0,
     };
-    let mut at = 1; // the root is element 0 of `root.iter()`
+    let mut at = 1; // the root is element 0 of the document
     for c in &root.children {
         walk(c, &top, &mut at, &mut shapes)?;
     }
@@ -578,8 +574,8 @@ fn inherit(el: &Element, up: &Inherited, here: usize) -> Result<Inherited, Error
             .map_or_else(|| up.ink.1.clone(), str::to_owned),
     );
     h.texture = up.texture || el.get("data-texture") == Some("1");
-    // a stroke's cap, join and miter limit, inherited as SVG inherits them, a value SVG does not know ignored, as SVG ignores it, so the one
-    // inherited stands (feature 449 T193, T194)
+    // a stroke's cap, join and miter limit, inherited as SVG inherits them; a value SVG does not know is ignored, as SVG ignores it, so
+    // the one inherited stands
     if let Some(cap) = el.get("stroke-linecap").and_then(Cap::of) {
         h.cap = cap;
     }
@@ -641,7 +637,7 @@ fn walk(
         "polygon" | "polyline" => {
             let v = numbers(&NUMBER, el.get("points").unwrap_or_default())?;
             let pts = v.chunks_exact(2).map(|p| (p[0], p[1])).collect();
-            // a polyline is a stroke unless a fill is set on it or inherited, as SVG fills it (feature 449 T194)
+            // a polyline is a stroke unless a fill is set on it or inherited, as SVG fills it
             (
                 vec![(pts, false)],
                 tag == "polyline" && (h.ink.1.is_empty() || h.ink.1 == "none"),
@@ -652,11 +648,9 @@ fn walk(
             true,
         ),
         // each subpath its own shape, as SVG strokes each alone, flattened within the drawn sag on the sheet; a stroke where its fill, its
-        // own or inherited, is none (feature 449 T194: a group's `fill="none"` was not read, and its strokes read as boxes). A filled path's
-        // hole - a subpath inside another under its fill rule, which SVG leaves bare - is read as a filled part of its own, inside the one
-        // around it, which is read filled to its edge: Hoshigaoka's shrine grove holds one, 9 points wholly inside its first subpath, and
-        // dropping it moves no pool caption or leader (feature 449 T195, observed 2026-11-19, method: the four caption-placing sheets'
-        // seats with it dropped, scratchpad t195/var-hole.log)
+        // own or inherited, is none. A filled path's hole - a subpath inside another under its fill rule, which SVG leaves bare - is read
+        // as a filled part of its own, inside the one around it, which is read filled to its edge. That is not SVG's drawing, but
+        // Hoshigaoka's shrine grove holds such a hole and leaving it out moves no caption or leader of the pool.
         "path" => (
             path_points(
                 el.get("d").unwrap_or_default(),
@@ -666,7 +660,7 @@ fn walk(
         ),
         "text" => {
             shapes.push(text_shape(el, &h, up.m, here));
-            *at += el.elements().len() - 1; // its `<tspan>`s are elements of `root.iter()` too
+            *at += el.elements().len() - 1; // its `<tspan>`s are elements of the document too
             return Ok(());
         }
         _ => (Vec::new(), false),
@@ -679,7 +673,8 @@ fn walk(
 }
 
 // Each subpath of a drawn element, read as `line` or not, as a Shape: a stroke its polyline (closed back to its start where a `Z` closed it)
-// with its paint; a closed shape its outline, or its box where it has fewer than three points.
+// with its paint; a closed shape its outline (a circle's or an ellipse's handed in as the corners of its box), or its box where it has
+// fewer than three points.
 fn push_shapes(
     el: &Element,
     h: &Inherited,
@@ -746,8 +741,8 @@ fn push_shapes(
     }
 }
 
-// A caption's `<text>` as a shape: its lines (its `<tspan>`s', else its own text), its block measured at its face, centered as `label()`
-// centers it, turned with the sheet.
+// A caption's `<text>` as a shape: its lines (its `<tspan>`s', else its own text), its block measured at its face, centered from its
+// anchor and baseline, turned with the sheet.
 //
 // Research:
 //     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 12 (default font size)
@@ -792,7 +787,7 @@ fn text_shape(el: &Element, h: &Inherited, parent: Affine, here: usize) -> Shape
         size,
         attrs: Some(attrs.clone()),
         lines,
-        // its PARENT matrix (its groups' transforms, not its own): the frame a rewrite writes in
+        // its parent's matrix (its groups' transforms, not its own): the frame a rewrite writes in
         frame: parent,
         group: h.group,
         at: here,

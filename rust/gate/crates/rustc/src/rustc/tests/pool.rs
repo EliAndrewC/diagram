@@ -37,6 +37,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         lane: false,
         cgroup: None,
         lent: None,
+        kept: 0,
         ninth: false,
     }
 }
@@ -306,12 +307,14 @@ fn the_pool_comes_from_its_knobs() {
     let plain = Pool {
         express: 2,
         lent: Some((2, 4)),
+        kept: 2,
         ninth: true,
         ..pool_at(&dir, 8, 4)
     };
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
     let critical = Pool {
         lent: Some((2, 4)),
+        kept: 0,
         ninth: true,
         ..pool_at(&dir, 8, 0)
     };
@@ -324,6 +327,7 @@ fn the_pool_comes_from_its_knobs() {
     // a reserve past the count leaves the run one token
     let last = Pool {
         lent: Some((2, 2)),
+        kept: 2,
         ninth: true,
         ..pool_at(&dir, 3, 2)
     };

@@ -1,6 +1,7 @@
-// THE GATE'S PROGRAM FOR REVIEWS (499 T38, step 2 of the split 499 T31 measured): `l7r-gate-reviews`, the reviews: `l7r-gate reviews <verb>`. Its verbs
-// ([`VERBS`]) are `scripts/gates/l7r-gate.sh`'s `reviews` arm of `gate_program`, which hands each here; `l7r-gate` answers them too,
-// through [`dispatch`]. Each verb's arm is the one `rust/gate/src/lib.rs` held before the split.
+// THE GATE'S PROGRAM FOR REVIEWS: `l7r-gate-reviews`, which answers `l7r-gate reviews <verb>`. It is a program of its own so that an edit
+// of most other areas' crates does not rebuild it (`rust/gate/programs/common/src/lib.rs` says how). Its verbs ([`VERBS`]) are
+// `scripts/gates/l7r-gate.sh`'s `reviews` arm of `gate_program`, which hands each here; `l7r-gate` answers them too, through
+// [`dispatch`].
 
 pub mod reviews;
 

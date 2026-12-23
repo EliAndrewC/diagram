@@ -1,4 +1,4 @@
-// A context's pages (feature 449 T146), on the tests' Chromium.
+// A context's pages, on the tests' Chromium.
 
 use std::time::Duration;
 

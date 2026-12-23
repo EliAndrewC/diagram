@@ -1,10 +1,9 @@
-// One side of one case run (feature 449 T161): a fresh world built by the setup commands, the steps run in it, and what changed in it.
+// One side of one case run: a fresh world built by the setup commands, the steps run in it, and what changed in it.
 //
-// WHY A FRESH WORLD A CASE AND SIDE: a kept result is reused on a later day against the other side's fresh run, so each case must start
-// from the same world whichever cases ran before it - T146's harness reset one world between cases by hand; here the setup builds it
-// anew into an empty directory, and the directory is removed after the side's outputs are read. A whole world's checkout is the
-// exception since feature 449 T179: a worker makes it once a run and resets it between cases to what a fresh one is, a test holding
-// the two equal (`reuse.rs`).
+// Each case and side gets a fresh world because a kept result is compared on a later day with the other side's new run, so each must
+// start from the same world whichever cases ran before it. The setup builds it into an empty directory, which is removed once the side's
+// outputs are read. The one exception is a whole world's checkout: a worker makes it once a run and resets it between cases to what a
+// fresh one is ([`crate::reuse`]).
 
 use std::collections::BTreeMap;
 use std::io::Read;
@@ -55,9 +54,8 @@ fn env(
     case: Option<&Case>,
     vars: &BTreeMap<String, String>,
 ) -> Vec<(String, String)> {
-    // make's own variables never reach a side: run through `make diff-run`, a step's `make` saw itself a sub-make (`make[1]: ***` in
-    // its stderr, the jobserver's descriptors in MAKEFLAGS), where the same run straight from the shell did not (feature 449 T161's
-    // worked example, observed 2026-11-16)
+    // make's own variables never reach a side: with them, a step's `make` under `make diff-run` takes itself for a sub-make (`make[1]:
+    // ***` in its stderr, the jobserver's descriptors in MAKEFLAGS), which the same run straight from the shell does not
     let mut out: BTreeMap<String, String> = std::env::vars()
         .filter(|(k, _)| {
             !MAKE_VARS.contains(&k.as_str())
@@ -87,10 +85,9 @@ fn env(
 }
 
 fn kill_group(pid: u32) {
-    // the whole process group: a step's own children (a loopback server, a browser) die with it, so none outlives its world. kill(2)
-    // itself, where a `kill` program was started twice a command - its start and the 5 ms poll beside it were most of a side's time,
-    // 230 to 540 ms a test of this crate against FR-008's tenth of a second (feature 449 T167, measured 2026-11-17)
-    // through `l7r_base::signal`, never group 0 or 1 (468 T190)
+    // the whole process group: a step's own children (a loopback server, a browser) die with it, so none outlives its world. A system
+    // call and not the `kill` program, whose start after every command would be much of a side's time; sent through `l7r_base::signal`,
+    // which refuses group 0 and 1, since a signal to either reaches far more than the step
     l7r_base::signal::send(
         l7r_base::signal::Target::Group(pid),
         l7r_base::signal::SIGKILL,
@@ -107,10 +104,9 @@ fn reader(pipe: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<V
     })
 }
 
-// THE CASES FILE'S SECOND (feature 449 T160): `timeout_s` counts in it. The test build's is 50 ms, so the runner's test of a side
-// that outruns its timeout waits a tenth of a second where a one-second timeout, the file's least, had it wait four seconds, against
-// FR-008's tenth of a second; the file and every run keep the second. Not 20 ms: a test's `sh -c` setup outran 20 ms with the crate's
-// fifteen tests running at once (observed 2026-11-17, `make rust-test FRESH=1`).
+// The cases file's second: `timeout_s` counts in it. The test build's is 50 ms, so that the test of a side that outruns its timeout does
+// not wait whole seconds. It is no shorter because a test's `sh -c` setup can itself take more than 20 ms while the crate's other tests
+// run.
 #[cfg(not(test))]
 const SECOND: Duration = Duration::from_secs(1);
 #[cfg(test)]
@@ -122,13 +118,12 @@ fn seconds(n: u64) -> Duration {
 }
 
 // `program` as the child's `PATH` finds it, where every directory of that `PATH` is absolute and the name has no `/`; else the name as it
-// stands, which the child's own `execvp` then looks up as before.
+// stands, which the child's own `execvp` then looks up.
 //
-// WHY (feature 449 T167): std starts a child by `posix_spawn` only where it need not look the program up on a `PATH` of the child's own,
-// and falls back to forking this process - a test binary of 35 MB with its threads - where it must: the runner's test of every kind of
-// output, two sides of a dozen commands, took 134 ms with the name found here against 171 ms without (best of six runs each,
-// interleaved, at a host load of 20, 2026-11-17), toward FR-008's tenth of a second. A name found here is the file `execvp` would
-// have run, since the directories are searched in the same order; one found nowhere is left to `execvp`, which fails to start it.
+// Why it is looked up here: the standard library starts a child by `posix_spawn` only where it need not search a `PATH` of the child's
+// own, and otherwise forks this process, which is slow for a large one with many threads: finding the name here took about a fifth off a
+// side of a dozen small commands. A name found here is the file `execvp` would have run, since the directories are searched in the same
+// order; one found nowhere is left to `execvp`, which fails to start it.
 fn on_path(program: &str, env: &[(String, String)]) -> PathBuf {
     let path = env
         .iter()
@@ -170,8 +165,8 @@ pub fn command(
         .spawn()
         .map_err(|e| format!("{}: cannot start: {e}", argv.join(" ")))?;
     let (out, err) = (reader(child.stdout.take()), reader(child.stderr.take()));
-    // the end waited on, not polled: a thread waits on the child and the timeout is the channel's (feature 449 T167; the poll's 5 ms a
-    // command, beside the `kill` program's start, was most of a side's time); a wait that fails ends the command as a timeout does
+    // the end is waited on, not polled: a thread waits on the child and the timeout is the channel's, since a pause between polls would
+    // add up over a side's many short commands. A wait that fails ends the command as a timeout does
     let pid = child.id();
     let (tx, rx) = std::sync::mpsc::channel();
     let waiter = std::thread::spawn(move || {
@@ -304,8 +299,8 @@ fn tail(text: &str) -> String {
     lines[lines.len().saturating_sub(20)..].join("\n")
 }
 
-// One side of `case`, run in a fresh `world`, which is removed after - or, with `held` and a whole world's checkout (feature 449
-// T179, `reuse.rs`), in the worker's world reset to what a fresh one is, kept for its next case while `held` holds it.
+// One side of `case`, run in a fresh `world`, which is removed after. With `held`, and a checkout to be made whole, it runs instead in
+// the worker's own world reset to what a fresh one is ([`crate::reuse`]), kept for its next case while `held` holds it.
 //
 // # Errors
 //
@@ -344,7 +339,7 @@ fn in_world(
     let vars = vars(cases, side, which, world);
     let env = env(cases, side, Some(case), &vars);
     let timeout = seconds(cases.timeout_s);
-    // the runner's checkout first (feature 449 T169), so the setup's fixtures are laid over it
+    // the runner's checkout first, so that the setup's files are laid over it
     if let Some(co) = &cases.checkout {
         match held {
             Some(slot) => {

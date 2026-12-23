@@ -1,5 +1,5 @@
-// Feature 462 T585: the window's red `lint` lines read as one row a clippy lint - reds, diagnostics, and the seconds from each red to
-// its crate's next lint line in the same tree, shared by its diagnostics.
+// The window's red `lint` lines read as one row a clippy lint: the reds, the diagnostics, and the seconds from each red to its
+// crate's next lint line in the same tree, shared by its diagnostics.
 
 use serde_json::{json, Value};
 
@@ -41,8 +41,9 @@ fn row(lint: &str, (reds, diagnostics): (usize, usize), (share, whole): (f64, f6
 }
 
 // A streak of two reds then a green in one tree, a red of another crate in another tree green after the window, a red naming no
-// clippy lint, a red written before the field, a red never followed by a lint line, one followed past the cap, and a red before the window: each red's
-// seconds run to its crate's next lint line in its tree, shared by its diagnostics, the window's reds alone counted.
+// clippy lint, a red with no `lints` field, a red never followed by a lint line, one followed past the cap, and a red before
+// the window. Each red's seconds run to its crate's next lint line in its tree, shared by its diagnostics, and only the
+// window's reds are counted.
 #[test]
 fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
     let mut before = red("a", "x", "00:59:00", &json!({"similar_names": 1}));
@@ -63,7 +64,7 @@ fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
         // a compile error: no clippy lint, 10 s to its green
         red("a", "w", "01:02:00", &json!({})),
         green("a", "w", "01:02:10"),
-        // written before T580's field: 20 s
+        // a line with no `lints` field, as older ones are: 20 s
         old,
         green("a", "z", "01:01:00"),
         // its next line past the cap, 3,660 s: a tree left idle, no seconds booked

@@ -1,5 +1,4 @@
-// Feature 470 T77: the window's `coordinator-wake` lines read as one line of wakes by kind, each with median and mean turns and
-// calls a wake.
+// The window's `coordinator-wake` lines read as one line of wakes by kind, each with median and mean turns and calls a wake.
 
 use serde_json::json;
 

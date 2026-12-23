@@ -1,5 +1,3 @@
-// The raw first filter reads each value written after its key (462 T608).
-
 use super::{every, value, Key, Raw};
 
 #[test]
@@ -20,15 +18,15 @@ fn every_value_of_the_key_must_hold_and_one_must_be_written() {
     let t = &Key::new("t");
     assert!(every(r#"{"t":"a","u":2}"#, t, outside));
     assert!(every(r#"{"t": "a","n":{"t":"a"}}"#, t, outside));
-    // a nested value of the same key that does not hold keeps the line
+    // A nested value that does not hold keeps the line.
     assert!(!every(r#"{"t":"a","n":{"t":"c"}}"#, t, outside));
     assert!(!every(r#"{"t":"c"}"#, t, outside));
     assert!(!every(r#"{"t":5}"#, t, outside));
     assert!(!every(r#"{"t":"a\"b"}"#, t, outside));
-    // no key written: kept, for the caller's full reading
+    // Without the key the line is kept, for the caller to read in full.
     assert!(!every(r#"{"u":"a"}"#, t, outside));
-    // a text's content is never taken for a key: its quotes are escaped
+    // A quoted key inside a text is not taken for one, since its quotes are escaped.
     assert!(!every(r#"{"u":"say \"t\":\"a\""}"#, t, outside));
-    // the key's own name, not a longer one ending in it
+    // A longer key that ends in the same letters is another key.
     assert!(!every(r#"{"at":"a"}"#, t, outside));
 }

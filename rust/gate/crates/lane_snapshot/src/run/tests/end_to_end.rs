@@ -1,14 +1,14 @@
-// THE DEVELOP BRANCH LAYOUT END TO END (feature 463 T112, step 5 unit E1a; the plan's E1 job 1) on a scratch world of the new
-// shape: the main checkout (`repo`, the stand-in for `/diagram`), its bare `origin`, and every tree a linked worktree under its
-// `.worktrees/` - the coordinator's (the pool registry's reserved holder, so the layout resolver answers [`Shape::Layout`]), a
-// builder's `b1`, the correctness tier's `check` (made by the pool from the coordinator's tree) and the lane's `land`. At the staged
-// setting, switched from the coordinator's tree: a handout of `b1` at `develop`; two hand-ins onto `staging`, one green and one red;
-// the correctness tier moving `develop` over the green one and keeping the red one off it (ejected, a revert on `staging`); the lane
-// landing `develop`'s snapshot on `main`; and the main checkout left clean, on the commit it stood at.
+// The develop branch layout end to end, on a scratch world of its shape: the main checkout (`repo`, the stand-in for the real one),
+// its bare `origin`, and every tree a linked worktree under its `.worktrees/` - the coordinator's (the pool registry's reserved
+// holder, so the layout resolver answers [`Shape::Layout`]), a builder's `b1`, the correctness tier's `check` (made by the pool
+// from the coordinator's tree) and the lane's `land`. At the staged setting, switched from the coordinator's tree: a handout of
+// `b1` at `develop`; two hand-ins onto `staging`, one green and one red; the correctness tier moving `develop` over the green one
+// and keeping the red one off it (ejected, a revert on `staging`); the lane landing `develop`'s snapshot on `main`; and the main
+// checkout left clean, on the commit it stood at.
 //
-// The handout and the hand-in are stand-ins (the hand-in [`handed_in`], from the switch's tests, which 491 T15 removed): the pool's own
-// `take` runs the live environment (the sampler, the prewarm), which a test does not start. The correctness tier's tree, the
-// switch, the tier's step and the lane's step are the real ones.
+// The handout and the hand-in ([`handed_in`]) are stand-ins: the pool's own `take` runs the live environment (the sampler, the
+// prewarm), which a test does not start. The correctness tier's tree, the switch, the tier's step and the lane's step are the real
+// ones.
 
 use std::path::{Path, PathBuf};
 
@@ -21,10 +21,11 @@ use super::*;
 use l7r_gate_lane_batch::run::done_refs;
 use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 
-// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
-// ([`super::world`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
-// `make tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and
-// the switch to `staged` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. The coordinator's tree.
+// The world of that shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
+// ([`super::world`]); the lane's tree at `.worktrees/land`, where the world made it; `staging` and `develop` made by `make
+// tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and the
+// switch to `staged` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. Returns the coordinator's
+// tree.
 fn new_shape(w: &World) -> PathBuf {
     put(&w.clone, "scripts/gates/l7r-gate.sh", "");
     git(&w.clone, &["add", "-A"]);
@@ -63,8 +64,8 @@ fn new_shape(w: &World) -> PathBuf {
 
 // The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, the start base the staged setting names: the tree added
 // (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, and the
-// handout's own task-branch step run there (`builder_tree::task_branch::made`, 463 T158, T162: nothing at `hand-in-ref` `done-ref`);
-// the tree and that step's line.
+// handout's own task-branch step run there (`builder_tree::task_branch::made`; nothing at `hand-in-ref` `done-ref`); the tree and
+// that step's line.
 fn taken(w: &World, task: &str) -> (PathBuf, String) {
     let tree = Layout::from_common(&w.common).role_tree("b1");
     assert_eq!(tree, w.checkout.join(WORKTREES).join("b1"));
@@ -189,7 +190,7 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     assert_eq!(git(&lane_tree, &["merge-base", "HEAD", &main]), main);
     assert!(holds_main(&w, "refs/heads/staging"));
-    // the main checkout, the stand-in for /diagram: no tool ran in it - clean, on the commit it stood at, its trees under .worktrees/
+    // the main checkout: no tool ran in it - clean, on the commit it stood at, its trees under .worktrees/
     assert_eq!(git(&w.checkout, &["status", "--porcelain"]), "");
     assert_eq!(git(&w.checkout, &["rev-parse", "HEAD"]), checkout_at);
     let listed = git(&w.checkout, &["worktree", "list", "--porcelain"]);
@@ -208,10 +209,10 @@ fn on(tree: &Path) -> String {
     git(tree, &["rev-parse", "--abbrev-ref", "HEAD"])
 }
 
-// 463 T163 (T159's step 1): the same world at `hand-in-ref` `branch` - a handout on its task branch, its hand-in onto `staging`
-// kept on that branch, the correctness tier, the lane landing `main` and the branch deleted at the carry - with T161's fix (a task
-// branch a worktree stands on is no hand-in, so the handout's branch at its base waits on nothing and wakes no lane) and T162's (a
-// same-tasks handout leaves an uncarried hand-in on its branch, the tree detached) working in it.
+// The same world at `hand-in-ref` `branch`: a handout on its task branch, its hand-in onto `staging` kept on that branch, the
+// correctness tier, the lane landing `main` and the branch deleted at the carry. Two rules of a task branch are met on the way: one
+// that a worktree stands on is no hand-in, so the handout's branch at its base waits on nothing and wakes no lane; and a same-tasks
+// handout leaves an uncarried hand-in on its branch, the tree detached.
 #[test]
 fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_and_deleted() {
     let w = world("end-to-end-branch");
@@ -224,7 +225,7 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     tiers::set(&coordinator, tiers::HAND_IN_REF, "branch", by).unwrap();
     assert!(tiers::hand_in_branch(&w.common));
     let branch = "refs/heads/task/461-T01";
-    // the handout stands on task/461-T01 at develop: T161 - checked out, it is no hand-in to any reader, the lane's included
+    // the handout stands on task/461-T01 at develop: checked out, it is no hand-in to any reader, the lane's included
     let (b1, said) = taken(&w, "T01");
     assert!(
         said.contains("stands on its task branch task/461-T01"),
@@ -249,7 +250,7 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
     assert_eq!(on(&b1), "HEAD");
     assert_eq!(done_refs(&w.common), [(branch.to_owned(), one.clone())]);
-    // T162: a same-tasks handout at develop, which lacks the hand-in, leaves the branch where it stands and the tree detached
+    // a same-tasks handout at develop, which lacks the hand-in, leaves the branch where it stands and the tree detached
     let (again, said) = taken(&w, "T01");
     assert_eq!(again, b1);
     assert!(
@@ -278,14 +279,14 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
-    // the main checkout, the stand-in for /diagram: clean
+    // the main checkout: clean
     assert_eq!(git(&w.checkout, &["status", "--porcelain"]), "");
 }
 
 // `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
 // started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
-// with the base's word, the tree released; the commit's sha. At `hand-in-ref` `branch` (463 T158) the commit is kept on the task's
-// branch `task/461-<task>` in place of its done ref, as `builder_done`'s `kept_in` keeps it, the tree detached before it (463 T163).
+// with the base's word, the tree released; the commit's sha. At `hand-in-ref` `branch` the commit is kept on the task's branch
+// `task/461-<task>` in place of its done ref, as `builder_done`'s `kept_in` keeps it, the tree detached before it.
 fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let work = git(tree, &["rev-parse", "HEAD"]);
     let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");

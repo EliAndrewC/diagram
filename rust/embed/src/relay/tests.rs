@@ -1,4 +1,4 @@
-// The way to the container's one server (502 T27).
+// The way to the container's one server.
 
 use std::cell::Cell;
 use std::os::linux::net::SocketAddrExt;
@@ -70,7 +70,7 @@ fn a_server_that_refuses_ends_or_cannot_start_is_said_in_its_words() {
     assert_eq!(r.ask(&[]), Err("no server answered in 0 s".to_owned()));
 }
 
-// Memguard's kill: the search ends, and no second server is started at the same size.
+// A server killed, as the memory guard kills one: the search ends, and no second server is started at the same size.
 #[test]
 fn a_server_killed_is_said_and_never_started_again() {
     let dir = TempDir::new("embed-gone");

@@ -26,6 +26,7 @@ covers: rust/gate/crates/rustc/src/rustc/slot/orphan.rs
 covers: TOKENS_DEFAULT
 covers: TOKENS
 covers: RESERVED_DEFAULT
+covers: KEPT
 covers: rust/gate/crates/rustc/src/rustc/slot/policy.rs
 covers: OPEN_DEFAULT
 ---
@@ -69,8 +70,10 @@ The tool build now takes a wide slot (461 T207) and was the largest holder, 247.
 
 **Waiters are not served in arrival order.** Each looks every half second, and a tree that lets a slot go takes one again the
 instant its next compile starts, so under sustained load one waiter can wait long, to the ceiling at worst, with no holder hung.
-Not measured; the re-measurement's `slot-wait` lines by tree are what would show it (one tree's waits far above the others'),
-and a queue (a waiter's ticket file, lowest first) is the fix that was not built.
+Measured by
+502 T47 over the two days to 2026-12-23 13:00Z (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
+trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. A queue (a waiter's
+ticket file, lowest first) is the fix not built, filed as 511 T81; it moves waiting between builders and takes none off the total.
 
 **What a step's span holds.** A coverage build's slot is taken before its phase's clock starts. A lint's, a test build's and a
 test run's phase lines span their wait, and the readers take the `slot-wait` line out first (`PHASE_COLUMNS`' order), so
@@ -93,4 +96,4 @@ This file is split by its own headings into 6 parts, each within the 20,000-byte
 - [part-3.md](build-slot/part-3.md): The hold's start mark (470 T49); The token pool (477 T700); The tier's tool builds on the critical slot, and the pre-warm's yield (477 T706); The builders' tool builds (489 T62, measured 2026-12-18); The lane two wide (489 T57); Idle trees, and shortest first by a predicted length (489 T56, measured 2026-12-18)
 - [part-4.md](build-slot/part-4.md): The fourth wide place, on trial (489 T74); Fewer under a lowered memory limit (489 T76); A repair promotion waits for, on the critical slot (494 T58); Develop's tool refresh, on the critical slot (497 T11); The express lane: short builds told, and a token of their own (489 T47); A check's builds joined in one cargo call: declined (494 T92)
 - [part-5.md](build-slot/part-5.md): The coordinator's tree waits for no tool build (497 T30); A token nobody builds on is taken back (497 T12); Every real cargo in the one pool (497 T54); No places, and the idle tokens lent (494 T22); A critical build grows first (497 T91); A ninth token, for short builds alone (497 T96)
-- [part-6.md](build-slot/part-6.md): The dependents' tests in one run, their builds joined (497 T67); The dependents' compiles joined too (497 T76); A lane build gives up no token yet (497 T94); One build of a tool for every tree that needs it (497 T90); A fix-up on the critical slot, its lint fix joined (497 T98); An outside crate any build of the family compiled, measured after (497 T51); The kept tool build after a day (497 T17); An older develop build of the same own code (499 T78); Staging's tools built as its tip moves (501 T73); A promotion's test builds joined (502 T51)
+- [part-6.md](build-slot/part-6.md): The dependents' tests in one run, their builds joined (497 T67); The dependents' compiles joined too (497 T76); A lane build gives up no token yet (497 T94); One build of a tool for every tree that needs it (497 T90); A fix-up on the critical slot, its lint fix joined (497 T98); An outside crate any build of the family compiled, measured after (497 T51); The kept tool build after a day (497 T17); An older develop build of the same own code (499 T78); Staging's tools built as its tip moves (501 T73); A promotion's test builds joined (502 T51); A promotion behind an older tip's tools (502 T67); The critical path's two places are not lent (511 T14)

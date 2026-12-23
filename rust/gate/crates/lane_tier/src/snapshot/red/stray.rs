@@ -75,7 +75,7 @@ fn run_again(t: &Tier, snap: &Snap, tree: &Path, attempt: &Path) -> Result<Vec<R
     let mut out = Vec::new();
     for target in snap.red {
         let before = read().len();
-        let code = (t.make)(tree, target, attempt);
+        let code = crate::snapshot::waited(t, tree, target, attempt);
         let text = read();
         out.push(Ran {
             target: target.clone(),

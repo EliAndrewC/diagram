@@ -1,8 +1,9 @@
 // The decision over plain text: what changed, what it owes, each unit's fingerprint.
 
 use super::{
-    claims_of, digest, fingerprint, owed, question, quotation_key, read_notes, reading, reading_of,
-    stem_of, Keyed, Record, Unit,
+    claims_of, digest, fingerprint, notes_in, originals_in, owed, pairs_of, question,
+    quotation_key, read_notes, reading, reading_of, stem_of, Keyed, Record, Unit, NOTE,
+    ORIG_STORED,
 };
 
 fn files(pairs: &[(&str, &str)]) -> Keyed<String> {
@@ -201,4 +202,23 @@ fn many_notes_files_are_kept_and_the_table_starts_again() {
         Record::of(&files(&named), &files(&[])).notes.iter().count(),
         12
     );
+}
+
+// The plain search finds what the two patterns match (502 T88), on the forms they refuse too: an empty key, an attribute after the key,
+// an item never closed, one opening inside another's body.
+#[test]
+fn a_file_s_notes_and_originals_are_found_as_their_patterns_match_them() {
+    for text in [
+        BASE_NOTES,
+        "",
+        "<li data-note=\"\">empty</li><li data-note=\"a\">one</li>",
+        "<li data-note=\"a\" class=\"x\">no</li><li data-note=\"b\">\u{300c}\u{4e00}\u{300d}\n two</li>",
+        "<li data-note=\"a\">open <li data-note=\"b\">inner</li> tail</li>",
+        "<li data-note=\"a\">one</li><li data-note=\"b\">never closed",
+        "<li data-note=\"a\">one</li><li data-note=\"cut",
+    ] {
+        assert_eq!(notes_in(text), pairs_of(&NOTE, text), "{text}");
+        let stored = text.replace("data-note", "data-orig");
+        assert_eq!(originals_in(&stored), pairs_of(&ORIG_STORED, &stored), "{stored}");
+    }
 }

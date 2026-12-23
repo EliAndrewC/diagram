@@ -1,8 +1,6 @@
-// RED FIRST (feature 451 T462, the round arbiter's process-fault on `round:spec-fidelity|plan:451-time-retro-and-efficiency#T448@3`,
-// 2026-11-27): a task section still the `make task-add` template byte for byte is UNWRITTEN. T448's stub rode in other tasks'
-// `make plan-delta F=451` bundles, four reviewers ruled it decides nothing, and those rounds tripped the cap and held every plan-delta
-// dispatch of the feature. An unwritten section is left out of every bundle `make plan-delta` writes, and the arbiter's accept or
-// process-fault on its round records no verdict for it: it owes its first review once written, whatever was recorded before.
+// A task section still the `make task-add` template byte for byte is UNWRITTEN: it decides nothing, so a reviewer handed one spends a round
+// on nothing. It is left out of every bundle `make plan-delta` writes, and the arbiter's accept or process-fault on its round records no
+// verdict for it: it owes its first review once written, whatever was recorded before.
 
 use std::path::Path;
 
@@ -74,7 +72,7 @@ fn a_blank_stub_rides_in_no_bundle_until_its_text_differs() {
         let blocks_md = bundled(&root);
         assert!(blocks_md.contains("### T05 (the bath)"), "{blocks_md}");
         assert!(!blocks_md.contains("T07"), "{blocks_md}");
-        // a BLOCKED bundle verdict that named the stub (T448's rounds) does not put it back
+        // a BLOCKED bundle verdict that named the stub does not put it back
         let stub_keys: serde_json::Map<String, Value> = blocks(&with_stub(perf))
             .into_iter()
             .filter(|(k, ..)| k.contains("T07"))
@@ -150,7 +148,7 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
         "{after}"
     );
     assert!(after.get("block_reviews").is_none(), "{after}");
-    // a record that holds the stub's blocks and task CLEAR, as the arbiter wrote T448's before T462: the filled section is owed
+    // a record that holds the stub's blocks and task CLEAR: the filled section is owed all the same
     let plan = with_stub(false);
     let section = &task_sections(&plan)["T07"];
     let stub_clear: serde_json::Map<String, Value> = blocks(&plan)
@@ -170,10 +168,8 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
     assert!(bundled(&root).contains("the tub by the door"));
 }
 
-// RED FIRST (477 T316, 2026-12-09): the tick's archive writes its `<!-- plan-archive: ... -->` marker on the TAIL of the section before
-// the ones it moved - at the plan's end, the last-filed task's stub. That stub's last block then differed from the template by the
-// marker, was read written, and rode in every `make plan-delta` bundle in place of the asking builder's section: T313's for 477 T292's
-// and T315's builders, T316's own for T316's (`blocks-T316-97da873c`, 2 blocks, both the stub's).
+// The tick's archive writes its `<!-- plan-archive: ... -->` marker on the TAIL of the section before the ones it moved - at the plan's
+// end, the last-filed task's stub. The marker is no one's writing, so the stub is still unwritten and rides in no `make plan-delta` bundle.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle() {

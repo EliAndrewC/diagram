@@ -1,4 +1,4 @@
-// The counts of one setting's pieces of the window (the parent module's doc, "THE COUNTS").
+// The counts of one setting's pieces of the window (the parent file's opening comment, THE COUNTS).
 
 use std::collections::HashMap;
 
@@ -57,9 +57,9 @@ impl Span {
 pub struct Counts {
     // A staged hand-in to the correctness tier's `moved` line holding it.
     pub to_develop: Span,
-    // That `moved` line to the push of the batch that lands it.
+    // That `moved` line to the change's landing on main ([`landed`]).
     pub to_main: Span,
-    // A hand-in to the push of the batch that lands it.
+    // A hand-in to its landing on main ([`landed`]).
     pub hand_in_to_main: Span,
     // Each `hand-in-conflict` line's holder (`<feature> <tasks>`).
     pub conflicts_in: Vec<String>,
@@ -67,7 +67,7 @@ pub struct Counts {
     pub returned: Vec<String>,
     // Each `built-on-refused` line's outcome.
     pub built_on: Vec<String>,
-    // A hold's first owed line to the held change's landing or its `integrate` entry.
+    // A hold's first owed line to the push of a batch holding the held change, or its `integrate` entry.
     pub hold: Span,
 }
 
@@ -78,10 +78,9 @@ fn holds(v: &Value, key: &str, sha: &str) -> bool {
         .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(sha)))
 }
 
-// THE LANE'S LOG BY WHAT THE COUNTS ASK OF IT (477 T297): read once a column, so a hand-in's questions - its batch's push, its
-// `landed` line, its `moved` line, whether it was ejected - read only the lines that answer them. WHY: each of the 939 staged
-// hand-ins of 2026-12-02T12Z to 12-09T12Z read the 19,930-line log again for each question, a `moved` line's snapshots once a
-// `moved` line: 42 s of the report's 90 s once the tie was mended (477 T297's figures). Each answer is the one the whole log gave.
+// The lane's log by what the counts ask of it, read once a column, so that a hand-in's questions - its batch's push, its `landed` line,
+// its `moved` line, whether it was ejected - read only the lines that answer them. A week holds about a thousand hand-ins and a log of
+// about 20,000 lines, and reading the whole log for each question took about half of the report's time.
 struct Lane<'a> {
     // Its lines alone, for `lane_log`'s questions.
     values: &'a [Value],
@@ -189,13 +188,12 @@ impl<'a> Lane<'a> {
     }
 }
 
-// WHEN THE HAND-IN `h` (handed in at `after`) REACHED MAIN (464 T13), read from the lane's state (`l7r_lane::lane_log`) as well
-// as a batch's push - the earliest of: the successful push of a batch holding it ([`Lane::pushed`]); a `landed` line listing it, or
-// the first `origin/main` that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log
-// reads it ejected (`lane_log::ejected`, 461 T136); and, where a later hand-in of its task supersedes it (`lane_log::superseded`),
-// that later one's landing, whose commit carried its work (461 plan D14). Until T13 the push alone was read, so over
-// 2026-11-28T00:49Z to 11-29T00:07Z 69 of 111 origin hand-ins read open: 13 landed by a `landed` line after a push that exited 2,
-// 18 on main by hand, 35 superseded.
+// When the hand-in `h` (handed in at `after`) reached main, read from the lane's state (`l7r_lane::lane_log`) as well as a batch's push:
+// the earliest of the successful push of a batch holding it ([`Lane::pushed`]); a `landed` line listing it, or the first `origin/main`
+// that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log reads it ejected
+// ([`Mentions::ejected`]); and, where a later hand-in of its task supersedes it (`lane_log::superseded`), that later one's landing, whose
+// commit carried its work. The push alone is not enough: most hand-ins it leaves open are on main, landed after a push that exited
+// other than 0, by hand, or in the hand-in that superseded them.
 fn landed(logs: &Logs, lane: &Lane, all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
     let sha = h.commit.as_str();
     let held = [lane.listed(sha, after), logs.main.get(sha).copied()]
@@ -218,7 +216,7 @@ fn landed(logs: &Logs, lane: &Lane, all: &[HandIn], h: &HandIn, after: f64) -> O
 
 #[cfg(test)]
 thread_local! {
-    // The lane log's lines the counts read on this thread: a test's count of the work a column does (477 T297).
+    // The lane log's lines the counts read on this thread: a test's count of the work a column does.
     // PROCESS: NONE (a test build's counter)
     pub(super) static READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -298,8 +296,9 @@ fn became(v: &Value) -> String {
         .to_owned()
 }
 
-// A `landed` line ended by a hold: counted where it is the FIRST batch that hold ended (its `rows` and first held change), from
-// its batch's `owed` line (else the `landed` line) to the held change's landing or its `integrate` entry (`why` `hold`).
+// The span of the hold a `landed` line ended, counted only where this is the FIRST batch that hold ended (told by the hold's `rows` and
+// first held change): from the batch's `owed` line (else the `landed` line) to the push of a batch holding the held change, or its
+// `integrate` entry (`why` `hold`).
 fn hold(logs: &Logs, lane: &Lane, (t, v): (f64, &Value), span: &mut Span) {
     let h = &v["hold"];
     let Some(first) = h["held"].get(0).and_then(Value::as_str) else {

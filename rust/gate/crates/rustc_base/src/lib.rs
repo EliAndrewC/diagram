@@ -1,10 +1,9 @@
-// WHAT THE LANE READS OF THE RUST CHECKS (501 T98): the crates' manifests and sources as the checks read them, and the mark of a build
-// on the critical path. The checks themselves are the crate above, `l7r_gate_rustc`, which reads these too.
+// WHAT THE LANE READS OF THE RUST CHECKS: the crates' manifests and sources as the checks read them, and the mark of a build on the
+// critical path. The checks themselves are the crate above, `l7r_gate_rustc`, which reads these too.
 //
-// WHY ITS OWN CRATE: `lane_base`, `lane_tier` and `lane_snapshot` built on all of `rustc` (35.7k lines) for three names -
-// `BUILD_CRITICAL`, `declared` and `unit_tests_only` - so each edit of the checks rebuilt eleven crates, 134.8k lines a commit against
-// 38.8k without them (501 T90, `docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`). Only what those names
-// call is here; what the checks alone read stays above, where an edit rebuilds nothing of the lane.
+// WHY ITS OWN CRATE: the lane's crates need only a few names of the checks. Built on all of `l7r_gate_rustc` for them, they would be
+// rebuilt at each edit of the checks. So only what those names call is here; what the checks alone read stays above, where an edit
+// rebuilds nothing of the lane.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -22,13 +21,22 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and, since 477 T700,
-// the lane gate's makes (`lane_base::ask::in_tree`); nothing else sets it, and `rustc`'s `slot/critical.rs` reads it as set in the tree of a
-// repair promotion waits for. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument (497 T11).
+// Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and the lane gate's makes
+// (`lane_base::ask::in_tree`). No other run is started with it; the launchers and `rustc`'s `slot/critical.rs` treat the tree of a repair
+// promotion waits for as if it were set. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument.
 pub const BUILD_CRITICAL: &str = "L7R_BUILD_CRITICAL";
 
+// THE BUILDER COUNTS OF A SHELL: each is one command's word over the clone's recorded setting, so neither a test, which records its own
+// count in its own fixture, nor the lane's runner, which serves the recorded one, takes it from the shell that started it. A runner
+// started from a shell that exports them would otherwise hand them to the checks it runs, whose tests then fail.
+pub const BUILDER_COUNTS: [&str; 3] = ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"];
+
+// The compiler-token pool's size, a shell's word as those are (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
+// them; a check's cargo keeps it, for `lane_watch`'s token split reads each cargo's beside its `make`'s.
+pub const BUILD_TOKENS: &str = "L7R_BUILD_TOKENS";
+
 // What makes a binary a test target of its own: a test (`#[test]`, `#[tokio::test]`), code under `cfg(test)`, or a module file it
-// declares (`mod x;`), whose tests the coverage run (`--lib`) never builds (T57).
+// declares (`mod x;`), whose tests the coverage run (`--lib`) never builds.
 static BIN_TEST: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?m)#\[\s*(?:\w+::)*test\b|\bcfg(?:_attr)?!?\s*\([^)]*\btest\b|^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;",
@@ -105,14 +113,14 @@ pub fn rust_text(dir: &Path) -> String {
 }
 
 // The paths a crate's tests read of the tree at run time (`[package.metadata.l7r] reads = ["scripts/", ...]`, `"."` the whole tree,
-// the other crates' files too, but the append-only records): a change to one runs its tests again. Before T93 every crate's tests were keyed on the whole tree, so editing a
-// spec ran all eighteen.
+// the other crates' files too, but the append-only records): a change to one runs its tests again, and a change to a file that is
+// neither declared nor part of the crate's build does not.
 #[must_use]
 pub fn declared_reads(manifest: &Path) -> Vec<String> {
     metadata_list(manifest, "reads")
 }
 
-// A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (477 T122, `kept/readers.rs`).
+// A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (`rustc`'s `kept/readers.rs`).
 #[must_use]
 pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
@@ -140,7 +148,7 @@ pub fn under(path: &str, read: &str) -> bool {
 }
 
 // Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.
-// The correctness tier asks it of a hand-in's documents (494 T52, `lane_tier/src/snapshot/waits.rs`).
+// The correctness tier asks it of a hand-in's documents (`lane_tier/src/snapshot/waits.rs`).
 #[must_use]
 pub fn declared(root: &Path, paths: &[&str]) -> bool {
     crates(root, &[]).iter().any(|m| {
@@ -150,24 +158,19 @@ pub fn declared(root: &Path, paths: &[&str]) -> bool {
     })
 }
 
-// Is the crate's `cargo test` its unit tests alone - no binary holding a test, no integration test, example, bench or doctest beside
-// its library, which `cargo test` builds and runs and a coverage run (`--lib`) does not (T111)? No doctest can stand since the one
-// comment form's sweep (477 T580), and no test run asks one (477 T574).
+// Is the crate's `cargo test` its unit tests alone - no binary holding a test, no integration test, example or bench beside its
+// library, which `cargo test` builds and runs and a coverage run (`--lib`) does not? Where it is, a green coverage pass answers for the
+// crate's plain test run too, which is then not built and run a second time. No doctest is asked about: comments here are `//` alone,
+// so none stands, and no test run asks for one.
 //
-// A BINARY THAT HOLDS NO TEST ADDS NONE (feature 451 T57; the GM 2026-11-20, FR-013): `cargo test` builds a binary target in its test
-// cfg and runs its harness, which with no test in it runs nothing - every binary of the workspace's (`src/main.rs`, `src/bin/`, a
-// `[[bin]]`'s path) held none, observed 2026-11-21, method: each read for `#[test]`, `cfg(test)` and `mod x;`. Its compiling is
-// `make static`'s lint (`clippy --all-targets`, the binary's test cfg too) and the launchers' own builds. So the guard, the gate's
-// binary, `pool`, the engines, the browser and the embedder, and the crates whose only fences are `text` ones, have their whole
-// `cargo test` in the coverage run, and a green pass answers for their plain run: before T57 the guard's plain test binary was built
-// and run again after its coverage pass, 25 builds (4.5 min) and 23 runs (2.1 min) after a green coverage run with no edit between,
-// measured 2026-11-21 (the event log's Phase lines since 2026-11-20T12:35Z; an upper bound, as an edit made by the shell, or of the
-// tree its tests read, is not seen there).
+// A BINARY THAT HOLDS NO TEST ADDS NONE: `cargo test` builds a binary target in its test cfg and runs its harness, which with no test
+// in it runs nothing. That the binary compiles is held by `make static`'s lint (`clippy --all-targets`, the binary's test cfg too) and
+// by the launchers' own builds.
 #[must_use]
 pub fn unit_tests_only(manifest: &Path) -> bool {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     // the premise a coverage pass rests on, held where it could break: code reading the coverage build's own cfg - code alone, its
-    // comments and strings blanked: a comment naming the attribute cost the lane's crate and this one the rule (489 T61)
+    // comments and strings blanked, so that a comment naming the attribute does not cost a crate the rule
     let sources = blanked(&rust_text(&dir.join("src")));
     library_tests_only(manifest) && !COVERAGE_CFG.is_match(&sources).unwrap_or(true)
 }

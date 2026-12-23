@@ -1,17 +1,10 @@
-// The research search (feature 449 T138, phase 4's S4 under `ask:449-phase4-slices`): `scripts/record/semantic_index.py` and
-// `research_search.py` ported, wired, and deleted in the same cut.
+// The research search. A text search finds a term and misses the same idea in other words or in another language, so a question is answered
+// by meaning as well: each passage of the record's pages and of the archive's texts is a BGE-M3 vector, and a question finds the passages
+// nearest it. [`search`] runs both searches in one call, because each finds sources the other misses.
 //
-// WHY (the GM, 2026-10-29, `specs/447-semantic-index/request.md`): a text search finds a term and misses the same idea in other words or
-// another language, so a question is answered by meaning as well - each passage of the record's pages and the archive's texts is a BGE-M3
-// vector, and a question finds the passages nearest it; `research_search` runs the meaning search and the text search in one call (feature
-// 447 amendment 3: each found sources the other missed).
-//
-// The round arbiter's ruling `ask:449-phase4-slices` Q11: "a Rust embedder runs the same BGE-M3 weights (fastembed-rs or ort over the same
-// ONNX) against the stored index. FR-002 holds the result lists (ids and order) on recorded queries, not the float bytes." The embedder is
-// the `l7r-embed` program ([`embed`]); the index the Python stored is read and updated as it was ([`npz`], [`index`]).
-//
-// [`text`] reads a page as the index cut it, [`corpus`] lists the passages by shard, [`index`] builds, finds and commits, [`rank`] orders
-// by similarity, [`search`] is `research_search`, [`cli`] the command lines.
+// [`text`] reads a page and cuts it into passages, [`corpus`] lists the files by shard, [`index`] builds, finds and commits, [`npz`] is a
+// shard's file, [`embed`] gets the vectors from the `l7r-embed` program, [`rank`] orders by similarity, and [`cli`] holds the command
+// lines.
 
 pub mod cli;
 pub mod corpus;
@@ -24,7 +17,7 @@ pub mod text;
 
 pub use l7r_gate_core::Reply;
 
-// What failed, in words (the Python's traceback; its text is not an output FR-002 binds, `ask:449-usage-text`).
+// What failed, in words.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);
 
@@ -36,15 +29,15 @@ impl std::fmt::Display for Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-// `semantic_index.py`'s constants: the model's name in each passage's fingerprint, its folder under the index, the vectors' length,
-// the index's folder in the archive's working copy, the model cache under the sources home, and a record shard's questions.
+// In order: the model's name in each passage's fingerprint, its folder under the index, its vectors' length, the index's folder in the
+// archive's working copy, and the downloaded model's folder beside that working copy.
 pub const MODEL: &str = "Xenova/bge-m3-int8";
 pub const MODEL_DIR: &str = "bge-m3-int8";
 pub const DIM: usize = 1024;
 pub const INDEX_DIR: &str = "semantic-index";
 pub const CACHE: &str = "model-cache";
-// A few hundred words of English; a CJK passage is cut at the same length (the trial measured 900 against 1,800: the same characters a
-// second).
+// About 150 words of English; Chinese and Japanese are cut at the same length. Passages of 1,800 characters were embedded at the same
+// number of characters a second, so longer ones save no time.
 pub const PASSAGE_CHARS: usize = 900;
 pub const RECORD_SHARD: i64 = 100;
 pub const QUESTIONS: &str = "research/questions";
@@ -55,7 +48,7 @@ pub fn index_dir(archive_dir: &std::path::Path) -> std::path::PathBuf {
     archive_dir.join(INDEX_DIR).join(MODEL_DIR)
 }
 
-// `seq[:k]`'s length, as Python slices: a negative `k` counts from the end.
+// How many of `len` items the first `k` are; a negative `k` leaves that many off the end.
 #[must_use]
 pub fn head(len: usize, k: i64) -> usize {
     let len_i = i64::try_from(len).unwrap_or(i64::MAX);

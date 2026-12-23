@@ -1,6 +1,6 @@
-// The builders of `measure pre-review` (477 T296): each transcript whose first user prompt carries a `BUILDER-BRIEF <feature> T<n>
-// KIND=<kind>` line, read once - its first and last timestamps and its usage folded as `measure spent` folds it. A transcript that
-// is no builder's is left at its first user record.
+// The builders that `measure pre-review` counts: each transcript whose first user prompt carries a `BUILDER-BRIEF <feature> T<n>
+// KIND=<kind>` line, with its first and last timestamps and its usage, folded as `measure spent` folds it. A transcript that is no
+// builder's is read no further than that first prompt.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
@@ -38,7 +38,7 @@ pub struct Builder {
 }
 
 impl Builder {
-    // The baseline's `builders-w7.tsv` row.
+    // Its row in `builders-window.tsv`, in the columns of the trial's baseline.
     #[must_use]
     pub fn row(&self) -> String {
         format!(
@@ -73,8 +73,8 @@ pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
 }
 
 // Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under the
-// `-diagram*` projects of `projects`, however long ago last written (477 T296's plan review: a task whose first builder ended
-// before the window is still briefed before it). Each transcript is read only to its first user record.
+// `-diagram*` projects of `projects`, however long ago last written: a task whose first builder ended before the window was still
+// briefed before it. Each transcript is read only to its first user prompt.
 pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     let mut first: BTreeMap<String, f64> = BTreeMap::new();
     for p in every_transcript(projects, |_| true) {
@@ -89,7 +89,7 @@ pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     first
 }
 
-// A transcript's brief's feature and tasks and its earliest timestamp up to its first user record, where that record is a brief.
+// A transcript's brief's feature and tasks and its earliest timestamp up to its first user prompt, where that prompt is a brief.
 fn opening(path: &Path) -> Option<(String, String, f64)> {
     let file = std::fs::File::open(path).ok()?;
     let mut earliest: Option<String> = None;

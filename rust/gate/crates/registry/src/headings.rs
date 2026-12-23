@@ -1,24 +1,16 @@
-// Every feature class's `Entry:` still RESOLVES - the half of feature 234 that is decidable (`scripts/gates/check-entry-headings.py`,
-// ported by feature 449 T149 under `ask:449-phase4-slices` Q5; placed in phase 4 with the registry by `ask:449-T065-scope`).
+// Every feature class's `Entry:` names research questions that exist.
 //
-// WHY IT IS GATED WHERE THE DRIFT REPORT IS NOT: a class pointing at a question that no longer exists has no legitimate form, so it fires
-// on exactly the thing it names. `sources::research_questions` drops a question that is not there, silently, and the References tab goes
-// quietly empty on every map carrying the kind; `research/CLAUDE.md` requires a rename to fix its inbound entries, and this is the
-// mechanism that sentence never had. Measured 2026-09-12: 0 of 51 entries broken - prophylactic, and it says so.
+// A broken one is refused, not only reported, because a class pointing at a question that is not there is never right, and nothing else
+// would show it: `sources::research_questions` silently drops such a question, and the References tab is empty on every map that has the
+// kind. `research/CLAUDE.md` asks whoever renames a question to mend the entries that point at it, and this check holds them to it. It runs
+// at the push, because a change of research pages alone owes no gate.
 //
-// THE ONE LEGITIMATE NON-MATCH is a section deliberately not written, `(no dedicated entry - recorded as silent)`, recognized explicitly
-// ([`SILENT`]) and never by the absence of a match, so a broken pointer and a declared silence cannot be confused; `make audit` lists
-// every entry taking it ([`silent_listing`]).
+// The one entry that may name no question is a section deliberately not written, `(no dedicated entry - recorded as silent)`. It is
+// recognized by those words ([`SILENT`]) and never by the absence of a match, so a broken pointer and a declared silence cannot be
+// confused, and `make audit` lists every entry that has them ([`silent_listing`]).
 //
-// EVERY KIND, BOTH REGISTRIES (feature 449 T164): the Python read `CLASSES` alone, so the 99 building-map kinds (`COMPOUND_CLASSES`) were
-// never checked - a sheet's modal pointing at a renamed question went as quietly empty as a hamlet's did before feature 234. T149's
-// port kept that gap (covering it makes the check refuse more, which FR-002's fix exception does not reach inside a port) and T164
-// closes it in a commit of its own. ONLY WHAT IS NEW IS MARKED (T164's plan review): every line the check and `make audit`'s listing
-// gave before stays byte for byte - a hamlet kind named by its bare key, the listing's rows at their old width and its count line -
-// and a sheet kind is named `sheet/<slug of the key>` (`sheet/cinnabar-workshop`), which also tells apart the four keys both
-// registries hold (`burial-ground`, `garden`, `notice-board`, `well`); the hamlet's are checked first, sorted by key, then the sheet's,
-// and the listing gives the sheet's silences a block of their own after the hamlet's.
-// RUN AT THE GATE AND AT THE PUSH: a research-page-only delta owes no gate, so the push holds it.
+// Both registries are checked, the hamlet's first. A hamlet kind is named by its bare key and a building-map kind as
+// `sheet/<slug of the key>`, because the two share four keys: `burial-ground`, `garden`, `notice-board` and `well`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -32,10 +24,10 @@ use l7r_gate_research::Result;
 use crate::about::{classes, compound_classes, slug, FeatureClass};
 use crate::kinds::SHEET_REGISTRY;
 
-// The name `usage_log` (the gate's `log usage`) records this check's runs under (feature 406 T03).
+// The name `usage_log` (the gate's `log usage`) records this check's runs under.
 pub const USAGE_LOG_TOOL: &str = "check-entry-headings";
 
-// The declared-silence form: a section deliberately not written, recognized rather than inferred.
+// The words of a declared silence.
 pub static SILENT: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?i)\(no dedicated entry\s*-\s*recorded as silent\)"));
 
@@ -59,11 +51,11 @@ pub fn unresolved(root: &Path, entry: &str) -> Vec<String> {
 // The hamlet's kinds and the sheet's, each with the name the check gives it.
 type Blocks = [Vec<(String, FeatureClass)>; 2];
 
-// Both registries' kinds, each block named and sorted by key - the hamlet's then the sheet's - or None where this tree has no engine (a
-// repository the push's fixtures build): nothing to be right or wrong about there, a no-op and not a failure.
+// Both registries' kinds ([`named`]), or None where this tree has no engine, as in a repository the push's tests build: there is nothing
+// there to be right or wrong about, so the check passes.
 //
 // # Errors
-// A kind's modal file missing or refused - the import error the Python had; the hamlet registry's first, as it loads first.
+// A kind's modal file missing or refused, the hamlet registry's first.
 fn loaded(root: &Path) -> Result<Option<Blocks>> {
     if !root.join("l7r").is_dir() {
         return Ok(None);
@@ -71,7 +63,7 @@ fn loaded(root: &Path) -> Result<Option<Blocks>> {
     Ok(Some(named(root)?))
 }
 
-// The hamlet's kinds by their bare key, as the check named them before T164, and the sheet's as `sheet/<slug>`, each sorted by key.
+// The hamlet's kinds by their bare key and the sheet's as `sheet/<slug>`, each block sorted by key.
 fn named(root: &Path) -> Result<Blocks> {
     let block = |mut kinds: Vec<FeatureClass>, name: &dyn Fn(&str) -> String| {
         kinds.sort_by(|a, b| a.key.cmp(&b.key));
@@ -87,7 +79,7 @@ fn named(root: &Path) -> Result<Blocks> {
     Ok([hamlet, sheet])
 }
 
-// Every class whose `Entry:` resolves to no research question and is not a declared silence.
+// Every class whose `Entry:` names a question the record does not hold, or names none, and is not a declared silence.
 //
 // # Errors
 // The registry not loading.
@@ -108,9 +100,9 @@ pub fn broken(root: &Path) -> Result<Vec<String>> {
     Ok(bad)
 }
 
-// Proves the check still bites: fires on a question that does not exist, stays quiet on a real one, and the declared-silence form
-// swallows no broken pointer. A checker that cannot fail is worth nothing. The pointers it must not resolve are built from parts, so the
-// research-pointer check reads no fixture here.
+// Proves the check still bites: it names a question that does not exist, stays quiet on a real one, and takes no broken pointer for a
+// declared silence. The pointers it must not resolve are built from parts, so that the research-pointer check does not read them here as
+// real ones.
 fn selftest(root: &Path) -> Result<std::result::Result<String, String>> {
     let real = "research/questions/0023-the-dike-pond-hamlet-its-houses-boats-and-manure-jars.html";
     let silence = format!(
@@ -123,7 +115,7 @@ fn selftest(root: &Path) -> Result<std::result::Result<String, String>> {
         "field-archetypes"
     );
     let silent = |t: &str| SILENT.is_match(t).unwrap_or(false);
-    // the FORM half always runs: telling a declared silence from a broken pointer is this check's own logic and owes nothing to the engine
+    // these three always run: telling a declared silence from a broken pointer needs no engine
     let mut checks = vec![
         (silent(&silence), "the declared silence must be recognized"),
         (
@@ -159,10 +151,8 @@ fn selftest(root: &Path) -> Result<std::result::Result<String, String>> {
     })
 }
 
-// `l7r-gate check entry-headings [ROOT] | --selftest`: exit 1 naming each broken entry, as the Python did; a failed self-test exits 1
-// with its assertion. The second value is whether the run is recorded in the usage log: a registry that does not load exits 1 with
-// its refusal and records nothing, as the Python's import raised before its run was recorded (its traceback's text is not an output
-// FR-002 binds, `ask:449-usage-text`; its exit status and the absent record are).
+// `l7r-gate check entry-headings [ROOT] | --selftest`: exit 1 naming each broken entry; a failed self-test exits 1 with its reason. The
+// second value says whether the run is recorded in the usage log: one whose registry did not load, or whose self-test failed, is not.
 #[must_use]
 pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
     let reply = |stdout: String, stderr: String, code: i32| l7r_gate_core::Reply {
@@ -202,9 +192,9 @@ pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
     }
 }
 
-// What `make audit` lists of the declared silences (the Makefile's one-line Python before T149): each hamlet class taking the form, then
-// their count, as before T164; then the building-map kinds' block (feature 449 T164), its rows at a width of their own (29, the longest
-// `sheet/<slug>`, where the hamlet's 22 fits a bare key) and its own count, so no line the listing gave before changes.
+// What `make audit` lists of the declared silences: each hamlet class that has one, with their count, then the building-map kinds' the same
+// way. Each block pads its names to a width of its own: 29, the longest `sheet/<slug>`, for the building-map kinds, and 22 for the
+// hamlet's, one short of the longest key.
 //
 // # Errors
 // The registry not loading.

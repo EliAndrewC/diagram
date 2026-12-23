@@ -82,9 +82,8 @@ const PLAN_375: &str = "# plan\n\n**D1 - the gatehouse.** Each sheet draws its g
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_verdict_survives_a_typo_and_nothing_more() {
-    // one reviewed, committed plan for every edit, each put back after it is judged: `owed` reads the tree and writes nothing, so each
-    // edit is judged against the same reviewed plan the eight fresh repositories held (feature 449 T167: their eight `git init`s,
-    // adds and commits ran over FR-008's tenth of a second)
+    // one reviewed, committed plan for every edit, each put back after it is judged: `owed` reads the tree and writes nothing, so each edit
+    // is judged against the same reviewed plan, and a fresh repository for each would only make the test slow
     let dir = feature(Some(PLAN_375), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -562,9 +561,9 @@ fn a_typo_since_an_accept_is_forgiven_before_the_accepted_text_is_committed() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_task_verdict_survives_a_typo_committed_or_not() {
-    // decide's notice states it (feature 451 T308): `record_task` keeps the section's text with its digest (467 T15, so the next round's
-    // bundle shows what was judged), and `History::section` reads it there before plan.md's committed versions, so a typo fixed in a
-    // section reviewed and not yet committed - a builder's tree, always - keeps the verdict, as it did only once committed before.
+    // decide's notice states it: `record_task` keeps the section's text with its digest, and `History::section` reads it there before
+    // plan.md's committed versions, so a typo fixed in a section reviewed and not yet committed - a builder's tree, always - keeps the
+    // verdict
     let plan = "# plan\n\n## T17 - x\n\n### T17 Decisions\n\n**D1** the rule of teh 3 ways.\n";
     let dir = feature(Some(plan), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
@@ -591,8 +590,8 @@ fn a_task_verdict_survives_a_typo_committed_or_not() {
     assert!(current(&typo) && !current(&digit));
 }
 
-// RED FIRST (451 T472): a red gate's ruling now owes ONE section for the batch, `### T05, T06 part B (<UTC>)`; quiet, it leaves its
-// first task's section reviewed as a one-task part B does, or every red would cost that task a re-review.
+// A red gate's ruling owes ONE section for the batch, `### T05, T06 part B (<UTC>)`; where it decides nothing, it leaves its first task's
+// section reviewed as a one-task part B does, or every red would cost that task a re-review.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_quiet_bundle_part_b_leaves_its_first_task_s_section_reviewed() {
@@ -607,7 +606,7 @@ fn a_quiet_bundle_part_b_leaves_its_first_task_s_section_reviewed() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
-    // 451 T487: T475's removed stub heading, answered by T475's CLEAR task verdict, was owed by `make plan-delta` and by no tick
+    // the removed stub heading is answered for by the task's CLEAR verdict, to `make plan-delta` as to the tick
     let plan = "# p\n\n### T02 (filed from a finding)\n\nwhy\n\n### T02 Approach (checklist part A)\n\n1. The well (FR-002).\n";
     let dir = feature(Some(plan), None);
     std::fs::write(dir.join("tasks.md"), "- [ ] T02 b\n- [ ] T03 c\n").unwrap();
@@ -631,9 +630,8 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
     assert_eq!(super::owed_for(&dir, &["T02"]), None);
 }
 
-// RED FIRST (477 T388): `make plan-delta` and a tick read what a plan owes through one reader ([`super::read_base`], [`super::owed_in`]):
-// a record of the whole plan's era (`plan_sha256`, no `blocks`), CLEAR at the plan's digest, owes neither. Before, plan-delta read
-// the record without the blocks [`super::base`] gives it, and owed every block a tick held CLEAR.
+// `make plan-delta` and a tick read what a plan owes through one reader ([`super::read_base`], [`super::owed_in`]): an older record that
+// holds one verdict for the whole plan (`plan_sha256`, no `blocks`), CLEAR at the plan's digest, owes neither.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
@@ -649,9 +647,8 @@ fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
     assert_eq!(super::owed_for(&bare, &["T05"]).unwrap().0, "plan-missing");
 }
 
-// RED FIRST (477 T388, from 483 T17's refused tick of 2026-12-12): a tick of a task whose section is the unfilled `make task-add`
-// stub is held for it and says so - never that `make plan-delta` builds the review, which bundles no unwritten section (451 T462)
-// and owes nothing there.
+// A tick of a task whose section is the unfilled `make task-add` stub is held for it and says so - never that `make plan-delta` builds the
+// review, which bundles no unwritten section and owes nothing there.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing() {
@@ -667,8 +664,8 @@ fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing(
     assert!(named && !sent, "{reason}");
 }
 
-// 477 T388: a tick held on changed blocks and on two unfilled stubs names each apart - the changed ones plan-delta's to bundle, the
-// stubs their own tasks' to write.
+// A tick held on changed blocks and on two unfilled stubs names each apart - the changed ones plan-delta's to bundle, the stubs their own
+// tasks' to write.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
@@ -685,7 +682,7 @@ fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
     assert!(changed && bath && stubbed, "{reason}");
 }
 
-// 477 T388: a [`super::Base::Missing`] owes no key - its answer is the base's own hold, which [`super::finish`] gives back.
+// A [`super::Base::Missing`] owes no key - its answer is the base's own hold, which [`super::finish`] gives back.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn a_missing_base_owes_no_key() {
@@ -695,9 +692,8 @@ fn a_missing_base_owes_no_key() {
     assert_eq!(super::owed_in(&base, None, None, &BTreeSet::new()), none);
 }
 
-// RED FIRST (477 T425, from 485 T02's first plan review, 2026-12-12): a builder's tree starts at develop, which lacks the verdicts a
-// sibling task's review wrote on staging, so `make plan-delta` judged 9 blocks where 2 were its own. It reads staging's record as
-// its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
+// A builder's tree starts at develop, which lacks the verdicts a sibling task's review wrote on staging. `make plan-delta` reads staging's
+// record as its own for every block and task section whose digest matches the plan's: a matching CLEAR is taken, a block staging judged at
 // another digest is still owed, and the tree's own verdict at the plan's digest stands over staging's.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]

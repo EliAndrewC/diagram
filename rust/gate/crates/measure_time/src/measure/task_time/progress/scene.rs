@@ -1,5 +1,5 @@
-// Who is running, read from the lines (feature 451 T293; the rule and its measurement are `progress`'s doc): each agent's start,
-// stop and last own line, who dispatched it, each session's latest `Stop` and the calls open at this moment.
+// Who is running, read from the lines (the rule is `progress`'s doc): each agent's start, stop and last own line, who dispatched it, each
+// session's latest `Stop` and the calls open at this moment.
 
 use std::collections::{HashMap, HashSet};
 
@@ -79,12 +79,10 @@ pub struct Scene {
     pub seen: HashMap<String, Seen>,
     // The agents in the order first met.
     pub order: Vec<String>,
-    // session -> its latest `Stop`: when, and the ids it names in flight (None: a `Stop` written before the field).
+    // session -> its latest `Stop`: when, and the ids it names in flight (None where the line holds no such list, as old ones do not).
     stops: HashMap<String, (f64, Option<HashSet<String>>)>,
-    // session -> its latest `Stop` or `SubagentStop` that lists its background tasks: when, and the ids it names. Either line's
-    // list is the SESSION's, every agent's shells in it (measured 2026-12-02 over the 471 and 472 logs: the session's `Stop` at
-    // 04:32:18Z named `bedq7f307`, a subagent's `make format`; a `SubagentStop` at 06:50:11Z named the session's own `lane-wait`
-    // shell and four other agents), so it is the one bound on a background run no notice ended (471 T07).
+    // session -> its latest `Stop` or `SubagentStop` that lists its background tasks: when, and the ids it names. Either line's list is
+    // the SESSION's, every agent's shells in it, so it is the one bound on a background run no notice ended.
     shells: HashMap<String, (f64, HashSet<String>)>,
     // The calls open now: each actor's `PreToolUse` with no end, begun no earlier than its last call that ended and after its
     // last stop - an earlier one with no end was refused by a guard and never ran.
@@ -133,7 +131,7 @@ impl Scene {
                     a.stop = Some(t);
                     a.ctx = get(e, "ctx").as_u64();
                 } else {
-                    // every start and stop of an agent is read (451 T324): a line after its stop is the agent resumed
+                    // a line after its stop is the agent resumed, so the stop no longer stands
                     a.resumed |= a.stop.take().is_some();
                 }
                 a.last = a.last.max(t);
@@ -197,9 +195,9 @@ impl Scene {
         }
     }
 
-    // Whether background run `bg_id` of session `sid`, launched at `at`, is in flight by the session's latest `Stop` or
-    // `SubagentStop` that lists its background tasks: named on it, or launched after it; true where no such line can say. A shell
-    // that died with no notice is dropped at the next such line of any agent of its session - nothing else bounds it (471 T07).
+    // Whether background run `bg_id` of session `sid`, launched at `at`, is in flight by the session's latest `Stop` or `SubagentStop`
+    // that lists its background tasks: named on it, or launched after it; true where no such line can say. A shell that died with no
+    // notice is dropped at the next such line of any agent of its session, since nothing else bounds it.
     pub fn shell_in_flight(&self, sid: &str, bg_id: &str, at: f64) -> bool {
         self.shells
             .get(sid)
@@ -213,7 +211,7 @@ impl Scene {
             .is_some_and(|a| a.stop.is_none() && self.in_flight(&a.sid, aid, a.last))
     }
 
-    // `mine` and every agent they dispatched, and those dispatched.
+    // `mine` and every agent they dispatched, directly or through another agent.
     pub fn family(&self, mine: &[String]) -> HashSet<String> {
         let mut out: HashSet<String> = mine.iter().cloned().collect();
         loop {

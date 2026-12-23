@@ -1,5 +1,5 @@
-// What one filing puts into one file, and a task's box line as `make task-add` writes it - the filing's own, and the tick's, which
-// files a late note as a box of its own (477 T37; 497 T92: out of `task_add.rs`, so the tick does not build on the filing).
+// What one filing puts into one file, and a task's box line as `make task-add` writes it. The tick reads both too, since it files a late
+// note as a box of its own.
 
 use std::sync::LazyLock;
 

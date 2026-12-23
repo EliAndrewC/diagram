@@ -1,7 +1,9 @@
-// The sheet written (derivation T208, "Writes"): every drawn shape with its kind, in the form the audit and the page read of every building
-// map's sheet - the precinct rect of each court, the spine's grounds, the buildings with their rooms, bays and interiors, the doors, the parts,
-// the walls broken at their openings - and each caption DECLARED (its words, face, size and what it names), never placed: the one placer
-// seats them afterwards (`crate::caption_place`, feature 449 T202). Feet become pixels here alone, 3 px = 1 ft.
+// The sheet written: every drawn shape with its kind, in the form the audit and the page read of every building map's sheet - the
+// precinct rect of each court, the reserved open grounds (the hearing court, the gardens, the practice ground and the named yards), the
+// buildings with their rooms, bays and interiors, the doors, and the walls broken at their openings; the parts are drawn by
+// `emit_parts`. Each caption is declared here (its words, face, size and what it names) and never placed:
+// the one placer seats them all once the shapes are drawn (`crate::caption_place`). Feet become pixels by this file's [`px`] and [`PX`]
+// alone, 3 px = 1 ft.
 //
 // Research: the sheet's plumbing - NONE: text, ids, numbers and box geometry; each drawn rule claimed on its unit (the plan scale on each unit that maps feet to pixels)
 
@@ -59,14 +61,12 @@ pub fn px(x: f64, y: f64) -> (f64, f64) {
 
 // The sheet being written: its text, the next shape id and the declared captions.
 pub struct Svg {
-    // The text so far.
     pub out: String,
     next: usize,
     caps: Vec<String>,
 }
 
 impl Svg {
-    // An empty sheet.
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -272,7 +272,7 @@ fn hearing(s: &mut Svg, z: Bx, cx: f64) {
     s.put("</g>");
 }
 
-// The precincts, the spine's grounds and their furniture.
+// The precincts, the reserved open grounds and the hearing court's furniture.
 //
 // Research:
 //     the plan scale - research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama
@@ -341,8 +341,8 @@ fn room(s: &mut Svg, b: &Building, at: Bx, r: &Room, fill: &str) {
         }
         "dais" => {
             s.rect(bx, &format!(r##"fill="#8C6F3E" stroke="#4A3318" stroke-width="1" data-kind="{k}" data-id="{id}""##));
-            // the hand sheets' dark ink at 7 px, which reads on the dais and off it where the placer seats it (449 T338: a light
-            // caption seated off the dais read at about 1.8:1 on the hall's floor)
+            // the hand sheets' dark ink, which reads both on the dais and off it: a light caption would be all but lost where the
+            // placer seats it on the hall's floor
             (r##"font-size="7" font-weight="bold" fill="#3A2E1C""##, None)
         }
         "seat" => {
@@ -406,7 +406,7 @@ pub fn building(s: &mut Svg, b: &Building, at: Bx) {
         } else {
             format!(r#" data-kind="{k}""#)
         };
-        // an open-sided shed's roof hatched over its open sides, as the hand sheets draw a workshop colonnade (449 T359)
+        // an open-sided shed's roof is hatched, as the hand sheets draw a workshop colonnade
         let body = if b.interior.as_deref() == Some(OPEN_SHED) {
             "url(#colonnade-hatch)"
         } else {

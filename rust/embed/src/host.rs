@@ -1,8 +1,7 @@
-// The container's one embedder (502 T27): `l7r-embed host` holds the model and answers every tree's searches in turn over a socket.
+// The container's one embedder: `l7r-embed host` holds the model and answers every tree's searches in turn over a socket.
 //
-// WHY: each `l7r-embed serve` loaded its own copy, 1.13 GB for a question and 1.34 GB for a batch of eight (measured 2026-12-22), so two
-// searches at once could take the container over its memory cap (memguard killed a copy on 12-21 and on 12-22), and a lock around the
-// whole search held every tree up behind one tree's compile (1,260 s on 12-22).
+// WHY: a loaded model holds 1.13 GB for a question and 1.34 GB for a batch of eight, so a copy for each search could take the container
+// over its memory cap, and a lock around the whole search would hold every tree up behind one tree's compile.
 //
 // THE SOCKET IS A LINUX ABSTRACT ONE: its name belongs to the container (its network namespace), one process alone can hold it, and it
 // is free the moment that process is gone - so the name is also the lock on the model, with no lock file and no stale socket to clear.
@@ -12,9 +11,9 @@
 // THE NAME ([`name`]) holds a hash of the options and of this crate's own sources: trees on the same code share a server, and a tree
 // whose embedder was edited is never answered by another code's vectors.
 //
-// ONE MODEL ACROSS EVERY CODE: a server holds one of the machine's places ([`crate::places`], 501 T97) from before the load until its
-// model is dropped, so servers of different code take turns. One that waits loads nothing, its callers in its queue; the holder, seeing
-// it wait ([`crate::places::wanted`]), ends after `YIELD` without a caller of its own in place of its idle time.
+// ONE MODEL ACROSS EVERY CODE: a server holds one of the machine's places ([`crate::places`]) from before the load until its model is
+// dropped, so servers of different code take turns. One that waits loads nothing, its callers in its queue; the holder, seeing it wait
+// ([`crate::places::wanted`]), ends after `YIELD` without a caller of its own in place of its idle time.
 //
 // ONE REQUEST A CONNECTION, one connection at a time in the order they came: a request is at most one batch ([`crate::relay`]), so an
 // index build of thousands of passages lets a search in between its batches. A caller that connects and goes quiet is dropped after
@@ -39,9 +38,9 @@ const QUIET: Duration = Duration::from_secs(10);
 // PROCESS: GUESS
 const LOOK: Duration = Duration::from_millis(20);
 
-// How long a server another waits for, or one no caller has had an answer from yet, still waits for its callers: a GUESS knob, longer than
-// the pause between two batches of one build, so that a build does not lose the model at each. The second case is a search killed as its
-// server waited for a place: the model it no longer wants is let go at once.
+// How long a server goes on waiting for a caller where another server waits for its place, or where no caller has had an answer from it
+// yet: a GUESS knob, longer than the pause between two batches of one build, so that a build does not lose the model at each. The second
+// case is a search killed as its server waited for a place: nobody wants that model any more, and it is let go without its idle time.
 // PROCESS: GUESS
 const YIELD: Duration = Duration::from_secs(2);
 
@@ -131,8 +130,7 @@ pub fn host(
             idle.min(YIELD)
         };
         if last.elapsed() >= wait {
-            // its name let go in the moment after the last look, before the model's memory: only a caller who came within that moment is
-            // turned away
+            // the name is let go before the model's memory, so only a caller who came since the last look is turned away
             drop(callers);
             return Ok(());
         }

@@ -1,6 +1,6 @@
-// THE SNAPSHOT BATCH'S SEAMS ON A REAL REPOSITORY (491 T05, plan D1, D4): the rules are tested on descriptions and bare directories
-// beside their modules (`snapshot/`, `unowned/`, `spec_taken/`); here each reader and actor between them runs once on git and the
-// stand-in `make`, one case a road.
+// The snapshot batch's seams on a real repository: the rules are tested on descriptions and bare directories beside their modules
+// (`snapshot/` here, `unowned/` and `spec_taken/` in `rust/gate/crates/lane_batch/src/run/`); here each reader and actor between
+// them runs once on git and the stand-in `make`, one case a road.
 
 use super::super::super::snapshot::ALONE;
 use super::*;
@@ -12,10 +12,10 @@ use l7r_gate_lane_batch::run::unowned::EVENT;
 // The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
 const PART: &str = "specs/461-x/archive/refuse.md";
 
-// A row on [`PART`], a file the session filed, as lane-50's attempt 5 printed it.
+// A row on [`PART`], a file the session filed, as a first pass prints it.
 const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
 
-// Lane-292's record row: it names no change and no file of the batch.
+// A record gate's row: it names no change and no file of the batch.
 const PATHLESS: &str = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
 
 // A row naming a file of T01's change.
@@ -42,7 +42,7 @@ fn last_landed(w: &World) -> Value {
     lines_of(w, "landed").pop().unwrap()
 }
 
-// 465 T11: `staging` dropped the part after the snapshot was cut - taken from it, the attempt run again, and the batch lands.
+// `staging` dropped the part after the snapshot was cut - taken from it, the attempt run again, and the batch lands.
 #[test]
 fn a_spec_row_staging_has_fixed_is_taken_from_it_and_the_batch_lands() {
     let (w, one) = refusing("lane-seam-spec-taken", &[TAKEN]);
@@ -59,9 +59,9 @@ fn a_spec_row_staging_has_fixed_is_taken_from_it_and_the_batch_lands() {
     assert_eq!(last_landed(&w)["landed"], json!([one]));
 }
 
-// 468 T11: the batch ends on the filed part, no batch forms again on its snapshot. 494 T74, red first (lane-607 to lane-609,
-// 2026-12-19: three more batches on one bad line): nor on a later tip of `develop` that refuses the row still, each tip asked once by
-// the first pass alone; the tip that answers it lands both changes.
+// The batch ends on the filed part, and no batch forms again on its snapshot, nor on a later tip of `develop` that refuses the row
+// still, since each would end on the same bad line. Each tip is asked once by the first pass alone; the tip that answers it lands
+// both changes.
 #[test]
 fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_answers_it() {
     let (w, one) = refusing("lane-seam-unowned", &[TAKEN]);
@@ -90,8 +90,8 @@ fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_ans
     assert!(lines_of(&w, "eject").is_empty());
 }
 
-// 468 T11: an end that names no check is asked nothing, so a batch forms on the next tip; refused on the same files, it ends on its
-// `landed` line alone, the session told once.
+// An end that names no check is asked nothing, so a batch forms on the next tip; refused on the same files, it ends on its `landed`
+// line alone, the session told once.
 #[test]
 fn a_batch_the_same_files_refuse_again_ends_saying_nothing_new() {
     let (w, _one) = refusing("lane-seam-again", &[TAKEN]);
@@ -112,7 +112,7 @@ fn a_batch_the_same_files_refuse_again_ends_saying_nothing_new() {
     assert!(lines_of(&w, "eject").is_empty());
 }
 
-// 494 T74, red first: a failing line in a file two changes wrote blames the one that wrote it last alone, and the other lands.
+// A failing line in a file two changes wrote blames the one that wrote it last alone, and the other lands.
 #[test]
 fn a_failing_line_blames_the_change_that_last_wrote_its_file() {
     let w = world("lane-seam-last-wrote");
@@ -144,8 +144,8 @@ fn a_failing_line_in_a_file_a_filing_wrote_last_blames_no_change() {
     assert!(owners.contains(&filing[..10]), "{owners}");
 }
 
-// 477 T511, T579: the stop names the change a row beside it names; `develop` moved past the snapshot, the resume ends the batch to
-// re-form on the tip with no attempt run.
+// The stop names the change a row beside it names; `develop` moved past the snapshot, the resume ends the batch to re-form on the
+// tip with no attempt run.
 #[test]
 fn a_stop_on_a_stale_snapshot_names_the_change_beside_and_its_resume_ends_the_batch() {
     let (w, one) = refusing("lane-seam-stale", &[PATHLESS, BESIDE]);
@@ -161,8 +161,8 @@ fn a_stop_on_a_stale_snapshot_names_the_change_beside_and_its_resume_ends_the_ba
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
 }
 
-// 477 T151 (lane-375): the batch waits on `develop`, whose tip is asked the row once by the first pass alone and answers it: the
-// batch re-forms there and lands.
+// The batch waits on `develop`, whose tip is asked the row once by the first pass alone and answers it: the batch re-forms there
+// and lands.
 #[test]
 fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it() {
     let (w, one) = refusing("lane-seam-develop", &[PATHLESS]);
@@ -188,7 +188,7 @@ fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it()
     );
 }
 
-// 477 T196 (lane-327): both changes' ticks wait on a fix pending on a task outside the batch - held out with no first pass asked.
+// Both changes' ticks wait on a fix pending on a task outside the batch - held out with no first pass asked.
 #[test]
 fn changes_whose_ticks_wait_on_a_fix_pending_elsewhere_are_held_before_the_gate() {
     let w = world("lane-seam-pending");
@@ -206,8 +206,8 @@ fn changes_whose_ticks_wait_on_a_fix_pending_elsewhere_are_held_before_the_gate(
     assert!(rows.contains("ask:x") && rows.contains("462 T01"), "{rows}");
 }
 
-// 464 T163: develop's engine code with no hand-in is a batch of its own whose tier review is asked once; a run of it taken again
-// while that is owed writes nothing.
+// Develop's engine code with no hand-in is a batch of its own whose tier review is asked once; a run of it taken again while that
+// is owed writes nothing.
 #[test]
 fn engine_code_alone_owes_its_tier_review_and_a_run_taken_again_waits_for_it() {
     let w = world("lane-seam-alone");
@@ -224,7 +224,7 @@ fn engine_code_alone_owes_its_tier_review_and_a_run_taken_again_waits_for_it() {
     assert_eq!(w.events(), ["batch", "owed"], "{:?}", w.lane());
 }
 
-// 461 T153: a runner whose tree's tool moved forms no batch of filings, nor one of develop's own code.
+// A runner whose tree's tool moved forms no batch of filings, nor one of develop's own code.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch_and_none_alone() {
     let moved_tool = r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#;
@@ -247,7 +247,7 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch_and_none_alone() {
     assert!(lines_of(&w, "batch").is_empty(), "{:?}", w.lane());
 }
 
-// D22: a first-pass row naming a change's task ejects that change, its record file named in the row kept as the red's, and the rest of
+// A first-pass row naming a change's task ejects that change, its record file named in the row kept as the red's, and the rest of
 // the batch lands.
 #[test]
 fn a_first_pass_refusal_ejects_the_change_it_names_and_the_rest_lands() {
@@ -270,7 +270,7 @@ fn a_first_pass_refusal_ejects_the_change_it_names_and_the_rest_lands() {
     assert_eq!(w.origin_holds("a.txt"), "a");
 }
 
-// Lane-625's whole set red at md-size (2026-12-20), as `make done`'s preflight printed it.
+// A whole set's red at md-size, as `make done`'s preflight printed it.
 const DEAD_ROWS: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
 md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
 make[3]: *** [Makefile:1671: _quick] Error 1
@@ -278,11 +278,10 @@ preflight: `make quick` failed - the gate stops here (feature 375 FR-004)
 GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
 ";
 
-// 497 T84, `ask:dead-size-rows-batch` (lane-625: 6 runs, 61.3 minutes, nothing landed): the whole set red on the snapshot's own rows, a
-// preflight red that names no unit. With `develop` at the snapshot it is not bisected (499 T34, lane-628's 15 attempts): ONE repair on
-// the whole candidate ends the batch, and no snapshot batch forms until that repair is on `develop`, though `develop` moves. A batch
-// frozen at a snapshot `develop` is past as its whole set turns red ends before any repair, to re-form there. T01 rewrites another row
-// of the baseline, so it wrote neither.
+// The whole set red on the snapshot's own rows, a preflight red that names no unit. With `develop` at the snapshot it is not
+// bisected, since a red that names no unit points at no change: one repair on the whole candidate ends the batch, and no snapshot
+// batch forms until that repair is on `develop`, though `develop` moves. A batch frozen at a snapshot `develop` is past as its
+// whole set turns red ends before any repair, to re-form there. T01 rewrites another row of the baseline, so it wrote neither.
 #[test]
 fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it() {
     let w = world("lane-seam-foreign");
@@ -332,7 +331,7 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     assert_eq!(last_landed(&w)["landed"], json!(all));
 }
 
-// 477 T314: a staged lane whose repository has no `develop` runs no batch over a hand-in waiting, and says why.
+// A staged lane whose repository has no `develop` runs no batch over a hand-in waiting, and says why.
 #[test]
 fn a_lane_with_no_develop_tip_runs_no_batch_and_says_so() {
     let w = world("lane-seam-no-develop");

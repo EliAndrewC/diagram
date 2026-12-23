@@ -1,4 +1,4 @@
-// The finished map's checks' unit tests (449 T435: moved out of `check.rs`, past the 1,000-line bar).
+// The unit tests of the finished map's checks.
 //
 // Research:
 //     the checks' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -9,7 +9,7 @@ use crate::field::dry::DryPlot;
 
 #[test]
 fn a_dry_plot_on_the_belts_ground_at_the_bands_windward_end_is_named() {
-    // Inashiro's back faces the northwest wind 45 degrees off square (449 T294), so its belt wraps the band's windward end: a
+    // Inashiro's back faces the northwest wind 45 degrees off square, so its belt wraps the band's windward end: a
     // plot there, past the band's half-length, stands on the belt's ground and is named, as one behind the band's middle is
     let mut r = roll(&parse(r#"{"name": "Inashiro", "seed": 4, "households": 15, "down_deg": 90, "water_sink": "pond", "settlement_form": "nucleated"}"#).unwrap()).unwrap();
     let f = r.seated.as_ref().unwrap().frames[0].clone();
@@ -39,7 +39,7 @@ fn a_dry_plot_on_the_belts_ground_at_the_bands_windward_end_is_named() {
 #[test]
 fn a_planted_break_is_named() {
     // a roll to plant the breaks on; whether a seed rolls clean is the fresh seeds' question (`hamlet --seeds`), never a fixed
-    // seed's (the GM 2026-11-07: "We should probably avoid fixed seeds because of overfitting")
+    // seed's, since the stages would be overfitted to it
     let mut r = roll(&parse(r#"{"name": "Inashiro", "seed": 4, "households": 15, "down_deg": 90, "water_sink": "pond", "settlement_form": "nucleated"}"#).unwrap()).unwrap();
     let fan = r.fields[0].fan.ring.clone();
     let m = mean(&fan);
@@ -137,11 +137,10 @@ fn a_planted_break_is_named() {
     assert!(check(&p).join("\n").contains("off_canvas: the polder"));
 }
 
-// A WATERCOURSE THROUGH A PLOT, OR ENDING IN IT, OR A POND ROUND IT (449 T433): 0006's drawing drops a dry plot that comes within
-// about a foot of any water the map draws or would have the end of one inside it, so the check asks the plot's whole area. Red
-// before T433: the check asked only a plot's corners against the channels, the brook and the run, and named none of the first
-// three plots - a brook through one's middle, a run ending in another, one standing in the pond - nor the fifth, half a foot inside
-// the clearance from a brook; the fourth, half a foot past it, is clear on both.
+// 0006's drawing drops a dry plot that comes within about a foot of any water the map draws or would have the end of one inside it,
+// so the check asks the plot's whole area: its corners alone would miss a brook through one plot's middle and a run ending in another.
+// The third plot stands in the pond; the fourth, half a foot past the clearance from a brook, is clear; the fifth is half a foot
+// inside it.
 #[test]
 fn a_watercourse_through_a_plot_or_ending_in_it_is_named() {
     let mut r = roll(&parse(r#"{"name": "Inashiro", "seed": 4, "households": 15, "down_deg": 90, "water_sink": "pond", "settlement_form": "nucleated"}"#).unwrap()).unwrap();
@@ -208,12 +207,10 @@ fn a_watercourse_through_a_plot_or_ending_in_it_is_named() {
     assert!(!found.contains("dry_on_water"), "{found}");
 }
 
-// A PADDY, A SETTLEMENT'S GROUND OR A REED BED ACROSS A PLOT'S MIDDLE (449 T434): 0006 keeps a dry plot off the rice, off the
-// houses' ground and clear of the pond's ground, and states no gap for any of them, so each check asks the plot's whole area
-// past the drawing's slack. Red before T434: the three checks asked only a plot's corners, and named none of the plots a
-// paddy, the settlement's ground or a reed bed crosses without holding a corner of (the first three), nor a reed clump
-// inside a plot, nor a plot lapping the reeds by a foot and a half; a plot lapping them by half a foot, within the slack, is
-// named by neither.
+// 0006 keeps a dry plot off the rice, off the houses' ground and clear of the pond's ground, and states no gap for any of them, so
+// each check asks the plot's whole area past the drawing's slack. Its corners alone would miss a plot that a paddy, the settlement's
+// ground or a reed bed crosses without holding a corner of (the first three), and a reed clump inside a plot. A plot lapping the
+// reeds by a foot and a half is named; one lapping them by half a foot, within the slack, is not.
 #[test]
 fn a_field_ground_or_reeds_across_a_plots_middle_is_named() {
     use crate::field::fan::Pt;
@@ -286,10 +283,9 @@ fn a_field_ground_or_reeds_across_a_plots_middle_is_named() {
     assert!(super::lies_over(&rect(0.0, 0.0, 9.0, 9.0), &[(1.0, 1.0), (5.0, 5.0)]).is_none());
 }
 
-// THE SETTLEMENT'S GROUND OFF THE DIKE AND THE RING CANAL, ITS WAY OUT PAST THE REEDS (449 T240): Kuwabata as rolled passes the
-// polder's checks; a reed strip planted round its settlement is named as walling it in; and T239's unfixed roll - the seat handed the plots' edge as its ring, so its ground ran in over the dike and the head canal - is
-// named on both. Red before T240: the polder's checks tested only the seat's middle against the plots' edge, and named
-// nothing on T239's unfixed roll.
+// Kuwabata as rolled passes the polder's checks; a reed strip planted round its settlement is named as walling it in; and a seat
+// handed the plots' edge as its ring, so that its ground runs in over the dike and the head canal, is named on both - which a check of
+// the seat's middle against the plots' edge would miss.
 #[test]
 fn a_settlement_over_the_dike_and_the_ring_canal_is_named() {
     let mut r = roll(&parse(r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#).unwrap()).unwrap();
@@ -323,7 +319,7 @@ fn a_settlement_over_the_dike_and_the_ring_canal_is_named() {
         (c.0 - 500.0, c.1 + 500.0),
     ];
     r.waterward.as_mut().unwrap().strips.push(ring);
-    // (the planted strip, a 1,000 ft square, also lies over the polder's block: named apart, 449 T435)
+    // (the planted strip, a 1,000 ft square, also lies over the polder's block, which is named apart as `reeds_on_field`)
     let walled: Vec<String> = polder_checks(&r)
         .into_iter()
         .filter(|l| l.starts_with("seat_"))
@@ -343,7 +339,6 @@ fn a_settlement_over_the_dike_and_the_ring_canal_is_named() {
     assert_eq!(found, want);
 }
 
-// A rectangle from its low corner to its high one.
 fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<crate::field::fan::Pt> {
     vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 }
@@ -358,16 +353,13 @@ fn soy(poly: Vec<crate::field::fan::Pt>) -> DryPlot {
     }
 }
 
-// Whether the rolled hamlet's checks name `rule`.
 fn named(rolled: &crate::driver::Rolled, rule: &str) -> bool {
     check(rolled).iter().any(|l| l.starts_with(rule))
 }
 
-// A PLOT ACROSS ANOTHER, AND A PLOT PAST A PLOT'S SIZE (449 T435): 0006 lays the plots end to end, each its own ground, and
-// draws a plot roughly 92 ft across, giving no gap between plots, so `dry_on_dry` asks a plot's whole area past the drawing's
-// slack and `dry_size` holds the plot's two edges along the canal between the hem's pinch and its stretch. Red before T435:
-// `dry_on_dry` asked a plot's middle and nothing held a plot's size, so each case marked `true` went unnamed; a case marked
-// `false` is named by neither.
+// 0006 lays the plots end to end, each its own ground, and draws a plot roughly 92 ft across, giving no gap between plots, so
+// `dry_on_dry` asks a plot's whole area past the drawing's slack, not its middle alone, and `dry_size` holds the plot's two edges
+// along the canal between the hem's pinch and its stretch. A case marked `true` is one its check must name.
 #[test]
 fn a_plot_across_another_or_past_a_plots_size_is_named() {
     let mut seen: Vec<(String, bool, bool)> = Vec::new();
@@ -417,17 +409,15 @@ fn a_plot_across_another_or_past_a_plots_size_is_named() {
     assert_eq!(got, wanted);
 }
 
-// A POND ACROSS A TONGUE OF PADDY, THE HOUSES' BAND PAST ITS DIP, A REED STRIP LAPPING THE POLDER (449 T435): the pond at the
-// field's foot (0060), the houses beside their paddy (0031), the reeds outside the dike (0019), none giving a gap, so each check
-// asks the whole area past the drawing's slack - the band's near edge drawn back by the seat's own tenth first. Red before T435:
-// the checks asked sixteen points of the pond's rim and its middle, the band's middle and a strip's middle, so each case marked
-// `true` went unnamed; a case marked `false` is named by neither.
+// The pond stands at the field's foot (0060), the houses beside their paddy (0031), the reeds outside the dike (0019), none of the
+// pages giving a gap, so each check asks the whole area past the drawing's slack, the band's near edge drawn back by the seat's own
+// tenth first. A few points of the pond's rim, or the middle of the band or the strip, would miss each case marked `true`.
 #[test]
 fn a_pond_band_or_reed_strip_lapping_the_field_is_named() {
     let mut seen: Vec<(String, bool, bool)> = Vec::new();
     let mut hamlet = roll(&parse(r#"{"name": "Inashiro", "seed": 4, "households": 15, "down_deg": 90, "water_sink": "pond", "settlement_form": "nucleated"}"#).unwrap()).unwrap();
     hamlet.dry.clear();
-    // the pond: a tongue of paddy across it between the old rim's points, and one lapping its rim by under the slack
+    // the pond: a tongue of paddy across it that passes between sixteen points of its rim, and one lapping its rim by under the slack
     let pond = (3000.0, 1000.0);
     hamlet.sunk.as_mut().unwrap().pond = Some((pond, 60.0, 40.0));
     for (case, tongue, want) in [

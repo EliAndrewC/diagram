@@ -1,5 +1,5 @@
-// The viewBox crop (feature 449 T175, `shared.py`'s `ink_bounds`, `_path_points` and `viewbox_cropped`): the bounding box of everything
-// DRAWN, read off the sheet as `ElementTree` reads it ([`crate::etree`]), and each side's margin of empty parchment.
+// The viewBox crop: the bounding box of everything drawn on the sheet, read as an XML parser reads it ([`crate::etree`]), and the margin
+// of empty parchment it leaves on each side.
 //
 // Research:
 //     the sheet's ink - NONE: where a sheet draws, read off its elements, deciding nothing about a building
@@ -39,7 +39,7 @@ static TRANSLATE: LazyLock<Regex> =
     LazyLock::new(|| py(r"translate\(\s*(-?[\d.]+)[\s,]*(-?[\d.]+)?\s*\)"));
 static LEADING: LazyLock<Regex> = LazyLock::new(|| py(r"^\s*(-?\d+(?:\.\d+)?)"));
 
-// A value's leading number, or 0 (`_num`: `re.match(r"\s*(-?\d+(?:\.\d+)?)", value or "")`).
+// A value's leading number, or 0.
 fn num(value: Option<&str>) -> f64 {
     LEADING
         .captures(value.unwrap_or_default())
@@ -49,14 +49,13 @@ fn num(value: Option<&str>) -> f64 {
         .unwrap_or(0.0)
 }
 
-// Python's truth of a string attribute: present and not empty.
+// A string attribute that is present and not empty.
 fn truthy(value: Option<&str>) -> Option<&str> {
     value.filter(|v| !v.is_empty())
 }
 
-// Every coordinate a path gives, made absolute ([`crate::tagged::path_walk`]): its ink's extent. FEATURE 449 T182: a relative command's
-// offsets were skipped, so a path drawn in relative steps reached no farther than its last absolute point; they are offsets from the
-// segment's start, read as such.
+// Every point a path draws through, made absolute, its curves flattened ([`crate::tagged::path_walk`]): its ink's extent. A relative
+// command's offsets count from its segment's start; skipped, they would end a path drawn in relative steps at its last absolute point.
 #[must_use]
 pub fn path_points(d: &str) -> (Vec<f64>, Vec<f64>) {
     crate::tagged::path_walk(d)
@@ -65,7 +64,7 @@ pub fn path_points(d: &str) -> (Vec<f64>, Vec<f64>) {
         .unzip()
 }
 
-// One element's ink and its children's, shifted by the translations above it; a caption's width estimated from its length.
+// One element's ink and its children's, shifted by its own translation and those above it; a caption's width estimated from its length.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.55 (character width figure)
@@ -99,7 +98,7 @@ fn visit(
             }
         }
         "line" => {
-            // A STROKE IS INK HALF ITS WIDTH EITHER SIDE of the centerline (feature 372 wave 103)
+            // a stroke is ink half its width either side of the centerline
             let hw = num(el.get("stroke-width")) / 2.0;
             let (x1, x2) = (num(el.get("x1")), num(el.get("x2")));
             let (y1, y2) = (num(el.get("y1")), num(el.get("y2")));
@@ -115,7 +114,7 @@ fn visit(
         }
         "text" => {
             let content = split(&el.itertext).join(" ");
-            // a caption DECLARED without `x` stands nowhere until the placer seats it inside the view (feature 286)
+            // a caption declared without `x` stands nowhere until the placer seats it inside the view
             if !content.is_empty() && el.get("x").is_some() {
                 let size = num(el.get("font-size"));
                 let fs = if size == 0.0 { 10.0 } else { size };
@@ -160,15 +159,15 @@ fn visit(
     Ok(())
 }
 
-// The bounding box of everything DRAWN: rects, text, lines, circles, ellipses and the absolute points of every path, each shifted by its
-// ancestors' `translate(...)`; definitions skipped, and a rect covering most of the canvas is the parchment. None for a sheet `ElementTree`
-// refuses or that draws nothing.
+// The bounding box of everything drawn: rects, text, lines, circles, ellipses and the points of every path, each shifted by its own and
+// its ancestors' `translate(...)`. Definitions are skipped, and a rect covering most of the canvas is the parchment, not ink. None for a
+// sheet that is not well-formed XML or that draws nothing.
 //
 // Research:
 //     the sheet's ink bounds - NONE: the extremes of what [`visit`] reads, deciding nothing about the place
 //
 // # Errors
-// A `translate` number `float()` refuses, which the Python did not catch.
+// A `translate` figure that is no number.
 pub fn ink_bounds(
     text: &str,
     _plan: &ParsedPlan,
@@ -190,13 +189,13 @@ pub fn ink_bounds(
     )))
 }
 
-// The viewBox is cropped to the ink: no side leaves more than the checklist's border of empty parchment.
+// The viewBox is cropped to the ink: no side leaves more than `max_margin_px`, with `tol_px` of slack, of empty parchment.
 //
 // Research:
 //     the crop's margins - NONE: each side's empty parchment measured against the margin and tolerance whose claims stand on them, deciding nothing more
 //
 // # Errors
-// A viewBox or `translate` number `float()` refuses.
+// A viewBox or `translate` figure that is no number.
 pub fn viewbox_cropped(
     text: &str,
     plan: &ParsedPlan,
