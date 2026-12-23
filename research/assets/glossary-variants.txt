@@ -122,6 +122,8 @@ annual cottons	annual cotton
 anpei	anpei
 ansei	Ansei
 anthropogenic	anthropogenic
+applied crest	applied crest
+applied crests	applied crest
 apron	apron
 aprons	apron
 aqueduct	aqueduct
@@ -369,6 +371,7 @@ bidens	Bidens tripartita
 bidens tripartita	Bidens tripartita
 bier	bier
 biers	bier
+big cash	big cash
 big door	ōdo
 bijapur	Bijapur
 bilberries	bilberry
@@ -449,6 +452,8 @@ bondservants'	bondservant
 bonito	bonito
 bonitos	bonito
 bonji	bonji
+bonnet	bonnet
+bonnets	bonnet
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -699,6 +704,7 @@ charwoman	charwoman
 charwomen	charwoman
 chaser boat	chaser boat
 chaser boats	chaser boat
+chau silk	chau silk
 chaya	chaya
 chazuke	chazuke
 che-kiang	Zhejiang
@@ -722,6 +728,8 @@ chi	chi
 chiang-nan	Chiang-nan
 chicken-feather inn	chicken-feather inn
 chicken-feather inns	chicken-feather inn
+chief house elder	chief house elder
+chief house elders	chief house elder
 chien	chien
 chigaidana	staggered shelves
 chigaya	chigaya
@@ -866,6 +874,7 @@ cohong	Cohong
 coir	coir
 coke	coke
 cold still	cold still
+collar turned	collar turned
 collateral kin	collateral kin
 collected statutes	Collected Statutes
 collective farm	collective farm
@@ -942,6 +951,7 @@ copper monme	copper monme
 copper monme of account	copper monme
 copper rate	copper rate
 copper rates	copper rate
+copperas	copperas
 coppers	coppers
 coppice	coppice
 coppiced	coppice
@@ -966,6 +976,8 @@ cosmopolitan	cosmopolitan lineage
 cosmopolitan lineage	cosmopolitan lineage
 cosmopolitan lineages	cosmopolitan lineage
 cost of living index	consumer price index
+cotter	cotter
+cotters	cotter
 cotton armor	cotton armor
 cotton beater	cotton beater
 cotton beaters	cotton beater
@@ -1304,6 +1316,8 @@ draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
 dream of the red chamber	Hongloumeng
+dress coat	dress coat
+dress coats	dress coat
 dressed stone	dressed stone
 dried fillet	fish fillet
 dried fillets	fish fillet
@@ -1898,10 +1912,13 @@ gabled roof	gabled roof
 gaijin	gaijin
 gaison	gaison
 gakuzuka	gakuzuka
+gall and logwood	gall and logwood
 galleried mining	siege mining
 game master	GM
 gan	kanme
 gang salt	gang salt
+ganger	ganger
+gangers	ganger
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
@@ -2981,6 +2998,7 @@ kamidaidokoro	kamidaidokoro
 kamidana	kamidana
 kamigata	Kamigata
 kaminarimon	Kaminarimon
+kamishimo	kamishimo
 kamiza	kamiza
 kan	kan
 kan stone	kan stone
@@ -3051,6 +3069,7 @@ kasumi dikes	open-ended dike
 kasō-dera	kaso-dera
 kata	kata
 kata-hōdōe-chi	jōgōe-chi
+katabira	katabira
 katairo	eiro
 katakana	katakana
 katana	katana
@@ -3153,6 +3172,8 @@ kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
+kirk	kirk
+kirks	kirk
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
@@ -3224,6 +3245,7 @@ kokumori	kokumori
 kokuso	kokuso
 kokuzo	kokuso
 koma	koma
+koma district	Koma district
 komae	komae
 komai	lath
 komainu	lion-dog
@@ -3378,6 +3400,7 @@ land class	land class
 land classes	land class
 land consolidation	kochi seiri
 land fall	land fall
+land of koshi	land of Koshi
 land readjustment	kochi seiri
 land steward	steward
 land stewards	steward
@@ -3517,6 +3540,8 @@ live sales	live sale
 live-sale	live sale
 liveries	livery
 livery	livery
+livery coat	livery coat
+livery coats	livery coat
 living sale	live sale
 loaf sugar	loaf sugar
 loaf-sugar	loaf sugar
@@ -3759,6 +3784,7 @@ miao and zhuang	Miao and Zhuang
 miaohui	miaohui
 michaelmas	Michaelmas
 michikiri	michikiri
+michinoku	Michinoku
 michinoshima	Michinoshima
 micro-high	micro-high
 micro-high ground	micro-high ground
@@ -4732,6 +4758,8 @@ regime theory	regime equation
 registered hongs	letter hong
 registered tangible cultural property	Tangible Cultural Property
 regression	regression
+regular mechanic	regular mechanic
+regular mechanics	regular mechanic
 regulator	regulator
 regulators	regulator
 rehe	Jehol
@@ -5063,6 +5091,8 @@ scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
 scattered-farmstead	sankyoson
+scavager	scavager
+scavagers	scavager
 scheffel	scheffel
 scheffels	scheffel
 schilling	schilling
@@ -5476,6 +5506,12 @@ slave tribute	slave tribute
 slaves' tribute	slave tribute
 sleeper	sleeper
 sleepers	sleeper
+slop shop	slop-shop
+slop shops	slop-shop
+slop thing	slop-shop
+slop things	slop-shop
+slop-shop	slop-shop
+slop-shops	slop-shop
 slope face	slope face
 slope faces	slope face
 slope-face	slope face
@@ -5774,6 +5810,7 @@ susuki	susuki
 sutra house	sutra house
 sutra houses	sutra house
 suwa	Suwa
+suwa cloth	Suwa cloth
 suwo	Suo
 suzaku avenue	Suzaku-oji
 suzaku boulevard	Suzaku-oji
@@ -6709,12 +6746,16 @@ yamato	Yamato
 yamato honzo	Yamato honzo
 yamen	yamen
 yamen god	yamen-god
+yamen runner	yayi
+yamen runners	yayi
 yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
 yamun	yamen
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
+yanagiwara	Yanagiwara
+yanagiwara bank	Yanagiwara
 yangtze delta	Lower Yangzi
 yangtze-delta	Lower Yangzi
 yangzi delta	Lower Yangzi
@@ -6807,6 +6848,7 @@ yose-deshi	yose-deshi
 yosemune	yosemune-zukuri
 yosemune-zukuri	yosemune-zukuri
 yoshi	Phragmites
+yoshida shoin	Yoshida Shoin
 yoshihara	yoshihara
 yoshimune	Yoshimune
 yoshiwara	Yoshiwara
