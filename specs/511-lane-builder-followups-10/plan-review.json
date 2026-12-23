@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T29 (511 T09's trace: a filing's scratch checkout, made and removed, was the largest single command left in it)": {
+   "sha256": "53b067d5b21c808062d24c473f7cb78e97d28dbc7384fb5c76eb99c05ec5cc59",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "0d7c7dd18d21288c76e6126a4212a394c75a61ed753ccc5aa47a60323f495b6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -923,6 +935,110 @@
      "why": "They decide nothing, so there is nothing to rule on; T11's plan is unwritten and is owed a review when it is written."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T29 (511 T09's trace: a filing's scratch checkout, made and removed, was the largest single command left in it)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A filing works in a standing scratch tree, kept between filings and moved to the wanted commit by checkout and clean",
+     "class": "within",
+     "why": "The task line offers exactly this as its first remedy: keep one scratch tree standing between filings and move it by what changed."
+    },
+    {
+     "id": "D2",
+     "summary": "More than one standing tree, each under a lock; a filing takes the first free one",
+     "class": "within",
+     "why": "How two filings at once, or a closing check inside a filing, stay apart. The tree is still kept and reused, so nothing asked is given up."
+    },
+    {
+     "id": "D3",
+     "summary": "A whole tree is still made by git worktree add where none stands, where the standing one cannot be brought clean, or after the day's sweep took an idle one",
+     "class": "within",
+     "why": "A tree has to be made once to stand; the task asks for one kept between filings, not for none ever made."
+    },
+    {
+     "id": "D4",
+     "summary": "The standing tree's build directory is removed at each drop, and git clean -ffdx clears ignored files",
+     "class": "within",
+     "why": "Keeps the existing behavior and keeps a killed filing's leavings out of the next commit; the task asks nothing against it."
+    },
+    {
+     "id": "D5",
+     "summary": "filed_aside, the closing check and from_head all take the standing tree",
+     "class": "within",
+     "why": "These are all three sites the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "Three landing sites of the same cause (rows_filed.rs, pool_filed.rs, carry_filed.rs) are left as they are",
+     "class": "within",
+     "why": "The task is about each make file-staged and names its three sites; its cost and benefit are counted per filing. These run in a landing, are not named, and leaving them is a cost not saved rather than a wrong outcome. The plan states them openly. The at-most-once-a-landing premise is the plan's own and was not checked here."
+    },
+    {
+     "id": "D7",
+     "summary": "The plan review's hint and make land's list of scratch worktrees leave the standing tree out; the day's sweep still takes an idle one",
+     "class": "within",
+     "why": "Follows from a tree now standing: without it one reader would name it as the tree to record in and the other would tell its reader to remove it. No requirement asks that it be listed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T29 (511 T09's trace: a filing's scratch checkout, made and removed, was the largest single command left in it)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A filing works in a standing scratch tree, brought to its commit by checkout --detach --force and clean -ffdx, instead of a new worktree each time",
+     "class": "within",
+     "why": "The task line offers exactly this: keep one scratch tree standing between filings and move it by what changed."
+    },
+    {
+     "id": "D2",
+     "summary": "Several numbered standing trees, each under a lock, so concurrent or nested filings never share one",
+     "class": "within",
+     "why": "The way the standing tree is made safe for two holders; every filing is still served by a standing tree."
+    },
+    {
+     "id": "D3",
+     "summary": "Where no tree stands, or it cannot be brought clean, it is made again by git worktree add",
+     "class": "within",
+     "why": "A standing tree has to be made once, and a broken one replaced; the ordinary filing still checks out no whole tree."
+    },
+    {
+     "id": "D4",
+     "summary": "The sites changed are filed_aside, the closing check and process_refs from_head",
+     "class": "within",
+     "why": "These are all three sites the task line names."
+    },
+    {
+     "id": "D5",
+     "summary": "The three landing sites (rows_filed, pool_filed, carry_filed) keep their one-off worktrees; their frequency is stated as not measured and no saving is claimed",
+     "class": "within",
+     "why": "The task is about a filing onto staging and names three other sites; the plan says none of these runs with a filing. Nothing asked for is left out, and the changed wording drops an earlier frequency claim rather than any work."
+    },
+    {
+     "id": "D6",
+     "summary": "The plan review's tree hint and make land's scratch worktree list leave the standing trees out",
+     "class": "within",
+     "why": "Keeps two readers from giving wrong advice about a tree that now stands; follows from the standing tree."
+    },
+    {
+     "id": "D7",
+     "summary": "The day's sweep still removes an idle standing tree, and the next filing makes it again; the build directory still goes at the drop",
+     "class": "within",
+     "why": "Existing disk rules left unchanged; costs one making after an idle spell and narrows nothing asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1098,6 +1214,56 @@
      "summary": "pkill sleep, killall sleep and a kill of the keep-alive's own pid are left to T71, ordered before T38",
      "class": "within",
      "why": "The line covers targets that can become 1 or -1; these are other targets. The gap is stated and filed as the next work, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "818923f178e26e844c846f92caaca5474f326a8b197bb52a4258b5def4b31bb9",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A filing works in a standing scratch tree, brought to its commit by checkout --detach --force and clean -ffdx, instead of a new worktree each time",
+     "class": "within",
+     "why": "The task line offers exactly this: keep one scratch tree standing between filings and move it by what changed."
+    },
+    {
+     "id": "D2",
+     "summary": "Several numbered standing trees, each under a lock, so concurrent or nested filings never share one",
+     "class": "within",
+     "why": "The way the standing tree is made safe for two holders; every filing is still served by a standing tree."
+    },
+    {
+     "id": "D3",
+     "summary": "Where no tree stands, or it cannot be brought clean, it is made again by git worktree add",
+     "class": "within",
+     "why": "A standing tree has to be made once, and a broken one replaced; the ordinary filing still checks out no whole tree."
+    },
+    {
+     "id": "D4",
+     "summary": "The sites changed are filed_aside, the closing check and process_refs from_head",
+     "class": "within",
+     "why": "These are all three sites the task line names."
+    },
+    {
+     "id": "D5",
+     "summary": "The three landing sites (rows_filed, pool_filed, carry_filed) keep their one-off worktrees; their frequency is stated as not measured and no saving is claimed",
+     "class": "within",
+     "why": "The task is about a filing onto staging and names three other sites; the plan says none of these runs with a filing. Nothing asked for is left out, and the changed wording drops an earlier frequency claim rather than any work."
+    },
+    {
+     "id": "D6",
+     "summary": "The plan review's tree hint and make land's scratch worktree list leave the standing trees out",
+     "class": "within",
+     "why": "Keeps two readers from giving wrong advice about a tree that now stands; follows from the standing tree."
+    },
+    {
+     "id": "D7",
+     "summary": "The day's sweep still removes an idle standing tree, and the next filing makes it again; the build directory still goes at the drop",
+     "class": "within",
+     "why": "Existing disk rules left unchanged; costs one making after an idle spell and narrows nothing asked."
     }
    ],
    "verdict": "CLEAR"
