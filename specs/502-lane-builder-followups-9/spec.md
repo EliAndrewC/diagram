@@ -78,3 +78,4 @@ Out: 500's and 501's own tasks, which stay where they are; the cap and its refus
 ## Review history
 
 - 2026-12-22, round 1: FAITHFUL.
+- 2026-12-22, round 1 (the Successors line, 489 D3, 43b99c1a9f): FAITHFUL.
