@@ -87,3 +87,5 @@ money-candidates` reads every part.
 - 0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes | * | feature 507: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0498-what-did-borrowing-money-cost | * | feature 507: the sums are loans and coins of interest on them, stated to give a rate in percent, not prices
 - 0498-what-did-borrowing-money-cost.notes | * | feature 507: the sums are loans and coins of interest on them, quoted from the source to give a rate in percent
+- 0511-what-did-borrowing-money-cost-in-china | * | feature 507: the sums are loans and coins of interest on them, stated to give a rate in percent, not prices
+- 0511-what-did-borrowing-money-cost-in-china.notes | * | feature 507: the sums are loans and coins of interest on them, quoted from the source to give a rate in percent

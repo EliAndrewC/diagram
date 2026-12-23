@@ -207,3 +207,83 @@ Every SILENT is still PROVISIONAL (KEY=507c-1 to 507c-4 never run; the hold was 
 ### IMPLEMENTATION-CHECK LINES:
 
 - S3's four lines stand: no term was added.
+
+## Session S3c
+
+2026-12-23, write session 3 of queue C: China's borrowing, in a new question of its own, 0511 (split from 0498 for its size). China in 0495, 0496 and 0497 is owed by the continuation.
+
+- SECTION=0511/borrowing-china-law
+- SECTION=0511/borrowing-china-pawnshop
+- SECTION=0511/borrowing-china-winter
+- SECTION=0511/borrowing-china-daily
+- SECTION=0511/borrowing-china-officials
+- SECTION=0511/borrowing-china-clubs
+- 0498: its intro now points to 0511, and nothing else in it changed.
+
+### Verdicts, China (0511)
+
+Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start and at the end).
+
+- The legal cap: ATTESTED (3 percent a month, never more than the principal), in the Qing code's English of 1810.
+- A pawnbroker, a month: ATTESTED about 1810 (1½ to 2, one translator's word), Fuzhou 1860s (3, 2.4, 2 by the sum), Canton 1870s (3), Jiangsu 1880 (2 to 3), Wuchang and Hanyang 1882 (3). Unlicensed small shops at Shanghai, 1880: 8 or 9, a newspaper's reckoning.
+- The winter reduction: ATTESTED, 2 percent, 1 percent or nothing, by place.
+- A moneylender, a year: ATTESTED, Canton about 1810 (12 to 18), North China's villages 1890s (24 to 48 and more). Seal money: ATTESTED ONLY FOR Shanghai 1881, one borrower's word in a dispute, with a novel's explanation. Suzhou 1680s has a daily "two parts" on a sum the order does not name.
+- A temple: ATTESTED ONLY FOR Fuzhou, 1860s (60 percent a month, now and then).
+- A credit club: ATTESTED without interest (Fuzhou) and with interest bid for (North China); the RATE a club cost its borrower: SILENT. Smith's worked fifth a turn is his own assumption.
+- An official (the samurai's nearest match): ATTESTED ONLY FOR what was held back at Beijing, 20 to 30 of 100, up to 50 or 60 by one reading.
+- A village as a borrower, in China: SILENT.
+
+### Grid, 0511
+
+- Found: 1680s, 1700s (officials only), about 1810, 1860s, 1870s, 1880-83, 1890s. Owed: the Ming, and a pawnshop's rate in the 1600s and 1700s. Feature 514's 0503 (tree `pages4`) has both from Peng and Shen. Interior China but for Hubei: nothing found.
+- 0511 does not say that any of these is empty: the last session does.
+
+### Canon beside the history
+
+- The money skill's "GM 2013": Canton's 12 to 18 about 1810 is near its 15 to 20 for cities. North China's villages at 24 to 48 and more stand at or above its 25 for the countryside. Licensed pawnshops stand above both. Reported, not settled.
+- "An illegally high rate of interest" has a match: the code's 40 to 100 blows.
+
+### New registry keys (ten)
+
+`staunton-1810-ta-tsing-leu-lee`, `gray-1878-china-2`, `shenbao-1880-09-05`, `shenbao-1881-10-24`, `shenbao-1881-12-13`, `shenbao-1882-06-07`, `shenbao-1883-02-27`, `tang-bin-tangzi-yishu-9`, `zhao-yi-gaiyu-congkao-33`, `haigong-an-8`. Standing entries edited: `doolittle-1865-social-life-2`, `smith-1899-village-life` (no other page tree had touched either).
+
+### What differs from the brief and the passes
+
+- The code's chapter 14 and Peng's article stand in other trees (`daqing-luli-14` in `pages5`, `peng-shen-2023-commercial-finance` and `daming-lu-9` in `pages4`), so neither is cited. The cap comes from Staunton's translation of 1810, whose note also gives rates for about 1810 that no pass had.
+- *Haigong an* (S83) is DONE, with the tenth key. *Jigong quanzhuan*, chapter 147, is still open: 16 strings handed over for 20, 24 repaid in 100 days, and its daily sum does not fit its own total.
+- S79's order is the provincial treasurer's, not the prefect's. S76's "1 percent to 1-point-something" is a reading of 自一分至分幾厘.
+- S84's "four or five tenths" is read as what was handed over, the pass read it as held back; 0511 says it is a reading.
+- Zhao Yi's date (1790-91) is the pass's: the page gives none, and 0511 gives none. Tang Bin took office in the 10th month of 1684, by chapter 2 of the same work.
+- S80, S81, *Yaguanlou*, *Qing shi gao* and *Honglou meng bu* add no lawful cell to the grid and are uncited.
+
+### Reading Chinese Wikisource
+
+- On 2026-12-23 `make source-pages` was refused there (HTTP 429, automated requests). `make archive URL=<u> KEY=<k>`, one page at a time, was not. Read the copy it saves (`make archive-find URL=<u>` names it, `text.txt`). Do not send several requests at once.
+
+### Page images
+
+- Staunton, https://archive.org/download/10622290bsb/page/n<leaf>_w900.jpg: leaf 243 is p. 158 (archive `86a5380d0036`), 615 is p. 530 (`e9ed02dbd94a`), 617 is p. 532 (`c9170b038848`); leaf 616, p. 531, was read and is not archived by itself. The machine text of p. 158 leaves out the law on usury, so `make quote-verbatim` cannot find it: read the image.
+- Gray, `.../chinahistoryofla02grayuoft/page/<page>_w1000.jpg`, pp. 79, 80, 82 and 83. Doolittle, `.../sociallifeofchin02dool_1/page/160_w1000.jpg` and 161.
+
+### Leads
+
+- *Memoires concernant les Chinois*, vol. 4, pp. 299-391, on interest in China, which Staunton names as the full treatment: the 1700s, by the Beijing Jesuits. Not looked for.
+- The new pawnshop rules of Jiashan, graded by the sum, printed in *Shen bao* a few days before 27 February 1883.
+- The later hearing of the 1881 Shanghai case, in *Shen bao* of the days after 24 October.
+
+### FOR T07:
+
+- none
+
+### FOR T08:
+
+- none
+
+### FOR THE MERGE:
+
+- 0503 (`what-interest-was-charged-in-china-and-how-did-it-change`, feature 514, tree `pages4`) and 0511 both state the cap. They divide the ground: 0503 the long view from the Song on, and small loans that ended in court; 0511 lender by lender in the Qing. Each intro should point to the other. In 0511's: "How rates changed from the Song dynasty on is in <a href="0503-what-interest-was-charged-in-china-and-how-did-it-change.html">What interest was charged in China, and how did it change?</a>" A pair in `research/confusables.json` may be wanted.
+- `specs/413-money-tooltip-on-the-record/backfill.md`: two more lines at the end, 0511 and its notes; keep both sides.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- 0511: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
