@@ -20490,7 +20490,7 @@
   ]
  },
  "jiashen": {
-  "def": "The twenty-first year of the Chinese sixty-year cycle, which fell in 1584, 1644 and 1704.",
+  "def": "The twenty-first year of the Chinese sixty-year cycle, which fell in 1584, 1644, 1704 and 1764.",
   "variants": [
    "jiashen"
   ]
@@ -21978,7 +21978,7 @@
   ]
  },
  "fish money": {
-  "def": "Money a household taking a bride paid in place of a feast for the village's young men, by a rule of 1816 at Okkawa in Owari province.",
+  "def": "Money given under that name as a gift or a due. An engraver of Edo in 1862 sent some along with the thanks for medicine; by a rule of 1816 at Okkawa in Owari province, a household taking a bride paid it in place of a feast for the village's young men.",
   "variants": [
    "fish money"
   ]
@@ -25736,6 +25736,218 @@
    "shell-bent nails"
   ]
  },
+ "futon": {
+  "def": "A padded quilt or mattress of cloth, usually stuffed with cotton, laid out on the mats of a Japanese room to sleep on. Poor households might fill one with worked straw instead.",
+  "variants": [
+   "futon",
+   "futons"
+  ]
+ },
+ "widths of cloth": {
+  "def": "Strips of cloth, each as wide as it came off the loom, sewn side by side. The count gives the size of a piece of bedding: a futon of five widths is broader than one of four.",
+  "variants": [
+   "widths of cloth",
+   "five widths",
+   "four widths"
+  ]
+ },
+ "Takamiya cloth": {
+  "def": "A cloth sold for edging tatami mats. In Edo in 1845 it cost less than half as much as edging with a large crest.",
+  "variants": [
+   "Takamiya cloth",
+   "Takamiya edging",
+   "Takamiya"
+  ]
+ },
+ "Shichito": {
+  "def": "Another name for Ryukyu matting, the rough, cheap matting put on tatami floor mats.",
+  "variants": [
+   "Shichito",
+   "Shichito facing",
+   "Shichito mat",
+   "Shichito mats"
+  ]
+ },
+ "Korean edging": {
+  "def": "A patterned edging for tatami mats, made with a small or a large pattern. In one account of 1439 the best grade cost about twice as much to put on as the grade in plain cloth.",
+  "variants": [
+   "Korean edging"
+  ]
+ },
+ "Dutch medicine": {
+  "def": "European medicine as Japanese doctors of the Edo period practiced it, learned through Dutch books and teachers, as against the older medicine that came from China.",
+  "variants": [
+   "Dutch medicine"
+  ]
+ },
+ "decoction": {
+  "def": "A medicine made by boiling herbs in water and drinking the liquor. In Edo-period Japan the herbs for it were priced by the packet.",
+  "variants": [
+   "decoction",
+   "decoctions"
+  ]
+ },
+ "one-to": {
+  "def": "Holding one to, a Japanese measure of volume equal to ten sho, about 18 liters (~4.8 gallons).",
+  "variants": [
+   "one-to"
+  ]
+ },
+ "Lesser Cold": {
+  "def": "One of the 24 points into which the old East Asian calendar divided the sun's year, falling in early January. It opens the coldest weeks of the winter.",
+  "variants": [
+   "Lesser Cold"
+  ]
+ },
+ "shaved crown": {
+  "def": "The top of a man's head, which a barber kept shaved while dressing the rest of the hair into a topknot.",
+  "variants": [
+   "shaved crown",
+   "crown of the head",
+   "shaving the crown"
+  ]
+ },
+ "barbers' shares": {
+  "def": "The places in the barbers' guild, each carrying the right to keep a shop. Dues were paid on them in Edo until the reform of the early 1840s banned the guilds.",
+  "variants": [
+   "barbers' shares",
+   "barber's share",
+   "barbers' share"
+  ]
+ },
+ "gambier": {
+  "def": "A climbing shrub of the Malay lands, grown on plantations around Singapore in the 1800s. Its leaves were boiled down to an extract used for tanning and dyeing and for chewing with betel.",
+  "variants": [
+   "gambier"
+  ]
+ },
+ "ryo of silver": {
+  "def": "A weight of silver, not the gold coin of the same name. In a Kyoto loan of 1587 it was a tenth of a piece of silver.",
+  "variants": [
+   "ryo of silver"
+  ]
+ },
+ "storehouse lender": {
+  "def": "A pawnbroker of medieval Kyoto, named for the storehouse in which the pledges were kept. The shogunate's order of 1459 limited the interest they could take.",
+  "variants": [
+   "storehouse lender",
+   "storehouse lenders"
+  ]
+ },
+ "kaki-ire": {
+  "def": "Borrowing on a pledge that was only named in the loan note. The borrower kept the land or goods instead of handing them to the lender.",
+  "variants": [
+   "kaki-ire",
+   "kakiire"
+  ]
+ },
+ "bunji coin": {
+  "def": "Edo-period gold or silver coin stamped with the character bun, taken from the name of the era in which it was struck.",
+  "variants": [
+   "bunji coin",
+   "bunji"
+  ]
+ },
+ "prince of the blood": {
+  "def": "A prince of the imperial family. In Edo-period Japan loan funds were lent under such a prince's name, as they were under a great temple's.",
+  "variants": [
+   "prince of the blood",
+   "princes of the blood"
+  ]
+ },
+ "memorial silver": {
+  "def": "Silver given to a temple to pay for rites for the dead. It was lent out, and the interest went to the temple's use.",
+  "variants": [
+   "memorial silver"
+  ]
+ },
+ "silver dollar": {
+  "def": "A foreign silver coin, most often the Mexican peso, that passed as money in the ports of the China coast in the 1800s.",
+  "variants": [
+   "silver dollar",
+   "silver dollars"
+  ]
+ },
+ "ROSCA": {
+  "def": "A rotating savings and credit association, the economists' name for a lending club: each member pays into a common pot at every meeting, and the members take the pot in turn.",
+  "variants": [
+   "ROSCA",
+   "ROSCAs"
+  ]
+ },
+ "internal rate of return": {
+  "def": "The rate of interest that a set of payments in and out works out to, once the date of each payment is counted.",
+  "variants": [
+   "internal rate of return",
+   "internal rates of return",
+   "IRR",
+   "IRRs"
+  ]
+ },
+ "per mensem": {
+  "def": "Latin for \"by the month\": 2 per cent. per mensem is 2 percent a month.",
+  "variants": [
+   "per mensem"
+  ]
+ },
+ "Marquis Zuo": {
+  "def": "Zuo Zongtang (1812-1885), a Qing general and statesman, governor-general over the provinces of the lower Yangzi in the early 1880s.",
+  "variants": [
+   "Marquis Zuo"
+  ]
+ },
+ "Mixed Court": {
+  "def": "A court in the foreign-run districts of Shanghai where a Chinese magistrate sat with a foreign officer; the French concession had its own.",
+  "variants": [
+   "Mixed Court",
+   "French Mixed Court"
+  ]
+ },
+ "Jin Ping Mei": {
+  "def": "A Chinese novel of about 1600, on the rich household of Ximen Qing in Shandong. Its scenes name what such a house paid for goods and services.",
+  "variants": [
+   "Jin Ping Mei"
+  ]
+ },
+ "inner medicine": {
+  "def": "In Chinese doctoring, the treating of illness inside the body. Outer medicine treats what shows on the body, such as sores and injuries.",
+  "variants": [
+   "inner medicine"
+  ]
+ },
+ "number fee": {
+  "def": "A small fixed charge that a Chinese doctor or clinic took from each patient for a numbered place among those to be seen.",
+  "variants": [
+   "number fee",
+   "number fees"
+  ]
+ },
+ "third-day washing": {
+  "def": "In China, the custom of washing a newborn on the third day after the birth. The midwife came back for it, and guests dropped silver and cash into the basin for the midwife.",
+  "variants": [
+   "third-day washing",
+   "washing on the third day"
+  ]
+ },
+ "Yangzhou": {
+  "def": "A Chinese city on the Grand Canal, just north of the Yangzi in Jiangsu, and the seat of a prefecture under the Qing dynasty.",
+  "variants": [
+   "Yangzhou"
+  ]
+ },
+ "Ebisu": {
+  "def": "One of the setting's Fortunes, whose temples, with those of Jurojin, run Rokugan's bathhouses.",
+  "variants": [
+   "Ebisu",
+   "Ebisu's"
+  ]
+ },
+ "yimao": {
+  "def": "The fifty-second year of the Chinese sixty-year cycle, which fell in 1735 and 1795.",
+  "variants": [
+   "yimao"
+  ]
+ },
  "Daikoku umbrella": {
   "def": "A cheap kind of common paper umbrella in Edo-period Japan. It long cost 200 or 300 mon, and was also sold more cheaply with new paper on it.",
   "variants": [
@@ -25781,6 +25993,13 @@
   "variants": [
    "flat grain",
    "flat-grained"
+  ]
+ },
+ "swallow's nest": {
+  "def": "The nest of a small cave-dwelling bird of the southern seas, built of its hardened spittle and cooked in soup. In China it was a costly delicacy, thought good for the health.",
+  "variants": [
+   "swallow's nest",
+   "swallow's nests"
   ]
  }
 }

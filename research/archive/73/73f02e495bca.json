@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:37:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2551150/R0000011/full/2400,/0/default.jpg",
+ "first": "73/73f02e495bca/20261223T183656Z",
+ "gm_copies": [],
+ "keys": [
+  "toji-mat-diary-1439-ndl-2551150"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "73/73f02e495bca/20261223T183656Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "ec2a8c9546abe1ae759ca65f5f8d342e6dffde4955c78412598c9a2f43cf0c97",
+ "url": "https://dl.ndl.go.jp/api/iiif/2551150/R0000011/full/2400,/0/default.jpg"
+}
