@@ -21,7 +21,7 @@
 - **Weighed**: what a script does with a page it cannot read, once the measurement showed that `make quote-verbatim` read no PDF and
   that the page cache went straight to the web (376 `research.md` R2). What it could not read went to quote-check to fetch: 512 of that
   agent's 775 fetches of held pages were PDFs.
-- **Taken**: `live_first_in_scripts` and `archive_confirms_only`.
+- **Taken**: `live_first_in_scripts`, its seven days being the page cache's (288 `plan.md`, D7), and `archive_confirms_only`.
 - **Rejected**: the archive's text kept in the page cache: the cache holds what was fetched (plan D4).
 - **Reopens**: a change that makes a verdict lose ground, a VERBATIM or READABLE lost or a new NOT-ON-PAGE or NOT-READABLE, which plan D5
   calls a bug.

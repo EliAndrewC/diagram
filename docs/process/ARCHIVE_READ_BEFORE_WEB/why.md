@@ -4,9 +4,9 @@ check could see, not in tokens: most of the agents' web fetches were of pages al
 
 `local_before_web` covers a research pass, a search for how a place was built, farmed, planted or lived in, whoever runs it: a session, a
 headless page session, or the `research-pass` or `source-reader` agent. A web search outside research, for a tooling question say, is not
-covered. The line follows the GM's words, which asked for the step in "our research procedure" (309 `request.md`, amendment 1); no source
-gives a reason for stopping there. It has no guard, because no gap was found for one to close (`history.md`, 2026-10-10, 376 FR-005 and
-FR-006). It names one command for both ways of searching, by meaning and by text, because each found sources the other missed.
+covered. The line follows the GM's ruling, which placed the step in the research procedure (`history.md`, 2026-10-02); no source gives a
+reason for stopping there. It has no guard, because no gap was found for one to close (`history.md`, 2026-10-10, the entry on web
+searches). It names one command for both ways of searching, by meaning and by text, because each found sources the other missed.
 
 `held_page_read_first` is a refusal and not a line in each agent's instructions because the refusal carries the route: it reaches every
 agent, defined or ad hoc, and the ad-hoc agents that fetched held pages had been told nothing of the archive. What it sees:
@@ -35,7 +35,7 @@ readable text is told of here, though the refusal passes it.
 
 `live_first_in_scripts` puts the live page first, the other way round from the guard, because a citation is readable only where its live
 link answers, which the archive cannot show. A copy in the page cache stands for the live page for seven days (`MAX_AGE_DAYS`), unless
-`REFRESH=1` asks for a new fetch. The figure is the page cache's, which has no ident: feature 288's `plan.md`, D7, chose it, and no
+`REFRESH=1` asks for a new fetch. The figure is the page cache's, which has no ident: its plan chose it, and no
 measurement sized it. Its reasons there: nearly all the saving is in the first day, so a longer age buys little, and a week spans a
 feature's write-then-check cycle and bounds how stale a check of a quotation can be. The archive stands behind both for the pages a script
 cannot read. A bot-check page counts as one: it is the host's challenge served in the page's place, so it is never saved, and one saved
