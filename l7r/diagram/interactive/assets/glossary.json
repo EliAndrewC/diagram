@@ -9337,7 +9337,7 @@
   ]
  },
  "Taiji": {
-  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement.",
+  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement. In Japan, Taiji is a different word: a whaling place on the coast of Kii.",
   "variants": [
    "Taiji"
   ]
@@ -21725,11 +21725,183 @@
    "burial societies"
   ]
  },
+ "year of the tiger": {
+  "def": "A year named for one of the twelve animals Japan and China counted years by: the rat, the ox, the tiger, the hare and so on to the pig. Each name comes round again every twelve years, so a paper dated only by it needs other evidence to fix its year.",
+  "variants": [
+   "year of the tiger",
+   "years of the tiger",
+   "tiger year",
+   "year of the rat",
+   "years of the rat",
+   "year of the ox",
+   "ox year",
+   "year of the monkey",
+   "year of the cock",
+   "year of the hare",
+   "hare year",
+   "year of the dog",
+   "dog year",
+   "year of the boar"
+  ]
+ },
+ "Matsumae sanbutsu taigai kagami": {
+  "def": "A survey of the products of Matsumae, the domain in Ezo, which a history of Hokkaido's fisheries printed in 1897 quotes for the price and curing of salmon between 1804 and 1818.",
+  "variants": [
+   "Matsumae sanbutsu taigai kagami"
+  ]
+ },
+ "Yashu": {
+  "def": "Another name for Shimotsuke, a province of Japan inland to the north of Edo, whose hemp was bought for fishing nets.",
+  "variants": [
+   "Yashu"
+  ]
+ },
+ "right whale": {
+  "def": "A large, slow whale rich in oil and baleen, the most valued kind in Edo-period Japanese whaling: other whales were reckoned as parts of one standard right whale.",
+  "variants": [
+   "right whale",
+   "right whales"
+  ]
+ },
+ "humpback": {
+  "def": "A large whale with long flippers and a low hump on its back. Whalers of Edo-period Kyushu reckoned one as worth 0.7 of a standard right whale.",
+  "variants": [
+   "humpback",
+   "humpbacks",
+   "humpback whale",
+   "humpback whales"
+  ]
+ },
+ "baleen": {
+  "def": "The tough, springy plates that hang in the mouth of some whales, such as the right whale and the humpback, and strain their food from the water. Whalers sold it apart from the oil and the meat.",
+  "variants": [
+   "baleen"
+  ]
+ },
+ "Goto islands": {
+  "def": "A chain of islands off the west coast of Kyushu, Japan, where the net-whaling group of Arikawa worked in the Edo period.",
+  "variants": [
+   "Goto islands"
+  ]
+ },
+ "milt": {
+  "def": "The soft roe of a male fish, the part that holds its sperm. In Ezo it was one of the parts of the herring sold separately, beside the roe, the dried bodies and the pressed lees.",
+  "variants": [
+   "milt"
+  ]
+ },
+ "pressed lees": {
+  "def": "What is left of sardines or herring once the oil has been pressed out of them, sold as fertilizer for the fields.",
+  "variants": [
+   "pressed lees"
+  ]
+ },
+ "fish fillet": {
+  "def": "A side of a fish cut away from the bone. Herring was split and dried this way for eating, and bonito was smoked and dried hard, to be shaved for broth.",
+  "variants": [
+   "fish fillet",
+   "fish fillets",
+   "dried fillet",
+   "dried fillets",
+   "smoked fillet",
+   "smoked fillets",
+   "Tosa fillets",
+   "Satsuma fillets"
+  ]
+ },
+ "shi of silver": {
+  "def": "Tiny steps in a price in silver: a mo is a thousandth of a monme, and a shi is a tenth of a mo. So 9 rin 3 mo 1 shi is 0.0931 monme.",
+  "variants": [
+   "shi of silver",
+   "3 mo 1 shi",
+   "4 mo 1 shi"
+  ]
+ },
+ "Torii Kai no kami": {
+  "def": "The Edo magistrate who submitted the list of selling prices of everyday goods in the fifth month of 1842. Torii is his family name, and Kai no kami, governor of Kai, is a court title.",
+  "variants": [
+   "Torii Kai no kami"
+  ]
+ },
+ "Nanbu kelp": {
+  "def": "Kelp from Nanbu, a domain in the cold northeast of Japan's main island. In 1761 the Nagasaki trade office paid a little less for it than for kelp from Hakodate, on the northern island.",
+  "variants": [
+   "Nanbu kelp"
+  ]
+ },
+ "bonito": {
+  "def": "A sea fish related to the tuna and smaller than it, eaten fresh or dried.",
+  "variants": [
+   "bonito",
+   "bonitos"
+  ]
+ },
+ "kinoe-ne": {
+  "def": "One of the sixty named years of the cycle Japan used to date years beside its era names. 1864 (Genji 1) was a kinoe-ne year, a year of the rat.",
+  "variants": [
+   "kinoe-ne",
+   "kinoe ne"
+  ]
+ },
+ "sols": {
+  "def": "A small coin of account, twenty to the florin; the Dutch called it the stuiver.",
+  "variants": [
+   "sols"
+  ]
+ },
+ "blubber": {
+  "def": "The thick layer of fat under a whale's skin, boiled down to make whale oil.",
+  "variants": [
+   "blubber"
+  ]
+ },
+ "harpooner": {
+  "def": "A skilled whaleman who threw the harpoon, a barbed spear on a line, to make a whale fast to the boat.",
+  "variants": [
+   "harpooner",
+   "harpooners"
+  ]
+ },
+ "oil-money": {
+  "def": "Extra pay to a whaler's crew for each ton of oil the ship brought home, on top of their wages.",
+  "variants": [
+   "oil-money"
+  ]
+ },
+ "fish-money": {
+  "def": "Extra pay to some of a whaler's crew for each whale taken, on top of their wages; whalers called a whale a fish.",
+  "variants": [
+   "fish-money"
+  ]
+ },
+ "admeasurement": {
+  "def": "The measuring of a ship to find her size in tons, which was reckoned from her length and breadth and was not her weight.",
+  "variants": [
+   "admeasurement"
+  ]
+ },
+ "sperm whale": {
+  "def": "A large toothed whale with a huge square head, hunted for an oil that burned cleaner and sold for more than that of other whales.",
+  "variants": [
+   "sperm whale",
+   "sperm whales",
+   "sperm oil"
+  ]
+ },
  "young men's company": {
   "def": "A village's organized body of its young men, also called the young men's association. In some villages its rules set what a household owed it in money or sake when someone married.",
   "variants": [
    "young men's company",
    "young men's companies"
+  ]
+ },
+ "foremast hand": {
+  "def": "A common sailor, below the officers and the skilled men, who was lodged in the forward part of the ship.",
+  "variants": [
+   "foremast hand",
+   "foremast hands",
+   "fore-mast man",
+   "fore-mast men"
   ]
  },
  "horned cask": {
@@ -21960,6 +22132,28 @@
   "variants": [
    "copper rate",
    "copper rates"
+  ]
+ },
+ "hatte": {
+  "def": "A large offshore fishing net of Edo-period Japan, worked from three boats. A handbook of the 1790s gives the great one 44 or 45 men, the middle one 34 or 35 and the small one 24 or 25 or more.",
+  "variants": [
+   "hatte",
+   "hatte net",
+   "hatte nets"
+  ]
+ },
+ "Yorozu oboe no nikki": {
+  "def": "One of the diaries kept by a farm on the Yodo river above Osaka, in which it noted, among other things, the dried sardines it bought to feed its fields.",
+  "variants": [
+   "Yorozu oboe no nikki"
+  ]
+ },
+ "oil cake": {
+  "def": "What is left of rapeseed or another oil seed once the oil has been pressed out of it, sold in cakes as fertilizer for the fields.",
+  "variants": [
+   "oil cake",
+   "oil cakes",
+   "oilcake"
   ]
  },
  "face-opening": {

@@ -5960,7 +5960,6 @@ year hands	year hand
 year of the boar	year of the tiger
 year of the cock	year of the tiger
 year of the dog	year of the dog
-year of the dog	year of the tiger
 year of the dragon	year of the dragon
 year of the hare	year of the tiger
 year of the monkey	year of the tiger
