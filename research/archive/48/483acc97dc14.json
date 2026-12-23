@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:35:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547249/R0000040/full/2400,/0/default.jpg",
+ "first": "48/483acc97dc14/20261223T023503Z",
+ "gm_copies": [],
+ "keys": [
+  "sujikaibashi-ikken-3-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "48/483acc97dc14/20261223T023503Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e0cfa3c440f712da76ed2734be16f1f80d3be5b34ea3f148b49abfc8547d41a2",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547249/R0000040/full/2400,/0/default.jpg"
+}
