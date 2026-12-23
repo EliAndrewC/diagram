@@ -17,9 +17,9 @@ Judged at an agent's `SubagentStop`; a held agent keeps working.
 
 **Both holds** stand aside:
 
-- `cap_passes`: an agent past the builder's context cap, 300,000 tokens, stops.
+- `cap_passes`: a builder past its context cap, 300,000 tokens, stops.
 
-**Escapes**, in the final message, two words or more of reason:
+**Escapes**, in the final message, a reason of two words and eight characters or more:
 
 - `escapes_apart`: `STOP_OK="<reason>"` opens `not_ready_held` alone, `BACKGROUND_STOP_OK="<reason>"` `background_held` alone;
-  one with no reason holds the stop.
+  one with less, or no reason, holds the stop.

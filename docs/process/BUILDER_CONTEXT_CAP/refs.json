@@ -912,6 +912,14 @@
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+      "rule": "BUILDER_CONTEXT_CAP.builders_only"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },

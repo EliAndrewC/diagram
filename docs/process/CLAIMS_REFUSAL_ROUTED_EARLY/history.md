@@ -99,8 +99,8 @@
 ## 2026-12-22: the rules named, and a refusal the code still waits on
 
 - **Weighed**: whether the card states what the code does, or what was decided, where the two differ (502 T76). The code sorts three
-  kinds of refusal as beyond waiting; the decision is about any. At the hand-in it also leaves to the landing whatever refusal is
-  printed beside an owed claim with a check in flight.
+  kinds of refusal as beyond waiting; the decision is about any. At the hand-in it also leaves to the landing a refusal of
+  any other kind than those three, printed beside an owed claim with a check in flight.
 - **Taken**: `stopped_before_gate` and `hand_in_asks_too` as decided, the code's faults filed as 502 T85.
 - **Taken**: `in_flight_waits` as 426's plan D1 decided it: the landing waits "only while a live marker exists", whichever claim that
   check judges. The code does this.

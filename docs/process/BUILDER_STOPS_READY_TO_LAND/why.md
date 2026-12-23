@@ -34,8 +34,13 @@ running check costs twice more: the stop wakes the session for nothing, and the 
 - **`gate_unanswered`: a gate that does not answer holds no one.** `ASK_LIMIT`, 40 s, is a GUESS set under the hook's own 60 s, with
   room for the gate to rebuild a changed crate. The stop passes, recorded; no source says why it
   passes and is not held.
-- **`cap_passes`: past the cap the agent can do nothing else.** Every call but its handoff is refused, so it could neither wait
-  nor ask for a review. The cap, 300,000 tokens, is `BUILDER_CONTEXT_CAP`'s, measured there. The pass is recorded.
+- **`cap_passes`: past the cap the builder can do nothing else.** Every call but its handoff is refused, so it could neither wait
+  nor ask for a review. The cap, 300,000 tokens, is `BUILDER_CONTEXT_CAP.cap`'s, measured there: on 2026-11-25, over 61,271
+  builder turns, the time from 300k to 800k tokens was a wash (within 2.5 minutes), while a handoff took 33% fewer tokens at 300k
+  and 62% fewer at 800k. The pass is recorded. The code falls short of this: under `background_held` it passes any agent past
+  300,000 tokens, a defined one too, though `BUILDER_CONTEXT_CAP.builders_only` caps builders alone, so such an agent could still
+  wait.
 - **`escapes_apart`: a reason to leave a review undone is none to leave a run going.** `STOP_OK` is for a builder that truly
   cannot finish, its next step being someone else's; `BACKGROUND_STOP_OK` for an agent that must stop with its run going, as
-  when it is told to stop. Each use is recorded.
+  when it is told to stop. The two words and eight characters are `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape;
+  a one-word reason holds the stop as an empty one does. Each use is recorded.

@@ -12,8 +12,9 @@ logging, and a pass whose transcript cannot be read or costed is dropped, each w
 `row_answers_pass` matches on cost because the table copies its cost cells from `make review-cost` and never types them, so they tell
 two rounds of one check on one subject on one day apart. The hook logs before the agent's
 last call reaches the disk, so the cells are counted again from the finished transcript, and a row carrying either count answers.
-Two short passes can share every cell, so rows are counted: each answers one pass. A pass from
-before the log began is in no log and owes nothing.
+Two short passes can share every cell, so rows are counted: each answers one pass. The code falls short of this at a landing or a
+lane batch: `staging`'s rows are counted afresh, so a row that already answered one pass in the tree's ledger answers a second of
+the same check and cells. A pass from before the log began is in no log and owes nothing.
 
 `row_from_reply` exists because the log knows what a pass cost and the agent's reply says what it found; only what was done about
 it is the session's to say, which is `WRITE=`'s text. `make ledger-owed` alone lists each row to add, its judgment cells `?`, for
@@ -43,9 +44,10 @@ ledger as committed, and takes the same escape. Why a landing's first pass and a
 `own_tasks_only` is drawn at the task because a task's landing cannot write a row for work it has not seen: another open task's verdict
 is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
 its page session's brief, or the pool tree it was dispatched from.
-A lane batch and a hand-in ask for their own tasks' passes, any other landing also for every pass no other open task owns; the
-session's push asks for every pass, another open task's too. Refused on one of those, wait for that task's hand-in to write its row, or use `push_refuses`'s escape, which is for passes
-whose rows another tree is to write.
+A pass no open task owns is the session's, and only the session can write its row, so a lane batch and a hand-in, which other hands
+run, leave it. Any other landing is refused on it, since no landing is left to write it. The session's push asks for every pass,
+another open task's too. Refused on another open task's pass, wait for that task's hand-in to write its row, or use
+`push_refuses`'s escape, which is for passes whose rows another tree is to write.
 The lane and a hand-in are known by the pool's registry.
 The split says which stop asks for a pass and lets none off. The code falls short of that twice: a push leaves another open task's
 pass unasked, which no ruling allows, and every push is now the lane's, so the session's own passes are refused nowhere.
