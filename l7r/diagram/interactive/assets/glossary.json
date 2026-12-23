@@ -1816,7 +1816,7 @@
   ]
  },
  "hem": {
-  "def": "The band of dry ground above the paddy's supply canal where the dry crops grow.",
+  "def": "On a garment, the edge of the cloth folded over and sewn down, which can be taken up to shorten it or let down to lengthen it. Beside a paddy, the band of dry ground above its supply canal where the dry crops grow.",
   "variants": [
    "hem"
   ]
@@ -4234,7 +4234,9 @@
   "variants": [
    "yayi",
    "ya yi",
-   "runners"
+   "runners",
+   "yamen runner",
+   "yamen runners"
   ]
  },
  "yizhong": {
@@ -18499,7 +18501,7 @@
   ]
  },
  "araihari": {
-  "def": "Washing the cloth of an unpicked robe and stretching it to dry, before the robe is sewn up again. Farm households did it themselves, unpaid, and no source read gives its time; it could also be paid for, as the imperial palace did in 1768.",
+  "def": "Washing the cloth of an unpicked robe and stretching it to dry, before the robe is sewn up again. Farm households did it themselves, unpaid, and no source read gives its time; it could also be paid for, as a noble household of Kyoto did in 1768.",
   "variants": [
    "araihari"
   ]
@@ -24861,7 +24863,7 @@
   ]
  },
  "chau silk": {
-  "def": "A kind of silk cloth used for linings: at Tsuyama in 1665 a hempen kamishimo lined with it cost more to sew than one lined with cotton.",
+  "def": "A kind of silk cloth used for linings: at Tsuyama in 1665 a kamishimo lined with it cost more to sew than one lined with cotton.",
   "variants": [
    "chau silk"
   ]
@@ -24886,7 +24888,7 @@
   ]
  },
  "livery coat": {
-  "def": "A coat that marked its wearer as the servant of a particular house. In Japan the word was kanban, and the imperial palace's accounts for 1768 pay for washing and renewing the color of such coats for six servants.",
+  "def": "A coat that marked its wearer as the servant of a particular house. In Japan the word was kanban, and a noble household's accounts at Kyoto in 1768 pay for washing and renewing the color of such coats for six servants.",
   "variants": [
    "livery coat",
    "livery coats"
@@ -24946,6 +24948,67 @@
   "variants": [
    "dress coat",
    "dress coats"
+  ]
+ },
+ "big cash": {
+  "def": "A name for copper coins in a Chinese novel printed in 1849, where a mending woman is paid in them. The record does not settle whether they were counted the same way as the cash in which wages near Beijing were paid.",
+  "variants": [
+   "big cash"
+  ]
+ },
+ "applied crest": {
+  "def": "A crest, the emblem of a family or house worn on formal clothes, that is made separately and then fixed onto the garment. The Sakai price list of 1842 that charges for one does not say how it was fixed on.",
+  "variants": [
+   "applied crest",
+   "applied crests"
+  ]
+ },
+ "collar turned": {
+  "def": "A repair to a worn collar: it is unpicked and sewn back the other way around, so that the worn side is hidden.",
+  "variants": [
+   "collar turned"
+  ]
+ },
+ "cotter": {
+  "def": "In the Scottish Highlands and elsewhere in Scotland, a poor country worker who had a cottage and often a small plot of land, usually in return for labor on a farm.",
+  "variants": [
+   "cotter",
+   "cotters"
+  ]
+ },
+ "kirk": {
+  "def": "The Scots word for a church.",
+  "variants": [
+   "kirk",
+   "kirks"
+  ]
+ },
+ "bonnet": {
+  "def": "In Scotland, a man's soft, flat woolen cap. In England the word more often meant a woman's hat tied under the chin.",
+  "variants": [
+   "bonnet",
+   "bonnets"
+  ]
+ },
+ "regular mechanic": {
+  "def": "In English of the 1700s, a mechanic was anyone who worked at a skilled manual trade, such as a tailor, weaver or shoemaker. A regular mechanic did it as their settled occupation.",
+  "variants": [
+   "regular mechanic",
+   "regular mechanics"
+  ]
+ },
+ "scavager": {
+  "def": "An old spelling of scavenger: in London about 1850, a worker who swept the streets and carted away the dirt, usually hired by a contractor.",
+  "variants": [
+   "scavager",
+   "scavagers"
+  ]
+ },
+ "ganger": {
+  "def": "The foreman of a gang of laborers, who worked with them and was paid a little more.",
+  "variants": [
+   "ganger",
+   "gangers"
   ]
  }
 }
