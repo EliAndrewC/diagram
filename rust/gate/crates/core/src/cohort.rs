@@ -1,5 +1,5 @@
-// What the cohort's readers share with the rest of the gate (feature 449 T068, from `cohort.rs`, split out by T92): git's answer, and a
-// record's value read as the Python read it.
+// What the cohort's readers share with the rest of the gate: git's answer, a record's value read as Python reads it, and the
+// port switch.
 
 use std::path::Path;
 use std::process::Command;
@@ -58,7 +58,8 @@ pub fn percent(part: usize, whole: usize) -> f64 {
     100.0 * part as f64 / whole.max(1) as f64
 }
 
-// The iteration switches' file, whose `port` entry is the port switch (feature 444 FR-023).
+// The switches' file, whose `port` entry is the port switch: at `rust-only` the hamlet reviews are set aside, at `integrated`
+// they are owed.
 pub const SWITCHES: &str = "docs/settings/switches.json";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 
@@ -75,10 +76,9 @@ fn port_state(text: &str) -> Option<String> {
     PORT_STATES.contains(&got).then(|| got.to_owned())
 }
 
-// The port switch; a malformed entry closes to the last committed file's state, the state in force. Here, below the cohort and the
-// reviews, since feature 449 T232: the review owed lookup asks it too (a hamlet review set aside at rust-only is owed once thrown back).
-// A record MISSING from a tree of this project (477 T179, after T174) is no "never set": it closes as a malformed one does, and says
-// so on the gate's stderr, whichever command asked.
+// The port switch; a malformed entry closes to the last committed file's state, the state in force. A file missing from a tree
+// of this project is read the same way, not as a switch never set, and said on stderr whichever command asked. It stands here,
+// below the cohort and the reviews, since both ask it.
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
     let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {

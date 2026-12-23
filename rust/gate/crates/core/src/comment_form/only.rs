@@ -1,6 +1,7 @@
-// WHAT CHANGES COMMENTS AND DOCUMENTS ALONE (485 T58's rule, moved here by 497 T09 so the two that ask it share it): `rust comments`,
-// which lets `make builder-checks` compile nothing (the rustc crate's `comments.rs`, where each file kind's reason is), and the
-// hand-in from a light builder's tree, which takes nothing else (the land crate's `hand_in/light.rs`).
+// WHAT CHANGES COMMENTS AND DOCUMENTS ALONE, shared by those that ask it, two above all: `rust comments`, which lets `make
+// builder-checks` compile nothing (the rustc crate's `comments.rs`, where each file kind's reason is), and the hand-in from a
+// light builder's tree, which compiles nothing and so hands in nothing else
+// (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`).
 
 use std::path::Path;
 use std::process::Command;
@@ -13,13 +14,13 @@ use l7r_records::procedure::is_conversion_record;
 use super::{opener, strip};
 use crate::plan::git_line;
 
-// Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it (the land crate's `hand_in.rs` writes it).
+// Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it.
 pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";
 
-// The commit the work of the held pool tree at `tree` is read against, each caller taking its merge base with HEAD: HEAD itself while a
-// hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. WHY (497 T85): a
-// stopped hand-in leaves the work uncommitted on `staging`'s tip with the recorded start as it was, so read from that start every commit
-// `staging` gained since counted as the tree's own - 495 T77's light tree, comments alone, was refused a compile on 2026-12-20.
+// The commit the work of the held pool tree at `tree` is read against, each caller taking its merge base with HEAD: HEAD itself
+// while a hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. A
+// stopped hand-in leaves the work uncommitted on `staging`'s tip with the recorded start as it was, so read from that start
+// every commit `staging` gained since would count as the tree's own.
 #[must_use]
 pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
     let stands = |feature: &str, task: &str| {
@@ -37,8 +38,8 @@ pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
     builder_pool::started(common, tree).map(|at| at.base)
 }
 
-// Is `path` a file whose comments open `#` - a shell file, a Makefile, a TOML or YAML file - by the table the close-out's scope reads
-// ([`opener`], 495 T92)?
+// Is `path` a file whose comments open `#` - a shell file, a Makefile, a TOML or YAML file - by the table the close-out's scope
+// reads ([`opener`])?
 fn hashed(path: &str, text: &str) -> bool {
     opener(path, &|| Some(text.to_owned())) == Some("#")
 }
@@ -57,8 +58,9 @@ fn uncommented(text: &str) -> Vec<&str> {
     out
 }
 
-// Is `path` a process decision's own `ident.json` or `refs.json` (490 T67) or `measurements.jsonl` (495 T71: a light tree's conversion
-// could not hand in the line `measurement_recorded` asks for), directly in its `docs/process/<IDENT>/`? No other .json or .jsonl.
+// Is `path` a process decision's own `ident.json`, `refs.json` or `measurements.jsonl`, directly in its
+// `docs/process/<IDENT>/`? No other .json or .jsonl. Rewriting a process decision writes these three, and that work may be
+// handed in from a light tree, so they count as documents.
 fn decision(path: &str) -> bool {
     path.strip_prefix("docs/process/")
         .and_then(|rest| rest.split_once('/'))
@@ -67,8 +69,8 @@ fn decision(path: &str) -> bool {
         })
 }
 
-// The records the research claims' triage writes, which every builder's stop point asks for (497 T73): its index, the pages and the
-// procedure sections' words it judged at, and the triages it skipped. `claims`' own tests hold them to the files it writes.
+// The records the research claims' triage writes, which every builder is asked for before it hands in: its index, the pages and
+// the procedure sections' words it judged at, and the triages it skipped. `claims`' own tests hold them to the files it writes.
 const CLAIMS_RECORDS: [&str; 4] = [
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
@@ -76,17 +78,17 @@ const CLAIMS_RECORDS: [&str; 4] = [
     "docs/records/claims-triage-skips.jsonl",
 ];
 
-// Is `path` a record a builder's own stop point writes (497 T73): a claims triage's ([`CLAIMS_RECORDS`], the process claims' two), or
-// a feature's, the plan review's `plan-review.json` first, by the list a conversion's scope reads? WHY: 495 T55's light tree, documents
-// and comments alone, was turned back on 2026-12-20 for four of them.
+// Is `path` a record that the checks a builder must pass before handing in write: the research claims triage's
+// ([`CLAIMS_RECORDS`]), the process claims triage's two, or a feature's own, such as `plan-review.json`, the last two by the
+// list a conversion's scope reads? Read as code, they would turn back a light tree that changed documents and comments alone.
 fn recorded(path: &str) -> bool {
     let feature = lookup::read(path).map_or("", |r| r.unit.name());
     CLAIMS_RECORDS.contains(&path) || is_conversion_record(feature, path)
 }
 
-// Is `path` a saved measurement's data (490 T90) or a script it ran (490 T95), by its extension, under a process decision's own
-// `measurements/` or `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a
-// manifest there is read as it is anywhere.
+// Is `path` a saved measurement's data or a script it ran, by its extension, under a process decision's own `measurements/` or
+// `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a manifest there is
+// read as it is anywhere.
 fn measured(path: &str) -> bool {
     let held = path.starts_with("docs/records/measurements/")
         || path
@@ -103,7 +105,7 @@ fn measured(path: &str) -> bool {
 // The citation baseline (`check process-idents`' own, which `make builder-checks` runs whatever this says).
 const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
 
-// Does `new` hold only lines of `old`, in its order - rows taken out and nothing else (490 T95)? A file gone or emptied is no prune.
+// Does `new` hold only lines of `old`, in its order - rows taken out and nothing else? A file gone or emptied is no prune.
 fn pruned(old: &str, new: &str) -> bool {
     let mut was = old.lines();
     !new.is_empty() && new.lines().all(|row| was.any(|o| o == row))

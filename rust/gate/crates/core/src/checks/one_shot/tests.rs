@@ -2,7 +2,7 @@
 
 use super::{clauses, mask_spans};
 
-// 495 T81: a label is its date with `method: <how>`, either way round; the bare word, an empty how or a quoted label is none.
+// A label is its date with `method: <how>`, either way round; the bare word, an empty how or a quoted label is none.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_one_shot_label_is_its_date_and_how_together() {

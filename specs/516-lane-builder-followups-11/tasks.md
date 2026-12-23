@@ -66,3 +66,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T89 [bugfix] [kind: local/tooling] rust/gate/crates/lane_watch/src, three wakes that say too little: wake/promotion.rs step writes an unheld repair's line info under a lane hold, and unheld then counts it said for good, so it never wakes the session after the release; watchdog/progress/live.rs moved reads develop's last move from its reflog, which each spec-only filing moves, so develop-unmoved may not be said while promotion stands; watchdog.rs says each line below opens "lane:" where an owed item come due opens "owed:"
       research: rendering
+- [ ] T91 [kind: local/tooling] hook_guards in rust/gate/crates/core/src/measure/tool_inventory.rs finds no guard: its pattern scripts/hooks/<name>-hooks.sh matches 0 of the 12 hook commands in .claude/settings.json, all scripts/hooks/l7r-hook, so check tool-signals looks at no guard for a record of its runs and make tool-yield lists none from the wiring (read from the code, neither command run)
+      research: rendering
