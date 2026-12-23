@@ -142,7 +142,8 @@ each says what breaks it.
   stood at the conversion's base commit, and the agent rules each old rule KEPT, CHANGED (its condition, its reach, its figure or
   its escape is another) or LOST (no file states it); a CHANGED or LOST one is BROKEN unless a `history.md` entry records the
   ruling that changed it, a task counting only where the entry gives the ruling it carried out. That the code does otherwise changes no rule: the card keeps the old rule, `why.md` says where
-  the code falls short, and the fault is filed. An ident first written in the new layout replaced none and holds. Scenario: the
+  the code falls short, and the fault is filed. An ident first written in the new layout replaced none and holds: its bundle says so.
+  Where git cannot give the old text no bundle is written, and a bundle that says neither is BROKEN. Scenario: the
   old decision lets "an engine edit or a commit" reset a streak and the card says an edit of a `.py` file does, the code never
   having been moved to the Rust engine; four runs passed it, none holding the old text (500 T85, from
   500 T58). The converting builder's half is `decision_as_decided` in `docs/process/conversion-content-rules.md` (500 T84).

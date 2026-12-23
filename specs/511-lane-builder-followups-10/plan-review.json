@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T12 (three conversion trials of 2026-12-22 ran tools of the day before: the task line, 502 T57, T58 and T59)": {
+   "sha256": "5c9c35689291f832f9e009d0ba64fc28d031dce6064e1f6cd59a1bee714aff8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "240f8e08040409a6c2c9df9fa772ef63fb9f1b3ac815121de0f1c7b500ccc72f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1876,6 +1888,58 @@
      "why": "The task line says this replaces the wrapper."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T12 (three conversion trials of 2026-12-22 ran tools of the day before: the task line, 502 T57, T58 and T59)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A paperwork tree's l7r-gate and l7r-rust run the kept shared build by the light tree's rule: the one its sources match, else develop's good build",
+     "class": "within",
+     "why": "The task line asks for exactly this: the shared kept build the light trees run."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinator's build runs only where there is no kept build, with one stderr line naming it and its build time",
+     "class": "within",
+     "why": "The task line gives the coordinator's build only where there is none; the line adds visibility and removes nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "With neither build, the tree's own make builds, as today; a paperwork tree never waits for a shared build",
+     "class": "within",
+     "why": "The task line does not settle the case of neither build and asks for no wait; its stated order of kept then coordinator's is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "A bundle for an ident with no decision.md in any commit is written with a section stating that; it is refused where git fails or cannot give the text before a named removing commit",
+     "class": "within",
+     "why": "The task line refuses a bundle for a rule that needs the old text and holds none. An ident that replaced no decision has no old text to need, so that case is outside the condition; every case where old text exists or may exist and is not in hand is refused."
+    },
+    {
+     "id": "D5",
+     "summary": "process-format.md rules a bundle with neither section old_rules_kept BROKEN, where it was HOLDS",
+     "class": "within",
+     "why": "It covers bundles written by an older build, which the refusal in the program cannot reach; it tightens the check against the failure the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The other launcher arms and the hand-in's launcher (make builder-done) are left as they are, the latter because it already runs the shared build (511 T76)",
+     "class": "within",
+     "why": "The task line's remedy is for the paperwork tree's choice of build. The old l7r-gate-land it names is answered, on the plan's statement, by the hand-in already running the shared build; no part is left on the old one."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before any further conversion trial",
+     "class": "within",
+     "why": "The task line's own order: no new conversion starts until this is in."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2535,6 +2599,56 @@
      "summary": "The session's make wrapper is taken off the research sessions' PATH once this is on develop",
      "class": "within",
      "why": "The task line says this replaces the wrapper."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "0409d082754a7948e136aef9b1f35635afba69104320ee4dce4024e04f393cc8",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A paperwork tree's l7r-gate and l7r-rust run the kept shared build by the light tree's rule: the one its sources match, else develop's good build",
+     "class": "within",
+     "why": "The task line asks for exactly this: the shared kept build the light trees run."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinator's build runs only where there is no kept build, with one stderr line naming it and its build time",
+     "class": "within",
+     "why": "The task line gives the coordinator's build only where there is none; the line adds visibility and removes nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "With neither build, the tree's own make builds, as today; a paperwork tree never waits for a shared build",
+     "class": "within",
+     "why": "The task line does not settle the case of neither build and asks for no wait; its stated order of kept then coordinator's is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "A bundle for an ident with no decision.md in any commit is written with a section stating that; it is refused where git fails or cannot give the text before a named removing commit",
+     "class": "within",
+     "why": "The task line refuses a bundle for a rule that needs the old text and holds none. An ident that replaced no decision has no old text to need, so that case is outside the condition; every case where old text exists or may exist and is not in hand is refused."
+    },
+    {
+     "id": "D5",
+     "summary": "process-format.md rules a bundle with neither section old_rules_kept BROKEN, where it was HOLDS",
+     "class": "within",
+     "why": "It covers bundles written by an older build, which the refusal in the program cannot reach; it tightens the check against the failure the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The other launcher arms and the hand-in's launcher (make builder-done) are left as they are, the latter because it already runs the shared build (511 T76)",
+     "class": "within",
+     "why": "The task line's remedy is for the paperwork tree's choice of build. The old l7r-gate-land it names is answered, on the plan's statement, by the hand-in already running the shared build; no part is left on the old one."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before any further conversion trial",
+     "class": "within",
+     "why": "The task line's own order: no new conversion starts until this is in."
     }
    ],
    "verdict": "CLEAR"

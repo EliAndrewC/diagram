@@ -1,8 +1,10 @@
 // The decision a conversion replaced in its process-format bundle: a converted ident's bundle, a first run's and a later
-// one's, holds `decision.md` as it stood before the conversion, the conversion uncommitted or landed with commits since; an ident
-// first written in the new layout has no such section. These tests catch a conversion judged with no sight of the rules it replaced.
+// one's, holds `decision.md` as it stood before the conversion, the conversion uncommitted or landed with commits since; the bundle of
+// an ident first written in the new layout says it replaced none; and where git cannot tell, no bundle is written. These tests
+// catch a conversion judged with no sight of the rules it replaced.
 
 use std::path::Path;
+use std::process::Command;
 
 use super::super::review::bundle_text;
 use super::super::DIR;
@@ -11,6 +13,7 @@ use super::{ident, run, GOOD};
 use crate::checks::tests::{commit, put, repo};
 
 const HEAD: &str = "## The old decision this directory replaced";
+const NONE: &str = "## No old decision: ";
 const RULE: &str = "an engine edit or a commit resets it";
 
 // `OLD_RULE` at `root` committed in the old layout, its decision holding [`RULE`], then rewritten in the new one, uncommitted.
@@ -60,11 +63,62 @@ fn a_conversion_s_bundle_holds_the_decision_it_replaced() {
 
 #[test]
 fn an_ident_first_written_in_the_new_layout_replaced_no_decision() {
+    // no commit yet at all: nothing can have been replaced
     let root = repo("pf-replaced-none");
     new_ident(&root, "NEW_RULE");
-    assert!(!bundle(&root, "NEW_RULE").contains(HEAD));
+    assert!(bundle(&root, "NEW_RULE").contains(NONE));
+    let root = repo("pf-replaced-none-since");
+    put(&root, "other.md", "x\n");
     commit(&root);
-    assert!(!bundle(&root, "NEW_RULE").contains(HEAD));
+    new_ident(&root, "NEW_RULE");
+    // the ident uncommitted, then landed: said both times, so a bundle that says neither was written by an older build
+    for since in ["y\n", "z\n"] {
+        let md = bundle(&root, "NEW_RULE");
+        assert!(!md.contains(HEAD), "{md}");
+        assert!(md.contains(NONE), "{md}");
+        put(&root, "other.md", since);
+        commit(&root);
+    }
+}
+
+#[test]
+fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
+    let ask = ["--format-bundle", "--idents", "OLD_RULE"];
+    // the object `rev` names, taken out of the store
+    let lose = |root: &Path, rev: &str| {
+        let asked = Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["rev-parse", rev])
+            .output()
+            .unwrap();
+        let sha = String::from_utf8(asked.stdout).unwrap();
+        let (dir, file) = sha.trim().split_at(2);
+        std::fs::remove_file(root.join(".git/objects").join(dir).join(file)).unwrap();
+    };
+    let refused = |root: &Path, why: &str| {
+        let out = run(root, &ask);
+        let said = format!("{}{}", out.stdout, out.stderr);
+        assert_ne!(out.code, 0, "{said}");
+        assert!(
+            said.contains("the decision OLD_RULE replaced cannot be read"),
+            "{said}"
+        );
+        assert!(said.contains(why), "{said}");
+        assert!(!said.contains("Read the bundle"), "{said}");
+    };
+    // the history cannot be read: HEAD's own commit is gone
+    let root = repo("pf-replaced-no-log");
+    new_ident(&root, "OLD_RULE");
+    commit(&root);
+    lose(&root, "HEAD");
+    refused(&root, "git log failed");
+    // the commit that took it out is known, the one before it is gone from the store
+    let root = repo("pf-replaced-lost");
+    converted(&root);
+    commit(&root);
+    lose(&root, &format!("HEAD^:{DIR}/OLD_RULE/decision.md"));
+    refused(&root, "took it out, and git has no text before it");
 }
 
 #[test]

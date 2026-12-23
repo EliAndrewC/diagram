@@ -89,7 +89,9 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
   `.py` file" is CHANGED, however `why.md` explains it. CHANGED or LOST is BROKEN unless a history.md entry records the ruling
   that changed the rule; quote that entry's heading. A task is none unless the entry gives the ruling it carried out. An entry saying what the code does, or filing its fault, changed no rule.
   Not a rule, so never LOST: a reason, an anecdote, a path, a test count, the label, a word for a target since deleted. A detail
-  the old text did not state, added by the new, is no change. No such section: `old_rules_kept: HOLDS`.
+  the old text did not state, added by the new, is no change. A section "No old decision"
+  instead: `old_rules_kept: HOLDS`. Neither section: `old_rules_kept: BROKEN` - an old build of the tools wrote the bundle, so no old
+  rule could be read; the FIX is a new bundle from a current build, no edit of the ident's files.
 - `reasons_sourced` - each reason an entry gives agrees with the source it names, as the bundle's section "The sources
   history.md's entries name" quotes it. Quote both where they differ; a reason the source does not hold is BROKEN, a source the
   bundle could not find ("no task line found") is reported under this rule as unverifiable, not ruled broken.

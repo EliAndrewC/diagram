@@ -137,20 +137,43 @@ if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
 fi
 # gate_like: true for l7r-gate and its areas' programs
 gate_like() { [ "$SHARED" = l7r-gate ]; }
-# A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656; `rust/gate/crates/task_base/src/paperwork_tree.rs`): a tree `make
-# paperwork-tree` made - its own git directory holding the mark `l7r-paperwork` - has no build cache by design ("no cargo target,
-# seconds to make"), so its `l7r-gate` and `l7r-rust` are the coordinator's tree's own build, run as it stands and never built here
-# (a cold build is minutes); the tree's commands are filings and spec tools, which the coordinator's build runs there today. Where that
-# build is missing, the tree's own make builds as any tree's. `L7R_GATE_TARGETS` (the per-tree targets' directory) is the test seam.
+# shared_build <name> <stamp>: TOOLS_BIN, the kept shared build of <name> for a tree that builds none, run as it stands: the one this
+# tree's sources match (the match kept in <stamp>), else develop's good build; empty, and return 1, where there is none
+shared_build() {
+  . "$HERE/../hooks/lib/tool-source.sh"
+  tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
+  [ -n "$TOOLS_CLONE" ] || return 1
+  tools_check "$TOOLS_CLONE"
+  tools_same "$TREE" "$1" "$2" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
+    || tools_use "$TOOLS_CLONE" "$1"
+  [ -n "$TOOLS_BIN" ]
+}
+# run_shared <word>...: TOOLS_BIN run for this tree, or named for a print-fresh call
+run_shared() {
+  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+  L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
+  export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
+  exec "$TOOLS_BIN" "$@"
+}
+# A PAPERWORK DISPATCH'S TREE RUNS THE KEPT SHARED BUILD (`rust/gate/crates/task_base/src/paperwork_tree.rs`): a tree `make
+# paperwork-tree` made - its own git directory holding the mark `l7r-paperwork` - has no build cache by design, so its `l7r-gate` and
+# `l7r-rust` are the build a light tree runs (`shared_build`), and the coordinator's tree's own only where none is kept. Nothing rebuilds
+# the coordinator's when develop moves, so a close-out run on it can miss a rule that landed the day before; the run says so. Where
+# that is missing too, the tree's own make builds as any tree's. `L7R_GATE_TARGETS` (the per-tree targets' directory) is the test seam.
 if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -f "$TREE/.git" ]; then
   IFS= read -r paper < "$TREE/.git"; paper=${paper#gitdir: }
   case $paper in /*) ;; *) paper=$TREE/$paper ;; esac
   if [ -e "$paper/l7r-paperwork" ]; then
+    # the match is kept in the tree's own git directory, which goes with the tree
+    if [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGETS:-}${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; then
+      shared_build "$SHARED" "$paper/.tools-same.$SHARED$TAG" && run_shared "$@"
+    fi
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_common_of "$TREE"; [ -n "$TOOLS_COMMON" ] && tools_coordinator "$TOOLS_COMMON"
     paper=${L7R_GATE_TARGETS:-$real/.cache/l7r-cargo-target}/${TOOLS_COORD##*/}
     if [ -n "${TOOLS_COORD:-}" ] && [ -x "$paper/tool/$SHARED" ]; then
       TARGET=$paper; BIN=$paper/tool/$SHARED; L7R_GATE_STALE_OK=1
+      [ -n "$HOOK" ] || echo "l7r-gate: no shared $SHARED is kept: ${TREE##*/} runs the coordinator's, built $(date -u -r "$BIN" +%FT%TZ), which may lack what landed since" >&2
     fi
   fi
 fi
@@ -205,26 +228,16 @@ case ${light#light} in *[!0-9]*) light= ;; esac
 if [ -n "$light" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
   name=$SHARED
   case $name in l7r-gate|l7r-rust) ;; *) echo "l7r-gate: refused - $name is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1 ;; esac
-  . "$HERE/../hooks/lib/tool-source.sh"
-  tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
-  if [ -n "$TOOLS_CLONE" ]; then
-    tools_check "$TOOLS_CLONE"
-    tools_same "$TREE" "$name" "$TARGET/tool/.tools-same.$name$TAG" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
-      || tools_use "$TOOLS_CLONE" "$name"
-    if [ -z "$TOOLS_BIN" ] && [ -z "$HOOK${L7R_GATE_NO_BUILD:-}" ]; then
-      echo "l7r-gate: waiting for develop's shared $name: ${TREE##*/} is a light tree and builds none (497 T09)" >&2
-      tools_check "$TOOLS_CLONE" wait; tools_use "$TOOLS_CLONE" "$name"
-    fi
+  if ! shared_build "$name" "$TARGET/tool/.tools-same.$name$TAG" && [ -n "$TOOLS_CLONE" ] && [ -z "$HOOK${L7R_GATE_NO_BUILD:-}" ]; then
+    echo "l7r-gate: waiting for develop's shared $name: ${TREE##*/} is a light tree and builds none (497 T09)" >&2
+    tools_check "$TOOLS_CLONE" wait; tools_use "$TOOLS_CLONE" "$name"
   fi
   if [ -z "$TOOLS_BIN" ]; then
     echo "l7r-gate: refused - no shared $name is built, and ${TREE##*/} is a light tree, which builds none: \`make\` in the coordinator's tree builds develop's (497 T09)" >&2
     [ -n "$HOOK" ] && exit 75
     exit 1
   fi
-  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
-  L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
-  export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
-  exec "$TOOLS_BIN" "$@"
+  run_shared "$@"
 fi
 # THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
