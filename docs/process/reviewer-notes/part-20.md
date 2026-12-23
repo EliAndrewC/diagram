@@ -81,3 +81,10 @@ The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: t
 A task's minutes, turns and tokens are read beside the size of its change: test and non-test lines, test and non-test files, and crates. A two-hour task of ten lines and one of a thousand are different findings.
 **What stood on 2026-12-23**: `make task-time` printed lines added and removed (test, non-test, prose) for a landed task (`rust/gate/crates/measure_time/src/measure/task_time/sized.rs`), and no files or crates. That code prints them raw, with no ratio, so that size is never aimed at.
 **The reviewer's look**: whether every timing report states size; which tasks took far longer than others of their size, and why; whether hand fixes (RN-248) and builders' tasks are compared at like size; whether size is ever used as a target, which would spoil it.
+
+<!-- item: RN-250 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: how often a builder asks for a compile, beside how many compiler runs that made (RN-250)", from "So, like, let's take a look at 516 task 19.".
+
+A builder's compiles are two numbers: how often it asked ("compile everything that is not compiled"), and how many compiler runs those requests made. Beside them stand the crates rebuilt and the crates its change called for. Many requests are the builder's way of working; many runs a request are our tooling's.
+**What stood on 2026-12-23**: 516 T19 asked 5 times and that made 32 runs; 516 T03 5 and 28, of which 21 came from one request. Each run waited for a compiler place again. No tool of ours printed either count beside the task, or crates against crates expected; the table was put together by hand.
+**The reviewer's look**: whether the standing table gives both numbers; which tasks ask far more often than others of their size, and why; whether runs a request is falling toward one; whether crates rebuilt stay near those expected, which is what splitting the crates was for.
