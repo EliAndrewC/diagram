@@ -79,3 +79,31 @@ FOR A CORRECTION TASK: none.
 IMPLEMENTATION-CHECK LINES:
 - 0517: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tatami price|re-?cover|omote-?gae' l7r pool
 - 0518: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'futon|bedding price|re-?paper' l7r pool
+
+### Archived page images
+
+NDL number, frame: archive path of the image (a check must see the image, since the viewer page carries no text).
+- 897881: 33 `eefe8145328b`, 54 `e7af0133c7a6`, 55 `8ced09705c7d`
+- 950887: 126 `8836bfd08684`
+- 969719: 34 `7ac0ffc51b0d`, 41 `28e0772314b7`, 42 `115d42b41695`
+- 980476: 166 `b0572bff114f`, 364 `4a684c2cee7b`, 479 `5b198e3b302f`
+- 1463881: 110 `1c057bd04e72`, 114 `bd37ac37bd63`
+- 1912986: 80 `cda949bf9047`
+- 2547710: 25 `4e32a9dd2b0e`
+- 2547719: 15 `d129d7c82c5b`
+- 2548330: 11 `956455c584d6`
+- 2548332: 21 `fbd95404b166`, 155 `8d741ab44919`
+- 2548334: 32 `eef43a2ba1c4`
+- 2548336: 50 `ac78e7f61d83`
+- 2548337: 91 `22c811dc2e88`
+- 2548338: 54 `45b6b2fdea9f`
+- 2548856: 173 `b25c4a143fa6`
+- 2548857: 248 `c3b16d84b838`, 249 `77031de895ae`, 250 `213f0c26ef8a`, 251 `ffc8921c337b`
+- 2572412: 151 `811a0825ac9a`, 159 `e0e0142a9811`
+- 2587573: 17 `5a396cc6b563`, 18 `0e51c7e6eabb`
+- 2588264: 23 `3ddbd09df19d`
+- 2588438: 6 `12e9916de5a0`, 25 `bc7d29930037`, 28 `29724d05b0f5`
+- 2588495: 24 `28c4fb30a12e`, 25 `3a60ba06fff6`, 27 `5be8b11c0147`
+- 3432458: 104 `830edfac2fb4`, 105 `07e9a5858beb`, 119 `645e266c5744`, 120 `3ed809c72220`
+- 9640906: 326 `5a21f70188b8`
+- Not archived as an image: none
