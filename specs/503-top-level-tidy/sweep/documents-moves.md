@@ -125,7 +125,9 @@ The passages are in two parts, for the size bar: 1 to 8 here, 9 to 12 in [`docum
 ## 7. Lines 126 to 134
 
 - **Goes to**: `research/citing.md` (new; T79 makes it, "Load this file when: you write a footnote or a registry entry").
-- **Out of date in it**: None.
+- **Out of date in it**: its last sentence, "No check holds it." In its place: "The site's build refuses a bare key in a note, and one linked to the
+  wrong kind of target (`rust/gate/crates/research/src/record/rules.rs`); a work named in prose or by surname and not linked is
+  `quote-check`'s to report, as `UNLINKED-NAME`."
 - **Placed**:
 
 > ## Every reference is a link (GM 2026-09-06, feature 190)
