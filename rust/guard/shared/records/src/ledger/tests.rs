@@ -58,6 +58,7 @@ fn a_rule_is_read_as_the_copy_read_it() {
 
 #[test]
 fn a_row_short_of_a_cell_is_named_with_what_it_lacks() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
     let text = table(&[
         "| 2026-10-12 | glyph-check | short |",
         "| 2026-10-01 | no-check | s | v | f | odd | maybe | x | ~7 min | lots |",

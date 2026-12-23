@@ -72,6 +72,8 @@ fn gates(tag: &str) -> super::super::tests::Fx {
     fx
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops.
 #[test]
 fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_it() {
     let fx = gates("cheap-gates");
@@ -123,6 +125,7 @@ fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
 
 // The owed claim with a check in flight, apart from the stop above (feature 449 T167: the four first passes in one test ran over
 // FR-008's tenth of a second).
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn an_owed_claim_with_a_check_in_flight_waits_and_an_unreadable_flight_mark_raises() {
     let fx = gates("cheap-gates-flight");

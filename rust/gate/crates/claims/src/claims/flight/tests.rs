@@ -36,6 +36,7 @@ fn layout(tag: &str) -> (TempDir, PathBuf, [PathBuf; 2]) {
     (world, checkout, trees)
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_mark_is_live_until_cleared_or_stale() {
     let (_world, checkout, [root, _]) = layout("claims-flight");
@@ -95,6 +96,7 @@ fn a_mark_is_live_until_cleared_or_stale() {
 // The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree, whose `.git` is a FILE naming
 // `<checkout>/.git/worktrees/coordinator`. A mark made there lands in the common directory - where the landing's tree, another
 // worktree of it, and the main checkout read it - and never under the file.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_coordinator_worktree_s_marks_are_kept_in_the_common_directory() {
     let (_world, checkout, trees) = layout("claims-flight-layout");

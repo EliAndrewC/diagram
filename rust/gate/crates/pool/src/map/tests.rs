@@ -1,4 +1,4 @@
-// `make map`'s command (feature 449 T221): a map named by its folder, a file in it or its name; its line; a failure's exit.
+// `make map`'s command: a map named by its folder, a file in it or its name; its line; a failure's exit.
 //
 // Research: the map command's tests - NONE: fixtures and assertions, deciding nothing about a map
 

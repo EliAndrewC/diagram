@@ -1,0 +1,88 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->"
+    }
+  ],
+  "named_by": [
+    "scripts/container/builder-report-format.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
+      "name": "scripts/container/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "docs/records/measurements/2026-11-26/report-format/m14r-results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "464 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "489 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "494 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "scripts/container/builder-report-format.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.caps_held"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.headline_only"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
+    }
+  ]
+}

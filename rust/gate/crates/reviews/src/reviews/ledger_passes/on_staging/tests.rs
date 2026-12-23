@@ -12,6 +12,7 @@ const ROW: &str = "| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | not
 
 #[test]
 fn a_row_filed_onto_staging_answers_a_landing_s_refusal_and_not_the_session_s_push() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts.
     let log = [pass(
         "glyph-check",
         "",

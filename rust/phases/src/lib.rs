@@ -1,4 +1,4 @@
-// The rebuilt hamlet phases (feature 444 FR-010, FR-017): each a function here, its stage a thin Python function calling it.
+// The rebuilt hamlet phases (feature 444 FR-010, FR-017): each a function here, called stage by stage by the Rust driver ([`driver`]).
 //
 // Research:
 //     phases module - NONE: the extension's own machinery; each phase carries its own claims

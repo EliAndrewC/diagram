@@ -1,7 +1,19 @@
 {
-  "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "scripts/hooks/agent-stall-hooks.sh cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "label": "RULED",
+  "summary": "A background agent that stalls is reported to its session, never assumed to be running",
+  "values": [
+    {"name": "AGENT_STALE_S", "value": 300, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
+    {"name": "AGENT_RECENT_S", "value": 172800, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
+    {"name": "AGENT_TICK_S", "value": 30, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
+    {"kind": "event", "case": "a stalled agent found by hand that neither the prompt nor a running watch reported"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/agent_stall_hooks.rs finds the stalls and reports them at a prompt; its watch, pending and ack modes run through scripts/hooks/agent-stall-hooks.sh"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the guard log's agent-stall reports since the last run, each agent's transcript read for a record written after its report; recorded under measurements/results/"}
+  ]
 }

@@ -270,6 +270,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             .map(str::to_owned)
             .collect();
         let mut block = attempts_said(url, &said);
+        // PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told
         if archived(&root, field(&report, "plain")) {
             if !block.is_empty() {
                 block.push('\n');

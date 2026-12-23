@@ -7,7 +7,7 @@ tools: WebSearch, WebFetch, Read, Grep, Bash
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 
 ## What this agent is for
 

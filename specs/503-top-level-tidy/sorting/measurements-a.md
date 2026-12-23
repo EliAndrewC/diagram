@@ -3,7 +3,7 @@
 Load this file when: you are moving or deleting a unit of `docs/records/measurements/2026-11-*` (503 T47, T68), or checking a verdict on one.
 
 **Result, 2026-12-22 (503 T37, FR-022): 90 units, 875 files. 26 go to a decision, 47 to a feature, 17 are deleted (80 files).**
-T47 can take 33 of them; 57 wait for T68. Nothing has moved.
+T47 took 33 of them on 2026-12-22, 16 moved and 17 deleted; 57 wait for T68.
 
 A unit is one thing, `<date>/<name>`: a folder with its script and figures, or a loose file.
 

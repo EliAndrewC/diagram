@@ -1,4 +1,7 @@
-# The tick, the starts and the wording-only check (497 T92, split from `l7r_gate_task`). It builds on no pool crate.
+# The tick, the starts and the wording-only check (497 T92, split from `l7r_gate_task`). It builds on no pool crate. A crate of its own
+# because the tick asks the plan gate (`plan`), the closing check and the reviews' hold (`reviews`) and the work budget's sources
+# (`trials`) in process, and no other crate builds on all three. The closing check's implementation check is `claims`' (`impl_check.py`'s
+# port, 449 T132), asked in process at the closing tick.
 [package]
 name = "l7r_gate_task_tick"
 version = "0.1.0"

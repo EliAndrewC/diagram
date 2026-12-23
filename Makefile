@@ -987,6 +987,8 @@ sampler-report: ## [project] the samples of a window as a table, a row for each 
 # we're putting the instructions in the right place"): the sizing rules of scripts/container/builder-brief.md were broken five times
 # on 2026-11-26 with nothing refusing. `rust/gate/crates/task_brief/src/builder_brief.rs` sizes the brief, takes the pool tree and prints the
 # block; `builder_brief_hooks` refuses a builder's dispatch without the block's marker.
+# PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
+# PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 .PHONY: builder-brief
 builder-brief: export SIZING_OK := $(SIZING_OK)
 # PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused

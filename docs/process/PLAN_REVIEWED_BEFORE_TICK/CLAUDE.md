@@ -2,6 +2,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 
 - `builder_tier`: the tick reads the review tier its task's brief carried, the push the tier in force; past `builder` the
   push asks a snapshot batch's tier review instead.
+- `start_not_held`: once its spec is ruled FAITHFUL, a new feature's first task may be built while its plan review runs, the code
+  changed to fit the verdict. The spec's own review still comes before any code.
 
 **Refused:**
 

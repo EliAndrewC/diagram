@@ -155,6 +155,7 @@ const T295_S: [bool; 9] = [true, false, true, true, true, true, true, true, true
 
 #[test]
 fn a_builder_s_pass_from_its_pool_tree_is_its_task_s_landing_s_and_no_other_s() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let (_d, env) = nine("pool");
     // THE LANDING OF T281 (2026-11-26's refusal): T295's two passes and T303's one are their own landings'; the untied refuse as before
     let b = landing(&env, "T281");
@@ -173,6 +174,7 @@ fn a_builder_s_pass_from_its_pool_tree_is_its_task_s_landing_s_and_no_other_s() 
 
 #[test]
 fn a_landing_s_write_leaves_another_open_task_s_row_and_writes_its_own_tasks() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let (_d, env) = nine("pool-write");
     let write = |tasks: &str| {
         let asked = [
@@ -207,6 +209,7 @@ fn a_landing_s_write_leaves_another_open_task_s_row_and_writes_its_own_tasks() {
 
 #[test]
 fn a_pass_with_no_first_record_and_a_ticked_holder_s_pass_still_refuse() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
         pass(
             "message-check",

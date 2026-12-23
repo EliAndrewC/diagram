@@ -1,4 +1,5 @@
-// The guards by name, in the crates that hold them (494 T41, 501 T46): five families beside this one, and the shared crates' five. `lib::guards`
+// The guards by name, in the crates that hold them (494 T41, 501 T46): five family crates beside this one, and three of the shared
+// crates (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold five guards between them. `lib::guards`
 // runs them in their fixed order (plan D2).
 
 #[cfg(test)]

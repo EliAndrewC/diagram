@@ -6,6 +6,7 @@
 
 use super::*;
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_pick() {
     let (_dir, clone) = world("sized", "");
@@ -44,6 +45,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
     assert_eq!(departs(&r, &clone, "462", &["T534".to_owned()]), None);
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
     use l7r_lane::builder_brief::{oversize, Oversize};
@@ -73,6 +75,7 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
 
 // 499 T17: an unlisted task's own brief is sized as an entry's is. On 2026-12-20 from 15:36Z the run list's 494 T98, its line read as
 // seven things measured, was refused about once a minute and each task below it as a departure from that pick.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_the_pick() {
     let (_dir, clone) = world("sized-unlisted", "");

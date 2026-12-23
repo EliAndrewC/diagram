@@ -28,11 +28,12 @@ pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half"
 pub const FIXUP: &str = "fixup";
 // The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING: a GUESS knob set where the measured hand-off rate
 // steps up - 52% at four or more jobs against 16-22% at one to three, 97 builders, 2026-11-24/25).
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const JOBS_MAX: usize = 3;
 // The most THINGS one measurement brief measures. GUESS: 451 T315's "one job" measured seven crates and priced eight levers and
 // ended at 308k of context; no brief was ever sized by this count, so the bound is set under the smaller of the two and is a knob
 // to move on the first measurement builders it sizes (`docs/process/audits/builder-brief-command.md`).
-// PROCESS: `BUILDER_BRIEF_FROM_TOOLING`
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const MEASURES_MAX: usize = 6;
 
 // GUARD_EDIT_OK: feature 461 T200 - the brief's sizing of its own words, one rule the brief and the scheduling policy's ranking share
@@ -72,6 +73,7 @@ impl Oversize {
 // `docs/records/measurements/2026-12-01/470-t10-brief-sizing-week/`): the week's one measurement of JOBS=2 (461 T259,T261) was a bundle
 // of two measurements, no build, and a measurement with a build (451 T308's shape) came as `KIND=fix` (451 T355, T367; none after
 // 2026-11-27T03:30Z), which such a rule never sees.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 #[must_use]
 pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
     if jobs == 0 || jobs > JOBS_MAX {
@@ -164,6 +166,7 @@ pub fn targets(makefile: &str) -> BTreeSet<String> {
 // has a hyphen and is no target of the Makefile yet. It MISSES a new command with no hyphen in its name (the hyphen is what tells a
 // target from "make sure"), a guard described in other words ("a hook that stops"), a background step measured before and after,
 // and a new verb of an existing target; it WRONGLY takes a line that names a target a sibling task has not landed yet.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
     let lower = line.to_lowercase();
@@ -317,6 +320,7 @@ fn first_target(rest: &str) -> &str {
 // builder no longer loads both CLAUDE.md files. A builder's dispatch names it (`subagent_type`), and the lane's headless builder
 // starts on it (`claude -p --agent builder`). Every guard that tells a builder from a defined check by its agent file asks
 // [`defined_check`], so this one file never turns a builder into a check.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
 pub const AGENT: &str = "builder";
 
 // Whether `kind` is a defined CHECK in `tree`: its `.claude/agents/<kind>.md` exists and it is not [`AGENT`], which is a builder
@@ -336,6 +340,7 @@ pub const STOP: &str = "STOP POINT";
 // Whether `prompt` holds a line opening [`STOP`] - a builder's brief, as `context_cap_hooks/split.rs` knows a code builder and
 // `builder_brief_hooks` a brief written by hand (451 T353). Measured over the coordinating sessions' 977 dispatches of
 // 2026-11-20..27: 145 carried such a line, every one an ad-hoc builder's.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only
 #[must_use]
 pub fn stop_point(prompt: &str) -> bool {
     prompt.lines().any(|l| l.trim_start().starts_with(STOP))
@@ -352,6 +357,7 @@ mod tests {
     use super::*;
 
     // 470 T103: the builder's own agent file makes no check of it; another agent file does, and no file none.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
     #[test]
     fn the_builder_agent_is_no_defined_check() {
         let dir = std::env::temp_dir().join(format!("l7r-470-t103-{}", std::process::id()));
@@ -376,6 +382,7 @@ mod tests {
         ));
     }
 
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
     #[test]
     fn a_marker_round_trips_and_a_mention_is_none() {
         let m = Marker {
@@ -408,6 +415,7 @@ mod tests {
         }
     }
 
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
     #[test]
     fn a_task_s_line_names_a_new_mechanism_by_a_phrase_or_an_unknown_target() {
         let known: BTreeSet<String> = targets("X := 1\nA:=2\nbuilder-tree: export D := 1\nbuilder-tree:\n\t@echo a: b\nland:\n: odd\n# a note: x\n");
@@ -457,6 +465,7 @@ mod tests {
 
     // 451 T431: a make FLAG is no target - T369's line (`make -C <tree> task-unstart`, read as `make -`) and T437's were refused as
     // a new mechanism and passed only by `SIZING_OK`, 2026-11-27.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
     #[test]
     fn a_make_flag_is_no_new_target() {
         let known = targets("task-start:\ntask-unstart:\ntask-withdraw:\n");
@@ -475,6 +484,7 @@ mod tests {
     }
 
     // 461 T200: the brief's sizing of its own words, each refusal's reason in one clause.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
     #[test]
     fn a_brief_is_refused_by_its_jobs_or_a_measurement_by_its_count_of_things() {
         let said = |kind, jobs, measures| oversize(kind, jobs, measures).map(Oversize::said);

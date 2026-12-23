@@ -328,6 +328,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: 
 
 case_25() {  # 8 s measured 2026-10-11
 echo "17. a check's pass with no row in the review ledger is refused at the push, with the row to add (feature 371)"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
 D=$(topology lo)
 ( cd "$D/main/.worktrees/c" && mkdir -p docs/settings docs/records/review-ledger && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > docs/records/review-ledger/2026-10.md \
   && echo docs > note.md && git add -A && git commit -qm "a ledger" )

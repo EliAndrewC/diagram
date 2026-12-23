@@ -179,6 +179,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
 // block say it): a fix entry whose task line names a mechanism is flagged with its build-half command, a bundle naming the task
 // whose line it is; another kind, a line naming none, a task with no open box and an entry no longer open are not.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     let q = parse("T5 fix files=-\nT6,T7 fix files=-\nT8 build-half files=-\n").unwrap();

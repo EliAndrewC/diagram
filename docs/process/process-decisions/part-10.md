@@ -20,7 +20,7 @@ while the host's io is high, or a step-down is measured lowering it (`docs/proce
 
 ## A tier review's edge finding is carried as a task, not fixed in place (a prose one fixed in place while its guard reads tripped) - a trial (468 T165, the GM, 2026-12-05)
 
-**DECIDED** (the GM, 2026-12-05, his fifty-fourth message, `docs/gm-rulings.md`, "A tier review's edge finding is carried as a task, not fixed in place (2026-12-05)", and his follow-up, `docs/gm-rulings.md`, "A tier review's edge finding is carried as a task, not fixed in place (2026-12-05)";
+**DECIDED** (the GM, 2026-12-05, his fifty-fourth message, `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-073, and his follow-up, `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-074;
 `docs/process/reviewer-notes.md`). A batch's own tier review finding of class `edge` (and `prose`, but for the guard
 below, which holds it back) is carried when
 `make tier-review DO=record` records the reply: filed as a task tied to its commit under its change's feature (a trivial one -
@@ -59,7 +59,7 @@ wall in most validations).
 
 ## The hooks and guards run develop's copy, main's the fallback (477 T45, the GM 2026-12-07; candidate ident HOOK_AND_GUARD_BRANCH, 479)
 
-**The question** (the GM, 2026-12-07), `docs/gm-rulings.md`, "The hooks and guards run develop's copy, main's the fallback (2026-12-07)". The task line's reason: T33, T37
+**The question** (the GM, 2026-12-07), `specs/503-top-level-tidy/rulings-2026-12-07.md`, RN-101. The task line's reason: T33, T37
 and T38 waited behind a 2h40m stall.
 
 **What was already so** (read 2026-12-07 by T45's builder): the guard BINARY a hook runs has been develop's since 464 T62

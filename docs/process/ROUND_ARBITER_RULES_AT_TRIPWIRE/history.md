@@ -3,6 +3,8 @@
 - **Weighed**: a check past its round cap waiting on a waiver in the GM's words (`REVIEW_ROUNDS_OK`), against an agent that
   rules on the process at the cap, from the GM's request of 2026-10-10 recorded in 375's `request.md` that progress not stop
   at a round cap and a loop be caught when it happens; and the tripwires firing as a pattern appears, against a timer.
+- **Weighed**: every extra round approved by the GM in advance, as he had done for one feature that ran without him
+  (`specs/503-top-level-tidy/rulings-2026-10-04.md`), against a ruling at each cap.
 - **Taken**: the round arbiter's one binding ruling (`ruling_binds`) on a round cap (`round_capped`, record checks capped at
   two like the review checks) and on the A -> B -> A, second red gate and cascade tripwires (`reversal_tripped`,
   `red_gate_held`, `cascade_tripped`), each holding only what would feed the loop, for the reasons why.md gives; commit

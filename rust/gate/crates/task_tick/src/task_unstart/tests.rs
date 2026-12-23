@@ -1,5 +1,5 @@
-// `l7r-gate task-unstart` (451 T359): this tree's mark of a task removed and an `unstart` row logged, which every reader of the
-// start log takes with its start as no start; another tree's mark, no mark and a bundle's member refused.
+// `l7r-gate task-unstart`: this tree's mark of a task removed and an `unstart` row logged, which every reader of the start log takes with
+// its start as no start; another tree's mark, no mark and a bundle's member refused.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_records::features::marks;
@@ -12,8 +12,8 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// RED FIRST: a task started by mistake is unstarted - its mark gone, the log's pair read as no start, the task no longer the one
-// the tick's wording check or a landing beside it reads as started - and a bundle goes whole under its first task.
+// A task started by mistake is unstarted: its mark gone, the log's pair read as no start, the task no longer one that the tick's wording
+// check or a landing beside it reads as started. A bundle goes whole under its first task.
 #[test]
 fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     let dir = repo("unstart");
@@ -41,8 +41,8 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     );
     // started a second time in this tree: one mark, two rows - and the open task holds this tree's landings
     assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
-    // the landing's ticks handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process (451 T143: these two
-    // tests red with `L7R_LAND_TICKS=T01` exported, measured 2026-11-27)
+    // the landing's ticks are handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process, so an exported one
+    // would fail this test
     let holds_it = || {
         let all = l7r_records::features::holding_with(&root.join("specs/9001-x"), "").unwrap();
         all.iter().any(|h| h.starts_with("T01 "))
@@ -87,15 +87,15 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     assert!(marks::all(&common).is_empty());
 }
 
-// RED FIRST: another tree's mark is that tree's to remove; the main worktree's one-mark file of before is unstarted as its own;
-// a phase task's hold goes with its start; a log that cannot be written raises.
+// Another tree's mark is that tree's to remove; the main worktree's one-mark file is unstarted as its own; a phase task's hold goes with
+// its start; a log that cannot be written raises.
 #[test]
 fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     let dir = repo("unstart-other");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
-    // a tree that still stands (451 T437: a mark of a tree gone is any tree's to remove)
+    // a tree that still stands, since a mark of a tree gone is any tree's to remove
     let (other_top, _) = other_tree(&dir, &root);
     assert_eq!(start(&words(&["9001", "T02"]), &other_top, &env).code, 0);
     let theirs = marks::all(&common)[0]["tree"].as_str().unwrap().to_owned();
@@ -104,7 +104,7 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     assert_eq!(other.stderr, format!("task-unstart: refused - 9001-x T02 was started in {theirs}, not in this tree ({}): its mark is that tree's to remove - make -C {theirs} task-unstart F=9001 T=T02\n", root.display()));
     assert_eq!(marks::all(&common).len(), 1);
     assert_eq!(cli(&words(&["9001", "T02"]), &other_top).code, 0);
-    // the legacy mark, the main worktree's
+    // the one-mark file, the main worktree's
     put(
         &root,
         ".git/active-task",
@@ -186,8 +186,8 @@ fn other_tree(dir: &std::path::Path, root: &std::path::Path) -> (std::path::Path
     (other, shown.to_string_lossy().into_owned())
 }
 
-// RED FIRST (451 T369): a task started in two trees keeps each tree's mark, so the second tree's unstart leaves the first tree's start
-// true in every reader - its mark, its row of the log and the hold on its own landings - and the first tree unstarts it there.
+// A task started in two trees keeps each tree's mark, so the second tree's unstart leaves the first tree's start true in every reader (its
+// mark, its row of the log and the hold on its own landings), and the first tree unstarts it there.
 #[test]
 fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let dir = repo("unstart-two-trees");
@@ -220,8 +220,8 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     assert_eq!(holders(&common, "T01"), (vec![], vec![]));
 }
 
-// RED FIRST (451 T369): the landing's way - a builder's pool tree started the task and was released, and the clone starts the
-// carried task: an unstart in the clone leaves the builder's start, mark and row alike, and the landing's sweep removes every tree's.
+// The landing's way: a builder's pool tree started the task and was released, and the clone starts the carried task. An unstart in the
+// clone leaves the builder's start, mark and row alike, and the landing's sweep removes every tree's.
 #[test]
 fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     let dir = repo("unstart-pool");
@@ -251,8 +251,8 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     assert!(marks::all(&common).is_empty());
 }
 
-// RED FIRST (451 T437): a mark of a tree that no longer exists - a worktree removed, or a path never made, in the layout of before
-// T369 - is any tree's to remove: unstarted from this tree, its unstart row naming the tree the mark named, so its start rows go too.
+// A mark of a tree that no longer exists, a worktree removed or a path never made, is any tree's to remove. It is unstarted from this tree,
+// its unstart row naming the tree the mark named, so its start rows go too.
 #[test]
 fn a_mark_of_a_tree_gone_is_unstarted_from_any_tree() {
     let dir = repo("unstart-gone");

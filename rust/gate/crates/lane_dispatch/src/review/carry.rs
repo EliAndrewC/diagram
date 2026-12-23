@@ -395,6 +395,8 @@ fn list(ids: &[String]) -> String {
 // # Errors
 //
 // The reply cannot be read, or the batch's commits cannot be told.
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red
 pub fn record(
     common: &Path,
     tree: &Path,

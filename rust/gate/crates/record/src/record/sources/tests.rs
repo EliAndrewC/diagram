@@ -1,5 +1,4 @@
-// The ledger's and the attempts log's commands (feature 449 T145; the T145 differential holds them to `sources.py` and `attempts.py`
-// on the real ledgers, these tests every branch on a scratch one).
+// The ledger's and the attempts log's commands, every branch on a scratch ledger.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -11,8 +10,7 @@ use super::{attempts_cli, cli, mark_filled, registry};
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-// The develop branch layout's main checkout with a tree `.worktrees/c` holding a registry of two entries and the blocked list
-// (476 T45: the mirror found through the resolver, no longer a session clone's `.clones/` path).
+// The develop branch layout's main checkout with a tree `.worktrees/c` holding a registry of two entries and the blocked list.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
     std::fs::create_dir_all(d.join("m/.tooling")).unwrap();
@@ -381,8 +379,8 @@ fn an_odd_registry_and_the_archive_switch() {
 
 #[test]
 fn the_seed_s_default_log_is_the_main_checkout_s_under_its_worktrees() {
-    // 476 T45: the reread's log moved with its last reader from the main checkout's `.clones/.tools/` to `.worktrees/.tools/`, beside
-    // the trees, found from a tree `<checkout>/.worktrees/<role>` through the layout resolver rather than a fixed `/diagram`
+    // the log of past reads is found from a tree `<checkout>/.worktrees/<role>`, in the main checkout's `.worktrees/.tools/`
+    // beside the trees
     let d = TempDir::new("sources-layout");
     std::fs::create_dir_all(d.join("diagram/.tooling")).unwrap();
     let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();
@@ -406,7 +404,7 @@ fn the_seed_s_default_log_is_the_main_checkout_s_under_its_worktrees() {
         got.stdout
     );
     assert!(ledger(&checkout.join(".tooling")).contains("a.org/a"));
-    // where no `.git` stands above the root, the fixed path, the host's own checkout's
+    // where no `.git` stands above the root, the fixed path of the container's main checkout
     let bare = d.join("no-repo");
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(super::per_url_of(&bare), PathBuf::from(super::PER_URL));

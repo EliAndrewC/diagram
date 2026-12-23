@@ -1,0 +1,2 @@
+make guard-log GUARD=agent-stall SINCE=2026-11-22 | grep STALLED    # reports.txt
+python3 over reports.txt: each agent's transcript found by its id, its records timed after the report counted    # after-report.txt

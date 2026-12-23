@@ -1,7 +1,71 @@
 {
-  "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/land_run/src/claims_wait.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "label": "RULED",
+  "summary": "The landing stops at once on a claims refusal no wait can cure",
+  "values": [
+    {
+      "name": "CLAIMS_WAIT_S",
+      "value": 1200.0,
+      "date": "2026-10-21",
+      "measurement": null,
+      "at": "rust/gate/crates/land_run/src/lib.rs:CLAIMS_WAIT_S"
+    },
+    {
+      "name": "CLAIMS_POLL_S",
+      "value": 15.0,
+      "date": "2026-10-21",
+      "measurement": null,
+      "at": "rust/gate/crates/land_run/src/lib.rs:CLAIMS_POLL_S"
+    },
+    {
+      "name": "MAX_AGE_S",
+      "value": 1200.0,
+      "date": "2026-10-26",
+      "measurement": null,
+      "at": "rust/gate/crates/claims/src/claims/flight.rs:MAX_AGE_S"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "1 or more of the last 50 landed tasks whose landing ran its gate and then stopped on a claims refusal that stood before it (a GUESS; none of the lane's logged landings of 2026-12-02 to 2026-12-22)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_run/src/claims_wait.rs sorts a claims refusal into a stop or a wait, and words the stop"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and a hand-in's"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/claims/src/claims/flight.rs keeps the marks of the checks in flight"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's attempt logs counted by the claims stop each holds and whether it came before or after the landing's gate, with the minutes of each, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "why": "the first pass's other refusals (ticks, checklists, the push's table, the exempt record) and its text helpers; the claims refusal's two tests name their rules"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests/",
+      "why": "the hand-in's other checks and the push's table asked in the first pass; the claims refusal's two hand-in tests name their rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests.rs",
+      "why": "the landing's own run - its phases, its push, the work budget, its fixtures; the claims wait's one test names its rule"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests/",
+      "why": "the landing's groups, ticks, pending fixes and layouts, none of which reads a claims refusal"
+    }
+  ]
 }

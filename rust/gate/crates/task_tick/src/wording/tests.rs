@@ -1,5 +1,5 @@
-// The wording-only check (feature 449 T131, from `gates/wording.py`): a declared wording-only task refused when a commit since its start
-// changed what runs (a `.py` file's comment among it since feature 449 T247 deleted `codeid.py`).
+// The wording-only check: a declared wording-only task is refused when a commit since its start changed what runs, a `.py` file's comment
+// among it.
 
 use std::path::Path;
 
@@ -63,8 +63,8 @@ fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
     assert_eq!(ask(Some(SECTION)), "");
 }
 
-// A repository whose wording-only task T01 started before the commits the test makes, and its reading of the refusal (feature 449 T167:
-// the one test that held every case took over FR-008's tenth of a second, so the commits since a start are tests of their own).
+// A repository whose wording-only task T01 started before the commits the test makes. The cases of the commits since a start are tests of
+// their own, because one test holding them all is slow.
 fn started_before(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -88,8 +88,7 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     assert_eq!(ask(Some(SECTION)), "");
 }
 
-// A `.py` file's comment is a change in what runs since feature 449 T247: the semantic id that left it out was `codeid.py`'s, deleted
-// with the last `.py` file (`ask:449-T158-codeid`).
+// A `.py` file's comment is a change in what runs, because every file a commit changed is, but for the few kinds `wording_free` names.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_python_comment_changes_what_runs() {
@@ -133,8 +132,8 @@ fn what_python_raised_raises() {
     assert_eq!(started(&dir, "9001-x", "T01").unwrap(), json!(""));
 }
 
-// 483 T49: at the hand-in the tree's changed paths stand in for the commits since the start - a path beyond wording refuses with
-// no start asked, the records and a glossary entry pass once started, and no start refuses as the tick refuses it.
+// At the hand-in the tree's changed paths stand in for the commits since the start: a path beyond wording refuses with no start asked, the
+// records and a glossary entry pass once started, and no start refuses as the tick refuses it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
@@ -180,8 +179,8 @@ fn handed(root: &Path, lines: &[(&str, &str)]) {
     std::fs::write(root.join(".git/builder-pool.log"), text).unwrap();
 }
 
-// 483 T54: a handed-in task's own done commits are read, never the window since its start - another task's hand-in committed after
-// it changes nothing of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
+// A handed-in task's own done commits are read, never the window since its start: another task's hand-in committed after it changes nothing
+// of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
@@ -202,13 +201,13 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     // its own hand-in, or its repair's, beyond wording refuses
     handed(&root, &[("9001 T01", &own), ("9001 T01", &other)]);
     assert!(ask().contains("but scripts/b.rs changed in what runs"));
-    // no done line names it: the commits since its start, as before
+    // no done line names it: the commits since its start
     handed(&root, &[("9001 T02", &own)]);
     assert!(ask().contains("but scripts/b.rs changed in what runs"));
 }
 
-// 486 T05: a tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits
-// since the start - which at a hand-in hold every hand-in on `staging` since - so a wording-only task is judged by its own work.
+// A tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits since the start,
+// which at a hand-in hold every hand-in on `staging` since, so a wording-only task is judged by its own work.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
@@ -228,8 +227,8 @@ fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
 
 const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
 
-// RED FIRST (489 T89): a task whose filing checklist stands in place of its plan review is refused, at its hand-in and its tick, for
-// code its work changed; documents, records and measurement scripts pass. Before T89 neither asked.
+// A task whose filing checklist stands in place of its plan review is refused, at its hand-in and its tick, for code its work changed;
+// documents, records and measurement scripts pass.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
@@ -243,7 +242,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "specs/9001-x/plan.md",
         "docs/records/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
-        // a page read for the work appends to it (497 T49)
+        // a page read for the work appends to it
         "research/source-attempts.jsonl",
     ];
     assert_eq!(ask(&free), "");
@@ -269,9 +268,9 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     assert!(said.ends_with("then tick"), "{said}");
 }
 
-// RED FIRST (494 T73): a task its builder's brief handed out and never started is read from that brief - at the hand-in and at the
-// tick, whose commits are then those since the brief. 496 T33's docs hand-in was refused for a `make task-start` no brief names.
-// A brief of another task or feature, and a brief line with no time, are no start; the task's own start is read before its brief.
+// A task its builder's brief handed out and never started is read from that brief, at the hand-in and at the tick, whose commits are then
+// those since the brief: no brief names `make task-start`, so a builder cannot be refused for the want of one. A brief of another task or
+// feature, and a brief line with no time, are no start; the task's own start is read before its brief.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_briefed_task_never_started_is_read_from_its_brief() {

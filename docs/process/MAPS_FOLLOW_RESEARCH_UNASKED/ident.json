@@ -1,0 +1,24 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map is changed to match what the research shows, and nobody is asked first",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM asked again whether a map may follow the research, or a map put back after it did"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "No question asks leave to follow the research",
+      "agent": "escalation-check"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the review ledger's escalation-check rows that name test 4 or 5, counted by the command in a run's commands.txt"
+    }
+  ]
+}

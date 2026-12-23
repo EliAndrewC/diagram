@@ -22,7 +22,7 @@ constitution VI as restated by v2.37.0):
 
 ## Why a directory and not one log file
 
-This is the one home of the rule for every log under `dev/` (`run-log/`, `bypass-log/`, `idle-log/` point here).
+The rule for every log of the store, stated in the header of `rust/guard/shared/records/src/records.rs`; what follows is how it came.
 Several sessions' trees change this engine at the same time, and an append-only shared log conflicts on every
 concurrent push - two sessions add lines at the same offset, the merge is textual, the content is not, and resolving
 it by hand is exactly the kind of chore that ends with someone deleting rows. A file per entry never conflicts,

@@ -146,6 +146,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   `research: physical` task's boxes are answered `deferred: UNRESEARCHED` on their line, left unticked, which
   the tick accepts only while deferred; and a `research-pass` dispatch or `make page-session` is refused by
   `research_switch_hooks.rs`, `RESEARCH_OK="<reason>"` letting one through, recorded.
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.research_followed -->
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands -->
 - **MULTIPLE SUPPORTABLE ANSWERS BECOME A KNOB, NOT A CHOICE (REQUIRED)** (GM 2026-08-18). Where the
   research shows a thing was genuinely done more than one way, do NOT pick the reading you prefer:
   make it a **tunable knob with per-settlement variance**, rolled from the map's own seed like every

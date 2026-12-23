@@ -1,0 +1,87 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: FEATURE_RUN_UNATTENDED.blocked_part_passed -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: FEATURE_RUN_UNATTENDED.costly_guess_asked -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: FEATURE_RUN_UNATTENDED.run_to_landing -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: FEATURE_RUN_UNATTENDED.stop_on_evidence -->"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "citation": "// PROCESS: FEATURE_RUN_UNATTENDED.set_down_held"
+    }
+  ],
+  "named_by": [
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/feature-work/part-1.md",
+    "rust/gate/crates/task_tick/src/set_down.rs",
+    "rust/gate/crates/task_tick/src/set_down/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "rust/gate/crates/task_tick/src/set_down.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/set_down.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "FEATURE_RUN_UNATTENDED.blocked_part_passed"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "FEATURE_RUN_UNATTENDED.costly_guess_asked"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "FEATURE_RUN_UNATTENDED.run_to_landing"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "FEATURE_RUN_UNATTENDED.stop_on_evidence"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    }
+  ]
+}

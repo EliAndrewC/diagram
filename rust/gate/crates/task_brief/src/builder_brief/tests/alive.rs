@@ -26,6 +26,7 @@ fn agent(config: &std::path::Path, id: &str, block: &str, ago: u64) {
 
 // The first brief takes the tree; its builder at work 30 s ago, a second brief of the same task is refused naming it, with the
 // tree still held; its escape passes it, said; a builder silent past the bound, another session's or the runner's brief is no hold.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_second_brief_into_a_tree_a_live_builder_holds_is_refused() {
     let (dir, root) = world("brief-alive");

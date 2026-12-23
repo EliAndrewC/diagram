@@ -1,11 +1,12 @@
-// A map's cache entry (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keeps 4 and 5): its artifacts and
-// its META, which names the engine's id, whether the picture was skipped, the spec's record (its stat and digest), one record an artifact
-// and the entry's key. Its reads are not in it: they are the read table's rows, which name the map.
+// A map's cache entry: its artifacts and its meta, which names the engine's id, whether the picture was skipped, the spec's record, one
+// record an artifact and the entry's key. The map's reads are not in it: they are the read table's rows, which name the map.
 //
-// PUBLISHED ATOMICALLY, META LAST: each artifact is renamed into the entry, the meta written to a temporary name, and the meta renamed
-// into place only after the read table names the map in each of its reads' rows - so a reader sees a whole entry or none, and an entry
-// that exists has every read it depends on watched. REMOVED DURABLY: the meta first (an entry without one is none), then the rest, then
-// the directory synced, so a row's new digest is never written over an entry still standing.
+// An entry is published atomically, its meta last. Each artifact is renamed into the entry, the meta is written under a temporary name, and
+// it is renamed into place only after the read table names the map in the row of each of its reads. A reader therefore sees a whole entry
+// or none, and every read that an entry depends on is watched.
+//
+// An entry is removed durably, its meta first, since an entry without one is none; then the rest goes and the directory is synced. A row's
+// new digest is therefore never written while an entry drawn from the old one still stands.
 //
 // Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
@@ -29,7 +30,8 @@ pub struct Record {
 }
 
 // An artifact's record: its file name and what its file in the entry was when published - size, mtime and inode, which the map
-// folder's copy shares (a hard link of it). Its ctime is not held: linking a file moves its ctime, and the folder's link is made after.
+// folder's copy shares (a hard link of it). Its ctime is not held: it moves whenever a link to the file is made or removed, as when a
+// copy lost from the map's folder is linked back.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Artifact {
     pub name: String,
@@ -47,7 +49,6 @@ impl Artifact {
     }
 }
 
-// An entry's meta.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Meta {
     // The engine's name and its id this entry was drawn by.

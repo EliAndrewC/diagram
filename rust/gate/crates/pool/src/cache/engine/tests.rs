@@ -1,4 +1,4 @@
-// The engines' identities and the launcher (feature 449 T221).
+// The engines' identities and the launcher.
 //
 // Research: the engines' tests - NONE: fixtures and assertions, deciding nothing about a map
 
@@ -34,8 +34,8 @@ fn a_binary_is_its_build_id_and_any_other_file_its_hash() {
     let elf = dir.path().join("elf");
     std::fs::write(&elf, &head).unwrap();
     assert_eq!(gnu_build_id(&elf), None);
-    // its one header a note past the end; then a note of another kind; then a GNU note cut short
-    // two program headers: a load segment, then the notes
+    // two program headers, a load segment and then the notes: notes that run past the file's end, a note of another kind, a whole GNU
+    // note, and a GNU note cut short
     let note = |kind: u8, desc: &[u8], end: usize| {
         let mut b = head.clone();
         b[0x38] = 2;
@@ -102,7 +102,7 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
     let gates = root.join("scripts/gates");
     std::fs::create_dir_all(&gates).unwrap();
     let launcher = gates.join("l7r-gate.sh");
-    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160)
+    // written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
     l7r_gate_core::write_executable(
         &launcher,
         "#!/bin/sh\n[ -n \"$L7R_GATE_STALE_OK\" ] && exit 1\n[ \"$1\" = hamlet ] && { echo 'it failed' >&2; exit 1; }\necho \"/bin/$1-$L7R_GATE_PRINT_FRESH\"\n",
@@ -153,8 +153,8 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         .contains("did not start"));
 }
 
-// A tooling crate's change is no drawing's (461 T169's hand-in: rust/gate/crates/lane alone); an engine's source, the workspace's
-// manifest, a pool spec and the building types' declaration each are (462 T590).
+// A tooling crate's change is no drawing's; an engine's source, the workspace's lock, a pool spec and the building types' declaration each
+// are.
 #[test]
 fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     for p in [
@@ -180,9 +180,9 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     }
 }
 
-// THE LIST HOLDS WHAT EACH ENGINE IS BUILT FROM: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every
-// path crate `rust/mode_a` names, is drawn from - so an engine that comes to build on another crate fails here until the list names it
-// (the launcher's whole `rust/guard` aside: an engine links its `shared` crate alone).
+// The list holds what each engine is built from: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every path
+// crate `rust/mode_a` names. An engine that comes to build on another crate fails here until the list names it. The launcher's walk of the
+// whole of `rust/guard` is left out, since an engine links its `shared` crates alone.
 #[test]
 fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

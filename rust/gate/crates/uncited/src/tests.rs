@@ -1,5 +1,3 @@
-// The crate's helpers (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record).
-
 use std::path::Path;
 
 use super::*;
@@ -10,7 +8,7 @@ fn text_helpers_read_as_python_reads() {
     assert_eq!(squeeze("a \t\n b\x1c c"), "a b c");
     assert_eq!(strip("\u{2003} x \n"), "x");
     assert_eq!((chars("日本"), first("日本語", 2)), (2, "日本".to_owned()));
-    // a CJK character a token, four others one
+    // a CJK character is a token, and four others are one
     assert_eq!(tokens("日本abcdefgh\u{ac00}\u{f900}"), 4 + 2);
     assert_eq!(
         lines_keep("a\r\nb\rc\nd\x0be\u{2028}f"),

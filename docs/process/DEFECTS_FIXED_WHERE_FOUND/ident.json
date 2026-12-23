@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A defect found on the way is fixed there and then, or filed as a task in the same turn",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a defect found to have been seen by an earlier session that neither fixed nor filed it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 9 of part C of docs/process/approach-checklist.md"
+    },
+    {
+      "kind": "checklist",
+      "what": "the BUILT and CANDIDATES fields of scripts/container/builder-report-format.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the builders' reports that name a task filed for what they left, against those naming one not filed, counted by the search in a run's commands.txt"
+    }
+  ]
+}

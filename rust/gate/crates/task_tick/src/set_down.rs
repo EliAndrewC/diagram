@@ -1,21 +1,15 @@
-// `l7r-gate set-down <feature>` - `make set-down F=<feature> WHY="<reason>"`: the feature's work is set down (feature 385 T70, plan
-// D89). Ported whole from `scripts/set-down.py` by feature 449 T135 (`ask:449-phase3-remainder`), beside `task-start`, whose
-// `task-starts.jsonl` it reads.
+// `l7r-gate set-down <feature>` - `make set-down F=<feature> WHY="<reason>"`: the feature's work is set down.
 //
-// Writes one row to `<git common dir>/set-downs.jsonl`, which the guard's `set_down_hooks` reads: a turn may then end with the
-// feature's tasks open, until the next `make task-start`. The reason (`SET_DOWN_WHY`) is two words or more, as every escape's is.
+// It writes one row to `<git common dir>/set-downs.jsonl`, which the guard's `set_down_hooks` reads: a turn may then end with the feature's
+// tasks open, until the next `make task-start`. The reason (`SET_DOWN_WHY`) is two words or more, as every escape's is. Two things hold it
+// back, and `SET_DOWN_OK="<reason>"` escapes both (for the usage cap's wind-down, say), logged by the make target.
 //
-// WORK THAT RESISTED IS SET DOWN ON THE ARBITER'S RULING (feature 405, the GM 2026-10-21). While an open task of the feature owes a
-// part B (`approach-owed.json`) and the round arbiter has ruled on nothing since, the set-down is refused and names `make
-// arbiter-ask`: a process stop goes to the arbiter, whose rules ask first whether more room, within the research, settles it. T26
-// was set down "for the GM to see T107 first" when the arbiter would have ruled the farms wider apart. The escape is
-// `SET_DOWN_OK="<reason>"` (the usage cap's wind-down, say), logged by the make target.
-//
-// A GOAL IS WORKED TO THE USAGE CAP (the GM 2026-10-23: *"I thought we had tooling to make it so that we didn't stop partway through
-// a feature being done when I asked for it to be worked to completion"*). The run of 2026-10-23 set 405 down at 69% of an armed 80%
-// cap and ended its turn on a question at 1:53am with the GM asleep. While the 7-day figure is under the cap - the weekly soft cap, or
-// a goal's cap where one is still armed (`~/.claude/hooks/usage_cap.py`; the GM retired goal caps 2026-10-24) - the set-down is
-// refused unless the round arbiter has ruled on a set-down ask since the feature's last task-start.
+// - Work that resisted is set down on the arbiter's ruling. While an open task of the feature owes a part B (`approach-owed.json`) and the
+//   round arbiter has ruled on nothing since, the set-down is refused and names `make arbiter-ask`, because the arbiter's rules ask first
+//   whether more room, within the research, settles it.
+// - A goal is worked to the usage cap, so that a session does not stop partway with nobody there to answer it. While the 7-day figure is
+//   under the cap (the weekly soft cap, or a goal's own where one is armed), the set-down is refused unless the round arbiter has ruled on
+//   a set-down ask since the feature's last task-start.
 
 use std::path::{Path, PathBuf};
 
@@ -31,15 +25,14 @@ use l7r_records::features::lookup;
 // What the environment says: `SET_DOWN_WHY`, `SET_DOWN_OK`, the session, the cap's directory and the home.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// A `%Y-%m-%dT%H:%M:%SZ` stamp's sortable form (`str(text or "")[:19]`).
+// The sortable form of a `%Y-%m-%dT%H:%M:%SZ` stamp: its first 19 characters.
 fn utc_key(v: Option<&Value>) -> String {
     let text = v.map_or_else(|| "None".to_owned(), py_str);
     text.chars().take(19).collect()
 }
 
-// The repository's COMMON git directory, the layout resolver's (`l7r_base::layout::common_dir`, 463 T063): read from the files - a
-// linked tree's `.git` is a FILE naming its git directory - in either layout; none where no `.git` stands above `root`. The owed part
-// B and the task starts read here are written there from any tree (451 T442).
+// The repository's common git directory, read from the files by the layout's resolver, since a linked tree's `.git` is a file naming its
+// git directory; none where no `.git` stands above `root`. The owed part B and the task starts read here are written there from any tree.
 fn git_dir(root: &Path) -> Option<PathBuf> {
     layout::common_dir(root)
 }
@@ -55,8 +48,7 @@ fn lines_of(path: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// One line as `json.loads(raw)` and a `.get` on it read it: none for a line that is not JSON (`ValueError`, skipped), a raise for a
-// row that is no object (`AttributeError`, which nothing caught).
+// One line as a row: none for a line that is not JSON, which is skipped, and an error for JSON that is no object.
 fn row_of(raw: &str) -> Result<Option<Map<String, Value>>, String> {
     match serde_json::from_str::<Value>(raw) {
         Ok(Value::Object(m)) => Ok(Some(m)),
@@ -68,7 +60,7 @@ fn row_of(raw: &str) -> Result<Option<Map<String, Value>>, String> {
     }
 }
 
-// Every row of a JSON-lines file, each read by [`row_of`] before any is used, as the Python built its list first.
+// Every row of a JSON-lines file, each read by [`row_of`] before any is used.
 fn rows(path: &Path) -> Result<Vec<Map<String, Value>>, String> {
     let mut out = Vec::new();
     for raw in lines_of(path)? {
@@ -101,18 +93,17 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-// The directory of the feature named `name` in either layout (498 T04); where it stands nowhere, today's path, which reads as
-// holding nothing.
+// The directory of the feature named `name` in either layout. Where it stands nowhere, the path it would have, which reads as holding
+// nothing.
 fn dir_of(root: &Path, name: &str) -> PathBuf {
     l7r_gate_core::spec_dir::dir(root, name)
 }
 
-// THE STOP BEFORE THE PARKED STAGES (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-// first"): whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
-// ([`l7r_tree_walk::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
-// open box, or one that cannot be read, is not that stop.
+// Whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
+// ([`l7r_tree_walk::parked::held_task`]). That is a stop the GM asked for (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"),
+// so no arbiter ruling or usage cap holds it back. A feature with no open box, or one that cannot be read, is not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // the whole open tasks, a rolled-over part's too
     let d = dir_of(root, feature);
     let Some(text) = d
         .join("tasks.md")
@@ -157,7 +148,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
         }
     };
     let d = dir_of(root, feature);
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // the whole open tasks, a rolled-over part's too
     let tasks = if d.join("tasks.md").is_file() {
         crate::open_tasks::read(&d)?
     } else {
@@ -213,7 +204,7 @@ fn since_start(root: &Path, feature: &str) -> Result<String, String> {
     let starts = git_dir(root)
         .map(|gd| gd.join("task-starts.jsonl"))
         .unwrap_or_default();
-    // a start and its `make task-unstart` read as no start (451 T359)
+    // a start and its `make task-unstart` read as no start
     let live = l7r_records::features::marks::live_starts(&lines_of(&starts)?.join("\n"));
     for raw in live.lines() {
         let Some(row) = row_of(raw)? else {
@@ -235,7 +226,7 @@ fn number(v: Option<&Value>) -> Option<f64> {
     }
 }
 
-// The JSON object a file holds, `{}` where it cannot be read, is not JSON or is no object (the Python's `load`).
+// The JSON object a file holds, `{}` where it cannot be read, is not JSON or is no object.
 fn load(path: &Path) -> Map<String, Value> {
     match std::fs::read(path)
         .ok()
@@ -247,7 +238,7 @@ fn load(path: &Path) -> Map<String, Value> {
     }
 }
 
-// `x.get(key)` of a value the Python called `.get` on: an object's field, none for `{}`'s stand-in (a falsy value), a raise otherwise.
+// The field `key` of a value read from a cap's file: an object's field, none for a value absent or empty, an error for any other.
 fn get<'v>(v: Option<&'v Value>, key: &str) -> Result<Option<&'v Value>, String> {
     match v {
         Some(Value::Object(m)) => Ok(m.get(key)),
@@ -259,10 +250,11 @@ fn get<'v>(v: Option<&'v Value>, key: &str) -> Result<Option<&'v Value>, String>
     }
 }
 
-// Why the feature may not be set down while the 7-day figure is under the cap - a goal's armed cap where one is armed, else the
-// account's weekly soft cap (`usage_cap.py cap`, 90% by default) - or none. BOTH ARE READ FRESH AT EACH CALL (the GM 2026-10-24: "the
-// cap suddenly changes while you're in the middle of working"): the cap from `caps.json` as it stands now, and the reading only while
-// its week lasts - past `seven_day_resets_at` it is last week's figure and decides nothing, as `usage_cap._live_pct` reads it.
+// Why the feature may not be set down while the 7-day figure is under the cap (a goal's armed cap where one is armed, else the account's
+// weekly soft cap, `usage_cap.py cap`, 90% by default), or none. Both are read fresh at each call, because the cap may be changed while a
+// session works: the cap from `caps.json` as it stands now, and the figure only while its week lasts, since past `seven_day_resets_at` it
+// is last week's and decides nothing.
+// PROCESS: FEATURE_RUN_UNATTENDED.set_down_held
 fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
     let cap_dir = env("USAGE_CAP_DIR").filter(|d| !d.is_empty()).map_or_else(
@@ -295,7 +287,7 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
     if number(latest.get("seven_day_resets_at")).is_some_and(|r| now > r) {
         return Ok(None);
     }
-    // a reading came from a session's own file, so there is a session here (the Python's `if sid` always held by now)
+    // a reading comes from a session's own file, so there is a session here
     let budget = load(&cap_dir.join(format!("budget-{safe}.json")));
     let uuid = get(latest.get("account"), "uuid")?
         .filter(|u| truthy(u))
@@ -307,7 +299,7 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
         return Ok(None);
     }
     let since = since_start(root, feature)?;
-    // read line by line, as the Python's loop returned at the first ruling before it reached a row that would raise
+    // read line by line, so that a row that is no object raises only where no ruling stands before it
     for raw in lines_of(&dir_of(root, feature).join("arbiter.jsonl"))? {
         let Some(row) = row_of(&raw)? else {
             continue;
@@ -394,7 +386,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     }
     let cleared = clear_mark(
         &git_dir(cwd).unwrap_or_default(),
-        // the top level read above, never a second git that may fail into "." (463 T96)
+        // the top level read above, never a second git that may fail into "."
         &root,
         hit,
     )
@@ -412,12 +404,13 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     reply(format!("set-down: {hit} set down ({why}){cleared}; a turn may end with its tasks open until the next make task-start{stop}\n"), String::new(), 0)
 }
 
-// THE STARTED-TASK MARK GOES WITH ITS FEATURE (feature 451 T29, found landing T06, 2026-11-20): a mark names a task being worked, and
-// the push's holding box (`open-features --holding`) holds a push that carries its edits. 449 was set down with T241 parked while the
-// mark still named 449 T241, so T06's landing was refused and its ticks reverted. The marks of this feature that this tree wrote - and
-// the main worktree's one-mark file of before, where it names this feature (451 T254, `features::marks::clear`) - are removed after the
-// set-down's row is written; another feature's, another worktree's, or one that cannot be read, stay as they are - a failed clear
-// fails nothing. The next `make task-start` writes one again. The task it named, or none.
+// The started-task mark goes with its feature. A mark names a task being worked, and the push's holding box (`open-features --holding`)
+// holds a push that carries its edits, so a mark left behind by a feature set down would refuse other work's landings.
+//
+// The marks of this feature that this tree wrote, and the main worktree's `active-task` where it names this feature (the older form, which
+// held one mark for the whole repository; `features::marks::clear`), are removed after the set-down's row is written. Another feature's,
+// another worktree's, or one that cannot be read, stay as they are, and a failed clear fails nothing. The next `make task-start` writes one
+// again. Returns the task the mark named, or none.
 fn clear_mark(common: &Path, top: &Path, feature: &str) -> Option<String> {
     l7r_records::features::marks::clear(common, top, feature)
 }

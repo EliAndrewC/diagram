@@ -32,6 +32,9 @@ fn at(d: &Path, kind: &str, prompt: &str, now: f64) -> Said {
     verdict(&event(kind, prompt), d, now, false)
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.prompts_compared.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes.
 #[test]
 fn a_repeated_block_is_refused_wherever_it_sits_and_a_whole_identical_prompt_passes() {
     let d = store("repeat");
@@ -52,6 +55,7 @@ fn a_repeated_block_is_refused_wherever_it_sits_and_a_whole_identical_prompt_pas
     assert_eq!(at(&d, "m", "short", 600.0), Said::Pass);
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason.
 #[test]
 fn the_escape_needs_a_reason() {
     let d = store("escape");
@@ -102,6 +106,8 @@ fn a_fourth_launch_within_the_window_is_a_wave() {
     assert_eq!(at(&d, "quote-check", "later", 200.0), Said::Pass);
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason.
 #[test]
 fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
     let d = store("text");
@@ -157,6 +163,8 @@ fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
     .is_empty());
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes.
 #[test]
 fn the_comparison_counts_characters_by_line() {
     assert_eq!(
@@ -173,6 +181,7 @@ fn the_comparison_counts_characters_by_line() {
     assert_eq!(finding("same", "same"), None);
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.prompts_compared.
 #[test]
 fn another_tool_an_unreadable_store_or_no_repository_passes() {
     let d = store("other");
@@ -198,6 +207,7 @@ fn another_tool_an_unreadable_store_or_no_repository_passes() {
     assert!(decide(&outside, &Session::from_input(&outside.input)).is_empty());
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused.
 #[test]
 fn a_prompt_of_blank_tail_shows_no_line() {
     let d = store("blank");

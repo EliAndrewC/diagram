@@ -1,0 +1,338 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/claims/src/claims/flight.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/lib.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/claims/src/claims/flight.rs",
+    "rust/gate/crates/claims/src/claims/flight/tests.rs",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+    "rust/gate/crates/land_run/src/claims_wait.rs",
+    "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+    "rust/gate/crates/land_run/src/lib.rs",
+    "rust/gate/crates/land_run/src/tests.rs",
+    "scripts/container/builder/common-end.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "docs/process/STALE_TERMS_SEARCHED"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "docs/process/TARGET_TIME_RATCHETED"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "specs/430-faster-landings/request.md"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "specs/440-iteration-tooling-five/request.md"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "405 T13"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "405 T50"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "417 T45"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "417 T50"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "426 T01"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "427 T12"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "430 T06"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "440 T01"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "445 T02"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "449 T152"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "449 T166"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "449 T184"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "461 T06"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "481 T12"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "502 T76"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "502 T85"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/flight.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/claims_wait.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/lib.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/tests"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_run/src/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
+      "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
+      "name": "docs/settings/claims-ports.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/flight.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/flight/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/lib.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    }
+  ]
+}

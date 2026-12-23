@@ -509,6 +509,7 @@ fn a_call_s_prompt_is_read_from_its_literals() {
     assert_eq!(prompt_of("agent(p, {})"), None);
 }
 
+// Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     // 451 T360: an ad-hoc agent() call of a builder's type is put through builder_brief_hooks::verdict, its prompt read as written

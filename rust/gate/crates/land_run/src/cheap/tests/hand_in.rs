@@ -32,8 +32,10 @@ fn pass(fx: &Fx, t: &[&str]) -> Vec<String> {
         .unwrap()
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too.
 #[test]
 fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
     let d = fx.root.join("specs/449-x");
     put(&d, "tasks.md", "- [ ] T1 one\n- [x] T3 three\n");
@@ -91,6 +93,7 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     assert!(!log.split_whitespace().any(runs), "{log}");
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too.
 #[test]
 fn an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in() {
     let fx = fx("hand-in-flight");

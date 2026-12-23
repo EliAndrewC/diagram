@@ -1,13 +1,19 @@
-// Move a question of the record and every pointer to it, in one change (features 301 FR-015, 303 FR-019; feature 449 T79, from `fragment_move.py`).
+// Move a question of the record and every pointer to it, in one change.
 //
-// The GM, 2026-10-01: a pointer names *"the source which is fed into and used to generate that HTML page"* - the fragment. Since feature 303 a question
-// is one STEM, `NNNN-<slug>`, whose slug is its research page's heading id (its drawing page's, for a question that has none), so retitling a question
-// renames its stem and a renumbering moves it to a free number. This does the move with everything that names it: every file of the stem (`git mv`, so
-// history follows them), the heading's `id`, every link inside the record, the `about:` markers, the `confusables.json` entries, every pointer in the
-// repository's tracked files and the migration mapping (`research/moved-303.json`), so a late pointer is told the current name.
+// A pointer to the record names the fragment a page is built from, by its path. A question is one stem, `NNNN-<slug>`, whose slug
+// is the heading id of its research page (of its drawing page, for a question that has no other), so giving a question a new
+// title renames its stem, and giving it a new number moves it to a free one. The move takes with it everything that names the
+// question:
 //
-// It refuses rather than guesses: a source that is not a question's page, a target name that is not `NNNN-<slug>.html` (or `.drawing.html` for a
-// drawing-only question), a number already another question's. `l7r-gate check research-pointers` (gate and push) catches a move made by hand.
+// - every file of the stem, by `git mv` so that history follows them;
+// - the heading's `id`, every link between the questions' pages, the `about:` markers and the `confusables.json` entries;
+// - every pointer in the tracked files outside `research/`;
+// - `research/moved-303.json`, the mapping from the record's old file names, so that a pointer in the old form is told the
+//   current name.
+//
+// It refuses rather than guesses: a source that is not a question's page, a target name that is not `NNNN-<slug>.html` (or
+// `.drawing.html` for a drawing-only question), or a number that is already another question's. A move made by hand is caught by
+// `l7r-gate check research-pointers`.
 
 use std::collections::BTreeSet;
 use std::io::ErrorKind;
@@ -38,7 +44,7 @@ fn compiled(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A question's page: Python's `$` also stands before one final newline.
+// A question's page. One newline at the end of the name is allowed.
 static NAME: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"^(\d{4})-([^./\s]+)(\.drawing)?\.html\n?$"));
 
@@ -152,7 +158,7 @@ fn relocate(root: &Path, src: &str, dst: &str) -> Result<Vec<String>, String> {
     Ok(changed.into_iter().collect())
 }
 
-// Every link inside the record that reached the question, re-aimed; its `about:` markers; the confusables; the mapping.
+// Every link in the questions' pages that reached the question, re-aimed; its `about:` markers; the confusables; the mapping.
 fn repoint_record(root: &Path, m: &Move, owner: &str) -> Result<Vec<String>, String> {
     let record = root.join(RECORD);
     let qdir = record.join(QUESTIONS);
@@ -213,7 +219,8 @@ fn repoint_record(root: &Path, m: &Move, owner: &str) -> Result<Vec<String>, Str
     Ok(changed)
 }
 
-// The `confusables.json` entries naming the question, re-aimed; whether any was. An entry with no anchor comes out with an empty one, as it always has.
+// The `confusables.json` entries naming the question, re-aimed; whether any was. An entry with no anchor comes out with an empty
+// one.
 fn repoint_confusables(data: &Path, m: &Move, owner: &str) -> Result<bool, String> {
     let shape = || format!("{}: not a list of a/b pairs", data.display());
     let mut pairs: Value =

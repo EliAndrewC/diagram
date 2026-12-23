@@ -197,6 +197,7 @@ fn logged(
 }
 
 // The sizing refusal `a` earns from its own words, before any file is read; none where it is sized.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 fn sizing(a: &Ask, key: &str) -> Option<String> {
     if !a.entry.is_empty() && entry(a).is_none() {
         return Some(format!("builder-brief: refused - ENTRY={} is no entry's number: give it as make builder-next prints it (ENTRY=1 is the task's first line of the queue), or leave it out\n{USAGE}", a.entry));
@@ -241,6 +242,7 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
 
 // The holder of the tree `tree` the pool handed out, or the refusal where it does not hold every task of `bundle`: the pool hands
 // a tree to a bundle that ONE of its tasks already holds, and the guard holds the marker to every task it names.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole
 fn holder_of(
     a: &Ask,
     key: &str,
@@ -377,6 +379,7 @@ const NAMED: &str =
     clippy::too_many_lines,
     reason = "one brief's standing block, its kinds' lines in the order printed"
 )]
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short
 fn block(
     a: &Ask,
     (key, name): (&str, &str),
@@ -835,6 +838,7 @@ pub(crate) fn hinted(
     // a repair is briefed as the lane filed it: its task's line already built once, so no split is owed
     // ...nor for a brief again in the tree it holds (501 T68), sized when it was first briefed
     let first = repair.is_none() && earlier.is_none();
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
     if let Some((task, what)) = named.filter(|_| a.kind == "fix" && first) {
         if !l7r_base::escape::enough(sizing_ok) {
             return refused(format!(

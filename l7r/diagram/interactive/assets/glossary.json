@@ -208,7 +208,8 @@
   "def": "The Kyoho era, 1716-1736, of the shogunate's reforms and of many surviving village registers.",
   "variants": [
    "Kyoho",
-   "Kyōhō"
+   "Kyōhō",
+   "Kyôhô"
   ]
  },
  "Lower Yangzi": {
@@ -1114,7 +1115,7 @@
   ]
  },
  "daikan": {
-  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. This record's translations from Qing Chinese sources also say \"intendant\" for the Su-Song-Tai intendant at Shanghai, who fixed the freight of the tribute grain shipped by sea in 1825.",
+  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. This record's translations from Qing Chinese sources also say \"intendant\" for the Su-Song-Tai intendant at Shanghai, who fixed the freight of the tribute grain shipped by sea in 1825, and for the coast-defense intendant of Qingzhou in Shandong, a Qing official and not a daikan.",
   "variants": [
    "daikan",
    "intendancy",
@@ -3280,7 +3281,8 @@
   "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon.",
   "variants": [
    "ryo",
-   "ryō"
+   "ryō",
+   "ryô"
   ]
  },
  "ryobosei": {
@@ -7659,7 +7661,8 @@
   "variants": [
    "SI",
    "Simpson index"
-  ]
+  ],
+  "cased": true
  },
  "calibrated liberty": {
   "def": "A choice the map makes by chance for each feature, within a range the record supports, rather than a setting the user chooses.",
@@ -13060,7 +13063,9 @@
    "hinoe-inu",
    "guihai",
    "wuchen",
-   "yiyou"
+   "yiyou",
+   "dingwei",
+   "guichou"
   ]
  },
  "band": {
@@ -13932,7 +13937,8 @@
   "def": "One of the twelve hours into which the Edo period divided the day and night, about two hours long; a time bell was struck once each toki, twelve times a day.",
   "variants": [
    "toki"
-  ]
+  ],
+  "cased": true
  },
  "extensive agriculture": {
   "def": "Farming that spreads its work thinly over much land, leaving some ground to rest and choosing each year which plots to crop, as the early medieval estates did where water or soil could not carry every plot every year. The opposite of intensive farming.",
@@ -14196,7 +14202,8 @@
    "Liao dynasty",
    "Liao",
    "Liao dynasty's"
-  ]
+  ],
+  "cased": true
  },
  "tally": {
   "def": "An officially issued token or pass. At a Chinese walled city, it let its holder go in or out after the gates had shut for the night; slipping out without one was punished with the cangue.",
@@ -15450,7 +15457,8 @@
   "def": "The rate a paddy grade was assessed to yield, counted in to of rice per tan: a middle-grade paddy with a mori of 13 was assessed at 1 koku 3 to a tan.",
   "variants": [
    "mori"
-  ]
+  ],
+  "cased": true
  },
  "ash hut": {
   "def": "A small farm outbuilding where a household kept the ash from its hearth and stove, saved to spread on its fields as fertilizer.",
@@ -16851,7 +16859,8 @@
   "def": "The large gold coin of Edo-period Japan; the record meets one as the price of a box at a fund-raising noh.",
   "variants": [
    "oban",
-   "obans"
+   "obans",
+   "ôban"
   ]
  },
  "Hui ink": {
@@ -17794,7 +17803,8 @@
   "def": "Suo and Nagato provinces taken together, at the western tip of Honshu: the Mori family's domain, often called Choshu.",
   "variants": [
    "Bocho"
-  ]
+  ],
+  "cased": true
  },
  "correlation": {
   "def": "A measure, from -1 to 1, of how closely two price series rose and fell together: near 1 they moved in step, near 0 one told nothing about the other.",
@@ -20739,6 +20749,19 @@
    "Ministry of War"
   ]
  },
+ "katana": {
+  "def": "The long, curved sword a samurai wore edge up at the waist, usually with a shorter wakizashi beside it; its blade was a little over 2 shaku (about 61 cm, 24 in) or longer.",
+  "variants": [
+   "katana"
+  ]
+ },
+ "cuirass": {
+  "def": "The part of a suit of armor that covers the chest and back.",
+  "variants": [
+   "cuirass",
+   "cuirasses"
+  ]
+ },
  "yatai": {
   "def": "A movable street stall of wood, such as those that sold sushi and tempura in Edo. When not in use it was hooked to a pole and carried away on the shoulder.",
   "variants": [
@@ -20949,6 +20972,206 @@
    "Chahar"
   ]
  },
+ "guilder": {
+  "def": "The main Dutch unit of money, 20 stuivers or 320 penningen. The Dutch East India Company kept its accounts in guilders; in its trade with Japan in 1615, 10 monme of silver were counted as 2.9375 guilders.",
+  "variants": [
+   "guilder",
+   "guilders"
+  ]
+ },
+ "Banten": {
+  "def": "A port and sultanate at the western end of Java, where the Dutch East India Company had a trading post in the early seventeenth century.",
+  "variants": [
+   "Banten"
+  ]
+ },
+ "nagasa": {
+  "def": "The length of a Japanese sword's blade, measured in a straight line from the tip to the notch where the tang begins.",
+  "variants": [
+   "nagasa"
+  ]
+ },
+ "horimono": {
+  "def": "A carving cut into the blade of a Japanese sword as decoration or for devotion. A smith could charge for it separately: one bill of 1840 has 2 ryo for the blade and 2 ryo 1 bu for the carving.",
+  "variants": [
+   "horimono"
+  ]
+ },
+ "bonji": {
+  "def": "Characters of the Sanskrit script as used in Japanese Buddhism, each often standing for a Buddha or other deity; they were carved on sword blades, among other things.",
+  "variants": [
+   "bonji"
+  ]
+ },
+ "saya": {
+  "def": "The scabbard of a Japanese sword. A shirasaya is a plain one of undecorated wood, for storing a blade that has no mountings.",
+  "variants": [
+   "saya",
+   "shirasaya"
+  ]
+ },
+ "juyo-token": {
+  "def": "\"Important sword\": a modern grade given to fine old blades by the Japanese society for the preservation of art swords. It is not a rating of the Edo period.",
+  "variants": [
+   "juyo-token",
+   "jūyō-tōken"
+  ]
+ },
+ "Osaka-Shinto": {
+  "def": "The \"new swords\" (shinto) made by the smiths of Osaka in the earlier Edo period, mostly the seventeenth century. The word has nothing to do with the Shinto religion.",
+  "variants": [
+   "Osaka-Shinto",
+   "Ôsaka-Shintô"
+  ]
+ },
+ "Shinshinto": {
+  "def": "\"New-new swords\": sword collectors' name for the blades of the late Edo period, from about the 1780s, when smiths such as Suishinshi Masahide led a revival of older ways of making swords.",
+  "variants": [
+   "Shinshinto",
+   "Shinshintô"
+  ]
+ },
+ "body-tested": {
+  "def": "Of a sword blade: proved by a trial cut on a human body, usually that of an executed criminal. A blade so tested sold for more.",
+  "variants": [
+   "body-tested",
+   "tested on a body"
+  ]
+ },
+ "bloomery": {
+  "def": "A furnace that smelts iron ore or iron sand with charcoal into a solid, spongy lump of iron or steel instead of melting it to run out as a liquid. The Japanese tatara is one.",
+  "variants": [
+   "bloomery",
+   "bloomeries"
+  ]
+ },
+ "habaki": {
+  "def": "The metal collar fitted around the base of a Japanese sword's blade, just above the guard; it holds the blade snug in the scabbard.",
+  "variants": [
+   "habaki",
+   "hon-habaki"
+  ]
+ },
+ "seppa": {
+  "def": "The thin metal washers fitted on each side of a Japanese sword's guard.",
+  "variants": [
+   "seppa"
+  ]
+ },
+ "fuchi": {
+  "def": "On a sword, the metal collar around the hilt where it meets the guard. In a retainer's pay, a different word of the same sound: the rice ration paid as a stipend.",
+  "variants": [
+   "fuchi"
+  ]
+ },
+ "shakudo": {
+  "def": "A Japanese alloy of copper with a little gold, treated to turn a deep blue-black; used for sword fittings.",
+  "variants": [
+   "shakudo"
+  ]
+ },
+ "shibuichi": {
+  "def": "A Japanese alloy of copper and silver, treated to turn a soft gray or brown; used for sword fittings.",
+  "variants": [
+   "shibuichi"
+  ]
+ },
+ "ray-skin": {
+  "def": "The rough, pebbled skin of a ray, used to cover sword hilts and scabbards; on a scabbard it was often lacquered and polished smooth.",
+  "variants": [
+   "ray-skin",
+   "ray skin"
+  ]
+ },
+ "see-through finish": {
+  "def": "A lacquer finish for a scabbard in which the coat is clear enough to show what lies under it. The price register of 1665 lists see-through tame and chu-tame scabbards beside the ray-skin ones, without explaining how they differed.",
+  "variants": [
+   "see-through finish",
+   "see-through tame",
+   "chu-tame"
+  ]
+ },
+ "rations for two": {
+  "def": "A retainer's stipend counted in daily rice rations. One ration was 5 go of brown rice a day, about 1.8 koku a year, so rations for two were twice that and rations for six, six times.",
+  "variants": [
+   "rations for two",
+   "rations for six",
+   "rations for 6"
+  ]
+ },
+ "kurikara": {
+  "def": "A dragon coiled around an upright sword, an emblem of the Buddhist deity Fudo Myoo, carved on sword blades; shin no kurikara is its fully detailed form.",
+  "variants": [
+   "kurikara",
+   "shin no kurikara"
+  ]
+ },
+ "gomabashi": {
+  "def": "A pair of parallel grooves carved on a sword blade, standing for the chopsticks used in the Buddhist fire ritual (goma).",
+  "variants": [
+   "gomabashi"
+  ]
+ },
+ "omote side": {
+  "def": "The front face of a sword blade: the side turned away from the wearer's body when the sword is worn.",
+  "variants": [
+   "omote side"
+  ]
+ },
+ "ura side": {
+  "def": "The back face of a sword blade: the side turned toward the wearer's body when the sword is worn.",
+  "variants": [
+   "ura side"
+  ]
+ },
+ "war hat": {
+  "def": "A hat worn in battle in place of a helmet, part of the plain armor a Japanese lord lent to foot soldiers; such gear was of iron, leather or paper, mostly lacquered.",
+  "variants": [
+   "war hat",
+   "war hats"
+  ]
+ },
+ "munitions armor": {
+  "def": "Plain armor that a lord had made in quantity and lent to foot soldiers, who did not own it: the least equipment that would serve, a helmet or hat, a cuirass, shin guards and sleeves.",
+  "variants": [
+   "munitions armor",
+   "loan armor"
+  ]
+ },
+ "shoshidai": {
+  "def": "The shogunate's governor-general in Kyoto, who represented the shogun there and kept watch on the imperial court.",
+  "variants": [
+   "shoshidai",
+   "Kyoto shoshidai"
+  ]
+ },
+ "black ships": {
+  "def": "The American warships whose arrival in Japan in 1853 raised the alarm of war and drove up the price of arms.",
+  "variants": [
+   "black ships"
+  ]
+ },
+ "cotton armor": {
+  "def": "Armor made of padded cotton cloth, issued to Qing soldiers as a cheaper alternative to iron armor.",
+  "variants": [
+   "cotton armor",
+   "cotton-armor",
+   "padded cotton armor"
+  ]
+ },
+ "roundel": {
+  "def": "A round ornamental design. On a Qing officer's armor the number of embroidered dragon roundels showed the grade: fifteen, eleven or six.",
+  "variants": [
+   "roundel",
+   "roundels"
+  ]
+ },
+ "Morimitsu": {
+  "def": "The name of a swordsmith of Bizen province. A sword called \"a Morimitsu\" is a blade made by, or credited to, that smith.",
+  "variants": [
+   "Morimitsu"
+  ]
+ },
  "pooled replacement silver": {
   "def": "Money withheld from the officers' and cavalrymen's pay in a Qing garrison and pooled to buy new horses for those that died.",
   "variants": [
@@ -20961,10 +21184,365 @@
    "mori soba"
   ]
  },
+ "Tottori": {
+  "def": "A castle town on the Sea of Japan coast of western Honshu, the seat of the Tottori domain in the Edo period; today a city and a prefecture.",
+  "variants": [
+   "Tottori"
+  ]
+ },
+ "men's rations": {
+  "def": "Part of a retainer's or craftsman's stipend, counted as the daily rice of so many men. One ration was 5 go of brown rice a day, about 1.8 koku a year, so five rations were about 9 koku a year.",
+  "variants": [
+   "men's rations",
+   "five men's rations",
+   "three rations",
+   "five rations",
+   "rations for three"
+  ]
+ },
+ "earnest money": {
+  "def": "A first payment handed over when an order is placed, to show that the buyer means it; the rest is paid later.",
+  "variants": [
+   "earnest money"
+  ]
+ },
+ "Tsukiji": {
+  "def": "A district of Edo on the shore of the bay, built on reclaimed ground.",
+  "variants": [
+   "Tsukiji"
+  ]
+ },
  "yuzu": {
   "def": "A small, sour citrus fruit of Japan, used for its juice and rind.",
   "variants": [
    "yuzu"
+  ]
+ },
+ "bettaku": {
+  "def": "At the Konoike money house of Osaka, a senior clerk who had been granted a house of his own; other merchant houses called such a clerk a bekke.",
+  "variants": [
+   "bettaku"
+  ]
+ },
+ "division of the shop curtain": {
+  "def": "The grant by which a Japanese merchant house set up a senior clerk in a home of his own, as a bekke. At the Mitsui drapers' shop a model career reached it at 39, after entry at 13.",
+  "variants": [
+   "division of the shop curtain"
+  ]
+ },
+ "Genba-no-kami": {
+  "def": "An honorary court title, in origin the head of the old court's bureau for monks and foreign guests, which a samurai lord carried as part of their name. By the Edo period it carried no duty.",
+  "variants": [
+   "Genba-no-kami"
+  ]
+ },
+ "Seji kenbunroku": {
+  "def": "A book by an Edo-period writer complaining of the ways of the age. It says, among much else, that the men guarding the castle gates were mostly hired through townsmen contractors.",
+  "variants": [
+   "Seji kenbunroku"
+  ]
+ },
+ "seal fee": {
+  "def": "The cut a placement broker in Edo took out of a servant's wage for standing surety: for a chugen, 2 shu of gold for each ryo, an eighth.",
+  "variants": [
+   "seal fee",
+   "seal fees"
+  ]
+ },
+ "Shenbao": {
+  "def": "A Chinese newspaper of the late Qing. In 1883 it reported on the women who came from the country around Suzhou to seek service in the city.",
+  "variants": [
+   "Shenbao"
+  ]
+ },
+ "year hand": {
+  "def": "A farm laborer in China hired by the year, whose employer gave him food and lodging as part of his wage. A day hand was hired by the day.",
+  "variants": [
+   "year hand",
+   "year hands"
+  ]
+ },
+ "through-hired hand": {
+  "def": "A man hired for the whole road of a lord's journey to or from Edo, to carry baggage and do other work, rather than taken on from one post station to the next.",
+  "variants": [
+   "through-hired hand",
+   "through-hired hands"
+  ]
+ },
+ "scull": {
+  "def": "A long oar worked from side to side over the stern or the side of a boat to drive it forward, without being lifted from the water.",
+  "variants": [
+   "scull",
+   "sculls",
+   "stern scull",
+   "stern sculls"
+  ]
+ },
+ "turban shell": {
+  "def": "A large edible sea snail with a thick, coiled shell, taken from rocky shores by spearing or diving.",
+  "variants": [
+   "turban shell",
+   "turban shells"
+  ]
+ },
+ "gunwale": {
+  "def": "The upper edge of a boat's side, or the timber that runs along it.",
+  "variants": [
+   "gunwale",
+   "gunwales"
+  ]
+ },
+ "caulking": {
+  "def": "Driving fiber such as bark or hemp into the seams between a boat's planks to keep the water out; also the fiber itself.",
+  "variants": [
+   "caulking",
+   "caulk",
+   "caulked",
+   "caulker",
+   "caulkers"
+  ]
+ },
+ "sampan": {
+  "def": "A small, flat-bottomed Chinese boat, usually sculled or rowed, used for fishing, ferrying and carrying goods close to shore and on rivers.",
+  "variants": [
+   "sampan",
+   "sampans"
+  ]
+ },
+ "itago": {
+  "def": "The loose floor boards of a Japanese boat. When the city of Edo rebuilt its flood boats in 1767 and 1770, the old itago were kept and the rest was made new.",
+  "variants": [
+   "itago"
+  ]
+ },
+ "shallow boat": {
+  "def": "The Ming name for the boat that carried the state's tax grain on the inland waters. Its bottom was 52 chi long, about 17 m (~55 ft), by the book of the Qingjiang yard.",
+  "variants": [
+   "shallow boat",
+   "shallow boats"
+  ]
+ },
+ "Tianshun": {
+  "def": "A reign era of the Ming dynasty, 1457-1464.",
+  "variants": [
+   "Tianshun"
+  ]
+ },
+ "fathom": {
+  "def": "A length of about 1.8 m (~6 ft), the span of outstretched arms. For Japan it translates the hiro, reckoned at five or six shaku, used for the lengths of boats, sails and rope.",
+  "variants": [
+   "fathom",
+   "fathoms"
+  ]
+ },
+ "Izu": {
+  "def": "An old province of Japan, a mountainous peninsula on the Pacific coast southwest of Edo, now part of Shizuoka prefecture, with many fishing villages.",
+  "variants": [
+   "Izu"
+  ]
+ },
+ "ward headman": {
+  "def": "The townsman who headed one or more wards of a city such as Edo, passing on the city magistrates' orders and answering to them for the ward's affairs.",
+  "variants": [
+   "ward headman",
+   "ward headmen"
+  ]
+ },
+ "oil putty": {
+  "def": "A paste of tung oil and lime that Chinese boatbuilders pressed into the seams of a hull, with hemp fiber, to keep the water out.",
+  "variants": [
+   "oil putty"
+  ]
+ },
+ "Weihe boats": {
+  "def": "Grain boats of the Ming state under a second superintendency, Weihe, whose building was joined to the Qingjiang yard in 1524: 50 of them in 1544, against 537 of Qingjiang.",
+  "variants": [
+   "Weihe boats",
+   "Weihe boat"
+  ]
+ },
+ "flood boat": {
+  "def": "A boat that the city of Edo kept for use in floods; the one built in 1805 had eight sculls.",
+  "variants": [
+   "flood boat",
+   "flood boats"
+  ]
+ },
+ "shipwright": {
+  "def": "A carpenter who builds and repairs boats and ships; in Edo-period Japan called a boat carpenter, funadaiku.",
+  "variants": [
+   "shipwright",
+   "shipwrights",
+   "funadaiku"
+  ]
+ },
+ "oshiokuri": {
+  "def": "A fast Japanese boat that carried fresh fish to Edo; the usual kind in a Misaki handbook of 1812-1813 had seven sculls.",
+  "variants": [
+   "oshiokuri",
+   "oshiokuri boat",
+   "oshiokuri boats"
+  ]
+ },
+ "tenma boat": {
+  "def": "A small open service boat of Japan; one built at Hamura on the Tama river in 1863 was about 6.4 m long.",
+  "variants": [
+   "tenma boat",
+   "tenma boats"
+  ]
+ },
+ "coir": {
+  "def": "A coarse, tough plant fiber, from coconut husk or palm, used for rope and matting.",
+  "variants": [
+   "coir"
+  ]
+ },
+ "South Zhili": {
+  "def": "In Ming China, the metropolitan region around Nanjing, governed directly by the court instead of as a province.",
+  "variants": [
+   "South Zhili"
+  ]
+ },
+ "Yongle": {
+  "def": "The reign of the third Ming emperor, 1403-1424, during which the capital moved from Nanjing to Beijing.",
+  "variants": [
+   "Yongle",
+   "Yongle reign"
+  ]
+ },
+ "Danjo-no-daihitsu": {
+  "def": "A Japanese court title, senior assistant head of the old board of censors, which by the Edo period was an honor with no duties. In the boatmen's contract of 1791 it is part of the style of Lord Uesugi, whose domain was Yonezawa.",
+  "variants": [
+   "Danjo-no-daihitsu"
+  ]
+ },
+ "lighters": {
+  "def": "Small cargo boats that take over the load of a larger vessel and carry it the last stretch, where the water is too shallow for the larger one or it cannot come to the landing. Goods moved this way are lightered.",
+  "variants": [
+   "lighters",
+   "lightered"
+  ]
+ },
+ "Miao and Zhuang": {
+  "def": "Two ethnic groups of southern China, each with its own language and distinct from the Han Chinese majority. In 1752 most of the men hired on the waterways of Guangxi, in the far south, came from them.",
+  "variants": [
+   "Miao and Zhuang"
+  ]
+ },
+ "calking": {
+  "def": "Stopping the seams between a wooden boat's planks with fiber and a sealing paste, so that water does not come in. It has to be renewed from time to time.",
+  "variants": [
+   "calking",
+   "caulking",
+   "calked",
+   "caulked"
+  ]
+ },
+ "grain soldiers": {
+  "def": "The soldiers of the Qing state's grain transport, who manned the boats that brought tribute grain north toward Beijing.",
+  "variants": [
+   "grain soldiers",
+   "grain soldier"
+  ]
+ },
+ "tea-boat": {
+  "def": "A small cargo boat of Japan's harbors and rivers, smaller than a lighter. In Osaka its hire was set at half a lighter's, and the number of tea-boats was fixed by the city's magistrates.",
+  "variants": [
+   "tea-boat",
+   "tea-boats"
+  ]
+ },
+ "red-seal letter": {
+  "def": "A letter under the shogun's vermilion seal, the mark of his own authority. In 1618 one confirmed that the old boat fares on the Yodo were to be kept.",
+  "variants": [
+   "red-seal letter",
+   "red-seal letters"
+  ]
+ },
+ "tracker": {
+  "def": "One of a gang of men who hauled a river boat along by a rope.",
+  "variants": [
+   "tracker",
+   "trackers"
+  ]
+ },
+ "sheet of silver": {
+  "def": "A unit of account for silver in Edo Japan, used to state large payments such as a guild's yearly due to the shogunate; it was counted in sheets, where ordinary prices were weighed in monme.",
+  "variants": [
+   "sheet of silver",
+   "sheets of silver"
+  ]
+ },
+ "wharf-head": {
+  "def": "In Qing China, the broker, or the broker's office, that hired out boats at a landing; the penal code required one to be chosen by the government from families with property.",
+  "variants": [
+   "wharf-head",
+   "wharf-heads"
+  ]
+ },
+ "lighterman": {
+  "def": "A man who loads and unloads cargo by lighter, a small cargo boat.",
+  "variants": [
+   "lighterman",
+   "lightermen"
+  ]
+ },
+ "godairiki": {
+  "def": "A large Japanese cargo boat that worked both the sea and the rivers. On the rivers around Edo it was measured along and across for its tax, and in 1869 one paid about 650 mon and 50 monme of silver a year.",
+  "variants": [
+   "godairiki"
+  ]
+ },
+ "thank-money": {
+  "def": "A due paid to a lord or the shogunate under the name of thanks for being allowed to carry on a trade, such as running boats on a river.",
+  "variants": [
+   "thank-money"
+  ]
+ },
+ "reckoning money": {
+  "def": "A money of account (ei) used in Edo-period Japan to state taxes and dues, not a coin in use: 1,000 mon of it made one ryo of gold, so it was worth several times as much as the same count of ordinary copper mon.",
+  "variants": [
+   "reckoning money"
+  ]
+ },
+ "long cash": {
+  "def": "Copper coin counted in full, a hundred coins to each hundred mon, as against the common Edo-period practice of passing a string of 96 coins as a hundred.",
+  "variants": [
+   "long cash"
+  ]
+ },
+ "silver note": {
+  "def": "Paper money stated in silver. In Edo-period Japan it was issued in monme, as at Okayama, and might pass for less than the silver it named; in China the Qing state issued notes in taels from 1853.",
+  "variants": [
+   "silver note",
+   "silver notes"
+  ]
+ },
+ "boat wholesaler": {
+  "def": "A business at a Japanese river landing that handled the goods passing through it and their carriage by boat, and took a charge on the freight.",
+  "variants": [
+   "boat wholesaler",
+   "boat wholesalers"
+  ]
+ },
+ "Suminokura": {
+  "def": "A merchant house of Kyoto that dug the Takase canal with the shogunate's leave. Its two branches ran the canal and a river above Kyoto, and paid the shogunate yearly silver for them.",
+  "variants": [
+   "Suminokura"
+  ]
+ },
+ "letter-marked silver": {
+  "def": "Silver money issued in Japan from 1736, stamped with a character from the name of the Genbun era. It held less silver than the coin before it, so wages and prices counted in silver were raised.",
+  "variants": [
+   "letter-marked silver"
+  ]
+ },
+ "metropolitan graduate": {
+  "def": "A holder of the highest degree in the Chinese state's examinations, won by passing the metropolitan and palace examinations at the capital; it opened the way to a post as an official.",
+  "variants": [
+   "metropolitan graduate",
+   "metropolitan graduates",
+   "jinshi"
   ]
  },
  "young men's company": {

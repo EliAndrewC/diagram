@@ -79,6 +79,7 @@ call WebFetch '{"url":"https://example.org/c","prompt":"x"}' "$N"
 [ "$(lines)" -eq "$before" ] && ok "nothing is written from outside a tree (the checkout, the mirror)" || no "written from the mirror"
 
 echo "4. a page the archive holds is pointed at the archive first (the record's rule, feature 312 FR-005)"
+# Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 uid=$(printf %s https://held.org/p | sha256sum | cut -c1-12)
 mkdir -p "$W/research/archive/${uid:0:2}" && echo '{"outcome": "archived", "path": "ab/x/20261001T000000Z"}' > "$W/research/archive/${uid:0:2}/$uid.json"
 call WebFetch '{"url":"https://held.org/p","prompt":"x"}'
