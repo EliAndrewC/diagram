@@ -10,3 +10,7 @@ were given for this feature, and none are copied here. Those it rests on stand w
 - on the work itself, `specs/511-lane-builder-followups-10/request.md` and the requests it names.
 
 That 516 is the feature taking 511's overflow is the session's choice (its dispatch of 2026-12-23), not his words.
+
+## 2026-12-23: a hand-in confirms, it does not test or compile again (T01)
+
+Also: reusing what the builder has already compiled should CERTAINLY be the solution, right?  Like in general I thought the idea was we *never* recompile or retest our tooling unless there's a strong reason. And certainly not at builder hand-in.  I mean, I'munclear why any testing is happening at hand-in at all.  If the hand-in is being kicked off then shouldn't that mean that the testing already happened?!  So shouldn't we merely be confirming that it did and quickly rejecting the hand-in if it wasn't run, or something?
