@@ -1,6 +1,5 @@
-// The keys of a run over built binaries (moved out of `kept.rs` by 477 T122, which added [`keyed`]'s choice): the binary key's
-// ([`run_key`]), the coverage run's by its instrumented binary ([`Covered`], 462 T574), and the readers' `whole-binary` key
-// (`readers::own_key`).
+// The keys of a run over built binaries: the binary key's ([`run_key`]), the coverage run's by its instrumented binary ([`Covered`]),
+// and the readers' `whole-binary` key (`readers::own_key`).
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +11,7 @@ use super::{
 };
 
 // A run's key over built binaries: `tag`, the compiler, each binary's bytes, and every input of the crate's tests but its Rust
-// sources - which the binaries are - and all of what it declares it reads ([`binary_key`]'s, and the coverage run's, 462 T574).
+// sources - which the binaries are - and all of what it declares it reads ([`binary_key`]'s, and the coverage run's).
 pub(super) fn run_key(
     root: &Path,
     manifest: &Path,
@@ -23,8 +22,8 @@ pub(super) fn run_key(
     keyed(root, manifest, kept, (tag, exes), true)
 }
 
-// [`run_key`], its declared reads hashed where `with_reads`, left out where not (`readers::own_key`, 477 T122) but for the crate's
-// own files and the workspace's manifests, which any of its tests may read, though `"."` declares them too.
+// [`run_key`], its declared reads hashed where `with_reads`, left out where not (`readers::own_key`) but for the crate's own files and
+// the workspace's manifests, which any of its tests may read, though `"."` declares them too.
 pub(super) fn keyed(
     root: &Path,
     manifest: &Path,
@@ -51,13 +50,11 @@ pub(super) fn keyed(
 }
 
 // PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
-// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574, the sound form of 462 T572): asked after the coverage build, where the
-// crate's coverage key moved. Its key is [`run_key`] over the instrumented test binary the build named; one among the last eight
-// that passed coverage clean stands, so the crate runs no test and no report - the run reads nothing else the key leaves out: its
-// lines are the binary's coverage map, its tests the binary's code. WHY (measured 2026-11-28 in diagram-backlog-t269, the sha256 of
-// each crate's newest instrumented test binary before and after): a body edit of `l7r_shared`'s `lane_wake::runner_lives` left 29
-// of 35 instrumented binaries byte for byte the same, while every one of the 34 owed crates ran its tests and report again, 91 s
-// wall of a 351 s cover step. A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
+// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY: asked after the coverage build, where the crate's coverage key moved. Its key is
+// [`run_key`] over the instrumented test binary the build named; one among the last eight that passed coverage clean stands, so the
+// crate runs no test and no report. That is sound because the run reads nothing the key leaves out: its lines are the binary's
+// coverage map, its tests the binary's code. It pays because an edit of a function's body in a crate built on leaves most dependents'
+// instrumented binaries byte for byte the same. A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
 pub(in super::super) struct Covered {
     at: Option<PathBuf>,
     kept: Vec<String>,
