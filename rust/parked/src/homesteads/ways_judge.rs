@@ -1,7 +1,6 @@
-// The lane law's verdicts as the households' ways ask them (feature 444 T30): a leg on lawful ground as the web will draw it -
-// squared at its water and judged by the ground half at a footpath's tread - and a way admitted where the tree keeps the lane law
-// with it, the way as laid first held clear of its own household and of every other homestead where the laying moved it
-// (`homesteads/stages.py` `corridor_ground`; `ways/tree.py` `seating_judge`, `own_clear`, `others_clear`, `seating_drawn`).
+// The lane law's verdicts as the households' ways ask them: a leg on lawful ground as the web will draw it - squared at its water
+// and judged by the ground half at a footpath's tread - and a way admitted where the tree keeps the lane law with it, the way as
+// laid first held clear of its own household and of every other homestead where the laying moved it.
 //
 // Research:
 //     a corridor judged as the web will lay it - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands, refused where its squared run crosses its own household's house, beds, sheds or fixtures (`own_clear`) or another standing homestead (`others_clear`), nothing built on a lane
@@ -55,8 +54,8 @@ impl Judge for WaysJudge<'_> {
 }
 
 impl WaysJudge<'_> {
-    // The first rule a household's drawn way is refused by, named - its laid run on its own household or another homestead, else
-    // the tree's - or None where it is admitted.
+    // The first rule a household's drawn way is refused by, named - its laid run, where the laying moved it, on its own household or
+    // another homestead, else the tree's - or None where it is admitted.
     pub fn refusal(&mut self, drawn: &[Pt], k: usize, tests: &mut Counts) -> Option<&'static str> {
         let laid = self.tree.laid(drawn, tests);
         if laid != drawn {

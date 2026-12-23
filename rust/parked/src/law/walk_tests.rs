@@ -1,4 +1,4 @@
-// The web as walked's unit tests (feature 444 T30).
+// The web as walked's unit tests.
 //
 // Research:
 //     the walk's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -261,7 +261,6 @@ fn a_free_end_aimed_at_a_way_and_clear_of_it_is_a_join_that_stops_short() {
         &mut t,
     );
     assert_eq!(first[0].pts[0], (50.0, 0.0));
-    // turned away from the way, or the span to it walled: not a join
     // an end beside a way but heading along it is not making for it
     let beside = [
         lane(&[(0.0, 15.0), (40.0, 15.0)]),

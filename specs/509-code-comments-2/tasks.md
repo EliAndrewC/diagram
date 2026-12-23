@@ -25,8 +25,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T32 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T32 of batch-files.tsv
       research: rendering
-- [ ] T33 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T33 of batch-files.tsv
-      research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
       research: rendering
 - [ ] T35 [kind: local/tooling] the behind-main notice of clone-sync-hooks calls no Rust file an engine path: ENGINE_PATH in rust/guard/upkeep/src/guards/clone_sync_hooks.rs matches l7r/*.py, of which git holds none, and pool json and svg, so a tree behind a Rust engine change is told its gate result still stands; its tests in clone_sync_hooks/tests.rs use l7r/x.py (found by 505 T70)
@@ -48,4 +46,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T43 [kind: local/tooling] a const in an inline mod block that is no test is held to no settings rule: rust_items in rust/gate/crates/claims/src/claims.rs enters no mod block and constants in rust/gate/crates/process_checks/src/checks/process_idents/settings.rs enters functions alone, so check process-idents never asks such a setting for its PROCESS: marker; seen reading, no instance looked for
       research: rendering
 - [ ] T44 [kind: local/tooling] before_conversion in rust/gate/crates/claims/src/claims/process/bundles.rs reads history.md alone from git, so the claims bundle of a converted decision whose history already stood in parts (history/<nn>.md) lacks the older entries; five idents hold a history/ today, none of them of the old layout
+      research: rendering
+- [ ] T45 [kind: local/map] only when the GM resumes the parked stages: rust/parked/src/homesteads/row_seat.rs one_reach cuts a street only where a run of hard ground starts, so a seat beside the run and one past it are kept as one stretch and the street between them crosses the rest of the run, which its comment says it never does; and rust/parked/src/law/tree_tests.rs asserts 'admits or not admits' of a way hosted on an earlier one, which can never fail
       research: rendering
