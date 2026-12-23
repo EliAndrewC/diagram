@@ -1,12 +1,10 @@
-// `COORDINATOR_ONLY_ORCHESTRATES.other_writes` THE SESSION'S OWN RECORDS (483 T64): a feature's builders' queue and a
-// conversion's run figures, which the filing and the conversion procedure name the session the writer of.
+// `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, the session's own records: a feature's builders' queue and a conversion's run
+// figures, which the filing and the conversion procedure name the session the writer of.
 
 use super::{bash, edit, refused, world};
 
-// 483 T64: 215 of the 462 escapes of 2026-12-12..21 were the session's own records (483 T10's run,
-// `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/`), among them queue lines and
-// citation-trial figures, each a COORDINATOR_EDIT_OK; they pass bare now, by the Edit tool and the shell, while a file beside
-// them in the same folders stays a builder's.
+// Queue lines and citation-trial figures pass bare, by the Edit tool and the shell, so that the session's own records need no
+// `COORDINATOR_EDIT_OK`, while a file beside them in the same folders stays a builder's.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn the_sessions_queue_and_trial_figures_pass_bare() {

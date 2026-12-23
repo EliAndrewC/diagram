@@ -1,19 +1,19 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
-// `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
-// whole after every compaction, however old: on 2026-12-04 four stale scratchpad files, 20,886 bytes - two morning-report drafts, the
-// 12-03 handover, an old brief - came back into the coordinator's context though read a day earlier. A `cat`, `sed -n` or `grep`
-// through Bash is a tool result, not a read file, and is not re-attached. So the main session's Read of a file under a Claude
-// scratchpad (`/tmp/claude-<uid>/<project>/<session>/scratchpad/...`, any session's: a handover is often an earlier session's) is
-// refused, naming that read - `sed -n '<a>,<b>p'` where the Read asked an offset or a limit.
+// `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch`: the coordinating session reads a scratchpad file through Bash. A
+// file the Read tool read is attached again whole after every compaction, however old, so stale drafts and briefs would come back
+// into its context days later. A `cat`, `sed -n` or `grep` through Bash is a tool result, not a read file, and is not attached
+// again. So the main session's Read of a file under a Claude scratchpad (`/tmp/claude-<uid>/<project>/<session>/scratchpad/...`,
+// any session's: a handover is often an earlier session's) is refused, naming that read - `sed -n '<a>,<b>p'` where the Read
+// asked an offset or a limit.
 //
-// WHO: the coordinator as the guard's other rules tell it (no `agent_id`, not the lane's runner, a clone with a builder pool). A
-// SUBAGENT IS NOT HELD, the easier route where the task left it open: a builder reads its brief file with Read by design, the
-// brief's first line tells it to, and a builder ends at its report rather than living through compactions as the session does.
+// Who is held: the coordinator as the guard's other rules tell it (no `agent_id`, no headless session, no session briefed as a
+// builder, a clone with a builder pool). A subagent is not: a builder reads its brief file with Read by design, and it ends at
+// its report rather than living through compactions as the session does.
 //
-// THE ESCAPE: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read tool
-// (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is refused;
-// both are recorded as `coordinator` in the guard log, the reason as `passed` - it only opens the permit, and each Read the permit
-// passes is the escape recorded (`scratch-permit`; 483 T65).
+// The escape: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read
+// tool (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is
+// refused. Both are recorded as `coordinator` in the guard log, the reason as `passed`: it only opens the permit, and each Read
+// the permit passes is the escape recorded (`scratch-permit`).
 
 use std::path::Path;
 

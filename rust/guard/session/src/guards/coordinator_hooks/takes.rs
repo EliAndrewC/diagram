@@ -1,19 +1,15 @@
-// THE TOOLING'S OWN CARRIES, PASSED BY NAME (483 T63): two acts the coordinator's tooling itself sends the session to make, each
-// its own pass recorded as `passed` in the guard log, so the escape count (`make guard-log GUARD=coordinator`) measures misuse
-// again. WHY: of the 462 escapes of 2026-12-12..21 (483 T10's run,
-// `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/`), 59 were a merge a tool's stop names
-// (`make file-staged`'s `git -C <clone> merge --no-edit refs/heads/staging`, sync-in's take of develop, `make procedure-take`'s
-// staging), 39 a fast-forward or a tree brought to `staging`'s tip, and 37 the `COORDINATOR_EDIT_OK` repairs of those merges'
-// conflicts - 135 escapes the tools asked for, against the misuse the count was set to measure.
+// The carries and repairs the coordinator's own tooling sends it to make, passed by name: each is recorded as `passed` in the
+// guard log, not as an escape, so that the escape count (`make guard-log GUARD=coordinator`) measures misuse and not what the
+// tools asked for. `make file-staged`, for one, can stop at a merge the session is to run.
 //
 // - `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`: a `git merge` in the coordinator's tree whose every revision names an integration
 //   branch (`staging` or `develop`, bare, `heads/` or `refs/heads/`) is the tree taking that tip, not a carry: it puts nothing on
-//   any branch but the tree's own, a fast-forward (`--ff-only`, or a plain merge with nothing ahead) included. By name, not by
-//   what the revision resolves to: the routes print the name, and a sha or another ref is a carry still asking `CARRY_HERE_OK`.
+//   any branch but the tree's own, a fast-forward (`--ff-only`, or a plain merge with nothing ahead) included. It is told by
+//   name, not by what the revision resolves to: the routes print the name, and a sha or another ref is a carry still asking
+//   `CARRY_HERE_OK`.
 // - `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`: a write whose every held file git lists as unmerged in that tree (`git
 //   ls-files -u`, a conflict a merge or pick left) is that conflict's repair, the carry's own escape or pass already recorded; an
 //   archive's stays `archive_merge`'s refusal, judged first.
-// GUARD_EDIT_OK: 483 T63 - fixing a guard that fires on correct work: the tools' own staging/develop takes and their conflict repairs
 
 use std::path::Path;
 

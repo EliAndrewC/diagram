@@ -1,73 +1,73 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
 // PROCESS: WHO_MAY_WRITE_WHERE.coordinator
 //
-// `coordinator-hooks` (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed
-// that you cannot \"simply just remember to be correct in the future\" without structural tooling-based enforcement"): THE THIN
-// COORDINATOR, HELD BY A GUARD. That day the coordinating session wrote two spec amendments through ten review rounds itself and
-// carried, merged and hand-landed five changes itself, then promised to hand such work to agents "starting now". Three rules, each
-// on the MAIN session alone:
+// `coordinator-hooks` keeps the coordinating session to its own work: it dispatches, files and talks to the GM, while agents and
+// builders draft and build. Each spec it drafted, file it edited or carry it ran by hand would spend the context every dispatch
+// passes through, and a promise to hand the work off did not hold without a guard. The rules, each on the main session alone but
+// for `unbriefed`:
 //
-// - `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the ONE dispatch
-//   of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`, 464 T84), which runs `spec-amend` and `spec-fidelity` to FAITHFUL;
-// - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
-//   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
-// - `COORDINATOR_ONLY_ORCHESTRATES.carries`, `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
-//   needs `LAND_HERE_OK` (`rust/gate/crates/land_run/src/route.rs`). WHY here and not in the gate: only a hook's payload says
-//   whether a call is the main session's.
+// - `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `spec`: a write of a feature's `spec.md`, `plan.md` or a part of its
+//   plan in its clone is refused, naming the one dispatch of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`), which runs
+//   `spec-amend` and `spec-fidelity` to FAITHFUL.
+// - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused,
+//   naming `make builder-brief`.
+// - `COORDINATOR_ONLY_ORCHESTRATES.carries`, `carry`: `make carry`, `git merge <rev>` or `git cherry-pick <rev>` run in its clone
+//   needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane needs `LAND_HERE_OK`
+//   (`rust/gate/crates/land_run/src/route.rs`). The rule is here and not in the gate because only a hook's payload says whether a
+//   call is the main session's. A `git merge` of `staging` or `develop` alone only takes a tip and passes
+//   (`COORDINATOR_ONLY_ORCHESTRATES.tip_takes`, `takes.rs`).
+// - `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs` (`takes.rs`): a write of files a merge left conflicted, and of no other held
+//   file, passes the write rules.
+// - `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` (`archive_merge.rs`): a write under a feature's `archive/` while a merge is in
+//   progress is refused, and no escape passes it.
+// - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other`: a write of any other file of the clone is refused, naming `make
+//   builder-brief`, but for the files the coordinator keeps by hand (`l7r_lane::coordinator` lists them) and its git directory. A
+//   shell command that only discards such a file, putting the committed text back, passes
+//   (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`).
+// - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`,
+//   `.git/builder-pool.log` or `.git/l7r-lane` longer than a one-line read is refused, naming a measurement brief or a `model:
+//   sonnet` read agent.
+// - `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (`unbriefed.rs`): an ad-hoc subagent's Edit, Write or
+//   `NotebookEdit` of a file the rules above hold is refused where its dispatch carried no `BUILDER-BRIEF` line: it is a builder
+//   briefed by hand, building in the coordinator's tree.
+// - `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (`scratch.rs`): the main session's Read of a file under a Claude
+//   scratchpad, which would be attached again whole after every compaction, is refused, naming its `cat` or `sed -n` through
+//   Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
+// - `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` (`doc.rs`): the main session's small Edit of a `.md` doc that
+//   `code_writes` or `other_writes` holds passes, and is told its filing by `make file-staged MSG= FILES=<the doc>`, so that a
+//   change of wording needs no task. A doc still refused, and a shell write of one, is told this route first where the doc can
+//   take it, then a builder's.
 //
-// WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
-// a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
-// the lane's runner started (468 T81: its environment marker, `l7r_lane::lane_wake::agent`) and from no session whose own first
-// prompt holds a `BUILDER-BRIEF` marker (499 T74: a builder dispatched as a top-level session, `briefed_session`), in a clone
-// that resolves and HAS A BUILDER POOL (`l7r_base::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
-// the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
-// common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
-// not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
+// Who the coordinator is (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`): a
+// payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no headless session (one the
+// lane's runner started, or another session's child: `l7r_lane::lane_wake::agent::headless_here`) and from no session whose own
+// first prompt holds a `BUILDER-BRIEF` marker (`briefed_session`), in a clone that resolves and has a builder pool
+// (`l7r_base::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
+// (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its common directory the checkout's
+// `.git` (`common_of`), and the coordinator's own registry entry is no pool. A session whose clone does not resolve and a clone
+// with no pool pass: a session with no builders has nobody to hand the work to.
 //
-// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `l7r_tree_walk::tree::written` reads them - the
-// event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
-// write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
-// under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
-// <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
-// 431 held paths, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`). NOT SEEN: what a program writes inside itself - `make`
-// and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
-// `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
-// count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
+// What a write is (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's): the file of an Edit, Write or `NotebookEdit`, and a
+// Bash command's files as `l7r_tree_walk::tree::written` reads them, which is the event log's own reading of `writes`: a
+// redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals, and a git write's files (`checkout <rev> -- <paths>`,
+// `restore`, `apply`'s patch), where a directory it names is held if a held file can lie under it, and `stash pop|apply` is a
+// write of the clone. Not seen: what a program writes inside itself - `make` and its recipes (`make task-add`, `make
+// use-feature`), a formatter (`cargo fmt`), a script run by name -, a path only a variable or a computed Python expression names,
+// and the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree `checkout`, a patch on stdin), which were not found
+// writing a held file from the main session.
 //
-// - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
-//   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_lane::coordinator`) - a
-//   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
-//   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-//   the review ledger's month files (`docs/records/review-ledger/`, 484 T04), and the session's own records (483 T64: a feature's
-//   `queue.txt`, a conversion's citation-trials figures) and the status line's format (502 T02) - or its git directory is refused,
-//   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
-//   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
-//   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
-//   same list (a heredoc or redirect into `docs/process/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
-//   git DISCARD of such a file - the committed text put back - passes (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`);
-// - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
-//   one-line read, naming a measurement brief or a `model: sonnet` read agent.
+// Scratch (but for `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`'s Read), a pool tree's files and the kept files match no
+// rule.
 //
-// - `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (`unbriefed.rs`, 470 T13): an ad-hoc SUBAGENT's Edit, Write or `NotebookEdit` of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds, where its
-//   dispatch carried no `BUILDER-BRIEF` line - a builder briefed by hand, building in the coordinator's tree.
-//
-// - `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
-//   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
-//
-// - `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` (`doc.rs`, 477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
-//   wording in them without a full task seems important"): the main session's SMALL Edit of a `.md` doc that `COORDINATOR_ONLY_ORCHESTRATES.code_writes` or `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds
-//   passes, told its filing by `make file-staged MSG= FILES=<the doc>` - not a generated file, a pool map's notes, a test fixture or
-//   a changed quotation; a doc it still refuses, and a shell write of one, is told this route first, then a builder's.
-//
-// Scratch (but for `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`'s Read), a pool tree's files and the kept files match no rule.
-//
-// THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
-// `COORDINATOR_EDIT_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which
-// carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
-// for the session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`);
+// The escapes, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
+// `COORDINATOR_EDIT_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`,
+// `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and
+// `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which carry no
+// command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS` for the
+// session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`); and
 // `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
 // reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`). A token on a call no rule held is recorded `passed`,
-// never `escaped` (`Call::row`, 483 T65), so `make guard-log GUARD=coordinator EVENT=escaped` counts the held calls alone.
+// never `escaped` (`Call::row`), so `make guard-log GUARD=coordinator EVENT=escaped` counts the held calls alone.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -81,7 +81,6 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_tree_walk::tree::realpath;
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "coordinator-hooks",
     events: &["PreToolUse"],
@@ -96,8 +95,7 @@ const CARRY_TOKEN: &str = "CARRY_HERE_OK";
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 const PERMIT_SECONDS: f64 = 600.0;
 const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
-// The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
-// merge 464 T130, a stale done ref 461 T254. The numbers stay here, not in the message (461 T265: message-check BREVITY).
+// What the refusal says of the hand fixes that tooling already makes, so that the session does not make them again.
 const HAND_FIXES: &str =
     "Automated, so never fixed by hand: a tasks.md or archive merge, a sync merge, a stale done ref.";
 
@@ -106,7 +104,7 @@ const HAND_FIXES: &str =
 pub(crate) enum Rule {
     Spec,
     Code,
-    // `COORDINATOR_ONLY_ORCHESTRATES.other_writes` 461 T255: any other file of the clone an Edit or Write names - but those the coordinator keeps (`kept`).
+    // `COORDINATOR_ONLY_ORCHESTRATES.other_writes`: any other file of the clone but those the coordinator keeps (`kept`).
     Other,
 }
 
@@ -120,8 +118,8 @@ impl Rule {
     }
 }
 
-// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it. By
-// whole components: `<clone>-t271` is another tree, `plan-done.md` and `contracts/x.md` are other files.
+// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it.
+// Paths are matched by whole components: `<clone>-t271` is another tree, and `plan-done.md` and `contracts/x.md` are other files.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
 pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
@@ -132,14 +130,13 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
     let rel = parts.join("/");
-    // matched by its place in its feature, in either layout (498 T05), and named as it stands
+    // matched by its place in its feature, whichever layout the `specs/` directory has, and named as it stands
     let rule = match l7r_records::features::spec_dir::as_today(&rel)
         .split('/')
         .collect::<Vec<_>>()[..]
     {
         ["specs", _, "spec.md" | "plan.md"] => Rule::Spec,
-        // a rolled-over part of the plan, held as plan.md is (477 T329)
-        // GUARD_EDIT_OK: 477 T329 fix-up r441 - clippy's extension lint, the same lower-case `.md` asked by the path's extension
+        // a rolled-over part of the plan, held as plan.md is
         ["specs", _, "plan", name] if Path::new(name).extension().is_some_and(|e| e == "md") => {
             Rule::Spec
         }
@@ -149,17 +146,15 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     Some((rule, rel))
 }
 
-// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_lane::coordinator`, which
-// `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
-// GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
+// Whether the clone's file `parts` is one the coordinator keeps by hand: one of the shared list `l7r_lane::coordinator`, which
+// `make file-staged` commits by too, or a file of its git directory, the records and reports its make targets write.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 fn kept(parts: &[&str]) -> bool {
     matches!(parts, [".git", ..]) || l7r_lane::coordinator::kept(parts)
 }
 
-// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
-// spec's or code's rule, else any file of the clone the coordinator does not keep.
+// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools and, through `held_shell`, for the shell: a spec's or
+// code's rule, else any file of the clone the coordinator does not keep.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     if let Some(hit) = held(path, clone) {
@@ -175,12 +170,10 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     (!named.is_empty() && !kept(&named)).then(|| (Rule::Other, parts.join("/")))
 }
 
-// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
-// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
-// committed text put back, `l7r_tree_walk::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
-// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
-// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
-// made it.
+// The rule that holds a file the shell command `cmd` writes: a spec's or code's rule, a held directory's, else any file of the
+// clone the coordinator does not keep. Under that last rule a file the command only discards passes (the committed text put back,
+// `l7r_tree_walk::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`): it brings no text the session wrote,
+// and the session does it to clean up after a make target's stray rewrite. A discard of a spec or code file stays refused.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
@@ -193,7 +186,8 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
         return Some(hit);
     }
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
-    // `COORDINATOR_ONLY_ORCHESTRATES.git_discards`: a file only put back passes `other_writes`; the spec and code rules above hold it still
+    // `COORDINATOR_ONLY_ORCHESTRATES.git_discards`: a file only put back passes `other_writes`; the spec and code rules above
+    // still hold it
     let put_back = discards(cmd, standing, home);
     paths
         .iter()
@@ -216,10 +210,10 @@ enum Call {
 }
 
 impl Call {
-    // The guard log's event and rule for the call where `COORDINATOR_EDIT_OK` stands with its reason (483 T65): `escaped` only
-    // where a rule held it. WHY: 80 of the 206 escapes 483 T64 replayed (2026-12-12..21) wrote only kept files (28) or no tracked
-    // file (52), each counted against the guard's falsifier. The `true` that opens a permit is no escape either: each held edit
-    // the permit passes is recorded as its own (`coordinator-permit`).
+    // The guard log's event and rule for the call where `COORDINATOR_EDIT_OK` stands with its reason: `escaped` only where a rule
+    // held it. Counted otherwise, a token on a write of kept files, or of no tracked file, would weigh against the guard as if
+    // its rules were being evaded. The `true` that opens a permit is no escape either: each held edit the permit passes is
+    // recorded as its own (`coordinator-permit`).
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
     fn row(&self) -> (&'static str, &'static str) {
         match self {
@@ -247,9 +241,9 @@ fn call_of(cmd: &str, standing: &str, home: &str, clone: &Path) -> Call {
     }
 }
 
-// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
-// clone itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/` (477 T561: every directory a held file can lie
-// under; deeper ones are `held`'s own `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
+// The directory rule that holds `dir` in the clone, since a git pathspec naming a directory writes the files under it: the clone
+// itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/`, which are the directories a held file can lie under
+// (a deeper one is held by `held`, as `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(dir));
@@ -265,7 +259,7 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let parts: Vec<&str> = today.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
-        // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is (477 T561)
+        // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is
         ["specs"] | ["specs", _] | ["specs", _, "plan"] => Rule::Spec,
         _ => return None,
     };
@@ -279,10 +273,10 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     ))
 }
 
-// The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
-// of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
+// The carry a walk target's command makes, by its name in a message: `make carry`, or `git merge` or `git cherry-pick` of a
+// revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
-// With it, whether it only takes an integration branch's tip (`takes::tip`, 483 T63).
+// With it, whether it only takes an integration branch's tip (`takes::tip`).
 fn carry_of(head: &str) -> Option<(&'static str, bool)> {
     if l7r_base::make::targets(head).contains("carry") {
         return Some(("make carry", false));
@@ -337,9 +331,9 @@ fn now(seam: Option<String>) -> f64 {
     seam.and_then(|n| n.parse().ok()).unwrap_or(clock)
 }
 
-// The git common directory of the coordinator's tree `clone`, by the layout resolver (463 T016, plan D2): `<clone>/.git` today, the
-// checkout's `.git` for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir FILE. A tree with
-// no `.git` of its own is never resolved upward (463 T004's rule: the walk would reach the mirror's): its `<clone>/.git`, which holds
+// The git common directory of the coordinator's tree `clone`, by the layout resolver: `<clone>/.git`, or the checkout's `.git`
+// for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir file. A tree with no `.git` of
+// its own is never resolved upward, since the walk could reach another repository's: it gets its `<clone>/.git`, which holds
 // nothing.
 fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
@@ -365,11 +359,10 @@ fn grant(clone: &Path, at: f64, why: &str) {
     let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
 }
 
-// Whether the call is a top-level session's (no `agent_id`) whose own first prompt holds the `BUILDER-BRIEF` marker (499 T74): a
-// builder the coordinating session dispatched as a session of its own (an sdk-cli child on the API keys while the lane's runner is
-// stopped), whose payload carries no `agent_id` and whose process no runner marked. WHY: on 2026-12-21 499 T68's measurement
-// builder, in its held pool tree, was refused its scripts over `.git/l7r-events` as the coordinator's three times, and 499 T74's
-// fix builder its one-line `ls` of the same directory. The coordinator's own first prompt is the GM's, never a brief.
+// Whether the call is a top-level session's (no `agent_id`) whose own first prompt holds the `BUILDER-BRIEF` marker: a builder
+// the coordinating session dispatched as a session of its own, whose payload carries no `agent_id` and whose process no runner
+// marked. Without this, such a builder is refused its own work, a measurement's scripts over `.git/l7r-events` say, as the
+// coordinator's. The coordinator's own first prompt is the GM's, never a brief.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 fn briefed_session(input: &Value) -> bool {
     let own = field(input, "transcript_path");
@@ -378,7 +371,7 @@ fn briefed_session(input: &Value) -> bool {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // a suite names its clone; a session's is the one it resolves to (said eagerly, as pool-idle's)
+    // a suite names its clone; a session's is the one it resolves to
     let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
     judge(
@@ -399,9 +392,9 @@ pub(crate) fn judge(
     clone: Option<&Path>,
     at: f64,
 ) -> Vec<Answer> {
-    // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
-    // `l7r_lane::lane_wake::agent`); of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
-    // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
+    // a builder or any subagent is not the coordinator, nor is a headless session, one the lane's runner started or another
+    // session's child; of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the
+    // coordinator's tree, is judged ([`unbriefed`])
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
     if l7r_lane::lane_wake::agent::headless_here() {
@@ -410,7 +403,7 @@ pub(crate) fn judge(
     if !field(&event.input, "agent_id").is_empty() {
         return unbriefed::judge(event, session, clone, at);
     }
-    // GUARD_EDIT_OK: feature 499 T74 - fixing a guard that fires on correct work: a briefed top-level builder session passes
+    // a builder dispatched as a session of its own is no coordinator either
     if briefed_session(&event.input) {
         return Vec::new();
     }
@@ -426,10 +419,10 @@ pub(crate) fn judge(
     let file = Some(field(input, "file_path"))
         .filter(|p| !p.is_empty())
         .unwrap_or(field(input, "notebook_path"));
-    // the cheap screen, before the pool's registry is read: an Edit's file is held by where it lies (461 T255); a shell write of any
-    // file may be (461 T260), so the shell's word screen went with it and a command is walked whenever the clone has a pool
+    // the cheap screen, before the pool's registry is read: an Edit's file is held by where it lies; a shell command can write
+    // any file, so no screen of its words would do, and it is walked whenever the clone has a pool
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
-    // `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads` 470 T102: a Read is judged only where its file lies under a scratchpad
+    // `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`: a Read is judged only where its file lies under a scratchpad
     let read = event.tool() == "Read";
     let tool = !read && event.tool() != "Bash";
     let edit_hit = Some(file)
@@ -439,8 +432,8 @@ pub(crate) fn judge(
         return Vec::new();
     }
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required`
-    // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
-    // develop branch layout's switch, D3) is no builder, while the lane's and the correctness tier's trees count, as they did
+    // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the
+    // coordinator's own entry in the registry is no builder, while the lane's and the correctness tier's trees count
     if !l7r_base::builder_pool::read_all(&common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
@@ -459,7 +452,7 @@ pub(crate) fn judge(
     }
     if let Some((rule, rel)) = edit_hit {
         // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
-        // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of the doc pass and the permit
+        // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`: an archive in a merge, ahead of the doc pass and the permit
         if let Some(text) = archive_merge::refusal(&rel, clone) {
             record("blocked", &rel, "archive-merge");
             return vec![Answer::Refuse(text)];
@@ -470,7 +463,8 @@ pub(crate) fn judge(
             return Vec::new();
         }
         // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
-        // `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` 477 T273: a small edit of a .md doc is the session's own, filed by make file-staged
+        // `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`: a small edit of a .md doc is the session's own, filed by make
+        // file-staged
         let doc = (rule != Rule::Spec)
             .then(|| doc::judge(event.tool(), input, &rel, clone))
             .flatten();
@@ -492,7 +486,7 @@ pub(crate) fn judge(
     }
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
-    // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of every escape
+    // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`: an archive in a merge, ahead of every escape
     let written = l7r_tree_walk::tree::written::written(cmd, standing, &home);
     if let Some((rel, text)) = archive_merge::held(&written, clone) {
         record("blocked", &rel, "archive-merge");
@@ -569,12 +563,8 @@ pub(crate) fn judge(
 }
 
 // The refusal of a write of `rel` under `rule` in `clone`, the escape as the call can give it: in the command (`shell`), or a
-// permit first. WHAT EACH NAMES, from the replay of 2026-11-28 (461 T129's plan section): the escape line names the REPAIR OF A
-// CARRY'S CONFLICT, since all 10 of that day's plan.md refusals and 2 of its code ones were such repairs after a carry in the
-// clone, for which the agent or a builder is the wrong route - a carry taken with `CARRY_HERE_OK` owes this second reason for
-// its repair (one reason for both was weighed and left: the repairs were shell writes, which no permit covers, so it would need
-// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
-// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
+// permit first. The spec refusal names a first spec and the `## Review history` line as the agent's too, since the session would
+// otherwise write those by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
@@ -611,8 +601,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
     }
 }
 
-// The escape as the call can give it: in the command (`shell`), or a permit first - its case the repair of a carry's conflict
-// (`refusal`'s WHAT EACH NAMES).
+// The escape as the call can give it: in the command (`shell`), or a permit first. It says that a file a merge left conflicted
+// passes without it, since for that repair an agent or a builder is the wrong route.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
 pub(crate) fn escape(shell: bool) -> String {

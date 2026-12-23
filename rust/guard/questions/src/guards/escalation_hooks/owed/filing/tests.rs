@@ -1,5 +1,4 @@
-// A filing put off through `make owe` (494 T51), on the three owes of 2026-12-19 and the shapes beside them.
-// GUARD_EDIT_OK: feature 494 T51 - the filing refusal's tests
+// A filing put off through `make owe`, on three owes the coordinator wrote and the shapes beside them.
 
 use std::path::{Path, PathBuf};
 
@@ -22,7 +21,7 @@ fn owe(d: &Path, what: &str, note: &str, when: &str, why: &str) -> (String, i32)
     (r.stdout + &r.stderr, r.code)
 }
 
-// #345, #347 and #348 as the coordinator wrote them: WHAT, NOTE, WHEN, and the command each put off.
+// The three owes as the coordinator wrote them: WHAT, NOTE, WHEN, and the command each put off.
 const OWES: [(&str, &str, &str, &str); 3] = [
     (
         "with no promotion check running: (1) make task-add F=494 KIND=mechanism/tooling TITLE=\"$(cat /j/audit-filing-task.txt)\"; (2) make queue-add F=496 T=T21 KIND=fix WAITS=494:T39,494:T40 (its line names an entry the feature never had), file it, then lift 496 T21's pool-hold once 494 T40 is in",
@@ -91,7 +90,7 @@ fn a_filing_is_read_in_either_text() {
     }
 }
 
-// What is no filing is owed as before: a later step, another target, a filing's outcome, a landing's tick on its condition.
+// What is no filing is owed: a later step, another target, a filing's outcome, a landing's tick on its condition.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn what_truly_waits_is_owed() {
@@ -140,7 +139,7 @@ fn the_escape_takes_a_reason_of_two_words() {
     assert_eq!(list(&d).len(), 1);
 }
 
-// WHAT= was dropped unsaid: the three owes' items hold their notes alone, so nothing said what was owed.
+// The item keeps WHAT= beside its note: an item holding its note alone does not say what is owed.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn what_is_owed_is_kept_with_its_note() {
