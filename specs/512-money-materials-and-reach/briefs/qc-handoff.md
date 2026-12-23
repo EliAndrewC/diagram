@@ -60,3 +60,62 @@ LEADS NOT FOLLOWED: in the continuation's brief (Tezuka 1991 answered "too many 
 FOR THE MERGE: none.
 WAITS ON: 0449 (510, `pages9`) holds no figure asked here; nothing waits.
 FOR A CORRECTION TASK: none.
+
+## Session S3b (2026-12-23): goods that spoil, China; one new question, ten keys; 0467 added to
+
+SECTIONS WRITTEN:
+- SECTION=0469/how-far-were-fresh-fish-and-other-goods-that-spoil-carried-in-china (new; h3 reach-china-sea-fish, reach-china-tribute, reach-china-instead, reach-china-price, reach-china-other-goods)
+- SECTION=0467/how-far-were-fresh-fish-and-other-goods-that-spoil-carried (two bullets, the overnight runners of 1690 and fish cake for Kyoto, and the sentence naming 0469)
+
+VERDICTS (fragment: 0469; every SILENT is PROVISIONAL while KEY=512c-1 and 512c-2 are owed; launch.md read "HOLD: ON", so neither was run):
+- Distance of fresh sea fish: ATTESTED ONLY FOR iced croaker, sold west of Nanjing by 1192 and in the prefectures later (a fish manual, Qing copy), and ice-fish sent "to different parts of the country" (1840s). No source gives li or days; 190 km Suzhou to Nanjing is this project's straight line.
+- Without ice: rotten at Suzhou in early summer (Fan Chengda, 1192), good in the eighth month.
+- Days an iced sea fish kept: SILENT. Nearest, the tribute shad (state, not trade): 44 hours by relay, a month or two by iced boat, told as fresh (Ricci, 1598) and as stinking (Shen Defu).
+- A stated limit: ATTESTED ONLY FOR the litchi (820; 1059).
+- What was eaten: ATTESTED dried and salted sea fish, Hangzhou (Southern Song) and the Zhejiang coast (late 1400s); river fish ATTESTED ONLY FOR Kaifeng, about 1103-1127; the mountains SILENT; pickled sea fish not met.
+- Preserved inland against fresh at the coast (ratio): SILENT. Fresh where caught: shad at Huaining on the Yangzi, "a thousand cash" a fish, a poem of 1696. One price inland: Kaifeng's river fish, not over 100 cash a jin. No Song wage; 75 cash (Beijing, 1736) named, not compared.
+- Fruit: ATTESTED ONLY FOR the litchi, a day and a night (early 1600s, about 1608 by its neighbors' dates), a gift from Hangzhou to the Huizhou hills (1156), salted and dried beyond that. Greens: no distance (SILENT); sowing near a market, 6th century. Tofu: distance SILENT; shops in the villages about 1800. Fresh seaweed: SILENT.
+
+GRID (found / empty):
+- Periods: the 500s, 820, 1059, 1103-1127, 1172-1192, late Southern Song, late 1400s, 1598-1620, early 1600s, 1696-1700, about 1800, 1840s found. Empty: Yuan; the 1700s for sea fish.
+- Places: Suzhou, Nanjing, Hangzhou, Ningbo, Kaifeng, Beijing (tribute), Fuzhou found. Empty for fish: Huizhou, Jiangxi, Huguang, Sichuan, Canton's inland.
+- Kinds: croaker, herring, shad, river fish, litchi, coriander, tofu found. Empty: any price for one fish both ways.
+
+WHERE THE PASS OR THE BRIEF READ WRONG:
+- "No source gives li or days", and Nanjing an EXTRACT: Fan Chengda's gazetteer (吳郡志 29, 1192), which the pass did not have, says it outright, and dates the start of ice to about 1172, far earlier than the Ming.
+- Kaifeng's fish is 生魚, fresh or raw: the text does not say alive.
+- The shad's 44 hours rest on one line of a poem; the days by water are the rule's dates.
+- The shad "without ice": only for the Wanli years, by Chen Xiyuan's reading, against Ricci's word that ice was renewed and the food came fresh.
+- 魚經 was read as quoted in 格致鏡原 92; its author and century are not on that page.
+
+READ, AND NOT KEYED (the cap): 浙江通志 101 (men of Hangzhou load ice and sell croaker in the city, from the Wanli gazetteer), 江南通志 86 (Songjiang, "ice-fresh"), 夢粱錄 12 (fresh and dried sea fish of Ming, Yue, Wen and Tai came to Hangzhou), 夢粱錄 18 ("greens from the east"), Azuma 2013 (Lake Biwa). In the continuation's brief.
+NOT READ: Chinese Wikisource refused each of two single requests (429), so 職方典 700 and 臺灣府志 were not read.
+
+CANON BESIDE: stands in 0467; 0469 names the prince's lake in its intro. No contradiction found.
+
+THE SEARCH'S HITS, for China: 0288 and 0302 HELD (prices, named by file in 0469); 0127 touches greens (named); 0018 and 0024 (ponds, named).
+
+SEARCHES: 16 on the web, listed in the note `spoil-china-silent` by subject. Archive searches 512c-1 and 512c-2 OWED.
+
+NEW KEYS (ten, the cap): wujunzhi-29-kanripo, gezhi-jingyuan-92-yujing, chen-xiyuan-2024-shad, cai-xiang-lizhi-pu, bai-juyi-lizhi-tuxu, dongjing-menghualu-juan4, hongyun-sheyue-litchi, shuyuan-zaji-13, mengliang-lu-16, ndl-kaleido-30-fish. Standing keys cited anew: fortune-1843, qimin-yaoshu-zhongkui, chang-jianhua-2024-qing-market, gao-shouxian-jiuqing-wuliao.
+
+IMPLEMENTATION-CHECK LINES:
+- 0469: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fresh fish|salted fish|perishable' l7r pool (one hit, the glossary's oshiokuri)
+
+DOWNLOAD LIST: Tezuka 1991, entry 340 (HTTP 429 a third time).
+
+CHECKS RUN: source-reader on all ten new sources, 18 notes: 17 READ, 1 CONTRADICTED (the visible sentence of `cai-xiang-lizhi-pu` gave both courts' litchis to the Tang), and two more visible sentences contradicted (the tribute road's kilometers; why one coast dried its croaker), its findings and the overreaching sentences corrected by hand. `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`. Not seen by a source-reader: the notes on the standing keys (`fortune-1843`, `-2`, `qimin-yaoshu-zhongkui`, `chang-jianhua-2024-qing-market`, `gao-shouxian-jiuqing-wuliao`). Written at the readers' own word, and matched to the text, but not read again as claims: `chen-xiyuan-2024-shad-5` and `-6`, `dongjing-menghualu-juan4-2`, `hongyun-sheyue-litchi-2`, and the first passage of `shuyuan-zaji-13`.
+
+CHECKS OWED: quote-check, record-format, intro-check and translation-check on 0469 and on 0467; source-applicability on the ten write-ups.
+
+PASSAGES FOR A CHECK TO READ ON THE PAGE:
+- The seven Kanripo texts end every printed line with a sign (¶), which the quotations leave out, so `make quote-verbatim` reports them DIFFERS or NOT-CHECKED. Each was matched, the sign and page marks removed, on 2026-12-23. In 荔枝譜 a small gloss, (去/聲), is left out too.
+- Chen Xiyuan: printed p. 300 to 302 and 313 to 315, PDF page = printed page less 270 (p. 313 is PDF p. 43).
+
+LEADS NOT FOLLOWED: in the continuation's brief; and from the readers: 吳郡志 30 (sea fish sliced, dried and sealed in jars for the Sui court, 610); Han Yu on Ningbo's shellfish sent to the Tang capital by 436,000 porter-days a year (Chen, p. 278 n. 20); litchis kept in living bamboo to the spring, believed and doubted (廣群芳譜 61); 格致鏡原 92, the anchovy "dried in early summer, can be sent far".
+
+ARCHIVE: seven rows are of `github.com/kanripo/.../blob/` pages, whose copies hold only the first part of each text. The cited addresses are the `raw.githubusercontent.com` files, archived whole beside them.
+
+FOR THE MERGE: none.
+WAITS ON: none.
+FOR A CORRECTION TASK: none.
