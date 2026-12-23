@@ -1,8 +1,7 @@
-// 451 T113: a triple-quoted string read in time. The pattern `readme_hooks` dropped a Python program's triple-quoted text with
-// (`(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''`) took a backslash and the character after it, or the backslash alone, so an
-// opening nothing closes, followed by n backslashes, cost its backtracking search 2^n tries: the guard gave no answer in 10 s on
-// forty (measured 2026-11-21, the T113 plan section). The text is read here in a process of its own - this test run again as that
-// process - under a deadline.
+// A triple-quoted string read in time. The pattern `(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''` takes a backslash and the
+// character after it, or the backslash alone, so an opening nothing closes, followed by n backslashes, costs its backtracking
+// search 2^n tries; the scan must not. The text is read here in a process of its own - this test run again as that process - under
+// a deadline.
 
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -49,8 +48,8 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     assert!(said.contains("T113 read []"), "{said}");
 }
 
-// The scan finds the spans the pattern it replaced (built here) found, on every text of up to 6 pieces of a double quote, three, a
-// single quote, three, a backslash, a letter, a newline and a character of two bytes, and on the empty text (299,593 texts).
+// The scan finds the spans that the pattern built here finds, on every text of up to 6 pieces of a double quote, three, a single
+// quote, three, a backslash, a letter, a newline and a character of two bytes, and on the empty text (299,593 texts).
 #[test]
 fn the_scan_finds_the_triple_quoted_strings_the_pattern_found() {
     let pattern =

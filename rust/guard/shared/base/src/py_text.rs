@@ -1,4 +1,5 @@
-// Python's own reading of whitespace (feature 449 T87): `str.split`, `str.strip` and `re`'s `\s` take the separator characters (`\x1c`-`\x1f`) that Rust's `char::is_whitespace` and the regex crate's `\s` leave out.
+// Text as Python reads and writes it. `str.split`, `str.strip` and `re`'s `\s` take the separator characters (`\x1c`-`\x1f`) for
+// whitespace, which Rust's `char::is_whitespace` and the regex crate's `\s` leave out.
 
 // The characters of `str.isspace`, as the body of a regex character class.
 pub const SPACE_CLASS: &str =
@@ -36,7 +37,7 @@ pub fn split(text: &str) -> Vec<&str> {
     text.split(is_space).filter(|p| !p.is_empty()).collect()
 }
 
-// `str.splitlines(keepends=True)` (501 T94, out of `agent-prefix-hooks`: the guards that compare or read a text by line build on one copy).
+// `str.splitlines(keepends=True)`.
 #[must_use]
 pub fn lines_kept(text: &str) -> Vec<&str> {
     let (mut out, mut start) = (Vec::new(), 0);
@@ -72,9 +73,8 @@ pub fn lines_kept(text: &str) -> Vec<&str> {
 // `" ".join(text.split())`.
 #[must_use]
 pub fn collapse(text: &str) -> String {
-    // GUARD_EDIT_OK: 462 T620 - the same words joined, found by a byte scan: a byte past `' '` and below 0x80 is never a space, so only
-    // those at or under `' '` and the first byte of a character past ASCII are asked of `is_space`; the `split(is_space)` this replaced
-    // decoded every character through the predicate, 90M instructions of `claims triage-owed`'s 1,690M (callgrind 2026-11-29)
+    // Read by byte, because asking `is_space` of every character was a measurable part of the gate's work. A byte past `' '` and
+    // below 0x80 is never a space, so only those at or under `' '` and the first byte of a character past ASCII are asked about.
     let b = text.as_bytes();
     let mut out = String::with_capacity(text.len());
     let (mut i, mut word) = (0, None::<usize>);
@@ -111,9 +111,7 @@ fn push_word(out: &mut String, word: &str) {
     out.push_str(word);
 }
 
-// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read (moved here from the gate's
-// `measure::events` and `trials::budget_change`, which each held a copy, by feature 449 T136 under `ask:449-phase3-remainder`: the review
-// census reads its old rows' figures as `float()` read them, and the crates below `measure` could reach neither copy; one implementation, FR-003).
+// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read.
 #[must_use]
 pub fn py_float_text(text: &str) -> Option<f64> {
     let t = strip(text);
@@ -128,8 +126,7 @@ pub fn py_float_text(text: &str) -> Option<f64> {
     t.replace('_', "").parse().ok()
 }
 
-// Python's `float()` of a value `json.loads` made: a number as it is, `True` one, a string as `float(str)` reads it (moved with
-// `py_float_text`, feature 449 T136).
+// Python's `float()` of a value that `json.loads` makes: a number as it is, `True` one, a string as `float(str)` reads it.
 //
 // # Errors
 //
@@ -149,8 +146,7 @@ pub fn py_float_of(v: &serde_json::Value) -> Result<f64, String> {
     }
 }
 
-// A string as Python's `repr` prints it (moved from the gate's `record::bundle` by feature 449 T83: the review ledger's lint names a cell
-// by its repr, and the gate's crates re-export this one).
+// A string as Python's `repr` prints it.
 #[must_use]
 pub fn repr(s: &str) -> String {
     use std::fmt::Write as _;
@@ -197,8 +193,7 @@ fn printable(c: char) -> bool {
         | 0xe_0020..=0xe_007f | 0xf_0000..=0x0010_ffff)
 }
 
-// `f"{v:g}"`: six significant digits, trailing zeros dropped, an exponent outside 1e-4..1e6 (moved from the gate's `claims::tunables` by
-// feature 449 T135: `make set-down` and `make claim` write their figures by it too).
+// `f"{v:g}"`: six significant digits, trailing zeros dropped, an exponent outside 1e-4..1e6.
 #[must_use]
 pub fn fmt_g(v: f64) -> String {
     if v == 0.0 {
@@ -238,11 +233,8 @@ pub fn fmt_g(v: f64) -> String {
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box is a task id to every reader
-// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
-// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
-// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
-// named nothing.
+// Whether `word` is a task id: `T` and digits, with at most one lowercase letter after them, as a late note's own box has (`T07a`,
+// the gate's `tick/late.rs`). A reader of ids should ask this: one that takes `T` and digits alone passes over a lettered box.
 #[must_use]
 pub fn is_task(word: &str) -> bool {
     word.strip_prefix('T').is_some_and(|n| {
@@ -253,11 +245,11 @@ pub fn is_task(word: &str) -> bool {
     })
 }
 
-// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
+// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline, so a raw `\u{2028}` in a transcript's
+// line splits it.
 //
-// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
-// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
-// through it.
+// Read by byte, because files of megabytes are read through it: the newlines by `find`, the other boundaries ([`split_rare`]) only
+// in a line holding one of their bytes.
 #[must_use]
 pub fn py_lines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -420,7 +412,7 @@ mod tests {
         assert_eq!(strip("\x1f a\u{a0}"), "a");
         assert_eq!(split(" a\x1db\n c "), ["a", "b", "c"]);
         assert_eq!(collapse("a\x1eb   c"), "a b c");
-        // every space `str.split` takes, at an end, doubled and between words, against the split the byte scan replaced (462 T620)
+        // every space `str.split` takes, at an end, doubled and between words, against a plain split by character
         let spaces = "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \u{85}\u{a0}\u{1680}\u{2000}\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}";
         for sp in spaces.chars() {
             for t in [
@@ -435,7 +427,7 @@ mod tests {
         }
     }
 
-    // 477 T161: a late note's lettered box is a task id too.
+    // A late note's lettered box is a task id too.
     #[test]
     fn a_task_id_is_t_and_digits_with_one_letter_after_at_most() {
         for id in ["T7", "T07a", "T1234"] {

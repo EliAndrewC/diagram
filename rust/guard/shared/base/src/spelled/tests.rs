@@ -101,9 +101,8 @@ fn the_pattern_texts_read_the_spellings_the_reader_reads() {
     }
 }
 
-// 451 T306: `xargs` runs the program after its own options, each with its value where it takes one (`-I {}`, `-n 50`, `-a list`;
-// `-n50` and `--max-args=5` are one word): `printf '%s\0' a b | xargs -0 git add --`, five times in the week's commands, was a
-// write no reader of the command word saw.
+// `xargs` runs the program after its own options, each with its value where it takes one (`-I {}`, `-n 50`, `-a list`; `-n50` and
+// `--max-args=5` are one word), so `xargs -0 git add --` is a git command.
 #[test]
 fn xargs_runs_the_program_after_its_own_options() {
     assert_eq!(program_of("xargs -0 git add --"), "git");
@@ -118,9 +117,8 @@ fn xargs_runs_the_program_after_its_own_options() {
     assert_eq!(program_of("xargs"), "");
 }
 
-// 467 T39: `flock` runs the program after its own options and its lock file (`flock [-n|-s|-x|-w N|-E N] <file> <command>`, util-linux
-// 2.39's manual), and `time`'s `-f FMT` and `-o FILE` take their value (GNU time 1.9): 155 of the sessions' commands to 2026-12-01
-// ran make behind `flock $S/heavy.lock` (467 T03), read as the program `flock` by every reader of the command word.
+// `flock` runs the program after its own options and its lock file (`flock [-n|-s|-x|-w N|-E N] <file> <command>`, util-linux
+// 2.39's manual), and `time`'s `-f FMT` and `-o FILE` take their value (GNU time 1.9).
 #[test]
 fn flock_runs_the_program_after_its_lock_file_and_time_reads_its_format() {
     assert_eq!(program_of("flock /tmp/heavy.lock make rust-test"), "make");

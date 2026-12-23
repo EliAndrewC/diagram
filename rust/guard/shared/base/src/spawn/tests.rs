@@ -89,7 +89,7 @@ fn a_command_fed_its_stdin_answers_what_it_read() {
     assert_eq!(missing.unwrap_err().raw_os_error(), Some(2));
 }
 
-// 491 T36. Would catch: a given answer not used, one leaking past its giver, or a command it does not answer never started.
+// Would catch: a given answer not used, one leaking past its giver, or a command it does not answer never started.
 #[test]
 fn a_child_s_output_is_given_as_a_value_on_the_thread_that_gives_it() {
     use std::os::unix::process::ExitStatusExt as _;
