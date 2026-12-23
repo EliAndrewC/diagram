@@ -249,3 +249,66 @@ S3's lines stand, and `ei-sen` in the glossary: see the end of this section.
 - To weigh in the checks: 地小買 (Futtsu) read as small buying on the spot; 一乘込 (Iyo) read as a net boat's crew; the reading Tsurube for 汲部, which no page found gives.
 - OWED: quote-check, record-format, intro-check (0447, 0449, 0450), source-applicability (the eight write-ups), translation-check (`make translation-owed`).
 - Run clean: `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`. No new glossary term was made. The glossary's `ei-sen` says its rate is not in the record; 0287 and now 0447 give 1 ryo to 1 kan, so its definition wants a look (FOR A CORRECTION TASK: `l7r/diagram/interactive/assets/glossary/24710-ei-sen.json`).
+
+## Session S3d
+
+**Sections**
+- SECTION=0448/how-fishermen-were-taxed-in-ming-and-qing-china
+- SECTION=0449/what-the-fish-wholesalers-took-and-paid
+- SECTION=0450/how-much-fish-escaped-the-tax
+- SECTION=0452/what-was-the-tithe-on-fish-in-europe
+
+**Archive searches: ALL FOUR STILL OWED** (KEY=510c-1 to 510c-4): `launch.md` on staging said HOLD: ON at the start and near the end. Every silence stays PROVISIONAL, and the coordinating session has them run once it writes OFF.
+
+zh.wikisource answered this session's one read of each page, through `make archive`, and both texts are archived. `make quote-verbatim` was refused there again (429); every original this session took from the two pages was found on the archived copies by a script before the readers ran, and the passages added after them were copied from the same copies.
+
+### Verdicts changed since S3c
+- Q2 (`0448`), the fishing tax through its offices: now ATTESTED for the Ming empire, 252 offices in 1382, a staffing scale from 300 to 10,000 shi of rice, turned into money by an order of 1385; lost households to be replaced from new boats, 1455 and 1457; silted lakes let off, 1439. Huguang's lakes had the most offices, so LAKES AND RIVERS are now ATTESTED for the form, with no sum for a boat or household.
+- Q2, what it came to: ATTESTED for 1578 by province (Fujian 7,100 taels, Jiangxi 1,480.5, Songjiang 557.46, and others; Huguang and Zhejiang in paper money, not converted). Guangdong is not in the list.
+- Q2, share of a catch: ATTESTED ONLY FOR the southern rivers under the Yuan, 1285: seven parts in ten to the office, which supplied the gear, so a state fishery more than a tax. Under the Ming and the Qing: still SILENT here, provisional; Zhangpu's phrase waits under FOR THE MERGE.
+- Q2, salt: also Guangdong, 1729: 0.35 tael a boat, offered to the salt depot's merchant to escape official salt. No tax; no period given.
+- Q3 (`0449`), the wholesaler's dues a year: also, in 80-mon silver, one dealer at Akiho 100 monme (1760), Hirao 200 (1767), Tonomi 300 (1860), Kariya 3,000 (it seems from 1838), Habu 5,300 (1859).
+- Q4 (`0450`): Guangdong's "dry tags" of 1729 (salt dodged, not a fish tax), known to the officials; a stretch of the Yellow River let off by rule, 1397. An untaxed share: still SILENT, provisional.
+- Comparative (`0452`), no verdict: Norway, five fish a man to King Sven, a saga's word.
+
+**The GM's guess, met further**: Guangdong's boats paid a merchant a little to be left alone, one more of the "million ways to get around that".
+
+### The canon beside it
+No contradiction found; nothing new quoted.
+
+### The brief's readings that were wrong on the page
+- The 0.35 tael is what the fishermen OFFERED. The governor-general then forbade it and ordered salt sold at a reduced price; the text does not say outright that the sum bought the tags, or who issued them.
+- Item 4 needed no split: the four dues fit in 0449 (about 19,700 of 20,000 bytes). ANY further addition to 0449 splits it.
+- The Ming writer's word on the offices (大學衍義補) is conditional: they lose money if the paper money does not pass.
+
+### The grid's empty cells
+Q2: what one boat or household paid on any lake or river; Zhejiang and Fujian but for the totals of 1578; Guangdong's fish tax. The rest as S3c.
+
+### New keys (3)
+xu-wenxian-tongkao-024, zhupi-yuzhi-073-2, heimskringla-norway-taxes. `kibe-choshu-uoichiba-2` is cited again and its entry mended.
+
+### Scans a check must see
+None new. Archive copies: Xu wenxian tongkao `a4/a4eb301fb335`, Zhupi yuzhi `17/1785763311e8`, Heimskringla `1a/1ae3d2c1a965`. Kibe part 2 `30/307629f4277e`: Kariya and Habu file page 2, Akiho 4, Tonomi 10, Hirao 13, note 5 on 23, read in the PDF's text layer (columns broken) and not on the image.
+
+### Implementation-check lines
+S3's stand; no new question.
+
+### Leads not followed
+- Xu wenxian tongkao 24 also has a rate for paper money of the 1450s, for reeds and not fish: 10,000 strings to 22.5 taels.
+- The Qing's quotas beside 1578's (Fujian 7,100, then 8,406 taels) wait on `daqing-huidian-zeli-050`.
+
+### FOR THE MERGE:
+S3's and S3c's lines all stand: none of the keys they name was in this tree on 2026-12-23. For 0449 the lines need a split first.
+
+### WAITS ON:
+S3's lines stand.
+
+### FOR A CORRECTION TASK:
+S3's and S3c's lines stand; none added.
+
+### Checks run and owed (Session S3d)
+- source-reader: run on the three new keys and on 0449's new note of `kibe-choshu-uoichiba-2`; one claim CONTRADICTED (the Ming writer's condition) and every other wording finding applied.
+- Not re-read since: the notes mended after their reading, and passages added after it: `xu-wenxian-tongkao-024-6#3`, `zhupi-yuzhi-073-2#4` (0448 and 0450), `kibe-choshu-uoichiba-2#6` (0450), `kibe-choshu-uoichiba-2-2#5` and `#6` (0449). The reader itself supplied the zhupi and kibe originals.
+- OWED: quote-check, record-format, intro-check, source-applicability (the three new write-ups and the one mended), translation-check (`make translation-owed`), all for the check session.
+- Two stray closing-tag lines at the ends of 0448 and 0449 are removed.
+- No continuation is written: what is left is the archive searches (on HOLD) and the merge.
