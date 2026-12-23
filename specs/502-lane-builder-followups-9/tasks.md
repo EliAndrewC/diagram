@@ -51,3 +51,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [bugfix] [kind: local/tooling] rust/gate/crates/archive/src/capture.rs from_snapshot rejects only a dead snapshot: where the Wayback Machine answers 429, 403 or another refusing status, its refusal page is stored as archived-earlier-snapshot; reject every snapshot that failure does not pass (seen by 505 T03)
       research: rendering
+- [ ] T97 [bugfix] [kind: local/tooling] The shell walk misses a git option written abbreviated: git config --fil=F a b writes F (git 2.53.0 takes it) and is read as no write (option_value and config_file, rust/guard/shared/tree_walk/src/tree/git.rs); found by 505 T09's reader
+      research: rendering

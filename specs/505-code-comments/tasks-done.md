@@ -30,3 +30,6 @@
 - [x] T10 [kind: docs/tooling] the comments of rust/gate/crates/measure_time (its sampler, where_time, feature_report and task_phases) made to follow the comment standard of spec 505, comments alone: row T10 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T09 [kind: docs/tooling] the comments of rust/guard/shared/tree_walk made to follow the comment standard of spec 505, comments alone: row T09 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

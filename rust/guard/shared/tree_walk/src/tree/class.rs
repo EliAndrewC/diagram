@@ -1,25 +1,20 @@
-// Where a place lies - the mirror, a tree ("clone"), elsewhere - for the walk (`classify`, `class_under`), split from `tree.rs`
-// for its file-scale bar when 463 T005 put both layouts' trees' directories here (`TREE_DIRS`).
-// GUARD_EDIT_OK: feature 463 T005 - the main-tree walk's tree derivations moved onto the layout resolver
+// Where a place lies, for the walk: the mirror ("main"), a tree ("clone") or elsewhere.
 
-// The mirror's directories that hold its trees, both shapes' at once (463 T005, FR-008; the resolver's `layout::CLONES` and
-// `layout::WORKTREES`): today's session clones and their `<clone>-<role>` trees under `.clones/`, the develop branch layout's under
-// `.worktrees/`. Both, whatever the registry says, so a tree step 7 makes before step 8's entry is a tree's, and the walk reads no
-// file for each target it classes (the algorithmically easier route; a tree's write is never the mirror's in either shape).
+// The mirror's directories that hold its trees, under both layouts the resolver knows (`layout::CLONES`, `layout::WORKTREES`).
+// Both are read, whatever layout the registry names: a tree's write is never the mirror's in either, and the walk then reads no file
+// for each target it classes.
 pub(super) const TREE_DIRS: [&str; 2] = [l7r_base::layout::CLONES, l7r_base::layout::WORKTREES];
 
-// GUARD_EDIT_OK: 485 T157 - fixing a guard that fires on correct work: the project's records in the git common directory
-// THE PROJECT'S RECORDS IN THE COMMON DIRECTORY (485 T157): `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`,
-// `l7r-close-out`, ...) is no part of the mirror's checkout - every tree shares the directory, and its writers are the builders'
-// reports and the close-out's replies. T136's close-out (2026-12-16) had its drift reply refused there as naming the mirror, and its
-// `cd` there moved to the tree, the format3 sort's file landing in the tree's root. Git's own files beside them stay the mirror's.
+// The project's records in the common directory, `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`, `l7r-close-out`, ...), are
+// no part of the mirror's checkout: every tree shares that directory, and builders and the close-out write their reports there. Read as
+// the mirror's, a report would be refused, or moved into the tree's root. Git's own files beside them stay the mirror's.
 const RECORDS: &str = ".git/l7r-";
 
 fn a_record(path: &str, main: &str) -> bool {
     path.starts_with(&format!("{main}/{RECORDS}"))
 }
 
-// The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown (`classify`).
+// The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown for no path.
 #[must_use]
 pub fn classify(path: Option<&str>, main: &str) -> &'static str {
     let Some(path) = path else {

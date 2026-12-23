@@ -1,6 +1,5 @@
-// A command's quoted strings as the walk reads them (`_quotes_to_paths`): a plain body kept as the word it is, any other held as
-// the one word its quotes make, its splitting characters stood in (451 T83), a `python3 -c` program carried out beside the text;
-// moved out of `tree.rs` by 451 T83 (file-scale).
+// A command's quoted strings as the walk reads them: a plain body kept as the word it is, any other held as the one word its quotes
+// make, its splitting characters stood in, a `python3 -c` program carried out beside the text.
 
 use std::fmt::Write as _;
 
@@ -11,9 +10,8 @@ mod cases;
 mod tests;
 use cases::Cases;
 
-// A quoted body that is one plain word - no whitespace and none of `;|&()<>` or a backquote - read without the pattern it was
-// (`PLAIN_QUOTE_BODY`, 451 T97): its `\s` is Unicode's `White_Space`, as `char::is_whitespace` is (`tests/builds.rs` holds the two
-// equal on every character to U+3100 and U+FEFF).
+// A quoted body that is one plain word: no whitespace and none of `;|&()<>` or a backquote. It is read without a pattern, for speed;
+// `char::is_whitespace` is what a pattern's `\s` matches (`tests/builds.rs` holds the two equal).
 pub(super) fn plain_quote_body(body: &str) -> bool {
     !body.contains(splits)
 }
@@ -23,14 +21,13 @@ fn splits(c: char) -> bool {
     c.is_whitespace() || ";|&()<>`".contains(c)
 }
 
-// Where the stand-ins of a held quoted word begin (451 T83): a character `c` of a quoted body the walk would split at or read as a
-// brace, and each quote of the pair, travels the walk as `HELD + c`, a private-use character (U+F0000 up: no command a session
-// types holds one, and `c` is at most U+3000, so every stand-in is one of plane 15's), which no segment, word, redirect, brace or
-// continued-line rule reads.
+// Where the stand-ins of a held quoted word begin: a character `c` of a quoted body the walk would split at or read as a brace, and
+// each quote of the pair, travels the walk as `HELD + c`, a private-use character that no segment, word, redirect, brace or
+// continued-line rule reads. A typed command holds none (U+F0000 up), and `c` is at most U+3000, so every stand-in is one of plane 15's.
 const HELD: u32 = 0xF_0000;
 
 // A character a held word hides from the walk: one it splits at, and a brace, which `segments` reads to its close (`${`) or as a
-// group (451 T83: a held `'... "\${#passed'` read the rest of the command as one word, its `cp` into the clone unseen).
+// group. Not hidden, the `${` in a held `'... "\${#passed'` makes one word of the rest of the command, and its writes go unseen.
 pub(super) fn hides(c: char) -> bool {
     splits(c) || c == '{' || c == '}'
 }
@@ -46,20 +43,19 @@ fn stood_for(c: char) -> Option<char> {
     (hides(hidden) || hidden == '"' || hidden == '\'').then_some(hidden)
 }
 
-// Every quoted string of `cmd`, each its opening and its closing quote's byte, as bash reads them (467 T12): shape's flat
-// `shell_quoted_spans`, but a double-quoted string that holds a `$(...)` or backquotes closes where bash closes it, the quotes
-// inside the substitution opening strings of their own - `"$(dirname "$F")"` is one string, which the flat scan read as
-// `"$(dirname "`, `$F` and `")"`, every later string of the command then read across it. Where the nesting reading finds no close
-// (bash refuses such a command: an unclosed `$(` or quote), or the string holds no substitution, the flat reading stands, so a text
-// with no `$(` or backquote inside double quotes reads as the flat scan does (`tests/quotes.rs` holds the two equal on every text
-// of 6 pieces). Its work is bounded: at most `4 x len + 1024` steps over the whole text and 32 levels of nesting, past which the
-// flat reading stands (a text of `"$(` repeated would otherwise rescan its rest from every quote).
+// Every quoted string of `cmd`, each its opening and its closing quote's byte, as bash reads them: shape's flat `shell_quoted_spans`,
+// but a double-quoted string that holds a `$(...)` or backquotes closes where bash closes it, the quotes inside the substitution
+// opening strings of their own. `"$(dirname "$F")"` is one string, which a flat scan reads as `"$(dirname "`, `$F` and `")"`, every
+// later string of the command then read across it. Where the nesting reading finds no close (bash refuses such a command: an
+// unclosed `$(` or quote), or the string holds no substitution, the flat reading stands, so a text with no `$(` or backquote inside
+// double quotes reads as the flat scan does (`tests/quotes.rs` holds the two equal). Its work is bounded: at most `4 x len + 1024`
+// steps over the whole text and 32 levels of nesting, past which the flat reading stands; a text of `"$(` repeated would otherwise
+// rescan its rest from every quote.
 //
-// The flat reading outside a substitution is the shell's since 470 T06 (`shape::shell_quoted_spans`): a backslash escapes the
-// character after it, so `\'` opens nothing; a single-quoted string closes at its next quote, a backslash in it a character; an
-// ANSI-C `$'...'` string's backslash escapes. 467 T12 kept `quoted_spans`' pattern reading there, which made `'it'\''s'` - the
-// shell's one way to put a quote in a single-quoted word - a pair of the escaped quote and the reopening one, the rest of the word
-// walked as code: 470 T06's replay of 2026-12-01's builders found a hand-in's message refused as a write of `/x}/f`.
+// Outside a substitution the reading is the shell's: a backslash escapes the character after it, so `\'` opens nothing; a
+// single-quoted string closes at its next quote, a backslash in it a character; an ANSI-C `$'...'` string's backslash escapes. So
+// `'it'\''s'`, the shell's one way to put a quote in a single-quoted word, is read right; with the escaped quote taken for an opening
+// one, the rest of the word would be walked as code.
 pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
     use l7r_base::shape::escaped_close;
     let b = cmd.as_bytes();
@@ -135,7 +131,7 @@ impl Nest<'_> {
 
     // Where a substitution's text read from `p` ends - its `)` at depth 0, or its closing backquote - read as shell text outside
     // quotes: an escape takes the character after it, a quote opens a string of its own, a `$(` or backquote nests.
-    // A case pattern's parenthesis is neither (467 T37, `cases`).
+    // A case pattern's parenthesis neither opens nor closes (`cases`).
     fn sub(&mut self, mut p: usize, end: u8, deep: u8) -> Option<usize> {
         let (mut depth, mut cases) = (0_usize, Cases::new());
         loop {
@@ -170,13 +166,11 @@ impl Nest<'_> {
     }
 }
 
-// Where the `$(...)` opening at `at` of a double-quoted body closes, read as bash nests it (467 T13): a parenthesis inside the
-// substitution's own quotes or backquotes, or escaped, or a case pattern's (467 T37, `cases`), closes nothing, and a `$(` inside
-// its double quotes nests. The walk reads it
-// as the substitution it is, as it reads one outside quotes (`mkdir -p "$(dirname $F)"` makes F's directory, 451 T79's
-// `dir_base`; `echo "$(touch '/diagram/x')"` a write of `/diagram/x`, read as none before T13, which hid a substitution holding a
-// quote and every `$(` after it). A `$((` is arithmetic, no substitution: read as one, `"$((a > b))"` was a write of `b`. None
-// where nothing closes it.
+// Where the `$(...)` opening at `at` of a double-quoted body closes, read as bash nests it: a parenthesis inside the substitution's own
+// quotes or backquotes, or escaped, or a case pattern's (`cases`), closes nothing, and a `$(` inside its double quotes nests. The walk
+// reads it as the substitution it is, as it reads one outside quotes (`mkdir -p "$(dirname $F)"` makes F's directory,
+// `echo "$(touch '<mirror>/x')"` writes `<mirror>/x`). A `$((` is arithmetic, no substitution: read as one, `"$((a > b))"` would be a
+// write of `b`. None where nothing closes it.
 fn substitution_end(chars: &[char], at: usize) -> Option<usize> {
     if chars.get(at..at + 2) != Some(&['$', '('][..]) || chars.get(at + 2) == Some(&'(') {
         return None;
@@ -201,8 +195,8 @@ fn substitution_end(chars: &[char], at: usize) -> Option<usize> {
     None
 }
 
-// Where the double-quoted string opening at `at` inside a substitution closes (467 T13): a backslash escapes the character after
-// it, and a `$(` opens a substitution read to its own close.
+// Where the double-quoted string opening at `at` inside a substitution closes: a backslash escapes the character after it, and a `$(`
+// opens a substitution read to its own close.
 fn double_end(chars: &[char], at: usize) -> Option<usize> {
     let mut k = at + 1;
     while k < chars.len() {
@@ -217,13 +211,11 @@ fn double_end(chars: &[char], at: usize) -> Option<usize> {
     None
 }
 
-// A quoted body that is no plain word as the ONE word its quotes make (451 T83): its quotes and the characters it hides stood in,
-// a double-quoted body's `$(...)` left for the walk, its own quotes read as any command's are (`quotes_to_paths`, 467 T13; a
-// program it runs carried out to `programs`). Blanked to an empty pair before, it left a file tool's destination read from the
-// word before it (`cp /tmp/a "/diagram/x y"` a write of `/tmp/a`) and a redirect's place unknown (`echo x > "/diagram/a b"` where
-// the shell stood). An unclosed `$(` is hidden, and the rest of the body with it. A backslash in double quotes escapes the
-// character after it: `\$(` is a dollar and a parenthesis, no substitution (bx#57058's `"... Y='\$(touch $W/out/RAN5)' ..."`, a
-// probe's marker that the touch never runs), `\\$(` one.
+// A quoted body that is no plain word as the one word its quotes make: its quotes and the characters it hides stood in, a
+// double-quoted body's `$(...)` left for the walk, its own quotes read as any command's are (`quotes_to_paths`), and a program it runs
+// carried out to `programs`. Blanked to an empty pair instead, it would leave a file tool's destination read from the word before it
+// (`cp /a "/b/x y"` a write of `/a`) and a redirect's place unknown. An unclosed `$(` is hidden, and the rest of the body with it. A
+// backslash in double quotes escapes the character after it: `\$(` is a dollar and a parenthesis, no substitution, and `\\$(` is one.
 pub(super) fn held(quote: char, body: &str, programs: &mut Vec<Program>) -> String {
     let chars: Vec<char> = body.chars().collect();
     let (mut word, mut at, mut reads_subs) =
@@ -264,7 +256,7 @@ pub(super) fn held(quote: char, body: &str, programs: &mut Vec<Program>) -> Stri
     word
 }
 
-// A segment as its command wrote it, for a message (451 T417): every stand-in shown as the character it holds, quotes too.
+// A segment as its command wrote it, for a message: every stand-in shown as the character it holds, quotes too.
 pub(super) fn shown(seg: &str) -> String {
     super::marks::unmarked(seg)
         .chars()
@@ -272,7 +264,7 @@ pub(super) fn shown(seg: &str) -> String {
         .collect()
 }
 
-// A word as the shell reads it where the walk reads a place (451 T83): a held body's characters back and its quotes off.
+// A word as the shell reads it where the walk reads a place: a held body's characters back and its quotes off.
 pub(super) fn unheld(word: &str) -> std::borrow::Cow<'_, str> {
     if !word.chars().any(|c| stood_for(c).is_some()) {
         return std::borrow::Cow::Borrowed(word);
@@ -286,11 +278,12 @@ pub(super) fn unheld(word: &str) -> std::borrow::Cow<'_, str> {
         .collect()
 }
 
-// A segment as the guards that read one were shown it before 451 T83: each held word blanked to its empty pair of quotes, so a
-// README's place (`readme_hooks`), a write's tool (make-only, gate-write) and every message judge the text they judged; a
-// stand-in outside a held word, an arithmetic's (`split::arithmetic`), shown as the character it hides.
+// A segment as the guards that read one are shown it: each held word, a quoted body with a blank or a shell character, blanked to its
+// empty pair of quotes, so that its text is taken for no README's place (`readme_hooks`) and no write's tool (make-only, gate-write); a
+// plain quoted word is shown bare. A stand-in outside a held word, an arithmetic's (`split::arithmetic`), is shown as the character it
+// hides.
 pub(super) fn blanked(seg: &str) -> std::borrow::Cow<'_, str> {
-    let seg = super::marks::unmarked(seg); // 467 T18: a bare read's split marks, `py_c`'s alone
+    let seg = super::marks::unmarked(seg); // drops the split marks of a bare read, which only `py_c` reads
     if !seg.chars().any(|c| stood_for(c).is_some()) {
         return seg;
     }
@@ -310,14 +303,11 @@ pub(super) fn blanked(seg: &str) -> std::borrow::Cow<'_, str> {
     std::borrow::Cow::Owned(text)
 }
 
-// A quoted string kept as its body where it is one plain word (a path), else held as the one word its quotes make (451 T83,
-// `held`), and kept as an empty pair where it is empty (`_quotes_to_paths`); a program `python3 -c` runs is carried out beside
-// the text, the word `__py_c_<n>__` standing in its place, so `writes_in` can judge whether it only reads without the program's
-// own `;`, `(` and `|` splitting the walk (451 T31). The strings are `nested_spans` (467 T12), shape's `quoted_spans` (451 T112)
-// nesting through a substitution, where the pattern `(?s)(["'])((?:\\.|(?!\1).)*)\1` tried 2^n readings of the n escapes after a
-// quote nothing closes: `<a write>; echo it's` and forty escapes, the write each guard reads, held the house style guard, main-tree,
-// gm-tree, make-only, readme, gate-write and the event log's end past 10 s (measured 2026-11-21, the T112 plan section); a test
-// holds the two equal on every text of up to 6 pieces (`tests/quotes.rs`).
+// A quoted string kept as its body where it is one plain word (a path), else held as the one word its quotes make (`held`), and kept
+// as an empty pair where it is empty. A program `python3 -c` runs is carried out beside the text, the word `__py_c_<n>__` standing in
+// its place, so `writes_in` can judge whether it only reads without the program's own `;`, `(` and `|` splitting the walk. The strings
+// are found by a scan (`nested_spans`) and not by a pattern with a backreference: that one tries 2^n readings of the n escapes after a
+// quote nothing closes, so `<a write>; echo it's` and forty escapes would hold every guard past 10 s.
 pub(super) fn quotes_to_paths(cmd: &str, mut programs: Vec<Program>) -> (String, Vec<Program>) {
     let (mut text, mut from) = (String::with_capacity(cmd.len()), 0);
     for (open, close) in nested_spans(cmd) {
@@ -328,7 +318,7 @@ pub(super) fn quotes_to_paths(cmd: &str, mut programs: Vec<Program>) -> (String,
             programs.push((quote.chars().next().unwrap_or('"'), body.to_owned()));
             let _ = write!(text, "__py_c_{}__", programs.len() - 1);
         } else if body.is_empty() {
-            // an empty quote stays a word (451 T79: `cd ""` stays where it is, bash's `null directory`, never `cd` home)
+            // an empty quote stays a word: `cd ""` stays where it is, and is never `cd` home
             text.push_str(quote);
             text.push_str(quote);
         } else if plain_quote_body(body) {
@@ -347,11 +337,10 @@ pub(super) fn strip_quote_chars(token: &str) -> &str {
     token.trim_matches(|c| matches!(c, '"' | '\'') || matches!(stood_for(c), Some('"' | '\'')))
 }
 
-// The value of an assignment whose `=` ends just before `rest`, as the shell reads its word (467 T08): its plain parts, quoted
-// parts and `\`-escaped characters joined up to the first blank or `;&|)<>` outside quotes, each quoted part as the walk reads one
-// (a plain body bare, any other `held`), an escaped character the walk splits at stood in, so `substituted` reads it back whole.
-// Read before as one quoted body or one run of plain characters, `D=/diagram/"a b"` was `/diagram/"a` and `D="/diagram"/sub` was
-// `/diagram` (found by 451 T83, 2026-11-21). A quote that does not close on its line is a plain character, as the old reading had it.
+// The value of an assignment whose `=` ends just before `rest`, as the shell reads its word: its plain parts, quoted parts and
+// `\`-escaped characters joined up to the first blank or `;&|)<>` outside quotes (`D=/d/"a b"` and `D="/d"/sub` are one value each),
+// each quoted part as the walk reads one (a plain body bare, any other `held`), an escaped character the walk splits at stood in, so
+// `substituted` reads it back whole. A quote that does not close on its line is a plain character.
 pub(super) fn assigned_word(rest: &str) -> String {
     let mut word = String::new();
     let mut chars = rest.char_indices().peekable();

@@ -1,13 +1,12 @@
-// Where a `cd` or `pushd` goes under a `CDPATH` (467 T10), as bash 5.3.9 takes it (measured 2026-12-01, `t10-bash` in the builders'
-// scratchpad, the cases pinned in `tests/cdpath.rs`): a directory word led by `/`, `./` or `../`, or that is `.` or `..`, reads no
-// `CDPATH`; any other tries each entry in order - an empty one or `.` where the shell stands, a relative one from there - and goes
-// to the first that is a directory, else where the shell stands. Before, the walk read no `CDPATH`, so from `/tmp/q`
-// `CDPATH=/diagram/.clones cd s && printf x > Makefile` - which writes the clone's `Makefile` - was placed at `/tmp/q/s/Makefile`.
+// Where a `cd` or `pushd` goes under a `CDPATH`, as bash 5.3.9 takes it (the cases are pinned in `tests/cdpath.rs`): a directory word
+// led by `/`, `./` or `../`, or that is `.` or `..`, reads no `CDPATH`; any other tries each entry in order - an empty one or `.` where
+// the shell stands, a relative one from there - and goes to the first that is a directory, else where the shell stands. Unread,
+// `CDPATH=<clones> cd s && printf x > Makefile`, which writes the clone's `Makefile`, would be placed under the shell's own directory.
 //
 // The walk reads the disk as the hook runs, before the command does: a directory there now is one bash finds (a command removing
 // it before its own `cd` is the one miss), but one missing now may be made by the command first. So the walk places the `cd` only
-// where the FIRST entry's directory is there, and leaves it unplaced otherwise - its writes then land where the shell was last
-// known (spec 204's D6), as after any `cd` the walk cannot read, never where the shell stands.
+// where the first entry's directory is there, and leaves it unplaced otherwise - its writes then land where the shell was last
+// known, as after any `cd` the walk cannot read, never where the shell stands.
 
 use std::path::Path;
 
@@ -68,11 +67,9 @@ pub(super) enum Arg<'a> {
 }
 
 // The directory word of a `cd`'s arguments, past its own options (`-L`, `-P`, `-e`, `-@`, together as `-Pe`) and a `--`;
-// [`Arg::Home`] where none follows, `-` the word itself (467 T10: `cd -P /tmp/s` was a `cd` into `-P`, read where the shell stood).
-// A `pushd`'s as bash 5.3.9 takes them (467 T35, measured 2026-12-01, `t35-bash` in the builders' scratchpad; `pushd -n x` was a
-// move into `<here>/-n`): its leading options, each led by `+` or by a `-` that is not the word `-`, read up to a `--` - `-n`
-// anywhere among them [`Arg::Stays`], a stack index `+N`/`-N` [`Arg::Stack`], any other refused by bash, which stays - then its
-// first word, none [`Arg::Stack`].
+// [`Arg::Home`] where none follows, `-` the word itself. A `pushd`'s as bash 5.3.9 takes them: its leading options, each led by `+` or
+// by a `-` that is not the word `-`, are read up to a `--` - `-n` anywhere among them [`Arg::Stays`], a stack index `+N`/`-N`
+// [`Arg::Stack`], any other refused by bash, which stays - then its first word, none [`Arg::Stack`].
 pub(super) fn word<'a>(toks: &[&'a str]) -> Arg<'a> {
     let mut rest = toks.get(1..).unwrap_or_default();
     if toks.first() == Some(&"pushd") {

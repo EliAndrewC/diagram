@@ -1,14 +1,14 @@
-// What a pipe carries (477 T549, split out of `tree.rs` at the 1,000-line bar): `fed_by`, each command the walk splits with
-// every command whose output its pipe carries to it - a group's whole output among them, which `fed` pairs with nothing.
-// GUARD_EDIT_OK: 477 T549 plan review - a merge in a subshell or brace group piped into a cutter must refuse
+// What a pipe carries: each command the walk splits with every command whose output its pipe carries to it, a group's whole output
+// included, which `fed` pairs with nothing. The guard that refuses a merge piped into `head`, `tail` or `grep`, which can cut its
+// conflict lines, needs it, or the merge would pass inside a subshell or a brace group.
 
 use super::split::{segments, Piece};
 use super::{carry_heredocs, sanitize};
 
-// Each of [`super::commands`] with every command whose output its pipe carries to it, by index into the list (477 T549): the one
-// before for a straight pipe, and a group's every command for a subshell's `( ... )` or a brace group's `{ ...; }`, nested groups
-// with them; a `$(...)`'s commands feed no pipe outside it. A group's own redirect to a file (`(...) > f | x`), a segment of its
-// own after its close, is fed by the group, and the pipe carries it on (the walk drops a `2>&1`).
+// Each of [`super::commands`] with every command whose output its pipe carries to it, by index into the list: the one before for a
+// straight pipe, and a group's every command for a subshell's `( ... )` or a brace group's `{ ...; }`, nested groups with them; a
+// `$(...)`'s commands feed no pipe outside it. A group's own redirect to a file (`(...) > f | x`), a segment of its own after its
+// close, is fed by the group, and the pipe carries it on (the walk drops a `2>&1`).
 #[must_use]
 pub fn fed_by(cmd: &str) -> Vec<(String, Vec<usize>)> {
     let mut programs = Vec::new();

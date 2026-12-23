@@ -1,12 +1,12 @@
-// 467 T18 (462 T140, 451 T140): whether bash may split a word the walk holds, carried in the word itself. `bind` writes a
-// variable's value into the text before the quotes come off (`quoted::quotes_to_paths` keeps a plain quoted body without them), so
-// `"$f"` and `$f` reached `py_c`'s argv binding alike, and 451 T89's `may_split` kept HEAD's reading past both: a quoted `"$f"`,
-// one word in bash, was refused standing in the mirror (ux#2209, bx#54240, measured 2026-11-21). Now a read bash leaves BARE
-// carries a mark after its value where bash may split it - `SPLITS` for a blank, a value the walk cannot read, or a brace; the
-// glob itself, for a value cut at one, so `py_c` expands it where the shell stands (a bare `$f` over a glob whose matches hold no
-// blank is one word: bx#58694, T79's probe #2). A quoted read carries none, and a typed `_` is no blank. The marks are private-use
-// characters of plane 16 (no command a session types holds one, and `quoted`'s stand-ins are plane 15's); the walk drops them
-// wherever it reads a place (`substituted`) or shows a segment (`quoted::blanked`, `quoted::shown`).
+// Whether bash may split a word the walk holds, carried in the word itself. `bind` writes a variable's value into the text before the
+// quotes come off (`quoted::quotes_to_paths` keeps a plain quoted body without them), so without a mark `"$f"`, one word in bash, and
+// `$f`, perhaps several, would reach `py_c`'s argv binding alike, and the quoted one be refused as if it might split.
+//
+// A read bash leaves bare carries a mark after its value where bash may split it: `SPLITS` for a blank, a value the walk cannot read,
+// or a brace; the glob itself, for a value cut at one, so `py_c` expands it where the shell stands (a bare `$f` over a glob whose
+// matches hold no blank is one word). A quoted read carries none, and a typed `_` is no blank. The marks are private-use characters of
+// plane 16, which a typed command does not hold, and `quoted`'s stand-ins are plane 15's; the walk drops them wherever it reads a
+// place (`substituted`) or shows a segment (`quoted::blanked`, `quoted::shown`).
 
 use std::borrow::Cow;
 
@@ -88,8 +88,8 @@ fn globs(word: &str) -> Vec<String> {
     out
 }
 
-// 467 T18: whether bash may split a word of the command into more than one - a bare read marked `SPLITS`, or one whose glob,
-// expanded where the shell stands (`eff`), may match a name with a blank (`no_blank_match`).
+// Whether bash may split a word of the command into more than one: a bare read marked `SPLITS`, or one whose glob, expanded where the
+// shell stands (`eff`), may match a name with a blank (`no_blank_match`).
 pub(super) fn may_split(word: &str, env: &Env, home: &str, eff: Option<&str>) -> bool {
     word.contains(SPLITS)
         || globs(word)
@@ -193,7 +193,7 @@ fn one(t: &Tok, c: char) -> bool {
     }
 }
 
-// Whether `name` matches the glob `glob` as bash matches a file name (477 T139: the plan guard's globbed operands).
+// Whether `name` matches the glob `glob` as bash matches a file name, for guards that read a globbed operand.
 #[must_use]
 pub fn glob_is(glob: &str, name: &str) -> bool {
     matches(&tokens(glob), &name.chars().collect::<Vec<_>>())
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(globs("a\u{10FFF2}b"), Vec::<String>::new()); // a close with nothing open
     }
 
-    // 467 T18 `GUARD_EDIT_OK`: the glob's blanks read where the shell stands, each way it cannot be read a split.
+    // The glob's blanks are read where the shell stands, and each way they cannot be read counts as a split.
     #[test]
     fn a_glob_splits_where_a_match_holds_a_blank_or_nothing_is_known() {
         let d = l7r_base::tempdir::TempDir::new("guard-t18-marks");
