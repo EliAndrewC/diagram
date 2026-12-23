@@ -1,5 +1,5 @@
-// `make slot-tell` (499 T46) over fixture lines, a fixture repository and a scratch one: the reading, the join's tables, the
-// contents of a commit and the replay's reasons, each figure worked by hand beside it.
+// `make slot-tell` over fixture lines, a fixture repository and a scratch one: the reading, the join's tables, the contents of a commit
+// and the replay's reasons, each figure worked by hand beside it.
 
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
@@ -368,17 +368,17 @@ impl Repo for Fake {
     }
 }
 
-// b1's lines, worked (b's needed crate a; its lines `a = { }`, `serde = "1"`, `t = { }`; a's `serde = "1"`):
-// E1 110 told wide, compiled 2: no record of its own; a's key and every line missing - the rule wide.
+// b1's lines, worked (b's needed crate a; its lines `a = { }`, `serde = "1"`, `t = { }`; a's `serde = "1"`). A reason is the old rule's:
+// E1 110 told wide, compiled 2: no record of its own; a's key and every line missing - the new rule wide.
 // E2 200 told short, compiled 1 (a 4 s wait): every key stands - short both ways; b marked edited.
-// E3 310 told wide, compiled 1: a's files moved at 300 - a dependency, a late; the rule wide, listed.
-// E4 510 told wide, compiled 1: b's manifest blob moved at 500 - its manifest moved; every dependency stands; the rule short.
+// E3 310 told wide, compiled 1: a's files moved at 300 - a dependency, a late; the new rule wide, listed.
+// E4 510 told wide, compiled 1: b's manifest blob moved at 500 - its manifest moved; every dependency stands; the new rule short.
 // E5 710 a check told wide, compiled 3, red: no record of its own for check; nothing kept.
 // E6 730 told wide, compiled 1: the workspace moved at 700 - a workspace file moved; a late, every line missing; listed.
 // E7 910 told wide, compiled 1: the workspace moved and back (800, 900) - a file time.
 // E8 920 a pre-warm, compiled 1: every key stands - not tallied, b marked edited.
 // E9 930 told wide, compiled 1: every key stands - the replay short.
-// E10 940 told short, compiled 2: the rule short, listed as wrongly short.
+// E10 940 told short, compiled 2: the new rule short, listed as wrongly short.
 // Left out: a line of a crate no manifest names, a two-crate build; b3's line before its first move; b2's line (no reflog).
 fn replay_lines() -> Trees {
     let mut b1 = Vec::new();

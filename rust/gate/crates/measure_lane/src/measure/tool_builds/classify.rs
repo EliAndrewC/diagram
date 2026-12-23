@@ -1,9 +1,9 @@
-// Rows D and E (497 T17's `classify.py`): each candidate build classed by the crates its task's commits change and whether its tree's
-// HEAD then stood on develop - in order, it compiled nothing (under 1 s); its HEAD is off develop; its task has no commit (or the
-// line names no task: `classify.py` matched every commit of the feature then); a tool source of its own crates is edited (row E's
-// `core`, `tree`, `rustc`; row D's `tools_paperwork` crates and the dispatch; the workspace's files for both); only a crate it
-// builds on is edited (the row itself); no tool source at all. Tests and `.md` files are not sources. The task's whole diff is an
-// upper bound on what one build carried.
+// Rows D and E: each candidate build classed by the crates its task's commits change and whether its tree's HEAD then stood on develop.
+// In the order asked: it compiled nothing (under 1 s); its HEAD is off develop; its task has no commit, or the line names no task; a
+// tool source of its own crates is edited (row E's `core`, `tree`, `rustc`; row D's own by its make, `paper_own`, and the dispatch;
+// the workspace's files for both); some other tool source is edited, taken to be a crate it builds on, the class `leftover.rs`
+// explains; no tool source at all. Tests and `.md` files of the gate's crates (`rust/gate/crates/`) are not sources; elsewhere under
+// `rust/` they count as sources. The task's whole diff is read, so it is an upper bound on what one build carried.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -18,7 +18,7 @@ pub const OWN: &str = "own crate edited";
 pub const LEFT: &str = "only a crate it builds on edited";
 pub const NO_SOURCE: &str = "no tool source in the task commits";
 
-// `l7r-rust`'s own crates (`tools_beside`'s rustc, core and tree).
+// `l7r-rust`'s own crates, as `scripts/hooks/lib/tool-source.sh`'s `tools_beside` counts them.
 pub const RUST_OWN: [&str; 3] = ["core", "rustc", "tree"];
 
 // What the classing asks of git and the trees' reflogs.
@@ -43,7 +43,7 @@ pub struct Row {
     pub crates: BTreeSet<String>,
 }
 
-// The gate crates a paperwork make lives in (`tool-source.sh`'s `tools_paperwork`).
+// The gate crates a paperwork make lives in, from `tools_paperwork` in `scripts/hooks/lib/tool-source.sh`.
 #[must_use]
 pub fn paper_own(make: &str) -> &'static [&'static str] {
     match make {

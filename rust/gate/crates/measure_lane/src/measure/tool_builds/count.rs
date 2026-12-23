@@ -1,7 +1,7 @@
-// The builder trees' tool builds of a window and the slot wait before each (497 T17's `count.py`): every event-log `Phase` line of
-// step `tool-build` whose tree is a builder's (`<...>/.worktrees/b<N>`), counted once across the logs by (tree, start, binary), its
-// feature the log's name's leading number; its slot wait the same tree's `slot-wait` line ending 1.5 s before to 5 s after the build
-// began, the nearest, each wait taken once.
+// The builder trees' tool builds of a window and the slot wait before each: every event-log `Phase` line of step `tool-build` whose tree
+// is a builder's (`<...>/.worktrees/b<N>`), counted once across the logs by (tree, start, binary), its feature the log's name's leading
+// number. Its slot wait is the same tree's `slot-wait` line that ended nearest the build's start, from 5 s before it to 1.5 s after,
+// each wait taken once.
 
 use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -9,8 +9,8 @@ use std::fmt::Write as _;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-// The paperwork commands 489 T65 serves from a kept build (`tool-source.sh`'s `tools_paperwork`); `tiers` and `help` run unbuilt
-// (470 T83), so neither is a candidate (497 T17 left them out on both sides).
+// The makes whose command a builder's tree can run from a kept build (`tools_paperwork` in `scripts/hooks/lib/tool-source.sh`). `tiers`
+// and `help` build nothing, so neither is a candidate.
 pub const PAPER: [&str; 7] = [
     "claims-triage",
     "decide",
@@ -20,16 +20,16 @@ pub const PAPER: [&str; 7] = [
     "task-time",
     "task-withdraw",
 ];
-// A wait may end this long before its build began...
-// PROCESS: NONE (497 T17's pairing, a measurement's)
+// A build may begin this long before the wait paired to it ends...
+// PROCESS: NONE (how a measurement pairs its lines)
 const WAIT_BEFORE: f64 = 1.5;
 // ...or this long after.
-// PROCESS: NONE (497 T17's pairing)
+// PROCESS: NONE (how a measurement pairs its lines)
 const WAIT_AFTER: f64 = 5.0;
 
 // One tool build: its `t0` as written, its span in epoch seconds, its tree (`b<N>`) and clone path, the binary, the make that asked
 // it, the feature and task it ran for, its exit code, the slot wait paired to it and why the launcher ran no kept build in its place
-// (its line's `kept_why`, 499 T84; empty on a line written before it).
+// (its line's `kept_why`; empty where the line does not say).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Build {
     pub t0: String,
@@ -54,7 +54,7 @@ impl Build {
     }
 }
 
-// Row D's candidate: the gate, whole or one area's program (499 T38), built by a paperwork make.
+// Row D's candidate: the gate, whole or one area's program, built by a paperwork make.
 #[must_use]
 pub fn is_d(b: &Build) -> bool {
     (b.name == "l7r-gate" || b.name.starts_with("l7r-gate-")) && PAPER.contains(&b.make.as_str())

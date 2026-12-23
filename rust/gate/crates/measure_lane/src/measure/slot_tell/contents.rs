@@ -1,5 +1,5 @@
-// A commit's Rust contents as the replay reads them (497 T46's `why.py`): the workspace files' key, each crate's key over its own
-// files, its manifest's blob and the crates and dependency lines its manifest names. One hash a crate a commit, no file list.
+// A commit's Rust contents as the replay reads them: the workspace files' key, each crate's key over its own files, its manifest's blob
+// and the crates and dependency lines its manifest names. Only one hash a crate is kept for a commit, not its list of files.
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeSet, HashMap};

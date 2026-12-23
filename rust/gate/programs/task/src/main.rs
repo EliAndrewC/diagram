@@ -1,4 +1,4 @@
-// `l7r-gate-task`: the gate's task verbs (499 T38) - `lib::dispatch` decides; `l7r_gate_program::main` prints its reply.
+// `l7r-gate-task`: the gate's task verbs - `lib::dispatch` decides; `l7r_gate_program::main` prints its reply.
 
 fn main() {
     l7r_gate_program::main(
