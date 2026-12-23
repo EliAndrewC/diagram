@@ -17,8 +17,6 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"},
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"},
     {"tests": "rust/gate/crates/pages/src/runner/tests.rs", "why": "the page-session runner's plumbing (flags, the write cap, the queue's launch); its printed wait is cited, no rule of the card asserted"},
     {"tests": "rust/guard/shared/lane/src/wait_for/tests.rs", "why": "the wait-for conditions' own reader (task lines, refs, the ceiling knobs); waiter_backgrounded, the rule naming make wait-for, is the guard's, tested in no_poll_hooks/waiter/tests.rs"},
     {"tests": "rust/gate/crates/tree/src/lock/tests.rs", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},

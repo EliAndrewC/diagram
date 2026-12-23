@@ -1,4 +1,4 @@
-// The check on scratch trees (479 T05's fixtures): an ident directory and its citations, each rule broken once, and what is owed.
+// The check on scratch trees: an ident directory and its citations, each rule broken once, and what is owed.
 // A citation is written through [`cite`], never as a literal, so this file holds none of its own for the real tree's run to read.
 
 use std::path::Path;
@@ -249,7 +249,7 @@ fn the_two_declarations_are_each_required_and_checked_apart() {
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
-// A self-assessment checklist of the form T08 checks, tagged for `SOME_RULE` (its tag built, so this file holds no literal one).
+// A self-assessment checklist of the form the check asks, tagged for `SOME_RULE` (its tag built, so this file holds no literal one).
 fn checklist() -> String {
     format!("# SOME_RULE: self-assessment\n<!-- {}: SOME_RULE -->\n\n- [ ] The rule held.\n  evidence: a figure\n  origin: CR-1\n\n## What is wrong that no item covers?\n", "PROCESS")
 }
@@ -257,7 +257,7 @@ fn checklist() -> String {
 #[test]
 fn a_self_assessment_checklist_declared_wants_its_file() {
     let declares = |kinds: &str| with("self_assessment", kinds);
-    // 479 T23: a checklist declared with no self-assessment.md is refused, the fix named
+    // a checklist declared with no self-assessment.md is refused, the fix named
     refused_for(
         &declares("[{\"kind\": \"checklist\", \"what\": \"the steps\"}]"),
         "SOME_RULE declares a self-assessment checklist but docs/process/SOME_RULE/ holds no self-assessment.md",

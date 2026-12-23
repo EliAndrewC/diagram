@@ -5,8 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 - [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
       research: rendering
-- [ ] T04 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
-      research: rendering
 - [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
       research: rendering
 - [ ] T10 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T10 of batch-files.tsv
@@ -74,4 +72,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T41 [kind: local/tooling] a claims sheet move that cannot re-read the sheet after its reown leaves the claims with the new owner: reown_at in rust/gate/crates/pages/src/research_claims/moving.rs returns at its read before the give-back lines exist, while the old sheet is still live
       research: rendering
 - [ ] T42 [kind: local/tooling] a range of item ids in a page-session brief counts two questions whatever its length: D52-D56 counts as D52 and D56 in rust/gate/crates/pages/src/brief_load.rs, which its test pins, so a write brief assigning five questions passes the cap of four
+      research: rendering
+- [ ] T43 [kind: local/tooling] a const in an inline mod block that is no test is held to no settings rule: rust_items in rust/gate/crates/claims/src/claims.rs enters no mod block and constants in rust/gate/crates/process_checks/src/checks/process_idents/settings.rs enters functions alone, so check process-idents never asks such a setting for its PROCESS: marker; seen reading, no instance looked for
+      research: rendering
+- [ ] T44 [kind: local/tooling] before_conversion in rust/gate/crates/claims/src/claims/process/bundles.rs reads history.md alone from git, so the claims bundle of a converted decision whose history already stood in parts (history/<nn>.md) lacks the older entries; five idents hold a history/ today, none of them of the old layout
       research: rendering

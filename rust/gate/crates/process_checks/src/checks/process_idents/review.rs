@@ -1,14 +1,16 @@
-// The judged format standards' review, its bundles (feature 483 T14; spec US7 scenario 5, FR-027, SC-016; plan D13): `check
-// process-idents --format-owed` (`make process-format-owed`) lists each new-layout ident whose directory the tree's delta touches,
-// and `--format-bundle [--idents A,B]` (`make process-format-bundle [IDENTS=]`) writes one bundle an ident - those named, else the
-// owed - under `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, holding the standards file and every file of the
-// ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave. Beside it
-// `<IDENT>.files.json` keeps those files' text for the next run's diff (490 T68).
-// A converted ident's bundle carries the `decision.md` it replaced too (`replaced.rs`, 500 T85).
+// The bundles for the review of the judged format standards. `check process-idents --format-owed` (`make process-format-owed`) lists
+// each new-layout ident whose directory the tree's delta touches. `--format-bundle [--idents A,B]` (`make process-format-bundle
+// [IDENTS=]`) writes one bundle for each ident named, or for each one owed where none is named, under
+// `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, and prints one `process-format` dispatch line each.
 //
-// WHY one bundle an ident: the roll-out reviews 106 idents, each a fresh agent that reads one file and nothing under the
-// repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
-// ledger rows, as every reviewer's (`ledger.rs`'s `CHECKS`), never a file here.
+// A first run's bundle holds the standards file and every file of the ident's directory but its measurement runs, which it only
+// names; a later run's holds what changed since the last in place of the rest (`later.rs`). A converted ident's bundle also carries
+// the `decision.md` it replaced (`replaced.rs`). Beside the bundle, `<IDENT>.files.json` keeps the text of the ident's files for the
+// next run's diff.
+//
+// Each ident has a bundle of its own so that a fresh agent reads that one file and nothing under the repository, where a read would
+// attach instructions it does not need. The verdicts are review ledger rows, as every reviewer's are (`ledger.rs`'s `CHECKS`), never
+// a file here.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -22,11 +24,11 @@ use crate::checks::Outcome;
 
 // The agent a bundle is dispatched to.
 const AGENT: &str = "process-format";
-// A wave this long or longer goes through the `check-wave` workflow, as the agent waves' authorization counts one (4 or more).
+// This many bundles or more are dispatched as one `check-wave` workflow: the number at which the project's rule for agents of one type
+// (the root `CLAUDE.md`) counts them as a wave.
 // PROCESS: GUESS
 const WAVE: usize = 4;
-// The run directories named in a bundle, not given: a run's data is no part of the format (US7 scenario 5's judged rules read
-// the decision's files).
+// The run directories, named in a bundle and not given: a run's data is no part of the format.
 const RUNS: [&str; 2] = ["measurements/results", "measurements/quiz"];
 
 // Whether `name` is a new-layout ident of `root`: its directory holds `CLAUDE.md` and `why.md` and no `decision.md`.
@@ -112,8 +114,8 @@ pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
     bundle_with(root, name, path, None).0
 }
 
-// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131), and the ident's files
-// it was built from, kept beside it for the run after (490 T68).
+// The text of one ident's bundle, which the caller writes to `path`, a later run's where `previous` gives the run before it; and the
+// ident's files it was built from, which the caller keeps beside it for the run after.
 fn bundle_with(
     root: &Path,
     name: &str,
@@ -129,12 +131,12 @@ fn bundle_with(
     );
     let dir = root.join(DIR).join(name);
     let (now, runs) = texts(root, name);
-    // a later run's verdict and diff, and the files it carries whole: those changed since or its verdict names (485 T131)
+    // a later run's verdict and diff, and the files it carries whole beside them (`later::carried`)
     let before = previous.map(|p| &p.files);
     if let Some(prev) = previous {
         md.push_str(&super::later::section(name, prev, &now));
     }
-    // the decision a conversion replaced, its rules compared with the new ones (500 T85)
+    // the decision a conversion replaced, so that its rules are compared with the new ones
     md.push_str(&super::replaced::section(root, name, previous.is_some()));
     let _ = write!(md, "\n## The ident's files ({})\n", place(name));
     let mut unchanged = Vec::new();
@@ -167,10 +169,10 @@ fn bundle_with(
             runs.join(", ")
         );
     }
-    // each entry's named source, so `reasons_sourced` judges a reason against its text (483 T29, plan D16); a later run's of
-    // the entries new or changed since alone
+    // each entry's named source, so that `reasons_sourced` judges a reason against its text; on a later run, those of the entries
+    // new or changed since alone
     if dir.join("history.md").is_file() {
-        // history.md and its parts as one (477 T695), the previous bundle's read so too
+        // history.md and its parts as one, the previous bundle's read so too
         let history = super::history::text(&dir);
         let judged = match previous {
             Some(prev) => {
@@ -258,7 +260,7 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>, changed:
     if idents.is_empty() {
         return Outcome::out("process-format-bundle: no new-layout ident in the delta and none named (IDENTS=) - nothing to bundle\n".to_owned());
     }
-    // a close-out's closing run is owed only where it wrote since its last (495 T22)
+    // with `--changed`, a close-out's closing run is owed only where a file changed since its last run
     if changed
         && previous
             .as_ref()

@@ -1,30 +1,35 @@
-// The settings rule (feature 479 T06; spec FR-012 (a) and (b), SC-005; plan D13, D14): a tooling setting added or changed says which
-// process decision it follows, or that it is a guess, or that no decision lies behind it.
+// The settings rule: a tooling setting added or changed says which process decision it follows, or that it is a guess, or that no
+// decision lies behind it.
 //
-// WHAT A SETTING IS (D13): in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static` item whose initializer holds a
-// numeric literal, whatever its type (`Duration::from_secs(160)`, an array, `256 * 1024`), read with the claims crate's Rust unit
-// reader (D14), whose own walk prunes the tooling crates, so this module walks them itself, and enters a function's body, which that
-// reader does not, so a `const` or `static` inside one is a setting too, named after its functions (`run.STEP`; 479 T22, the
-// session's ruling of 2026-12-07); in the root `Makefile` a whole line `NAME =
-// <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a default `${NAME:-<number>}` or `${NAME-<number>}`, upper-case
-// NAME, anywhere on its line, one setting per file, name and default however often its key is read.
+// What a setting is:
+// - in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static` item whose initializer holds a numeric literal,
+//   whatever its type (`Duration::from_secs(160)`, an array, `256 * 1024`). One inside a function's body is a setting too, named after
+//   its functions (`run.STEP`). The items are read with the claims crate's Rust reader. Its own walk of the tree passes over the
+//   tooling crates and its reading does not enter a function's body, so this module does both. Neither enters an inline `mod`
+//   block, so the items of a file's own `mod tests` are no settings;
+// - in the root `Makefile`, a whole line `NAME = <number>`, and under `scripts/`, a whole line `NAME=<number>`;
+// - in both of these, a default `${NAME:-<number>}` or `${NAME-<number>}`, its NAME upper-case, anywhere on its line: one setting for
+//   each file, name and default, however often it is read.
 //
-// ITS MARKER: `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` (`cite.rs`'s reading). For a Rust item, in its doc comment, on its
-// own lines, or in the comments and attributes directly above it; for a knob or a default, a `#` comment on its line or a comment line
-// directly above, beside any one place its key is read.
+// Its marker is `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` (`cite.rs`'s reading). For a Rust item it stands on the item's
+// own lines, or in the comments and attributes directly above it; for a knob or a default, in a `#` comment on its line or a comment
+// line directly above, beside any one place the default is read.
 //
-// THE BASELINE (`docs/settings/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
-// initializer (a Rust item's whole initializer, from its `=` to the item's ending `;` at depth 0, with its comments dropped and its
-// white space collapsed, 479 T25; a knob's value; a default's default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
-// refused, but where its setting stood uncited in the base's own tree, file, name and initializer alike (the reader catching up,
-// 479 T22), and a line whose setting now cites or is gone is refused until `--prune` drops it. A listed setting moved to another file
-// with its name and initializer unchanged, or renamed in its file with its initializer unchanged, is carried by its old line, one for
-// one. `--seed` writes the list only where there is none.
+// The baseline (`docs/settings/process-citation-baseline.jsonl`) lists the settings that stood uncited when the rule was first checked.
+// A listed one passes, and one not listed is refused. A line is keyed by file, name and initializer and not by line number: a Rust
+// item's whole initializer, from its `=` to the item's ending `;` at depth 0, with its comments dropped and its white space collapsed; a
+// knob's value; a default's default.
 //
-// THE VALUE MATCH: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th numeric
-// literal of several, 1 on, in reading order) is refused where that literal differs from its `value`, or where `at` gives no `#<n>`
-// on an initializer of more than one literal. An `at` naming no setting
-// that stands (a function, a JSON knob, a name no longer in its file) is not this rule's: the plan reads only one that names a setting.
+// The baseline only shrinks. A line that the merge base's copy lacks is refused, unless the base's own tree already held that setting
+// uncited, with the same file, name and initializer: in that case this reader has changed, not the setting. A line whose setting now
+// cites or is gone is refused until `--prune` drops it. A listed setting moved to another file with its name and initializer unchanged,
+// or renamed in its file with its initializer unchanged, is carried by its old line, one for one. `--seed` writes the list only where
+// there is none.
+//
+// The value match: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th numeric
+// literal of several, from 1, in reading order) is refused where that literal differs from its `value`, or where `at` gives no `#<n>`
+// on an initializer of more than one literal. An `at` that names no standing setting (a function, a JSON knob, a name no longer in its
+// file) is passed over.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -37,7 +42,7 @@ use serde_json::{json, Value};
 use super::{cite, DIR};
 use crate::checks::git_text;
 
-// The list of settings standing uncited when T06 landed (D13).
+// The list of settings that stood uncited when the rule was first checked.
 pub const BASELINE: &str = super::checklist::BASELINE;
 // The tooling crates whose `const` and `static` items are settings.
 const RUST: [&str; 2] = ["rust/gate", "rust/guard"];
@@ -49,7 +54,7 @@ fn build(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A test file, which holds no setting (D13's first command's filter).
+// A test file, which holds no setting.
 static TEST_FILE: LazyLock<Regex> = LazyLock::new(|| build(r"(^|/)tests(/|\.rs$)|_tests\.rs$"));
 // A `const` or `static` item's name, past `mut`.
 static ITEM_NAME: LazyLock<Regex> =
@@ -64,8 +69,8 @@ static SCRIPT_KNOB: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DEFAULT: LazyLock<Regex> =
     LazyLock::new(|| build(r"\$\{([A-Z_][A-Z0-9_]*):?-([0-9]+(?:\.[0-9]+)?)\}"));
-// An `at`'s setting name: upper snake case, after an `impl` target's `Type.` and the functions it stands in (`run.STEP`, 479 T22)
-// where it has them.
+// An `at`'s setting name: upper snake case, after an `impl` target's `Type.` and the functions it stands in (`run.STEP`) where it has
+// them.
 static AT_NAME: LazyLock<Regex> =
     LazyLock::new(|| build(r"^(?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Z_][A-Z0-9_]*$"));
 
@@ -81,9 +86,9 @@ pub(super) struct Setting {
     // Its numeric literals' texts, in reading order.
     pub literals: Vec<String>,
     pub cited: bool,
-    // Its citations, their lines counted from its first comment (483 T19, `exits.rs`).
+    // Its citations, their lines counted from its first comment.
     pub by: Vec<cite::Citation>,
-    // Uncited, a marker standing mid-line in its comments: its line and the line of its own that would cite (477 T126).
+    // Where it is uncited and a marker stands mid-line in its comments: that line, and the line of its own that would cite.
     pub stray: Option<(usize, String)>,
 }
 
@@ -106,9 +111,9 @@ fn citing(like: &str, lines: &[&str]) -> Vec<cite::Citation> {
     cite::of(like, &lines.join("\n"))
 }
 
-// The first marker among `lines` (each with its line's number) standing mid-line, after a comment's words, which `cite.rs` counts
-// only opening its comment line (477 T126: three settings of `promotion.rs` wrote it so and were refused with no word why): its
-// line and that marker on a line of its own in its comment's form, where it would cite there.
+// The first marker among `lines` (each with its line's number) standing mid-line, after a comment's words: its line and that marker
+// on a line of its own in its comment's form, where it would cite there. `cite.rs` counts a marker only where it opens its comment
+// line, so without this the refusal of a setting that seems to be cited would not say what is wrong.
 fn stray(like: &str, lines: &[(usize, &str)]) -> Option<(usize, String)> {
     lines.iter().find_map(|&(at, line)| {
         let mark = line.find("PROCESS:")?;
@@ -192,9 +197,10 @@ fn opaque(c: &[char], at: usize) -> Option<(usize, bool)> {
     None
 }
 
-// The chars of an item's text from just past its `=` up to its ending `;` at depth 0 of `()`, `[]` and `{}`, comments, strings and
-// characters skipped (479 T25: the claims reader's item ends at its first closing brace, so `if cfg!(test) { 8 } else { 20_000 }`
-// was keyed as `if cfg!(test) { 8 }` and a change to `20_000` stayed baselined).
+// The index of an item's ending `;` at depth 0 of `()`, `[]` and `{}`, in its chars from just past its name's `:`, or their number
+// where it has none. A `;` or a bracket in a comment, string or character literal does not count. The claims reader's item ends at its
+// first closing brace, which would key `if cfg!(test) { 8 } else { 20_000 }` as `if cfg!(test) { 8 }`, and a change to `20_000`
+// would stay baselined.
 fn to_semicolon(c: &[char]) -> usize {
     let (mut at, mut depth) = (0, 0i64);
     while at < c.len() {
@@ -287,9 +293,8 @@ fn rust_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
     constants(path, &lines, text, 0, "", out);
 }
 
-// The settings among the items of `text`, which opens on line `base + 1` of the file, its items' names after `outer`: a function's
-// body is entered and its items read as the file's, named after it (479 T22, the session's ruling of 2026-12-07 on D13: a const in
-// a function body is a const), since `rust_items` enters none.
+// The settings among the items of `text`, which opens on line `base + 1` of the file, its items' names after `outer`. A function's
+// body is entered and its items read as the file's, named after it, since `rust_items` enters none.
 fn constants(
     path: &str,
     lines: &[&str],
@@ -326,9 +331,8 @@ fn constants(
         else {
             continue;
         };
-        // the initializer read on to the item's ending `;` at depth 0 (479 T25: the claims reader's item ends at its first closing
-        // brace, so `if cfg!(test) { 8 } else { 20_000 }` was keyed as `if cfg!(test) { 8 }` and a change to 20_000 stayed
-        // baselined); an item can open mid-line (`impl S { const X: u8 = 1; }`), its text's first line found in its line
+        // the item is read on to its ending `;` at depth 0 ([`to_semicolon`]); it can open mid-line (`impl S { const X: u8 = 1; }`),
+        // so its text's first line is found in its line
         let line = text[starts[here - 1]..]
             .split('\n')
             .next()
@@ -471,7 +475,7 @@ pub(super) fn of_file(path: &str, text: &str, out: &mut Vec<Setting>) {
     }
 }
 
-// Whether a baseline line is the checklist rule's (479 T07, `"kind": "checklist"`), which shares the file and is not this rule's.
+// Whether a baseline line is the checklist rule's (`"kind": "checklist"`), which shares the file and is not this rule's.
 fn checklist(v: &Value) -> bool {
     v["kind"] == "checklist"
 }
@@ -501,8 +505,7 @@ fn row(s: &Setting) -> String {
     json!({"file": s.file, "name": s.name, "kind": s.kind, "init": s.init}).to_string() + "\n"
 }
 
-// The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions`
-// reads).
+// The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names.
 fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
     let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim().to_owned();
@@ -516,8 +519,8 @@ fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
     Some((base, keys))
 }
 
-// Whether `key`'s setting stood uncited in `base`'s own tree, file, name and initializer alike: a line for it the base's baseline
-// lacks is this reader catching up (479 T22, a function body's settings read since), never a new setting excused.
+// Whether `key`'s setting stood uncited in `base`'s own tree, file, name and initializer alike. A line for it that the base's baseline
+// lacks comes from a change in this reader, and is no new setting excused.
 fn stood_at(root: &Path, base: &str, key: &Key) -> bool {
     let spec = format!("{base}:{}", key.0);
     if git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
@@ -625,8 +628,8 @@ pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
         (false, None) => return Ok(format!("no {BASELINE} to prune")),
         (false, Some(have)) => {
             let (_, used) = carried(&found, &rows(&have));
-            // every kept line's text as it stands, never re-serialized (481 T27); the checklist rule's lines kept whole: they are
-            // its to prune
+            // every kept line's text stays as it stands, never re-serialized, so a prune changes no line it keeps; the checklist rule's
+            // lines are kept whole, since they are its to prune
             have.lines()
                 .filter(|l| {
                     serde_json::from_str::<Value>(l)
