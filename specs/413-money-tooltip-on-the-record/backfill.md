@@ -105,3 +105,5 @@ money-candidates` reads every part.
 - 0449-what-the-fish-wholesalers-took-and-paid.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
 - 0450-how-much-fish-escaped-the-tax | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
 - 0450-how-much-fish-escaped-the-tax.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0452-what-was-the-tithe-on-fish-in-europe | * | feature 510: a comparative question's sums in English pounds, shillings, pence and marks, each with its place and date in the sentence, and this project's counts of days
+- 0452-what-was-the-tithe-on-fish-in-europe.notes | * | feature 510: every amount is a source's own figure quoted, or this project's arithmetic in a session comment
